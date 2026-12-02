@@ -1004,10 +1004,6 @@ function simulateDoppler({ lambda, prf, v, M, sigmaV, snrDb }) {
   };
 }
 
-function lerpColor(a, b, t) {
-  return `rgb(${Math.round(a[0] + (b[0] - a[0]) * t)},${Math.round(a[1] + (b[1] - a[1]) * t)},${Math.round(a[2] + (b[2] - a[2]) * t)})`;
-}
-
 function PhasorPlot({ sim, shown }) {
   const ref = useRef(null);
   const W = useElementWidth(ref, 320);
@@ -1029,8 +1025,6 @@ function PhasorPlot({ sim, shown }) {
   const mid = a0 + sim.stepWrapped / 2;
   const meanLen = clamp(sim.mag1 / Math.max(sim.r0, 1e-9), 0, 1.4);
   const font = { fontFamily: 'var(--mono, ui-monospace, monospace)' };
-  const lime = [213, 249, 132];
-  const teal = [108, 222, 196];
   return (
     <div className="lab-plot" ref={ref}>
       <svg
@@ -1055,7 +1049,7 @@ function PhasorPlot({ sim, shown }) {
         <path d={pathOf(arc)} fill="none" stroke={COLOR.amber} strokeWidth="2.4" />
         <line x1={c} y1={c} x2={px(meanLen * Math.cos(sim.phi1))} y2={py(meanLen * Math.sin(sim.phi1))} stroke={COLOR.rose} strokeWidth="2.4" strokeLinecap="round" />
         {pts.map((p, i) => (
-          <circle key={i} cx={p[0]} cy={p[1]} r={i === 0 ? 5.5 : 3.6} fill={lerpColor(lime, teal, n > 1 ? i / (n - 1) : 0)} stroke={COLOR.halo} strokeWidth="1.2" />
+          <circle key={i} cx={p[0]} cy={p[1]} r={i === 0 ? 5.5 : 3.6} fill={`color-mix(in srgb, ${COLOR.teal} ${n > 1 ? 100 * i / (n - 1) : 0}%, ${COLOR.lime})`} stroke={COLOR.halo} strokeWidth="1.2" />
         ))}
         {[0, 1, 2].filter((i) => i < n).map((i) => (
           <text key={`l${i}`} x={pts[i][0] + 8} y={pts[i][1] - 7} fill={COLOR.ink} fontSize="10" paintOrder="stroke" stroke={COLOR.halo} strokeWidth="3" style={font}>
@@ -1595,7 +1589,7 @@ function drawPattern(canvas, W, H, dpr, pat, view, opts) {
   }
 }
 
-function PatternCanvas({ pat, view, onView, label }) {
+function PatternCanvas({ pat, view, onView, label, theme }) {
   const wrap = useRef(null);
   const canvasRef = useRef(null);
   const drag = useRef(null);
@@ -1607,7 +1601,7 @@ function PatternCanvas({ pat, view, onView, label }) {
     if (!canvas) return;
     const dpr = Math.min(2, (typeof window !== 'undefined' && window.devicePixelRatio) || 1);
     drawPattern(canvas, W, H, dpr, pat, view, { hint: W > 400 ? 'drag to rotate · arrow keys when focused' : 'drag to rotate' });
-  }, [pat, view, W, H]);
+  }, [pat, view, W, H, theme]);
 
   const onPointerDown = (e) => {
     drag.current = { x: e.clientX, y: e.clientY };
@@ -1656,7 +1650,7 @@ function PatternCanvas({ pat, view, onView, label }) {
   );
 }
 
-function ArrayLab() {
+function ArrayLab({ theme }) {
   const [nx, setNx] = useState(16);
   const [ny, setNy] = useState(16);
   const [d, setD] = useState(0.5);
@@ -1769,7 +1763,7 @@ function ArrayLab() {
         className="lab-figure-3d"
         caption="Surface radius is gain on a dB scale (outer shell = 0 dB, centre = the display floor). The orange line is the commanded beam direction; the orange square is the array face."
       >
-        <PatternCanvas pat={pat} view={view} onView={setView} label={label} />
+        <PatternCanvas pat={pat} view={view} onView={setView} label={label} theme={theme} />
         <div className="lab-colorbar" aria-hidden="true">
           <span>−{range} dB</span>
           <i />

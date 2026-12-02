@@ -1,26 +1,22 @@
 import React, { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import {
-  Activity, ArrowDownRight, ArrowLeft, ArrowRight, ArrowUpRight, BookOpen,
-  Check, ChevronDown, CircleHelp, FlaskConical, Layers3, Menu,
-  Radar, RotateCcw, Search, X,
+  Activity, ArrowLeft, ArrowRight, ArrowUpRight, BookOpen,
+  Check, ChevronDown, CircleHelp, FileText, Layers3, Menu, Moon,
+  Radar, RotateCcw, Search, Sun, X,
 } from 'lucide-react';
 import '@fontsource-variable/manrope';
 import '@fontsource/ibm-plex-mono/400.css';
 import './styles.css';
-import { course } from './content/course.js';
-import { applications } from './content/applications.js';
-import { technology } from './content/technology.js';
+import { curriculum } from './content/curriculum.js';
+import StaticIllustration from './StaticIllustration.jsx';
 import { labs } from './labs/registry.js';
 const Sources = lazy(() => import('./Sources.jsx'));
 
-const groups = [
-  { id: 'foundations', title: 'Foundations', description: 'Volume I · Core principles', lessons: course.foundations },
-  { id: 'advanced', title: 'Advanced techniques', description: 'Volume II · Applied engineering', lessons: course.advanced },
-  { id: 'technology', title: 'Radar technology', description: 'Radartutorial · Devices and displays', lessons: technology },
-  { id: 'applications', title: 'Civilian applications', description: 'Supplementary reading', lessons: applications },
-];
-const lessons = groups.flatMap(group => group.lessons.map(lesson => ({ ...lesson, group })));
+const lessons = curriculum.flatMap(group => group.units.flatMap(unit =>
+  unit.lessons.map((lesson, index) => ({ ...lesson, group, unit, position: index + 1 })),
+));
+const lessonsById = new Map(lessons.map(lesson => [lesson.id, lesson]));
 const labTitles = {
   pulse: 'Pulse and echo', range: 'Range and received power', doppler: 'Doppler sampling',
   array: 'Antenna pattern in 3D', chirp: 'Chirps and compression', propagation: 'Propagation geometry',
@@ -42,14 +38,14 @@ const searchIndex = Object.fromEntries(lessons.map(lesson => [
   ].join(' ')),
 ]));
 
-function getLocation(hash = window.location.hash) {
-  const id = hash.slice(1);
+function getLocation() {
+  const id = window.location.hash.slice(1);
   if (id === 'sources') return { page: 'sources' };
   if (id === 'labs' || id.startsWith('lab/')) {
-    const lab = id.slice(4);
-    return { page: 'labs', lab: Object.hasOwn(labs, lab) ? lab : 'pulse' };
+    const lesson = lessons.find(entry => entry.lab === (id === 'labs' ? 'pulse' : id.slice(4)));
+    if (lesson) return { page: 'lesson', lesson, section: 'illustrations' };
   }
-  return { page: 'lesson', lesson: lessons.find(lesson => lesson.id === id) ?? lessons[0] };
+  return { page: 'lesson', lesson: lessonsById.get(id) ?? lessons[0] };
 }
 
 function loadProgress() {
@@ -61,10 +57,10 @@ function loadProgress() {
   }
 }
 
-function LinkToLesson({ lesson, active, completed, onSelect }) {
+function LinkToLesson({ lesson, active, completed, onSelect, linkRef }) {
   return (
     <a className={['lesson-link', active && 'selected'].filter(Boolean).join(' ')}
-       aria-current={active ? 'page' : undefined} href={'#' + lesson.id} onClick={onSelect}>
+       ref={linkRef} aria-current={active ? 'page' : undefined} href={'#' + lesson.id} onClick={onSelect}>
       <span className="lesson-marker" aria-hidden="true">
         {completed ? <Check size={12} /> : <span />}
       </span>
@@ -73,66 +69,99 @@ function LinkToLesson({ lesson, active, completed, onSelect }) {
   );
 }
 
-function Sidebar({ route, completed, onSelect, menu }) {
+function Sidebar({ route, activeLessonId, completed, onSelect, menu }) {
   const [query, setQuery] = useState('');
-  const [opened, setOpened] = useState({ [route.lesson?.group.id ?? 'foundations']: true });
+  const current = route.lesson ?? lessonsById.get(activeLessonId);
+  const [opened, setOpened] = useState({ [current.group.id]: true, [current.unit.id]: true });
   const term = normalizeSearch(query);
   const terms = term.split(' ');
-  const results = useRef(null);
   const input = useRef(null);
+  const sourcesLink = useRef(null);
+  const activeLink = useRef(null);
   const matchesQuery = lesson => terms.every(word => searchIndex[lesson.id].includes(word));
+
   useEffect(() => {
-    if (menu) input.current?.focus();
-  }, [menu]);
+    if (menu) (route.page === 'sources' ? sourcesLink : input).current?.focus();
+  }, [menu, route.page]);
   useEffect(() => {
-    if (route.lesson) setOpened(previous => ({ ...previous, [route.lesson.group.id]: true }));
-  }, [route.lesson?.group.id]);
+    setOpened(previous => ({ ...previous, [current.group.id]: true, [current.unit.id]: true }));
+  }, [current.group.id, current.unit.id]);
   useEffect(() => {
-    const container = results.current;
-    const active = container?.querySelector('[aria-current="page"]');
-    if (!active || !container.clientHeight) return;
-    const list = active.parentElement;
-    const viewport = list.getBoundingClientRect();
-    const bounds = active.getBoundingClientRect();
-    if (bounds.top < viewport.top || bounds.bottom > viewport.bottom) {
-      list.scrollTop += bounds.top - viewport.top - 8;
+    const active = activeLink.current;
+    const scroll = active?.closest('.sidebar-scroll');
+    if (!scroll?.clientHeight) return;
+    const target = active.getBoundingClientRect();
+    const viewport = scroll.getBoundingClientRect();
+    if (target.top < viewport.top || target.bottom > viewport.bottom) {
+      scroll.scrollTop += target.top - viewport.top - 16;
     }
-  }, [route.lesson?.id, opened, menu]);
+  }, [current.id, opened, menu]);
   const completedCount = lessons.filter(lesson => completed.includes(lesson.id)).length;
+
+  function toggle(id) {
+    setOpened(previous => ({ ...previous, [id]: !previous[id] }));
+  }
+
+  function selectLesson() {
+    setQuery('');
+    onSelect();
+  }
+
   return (
     <aside className="sidebar" id="course-sidebar">
-      <div className="sidebar-top">
-        <h2>Curriculum</h2>
-        <label className="search-box">
-          <Search size={16} aria-hidden="true" />
-          <input ref={input} aria-label="Search curriculum" type="search" placeholder="Find a concept…" value={query}
-                 onChange={event => setQuery(event.target.value)} />
-        </label>
-      </div>
-      <div className="sidebar-scroll" ref={results}>
-        {groups.map(group => {
-          const matches = group.lessons.filter(matchesQuery);
-          if (!matches.length) return null;
-          const expanded = Boolean(term || opened[group.id]);
-          return (
-            <section className="side-group" key={group.id}>
-              <button type="button" aria-expanded={expanded} aria-controls={'group-' + group.id}
-                      className="group-button" onClick={() => term ? setQuery('') :
-                        setOpened(previous => ({ ...previous, [group.id]: !expanded }))}>
-                <span>{group.title}<small>{group.description}</small></span>
-                <ChevronDown size={16} aria-hidden="true" />
-              </button>
-              <div id={'group-' + group.id} hidden={!expanded}>
-                {matches.map(lesson => (
-                  <LinkToLesson lesson={lesson} key={lesson.id} active={route.lesson?.id === lesson.id}
-                                completed={completed.includes(lesson.id)} onSelect={onSelect} />
-                ))}
-              </div>
-            </section>
-          );
-        })}
-        {term && !lessons.some(matchesQuery) && <p className="no-results">No matching concepts.</p>}
-      </div>
+      <nav className="sidebar-nav" aria-label="Fieldbook navigation">
+        <a className="sidebar-nav-link" href={'#' + activeLessonId}
+           aria-current={route.page === 'lesson' ? 'page' : undefined} onClick={onSelect}><BookOpen size={17} />Curriculum</a>
+        <a className="sidebar-nav-link" href="#sources" ref={sourcesLink}
+           aria-current={route.page === 'sources' ? 'page' : undefined} onClick={onSelect}><FileText size={17} />Sources</a>
+      </nav>
+      {route.page === 'lesson' && <>
+        <div className="sidebar-top">
+          <label className="search-box">
+            <Search size={16} aria-hidden="true" />
+            <input ref={input} aria-label="Search curriculum" type="search" placeholder="Find a concept…" value={query}
+                   onChange={event => setQuery(event.target.value)} />
+          </label>
+        </div>
+        <nav className="sidebar-scroll" aria-label="Course units">
+          {curriculum.map(group => {
+            const units = group.units.map(unit => ({ ...unit, matches: unit.lessons.filter(matchesQuery) }))
+              .filter(unit => unit.matches.length);
+            if (!units.length) return null;
+            const expanded = Boolean(term || opened[group.id]);
+            return (
+              <section className="side-group" key={group.id}>
+                <button type="button" aria-expanded={expanded} aria-controls={'group-' + group.id}
+                        className="group-button" disabled={Boolean(term)} onClick={() => toggle(group.id)}>
+                  <span>{group.title}<small>{group.description}</small></span>
+                  <ChevronDown size={16} aria-hidden="true" />
+                </button>
+                <div className="unit-list" id={'group-' + group.id} hidden={!expanded}>
+                  {units.map(unit => {
+                    const unitExpanded = Boolean(term || opened[unit.id]);
+                    return (
+                      <div className="side-unit" key={unit.id}>
+                        <button type="button" className="unit-button" aria-controls={'unit-' + unit.id}
+                                aria-expanded={unitExpanded} disabled={Boolean(term)} onClick={() => toggle(unit.id)}>
+                          <span>{unit.title}</span><ChevronDown size={14} aria-hidden="true" />
+                        </button>
+                        <div className="unit-lessons" id={'unit-' + unit.id} hidden={!unitExpanded}>
+                          {unit.matches.map(lesson => (
+                            <LinkToLesson lesson={lesson} key={lesson.id} active={route.lesson.id === lesson.id}
+                                          linkRef={route.lesson.id === lesson.id ? activeLink : undefined}
+                                          completed={completed.includes(lesson.id)} onSelect={selectLesson} />
+                          ))}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </section>
+            );
+          })}
+          {term && !lessons.some(matchesQuery) && <p className="no-results">No matching concepts.</p>}
+        </nav>
+      </>}
       <div className="sidebar-progress">
         <div><span>Course progress</span><strong>{completedCount} / {lessons.length}</strong></div>
         <progress aria-label="Course progress" value={completedCount} max={lessons.length} />
@@ -141,7 +170,7 @@ function Sidebar({ route, completed, onSelect, menu }) {
   );
 }
 
-function LabCard({ id }) {
+function LabCard({ id, theme, prompt, introductory }) {
   const Lab = labs[id];
   const [revision, setRevision] = useState(0);
   return (
@@ -153,24 +182,29 @@ function LabCard({ id }) {
                 onClick={() => setRevision(value => value + 1)}><RotateCcw size={15} /> Reset</button>
       </div>
       <div className="experiment-body">
+        {prompt && <p className="lab-prompt">{prompt}</p>}
         <Suspense fallback={<p className="lab-loading" role="status">Loading lab…</p>}>
-          <Lab key={revision} />
+          <Lab key={revision} theme={theme} introductory={introductory} />
         </Suspense>
       </div>
     </section>
   );
 }
 
-function Lesson({ lesson, completed, toggleComplete }) {
+function Lesson({ lesson, initialSection, completed, toggleComplete, theme }) {
   const allIndex = lessons.findIndex(item => item.id === lesson.id);
   const previous = lessons[allIndex - 1];
   const next = lessons[allIndex + 1];
-  const [section, setSection] = useState('experiment');
+  const [section, setSection] = useState(initialSection ?? 'concepts');
   const sections = [
-    { id: 'experiment', name: 'Lab', icon: Activity },
     { id: 'concepts', name: 'Concepts', icon: Layers3 },
+    { id: 'illustrations', name: 'Illustrations', icon: Activity },
     { id: 'practice', name: 'Practice', icon: CircleHelp },
   ];
+  useEffect(() => {
+    setSection(initialSection ?? 'concepts');
+    if (initialSection) document.getElementById(initialSection)?.scrollIntoView();
+  }, [initialSection]);
   function scrollToSection(id) {
     setSection(id);
     const target = document.getElementById(id);
@@ -180,7 +214,8 @@ function Lesson({ lesson, completed, toggleComplete }) {
   return (
     <>
       <div className="lesson-breadcrumb"><BookOpen size={15} /> {lesson.group.title}
-        <span aria-hidden="true">/</span> Lesson {lesson.group.lessons.findIndex(item => item.id === lesson.id) + 1} of {lesson.group.lessons.length}
+        <span aria-hidden="true">/</span> {lesson.unit.title}
+        <span aria-hidden="true">/</span> Lesson {lesson.position} of {lesson.unit.lessons.length}
       </div>
       <header className="page-heading">
         <h1>{lesson.title}</h1>
@@ -188,17 +223,23 @@ function Lesson({ lesson, completed, toggleComplete }) {
       </header>
       <nav className="lesson-tabs" aria-label="Lesson sections">
         {sections.map(({ id, name, icon: Icon }) => (
-          <button type="button" className={section === id ? 'current' : ''} key={id}
+          <button type="button" className={section === id ? 'current' : ''} aria-current={section === id ? 'location' : undefined} key={id}
                   onClick={() => scrollToSection(id)}><Icon size={16} />{name}</button>
         ))}
       </nav>
-      <div id="experiment" tabIndex={-1} className="section-anchor"><LabCard id={lesson.lab} /></div>
       <section id="concepts" tabIndex={-1} className="content-section section-anchor">
-        <h2>Concepts</h2>
+        <h2>Concepts &amp; definitions</h2>
         <div className="concept-list">
           {lesson.concepts.map(concept => (
             <article key={concept.title}><h3>{concept.title}</h3><p>{concept.text}</p></article>
           ))}
+        </div>
+      </section>
+      <section id="illustrations" tabIndex={-1} className="content-section section-anchor">
+        <h2>Illustrations</h2>
+        <div className="illustration-list">
+          <StaticIllustration lesson={lesson} />
+          <LabCard id={lesson.lab} theme={theme} prompt={lesson.labPrompt} introductory={lesson.id === 'what-is-radar'} />
         </div>
       </section>
       <section id="practice" tabIndex={-1} className="content-section section-anchor">
@@ -228,41 +269,12 @@ function Lesson({ lesson, completed, toggleComplete }) {
   );
 }
 
-function LabLibrary({ id }) {
-  function chooseLab(key) {
-    window.location.hash = key === 'pulse' ? 'labs' : 'lab/' + key;
-  }
-  return (
-    <>
-      <div className="lesson-breadcrumb"><FlaskConical size={15} /> Labs</div>
-      <header className="page-heading"><h1>Radar labs</h1><p>Explore the models alongside their assumptions. Adjust a parameter and watch the measurement change.</p></header>
-      <div className="lab-picker" aria-label="Select a radar lab">
-        {Object.entries(labTitles).map(([key, title]) => (
-          <button key={key} type="button" className="button" aria-pressed={key === id} onClick={() => chooseLab(key)}>{title}</button>
-        ))}
-      </div>
-      <label className="lab-picker-mobile">
-        <span>Choose a lab</span>
-        <select value={id} onChange={event => chooseLab(event.target.value)}>
-          {Object.entries(labTitles).map(([key, title]) => <option value={key} key={key}>{title}</option>)}
-        </select>
-      </label>
-      <LabCard key={id} id={id} />
-      <section className="content-section">
-        <h2>Related lessons</h2>
-        <div className="related-lessons">{lessons.filter(lesson => lesson.lab === id).map(lesson => (
-          <a key={lesson.id} href={'#' + lesson.id}>{lesson.title}<ArrowUpRight size={15} /></a>
-        ))}</div>
-      </section>
-    </>
-  );
-}
-
 function App() {
   const [route, setRoute] = useState(getLocation);
   const [activeLessonId, setActiveLessonId] = useState(() => getLocation().lesson?.id ?? lessons[0].id);
   const [completed, setCompleted] = useState(loadProgress);
   const [menu, setMenu] = useState(false);
+  const [theme, setTheme] = useState(() => document.documentElement.dataset.theme);
   const menuButton = useRef(null);
   useEffect(() => {
     if (!menu) return;
@@ -275,13 +287,11 @@ function App() {
     return () => window.removeEventListener('keydown', handleEscape);
   }, [menu]);
   useEffect(() => {
-    function navigate(event) {
-      const previous = getLocation(new URL(event.oldURL).hash);
+    function navigate() {
       const next = getLocation();
       setRoute(next);
       if (next.lesson) setActiveLessonId(next.lesson.id);
       setMenu(false);
-      if (previous.page === 'labs' && next.page === 'labs') return;
       window.scrollTo({ top: 0, behavior: 'instant' });
       document.getElementById('main-content')?.focus({ preventScroll: true });
     }
@@ -296,8 +306,18 @@ function App() {
     }
   }, [completed]);
   useEffect(() => {
-    document.title = route.lesson ? route.lesson.title + ' | Radar Fieldbook' : (route.page === 'labs' ? 'Labs' : 'Sources') + ' | Radar Fieldbook';
+    document.title = (route.lesson?.title ?? 'Sources') + ' | Radar Fieldbook';
   }, [route]);
+  function toggleTheme() {
+    const next = theme === 'light' ? 'dark' : 'light';
+    setTheme(next);
+    document.documentElement.dataset.theme = next;
+    try {
+      localStorage.setItem('radar-fieldbook-theme', next);
+    } catch {
+      // The theme still applies for the current page.
+    }
+  }
   function toggleComplete() {
     const id = route.lesson.id;
     setCompleted(previous => previous.includes(id) ? previous.filter(entry => entry !== id) : [...previous, id]);
@@ -310,26 +330,25 @@ function App() {
       }}>Skip to content</a>
       <header className="topbar">
         <a className="brand" href={'#' + lessons[0].id}><span className="brand-icon"><Radar size={24} /></span><span>Radar <strong>Fieldbook</strong></span></a>
-        <nav aria-label="Main navigation" className="top-links">
-          <a href={'#' + activeLessonId} aria-current={route.page === 'lesson' ? 'page' : undefined}><BookOpen size={16} />Course</a>
-          <a href="#labs" aria-current={route.page === 'labs' ? 'page' : undefined}><FlaskConical size={16} />Labs</a>
-          <a href="#sources" aria-current={route.page === 'sources' ? 'page' : undefined}><ArrowDownRight size={16} />Sources</a>
-        </nav>
+        <span className="top-context">{route.lesson?.group.title ?? 'Sources'}</span>
+        <button type="button" className="button theme-toggle" aria-label={theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode'}
+                onClick={toggleTheme}>{theme === 'light' ? <Moon size={17} /> : <Sun size={17} />}
+          <span>{theme === 'light' ? 'Dark mode' : 'Light mode'}</span>
+        </button>
         <button type="button" className="menu-toggle button" ref={menuButton} aria-label={menu ? 'Close curriculum' : 'Open curriculum'}
                 aria-controls="course-sidebar" aria-expanded={menu} onClick={() => setMenu(!menu)}>{menu ? <X size={19} /> : <Menu size={19} />}</button>
       </header>
       <div className={'layout' + (menu ? ' menu-open' : '')}>
         {menu && <button type="button" aria-label="Close curriculum" className="sidebar-backdrop" onClick={() => setMenu(false)} />}
-        <Sidebar route={route} completed={completed} menu={menu} onSelect={() => {
+        <Sidebar route={route} activeLessonId={activeLessonId} completed={completed} menu={menu} onSelect={() => {
           if (!menu) return;
           setMenu(false);
           document.getElementById('main-content')?.focus({ preventScroll: true });
         }} />
         <main id="main-content" className="main" tabIndex={-1}>
-          {route.page === 'labs' && <LabLibrary id={route.lab} />}
           {route.page === 'sources' && <Suspense fallback={<p role="status">Loading sources…</p>}><Sources /></Suspense>}
-          {route.lesson && <Lesson key={route.lesson.id} lesson={route.lesson} completed={completed.includes(route.lesson.id)}
-                                   toggleComplete={toggleComplete} />}
+          {route.lesson && <Lesson key={route.lesson.id} lesson={route.lesson} initialSection={route.section} completed={completed.includes(route.lesson.id)}
+                                   toggleComplete={toggleComplete} theme={theme} />}
         </main>
       </div>
     </>

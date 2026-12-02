@@ -1,6 +1,6 @@
 # Source audit: course PDFs vs. radartutorial.eu and primary references
 
-Audit date: 2026-12-02. Scope: civilian, educational radar engineering. Restricted (weapon, fire-control, electronic-attack, stealth, military-surveillance) material is catalogued **by title only** in §6 and is not taught in this site.
+Audit date: 2026-12-02. The course covers civilian radar engineering and selected military history and public-service applications. Section 6 catalogs operational weapon guidance, targeting, electronic attack, military surveillance implementation, and evasion by title only.
 
 ## 1. Sources audited
 
@@ -132,7 +132,9 @@ These are short original lessons. Each has concepts, self-check questions with a
 | `automotive-industrial` | Automotive and industrial FMCW sensing | rt rp40, rp43; extends Vol. II 9.1 | `fmcw` |
 | `coexistence-safety` | Spectrum sharing, wind turbines and RF exposure | rt wa50, ex56; civil side of Vol. II 10.3 | `detection` |
 
-### 5.1 Radar technology lessons and labs
+### 5.1 Radartutorial references within course units
+
+The lessons below sit alongside related coursebook material in Foundations and Advanced Techniques.
 
 | Topic in Radartutorial | Lesson in the app | Detailed extension |
 |---|---|---|

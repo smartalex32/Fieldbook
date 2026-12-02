@@ -1,6 +1,6 @@
 # Radar Fieldbook
 
-An interactive radar engineering course built from the two *Radar Engineering, Second Illustrated Edition* coursebooks, their answer keys, and the English Radartutorial curriculum. The examples use civilian sensing scenarios such as environmental monitoring, geophysical surveys, marine navigation, and Earth observation.
+An interactive radar engineering course built from the two *Radar Engineering, Second Illustrated Edition* coursebooks and their answer keys, with Radartutorial as a reference. The course begins with no radar prerequisites and progresses through related units in Foundations, Advanced Techniques, and Applications. Examples include civilian sensing and historical military and public-service uses. Radartutorial examples are used within the relevant units.
 
 ## Run locally
 
@@ -11,7 +11,7 @@ npm ci
 npm run dev
 ```
 
-Vite prints the local address. The course works as a static site, keeps progress in the current browser, and supports direct links to lessons and labs. Use the curriculum search to find a topic, the Labs page to compare models, and the Sources page to see the source inventory and scope decisions.
+Vite prints the local address. The course works as a static site. Each lesson presents concepts, static and interactive illustrations, and practice with revealable answers. Use the sidebar to browse units, search across lessons, or open Sources. The header switches between light and dark themes. Theme and progress are saved in the current browser.
 
 ## Validate
 

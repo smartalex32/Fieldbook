@@ -3,13 +3,36 @@ import test from 'node:test';
 import { applications } from '../src/content/applications.js';
 import { course } from '../src/content/course.js';
 import { technology } from '../src/content/technology.js';
+import { curriculum } from '../src/content/curriculum.js';
 import { labs } from '../src/labs/registry.js';
 
-const groups = [...Object.values(course), technology, applications];
-const lessons = groups.flat();
+const units = curriculum.flatMap(group => group.units);
+const lessons = units.flatMap(unit => unit.lessons);
+
+test('The curriculum starts with no prerequisites and preserves each existing lesson', () => {
+  assert.equal(curriculum[0].id, 'foundations');
+  assert.equal(lessons[0].id, 'what-is-radar');
+  assert.ok(lessons.findIndex(lesson => lesson.id === 'pulse-echo') > 1);
+  const ids = new Set(lessons.map(lesson => lesson.id));
+  for (const lesson of [...Object.values(course).flat(), ...technology, ...applications]) {
+    assert.ok(ids.has(lesson.id), lesson.id);
+  }
+  assert.ok(curriculum.every(group => group.units.length > 1));
+  assert.ok(units.every(unit => unit.lessons.length > 1));
+  assert.equal(new Set([...curriculum, ...units].map(entry => entry.id)).size, curriculum.length + units.length);
+});
+
+test('Radartutorial lessons share primary units with coursebook material', () => {
+  const coursebookIds = new Set(Object.values(course).flat().map(lesson => lesson.id));
+  const tutorialIds = new Set(technology.map(lesson => lesson.id));
+  const relatedUnits = units.filter(unit => unit.lessons.some(lesson => tutorialIds.has(lesson.id)));
+  assert.ok(relatedUnits.length > 1);
+  for (const unit of relatedUnits) {
+    assert.ok(unit.lessons.some(lesson => coursebookIds.has(lesson.id)), unit.title);
+  }
+});
 
 test('Every lesson has a unique route, substantive content, a lab, and a source', () => {
-  assert.ok(groups.every(group => group.length > 0));
   assert.equal(new Set(lessons.map(lesson => lesson.id)).size, lessons.length);
   for (const lesson of lessons) {
     assert.match(lesson.id, /^[a-z0-9]+(?:-[a-z0-9]+)*$/);
@@ -20,24 +43,21 @@ test('Every lesson has a unique route, substantive content, a lab, and a source'
   }
 });
 
-test('All 64 numbered sections appear in the corresponding coursebook track', () => {
-  for (const [track, lessons] of Object.entries(course)) {
-    const firstPhase = track === 'foundations' ? 0 : 8;
-    const sections = new Set();
-    for (const lesson of lessons) {
-      for (const { label } of lesson.sources.filter(source => !source.label.includes('Answer Key'))) {
-        for (const match of label.matchAll(/§\s*(\d+)\.(\d+)(?:–(?:\d+\.)?(\d+))?/g)) {
-          const [, phase, first, last = first] = match;
-          for (let section = Number(first); section <= Number(last); section++) {
-            sections.add(phase + '.' + section);
-          }
+test('The published curriculum retains all 64 numbered coursebook sections', () => {
+  const sections = new Set();
+  for (const lesson of lessons) {
+    for (const { label } of lesson.sources.filter(source => !source.label.includes('Answer Key'))) {
+      for (const match of label.matchAll(/§\s*(\d+)\.(\d+)(?:–(?:\d+\.)?(\d+))?/g)) {
+        const [, phase, first, last = first] = match;
+        for (let section = Number(first); section <= Number(last); section++) {
+          sections.add(phase + '.' + section);
         }
       }
     }
-    for (let phase = firstPhase; phase < firstPhase + 8; phase++) {
-      for (let section = 1; section <= 4; section++) {
-        assert.ok(sections.has(phase + '.' + section), track + ' §' + phase + '.' + section);
-      }
+  }
+  for (let phase = 0; phase < 16; phase++) {
+    for (let section = 1; section <= 4; section++) {
+      assert.ok(sections.has(phase + '.' + section), '§' + phase + '.' + section);
     }
   }
 });

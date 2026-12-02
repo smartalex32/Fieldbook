@@ -1,11 +1,12 @@
 import React, { useCallback, useMemo, useState } from 'react';
-import { Legend, Metrics, Raster, Slider, Colorbar, color, fixed, interpolatePalette } from './extra.jsx';
+import { Legend, Metrics, Raster, Slider, Colorbar, fixed, interpolatePalette } from './extra.jsx';
 import { dopplerResponse, wrappedDoppler } from './models.js';
 
 const lambda = .1;
 const width = 161;
 const height = 121;
 const palette = [[14, 24, 26], [36, 69, 95], [50, 119, 130], [78, 181, 144], [213, 249, 132], [255, 209, 148]];
+const sampleColor = '#ffd490';
 const coordinateTicks = [0, .25, .5, .75, 1];
 
 function makeField(prf, count, velocity, tapered) {
@@ -52,7 +53,7 @@ export function RangeDoppler() {
         <svg viewBox="0 0 161 121" aria-hidden="true">
           <path d="M0 60.5H161M40.25 0V121M80.5 0V121M120.75 0V121" fill="none" stroke="#d2f8c6" opacity=".28" strokeWidth=".3" />
           <circle cx={width * 7.8 / 15} cy={height * (.5 - measured / (2 * maxVelocity))} r="4"
-            fill="none" stroke={color.amber} strokeWidth=".45" />
+            fill="none" stroke={sampleColor} strokeWidth=".45" />
         </svg>
       </Raster>
       <div className="rd-x-scale" aria-hidden="true">
@@ -61,7 +62,7 @@ export function RangeDoppler() {
       <span className="rd-x-title">Slant range (km)</span>
     </div>
     <Colorbar palette={palette} labels={['−48 dB', '−24 dB', '0 dB']} />
-    <Legend items={ [['Adjustable weather volume', color.amber]] } />
+    <Legend items={ [['Adjustable weather volume', sampleColor]] } />
     <div className="lab-controls">
       <Slider name="Weather volume radial velocity" value={velocity} min={-70} max={70} format={v => v + ' m/s'} onChange={setVelocity} />
       <Slider name="Pulse repetition frequency" value={prf} min={700} max={2600} step={50} format={v => v + ' Hz'} onChange={setPrf} />

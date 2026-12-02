@@ -58,13 +58,13 @@ export function Geometry() {
              setInclination(clamp(drag.current.inclination - (event.clientY - drag.current.y) * .55, 10, 70));
            }} onLostPointerCapture={() => { drag.current = null; }}>
         <path d={`M${project([-4, -4, 0]).join(',')}L${project([16, -4, 0]).join(',')}L${project([16, 16, 0]).join(',')}L${project([-4, 16, 0]).join(',')}Z`}
-              fill="#162923" stroke="#2c4940" />
+              fill="var(--panel)" stroke="var(--line)" />
         {gridSteps.map(value => <g key={value}>
           <path d={line([value, -4, 0], [value, 16, 0])} className="gridline" />
           <path d={line([-4, value, 0], [16, value, 0])} className="gridline" />
         </g>)}
-        <path d={line(origin, receiver)} stroke="#a3b2a9" strokeDasharray="4 4" />
-        <path d={line([east, north, 0], cloud)} stroke="#a3b2a9" strokeDasharray="4 4" />
+        <path d={line(origin, receiver)} stroke="var(--muted)" strokeDasharray="4 4" />
+        <path d={line([east, north, 0], cloud)} stroke="var(--muted)" strokeDasharray="4 4" />
         <path d={line(origin, cloud)} stroke={color.lime} strokeWidth="2.3" />
         <path d={line(receiver, cloud)} stroke={color.teal} strokeWidth="2.3" />
         <circle cx={originPixel[0]} cy={originPixel[1]} r="6" fill={color.lime} />

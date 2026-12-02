@@ -3,11 +3,11 @@ import { clockBudget, zeroEventBound } from './models.js';
 import { Axes, Legend, Metrics, Slider, color, fixed } from './extra.jsx';
 
 const processingStages = [
-  { title: 'Acquire', tone: '#74b9a6' },
-  { title: 'Compress', tone: '#8ccbd1' },
-  { title: 'Doppler', tone: '#a6baff' },
-  { title: 'Detect', tone: '#c99ce2' },
-  { title: 'Publish', tone: '#d5f984' },
+  { title: 'Acquire', tone: color.teal },
+  { title: 'Compress', tone: 'var(--chart-cyan)' },
+  { title: 'Doppler', tone: color.blue },
+  { title: 'Detect', tone: 'var(--chart-violet)' },
+  { title: 'Publish', tone: color.lime },
 ];
 
 function Pipeline() {

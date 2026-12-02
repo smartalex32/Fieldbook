@@ -4,7 +4,13 @@ import { gaussianTail, imageField, imagingReflectors, trackBuoy, weatherSample }
 import './extra.css';
 
 const fixed = (value, digits = 1) => value.toFixed(digits);
-const color = { lime: '#d5f984', teal: '#6cdec4', amber: '#ffc282', muted: '#a3b2a9', blue: '#a6baff' };
+const color = {
+  lime: 'var(--chart-primary, var(--accent))',
+  teal: 'var(--chart-secondary, var(--green))',
+  amber: 'var(--chart-warning, var(--warm))',
+  muted: 'var(--muted)',
+  blue: 'var(--chart-blue, #6488d1)',
+};
 
 function Slider({ name, value, min, max, step = 1, format = String, onChange }) {
   return <label className="lab-control extra-control">
@@ -238,15 +244,24 @@ const chain = [
   { title: 'Report', icon: Workflow, text: 'Products are expressed in defined units, coordinate frames, and times. Quality flags and calibration metadata support interpretation and replay.' },
 ];
 
-function Overview() {
+const beginnerChain = [
+  { title: 'Send', text: 'The antenna sends a short burst of radio waves toward the sky.' },
+  { title: 'Echo', text: 'When a radio wave reaches raindrops, a small part of it travels back toward the antenna.' },
+  { title: 'Record', text: 'The receiver records the returning signal and when it arrived.' },
+  { title: 'Measure', text: 'The radar compares the time it sent the burst with the time the echo came back. A longer trip suggests rain farther away.' },
+  { title: 'Show', text: 'A display shows the reported echoes. A patch of color can mark where rain was detected.' },
+];
+
+function Overview({ introductory }) {
   const [index, setIndex] = useState(0);
+  const steps = introductory ? beginnerChain : chain;
   return <div className="extra-lab">
     <div className="chain" aria-label="Measurement chain stages">
-      {chain.map(({ title, icon: Icon }, step) => <button key={title} type="button" className="chain-step" aria-pressed={index === step} onClick={() => setIndex(step)}>
-        <Icon size={24} /><span>{title}</span>
+      {chain.map(({ icon: Icon }, step) => <button key={steps[step].title} type="button" className="chain-step" aria-pressed={index === step} onClick={() => setIndex(step)}>
+        <Icon size={24} /><span>{steps[step].title}</span>
       </button>)}
     </div>
-    <div className="chain-description" aria-live="polite"><h3>{chain[index].title}</h3><p>{chain[index].text}</p></div>
+    <div className="chain-description" aria-live="polite"><h3>{steps[index].title}</h3><p>{steps[index].text}</p></div>
     <div className="chain-actions">
       <button type="button" className="button" onClick={() => setIndex(index - 1)} disabled={index === 0}><ArrowLeft size={14} />Previous stage</button>
       <button type="button" className="button" onClick={() => setIndex(index + 1)} disabled={index === chain.length - 1}>Next stage<ArrowRight size={14} /></button>
