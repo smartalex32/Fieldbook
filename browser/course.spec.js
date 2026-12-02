@@ -15,9 +15,17 @@ test('starts with beginner concepts, then static and interactive illustrations, 
   const sidebar = page.locator('#course-sidebar');
   const radarEntry = sidebar.getByRole('link', { name: 'Radar', exact: true });
   await expect(radarEntry.getByRole('progressbar')).toHaveAttribute('value', '0');
+  await expect(radarEntry).toContainText('0 / 66');
+  await expect(radarEntry).not.toContainText('Lessons completed');
+  await expect(page.locator('.topbar')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Account' })).toBeDisabled();
   await radarEntry.click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(lessons[0].title);
   await expect(sidebar.getByRole('link', { name: 'Radar', exact: true })).toHaveCount(0);
+  await expect(sidebar.getByRole('link', { name: 'Curriculum', exact: true })).toHaveCount(0);
+  const sources = sidebar.getByRole('link', { name: 'Sources', exact: true });
+  const progress = sidebar.getByRole('progressbar');
+  expect((await sources.boundingBox()).y).toBeLessThan((await progress.boundingBox()).y);
   await expect(page.getByRole('button', { name: 'How radar works', exact: true })).toHaveAttribute('aria-expanded', 'true');
   await expect(page.locator('.main .section-anchor')).toHaveCount(3);
   expect(await page.locator('.main .section-anchor').evaluateAll(items => items.map(item => item.id)))
@@ -125,11 +133,12 @@ test('the antenna mesh redraws on pointer rotation and on persistent theme chang
   await expect.poll(async () => await mesh.evaluate(canvas => canvas.toDataURL()) !== before).toBe(true);
 
   const rotated = await mesh.evaluate(canvas => canvas.toDataURL());
-  await page.getByRole('button', { name: 'Switch to light mode' }).click();
+  await page.getByRole('switch', { name: 'Dark mode' }).click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
   await expect.poll(async () => await mesh.evaluate(canvas => canvas.toDataURL()) !== rotated).toBe(true);
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
-  await page.getByRole('button', { name: 'Switch to dark mode' }).click();
+  await page.getByRole('switch', { name: 'Dark mode' }).click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await expect(page.getByRole('switch', { name: 'Dark mode' })).toBeChecked();
 });

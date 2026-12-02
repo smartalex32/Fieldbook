@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client';
 import {
   Activity, ArrowLeft, ArrowRight, ArrowUpRight, BookOpen,
   Check, ChevronDown, CircleHelp, FileText, Layers3, Menu, Moon,
-  RotateCcw, Search, Sun, X,
+  RotateCcw, Search, Sun, UserRound, X,
 } from 'lucide-react';
 import '@fontsource-variable/manrope';
 import '@fontsource/ibm-plex-mono/400.css';
@@ -26,26 +26,39 @@ function loadProgress() {
 
 function CourseProgress({ course, completed, context }) {
   const count = completed.length;
+  const counter = <strong>{count} / {course.lessons.length}</strong>;
+  const bar = <progress aria-label={course.title + ' progress'} value={count} max={course.lessons.length} />;
+  if (context === 'compact') return <span className="compact-progress">{bar}{counter}</span>;
+
   return (
     <>
       <div className="course-progress-label">
         <span>{context === 'course' ? 'Course progress' : 'Lessons completed'}</span>
-        <strong>{count} / {course.lessons.length}</strong>
+        {counter}
       </div>
-      <progress aria-label={course.title + ' progress'} value={count} max={course.lessons.length} />
+      {bar}
     </>
+  );
+}
+
+function SidebarBrand({ onSelect }) {
+  return (
+    <a className="brand" href="#courses" onClick={onSelect}>
+      <img className="brand-icon" src={fieldbookIcon} alt="" width="34" height="34" />
+      <span>Fieldbook</span>
+    </a>
   );
 }
 
 function CourseEntry({ course, completed, onSelect, showSummary = false }) {
   const id = useId();
   return (
-    <a href={courseHref(course)} className="course-entry" aria-labelledby={id} onClick={onSelect}>
+    <a href={courseHref(course)} className={showSummary ? 'course-entry' : 'course-entry course-entry-compact'} aria-labelledby={id} onClick={onSelect}>
       <span className="course-entry-heading">
-        <span id={id}>{course.title}</span><ArrowRight size={16} aria-hidden="true" />
+        <span id={id}>{course.title}</span>{showSummary && <ArrowRight size={16} aria-hidden="true" />}
       </span>
       {showSummary && <p>{course.summary}</p>}
-      <CourseProgress course={course} completed={completed} />
+      <CourseProgress course={course} completed={completed} context={showSummary ? undefined : 'compact'} />
     </a>
   );
 }
@@ -62,6 +75,7 @@ function Catalog({ progress, sidebar = false, menu, onSelect }) {
   ));
   return sidebar ? (
     <aside className="sidebar" id="course-sidebar">
+      <SidebarBrand onSelect={onSelect} />
       <div className="sidebar-top"><h2>Courses</h2></div>
       <nav className="sidebar-scroll" aria-label="Courses"><ul className="course-list">{entries}</ul></nav>
     </aside>
@@ -128,67 +142,66 @@ function CourseSidebar({ route, activeLesson, completed, onSelect, menu }) {
 
   return (
     <aside className="sidebar" id="course-sidebar">
+      <SidebarBrand onSelect={onSelect} />
       <div className="sidebar-top course-sidebar-header">
         <a className="course-back" href="#courses" onClick={onSelect}><ArrowLeft size={16} />Back to Courses</a>
         <h2>{course.title}</h2>
       </div>
-      {course.Sources && (
-        <nav className="sidebar-nav" aria-label={course.title + ' navigation'}>
-          <a className="sidebar-nav-link" href={courseHref(course, current)}
-             aria-current={route.page === 'lesson' ? 'page' : undefined} onClick={onSelect}><BookOpen size={17} />Curriculum</a>
-          <a className="sidebar-nav-link" href={courseHref(course) + '/sources'} ref={sourcesLink}
-             aria-current={route.page === 'sources' ? 'page' : undefined} onClick={onSelect}><FileText size={17} />Sources</a>
-        </nav>
-      )}
-      {route.page === 'lesson' && <>
-        <div className="sidebar-top">
-          <label className="search-box">
-            <Search size={16} aria-hidden="true" />
-            <input ref={input} aria-label="Search curriculum" type="search" placeholder="Find a concept…" value={query}
-                   onChange={event => setQuery(event.target.value)} />
-          </label>
-        </div>
-        <nav className="sidebar-scroll" aria-label="Course units">
-          {course.curriculum.map(group => {
-            const units = group.units.map(unit => ({ ...unit, matches: unit.lessons.filter(matchesQuery) }))
-              .filter(unit => unit.matches.length);
-            if (!units.length) return null;
-            const expanded = Boolean(term || opened[group.id]);
-            return (
-              <section className="side-group" key={group.id}>
-                <button type="button" aria-expanded={expanded} aria-controls={'group-' + group.id}
-                        className="group-button" disabled={Boolean(term)} onClick={() => toggle(group.id)}>
-                  <span>{group.title}<small>{group.description}</small></span>
-                  <ChevronDown size={16} aria-hidden="true" />
-                </button>
-                <div className="unit-list" id={'group-' + group.id} hidden={!expanded}>
-                  {units.map(unit => {
-                    const unitExpanded = Boolean(term || opened[unit.id]);
-                    return (
-                      <div className="side-unit" key={unit.id}>
-                        <button type="button" className="unit-button" aria-controls={'unit-' + unit.id}
-                                aria-expanded={unitExpanded} disabled={Boolean(term)} onClick={() => toggle(unit.id)}>
-                          <span>{unit.title}</span><ChevronDown size={14} aria-hidden="true" />
-                        </button>
-                        <div className="unit-lessons" id={'unit-' + unit.id} hidden={!unitExpanded}>
-                          {unit.matches.map(lesson => (
-                            <LinkToLesson course={course} lesson={lesson} key={lesson.id} active={route.lesson.id === lesson.id}
-                                          linkRef={route.lesson.id === lesson.id ? activeLink : undefined}
-                                          completed={completed.includes(lesson.id)} onSelect={selectLesson} />
-                          ))}
-                        </div>
+      <div className="sidebar-top">
+        <label className="search-box">
+          <Search size={16} aria-hidden="true" />
+          <input ref={input} aria-label="Search curriculum" type="search" placeholder="Find a concept…" value={query}
+                 onChange={event => setQuery(event.target.value)} />
+        </label>
+      </div>
+      <nav className="sidebar-scroll" aria-label="Course units">
+        {course.curriculum.map(group => {
+          const units = group.units.map(unit => ({ ...unit, matches: unit.lessons.filter(matchesQuery) }))
+            .filter(unit => unit.matches.length);
+          if (!units.length) return null;
+          const expanded = Boolean(term || opened[group.id]);
+          return (
+            <section className="side-group" key={group.id}>
+              <button type="button" aria-expanded={expanded} aria-controls={'group-' + group.id}
+                      className="group-button" disabled={Boolean(term)} onClick={() => toggle(group.id)}>
+                <span>{group.title}<small>{group.description}</small></span>
+                <ChevronDown size={16} aria-hidden="true" />
+              </button>
+              <div className="unit-list" id={'group-' + group.id} hidden={!expanded}>
+                {units.map(unit => {
+                  const unitExpanded = Boolean(term || opened[unit.id]);
+                  return (
+                    <div className="side-unit" key={unit.id}>
+                      <button type="button" className="unit-button" aria-controls={'unit-' + unit.id}
+                              aria-expanded={unitExpanded} disabled={Boolean(term)} onClick={() => toggle(unit.id)}>
+                        <span>{unit.title}</span><ChevronDown size={14} aria-hidden="true" />
+                      </button>
+                      <div className="unit-lessons" id={'unit-' + unit.id} hidden={!unitExpanded}>
+                        {unit.matches.map(lesson => (
+                          <LinkToLesson course={course} lesson={lesson} key={lesson.id} active={route.lesson?.id === lesson.id}
+                                        linkRef={route.lesson?.id === lesson.id ? activeLink : undefined}
+                                        completed={completed.includes(lesson.id)} onSelect={selectLesson} />
+                        ))}
                       </div>
-                    );
-                  })}
-                </div>
-              </section>
-            );
-          })}
-          {term && !course.lessons.some(matchesQuery) && <p className="no-results">No matching concepts.</p>}
-        </nav>
-      </>}
-      <div className="sidebar-progress">
-        <CourseProgress course={course} completed={completed} context="course" />
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
+          );
+        })}
+        {term && !course.lessons.some(matchesQuery) && <p className="no-results">No matching concepts.</p>}
+      </nav>
+      <div className="sidebar-footer">
+        {course.Sources && (
+          <a className="sidebar-sources" href={courseHref(course) + '/sources'} ref={sourcesLink}
+             aria-current={route.page === 'sources' ? 'page' : undefined} onClick={onSelect}>
+            <FileText size={17} />Sources
+          </a>
+        )}
+        <div className="sidebar-progress">
+          <CourseProgress course={course} completed={completed} context="course" />
+        </div>
       </div>
     </aside>
   );
@@ -369,17 +382,16 @@ function App() {
         event.preventDefault();
         document.getElementById('main-content')?.focus();
       }}>Skip to content</a>
-      <header className="topbar">
-        <a className="brand" href="#courses" onClick={closeMenuOnSelect}><img className="brand-icon" src={fieldbookIcon} alt="" width="34" height="34" /><span>Fieldbook</span></a>
-        <span className="top-context">{course?.title ?? 'Courses'}</span>
-        <button type="button" className="button theme-toggle" aria-label={theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode'}
-                onClick={toggleTheme}>{theme === 'light' ? <Moon size={17} /> : <Sun size={17} />}
-          <span>{theme === 'light' ? 'Dark mode' : 'Light mode'}</span>
-        </button>
+      <div className={'layout' + (menu ? ' menu-open' : '')}>
         <button type="button" className="menu-toggle button" ref={menuButton} aria-label={menu ? 'Close navigation' : 'Open navigation'}
                 aria-controls="course-sidebar" aria-expanded={menu} onClick={() => setMenu(!menu)}>{menu ? <X size={19} /> : <Menu size={19} />}</button>
-      </header>
-      <div className={'layout' + (menu ? ' menu-open' : '')}>
+        <div className="workspace-controls">
+          <button type="button" className="theme-toggle" role="switch" aria-label="Dark mode"
+                  aria-checked={theme === 'dark'} onClick={toggleTheme}>
+            <span className="theme-thumb" aria-hidden="true">{theme === 'dark' ? <Moon size={14} /> : <Sun size={14} />}</span>
+          </button>
+          <button type="button" className="account-button button" aria-label="Account" aria-disabled="true"><UserRound size={19} /></button>
+        </div>
         {menu && <button type="button" aria-label="Close navigation" className="sidebar-backdrop" onClick={() => setMenu(false)} />}
         {course
           ? <CourseSidebar key={course.id} route={route} activeLesson={activeLessons[course.id]} completed={completed}
