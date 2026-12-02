@@ -8,6 +8,7 @@ const introductoryLessons = [
     title: 'What is radar?',
     summary: 'Start with a rain cloud and a simple question about where it is. Follow a radio signal out and part of it back.',
     lab: 'overview',
+    labOptions: { introductory: true },
     labPrompt: 'Select each stage to follow the signal from the antenna to the rain cloud and back to the display.',
     concepts: [
       {

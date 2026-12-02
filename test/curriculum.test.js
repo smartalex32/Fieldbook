@@ -4,6 +4,7 @@ import { applications } from '../src/content/applications.js';
 import { course } from '../src/content/course.js';
 import { technology } from '../src/content/technology.js';
 import { curriculum } from '../src/content/curriculum.js';
+import { courseHref, courses, progressKey, readProgress, resolveRoute } from '../src/courses.js';
 import { labs } from '../src/labs/registry.js';
 
 const units = curriculum.flatMap(group => group.units);
@@ -66,4 +67,29 @@ test('Each lab supports at least one lesson', () => {
   for (const id of Object.keys(labs)) {
     assert.ok(lessons.some(lesson => lesson.lab === id), id);
   }
+});
+
+test('Course links keep lesson navigation and legacy Radar bookmarks working', () => {
+  const radar = courses.find(course => course.id === 'radar');
+  const lesson = radar.lessons.find(lesson => lesson.id === 'pulse-echo');
+  assert.equal(resolveRoute('').page, 'catalog');
+  assert.equal(resolveRoute('#courses').page, 'catalog');
+  assert.equal(resolveRoute(courseHref(radar)).lesson.id, 'what-is-radar');
+  assert.deepEqual(resolveRoute(courseHref(radar, lesson)), resolveRoute('#pulse-echo'));
+  assert.deepEqual(resolveRoute('#course/radar/sources'), resolveRoute('#sources'));
+  assert.equal(resolveRoute('#lab/geometry').section, 'illustrations');
+});
+
+test('Existing Radar progress is restored and newer course progress takes precedence', () => {
+  const stored = new Map([[
+    'radar-fieldbook-progress',
+    JSON.stringify(['pulse-echo', 'pulse-echo', 'removed-lesson']),
+  ]]);
+  const storage = { getItem: key => stored.get(key) ?? null };
+
+  assert.deepEqual(readProgress(storage), { radar: ['pulse-echo'] });
+  stored.set(progressKey, JSON.stringify({ radar: ['what-is-radar'] }));
+  assert.deepEqual(readProgress(storage), { radar: ['what-is-radar'] });
+  stored.set(progressKey, '{}');
+  assert.deepEqual(readProgress(storage), {});
 });

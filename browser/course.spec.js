@@ -10,7 +10,14 @@ function openLab(page, id) {
 
 test('starts with beginner concepts, then static and interactive illustrations, then practice', async ({ page }) => {
   await page.goto('/');
+  await expect(page).toHaveTitle('Fieldbook');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Courses');
+  const sidebar = page.locator('#course-sidebar');
+  const radarEntry = sidebar.getByRole('link', { name: 'Radar', exact: true });
+  await expect(radarEntry.getByRole('progressbar')).toHaveAttribute('value', '0');
+  await radarEntry.click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(lessons[0].title);
+  await expect(sidebar.getByRole('link', { name: 'Radar', exact: true })).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'How radar works', exact: true })).toHaveAttribute('aria-expanded', 'true');
   await expect(page.locator('.main .section-anchor')).toHaveCount(3);
   expect(await page.locator('.main .section-anchor').evaluateAll(items => items.map(item => item.id)))
@@ -32,6 +39,12 @@ test('starts with beginner concepts, then static and interactive illustrations, 
   await expect(page.getByRole('button', { name: 'Completed', exact: true })).toHaveAttribute('aria-pressed', 'true');
   await page.getByRole('link', { name: 'Next lesson' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(lessons[1].title);
+  await page.goBack();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(lessons[0].title);
+  await expect(sidebar.getByRole('progressbar')).toHaveAttribute('value', '1');
+  await sidebar.getByRole('link', { name: 'Back to Courses' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Courses');
+  await expect(radarEntry.getByRole('progressbar')).toHaveAttribute('value', '1');
   await page.goBack();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(lessons[0].title);
 });
@@ -65,21 +78,24 @@ test('sidebar search finds an integrated lesson and Sources works on mobile', as
   await page.setViewportSize({ width: 360, height: 800 });
   await page.goto('/');
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
-  await page.getByRole('button', { name: 'Open curriculum' }).click();
+  await page.getByRole('button', { name: 'Open navigation' }).click();
+  await page.locator('#course-sidebar').getByRole('link', { name: 'Radar', exact: true }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(lessons[0].title);
+  await page.getByRole('button', { name: 'Open navigation' }).click();
   await page.getByRole('searchbox', { name: 'Search curriculum' }).fill('display geometry');
   const matchedUnit = page.locator('.side-unit').filter({ has: page.getByRole('button', { name: 'Tracking & displays', exact: true }) });
   await matchedUnit.getByRole('link', { name: 'Radar scopes & display geometry', exact: true }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Radar scopes & display geometry');
-  await expect(page.getByRole('button', { name: 'Open curriculum' })).toHaveAttribute('aria-expanded', 'false');
+  await expect(page.getByRole('button', { name: 'Open navigation' })).toHaveAttribute('aria-expanded', 'false');
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
-  await page.getByRole('button', { name: 'Open curriculum' }).click();
+  await page.getByRole('button', { name: 'Open navigation' }).click();
   await page.getByRole('link', { name: 'Sources', exact: true }).click();
   await page.getByText('Curriculum cross-check', { exact: true }).click();
   await expect(page.locator('.markdown:visible')).toContainText(/radar/i);
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
-  await page.getByRole('button', { name: 'Open curriculum' }).click();
+  await page.getByRole('button', { name: 'Open navigation' }).click();
   await page.keyboard.press('Escape');
-  await expect(page.getByRole('button', { name: 'Open curriculum' })).toBeFocused();
+  await expect(page.getByRole('button', { name: 'Open navigation' })).toBeFocused();
 });
 
 test('legacy lab links open an embedded illustration and keyboard rotation works', async ({ page }) => {
