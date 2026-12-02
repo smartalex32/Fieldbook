@@ -1,0 +1,54 @@
+.extra-lab { display: grid; gap: 13px; }
+.extra-plot, .extra-raster { border: 1px solid #34413e; border-radius: 8px; overflow: hidden; background: var(--plot); }
+.extra-plot text, .extra-raster text { fill: var(--muted); font-family: var(--mono); }
+.extra-plot text { font-size: 11px; }
+.extra-plot .axis-title { fill: var(--text); font-size: 11px; }
+.extra-plot .gridline { stroke: #263531; }
+.extra-plot .axisline { stroke: #73847a; fill: none; }
+.extra-control > span { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+.extra-control output, .extra-metrics dd { font-family: var(--mono); color: var(--accent); }
+.extra-control output { white-space: nowrap; }
+.extra-legend { display: flex; gap: 6px 16px; flex-wrap: wrap; }
+.extra-legend span { display: inline-flex; gap: 7px; align-items: center; color: var(--muted); font-size: 11px; }
+.extra-legend i { width: 9px; height: 4px; border-radius: 2px; }
+.extra-metrics { margin: 0; }
+.extra-metrics div { background: #101716; border: 1px solid var(--line); padding: 9px 10px; border-radius: 6px; }
+.extra-metrics dt { color: var(--quiet); font-size: 11px; }
+.extra-metrics dd { margin: 4px 0 0; font-size: 15px; }
+.lab-caption { font-size: 12px; line-height: 1.55; color: var(--muted); }
+.extra-raster { position: relative; width: 100%; max-width: 480px; margin: auto; }
+.extra-raster canvas { display: block; width: 100%; height: auto; }
+.extra-raster svg { position: absolute; width: 100%; height: 100%; inset: 0; pointer-events: none; }
+.extra-raster text { font-size: 4px; fill: #e1eee4; paint-order: stroke; stroke: #0d1818; stroke-width: 1.5px; stroke-linejoin: round; }
+.weather-display { width: min(100%, 380px); margin-inline: auto; }
+.weather-display text { font-size: 10px; }
+.extra-scale { width: min(100%, 480px); margin: 7px auto 0; font: 10px var(--mono); color: var(--muted); }
+.extra-scale > span { display: block; height: 6px; margin-bottom: 4px; border-radius: 3px; }
+.extra-scale div { display: flex; justify-content: space-between; }
+.extra-view-switch, .chain-actions { display: flex; gap: 6px; }
+.extra-view-switch button[aria-pressed="true"] { border-color: #607b45; color: var(--accent); }
+.extra-check { display: flex; align-items: center; gap: 6px; font-size: 12px; }
+.extra-check input { accent-color: var(--accent); }
+.chain { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.chain-step { display: grid; place-items: center; gap: 7px; border: 1px solid #34413e; border-radius: 7px; padding: 13px 1px; color: var(--muted); background: var(--plot); font-size: 11px; }
+.chain-step[aria-pressed="true"] { border-color: #617946; color: var(--accent); background: #293625; }
+.chain-description { border-radius: 7px; background: var(--plot); padding: 13px; }
+.chain-description h3 { font-size: 15px; }
+.chain-description p { margin-top: 6px; font-size: 13px; line-height: 1.6; color: var(--muted); }
+.chain-actions { justify-content: space-between; }
+.chain-actions button:disabled { opacity: .5; }
+@media (max-width: 550px) {
+  .extra-plot text, .extra-plot .axis-title { font-size: 17px; }
+  .extra-plot .axis-title { letter-spacing: -.35px; }
+}
+.rd-chart { display: grid; grid-template-columns: 14px 39px minmax(0, 480px); justify-content: center; column-gap: 6px; row-gap: 5px; }
+.rd-y-title, .rd-x-title, .rd-x-scale, .rd-y-scale { font: 10px var(--mono); color: var(--muted); }
+.rd-y-title { writing-mode: vertical-rl; rotate: 180deg; text-align: center; }
+.rd-y-scale { display: flex; flex-direction: column; justify-content: space-between; align-items: end; padding-block: 2px; }
+.rd-x-scale { grid-column: 3; display: flex; justify-content: space-between; }
+.rd-x-title { text-align: center; grid-column: 3; }
+.orbit-plot { cursor: grab; touch-action: none; outline-offset: -4px; }
+.orbit-plot:active { cursor: grabbing; }
+
+.square-plot { max-width: 410px; width: 100%; margin-inline: auto; }
+.square-plot text, .square-plot .axis-title { font-size: 9px; }
