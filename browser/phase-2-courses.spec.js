@@ -1,0 +1,66 @@
+import { expect, test } from '@playwright/test';
+import { courses } from '../src/courses.js';
+
+const phaseTwoIds = [
+  'applied-engineering-mathematics',
+  'probability-statistics-data-analysis',
+  'digital-signal-processing',
+  'modeling-simulation',
+  'systems-engineering',
+];
+
+for (const course of courses.filter(({ id }) => phaseTwoIds.includes(id))) {
+  for (const width of [320, 1280]) {
+    for (const theme of ['light', 'dark']) {
+      test(`${course.title} at ${width}px in ${theme}`, async ({ page }) => {
+        await page.setViewportSize({ width, height: 740 });
+        await page.emulateMedia({ colorScheme: theme, reducedMotion: 'reduce' });
+        const errors = [];
+        page.on('pageerror', error => errors.push(error.message));
+        const base = '/#course/' + course.id;
+        const main = page.getByRole('main');
+        const fits = () => expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+
+        await page.goto(base + '/overview');
+        await expect(main.getByRole('heading', { name: course.title, level: 1 })).toBeVisible();
+        await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+        await expect(main.getByRole('progressbar')).toHaveAttribute('max', String(course.lessons.length));
+        await main.getByRole('link', { name: 'Start course' }).click();
+        await expect(page).toHaveURL(base + '/' + course.lessons[0].id);
+        await fits();
+
+        for (const lesson of course.lessons) {
+          await page.goto(base + '/' + lesson.id);
+          await expect(main.getByRole('heading', { level: 1 })).toHaveText(lesson.title);
+          if (lesson.figureAfter || (course.Illustration && lesson.illustration !== false)) {
+            const figure = main.locator('.static-illustration').first();
+            await expect(figure).toBeVisible();
+          }
+          if (lesson.lab) {
+            const lab = main.getByRole('region', { name: course.labs[lesson.lab].title, exact: true });
+            const reset = lab.getByRole('button', { name: 'Reset lab parameters' });
+            await expect(reset).toBeVisible();
+            await expect(lab.getByText('Loading lab…')).toHaveCount(0);
+            await reset.press('Enter');
+          }
+          await expect(main.locator('.katex-error')).toHaveCount(0);
+          await fits();
+        }
+
+        await page.goto(base + '/reference');
+        await expect(main.getByRole('heading', { name: 'Glossary', exact: true })).toBeVisible();
+        await fits();
+        await main.getByRole('link', { name: 'Read course sources' }).click();
+        await expect(page).toHaveURL(base + '/sources');
+        await expect(main.getByRole('heading', { level: 1 })).toBeVisible();
+        await fits();
+
+        await page.goto(base + '/assessment/' + course.capstone.id);
+        await expect(main.getByRole('heading', { name: 'Evidence to include' })).toBeVisible();
+        await expect(main.getByRole('button', { name: 'Check answers' })).toBeDisabled();
+        await fits();
+        expect(errors).toEqual([]);
+      });
+    }
+  }
+}

@@ -86,7 +86,7 @@ This is the development tracker for the published catalog and proposed courses. 
 
 | ID | Course | Priority | Status | Prerequisites | Scope | Dependencies | Assigned agent | Review |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| systems-engineering | Systems Engineering | P1 | In development in isolated worktree | General engineering or software experience | Stakeholder needs, architecture, interfaces, trade studies, lifecycle and evidence | Phase 1, Modeling & Simulation as optional application | Codex systems worker | Pending |
+| systems-engineering | Systems Engineering | P1 | Integrated on the course-standard branch | General engineering or software experience | Stakeholder needs, architecture, interfaces, trade studies, lifecycle and evidence | Phase 1, Modeling & Simulation as optional application | Codex systems worker | Independent review in progress |
 | requirements-engineering | Requirements Engineering | P3 | Backlog | Systems lifecycle | Elicitation, modeling, quality, traceability and change | Systems engineering | Unassigned | Pending |
 | technical-project-management | Technical Project Management | P3 | Backlog | Team project experience | Scope, schedules, cost, execution and communication | Risk management, leadership | Unassigned | Pending |
 | engineering-economics | Engineering Economics | P3 | Backlog | Algebra and basic probability | Discounting, lifecycle cost, sensitivity and investment comparisons | Probability, risk management | Unassigned | Pending |
