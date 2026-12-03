@@ -1,0 +1,241 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { test } from 'node:test';
+import katex from 'katex';
+import React from 'react';
+import Markdown from 'react-markdown';
+import { renderToStaticMarkup } from 'react-dom/server';
+import remarkMath from 'remark-math';
+import { createCatalog } from '../src/catalog.js';
+import course from '../src/courses/orbital-mechanics-space-systems/course.js';
+import {
+  acceleration, conicState, cross, dot, dragAcceleration, EARTH_RADIUS, EARTH_SPIN, earthFixedPosition,
+  eccentricAnomaly, integrate, J2, j2Acceleration, keplerState, maximumDrawnAnomaly, MU, nodalRate,
+  norm, orbitPath, period, projectOrbit, RAD, SOLAR_PRESSURE, specificEnergy, sphericalAngles,
+  splitGroundTrack, stationElevation, subtract, trackSample, visibilityWindows, wrapSigned,
+} from '../src/courses/orbital-mechanics-space-systems/labs/orbit-model.js';
+
+function near(actual, expected, tolerance) {
+  assert.ok(Math.abs(actual - expected) <= tolerance, actual + ' differs from ' + expected + ' by more than ' + tolerance);
+}
+
+function nearVector(actual, expected, tolerance) {
+  near(norm(subtract(actual, expected)), 0, tolerance);
+}
+
+const catalog = createCatalog([course]);
+const indexed = catalog.coursesById.get(course.id);
+
+test('standalone orbit course resolves overview, lessons, references and scored evidence', () => {
+  const route = '#course/' + course.id;
+  assert.equal(catalog.resolveRoute(route).lesson.id, 'gravity-and-state');
+  for (const page of ['overview', 'reference', 'sources']) {
+    assert.equal(catalog.resolveRoute(route + '/' + page).page, page);
+  }
+  assert.equal(indexed.lessons.length, 20);
+  assert.equal(indexed.assessments.size, 28);
+  const units = indexed.curriculum.flatMap(group => group.units);
+  assert.equal(units.length, 7);
+  for (const unit of units) {
+    assert.ok(unit.assessment.questions.length >= 3);
+    const visited = new Set(unit.assessment.questions.map(question => question.lessonId));
+    assert.deepEqual(visited, new Set(unit.lessons.map(lesson => lesson.id)));
+  }
+  for (const lesson of indexed.lessons) {
+    assert.equal(catalog.resolveRoute(route + '/' + lesson.id).lesson.id, lesson.id);
+    assert.ok(lesson.examples.length > 0 && lesson.questions.length > 0 && lesson.knowledgeCheck.questions.length > 0);
+    assert.ok(lesson.sources.length > 0 && lesson.sources.every(source => source.url.startsWith('https://')));
+    if (lesson.lab) assert.ok(lesson.labPrompt && lesson.labModelNote);
+  }
+  for (const assessment of [...units.map(unit => unit.assessment), course.capstone]) {
+    assert.equal(catalog.resolveRoute(route + '/assessment/' + assessment.id).assessment.id, assessment.id);
+  }
+  assert.deepEqual(new Set(indexed.lessons.flatMap(lesson => lesson.lab ? [lesson.lab] : [])), new Set(Object.keys(course.labs)));
+  assert.equal(indexed.overview.minutes, indexed.lessons.reduce((sum, lesson) => sum + lesson.minutes, 0) + 7 * 8 + 48);
+});
+
+test('source map and outline agree with lesson IDs, dependencies and media', async () => {
+  const plan = await readFile(new URL('../docs/orbital-mechanics-space-systems-course-plan.md', import.meta.url), 'utf8');
+  const [coverage, outline] = plan.split('## Coverage map')[1].split('## Outline');
+  for (const [, id] of coverage.matchAll(/\x60([a-z0-9-]+)\x60/g)) assert.ok(indexed.lessonsById.has(id), id);
+  const rows = [...outline.matchAll(/^\| [^|]+ \| \x60([a-z0-9-]+)\x60 \| [^|]+ \| ([^|]+) \| ([^|]+) \|$/gm)];
+  assert.deepEqual(rows.map(row => row[1]), indexed.lessons.map(lesson => lesson.id));
+  for (const [, id, prerequisites, media] of rows) {
+    const expected = prerequisites.trim() === 'Entry' ? [] : [...prerequisites.matchAll(/\x60([a-z0-9-]+)\x60/g)].map(match => match[1]);
+    const lesson = indexed.lessonsById.get(id);
+    assert.deepEqual(lesson.prerequisites ?? [], expected, id);
+    assert.equal(Boolean(lesson.lab), media.startsWith('Lab'), id);
+    assert.equal(lesson.illustration, media.trim() === 'Figure', id);
+  }
+});
+
+test('lesson equations survive Markdown parsing and the reference equations typeset', () => {
+  for (const lesson of indexed.lessons) {
+    const passages = [
+      ...lesson.concepts.flatMap(concept => [concept.text, concept.details, concept.derivation]),
+      ...lesson.examples.map(example => example.text),
+      ...lesson.questions.map(question => question.answer),
+    ].filter(Boolean);
+    for (const text of passages) {
+      const expected = [...text.matchAll(/(\$\$?)([^$]+)\1/g)].length;
+      let parsed = 0;
+      renderToStaticMarkup(React.createElement(Markdown, {
+        remarkPlugins: [remarkMath],
+        components: {
+          code({ className, children }) {
+            if (className?.includes('language-math')) {
+              assert.doesNotThrow(() => katex.renderToString(children.trim(), { throwOnError: true }), lesson.id);
+              parsed++;
+            }
+            return null;
+          },
+        },
+        children: text,
+      }));
+      assert.equal(parsed, expected, lesson.id);
+    }
+  }
+  for (const item of [...course.reference.sheet, ...course.reference.equations]) {
+    for (const [, expression, inline] of item.text.matchAll(/\\\[([\s\S]+?)\\\]|\\\(([\s\S]+?)\\\)/g)) {
+      katex.renderToString(expression ?? inline, { throwOnError: true });
+    }
+  }
+});
+
+test('conics have correct apsides, specific energies and finite plotted branches', () => {
+  const periapsis = 7e6;
+  for (const e of [0, 0.125, 0.99, 1, 1.01, 1.6]) {
+    const el = { periapsis, eccentricity: e };
+    const state = conicState(el);
+    near(norm(state.position), periapsis, 1e-8);
+    near(specificEnergy(state), MU * (e - 1) / (2 * periapsis), 1e-7);
+    near(dot(state.position, state.velocity), 0, 1e-8);
+    assert.ok(orbitPath(el).flat().every(Number.isFinite));
+    if (e >= 1) {
+      near(norm(conicState(el, maximumDrawnAnomaly(e)).position), 4 * periapsis, 1e-6);
+    }
+  }
+  const apogee = conicState({ periapsis, eccentricity: 0.125 }, Math.PI);
+  near(norm(apogee.position), 9e6, 1e-8);
+  near(norm(apogee.velocity), 6225.176316, 1e-6);
+});
+
+test('the spatial view uses directed Cartesian rotation and handles circular angle equivalence', () => {
+  const polar = conicState({ periapsis: 7e6, eccentricity: 0.1, inclination: Math.PI / 2, raan: Math.PI / 2 });
+  nearVector(polar.position, [0, 7e6, 0], 1e-8);
+  nearVector(polar.velocity, [0, 0, Math.sqrt(MU * 1.1 / 7e6)], 1e-8);
+  const circular = { periapsis: 7e6, eccentricity: 0, inclination: 55 * RAD };
+  const split = conicState({ ...circular, argument: 35 * RAD }, 70 * RAD);
+  const combined = conicState(circular, 105 * RAD);
+  nearVector(split.position, combined.position, 1e-8);
+  nearVector(split.velocity, combined.velocity, 1e-8);
+  nearVector(projectOrbit([0, 0, 5], 0, 0), [0, 5], 1e-12);
+  nearVector(projectOrbit([0, 0, 5], 0, Math.PI / 2), [0, 0], 1e-12);
+});
+
+test('elliptic phase agrees with Kepler residual and circular quarter-period fixture', () => {
+  for (const mean of [-13, -0.001, 0, 1.8, 7]) {
+    const E = eccentricAnomaly(mean, 0.999);
+    near(E - 0.999 * Math.sin(E), wrapSigned(mean), 1e-13);
+  }
+  const el = { periapsis: 7e6, eccentricity: 0 };
+  near(period(7e6), 5828.51668, 0.00001);
+  const state = keplerState(el, period(7e6) / 4);
+  nearVector(state.position, [0, 7e6, 0], 1e-8);
+  nearVector(state.velocity, [-Math.sqrt(MU / 7e6), 0, 0], 1e-8);
+});
+
+test('Earth spin shifts one-orbit longitude west and leaves ideal GEO fixed', () => {
+  const radius = 7e6;
+  const start = [radius, 0, 0];
+  near(sphericalAngles(earthFixedPosition(start, period(radius))).longitude / RAD, -24.3525, 0.001);
+  const geoRadius = Math.cbrt(MU / EARTH_SPIN ** 2);
+  const geo = { periapsis: geoRadius, eccentricity: 0 };
+  near(geoRadius - EARTH_RADIUS, 35786035, 2);
+  const site = { longitude: 0, latitude: 0 };
+  near(trackSample(geo, site, 23000).longitude, 0, 1e-12);
+  near(trackSample(geo, site, 23000).elevation, Math.PI / 2, 1e-12);
+});
+
+test('station access matches an analytic circular pass and omits longitude seam chords', () => {
+  const station = { longitude: 0, latitude: 0 };
+  const el = { periapsis: 7e6, eccentricity: 0 };
+  const rate = Math.sqrt(MU / el.periapsis ** 3) - EARTH_SPIN;
+  near(stationElevation([el.periapsis, 0, 0], station), Math.PI / 2, 1e-12);
+  near(stationElevation([-el.periapsis, 0, 0], station), -Math.PI / 2, 1e-12);
+  const sampleAt = t => trackSample(el, station, t);
+  const samples = Array.from({ length: 481 }, (_, index) => sampleAt(index * 25));
+  const cases = [10, 30].map(mask => visibilityWindows(samples, t => sampleAt(t).elevation, mask * RAD));
+  const expectedEnd = (Math.acos(EARTH_RADIUS / el.periapsis * Math.cos(10 * RAD)) - 10 * RAD) / rate;
+  near(cases[0][0][0], 0, 0);
+  near(cases[0][0][1], expectedEnd, 2e-6);
+  assert.ok(cases[1][0][1] < cases[0][0][1]);
+  assert.deepEqual(visibilityWindows(samples.map(sample => ({ ...sample, elevation: -1 })), () => -1, 0), []);
+  const parts = splitGroundTrack(samples);
+  assert.ok(parts.length > 1);
+  assert.equal(parts.flat().length, samples.length);
+  for (const part of parts) {
+    for (let index = 1; index < part.length; index++) {
+      assert.ok(Math.abs(part[index].longitude - part[index - 1].longitude) <= Math.PI);
+    }
+  }
+});
+
+test('RK4 converges toward Kepler at one common epoch and preserves invariants under refinement', () => {
+  const el = { periapsis: 7e6, eccentricity: 0.2 };
+  const initial = conicState(el);
+  const duration = period(el.periapsis / (1 - el.eccentricity));
+  const reference = keplerState(el, duration);
+  const finalH = [];
+  const errors = [60, 30, 15].map(maxStep => {
+    const { samples, step } = integrate(initial, duration, maxStep);
+    const end = samples.at(-1);
+    assert.ok(step <= maxStep);
+    assert.equal(end.elapsed, duration);
+    finalH.push(norm(subtract(cross(end.position, end.velocity), cross(initial.position, initial.velocity))));
+    return norm(subtract(end.position, reference.position));
+  });
+  assert.ok(errors[0] / errors[1] > 15 && errors[1] / errors[2] > 15);
+  assert.ok(errors[2] < 0.06);
+  assert.ok(finalH[2] < finalH[1] && finalH[1] < finalH[0]);
+});
+
+test('force models respect scaling and motion direction and separate from the central baseline', () => {
+  const radius = EARTH_RADIUS + 500000;
+  const initial = conicState({ periapsis: radius, eccentricity: 0, inclination: 98 * RAD });
+  nearVector(j2Acceleration([radius, 0, 0]), [-1.5 * J2 * MU * EARTH_RADIUS ** 2 / radius ** 4, 0, 0], 1e-12);
+  near(nodalRate(7e6, 0, 98 * RAD) * 86400 / RAD, 1.0013, 0.001);
+  near(nodalRate(7e6, 0, 82 * RAD), -nodalRate(7e6, 0, 98 * RAD), 1e-20);
+  near(nodalRate(7e6, 0, Math.PI / 2), 0, 1e-20);
+
+  const drag = dragAcceleration(initial.position, initial.velocity, 0.02);
+  const relative = subtract(initial.velocity, cross([0, 0, EARTH_SPIN], initial.position));
+  assert.ok(dot(drag, relative) < 0);
+  nearVector(dragAcceleration(initial.position, initial.velocity, 0.02, 2), drag.map(value => 2 * value), 1e-15);
+  const central = acceleration(initial.position, initial.velocity);
+  nearVector(subtract(acceleration(initial.position, initial.velocity, { radiation: true, areaPerMass: 0.02 }), central),
+    [SOLAR_PRESSURE * 1.3 * 0.02, 0, 0], 1e-15);
+
+  const baseline = integrate(initial, 7200, 20).samples.at(-1);
+  assert.deepEqual(integrate(initial, 7200, 20, { areaPerMass: 0.02 }).samples.at(-1), baseline);
+  const dragged = integrate(initial, 7200, 20, { drag: true, areaPerMass: 0.02 }).samples.at(-1);
+  assert.ok(specificEnergy(dragged) < specificEnergy(baseline));
+  const oblate = integrate(initial, 7200, 20, { j2: true }).samples.at(-1);
+  assert.ok(norm(subtract(oblate.position, baseline.position)) > 1000);
+});
+
+test('coastal science capstone gives a single clipped window and positive averaged drift', () => {
+  const radius = EARTH_RADIUS + 600000;
+  const elements = { periapsis: radius, eccentricity: 0, inclination: 98 * RAD };
+  const site = { longitude: 0, latitude: 0 };
+  const span = 2 * period(radius);
+  const sampleAt = time => trackSample(elements, site, time);
+  const samples = Array.from({ length: 481 }, (_, index) => sampleAt(span * index / 480));
+  for (const [mask, end] of [[10, 252.104], [30, 122.159]]) {
+    const windows = visibilityWindows(samples, time => sampleAt(time).elevation, mask * RAD);
+    assert.equal(windows.length, 1);
+    assert.equal(windows[0][0], 0);
+    near(windows[0][1], end, 0.001);
+  }
+  near(nodalRate(radius, 0, 98 * RAD) * 86400 / RAD, 1.01235, 0.00001);
+});

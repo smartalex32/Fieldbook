@@ -1,0 +1,157 @@
+import React from 'react';
+import StaticFigure from '../../components/StaticFigure.jsx';
+
+const primary = 'var(--chart-primary, var(--accent))';
+const secondary = 'var(--chart-secondary, var(--green))';
+const muted = 'var(--muted)';
+const text = 'var(--text)';
+
+function Arrow({ from, to, stroke = primary }) {
+  const [x1, y1] = from;
+  const [x2, y2] = to;
+  const angle = Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI;
+  return <g stroke={stroke} strokeWidth="2.5" fill="none" strokeLinecap="round" strokeLinejoin="round">
+    <line x1={x1} y1={y1} x2={x2} y2={y2} />
+    <path d="M-9 -4 L0 0 L-9 4" transform={'translate(' + x2 + ' ' + y2 + ') rotate(' + angle + ')'} />
+  </g>;
+}
+
+function Gravity() {
+  return <StaticFigure title="Free fall in an inertial frame"
+    caption="The velocity is tangent to this circular path. Gravity bends it inward. The illustration uses separate visual scales for the vectors.">
+    <circle cx="230" cy="111" r="45" fill="var(--surface-muted)" stroke={secondary} strokeWidth="2" />
+    <circle cx="230" cy="111" r="72" fill="none" stroke={muted} strokeDasharray="4 5" />
+    <Arrow from={[300, 111]} to={[257, 111]} stroke={secondary} />
+    <Arrow from={[302, 111]} to={[302, 44]} />
+    <circle cx="302" cy="111" r="5" fill={text} />
+    <circle cx="230" cy="111" r="3" fill={secondary} />
+    <g fill={text} fontSize="17">
+      <text x="209" y="139">Earth</text>
+      <text x="315" y="52">Velocity</text>
+      <text x="319" y="117">Spacecraft</text>
+      <text x="276" y="144">Inward acceleration</text>
+    </g>
+  </StaticFigure>;
+}
+
+function Anomalies() {
+  return <StaticFigure title="True anomaly and eccentric anomaly"
+    caption="The spacecraft and the auxiliary point share an x coordinate. True anomaly is measured from the focus and eccentric anomaly from the centre of the auxiliary circle."
+    viewBox="0 0 560 250">
+    <circle cx="202" cy="126" r="106" fill="none" stroke={muted} strokeWidth="2" strokeDasharray="5 4" />
+    <ellipse cx="202" cy="126" rx="106" ry="69" fill="none" stroke={primary} strokeWidth="2.5" />
+    <path d="M96 126H308 M231 24V84" stroke={muted} strokeDasharray="4 4" fill="none" />
+    <line x1="202" y1="126" x2="231" y2="24" stroke={secondary} strokeWidth="2" />
+    <line x1="282.5" y1="126" x2="231" y2="60" stroke={primary} strokeWidth="2" />
+    <path d="M224 126 A22 22 0 0 0 208 105" fill="none" stroke={secondary} strokeWidth="2" />
+    <path d="M299 126 A16.5 16.5 0 0 0 272.4 113" fill="none" stroke={primary} strokeWidth="2" />
+    <circle cx="231" cy="24" r="4" fill={secondary} />
+    <circle cx="231" cy="60" r="4" fill={primary} />
+    <circle cx="282.5" cy="126" r="4" fill={primary} />
+    <g fill={text} fontSize="16">
+      <text x="251" y="28">Auxiliary point</text>
+      <text x="252" y="58">Spacecraft</text>
+      <text x="215" y="100">E</text>
+      <text x="288" y="108">ν</text>
+      <text x="276" y="151">Focus</text>
+      <text x="181" y="151">Centre</text>
+    </g>
+  </StaticFigure>;
+}
+
+function Frames() {
+  return <StaticFigure title="Inertial and Earth-fixed coordinates"
+    caption="Viewed along the north pole, fixed axes rotate east relative to inertial axes. Components of the same vector are obtained with the opposite signed rotation."
+    viewBox="0 0 560 230">
+    <circle cx="190" cy="128" r="64" fill="var(--surface-muted)" stroke={muted} strokeWidth="1.5" />
+    <Arrow from={[190, 128]} to={[315, 128]} />
+    <Arrow from={[190, 128]} to={[190, 22]} />
+    <Arrow from={[190, 128]} to={[295, 66]} stroke={secondary} />
+    <Arrow from={[190, 128]} to={[130, 26]} stroke={secondary} />
+    <path d="M250 128 A60 60 0 0 0 242 98" fill="none" stroke={muted} strokeWidth="2" />
+    <g fill={text} fontSize="17">
+      <text x="328" y="133">Inertial x</text>
+      <text x="202" y="32">Inertial y</text>
+      <text x="309" y="69">Fixed x</text>
+      <text x="66" y="28">Fixed y</text>
+      <text x="255" y="116">θ</text>
+      <text x="181" y="155">Earth</text>
+    </g>
+  </StaticFigure>;
+}
+
+function Transfer() {
+  return <StaticFigure title="Two tangential burns on a Hohmann transfer"
+    caption="The outward transfer begins at the near apsis and ends at the far apsis. Both burns add velocity in the direction of motion. Geometry is exaggerated."
+    viewBox="0 0 560 245">
+    <circle cx="275" cy="123" r="104" fill="none" stroke={secondary} strokeWidth="2" />
+    <circle cx="275" cy="123" r="57" fill="none" stroke={muted} strokeWidth="2" strokeDasharray="5 4" />
+    <path d="M218 123A80.5 77 0 0 1 379 123" fill="none" stroke={primary} strokeWidth="3" />
+    <circle cx="275" cy="123" r="7" fill={secondary} />
+    <circle cx="218" cy="123" r="5" fill={primary} />
+    <circle cx="379" cy="123" r="5" fill={primary} />
+    <Arrow from={[218, 123]} to={[218, 82]} />
+    <Arrow from={[379, 123]} to={[379, 164]} />
+    <g fill={text} fontSize="17">
+      <text x="116" y="112">Departure</text>
+      <text x="389" y="130">Arrival</text>
+      <text x="249" y="145">Earth</text>
+      <text x="245" y="34">Transfer coast</text>
+    </g>
+  </StaticFigure>;
+}
+
+function Spacecraft() {
+  return <StaticFigure title="Observation, storage and delivery"
+    caption="The payload generates data. Onboard avionics buffer it until the link can carry it to a ground station. Shared bus services keep each step within limits.">
+    <g stroke={muted} fill="var(--surface-muted)" strokeWidth="1.5">
+      <rect x="22" y="32" width="105" height="45" rx="5" />
+      <rect x="160" y="32" width="110" height="45" rx="5" />
+      <rect x="303" y="32" width="103" height="45" rx="5" />
+      <rect x="438" y="32" width="103" height="45" rx="5" />
+      <rect x="22" y="112" width="384" height="44" rx="5" />
+    </g>
+    <Arrow from={[128, 55]} to={[158, 55]} />
+    <Arrow from={[271, 55]} to={[301, 55]} />
+    <Arrow from={[407, 55]} to={[436, 55]} />
+    <Arrow from={[73, 112]} to={[73, 79]} stroke={secondary} />
+    <Arrow from={[213, 112]} to={[213, 79]} stroke={secondary} />
+    <Arrow from={[354, 112]} to={[354, 79]} stroke={secondary} />
+    <g fill={text} fontSize="17" textAnchor="middle">
+      <text x="74" y="61">Payload</text>
+      <text x="215" y="61">Avionics</text>
+      <text x="354" y="61">Radio</text>
+      <text x="489" y="61">Ground</text>
+      <text x="214" y="139">Power, pointing and thermal services</text>
+    </g>
+  </StaticFigure>;
+}
+
+function Determination() {
+  return <StaticFigure title="Observed range and predicted range"
+    caption="At one measurement epoch, the predicted range comes from a propagated trial orbit, a timed station position and a measurement model. The residual is observed minus predicted.">
+    <path d="M45 155 Q180 109 313 158" fill="none" stroke={muted} strokeWidth="2" />
+    <Arrow from={[112, 139]} to={[343, 62]} />
+    <Arrow from={[112, 139]} to={[368, 99]} stroke={secondary} />
+    <rect x="105" y="131" width="14" height="11" fill={text} />
+    <g fill={text} fontSize="17">
+      <text x="50" y="168">Station</text>
+      <text x="353" y="62">Observation direction</text>
+      <text x="379" y="102">Trial direction</text>
+    </g>
+  </StaticFigure>;
+}
+
+const figures = {
+  'gravity-and-state': Gravity,
+  'orbital-time-of-flight': Anomalies,
+  'reference-frames': Frames,
+  'impulsive-manoeuvres': Transfer,
+  'spacecraft-subsystems': Spacecraft,
+  'orbit-determination': Determination,
+};
+
+export default function Illustration({ lesson }) {
+  const Figure = figures[lesson.id];
+  return Figure ? <Figure /> : null;
+}
