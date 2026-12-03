@@ -169,14 +169,14 @@ export default function App({ catalog }) {
         <div className="workspace-bar" inert={drawerOpen}>
           <button
             type="button"
-            className="menu-toggle button"
+            className="menu-toggle"
             ref={menuButton}
             aria-label="Open navigation"
             aria-controls="course-sidebar"
             aria-expanded={drawerOpen}
             onClick={() => setMenu(true)}
           >
-            <Menu size={19} aria-hidden="true" /> Browse
+            <Menu size={22} aria-hidden="true" />
           </button>
           <div className="workspace-controls">
             <button
@@ -187,7 +187,9 @@ export default function App({ catalog }) {
               aria-checked={theme === 'dark'}
               onClick={toggleTheme}
             >
-              <span className="theme-thumb" aria-hidden="true">{theme === 'dark' ? <Moon size={14} /> : <Sun size={14} />}</span>
+              <span className="theme-track" aria-hidden="true">
+                <span className="theme-thumb">{theme === 'dark' ? <Moon size={14} /> : <Sun size={14} />}</span>
+              </span>
             </button>
             <button type="button" className="account-button button" aria-label="Account" aria-disabled="true"><UserRound size={19} /></button>
           </div>

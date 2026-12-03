@@ -16,17 +16,26 @@
 .theme-toggle {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+}
+
+.theme-track {
+  display: flex;
+  align-items: center;
   width: 52px;
   height: 32px;
   padding: 3px;
   border: 1px solid var(--line-strong);
   border-radius: 999px;
   background: var(--surface-muted);
-  color: var(--muted);
-  cursor: pointer;
 }
 
-.theme-toggle[aria-checked="true"] {
+.theme-toggle[aria-checked="true"] .theme-track {
   background: var(--accent-soft);
   border-color: var(--accent-border);
   color: var(--accent);
@@ -94,7 +103,6 @@
 }
 
 .menu-toggle,
-button.menu-toggle,
 .drawer-close,
 .sidebar-backdrop {
   display: none;
