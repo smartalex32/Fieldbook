@@ -1,0 +1,148 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { test } from 'node:test';
+import katex from 'katex';
+import { createCatalog } from '../src/catalog.js';
+import definition from '../src/courses/requirements-engineering/course.js';
+import {
+  analyzeTrace, prioritizeRelease, priorityItems, reviewDraft, rewriteCases, traceEdges, traceNodes,
+} from '../src/courses/requirements-engineering/labs/models.js';
+
+const catalog = createCatalog([definition]);
+const course = catalog.coursesById.get(definition.id);
+
+test('the course outline, exact source IDs and practice match the standalone manifest', () => {
+  const plan = readFileSync(new URL('../docs/requirements-engineering-course-plan.md', import.meta.url), 'utf8');
+  const outline = plan.split('## Outline')[1].split('## Sources and coverage')[0];
+  const outlineRows = [...outline.matchAll(/^\| [^|]+ \| `([a-z0-9-]+)` \| [^|]+ \| ([^|]+) \|/gm)];
+  assert.deepEqual(outlineRows.map(([, id]) => id), course.lessons.map(lesson => lesson.id));
+  const sourceInventory = new Set([...plan.matchAll(/^\| (REQ-\d\d) \|/gm)].map(([, id]) => id));
+
+  assert.equal(course.curriculum.length, 3);
+  assert.equal(course.curriculum.flatMap(group => group.units).length, 6);
+  assert.equal(course.lessons.length, 16);
+  assert.equal(course.assessments.size, 23);
+  assert.equal(course.lessons.reduce((sum, { minutes }) => sum + minutes, 0), 315);
+  assert.equal(course.overview.minutes, 315 + 6 * 15 + 100);
+  assert.equal(course.lessons.filter(lesson => lesson.illustration).length, 2);
+  assert.deepEqual(new Set(Object.keys(course.labs)), new Set(course.lessons.map(lesson => lesson.lab).filter(Boolean)));
+  assert.ok(course.capstone.task && course.capstone.criteria.length >= 5);
+  for (const [index, lesson] of course.lessons.entries()) {
+    const [, id, sourceIds] = outlineRows[index];
+    const usedSourceIds = new Set(lesson.sources.map(({ label }) => label.split(' · ')[0]));
+    assert.deepEqual(usedSourceIds, new Set(sourceIds.trim().split(', ')), id);
+    assert.ok([...usedSourceIds].every(sourceId => sourceInventory.has(sourceId)), id);
+    assert.ok(lesson.sources.every(({ url }) => url.startsWith('https://')), id);
+    assert.ok(lesson.outcome && lesson.concepts.length >= 3 && lesson.examples.length && lesson.questions.length, id);
+    assert.ok(!lesson.lab || (lesson.labPrompt && lesson.labModelNote), id);
+    assert.ok(lesson.knowledgeCheck, id);
+  }
+});
+
+test('learner pages and the downstream UX preparation route resolve in a standalone catalog', () => {
+  const base = '#course/' + course.id;
+  for (const page of ['overview', 'reference', 'sources']) {
+    assert.equal(catalog.resolveRoute(base + '/' + page).page, page);
+  }
+  assert.equal(catalog.resolveRoute(base).lesson.id, 'req-needs-vs-requirements');
+  const stakeholderLesson = 'req-stakeholder-analysis-elicitation';
+  assert.equal(catalog.resolveRoute(base + '/' + stakeholderLesson).lesson.id, stakeholderLesson);
+  for (const { id } of course.lessons) {
+    assert.equal(catalog.resolveRoute(base + '/' + id).lesson.id, id);
+  }
+  for (const { id, scope, questions } of course.assessments.values()) {
+    if (scope !== 'Knowledge check') {
+      assert.equal(catalog.resolveRoute(base + '/assessment/' + id).assessment.id, id);
+    }
+    for (const question of questions) {
+      assert.ok(question.choices[question.correct] && question.explanation);
+      assert.ok(course.lessons.some(lesson => lesson.id === question.lessonId));
+    }
+  }
+});
+
+test('reference equations compile with the Fieldbook math delimiters', () => {
+  for (const { title, text } of course.reference.equations) {
+    const equations = [...text.matchAll(/\\\((.+?)\\\)/g)];
+    assert.ok(equations.length, title);
+    for (const [, equation] of equations) {
+      assert.doesNotThrow(() => katex.renderToString(equation, { throwOnError: true }), title);
+    }
+  }
+});
+
+test('rewriting exercises contrast blank drafts, selected defects and reference rewrites', () => {
+  assert.equal(reviewDraft('   ', 'timing').length, 1);
+  for (const [caseId, { draft, reference }] of Object.entries(rewriteCases)) {
+    assert.equal(reviewDraft(draft, caseId).length, 4);
+    assert.deepEqual(reviewDraft(reference, caseId), []);
+  }
+  assert.deepEqual(reviewDraft('The workspace shall display the result in 100 ms and cache it.', 'timing'),
+    ['Check whether the conjunction joins obligations that need separate checks.']);
+});
+
+test('the trace shows direct and indirect relationships without conflating intended use and verification', () => {
+  assert.equal(Object.keys(traceNodes).length, 15);
+  assert.equal(new Set(traceEdges.map(({ from, to }) => from + '/' + to)).size, traceEdges.length);
+  assert.ok(traceEdges.every(({ from, to }) => traceNodes[from] && traceNodes[to]));
+
+  const system = analyzeTrace('SYS-01');
+  assert.deepEqual(system.upstream.map(node => node.id), ['OS-NEED-01']);
+  assert.deepEqual(system.downstream.map(node => node.id),
+    ['SW-01', 'SW-02', 'IF-01', 'T-03', 'D-01', 'T-01', 'D-02', 'T-02', 'T-04']);
+  assert.deepEqual(system.orphans, []);
+  assert.deepEqual(system.missingChecks, []);
+
+  const check = analyzeTrace('T-01');
+  assert.deepEqual(check.upstream, [
+    { id: 'SW-01', via: 'T-01', kind: 'checked by' },
+    { id: 'SYS-01', via: 'SW-01', kind: 'derives' },
+    { id: 'OS-NEED-01', via: 'SYS-01', kind: 'motivates' },
+  ]);
+  assert.deepEqual(check.downstream, []);
+  assert.ok(analyzeTrace('OS-NEED-01').downstream
+    .some(({ id, kind }) => id === 'V-01' && kind === 'evaluated by'));
+});
+
+test('removing the source reveals transitive orphans and removing a test reveals a separate gap', () => {
+  const orphan = analyzeTrace('SYS-01', { sourceLinked: false });
+  assert.deepEqual(orphan.upstream, []);
+  assert.deepEqual(orphan.orphans, ['SYS-01', 'SW-01', 'SW-02', 'IF-01']);
+  assert.deepEqual(orphan.missingChecks, []);
+  const missing = analyzeTrace('SW-01', { checkLinked: false });
+  assert.deepEqual(missing.orphans, []);
+  assert.deepEqual(missing.missingChecks, ['SW-01']);
+  assert.deepEqual(missing.downstream.map(({ id }) => id), ['D-01']);
+});
+
+test('planning reserves binding scope and ranks feasible optional bundles', () => {
+  for (const capacity of [0, 4]) {
+    const plan = prioritizeRelease(capacity, 24);
+    assert.equal(plan.feasible, false);
+    assert.equal(plan.mandatoryDays, 5);
+    assert.deepEqual(plan.selected, []);
+  }
+  assert.deepEqual(prioritizeRelease(5, 24).selected, ['timestamp', 'freshness']);
+  assert.deepEqual(prioritizeRelease(8, 8), {
+    mandatoryDays: 5, feasible: true, selected: ['timestamp', 'freshness', 'diagnostics'],
+    deferred: ['history', 'export'], remainingDays: 0,
+  });
+  assert.deepEqual(prioritizeRelease(11, 8).selected, ['timestamp', 'freshness', 'diagnostics', 'history']);
+  assert.deepEqual(prioritizeRelease(11, 20).selected, ['timestamp', 'freshness', 'history', 'export']);
+  assert.deepEqual(prioritizeRelease(14, 8).deferred, []);
+});
+
+test('all interactive planning inputs keep dependencies ordered and effort within the timebox', () => {
+  for (let capacity = 5; capacity <= 14; capacity++) {
+    for (let exportPoints = 1; exportPoints <= 24; exportPoints++) {
+      const { selected, remainingDays } = prioritizeRelease(capacity, exportPoints);
+      const entries = selected.map(id => priorityItems.find(item => item.id === id));
+      const used = entries.reduce((total, item) => total + item.days, 0);
+      assert.equal(used + remainingDays, capacity);
+      assert.ok(remainingDays >= 0);
+      for (const [index, item] of entries.entries()) {
+        assert.ok(item.prerequisites.every(id => selected.slice(0, index).includes(id)));
+      }
+    }
+  }
+});
