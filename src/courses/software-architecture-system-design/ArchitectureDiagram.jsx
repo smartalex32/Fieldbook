@@ -1,9 +1,13 @@
 import React from 'react';
 import StaticFigure from '../../components/StaticFigure.jsx';
 
-export default function ArchitectureDiagram({ title, caption, height = 236, nodes, edges }) {
+export default function ArchitectureDiagram({ title, caption, height = 236, nodes, edges, boundaries = [] }) {
   return (
     <StaticFigure title={title} caption={caption} viewBox={'0 0 340 ' + height}>
+      {boundaries.map(({ x, y, width, height }) => (
+        <rect key={x} x={x} y={y} width={width} height={height} rx="8"
+          fill="none" stroke="var(--muted)" strokeWidth="1.5" strokeDasharray="4 3" />
+      ))}
       {edges.map(({ path, arrow, label, x, y, secondary, deferred }) => {
         const tone = secondary ? 'var(--green)' : 'var(--muted)';
         return (

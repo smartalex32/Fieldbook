@@ -61,16 +61,20 @@ const diagrams = {
   'incremental-modernisation': {
     title: 'Compare reads under one write authority',
     caption: 'The legacy store accepts the importer’s writes during the pilot. A new reader uses copied data. Compare its answer against the current read and check freshness before enabling it for a canary audience.',
+    height: 304,
     nodes: [
       { x: 170, y: 33, title: 'Legacy importer' },
       { x: 170, y: 111, width: 172, title: 'Legacy authority' },
       { x: 85, y: 198, title: 'Current reader' },
       { x: 255, y: 198, title: 'New reader', detail: 'Copied data', secondary: true },
+      { x: 170, y: 275, width: 178, title: 'Shadow comparison', detail: 'Responses and freshness' },
     ],
     edges: [
       { path: 'M170 54V90', arrow: 'M165 83L170 90L175 83', label: 'Writes', x: 202, y: 76 },
-      { path: 'M135 132V153H85V177', arrow: 'M80 170L85 177L90 170' },
-      { path: 'M205 132V153H255V177', arrow: 'M250 170L255 177L260 170', secondary: true, deferred: true },
+      { path: 'M135 132V153H85V177', arrow: 'M80 170L85 177L90 170', label: 'Reads', x: 57, y: 168 },
+      { path: 'M205 132V153H255V177', arrow: 'M250 170L255 177L260 170', label: 'Copies', x: 286, y: 168, secondary: true, deferred: true },
+      { path: 'M85 219V237H140V254', arrow: 'M135 247L140 254L145 247' },
+      { path: 'M255 219V237H200V254', arrow: 'M195 247L200 254L205 247', secondary: true },
     ],
   },
 };

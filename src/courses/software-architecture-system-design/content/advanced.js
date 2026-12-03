@@ -153,7 +153,7 @@ export const advanced = [
       },
       {
         title: 'Separate traffic rollback from state rollback',
-        text: 'Keep legacy as the only writer while the new reader is compared. When the new service takes write authority, stop or fence old writers first, meaning prevent them from accepting further writes, and reconcile records through the cutover point. Record compatible fallback options and practise them. If new writes exist only in the new store, routing back to the old store can lose accepted updates. Restore the old authority only after verified reconciliation, with writers paused or explicitly fenced during the transition. A forward fix can be safer when rollback cannot preserve acknowledged facts.',
+        text: 'Keep legacy as the only writer while the new reader is compared. When the new service takes write authority, stop or fence old writers first, meaning prevent them from accepting further writes, and reconcile records through the cutover point. Record compatible fallback options and practise them. Reconcile acknowledged records, unexpired request outcomes, pending delivery intents and evidence of completed deliveries before restoring the old writer. Retry a request whose reply was lost and check that the original receipt is returned. Check that its intent is delivered once or remains safely pending. Pause or fence writers throughout reconciliation. A forward fix can preserve accepted facts when the old system cannot represent them.',
       },
     ],
     examples: [{

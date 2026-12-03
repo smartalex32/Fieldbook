@@ -82,7 +82,7 @@ export const foundations = [
       },
       {
         title: 'Make ambiguity and repetition explicit',
-        text: 'A timeout is a caller giving up waiting after a stated duration. The callee may still have applied the request. Idempotency means repeating the same operation has the same intended effect as doing it once. Bookings can define an idempotency key per reader and operation, store it with the durable outcome, and make a repeat return the original outcome. Compare the repeated payload with the original and reject a changed payload under the same key. Specify a retention period that covers the retry window, and provide a way to check status if the result stays unknown.',
+        text: 'A timeout is a caller giving up waiting after a stated duration. The callee may still have applied the request. Idempotency means repeating the same operation has the same intended effect as doing it once. Bookings can define an idempotency key per reader and operation, store it with the durable outcome, and make a repeat return the original outcome. Enforce one claim for each scoped key. If identical requests run concurrently, one owns the claim and commits the outcome. The other waits or retries the lookup, checks that its payload matches, and returns the committed result. Reject changed payloads under the same key. Set a retention period that covers the retry window and provide a status lookup for unresolved attempts.',
       },
       {
         title: 'Test a shared meaning across changes',
@@ -96,6 +96,7 @@ export const foundations = [
     questions: [
       { prompt: 'The callee records the idempotency key after saving a reservation in a separate write. What failure invalidates the promise?', answer: 'A process crash can fall between the writes. On retry the reservation exists but the outcome for the key does not. Store the key and outcome with the reservation as one all-or-nothing operation and exercise the crash gap in a test.' },
       { prompt: 'A client generates a fresh key each time it reaches its 0.40 s timeout. What should change?', answer: 'Retain the original key and payload across attempts and stop within the agreed retry window. On continued ambiguity, show an unknown outcome and check status. A fresh key creates another operation and loses the link to the first outcome.' },
+      { prompt: 'Two requests with key K17 and the same payload arrive together. What would demonstrate that the claim handles concurrent retries?', answer: 'Release both requests at the same time against a free slot. Verify one reservation and one intent to send a reminder. Check that both callers receive the same receipt, whether the second waits or retrieves the committed outcome on retry.' },
     ],
     sources: [sources.http, sources.transactions],
   },

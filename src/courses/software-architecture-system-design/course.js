@@ -14,6 +14,7 @@ function unit(id, title, lessons, assessment) {
     assessment,
     lessons: lessons.map(lesson => ({
       ...lesson,
+      illustration: Boolean(lesson.figureAfter),
       knowledgeCheck: {
         id: lesson.id + '-check',
         title: 'Check your understanding',

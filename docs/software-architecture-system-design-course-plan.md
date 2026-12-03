@@ -119,6 +119,7 @@ Full design-pattern catalogues, formal graph algebra and layout, automated archi
 ## Review record
 
 - Author reference and arithmetic check — Codex implementation, 3 December 2026. Synthetic examples are scoped to their stated assumptions. Focused Node tests reproduce model benchmarks and edge cases.
-- Independent technical and instructional review — pending. Verify source claims, calculations, glossary sequencing, exercise keys, scenario alignment and model boundaries.
-- Browser integration, keyboard and visual review — pending integration lead verification at narrow and desktop widths in both themes.
+- Independent technical review — Codex, 3 December 2026, on `2e35a55`. Checked all lessons, exercises, scored items, models, diagrams and the coverage map. Exhaustive checks over the lab controls reproduced the capacity, comparison, message projection and failure results. The capstone now specifies a 600-request fixture and a separate timed recovery experiment with passing and failing benchmarks. The contract now defines concurrent same-key behaviour, and the fallback drill reconciles retry and delivery state. Scored answer positions were varied, the holiday closure assessment now tests the rule, and the process and migration diagrams show the fault path and shadow comparison.
+- Independent instructional review — in progress.
+- Browser integration, keyboard and visual review — Chromium and WebKit checked at 320 and 1280 px in light and dark. The catalog exposes a Software Engineering domain and links to Systems Engineering preparation. Integration fixed empty illustration sections on lessons without diagrams.
 - Human subject-matter expert approval — pending.
