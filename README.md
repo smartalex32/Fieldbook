@@ -36,8 +36,9 @@ The Chromium install is needed once per Playwright version. The production build
 
 ## Radar
 
-Radar draws from both *Radar Engineering, Second Illustrated Edition* coursebooks, their answer keys, and Radartutorial. It starts with no radar prerequisites and progresses through Foundations, Advanced Techniques, and Applications. Examples cover civilian sensing, military history, and public-service uses.
+Radar draws from both *Radar Engineering, Second Illustrated Edition* coursebooks, their answer keys, and Radartutorial. It starts with no radar prerequisites and progresses through Foundations, Advanced Techniques, and Applications. It is written for STEM professionals who want to understand radar measurements, design tradeoffs, and discussions with radar specialists.
 
 - [Source inventory](docs/source-audit.md) maps the material to the coursebooks and Radartutorial.
 - [Curriculum cross-check](docs/curriculum-crosscheck.md) compares the scope with public radar references and records specialized topics for possible follow-up.
+- [Specialist lesson coverage and references](docs/radar-extension-references.md) maps the elective and backlog topics to the new lessons and records the primary references.
 - Lab inputs and plotted results use synthetic scenes and stated model assumptions. The original PDFs remain the source for their complete assessments and worked solutions.

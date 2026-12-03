@@ -100,7 +100,9 @@ export default function Lesson({ course, lesson, initialSection, completed, togg
           {lesson.concepts.map(concept => (
             <article key={concept.title}>
               <h3><LessonText>{concept.title}</LessonText></h3>
-              <p><LessonText>{concept.text}</LessonText></p>
+              {concept.text.split('\n\n').map((paragraph, index) => (
+                <p key={index}><LessonText>{paragraph}</LessonText></p>
+              ))}
             </article>
           ))}
         </div>

@@ -235,7 +235,7 @@ function Scopes() {
     return [range, amplitude];
   });
   return <div className="extra-lab">
-    <div className="extra-view-switch">
+    <div className="extra-view-switch" role="group" aria-label="Radar display view">
       {['PPI', 'RHI', 'A-scope', 'B-scope'].map(scope => <button className="button" type="button" key={scope} aria-pressed={scope === view}
         onClick={() => setView(scope)}>{scope}</button>)}
     </div>

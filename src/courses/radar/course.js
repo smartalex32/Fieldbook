@@ -6,7 +6,7 @@ import { labs } from './labs/registry.js';
 export default {
   id: 'radar',
   title: 'Radar',
-  summary: 'Learn how radar works, from the first echo through signal processing and real-world applications.',
+  summary: 'Learn radar engineering from the first echo to signal processing, system validation, and specialist applications.',
   curriculum,
   glossary: radarGlossary,
   labs,
