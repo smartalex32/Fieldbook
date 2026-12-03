@@ -1,6 +1,7 @@
 import { createCatalog } from './catalog.js';
 import aiMl from './courses/ai-ml/course.js';
 import appliedEngineeringMathematics from './courses/applied-engineering-mathematics/course.js';
+import computerNetworking from './courses/computer-networking/course.js';
 import containerization from './courses/containerization/course.js';
 import coordinateSystemsTransformations from './courses/coordinate-systems-transformations/course.js';
 import devsecopsCiCd from './courses/devsecops-ci-cd/course.js';
@@ -46,6 +47,8 @@ const preparation = {
     { label: 'Review image identity and artifact trust', courseId: 'containerization', lessonId: 'artifact-trust' },
     { label: 'Review deployment and rollback behaviour', courseId: 'containerization', lessonId: 'deployments-and-rollouts' },
     { label: 'Review application configuration and secrets', courseId: 'containerization', lessonId: 'config-and-secrets' },
+    { label: 'Review HTTP and encrypted service connections', courseId: 'computer-networking', lessonId: 'http-and-tls' },
+    { label: 'Follow evidence across a failed network path', courseId: 'computer-networking', lessonId: 'diagnosing-a-path' },
     { label: 'Review how modules depend on each other', courseId: 'software-architecture-system-design', lessonId: 'modules-and-dependencies' },
   ],
   'digital-engineering-mbse': [
@@ -123,7 +126,7 @@ const preparation = {
 };
 
 export const definitions = [
-  aiMl, appliedEngineeringMathematics, containerization, coordinateSystemsTransformations, devsecopsCiCd,
+  aiMl, appliedEngineeringMathematics, computerNetworking, containerization, coordinateSystemsTransformations, devsecopsCiCd,
   digitalEngineeringMbse, digitalSignalProcessing, electroOpticalInfrared, modelingSimulation, numericalMethods,
   probabilityStatistics, radar, rfElectromagnetic, securityPlus, sensorFusion,
   softwareArchitecture, systemsEngineering, verificationValidationAccreditation,

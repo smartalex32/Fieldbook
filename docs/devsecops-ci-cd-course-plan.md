@@ -12,7 +12,7 @@ The integration lead owns registration and optional preparation links. Suggested
 | --- | --- |
 | Security+ (`security-plus`) | Identity and access management (`objective-4-5`) and defensive vulnerability management (`objective-4-3`). |
 | Containerization (`containerization`) | Deployment and recovery (`deployments-and-rollouts`), image identity (`registry-and-platforms`) and runtime settings (`config-and-secrets`). |
-| Computer Networking (`computer-networking`) | Service reachability, name resolution and encrypted trust. Select the published lesson ID at integration. |
+| Computer Networking (`computer-networking`) | Service reachability and encrypted trust (`http-and-tls`, `diagnosing-a-path`). |
 | Software Architecture & System Design (`software-architecture-system-design`) | Service contracts (`software-contracts`), persistent state (`state-and-invariants`) and deployment boundaries (`deployment-boundaries`). |
 
 ## Sources
