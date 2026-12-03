@@ -205,19 +205,19 @@ function Thread() {
 
 const diagrams = {
   'system-context': [Context, 238, 'Station context', 'Telemetry leaves ST-01 for the operations service, which acknowledges durable storage and provides reports to the operator. The stream and weather supply physical observations.'],
-  'requirements-and-traceability': [Trace, 294, 'Reporting trace chain', 'N-01 leads to R-17. The design claims satisfaction and sets P-03. VC-17 checks R-17 and RUN-17A records an earlier result. Arrows follow the review path.'],
+  'requirements-and-traceability': [Trace, 294, 'Reporting trace chain', 'N-01 leads to R-17. The design claims satisfaction and sets P-03. VC-17 checks R-17 and RUN-17A records an earlier result. Arrows follow the review path. Formal SysML v1 satisfy and verify dependencies point to the requirement.'],
   'structure-and-interfaces': [Structure, 299, 'Station structure', 'Both sensors feed the controller, which stores records and uses the modem to communicate with the operations service. The dashed station boundary leaves the service outside.'],
   'functions-and-activities': [Activity, 322, 'Process a water-level sample', 'Acquire and qualify the observation. End the current routine if no crossing qualifies. Otherwise retain, send and check the receipt. On timeout, wait and retry. After a match, clear the record.'],
   'state-machines': [State, 274, 'Delivery states and transitions', 'Sending moves Idle to Awaiting receipt. A matching receipt returns to Idle. Link loss preserves the record in Offline. Restore resends the same ID and returns to Awaiting receipt.'],
   'sequence-and-viewpoints': [Sequence, 286, 'Nominal sequence for M-1', 'The controller sends via the modem. The service persists M-1 before sending a receipt back. The controller clears M-1 only after confirmation.'],
-  'constraints-and-budgets': [Bindings, 261, 'Nominal budget bindings', 'Both TIME-17 and POWER-01 use the same P-03 period. Each output is compared with its applicable limit. Values shown are from baseline A.'],
+  'constraints-and-budgets': [Bindings, 261, 'Nominal budget bindings', 'Arrows show where TIME-17 and POWER-01 use the P-03 period. A formal binding asserts equality. Each output is compared with its applicable limit. Values shown are from baseline A.'],
   'digital-thread-and-twins': [Thread, 307, 'Connect design, build and operation', 'Lifecycle references identify approved needs, design values, builds and results. An operational representation can also receive time-stamped updates from the identified station.'],
 };
 
 export default function Illustration({ lesson }) {
   const [Diagram, height, title, caption] = diagrams[lesson.id];
   return (
-    <StaticFigure title={title} caption={caption} viewBox={`0 0 400 ${height}`}>
+    <StaticFigure title={title} caption={'Teaching sketch. ' + caption} viewBox={`0 0 400 ${height}`}>
       <Diagram />
     </StaticFigure>
   );

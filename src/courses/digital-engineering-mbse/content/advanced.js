@@ -47,7 +47,7 @@ export const lifecycleInformation = [
     concepts: [
       {
         title: 'Choose the exchange that serves the consumer',
-        text: 'A rendered report serves human review. A versioned table of selected parameters feeds a calculation or software configuration. A richer model package can transfer elements, relationships and library dependencies. A linked service can query model data on demand. For an engineering release, pin the source revision and mapping even if live browsing normally uses the branch head. Use approved, repeatable steps to create or consume deployment configuration.',
+        text: 'A rendered report serves human review. A versioned table of selected parameters feeds a calculation or software configuration. SysML v2 references the KerML interchange format. A .kpar project package can carry model files, project metadata and dependency references. A linked service can query model data on demand. For an engineering release, pin the source revision and mapping even if live browsing normally uses the branch head. Use approved, repeatable steps to create or consume deployment configuration.',
       },
       {
         title: 'Keep version and element identity distinct',
@@ -72,7 +72,8 @@ export const lifecycleInformation = [
     ],
     takeaways: 'A standard service provides access. Demonstrate that the meaning your workflow needs survives exchange.',
     sources: [
-      { label: 'OMG Systems Modeling API and Services v1.0 · §§7–8, service model and platform bindings', url: 'https://www.omg.org/spec/SystemsModelingAPI/1.0/PDF' },
+      { label: 'OMG Systems Modeling API and Services v1.0 · March 2026 PDF, §§7–8', url: 'https://www.omg.org/spec/SystemsModelingAPI/1.0/PDF' },
+      { label: 'OMG KerML v1.0 · §§10.2–10.3, interchange projects and packages', url: 'https://www.omg.org/spec/KerML/1.0/PDF' },
       { label: 'OMG SysML v2.0 · edition record and machine-readable libraries', url: 'https://www.omg.org/spec/SysML/2.0/' },
       mit,
     ],
@@ -88,7 +89,7 @@ export const evidenceAndChange = [
     minutes: 15,
     prerequisites: ['model-exchange', 'trade-studies'],
     lab: 'evidence-fit',
-    labPrompt: 'Review RUN-17A for baseline A, then switch the review to candidate B. Try the synthetic bench and simulated results for B and compare their scope.',
+    labPrompt: 'Review RUN-17A for baseline A, then select the bench fixture RUN-17B for candidate B-15. Change only the review target to B-10 and see whether the result carries over.',
     labModelNote: 'The lab checks configuration, method scope and the elapsed-time criterion. A matching fixture is still one example of evidence, with limited coverage.',
     concepts: [
       {
@@ -106,7 +107,7 @@ export const evidenceAndChange = [
     ],
     examples: [{
       title: 'Separate the verdict from the role of a result',
-      text: 'RUN-17A reports a synthetic 33 s timing result on baseline A with a 35 s criterion. A simulated 18 s result for candidate B screens a proposal, and a synthetic bench fixture with 19 s on B represents a case result in the nominal scope. To release B, also cover the nominal conditions with suitable tests, evaluate margin and measurement uncertainty, and assess power and operator needs.',
+      text: 'RUN-17A reports a synthetic 33 s timing result on baseline A with a 35 s criterion. The 18 s simulation and the 19 s bench fixture both describe candidate B-15, with a 15 s period, a 3 J cycle and build FW-17.1 with configuration CFG-B.15. The simulation screens that design. The bench fixture represents one nominal test. Candidate B-10 shares the 20 s deadline but needs evidence for its own configuration. For release, cover the nominal conditions, evaluate timing margin and uncertainty, verify average power and validate operator use.',
     }],
     questions: [
       { prompt: 'A parser test verifies that 15 s becomes 15000 ms. Which claim can it support?', answer: 'It supports verification of the configuration mapping. It supplies no observation of integrated nominal delay, and the intended-use check still needs operator and field evidence.' },

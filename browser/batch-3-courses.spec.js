@@ -13,6 +13,41 @@ for (const courseId of [
   checkCourseExperience(courseId);
 }
 
+test('coordinate-systems-transformations preserves SLERP direction when quaternion sign changes', async ({ page }) => {
+  await page.goto('/#course/coordinate-systems-transformations/quaternions-and-slerp');
+  const lab = page.getByRole('region', { name: 'Interpolate two orientations' });
+  const readout = name => lab.locator('dl > div').filter({ hasText: name }).locator('dd');
+  const direction = readout('SLERP direction');
+  const quaternion = readout('End quaternion');
+  await expect(direction).toHaveText('(-1.00, 0.00)');
+  const original = await quaternion.textContent();
+  await lab.getByRole('checkbox', { name: 'Flip end quaternion sign' }).check();
+  await expect(quaternion).not.toHaveText(original);
+  await expect(direction).toHaveText('(-1.00, 0.00)');
+});
+
+test('numerical-methods shows explicit instability on a fast decaying mode', async ({ page }) => {
+  await page.goto('/#course/numerical-methods/stiffness-and-stability');
+  const lab = page.getByRole('region', { name: 'Compare time integrators on a decay' });
+  const readout = name => lab.locator('dl > div').filter({ hasText: name }).locator('dd');
+  await expect(readout('Forward Euler amplification')).toHaveText('0.5000');
+  await lab.getByRole('slider', { name: 'Decay rate (s⁻¹)' }).press('End');
+  await expect(readout('Forward Euler amplification')).toHaveText('-2.0000');
+  await expect(readout('RK4 amplification')).toHaveText('1.3750');
+  await expect(readout('Backward Euler amplification')).toHaveText('0.2500');
+});
+
+test('devsecops-ci-cd shows what dependency scheduling and capacity each change', async ({ page }) => {
+  await page.goto('/#course/devsecops-ci-cd/pipeline-graphs');
+  const lab = page.getByRole('region', { name: 'Schedule the station pipeline' });
+  const elapsed = lab.locator('dl > div').filter({ hasText: 'Elapsed' }).locator('dd');
+  await expect(elapsed).toHaveText('18 min');
+  await lab.getByRole('combobox', { name: 'Job ordering' }).selectOption('dag');
+  await expect(elapsed).toHaveText('15 min');
+  await lab.getByRole('slider', { name: 'Eligible runner slots' }).press('ArrowRight');
+  await expect(elapsed).toHaveText('14 min');
+});
+
 test('digital-engineering-mbse screens a shorter reporting deadline against the power budget', async ({ page }) => {
   await page.goto('/#course/digital-engineering-mbse/trade-studies');
   const lab = page.getByRole('region', { name: 'Compare candidate sample periods' });

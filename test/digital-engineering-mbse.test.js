@@ -127,13 +127,14 @@ test('evidence status requires both a configuration and method match', () => {
   const candidate = evidenceRuns['RUN-17B'];
 
   assert.equal(reviewEvidence('A', 'bench', original).status, 'Meets criterion in this run');
-  assert.deepEqual(reviewEvidence('B', 'bench', original).mismatch, ['Configuration differs']);
+  assert.deepEqual(reviewEvidence('B-15', 'bench', original).mismatch, ['Configuration differs']);
   assert.deepEqual(reviewEvidence('A', 'bench', simulation).mismatch, ['Configuration differs', 'Method scope differs']);
-  assert.equal(reviewEvidence('B', 'bench', simulation).status, 'Out of scope');
-  assert.equal(reviewEvidence('B', 'simulation', simulation).status, 'Meets criterion in this run');
-  assert.equal(reviewEvidence('B', 'bench', candidate).status, 'Meets criterion in this run');
-  assert.equal(reviewEvidence('B', 'bench', { ...candidate, elapsedSeconds: 20 }).meetsTiming, true);
-  assert.equal(reviewEvidence('B', 'bench', { ...candidate, elapsedSeconds: 20.01 }).status, 'Exceeds criterion in this run');
+  assert.equal(reviewEvidence('B-15', 'bench', simulation).status, 'Out of scope');
+  assert.equal(reviewEvidence('B-15', 'simulation', simulation).status, 'Meets criterion in this run');
+  assert.equal(reviewEvidence('B-15', 'bench', candidate).status, 'Meets criterion in this run');
+  assert.deepEqual(reviewEvidence('B-10', 'bench', candidate).mismatch, ['Configuration differs']);
+  assert.equal(reviewEvidence('B-15', 'bench', { ...candidate, elapsedSeconds: 20 }).meetsTiming, true);
+  assert.equal(reviewEvidence('B-15', 'bench', { ...candidate, elapsedSeconds: 20.01 }).status, 'Exceeds criterion in this run');
 });
 
 test('change review traverses linked dependencies and suppresses duplicate destinations', () => {

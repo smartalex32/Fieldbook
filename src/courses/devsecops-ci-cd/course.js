@@ -30,7 +30,7 @@ export default {
   title: 'DevSecOps & CI/CD',
   summary: 'Take a municipal monitoring station change from review through a verified build, controlled deployment and observable recovery.',
   overview: {
-    discipline: 'software',
+    discipline: 'infrastructure',
     difficulty: 'Foundations',
     minutes: 375,
     audience: 'STEM professionals and software engineers learning how to deliver and operate software with evidence.',

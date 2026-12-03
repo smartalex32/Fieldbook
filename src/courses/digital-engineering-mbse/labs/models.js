@@ -58,14 +58,15 @@ export function screenSampling(periodSeconds, cycleJoules, deadlineSeconds) {
 
 // Synthetic course fixtures, never observations from a field station.
 export const configurations = {
-  A: { label: 'Baseline A', deadlineSeconds: 35 },
-  B: { label: 'Candidate B', deadlineSeconds: 20 },
+  A: { label: 'Baseline A', periodSeconds: 30, cycleJoules: 6, deadlineSeconds: 35, build: 'FW-17.0', revision: 'CFG-A.1' },
+  'B-15': { label: 'Candidate B-15', periodSeconds: 15, cycleJoules: 3, deadlineSeconds: 20, build: 'FW-17.1', revision: 'CFG-B.15' },
+  'B-10': { label: 'Candidate B-10', periodSeconds: 10, cycleJoules: 3, deadlineSeconds: 20, build: 'FW-17.1', revision: 'CFG-B.10' },
 };
 
 export const evidenceRuns = {
   'RUN-17A': { configuration: 'A', scope: 'bench', elapsedSeconds: 33 },
-  'SIM-17B': { configuration: 'B', scope: 'simulation', elapsedSeconds: 18 },
-  'RUN-17B': { configuration: 'B', scope: 'bench', elapsedSeconds: 19 },
+  'SIM-17B': { configuration: 'B-15', scope: 'simulation', elapsedSeconds: 18 },
+  'RUN-17B': { configuration: 'B-15', scope: 'bench', elapsedSeconds: 19 },
 };
 
 // Review an exact configuration/scope match. No inference about the coverage of one run.

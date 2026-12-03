@@ -23,7 +23,8 @@ Public sources checked 2026-12-03. Specifications inform terminology and example
 
 - Object Management Group (OMG), *OMG Systems Modeling Language (OMG SysML)*, v1.7, formal/24-01-07, formally adopted June 2024. Clauses 7–17 cover the language's structure, behaviour, allocation, requirements and profiles. [Edition record](https://www.omg.org/spec/SysML/1.7/) · [PDF](https://www.omg.org/spec/SysML/1.7/PDF)
 - OMG, *OMG Systems Modeling Language (SysML)*, v2.0. OMG records June 2025 adoption and lists formal publication in September 2025. Part 1, *Language Specification*, is the March 2026 editorial PDF, formal/2026-03-02. Clause 7 covers definitions/usages, requirements, behaviour, constraints, cases, views and viewpoints. Part 2, *SysML v1 to SysML v2 Transformation*, formal/2026-03-03, addresses version migration. [Adoption summary](https://www.omg.org/sysml/) · [Formal catalog](https://www.omg.org/specifications/) · [Edition record](https://www.omg.org/spec/SysML/2.0/) · [Language PDF](https://www.omg.org/spec/SysML/2.0/Language/PDF) · [Transformation PDF](https://www.omg.org/spec/SysML/2.0/Transformation/PDF)
-- OMG, *Systems Modeling API and Services*, v1.0, formal September 2025. Clauses 7–8 describe service concepts and REST/HTTP and OSLC bindings. [Edition record](https://www.omg.org/spec/SystemsModelingAPI/1.0/) · [PDF](https://www.omg.org/spec/SystemsModelingAPI/1.0/PDF)
+- OMG, *Systems Modeling API and Services*, v1.0, formal September 2025. The linked March 2026 edition PDF is formal/2026-03-04. Clauses 7–8 describe service concepts and REST/HTTP and OSLC bindings. [Edition record](https://www.omg.org/spec/SystemsModelingAPI/1.0/) · [PDF](https://www.omg.org/spec/SystemsModelingAPI/1.0/PDF)
+- OMG, *Kernel Modeling Language (KerML)* v1.0, §10.2–10.3, covers interchange projects and project packages. [Specification PDF](https://www.omg.org/spec/KerML/1.0/PDF)
 - ISO/IEC/IEEE 42010:2022, *Software, systems and enterprise — Architecture description*, second edition, November 2022. The public abstract establishes scope, architecture versus description, and viewpoints/model kinds. The course makes no conformance claim and uses the public material. [ISO edition record and abstract](https://www.iso.org/standard/74393.html)
 - U.S. Department of Defense, *DoD Instruction 5000.97, Digital Engineering*, 21 December 2023. §§1.1–1.2 define applicability and policy, §§3.1–3.2 address capability, and §§3.3–3.5 address training, implementation and authoritative sources. This is organisational policy. [Official instruction](https://www.esd.whs.mil/Portals/54/Documents/DD/issuances/dodi/500097p.PDF)
 - Jeffrey Voas, Peter Mell, Phillip Laplante and Vartan Piroumian, *Security and Trust Considerations for Digital Twin Technology*, NIST IR 8356, final, February 2025. §§2–3 and 9 address definition, simulation and trust/synchronisation. [NIST publication](https://csrc.nist.gov/pubs/ir/8356/final)
@@ -45,7 +46,7 @@ Public sources checked 2026-12-03. Specifications inform terminology and example
 | Constraint blocks/properties/parameters and binding connectors | Georgia Tech 2f | `constraints-and-budgets` |
 | Allocation, refinement, test cases and rationale | Georgia Tech 2g | `requirements-and-traceability`, `functions-and-activities`, `verification-and-validation` |
 | Design steps, domain/enterprise and collaboration | Georgia Tech 3a | `system-context`, `digital-engineering`, `adoption-and-change` |
-| Functional, logical and physical decomposition and CAD integration | Georgia Tech 3b | `functions-and-activities`, `structure-and-interfaces`, `model-exchange` |
+| Functional, logical and physical decomposition and CAD integration | Georgia Tech 3b | `functions-and-activities`, `structure-and-interfaces`, `model-exchange`. CAD integration is introduced through transfer checks. CAD-tool practice is deferred. |
 | Design/analysis integration and named analysis-tool demonstrations | Georgia Tech 3c | `trade-studies`, `model-exchange`. Tool walkthroughs deferred |
 | Reuse, stereotypes, profiles and libraries | Georgia Tech 3d | `sysml-versions`, `model-exchange`. Custom profile authoring deferred |
 | Federation, transformations and factory models | Georgia Tech 3e | `digital-thread-and-twins`, `model-exchange`. Factory modelling deferred |
@@ -63,10 +64,10 @@ Public sources checked 2026-12-03. Specifications inform terminology and example
 | Single versus ensemble of models and conflicting results | MIT 12 | `digital-thread-and-twins`, `trade-studies`, `verification-and-validation` |
 | Integration of subsystem models | MIT 13 | `model-exchange` |
 | Model verification and validation | MIT 14 | `verification-and-validation` |
-| Physical and virtual prototype trades | MIT 15 | `verification-and-validation` |
+| Physical and virtual prototype trades | MIT 15 | `verification-and-validation` introduces evidence from each setting. A worked comparison across prototyping tools is deferred. |
 | Architecture, boundary and interfaces | MIT 16 | `system-context`, `structure-and-interfaces` |
 | Completeness and consistency reviews | MIT 17 | `sequence-and-viewpoints`, `adoption-and-change` |
-| Solution-neutral framing and design structure matrices | MIT 18 | `system-context`, `trade-studies`, `adoption-and-change`. Matrix optimisation deferred |
+| Solution-neutral framing and design structure matrices | MIT 18 | `system-context`, `trade-studies`, `adoption-and-change`. Design structure matrix construction and optimisation deferred |
 | Process matrices, sequencing and change propagation | MIT 19 | `adoption-and-change`. Process sequencing algorithms deferred |
 | Architect and stakeholder collaboration | MIT 20 | `sequence-and-viewpoints`, `adoption-and-change` |
 | Architecture deliverables and frameworks | MIT 21 | `sequence-and-viewpoints`, `model-exchange`. Framework comparison deferred |
@@ -104,7 +105,7 @@ Estimate 204 lesson minutes plus 75 minutes for six unit assessments (5 minutes 
 | --- | --- | --- |
 | Delivery states | Send, lose link, restore, then confirm. Record M-1 survives and two sends produce one confirmation. A confirmation with a different ID leaves the current record pending. | One stored record and serial events, no queue, elapsed time or transport process. |
 | Sampling trade | At 35 s and 6 J, 30 s sampling yields 35 s bound and 1.00 W. Select the 20 s deadline to see why 15 s sampling at 6 J fails on power. At 3 J it passes both checks with 20 s and 1.00 W. | Periodic nominal sampling, 5 s downstream bound, constant 0.80 W idle, one extra energy increment per cycle. Screening only. |
-| Evidence fit | Change the review baseline or method scope. An apparent pass from the old configuration is out of scope. An aligned nominal result is still limited to its method and conditions. | Synthetic evidence metadata, a single measured time per fixture and exact baseline/scope match. No automatic equivalence or approval. |
+| Evidence fit | Change the review baseline or method scope. An apparent pass from the old configuration is out of scope. The B-15 fixture also stays out of scope for B-10 even though the deadline is the same. An aligned nominal result is still limited to its method and conditions. | Synthetic evidence metadata, a single measured time per fixture and exact baseline/scope match. No automatic equivalence or approval. |
 | Change impact | Start at R-17 with complete links. Delivery, sampling, interface, power, verification and prior evidence enter review. Hide the P-03-to-power dependency to see the power analysis disappear from the result. | Directed review edges, deliberately limited station model, reachability is a review queue. |
 
 ### Symbols
@@ -133,4 +134,5 @@ None required by the assigned civilian scope.
 - Author review checked the cited editions, prerequisite order, worked calculations, keyed answers and consistent use of the station identities and limits. Bench results are synthetic. Illustrations are teaching diagrams.
 - The README Node suite passed 131 tests, including seven focused course tests. The standard production build and 90 existing browser tests passed.
 - A temporary production build included the course through an in-memory registry addition. Chromium rendered all lessons, the overview and the source map at 320 px and 1280 px in light and dark themes. The run exercised all four labs and reset controls, figure expansion, glossary, practice, reference math, completion and the seven unit/capstone assessment routes and score persistence.
-- Integration review is pending. The lead owns permanent registration, cross-course links and the final independent technical and instructional review.
+- On 3 December 2026, an independent Codex Sol reviewer checked all 15 lessons, 30 worked practice answers, 32 scored keys, eight figures and four lab models. The review reproduced 2,945 trade-lab settings, the original 12 evidence selections, the delivery transitions and all eight impact-lab settings. The integrated course now identifies the B-15 fixture by build and configuration, distinguishes timeout from reconnect, marks teaching figures and arrow conventions, corrects specification citations, and narrows the source map's claims for CAD, prototypes and matrices.
+- Independent instructional AI review is in progress. Human subject-matter expert approval is pending.

@@ -36,7 +36,7 @@ export const stationArchitecture = [
     ],
     takeaways: 'State the language version in reviews and verify meaning across version changes.',
     sources: [
-      sysml1('Clauses 4, 7–8 and 16–17, conformance, structure, requirements and profiles'),
+      sysml1('Clauses 4–5, 7–8 and 16–17, architecture, conformance, structure, requirements and profiles'),
       sysml2('§§7.5–7.6 and 7.11, namespaces, definitions and usages, and parts'),
       { label: 'OMG SysML v2.0 formal edition record and normative documents', url: 'https://www.omg.org/spec/SysML/2.0/' },
       { label: 'OMG SysML v2.0 Part 2, SysML v1 to SysML v2 Transformation', url: 'https://www.omg.org/spec/SysML/2.0/Transformation/PDF' },
@@ -118,7 +118,7 @@ export const stationArchitecture = [
     figureAfter: 'The delivery state machine',
     lab: 'delivery-states',
     labPrompt: 'Store and send M-1, lose the link, then restore it. Send an acknowledgement for another ID before confirming M-1. Compare the state, pending record and counters.',
-    labModelNote: 'The lab runs one delivery scenario with an already-idle, connected station. It tracks event order without modelling elapsed time.',
+    labModelNote: 'The lab starts with an idle, connected station and tests retry on reconnect. The activity also specifies a timeout retry when the link stays up. This lab tracks event order without a clock, so a lost receipt on a live link leaves M-1 pending.',
     concepts: [
       {
         title: 'A state changes how an event is handled',

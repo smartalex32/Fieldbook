@@ -7,6 +7,8 @@ export default function EvidenceLab() {
   const [scope, setScope] = useState('bench');
   const [runId, setRunId] = useState('RUN-17A');
   const run = evidenceRuns[runId];
+  const selected = configurations[configuration];
+  const fixture = configurations[run.configuration];
   const result = reviewEvidence(configuration, scope, run);
 
   return (
@@ -34,6 +36,9 @@ export default function EvidenceLab() {
       </div>
       <div aria-live="polite">
         <Metrics items={[
+          ['Review baseline', selected.build + ' / ' + selected.revision],
+          ['Review sample period and cycle energy', selected.periodSeconds + ' s / ' + selected.cycleJoules + ' J'],
+          ['Configuration tested in fixture', fixture.label + ' · ' + fixture.build + ' / ' + fixture.revision],
           ['Deadline under review', result.deadlineSeconds + ' s'],
           ['Elapsed time in fixture', run.elapsedSeconds + ' s'],
           ['Applicability and verdict', result.status],

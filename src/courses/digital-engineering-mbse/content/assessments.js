@@ -128,7 +128,7 @@ export const changeCheck = {
   id: 'evidence-and-change-assessment',
   title: 'Decide what must be reviewed again',
   questions: [
-    question('use', 'verification-and-validation', 'A 19 s bench run meets the 20 s criterion on candidate B. What else must be reviewed before release?',
+    question('use', 'verification-and-validation', 'A 19 s bench run meets the 20 s criterion on candidate B-15. What else must be reviewed before release?',
       ['Only the name of the report', 'Coverage, uncertainty, power and the evidence for intended use', 'Only the score on the lesson check'],
       1, 'One aligned nominal timing result supports a limited claim. Other acceptance and use questions remain.'),
     question('pilot', 'adoption-and-change', 'Which outcome best tests whether the pilot improved change review?',
@@ -141,13 +141,13 @@ export const capstone = {
   id: 'station-deadline-change',
   title: 'Review the ST-01 deadline change',
   description: 'The scored questions check selected interpretation and calculation skills. Use the project criteria to review your change package separately.',
-  task: 'The operator proposes changing R-17 from 35 s to 20 s. Prepare a concise change package for the station review board.\n\n1. State the intent, system boundary, conditions and measurable criterion. Retain baseline A and identify your proposed candidate B.\n2. Sketch a structure view and a recovery sequence for lost acknowledgement. Trace the proposal through P-03, IF-02, the power and timing analyses, VC-17 and RUN-17A. Explain and assign each impact disposition.\n3. Screen 6 J and 3 J cycles at 10 s, 15 s and 30 s. State your recommendation, assumptions and the consequence of a 6 s downstream bound.\n4. Specify the software exchange and evidence needed before release, including how to recognise the deployed version and handle an unsuccessful rollout.',
+  task: 'The operator proposes changing R-17 from 35 s to 20 s. Prepare a concise change package for the station review board.\n\n1. State the intent, system boundary, conditions and measurable criterion. Retain baseline A and identify your candidate by sample period, cycle energy, build and configuration revision.\n2. Sketch a structure view and a recovery sequence in which the acknowledgement is lost when the link drops, then the station reconnects. Trace the proposal through P-03, IF-02, the power and timing analyses, VC-17 and RUN-17A. Explain and assign each impact disposition.\n3. Screen 6 J and 3 J cycles at 10 s, 15 s and 30 s. State your recommendation, assumptions and the consequence of a 6 s downstream bound.\n4. Specify the software exchange and evidence needed before release, including how to recognise the deployed version and handle an unsuccessful rollout. Explain whether RUN-17B applies to your candidate.',
   criteria: [
-    'R-17 names the qualifying crossing, end event, conditions and new limit. Baseline A and candidate B can be compared.',
+    'R-17 names the qualifying crossing, end event, conditions and new limit. Baseline A and the candidate have comparable, specific identities.',
     'Both sketches agree on roles, stable record identity and acknowledgement after durable storage.',
     'The trace chain identifies owners and separates review, design claims, planned cases and results. Prior evidence receives a justified disposition.',
     'Calculations use seconds, joules and watts. Hard constraints precede ranking and the revised downstream bound receives a sensitivity check.',
-    'The recommendation identifies the pinned exchange, fresh system and model evidence, operator validation, deployment record and rollback criteria.',
+    'The recommendation identifies the pinned exchange, timing coverage and uncertainty, average-power verification, operator validation, deployment record and rollback criteria.',
   ],
   questions: [
     question('contract', 'structure-and-interfaces', 'Which IF-02 behaviour preserves records through a lost acknowledgement?',
