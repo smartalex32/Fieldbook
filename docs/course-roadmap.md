@@ -298,6 +298,6 @@ The pass verified 71 local documentation links and 177 relative imports and lazy
 
 ## Batch 6 integration
 
-Batch 6 prioritizes graphics and visualization, GIS and remote sensing, embedded and real-time systems, scientific and high-performance computing, and Linux and operating systems. Technical Project Management and Engineering Process & CMMI are deferred. The other previous recommendations remain in the backlog.
+The Batch 6 branch integrates five technical courses with 88 lessons, 59 static figures, 20 interactive labs, 34 unit assessments and five capstones. The catalog now contains 34 courses and 692 lessons. Independent technical and instructional AI reviews are complete. Human subject-matter expert approval remains pending.
 
-The [Batch 6 record](batch-06/README.md) tracks the preflight, curriculum boundaries, validation and review status.
+All 326 Node tests, 238 Chromium tests, 238 WebKit tests, 49 Batch 6 Chromium production checks and the production build passed. The [Batch 6 completion report](batch-06/README.md) links the preflight, course plans, technical evidence, review resolutions and recommended Batch 7 priorities. Technical Project Management and Engineering Process & CMMI are deferred. The other previous recommendations remain in the backlog.

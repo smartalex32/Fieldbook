@@ -53,6 +53,7 @@ Graphics and Embedded are in Software engineering. GIS is in Sensors, aerospace 
 - Browser demos use small deterministic models. Runtime experiments, real hardware and standards conformance need their own evidence. Course review records distinguish AI verification from human subject-matter approval.
 - An axe-core 4.14.1 baseline on 56 Batch 5 overview, lab, reference, source and capstone views flagged the light-theme quiet text token on the shared muted surface at 4.33:1. The adjusted token yields 5.01:1 and cleared the finding on the same views. The UX/HCI lab's intentionally low-contrast teaching specimen still appears in that scan.
 - The Linux accessibility scan flagged glossary buttons nested inside the practice answer disclosure. The practice renderer now places its answer button beside the glossary-enabled prompt. Existing tooltip, equation and answer behaviour passed the Radar and AI/ML browser cases. A production scan of 32 Linux views had no automated violations. Native screen-reader review remains open.
+- The Impeccable detector exception is scoped to the existing `side-tab` rule in `src/styles/lesson.css`. That border identifies the lab instruction callout and predates Batch 6. The exception leaves the styling and other detector rules intact.
 
 ## Independent integration experiments
 
@@ -85,6 +86,16 @@ Codex Sol was the integration provider and led registry and shared-interface cha
 | Linux | `98f56ef` | Scoped OOM and CPU quota evidence, required wakeup before modelled self-actions, constrained offline install and shell preflight, and added a restricted deployment acceptance transcript and prerequisite explanations. |
 
 Each plan records the review evidence and unresolved runtime or specialist checks. Reviews were author-independent AI reviews. Human subject-matter expert approval remains pending for all five courses.
+
+## Validation evidence
+
+- `npm test` passed all 326 tests. The compatibility check replayed all 29 prior course IDs, 604 ordered lesson IDs, 1,013 published bookmarks and 583 saved-assessment records. It also reproduced progress migration for unqualified Radar routes.
+- The complete Playwright suite passed all 238 tests in Chromium and all 238 in WebKit using the repository's development entry point. The production-only smoke suite uses the published routes. The three tests that load `/browser/fixtures/` require Vite's development server and passed in both full runs.
+- The 49 Batch 6 Chromium tests passed against the production build. They cover all 88 lesson routes at 320 px and 1,280 px in light and dark themes, plus preparation, search, completion isolation, lab interaction and reset, figure expansion, reference and Sources pages, and scored feedback.
+- An axe-core 4.14.1 scan across 160 Batch 6 views in the production build found no automated violations after fixes. It covered overview, reference, Sources, capstone and one location for each distinct lab at both widths and in both themes. Coverage also includes Playwright checks for keyboard controls and accessible names. Visual inspection used desktop and mobile lab captures. Automated checks do not establish native screen-reader behaviour or WCAG conformance.
+- Compared with the merge baseline, the production entry grew from 3,791.34 to 4,332.48 kB, or 1,272.89 to 1,469.96 kB gzip. Lessons remain eager and media are lazy. The build still reports chunk-size and dependency directive warnings.
+- In a loopback Chromium smoke measurement, the median time to a visible lesson heading rose from 213 to 236 ms on both the existing Radar and Numerical Methods routes. In-sidebar search medians were 4 to 4 ms and 13 to 10 ms respectively. Each median uses six fresh browser contexts after one discarded warmup per route. These local timings establish a comparison point for load architecture work.
+- A mechanical pass resolved 90 local documentation links and 290 relative imports. The repository issue search returned no matching Batch 6 issue. The roadmap and course plans carry the tracking record.
 
 ## Retrospective and suggested Batch 7 priorities
 
