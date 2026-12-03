@@ -1,0 +1,171 @@
+import { asa, nist, openIntro } from './sources.js';
+
+export const regression = [
+  {
+    id: 'least-squares',
+    title: 'Fit and interpret a calibration line',
+    summary: 'Use a scatterplot, correlation and least squares to describe a linear relationship.',
+    outcome: 'Fit a straight line and interpret the slope, intercept and residual in measurement units.',
+    minutes: 13,
+    prerequisites: ['describing-data', 'variation-and-uncertainty'],
+    intuition: 'A reference load is known in newtons and a gauge returns millivolts. A fitted line describes how much the output changes per newton.',
+    concepts: [
+      {
+        title: 'Plot the pairs before fitting',
+        text: String.raw`A **scatterplot** places each pair $(x_i,y_i)$ at its measured coordinates. The predictor $x$ is the horizontal quantity and the response $y$ is the vertical quantity. The sample **correlation** $r$ measures linear association, with values from −1 to 1. It is the sample covariance divided by the product of the two sample standard deviations, so $r$ has no units when both spreads are positive. A curved relation can have nearly zero correlation. Changing measurement units by positive scale factors leaves $r$ unchanged.`,
+      },
+      {
+        title: 'Minimise squared vertical residuals',
+        text: String.raw`The fitted response is $\hat y_i=b_0+b_1x_i$. A **residual** is $e_i=y_i-\hat y_i$, in response units. **Ordinary least squares** chooses intercept $b_0$ and slope $b_1$ to minimise $\sum_i e_i^2$. The line goes through $(\bar x,\bar y)$. Write $S_{xx}=\sum_i(x_i-\bar x)^2$. When $S_{xx}$ is positive,
+
+$$b_1=\frac{\sum_i(x_i-\bar x)(y_i-\bar y)}{S_{xx}},\qquad b_0=\bar y-b_1\bar x.$$
+
+Here $b_1$ has response units per predictor unit and $b_0$ has response units. The intercept is a fitted value at zero and is physically interpretable only where that setting makes sense. A line fit is directional: this loss minimises deviations in $y$. If the predictor is noisy or the task is to infer load from voltage, assess whether a different calibration model or inverse uncertainty analysis is needed.`,
+        derivation: String.raw`Set the partial derivatives of $\sum_i(y_i-b_0-b_1x_i)^2$ with respect to $b_0$ and $b_1$ to zero. The first gives $b_0=\bar y-b_1\bar x$; substituting in the second gives the centred slope equation. Since the objective is a sum of squares, this stationary point is a minimum, unique when $S_{xx}\gt0$.`,
+      },
+    ],
+    examples: [{ title: 'Three reference loads', text: String.raw`For loads 1, 2 and 3 N, responses are 3, 4 and 8 mV. The means are 2 N and 5 mV. The slope numerator is $(-1)(-2)+(0)(-1)+(1)(3)=5$ N·mV and $S_{xx}=2$ N². Thus the slope is 2.5 mV/N and the intercept is 0 mV. At 2 N the fit gives 5 mV and the residual is $4-5=-1$ mV.` }],
+    questions: [{ prompt: 'A fitted calibration line has intercept 0.4 mV and slope 2.0 mV/N. At 3 N the measured response is 6.1 mV. Give the fitted value and residual.', answer: 'The fitted value is 0.4 mV + (2.0 mV/N)(3 N) = 6.4 mV. The signed residual is 6.1 − 6.4 = −0.3 mV. The reading fell below the line.' }],
+    sources: [openIntro('§§8.1–8.2, Correlation, residuals and least squares', '305–327'), nist('§4.4.3.1, Least squares', 'pmd/section4/pmd431.htm')],
+  },
+  {
+    id: 'regression-diagnostics',
+    title: 'Diagnose a fit and quantify its uncertainty',
+    summary: 'Read residual plots, identify influence and distinguish uncertainty about a line from a future reading.',
+    outcome: 'Explain how changing one observation affects the fit and choose the right interval target.',
+    minutes: 14,
+    prerequisites: ['least-squares', 'confidence-intervals'],
+    lab: 'calibration-influence',
+    labPrompt: 'Move the added load from 6 N to 10 N while keeping its reading at 20 mV. Watch how the fitted slope and the added point’s residual change. Then return to 6 N and move the reading instead.',
+    labModelNote: 'The plot compares unweighted least-squares fits with and without the added reading. A small residual can result from the added point pulling the line toward itself.',
+    concepts: [
+      {
+        title: 'Ask what is left in the residuals',
+        text: 'Plot residuals against fitted values and collection order. A curved pattern suggests a wrong mean function, a fan suggests changing error variance, and runs over time suggest dependence or drift. **Leverage** describes how far an observation’s predictor is from the centre relative to the overall spread. **Influence** describes how much a fit changes when the observation is removed. A large residual can be relatively uninfluential near the centre. A high-leverage point can pull the line close to itself. Investigate provenance and report meaningful sensitivity before excluding data.',
+      },
+      {
+        title: 'Quantify uncertainty under a model',
+        text: String.raw`Assume a straight conditional mean, independent normal errors of common variance and fixed predictor values. With $n\gt2$ and positive $S_{xx}$, the residual standard deviation $s_e=\sqrt{\sum_i e_i^2/(n-2)}$ is in response units. For the population slope $\beta_1$, use $b_1\pm t^*s_e/\sqrt{S_{xx}}$ with $n-2$ degrees of freedom. The margin has units of response per predictor unit. A zero-excluding interval supports a nonzero linear slope under the model. It does not identify the cause.`,
+      },
+      {
+        title: 'A new reading has its own variation',
+        text: String.raw`At a fixed predictor $x_0$, define $h_0=1/n+(x_0-\bar x)^2/S_{xx}$, which is dimensionless. A confidence interval for the mean response there uses $\hat y(x_0)\pm t^*s_e\sqrt{h_0}$. A **prediction interval** for one new independent reading uses $\hat y(x_0)\pm t^*s_e\sqrt{1+h_0}$, because the new reading has its own error. Both intervals rely on the model conditions above. Both widen away from the predictor centre. Extend beyond tested settings only with evidence that the relation remains valid there.`,
+      },
+    ],
+    examples: [{ title: 'Compare margins at the calibration centre', text: String.raw`For $n=6$, $s_e=2$ mV and $x_0=\bar x$, $h_0=1/6$. With $t^*=2.776$ at four degrees of freedom, the 95% mean-response margin is $2.776(2)\sqrt{1/6}\approx2.27$ mV. The prediction margin is $2.776(2)\sqrt{1+1/6}\approx6.00$ mV. The fitted centre is the same for both intervals.` }],
+    questions: [{ prompt: 'A fit with six calibration points has slope 1.50 mV/N, residual standard deviation 2.00 mV and Sxx = 20 N². Use the critical value 2.776. Give the 95% slope interval.', answer: 'The slope standard error is 2/√20 ≈ 0.447 mV/N. The interval is 1.50 ± 2.776 × 0.447, or [0.26, 2.74] mV/N, under the stated linear, independent, constant-variance normal model.' }],
+    sources: [openIntro('§§8.3–8.4, Unusual points and slope inference', '328–340'), nist('§4.5, Using models for estimation and prediction', 'pmd/section5/pmd5.htm')],
+  },
+  {
+    id: 'adjusted-regression',
+    title: 'Compare like with like in a regression',
+    summary: 'Interpret adjusted coefficients, changing effects and a model for a binary response.',
+    outcome: 'Explain what a coefficient holds fixed and when the data support that comparison.',
+    minutes: 12,
+    prerequisites: ['regression-diagnostics', 'conditional-probability'],
+    concepts: [
+      {
+        title: 'Additional predictors change the comparison',
+        text: String.raw`A **multiple regression** uses more than one predictor. For temperature $x$ and line indicator $g$ (1 for line B and 0 for A), $\hat y=b_0+b_1x+b_2g$. If $y$ is elapsed time, $b_1$ is time per degree at fixed line and $b_2$ is the fitted time difference at fixed temperature. If sampled temperatures barely overlap between lines, the comparison may rely heavily on the fitted model. Predictors that move together closely create **collinearity**, which makes individual slopes hard to estimate.`,
+      },
+      {
+        title: 'Check whether effects depend on the setting',
+        text: String.raw`An **interaction** lets one fitted effect depend on another predictor. Adding $b_3xg$ gives an A slope $b_1$ and a B slope $b_1+b_3$, both in time per degree. The fitted line contrast at temperature $x$ is then $b_2+b_3x$ in time units. Centre the temperature on a useful reference so the intercept and line coefficient describe a meaningful condition. A pooled association can even reverse within groups, which is called **Simpson’s paradox**. A covariate can help describe the pattern. Whether adjustment identifies a causal effect depends on the study design and which variables were measured.`,
+      },
+      {
+        title: 'Use a probability scale for a binary response',
+        text: String.raw`**Logistic regression** fits the log of the odds rather than the probability directly. For an event probability $0\lt p\lt1$, the **odds** are $p/(1-p)$. A linear log-odds equation $\log[p/(1-p)]=b_0+b_1x$ implies that a one-unit increase in $x$ multiplies odds by $e^{b_1}$, with predictors coded in their stated units. The logarithm is natural. With a coefficient of $\log 2$, odds double. A baseline probability of 0.20 gives odds 0.25, which become 0.50 and therefore probability $0.50/(1+0.50)=1/3$. The probability change depends on the starting probability.`,
+      },
+    ],
+    examples: [{ title: 'One adjustment explains a reversal', text: 'On low workload, lines A and B pass 19/20 and 90/100, or 95% and 90%. On high workload they pass 70/100 and 13/20, or 70% and 65%. A is ahead within both workload levels, but overall A passes 89/120 ≈ 74.2% and B passes 103/120 ≈ 85.8%. B handled more of the easier jobs. Select an explicit workload mix when making a fair comparison.' }],
+    questions: [{ prompt: 'A duration model in seconds is 20 + 0.6x − 2g + 0.3xg, where x is temperature in degrees Celsius relative to 20 °C and g is 1 for line B. What is B minus A at 30 °C?', answer: 'At 30 °C, x = 10 °C above the reference. Holding that temperature fixed, the terms shared with A cancel. The difference is −2 s + (0.3 s/°C)(10 °C) = +1 s. At 20 °C the contrast would be −2 s.' }],
+    sources: [openIntro('§§9.1, 9.3–9.5, Multiple and logistic regression', '343–352, 358–382')],
+  },
+];
+
+export const experiments = [
+  {
+    id: 'randomised-experiments',
+    title: 'Design a controlled comparison',
+    summary: 'Identify the assignment unit and decide when pairing, blocks or clusters matter.',
+    outcome: 'Propose a randomised assignment plan and identify what limits its causal and population claims.',
+    minutes: 12,
+    prerequisites: ['sampling-designs', 'comparing-means'],
+    intuition: 'A cooler is tested with a new controller during the morning and the current controller during the afternoon. The controller setting and room temperature change together.',
+    concepts: [
+      {
+        title: 'Random assignment and random sampling solve different problems',
+        text: 'An **observational study** measures conditions as they occur. A **confounder** is a variable related to both the exposure and the outcome that can create or mask an association. In a controlled experiment the team assigns **treatments**, the conditions being compared. Random assignment balances pre-existing influences in expectation and supports a causal comparison for the units studied, given faithful execution and no interference between units. Random sampling targets a population and addresses a different part of the claim.',
+      },
+      {
+        title: 'Randomise at the level that receives the treatment',
+        text: 'The **experimental unit** is the smallest entity independently assigned a treatment. In a chamber with one set point and 12 devices, the chamber run receives the setting. Device reads help characterise the run. Treating them as 12 independently assigned runs is **pseudoreplication**. If treatments spill over between units, assign the shared group or change the physical design to separate exposures.',
+      },
+      {
+        title: 'Block known nuisance variation',
+        text: 'A **block** is a set of comparatively similar experimental units. Compare treatments within each block using random assignment. Pairing is the special case with two matched observations for a comparison. In a **crossover design**, the same unit receives both treatments in an assigned order. Counterbalance or randomise order and allow a suitable washout so the earlier treatment does not carry over. **Blinding** keeps assignment unknown to people who could change the measurements or assessments. Protocols should also document deviations and missing outcomes.',
+      },
+    ],
+    examples: [{ title: 'Separate a controller effect from room conditions', text: 'On each of several independently selected days, run both controllers under a common test condition, with order randomly assigned inside the day and the cooler returned to its starting state before the second run. Analyse one signed difference per day. A stable day-level shift then cancels in each contrast. Assess whether start-state drift or carryover remained.' }],
+    questions: [{ prompt: 'Four chambers each hold ten sensors. A set point is assigned independently to each chamber. How many independent treatment assignments were made, and what can extra sensor reads improve?', answer: 'There are four independent chamber assignments. Extra sensors characterise outcomes within each chamber and can improve the precision of its average. An effect estimate must account for the shared assignment and the number of chambers.' }],
+    sources: [openIntro('§1.4, Experiments', '32–38'), nist('§5.3.3.2, Randomized block designs', 'pri/section3/pri332.htm')],
+  },
+  {
+    id: 'factorial-experiments',
+    title: 'Test two settings together',
+    summary: 'Use a full factorial design to estimate main effects and interactions.',
+    outcome: 'Calculate a difference of differences and interpret an omnibus comparison of means.',
+    minutes: 14,
+    prerequisites: ['randomised-experiments', 'adjusted-regression'],
+    figureAfter: 'Check the simple effects before averaging',
+    concepts: [
+      {
+        title: 'Cover all combinations',
+        text: 'A **factor** is an input assigned by the experiment and a **level** is one of its settings. A **full factorial design** includes every combination of levels. For two factors with two levels, this gives four treatment combinations. A **replicate** repeats a treatment on another independently assigned unit. Randomise run order or use blocks when nuisance conditions differ. Two factors tested from one shared baseline miss the combination that could reveal an interaction.',
+      },
+      {
+        title: 'Check the simple effects before averaging',
+        text: 'A **simple effect** is the change from one factor at a fixed setting of the other. In a balanced two-by-two design, the **main effect** of A is the average of its two simple effects. The interaction contrast can be reported as the high-B simple effect of A minus the low-B simple effect of A. This difference of differences is in response units. Parallel lines on an interaction plot indicate equal simple effects. Use replicated runs to quantify whether a visible difference could plausibly be sampling noise.',
+      },
+      {
+        title: 'Compare several means with one reference test',
+        text: String.raw`A one-way **analysis of variance (ANOVA)** tests equality of $G$ group means. The between-group sum of squares is $\sum_g n_g(\bar y_g-\bar y)^2$, where $n_g$ counts observations in group $g$, $\bar y_g$ is the group mean and $\bar y$ is the grand mean. The within-group sum is $\sum_g\sum_i(y_{gi}-\bar y_g)^2$, with reading $y_{gi}$. Both have squared response units. Divide each by its degrees of freedom, $G-1$ and $N-G$ for total count $N$, and take the between mean square divided by the within mean square. This dimensionless $F$ statistic has an $F$ reference distribution under independent normal errors with common variance and equal means. A small upper-tail probability supports some difference among the means. Planned contrasts specify which differences matter. A factorial analysis can use regression with factor indicators and their interaction to test those terms directly.`,
+      },
+    ],
+    examples: [{ title: 'Fan and enclosure settings', text: 'Mean temperature with low/high fan is 52/46 °C in the open enclosure, and 48/38 °C in the closed enclosure. The simple fan effects are −6 °C open and −10 °C closed. The balanced main effect is (−6 − 10)/2 = −8 °C. The high-minus-low enclosure interaction contrast in the fan effect is −10 − (−6) = −4 °C. The higher fan setting cools more in the closed enclosure in this dataset.' }],
+    questions: [
+      { prompt: 'Low/high fan gives 50/44 °C with enclosure setting 1 and 46/40 °C with setting 2. Compute the main fan effect and the interaction contrast.', answer: 'The fan effect is −6 °C under each enclosure setting, so its balanced main effect is −6 °C. The interaction contrast is −6 − (−6) = 0 °C for these cell means.' },
+      { prompt: 'Three groups of four runs have a between-group sum of squares of 32 s² and a within-group sum of squares of 18 s². Compute the one-way F statistic.', answer: 'There are 3 − 1 = 2 between-group and 12 − 3 = 9 within-group degrees of freedom. The mean squares are 32/2 = 16 s² and 18/9 = 2 s², so F = 8. The reference uses 2 and 9 degrees of freedom.' },
+    ],
+    sources: [nist('§5.3.3.3, Full factorial designs', 'pri/section3/pri333.htm'), openIntro('§7.5, Comparing means with ANOVA', '285–302')],
+  },
+  {
+    id: 'planning-and-reporting',
+    title: 'Plan the decision before collecting data',
+    summary: 'Set a meaningful threshold, plan precision and keep exploratory claims transparent.',
+    outcome: 'Write an analysis plan that names the effect, error target, decision rule and design limits.',
+    minutes: 12,
+    prerequisites: ['factorial-experiments', 'categorical-inference'],
+    concepts: [
+      {
+        title: 'Design around the smallest useful effect',
+        text: String.raw`Choose a minimum worthwhile effect $\Delta$ in response units before starting. Power depends on the test, the true effect, the variation and the number of independent units. For an approximate two-sided normal test of one mean (or a mean of independent paired differences) against zero with known or pilot-planned spread $\sigma$, plan
+
+$$n\approx\left(\frac{(z_{1-\alpha/2}+z_{1-\beta})\,\sigma}{\Delta}\right)^2.$$
+
+Here $z_q$ is the standard normal quantile at probability $q$, $\alpha$ is the significance level, $1-\beta$ is the desired power at effect magnitude $\Delta$, and $n$ is the number of independent units or pairs. This approximation uses the rejection tail in the direction of the target effect. Round up and check power for the actual t procedure, plausible spread and attrition. If the rule requires showing an effect above a practical margin, plan around the gap between that margin and the assumed true effect.`,
+      },
+      {
+        title: 'Handle several opportunities to claim a result',
+        text: String.raw`Multiple tests increase the opportunity for a false positive. A **Bonferroni adjustment** uses $\alpha/m$ per test for $m$ planned tests to bound the probability of at least one false rejection by $\alpha$, even when tests are dependent. It follows by adding the individual error probabilities as an upper bound. Specify a primary outcome and a stopping rule. Repeated looks at data under an ordinary fixed-sample cutoff can inflate the error rate. Sequential studies need methods that account for those looks. Label investigations chosen after seeing results as exploratory.`,
+      },
+      {
+        title: 'Make the conclusion reproducible',
+        text: 'Record the population, units, treatment assignment, exclusion and missing-data rules, planned analysis, direction and practical threshold. Preserve observations and transformations. Report counts at the assignment level, effect sizes and intervals, conditions checked, deviations, and a decision tied to the rule. If the evidence is too imprecise to distinguish acceptable from unacceptable effects, say which additional comparison would change the decision.',
+      },
+    ],
+    examples: [{ title: 'Size a paired comparison against zero', text: 'For a 4 s target effect and paired differences with planned spread 10 s, approximate 80% power at two-sided 5% using z values 1.960 and 0.842. The estimate is ((1.960 + 0.842) × 10/4)² ≈ 49.07. Start at 50 independent pairs, then verify with a paired t calculation and budget for unusable pairs.' }],
+    questions: [{ prompt: 'A plan permits four separate comparisons and requires familywise Type I error at most 0.05. What per-comparison threshold does Bonferroni give? Does it require independent tests?', answer: 'Use 0.05/4 = 0.0125 per comparison. The bound comes from the union of the false-rejection events, so independence is unnecessary. Each individual test still needs a valid p-value under its own null.' }],
+    sources: [openIntro('§§7.4–7.5, Power and multiple comparisons', '278–302'), nist('§7.2.2.2, Sample size', 'prc/section2/prc222.htm'), asa],
+  },
+];
