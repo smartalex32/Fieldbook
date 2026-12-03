@@ -68,3 +68,5 @@ Batch 2 adds Electro-Optical & Infrared Engineering, Sensor Fusion & State Estim
 Batch 3 adds Coordinate Systems & Transformations, Numerical Methods, Computer Networking, DevSecOps & CI/CD, and Digital Engineering & Model-Based Systems Engineering. The [Batch 3 integration record](docs/course-roadmap.md#batch-3-integration) lists course plans, lab coverage and review status.
 
 Batch 4 adds Orbital Mechanics & Space Systems, Guidance, Navigation & Control, Distributed Simulation, Software Testing & Quality Engineering, and Distributed Systems. See their plans, review records and suggested study sequences in the [Batch 4 integration record](docs/course-roadmap.md#batch-4-integration).
+
+Batch 5 adds Concurrency & Parallel Programming, Database Engineering, Software Design Patterns, and UX Design & Human-Computer Interaction under Software engineering. Find Requirements Engineering under Engineering practice. The [Batch 5 integration record](docs/course-roadmap.md#batch-5-integration) links to each course plan, suggested study sequences and validation results.

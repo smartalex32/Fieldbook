@@ -1,0 +1,77 @@
+.db-lab {
+  display: grid;
+  gap: 0.9rem;
+  min-width: 0;
+}
+
+.db-lab p {
+  margin: 0;
+}
+
+.db-lab-controls,
+.db-lab-path {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.65rem 1rem;
+}
+
+.db-lab-control {
+  display: grid;
+  gap: 0.25rem;
+  max-width: 100%;
+}
+
+.db-lab-control select {
+  font: inherit;
+  color: var(--text);
+  background: var(--plot);
+  border: 1px solid var(--accent-border);
+  border-radius: 0.35rem;
+  padding: 0.35rem;
+}
+
+.db-lab-table {
+  overflow-x: auto;
+}
+
+.db-lab-table table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.db-lab-table th,
+.db-lab-table td,
+.db-lab-table caption {
+  padding: 0.35rem;
+  text-align: left;
+}
+
+.db-lab-table thead,
+.db-lab-table tbody tr + tr {
+  border-bottom: 1px solid var(--accent-border);
+}
+
+.db-lab-path div,
+.db-lab-plan {
+  padding: 0.6rem;
+  border: 1px solid var(--accent-border);
+  border-radius: 0.4rem;
+  background: var(--plot);
+}
+
+.db-lab-path span {
+  display: block;
+}
+
+.db-lab-plan div {
+  margin: 0.45rem 0 0 0.8rem;
+  padding-left: 0.7rem;
+  border-left: 2px solid var(--accent-border);
+}
+
+.db-lab-graph {
+  width: 100%;
+  max-width: 32rem;
+  background: var(--plot);
+}

@@ -1,0 +1,48 @@
+.requirements-lab {
+  display: grid;
+  gap: 0.9rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.requirements-lab p,
+.requirements-lab ul,
+.requirements-lab h4 {
+  margin: 0;
+}
+
+.requirements-lab label {
+  color: var(--text);
+}
+
+.requirements-lab .field {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.requirements-lab select,
+.requirements-lab textarea {
+  width: 100%;
+  min-width: 0;
+  padding: 0.45rem;
+  border: 1px solid var(--line);
+  border-radius: 0.3rem;
+  background: var(--plot);
+  color: var(--text);
+  font: inherit;
+}
+
+.requirements-lab textarea {
+  min-height: 7rem;
+  resize: vertical;
+}
+
+.requirements-lab .link-control {
+  display: flex;
+  align-items: baseline;
+  gap: 0.45rem;
+}
+
+.requirements-lab details summary {
+  cursor: pointer;
+}

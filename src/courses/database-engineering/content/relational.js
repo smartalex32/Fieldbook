@@ -1,0 +1,108 @@
+import { code, lesson, reference as ref } from './lesson.js';
+import { expectedMinutes, missing, rolling, schema, stationCounts } from './sql.js';
+
+export const modeling = [
+  lesson({
+    id: 'db-relational-model-constraints',
+    title: 'Relations, keys and constraints',
+    summary: 'Build a station and observation schema that rejects invalid relationships and duplicate measurements.',
+    outcome: 'Choose row identifiers and state at least three rules the database can enforce.',
+    minutes: 17,
+    intuition: 'OpenSky receives atmospheric measurements from stations A and B. A station may send multiple readings and joins the network before it sends its first one.',
+    figureAfter: 'Separate station and observation facts',
+    concepts: [
+      ['Separate station and observation facts', 'A database management system stores records and mediates reads and changes. Its schema describes record structure and rules. In the relational model, a relation is a set of tuples with named attributes. A Structured Query Language (SQL) table represents a similar structure with rows and columns, with SQL-specific treatment of duplicates and missing values. A column domain describes allowed values. Store the persistent station identity in one table and measurements in another. One station can have zero, one or many observations.'],
+      ['Give each row an identity', 'A candidate key is a minimal column set that identifies every row. Choose one as the primary key. A natural key has meaning in the domain, while a surrogate key is an assigned identifier. A composite key has multiple columns. In this exercise there is at most one measurement per station per whole second. If devices can emit multiple samples in a second, change the identity rule to include a stable source event identifier or a finer timestamp. Enforce any additional candidate keys with both uniqueness and required values.'],
+      ['Encode relationships and admissible values', 'A foreign key requires a value to refer to an existing key. Decide how parent deletion should work. The example blocks station deletion while observations still reference it. SQL represents a missing value with NULL. Here that means the station sent an observation without a usable temperature, while a measured 0 °C is a value. NOT NULL requires a supplied value. CHECK rejects a false condition and can accept an unknown result from NULL.'],
+    ],
+    example: ['Create the OpenSky fixture', 'Run the statements below once in an empty disposable PostgreSQL database. For SQLite 3.37 or later, change `temperature_c NUMERIC` to `temperature_c REAL`, add `STRICT` after the closing parenthesis of each CREATE TABLE, and first run `PRAGMA foreign_keys = ON;` on each connection. With ordinary SQLite affinity an INTEGER column can accept nonnumeric text or a fractional value, so use this strict variant for the observation exercises.' + code('sql', schema)],
+    practice: ['Would a row (C, 180, 185, NULL) be allowed? What if its station were D?', 'C exists in station, its key is new, and its received time follows its event time. NULL passes the temperature check, so the row is allowed. D has no station row. The enabled foreign key rejects that observation.'],
+    check: ['Which key enforces the example’s observation identity?', ['observed_s', 'station_id', '(station_id, observed_s)'], 2, 'One station sends many observations and several stations can share a second. Only the pair identifies one observation.'],
+    sources: [ref('DB-01', 'ch. 2 and 6, relational and entity–relationship models'), ref('DB-06', 'Constraints', 'ddl-constraints.html'), ref('DB-07', 'Foreign Keys', 'foreignkeys.html'), ref('DB-07', 'STRICT Tables', 'stricttables.html')],
+  }),
+  lesson({
+    id: 'db-relational-model-normalization',
+    title: 'Normalise a telemetry export',
+    summary: 'Use functional dependencies to decompose a flat table and justify controlled redundancy.',
+    outcome: 'Propose a lossless station–observation decomposition and explain which anomalies it removes.',
+    minutes: 19,
+    prerequisites: ['db-relational-model-constraints'],
+    intuition: 'The region name appears on every row of a sensor export. Renaming a region requires touching thousands of rows, and deleting its last sample erases its station metadata.',
+    figureAfter: 'Dependencies reveal the appropriate grain',
+    concepts: [
+      ['Dependencies reveal the appropriate grain', 'A functional dependency X → Y means that any two legal rows agreeing on X also agree on Y. It follows from the stated data rules, even if today’s tiny sample cannot distinguish it from chance. In the export, station_id → region_id, region_id → region_name, and (station_id, observed_s) identifies a measurement. A station region belongs to the station grain, the level at which a fact holds. Storing it per sample creates update, insertion and deletion anomalies.'],
+      ['Normal forms isolate independent facts', 'First normal form (1NF) uses one value from the declared domain per attribute and avoids repeating groups such as temp_1 and temp_2. Second normal form (2NF) requires non-key attributes to depend on the whole of every candidate key. Third normal form (3NF) requires each nontrivial dependency X → A to have a superkey X or an attribute A that belongs to a candidate key. A superkey uniquely identifies rows and may contain extra columns. Boyce–Codd normal form (BCNF) removes the latter exception: every nontrivial determinant must be a superkey.'],
+      ['Check the split and own the copies', 'A lossless split reconstructs the original legal data by joining the pieces. In the split of observation with station metadata, the shared station_id is a key of Station, so each observation reconstructs exactly once. Keeping a separate Region also makes region_id → region_name locally enforceable. A general BCNF split can lose dependency preservation, meaning some original dependencies require checking across relations. A dependency-preserving 3NF design can then be preferable. Denormalisation is deliberate duplication. Keep the original authoritative and specify a refresh, freshness bound and reconciliation for its copy.'],
+    ],
+    example: ['Split a flat row into three facts', 'From (A, 180, R1, North, 14 °C) record Station(A, R1), Region(R1, North), and Observation(A, 180, 14 °C). Join observations to stations on station_id and stations to regions on region_id. If the name changes, update the Region row once. A summary for the dashboard can copy it with a recorded refresh time. Preserve historical region membership separately if a station can move. The smaller runnable fixture assumes the region is a simple label attached to each station.'],
+    practice: ['A 40,000-row export repeats the name for one region. How many authoritative records need rewriting in the two designs?', 'The flat export needs 40,000 row changes for a full rename. The decomposed design updates one Region record. Any deliberately copied display value still needs its chosen refresh process.'],
+    check: ['Why does the station split preserve the observation rows on reconstruction?', ['The shared station_id is unique in Station', 'Both sides are sorted by time', 'Every observation has a different temperature'], 0, 'The foreign key finds an existing station and the station key limits the match to one.'],
+    sources: [ref('DB-01', 'ch. 7, normal forms and decomposition')],
+  }),
+  lesson({
+    id: 'db-sql-joins-aggregates',
+    title: 'Relational operations, joins and aggregates',
+    summary: 'Predict result grain and preserve stations with no recent samples.',
+    outcome: 'Write and check a left join with grouping and missing measurements.',
+    minutes: 20,
+    prerequisites: ['db-relational-model-constraints'],
+    intuition: 'The freshness dashboard must show every registered station, including station C with no observations.',
+    figureAfter: 'Relational operations compose',
+    lab: 'lab-db-05',
+    labPrompt: 'Switch from Inner to Left, then keep Left and move the cutoff to 181 s. Compare Station B and Station C in the result.',
+    labModelNote: 'The browser model applies the time predicate before matching. It retains duplicate matches and counts non-null temperatures separately from observation rows.',
+    concepts: [
+      ['Relational operations compose', 'Relational algebra describes a result as operations on relations. Selection filters rows (SQL WHERE), projection selects attributes (SQL SELECT), and a Cartesian product pairs every left row with every right row. An inner join is a product restricted by a matching condition. Set union and difference correspond to UNION and EXCEPT for compatible SQL results. SQL normally keeps duplicate rows, so SELECT DISTINCT is needed for set-like projection. Neither relation nor SQL query output has a reliable display order without an explicit ORDER BY.'],
+      ['Preserve the left row through an empty match', 'A left outer join pads an unmatched station with NULLs for the observation columns. Put the time predicate in ON when the station must survive with no qualifying samples. Moving it to WHERE tests the padded row, whose NULL comparison yields unknown. WHERE accepts only true. Joining independent one-to-many children can multiply rows. Aggregate each to the required grain first when combining their totals.'],
+      ['Group rows and count what matters', 'GROUP BY produces one row per distinct group. COUNT(*) counts rows including the left-join placeholder. COUNT(o.observed_s) counts observed rows because the source column is non-null. COUNT(o.temperature_c) counts reported values and makes no judgment about sensor quality. AVG ignores NULL and yields NULL when no temperatures are present. WHERE filters input rows and HAVING filters aggregate groups.'],
+    ],
+    example: ['Report samples since second 120', 'Run on the OpenSky fixture. A returns (2, 2, 17 °C), B returns (1, 0, NULL), and C returns (0, 0, NULL) for samples, valid temperatures and mean. To retain only stations with any recent observations after grouping, add `HAVING COUNT(o.observed_s) > 0` before ORDER BY.' + code('sql', stationCounts)],
+    practice: ['Station A has two recent observations and three open annotations. How many rows can joining both children on station_id produce for A?', '2 × 3 = 6 rows. Counting observation keys counts each observation three times. Aggregate observations and annotations separately by station before joining their results.'],
+    check: ['Which count distinguishes a station with zero matching samples in this left join?', ['COUNT(*)', 'COUNT(o.observed_s)', 'COUNT(s.station_id)'], 1, 'The station fields and the placeholder row still exist. The observation timestamp is NULL only on the unmatched row.'],
+    sources: [ref('DB-01', 'ch. 3–4 and 27, SQL and formal query languages'), ref('DB-04', 'lectures 1–2, Relational Model & Algebra and Modern SQL'), ref('DB-07', 'SELECT processing', 'lang_select.html')],
+  }),
+  lesson({
+    id: 'db-modern-sql-ctes-windows',
+    title: 'Subqueries, common table expressions and windows',
+    summary: 'Find missing samples and compute a five-minute average without collapsing observations.',
+    outcome: 'Choose a subquery, common table expression or window according to the result grain.',
+    minutes: 20,
+    prerequisites: ['db-sql-joins-aggregates'],
+    figureAfter: 'A window keeps the current row',
+    intuition: 'A long gap separates station A’s second and third samples. An average of the last three records can span far more than five minutes.',
+    concepts: [
+      ['Use a subquery to ask whether a match exists', 'A subquery is a query embedded in a statement. A correlated subquery refers to the current row of an outer query. EXISTS is true when the inner query returns any row. NOT EXISTS works for absence checks without the NULL ambiguity of NOT IN against a nullable list. On the fixture, this query returns C.' + code('sql', missing)],
+      ['Name a stage or generate a series', 'A common table expression (CTE) names a query result within one statement. A recursive CTE has an initial term and a recursive term that runs on successive working sets until no new rows are produced. With UNION ALL, define a stopping condition and consider cycles when traversing edges. This query generates expected one-minute timestamps between seconds 60 and 180 and reveals that A missed second 120.' + code('sql', expectedMinutes)],
+      ['A window keeps the current row', 'A window function with OVER produces a value for each input row. PARTITION BY restarts the calculation for each station, ORDER BY positions rows, and the frame selects neighbours. ROWS counts row positions. RANGE with numeric time and a 300-second offset includes values within the last five minutes, including the boundary and equal-time peers. Explicitly name the frame instead of relying on an engine default. A time filter outside the CTE keeps earlier history available for the frame.'],
+    ],
+    example: ['Compute means over the past 300 seconds', 'On the fixture, A at second 180 has (10 + 14) / 2 = 12 °C. At second 480, second 180 is exactly on the boundary, so the mean is 17 °C from 14 and 20. B has only a missing temperature. The example uses numeric seconds in both engines. PostgreSQL can also use interval offsets with timestamp ordering; SQLite numeric RANGE offsets are appropriate with numeric ordering values.' + code('sql', rolling)],
+    practice: ['If A’s last reading arrived at event second 481 instead of 480, what is its five-minute mean?', 'The window starts at second 181. Earlier values at 60 and 180 are outside it, leaving only 20 °C.'],
+    check: ['What changes when the cutoff moves inside the CTE before the window is computed?', ['Earlier rows below the cutoff no longer contribute', 'The output automatically includes five minutes of earlier rows', 'The window becomes grouped output'], 0, 'The window only sees its own query’s input. The outer query can hide earlier rows after the calculation.'],
+    sources: [ref('DB-06', 'WITH Queries', 'queries-with.html'), ref('DB-06', 'Window Functions tutorial', 'tutorial-window.html'), ref('DB-07', 'Window frame boundaries', 'windowfunctions.html')],
+  }),
+  lesson({
+    id: 'db-jsonb-hybrid-modeling',
+    title: 'Relational columns and JSONB',
+    summary: 'Keep identifiers and enforceable rules in columns while accommodating variable instrument metadata.',
+    outcome: 'Choose typed columns and bounded document attributes for a changing payload.',
+    minutes: 14,
+    prerequisites: ['db-modern-sql-ctes-windows'],
+    intuition: 'A humidity instrument reports firmware and enclosure metadata that the temperature-only instruments do not have. All readings still need reliable identity and time filtering.',
+    concepts: [
+      ['Protect stable fields', 'JavaScript Object Notation (JSON) represents nested objects, arrays and scalars. Keep station_id, observed_s, received_s and numeric measurements in typed columns where keys, bounds and joins are clear. Extra annotations can use a documented JSON shape with field units and version. Promote frequently filtered or constrained payload fields to columns when that simplifies enforcement or performance.'],
+      ['Query PostgreSQL JSONB', 'PostgreSQL jsonb stores a parsed document representation. It supports containment and generalised inverted index (GIN) operator classes. An inverted index maps component values to matching items. The operator and operator class must agree. JSON null, an absent object key and SQL NULL are distinct cases. In SQLite, similarly named JSONB is a different representation with different operators and indexing options.'],
+      ['Plan an upgrade path', 'Reject a non-object if the application expects keys. Decide which firmware values matter to dashboards and validate those explicitly. Record a document version when field interpretation changes, and migrate readers before writers change units. A JSON field can be large, and updating it introduces database write and index work.'],
+    ],
+    example: ['Find a calibration marker', 'On PostgreSQL 17 with the fixture loaded, add an object column, update A at second 60 and look for the marker. A’s first row is the single match. The index supports the predicate, but a tiny fixture will often scan.' + code('sql', `
+ALTER TABLE observation ADD COLUMN metadata JSONB NOT NULL DEFAULT '{}'
+  CHECK (jsonb_typeof(metadata) = 'object');
+UPDATE observation SET metadata = '{"calibrated":true}'
+WHERE station_id = 'A' AND observed_s = 60;
+CREATE INDEX observation_metadata ON observation USING GIN (metadata);
+SELECT station_id, observed_s FROM observation
+WHERE metadata @> '{"calibrated":true}';`)],
+    practice: ['Calibration expiry drives every ingest decision. Where would you store it?', 'Use a typed field on the record that owns the calibration, probably a calibration or instrument table. Add validity rules and join by calibration identity. The decision then depends on a value with declared type and provenance.'],
+    check: ['What does the example object-shape check enforce?', ['Every key is calibrated', 'The JSON root is an object', 'All station metadata uses an identical key set'], 1, 'jsonb_typeof checks the top-level JSON type. Required keys and value rules need separate checks.'],
+    sources: [ref('DB-06', 'JSON Types and JSONB Indexing', 'datatype-json.html'), ref('DB-07', 'JSONB representation', 'json1.html#jsonb')],
+  }),
+];

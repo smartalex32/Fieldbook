@@ -1,0 +1,54 @@
+.conc-lab {
+  display: grid;
+  gap: 0.85rem;
+  min-width: 0;
+}
+
+.conc-lab p,
+.conc-lab ol {
+  margin: 0;
+}
+
+.conc-controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 0.65rem;
+}
+
+.conc-select,
+.conc-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.conc-select select {
+  font: inherit;
+  color: var(--text);
+  background: var(--plot);
+  border: 1px solid var(--muted);
+  border-radius: 0.35rem;
+  max-width: 100%;
+  padding: 0.35rem;
+}
+
+.conc-timeline {
+  margin: 0;
+}
+
+.conc-timeline svg {
+  display: block;
+  width: 100%;
+  max-width: 33rem;
+  height: auto;
+}
+
+.conc-timeline text {
+  font: 16px var(--font-mono, monospace);
+  fill: var(--text);
+}
+
+.conc-timeline figcaption {
+  color: var(--muted);
+}
