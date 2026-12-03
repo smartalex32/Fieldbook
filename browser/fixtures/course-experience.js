@@ -145,6 +145,7 @@ export function checkCourseExperience(courseId) {
                   await slider.press('End');
                   if (await slider.inputValue() === initial) await slider.press('Home');
                   await expect(slider).not.toHaveValue(initial);
+                  await fits();
                   await reset.press('Enter');
                   await expect(slider).toHaveValue(initial);
                 } else if (await select.count()) {
@@ -155,6 +156,7 @@ export function checkCourseExperience(courseId) {
                   expect(alternate).toBeDefined();
                   await select.selectOption(alternate);
                   await expect(select).toHaveValue(alternate);
+                  await fits();
                   await reset.press('Enter');
                   await expect(select).toHaveValue(initial);
                 } else {
