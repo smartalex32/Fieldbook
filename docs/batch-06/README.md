@@ -72,6 +72,20 @@ Graphics and Embedded are in Software engineering. GIS is in Sensors, aerospace 
 - **From a model to a measured computation.** Numerical Methods and Modeling & Simulation establish discretisation and the intended result. Linux supplies execution and resource vocabulary. HPC validates a partitioned workload and measures data movement and scaling. Graphics displays the resulting fields and exposes the data conventions.
 - **From a requirement to evidence.** Systems Engineering and the VV&A course connect the hydrology node's timing guarantee, gateway recovery criteria and data-quality limits to separate software, hardware and operational evidence.
 
+## Workstreams and review
+
+Codex Sol was the integration provider and led registry and shared-interface changes. Five independent Codex Sol worktrees authored separate courses. A sixth Codex Sol worktree checked Gemini's handoff against primary sources before integration. Graphics and GIS shared a technical reviewer and a separate instructional reviewer. Embedded and HPC shared another technical reviewer and separate instructional reviewer. Linux used one technical and one instructional reviewer in separate worktrees. Gemini supplied the preliminary research. Implementation, verification and reviews required no Claude or Gemini coding sessions and no provider fallback.
+
+| Workstream | Author commit | Material review resolutions |
+| --- | --- | --- |
+| Graphics | `445626a` | Fixed camera notation and clip-plane roundoff, explained the grazing-angle energy overshoot and extinction convention, added both ray-hit readouts, and gave units and capstone reproducible starting fixtures. |
+| GIS | `d8c67f9` | Classified ground drives terrain, with gaps and separate roof height. The terrain lab reports signed clearance. The COG example rebuilds averaged overviews, and interpolation, two-date classification and capstone fixtures are explicit. |
+| Embedded | `9c5cbd4` | Fixed ADC input rounding and acquisition guidance, I²C STOP setup and keyboard scrolling, PWM reload assumptions, MMIO and waiting examples, and the one-record-per-second capstone charge ledger. |
+| HPC | `a2e718f` | Repaired the OpenMP data scope and transpose validation, added a two-stage halo fixture and matched-grid evidence requirement, and improved affinity practice, equation reflow and keyboard navigation. |
+| Linux | `98f56ef` | Scoped OOM and CPU quota evidence, required wakeup before modelled self-actions, constrained offline install and shell preflight, and added a restricted deployment acceptance transcript and prerequisite explanations. |
+
+Each plan records the review evidence and unresolved runtime or specialist checks. Reviews were author-independent AI reviews. Human subject-matter expert approval remains pending for all five courses.
+
 ## Retrospective and suggested Batch 7 priorities
 
 The preliminary research accelerated authoring because it named lesson IDs, verification risks and lab witnesses. It also contained mismatched summary and detailed unit counts and rapidly changing version statements. Preserve source IDs, test the proposed oracles independently, and reconcile the report to the live catalog before turning it into lessons. Small pinned fixtures made comparison across toolchains practical. Existing course components covered the new media without a new rendering or modelling dependency.
