@@ -1,4 +1,4 @@
-import React, { Suspense, useEffect, useRef, useState } from 'react';
+import React, { Suspense, useEffect, useId, useRef, useState } from 'react';
 import { Activity, ArrowLeft, ArrowRight, ArrowUpRight, BookOpen, Check, ChevronDown, CircleHelp, Layers3 } from 'lucide-react';
 import { assessmentHref, courseHref, courseOverviewHref } from '../catalog.js';
 import { LessonText, LessonTextProvider } from '../components/lesson/LessonText.jsx';
@@ -6,6 +6,27 @@ import { studyTime } from '../learning.js';
 import { AssessmentForm } from './Assessment.jsx';
 import LabCard from './LabCard.jsx';
 import LessonProse from '../components/lesson/LessonProse.jsx';
+
+function PracticeQuestion({ prompt, answer, markdown }) {
+  const [revealed, setRevealed] = useState(false);
+  const promptId = useId();
+  const answerId = useId();
+  return (
+    <div className="practice-question">
+      <div className="practice-heading">
+        <CircleHelp size={19} aria-hidden="true" />
+        <span id={promptId}><LessonText>{prompt}</LessonText></span>
+        <button type="button" className="reveal" aria-expanded={revealed}
+          aria-controls={answerId} aria-describedby={promptId} onClick={() => setRevealed(value => !value)}>
+          <span>{revealed ? 'Hide answer' : 'Reveal answer'}</span><ChevronDown size={16} aria-hidden="true" />
+        </button>
+      </div>
+      <div id={answerId} className="practice-answer" hidden={!revealed}>
+        <LessonProse text={answer} markdown={markdown} />
+      </div>
+    </div>
+  );
+}
 
 export default function Lesson({ course, lesson, initialSection, completed, toggleComplete, theme, scores, onScore }) {
   const { lessons } = course;
@@ -153,15 +174,7 @@ export default function Lesson({ course, lesson, initialSection, completed, togg
       </section>}
       {lesson.questions.length > 0 && <section id="practice" tabIndex={-1} className="content-section section-anchor">
         <h2>Practice</h2>
-        {lesson.questions.map(question => (
-          <details className="practice-question" key={question.prompt}>
-            <summary>
-              <CircleHelp size={19} /><span><LessonText definitions={false}>{question.prompt}</LessonText></span>
-              <span className="reveal"><span className="show-answer">Reveal answer</span><span className="hide-answer">Hide answer</span><ChevronDown size={16} /></span>
-            </summary>
-            <LessonProse text={question.answer} markdown={lesson.markdown} />
-          </details>
-        ))}
+        {lesson.questions.map(question => <PracticeQuestion key={question.prompt} {...question} markdown={lesson.markdown} />)}
       </section>}
       {lesson.knowledgeCheck && <section id="knowledge-check" tabIndex={-1} className="content-section section-anchor">
         <h2>{lesson.knowledgeCheck.title}</h2>

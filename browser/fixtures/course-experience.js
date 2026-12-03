@@ -45,12 +45,13 @@ export function checkCourseExperience(courseId, { checkConsole = false } = {}) {
       await main.getByRole('link', { name: 'Start course' }).click();
       await expect(page).toHaveURL('/' + courseHref(course, first));
       const practice = main.locator('.practice-question').first();
-      const reveal = practice.locator('summary');
-      await expect(main.locator('.practice-question > summary .definition-term')).toHaveCount(0);
+      const reveal = practice.getByRole('button', { name: 'Reveal answer' });
+      await expect(practice.locator('.reveal .definition-term')).toHaveCount(0);
       await reveal.press('Enter');
-      await expect(practice).toHaveAttribute('open', '');
-      await reveal.press('Enter');
-      await expect(practice).not.toHaveAttribute('open', '');
+      const hide = practice.getByRole('button', { name: 'Hide answer' });
+      await expect(hide).toHaveAttribute('aria-expanded', 'true');
+      await hide.press('Enter');
+      await expect(reveal).toHaveAttribute('aria-expanded', 'false');
 
       const firstCheck = course.lessons.find(lesson => lesson.knowledgeCheck);
       expect(firstCheck).toBeDefined();
