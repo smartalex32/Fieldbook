@@ -27,7 +27,7 @@ export const diagrams = {
     edges: [
       { path: 'M170 45V62', both: true },
       { path: 'M170 104V114H87V124', both: true },
-      { path: 'M170 114H253V124' },
+      { path: 'M170 114H253V124', both: true },
       { path: 'M253 166V175H170V184', both: true },
     ],
   },

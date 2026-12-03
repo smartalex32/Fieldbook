@@ -92,4 +92,6 @@ The case uses seconds for transaction timing, hours for the outage window and re
 ## Review record
 
 - 2026-12-03, Codex author review. Checked coverage against NASA and MIT, traced R1–R3 through the lessons and capstone, and recomputed weighting, timing, outage cadence, headroom and retirement examples with independent exact arithmetic. Node tests check model boundaries, route and outline integrity and capstone scoring.
-- The integration lead assigns author-independent curriculum and technical review. Human subject-matter expert approval is pending.
+- 2026-12-03, independent Codex technical review. Checked all 17 scored keys, the figures and capstone packet, and independently computed outcomes for 18,281 trade-model combinations and 506 latency-model combinations. Clarified the conceptual boundary and made the traceability diagram's outage-test edge bidirectional.
+- 2026-12-03, integration validation. The Node suite passed 55 tests, the production build passed and Chromium passed 36 tests. The course browser checks covered every lesson, both labs, the reference and sources pages, and the capstone at 320 and 1280 px in both themes.
+- Independent instructional review and human subject-matter expert approval are pending.
