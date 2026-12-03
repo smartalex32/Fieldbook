@@ -50,7 +50,10 @@ export const roofline = lesson({
     ['Read the ridge and the gap', String.raw`A bandwidth ceiling constrains the rate when bytes cannot arrive quickly enough. A compute ceiling constrains it when the instruction units are saturated. Their ideal upper envelope is the smaller limit:
 
 $$
-P\le\min(P_{\mathrm{peak}},\,IB_{\mathrm{peak}}),\qquad I^*=P_{\mathrm{peak}}/B_{\mathrm{peak}}.
+\begin{aligned}
+P &\le \min(P_{\mathrm{peak}},\,IB_{\mathrm{peak}}),\\
+I^* &= P_{\mathrm{peak}}/B_{\mathrm{peak}}.
+\end{aligned}
 $$
 
 $P_{\mathrm{peak}}$ is the selected compute ceiling in FLOP/s, $B_{\mathrm{peak}}$ is the sustained bandwidth ceiling in B/s and $I^*$ is the ridge in FLOP/B. On log–log axes, the traffic ceiling has slope 1 and the compute ceiling is horizontal. Compare each observed point with its own ceiling. A point far below the roof may be latency-limited or have poor vectorisation, parallelism or placement.`],

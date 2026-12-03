@@ -95,7 +95,7 @@ export default function SchedulerLab({ initialPreset = 'rta-pass' }) {
           ['Misses in visible trace', trace.misses.length],
         ]} />
       </div>
-      <div className="emb-table">
+      <div className="emb-table" role="region" aria-label="Response-time iterations" tabIndex={0}>
         <table>
           <caption>RM response-time analysis</caption>
           <thead><tr><th scope="col">Task</th><th scope="col">Iterations (ms)</th><th scope="col">Deadline (ms)</th><th scope="col">Result</th></tr></thead>
