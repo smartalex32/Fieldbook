@@ -87,8 +87,6 @@ export default function App({ catalog }) {
       viewport?.removeEventListener('resize', fitDrawer);
       viewport?.removeEventListener('scroll', fitDrawer);
       panel.removeEventListener('keydown', handleKey);
-      panel.style.removeProperty('--drawer-height');
-      panel.style.removeProperty('--drawer-top');
     };
   }, [drawerOpen]);
 
@@ -191,17 +189,17 @@ export default function App({ catalog }) {
                 <span className="theme-thumb">{theme === 'dark' ? <Moon size={14} /> : <Sun size={14} />}</span>
               </span>
             </button>
-            <button type="button" className="account-button button" aria-label="Account" aria-disabled="true"><UserRound size={19} /></button>
+            <button type="button" className="account-button" aria-label="Account" aria-disabled="true">
+              <span className="account-icon" aria-hidden="true"><UserRound size={16} /></span>
+            </button>
           </div>
         </div>
-        {drawerOpen && <div className="sidebar-backdrop" aria-hidden="true" onClick={dismissMenu} />}
+        <div className="sidebar-backdrop" aria-hidden="true" onClick={dismissMenu} />
         <div className="sidebar-drawer" ref={drawer}
           role={drawerOpen ? 'dialog' : undefined} aria-modal={drawerOpen || undefined}
           aria-label={drawerOpen ? 'Course navigation' : undefined} inert={compact && !drawerOpen}>
-          {drawerOpen && (
-            <button type="button" className="drawer-close button" aria-label="Close navigation"
-              ref={closeButton} onClick={dismissMenu}><X size={19} aria-hidden="true" /></button>
-          )}
+          <button type="button" className="drawer-close button" aria-label="Close navigation"
+            ref={closeButton} onClick={dismissMenu}><X size={19} aria-hidden="true" /></button>
           {course
             ? <CourseSidebar
                 key={course.id}

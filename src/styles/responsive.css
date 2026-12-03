@@ -53,6 +53,8 @@
 @media (max-width: 800px) {
   .layout {
     --workspace-bar-height: calc(56px + env(safe-area-inset-top, 0px));
+    --drawer-duration: 240ms;
+    --drawer-ease: cubic-bezier(0.32, 0.72, 0, 1);
     display: block;
   }
 
@@ -91,40 +93,34 @@
     color: var(--accent);
   }
 
+  .workspace-controls {
+    --toolbar-control-height: 28px;
+    gap: 6px;
+  }
+
   .theme-toggle,
-  .account-button.button {
-    width: 44px;
+  .account-button {
+    min-width: 44px;
     height: 44px;
   }
 
   .theme-track {
-    width: 44px;
-    height: 24px;
+    width: 48px;
     padding: 2px;
   }
 
   .theme-thumb {
-    width: 18px;
-    height: 18px;
+    width: 22px;
+    height: 22px;
   }
 
   .theme-thumb svg {
-    width: 12px;
-    height: 12px;
+    width: 13px;
+    height: 13px;
   }
 
   .sidebar-drawer {
-    display: none;
-  }
-
-  html:has(.menu-open) {
-    overflow: hidden;
-    overscroll-behavior: none;
-  }
-
-  .menu-open .sidebar-drawer {
     position: fixed;
-    display: block;
     z-index: 9;
     inset-block-start: var(--drawer-top, 0px);
     inset-inline-start: 0;
@@ -132,6 +128,20 @@
     height: var(--drawer-height, 100dvh);
     box-shadow: var(--shadow-drawer);
     background: var(--sidebar);
+    visibility: hidden;
+    transform: translateX(-100%);
+    transition: transform var(--drawer-duration) var(--drawer-ease), visibility 0s var(--drawer-duration);
+  }
+
+  .menu-open .sidebar-drawer {
+    visibility: visible;
+    transform: translateX(0);
+    transition-delay: 0s;
+  }
+
+  html:has(.menu-open) {
+    overflow: hidden;
+    overscroll-behavior: none;
   }
 
   .drawer-close {
@@ -175,6 +185,23 @@
     background: var(--backdrop);
     inset: 0;
     cursor: default;
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--drawer-duration) var(--drawer-ease), visibility 0s var(--drawer-duration);
+  }
+
+  .menu-open .sidebar-backdrop {
+    visibility: visible;
+    opacity: 1;
+    pointer-events: auto;
+    transition-delay: 0s;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .layout {
+      --drawer-duration: 0s;
+    }
   }
 
   .search-box input {

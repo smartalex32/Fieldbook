@@ -8,12 +8,14 @@
 }
 
 .workspace-controls {
+  --toolbar-control-height: 32px;
   display: flex;
   align-items: center;
   gap: 10px;
 }
 
-.theme-toggle {
+.theme-toggle,
+.account-button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -28,7 +30,7 @@
   display: flex;
   align-items: center;
   width: 52px;
-  height: 32px;
+  height: var(--toolbar-control-height);
   padding: 3px;
   border: 1px solid var(--line-strong);
   border-radius: 999px;
@@ -55,13 +57,18 @@
   margin-inline-start: auto;
 }
 
-.account-button.button {
-  width: 36px;
-  height: 36px;
-  min-height: 0;
-  padding: 0;
-  color: var(--muted);
+.account-button {
   cursor: default;
+}
+
+.account-icon {
+  display: grid;
+  place-items: center;
+  width: var(--toolbar-control-height);
+  height: var(--toolbar-control-height);
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  background: var(--surface-muted);
 }
 
 .brand {
@@ -103,7 +110,7 @@
 }
 
 .menu-toggle,
-.drawer-close,
+.drawer-close.button,
 .sidebar-backdrop {
   display: none;
 }
