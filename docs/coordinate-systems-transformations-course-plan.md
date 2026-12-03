@@ -119,3 +119,5 @@ For the ellipsoid, a and b are the axes, f is flattening, e² is squared eccentr
 - Human subject-matter approval pending. Registry, cross-course links and integrated browser coverage are owned by the Batch 3 integration lead.
 
 Independent technical AI review by Codex Sol on 3 December 2026 reproduced the course calculations and capstone. SciPy 1.18.1 and PROJ 9.8.1 matched 42 Euler and seven ECEF/ENU cases and independent quaternion, covariance and chain benchmarks. Integration clarified the optical axes and corrected the latitude diagram, NOAA citation, first knowledge-check choice and Sources coverage. Human subject-matter expert approval is pending.
+
+Claude Sonnet independently reviewed all 14 lessons, checks, labs and the plan on 3 December 2026. Integration added a non-equatorial WGS 84 calculation, an unequal-angle audit fixture, a timed pose interpolation, Jacobian derivation and pose-error example, numerical transform composition and quaternion rotation, and first-use terms. The covariance lab continues to isolate rigid rotation and the worked example covers the nonlinear Jacobian.

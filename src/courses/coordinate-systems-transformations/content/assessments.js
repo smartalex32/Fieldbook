@@ -75,6 +75,8 @@ export const earthCheck = assessment('earth-frames-review', 'Align Earth referen
     ['(0, 0, 3) m', '(3, 0, 0) m', '(0, 3, 0) m'], 1, 'The ellipsoidal normal at the equator and prime meridian points along +X.'),
   item('anchor-at-height', 'enu-and-ned', 'At that same equator and prime-meridian anchor, what are the NED components of the +3 m ECEF X displacement?',
     ['(0, 0, −3) m', '(0, 3, 0) m', '(−3, 0, 0) m'], 0, 'At this anchor +X is local up and local down is −X.'),
+  item('midlatitude-projection', 'enu-and-ned', 'At latitude 40° and longitude 75° W, what are the ENU components of a 10 m ECEF +Z displacement?',
+    ['(0, 7.660, 6.428) m', '(7.660, 0, 6.428) m', '(0, 6.428, 7.660) m'], 0, 'East lies in the equatorial plane. The +Z projections onto north and up are cos 40° and sin 40° respectively.'),
   item('time-tag-transfer', 'earth-rotation-and-epochs', 'The same station is expressed twice in a celestial frame hours apart. What must be evaluated separately for the two positions?',
     ['The station ellipsoid semi-major axis', 'The definition of metre', 'The terrestrial-to-celestial rotation at each observation time'], 2,
     'The fixed station rotates in the celestial frame while the terrestrial frame co-rotates with it.'),
@@ -111,7 +113,8 @@ Use the synthetic site anchor at latitude 0°, longitude 0° and WGS 84 ellipsoi
 1. Compute the site return, its Earth-centred, Earth-fixed position, the world horizontal covariance and the inverse return in sensor coordinates.
 2. Show an independent hand check for the origin and +x direction of each edge. Use a numerical position tolerance of 0.001 m for analytical fixtures.
 3. Change body yaw to +89° and +91°. Report how much the site return moves either way from the baseline, and describe why the original covariance excludes this effect.
-4. Convert the site return to north–east–down and give a failure example for a mixed frame, time or height reference. Explain what additional time and orientation data would be needed for a precise celestial conversion.`,
+4. Repeat the Earth-frame check at the separate synthetic anchor latitude 40°, longitude 75° W and ellipsoidal height 100 m. For a 10 m ECEF +Z displacement, compare the ENU result with (0, 7.660444, 6.427876) m. Check the anchor ECEF independently and explain what axis mistakes this second case detects.
+5. Convert the site return to north–east–down and give a failure example for a mixed frame, time or height reference. Explain what additional time and orientation data would be needed for a precise celestial conversion.`,
   criteria: [
     'The report names every edge direction, axis choice, height reference and time convention and preserves point versus direction semantics.',
     'The baseline site point (9, 6, 2) m maps to Earth-fixed (6 378 239, 9, 6) m and to local north–east–down (6, 9, −2) m. The inverse recovers (2, 1, 0) m to the stated tolerance.',
