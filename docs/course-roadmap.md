@@ -2,7 +2,7 @@
 
 This is the development tracker for the published catalog and proposed courses. Published IDs are permanent. Proposed IDs are reserved here until registration.
 
-[Phase 1 issue](https://github.com/smartalex32/Fieldbook/issues/1) · [First five courses](https://github.com/smartalex32/Fieldbook/issues/2) · [Batch 2 issue](https://github.com/smartalex32/Fieldbook/issues/5) · [Implementation and checkpoint](course-expansion-checkpoint.md)
+[Phase 1 issue](https://github.com/smartalex32/Fieldbook/issues/1) · [First five courses](https://github.com/smartalex32/Fieldbook/issues/2) · [Batch 2 issue](https://github.com/smartalex32/Fieldbook/issues/5) · [Batch 3 issue](https://github.com/smartalex32/Fieldbook/issues/7) · [Implementation and checkpoint](course-expansion-checkpoint.md)
 
 - **P0** covers the four published courses and the shared course standard.
 - **P1** covers the five authorized workstreams after the Phase 1 checkpoint.
@@ -151,6 +151,8 @@ Final validation passed on 3 December 2026. The Node suite passed 124 tests and 
 The entry script is about 780 kB compressed. Course media are loaded on demand. The initial bundle still includes eager lesson content, which is a candidate for investigation before the next expansion.
 
 ## Batch 3 prerequisite and terminology agreements
+
+The starting point is the Batch 2 merge on `main` (`497f2d3`) with 14 courses and 322 lessons. Preflight passed 124 Node tests, 90 Chromium tests and the production build.
 
 All preparation links are optional. The existing courses supply the methods below, and the new courses introduce the terms they need at first use. The shared application is a synthetic municipal environmental monitoring station that measures water level and weather, performs local calculations, and forwards observations to an ingest service. Use SI units, timestamped observations, versioned inputs and stated assumptions. The station is a teaching scenario with no real operational dependencies.
 

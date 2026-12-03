@@ -20,6 +20,37 @@ const preparation = {
     { label: 'Refresh vectors and projections', courseId: 'applied-engineering-mathematics', lessonId: 'vectors-and-projections' },
     { label: 'Refresh conditional probability', courseId: 'probability-statistics-data-analysis', lessonId: 'conditional-probability' },
   ],
+  'computer-networking': [
+    { label: 'Refresh network and system vocabulary', courseId: 'security-plus', lessonId: 'network-and-system-primer' },
+    { label: 'Review defensive network architecture', courseId: 'security-plus', lessonId: 'objective-3-2' },
+    { label: 'See how container traffic is scoped', courseId: 'containerization', lessonId: 'network-traffic' },
+    { label: 'See service discovery in a cluster', courseId: 'containerization', lessonId: 'service-discovery' },
+    { label: 'Connect network paths to software deployment boundaries', courseId: 'software-architecture-system-design', lessonId: 'deployment-boundaries' },
+  ],
+  'coordinate-systems-transformations': [
+    { label: 'Refresh vectors and projections', courseId: 'applied-engineering-mathematics', lessonId: 'vectors-and-projections' },
+    { label: 'Refresh matrix models', courseId: 'applied-engineering-mathematics', lessonId: 'matrix-models' },
+    { label: 'See how viewing geometry affects radar measurements', courseId: 'radar', lessonId: 'architecture-viewing-geometry' },
+    { label: 'Connect position and sampling to calibrated imagery', courseId: 'electro-optical-infrared-engineering', lessonId: 'calibrated-imagery' },
+    { label: 'See frame transforms in a sensor-fusion workflow', courseId: 'sensor-fusion-state-estimation', lessonId: 'frames-and-transforms' },
+    { label: 'Interpret a covariance ellipse', courseId: 'sensor-fusion-state-estimation', lessonId: 'covariance-and-ellipses' },
+    { label: 'Review how physical states evolve in a model', courseId: 'modeling-simulation', lessonId: 'continuous-time' },
+  ],
+  'devsecops-ci-cd': [
+    { label: 'Review identity and access decisions', courseId: 'security-plus', lessonId: 'objective-4-5' },
+    { label: 'Review how a container image is built', courseId: 'containerization', lessonId: 'build-an-image' },
+    { label: 'Review deployment and rollback behaviour', courseId: 'containerization', lessonId: 'deployments-and-rollouts' },
+    { label: 'Review application configuration and secrets', courseId: 'containerization', lessonId: 'config-and-secrets' },
+    { label: 'Review how modules depend on each other', courseId: 'software-architecture-system-design', lessonId: 'modules-and-dependencies' },
+  ],
+  'digital-engineering-mbse': [
+    { label: 'Review architecture views', courseId: 'systems-engineering', lessonId: 'architecture-views' },
+    { label: 'Review system interface contracts', courseId: 'systems-engineering', lessonId: 'interface-contracts' },
+    { label: 'Review configuration and change control', courseId: 'systems-engineering', lessonId: 'configuration-change' },
+    { label: 'Define the intended use of a simulation', courseId: 'modeling-simulation', lessonId: 'intended-use' },
+    { label: 'Record a software architecture decision', courseId: 'software-architecture-system-design', lessonId: 'architecture-decisions' },
+    { label: 'Trace verification evidence to acceptance criteria', courseId: 'verification-validation-accreditation', lessonId: 'acceptance-and-traceability' },
+  ],
   'digital-signal-processing': [
     { label: 'Refresh complex numbers', courseId: 'applied-engineering-mathematics', lessonId: 'complex-numbers' },
   ],
@@ -33,6 +64,14 @@ const preparation = {
   'modeling-simulation': [
     { label: 'Refresh first-order balance models', courseId: 'applied-engineering-mathematics', lessonId: 'first-order-balances' },
     { label: 'Review sampling variability before comparing replications', courseId: 'probability-statistics-data-analysis', lessonId: 'sampling-distributions' },
+  ],
+  'numerical-methods': [
+    { label: 'Refresh matrix models', courseId: 'applied-engineering-mathematics', lessonId: 'matrix-models' },
+    { label: 'Refresh rates and derivatives', courseId: 'applied-engineering-mathematics', lessonId: 'rates-and-derivatives' },
+    { label: 'Review least-squares fitting', courseId: 'probability-statistics-data-analysis', lessonId: 'least-squares' },
+    { label: 'Review sampling and aliasing', courseId: 'digital-signal-processing', lessonId: 'sampling-and-aliasing' },
+    { label: 'Explore step-size error in a simulation', courseId: 'modeling-simulation', lessonId: 'step-size' },
+    { label: 'Place convergence evidence in a verification plan', courseId: 'verification-validation-accreditation', lessonId: 'numerical-verification' },
   ],
   'probability-statistics-data-analysis': [
     { label: 'Refresh exponentials and natural logarithms', courseId: 'applied-engineering-mathematics', lessonId: 'exponentials-and-logarithms' },
