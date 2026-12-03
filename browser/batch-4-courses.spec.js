@@ -6,6 +6,8 @@ test.describe.configure({ mode: 'parallel' });
 checkCourseExperience('software-testing-quality-engineering');
 checkCourseExperience('distributed-systems');
 checkCourseExperience('distributed-simulation');
+checkCourseExperience('orbital-mechanics-space-systems');
+checkCourseExperience('guidance-navigation-control');
 
 test('simulation preparation opens distributed systems with independent progress', async ({ page }) => {
   await page.goto('/#course/distributed-simulation/overview');

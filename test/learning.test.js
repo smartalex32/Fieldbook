@@ -30,7 +30,8 @@ test('domains group courses by discipline and resolve their own routes', () => {
   const sensors = catalog.resolveRoute('#domain/sensors');
   assert.equal(sensors.page, 'domain');
   assert.deepEqual(sensors.domain.courses.map(course => course.id), [
-    'digital-signal-processing', 'electro-optical-infrared-engineering', 'radar',
+    'digital-signal-processing', 'electro-optical-infrared-engineering', 'guidance-navigation-control',
+    'orbital-mechanics-space-systems', 'radar',
     'rf-electromagnetic-engineering', 'sensor-fusion-state-estimation',
   ]);
   assert.equal(catalog.domainOf(radar), sensors.domain);

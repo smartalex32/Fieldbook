@@ -10,8 +10,10 @@ import digitalSignalProcessing from './courses/digital-signal-processing/course.
 import distributedSimulation from './courses/distributed-simulation/course.js';
 import distributedSystems from './courses/distributed-systems/course.js';
 import electroOpticalInfrared from './courses/electro-optical-infrared-engineering/course.js';
+import guidanceNavigationControl from './courses/guidance-navigation-control/course.js';
 import modelingSimulation from './courses/modeling-simulation/course.js';
 import numericalMethods from './courses/numerical-methods/course.js';
+import orbitalMechanics from './courses/orbital-mechanics-space-systems/course.js';
 import probabilityStatistics from './courses/probability-statistics-data-analysis/course.js';
 import radar from './courses/radar/course.js';
 import rfElectromagnetic from './courses/rf-electromagnetic-engineering/course.js';
@@ -164,7 +166,7 @@ const preparation = {
 export const definitions = [
   aiMl, appliedEngineeringMathematics, computerNetworking, containerization, coordinateSystemsTransformations, devsecopsCiCd,
   digitalEngineeringMbse, digitalSignalProcessing, distributedSimulation, distributedSystems,
-  electroOpticalInfrared, modelingSimulation, numericalMethods,
+  electroOpticalInfrared, guidanceNavigationControl, modelingSimulation, numericalMethods, orbitalMechanics,
   probabilityStatistics, radar, rfElectromagnetic, securityPlus, sensorFusion,
   softwareArchitecture, softwareTesting, systemsEngineering, verificationValidationAccreditation,
 ].map(course => {
