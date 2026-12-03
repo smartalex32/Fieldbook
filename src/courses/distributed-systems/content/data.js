@@ -1,0 +1,196 @@
+import { lesson } from './lesson.js';
+import { cambridge, sources as s } from './sources.js';
+
+export const time = [
+  lesson({
+    id: 'physical-clocks',
+    title: 'Wall time and elapsed time',
+    summary: 'Use elapsed time for deadlines and quantify when physical timestamp order is uncertain.',
+    prerequisites: ['latency-and-throughput'],
+    intuition: 'Two branch logs disagree on which machine reported the first error. One wall clock was also corrected during the incident.',
+    concepts: [
+      ['Offset, drift and uncertainty', '**Clock offset** is the difference between a clock reading and a reference at the same instant. **Clock drift** comes from different clock rates. Network Time Protocol (NTP) estimates offset using exchanges with time servers. Unequal forward and return delay can bias the estimate. Measure or budget uncertainty rather than assuming synchronized machines read the same time.'],
+      ['Use the right clock', 'Use **wall time** for calendar timestamps and a **monotonic clock** for elapsed durations on one machine. A monotonic clock avoids going backward when wall time is adjusted. Declare whether it advances during suspension if that matters for the platform. Absolute monotonic readings from separate machines generally have different origins.'],
+      ['Compare intervals', 'If each physical timestamp has a defensible uncertainty bound, construct an interval from its reading minus the bound to its reading plus the bound. A strictly earlier interval establishes real-time order. Overlap leaves order undetermined by those bounds. Even known real-time order does not establish that the earlier event influenced the later one.'],
+    ],
+    examples: [['Combine timestamp bounds', 'Event A is at 100 ms ± 4 ms relative to a common reference and B at 106 ms ± 4 ms. Their intervals are [96, 104] ms and [102, 110] ms. They overlap. If B were at 110 ms ± 4 ms, its earliest time would be 106 ms and A would be earlier.']],
+    questions: [
+      ['A clock oscillator runs 20 parts per million fast for 60 s after a perfect correction. What is its offset in this model?', 'Multiply 60 s by 20 millionths, giving 0.0012 s or 1.2 ms fast. This ignores changing temperature and further corrections.'],
+      ['A wall clock steps backward by 1 s during a 120 ms request. What should the request timer use?', 'Use two readings from the same monotonic clock. A wall-clock subtraction would incorrectly yield −880 ms in this example.'],
+    ],
+    check: ['A local retry budget is 250 ms. Which measurement should govern it?', ['Elapsed duration on the caller’s monotonic clock', 'Current wall time minus the server’s wall time', 'Elapsed duration inferred from message sequence numbers'], 0, 'Monotonic elapsed time avoids wall-clock steps and needs no cross-host synchronization.'],
+    sources: [cambridge('§§3.1–3.2, pp. 25–32'), s.ntp],
+  }),
+  lesson({
+    id: 'happens-before',
+    illustration: true,
+    figureAfter: 'Build a partial order',
+    title: 'Happens-before and causal paths',
+    summary: 'Trace a chain of local events and messages to decide whether two events are causally ordered.',
+    prerequisites: ['physical-clocks', 'request-reply'],
+    intuition: 'A library report changes after a branch sends an inventory update. A different branch updates its shelf count independently.',
+    concepts: [
+      ['Build a partial order', String.raw`**Happens-before** describes potential influence. Write $a \to b$ when $a$ is earlier than $b$ in the same process, when $a$ sends a message and $b$ receives it, or when a chain of such edges connects them. This last rule is transitivity. These edges form a partial order because some pairs have no path in either direction.`],
+      ['Concurrency is about evidence of influence', 'Events are **concurrent** in this model when neither happens before the other. They can have different wall times. Two branches can record independent updates minutes apart. A common observer receiving them later adds edges to its own receives, without creating a causal edge between the original updates.'],
+      ['Broadcast order adds a contract', 'A broadcast distributes a message among participating processes. First-in, first-out (FIFO) delivery orders messages from the same sender. Causal delivery also orders dependent messages from different senders. Total-order delivery requires recipients that deliver both messages to agree on their order. Each property needs its own guarantee; transport or a topic name alone does not supply it.'],
+    ],
+    examples: [['Trace the dependency', 'East logs an update, sends it to Central, and Central receives it before sending an alert. The update happens before West receives the alert by transitivity. North’s independent local recount has no path to the alert in this history.']],
+    questions: [
+      ['A publishes a correction, B receives it and publishes a derived total, and C sees the total first. Which ordering contract would forbid that observation if C delivers both?', 'Causal delivery. The receive at B places the derived total after the correction. FIFO delivery per sender does not connect messages from different publishers.'],
+      ['Two independent events get timestamps at 10:02 and 10:03. Does that prove a happens-before edge?', 'No. The model requires local process order, message edges or a chain of them. Clock order alone does not provide such a path.'],
+    ],
+    check: ['A sends to B, which receives and later sends to C. What connects A’s send to C’s receive?', ['The transitive chain of local and message edges', 'The fact that all three machines have clocks', 'The requirement that all topics serialize events'], 0, 'Send-to-receive edges and B’s local order compose into a happens-before path.'],
+    sources: [cambridge('§3.3 and §§4.2–4.3, pp. 33–35, 41–47'), s.lamport],
+  }),
+  lesson({
+    id: 'logical-clocks',
+    title: 'Lamport and vector clocks',
+    summary: 'Compute scalar and vector timestamps and identify which comparisons reveal causality.',
+    prerequisites: ['happens-before'],
+    intuition: 'Two branches each record a change while disconnected. Central needs to distinguish independent changes from changes that build on each other.',
+    concepts: [
+      ['Lamport timestamps preserve causal order', String.raw`A **Lamport clock** is a dimensionless counter. Increment it before a local event or send and attach the resulting value to the message. On receipt, use $L_i \gets \max(L_i, L_m)+1$, where $L_i$ is the receiver’s prior counter and $L_m$ is the message counter. If $a \to b$, then $L(a)<L(b)$. The reverse implication fails because unrelated processes can advance their counters independently. Sorting by counter and process identifier gives a deterministic total order compatible with causality.`],
+      ['Vector timestamps can detect concurrency', 'A **vector clock** stores one count per process in a fixed participant set. Increment the local component before recording a local event or send. On receive, merge the incoming vector with the local vector by componentwise maximum, then increment the receiver’s own component. Compare event vectors of the same length: A precedes B precisely when every A component is at most the matching B component and at least one is smaller. If neither distinct event vector is smaller, the events are concurrent under this model.'],
+      ['Know the boundaries', 'These counters encode ordering evidence, not elapsed time. Vectors in the lab index three stable process identities. Production designs need rules for membership and process identity across restarts. Dropping components or using a scalar to replace the whole vector may lose the ability to detect causal conflicts.'],
+    ],
+    examples: [['Merge a receive', 'A sends [2, 0, 0] to B, which has [0, 1, 0]. Taking maxima yields [2, 1, 0]; incrementing B yields [2, 2, 0]. The send vector is strictly earlier by the component rule. C’s event [0, 0, 1] is incomparable with both.']],
+    questions: [
+      ['B has scalar clock 3 and receives a message stamped 7. What clock value labels its receive?', 'Take the maximum, 7, then increment to 8. The receive is later than both B’s previous event and the send in causal order.'],
+      ['Compare A = [2, 1, 0] and B = [1, 3, 0]. What can a fixed-membership vector clock tell you?', 'A is larger in the first component and B in the second, so neither vector precedes the other. These events are concurrent.'],
+    ],
+    lab: 'clocks',
+    labOptions: { mode: 'clocks' },
+    labPrompt: 'Step through A’s send and B’s receive, then compare with C’s independent event. Increase C’s wall-clock offset and compare the same logical timestamps.',
+    labModelNote: 'The script replays a fixed causal history with three processes. The offset changes displayed wall time without editing the message history.',
+    check: ['Two independent events have Lamport counters 2 and 5. What follows?', ['The first event must precede the second', 'The second event must precede the first', 'The counter values alone do not decide causality'], 2, 'Lamport counters respect a causal edge when one exists. Independent histories can yield unequal counters.'],
+    sources: [cambridge('§4.1, pp. 36–40'), s.lamport, s.vector],
+  }),
+];
+
+export const storage = [
+  lesson({
+    id: 'replication-and-sharding',
+    title: 'Copies and partitions of data',
+    summary: 'Choose where a record lives and when a write is acknowledged.',
+    prerequisites: ['delivery-and-idempotency', 'logical-clocks'],
+    intuition: 'A single catalog store is growing too large. The library also wants to keep serving after a machine goes offline.',
+    concepts: [
+      ['Shard for distribution, replicate for redundancy', 'A **shard** owns a subset of records. A hash of a book identifier can spread keys, while ranges support scans over adjacent keys. Neither guarantees balanced traffic: the same popular key still has one shard. A **replica** is another copy of the data for a shard. Across failure domains, copies may survive different faults.'],
+      ['Choose the acknowledgement boundary', 'Leader-based replication routes writes through a leader and copies a sequence of updates to followers. **Asynchronous replication** can acknowledge after local persistence, before a follower durably stores the write. **Synchronous replication** waits for the declared participants or threshold, adding their latency to the acknowledgement path. A multi-leader design accepts writes at more than one leader and needs a conflict policy. Leaderless designs send to replica sets and use version rules to reconcile histories.'],
+      ['Quorums promise intersection under stated conditions', String.raw`For a fixed set of $N$ replicas, a write set of size $W$ and read set of size $R$ must intersect if $R+W>N$. All three are replica counts. A **quorum** is a set sufficient for the operation under its protocol. Intersection gives a common node. It does not on its own specify version selection, concurrent writes, read repair, persistence or membership transitions. A **sloppy quorum** may substitute nodes outside the usual set and needs separate reasoning.`],
+    ],
+    examples: [['Three copies per shard', 'With N = 3, W = 2 and R = 2, any read pair intersects every write pair. With R = 1 the read can select the single replica outside the write pair. With 8 equal-sized shards and three replicas per shard you store 24 shard copies, roughly three times the unreplicated data volume before metadata and history.']],
+    questions: [
+      ['Why can a leader acknowledge a write and still lose it on failover?', 'If the leader acknowledges locally and crashes before a surviving candidate durably replicates the write, the replacement can lack it. The acknowledgement boundary allowed the gap.'],
+      ['A single key contributes 40% of 1,000 requests/s and each shard handles 300 requests/s. Does adding shards under the same key assignment solve the problem?', 'The hot key generates 400 requests/s, exceeding one shard’s capacity by 100 requests/s. The key’s traffic or processing must change. Merely adding other shards leaves that key on one shard.'],
+    ],
+    check: ['A fixed set has five replicas and reads use two. What write threshold guarantees intersection?', ['At least three replicas', 'At least four replicas', 'Exactly five replicas'], 1, 'Two plus four exceeds five. With three writes the two sets can be disjoint.'],
+    sources: [cambridge('§§5.1–5.3, pp. 48–56'), s.dynamo],
+  }),
+  lesson({
+    id: 'consistency-contracts',
+    title: 'What a read is allowed to return',
+    summary: 'Evaluate histories against linearizable, causal and eventual consistency contracts.',
+    prerequisites: ['replication-and-sharding'],
+    intuition: 'A librarian changes the last-copy status from available to held. A kiosk immediately reads available from a follower.',
+    concepts: [
+      ['Linearizability honors real-time order', '**Linearizability** means each operation can be placed at a single point between its invocation and response, in a legal sequential history that respects nonoverlapping operations. If the update completed before the read began and no later update intervened, a linearizable read cannot return the old status. Operations that overlap can be ordered either way if the result is otherwise legal.'],
+      ['Name weaker promises', '**Read-your-writes** means a session can observe its own completed writes. **Causal consistency** preserves the order of causally related operations in the view presented to readers. **Eventual consistency** requires convergence after updates cease and communication and reconciliation can proceed, under the system’s convergence rules. Without extra guarantees it supplies no bound on staleness.'],
+      ['Separate object order from transaction isolation', '**Serializability** concerns entire transactions and asks whether their results match some serial order. It does not by itself impose real-time order. **Strict serializability** adds real-time ordering. Ask what the interface guarantees for an object, session, partition or multi-record transaction before choosing an implementation. In the published Spanner design, transactions are externally consistent: transaction order respects real time. Spanner combines replication with transaction protocols and a clock API that exposes uncertainty. The three-copy lab illustrates stale reads and overlap without modeling those mechanisms.'],
+    ],
+    examples: [['Classify a history', 'Write “held” completes at 22 ms; a read starts at 27 ms and returns “available.” With no intervening write this violates linearizability. If the interface explicitly allows stale follower reads, the observation may fit eventual consistency. Convergence still has to be observed or justified under quiescence.']],
+    questions: [
+      ['A read starts at 18 ms, before the write completes at 22 ms, and returns the old value at 24 ms. Does this alone violate linearizability?', 'No. The operations overlap. If the sequential specification permits it, place the read just before the write during their overlap.'],
+      ['A user writes at East then routes to West and sees old state. Which targeted guarantee is broken if it applies across both branches for that session?', 'Read-your-writes. The same session is promised visibility of its completed write. Other sessions can have different guarantees.'],
+    ],
+    check: ['Why can two overlapping operations appear in different valid orders across different histories?', ['Their response intervals have no required real-time order between them', 'Their network request order defines a mandatory commit order', 'Their wall-clock timestamps replace the sequential specification'], 0, 'Overlap permits either order as long as the resulting sequential history is legal.'],
+    sources: [cambridge('§§7.2–7.3, pp. 70–78'), s.linear, s.dynamo, s.spanner],
+  }),
+  lesson({
+    id: 'partitions-and-pacelc',
+    title: 'Choices during and between partitions',
+    summary: 'Use the consistency–availability trade-off to specify behavior by operation.',
+    prerequisites: ['consistency-contracts'],
+    intuition: 'East can still answer its kiosks while it has lost its link to West. A reservation changes on the West side.',
+    concepts: [
+      ['The consistency, availability and partition tolerance result', 'The **CAP** result concerns a replicated read/write object. During arbitrary message loss that separates peers, linearizable consistency and availability cannot both be guaranteed in the asynchronous model. Availability here requires every request at a non-failing node eventually to complete with the operation’s response under the specification. An error that refuses service preserves a user-facing response path but sacrifices availability in this formal sense.'],
+      ['Why uncertainty forces a choice', 'East cannot observe West’s write during the partition. East sees the same state whether West completed the write or never received it. An immediate successful read cannot be correct in both histories. Waiting or rejecting can protect consistency. Returning local state may be appropriate if the product contract permits stale results. Apply this decision per operation.'],
+      ['Account for healthy-path latency', '**PACELC** asks what an operation trades during a partition (availability or consistency), and else what it trades during ordinary operation (latency or consistency). For example, a read routed to a local follower can avoid a cross-region round trip at the cost of freshness. Healthy latency also depends on placement, protocol and workload; these letters describe choices rather than benchmark numbers.'],
+    ],
+    examples: [['Keep browsing and guard allocation', 'Let West have two of three replicas. West can acknowledge a two-copy write while East is isolated. East can show the old catalog value as stale. Block reservation writes on East until the authoritative path can confirm them. Publishing that distinction lets users keep searching without claiming the last copy twice.']],
+    questions: [
+      ['With a fixed two-of-three acknowledgement rule, can isolated East acknowledge an update from one replica?', 'No. Only one replica is reachable, so acknowledgement has to wait or the call has to fail. Reducing the threshold would change the contract.'],
+      ['A cross-region read adds 45 ms to a healthy request. Which PACELC question helps justify taking that cost?', 'The else question. Compare the cost of coordinating for the required read consistency against the lower latency of a local read.'],
+    ],
+    lab: 'replicas',
+    labOptions: { mode: 'replicas' },
+    labPrompt: 'Write on the majority side and read on C. Switch on the partition and repeat. Compare a local read with a two-replica read, then heal and step through repair.',
+    labModelNote: 'One writer assigns increasing versions on a fixed three-replica set. Two acknowledgement copies and explicit synchronous repair simplify production protocols.',
+    check: ['A replica is partitioned from a completed write and cannot see its value. Which action defends linearizability?', ['Serve its previous version immediately', 'Return a value based on its local clock', 'Withhold a successful read until enough evidence arrives'], 2, 'The isolated replica cannot distinguish histories in which the unseen write did or did not happen.'],
+    sources: [s.cap, s.pacelc, s.dynamo],
+  }),
+];
+
+export const coordination = [
+  lesson({
+    id: 'consensus',
+    title: 'Agreement with missing nodes',
+    summary: 'Separate consensus safety from progress and calculate a majority threshold.',
+    prerequisites: ['partitions-and-pacelc'],
+    intuition: 'Multiple reservation replicas must agree on which change occupies the next position in the durable history.',
+    concepts: [
+      ['Agree on a decision', '**Consensus** lets participants propose values and decide a common one. Agreement rules out conflicting decisions, validity constrains the decision to a permitted proposal and termination asks whether participants eventually decide under the model. Agreement is a **safety** property, meaning something bad never happens. Termination is a **liveness** property, meaning progress eventually occurs under stated conditions.'],
+      ['Intersection is necessary evidence', String.raw`In a fixed group of $N$ voters, the majority size is $q=\lfloor N/2\rfloor+1$. Both variables count voters. Any two majorities intersect. Durable state and protocol rules use that overlap to preserve earlier decisions. For crash faults, $2f+1$ voters allow a majority after up to $f$ voters fail, provided the survivors can communicate and the protocol can make progress.`],
+      ['Bound the liveness claim', 'Fischer, Lynch and Paterson (FLP) show that in a fully asynchronous message-passing model, deterministic consensus cannot guarantee termination in every admissible run even with one possible crash. Safety can still hold. Practical protocols use timing assumptions for progress and may use randomization or eventual leadership. These lessons consider crash-recovery with durable protocol state and non-Byzantine participants.'],
+    ],
+    examples: [['Five voters through a fault', 'Five voters require three. On a 3–2 split, only the three-node side has a numerical majority. Its ability to elect and commit still depends on connectivity within that side and protocol rules. On a 2–2–1 split, every side lacks majority.']],
+    questions: [
+      ['Compare four and five voters. How many unavailable voters can each tolerate while retaining a reachable majority?', 'Four needs three, so it can lose one. Five needs three, so it can lose two, assuming the remaining voters can talk to one another.'],
+      ['A system stops deciding when two of three replicas are unreachable. Does stopping violate consensus safety?', 'Stopping can preserve safety. The system makes no conflicting decision. Liveness needs conditions that give the protocol a reachable majority.'],
+    ],
+    check: ['What additional condition does a numerical majority need for normal progress?', ['Surviving voters with working paths and a protocol that can settle leadership', 'Each surviving voter having the same local wall-clock reading', 'Each unavailable voter sending explicit permission to continue'], 0, 'Counting replicas is only a reachability prerequisite. Timely exchanges and protocol state govern progress.'],
+    sources: [cambridge('§6.1, pp. 58–60'), s.flp, s.raft, s.paxos],
+  }),
+  lesson({
+    id: 'raft-and-paxos',
+    title: 'Raft logs and Paxos ballots',
+    summary: 'Trace an election and current-term commit, and explain how Paxos carries a chosen value forward.',
+    prerequisites: ['consensus'],
+    intuition: 'The elected leader loses its link to the other branches just as the kiosk sends an update.',
+    concepts: [
+      ['Raft elects a leader for a term', 'A **term** is a monotonically increasing election epoch. A follower whose election timer expires can become a candidate, advance its term and request votes. Each server persists its term and at most one vote per term. A winning candidate needs a majority, and voters apply a log freshness comparison using last log term then last log index. Randomized timers help avoid repeated split votes. A server seeing a higher term updates its term and reverts to follower.'],
+      ['Raft replicates an ordered log', 'The leader sends log entries with the previous index and term so followers can check the prefix. It advances commitment by counting a majority for an entry from its current term. Earlier entries become committed through the prefix of a committed current-term entry. Uncommitted conflicting suffixes may be overwritten. Servers apply committed entries in index order. A leader’s local append is insufficient evidence for a successful response. Real implementations also need stable storage, reconfiguration, snapshot and read rules.'],
+      ['Paxos chooses a value per instance', 'In single-decree **Paxos**, a proposer issues a numbered prepare and gathers promises from a majority of acceptors. An acceptor promises to refuse lower ballot numbers and returns its highest previously accepted proposal if any. The proposer must carry forward the value with the highest accepted ballot among the replies, or propose its own value if none exists. A majority accepting the proposal chooses its value. With durable promises and accepts, later ballots preserve a chosen value. Repeated instances can order a log, as in Multi-Paxos.'],
+    ],
+    examples: [['Carry a value across a new ballot', 'In ballot 5, acceptors A and B accept “hold East,” so it is chosen. In ballot 8, B and C answer prepare. B reports ballot 5 and C reports no accepted proposal. The proposer must request acceptance of “hold East” at ballot 8. Quorum overlap and the prepare rule preserve the choice.']],
+    questions: [
+      ['In a five-voter Raft group, the leader and one follower store a new current-term entry. May it advance commitment on this count?', 'No. Two stored copies fall short of the required majority of three.'],
+      ['Why should a voter withhold a vote from a candidate with a less up-to-date log?', 'The freshness test works with quorum intersection and log matching to keep committed entries in future leaders’ logs. A timeout gives a candidate a reason to seek votes, without relaxing the vote rules.'],
+    ],
+    lab: 'election',
+    labOptions: { mode: 'election' },
+    labPrompt: 'Compare the healthy election and commit with the isolated old leader scenario. Track the term, votes and copies at each step.',
+    labModelNote: 'The model follows one fixed three-voter election and one current-term entry per scenario. The majority-side logs start equally up to date. The partition case begins with an empty log and no committed entries.',
+    check: ['A Raft leader has majority copies only for an old-term entry. What can directly advance commitment by counting copies?', ['A current-term entry stored on a majority', 'Any older entry stored on the same majority', 'An acknowledgement from a single follower'], 0, 'Raft counts replicas for current-term entries. The newer committed prefix can carry earlier entries with it.'],
+    sources: [s.raft, s.paxos, cambridge('§6.2, pp. 61–66')],
+  }),
+  lesson({
+    id: 'coordination-and-fencing',
+    title: 'Leases, leaders and fencing',
+    summary: 'Protect an external resource when a paused owner outlives its leadership.',
+    prerequisites: ['raft-and-paxos', 'physical-clocks'],
+    intuition: 'Two background jobs attempt the nightly catalog export after one worker pauses long enough to lose its lease.',
+    concepts: [
+      ['Coordinate slow-changing decisions', 'A **coordination service** can store leadership, membership or configuration metadata. A **lease** grants time-limited permission under a protocol’s timing and renewal assumptions. Election or locking establishes ownership in the coordinator. A paused process can resume with obsolete local knowledge.'],
+      ['Fence at the resource', 'A **fencing token** is an increasing generation number assigned to each new owner. A protected resource remembers the highest token it has accepted and rejects older ones, atomically with the effect. If the resource must reject old owners the instant the coordinator reassigns the lease, it needs an additional mechanism to observe that change. A token scheme protects against stale effects after the protected resource has advanced its generation.'],
+      ['Specify scope and recovery', 'Use a reliable coordination service for coarse-grained decisions and consult its lock and notification semantics. A watch typically informs a client to refresh state according to its API rather than replacing the state read. Keep operation identity too: a repeated request under the current token may still need deduplication.'],
+    ],
+    examples: [['Reject the paused exporter', 'Export worker A has generation 14. Worker B gets generation 15 after A’s lease expires and writes to the protected store. A resumes with generation 14. The store compares 14 with 15 and rejects the stale write.']],
+    questions: [
+      ['A coordinator hands out generation 15 but the sink still knows only 14. Can the sink reject a request carrying 14 purely by checking its stored maximum?', 'No. It has not observed 15. If stale effects must stop at reassignment, the design must synchronize the protected resource with the reassignment or validate against current authority.'],
+      ['A worker retries a mutation twice under generation 15. What other check can protect against a duplicate effect?', 'Use the same operation identifier and atomically store the result or otherwise make the intended effect idempotent. Generation checking addresses stale owners.'],
+    ],
+    check: ['Which component must enforce a fencing token for a catalog export?', ['Only the worker holding the lease', 'The protected store applying the write', 'Only the service displaying worker health'], 1, 'The protected store sees late requests and must check the generation atomically with the write.'],
+    sources: [s.chubby, s.raft],
+  }),
+];

@@ -1,0 +1,77 @@
+import { lazy } from 'react';
+import {
+  capstone, communicationReview, coordinationReview, evidenceReview, modelReview,
+  resilienceReview, storageReview, timeReview, transactionReview,
+} from './content/assessments.js';
+import { coordination, storage, time } from './content/data.js';
+import { communication, models } from './content/foundations.js';
+import { evidence, resilience, transactions } from './content/operations.js';
+import { glossary, reference } from './content/reference.js';
+
+const SystemsLab = lazy(() => import('./labs/SystemsLab.jsx'));
+
+export default {
+  id: 'distributed-systems',
+  title: 'Distributed Systems',
+  summary: 'Learn how networked services communicate, agree and recover, from a single timed-out request to a replicated service under load.',
+  overview: {
+    discipline: 'infrastructure',
+    difficulty: 'Applied',
+    minutes: 456,
+    audience: 'Software developers and STEM professionals designing or operating services across multiple nodes.',
+    objectives: [
+      'Trace network exchanges and distinguish an unknown outcome from a confirmed effect.',
+      'Compute logical timestamps and explain whether events are causally ordered.',
+      'Compare replication, consistency, agreement and transaction guarantees under explicit fault assumptions.',
+      'Size a service under load and defend its architecture with reproducible failure and recovery evidence.',
+    ],
+    prerequisites: [
+      { label: 'Familiarity with functions, state, basic networking and concurrent work. The first unit introduces the service model.' },
+      { label: 'Use arithmetic and simple probability for latency, queue and quorum examples.' },
+      { label: 'Optional for the reproducible Node examples: run a script from a terminal.' },
+    ],
+  },
+  curriculum: [
+    {
+      id: 'foundations',
+      title: 'Foundations',
+      description: 'Follow state, messages and ordering evidence across independently running processes.',
+      units: [
+        { id: 'system-models', title: 'System and failure models', lessons: models, assessment: modelReview },
+        { id: 'service-communication', title: 'Service communication', lessons: communication, assessment: communicationReview },
+        { id: 'time-and-causality', title: 'Time and causality', lessons: time, assessment: timeReview },
+      ],
+    },
+    {
+      id: 'coordination',
+      title: 'State and coordination',
+      description: 'Decide what can be read, written or committed through failures.',
+      units: [
+        { id: 'data-replication', title: 'Replication and consistency', lessons: storage, assessment: storageReview },
+        { id: 'agreement', title: 'Agreement and ownership', lessons: coordination, assessment: coordinationReview },
+        { id: 'workflow-recovery', title: 'Transactions and workflows', lessons: transactions, assessment: transactionReview },
+      ],
+    },
+    {
+      id: 'operations',
+      title: 'Service operations',
+      description: 'Keep essential work within capacity and evaluate recovery with controlled experiments.',
+      units: [
+        { id: 'resilience', title: 'Serving through faults', lessons: resilience, assessment: resilienceReview },
+        { id: 'architecture-evidence', title: 'Evidence and architecture', lessons: evidence, assessment: evidenceReview },
+      ],
+    },
+  ],
+  glossary,
+  reference,
+  capstone,
+  labs: {
+    exchange: { title: 'Compare a lost request and a lost reply', Component: SystemsLab },
+    clocks: { title: 'Follow causality across process clocks', Component: SystemsLab },
+    replicas: { title: 'Read three replicas across a partition', Component: SystemsLab },
+    election: { title: 'Elect a leader and commit a log entry', Component: SystemsLab },
+    failure: { title: 'Keep a queue bounded during a worker outage', Component: SystemsLab },
+  },
+  Illustration: lazy(() => import('./Illustration.jsx')),
+  Sources: lazy(() => import('./Sources.jsx')),
+};
