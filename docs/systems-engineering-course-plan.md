@@ -1,0 +1,95 @@
+# Systems Engineering course plan
+
+## Audience and scope
+
+The audience default is STEM professionals, including software engineers, with general technical work experience and basic arithmetic. The scope default is the shared introductory core of two independent references, followed by civil engineering practice. The supplied Phase 2 references were checked against MIT's independently authored syllabus. The course ID is `systems-engineering`. The review checkpoint was cleared at `663e44a`. Use SI units and international English.
+
+Learners follow the fictional Alder municipal library's after-hours returns service, from the first description of a patron's problem to service withdrawal. It spans people, procedures, an intake station and a separately owned central catalogue. All costs, performance figures, run observations and candidate scores are synthetic exercise inputs. No external data are required.
+
+The editorial estimate is 172 minutes. Eleven lessons total 137 minutes, three unit assessments take 10 minutes in aggregate, and a first pass through the capstone takes 25 minutes. The course starts at Foundations and progresses to evidence review and change decisions.
+
+## Sources
+
+Accessed 2026-12-03.
+
+- National Aeronautics and Space Administration, *NASA Systems Engineering Handbook*, NASA/SP-2016-6105 Rev. 2, 2016, Chapters 1–6 and selected appendices. The chapter and page ranges in the coverage map refer to printed pages. [Handbook and chapter index](https://www.nasa.gov/reference/systems-engineering-handbook/).
+- Olivier de Weck, *16.842 Fundamentals of Systems Engineering*, MIT OpenCourseWare, Fall 2015, sessions 1–12. The sessions provide an independent instructional sequence from stakeholder analysis through lifecycle management. [Lecture notes](https://ocw.mit.edu/courses/16-842-fundamentals-of-systems-engineering-fall-2015/pages/lecture-notes/).
+- David Endler and Mike Yokell, lead authors, *Systems Engineering and Management*, Guide to the Systems Engineering Body of Knowledge (SEBoK), Part 3, v2.15. Used for lifecycle selection, management, architecture, realisation and deployment. [Part 3](https://sebokwiki.org/wiki/Systems_Engineering_and_Management).
+- Tami Katz, lead author, with Lou Wheatcraft, Mike Ryan, Garry Roedler and Rick Adcock, *System Concept Definition*, SEBoK, Part 3. Used for problem framing and stakeholder needs. [System Concept Definition](https://sebokwiki.org/wiki/System_Concept_Definition).
+- Tami Katz, lead author, with Lou Wheatcraft and Mike Ryan, *System Requirements Definition*, SEBoK, Part 3. Used for measurable requirements, derived requirements, rationale and traceability. [System Requirements Definition](https://sebokwiki.org/wiki/System_Requirements_Definition).
+- Jeffrey Carter and Caitlyn Singam, lead authors, *System Architecture Design Definition*, SEBoK, Part 3. Used for complementary functional, logical and physical descriptions. [System Architecture Design Definition](https://sebokwiki.org/wiki/System_Architecture_Design_Definition).
+- John Snoderly, Alan Faisandier and Scott Jackson, lead authors, *System Integration*, SEBoK, Part 3. Used for staged integration and identifying interface evidence. [System Integration](https://sebokwiki.org/wiki/System_Integration).
+- Scott Jackson and Brian Gallagher, lead authors, with Leopoldo deCardenas, *System Operation*, SEBoK, Part 3. Used for monitoring and sustaining operating service. [System Operation](https://sebokwiki.org/wiki/Operation_of_the_System).
+- Brian Wells, lead author, *System Disposal and Retirement*, SEBoK, Part 3. Used for planning service withdrawal and asset disposition. [System Disposal and Retirement](https://sebokwiki.org/wiki/System_Disposal_and_Retirement).
+
+## Coverage map
+
+NASA and MIT are the independent chapter and syllabus baselines. Page ranges in the NASA rows include guidance relevant to the selected topic. SEBoK supplements both.
+
+| Topic | Reference | Destination |
+| --- | --- | --- |
+| Purpose, fundamentals, common processes and iteration | NASA Chs. 1–2, pp. 1–15, MIT 1, SEBoK Part 3A–B | `system-lifecycle` |
+| Product verification and validation distinction | NASA §2.4, p. 11 | `verification-validation` |
+| Cost effectiveness and early decisions | NASA §2.5, pp. 11–12 | `trade-studies` |
+| Human systems integration | NASA §2.6, pp. 12–13 | `stakeholder-needs`, `verification-validation` |
+| Individual competency framework | NASA §2.7, pp. 13–15 | Deferred to Technical Leadership |
+| Formulation, implementation, design and assembly stages | NASA §§3.1–3.7, pp. 20–31 | `system-lifecycle`, `integration` |
+| Operations, sustainment and closeout | NASA §§3.8–3.9, pp. 31–33, App. T, MIT 10–11, SEBoK Part 3 Realization and Deployment | `operations-retirement` |
+| Agency funding cycle, compliance matrices and formal approvals | NASA §§3.10–3.11, pp. 33–40 | Tailoring introduced in `system-lifecycle`. NASA-specific governance is deferred as sector-specific. |
+| Stakeholder expectations, usage scenarios and concept of operations | NASA §4.1, pp. 45–54 and App. S, MIT 1, SEBoK System Concept Definition | `stakeholder-needs` |
+| Technical requirements and their management | NASA §4.2, pp. 54–62, §6.2, pp. 130–135 and App. C, MIT 2, SEBoK System Requirements Definition | `measurable-requirements` |
+| Logical decomposition, timing, states and design solution | NASA §§4.3–4.4, pp. 62–76 and App. F, MIT 4 and 6, SEBoK System Architecture Design Definition | `architecture-views`. Multidisciplinary optimisation is deferred to Optimization & Operations Research. |
+| System modelling languages, model-based systems engineering and computer-aided design | MIT 3 and 7, SEBoK MBSE | Deferred to Digital Engineering & Model-Based Systems Engineering and discipline-specific design |
+| Product implementation and integration | NASA §§5.1–5.2, pp. 78–88 and App. H, MIT 8 | `integration` |
+| Product verification and validation | NASA §§5.3–5.4, pp. 88–106 and Apps. D–E, I, MIT 9 | `verification-validation` |
+| Product transition and commissioning | NASA §5.5, pp. 106–112, MIT 10 | `operations-retirement` |
+| Technical planning and assessment | NASA §§6.1, 6.7, pp. 113–130, 155–160, SEBoK Technical Management Processes | `system-lifecycle`, `integration`. Detailed programme planning is deferred. |
+| Interface management | NASA §6.3, pp. 135–138 and App. L, MIT 8 | `interface-contracts` |
+| Risk management and system safety decisions | NASA §6.4, pp. 138–143, MIT 8 and 11 syllabus context | `technical-risk`. Formal hazard analysis is deferred to specialist study. |
+| Configuration and technical data management | NASA §§6.5–6.6, pp. 143–155 | `configuration-change` |
+| Decision analysis and concept selection | NASA §6.8, pp. 160–170, MIT 5, SEBoK System Analysis | `trade-studies` |
+| Future directions and standards adoption | MIT 11–12, SEBoK Systems Engineering Standards | Lifecycle tailoring is introduced in `system-lifecycle`. Standards adoption and emerging methods are deferred. |
+
+## Outline
+
+**Define the service** establishes the service boundary, needs and requirements. **Choose a design** allocates behaviour, agrees interfaces and makes a conditional selection. **Deliver and sustain** ties integration and acceptance evidence to the operating service and its eventual retirement.
+
+| Unit | Lesson ID | Title and outcome | Prerequisites | Media |
+| --- | --- | --- | --- | --- |
+| Purpose and requirements | `system-lifecycle` | A system across its lifecycle. Define a boundary and an evidence gate. | General technical experience | Figure |
+| Purpose and requirements | `stakeholder-needs` | Stakeholder needs and use. Write an outcome and a scenario with an exception. | `system-lifecycle` | — |
+| Purpose and requirements | `measurable-requirements` | Measurable requirements and traceability. Trace a measurable claim in both directions. | `stakeholder-needs` | Figure |
+| Architecture and decisions | `architecture-views` | Functional, logical and physical views. Allocate a function and compare deployments. | `measurable-requirements` | Figure |
+| Architecture and decisions | `interface-contracts` | Interfaces between owners. Specify an exchange and recovery semantics. | `architecture-views` | Figure |
+| Architecture and decisions | `trade-studies` | Trade studies and sensitivity. Screen candidates and explain a ranking reversal. | `interface-contracts` | Lab |
+| Architecture and decisions | `technical-risk` | Technical risk and response. Record a trigger, mitigation and residual exposure. | `trade-studies` | — |
+| Evidence and service life | `integration` | Integrating in stages. Build an integration sequence with exit evidence. | `interface-contracts`, `technical-risk` | Figure |
+| Evidence and service life | `verification-validation` | Verification and validation. Evaluate the scope and outcome of evidence. | `measurable-requirements`, `integration` | Lab |
+| Evidence and service life | `configuration-change` | Configuration and change control. Trace change impact and identify evidence to repeat. | `verification-validation` | — |
+| Evidence and service life | `operations-retirement` | Operations, sustainment and retirement. Set handover and decommissioning criteria. | `configuration-change` | — |
+
+## Labs
+
+- **Screen and rank return-service designs** in `trade-studies`. Adjust the recovery weight. First apply the 120-return outage capacity constraint, then compare eligible designs using two fixed 0–5 ratings and complementary weights. Exact ties display as ties. The exercise assumes fixed ratings and comparable scales. The output is a conditional preference ranking.
+- **Bound a latency measurement** in `verification-validation`. Adjust observed elapsed time and the stated symmetric absolute error bound. Classify the resulting interval against the inclusive 3.0 s limit. The exercise assumes a single defined event with non-negative true duration and a justified error bound. It teaches the decision rule for one observation and leaves coverage and model credibility to separate evidence.
+
+## Quantitative conventions
+
+The case uses seconds for transaction timing, hours for the outage window and returns for item counts. The trade uses the dimensionless recovery weight `w`, recovery rating `r`, maintainability rating `m` and weighted score `S`. The evidence lab uses observed elapsed time `t`, the absolute bound `u` and interval endpoints `L` and `U`, all in seconds. Whole tenths of a second keep the lab's boundary comparisons exact.
+
+## Future candidates
+
+- Requirements Engineering owns elicitation methods, advanced quality checks and change workflows.
+- Digital Engineering & Model-Based Systems Engineering owns formal modelling language, model repositories and digital threads.
+- Modeling & Simulation owns model credibility, with formal accreditation in Verification, Validation & Accreditation.
+- Optimization & Operations Research, Risk Management & Decision Analysis and Engineering Economics own deeper selection, uncertainty and cost methods.
+- Technical Project Management and Technical Leadership own programme governance and competency frameworks.
+
+## Excluded topics
+
+- Military systems applications. The course uses civil public library services.
+
+## Review record
+
+- 2026-12-03, Codex author review. Checked coverage against NASA and MIT, traced R1–R3 through the lessons and capstone, and recomputed weighting, timing, outage cadence, headroom and retirement examples with independent exact arithmetic. Node tests check model boundaries, route and outline integrity and capstone scoring.
+- The integration lead assigns author-independent curriculum and technical review. Human subject-matter expert approval is pending.

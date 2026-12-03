@@ -1,0 +1,39 @@
+export const outageTarget = 120;
+export const returnOptions = [
+  { id: 'direct', name: 'Direct posting', capacity: 0 },
+  { id: 'kiosk', name: 'Kiosk storage', capacity: 150, recovery: 4, maintenance: 2 },
+  { id: 'branch', name: 'Branch storage', capacity: 180, recovery: 2, maintenance: 5 },
+];
+
+export function rankReturnOptions(recoveryPercent, minimumCapacity = outageTarget) {
+  if (!Number.isInteger(recoveryPercent) || recoveryPercent < 0 || recoveryPercent > 100) {
+    throw new RangeError('Recovery weight must be a whole percentage from 0 to 100.');
+  }
+  if (!Number.isSafeInteger(minimumCapacity) || minimumCapacity < 1) {
+    throw new RangeError('Required outage capacity must be a positive whole number.');
+  }
+
+  const results = returnOptions.map(option => {
+    const eligible = option.capacity >= minimumCapacity;
+    const points = eligible ? recoveryPercent * option.recovery + (100 - recoveryPercent) * option.maintenance : null;
+    return { ...option, score: eligible ? points / 100 : null };
+  });
+  const bestScore = Math.max(...results.flatMap(({ score }) => score === null ? [] : [score]));
+  const leaders = results.filter(({ score }) => score === bestScore).map(({ id }) => id);
+  return { results, leaders };
+}
+
+export const latencyLimitTenths = 30;
+
+export function classifyLatency(elapsedTenths, boundTenths) {
+  if (![elapsedTenths, boundTenths, elapsedTenths + boundTenths]
+    .every(value => Number.isSafeInteger(value) && value >= 0)) {
+    throw new RangeError('Elapsed time and its bound must be non-negative whole tenths of a second.');
+  }
+
+  const lower = Math.max(0, elapsedTenths - boundTenths);
+  const upper = elapsedTenths + boundTenths;
+  if (upper <= latencyLimitTenths) return { lower, upper, status: 'Pass' };
+  if (lower > latencyLimitTenths) return { lower, upper, status: 'Fail' };
+  return { lower, upper, status: 'Inconclusive' };
+}
