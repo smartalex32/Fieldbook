@@ -1,0 +1,135 @@
+import { lesson, nasa } from './lesson.js';
+
+export const scopeLessons = [
+  lesson({
+    id: 'intended-use',
+    title: 'Define the intended use',
+    summary: 'Turn a request to trust a model into a claim about one decision, output and range of conditions.',
+    outcome: 'Write a use statement naming the decision maker, alternatives, quantity, envelope and permitted influence.',
+    minutes: 11,
+    prerequisites: [],
+    intuition: 'A municipal greenhouse team wants to choose which of two ventilation settings to trial. A model can rank settings cheaply, but the supervisor still needs to know what the ranking can support.',
+    figureAfter: 'Three different questions',
+    concepts: [
+      ['Start with the choice', 'A simulation is an execution of a model, a simplified representation of a system. **Intended use** describes the decision for which someone plans to use its results. “Model the greenhouse” gives an analyst no way to tell how much detail is enough. “Choose which setting to try first on the bench rig after heater shutoff” identifies who acts and what they can do with the answer.\n\nStart the use statement with the decision maker, the alternatives and the output. Here the output is air temperature above ambient, called temperature excess, 600 s after shutoff. A smaller excess means faster cooling in this particular trial.'],
+      ['Draw the operating envelope', 'The **operating envelope** states the conditions covered by the claim. For the bench rig, start between 8 and 12 K above ambient, with fixed vent positions within each run and essentially constant ambient temperature. A difference of 1 K has the same size as a difference of 1 °C. Specify when and where the output is measured, and how an operator will recognise conditions outside the envelope.\n\nA ranking used to pick the order of a supervised trial has limited influence. Using the same ranking to automate operation of a planted greenhouse gives it much greater influence and introduces additional mechanisms, such as solar heating. Evidence effort should reflect the consequences of a wrong result and how heavily the decision depends on it.'],
+      ['Three different questions', '**Verification** checks whether the implementation and its calculations represent the specified model adequately. **Validation** evaluates how adequately the model represents the real system for the intended use. **Accreditation** is a designated authority’s decision to accept a model for a specific use. An organisation may call the third activity approval or acceptance.\n\nA verified calculation can still predict the wrong trend if it omits an important heat source. A validated bench comparison supports a recommendation to the supervisor, who owns the decision and its limits. Together, the evidence that justifies confidence in a particular result forms the basis for a **credibility** judgement.'],
+    ],
+    example: ['Scope one sentence', 'The bench supervisor will use the model to screen two fixed ventilation settings before a supervised 600 s cooldown trial on bench rig G1, starting 8–12 K above stable ambient with the heater off. Compare excess at 600 s and confirm the ranking in a supervised trial before authorising any operating change. This places the simulated result upstream of the physical test and names the conditions that make its ranking relevant.'],
+    practice: [
+      ['A colleague asks to approve the same model for daytime operation in a planted greenhouse. Name two changes to the use statement.', 'Name the new decision and how strongly it depends on the model, such as direct control of the deployed greenhouse. Specify a new envelope that includes daytime solar input and planted conditions. Existing bench evidence can inform the new plan.'],
+      ['Which of the three activities covers a sign error in the cooling calculation? Which covers an authorised supervisor recording a scoped approval?', 'A sign error between the specified formula and its code is a verification finding. The authority’s recorded approval is an accreditation or organisational acceptance action.'],
+    ],
+    takeaways: 'Name the decision first. State the model’s influence and the conditions over which the evidence applies.',
+    check: {
+      prompt: 'Which statement puts a testable boundary around the greenhouse model’s use?',
+      choices: ['Match greenhouse temperature whenever the model is run.', 'Rank two vent settings for a supervised bench cooldown from 8–12 K excess.', 'Demonstrate agreement with every reading the temperature sensor can produce.'],
+      correct: 1,
+      explanation: 'The statement identifies the choice, activity and initial temperature range. It gives the reviewer a basis for selecting relevant evidence.',
+    },
+    sources: [nasa('§1.1 · Purpose, p. 8', 8), nasa('Appendix D · Criticality Assessment, pp. 56–61', 56)],
+  }),
+  lesson({
+    id: 'conceptual-validation',
+    title: 'Validate the conceptual model',
+    summary: 'Use system knowledge and independent observations to test assumptions before judging program output.',
+    outcome: 'Identify a decision-relevant assumption, a referent and a condition that would challenge the assumption.',
+    minutes: 12,
+    prerequisites: ['intended-use'],
+    intuition: 'Two bench probes at the same height cool together. A probe tucked in a corner stays warm when the vent is nearly shut. Where should a one-temperature model apply?',
+    figureAfter: 'Define what the model represents',
+    concepts: [
+      ['Define what the model represents', 'A **conceptual model** states the system boundary, dominant processes, variables, assumptions and intended outputs before any program is considered. The bench rig includes the enclosure and air measured by a specified probe arrangement. It exchanges heat with the room and through a vent. After heater shutoff, the simplest representation treats the inside air as well mixed and ambient as stable.\n\n“Air temperature” is ambiguous if probes disagree. Decide whether the output represents a particular probe or a specified spatial average. If the choice at hand concerns cold corners, the one-temperature representation has a structural limitation. Record it before selecting an equation or comparing plots.'],
+      ['Look for a mechanism that could defeat the claim', '**Conceptual model validation** examines whether the assumptions and mechanisms are adequate for the use. A **referent** is an external basis for comparison, such as a controlled bench measurement or a well-established physical relation. Walk a representative run and a boundary run through the conceptual model with someone who knows the equipment. Ask which mechanism could change the result enough to reverse the choice.\n\nOn the bench, vents can divert air past the probe without cooling the whole enclosure. A multi-probe reference run at the smallest intended opening can separate local cooling from enclosure-wide cooling. If probes disagree persistently, either change the output definition and intended use or improve the representation and test it again.'],
+      ['Record the conditions for transfer', 'Credibility can travel to a new use only through an argument about what stayed relevant. Matching temperatures in a sheltered rig supports assumptions about that rig under tested conditions. A larger enclosure may have different circulation and sunlight patterns. An expert walk-through can explain why a mechanism matters, and independent data can show its size. Record what each kind of evidence covers, alongside unresolved assumptions.'],
+    ],
+    example: ['Challenge the well-mixed assumption', 'At 600 s, a centre probe reads 4.0 K above ambient and a sheltered corner reads 5.2 K above ambient. The gap is 5.2 K − 4.0 K = 1.2 K. If the review allows at most 0.5 K between probes for a whole-enclosure claim, that condition exceeds the allowance. Either limit the screening claim to a specified probe response or extend the model and independently test the spatial response.'],
+    practice: [
+      ['With the heater commanded off, excess rises from 9 to 10 K in the first 60 s. What should you check?', 'Check actual heater state and timing, probe lag, ambient change and stored heat in the enclosure. Under the intended simple cooling assumptions, a positive excess should fall. The observation raises questions about the test and the assumptions.'],
+      ['Would a second program implementing the same one-temperature equations challenge the well-mixed assumption?', 'It can check the calculation. It shares the assumption, so use measurements at several locations to challenge the representation.'],
+    ],
+    takeaways: 'Use a representative run and a challenge case. Keep evidence tied to the mechanism and the quantity it tests.',
+    check: {
+      prompt: 'What evidence most directly challenges the well-mixed assumption?',
+      choices: ['Agreement between implementations of the same cooling equations.', 'A finer time-step calculation for the centre probe response.', 'Simultaneous readings from centre and corner probes at low vent opening.'],
+      correct: 2,
+      explanation: 'The assumption concerns spatial differences. Measurements at both locations under a challenging condition can reveal them.',
+    },
+    sources: [nasa('§4.2.5 · Validation, p. 29', 29), nasa('Appendix E.3.4 · Conceptual and empirical validation, pp. 67–69', 67)],
+  }),
+];
+
+export const verificationLessons = [
+  lesson({
+    id: 'software-verification',
+    title: 'Verify software behaviour',
+    summary: 'Choose independent expected results, boundary cases and properties for a simulation implementation.',
+    outcome: 'Construct a small test set that detects distinct faults and says what evidence each test provides.',
+    minutes: 12,
+    prerequisites: ['conceptual-validation'],
+    intuition: 'A run appears to cool smoothly, yet the output labelled 600 s is one step early. A plot can look convincing while the implementation misses the quantity the supervisor asked for.',
+    concepts: [
+      ['Check an independently known answer', '**Code verification** evaluates whether the algorithms were implemented as specified. Start with a **test oracle**, an independent source of expected behaviour. Hand-calculate a small case, compare against a known exact solution or trace a simple event sequence. If the test calculates its expected result with the production function, a shared defect can pass both sides.\n\nCheck each boundary where the meaning of data changes. The bench model has inputs, a solver, and reporting. A configuration may store minutes while the solver expects seconds. Even when solver outputs are right, a reporting test should check the time, sign and units on the selected sample.'],
+      ['Check a property over a range', 'An **invariant** is a property that should hold throughout a specified run. A forward Euler cooling step uses the current slope over the step. For positive temperature excess, constant ambient and a step shorter than the reciprocal cooling rate, each step must decrease excess while keeping it positive. Starting at zero excess should keep it exactly zero in this simple model.\n\nProperties can catch sign reversals, incorrect clipping or bad transitions across many inputs. A plausible property leaves room for wrong answers. A rate twice as large could still produce a smooth decrease. Combine properties with checks that can distinguish numerical values.'],
+      ['Use regression evidence with a purpose', 'A **regression test** checks whether an established behaviour changes unexpectedly after an edit. A result captured from an earlier run can detect a change, while its correctness depends on the original evidence. Keep tests tied to their expected behaviour and assumptions. Exercise end-to-end cases alongside small components. For stochastic software, fix the random inputs for diagnostic traces and use independently generated trials for distributional behaviour.'],
+    ],
+    example: ['Catch a timestamp bug', 'Specify a simple trace at 0, 300 and 600 s with temperature excesses 10, 5 and 2.5 K. The reporting path must select 2.5 K at 600 s. An implementation returning 5 K selects the 300 s record even though the values are monotone and all three solver numbers appear in the trace. This isolated fixture checks the selection rule independently of the solver.'],
+    practice: [
+      ['A reviewer changes the fixture to 10, 10, 10 K. Why is it weaker for this fault?', 'The values at 300 and 600 s are now identical. An index error can return the expected value. Keep distinct records and assert both the selected timestamp and excess.'],
+      ['A time step is deliberately chosen above the reciprocal cooling rate. Can you still require monotone positive excess for the explicit update?', 'The specified positivity condition no longer holds. Test that the program rejects the unsupported setting if required, and test the update separately within its supported range.'],
+    ],
+    takeaways: 'Use independent values for correctness, invariants for broad coverage, and regressions to reveal unplanned changes.',
+    check: {
+      prompt: 'Which design can detect a shared unit-conversion fault in both the solve and report path?',
+      choices: ['Compare the current script with its own most recent output.', 'Compare an end-to-end case with a trace computed independently in seconds.', 'Compare the number of solver calls made by two runs with the same input.'],
+      correct: 1,
+      explanation: 'The independent trace provides expected times and quantities without depending on the potentially faulty conversion.',
+    },
+    sources: [nasa('§§4.2.3–4.2.4 · Verification, p. 28', 28), { label: 'NASA Glenn · Verification Assessment', url: 'https://www.grc.nasa.gov/www/wind/valid/tutorial/verassess.html' }],
+  }),
+  lesson({
+    id: 'numerical-verification',
+    title: 'Verify a numerical result',
+    summary: 'Refine a time step, estimate observed convergence and relate the remaining error to a decision budget.',
+    outcome: 'Calculate endpoint error and observed order, then select a tested resolution for a stated tolerance.',
+    minutes: 15,
+    prerequisites: ['software-verification'],
+    intuition: 'Three correct uses of the same algorithm give three temperatures. The supervisor needs one with a small enough numerical error to distinguish two settings.',
+    lab: 'convergence',
+    labPrompt: 'Start with four coarse steps. Increase that count to eight and compare the finest error and both observed orders. Find the first coarse count whose finest result is within 0.10 K.',
+    labModelNote: 'The exact reference solves the same cooling equation. Every row ends at 600 s, so the comparison isolates the time discretisation under the lab assumptions.',
+    concepts: [
+      ['Use an exact solution of the specified model', String.raw`The idealised model gives a cooling rate of change proportional to the current temperature excess. Forward Euler multiplies the current excess by one minus the rate times the step. The exact exponential comes from solving the same rate equation.
+
+$$
+T_{j+1}=(1-kh)T_j,\qquad T^*=T_0\exp(-kt_f)
+$$
+
+Here $T_j$ and $T_{j+1}$ are the computed excesses in K at indices $j$ and $j+1$, $T_0$ is the initial excess in K, $T^*$ is the exact end excess in K, $k$ is the cooling rate in s⁻¹, $h$ is the time step in s, and $t_f$ is the final time in s. The index $j$ is dimensionless. The example assumes constant ambient and constant $k$. Use an integer number of equal steps so all runs reach the same $t_f$.`],
+      ['Measure convergence with a controlled change', String.raw`**Calculation verification** estimates numerical error in a particular solution. **Discretisation error** is the difference due to representing continuous evolution by discrete steps. Hold the equation, parameters and final time fixed. If an exact answer is available, calculate the absolute error at each step size and compare the error ratios under successive halving.
+
+$$
+e_h=|T_j-T^*|,\qquad p=\frac{\log(e_h/e_{h/2})}{\log 2}
+$$
+
+Here $T_j$ is the numerical excess in K at the endpoint, $e_h$ and $e_{h/2}$ are errors in K at step sizes $h$ and $h/2$, and $p$ is dimensionless. For this smooth problem, forward Euler is first order in the regime where the leading error term dominates, so $p$ should approach 1. Both errors must be positive to use this calculation.`],
+      ['When the exact answer is unavailable', 'Use three equally refined resolutions and check that the differences shrink and have consistent signs. If the leading error scales as one power of the step, the ratio of successive solution differences estimates the same order as the ratio of exact errors. With halving and first-order behaviour, the last difference approximates the remaining fine-step error. Compare with tighter runs or an independent benchmark before treating that estimate as a bound.\n\nOscillation, coarse steps, a kink at a switching event, solver tolerances or round-off can defeat this estimate. A stable numerical result establishes accuracy for the stated equations and resolution. The physical assumptions still require their own evidence.'],
+    ],
+    example: ['Budget 0.10 K at the endpoint', 'At 600 s, the exact end excess is 10 K × exp(−1) = 3.6788 K. With 4, 8 and 16 equal steps, the approximations are 3.1641, 3.4361 and 3.5607 K. The absolute errors are 0.5147, 0.2427 and 0.1181 K, giving orders about 1.08 and 1.04. Sixteen steps exceed the 0.10 K allowance. At 32 steps the error is about 0.0582 K, within the allowance for this case.'],
+    practice: [
+      ['A repeat uses 60 s as the endpoint with ten times smaller steps and obtains a different temperature. Can the difference estimate discretisation error at 600 s?', 'No. The two outputs refer to different times. Keep the terminal time at 600 s and change only step size for an estimate at that endpoint.'],
+      ['Three successive halving runs give end excesses 3.40, 3.55 and 3.62 K. Estimate the observed order without an exact reference under a leading-power assumption.', 'The differences are 0.15 and 0.07 K. The estimated order is log(0.15/0.07) / log(2) ≈ 1.1. Both changes have the same sign and the estimate is near first order. Independent checks are still needed before treating a fine-step error estimate as a justified bound.'],
+    ],
+    takeaways: 'Refine against a fixed endpoint. Check the convergence pattern and compare error with a budget tied to the use.',
+    check: {
+      prompt: 'A correct step routine passes its unit tests, but the tested endpoint still changes by 0.24 K after refining. The numerical allowance is 0.10 K. What evidence should the analyst seek?',
+      choices: ['A more precise assessment of endpoint error at a finer resolution.', 'Another plot with a narrower vertical axis around the coarse result.', 'A replacement validation margin based on the first coarse output.'],
+      correct: 0,
+      explanation: 'Unit tests support the implementation. A refinement study for this endpoint addresses the size of its numerical error.',
+    },
+    sources: [
+      { label: 'Jeffrey R. Chasnov · Numerical Methods §7.2.1, Euler Method', url: 'https://math.libretexts.org/Bookshelves/Applied_Mathematics/Numerical_Methods_%28Chasnov%29/07%3A_Ordinary_Differential_Equations/7.02%3A_Numerical_Methods_-_Initial_Value_Problem' },
+      { label: 'NASA Glenn · Examining Spatial (Grid) Convergence, order and asymptotic range', url: 'https://www.grc.nasa.gov/www/wind/valid/tutorial/spatconv.html' },
+    ],
+  }),
+];

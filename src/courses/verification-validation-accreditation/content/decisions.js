@@ -1,0 +1,125 @@
+import { dod, lesson, nasa } from './lesson.js';
+
+export const evidenceLessons = [
+  lesson({
+    id: 'acceptance-and-traceability',
+    title: 'Trace acceptance criteria to evidence',
+    summary: 'Turn intended use into reviewable criteria and disposition each gap against its consequence.',
+    outcome: 'Write a criterion with a method, threshold, configuration and result, and distinguish gaps from failed criteria.',
+    minutes: 12,
+    prerequisites: ['intended-use', 'statistical-validation', 'numerical-verification'],
+    intuition: 'The validation team has a folder of passing plots. The reviewer asks which plot answers whether changing fan setting could reverse the choice.',
+    figureAfter: 'Connect each criterion to its result',
+    concepts: [
+      ['Set criteria before viewing the result', 'An **acceptance criterion** is a predefined rule for judging whether evidence satisfies part of the intended-use claim. Name the measured quantity, conditions, reference, method, tolerance and disposition for uncertainty. Link the tolerance to the practical decision. An agreed 0.50 K mean-bias margin for a specified 600 s endpoint says nothing by itself about a tails claim or the reliability of a ranking.\n\nPrefer several meaningful criteria over a single average score. A teaching screening package might require a representative conceptual model, verified endpoint error within 0.10 K, mean agreement within 0.50 K across the approved test conditions, and independent evidence that the compared settings maintain their ordering. Record whether a criterion is mandatory for approval and who can change it.'],
+      ['Connect each criterion to its result', '**Traceability** is the ability to follow a claim through its rationale, criterion, evidence method, result and scope. Give each claim and evidence item a stable identifier. Include version, data coverage, result uncertainty, reviewer disposition and known limitations. Follow the same chain backwards to see which claims an evidence change could invalidate.\n\nAn evidence table gives the reviewer a map. Its rows should lead to retrievable artefacts. Document outcomes that fail or are inconclusive alongside supporting ones. Unavailable evidence is a gap, and a gap’s effect depends on which criterion it leaves uncovered.'],
+      ['Separate quantitative results from judgement', 'A trial may pass its predeclared agreement rule and still leave a sparse part of the envelope unevaluated. Keep the numerical result and the application judgement visible. A reviewer can advise that screening is supportable in a covered subset and requires additional trials elsewhere. Document the basis for that boundary and the cost of being wrong. A material mandatory gap stays open until evidence resolves it or the authority explicitly changes the use and evaluates that revised scope.'],
+    ],
+    example: ['Write a trace row that someone can check', 'C-NUM-01 requires absolute 600 s numerical error at most 0.10 K for the constant-rate benchmark. E-07 is a time-step study on release G1.4, with 10 K start, rate 1/600 s⁻¹ and 32 equal steps. The exact reference is 3.6788 K and the computed result is about 3.6206 K, giving 0.0582 K error. Mark the benchmark criterion met and link E-07 to the code and calculation. Create a separate coverage row for any different solver configuration or rate range.'],
+    practice: [
+      ['An agreement criterion has an interval from −0.15 to +0.62 K against ±0.50 K. A report labels it “pass, nominal value close”. What disposition belongs in the trace?', 'Record the result and mark it inconclusive. There are acceptable and unacceptable mean differences within the interval. Link the gap to the affected use and set a next evidence action.'],
+      ['Three benchmark runs use the same rate and start but different step sizes. Can the trace mark “validated from 8 to 12 K” as met?', 'No. Those runs address a numerical benchmark at one start, and compare with the exact model solution. A separate validation row needs independent observations covering the claimed range and decision quantity.'],
+    ],
+    takeaways: 'Give each claim a criterion and evidence link. Preserve scope and gaps so a reviewer can reconstruct the decision.',
+    check: {
+      prompt: 'Which evidence row supports an independently auditable numerical criterion?',
+      choices: ['Most test cases passed and the model looks stable.', 'Criterion, test configuration, reference, error and scoped result are linked.', 'A validation result with unknown solver settings is marked verified.'],
+      correct: 1,
+      explanation: 'The row connects the rule and observation to the exact calculation context and evidence.',
+    },
+    sources: [nasa('§4.1 and §4.3.6 · Acceptance criteria and results assessment, pp. 20–24 and 34–35', 34), dod('§3.1 · Context, evidence and results, p. 7', 7)],
+  }),
+  lesson({
+    id: 'reproducible-baselines',
+    title: 'Make an evidence baseline replayable',
+    summary: 'Identify the exact materials used to produce a result and decide which evidence survives a configuration change.',
+    outcome: 'Specify a replay record and perform evidence impact analysis on one proposed change.',
+    minutes: 12,
+    prerequisites: ['software-verification', 'data-provenance', 'acceptance-and-traceability'],
+    intuition: 'The validation report refers to “the current model”. During review the dependency lock changes, the probe data are reprocessed and a solver default moves. Which result can the reviewer reproduce?',
+    concepts: [
+      ['Capture the evaluated configuration', '**Configuration management** identifies, controls and records changes to artefacts. A **baseline** is an agreed snapshot used as a reference. Record the model source revision, executable or runtime and dependencies, solver and settings, input and output artefact identifiers, data transformations and scripts. Include conditions, random generator and stream map for a stochastic run, and the command or workflow used to replay it.\n\nA file hash is a fingerprint of its bytes. It can show whether a retained file has changed. The reviewer also needs the file or a stable way to retrieve it, and enough provenance to know why those bytes were used.'],
+      ['Define what reproduction means', '**Reproducibility** here means regenerating the reported evidence from documented materials and procedure. Specify whether it requires identical files, agreement within a numeric tolerance or equivalent statistical behaviour. Platform and floating-point differences can cause small deviations even with the same method. A fixed seed helps reproduce one stochastic run only when its generator and use of streams are aligned.\n\nProvide the reviewer a small successful replay recipe with expected totals or values and acceptable differences. Independently obtaining comparable physical observations is a further kind of confirmation, distinct from rerunning the workflow.'],
+      ['Route changes through the trace', 'Use **change impact analysis** to follow a modification to affected outputs, assumptions, criteria and evidence. A user interface wording change may require a labelling check. A solver default change can invalidate convergence and comparisons produced under the old setting. A data logger change can alter time alignment and measurement uncertainty even if the model code stays fixed.\n\nRetain the old decision and its baseline, then document which evidence can be reused, which must be rerun and who decides. A new revision is designated eligible only after its affected claims have been reviewed.'],
+    ],
+    example: ['Write the replay record for a benchmark', 'Record G1.4 and its dependency lock, command and input artefact, 600 s endpoint, 10 K start, rate 1/600 s⁻¹ and 32 forward Euler steps of 18.75 s. Expect approximately 3.6206 K. If a replay tolerance is 0.0001 K against the stored full-precision result, say so and archive that result. A run at 16 steps can reproduce its own reference but yields about 3.5607 K and cannot reproduce the 32-step evidence.'],
+    practice: [
+      ['The same seed now yields a different response after switching random generators. What else must the record identify?', 'Record the generator algorithm, version, initial state or seed and how streams are assigned and consumed. Compare the intended replay policy with the change and rerun evidence that depends on exact stream matching.'],
+      ['An adjusted parser shifts all reported field times by 2 s. Which evidence might survive?', 'The independent analytic solver benchmark may survive if it did not use the parser. Revisit observation alignment, endpoint extraction and comparisons that did use it. Document both decisions with links to the affected evidence.'],
+    ],
+    takeaways: 'Record how the result was produced and what counts as reproduction. Use the trace to decide what a change invalidates.',
+    check: {
+      prompt: 'Which update most directly requires revisiting the 600 s numerical error budget?',
+      choices: ['A wording change to the explanatory page.', 'A change in the default production time step.', 'A new filename for an unchanged archived illustration.'],
+      correct: 1,
+      explanation: 'The time step changes discretisation error. Existing evidence applies to its recorded resolution and conditions.',
+    },
+    sources: [nasa('Appendix E.3.6 and E.4.7 · Process/Product Management, pp. 70 and 80', 70), dod('§3.1a · Identification and versioning, p. 7', 7)],
+  }),
+];
+
+export const decisionLessons = [
+  lesson({
+    id: 'accreditation-decision',
+    title: 'Record a decision with conditions',
+    summary: 'Make a recommendation that an authority can review, accept, limit or return for more evidence.',
+    outcome: 'Write a decision record with evidence, limitations, authorised use, ownership and a review trigger.',
+    minutes: 14,
+    prerequisites: ['acceptance-and-traceability', 'reproducible-baselines'],
+    intuition: 'The bench report supports a supervised trial ranking. The operations team asks to install the software as a production controller. A successful test does not answer that new request.',
+    lab: 'evidence-decision',
+    labPrompt: 'Start with the eligible bench screening case. Change the mean comparison to inconclusive, then restore agreement and request production control. Read why the recommendation changes in each case.',
+    labModelNote: 'Three variable gates illustrate decision logic. The teaching case holds other necessary evidence fixed. A designated authority issues the actual decision under its own governance.',
+    concepts: [
+      ['Separate findings, recommendation and decision', 'Analysts report what was tested and what was observed. A reviewer evaluates whether methods, coverage, uncertainties and gaps justify the proposed use. The designated authority makes the acceptance decision and owns its conditions. Scale the depth and independence of review to the consequence and reliance on the model.\n\nA scoped approval identifies the specific configuration, use and boundaries. A limited approval can allow a lower-reliance use with safeguards, such as prioritising a supervised trial with physical confirmation. Request more evidence where a mandatory criterion is inconclusive. Decline a request whose essential evidence is absent or contrary. The permitted use should remain operationally recognisable.'],
+      ['Build a reviewable package', 'Include the use statement, baseline, claimant and reviewers, acceptance criteria, verification and validation plans and results, relevant assumptions, uncertainty, limitations and traced evidence. Add a concise conclusion for the decision maker, with remaining risks and their consequences. Include disconfirming results and note the date and scope of review.\n\nThe decision record identifies the authority, outcome, conditions, controls, expiry or revisit triggers and the owner of follow-up actions. Keep the recommendation and the signed or otherwise recorded outcome distinguishable so a later reader can tell whether permission was granted.'],
+      ['Check which policy applies', 'For general engineering work, choose review and decision roles through the applicable organisation or contract. In the U.S. Department of Defense (DoD), Instruction 5000.61 of 17 September 2024 specifies life-cycle verification and validation and specific-use accreditation for in-scope models, simulations and associated data. Section 3.1 includes documentation of the version, intended use, criteria, evidence and accreditation authority or user and decision. Section 1.1 defines applicability.\n\nThe U.S. National Aeronautics and Space Administration (NASA) publishes NASA-STD-7009B for model and simulation credibility in its activities. It provides development and use requirements and recommendations and calls for project-defined acceptance criteria approved by the delegated NASA Technical Authority. Its applicability section points to programme, project or organisational directives for required use. These documents illustrate related practices under distinct governance. Use the actual authority and policy applicable to a civilian project.'],
+    ],
+    example: ['Recommend supervised screening', 'For bench release G1.4, suppose the trace covers the intended cooling starts and confirms the ordering on independent trial data. Numerical error meets the 0.10 K budget and all mandatory mean comparisons meet their ±0.50 K criteria. Recommend screening two fixed settings on rig G1 under stable ambient and 8–12 K initial excess, with a physical confirmation trial. Record that production operation requires a separately scoped review. The bench supervisor decides and records the outcome.'],
+    practice: [
+      ['The numerical criterion passes, a mean interval overlaps the allowed boundary and the report has no physical ranking evidence. What should the reviewer recommend?', 'Hold the screening recommendation under the stated criteria. Record the inconclusive comparison and missing ranking evidence separately. Obtain the planned independent comparisons or evaluate a narrower use with its own criteria and authority.'],
+      ['Would the decision on G1.4 follow the model into another greenhouse with higher solar load?', 'The approval is attached to the recorded configuration and use on rig G1. Assess whether the new heat mechanism changes behaviour, establish a new use and collect relevant evidence before requesting acceptance for that context.'],
+    ],
+    takeaways: 'Keep the evidence, recommendation and authorised decision linked. State the version, permitted use and authorised reviewer’s conditions.',
+    check: {
+      prompt: 'What can an eligible lab result directly produce?',
+      choices: ['Authority to run all versions for the same staff.', 'A recommendation for the stated use under the teaching gates.', 'A production approval when the numerical criterion is met.'],
+      correct: 1,
+      explanation: 'The lab evaluates three teaching gates. The responsible authority evaluates the full evidence and issues the actual decision.',
+    },
+    sources: [
+      dod('§§1.1–1.2 · Applicability and policy, p. 3', 3),
+      dod('§§3.1–3.3 · Documentation and risk, pp. 7–8', 7),
+      nasa('§1.2 · Applicability, p. 8', 8),
+      nasa('§4.3.8 · Results Reporting, pp. 35–38', 35),
+    ],
+  }),
+  lesson({
+    id: 'continuous-validation',
+    title: 'Maintain credibility after acceptance',
+    summary: 'Monitor for changed inputs, degraded agreement and changed uses, and plan responses that protect the approved decision.',
+    outcome: 'Specify measurable reopening triggers, response owners and evidence required for reinstatement.',
+    minutes: 12,
+    prerequisites: ['accreditation-decision', 'reproducible-baselines', 'statistical-validation'],
+    intuition: 'Three months after acceptance, a new screen changes air circulation. The software version is identical, yet the relationship between the centre probe and the bench enclosure may have changed.',
+    figureAfter: 'Close the evidence loop',
+    concepts: [
+      ['Monitor the use and the system', '**Continuous validation** maintains evidence that a model remains adequate for its use. Set checks for input and operating-envelope drift, measurement quality, changed workflows and agreement with fresh reference runs. **Drift** is a change over time in relevant conditions or response. A drift alarm prompts investigation. A stable input summary on its own leaves structural changes unexamined.\n\nRecord the evidence source, owner and review cadence. Verify sensor and event timing when a comparison changes. One unusual residual might be a logger fault. A persistent pattern in correctly aligned reference observations could signal a changing physical relationship.'],
+      ['Define triggers and actions in advance', 'Separate immediate stop conditions from review triggers. Out-of-envelope starts, missing reference data for a mandatory check, new software settings, new equipment or a repeated agreement problem can require different actions. Define the comparison unit and use a preplanned window or cadence. Repeatedly inspecting ordinary confidence intervals as if each were a single planned test can inflate false alarms.\n\nSpecify what happens while evidence is uncertain and who decides. The team can route trials to supervised physical checks, pause model use for affected conditions and organise fresh independent validation. Record the event and keep affected outputs traceable to their baseline.'],
+      ['Close the evidence loop', 'Retain the original evidence and trace affected claims to baseline, observations and decision. Investigate, revise if needed, run the checks that address the change and ask the authority to reopen the decision. If a recalibration used the new observations, obtain another independent set for the revised model. Archive superseded decisions with their applicable dates and versions so people can interpret earlier results.'],
+    ],
+    example: ['Respond to a changed bench system', 'Record a planned check after a vent-screen replacement. Pause model-assisted ranking immediately because the air path changed. The evidence owner checks probes and the conceptual model, verifies any revised solver settings and plans independent paired and ranking trials over the intended range. The supervisor reinstates the scoped use only after reviewing the updated baseline, criteria and limitations. Until then the staff use physical trials.'],
+    practice: [
+      ['Two trial starts in one week are 14 K above ambient, above the 12 K limit. How should results enter the decision record?', 'Flag them as outside the approved scope, use the stated fallback for those trials and record when and why they occurred. If they reflect a routine new need, open a separate scope and validation plan for the extended range.'],
+      ['A new probe reads 0.3 K warmer and model residuals shift −0.3 K immediately. What is a sensible first investigation?', 'Check the probe identity, installation and measurement calibration using an independent reference and align timestamps. Preserve the originals and determine whether the change is observational before retuning the model.'],
+    ],
+    takeaways: 'Monitor the use, reference observations and configuration. Make the fallback and reinstatement evidence specific.',
+    check: {
+      prompt: 'The model binary stays the same but the bench vent screen changes. Which action protects the scoped decision?',
+      choices: ['Continue use because the approved source revision still matches.', 'Reopen affected claims and collect evidence for the changed air path.', 'Remove older validation records and retain only the next report.'],
+      correct: 1,
+      explanation: 'Validation depends on correspondence with the system and conditions. Evidence must address the changed air path even when code is unchanged.',
+    },
+    sources: [nasa('Appendix F · Models and Simulations Life Cycle, pp. 86–90', 86), dod('§1.2 · Life-cycle verification and validation, p. 3', 3)],
+  }),
+];
