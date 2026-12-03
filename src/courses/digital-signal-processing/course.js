@@ -15,7 +15,7 @@ export default {
   title: 'Digital Signal Processing',
   summary: 'Follow sampled measurements from the sample clock through convolution, Fourier analysis, filters and rate conversion.',
   overview: {
-    discipline: 'mathematics',
+    discipline: 'sensors',
     difficulty: 'Applied',
     minutes: 210,
     audience: 'STEM professionals and software engineers analysing and processing sampled measurements.',

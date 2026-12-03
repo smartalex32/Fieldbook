@@ -102,22 +102,22 @@ export const capstone = {
 Alder selected kiosk storage for pilot release **A2**. Use the library returns case and requirements **R1**, **R2** and **R3** from the course. The pilot team used a 75% recovery weight and the lesson ratings, with a 120-return capacity constraint.
 
 - **Normal latency.** Procedure T1 uses the agreed visible-confirmation and eligible-deposit events. Two representative A2 runs yielded 2.7 s and 3.1 s. The justified absolute bound is 0.2 s for each run.
-- **Outage intake.** A2 accepted 120 of 120 eligible books in the defined 4 h outage. Station power was available, intake started empty, books were presented every 2 min from outage onset, and staff removed no books. After the last intake, inspectors restarted the kiosk before reconnection and matched 120 books in custody to 120 durable return records.
+- **Outage intake.** A2 accepted 120 of 120 eligible books in the defined 4 h outage. Station power was available, intake started empty, books were presented every 2 min from outage onset, and staff removed no books. After the last intake, inspectors restarted the intake station before reconnection and matched 120 books in custody to 120 durable return records.
 - **Recovery.** After reconnection, the first acknowledgement for E73 was suppressed. The kiosk submitted the same E73 payload again within the agreed retry window. An inspection found two authoritative posted returns bearing E73.
 - **Intended use.** In a realistic outage trial, three of five patrons explained both custody and pending posting. The agreed pilot criterion was at least four of five.
 - **Change proposal.** Add clearer queued wording and correct recovery coordination with the catalogue. A2 is the tested configuration. A3 is the proposed revision.
 
 ## Deliver a one-page evidence brief
 
-1. Draw the service boundary and include the exchange between the kiosk and central catalogue. Identify an ordinary return and a lost-reply path.
+1. Draw the service boundary. State one patron need and write an ordinary and a lost-reply scenario. Specify the station-to-catalogue exchange, its owners, acknowledgement and retry rule.
 2. Show a trace for R1, R2 and R3 from needs through methods, A2 observations, decision and limitations. Include your calculations for T1. Reproduce the 75% trade scores and state when their ranking reverses.
-3. Recommend whether to proceed with full rollout. Give each open item an owner, a closure criterion and evidence to collect on A3. Include one question about evidence that the current tests do not answer.
+3. Recommend whether to proceed with full rollout. Give each open item an owner, a closure criterion and evidence to collect on A3. Draft one measurable follow-up requirement for complete replay and link it to its need and planned test. Record one risk with a trigger and a response, such as storage nearing capacity before staff can intervene.
 4. Define a handover rehearsal and a later retirement gate. Explain who will own exceptions and how the branch would reconcile them.`,
   criteria: [
-    'Boundary and behaviour · Record both owners, a queued state, the original event identity on retry and the meaning of a successful reply.',
+    'Boundary and behaviour · State the patron need and both operational scenarios. Record both owners, a queued state, the original event identity on retry and the meaning of a successful reply.',
     'Trace and reproducibility · Link each need, claim, method, test condition, A2 observation and conclusion. Show enough arithmetic to reproduce the 75% scores and latency intervals.',
-    'Evidence and decision · Treat the second timing run as inconclusive, R2 as supported for the recorded outage, R3 as failed on A2 and the usability trial as below its criterion. Explain the release decision at those scopes.',
-    'Change and closure · Name owners and exit evidence for the revised interface behaviour, timing and patron wording. State how you will decide whether outage evidence carries forward to A3.',
+    'Evidence and decision · Treat the second timing run as inconclusive and overall R1 as unverified, R2 as supported for the recorded outage, R3 as failed on A2 and the usability trial as below its criterion. Explain the release decision at those scopes.',
+    'Change and closure · Name owners and exit evidence for the revised interface behaviour, timing and patron wording. Trace a measurable replay-completeness requirement. Include the risk owner, observed trigger and response. State how you will decide whether outage evidence carries forward to A3.',
     'Service lifecycle · Specify an operator rehearsal, a named exception owner and a retirement record that accounts for accepted events and equipment.',
   ],
   questions: [
@@ -131,12 +131,12 @@ Alder selected kiosk storage for pilot release **A2**. Use the library returns c
       'The run fails because the observation exceeds 3.0 s.',
       'The run is inconclusive because its interval spans 3.0 s.',
     ], 2, 'The feasible interval is 2.9 s to 3.3 s, including times on both sides of the inclusive limit.'),
-    item('repeated-post', 'integration', 'What does the E73 inspection establish about A2 under the stated recovery conditions?', [
+    item('repeated-post', 'verification-validation', 'What does the E73 inspection establish about A2 under the stated recovery conditions?', [
       'R3 fails for that run because one event caused two posts.',
       'R3 passes for that run because both sends used E73.',
       'R3 is still untested because the first reply was suppressed.',
     ], 0, 'A retry with the same event identifier is expected. The two authoritative posts violate the at-most-one claim.'),
-    item('full-rollout', 'operations-retirement', 'Given the A2 packet, what decision best fits a release gate requiring resolved evidence and an acceptable outage trial?', [
+    item('full-rollout', 'verification-validation', 'Given the A2 packet, what decision best fits a release gate requiring resolved evidence and an acceptable outage trial?', [
       'Proceed using the completed R2 evidence and monitor other claims.',
       'Hold full rollout pending recovery, timing and patron-use evidence.',
       'Approve the proposed A3 using A2’s completed test procedures.',

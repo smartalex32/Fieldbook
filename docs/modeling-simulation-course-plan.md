@@ -16,7 +16,7 @@ Sources accessed 2026-12-03.
 - SimPy contributors, *Time and Scheduling*, SimPy 4.1.0 documentation. Supports next-event scheduling and deterministic ordering of equal timestamps. <https://simpy.readthedocs.io/en/4.1.0/topical_guides/time_and_scheduling.html>
 - Massachusetts Institute of Technology, *Forward and Backward Euler Methods*, 10.001 differential equations course notes. Supports the explicit Euler update, convergence and scalar decay stability. <https://web.mit.edu/10.001/Web/Course_Notes/Differential_Equations_Notes/node3.html>
 - Stephen K. Park and Keith W. Miller, “Random Number Generators: Good Ones Are Hard to Find,” *Communications of the ACM* 31(10), 1988, pp. 1192–1201. Supports the reproducible teaching generator and reference sequence. <https://materias.df.uba.ar/compua2017c1/files/2012/07/Park_miller.pdf>
-- Pierre L’Ecuyer, Richard Simard, E. Jack Chen and W. David Kelton, “An Object-Oriented Random-Number Package with Many Long Streams and Substreams,” *Operations Research* 50(6), 2002, pp. 1073–1075. Supports replication stream discipline and shared random inputs for option comparisons. <https://www.iro.umontreal.ca/~lecuyer/myftp/streams00/opres-streams-2002.pdf>
+- Pierre L’Ecuyer, Richard Simard, E. Jack Chen and W. David Kelton, “An Object-Oriented Random-Number Package with Many Long Streams and Substreams,” *Operations Research* 50(6), 2002, pp. 1073–1075. Supports replication stream discipline and shared random inputs for option comparisons. <https://pubsonline.informs.org/doi/10.1287/opre.50.6.1073.358>
 - National Institute of Standards and Technology, *Dataplot Reference Manual*, “Standard Deviation of the Mean,” chapter 2, p. 2-52, 3 September 1996. Supports the sample-based estimate of the standard error of a mean. <https://www.itl.nist.gov/div898/software/dataplot/refman2/ch2/sd_mean.pdf>
 
 ## Coverage map
@@ -106,3 +106,9 @@ Military simulation applications. The scope is civil infrastructure.
 - An independent Python calculation used the geometric Euler solution and exact exponential at 200 s. It gives errors of 7.2835, 3.5222, 1.7268 and 0.8546 m³ for 4, 8, 16 and 32 steps. The model also reproduces the Park–Miller checkpoint of integer state 1043618065 after 10,000 draws from seed 1.
 - An independent Python calculation enumerated all 256 duration patterns under the assumed independent service classes. Exact one-bay exceedance probabilities in the four cells (60 s and 25%, 45 s and 25%, 60 s and 50%, 45 s and 50%) are 2441/8192, 4547/8192, 49/64 and 15/16. Two bays have zero model exceedances in all four cells. A separate integer recurrence with seed 2026 gives counts of 84, 144, 201 and 243 in 256 waves. All course claims using those counts were checked against the calculations.
 - On 2026-12-03 the course author (Codex) checked the manifest in isolation with `createCatalog`, ran the Node tests and production build, compiled the course entry with its lazy media, and server-rendered all ten lessons and the sources view. The render included four lab placements and three figures. Integrated browser checks and author-independent review are assigned to the integration lead. Human subject-matter approval is pending.
+
+
+## Independent review and integration
+
+- 2026-12-03, independent Codex technical review. Verified the 27 scored keys, three figures, Euler benchmarks, and 3,328 discrete-event input cases. Clarified the Euler tolerance, the queue snapshot assumptions and the random-streams reference.
+- Integrated Chromium checks passed at 320 and 1280 px in both themes. Independent instructional review and human subject-matter expert approval are pending.

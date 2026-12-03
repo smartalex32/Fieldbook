@@ -2,7 +2,7 @@
 
 ## Audience and scope
 
-The audience default is STEM professionals, including software engineers, with general technical work experience and basic arithmetic. The scope default is the shared introductory core of two independent references, followed by civil engineering practice. The supplied Phase 2 references were checked against MIT's independently authored syllabus. The course ID is `systems-engineering`. The review checkpoint was cleared at `663e44a`. Use SI units and international English.
+The audience default is STEM professionals, including software engineers, with general technical work experience and basic arithmetic. The scope default is the shared introductory core of two independent references, followed by application to civil public services and transfer to municipal infrastructure. The supplied Phase 2 references were checked against MIT's independently authored syllabus. The course ID is `systems-engineering`. The review checkpoint was cleared at `663e44a`. Use SI units and international English.
 
 Learners follow the fictional Alder municipal library's after-hours returns service, from the first description of a patron's problem to service withdrawal. It spans people, procedures, an intake station and a separately owned central catalogue. All costs, performance figures, run observations and candidate scores are synthetic exercise inputs. No external data are required.
 
@@ -30,7 +30,7 @@ NASA and MIT are the independent chapter and syllabus baselines. Page ranges in 
 | --- | --- | --- |
 | Purpose, fundamentals, common processes and iteration | NASA Chs. 1–2, pp. 1–15, MIT 1, SEBoK Part 3A–B | `system-lifecycle` |
 | Product verification and validation distinction | NASA §2.4, p. 11 | `verification-validation` |
-| Cost effectiveness and early decisions | NASA §2.5, pp. 11–12 | `trade-studies` |
+| Cost effectiveness and early decisions | NASA §2.5, pp. 11–12 | Deferred to Engineering Economics. The trade lesson covers technical screening and preferences. |
 | Human systems integration | NASA §2.6, pp. 12–13 | `stakeholder-needs`, `verification-validation` |
 | Individual competency framework | NASA §2.7, pp. 13–15 | Deferred to Technical Leadership |
 | Formulation, implementation, design and assembly stages | NASA §§3.1–3.7, pp. 20–31 | `system-lifecycle`, `integration` |
@@ -43,7 +43,7 @@ NASA and MIT are the independent chapter and syllabus baselines. Page ranges in 
 | Product implementation and integration | NASA §§5.1–5.2, pp. 78–88 and App. H, MIT 8 | `integration` |
 | Product verification and validation | NASA §§5.3–5.4, pp. 88–106 and Apps. D–E, I, MIT 9 | `verification-validation` |
 | Product transition and commissioning | NASA §5.5, pp. 106–112, MIT 10 | `operations-retirement` |
-| Technical planning and assessment | NASA §§6.1, 6.7, pp. 113–130, 155–160, SEBoK Technical Management Processes | `system-lifecycle`, `integration`. Detailed programme planning is deferred. |
+| Technical planning and assessment | NASA §§6.1, 6.7, pp. 113–130, 155–160, SEBoK Technical Management Processes | `integration` introduces technical reviews, priority scenarios and progress evidence. Programme planning depth is deferred to Technical Project Management. |
 | Interface management | NASA §6.3, pp. 135–138 and App. L, MIT 8 | `interface-contracts` |
 | Risk management and system safety decisions | NASA §6.4, pp. 138–143, MIT 8 and 11 syllabus context | `technical-risk`. Formal hazard analysis is deferred to specialist study. |
 | Configuration and technical data management | NASA §§6.5–6.6, pp. 143–155 | `configuration-change` |
@@ -93,5 +93,6 @@ The case uses seconds for transaction timing, hours for the outage window and re
 
 - 2026-12-03, Codex author review. Checked coverage against NASA and MIT, traced R1–R3 through the lessons and capstone, and recomputed weighting, timing, outage cadence, headroom and retirement examples with independent exact arithmetic. Node tests check model boundaries, route and outline integrity and capstone scoring.
 - 2026-12-03, independent Codex technical review. Checked all 17 scored keys, the figures and capstone packet, and independently computed outcomes for 18,281 trade-model combinations and 506 latency-model combinations. Clarified the conceptual boundary and made the traceability diagram's outage-test edge bidirectional.
-- 2026-12-03, integration validation. The Node suite passed 55 tests, the production build passed and Chromium passed 36 tests. The course browser checks covered every lesson, both labs, the reference and sources pages, and the capstone at 320 and 1280 px in both themes.
-- Independent instructional review and human subject-matter expert approval are pending.
+- 2026-12-03, integration validation. The Node suite passed 55 tests, the production build passed and Chromium passed 36 tests. The course browser checks covered every lesson, both labs, the reference and sources pages, and the capstone at 320 and 1280 px in both themes. Four WebKit course checks also passed.
+- 2026-12-03, independent Claude instructional review. Expanded system hierarchy, human involvement, implementation and technical review coverage. Clarified the trade crossover, release timing evidence, capstone production tasks and scope. Deferred cost-effectiveness explicitly.
+- Human subject-matter expert approval is pending.

@@ -11,9 +11,9 @@ export const deliveryLessons = [
     intuition: 'The kiosk and catalogue teams each pass their component checks. When connected, a delayed acknowledgement exposes a disagreement about whether to post again.',
     figureAfter: 'Increase fidelity as you combine elements',
     concepts: [
-      ['Make the first failure easy to locate', '**Integration** combines elements into a working system and checks their interactions. Begin with a small slice whose boundaries and expected behaviour are understood. Test an element against a **stand-in**, a substitute that reproduces selected behaviours of another element. A catalogue stand-in can deliberately suppress an acknowledgement to check whether the kiosk preserves the event identity. A later test with the real catalogue is needed to see how it handles that identity.'],
-      ['Increase fidelity as you combine elements', '**Entry criteria** describe what must be in place to start a stage. **Exit criteria** describe the evidence required to finish it. For the kiosk stage, record the station version and intended field contract, then exercise normal, timeout and repeated-send paths. For a pair stage, connect a representative catalogue with the intended contract and check both records after a lost reply. For the service trial, add actual intake hardware and branch staff, and exercise a whole return from deposit to reconciliation.'],
-      ['Record enough to reproduce a failure', 'An **end-to-end test** exercises a path through the relevant elements and boundaries. Capture inputs, expected results, observed results, environment, procedure version and the **configuration**, the versions and settings present in the test. Logs from both sides can distinguish “the event was never sent” from “the event posted and the reply was lost”. Quarantine unresolved anomalies and rerun affected scenarios after changes.'],
+      ['Make the first failure easy to locate', 'Product implementation produces or obtains the specified elements before combining them. Alder might configure a purchased station and implement the event queue, then check each against its specification. **Integration** combines elements into a working system and checks their interactions. Begin with a small slice whose boundaries and expected behaviour are understood. Test an element against a **stand-in**, a substitute that reproduces selected behaviours of another element. A catalogue stand-in can deliberately suppress an acknowledgement to check whether the kiosk preserves the event identity. A later test with the real catalogue is needed to see how it handles that identity.'],
+      ['Increase fidelity as you combine elements', '**Entry criteria** describe what must be in place to start a stage. **Exit criteria** describe the evidence required to finish it. For the kiosk stage, record the station version and intended field contract, then exercise normal, timeout and repeated-send paths. Use the known risks to give outage recovery and duplicate records early test slots. For a pair stage, connect a representative catalogue with the intended contract and check both records after a lost reply. For the service trial, add actual intake hardware and branch staff, and exercise a whole return from deposit to reconciliation.'],
+      ['Record enough to reproduce a failure', 'An **end-to-end test** exercises a path through the relevant elements and boundaries. Capture inputs, expected results, observed results, environment, procedure version and the **configuration**, the versions and settings present in the test. Logs from both sides can distinguish “the event was never sent” from “the event posted and the reply was lost”. Quarantine unresolved anomalies and rerun affected scenarios after changes. At each technical review, show which priority scenarios passed, failed or remain open and whose action is needed. A completion count helps the lead track progress. The exit criteria still govern whether to proceed.'],
     ],
     examples: [{
       title: 'Use a stand-in to isolate retry behaviour',
@@ -23,7 +23,7 @@ export const deliveryLessons = [
       ['The stand-in passes, but the representative catalogue creates two records for E17. Where do you inspect first?', 'Compare the expected repeat rule with the actual request IDs, payload and catalogue records. Confirm the versions match the agreed contract. If both requests carried the same E17, the failing path warrants investigation at the catalogue boundary and its record-handling logic.'],
       ['A test report says “recovery worked” and gives no configuration or log. What should be added?', 'Record the versions, settings, expected result, injected interruption, event IDs and actual observations at each boundary. Link the evidence to R3 and preserve the data needed to repeat the run.'],
     ],
-    sources: [nasa(5, '§§5.1–5.2, pp. 78–88'), sebok('System_Integration', 'System Integration')],
+    sources: [nasa(5, '§§5.1–5.2, pp. 78–88'), nasa(6, '§6.7, pp. 155–160'), sebok('System_Integration', 'System Integration')],
   }),
   lesson({
     id: 'verification-validation',
@@ -32,6 +32,7 @@ export const deliveryLessons = [
     outcome: 'Classify a timing result and design a separate validation scenario for a stakeholder need.',
     minutes: 15,
     prerequisites: ['measurable-requirements', 'integration'],
+    intuition: 'A run measured 3.1 s against a 3.0 s limit. The timestamp is uncertain by 0.2 s. What should the reviewer conclude for the run and for the release?',
     lab: 'latency-evidence',
     labPrompt: 'Keep the 0.2 s bound at first. Compare elapsed times of 2.7 s, 2.9 s and 3.3 s. Then return to 2.9 s and reduce the bound to 0.1 s to see what changes at the limit.',
     labModelNote: 'The interval decision assumes a justified absolute bound and a single observation from the event pair in R1. Time the right events, check applicable conditions and separately plan which runs can support the full claim.',
@@ -42,7 +43,7 @@ export const deliveryLessons = [
 
 $$[L,U] = [\max(0,t-u),t+u]$$
 
-Here $L$ and $U$ are the lower and upper feasible elapsed times, $t$ is the observed elapsed time and $u$ is a justified symmetric absolute error bound, all in seconds. Compare the interval with R1’s inclusive limit of 3.0 s. An upper end at or below 3.0 s supports a pass for this run. A lower end above 3.0 s supports a fail for this run. An interval that contains both permitted and prohibited times leaves the result inconclusive. The bound should cover relevant capture errors such as clock alignment and determining when the message becomes visible.`],
+Here $L$ and $U$ are the lower and upper feasible elapsed times, $t$ is the observed elapsed time and $u$ is a justified symmetric absolute error bound, all in seconds. Compare the interval with R1’s inclusive limit of 3.0 s. An upper end at or below 3.0 s supports a pass for this run. A lower end above 3.0 s supports a fail for this run. An interval that contains both permitted and prohibited times leaves the result inconclusive. A pass for one run covers only its tested conditions. Agree which book types, catalogue loads and installations to exercise and resolve inconclusive runs before closing R1. A finite sample alone cannot establish an every-deposit claim. The bound should cover relevant capture errors such as clock alignment and determining when the message becomes visible.`],
     ],
     examples: [{
       title: 'Interpret a passing time and a failed usability trial',
@@ -52,6 +53,7 @@ Here $L$ and $U$ are the lower and upper feasible elapsed times, $t$ is the obse
       ['An R1 run measures 3.2 s with a 0.2 s bound. Is failure established?', 'The interval is [3.0 s, 3.4 s]. Because 3.0 s is allowed, the interval includes both compliant and non-compliant times. The result is inconclusive.'],
       ['The same test records a kiosk log “message sent” at 2.6 s. Can it replace the visible-confirmation timestamp?', 'Use the visible-confirmation event in R1. A send timestamp can help diagnose delay, but shows only that a message was sent. If a proxy is needed, first establish a justified bound linking it to actual display time.'],
     ],
+    applications: 'Transfer the method to a district water pumping station. Verify measured transfer time when the duty pump fails, then validate that operators can identify an unresolved transfer and follow their procedure during a realistic shift. A timing result and an operator exercise support different claims.',
     takeaways: 'State the claim, evidence method, conditions and decision rule before running the check. Report failures and inconclusive results at the scope the evidence supports.',
     sources: [nasa(2, '§2.4, p. 11'), nasa(5, '§§5.3–5.4, pp. 88–106')],
   }),

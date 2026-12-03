@@ -83,7 +83,7 @@ export const conceptualModels = {
     title: 'Identify state and inputs',
     questions: [{
       id: 'snapshot',
-      prompt: 'Which snapshot best supports resuming a first-come-first-served run with waiting time as the output?',
+      prompt: 'The remaining input schedule and prior wait totals are available. Which state snapshot supports resuming the first-come-first-served run?',
       choices: ['The arrival schedule and total vehicle count', 'The previous maximum wait and bay count', 'The clock, ordered waiting arrivals and bay release times'],
       correct: 2,
       explanation: 'The clock and release times determine when a bay becomes free. Queue order and arrival timestamps determine who starts and how long they waited.',

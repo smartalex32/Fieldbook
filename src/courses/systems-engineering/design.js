@@ -12,7 +12,7 @@ export const designLessons = [
     figureAfter: 'Use each view to answer a different question',
     concepts: [
       ['Follow inputs and outputs', 'A **functional view** describes what the system does and how functions transform inputs into outputs. For Alder, detect a deposit, record custody, forward a return event and communicate its status. Follow a return through those functions in order for one scenario. A **state** is a relevant condition that persists between events. A return can be queued, then posted following a confirmed catalogue update. Key behaviour includes what happens when a response is missing.'],
-      ['Use each view to answer a different question', 'A **logical view** groups responsibilities and describes how they interact. The intake controller creates a return event, a durable queue preserves it and a synchroniser handles retries. **Allocation** assigns behaviour or requirements to the elements responsible for them. A **physical view** shows what actually realises those responsibilities and where it runs, including hardware, deployed software and assigned human roles. A kiosk computer can host the intake controller and synchroniser. Storage can live on that computer or on a separate branch appliance. These views should agree about who provides durable custody records.'],
+      ['Use each view to answer a different question', 'A **logical view** groups responsibilities and describes how they interact. The intake controller creates a return event, a durable queue preserves it and a synchroniser repeats a pending request when needed. **Allocation** assigns behaviour or requirements to the elements responsible for them. A **physical view** shows what actually realises those responsibilities and where it runs, including hardware, deployed software and assigned human roles. A kiosk computer can host the intake controller and synchroniser. Storage can live on that computer or on a separate branch appliance. These views should agree about who provides durable custody records.'],
       ['Keep service-level obligations visible', 'A function can span several deployed elements. At Alder, reporting a posted return involves the intake display, synchroniser and external catalogue. R1 applies to elapsed time across the whole path. Giving individual steps time allowances helps teams design the pieces. Check the combined service under the defined conditions because extra waiting can arise between pieces.'],
     ],
     examples: [{
@@ -56,6 +56,7 @@ export const designLessons = [
     outcome: 'Screen out an infeasible option and explain a ranking reversal between eligible concepts.',
     minutes: 15,
     prerequisites: ['interface-contracts'],
+    intuition: 'Two designs clear the capacity requirement. Branch staff prefer easier recovery, but the maintenance team would rather service one appliance. Find how strongly each priority must count to change the choice.',
     lab: 'return-service-trade',
     labPrompt: 'Start at 50% recovery weight. Move it to 60% and then 75%. Compare the preferred concept at each weight and check what happens to the direct-posting option.',
     labModelNote: 'The capacity estimates screen concepts under R2’s assumptions. Eligible designs still need integrated testing. Fixed ratings and a single weight sweep illustrate sensitivity to preferences.',
@@ -66,7 +67,7 @@ export const designLessons = [
 $$S = w r + (1 - w)m$$
 
 Here $S$ is a dimensionless weighted score on the 0–5 scale, $w$ is the dimensionless recovery weight from 0 to 1, $r$ is the recovery rating and $m$ is the maintainability rating, both dimensionless. The complementary weights sum to 1. This additive model treats the ratings as comparable and allows compensation across preference criteria.`],
-      ['Find where the recommendation changes', '**Sensitivity analysis** asks how a decision changes when an assumption changes. At 50% recovery weight the branch design wins. At 60% both score 3.2. Beyond 60% the kiosk design wins. If the plausible range of priorities spans 60%, report the recommendation as conditional and check whether better evidence about the scores could settle it. Record the decision owner, assumptions and evidence that would reopen the decision.'],
+      ['Find where the recommendation changes', '**Sensitivity analysis** asks how a decision changes when an assumption changes. At 50% recovery weight the branch design wins. Set the scores equal: 4w + 2(1 − w) = 2w + 5(1 − w). This gives 5w = 3, so w = 0.60. At that weight both score 3.2. At higher weights kiosk storage leads under these fixed ratings. If the plausible range of priorities spans 60%, report the recommendation as conditional and check whether better evidence about the scores could settle it. Record the decision owner, assumptions and evidence that would reopen the decision.'],
     ],
     examples: [{
       title: 'Compare equal weights',

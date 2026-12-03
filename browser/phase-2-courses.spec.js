@@ -1,6 +1,8 @@
 import { expect, test } from '@playwright/test';
 import { courses } from '../src/courses.js';
 
+test.describe.configure({ mode: 'parallel' });
+
 const phaseTwoIds = [
   'applied-engineering-mathematics',
   'probability-statistics-data-analysis',

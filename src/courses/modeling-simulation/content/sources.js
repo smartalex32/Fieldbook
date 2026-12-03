@@ -25,7 +25,7 @@ export const parkMiller = {
 
 export const randomStreams = {
   label: 'L’Ecuyer et al. (2002), An Object-Oriented Random-Number Package with Many Long Streams and Substreams, §§1–2',
-  url: 'https://www.iro.umontreal.ca/~lecuyer/myftp/streams00/opres-streams-2002.pdf',
+  url: 'https://pubsonline.informs.org/doi/10.1287/opre.50.6.1073.358',
 };
 
 export const standardError = {
