@@ -1,0 +1,269 @@
+import { iso, mit, nasa, sysml1, sysml2 } from './sources.js';
+
+export const stationArchitecture = [
+  {
+    id: 'sysml-versions',
+    title: 'Read SysML v1 and v2',
+    summary: 'Recognise the modelling foundations of both versions and decide what to preserve in a migration.',
+    outcome: 'Explain how a part, its usage, and a diagram of the system are represented in each generation.',
+    minutes: 14,
+    prerequisites: ['requirements-and-traceability'],
+    concepts: [
+      {
+        title: 'A language for shared meanings',
+        text: 'The Object Management Group (OMG) Systems Modeling Language (SysML) defines model elements and what their relationships mean. It supports a method chosen by the team. A diagram is a representation of some model elements. The same controller can appear in a structural diagram and in a requirement view while retaining its identity.',
+      },
+      {
+        title: 'Version 1 extends Unified Modeling Language',
+        text: 'SysML v1.7 was adopted in June 2024. SysML v1 builds on Unified Modeling Language (UML), using a profile to extend selected UML constructs with stereotypes such as «block» and «requirement». A block defines a kind of element and can be reused as the type of a part property. A block definition diagram describes kinds and relationships such as composition, while an internal block diagram shows part roles and connections in a context. Packages group model elements. Libraries can provide reusable types.',
+      },
+      {
+        title: 'Version 2 separates definitions and usages',
+        text: 'SysML v2.0 was adopted in 2025 and formally published in September 2025. The language PDF used here is the March 2026 editorial document. Version 2 is founded on Kernel Modeling Language (KerML) and specifies textual and graphical notation. Definitions describe kinds, and usages declare roles in context. Parts, actions, states, requirements and constraints have corresponding definition and usage constructs. Views select model content for a purpose. OMG also publishes a separate Systems Modeling Application Programming Interface (API) and Services specification.',
+      },
+      {
+        title: 'Compare meaning during migration',
+        text: 'OMG publishes a v1-to-v2 transformation. Check the resulting meaning of part roles, units, required behaviour, imported libraries and verification links. A successful import or a visually similar diagram is weak evidence of preservation. Document unsupported extensions and review the original and transformed models against the same questions.',
+      },
+    ],
+    examples: [{
+      title: 'Read one controller role both ways',
+      text: 'In v1, a Controller block types the part property controller inside Station. The v2 fragment below defines that kind and uses it in Station. The role describes a part of Station. Assigning a serial number to an installed controller is a separate modelling decision.\n\n```text\npart def Controller;\npart def Station {\n    part controller : Controller;\n}\n```',
+    }],
+    questions: [
+      { prompt: 'Does updating a v2 textual declaration create a second controller if it is also shown graphically?', answer: 'The two notations can represent the same model element. Confirm the usage identity in the model and compare the specific tool’s synchronisation behaviour.' },
+      { prompt: 'An imported model still displays the controller box but its requirement relationship is missing. What did migration preserve?', answer: 'The visible controller representation survived. The satisfaction claim is missing and must be restored or explicitly recorded as a migration gap before the imported model is used for review.' },
+    ],
+    takeaways: 'State the language version in reviews and verify meaning across version changes.',
+    sources: [
+      sysml1('Clauses 4, 7–8 and 16–17, conformance, structure, requirements and profiles'),
+      sysml2('§§7.5–7.6 and 7.11, namespaces, definitions and usages, and parts'),
+      { label: 'OMG SysML v2.0 formal edition record and normative documents', url: 'https://www.omg.org/spec/SysML/2.0/' },
+      { label: 'OMG SysML v2.0 Part 2, SysML v1 to SysML v2 Transformation', url: 'https://www.omg.org/spec/SysML/2.0/Transformation/PDF' },
+    ],
+  },
+  {
+    id: 'structure-and-interfaces',
+    title: 'Structure and interface contracts',
+    summary: 'Model station parts in context and explain what their connections promise.',
+    outcome: 'Describe component roles and define the direction, data and responsibilities of an interface.',
+    minutes: 14,
+    prerequisites: ['sysml-versions', 'system-context'],
+    figureAfter: 'Inside the station boundary',
+    concepts: [
+      {
+        title: 'Kinds, roles and connected parts',
+        text: 'A definition describes a kind of element. A part role says which kind fills a slot in a design. A level sensor and a rain gauge are two roles in ST-01. Composition describes the station’s whole–part structure. Generalisation can describe that both sensor kinds specialise a general sensor type. A property can hold a typed value, such as a sample period in seconds. A multiplicity can state that this station has one controller.',
+      },
+      {
+        title: 'Inside the station boundary',
+        text: 'A port is a defined interaction point. A connection relates endpoints, and a flow identifies what moves across them and in which direction. The level sensor sends a level observation in metres to the controller. The rain gauge sends a rainfall observation in millimetres. The modem carries IF-02 traffic beyond the boundary. A connection line alone leaves the data, direction, ownership and timing open.',
+      },
+      {
+        title: 'Agree on failure and timing semantics',
+        text: 'An interface contract sets reciprocal expectations at the connection. IF-02 sends a station ID, stable record ID, sample timestamp, level value with unit and quality status. The service acknowledges only after durable storage and repeats a matching acknowledgement for retried record IDs without storing them again. The controller releases a pending record only on a matching acknowledgement. Both sides must agree on timestamp reference, missing-field rules and applicable schema version.',
+      },
+    ],
+    examples: [{
+      title: 'Review a unit mismatch',
+      text: 'A sender supplies 720 mm, while the service schema expects a value in metres. Either reject the unsupported units or convert explicitly to 0.720 m under the contract, then preserve the provenance. A diagram can show the link as connected while a contract test detects the mismatch.',
+    }],
+    questions: [
+      { prompt: 'Two sites use the same modem type. Should both modem roles share the same identity?', answer: 'They can share the same definition, while each role has its own contextual identity and connections. An installed serial number can identify the physical instance at each site.' },
+      { prompt: 'What breaks if the service acknowledges as soon as a packet reaches memory?', answer: 'The station may delete its pending copy even though the service loses its in-memory copy before durable storage. This violates the acknowledgement contract and undermines the R-17 endpoint.' },
+    ],
+    takeaways: 'Check the connection and the meaning of the exchange at both endpoints.',
+    sources: [sysml1('Clauses 8–9, Blocks and Ports and Flows'), sysml2('§§7.11–7.14 and 7.16, Parts, Ports, Connections, Interfaces and Flows'), nasa('§6.3, Interface Management')],
+  },
+  {
+    id: 'functions-and-activities',
+    title: 'Functions, activities and allocations',
+    summary: 'Break down the reporting function and show which parts perform each action.',
+    outcome: 'Decompose a top-level function and model a nominal flow with an alternative branch.',
+    minutes: 14,
+    prerequisites: ['structure-and-interfaces'],
+    figureAfter: 'From a sample to a confirmed report',
+    concepts: [
+      {
+        title: 'Break work into actions',
+        text: 'Functional decomposition breaks what the system must do into smaller functions, often named with a verb and object. Decompose report water-level crossing into acquire level, qualify crossing, retain report, deliver report and confirm delivery. A logical architecture groups responsibilities such as acquisition and delivery. The physical design assigns them to actual parts. One controller can perform several functions.',
+      },
+      {
+        title: 'From a sample to a confirmed report',
+        text: 'An activity models actions and their ordering or data dependencies. Control flow tells which action may run next. Object flow carries data such as a timestamped observation from acquire to qualify. Input and output pins can label what an action receives or produces. A decision chooses a branch based on a condition, such as whether the sample indicates a crossing, while a fork represents concurrent work. The teaching diagram focuses on the water-level path. Rainfall sampling continues independently.',
+      },
+      {
+        title: 'Allocate work in a named context',
+        text: 'An allocation maps an element to another element that carries a responsibility, such as an action to a part. An activity may use partitions or swimlanes to show roles. Check the model’s allocation rather than relying on placement alone. Allocate sensing to the level sensor, qualification and local retention to the controller, and transport to the modem and network. The external service performs durable storage and returns an acknowledgement.',
+      },
+    ],
+    examples: [{
+      title: 'Split a fused step',
+      text: 'Replace “send and forget” with retain record → send record → check acknowledgement. The input to send is a stored record with stable ID. A timeout returns control to the retry path without destroying the stored record. Moving retention earlier makes the failure handling visible.',
+    }],
+    questions: [
+      { prompt: 'A requirement calls for recording level changes. Must the threshold comparison be a function of the sensor?', answer: 'The requirement describes service behaviour. The team can allocate comparison to a sensor or controller if the selected design meets the timing, data and verification needs.' },
+      { prompt: 'Should no crossing and confirmed delivery both enter a step that deletes the pending record?', answer: 'Only a matching confirmation for a pending record permits deletion. The no-crossing branch can end the current routine without touching any older pending report.' },
+    ],
+    takeaways: 'Use functions to explain why work exists and allocations to show who performs it.',
+    sources: [sysml1('Clauses 11 and 15, Activities and Allocations'), sysml2('§§7.15 and 7.17, Allocations and Actions'), nasa('§4.3, Logical Decomposition')],
+  },
+  {
+    id: 'state-machines',
+    title: 'State and event-driven behaviour',
+    summary: 'Distinguish current state, event, guard and effect while simulating a lost acknowledgement.',
+    outcome: 'Predict the next state and retained record from a delivered event.',
+    minutes: 14,
+    prerequisites: ['functions-and-activities'],
+    figureAfter: 'The delivery state machine',
+    lab: 'delivery-states',
+    labPrompt: 'Store and send M-1, lose the link, then restore it. Send an acknowledgement for another ID before confirming M-1. Compare the state, pending record and counters.',
+    labModelNote: 'The lab runs one delivery scenario with an already-idle, connected station. It tracks event order without modelling elapsed time.',
+    concepts: [
+      {
+        title: 'A state changes how an event is handled',
+        text: 'A state summarises which behaviour is active and which events matter now. For ST-01 delivery, Idle means no pending report, Awaiting receipt means a local record awaits confirmation, and Offline means a pending report is being retained until connectivity returns. A full model would additionally represent connectivity while idle.',
+      },
+      {
+        title: 'The delivery state machine',
+        text: 'A transition changes state or executes an effect in response to an event. Its trigger specifies the event. A guard is a condition that must hold. Its effect is work performed when it fires. The trigger “acknowledgement arrived” has a guard “record ID matches pending ID”. The effect clears the record. Link loss preserves it and enters Offline. Link restoration resends that same ID and returns to Awaiting receipt.',
+      },
+      {
+        title: 'Check state invariants and event order',
+        text: 'An invariant is a property that stays true whenever its stated condition holds. While Offline with a pending report, the record remains stored. Two transmissions of the same record can produce one confirmed report because the service uses stable IDs. A late acknowledgement while Offline is ignored in this simplified model. A fuller design would specify timeouts, repeated outages, simultaneous events, queueing and acceptance rules for late messages.',
+      },
+    ],
+    examples: [{
+      title: 'Replay the lost acknowledgement',
+      text: 'ID M-1 is sent and the network drops the acknowledgement. Loss changes Awaiting receipt to Offline while M-1 remains stored. After restore, ST-01 retransmits M-1. The receiver acknowledges the already stored record. That matching acknowledgement returns the controller to Idle.',
+    }],
+    questions: [
+      { prompt: 'What happens if acknowledgement M-2 arrives while the controller awaits M-1?', answer: 'The match guard fails, so M-1 remains pending and the model stays in Awaiting receipt. The out-of-scope acknowledgement can be logged for investigation.' },
+      { prompt: 'Which representation answers whether acquire happens before send, and which handles a restore event?', answer: 'The activity describes ordering and data prerequisites. The state machine selects behaviour based on the current state and event.' },
+    ],
+    takeaways: 'Test both the transitions that should fire and the guards that should prevent an effect.',
+    sources: [sysml1('Clause 13, State Machines'), sysml2('§7.18, States')],
+  },
+  {
+    id: 'sequence-and-viewpoints',
+    title: 'Sequences, viewpoints and consistency',
+    summary: 'Follow a scenario across roles and reconcile its messages with the rest of the design.',
+    outcome: 'Identify a viewpoint and find inconsistencies between a sequence, interface and state model.',
+    minutes: 14,
+    prerequisites: ['state-machines', 'structure-and-interfaces'],
+    figureAfter: 'A durable receipt comes after storage',
+    concepts: [
+      {
+        title: 'A durable receipt comes after storage',
+        text: 'A sequence diagram shows messages between participant lifelines in a particular scenario. Read down each lifeline for local ordering. A synchronous call normally waits for a result before the caller proceeds along that path. An asynchronous send can let other work proceed while a separate acknowledgement remains pending. In the station sequence, the send and matching acknowledgement are separate messages. An interaction reference can reuse a named scenario, such as reconnect and replay.',
+      },
+      {
+        title: 'Report the architecture for a concern',
+        text: 'A stakeholder is a person or group with an interest in the system. A concern is a question or interest, such as whether operators can trust the receipt time. A viewpoint establishes conventions for addressing concerns. A view applies those conventions to the station. The architecture description expresses the architecture through such views and related information. ISO/IEC/IEEE 42010:2022 concerns descriptions and their supporting concepts and leaves tools and methods open.',
+      },
+      {
+        title: 'Reconcile views with explicit rules',
+        text: 'Confirm that each selected message has legal sender and receiver roles in the structure and matches an interface direction or delegated path. Check whether the activity produces its payload and whether the state machine has an admissible event. Confirm names, IDs, units and versions. A scenario can be internally plausible and still contradict the interface contract. Automated checks catch known structural rules. Reviewers still judge omitted scenarios and intended meaning.',
+      },
+    ],
+    examples: [{
+      title: 'Resolve an inconsistent receipt',
+      text: 'An operations view shows the service acknowledging immediately after receiving M-1, but the interface requires durable persistence. Revise the view to put persistence before acknowledgement, check which service implements that promise and add a scenario that fails between receipt and storage.',
+    }],
+    questions: [
+      { prompt: 'Does a single nominal sequence prove recovery after a dropped receipt?', answer: 'The nominal sequence shows one ordering. Add a recovery sequence and check it against the state machine and contract for retry and duplicate acknowledgement.' },
+      { prompt: 'Give a viewpoint and a corresponding view for the field maintenance team.', answer: 'A maintenance viewpoint can require replaceable parts, owners and disconnect boundaries. A station maintenance view applies those conventions to the level sensor, controller, modem and their field connections.' },
+    ],
+    takeaways: 'Use a viewpoint to choose what to show and shared identities to keep views consistent.',
+    sources: [iso, sysml1('Clause 12, Interactions'), sysml2('§§7.16–7.17 and 7.26, Messages, Actions, Views and Viewpoints')],
+  },
+];
+
+export const analysisAndDecisions = [
+  {
+    id: 'constraints-and-budgets',
+    title: 'Parametrics and budgets',
+    summary: 'Bind station values to timing and power constraints and interpret the results under stated assumptions.',
+    outcome: 'Calculate nominal latency and average power with the correct bound, quantities and units.',
+    minutes: 14,
+    prerequisites: ['structure-and-interfaces', 'requirements-and-traceability'],
+    figureAfter: 'Bind one period into two analyses',
+    concepts: [
+      {
+        title: 'Bind one period into two analyses',
+        text: 'A constraint expresses a relation that must hold between quantities. A binding associates a model property with a constraint parameter so both refer to the same value. In the Systems Modeling Language (SysML) version 1, a parametric view shows owned constraint properties typed by constraint blocks and binding connectors to relevant properties. In version 2, constraint usages can bind parameters to context features and assert applicable relations. Writing the relation and executing a solver are separate activities.',
+      },
+      {
+        title: 'Bound nominal latency',
+        text: String.raw`With periodic sampling, a persistent crossing just after a sample waits nearly a full cycle. Under a serial, connected and backlog-free delivery assumption, add the downstream time bound. The nominal constraint is
+
+$$
+L=T+d\leq D.
+$$
+
+The latency bound $L$, sample period $T$, downstream bound $d$ and deadline $D$ are in seconds. The fixed $d=5\,\mathrm{s}$ covers sample processing through receipt of a matching durable acknowledgement. The result excludes retries and depends on the 5 s allowance actually bounding those stages.`,
+      },
+      {
+        title: 'Calculate average power',
+        text: String.raw`Over many cycles, each cycle contributes extra energy above idle. The model adds its per-second contribution to the idle draw.
+
+$$
+P=P_0+\frac{E}{T}\leq P_{\max}.
+$$
+
+Average draw $P$, idle draw $P_0$ and budget $P_{\max}$ are in watts. Extra energy $E$ is in joules per cycle and period $T>0$ in seconds. One joule per second is one watt. The relation assumes constant idle draw and one cycle increment of fixed energy, including monitoring and nominal communication. It leaves out peak current, battery behaviour, weather, retries and idle-load variation.`,
+      },
+    ],
+    examples: [{
+      title: 'Check the baseline margins',
+      text: 'With a 30 s period and 5 s downstream allowance, the latency bound is 35 s, exactly the deadline. With idle draw 0.80 W and 6 J per 30 s cycle, average power is 0.80 W + 0.20 W = 1.00 W. That leaves 0.15 W of margin against 1.15 W. The two margins apply to the simplified model.',
+    }],
+    questions: [
+      { prompt: 'What are the timing and power values at a 15 s sample period with 6 J per cycle?', answer: 'The timing bound is 15 s + 5 s = 20 s. Average draw is 0.80 W + 6 J / 15 s = 1.20 W. The timing satisfies a 20 s deadline while the power exceeds 1.15 W.' },
+      { prompt: 'An external team provides 6000 mJ per cycle. What value should reach the binding in joules?', answer: 'Convert 6000 mJ to 6 J. Supplying 6000 as a number in a joule-typed parameter would inflate the incremental power by a factor of 1000.' },
+    ],
+    takeaways: 'Keep units, assumptions and the single source of a shared value visible when solving a constraint.',
+    sources: [sysml1('Clause 10, Constraint Blocks'), sysml2('§§7.13.3 and 7.20, Binding Connectors and Constraints')],
+  },
+  {
+    id: 'trade-studies',
+    title: 'Trade studies and sensitivity',
+    summary: 'Compare sampling alternatives under hard constraints and identify assumptions that could reverse a recommendation.',
+    outcome: 'Screen candidate designs and explain what evidence is needed before selecting an option.',
+    minutes: 14,
+    prerequisites: ['constraints-and-budgets'],
+    lab: 'sampling-trade',
+    labPrompt: 'At the original 35 s deadline, locate 30 s sampling. Set the deadline to 20 s, then lower the cycle energy from 6 J to 3 J and compare the candidates.',
+    labModelNote: 'The sliders vary two screening assumptions. Candidate passes are conditional on the nominal timing and average-power model.',
+    concepts: [
+      {
+        title: 'Screen hard limits before ranking',
+        text: 'A trade study compares alternatives against criteria. Design variables describe choices the team can change. Constraints are conditions each feasible candidate must meet. Objectives rank the candidates that survive. In this study period and cycle-energy design are variables, deadline and power budget are constraints, and a possible objective is to minimise modelled average power. Include procurement, maintainability and uncertainty if they can change the decision.',
+      },
+      {
+        title: 'Find the interval of feasible periods',
+        text: String.raw`With a 5 s downstream bound and a 20 s deadline, the largest feasible period is 15 s. In the same model, the power limit gives a minimum period. For positive $E$ and $P_{\max}>P_0$, both limits hold exactly when
+
+$$
+\frac{E}{P_{\max}-P_0}\leq T\leq D-d.
+$$
+
+The bounds are in seconds: $E$ is extra cycle energy in joules, $P_{\max}$ and $P_0$ are power budget and idle draw in watts, and $D$, $d$ and $T$ are deadline, downstream allowance and period in seconds. With 6 J, the lower bound is about 17.14 s. The intervals fail to overlap. A positive cycle energy also precludes satisfying an average budget at or below idle draw within this model.`,
+      },
+      {
+        title: 'Test what could change the recommendation',
+        text: 'Sensitivity analysis varies assumptions and observes whether a candidate changes status or rank. At 3 J, the power lower bound is about 8.57 s and 15 s becomes feasible under the nominal assumptions. If downstream time increases to 6 s, 15 s sampling again misses the deadline. Record assumed bounds, consequences, decision owner and next measurement. Where two models disagree, compare scope and inputs before interpreting their results together.',
+      },
+    ],
+    examples: [{
+      title: 'Record a conditional recommendation',
+      text: 'At 20 s deadline and 3 J per cycle, 10 s sampling yields 15 s latency and 1.10 W, while 15 s sampling yields 20 s and 1.00 W. Both pass the hard limits. The 15 s design draws less power, while the 10 s design has 5 s timing margin. Measure actual downstream time and cycle energy before choosing between those benefits.',
+    }],
+    questions: [
+      { prompt: 'For 6 J per cycle, can a faster candidate alone solve the proposed deadline?', answer: 'At 15 s the timing bound passes while power is 1.20 W. Shorter periods raise the modelled draw. Either improve cycle energy, reduce the downstream bound enough to permit a longer period, or obtain an approved change to constraints after review.' },
+      { prompt: 'A spreadsheet scores a 30 s period highest for the 20 s deadline because of battery life. Can the team select it on that score?', answer: 'A 30 s period has a 35 s latency bound with the stated downstream allowance. It fails a hard constraint, so the weighted score cannot make it feasible.' },
+    ],
+    takeaways: 'Record feasible alternatives and show which uncertain inputs could change the selection.',
+    sources: [sysml2('§7.23.3, Trade-Off Analyses'), nasa('§6.8, Decision Analysis'), mit],
+  },
+];

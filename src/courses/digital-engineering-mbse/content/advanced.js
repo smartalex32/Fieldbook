@@ -1,0 +1,153 @@
+import { dodi, mit, nasa, sysml2 } from './sources.js';
+
+export const lifecycleInformation = [
+  {
+    id: 'digital-thread-and-twins',
+    title: 'Digital thread, twins and authority',
+    summary: 'Distinguish linked lifecycle information, simulation and a synchronised representation of an installed station.',
+    outcome: 'Choose which artifacts to link or synchronise and name an authority for each.',
+    minutes: 14,
+    prerequisites: ['trade-studies', 'sequence-and-viewpoints'],
+    figureAfter: 'From design baseline to station in service',
+    concepts: [
+      {
+        title: 'From design baseline to station in service',
+        text: 'A digital thread connects information across lifecycle stages while preserving identity and context. For ST-01 the thread links R-17 to the controller parameter, firmware build, installation record and run result. A baseline is an approved snapshot or set of referenced versions used for comparison or release. Keep as-designed, as-built and as-maintained configurations distinguishable. An operations ticket can then identify which installed controller and release were in service at the time of a report.',
+      },
+      {
+        title: 'Authority can be distributed',
+        text: 'An authoritative source is the record designated to govern a stated type of information. The requirements register owns approved deadlines. The design model owns allocated parameters. The deployment record owns which version was installed. A federated model brings together references or mapped data from several sources. Record stable IDs, source versions, owners and provenance, the history of where a value came from and how it changed. Use explicit access and conflict resolution rules. A cached dashboard may be useful while an approved source governs changes.',
+      },
+      {
+        title: 'A twin represents a real counterpart',
+        text: 'The National Institute of Standards and Technology (NIST) describes digital twins as electronic representations of real-world entities. In this course a station twin represents a named installed unit and has a defined process for synchronising relevant state with that unit. Specify station identity, tracked variables, update cadence, timestamps, data quality and stale-state handling. Live actuation is an optional design choice. A simulation executes model rules for a scenario and may be entirely disconnected. A twin can include simulation, but the design-period timing sweep and a dashboard fed by cached results answer different questions.',
+      },
+    ],
+    examples: [{
+      title: 'Handle stale state',
+      text: 'The installed station’s state entry shows 10:00 UTC and a quality flag. At 10:06 the operations display needs to know whether that age exceeds the purpose-specific freshness limit. If the local limit is 5 minutes, flag the representation as stale and retain the source timestamp so the operator can interpret it. Check that maintenance records still identify the hardware that sent the reading.',
+    }],
+    questions: [
+      { prompt: 'Is a synthetic outage simulation a twin of ST-01?', answer: 'It is a simulation of chosen delivery rules. For the course’s twin use, identify a particular installed counterpart and define how its observed state updates the representation.' },
+      { prompt: 'The requirements export disagrees with the deployment record about the sampling period. Where do you check?', answer: 'Use the requirements or design authority for what should be used, and the deployment authority and configuration readback for what is running. Record and investigate the discrepancy before treating these records as interchangeable.' },
+    ],
+    takeaways: 'Treat lifecycle traceability, model execution and synchronisation as distinct capabilities with explicit owners.',
+    sources: [
+      dodi('§§3.1–3.2 and 3.5, models and authoritative data'),
+      { label: 'NIST IR 8356 (final), §§2–3 and 9 · Digital twins, simulation and trust', url: 'https://csrc.nist.gov/pubs/ir/8356/final' },
+    ],
+  },
+  {
+    id: 'model-exchange',
+    title: 'Integrate and exchange models',
+    summary: 'Pass model information to software and analysis with versioned contracts and semantic checks.',
+    outcome: 'Design a model exchange test that checks identities, values, units and relationships.',
+    minutes: 14,
+    prerequisites: ['digital-thread-and-twins', 'sysml-versions'],
+    concepts: [
+      {
+        title: 'Choose the exchange that serves the consumer',
+        text: 'A rendered report serves human review. A versioned table of selected parameters feeds a calculation or software configuration. A richer model package can transfer elements, relationships and library dependencies. A linked service can query model data on demand. For an engineering release, pin the source revision and mapping even if live browsing normally uses the branch head. Use approved, repeatable steps to create or consume deployment configuration.',
+      },
+      {
+        title: 'Keep version and element identity distinct',
+        text: 'The Object Management Group (OMG) Systems Modeling Application Programming Interface (API) and Services v1.0 specifies services for Kernel Modeling Language (KerML)-based models, including Systems Modeling Language (SysML) v2. It defines platform-independent services and concrete REST over HTTP and Open Services for Lifecycle Collaboration (OSLC) models. Projects, branches and commits support versioned access. Element identity lets a client track a record across versions. Check the provider’s conformance and supported services and record project, commit, element and schema or library version.',
+      },
+      {
+        title: 'Check semantics in the receiving tool',
+        text: 'Define an exchange contract with ID mappings, element kinds, units, relation direction, required libraries, authority, error handling and change ownership. A pipeline can export P-03 from a pinned model revision, validate it as positive seconds, and compile it into the controller configuration. Have the build record both the source model and generated artifact revisions. A physical model, a software repository and a station model may evolve independently, so surface unsupported fields and define who resolves discrepancies.',
+      },
+      {
+        title: 'Test representative exchange failures',
+        text: 'Create a small fixture with a requirement, a typed period, a verification link and an external endpoint. On import or round trip, check numeric value and dimension, unique identity, relation endpoints and the meaning of unknown or missing fields. Run downstream contract checks and confirm the correct behaviour in a scenario. Geometry transfer and simulation-model transfer need additional checks for their own semantics.',
+      },
+    ],
+    examples: [{
+      title: 'Review a software configuration mapping',
+      text: 'The design specifies a sample period of 15 s, while the firmware configuration expects samplePeriodMs. The mapping emits 15000 ms, records P-03 and the source commit, and compares a readback to 15 s. Reject a payload with an unknown unit or an absent source commit. A telemetry schema for IF-02 has its own version and rollout decision.',
+    }],
+    questions: [
+      { prompt: 'How do you make a build traceable if the integration normally reads the latest branch?', answer: 'Resolve the branch for a release and record the exact commit and dependency revisions. Build or replay from those revisions and attach the mapping version and generated configuration to the build.' },
+      { prompt: 'A round-trip test keeps the link count but swaps verify-link endpoints. Should it pass?', answer: 'No. Relationship kind, direction and identities of both ends carry meaning. Assert each deliberately in the fixture.' },
+    ],
+    takeaways: 'A standard service provides access. Demonstrate that the meaning your workflow needs survives exchange.',
+    sources: [
+      { label: 'OMG Systems Modeling API and Services v1.0 · §§7–8, service model and platform bindings', url: 'https://www.omg.org/spec/SystemsModelingAPI/1.0/PDF' },
+      { label: 'OMG SysML v2.0 · edition record and machine-readable libraries', url: 'https://www.omg.org/spec/SysML/2.0/' },
+      mit,
+    ],
+  },
+];
+
+export const evidenceAndChange = [
+  {
+    id: 'verification-and-validation',
+    title: 'Evidence for the system and its models',
+    summary: 'Write a verification case, judge the scope of its result, and plan validation with independent observations.',
+    outcome: 'Distinguish system and model verification and validation, and evaluate whether evidence applies.',
+    minutes: 15,
+    prerequisites: ['model-exchange', 'trade-studies'],
+    lab: 'evidence-fit',
+    labPrompt: 'Review RUN-17A for baseline A, then switch the review to candidate B. Try the synthetic bench and simulated results for B and compare their scope.',
+    labModelNote: 'The lab checks configuration, method scope and the elapsed-time criterion. A matching fixture is still one example of evidence, with limited coverage.',
+    concepts: [
+      {
+        title: 'Specify the subject and the claim',
+        text: 'System verification evaluates whether the built system meets specified requirements. System validation evaluates fitness for the intended use. For R-17, time from a qualifying crossing to a matching durable acknowledgement under defined nominal conditions. To validate the station’s intended use, exercise realistic reporting with operators and ask whether they can recognise, interpret and respond to the information in time. A fast receipt covers one part of that broader use.',
+      },
+      {
+        title: 'Check the model and its adequacy',
+        text: 'Model verification checks that the representation or computation implements its specified rules. Test period and unit conversion, and compare the timing calculation with a hand result. Model validation asks whether the model adequately represents relevant reality for a stated use. Test the 5 s downstream bound against independent integrated station measurements over the intended nominal envelope. A simulator helps explore edge cases. A bench can test integrated timing and failure behaviour. Field work can expose installation and operator effects.',
+      },
+      {
+        title: 'Configuration determines applicability',
+        text: 'A verification case spells out subject, method, inputs, conditions and acceptance criterion. Store results with the model and software versions, equipment, time reference and measurements. VC-17 compares time stamps on a comparable clock, confirms persistence and checks the inclusive deadline. An early crossing just after a sampling tick probes the largest waiting time. RUN-17A on baseline A can remain a valid historical result while the new period and requirement require new evidence for candidate B.',
+      },
+    ],
+    examples: [{
+      title: 'Separate the verdict from the role of a result',
+      text: 'RUN-17A reports a synthetic 33 s timing result on baseline A with a 35 s criterion. A simulated 18 s result for candidate B screens a proposal, and a synthetic bench fixture with 19 s on B represents a case result in the nominal scope. To release B, also cover the nominal conditions with suitable tests, evaluate margin and measurement uncertainty, and assess power and operator needs.',
+    }],
+    questions: [
+      { prompt: 'A parser test verifies that 15 s becomes 15000 ms. Which claim can it support?', answer: 'It supports verification of the configuration mapping. It supplies no observation of integrated nominal delay, and the intended-use check still needs operator and field evidence.' },
+      { prompt: 'A new test records exactly 20 s with an uncertainty of ±1 s. Is the deadline established?', answer: 'Its observed value equals the inclusive threshold, but uncertainty spans values beyond it. Use the decision rule and uncertainty allowance agreed before testing, or improve the measurement and collect suitable repeat evidence.' },
+    ],
+    takeaways: 'Bind evidence to its configuration, method, conditions and intended decision.',
+    sources: [nasa('§§5.3–5.4, Product Verification and Product Validation'), sysml2('§7.24, Verification Cases'), mit],
+  },
+  {
+    id: 'adoption-and-change',
+    title: 'Change control and adoption',
+    summary: 'Use a proposed deadline change to plan impact review, evidence refresh and a useful adoption pilot.',
+    outcome: 'Produce a change review that identifies affected artifacts, assigns action owners and names release evidence.',
+    minutes: 15,
+    prerequisites: ['verification-and-validation', 'digital-thread-and-twins'],
+    lab: 'change-impact',
+    labPrompt: 'Start at R-17. Follow the review paths to power and prior evidence, then hide the sampling-to-power dependency. Change the starting point to P-03 and explain the difference.',
+    labModelNote: 'Review links are curated directions used for change exploration. Missing links can hide real dependencies, and reachable artifacts need human disposition.',
+    concepts: [
+      {
+        title: 'Compare a proposal with an approved baseline',
+        text: 'Configuration management identifies controlled items, baselines, changes and their status. Record the approved 35 s deadline and 30 s period as baseline A. Open a proposal for 20 s and retain its rationale. Trace the effect through timing, controller, IF-02, power, verification and prior evidence. Assign each owner an update, rerun, or a supported judgment that the artifact can remain as is. Review consistency before approving and releasing candidate B.',
+      },
+      {
+        title: 'Interpret what a link traversal tells you',
+        text: 'A directed dependency indicates which item requires review when a related item changes. A traversal follows successive review directions and handles shared dependencies without listing them twice. A design structure matrix is a table of such dependencies among design elements. A process matrix can instead describe task dependencies. Confirm the meaning and direction of each edge. Check beyond the model for missing links, supplier obligations and coupled risks. Update the field configuration record at deployment, retain baseline A for historical reference, and define rollback and retirement records.',
+      },
+      {
+        title: 'Adopt around an actual decision',
+        text: 'Start the pilot with one deadline change. Assign an owner to each authoritative item, choose a minimal set of views, and agree on the evidence that reviewers will consume. Measure how long the team takes to find owners, whether old evidence is caught, and how many dependencies are discovered outside the model. A diagram-only pilot produces attractive snapshots with stale data. An overbuilt model costs effort without informing a review. An unowned authoritative source creates competing values. Use the failure evidence to adjust scope and training. Organisations choose their approval roles, release gates and tools.',
+      },
+    ],
+    examples: [{
+      title: 'Write a release recommendation',
+      text: 'Keep baseline A in service while the team evaluates a 15 s schedule and a 3 J cycle. Have the controller owner update P-03, the network and service owners review the 5 s bound at the higher report cadence, and the hardware and test owners measure power and rerun VC-17. Record that RUN-17A is historical and require a decision with new evidence before installing B.',
+    }],
+    questions: [
+      { prompt: 'Removing one dependency leaves the power model out of the review queue. Can its owner skip review?', answer: 'The formula uses P-03 directly, so the dependency exists even if the link is missing. Restore it and recompute power for the proposed interval.' },
+      { prompt: 'A manager proposes measuring MBSE adoption by diagram count. What alternative would measure this pilot’s purpose?', answer: 'Measure time to trace a change to owners and evidence, and record dependencies missed at the first review. Those metrics tell the team whether the model improves a real release decision.' },
+    ],
+    takeaways: 'Use trace results to prepare a review, and keep the approved, proposed and installed configurations identifiable.',
+    sources: [dodi('§§3.3–3.5, training, implementation and maintenance of authoritative sources'), nasa('§6.5, Configuration Management'), mit],
+  },
+];
