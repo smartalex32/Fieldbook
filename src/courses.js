@@ -43,7 +43,7 @@ export const definitions = [
     ...course,
     overview: {
       ...course.overview,
-      prerequisites: [...course.overview.prerequisites, ...links],
+      prerequisites: [...(course.overview.prerequisites ?? []), ...links],
     },
   };
 });

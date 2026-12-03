@@ -97,7 +97,7 @@ export const capstone = {
     'Intended use is reproducible. It defines both staffing options, the initial and stopping conditions, the threshold, the strict exceedance metric, and the 40% rule.',
     'The run table covers all four input combinations, records seed 2031 and 128 wave pairs, and shows counts of 47/0, 107/3, 124/0 and 128/70 for one/two bays. Paired standard errors should be about 4.28, 3.46, 1.54 and 4.42 percentage points.',
     'The trace gives waits of 40 s and 80 s for vehicles 2 and 3. The numerical comparison gives errors of about 1.73 m³ and 0.85 m³ and explains the choice of 32 steps.',
-    'The recommendation records that neither option meets the joint stress scenario and and distinguishes sampling variation, uncertainty in inputs and the limits of the model. It explains why a synthetic zero count gives limited field evidence.',
+    'The recommendation records that neither option meets the joint stress scenario and distinguishes sampling variation, uncertainty in inputs and the limits of the model. It explains why a synthetic zero count gives limited field evidence.',
     'The proposed field check uses independently observed arrival, start, completion and staffing data under comparable conditions, with a predeclared tolerance tied to wait outcomes or wave exceedance.',
   ],
   questions: [

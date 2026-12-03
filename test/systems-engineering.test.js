@@ -4,8 +4,8 @@ import test from 'node:test';
 import { createCatalog } from '../src/catalog.js';
 import { scoreAssessment } from '../src/learning.js';
 import definition from '../src/courses/systems-engineering/course.js';
-import { diagrams } from '../src/courses/systems-engineering/diagrams.js';
-import { classifyLatency, rankReturnOptions } from '../src/courses/systems-engineering/models.js';
+import { diagrams } from '../src/courses/systems-engineering/content/diagrams.js';
+import { classifyLatency, rankReturnOptions } from '../src/courses/systems-engineering/labs/models.js';
 
 const catalog = createCatalog([definition]);
 const course = catalog.coursesById.get('systems-engineering');

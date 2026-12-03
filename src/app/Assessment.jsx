@@ -1,8 +1,8 @@
 import React, { useId, useRef, useState } from 'react';
 import { courseHref, courseOverviewHref } from '../catalog.js';
 import { scoreAssessment } from '../learning.js';
-import { LessonText, LessonTextProvider } from '../LessonText.jsx';
-import LessonProse from './LessonProse.jsx';
+import { LessonText, LessonTextProvider } from '../components/lesson/LessonText.jsx';
+import LessonProse from '../components/lesson/LessonProse.jsx';
 
 export function AssessmentForm({ course, assessment, score, onScore }) {
   const prefix = useId();

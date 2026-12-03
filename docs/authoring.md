@@ -62,6 +62,10 @@ export default {
 
 Add `import waveBasics from './courses/wave-basics/course.js';` to `src/courses.js` and append `waveBasics` to `definitions`. The lesson opens at `#course/wave-basics/period`.
 
+### Place course files
+
+Use the [development guide](development.md#keep-course-changes-local) for folder ownership, imports and test placement. Keep the course manifest small enough to show the curriculum, lab IDs and media entry points together. Consult the [course agent brief](course-agent-brief.md) for coverage, assessment and review criteria.
+
 ### Data structure and IDs
 
 - A course has one or more groups in `curriculum`. Each group has one or more `units`, and each unit has one or more `lessons`. The array order determines lesson order and which lesson opens first. The catalog sorts courses by title.

@@ -1,7 +1,7 @@
 import React, { lazy, Suspense } from 'react';
-import { LessonText } from '../LessonText.jsx';
+import { LessonText } from './LessonText.jsx';
 
-const LessonMarkdown = lazy(() => import('../LessonMarkdown.jsx'));
+const LessonMarkdown = lazy(() => import('./LessonMarkdown.jsx'));
 
 export default function LessonProse({ text, markdown }) {
   if (!markdown) {

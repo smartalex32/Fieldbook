@@ -1,6 +1,6 @@
 import React, { Suspense, useState } from 'react';
 import { Activity, RotateCcw } from 'lucide-react';
-import { LessonText } from '../LessonText.jsx';
+import { LessonText } from '../components/lesson/LessonText.jsx';
 
 export default function LabCard({ lab: { title, Component }, theme, prompt, modelNote, options }) {
   const [revision, setRevision] = useState(0);

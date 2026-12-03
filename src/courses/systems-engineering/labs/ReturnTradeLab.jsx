@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Axes, Legend, Metrics, Slider, color } from '../../components/lab/PlotKit.jsx';
+import { Axes, Legend, Metrics, Slider, color } from '../../../components/lab/PlotKit.jsx';
 import { outageTarget, rankReturnOptions } from './models.js';
 
 const tones = { kiosk: color.lime, branch: color.teal };

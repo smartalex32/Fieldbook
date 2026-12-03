@@ -1,4 +1,4 @@
 # Fieldbook
 
-- **Course authoring** starts with the [course authoring guide](docs/authoring.md). For curriculum design and review, use the [course agent brief](docs/course-agent-brief.md). Keep published course and lesson IDs stable because bookmarks and saved progress use them.
-- **App changes** use the shared lesson, navigation, and media components. The [README](README.md#develop-and-validate) lists the build and test commands.
+- **Course authoring** starts with the [manifest and authoring guide](docs/authoring.md). Use the [course agent brief](docs/course-agent-brief.md) for curriculum design and review, and the [roadmap](docs/course-roadmap.md) for scope and status. Preserve published course and lesson IDs for bookmarks and saved progress.
+- **App changes and file moves** use the [development guide](docs/development.md) to find the owning module and follow coding and structure conventions. Run the checks in the [README](README.md#develop-and-validate).

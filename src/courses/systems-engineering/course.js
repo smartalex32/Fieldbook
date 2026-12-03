@@ -1,9 +1,9 @@
 import { lazy } from 'react';
-import { capstone, definitionAssessment, deliveryAssessment, designAssessment } from './assessments.js';
-import { definitionLessons } from './definition.js';
-import { deliveryLessons } from './delivery.js';
-import { designLessons } from './design.js';
-import { glossary } from './glossary.js';
+import { capstone, definitionAssessment, deliveryAssessment, designAssessment } from './content/assessments.js';
+import { definitionLessons } from './content/definition.js';
+import { deliveryLessons } from './content/delivery.js';
+import { designLessons } from './content/design.js';
+import { glossary } from './content/glossary.js';
 
 export default {
   id: 'systems-engineering',
@@ -86,11 +86,11 @@ export default {
   labs: {
     'return-service-trade': {
       title: 'Screen and rank return-service designs',
-      Component: lazy(() => import('./ReturnTradeLab.jsx')),
+      Component: lazy(() => import('./labs/ReturnTradeLab.jsx')),
     },
     'latency-evidence': {
       title: 'Bound a latency measurement',
-      Component: lazy(() => import('./LatencyEvidenceLab.jsx')),
+      Component: lazy(() => import('./labs/LatencyEvidenceLab.jsx')),
     },
   },
   Illustration: lazy(() => import('./Illustration.jsx')),

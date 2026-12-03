@@ -1,5 +1,5 @@
 import React, { useEffect, useId, useState } from 'react';
-import { LessonText } from '../../../../LessonText.jsx';
+import { LessonText } from '../../../../components/lesson/LessonText.jsx';
 import { COLOR } from './palette.js';
 import { sig } from './numeric.js';
 

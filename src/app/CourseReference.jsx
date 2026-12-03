@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { courseHref, courseOverviewHref, normalizeSearch } from '../catalog.js';
-import { LessonTextProvider } from '../LessonText.jsx';
-import LessonProse from './LessonProse.jsx';
+import { LessonTextProvider } from '../components/lesson/LessonText.jsx';
+import LessonProse from '../components/lesson/LessonProse.jsx';
 
 function ReferenceEntries({ course, title, entries }) {
   if (!entries?.length) return null;

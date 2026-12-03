@@ -1,4 +1,4 @@
-# Fieldbook expansion and Phase 1 checkpoint
+# Fieldbook expansion checkpoints
 
 [Phase 1 issue](https://github.com/smartalex32/Fieldbook/issues/1) · [Course roadmap](course-roadmap.md) · [Navigation and records decision](adr/0001-course-navigation-and-learning-records.md)
 
@@ -61,6 +61,13 @@ These are AI reviews. Human subject-matter expert approval is pending.
 
 All five authorized courses are registered on `fieldbook/course-standard`. Together they add 68 lessons and 16 labs, plus course plans, worked practice, cumulative assessments and capstones. The four Phase 1 courses and their content are identical to the Phase 1 checkpoint. The catalog owns the cross-course prerequisite links, so manifests also work in isolation. Engineering model developer and systems integration engineer paths use the same navigation as the existing paths.
 
-The production build and 85 Node tests passed. The 53-test Chromium suite and 21 focused WebKit checks passed, covering every lesson, figure placement, lab, overview, reference and capstone in the five new courses at 320 and 1280 px in both themes. The integration checks also cover all five catalog entries and navigation through a nonblocking prerequisite link.
+The production build and 85 Node tests passed. The 53-test Chromium suite and 28 focused WebKit checks passed, covering every lesson, figure placement, lab, overview, reference and capstone in the five new courses at 320 and 1280 px in both themes. The integration checks also cover all five catalog entries and navigation through a nonblocking prerequisite link.
 
-All five courses cleared independent technical and instructional AI review. Each course plan records findings and corrections. Human subject-matter expert approval is pending in the [roadmap](course-roadmap.md). The Vite entry bundle is about 615 kB compressed and still triggers the existing size warning.
+All five courses cleared independent technical and instructional AI review. Each course plan records findings and corrections. Human subject-matter expert approval is pending in the [roadmap](course-roadmap.md). The Vite entry bundle is about 617 kB compressed and still triggers the existing size warning.
+
+
+## Maintainability pass
+
+- The [development guide](development.md) maps app ownership and records standards for course folders, imports, model tests, stable identifiers and documentation. The README, agent instructions and authoring guide point to it.
+- Shared text, equation, Markdown and glossary rendering now live together. Manifest validation and indexing live behind the catalog interface. Systems Engineering now keeps course content and lab code in separate folders, consistent with the other four Phase 2 courses.
+- A comparison before and after the file moves matched all nine course IDs, 246 ordered lesson IDs, published lesson destinations, assessment IDs and lab IDs. Repository-relative Markdown links were checked after moving the files.

@@ -1,11 +1,11 @@
 import React, { Suspense, useEffect, useRef, useState } from 'react';
 import { Activity, ArrowLeft, ArrowRight, ArrowUpRight, BookOpen, Check, ChevronDown, CircleHelp, Layers3 } from 'lucide-react';
 import { assessmentHref, courseHref, courseOverviewHref } from '../catalog.js';
-import { LessonText, LessonTextProvider } from '../LessonText.jsx';
+import { LessonText, LessonTextProvider } from '../components/lesson/LessonText.jsx';
 import { studyTime } from '../learning.js';
 import { AssessmentForm } from './Assessment.jsx';
 import LabCard from './LabCard.jsx';
-import LessonProse from './LessonProse.jsx';
+import LessonProse from '../components/lesson/LessonProse.jsx';
 
 export default function Lesson({ course, lesson, initialSection, completed, toggleComplete, theme, scores, onScore }) {
   const { lessons } = course;

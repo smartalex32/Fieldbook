@@ -1,6 +1,6 @@
 import React, { useId } from 'react';
 import StaticFigure from '../../components/StaticFigure.jsx';
-import { diagrams } from './diagrams.js';
+import { diagrams } from './content/diagrams.js';
 
 export default function Illustration({ lesson }) {
   const markerId = useId();

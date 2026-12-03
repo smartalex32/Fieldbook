@@ -1,6 +1,6 @@
 # Fieldbook
 
-Fieldbook is a collection of illustrated courses with interactive labs and practice.
+Fieldbook is a multidisciplinary engineering learning platform with illustrated lessons, interactive labs and practice.
 
 ## Run locally
 
@@ -21,9 +21,9 @@ Use the [course agent brief](docs/course-agent-brief.md) to draft a course with 
 
 ## Develop and validate
 
-The app starts at [src/main.jsx](src/main.jsx). [src/app/](src/app/) contains the catalog, navigation, and lesson views. [src/courses/](src/courses/) holds course content and visualizations. Shared presentation components live in [src/components/](src/components/) and global styles in [src/styles/](src/styles/).
+Use the [development guide](docs/development.md) to find the module that owns a change. Start course content from its manifest in [src/courses/](src/courses/) and app behavior from [src/main.jsx](src/main.jsx).
 
-[Node tests](test/) cover course data, navigation, progress, and radar models. [Browser tests](browser/) exercise the lesson and lab experience with Playwright.
+[Node tests](test/) cover course data, navigation, progress and course models. [Browser tests](browser/) exercise the lesson and lab experience with Playwright.
 
 ```sh
 npm test
@@ -45,7 +45,7 @@ Radar draws from both *Radar Engineering, Second Illustrated Edition* coursebook
 
 ## AI and Machine Learning
 
-Open `#course/ai-ml` to study statistical learning, neural networks, generative models, reinforcement learning, and production ML. The course opens with problem framing, then uses mathematical refreshers and optional derivations. It assumes introductory calculus, linear algebra, probability, and programming. Its Sources page contains the outline, coverage map, notation, bibliography, and media inventory.
+Open `#course/ai-ml/overview` to study statistical learning, neural networks, generative models, reinforcement learning, and production ML. The course opens with problem framing, then uses mathematical refreshers and optional derivations. It assumes introductory calculus, linear algebra, probability, and programming. Its Sources page contains the outline, coverage map, notation, bibliography, and media inventory.
 
 The labs use small reproducible models and state their assumptions in the app. The [curriculum review](docs/ai-ml-course-review.md) records additions and topics for future study.
 
@@ -57,3 +57,8 @@ The [Security+ coverage and study guide](docs/security-plus-coverage.md) links t
 
 - [Domains 1–2](docs/security-plus-coverage-domains-1-2.md), [Domains 3–4](docs/security-plus-coverage-domains-3-4.md), and [Domain 5](docs/security-plus-coverage-domain-5.md) map the detailed blueprint topics to the concepts that teach them.
 - The [version crossover and glossary audit](docs/security-plus-crossover-and-glossary-audit.md) maps terminology and identifies changes for learners who have used SY0-701 material.
+
+
+## More courses
+
+The [Containerization course plan](docs/containerization-course-plan.md) covers the Pages delivery and recovery workflow. The [course roadmap](docs/course-roadmap.md) links to plans and review status for Applied Engineering Mathematics, Probability, Statistics & Data Analysis, Digital Signal Processing, Modeling & Simulation, and Systems Engineering.

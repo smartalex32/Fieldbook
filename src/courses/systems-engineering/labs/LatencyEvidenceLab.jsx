@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Metrics, Slider } from '../../components/lab/PlotKit.jsx';
+import { Metrics, Slider } from '../../../components/lab/PlotKit.jsx';
 import { classifyLatency, latencyLimitTenths } from './models.js';
 
 const seconds = tenths => (tenths / 10).toFixed(1) + ' s';

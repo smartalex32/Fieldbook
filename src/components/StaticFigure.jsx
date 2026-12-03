@@ -1,5 +1,5 @@
 import React, { useId, useRef, useState } from 'react';
-import { LessonText } from '../LessonText.jsx';
+import { LessonText } from './lesson/LessonText.jsx';
 
 export default function StaticFigure({ title, caption, viewBox = '0 0 560 190', children }) {
   const labelId = useId();

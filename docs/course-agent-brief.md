@@ -29,7 +29,7 @@ With repository access, you design, research, author, register, test, and verify
 - `src/courses/radar/` is the exemplar. Its `course.js` default export shows the full module. `content/` holds lessons and the glossary, and `labs/` holds the labs.
 - `src/courses.js` registers courses. A new course adds one import and one entry in the `definitions` array.
 - `src/components/StaticFigure.jsx`, `src/components/SourceDocuments.jsx`, and `src/components/lab/PlotKit.jsx` are the shared building blocks for figures, source lists, and lab plots and controls.
-- `README.md` lists the build and test commands.
+- [Development guide](development.md) maps app modules and records code, documentation and test conventions. [README](../README.md#develop-and-validate) lists the commands.
 
 Work in an isolated worktree. Own `src/courses/<course-id>/`, course-specific tests, and `docs/<course-id>-course-plan.md`. The integration lead owns the registry, shared components and [roadmap](course-roadmap.md). Report shared component gaps and provide a scoped patch or reproduction for the lead.
 
