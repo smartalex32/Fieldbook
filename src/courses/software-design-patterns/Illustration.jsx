@@ -138,20 +138,22 @@ function Commit() {
 
 function Plugin() {
   return (
-    <StaticFigure title="Dispatch, decode and validate" caption="The ingestion operation looks up the exact format and creates the decoder through the registered factory. A shared validator checks the result before it can become a domain observation." viewBox="0 0 380 255">
-      <Box x={11} y={13} width={141} label="Ingest packet" />
-      <Box x={228} y={13} width={141} label="Factory registry" />
-      <Arrow x1={152} y1={30} x2={228} y2={30} />
-      <Label x={190} y={62}>look up version</Label>
-      <Arrow x1={299} y1={48} x2={299} y2={106} />
-      <Label x={336} y={81}>creates</Label>
-      <Box x={228} y={106} width={141} label="Legacy decoder" />
-      <Arrow x1={82} y1={48} x2={82} y2={123} />
-      <Arrow x1={82} y1={123} x2={228} y2={123} />
-      <Label x={155} y={114}>decode payload</Label>
-      <Arrow x1={299} y1={141} x2={299} y2={205} />
-      <Label x={243} y={180}>candidate</Label>
-      <Box x={228} y={205} width={141} label="Validate reading" />
+    <StaticFigure title="Dispatch, decode and validate" caption="Ingestion looks up and invokes the versioned factory. It calls the resulting decoder and applies one common validator to the returned temperature and the envelope." viewBox="0 0 380 235">
+      <Box x={12} y={14} width={130} label="Ingestion" />
+      <Box x={240} y={14} width={128} label="Registry" />
+      <Box x={240} y={100} width={128} label="Decoder" />
+      <Box x={12} y={187} width={153} label="Validate reading" />
+      <Arrow x1={142} y1={27} x2={240} y2={27} />
+      <Label x={190} y={17}>Look up key</Label>
+      <Arrow x1={240} y1={43} x2={142} y2={43} dashed returning />
+      <Label x={190} y={61}>Return factory</Label>
+      <Arrow x1={77} y1={49} x2={77} y2={109} />
+      <Arrow x1={77} y1={109} x2={240} y2={109} />
+      <Label x={158} y={98}>Call factory and decoder</Label>
+      <Arrow x1={240} y1={127} x2={77} y2={127} dashed returning />
+      <Label x={155} y={149}>Return temperature</Label>
+      <Arrow x1={77} y1={127} x2={77} y2={187} />
+      <Label x={183} y={177}>Check result and envelope</Label>
     </StaticFigure>
   );
 }

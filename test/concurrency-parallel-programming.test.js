@@ -162,6 +162,23 @@ test('the authored Node examples reproduce task order and reject a stale publica
   const run = script => execFileSync(process.execPath, ['--input-type=module'], { input: script, encoding: 'utf8' }).trim();
   assert.deepEqual(run(jsEventLoop).split('\n'), eventLoopTrace('default').at(-1).output);
   assert.equal(run(jsLatestRequest), 'south data');
+  assert.equal(run(jsLatestRequest.split('// Deferred requests')[0] + `
+    const published = [];
+    let newest;
+    const refresh = latestOnly((station, signal) => {
+      if (station === 'north') {
+        return new Promise(resolve => signal.addEventListener('abort', () => {
+          newest = refresh('west');
+          resolve('north');
+        }, { once: true }));
+      }
+      return Promise.resolve(station);
+    }, report => published.push(report));
+    const oldest = refresh('north');
+    await refresh('south');
+    await Promise.all([oldest, newest]);
+    console.log(published.join(', '));
+  `), 'west');
 });
 
 test('only alternating writes to a common line invalidate the peer on cold start', () => {

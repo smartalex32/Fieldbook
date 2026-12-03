@@ -73,7 +73,7 @@ export const governanceReview = {
   title: 'Review the release evidence',
   description: 'Diagnose misleading metrics and check iterative delivery against controlled commitments.',
   questions: [
-    scored('coverage', 'A review has 32 planned checks for 32 applicable requirements, but only 28 requirements have passing evidence for this build. Which report is accurate?',
+    scored('coverage', 'A review has a planned check mapped to every one of 32 distinct applicable requirement revisions, but only 28 revisions have passing evidence for this build. Which report is accurate?',
       ['32 of 32 planned and 28 of 32 with passing evidence.', '28 of 32 planned and 32 of 32 with passing evidence.', '32 of 32 planned and 32 of 32 with passing evidence.'], 0,
       'Planned checks and version-scoped passing evidence count different things.', 'req-quality-metrics-reviews'),
     scored('baseline', 'When can an exploratory backlog story become an approved change to an interface obligation?',

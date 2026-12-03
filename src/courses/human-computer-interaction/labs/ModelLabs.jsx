@@ -47,7 +47,7 @@ export function AccessibilityLab() {
     <div className="ux-inline">
       <label className="ux-control">Foreground <input type="color" value={foreground} onChange={event => setForeground(event.target.value)} /></label>
       <label className="ux-control">Background <input type="color" value={background} onChange={event => setBackground(event.target.value)} /></label>
-      <Range label="Sample target side" unit="CSS px" value={size} onChange={setSize} min={16} max={48} step={4} />
+      <Range label="Geometry sample side" unit="CSS px" value={size} onChange={setSize} min={16} max={48} step={4} />
     </div>
     <div className="ux-inline">
       <button className="button" type="button" onClick={() => palette('#666666', '#222222')}>Use low contrast</button>
@@ -55,7 +55,7 @@ export function AccessibilityLab() {
       <button className="button" type="button" onClick={() => palette('#777777', '#ffffff')}>Use near threshold</button>
     </div>
     <p className="ux-panel" aria-hidden="true" style={{ color: foreground, background }}>North 07 · stale since 09:03 UTC</p>
-    <p>Sample text · North 07 is stale. <span className="ux-target-sample" style={{ width: size, height: size }} aria-hidden="true" /></p>
+    <p>Target geometry sample, without a pointer action. <span className="ux-target-sample" style={{ width: size, height: size }} aria-hidden="true" /></p>
     <Metrics items={[
       ['Contrast ratio', ratio.toFixed(3) + ':1'],
       ['AA normal text', ratio >= 4.5 ? 'Meets 4.5:1' : 'Below 4.5:1'],

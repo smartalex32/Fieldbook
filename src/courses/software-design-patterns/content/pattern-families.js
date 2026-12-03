@@ -108,7 +108,7 @@ A **Memento** captures restorable state while hiding its representation from the
     ],
     examples: [{
       title: 'Undo the value rather than recomputing the move',
-      text: 'Before, undo subtracts the requested displacement. Starting at x=4 editor units, a +9 request targets 13 and grid snapping stores 10. Subtracting 9 gives 1. After, history captures x=4 before the edit and x=10 after it. Undo restores 4, redo restores 10, and a successful new edit from 4 discards that redo branch.',
+      text: 'Before, undo subtracts the requested displacement. Starting at x=4 editor units, a +9 request targets 13. Snapping rounds to the nearest multiple of the grid spacing from zero, so a 10-unit grid stores 10. Subtracting 9 gives 1. After, history captures x=4 before the edit and x=10 after it. Undo restores 4, redo restores 10, and a successful new edit from 4 discards that redo branch.',
     }],
     questions: [{
       prompt: 'The grid spacing changes from 10 to 5 after undo. What should redo do under an exact restoration contract?',

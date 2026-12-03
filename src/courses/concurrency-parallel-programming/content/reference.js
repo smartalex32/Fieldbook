@@ -30,7 +30,7 @@ export const glossary = [
   [['Span', 'critical path'], 'The total duration of the longest chain of dependent tasks.'],
   [['Work stealing'], 'A scheduling policy where idle workers take eligible tasks from other workers’ queues.'],
   [['Cache line', 'cache lines'], 'The fixed-size block tracked by a cache and usually by hardware coherence.'],
-  [['False sharing'], 'Coherence traffic caused by independent locations being written on the same cache line.'],
+  [['False sharing'], 'Coherence traffic caused by independent locations sharing one cache line when at least one participant writes.'],
   [['Happens-before'], 'A partial ordering relation that a memory model defines to determine which accesses are ordered.'],
   [['Atomic operation', 'atomics'], 'An operation that accesses a value indivisibly under the language’s rules. Ordering guarantees depend on the operation.'],
   [['Compare and exchange', 'CAS'], 'An atomic update that stores a replacement conditional on a value matching an expectation.'],

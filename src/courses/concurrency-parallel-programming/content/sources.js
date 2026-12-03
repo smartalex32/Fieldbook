@@ -20,6 +20,7 @@ export const sources = {
   futures: ['CPython 3.14, concurrent.futures, executor and process pool contracts', python + '/library/concurrent.futures.html'],
   loop: ['WHATWG HTML, Event loops, processing model and microtask checkpoints', 'https://html.spec.whatwg.org/multipage/webappapis.html#event-loops'],
   workers: ['WHATWG HTML, Web workers, dedicated worker communication and examples', 'https://html.spec.whatwg.org/multipage/workers.html'],
+  sharedMemory: ['WHATWG HTML, structured serialization and shared memory', 'https://html.spec.whatwg.org/multipage/structured-data.html#structuredserializeinternal'],
   abort: ['WHATWG DOM, Aborting ongoing activities', 'https://dom.spec.whatwg.org/#aborting-ongoing-activities'],
   promises: ['ECMAScript, Control Abstraction Objects, Promise objects', 'https://tc39.es/ecma262/multipage/control-abstraction-objects.html#sec-promise-objects'],
   ecma: ['ECMAScript, Memory Model, shared memory and ordering', 'https://tc39.es/ecma262/multipage/memory-model.html'],

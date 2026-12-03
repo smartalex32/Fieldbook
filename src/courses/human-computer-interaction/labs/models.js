@@ -27,8 +27,12 @@ export function freshness(ageSeconds) {
 }
 
 export function handoffErrors(station, note) {
+  const name = station.trim();
+  let stationError = '';
+  if (!name) stationError = 'Enter the station identifier.';
+  else if (!stationRows.some(({ id }) => id === name)) stationError = 'Enter a station from the exercise.';
   return {
-    station: station.trim() ? '' : 'Enter the station identifier.',
+    station: stationError,
     note: note.trim() ? '' : 'Enter a handoff note.',
   };
 }
@@ -80,10 +84,12 @@ export function exceedance(threshold) {
 export const alarmEvents = Array.from({ length: 40 }, (_, index) => {
   const second = index + 1;
   if (index >= 9 && index < 19) {
-    return { second, key: 'north-outage', title: 'North 07 feed outage', action: 'Check last observation and file a handoff' };
+    return { second, key: 'north-outage', title: 'North 07 feed outage', action: 'Check last observation and file a handoff',
+      priority: 'High', response: 'Before the handoff in 45 s' };
   }
   if (index === 25) {
-    return { second, key: 'south-clock', title: 'South 01 clock unknown', action: 'Check clock synchronisation' };
+    return { second, key: 'south-clock', title: 'South 01 clock unknown', action: 'Check clock synchronisation',
+      priority: 'Medium', response: 'Before the next review in 5 min' };
   }
   return { second, key: 'sync', title: 'Refresh job completed' };
 });

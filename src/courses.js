@@ -2,6 +2,7 @@ import { createCatalog } from './catalog.js';
 import aiMl from './courses/ai-ml/course.js';
 import appliedEngineeringMathematics from './courses/applied-engineering-mathematics/course.js';
 import computerNetworking from './courses/computer-networking/course.js';
+import concurrencyParallelProgramming from './courses/concurrency-parallel-programming/course.js';
 import containerization from './courses/containerization/course.js';
 import coordinateSystemsTransformations from './courses/coordinate-systems-transformations/course.js';
 import databaseEngineering from './courses/database-engineering/course.js';
@@ -12,15 +13,18 @@ import distributedSimulation from './courses/distributed-simulation/course.js';
 import distributedSystems from './courses/distributed-systems/course.js';
 import electroOpticalInfrared from './courses/electro-optical-infrared-engineering/course.js';
 import guidanceNavigationControl from './courses/guidance-navigation-control/course.js';
+import humanComputerInteraction from './courses/human-computer-interaction/course.js';
 import modelingSimulation from './courses/modeling-simulation/course.js';
 import numericalMethods from './courses/numerical-methods/course.js';
 import orbitalMechanics from './courses/orbital-mechanics-space-systems/course.js';
 import probabilityStatistics from './courses/probability-statistics-data-analysis/course.js';
 import radar from './courses/radar/course.js';
+import requirementsEngineering from './courses/requirements-engineering/course.js';
 import rfElectromagnetic from './courses/rf-electromagnetic-engineering/course.js';
 import securityPlus from './courses/security-plus/course.js';
 import sensorFusion from './courses/sensor-fusion-state-estimation/course.js';
 import softwareArchitecture from './courses/software-architecture-system-design/course.js';
+import softwareDesignPatterns from './courses/software-design-patterns/course.js';
 import softwareTesting from './courses/software-testing-quality-engineering/course.js';
 import systemsEngineering from './courses/systems-engineering/course.js';
 import verificationValidationAccreditation from './courses/verification-validation-accreditation/course.js';
@@ -38,6 +42,12 @@ const preparation = {
     { label: 'See service discovery in a cluster', courseId: 'containerization', lessonId: 'service-discovery' },
     { label: 'Connect network paths to software deployment boundaries', courseId: 'software-architecture-system-design', lessonId: 'deployment-boundaries' },
   ],
+  'concurrency-parallel-programming': [
+    { label: 'Compare causal ordering across services', courseId: 'distributed-systems', lessonId: 'happens-before' },
+    { label: 'Review shared state and invariants', courseId: 'software-architecture-system-design', lessonId: 'state-and-invariants' },
+    { label: 'Recall rounding in floating-point reductions', courseId: 'numerical-methods', lessonId: 'binary-floating-point' },
+    { label: 'Review event ordering in simulation', courseId: 'modeling-simulation', lessonId: 'discrete-events' },
+  ],
   'coordinate-systems-transformations': [
     { label: 'Refresh vectors and projections', courseId: 'applied-engineering-mathematics', lessonId: 'vectors-and-projections' },
     { label: 'Refresh matrix models', courseId: 'applied-engineering-mathematics', lessonId: 'matrix-models' },
@@ -51,6 +61,7 @@ const preparation = {
     { label: 'Review state and invariants', courseId: 'software-architecture-system-design', lessonId: 'state-and-invariants' },
     { label: 'Review replication and sharding', courseId: 'distributed-systems', lessonId: 'replication-and-sharding' },
     { label: 'Review latency and capacity', courseId: 'computer-networking', lessonId: 'latency-and-capacity' },
+    { label: 'Connect transaction conflicts to local synchronization', courseId: 'concurrency-parallel-programming', lessonId: 'conc-races-deadlocks-liveness' },
   ],
   'devsecops-ci-cd': [
     { label: 'Review identity and access decisions', courseId: 'security-plus', lessonId: 'objective-4-5' },
@@ -102,6 +113,12 @@ const preparation = {
     { label: 'Review body-to-world transforms', courseId: 'coordinate-systems-transformations', lessonId: 'sensor-body-world-chains' },
     { label: 'Review time integration', courseId: 'numerical-methods', lessonId: 'euler-and-runge-kutta' },
   ],
+  'human-computer-interaction': [
+    { label: 'Prepare for stakeholder research and elicitation', courseId: 'requirements-engineering', lessonId: 'req-stakeholder-analysis-elicitation' },
+    { label: 'Review software contracts at interface boundaries', courseId: 'software-architecture-system-design', lessonId: 'software-contracts' },
+    { label: 'Review UI and accessibility testing', courseId: 'software-testing-quality-engineering', lessonId: 'ui-and-accessibility' },
+    { label: 'Review random assignment in experiments', courseId: 'probability-statistics-data-analysis', lessonId: 'randomised-experiments' },
+  ],
   'modeling-simulation': [
     { label: 'Refresh first-order balance models', courseId: 'applied-engineering-mathematics', lessonId: 'first-order-balances' },
     { label: 'Review sampling variability before comparing replications', courseId: 'probability-statistics-data-analysis', lessonId: 'sampling-distributions' },
@@ -124,6 +141,12 @@ const preparation = {
   'probability-statistics-data-analysis': [
     { label: 'Refresh exponentials and natural logarithms', courseId: 'applied-engineering-mathematics', lessonId: 'exponentials-and-logarithms' },
   ],
+  'requirements-engineering': [
+    { label: 'Refresh measurable requirements', courseId: 'systems-engineering', lessonId: 'measurable-requirements' },
+    { label: 'Review requirements traceability in MBSE', courseId: 'digital-engineering-mbse', lessonId: 'requirements-and-traceability' },
+    { label: 'Review criteria and intended-use evidence', courseId: 'verification-validation-accreditation', lessonId: 'acceptance-and-traceability' },
+    { label: 'Review traceability from a claim to test results', courseId: 'software-testing-quality-engineering', lessonId: 'traceability' },
+  ],
   'rf-electromagnetic-engineering': [
     { label: 'Refresh phasors and phase', courseId: 'applied-engineering-mathematics', lessonId: 'phasors-and-phase' },
     { label: 'Review sampled signals', courseId: 'digital-signal-processing', lessonId: 'sampled-signals' },
@@ -145,6 +168,11 @@ const preparation = {
     { label: 'Review engineering trade studies', courseId: 'systems-engineering', lessonId: 'trade-studies' },
     { label: 'See release trade-offs in a rolling deployment', courseId: 'containerization', lessonId: 'deployments-and-rollouts' },
     { label: 'Refresh identity and access decisions', courseId: 'security-plus', lessonId: 'objective-4-5' },
+  ],
+  'software-design-patterns': [
+    { label: 'Review modules and dependency direction', courseId: 'software-architecture-system-design', lessonId: 'modules-and-dependencies' },
+    { label: 'Review test doubles at a seam', courseId: 'software-testing-quality-engineering', lessonId: 'doubles-and-isolation' },
+    { label: 'Review synchronization primitives for shared objects', courseId: 'concurrency-parallel-programming', lessonId: 'conc-mutual-exclusion-primitives' },
   ],
   'software-testing-quality-engineering': [
     { label: 'Review software contracts', courseId: 'software-architecture-system-design', lessonId: 'software-contracts' },
@@ -171,12 +199,12 @@ const preparation = {
 };
 
 export const definitions = [
-  aiMl, appliedEngineeringMathematics, computerNetworking, containerization,
+  aiMl, appliedEngineeringMathematics, computerNetworking, concurrencyParallelProgramming, containerization,
   coordinateSystemsTransformations, databaseEngineering, devsecopsCiCd,
   digitalEngineeringMbse, digitalSignalProcessing, distributedSimulation, distributedSystems,
-  electroOpticalInfrared, guidanceNavigationControl, modelingSimulation, numericalMethods, orbitalMechanics,
-  probabilityStatistics, radar, rfElectromagnetic, securityPlus, sensorFusion,
-  softwareArchitecture, softwareTesting, systemsEngineering, verificationValidationAccreditation,
+  electroOpticalInfrared, guidanceNavigationControl, humanComputerInteraction, modelingSimulation, numericalMethods, orbitalMechanics,
+  probabilityStatistics, radar, requirementsEngineering, rfElectromagnetic, securityPlus, sensorFusion,
+  softwareArchitecture, softwareDesignPatterns, softwareTesting, systemsEngineering, verificationValidationAccreditation,
 ].map(course => {
   const links = preparation[course.id];
   if (!links) return course;

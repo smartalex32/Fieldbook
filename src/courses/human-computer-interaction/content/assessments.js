@@ -10,7 +10,7 @@ function review(id, title, questions) {
 
 export const reviews = {
   humanFactors: review('human-factors-review', 'Review human factors', [
-    question('age', 'perception-gestalt-attention', 'Which station panel helps when attention is split?',
+    question('age', 'perception-gestalt-attention', 'An interrupted operator needs to resume the handoff without remembering which station was selected. Which panel reduces attention and recall demands?',
       ['A changing tint on the entire page', 'Station name adjacent to age, with a persistent exception label', 'Details in a separate legend'], 1,
       'The grouping identifies which station the age belongs to, and the exception can be recognised after an interruption.'),
     question('recall', 'working-memory-cognitive-load', 'Why does a working-memory estimate fail to specify menu length?',
@@ -18,7 +18,7 @@ export const reviews = {
       'The recall conditions and the menu recognition task differ.'),
   ]),
   research: review('research-review', 'Review research and navigation', [
-    question('trace', 'user-research-task-analysis', 'Which sequence can be traced to an acceptance decision?',
+    question('trace', 'user-research-task-analysis', 'Research finds that operators leave the station view to recover timestamps. Which evidence sequence should guide a navigation change and acceptance?',
       ['Colour palette → opinion → rollout', 'Observation → user need → criterion → versioned evidence → decision', 'Mock-up → sign-off → assumed need'], 1,
       'The chain preserves the source of the need and shows what evidence was used to reach a decision.'),
     question('path', 'information-architecture-nav', 'How do you learn whether “History” directs operators to station observations?',
@@ -29,7 +29,7 @@ export const reviews = {
     question('geometry', 'interaction-fitts-hick-laws', 'Which geometry gives the larger Fitts index using the same input device?',
       ['200 px travel to a 20 px target', '200 px travel to a 40 px target', '100 px travel to a 40 px target'], 0,
       'The largest distance-to-width ratio is 10, with index log₂(11).'),
-    question('retry', 'form-errors-and-feedback', 'What should happen when the response to a save is lost?',
+    question('retry', 'form-errors-and-feedback', 'The form moves to a narrow touch layout and the response to a save is lost. How should the reflowed handoff handle the draft?',
       ['Clear the form and assume the save failed', 'Keep the draft and recover using the same submission identifier', 'Start a new submission automatically with a different identifier'], 1,
       'The original form data and identifier support a safe retry or lookup if the server already saved it.'),
   ]),
@@ -42,7 +42,7 @@ export const reviews = {
       'Compare the unrounded contrast with the applicable threshold.'),
   ]),
   visualisation: review('visualisation-review', 'Review scientific display choices', [
-    question('missing', 'scientific-viz-marks-channels', 'A ten-minute outage interrupts a temperature series. What should the chart show?',
+    question('missing', 'scientific-viz-marks-channels', 'A ten-minute outage interrupts a temperature series, while a model provides forecasts for the gap. What should the layer for measured observations show?',
       ['A line through the outage without annotation', 'A zero reading for each missing observation', 'The known readings and a labelled gap'], 2,
       'A gap depicts unobserved times without implying a measured value or trend.'),
     question('forecast', 'uncertainty-visualization', 'What does a central 90% prediction interval at 10 minutes represent under the model?',
@@ -50,7 +50,7 @@ export const reviews = {
       'One-horizon prediction coverage has the future observation as its target.'),
   ]),
   operations: review('operations-review', 'Review live monitoring and alarm decisions', [
-    question('lag', 'multimonitor-operator-consoles', 'The view refreshes while the sensor falls silent. Which display supports diagnosis?',
+    question('lag', 'multimonitor-operator-consoles', 'The view refreshes while the sensor falls silent. To support situation awareness, which display helps distinguish a stale observation from a fresh screen render?',
       ['Latest render time alone', 'Observation time, age, status and refresh time labelled separately', 'The last sensor value shown without age'], 1,
       'Separate timestamps distinguish data availability and UI refresh.'),
     question('ledger', 'alert-prioritization-isa182', 'How should repeated notifications from one unresolved outage appear?',
@@ -58,7 +58,7 @@ export const reviews = {
       'A persistent single condition preserves the need for action and the event history.'),
   ]),
   evaluation: review('evaluation-review', 'Review evaluation evidence', [
-    question('pilot', 'usability-testing-metrics', 'A pilot shows 2/4 timely successes in each group. Which claim is defensible?',
+    question('pilot', 'usability-testing-metrics', 'A walkthrough predicts that the role-specific labels help at handoff. The pilot then shows 2/4 timely successes in each group. Which claim follows from the pilot?',
       ['The prototypes are proven equivalent', 'The experimental fixture met the 45 s cutoff in two sessions per group', 'Neither group can use the prototype'], 1,
       'The observed count describes the fixture. Equivalence requires an appropriate design and precision.'),
     question('method', 'design-critique-and-iteration', 'Which method inspects a novice’s next action and expected feedback step by step?',
@@ -94,5 +94,12 @@ export const capstone = {
     question('acceptance', 'usability-testing-metrics', 'The stale label passes its boundary tests but operators often save the wrong station. What is the evidence?',
       ['All use has been validated', 'The label is verified, and the operator task needs investigation before a broader acceptance decision', 'The acceptance owner should discard the boundary evidence'], 1,
       'Verification of a criterion and validation of the intended workflow provide different evidence.'),
+    question('gaps', 'scientific-viz-marks-channels', 'The report needs an explicit forecast during the sensor outage. What should the trend show?',
+      ['A continuous measured line through the outage', 'A gap in observations and a separately labelled forecast with uncertainty', 'A zero for each missing reading followed by the forecast mean'], 1,
+      'The two layers answer different questions. Leave missing observations visible as a gap and label model predictions.'),
+    question('acknowledgement', 'alert-prioritization-isa182', 'North 07 still matters to the imminent handoff. What follows after acknowledgement but before new observations arrive?',
+      ['Keep one active entry with its action and deadline', 'Mark the feed Current and remove its entry', 'Raise every repeated outage message as a new High alarm'], 0,
+      'Acknowledgement records operator awareness while recovery still needs evidence.'),
+
   ],
 };

@@ -81,7 +81,7 @@ The table uses lesson IDs without their common `ux-` prefix. The Sources view an
 | `usability-testing-metrics` | wireframing-prototyping-figma, alert-prioritization-isa182 | 25 | evaluation | UX-03, UX-11, UX-12, UX-17, UX-18, UX-32, UX-33 |
 | `design-critique-and-iteration` | usability-testing-metrics | 20 | Figure | UX-04, UX-11, UX-16, UX-26, UX-03 |
 
-## Reference curriculum coverage
+## Coverage map
 
 MIT 6.831 (UX-11) and CMU 05-410/610 (UX-12) give independent HCI course structures. Munzner (UX-06) covers the scientific display supplement. Destination IDs use the same omitted `ux-` prefix as the sequence table.
 
@@ -131,4 +131,4 @@ The example reports Current at 120 s, Stale at 121 s and Unknown without time. I
 
 ## Delivery evidence
 
-All 225 Node tests passed, including nine focused cases for catalogue and assessment contracts, lesson-source mappings, WCAG boundaries, pointing, station freshness, forecast outputs, form errors, alarm grouping, study metrics and the capstone runner. The production build and all 157 baseline browser tests passed. A temporary in-memory registration compiled the full course and exercised 21 lesson routes, sources, reference and capstone in Chromium at 320 and 1440 CSS px in light and dark themes. This covered lab rendering and selected actions including keyboard dialog/focus return, error recovery and data comparisons. The integration worktree owns permanent registration and the integrated browser suite. Independent curriculum and SME review remain pending.
+All 225 Node tests passed, including nine focused cases for catalogue and assessment contracts, lesson-source mappings, WCAG boundaries, pointing, station freshness, forecast outputs, form errors, alarm grouping, study metrics and the capstone runner. The production build and all 157 baseline browser tests passed. A temporary in-memory registration compiled the full course and exercised 21 lesson routes, sources, reference and capstone in Chromium at 320 and 1440 CSS px in light and dark themes. This covered lab rendering and selected actions including keyboard dialog/focus return, error recovery and data comparisons. The integration worktree owns permanent registration and the integrated browser suite. On 3 December 2026, an author-independent Codex Sol technical and instructional review recomputed the Fitts, contrast, uncertainty and usability results and reviewed the scored items. Integration added station validation, distinguished a valid wrong-station save from task success, kept focus in the alarm queue after acknowledgement, and added prioritisation rationale and diagram feedback. Unit and capstone questions connect research, accessibility, scientific displays, evaluation and alarm evidence. The open capstone and its untimed scored questions supply cumulative review. The proposed separate timed diagnostic is deferred. Native screen-reader output, operator trials and human subject-matter expert approval are pending.

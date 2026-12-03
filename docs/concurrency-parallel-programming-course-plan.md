@@ -27,7 +27,7 @@ The core is the intersection of local coordination and practical parallel perfor
 | MIT 6.172 L10, L16–L17 and R7/R9, measurement, nondeterminism, lock-free synchronisation, dynamic analysis | `conc-work-stealing-thread-pools`, `conc-lock-free-atomics-aba`, `conc-testing-sanitizers-determinism`. |
 | MIT 6.172 L11–L12, L18–L19, storage allocators, DSLs, autotuning and Leiserchess | Outside this course's scope. |
 
-## Handoff source coverage
+## Coverage map
 
 Handoff identifiers match the [Batch 05 research preflight](batch-05/batch-05-research-preflight.md). Supporting sources below include the public counterparts used for technical verification. The three commercial books remain provenance and further reading. Their full text was unavailable for direct verification.
 
@@ -109,9 +109,13 @@ For the language checks, copy each complete code block into the file appropriate
 | CPython 3.15.2, GIL enabled | Save the TaskGroup and process-pool examples as separate files and run with `python3 <file>`. | Failed station and cancelled sibling both clean up before batch failure. Process-pool reduction returns 30. |
 | Apple Clang 21.0.0 and its libc++ | Compile each C++ snippet with `clang++ -std=c++20 -O3 -pthread -Rpass=loop-vectorize <file> -o <program>` and run the executable. | Publication prints 2 and 290. CAS prints 30. Calibration prints 270, 280, 290, 300 K, and the compiler reports vector width 4 for the loop. |
 
+## Independent review
+
+An author-independent Codex Sol session reviewed the technical and instructional content on 3 December 2026. It recalculated scheduling, speedup, queue and memory examples and reran the Java, Python and C++ examples. The lab fixture admitted 36 observations and completed 28 before draining eight. Integration fixed reentrant abort ownership and verified that a request started by an abort listener publishes the latest result. The queue ledger now makes successful, failed and cancelled admissions distinct. The control-flow diagrams show predicate rechecks, closure, cancellation and cleanup. The virtual-thread comparison distinguishes JDK 21 scheduling from the JDK 24 monitor change. The async review uses one pipeline scenario and the memory lesson contrasts transfer and shared-worker atomics. In Chromium under cross-origin isolation, a dedicated worker received the eight-byte packet while the sender’s buffer became detached, and the shared integer reached one. Human subject-matter expert approval is pending.
+
 ## Primary bibliography
 
-Retrieved 2026-12-03. Lesson-level references point to the relevant section or contract. Historical handoff references appear in the coverage table.
+Retrieved 2026-12-03. [WHATWG HTML structured serialization and shared-memory rules](https://html.spec.whatwg.org/multipage/structured-data.html#structuredserializeinternal). Lesson-level references point to the relevant section or contract. Historical handoff references appear in the coverage table.
 
 - [Arpaci-Dusseau and Arpaci-Dusseau, OSTEP §§4, 7, 26, processes, scheduling and threads](https://pages.cs.wisc.edu/~remzi/OSTEP/)
 

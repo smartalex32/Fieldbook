@@ -42,10 +42,12 @@ export const jsLatestRequest = String.raw`
 function latestOnly(load, publish) {
   let active;
   return async function refresh(stationId) {
-    active?.abort();
+    const previous = active;
     const controller = new AbortController();
     active = controller;
     try {
+      previous?.abort();
+      if (active !== controller) return;
       const report = await load(stationId, controller.signal);
       if (active === controller) publish(report);
     } catch (error) {

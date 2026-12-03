@@ -27,7 +27,7 @@ A TypeScript **discriminated union** uses a common literal field such as kind to
     ],
     examples: [{
       title: 'Replace node methods with a TypeScript operation',
-      text: `Before, each node class grows a label method and an export method. After, one operation consumes a union. Java uses a sealed Node interface and Rect and Label records implementing it. The runnable PatternExamples.java uses an exhaustive pattern switch.
+      text: `Before, each node class grows a label method and an export method. After, one operation consumes a union. Java uses a sealed Node interface and Rectangle and Label records implementing it. The runnable PatternExamples.java uses an exhaustive pattern switch.
 
 \`\`\`ts
 type EditorNode = { kind: "rect"; width: number } | { kind: "label"; text: string }
@@ -43,6 +43,30 @@ function describe(node: EditorNode): string {
   }
 }
 \`\`\`
+
+A Visitor in Java can produce the same strings. Place the following declarations alongside each other in a scratch Java file.
+
+\`\`\`java
+sealed interface Visitable permits Rectangle, Label {
+    String accept(Description visitor);
+}
+record Rectangle(int width) implements Visitable {
+    public String accept(Description visitor) { return visitor.visit(this); }
+}
+record Label(String text) implements Visitable {
+    public String accept(Description visitor) { return visitor.visit(this); }
+}
+interface Description {
+    String visit(Rectangle node);
+    String visit(Label node);
+}
+class TextDescription implements Description {
+    public String visit(Rectangle node) { return "width " + node.width(); }
+    public String visit(Label node) { return node.text(); }
+}
+\`\`\`
+
+Calling \`new Rectangle(4).accept(new TextDescription())\` produces “width 4”, as does the TypeScript switch. The Java record selects the correct overload in its own accept method. Adding another operation means implementing Description with different results or adding an operation-specific visitor contract.
 
 A plug-in that can introduce node kinds independently calls for a different extension strategy. An exhaustive switch and a conventional Visitor both assume a known set of cases.`,
     }],
@@ -119,10 +143,27 @@ In **Model–View–ViewModel (MVVM)** a view model presents display-ready state
     ],
     examples: [{
       title: 'Define the transition before splitting the components',
-      text: 'Before, the list owns a filter and the detail card owns selection. After, both receive values from one owner. Hill is stale, so setFreshOnly(true) removes Hill and changes selectedId to null in one transition. setFreshOnly(false) restores Hill to the list and leaves selectedId null. The list and detail have no effect that copies or repairs their peer’s state.',
+      text: 'Before, the list owns a filter and the detail card owns selection. After, both receive values from one owner. Hill is stale, so setFreshOnly(true) removes Hill and changes selectedId to the empty string in one transition. setFreshOnly(false) restores Hill to the list and leaves selectedId empty. The list and detail have no effect that copies or repairs their peer’s state.',
     }, {
       title: 'Choose the composition surface',
-      text: `A fixed picker can have one function accepting \`value\` and \`onChange\`. When teams need to put the filter and list in different layout slots, expose cooperating parts such as Picker.Root, Picker.Filter and Picker.List. Put the reducer in the root and pass its state through the root’s provider. If a team needs entirely different markup, share a headless hook returning the selected ID, visible rows and dispatch. These choices can all preserve the same state transition contract.`,
+      text: `A fixed picker can have one function accepting \`value\` and \`onChange\`. When teams need to put the filter and list in different layout slots, expose cooperating parts such as Picker.Root, Picker.Filter and Picker.List. Put the reducer in the root and pass its state through the root’s provider. If a team needs entirely different markup, move the same lab reducer into a headless React hook. This excerpt uses the lab’s functions and can back either a native select or a picker with an accessible table.
+
+\`\`\`tsx
+import { useReducer } from "react";
+import { emptySelection, selectStation, visibleStations } from "./selection-model.js";
+
+function useStationPicker() {
+  const [state, dispatch] = useReducer(selectStation, emptySelection);
+  return {
+    selectedId: state.selectedId,
+    rows: visibleStations(state),
+    choose: (id: string) => dispatch({ type: "select", id }),
+    setFreshOnly: (freshOnly: boolean) => dispatch({ type: "filter", freshOnly }),
+  };
+}
+\`\`\`
+
+Call it once in each owning picker instance and pass the result to its parts. If each part calls the hook independently, each gets its own state and can disagree with its siblings.`,
     }],
     questions: [{
       prompt: 'Two station pickers on one screen should keep independent selections. Where should shared state live?',

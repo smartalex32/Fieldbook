@@ -55,13 +55,13 @@ This is the development tracker for the published catalog and proposed courses. 
 | ID | Course | Priority | Status | Prerequisites | Scope | Dependencies | Assigned agent | Review |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | software-architecture-system-design | [Software Architecture & System Design](software-architecture-system-design-course-plan.md) | P2 | Registered on the integration branch | Software development experience | Quality attributes, decomposition, interfaces and trade studies | Systems Engineering | Codex architecture worker | AI review complete, human SME pending |
-| software-design-patterns | Software Design Patterns | P5 | Active workstream | Programming and composition | Recurring design problems, patterns and trade-offs | Architecture | Codex course worker | Independent reviews pending |
+| software-design-patterns | [Software Design Patterns](software-design-patterns-course-plan.md) | P5 | Registered on the Batch 5 branch | Programming and composition | Recurring design problems, patterns and trade-offs | Architecture | Codex course worker | AI reviews complete, human SME pending |
 | distributed-systems | [Distributed Systems](distributed-systems-course-plan.md) | P4 | Registered on the Batch 4 integration branch | Networking, programming and concurrency | Replication, consistency, failure models and coordination | Networking, Software Architecture, Containerization, DevSecOps | Codex course worker | AI reviews complete, human SME pending |
-| concurrency-parallel-programming | Concurrency & Parallel Programming | P5 | Active workstream | Programming and operating systems | Coordination, synchronization, scheduling and parallel speedup | Linux and OS, software performance | Codex course worker | Independent reviews pending |
+| concurrency-parallel-programming | [Concurrency & Parallel Programming](concurrency-parallel-programming-course-plan.md) | P5 | Registered on the Batch 5 branch | Programming and operating systems | Coordination, synchronization, scheduling and parallel speedup | Linux and OS, software performance | Codex course worker | AI reviews complete, human SME pending |
 | software-testing-quality-engineering | [Software Testing & Quality Engineering](software-testing-quality-engineering-course-plan.md) | P4 | Registered on the Batch 4 integration branch | Software development experience | Test design, evidence, automation and quality feedback | Software Architecture, DevSecOps, Systems Engineering, VV&A | Codex course worker | AI reviews complete, human SME pending |
 | database-engineering | [Database Engineering](database-engineering-course-plan.md) | P5 | Registered on the Batch 5 branch | Programming and introductory SQL | Data models, queries, indexes, transactions and durability | Distributed systems for distributed storage | Codex course worker | AI reviews complete, human SME pending |
 | software-performance-engineering | Software Performance Engineering | P3 | Backlog | Programming and basic statistics | Measurement, profiling, capacity and bottleneck analysis | Statistics, concurrency | Unassigned | Pending |
-| human-computer-interaction | UX Design & Human-Computer Interaction | P5 | Active workstream | Basic product or software development | User research, interaction, accessibility and evaluation | Probability and data analysis | Codex course worker | Independent reviews pending |
+| human-computer-interaction | [UX Design & Human-Computer Interaction](human-computer-interaction-course-plan.md) | P5 | Registered on the Batch 5 branch | Basic product or software development | User research, interaction, accessibility and evaluation | Probability and data analysis | Codex course worker | AI reviews complete, human SME pending |
 | computer-graphics-visualization | Computer Graphics & Visualization | P3 | Backlog | Vectors and programming | Rendering, transformations, lighting and spatial visualization | Coordinate systems, math | Unassigned | Pending |
 | embedded-real-time-systems | Embedded & Real-Time Systems | P3 | Backlog | Programming, OS and electronics | Timing, hardware interfaces, concurrency and verification | Electrical fundamentals, Linux and OS | Unassigned | Pending |
 | software-modernization | Software Modernization | P3 | Backlog | Software design and delivery | Dependency mapping, incremental migration and change verification | Architecture, testing, DevSecOps | Unassigned | Pending |
@@ -87,7 +87,7 @@ This is the development tracker for the published catalog and proposed courses. 
 | ID | Course | Priority | Status | Prerequisites | Scope | Dependencies | Assigned agent | Review |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | systems-engineering | [Systems Engineering](systems-engineering-course-plan.md) | P1 | Integrated in the catalog (previous batch) | General engineering or software experience | Stakeholder needs, architecture, interfaces, trade studies, lifecycle and evidence | Phase 1, Modeling & Simulation as optional application | Codex systems worker | AI review complete, human SME pending |
-| requirements-engineering | Requirements Engineering | P5 | Active workstream | Systems lifecycle | Elicitation, modeling, quality, traceability and change | Systems engineering | Codex course worker | Independent reviews pending |
+| requirements-engineering | [Requirements Engineering](requirements-engineering-course-plan.md) | P5 | Registered on the Batch 5 branch | Systems lifecycle | Elicitation, modeling, quality, traceability and change | Systems engineering | Codex course worker | AI reviews complete, human SME pending |
 | technical-project-management | Technical Project Management | P3 | Backlog | Team project experience | Scope, schedules, cost, execution and communication | Risk management, leadership | Unassigned | Pending |
 | engineering-economics | Engineering Economics | P3 | Backlog | Algebra and basic probability | Discounting, lifecycle cost, sensitivity and investment comparisons | Probability, risk management | Unassigned | Pending |
 | engineering-process-cmmi | Engineering Process & CMMI | P3 | Backlog | Engineering project experience | Process definition, maturity, measurement and improvement | Systems engineering, project management | Unassigned | Pending |
@@ -249,3 +249,43 @@ The eager entry script is approximately 1.11 MB compressed, up from 937 kB. The 
 ## Batch 5 preflight
 
 Five active workstreams continue from the Batch 4 merge. The [preflight and integration notes](batch-05/README.md) preserve the preliminary handoffs and record preparation, terminology and implementation decisions. Technical Project Management remains in the backlog.
+
+## Batch 5 integration
+
+The five additions bring the integration branch to 29 courses and 604 lessons. The batch supplies 95 lesson checks, 32 unit reviews and five project capstones. Scored questions provide feedback on taught decisions, and project criteria guide review of learner-produced work.
+
+| Course plan and source map | Groups | Units | Lessons | Static figures | Labs |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| [Concurrency & Parallel Programming](concurrency-parallel-programming-course-plan.md) | 3 | 6 | 18 | 12 | 6 |
+| [Software Design Patterns](software-design-patterns-course-plan.md) | 3 | 6 | 16 | 7 | 4 |
+| [Database Engineering](database-engineering-course-plan.md) | 3 | 7 | 24 | 12 | 5 |
+| [Requirements Engineering](requirements-engineering-course-plan.md) | 3 | 6 | 16 | 2 | 3 |
+| [UX Design & Human-Computer Interaction](human-computer-interaction-course-plan.md) | 3 | 7 | 21 | 10 | 10 |
+| **Total** | **15** | **32** | **95** | **43** | **28** |
+
+Codex Sol led the integration. Five isolated Codex worktrees authored the courses and five separate Codex sessions performed technical and instructional reviews. The supplied Gemini chat handoffs provided preliminary research and curriculum design. Claude reached its weekly limit and Gemini reached its account quota when called through T3. A separate Codex session verified the source register, and the course plans record the findings, corrections and limits. Human subject-matter expert approval is pending. The repository issue tracker had no Batch 5 match, so the roadmap and course plans carry the tracking record.
+
+### Coverage and deferred depth
+
+- **Concurrency** covers process and thread execution, synchronization, task lifetimes, message passing, scaling, memory and heterogeneous computing, with controlled traces and Java, JavaScript, Python and C++ examples. Production GPU execution, Java preview execution and free-threaded Python performance are outside the runtime evidence.
+- **Design Patterns** covers the 23 GoF patterns, refactoring, persistence boundaries and functional and frontend alternatives. Dynamic plug-in isolation, broader domain-driven design and framework-specific tooling are follow-up material.
+- **Database Engineering** follows OpenSky from relational modeling and queries through plan inspection, isolation, operations and store selection. Local PostgreSQL, SQLite and MongoDB checks cover selected examples. Multi-node failover, indexed PostGIS exercises and measured vector-index performance are deferred.
+- **Requirements Engineering** connects elicitation, specification and prioritization to change, traceability and acceptance. The local checks cover the classifier boundary, JUnit output and the SysML exemplar. Server-side GitLab ingestion, formal SysML derivation authoring and executed workspace acceptance remain outside the evidence.
+- **UX Design & HCI** follows the operator’s handoff from task research through design, accessibility, scientific displays and evaluation. The labs illustrate contrast, geometry, reflow, state, alarm grouping and evidence. Native screen-reader output and representative operator trials remain open. The timed cumulative diagnostic is deferred in favour of a project and untimed checks.
+
+### Cross-course learning sequences
+
+- **From operator need to evidence.** Requirements Engineering traces North 07 from elicitation to SYS-01, the planned V-01 task and change impact. UX/HCI turns the same criteria into a prototype and assessment of the 45-second handoff. Software Testing and VV&A supply evidence design and acceptance reasoning.
+- **From local synchronization to durable state.** Concurrency explains a protected shared invariant. Database Engineering tests whether two transactions preserve the corresponding cross-row rule, then rehearses recovery. Distributed Systems extends the exercise to replication, coordination and partial failures.
+- **From injection to a verified release.** Software Design Patterns separates OpenSky decoder selection, validation and state ownership. Software Testing provides characterization and integration tests. DevSecOps carries the fixture, report and candidate identity into a release decision.
+- **From numerical kernels to reported results.** Numerical Methods supplies floating-point error and resolution concepts. Concurrency compares decompositions and speedup, and UX/HCI turns uncertainty and timestamp semantics into operator-visible evidence.
+
+### Recommended Batch 6 priorities
+
+1. **Technical Project Management** builds on requirements baselines and traceability to teach delivery estimates, scope trade-offs and change decisions.
+2. **Observability & Reliability Engineering** extends the current catalog’s incident, performance and recovery examples into service objectives and operational evidence.
+3. **Data Engineering** develops batch and streaming design after Database Engineering, with consistent definitions of data quality and recoverable replay.
+4. **Software Performance Engineering** deepens the concurrency and database measurement material with profiling, capacity and regression experiments.
+5. **Physics for Engineers** fills the mechanics, energy and thermal preparation gaps identified in earlier batches.
+
+The catalog’s eager entry still grows with lesson content. Before a further expansion, measure direct-route and search performance and evaluate on-demand content loading against the existing bookmark and learner-record contracts.

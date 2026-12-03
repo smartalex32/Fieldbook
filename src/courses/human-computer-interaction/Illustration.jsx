@@ -4,7 +4,7 @@ import StaticFigure from '../../components/StaticFigure.jsx';
 const processFigures = {
   'ux-hcd-iso9241-myths': ['An iterative design cycle',
     'Revisit the context or requirement when evaluation changes what the team knows. Each panel names an OpenSky artifact that can change.',
-    [['Context', 'Handoff observation'], ['Requirement', 'Identify stale data'], ['Solution', 'Status and timestamp'], ['Evaluation', 'Watch a handoff']]],
+    [['Context', 'Handoff evidence'], ['Requirement', 'Identify stale data'], ['Solution', 'Status and time'], ['Evaluation', 'Watch a handoff']]],
   'ux-design-systems-tokens': ['A role stays stable while theme values vary',
     'Bind the station badge to the stale text role. Each theme supplies a tested colour pair for that role.',
     [['Primitive', 'Palette value'], ['Semantic role', 'Stale text'], ['Component', 'Station status badge']]],
@@ -22,10 +22,10 @@ const processFigures = {
     [['Finding', 'Focus obscured'], ['Decision', 'Move sticky panel'], ['Retest', 'Narrow keyboard flow']]],
 };
 
-function Process({ definition, connected = true }) {
+function Process({ definition, connected = true, iterative = false }) {
   const [title, caption, steps] = definition;
   const span = 540 / steps.length;
-  return <StaticFigure title={title} caption={caption} viewBox="0 0 560 132">
+  return <StaticFigure title={title} caption={caption} viewBox={iterative ? '0 0 560 159' : '0 0 560 132'}>
     {steps.map(([name, detail], index) => {
       const left = 10 + index * span;
       return <g key={name}>
@@ -35,6 +35,10 @@ function Process({ definition, connected = true }) {
         {connected && index < steps.length - 1 && <text x={left + span - 13} y="70" fontSize="13" fill="var(--accent)">→</text>}
       </g>;
     })}
+    {iterative && <g fill="none" stroke="var(--accent)" strokeWidth="2">
+      <path d="M475 104v24H62v-24m-5 6 5-6 5 6" />
+      <text x="265" y="148" textAnchor="middle" fill="var(--text)" stroke="none" fontSize="13">Revise from evaluation evidence</text>
+    </g>}
   </StaticFigure>;
 }
 
@@ -96,7 +100,8 @@ function Colormap() {
 
 export default function Illustration({ lesson }) {
   const definition = processFigures[lesson.id];
-  if (definition) return <Process definition={definition} connected={lesson.id !== 'ux-multimonitor-operator-consoles'} />;
+  if (definition) return <Process definition={definition} connected={lesson.id !== 'ux-multimonitor-operator-consoles'}
+    iterative={lesson.id === 'ux-hcd-iso9241-myths'} />;
   switch (lesson.id) {
     case 'ux-perception-gestalt-attention': return <Search />;
     case 'ux-user-research-task-analysis': return <Tasks />;

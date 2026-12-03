@@ -88,7 +88,9 @@ export function FormLab() {
         setNote('');
       }
     } else {
-      setStatus('Handoff saved for ' + station.trim() + ' in this example.');
+      const name = station.trim();
+      setStatus('Handoff saved for ' + name + ' in this example.'
+        + (name === 'North 07' ? '' : ' The exercise asks for North 07.'));
     }
   }
   return <div className="ux-lab">

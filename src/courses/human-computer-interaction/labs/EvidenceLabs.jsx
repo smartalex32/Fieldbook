@@ -23,11 +23,13 @@ export function AlarmLab() {
         <thead><tr><th scope="col">Second</th><th scope="col">Condition</th><th scope="col">Action and state</th></tr></thead>
         <tbody>{rows.map(row => <tr key={row.second}>
           <td>{row.second}</td><th scope="row">{row.title}{row.repeats > 1 && ' · ' + row.repeats + ' occurrences'}</th>
-          <td>{row.action ?? 'Log only'}{row.key === 'north-outage' && (acknowledged ? ' · Acknowledged, still active' : ' · Unacknowledged')}</td>
+          <td>{row.action ?? 'Log only'}{row.priority && <><br />{row.priority} · {row.response}</>}
+            {row.key === 'north-outage' && (acknowledged ? ' · Acknowledged, still active' : ' · Unacknowledged')}</td>
         </tr>)}</tbody>
       </table>
     </div>
-    <button type="button" className="button" onClick={() => setAcknowledged(true)} disabled={acknowledged}>Acknowledge North 07 outage</button>
+    <button type="button" className="button" aria-disabled={acknowledged}
+      onClick={() => { if (!acknowledged) setAcknowledged(true); }}>Acknowledge North 07 outage</button>
     <p role="status">{acknowledged && 'North 07 outage acknowledged. The feed remains stale.'}</p>
   </div>;
 }

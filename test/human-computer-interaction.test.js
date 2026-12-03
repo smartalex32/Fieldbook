@@ -74,6 +74,7 @@ test('OpenSky freshness boundaries, recoverable handoff inputs and equivalent me
   assert.deepEqual(handoffErrors('North 07', '  '), { station: '', note: 'Enter a handoff note.' });
   assert.deepEqual(handoffErrors(' ', 'Check this'), { station: 'Enter the station identifier.', note: '' });
   assert.deepEqual(handoffErrors('North 07', 'Stale feed observed'), { station: '', note: '' });
+  assert.deepEqual(handoffErrors('Not a station', 'Stale feed observed'), { station: 'Enter a station from the exercise.', note: '' });
   const destinations = node => node.children ? node.children.flatMap(destinations) : [node.destination];
   assert.deepEqual(destinations(navTrees.system), destinations(navTrees.tasks));
 });

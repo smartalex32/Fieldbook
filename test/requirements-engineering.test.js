@@ -82,14 +82,14 @@ test('rewriting exercises contrast blank drafts, selected defects and reference 
 });
 
 test('the trace shows direct and indirect relationships without conflating intended use and verification', () => {
-  assert.equal(Object.keys(traceNodes).length, 15);
+  assert.equal(Object.keys(traceNodes).length, 17);
   assert.equal(new Set(traceEdges.map(({ from, to }) => from + '/' + to)).size, traceEdges.length);
   assert.ok(traceEdges.every(({ from, to }) => traceNodes[from] && traceNodes[to]));
 
   const system = analyzeTrace('SYS-01');
   assert.deepEqual(system.upstream.map(node => node.id), ['OS-NEED-01']);
   assert.deepEqual(system.downstream.map(node => node.id),
-    ['SW-01', 'SW-02', 'IF-01', 'T-03', 'D-01', 'T-01', 'D-02', 'T-02', 'T-04']);
+    ['SW-01', 'SW-02', 'SW-03', 'T-03', 'IF-01', 'D-01', 'T-01', 'D-02', 'T-02', 'T-06', 'T-04']);
   assert.deepEqual(system.orphans, []);
   assert.deepEqual(system.missingChecks, []);
 
@@ -107,12 +107,12 @@ test('the trace shows direct and indirect relationships without conflating inten
 test('removing the source reveals transitive orphans and removing a test reveals a separate gap', () => {
   const orphan = analyzeTrace('SYS-01', { sourceLinked: false });
   assert.deepEqual(orphan.upstream, []);
-  assert.deepEqual(orphan.orphans, ['SYS-01', 'SW-01', 'SW-02', 'IF-01']);
+  assert.deepEqual(orphan.orphans, ['SYS-01', 'SW-01', 'SW-02', 'SW-03', 'IF-01']);
   assert.deepEqual(orphan.missingChecks, []);
   const missing = analyzeTrace('SW-01', { checkLinked: false });
   assert.deepEqual(missing.orphans, []);
   assert.deepEqual(missing.missingChecks, ['SW-01']);
-  assert.deepEqual(missing.downstream.map(({ id }) => id), ['D-01']);
+  assert.deepEqual(missing.downstream.map(({ id }) => id), ['IF-01', 'D-01', 'T-04']);
 });
 
 test('planning reserves binding scope and ranks feasible optional bundles', () => {

@@ -28,12 +28,14 @@ export const diagrams = {
   },
   'conc-condition-variables-monitors': {
     title: 'A wakeup leads back to the predicate',
-    caption: 'A consumer sees an empty queue while it holds the monitor. On return from wait it reacquires the monitor and checks again. A producer may have signalled even if a peer already took the item.',
+    caption: 'Waiting releases the monitor. The thread reacquires it before wait returns. Recheck the queue and its closure under the monitor because a wakeup does not reserve an item.',
     nodes: [
-      [30, 35, 'Check size > 0'], [210, 35, 'Wait set'], [390, 35, 'Wake'],
-      [390, 145, 'Reacquire'], [210, 145, 'Check size > 0'], [30, 145, 'Take item'],
+      [30, 30, 'Wait set'], [210, 30, 'Wake'], [390, 30, 'Reacquire'],
+      [390, 115, 'Check predicate'], [210, 115, 'Wait again'],
+      [210, 186, 'Return closed'], [390, 186, 'Take item'],
     ],
-    arrows: [[0, 1, 'empty'], [1, 2, 'signal'], [2, 3, 'return'], [3, 4, 'held'], [4, 5, 'true']],
+    arrows: [[0, 1, 'notification'], [1, 2, 'before return'], [2, 3, 'held'],
+      [3, 4, 'open + empty'], [4, 0], [3, 5, 'closed + empty'], [3, 6, 'has item']],
   },
   'conc-message-passing-backpressure': {
     title: 'A bounded queue limits admitted archive work',
@@ -46,12 +48,13 @@ export const diagrams = {
   },
   'conc-structured-concurrency': {
     title: 'A task scope owns both station fetches',
-    caption: 'The parent forks both fetches. If North fails, the scope asks South to stop and joins both before exiting. Cleanup belongs to each child.',
+    caption: 'The scope forks both fetches. If North fails, the scope requests cancellation of South. South runs its cleanup and terminates before the scope exits.',
     nodes: [
-      [210, 30, 'Parent scope'], [30, 110, 'North fetch'], [390, 110, 'South fetch'],
-      [210, 180, 'Joined + cleaned'],
+      [210, 20, 'Fork both'], [30, 90, 'North fails'], [390, 90, 'South fetch'],
+      [30, 178, 'Scope cancels'], [390, 178, 'South cleans up'], [210, 178, 'Scope exits'],
     ],
-    arrows: [[0, 1, 'fork'], [0, 2, 'fork'], [1, 3, 'failure'], [2, 3, 'cancels']],
+    arrows: [[0, 1], [0, 2], [1, 3], [3, 2, 'request'], [2, 4, 'stop'],
+      [4, 5]],
   },
   'conc-parallel-decomposition-patterns': {
     title: 'The merge depends on both tile filters',
