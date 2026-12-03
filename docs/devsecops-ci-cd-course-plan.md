@@ -28,6 +28,7 @@ Accessed 3 December 2026. The course uses published standards and documentation 
 | SSC | Chandramouli and Butcher, NIST [SP 800-204D, Strategies for the Integration of Software Supply Chain Security in DevSecOps CI/CD Pipelines](https://csrc.nist.gov/pubs/sp/800/204/d/final), February 2024 | Supply chain controls, inventory and evidence |
 | Git | Chacon and Straub, [Pro Git, 2nd ed., Basic Branching and Merging](https://git-scm.com/book/en/v2/Git-Branching-Basic-Branching-and-Merging) | Commits, branches and merges |
 | YAML | GitLab, [CI/CD YAML syntax reference](https://docs.gitlab.com/ci/yaml/) | Jobs, stages, rules, needs, artifacts and manual gates |
+| Release | GitLab, [Patch releases](https://docs.gitlab.com/releases/patches/) | The 19.6 patch baseline was 19.6.2 on 3 December 2026. |
 | MR | GitLab, [Merge request pipelines](https://docs.gitlab.com/ci/pipelines/merge_request_pipelines/) and [Merged results pipelines](https://docs.gitlab.com/ci/pipelines/merged_results_pipelines/) | Event, tested revision and tier distinctions |
 | Runner | GitLab, [Configuring runners](https://docs.gitlab.com/ci/runners/configure_runners/) | Job matching, protected runners |
 | Storage | GitLab, [Caching in GitLab CI/CD](https://docs.gitlab.com/ci/caching/) and [Job artifacts](https://docs.gitlab.com/ci/jobs/job_artifacts/) | Optional caches, job outputs and durable releases |
