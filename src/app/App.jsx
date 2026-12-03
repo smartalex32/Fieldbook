@@ -23,7 +23,8 @@ function loadProgress(catalog) {
 
 export default function App({ catalog }) {
   const { courses, coursesById, domains, domainOf, resolveRoute } = catalog;
-  const [route, setRoute] = useState(() => resolveRoute(window.location.hash));
+  const routeHash = useRef(window.location.hash);
+  const [route, setRoute] = useState(() => resolveRoute(routeHash.current));
   const [records, setRecords] = useState(() => {
     try {
       return readLearningRecords(localStorage, courses);
@@ -118,13 +119,17 @@ export default function App({ catalog }) {
 
   useEffect(() => {
     function navigate() {
-      const next = resolveRoute(window.location.hash);
-      setRoute(next);
+      const hash = window.location.hash;
+      if (routeHash.current === hash) return;
+      routeHash.current = hash;
+      setRoute(resolveRoute(hash));
       setMenu(false);
       window.scrollTo({ top: 0, behavior: 'instant' });
       focusMain();
     }
     window.addEventListener('hashchange', navigate);
+    // A bookmark can change after the first render and before the listener is ready.
+    navigate();
     return () => window.removeEventListener('hashchange', navigate);
   }, [resolveRoute]);
   useEffect(() => {

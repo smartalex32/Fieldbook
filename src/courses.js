@@ -3,11 +3,16 @@ import aiMl from './courses/ai-ml/course.js';
 import appliedEngineeringMathematics from './courses/applied-engineering-mathematics/course.js';
 import containerization from './courses/containerization/course.js';
 import digitalSignalProcessing from './courses/digital-signal-processing/course.js';
+import electroOpticalInfrared from './courses/electro-optical-infrared-engineering/course.js';
 import modelingSimulation from './courses/modeling-simulation/course.js';
 import probabilityStatistics from './courses/probability-statistics-data-analysis/course.js';
 import radar from './courses/radar/course.js';
+import rfElectromagnetic from './courses/rf-electromagnetic-engineering/course.js';
 import securityPlus from './courses/security-plus/course.js';
+import sensorFusion from './courses/sensor-fusion-state-estimation/course.js';
+import softwareArchitecture from './courses/software-architecture-system-design/course.js';
 import systemsEngineering from './courses/systems-engineering/course.js';
+import verificationValidationAccreditation from './courses/verification-validation-accreditation/course.js';
 
 // The full catalog resolves these links. Course manifests can also run in isolation.
 const preparation = {
@@ -18,6 +23,13 @@ const preparation = {
   'digital-signal-processing': [
     { label: 'Refresh complex numbers', courseId: 'applied-engineering-mathematics', lessonId: 'complex-numbers' },
   ],
+  'electro-optical-infrared-engineering': [
+    { label: 'Refresh units and scaling', courseId: 'applied-engineering-mathematics', lessonId: 'units-and-scaling' },
+    { label: 'Review wave speed, wavelength and phase', courseId: 'rf-electromagnetic-engineering', lessonId: 'waves-and-phase' },
+    { label: 'Review how a wave is polarised', courseId: 'rf-electromagnetic-engineering', lessonId: 'polarisation' },
+    { label: 'Review sampling and aliasing', courseId: 'digital-signal-processing', lessonId: 'sampling-and-aliasing' },
+    { label: 'Compare another sensor measurement chain', courseId: 'radar', lessonId: 'what-is-radar' },
+  ],
   'modeling-simulation': [
     { label: 'Refresh first-order balance models', courseId: 'applied-engineering-mathematics', lessonId: 'first-order-balances' },
     { label: 'Review sampling variability before comparing replications', courseId: 'probability-statistics-data-analysis', lessonId: 'sampling-distributions' },
@@ -25,8 +37,40 @@ const preparation = {
   'probability-statistics-data-analysis': [
     { label: 'Refresh exponentials and natural logarithms', courseId: 'applied-engineering-mathematics', lessonId: 'exponentials-and-logarithms' },
   ],
+  'rf-electromagnetic-engineering': [
+    { label: 'Refresh phasors and phase', courseId: 'applied-engineering-mathematics', lessonId: 'phasors-and-phase' },
+    { label: 'Review sampled signals', courseId: 'digital-signal-processing', lessonId: 'sampled-signals' },
+    { label: 'See how a radar bench measurement is set up', courseId: 'radar', lessonId: 'radar-bench-measurement' },
+    { label: 'See receiver noise in a radar measurement', courseId: 'radar', lessonId: 'receiver-noise-calibration' },
+    { label: 'Compare power flux and irradiance terminology', courseId: 'electro-optical-infrared-engineering', lessonId: 'radiometric-quantities' },
+  ],
+  'sensor-fusion-state-estimation': [
+    { label: 'Refresh matrix models', courseId: 'applied-engineering-mathematics', lessonId: 'matrix-models' },
+    { label: 'Refresh least-squares fitting', courseId: 'applied-engineering-mathematics', lessonId: 'least-squares-fit' },
+    { label: 'Review conditional probability', courseId: 'probability-statistics-data-analysis', lessonId: 'conditional-probability' },
+    { label: 'Review correlation and lag', courseId: 'digital-signal-processing', lessonId: 'correlation-and-lag' },
+    { label: 'See Kalman filtering in a radar application', courseId: 'radar', lessonId: 'tracking-models-kalman' },
+    { label: 'Review independent holdout evidence', courseId: 'verification-validation-accreditation', lessonId: 'calibration-and-holdout' },
+  ],
+  'software-architecture-system-design': [
+    { label: 'Review architecture views', courseId: 'systems-engineering', lessonId: 'architecture-views' },
+    { label: 'Review interface contracts', courseId: 'systems-engineering', lessonId: 'interface-contracts' },
+    { label: 'Review engineering trade studies', courseId: 'systems-engineering', lessonId: 'trade-studies' },
+    { label: 'See release trade-offs in a rolling deployment', courseId: 'containerization', lessonId: 'deployments-and-rollouts' },
+    { label: 'Refresh identity and access decisions', courseId: 'security-plus', lessonId: 'objective-4-5' },
+  ],
   'systems-engineering': [
     { label: 'Optional application: evidence for a simulation model', courseId: 'modeling-simulation', lessonId: 'verification-and-validation' },
+  ],
+  'verification-validation-accreditation': [
+    { label: 'Review intended use in simulation', courseId: 'modeling-simulation', lessonId: 'intended-use' },
+    { label: 'Review step-size error against an exact solution', courseId: 'modeling-simulation', lessonId: 'step-size' },
+    { label: 'Review simulation replication and uncertainty', courseId: 'modeling-simulation', lessonId: 'replication-and-uncertainty' },
+    { label: 'Review confidence intervals', courseId: 'probability-statistics-data-analysis', lessonId: 'confidence-intervals' },
+    { label: 'Review experimental design', courseId: 'probability-statistics-data-analysis', lessonId: 'randomised-experiments' },
+    { label: 'Review configuration and change control', courseId: 'systems-engineering', lessonId: 'configuration-change' },
+    { label: 'See discrepancy and hardware-in-the-loop evidence in radar', courseId: 'radar', lessonId: 'uncertainty-discrepancy-hil' },
+    { label: 'See uncertainty checks for a state estimator', courseId: 'sensor-fusion-state-estimation', lessonId: 'estimator-consistency' },
   ],
   radar: [
     { label: 'Explore sampling and aliasing in more depth', courseId: 'digital-signal-processing', lessonId: 'sampling-and-aliasing' },
@@ -34,8 +78,9 @@ const preparation = {
 };
 
 export const definitions = [
-  aiMl, appliedEngineeringMathematics, containerization, digitalSignalProcessing,
-  modelingSimulation, probabilityStatistics, radar, securityPlus, systemsEngineering,
+  aiMl, appliedEngineeringMathematics, containerization, digitalSignalProcessing, electroOpticalInfrared,
+  modelingSimulation, probabilityStatistics, radar, rfElectromagnetic, securityPlus, sensorFusion,
+  softwareArchitecture, systemsEngineering, verificationValidationAccreditation,
 ].map(course => {
   const links = preparation[course.id];
   if (!links) return course;

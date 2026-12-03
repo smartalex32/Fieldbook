@@ -21,10 +21,16 @@ test('overview navigation preserves bare course routes and existing Radar aliase
 
 test('domains group courses by discipline and resolve their own routes', () => {
   assert.deepEqual(catalog.domains.map(domain => domain.id),
-    ['mathematics', 'sensors', 'modeling', 'infrastructure', 'professional']);
+    ['mathematics', 'sensors', 'modeling', 'software', 'infrastructure', 'professional']);
+  const software = catalog.resolveRoute('#domain/software');
+  assert.equal(software.page, 'domain');
+  assert.deepEqual(software.domain.courses.map(course => course.id), ['software-architecture-system-design']);
   const sensors = catalog.resolveRoute('#domain/sensors');
   assert.equal(sensors.page, 'domain');
-  assert.deepEqual(sensors.domain.courses.map(course => course.id), ['digital-signal-processing', 'radar']);
+  assert.deepEqual(sensors.domain.courses.map(course => course.id), [
+    'digital-signal-processing', 'electro-optical-infrared-engineering', 'radar',
+    'rf-electromagnetic-engineering', 'sensor-fusion-state-estimation',
+  ]);
   assert.equal(catalog.domainOf(radar), sensors.domain);
   assert.equal(catalog.resolveRoute('#domain/energy').page, 'catalog');
   assert.equal(catalog.resolveRoute('#domain/').page, 'catalog');

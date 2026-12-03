@@ -26,7 +26,7 @@ for (const { width, theme } of viewports) {
     await expect(page.getByText(/learning path/i)).toHaveCount(0);
     await openNavigation('Domain navigation');
     const domainNav = sidebar.getByRole('navigation', { name: 'Domains' });
-    await expect(domainNav.getByRole('link')).toHaveCount(5);
+    await expect(domainNav.getByRole('link')).toHaveCount(6);
     await expect(sidebar.getByRole('link', { name: 'Radar', exact: true })).toHaveCount(0);
     await fits();
 
@@ -34,7 +34,7 @@ for (const { width, theme } of viewports) {
     await expect(page).toHaveURL(/#domain\/sensors$/);
     await expect(heading).toHaveText('Sensors, aerospace and physical systems');
     await expect(page).toHaveTitle('Sensors, aerospace and physical systems | Fieldbook');
-    await expect(main.locator('.course-card')).toHaveCount(2);
+    await expect(main.locator('.course-card')).toHaveCount(5);
     await fits();
     await openNavigation('Domain navigation');
     await expect(domainNav.getByRole('link', { name: /^Sensors & aerospace/ })).toHaveAttribute('aria-current', 'page');
@@ -92,4 +92,20 @@ test('legacy hashes keep their destinations', async ({ page }) => {
   await expect(heading).toHaveText('Pulse radar & ranging');
   await page.goto('/#domain/not-a-domain');
   await expect(heading).toHaveText('Learn engineering by working the problem');
+});
+
+test('startup follows a bookmark change from the bare course route', async ({ page }) => {
+  await page.addInitScript(() => {
+    const subscribe = window.addEventListener;
+    window.addEventListener = function (type, ...args) {
+      if (type === 'hashchange') {
+        window.addEventListener = subscribe;
+        // Simulate a bookmark change whose event has already passed before subscription.
+        window.history.replaceState(null, '', '#course/ai-ml/foundations-sup-framing');
+      }
+      return subscribe.call(this, type, ...args);
+    };
+  });
+  await page.goto('/#course/ai-ml');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Problem Framing, Data Pipelines, and Baselines');
 });

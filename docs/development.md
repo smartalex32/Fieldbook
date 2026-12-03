@@ -32,4 +32,13 @@ Treat the curriculum as ordered Course → Group → Unit → Lesson data. Prese
 - Exercise the interface that learners or authors use. Use [Node tests](../test/) for catalog behavior, numeric benchmarks and edge cases. Use [browser tests](../browser/) for routes, responsive layout, score or completion persistence, and controls. New course tests should verify the manifest, actual model outputs and the published learner flow.
 - When moving files, update imports, lazy asset paths, test fixtures and documentation links together. Validate the production build as well as the dev browser. Node tests alone do not compile lazy JSX.
 
+## Review course additions before opening a pull request
+
+For each course or batch, review the full diff against the target branch after integrating the content.
+
+- Walk from the registry through each manifest, lesson module, illustration and lab. Check file ownership, naming, imports, lazy media and model assumptions against the conventions above. Reuse shared components where they fit the teaching interaction.
+- Check that the README and roadmap help authors and learners find the courses, and that each plan matches its manifest, source coverage, assessments and review record.
+- Check published routes, lesson IDs and learning records for compatibility. Run the README validation commands and exercise the new course routes, figures and lab controls at narrow and desktop widths in light and dark themes.
+- Resolve findings that affect the current change. Record validation results and any remaining maintainability work in the pull request.
+
 For architecture decisions with lasting compatibility implications, see [docs/adr/](adr/). For the distinction between completion, assessment and readiness, see the [project glossary](../GLOSSARY.md).
