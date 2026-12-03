@@ -13,7 +13,7 @@ Public publisher records and specifications consulted on 3 December 2026. Editio
 | Ref | Source | Supports |
 | --- | --- | --- |
 | A | International Software Testing Qualifications Board, *Certified Tester Foundation Level Syllabus*, v4.0.1, 15 September 2024. [Official PDF](https://www.istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf) | Common terminology, lifecycle, core techniques, test management and tools |
-| B | Paul Ammann and Jeff Offutt, *Introduction to Software Testing*, 2nd ed., Cambridge University Press, 2017. [Authors' chapter map and preface](https://cs.gmu.edu/~offutt/softwaretest/preface-public.pdf) | Coverage criteria, mutation, regression, process and oracles |
+| B | Paul Ammann and Jeff Offutt, *Introduction to Software Testing*, 2nd ed., Cambridge University Press, 2017. [Publisher's contents and preface](https://assets.cambridge.org/97811071/72012/frontmatter/9781107172012_frontmatter.pdf) | Coverage criteria, mutation, regression, process and oracles |
 | C | MIT 6.102 course staff, *Software Construction*, spring 2026, Reading 2, “Testing”. [Course notes](https://web.mit.edu/6.102/www/sp26/classes/02-testing/) | Partitioning, black- and white-box design, automation and test-first programming |
 | D | ISO/IEC 25010:2023, *Systems and software engineering — Systems and software Quality Requirements and Evaluation (SQuaRE) — Product quality model*, ed. 2. [ISO record](https://www.iso.org/standard/78176.html) | Nine product quality characteristics, measurable quality claims. The 2011 edition is withdrawn |
 | E | ISO/IEC/IEEE 29119, *Software and systems engineering — Software testing*, ed. 2 of Parts [1:2022 General concepts](https://www.iso.org/standard/81291.html), [2:2021 Test processes](https://www.iso.org/standard/79428.html), [3:2021 Test documentation](https://www.iso.org/standard/79429.html) and [4:2021 Test techniques](https://www.iso.org/standard/79430.html) | Concepts, process, documentation and technique scope |
@@ -21,7 +21,7 @@ Public publisher records and specifications consulted on 3 December 2026. Editio
 | G | Koen Claessen and John Hughes, “QuickCheck: A Lightweight Tool for Random Testing of Haskell Programs,” ICFP, 2000, pp. 268–279. [Author publication record](https://research.chalmers.se/en/publication/?id=237427) | Properties and case generators |
 | H | Pact maintainers, “Introduction,” and Cucumber maintainers, “Behaviour-Driven Development”. [Pact documentation](https://docs.pact.io/) · [Cucumber documentation](https://cucumber.io/docs/bdd/) | Consumer-driven contract workflow, examples and shared discovery |
 | I | W3C, *Web Content Accessibility Guidelines (WCAG) 2.2*, Recommendation, 12 December 2024 publication. [W3C standard](https://www.w3.org/TR/WCAG22/) | Testable accessibility criteria, including keyboard and reflow |
-| J | Jingyu Zhou et al., “FoundationDB: A Distributed Unbundled Transactional Key Value Store,” SIGMOD, 2021, §5. [Authors' paper](https://www.foundationdb.org/files/fdb-paper.pdf) | Deterministic scheduling, synthetic failures, invariants and recovery |
+| J | Jingyu Zhou et al., “FoundationDB: A Distributed Unbundled Transactional Key Value Store,” SIGMOD, 2021, §4. [Authors' paper](https://www.foundationdb.org/files/fdb-paper.pdf) | Deterministic scheduling, synthetic failures, invariants and recovery |
 | K | NASA, *Standard for Models and Simulations*, NASA-STD-7009B, 5 March 2024. [NASA record and public PDF](https://standards.nasa.gov/standard/NASA/NASA-STD-7009) | Model credibility, numerical verification, intended use and acceptance evidence |
 | L | Python Software Foundation, *Python Library Reference*, “math.isclose”. [Function specification](https://docs.python.org/3/library/math.html#math.isclose) | Symmetric tolerance rule, special values |
 | M | U.S. Department of Defense, DoDI 5000.61, *DoD Modeling and Simulation (M&S) Verification, Validation, and Accreditation (VV&A)*, 17 September 2024. [Issuance](https://www.esd.whs.mil/Portals/54/Documents/DD/issuances/dodi/500061p.pdf#page=3) | Accreditation as a use-specific decision by designated authority. The station uses a fictional decision process |
@@ -57,7 +57,7 @@ A is an independent industry syllabus and B is a textbook. Destinations below ma
 | Properties, generation and benign parser checks | G, B ch. 9 | properties-and-parser-inputs |
 | Executable interface contracts and collaborative examples | H, A §4.5 | contracts-and-integration, tdd-and-bdd |
 | UI, accessibility and performance evidence | I, A §2.2, D | ui-and-accessibility, performance-and-load |
-| Scheduling, distributed failure and recovery | J §5 | concurrency-and-distribution |
+| Scheduling, distributed failure and recovery | J §4 | concurrency-and-distribution |
 | Tolerances, analytic and empirical comparisons | K, L | numerical-software, model-use-decision |
 
 ## Outline
@@ -115,20 +115,32 @@ Use this example to compare your evidence register after trying the project. The
 | R-02 rev 1, correction above 1000 mm | Both decision outcomes observed by exact checks | Change `>` to `>=` in a local demonstration. The 999 and 1001 mm checks expect 999 and 1011 mm and leave this mutant alive. Add the 1000 mm check expecting 1000 mm. This kills the mutant, which would return 1010 mm |
 | R-03 rev 1, one record after retry | A timeout was observed, with no recorded replay | Missing durable evidence. In a controlled integration harness, commit an observation, withhold its acknowledgement, then replay the same ID. Query durable storage and confirm one row plus the required replay response. This covers one chosen order and one failure sequence |
 | R-04 rev 1, accessible Stale indication | Keyboard result for B7 only | Stale for B8. Use a reading aged 61 s, assert its Stale status within 2 s of arrival, then inspect focus, status perception and operation of related controls by keyboard and screen reader. Also check a reading aged 60 s against its specified boundary |
-| R-05 rev 1, target workload | p95 of successes 180 ms, 40 errors in 1000 attempts | Latency passes. A 4% error rate fails the 1% limit. Inspect the failures and rerun the stated workload after correction |
+| R-05 rev 1, target workload | p95 of successes 180 ms, with 40 explicit failures in 1000 attempts by window close | Latency passes. A 4% error rate fails the 1% limit. Inspect the failures and rerun the stated workload after correction |
 
 Hold B8 for the failed workload gate and incomplete integrity and accessibility evidence. Link the candidate, fixture and environment identities to the follow-up observations. M3 meets the 20 mm slow-change holdout criterion with a maximum error of 16 mm. Retain the analytic check and propose training use under the tested conditions for decision by the designated authority. A fast-rise use needs relevant independent observations and its own acceptance criterion.
+
+## Equation symbols
+
+| Notation | Quantity and units |
+| --- | --- |
+| `C`, `M` | Structural coverage and mutation score, percentages of stated measurement sets |
+| `N` with a subscript | Count of the specified test obligations, mutants or known defects |
+| `q`, `n`, `x_q` | Percentile fraction, number of observations and the corresponding ordered value in the observations' units |
+| `x`, `y`, `a`, `r` | Compared finite quantities, absolute tolerance in their units and dimensionless relative tolerance |
+| `h`, `E_h`, `K`, `m` | Integration step in seconds, error in result units, its scale factor and dimensionless refinement order |
+| `D` | Observed pre-release detection fraction for a named cohort and window |
 
 ## Future candidates
 
 - Advanced graph and clause criteria, including prime paths and modified condition/decision coverage. These need a dedicated logic and graph practice sequence.
 - Statistical reliability demonstration at production scale. Field exposure, sampling and confidence design warrant a separate applied treatment.
 - Framework-specific certification and tool administration for large organisations. Course examples focus on portable design decisions.
+- Pairwise and higher-strength combinatorial generation, which need exercises in coverage constraints and interaction faults.
 
 ## Excluded topics
 
-- Vulnerability reproduction and exploit development.
-- Offensive fuzzing workflows.
+- Vulnerability reproduction and exploit development. The curriculum uses synthetic quality faults.
+- Offensive fuzzing workflows. The parser exercise covers bounded grammar acceptance and rejection.
 
 ## Review and validation
 
@@ -136,4 +148,6 @@ Hold B8 for the failed workload gate and incomplete integrity and accessibility 
 - The Node suite checks the standalone catalog and routes, plan alignment, KaTeX equations and lab results. A temporary in-memory production build includes the new course and verifies its four lab chunks and source view.
 - The JavaScript, TypeScript, Java and Python snippets ran from the published lesson text. The TypeScript and Java checks also rejected their documented incorrect variants.
 - The course is registered on the Batch 4 integration branch. Six focused browser tests passed in Chromium and six in WebKit. They cover all lessons and media at 320 and 1280 px in both themes, preparation and search, scoring and progress, and a coverage comparison in which the threshold mutant survives until the equality case is added. The local Firefox runner could not launch its temporary profile.
-- Independent AI technical and instructional reviews and human subject-matter approval are pending.
+- Independent AI technical review by Codex Sol on 3 December 2026 recomputed 22 worked answers, 42 original scored items and exhaustive bounded lab cases, and ran the four original language examples. Integration updated the software domain fixture, expanded the three-value boundary example, corrected the replay test precondition, fixed the workload denominator and repaired two source pointers.
+- Independent AI instructional review by Claude Sonnet on 3 December 2026 checked all 19 lessons, course scope, lab prompts, item construction and marking, and the capstone. The revisions add cumulative unit scenarios, stronger distractors, reproducibility criteria, two capstone items, first-use definitions, an executable mutation example and an actual consumer assertion. The worked capstone remains available in this plan for review after attempting the task.
+- Human subject-matter approval is pending.

@@ -16,7 +16,7 @@ function Nodes({ labels }) {
 function ObservationStates() {
   return <StaticFigure
     title="Observation publication states"
-    caption="Commit takes an observation from Pending to Stored. A send failure leaves it Stored. An acknowledgement moves it to Published, where a duplicate acknowledgement leaves the state and publication count unchanged."
+    caption="Commit takes an observation from Pending to Stored. A send failure leaves it Stored. A publish confirmation moves it to Published, where a repeat confirmation leaves the state and publication count unchanged."
   >
     <Nodes labels={['Pending', 'Stored', 'Published']} />
     <g fill="none" stroke="var(--accent)" strokeWidth="2" strokeLinejoin="round">
@@ -25,9 +25,9 @@ function ObservationStates() {
     </g>
     <g textAnchor="middle" fill="var(--text)" fontSize="15">
       <text x="186" y="148">Commit</text>
-      <text x="374" y="148">Acknowledge</text>
+      <text x="374" y="148">Confirm publication</text>
       <text x="280" y="42">Send fails</text>
-      <text x="462" y="42">Repeat acknowledgement</text>
+      <text x="462" y="42">Repeat confirmation</text>
     </g>
   </StaticFigure>;
 }
@@ -37,7 +37,7 @@ function EvidenceTrace() {
     title="Trace a finding back to its requirement"
     caption="The integration test T-17 checks requirement R-04 revision 2 for a single durable record after replay. Its B8 result records two rows. The evidence supports holding B8 and retesting after a fix."
   >
-    <Nodes labels={['R-04 · rev 2', 'T-17 · fixture F-2', 'B8 · two rows']} />
+    <Nodes labels={['R-03 · rev 2', 'T-17 · fixture F-2', 'B8 · two rows']} />
     <g fill="none" stroke="var(--accent)" strokeWidth="2" strokeLinejoin="round">
       <path d="M168 90H204m-7-5 7 5-7 5M356 90H392m-7-5 7 5-7 5" />
     </g>

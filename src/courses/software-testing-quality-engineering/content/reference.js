@@ -56,9 +56,9 @@ export const reference = {
   equations: [
     { title: 'Structural coverage', text: '\\[C = 100\\frac{N_{\\mathrm{exercised}}}{N_{\\mathrm{measured}}}\\%\\] Counts are dimensionless and the denominator must be positive. Declare the type of obligation and the measurement scope.', lessonId: 'coverage-and-mutation' },
     { title: 'Mutation score', text: '\\[M = 100\\frac{N_{\\mathrm{killed}}}{N_{\\mathrm{considered}}}\\%\\] Count considered non-equivalent mutants with a positive denominator and state how unresolved cases were handled.', lessonId: 'coverage-and-mutation' },
-    { title: 'Nearest-rank percentile', text: '\\[x_p = x_{(\\lceil pn\\rceil)}\\] Sort \\(n>0\\) observations, use ranks starting at one and take \\(0<p\\le1\\). The percentile has the units of the observations, such as milliseconds.', lessonId: 'performance-and-load' },
+    { title: 'Nearest-rank percentile', text: '\\[x_q = x_{(\\lceil qn\\rceil)}\\] Sort \\(n>0\\) observations, use ranks starting at one and take \\(0<q\\le1\\). The percentile has the units of the observations, such as milliseconds.', lessonId: 'performance-and-load' },
     { title: 'Finite numerical comparison', text: '\\[|x-y|\\le\\max(a,r\\max(|x|,|y|))\\] Use consistent units for finite observations \\(x,y\\) and absolute tolerance \\(a\\). Relative tolerance \\(r\\) is dimensionless. Tolerances are nonnegative.', lessonId: 'numerical-software' },
-    { title: 'Observed refinement order', text: '\\[p_{\\mathrm{obs}}=\\frac{\\log(E_h/E_{h/2})}{\\log 2}\\] Use positive errors measured against the same reference and in the same units. Interpret where the leading discretisation error dominates.', lessonId: 'numerical-software' },
+    { title: 'Observed refinement order', text: '\\[m_{\\mathrm{obs}}=\\frac{\\log(E_h/E_{h/2})}{\\log 2}\\] Use positive errors measured against the same reference and in the same units. Interpret where the leading discretisation error dominates.', lessonId: 'numerical-software' },
     { title: 'Observed pre-release detection fraction', text: '\\[D=\\frac{N_{\\mathrm{before}}}{N_{\\mathrm{before}}+N_{\\mathrm{after}}}\\] Count distinct known defects in a defined release and observation window. The denominator must be nonzero.', lessonId: 'quality-improvement' },
   ],
 };

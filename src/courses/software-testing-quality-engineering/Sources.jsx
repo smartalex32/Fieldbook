@@ -2,7 +2,7 @@ import React from 'react';
 import SourceDocuments from '../../components/SourceDocuments.jsx';
 import plan from '../../../docs/software-testing-quality-engineering-course-plan.md?raw';
 
-const bibliography = plan.slice(plan.indexOf('## Sources'), plan.indexOf('## Future candidates'));
+const bibliography = plan.slice(plan.indexOf('## Sources'), plan.indexOf('## Worked capstone'));
 
 export default function Sources() {
   return <SourceDocuments

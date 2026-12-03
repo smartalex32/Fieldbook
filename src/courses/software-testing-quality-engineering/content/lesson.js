@@ -32,7 +32,7 @@ export const sources = {
   process: { label: 'ISO/IEC/IEEE 29119-2:2021, test processes', url: 'https://www.iso.org/standard/79428.html' },
   mit: { label: 'MIT 6.102, Reading 2, Testing', url: 'https://web.mit.edu/6.102/www/sp26/classes/02-testing/' },
   quickcheck: { label: 'Claessen and Hughes, QuickCheck, ICFP 2000', url: 'https://research.chalmers.se/en/publication/?id=237427' },
-  mutation: { label: 'Ammann and Offutt, Introduction to Software Testing, 2nd ed., chapter 9 overview', url: 'https://cs.gmu.edu/~offutt/softwaretest/preface-public.pdf' },
+  mutation: { label: 'Ammann and Offutt, Introduction to Software Testing, 2nd ed., chapter 9 overview', url: 'https://www.cambridge.org/highereducation/books/introduction-to-software-testing/95E57CCADEA697EC8594F03729F47311/syntax-based-testing/E6654D20E83F4445A97B2BFA47BD8402' },
   nasa: { label: 'NASA-STD-7009B, Standard for Models and Simulations', url: 'https://standards.nasa.gov/standard/NASA/NASA-STD-7009' },
   accreditation: { label: 'DoDI 5000.61, modelling and simulation VV&A', url: 'https://www.esd.whs.mil/Portals/54/Documents/DD/issuances/dodi/500061p.pdf' },
 };
