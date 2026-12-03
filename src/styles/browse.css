@@ -5,7 +5,6 @@
 .home-stats dt,
 .overview-facts dt,
 .overview-next span,
-.curriculum-index,
 .curriculum-count,
 .curriculum-unit h3,
 .domain-summary,
@@ -509,7 +508,7 @@
 
 .curriculum-group > summary {
   display: grid;
-  grid-template-columns: 30px minmax(0, 1fr) auto 14px;
+  grid-template-columns: minmax(0, 1fr) auto 14px;
   align-items: center;
   gap: 10px;
   min-height: 52px;
@@ -542,11 +541,6 @@
   color: var(--accent);
 }
 
-.curriculum-index {
-  color: var(--accent);
-  font-size: 12px;
-}
-
 .curriculum-title {
   font-size: 16px;
   font-weight: 760;
@@ -560,7 +554,7 @@
 }
 
 .curriculum-body {
-  padding: 0 0 16px 40px;
+  padding: 0 0 16px 4px;
 }
 
 .curriculum-body > p {

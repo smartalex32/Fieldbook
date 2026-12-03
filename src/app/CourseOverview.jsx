@@ -28,7 +28,6 @@ export default function CourseOverview({ course, domain, coursesById, completed,
   const finished = completed.length === course.lessons.length;
   const units = course.curriculum.reduce((total, group) => total + group.units.length, 0);
   const hasReference = course.glossary?.length > 0 || course.reference;
-  let number = 0;
 
   return (
     <>
@@ -88,7 +87,6 @@ export default function CourseOverview({ course, domain, coursesById, completed,
               return (
                 <details open={index === 0 || group.id === resume.group.id} key={group.id} className="curriculum-group">
                   <summary>
-                    <span className="curriculum-index">{String(index + 1).padStart(2, '0')}</span>
                     <span className="curriculum-title">{group.title}</span>
                     <span className="curriculum-count">{done} / {lessons.length}</span>
                   </summary>
@@ -98,11 +96,10 @@ export default function CourseOverview({ course, domain, coursesById, completed,
                       <div className="curriculum-unit" key={unit.id}>
                         <h3>{unit.title}</h3>
                         <ol>{unit.lessons.map(lesson => {
-                          number += 1;
                           const isDone = completed.includes(lesson.id);
                           return (
-                            <li key={lesson.id} value={number}>
-                              <a href={courseHref(course, lesson)} aria-current={lesson === resume && !finished ? 'step' : undefined}>
+                            <li key={lesson.id}>
+                              <a href={courseHref(course, lesson)} aria-current={lesson.id === resume.id && !finished ? 'step' : undefined}>
                                 <span className="lesson-marker" aria-hidden="true">{isDone ? <Check size={12} /> : <span />}</span>
                                 <span>{lesson.title}</span>
                                 {isDone && <span className="visually-hidden"> (completed)</span>}

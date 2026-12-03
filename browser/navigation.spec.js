@@ -13,10 +13,10 @@ for (const { width, theme } of viewports) {
     const sidebar = page.locator('#course-sidebar');
     const heading = page.getByRole('heading', { level: 1 });
     const fits = () => expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
-    const openNavigation = async () => {
+    const openNavigation = async (name = 'Course navigation') => {
       if (!compact) return;
       await page.getByRole('button', { name: 'Open navigation' }).click();
-      await expect(page.getByRole('dialog', { name: 'Course navigation' })).toBeVisible();
+      await expect(page.getByRole('dialog', { name })).toBeVisible();
     };
 
     await page.goto('/');
@@ -24,7 +24,7 @@ for (const { width, theme } of viewports) {
     await expect(heading).toHaveText('Learn engineering by working the problem');
     await expect(main.getByRole('heading', { name: 'Sensors, aerospace and physical systems' })).toBeVisible();
     await expect(page.getByText(/learning path/i)).toHaveCount(0);
-    await openNavigation();
+    await openNavigation('Domain navigation');
     const domainNav = sidebar.getByRole('navigation', { name: 'Domains' });
     await expect(domainNav.getByRole('link')).toHaveCount(5);
     await expect(sidebar.getByRole('link', { name: 'Radar', exact: true })).toHaveCount(0);
@@ -36,7 +36,7 @@ for (const { width, theme } of viewports) {
     await expect(page).toHaveTitle('Sensors, aerospace and physical systems | Fieldbook');
     await expect(main.locator('.course-card')).toHaveCount(2);
     await fits();
-    await openNavigation();
+    await openNavigation('Domain navigation');
     await expect(domainNav.getByRole('link', { name: /^Sensors & aerospace/ })).toHaveAttribute('aria-current', 'page');
     await sidebar.getByRole('link', { name: 'Radar', exact: true }).click();
 
@@ -44,6 +44,7 @@ for (const { width, theme } of viewports) {
     await expect(heading).toHaveText('Radar');
     await expect(main.getByRole('link', { name: 'Start course' })).toBeVisible();
     await expect(main.getByRole('heading', { name: 'Curriculum' })).toBeVisible();
+    await expect(main.locator('#curriculum a[aria-current="step"]')).toHaveAttribute('href', '#course/radar/what-is-radar');
     await fits();
     await main.getByRole('link', { name: 'Start course' }).click();
     await expect(page).toHaveURL(/#course\/radar\/what-is-radar$/);

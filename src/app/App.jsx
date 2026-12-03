@@ -239,7 +239,8 @@ export default function App({ catalog }) {
         <div className="sidebar-backdrop" aria-hidden="true" onClick={dismissMenu} />
         <div className="sidebar-drawer" ref={drawer}
           role={drawerOpen ? 'dialog' : undefined} aria-modal={drawerOpen || undefined}
-          aria-label={drawerOpen ? 'Course navigation' : undefined} inert={compact && !drawerOpen}>
+          aria-label={drawerOpen ? (course ? 'Course navigation' : 'Domain navigation') : undefined}
+          inert={compact && !drawerOpen}>
           <button type="button" className="drawer-close button" aria-label="Close navigation"
             ref={closeButton} onClick={dismissMenu}><X size={19} aria-hidden="true" /></button>
           {course
