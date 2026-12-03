@@ -6,7 +6,7 @@ This is the development tracker for the published catalog and proposed courses. 
 
 - **P0** covers the four published courses and the shared course standard.
 - **P1** covers the five authorized workstreams after the Phase 1 checkpoint.
-- **P2** covers the five Batch 2 workstreams. **P3** covers the rest of the backlog.
+- **P2** covers the five Batch 2 workstreams. **P3** covers Batch 3 and the remaining backlog. Active workstreams are identified by status.
 - Prerequisites describe suggested entry knowledge. Dependencies name courses whose content sets a scope boundary or supplies a reusable reference. All recommendations are nonblocking.
 - Course reviews track technical and instructional findings independently. Record AI review and human subject-matter expert approval as distinct statuses.
 
@@ -16,9 +16,9 @@ This is the development tracker for the published catalog and proposed courses. 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | applied-engineering-mathematics | [Applied Engineering Mathematics](applied-engineering-mathematics-course-plan.md) | P1 | Integrated in the catalog (previous batch) | Secondary algebra | Units, functions, vectors, matrices, calculus and differential equations for engineering models | Phase 1 | Codex math worker | AI review complete, human SME pending |
 | probability-statistics-data-analysis | [Probability, Statistics & Data Analysis](probability-statistics-data-analysis-course-plan.md) | P1 | Integrated in the catalog (previous batch) | Secondary algebra | Random variables, inference, regression, design of experiments and uncertainty | Math for calculus refreshers, Phase 1 | Codex statistics worker | AI review complete, human SME pending |
-| numerical-methods | Numerical Methods | P3 | Backlog | Calculus, matrices, programming | Error, conditioning, approximation, integration and solver convergence | Math, scientific-computing | Unassigned | Pending |
+| numerical-methods | Numerical Methods | P3 | Batch 3 in development | Calculus, matrices, programming | Error, conditioning, approximation, integration and solver convergence | Math, scientific-computing | Codex course worker | Pending |
 | optimization-operations-research | Optimization & Operations Research | P3 | Backlog | Linear algebra, calculus, probability | Constrained optimization, integer programming, queues and decisions | Math, probability | Unassigned | Pending |
-| coordinate-systems-transformations | Coordinate Systems & Transformations | P3 | Backlog | Vectors and trigonometry | Frames, rotations, homogeneous transformations and geodesy | Math, GIS | Unassigned | Pending |
+| coordinate-systems-transformations | Coordinate Systems & Transformations | P3 | Batch 3 in development | Vectors and trigonometry | Frames, rotations, homogeneous transformations and geodesy | Math, GIS | Codex course worker | Pending |
 | physics-for-engineers | Physics for Engineers | P3 | Backlog | Algebra and introductory calculus | Mechanics, energy, thermal systems, waves and fields | Math | Unassigned | Pending |
 
 ## Sensors, aerospace and physical systems
@@ -43,7 +43,7 @@ This is the development tracker for the published catalog and proposed courses. 
 | ai-ml | AI and Machine Learning | P0 | Published, Phase 1 migrated | Programming and introductory calculus, matrices and probability | Model development, evaluation, deep learning, generative models and deployment | Math, probability | Codex integration lead | AI review complete, human SME pending |
 | modeling-simulation | [Modeling & Simulation](modeling-simulation-course-plan.md) | P1 | Integrated in the catalog (previous batch) | Algebra and basic programming | Conceptual models, time advancement, continuous and event models, experiments and credibility | Math, probability, Phase 1 | Codex simulation worker | AI review complete, human SME pending |
 | distributed-simulation | Distributed Simulation | P3 | Backlog | Simulation and networking | Event ordering, time management, federation and interoperability | Modeling & Simulation, distributed systems | Unassigned | Pending |
-| digital-engineering-mbse | Digital Engineering & Model-Based Systems Engineering | P3 | Backlog | Systems lifecycle and requirements | Model relationships, views, traceability and digital threads | Systems engineering, requirements engineering | Unassigned | Pending |
+| digital-engineering-mbse | Digital Engineering & Model-Based Systems Engineering | P3 | Batch 3 in development | Systems lifecycle and requirements | Model relationships, views, traceability and digital threads | Systems engineering, requirements engineering | Codex course worker | Pending |
 | verification-validation-accreditation | [Verification, Validation & Accreditation](verification-validation-accreditation-course-plan.md) | P2 | Registered on the integration branch | Simulation and basic inference | Evidence planning, uncertainty, intended use and accreditation decisions | Modeling & Simulation, probability, systems engineering | Codex VV&A worker | AI review complete, human SME pending |
 | scientific-computing | Scientific Computing | P3 | Backlog | Programming and numerical methods | Reproducible performance, scientific data and computation workflows | Numerical methods, concurrency | Unassigned | Pending |
 | data-engineering | Data Engineering | P3 | Backlog | Programming and SQL | Data contracts, pipelines, quality and batch/stream processing | Database engineering, distributed systems | Unassigned | Pending |
@@ -74,9 +74,9 @@ This is the development tracker for the published catalog and proposed courses. 
 | security-plus | Security+ | P0 | Published, Phase 1 migrated | Basic IT and networking, with primer | Objective-traced defensive security and practice exam | Networking, Linux and OS | Codex integration lead | AI review complete, human SME pending |
 | containerization | Containerization | P0 | Published, Phase 1 migrated | Shell basics and basic HTTP | Image lifecycle, local applications, orchestration and production trade-offs | Linux and OS, networking, Security+ for defensive controls | Codex integration lead | AI review complete, human SME pending |
 | linux-operating-systems | Linux & Operating Systems | P3 | Backlog | Basic programming | Processes, memory, storage, permissions and shell practice | Containerization as an application | Unassigned | Pending |
-| computer-networking | Computer Networking | P3 | Backlog | General computing literacy | Layers, addressing, routing and protocol diagnosis | Linux and OS for hands-on work | Unassigned | Pending |
+| computer-networking | Computer Networking | P3 | Batch 3 in development | General computing literacy | Layers, addressing, routing and protocol diagnosis | Linux and OS for hands-on work | Codex course worker | Pending |
 | kubernetes-orchestration | Kubernetes & Orchestration | P3 | Backlog | Containers and networking | Cluster configuration, operations, workload reliability and diagnostics | Containerization, networking | Unassigned | Pending |
-| devsecops-ci-cd | DevSecOps & CI/CD | P3 | Backlog | Source control and basic delivery | Repeatable builds, testing, provenance and delivery controls | Containerization, testing, Security+ | Unassigned | Pending |
+| devsecops-ci-cd | DevSecOps & CI/CD | P3 | Batch 3 in development | Source control and basic delivery | Repeatable builds, testing, provenance and delivery controls | Containerization, testing, Security+ | Codex course worker | Pending |
 | applied-cryptography | Applied Cryptography | P3 | Backlog | Algebra and programming | Cryptographic concepts, key management and safe library usage | Security+, probability | Unassigned | Pending |
 | secure-software-engineering | Secure Software Engineering | P3 | Backlog | Software development | Defensive design, threat modeling, review and secure lifecycle | Security+, testing | Unassigned | Pending |
 | infrastructure-cloud-architecture | Infrastructure & Cloud Architecture | P3 | Backlog | Networking, OS and software design | Resource models, deployment patterns and operational trade-offs | Architecture, networking, Containerization | Unassigned | Pending |
@@ -149,3 +149,17 @@ Claude Sonnet reviewed curriculum design and independently reviewed instruction.
 Final validation passed on 3 December 2026. The Node suite passed 124 tests and Chromium and WebKit each passed 90 browser tests. The browser checks cover every new lesson and its media at 320 and 1280 px in light and dark themes, plus catalog navigation, optional preparation, search, practice, scoring, progress and lab interactions. The production build passed.
 
 The entry script is about 780 kB compressed. Course media are loaded on demand. The initial bundle still includes eager lesson content, which is a candidate for investigation before the next expansion.
+
+## Batch 3 prerequisite and terminology agreements
+
+All preparation links are optional. The existing courses supply the methods below, and the new courses introduce the terms they need at first use. The shared application is a synthetic municipal environmental monitoring station that measures water level and weather, performs local calculations, and forwards observations to an ingest service. Use SI units, timestamped observations, versioned inputs and stated assumptions. The station is a teaching scenario with no real operational dependencies.
+
+| Workstream | Reuse via preparation or application links | Course owns |
+| --- | --- | --- |
+| Coordinate Systems & Transformations | Applied Engineering Mathematics vectors and matrices, Radar viewing geometry, EO/IR calibrated imagery, Sensor Fusion frame and covariance examples, M&S physical models | Representations, rigid frame transforms, Earth frames and transformed uncertainty. Use right-handed column vectors, declare rotation order and map direction, and name datum, epoch, angle units and height reference. |
+| Numerical Methods | Mathematics derivatives, matrices and least squares, Statistics regression and sampling, DSP sampling, M&S step-size experiments, VV&A numerical verification | Solver selection and behaviour, computational cost, conditioning and convergence. Distinguish residual from solution error and numerical verification from empirical validation. |
+| Computer Networking | Security+ network primer and defensive controls, Containerization traffic and discovery, Software Architecture deployment boundaries | Packet delivery, addressing, transports, services and diagnostics. Distinguish link rate, throughput and application goodput. Use documentation addresses, loopback and synthetic traces. |
+| DevSecOps & CI/CD | Security+ and Containerization secrets, images and rollouts, Networking service communication, Software Architecture dependencies and boundaries | Reproducible delivery, provenance and promotion. Distinguish caches from release artifacts, delivery from deployment, and signing from verification of trusted origin and policy. |
+| Digital Engineering & MBSE | Systems Engineering views and interfaces, M&S intended use, Software Architecture decisions and VV&A evidence traceability | Interconnected system models, configuration, exchange and digital threads. Distinguish MBSE, digital engineering, simulation and digital twins. Label SysML version and the scope of each authority claim. |
+
+Course worktrees own their manifest, lesson data, visuals, labs, focused tests and curriculum plan. The integration branch owns registration, course links and integrated browser coverage.
