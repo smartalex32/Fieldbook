@@ -48,3 +48,12 @@ Radar draws from both *Radar Engineering, Second Illustrated Edition* coursebook
 Open `#course/ai-ml` to study statistical learning, neural networks, generative models, reinforcement learning, and production ML. The course starts with mathematical foundations and assumes introductory calculus, linear algebra, probability, and programming. Its Sources page contains the outline, coverage map, notation, bibliography, and media inventory.
 
 The labs use small reproducible models and state their assumptions in the app. The [curriculum review](docs/ai-ml-course-review.md) records additions and topics for future study.
+
+## Security+
+
+Security+ follows CompTIA's final V8 (SY0-801) objectives. It starts with an exam orientation and network primer, then covers all 27 numbered objectives through explanations, diagrams, revealable answers, and defensive case exercises. A fifty-question timed or untimed form provides a score by domain and links missed questions to the lessons.
+
+The [Security+ coverage and study guide](docs/security-plus-coverage.md) links the official outline and explains the practice format. Open `#course/security-plus` in Fieldbook to start.
+
+- [Domains 1–2](docs/security-plus-coverage-domains-1-2.md), [Domains 3–4](docs/security-plus-coverage-domains-3-4.md), and [Domain 5](docs/security-plus-coverage-domain-5.md) map the detailed blueprint topics to the concepts that teach them.
+- The [version crossover and glossary audit](docs/security-plus-crossover-and-glossary-audit.md) maps terminology and identifies changes for learners who have used SY0-701 material.

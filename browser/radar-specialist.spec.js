@@ -11,7 +11,7 @@ test('specialist lessons show readable concepts, dedicated diagrams, labs, and p
   await page.setViewportSize({ width: 360, height: 800 });
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
-  await page.goto('/#course/radar');
+  await page.goto('/#course/radar/' + lessons[0].id);
   const figures = new Set();
 
   for (const lesson of lessons) {
