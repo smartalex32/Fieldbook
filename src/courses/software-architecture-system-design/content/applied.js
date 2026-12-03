@@ -5,7 +5,7 @@ export const applied = [
     id: 'api-communication',
     title: 'Choose how software components communicate',
     summary: 'Compare local calls, network requests and acknowledged background work with an explicit retry policy.',
-    outcome: 'Select a communication pattern and specify its acceptance, deadline and compatibility rules.',
+    outcome: 'Select a communication pattern and specify its acceptance, retry and compatibility rules.',
     minutes: 14,
     prerequisites: ['software-contracts', 'deployment-boundaries'],
     intuition: 'The kiosk needs an immediate answer to “is the room reserved?”. Staff could wait for a monthly export. Designing both as requests that keep a connection open makes slow reports use capacity needed for booking.',
@@ -25,10 +25,10 @@ export const applied = [
     ],
     examples: [{
       title: 'Allocate a booking deadline and decouple an export',
-      text: 'For a 0.40 s budget, reserve 0.10 s for client and network overhead. If access checks take 0.08 s, 0.22 s remains for the booking write and response work. A timeout after sending asks the kiosk to look up the existing request key. A monthly export can return an accepted job identifier and use a separate status call after 5 s. Give the job a defined expiry and a visible failed state.',
+      text: 'For a 0.40 s budget, reserve 0.10 s for client and network overhead. If access checks take 0.08 s, 0.22 s remains for the booking write and response work. After a transient timeout, retry the same payload and idempotency key at most once if at least 0.10 s of the overall deadline remains. With less time, surface the unknown outcome and let the caller check the original key. A monthly export can return an accepted job identifier and use a separate status call after 5 s. Give the job a defined expiry and a visible failed state.',
     }],
     questions: [
-      { prompt: 'A new client expects a branchZone field which older servers omit. What should ship first?', answer: 'Define compatibility before rollout. One option is to deploy providers that send branchZone, verify old clients tolerate it, then migrate clients once old providers have drained. During mixed operation a new client needs a safe absence behaviour or must route only to compatible providers.' },
+      { prompt: 'A new client expects a branchZone field which older servers omit. What should ship first?', answer: 'First verify that old clients tolerate the extra field. Deploy the servers that send branchZone and check that all servers the new client can reach send it. Then deploy the new client. For a rollout with mixed servers, give the new client a safe behaviour when the field is absent.' },
       { prompt: 'The export endpoint responds with HTTP 202 in 0.04 s. Can the dashboard report that 99% of exports completed within 0.04 s?', answer: 'No. The observation measures acceptance latency. Completion needs its own terminal status, timestamp and denominator that includes accepted jobs which fail or never finish.' },
     ],
     sources: [sources.http, sources.parallel],
@@ -55,7 +55,7 @@ export const applied = [
       },
       {
         title: 'Handle duplicates and ordering at the destination',
-        text: 'A consumer can make its result repeat-safe by storing a processed event identity with its projection change in one transaction. If each fact carries a complete snapshot and an increasing version per booking, the projection can ignore a lower version. A delta depends on prior updates. A missing version in that stream requires buffering, replay or rebuilding. Sending an external reminder involves a separate effect. Require a repeat-safe provider contract or expose an uncertain send for reconciliation when the provider’s outcome is ambiguous.',
+        text: 'A consumer can make its result repeat-safe by storing a processed event identity with its projection change in one transaction. If each fact carries a complete snapshot and an increasing version per booking, the projection can ignore a lower version. A delta records a change rather than the full state. Some deltas depend on application order. Even when their order can change, missing deltas still need to be applied, replayed or recovered from a snapshot. Sending an external reminder involves a separate effect. Require a repeat-safe provider contract or expose an uncertain send for reconciliation when the provider’s outcome is ambiguous.',
       },
     ],
     examples: [{
@@ -64,7 +64,7 @@ export const applied = [
     }],
     questions: [
       { prompt: 'A relay crashes after the broker accepts E1. What should happen when it restarts?', answer: 'The committed outbox row is still available if the relay did not mark it sent. The relay retries E1. A consumer that already applied E1 recognises the same event ID and leaves its projection unchanged.' },
-      { prompt: 'An event stream adds one booking to a count at version 1 and adds one more at version 2. Can you apply version 2 first and discard version 1?', answer: 'No. The delta at version 2 assumes the version-1 change was applied. Buffer until the missing version arrives or rebuild from an authoritative snapshot. Otherwise the count ends up one short.' },
+      { prompt: 'An event stream adds one booking to a count at version 1 and adds one more at version 2. Can you apply version 2 first and discard version 1?', answer: 'Apply both increments. Their order does not affect the result because addition commutes. Discarding version 1 leaves a count of 1 instead of 2. Skipping a lower version works in the lab because each event carries a complete snapshot.' },
     ],
     sources: [sources.outbox, sources.transactions],
   },
@@ -88,12 +88,12 @@ export const applied = [
       },
       {
         title: 'Keep the views aligned to evidence',
-        text: 'Use a stable name or identifier for Bookings across views. A module drawn inside the Booking App must be present in that application release. A deployment view showing Report Worker on a separate process can still share the physical host and its failures. State diagram scope, date or revision and unresolved edges. Confirm actual paths with traces, configuration and ownership, then link to the requirement or decision whose consequences the view explains.',
+        text: 'Use a stable name or identifier for Bookings across views. A module drawn inside the Booking App must be present in that application release. A deployment view showing Reminder Worker in a separate process can still share the physical host and its failures. State diagram scope, date or revision and unresolved edges. Confirm actual paths with runtime logs, configuration and ownership records, then link to the requirement or decision whose consequences the view explains.',
       },
     ],
     examples: [{
       title: 'Answer three Brookfield review questions',
-      text: 'For “who talks to the library system?” show Reader, Librarian and the identity provider on the context view. For “what runs separately?” show Booking App and Report Worker on the deployment view and add their database connections. For “does a failure prevent confirmation?” show the order of reserve request, durable booking and outbox commit, response, and later reminder delivery on the dynamic view. Mark the independent delivery step as deferred.',
+      text: 'For “who talks to the library system?” show Reader, Librarian and the identity provider on the context view. For “what runs separately?” show Booking App and Reminder Worker on the deployment view and add their database connections. For “does a failure prevent confirmation?” show the order of reserve request, durable booking and outbox commit, response, and later reminder delivery on the dynamic view. Mark the independent delivery step as deferred.',
     }],
     questions: [
       { prompt: 'The module view shows an arrow from Bookings to a store port. Can you use it to count network calls for confirmation?', answer: 'No. It shows a source dependency on an interface. Use the dynamic view for actual calls on a stated scenario and the deployment view to identify which of those cross processes.' },
@@ -123,7 +123,7 @@ export const applied = [
       },
       {
         title: 'Choose the intervention with a measurement',
-        text: 'Horizontal scaling adds instances. Vertical scaling increases capacity per instance. Measure throughput, elapsed time and resource saturation, or how close a constrained resource is to its limit. After increasing replica count, rerun the same workload and check database latency, pool contention and tail latency, the slow end of the response-time distribution. Adding replicas can increase connection pressure. Load shedding deliberately refuses excess work. A bounded queue and early overload response can preserve the timely success of admitted work.',
+        text: 'Horizontal scaling adds instances. Vertical scaling increases capacity per instance. Measure throughput, elapsed time and resource saturation, or how close a constrained resource is to its limit. A connection pool keeps reusable database connections. Pool size limits how many connections a process may hold. After increasing replica count, rerun the same workload and check database latency, waits for a pool connection and tail latency, the slow end of the response-time distribution. Adding replicas can increase connection pressure. Load shedding deliberately refuses excess work. A bounded queue and early overload response can preserve the timely success of admitted work.',
       },
     ],
     examples: [{
@@ -145,7 +145,7 @@ export const applied = [
     prerequisites: ['api-communication', 'capacity-and-bottlenecks'],
     lab: 'runtime-dependency',
     labOptions: { initialMode: 'separate' },
-    labPrompt: 'With separate processes and blocking handoff, fail the reminder process. Then switch to deferred handoff and compare the outcomes for the reader and delivery worker.',
+    labPrompt: 'With separate processes and blocking handoff, fail the reminder process. Then switch to deferred handoff and compare the Booking outcome and Reminder outcome.',
     labModelNote: 'Active edges show dependency at acknowledgement time. Recovery speed and queue limits are outside this model.',
     intuition: 'A separate reminder service is down for 30 s. Kiosks retry every slow booking, which makes the main application busier. Even healthy rooms become difficult to reserve.',
     concepts: [
@@ -164,7 +164,7 @@ export const applied = [
     ],
     examples: [{
       title: 'Use failure isolation and a bounded queue',
-      text: 'A delivery outage lasts 30 s at 20 bookings/s. With one intent per booking and no delivery, 600 intents collect. After recovery, a delivery rate of 50 intents/s against continuing arrivals of 20 intents/s drains 600 intents at 30 intents/s, taking 20 s under constant-rate assumptions. Set a queue limit and a policy for reaching it. Measure whether the longest wait and delivery recovery meet the promised reminder service.',
+      text: 'A delivery outage lasts 30 s at 20 bookings/s. With one intent per booking and no delivery, 600 intents collect. After recovery, a delivery rate of 50 intents/s against continuing arrivals of 20 intents/s drains 600 intents at 30 intents/s, taking 20 s under constant-rate assumptions. With first-in, first-out service, the oldest pending intent is 30 s old when delivery restarts. Its age decreases as the worker serves old arrivals faster than new ones arrive. A 1,000-intent queue would fill after 50 s without delivery at the same arrival rate. Decide how to preserve durable pending work when that limit is reached, then test age and recovery.',
     }],
     questions: [
       { prompt: 'A failover restores reads and writes in 70 s from a state measured 4 s before the failure. The recovery targets are 60 s and 5 s respectively. Which outcomes meet their targets?', answer: 'The 70 s restoration exceeds the 60 s recovery time objective. The 4 s data rollback is within the 5 s recovery point objective. Verify the scope of lost acknowledgements as well, especially for reservations users already saw confirmed.' },

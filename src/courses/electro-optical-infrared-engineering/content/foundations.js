@@ -1,4 +1,4 @@
-import { arizona, diffraction, landsat, mit, photometry, si, thermal } from './sources.js';
+import { arizona, diffraction, landsat, mit, photometry, radiometry, si, thermal } from './sources.js';
 
 export const lightAndBands = {
   id: 'light-and-bands',
@@ -11,7 +11,7 @@ export const lightAndBands = {
   concepts: [
     {
       title: 'One spectrum and two wavelength conventions',
-      text: 'Visible light and infrared (IR) are adjacent parts of the electromagnetic spectrum. Frequency is cycles per second. Wavelength is the distance between equal points on successive cycles. At a stationary boundary the frequency stays fixed while the phase speed and wavelength change. Phase is position within a cycle. In a transparent medium the refractive index measures how much the phase speed is reduced. \\[\\nu=c/\\lambda_0,\\qquad \\lambda_m=\\lambda_0/n\\] Here \\(\\nu\\) is frequency (Hz), \\(c=299\\,792\\,458\\ \\mathrm{m/s}\\) is the vacuum speed of light, \\(\\lambda_0\\) is vacuum wavelength (m), \\(\\lambda_m\\) is wavelength in the medium (m), and \\(n\\) is the unitless refractive index at that frequency. Band labels in this course use vacuum wavelengths.',
+      text: 'Visible light and infrared (IR) are adjacent parts of the electromagnetic spectrum. Frequency is cycles per second. Wavelength is the distance between equal points on successive cycles. At a stationary boundary the frequency stays fixed while the phase speed and wavelength change. Phase is position within a cycle. In a transparent medium the refractive index measures how much the phase speed is reduced. \\[\\nu=c/\\lambda_0,\\qquad \\lambda_m=\\lambda_0/n\\] Here \\(\\nu\\) is frequency (Hz), \\(c=299\\,792\\,458\\ \\mathrm{m/s}\\) is the vacuum speed of light, \\(\\lambda_0\\) is vacuum wavelength (m), \\(\\lambda_m\\) is wavelength in the medium (m), and \\(n\\) is the unitless refractive index at that frequency. Band labels in this course use vacuum wavelengths. The RF course writes wavelength in the medium as λ and frequency as f.',
     },
     {
       title: 'Energy arrives in photons',
@@ -59,14 +59,14 @@ export const radiometricQuantities = {
   ],
   examples: [{
     title: 'A uniform reference patch fills a cone',
-    text: 'A near-normal cone of \\(0.020\\ \\mathrm{sr}\\) sees band radiance \\(4.0\\ \\mathrm{W/(m^2\\,sr)}\\). The irradiance is \\(4.0\\times0.020=0.080\\ \\mathrm{W/m^2}\\). A receiving area of \\(5.0\\ \\mathrm{mm^2}=5.0\\times10^{-6}\\ \\mathrm{m^2}\\) collects \\(4.0\\times10^{-7}\\ \\mathrm{W}\\) in the band. The steradian cancels only after the angular sum.',
+    text: 'A near-normal cone of \\(0.020\\ \\mathrm{sr}\\) sees band radiance \\(4.0\\ \\mathrm{W/(m^2\\,sr)}\\). The irradiance is \\(4.0\\times0.020=0.080\\ \\mathrm{W/m^2}\\). A receiving area of \\(5.0\\ \\mathrm{mm^2}=5.0\\times10^{-6}\\ \\mathrm{m^2}\\) collects \\(4.0\\times10^{-7}\\ \\mathrm{W}\\) in the band. The steradian cancels when multiplying radiance by solid angle. RF courses refer to power flow per area as power flux density and reserve E for the electric field.',
   }],
   questions: [
     { prompt: 'In the worked example the cone stays narrow and makes a 60° angle to the receiving surface normal. What irradiance results?', answer: 'The projected area factor is \\(\\cos(\\pi/3)=0.5\\). The irradiance drops to \\(0.080\\times0.5=0.040\\ \\mathrm{W/m^2}\\).' },
     { prompt: 'A nearly monochromatic 555 nm beam of 2.0 mW is spread uniformly over 0.10 m². Estimate illuminance.', answer: 'Near the photopic peak, \\(0.0020\\ \\mathrm{W}\\times683\\ \\mathrm{lm/W}=1.37\\ \\mathrm{lm}\\). Divide by \\(0.10\\ \\mathrm{m^2}\\) for about 14 lx. An equal-power infrared beam would give negligible photopic illuminance.' },
   ],
   takeaways: 'Radiance follows a direction. Irradiance adds incident power across directions at a surface. The units make the required angular integral visible.',
-  sources: [arizona('1–11', 'Solid angle, projections, radiometric quantities and transfer'), photometry, si],
+  sources: [arizona('1–11', 'Solid angle, projections, radiometric quantities and transfer'), radiometry, photometry, si],
 };
 
 export const thermalSpectra = {
@@ -192,8 +192,8 @@ export const opticalDiffraction = {
   intuition: 'Even with correct focus, a distant point seen through a circular opening produces a bright central disc with weaker rings. The pupil limits how tightly waves can concentrate.',
   illustration: false,
   lab: 'imaging',
-  labPrompt: 'Keep the grating at 45 cycles/mm. Change wavelength from 550 nm to 900 nm, then reduce pupil diameter. Compare the optical contrast and Airy radius.',
-  labModelNote: 'The lab uses an incoherent circular pupil and shows the contrast of a sinusoidal grating. The Airy radius readout describes the ideal response to a point.',
+  labPrompt: 'Set the stripe pattern to 100 cycles/mm. Change wavelength from 550 nm to 900 nm, then reduce the pupil to 6 mm. Compare the Airy radius at each step. The optical contrast readout previews a later lesson on contrast and sampling.',
+  labModelNote: 'The model assumes incoherent imaging through a circular pupil. A grating is a stripe pattern, and the optical contrast readout is the fraction of stripe modulation the lens passes. The Airy radius describes the ideal response to a point.',
   concepts: [
     {
       title: 'Wave amplitudes add',

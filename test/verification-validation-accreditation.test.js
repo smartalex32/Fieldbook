@@ -47,7 +47,7 @@ test('the course indexes independently and its lesson and assessment routes reso
   const capstone = catalog.resolveRoute(base + '/assessment/' + course.capstone.id).assessment;
   assert.equal(capstone.questions.length, 4);
   assert.equal(capstone.criteria.length, 5);
-  assert.equal(course.overview.minutes, course.lessons.reduce((sum, lesson) => sum + lesson.minutes, 0) + 30);
+  assert.equal(course.overview.minutes, course.lessons.reduce((sum, lesson) => sum + lesson.minutes, 0) + 75);
 });
 
 test('both independent curricula are mapped and the plan matches the published sequence and labs', async () => {

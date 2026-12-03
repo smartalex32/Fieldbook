@@ -139,6 +139,14 @@ export const evidenceAssessment = {
   title: 'Interpret an estimator evidence record',
   questions: [
     {
+      id: 'normalise-innovation',
+      prompt: 'A scalar position observation is 3 m above its prediction and its innovation variance is 4 m². What is the normalised innovation squared?',
+      choices: ['0.75', '1.50', '2.25'],
+      correct: 2,
+      explanation: 'Divide the squared innovation, 9 m², by the innovation variance, 4 m².',
+      lessonId: 'estimator-consistency',
+    },
+    {
       id: 'reference',
       prompt: 'At the end of an outage, the same-frame simulated position error is (2, 0) m. Posterior position covariance is diagonal with two 1 m² entries. What is the position NEES?',
       choices: ['2', '4', '8'],
@@ -164,9 +172,9 @@ export const capstone = {
   task: `Use **Follow a survey cart** and **Compare nonlinear updates** to prepare a short technical evidence record.
 
 1. Specify the map axes, simulation epoch, state order and units, observation functions, measured channels, and covariance units. Record the position and velocity update schedules, the outage interval and the independence assumptions. State how a late position report would be handled in a deployed version.
-2. At fixed position and acceleration spreads, compare position-only and velocity-aided results for repeatable noise seeds 11, 12 and 13, with the outage off and then on. Record both position errors and position normalised estimation error squared at 15 s. At 24 s, record trajectory root mean squared errors and ellipse inclusion counts. Identify which values are descriptive over a single trajectory.
-3. Change the assumed process acceleration spread on a separate tuning seed. Keep the original and changed settings and rerun the comparison seeds for a sensitivity comparison. Discuss evidence at the turn and during the gap. Explain how the deterministic turn affects any nominal Gaussian coverage comparison.
-4. For the squared-offset sensor, record the two Gaussian estimated positions and the particle mass on either side of zero, using a zero-centred prior and a 4 m² reading. Explain whether the estimator should report one signed position or preserve both hypotheses. Tie your claim to the specified conditions and state one limitation.`,
+2. At baseline position spread 2 m and acceleration spread 0.20 m/s², compare position-only and velocity-aided results for repeatable noise seeds 11, 12 and 13, with the outage off and then on. Record both position errors and position normalised estimation error squared at 15 s. At 24 s, record trajectory root mean squared errors and ellipse inclusion counts. Record seed, outage setting, spread, estimator, epoch, error, position NEES, whole-path RMSE and inclusion count. With seed 11 and the outage on, the 15 s position-only and velocity-aided errors are approximately 13.31 m and 2.72 m, with position NEES of 12.02 and 3.61. The three seeds are a sensitivity check.
+3. On tuning seed 14, compare 0.20 and 0.60 m/s² assumed process acceleration spread. Use 0.60 m/s² as the sensitivity alternative. The outage-off runs isolate the turn from the position gap. Keep the original and changed settings and rerun the comparison seeds for a sensitivity comparison. Discuss evidence at the turn and during the gap. Explain why position NEES and ellipse inclusion remain descriptive in this fixture. Each seed uses the same true initial state, omits random acceleration from the truth and includes a deterministic turn. A nominal chi-square check would need independent runs with initial errors and process disturbances drawn from the filter’s model.
+4. For the squared-offset sensor, record the two Gaussian estimated positions and the particle mass on either side of zero, using a zero-centred prior with 2 m spread, a 4 m² reading with 1 m² spread and 600 particles. Set the particle seed to 29. A reference run gives both Gaussian means as 0 m and particle masses of about 44.6% negative and 55.4% positive. The exact posterior assigns equal mass to both sides by symmetry. Explain whether the estimator should report one signed position or preserve both hypotheses. Tie your claim to the specified conditions and state one limitation.`,
   criteria: [
     'A peer can reproduce the tables from the recorded seeds, spreads, stages, schedules, epochs and comparison settings.',
     'State and observation variances and cross-covariances have paired units. Timing and reference alignment are explicit.',
@@ -176,7 +184,7 @@ export const capstone = {
   questions: [
     {
       id: 'reused',
-      prompt: 'Your position-aided estimate already includes the same camera fix as the position-only estimate. Can a downstream consumer combine those estimates assuming independence?',
+      prompt: 'Your velocity-aided estimate already includes the same camera fix as the position-only estimate. Can a downstream consumer combine those estimates assuming independence?',
       choices: ['Yes, because each estimate has a reported covariance.', 'Yes, because only one of the estimates uses velocity.', 'Their shared camera evidence makes independent fusion unjustified.'],
       correct: 2,
       explanation: 'Both estimates inherit information from the camera. Account for correlation or use the common measurements once.',

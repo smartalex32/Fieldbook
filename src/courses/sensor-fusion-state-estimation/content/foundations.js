@@ -97,7 +97,7 @@ export const covarianceAndEllipses = {
   prerequisites: ['frames-and-transforms'],
   illustration: false,
   lab: 'covariance-ellipse',
-  labPrompt: 'Set Map rotation to 0°, then 45°. Compare the full and diagonal-only contours and watch the east–north covariance.',
+  labPrompt: 'Set Sensor heading to 0°, 45°, then 90°. Compare the full and diagonal-only contours and watch the east–north covariance.',
   labModelNote: 'The transform is exact. A noisy heading or origin contributes its own uncertainty, which this lab holds fixed at zero.',
   intuition: 'The camera estimates distance along its viewing direction less precisely than it estimates sideways position. As the camera turns, the long direction of this uncertainty turns with it.',
   concepts: [
@@ -115,7 +115,8 @@ $$
 P_M=C_{M\leftarrow S}P_SC_{M\leftarrow S}^{\mathsf T}.
 $$
 
-The map and sensor position covariances $P_M$ and $P_S$ have entries in $\mathrm{m^2}$ and the rotation is dimensionless. More generally a differentiable transform near the estimate uses the Jacobian $J$, a matrix of local partial derivatives, in $JPJ^{\mathsf T}$. Each entry of $J$ has output units per input units. This is first-order propagation. If the pose is uncertain, include its components and correlations in the transform's input covariance.`,
+The map and sensor position covariances $P_M$ and $P_S$ have entries in $\mathrm{m^2}$ and the rotation is dimensionless.`,
+      derivation: String.raw`More generally a differentiable transform near the estimate uses the Jacobian $J$, a matrix of local partial derivatives, in $JPJ^{\mathsf T}$. Each entry of $J$ has output units per input units. This is first-order propagation. If the pose is uncertain, include its components and correlations in the transform's input covariance.`,
     },
     {
       title: 'An ellipse depicts a joint region',
@@ -125,7 +126,8 @@ $$
 (p-\hat p)^{\mathsf T}P^{-1}(p-\hat p)=c.
 $$
 
-Both positions are in metres, the inverse covariance is in $\mathrm{m^{-2}}$, and the contour level $c$ is dimensionless. The squared distance has a chi-square distribution with two degrees of freedom, the distribution of the sum of two squared independent standard normal variables. For a desired mass of 0.95, $c=-2\ln(0.05)\approx5.991$. The semiaxes are $\sqrt{c\lambda_i}$ in metres, where each $\lambda_i$ is a covariance eigenvalue in $\mathrm{m^2}$ giving variance along its eigenvector. A two-dimensional contour at $c=1$ encloses about 39% of this Gaussian, from $1-\exp(-1/2)$. The 95% interpretation depends on the joint Gaussian model.`,
+Both positions are in metres, the inverse covariance is in $\mathrm{m^{-2}}$, and the contour level $c$ is dimensionless. For a Gaussian, the 95% contour is a model-based joint region.`,
+      derivation: String.raw`The squared distance has a chi-square distribution with two degrees of freedom, the distribution of the sum of two squared independent standard normal variables. For a desired mass of 0.95, $c=-2\ln(0.05)\approx5.991$. The semiaxes are $\sqrt{c\lambda_i}$ in metres, where each $\lambda_i$ is a covariance eigenvalue in $\mathrm{m^2}$ giving variance along its eigenvector. A two-dimensional contour at $c=1$ encloses about 39% of this Gaussian, from $1-\exp(-1/2)$. The 95% interpretation depends on the joint Gaussian model.`,
     },
   ],
   examples: [{
@@ -176,6 +178,7 @@ States $x_i$ and $x_j$ are bay labels, $i$ and $j$ index the candidates, and $z$
     text: 'Assume A and B are exhaustive. Priors are 0.9 for A and 0.1 for B. The reader reports B with probabilities 0.1 if at A and 0.8 if at B. The unnormalised products are 0.09 and 0.08. Dividing by 0.17 gives posterior probabilities 0.529 for A and 0.471 for B. Maximum likelihood chooses B and posterior mode chooses A. The reading makes B much more plausible than before.',
   }],
   questions: [
+    { prompt: 'A Gaussian prior has mean 5 m and variance 1 m². An independent unbiased reading of 9 m has variance 3 m². What posterior results?', answer: 'Add precisions of 1 and 1/3 inverse square metres to get posterior variance 0.75 m². The precision-weighted mean is (5 + 9/3)/(1 + 1/3) = 6 m.' },
     { prompt: 'Repeat the example with equal priors. What is the probability of B after the reader reports B?', answer: 'The products are 0.05 and 0.40. Divide 0.40 by their sum 0.45 to get 0.889. This assumes the same likelihoods and two exhaustive bays.' },
     { prompt: 'A cart sits at either −2 m or +2 m with equal posterior probability. What does the squared-error estimate say?', answer: 'The mean is 0 m. It minimises expected squared position error under the two alternatives. Represent both alternatives as well when the operational question is which bay is occupied.' },
   ],
@@ -207,9 +210,8 @@ Here $z$ contains measurements and $H$ maps state $x$ to their expected units. T
     },
     {
       title: 'Correlations change the weight',
-      text: String.raw`With independent readings, diagonal variances yield separate inverse-variance weights. With dependent errors, off-diagonal entries model joint variation. For example, two position readouts sharing a reference origin can both move in the same direction when that origin is miscalibrated. Giving both full independent weight makes their common error appear to average away.
-
-For a stable computation, whiten the residual by solving $Ly=z-Hx$ with $R=LL^{\mathsf T}$, a Cholesky factorisation of positive definite covariance. The vector $y$ is a dimensionless residual in coordinates with unit error covariance. Solve the whitened least-squares problem with a matrix factorisation such as QR. Avoid forming $R^{-1}$ or explicitly inverting the normal matrix in general code.`,
+      text: String.raw`With independent readings, diagonal variances yield separate inverse-variance weights. With dependent errors, off-diagonal entries model joint variation. For example, two position readouts sharing a reference origin can both move in the same direction when that origin is miscalibrated. Giving both full independent weight makes their common error appear to average away.`,
+      details: String.raw`For a stable computation, whiten the residual by solving $Ly=z-Hx$ with $R=LL^{\mathsf T}$, a Cholesky factorisation of positive definite covariance. The vector $y$ is a dimensionless residual in coordinates with unit error covariance. Solve the whitened least-squares problem with a matrix factorisation such as QR. Avoid forming $R^{-1}$ or explicitly inverting the normal matrix in general code.`,
     },
     {
       title: 'Check the directions the sensors constrain',

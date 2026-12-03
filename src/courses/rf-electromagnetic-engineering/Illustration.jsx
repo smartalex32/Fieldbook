@@ -80,14 +80,15 @@ function Boundary() {
 
 function Fresnel() {
   return <StaticFigure title="An obstacle can enter the first Fresnel zone"
-    viewBox="0 0 460 190" caption="The roof remains below the dashed centre ray but enters the zone. The vertical radius is exaggerated. Read clearance and radius at the obstacle’s cross-section.">
+    viewBox="0 0 460 190" caption="The roof remains below the dashed centre ray but enters the zone. The roof is centred on the marked cross-section. Compare the ray-to-roof clearance with the exaggerated zone radius at that section.">
     <ellipse cx="230" cy="84" rx="180" ry="41" fill="none" stroke={primary} strokeWidth="2.5" />
     <path d="M50 84H410" stroke={muted} strokeDasharray="5 4" />
-    <rect x="247" y="105" width="64" height="52" fill="var(--plot)" stroke={secondary} strokeWidth="2.5" />
+    <rect x="198" y="105" width="64" height="52" fill="var(--plot)" stroke={secondary} strokeWidth="2.5" />
     <path d="M230 84V125 M225 84H235 M225 125H235" stroke={primary} strokeWidth="2.5" />
+    <path d="M225 105H235" stroke={secondary} strokeWidth="2.5" />
     <g fill="var(--text)" fontSize="16" textAnchor="middle">
-      <text x="230" y="28">First Fresnel zone</text><text x="216" y="116">r₁</text>
-      <text x="50" y="110">Transmit</text><text x="410" y="110">Receive</text><text x="279" y="177">Roof</text>
+      <text x="230" y="28">First Fresnel zone</text><text x="212" y="124">r₁</text><text x="275" y="102">Clearance</text>
+      <text x="50" y="110">Transmit</text><text x="410" y="110">Receive</text><text x="230" y="177">Roof</text>
     </g>
   </StaticFigure>;
 }

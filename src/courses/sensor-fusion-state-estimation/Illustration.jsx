@@ -46,7 +46,7 @@ const figures = {
       <path d="M48 136L144 88M120 40V136M48 40H120" fill="none" stroke="var(--muted)" strokeDasharray="4 4" />
       <Arrow start={[144, 88]} end={[144, 18]} stroke="var(--green)" />
       <Arrow start={[144, 88]} end={[76, 88]} stroke="var(--green)" />
-      <text x="151" y="27">Forward</text>
+      <text x="171" y="21">Forward</text>
       <text x="75" y="81">Left</text>
       <circle cx="144" cy="88" r="3.5" fill="var(--green)" />
       <text x="154" y="94">Camera (4, 2) m</text>
@@ -102,6 +102,20 @@ const figures = {
       <Box x={12} y={114} width={115} label="Local estimators" detail="estimates and P" />
       <Arrow start={[127, 137]} end={[222, 137]} stroke="var(--green)" />
       <Box x={222} y={114} width={142} label="Fusion centre" detail="align and combine" />
+    </>,
+  },
+  'measurement-association': {
+    title: 'A shared candidate needs a joint assignment',
+    caption: 'The cells give squared distances from each cart prediction to each observation. Gate at 9. Both carts prefer the 2 m observation, and A cannot use the 5 m observation. The two-match assignment uses A at 2 m and B at 5 m, with total cost 8.',
+    drawing: <>
+      <text x="150" y="25" textAnchor="middle">Observation at 2 m</text>
+      <text x="278" y="25" textAnchor="middle">Observation at 5 m</text>
+      <text x="12" y="67">Cart A</text>
+      <text x="12" y="129">Cart B</text>
+      <Box x={91} y={40} width={118} label="4" detail="Assigned" />
+      <Box x={219} y={40} width={118} label="25" detail="Outside gate" />
+      <Box x={91} y={102} width={118} label="1" detail="Competing choice" />
+      <Box x={219} y={102} width={118} label="4" detail="Assigned" />
     </>,
   },
 };

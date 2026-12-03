@@ -38,7 +38,7 @@ function coverageText({ count, inside }) {
   return count ? inside + ' of ' + count : '—';
 }
 
-export default function TrajectoryLab({ initialEpoch = 12, initialOutage = false }) {
+export default function TrajectoryLab({ initialEpoch = 12, initialOutage = false, diagnostics = false }) {
   const [epoch, setEpoch] = useState(initialEpoch);
   const [positionSpread, setPositionSpread] = useState(2);
   const [accelerationSpread, setAccelerationSpread] = useState(0.2);
@@ -91,13 +91,17 @@ export default function TrajectoryLab({ initialEpoch = 12, initialOutage = false
       ['Velocity fix at epoch', current.velocityObservation ? 'Available' : 'None'],
       ['Position-only error', metres(current.positionOnly.error)],
       ['Velocity-aided error', metres(current.velocityAided.error)],
-      ['Position-only position NEES', fixed(current.positionOnly.nees, 2)],
-      ['Velocity-aided position NEES', fixed(current.velocityAided.nees, 2)],
-      ['Position-only innovation NIS', current.positionNis === null ? '—' : fixed(current.positionNis, 2)],
-      ['Position-only path RMSE', positionStats.rmse === null ? '—' : metres(positionStats.rmse)],
-      ['Velocity-aided path RMSE', aidedStats.rmse === null ? '—' : metres(aidedStats.rmse)],
-      ['Position-only within ellipse', coverageText(positionStats)],
-      ['Velocity-aided within ellipse', coverageText(aidedStats)],
+      ['East velocity correction from the position fix', current.eastVelocityCorrection === null ? 'No position update'
+        : fixed(current.eastVelocityCorrection, 2) + ' m/s'],
+      ...(diagnostics ? [
+        ['Position-only position NEES', fixed(current.positionOnly.nees, 2)],
+        ['Velocity-aided position NEES', fixed(current.velocityAided.nees, 2)],
+        ['Position-only innovation NIS', current.positionNis === null ? '—' : fixed(current.positionNis, 2)],
+        ['Position-only path RMSE', positionStats.rmse === null ? '—' : metres(positionStats.rmse)],
+        ['Velocity-aided path RMSE', aidedStats.rmse === null ? '—' : metres(aidedStats.rmse)],
+        ['Position-only within ellipse', coverageText(positionStats)],
+        ['Velocity-aided within ellipse', coverageText(aidedStats)],
+      ] : []),
     ]} />
     <p>Time is measured from simulation start in a fixed east–north map. Each axis has a position (m) and velocity (m/s) state. At 0 s both filters start with zero means, independent axes, a position standard deviation of 3 m and a velocity standard deviation of 2 m/s. Position and velocity observations measure the corresponding map components directly. Position fixes arrive each second from 1 s onward outside the selected outage. The aided filter also receives map velocity every 2 s with {velocitySpread} m/s spread per axis. Noise draws are independent and Gaussian. The cart turns from 10 s through 15 s. The prediction covariance assumes an independent acceleration draw for each one-second interval and axis. The lines show constant-velocity estimates and the loops show nominal 95% position regions at the selected epoch. Path metrics summarise epochs 1 s through the selected epoch on this trajectory.</p>
   </div>;

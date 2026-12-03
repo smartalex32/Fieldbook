@@ -140,6 +140,14 @@ export const decisionCheck = {
   description: 'Connect scope, findings, authority and change response.',
   questions: [
     {
+      id: 'governance-applicability',
+      lessonId: 'accreditation-decision',
+      prompt: 'A municipal team reads a DoD accreditation instruction. Which decision process governs its independent greenhouse study?',
+      choices: ['The DoD process because both cases use simulations.', 'The process applicable to the municipal project and its contract.', 'The NASA process because verification uses an analytic solution.'],
+      correct: 1,
+      explanation: 'Determine applicability and who holds decision authority for the actual project. A public agency document can supply examples without imposing its process.',
+    },
+    {
       id: 'authority',
       lessonId: 'accreditation-decision',
       prompt: 'A reviewer finds the evidence meets all screening criteria. What completes accreditation under the teaching governance?',
@@ -162,28 +170,28 @@ export const capstone = {
   id: 'greenhouse-credibility-capstone',
   title: 'Review the greenhouse screening package',
   description: 'Prepare a reproducible recommendation for a synthetic bench case, then check your interpretation.',
-  task: `You are the independent reviewer of baseline **G1.4**. The bench supervisor wants to rank low and high fan settings at half vent opening before a supervised 600 s trial. The use covers 8–12 K initial excess, heater off and stable ambient. A separate physical trial must confirm the ranking before any operating change. A different group also asks to use G1.4 for automated production control.
+  task: `You are the independent reviewer of baseline **G1.4**. The bench supervisor wants to rank low and high fan settings at half vent opening before a supervised 600 s trial. The use covers 8–12 K initial excess, heater off and stable ambient. A common sensor offset can cancel in the paired fan contrast, so the absolute mean margin and the minimum improvement answer different questions. A separate physical trial must confirm the ranking before any operating change. A different group also asks to use G1.4 for automated production control.
 
 The package records these three mandatory checks for the screening request.
 
 | Evidence ID | Observation or result | Criterion |
 | --- | --- | --- |
 | E-07 | Benchmark with 10 K start, constant rate 1/600 s⁻¹, 32 equal forward Euler steps, 600 s endpoint | Absolute benchmark error ≤ 0.10 K |
-| E-11 | Ten separate held-out run pairs at the 12 K boundary have residuals −0.10, 0.50, 0.40, 0.10, 0.70, 0.20, 0.30, 0.30, 0.00 and 0.60 K, simulated minus observed | 95% paired mean interval contained in ±0.50 K |
-| E-13 | The model predicts a high-fan improvement at all three start conditions. Separate bench comparisons at 8, 10 and 12 K starts use ten independent pairs per condition. Mean observed improvements are 0.60, 0.70 and 0.55 K. The respective sample deviations are 0.20, 0.25 and 0.30 K. | At each test condition the lower end of the 95% paired interval for observed low-fan minus high-fan excess must reach 0.20 K and the observed ordering must agree with the model. |
+| E-11 | Ten separate held-out run pairs for the high fan and centre air probe at the 12 K boundary have residuals −0.10, 0.50, 0.40, 0.10, 0.70, 0.20, 0.30, 0.30, 0.00 and 0.60 K, simulated minus observed | Sampling-only 95% paired mean interval contained in ±0.50 K |
+| E-13 | The model predicts a high-fan improvement at all three start conditions. Separate bench comparisons at half vent opening and 8, 10 and 12 K starts use ten independent pairs per condition. Mean observed improvements are 0.60, 0.70 and 0.55 K. The respective sample deviations are 0.20, 0.25 and 0.30 K. | At each test condition the lower end of the 95% paired interval for observed low-fan minus high-fan excess must reach 0.20 K and the observed ordering must agree with the model. |
 
-The E-11 residuals are supplied in run order. Treat the paired differences in each comparison as independent and approximately normal. The package includes an engineering review supporting interpolation between the benchmark start conditions, and assumes the other required screening records are satisfactory. It uses a separate numerical budget as a configuration gate.
+The E-11 residuals are supplied in run order. Treat the paired differences in each comparison as independent and approximately normal. E-07 applies to the specified numerical benchmark and E-11 to its documented fan, probe and starting excess. Neither establishes accuracy throughout the operating range. The package assumes satisfactory version, data provenance, conceptual fit and condition-coverage records for both settings. An engineering interpolation review supports extending the observed E-13 ranking between tested starts within 8–12 K. These scope records and supervised physical confirmation are conditions on the recommendation. It uses a separate numerical budget as a configuration gate.
 
-1. Recompute E-07 using the exact solution and the Euler update, or the convergence lab with eight coarse steps. Recompute E-11 from the supplied residuals, using the NIST multiplier or the paired lab at a mean of 0.30 K and scatter scale 1. Recompute the lower interval bounds from the E-13 summaries.
+1. Recompute E-07 using the exact solution and the Euler update, or the convergence lab with eight coarse steps. Recompute E-11 from the supplied residuals, using the NIST multiplier, then use the paired lab at a mean of 0.30 K and scatter scale 1 to check the calculation. Recompute the lower interval bounds from the E-13 summaries.
 2. Build a trace from the use to each criterion, evidence item, result, limitation and next action. Outline a replay record with baseline, command or sheet formulas, data units, relevant solver settings and expected outputs.
 3. Recommend a disposition for each use request. State who decides, what physical fallback is available, and which change would trigger another review.
-4. Suppose a parser correction then shifts the observed 600 s temperatures. Record which decisions and evidence should be reopened and how to preserve independent confirmation if the model is retuned.`,
+4. Suppose a parser correction lowers every E-11 observed endpoint by 0.02 K. Recompute the interval and reconsider the recommendation. Check E-13 separately for setting-dependent corrections that would alter paired differences. Record the decisions to reopen and how to preserve independent confirmation if the model is retuned.`,
   criteria: [
     'Reproduce the benchmark result of about 3.6206 K and the exact value of about 3.6788 K from the documented inputs, and classify the approximately 0.0582 K error against the 0.10 K limit.',
     'Calculate mean residual 0.30 K and sample deviation about 0.2582 K, then classify the 95% interval of roughly [0.115, 0.485] K using unrounded endpoints.',
     'Trace each criterion to its evidence. Reproduce the per-condition E-13 lower bounds of about 0.46, 0.52 and 0.34 K and compare them with the required 0.20 K improvement.',
-    'Recommend scoped screening with physical confirmation and designate the bench supervisor as decision owner. Identify production control as a separate, unsupported use.',
-    'Describe reviewable artefacts, a parser-change impact assessment, a fallback and fresh independent observations for any retuned baseline.',
+    'State the municipal governance assumption and identify what checking an invoked agency directive would change. For screening, explain the 12 K high-fan probe limitation and the roughly 0.015 K upper margin slack. Require physical confirmation and designate the bench supervisor as decision owner. Identify production control as a separate use with missing evidence.',
+    'Explain why the shifted E-11 interval, about [0.135, 0.505] K, is inconclusive. Check the parser’s effect on E-13 for each fan setting. Describe replay artefacts, a fallback and fresh independent observations for any retuned baseline.',
   ],
   questions: [
     {

@@ -11,8 +11,8 @@ export const extendedKalmanFilter = {
   prerequisites: ['kalman-filter'],
   illustration: false,
   lab: 'nonlinear-comparison',
-  labOptions: { initialMean: 1 },
-  labPrompt: 'Set Prior mean to 0 m. Compare the extended estimate with the weighted particles as you narrow Reading spread.',
+  labOptions: { initialMean: 1, initialPriorSpread: 1 },
+  labPrompt: 'Confirm the extended estimate of 2.2 m at the defaults. Set Prior mean to 0 m and compare it with the weighted particles as you narrow Reading spread.',
   labModelNote: 'The squared-offset observation has zero local slope at the origin. The lab isolates a single measurement update with one shared Gaussian prediction.',
   intuition: 'A laboratory instrument reports the square of a rail cart’s offset from a reference mark. The same reading fits equal distances on either side. A filter built from the slope near one predicted point will interpret that evidence locally.',
   concepts: [
@@ -44,6 +44,7 @@ Check analytic derivatives using small symmetric finite differences at represent
     text: String.raw`At a fixed epoch, start at $\hat p^-=1\,\mathrm m$, $P^-=1\,\mathrm{m^2}$. Observe $z=4\,\mathrm{m^2}$ with additive Gaussian noise variance $R=1\,\mathrm{m^4}$. The predicted reading is $1\,\mathrm{m^2}$ and $H=2\,\mathrm m$. Then $S=5\,\mathrm{m^4}$ and $K=0.4\,\mathrm{m^{-1}}$. The correction is $(0.4\,\mathrm{m^{-1}})(3\,\mathrm{m^2})=1.2\,\mathrm m$. The approximate posterior is centred at $2.2\,\mathrm m$ with variance $(1-KH)P^-=0.2\,\mathrm{m^2}$. This result depends on the chosen linearisation around the positive branch.`,
   }],
   questions: [
+    { prompt: 'A beacon at the map origin measures range. The predicted cart position is (3, 4) m. What range and measurement Jacobian should the extended update use?', answer: 'The range is √(3² + 4²) = 5 m. Divide each position component by that range to get the dimensionless Jacobian [0.60, 0.80].' },
     { prompt: 'At a prior mean of 0 m, a reading of 4 m² arrives. What update does the same filter make?', answer: 'The local derivative is 0 m, so the gain is zero. The position estimate and variance remain unchanged even though the likelihood favours positions near −2 m and +2 m when the noise is small.' },
     { prompt: 'For an angle measurement, the prediction is π − 0.01 rad and the reading is −π + 0.01 rad. What innovation belongs in the update?', answer: 'Wrapping their raw difference of −2π + 0.02 rad into the principal interval gives +0.02 rad. The positions on the circle are close.' },
   ],
@@ -112,7 +113,7 @@ export const particleFilter = {
   illustration: false,
   lab: 'nonlinear-comparison',
   labOptions: { initialMean: 0 },
-  labPrompt: 'Keep Prior mean at 0 m and Reading at 4 m². Narrow Reading spread. Compare the two lobes and effective particle count, then change the number of particles.',
+  labPrompt: 'Keep Prior mean at 0 m and Reading at 4 m². Narrow Reading spread. Compare the two lobes and effective particle count, then change the particle seed and number of particles separately.',
   labModelNote: 'The plot shows weighted particles before resampling. It represents one measurement update after drawing a prediction. A repeated particle filter also propagates and may resample.',
   intuition: 'The rail reading supports a cart near −2 m or +2 m. A set of possible positions can keep both alternatives visible while additional evidence arrives.',
   concepts: [
@@ -165,9 +166,9 @@ export const estimatorConsistency = {
   prerequisites: ['measurement-association', 'particle-filter'],
   illustration: false,
   lab: 'cart-trajectory',
-  labOptions: { initialEpoch: 24, initialOutage: true },
+  labOptions: { initialEpoch: 24, initialOutage: true, diagnostics: true },
   labPrompt: 'At 24 s, compare per-track position error and ellipse inclusion, then inspect the 10–15 s gap. Change the Noise seed with settings fixed and compare the results.',
-  labModelNote: 'The simulator supplies exact positions. The position-only innovation statistic exists only when a position fix arrives. The deterministic turn is a model mismatch and consecutive epochs are dependent.',
+  labModelNote: 'The simulator supplies exact positions. The position-only innovation statistic exists only when a position fix arrives. Truth starts at the same fixed state for every seed and has a deterministic turn with no random process noise. The filters assume initial uncertainty and may assume random acceleration. Consecutive epochs are dependent. Treat the reported counts and normalised state errors as descriptive for this fixture.',
   intuition: 'Two cart estimators show similar position error on a typical run. One reports ellipses so small that most truth points fall outside; the other expands during gaps. Compare errors to their predicted uncertainty as well as to the application tolerance.',
   concepts: [
     {
@@ -199,6 +200,6 @@ The two results are dimensionless. Each covariance has products of its correspon
     { prompt: 'A simulation shows 20 of 24 epochs inside reported 95% position ellipses. Can these epochs be treated as 24 independent coverage trials?', answer: 'Use 20/24 as a descriptive fraction for the trajectory. The persistent state and covariance couple the epochs. Use independent runs at a specified epoch or a method that represents temporal dependence for a statistical coverage claim.' },
   ],
   knowledgeCheck: check('consistency-check', 'Choose an estimator diagnostic', 'Which check needs an exact aligned state reference for its nominal chi-square interpretation?', ['Pre-update innovation autocorrelation', 'Normalised estimation error squared', 'Normalised innovation squared'], 1, 'NEES divides state error by modelled state covariance and requires the true state for that reference distribution.'),
-  takeaways: 'Log model assumptions and data lineage, examine absolute errors and uncertainty agreement, and state which cases your evidence covers.',
+  takeaways: 'Reported covariance describes error under the estimator model. Use independent reference comparisons to support an operational claim. Verification, Validation & Accreditation covers holdout data and evidence for specific uses.',
   sources: [consistency, textbook('§§6.3, 17.1, pp. 96–102, 349–351')],
 };

@@ -47,7 +47,9 @@ The voltage reflection coefficient at the load is \(\Gamma_L=(Z_L-Z_0)/(Z_L+Z_0)
     concept('The sum forms an envelope', math`A standing-wave envelope is the spatial variation in peak voltage produced by interference between forward and reverse waves. In a lossless line the peak-voltage magnitude at distance \(\ell\) metres toward the source is \(|V^+|\,|1+\Gamma_L e^{-j2\beta\ell}|\), where \(|V^+|\) is the peak incident voltage in volts and \(\beta\) is in rad/m. The relative phase changes at twice the one-way rate. Adjacent maxima are half a guided wavelength apart and a neighbouring maximum and minimum are a quarter wavelength apart.
 
 The voltage standing-wave ratio (VSWR) is the maximum divided by the minimum, \((1+|\Gamma_L|)/(1-|\Gamma_L|)\). It equals one at a match and tends to infinity as the minimum tends to zero.`),
-    concept('Use amplitude and power conventions', math`Return loss is \(-20\log_{10}|\Gamma_L|\) in decibels (dB), equivalently minus ten times the log of reflected power fraction. Larger return loss means less reflected power. A display showing the reflected amplitude in dB often plots \(20\log_{10}|\Gamma_L|\), with the opposite sign. A reflection magnitude or VSWR gives mismatch severity. The location of the voltage maxima or the phase of the reflection distinguishes loads with the same magnitude.`),
+    concept('Use amplitude and power conventions', math`A decibel (dB) expresses a ratio on a logarithmic scale. Use ten times the base-ten log of a power ratio, or twenty times the log of an amplitude ratio across equal real impedances. Doubling power adds about 3.01 dB. Doubling amplitude at fixed impedance adds about 6.02 dB.
+
+Return loss is \(-20\log_{10}|\Gamma_L|\) in decibels (dB), equivalently minus ten times the log of reflected power fraction. Larger return loss means less reflected power. A display showing the reflected amplitude in dB often plots \(20\log_{10}|\Gamma_L|\), with the opposite sign. A reflection magnitude or VSWR gives mismatch severity. The location of the voltage maxima or the phase of the reflection distinguishes loads with the same magnitude.`),
   ],
   examples: [{ title: 'Compare 100 Ω and 25 Ω terminations', text: 'On a 50 Ω line the 100 Ω load gives +1/3 and the 25 Ω load gives −1/3. Both reflect 1/9 of incident power, both have VSWR 2, and both have approximately 9.54 dB return loss. At the load, 100 Ω gives a voltage maximum and 25 Ω gives a minimum.' }],
   questions: [
@@ -80,7 +82,7 @@ export const matching = {
     practice('A load is 50 + j20 Ω at the operating frequency. What ideal series reactance matches it at that frequency?', 'A series reactance of −20 Ω cancels the +20 Ω reactive part, leaving 50 Ω. Verify frequency dependence before applying the result across a band.'),
   ],
   takeaways: 'Make the target impedance and reference plane explicit. Check the match over frequency as well as at the design point.',
-  knowledgeCheck: check('impedance-matching', 'Evaluate a transformer', 'A lossless 75 Ω quarter-wave section ends in 112.5 Ω. What is its input impedance?', ['37.5 Ω', '50 Ω', '75 Ω'], 1, 'At one quarter wavelength the section gives (75 Ω)²/(112.5 Ω) = 50 Ω.'),
+  knowledgeCheck: check('impedance-matching', 'Evaluate a transformer', 'A lossless 75 Ω quarter-wave section ends in 112.5 Ω. What is its input impedance?', ['50 Ω', '37.5 Ω', '75 Ω'], 0, 'At one quarter wavelength the section gives (75 Ω)²/(112.5 Ω) = 50 Ω.'),
   sources: [mit('L13 and L15'), vt('I', '§§3.15–3.22, Input impedance, stubs and matching')],
 };
 
@@ -102,13 +104,13 @@ export const smith = {
     concept('Read a point and convert units', 'Follow the grid circle passing through the point to read normalised resistance and the curved arc to read normalised reactance. For a 50 Ω chart a point at 1 + j0.5 represents 50 + j25 Ω. A passive load lies in or on the unit circle, and its distance to the centre equals the reflection magnitude. Equal distances correspond to equal return loss for a real reference. The grid lines represent impedance values, while equal angular changes around the centre represent reflection phase changes.'),
     concept('Move the reference plane', math`For a lossless line with the same \(Z_0\) as the chart, moving a distance \(\ell\) metres towards the source multiplies the load reflection by \(e^{-j2\beta\ell}\). With \(\beta\) in rad/m and the \(e^{j\omega t}\) convention, this is clockwise rotation. A quarter wavelength makes a half turn and a half wavelength makes a full turn. Cable attenuation reduces the reflection radius on the way back through the cable. Moving along a uniform lossless line changes the impedance and phase while leaving mismatch magnitude fixed. To make a match, a circuit must move the overall input point to the centre.`),
   ],
-  examples: [{ title: 'Follow a 100 Ω load through a 50 Ω line', text: 'The load normalises to 2 and Γ = +1/3. At one eighth of a guided wavelength the reflection rotates −90° to −j/3, giving zₙ = (1 − j/3)/(1 + j/3) = 0.8 − j0.6, or 40 − j30 Ω. At one quarter wavelength it reaches Γ = −1/3, corresponding to 25 Ω.' }],
+  examples: [{ title: 'Follow a 100 Ω load through a 50 Ω line', text: 'The load normalises to 2 and Γ = +1/3. At one eighth of a guided wavelength the reflection rotates −90° to −j/3, giving zₙ = (1 − j/3)/(1 + j/3). Multiply numerator and denominator by the denominator’s conjugate, 1 − j/3, to get (8/9 − j2/3)/(10/9) = 0.8 − j0.6, or 40 − j30 Ω. At one quarter wavelength it reaches Γ = −1/3, corresponding to 25 Ω.' }],
   questions: [
     practice('A Smith chart normalised to 50 Ω shows zₙ = 0.5 + j1.2. Recover the impedance.', 'Multiply both components by 50 Ω. The impedance is 25 + j60 Ω.'),
     practice('A load maps to Γ = −0.40 on a 50 Ω chart. What impedance and VSWR does it represent?', 'The normalised impedance is 0.60 / 1.40 ≈ 0.429, so Z ≈ 21.4 Ω. The voltage standing-wave ratio (VSWR) is 1.40 / 0.60 ≈ 2.33.'),
   ],
   takeaways: 'Record chart reference impedance, frequency and plane. Rotating around the centre preserves mismatch radius on a lossless line.',
-  knowledgeCheck: check('smith-chart', 'Move around the chart', 'On the same lossless line, how does Γ change one eighth of a wavelength toward the source?', ['It rotates 45° clockwise', 'It rotates 90° clockwise', 'It rotates 90° anticlockwise'], 1, 'The reflection accrues a two-way phase change.'),
+  knowledgeCheck: check('smith-chart', 'Move around the chart', 'On the same lossless line, how does Γ change one eighth of a wavelength toward the source?', ['It rotates 90° anticlockwise', 'It rotates 45° clockwise', 'It rotates 90° clockwise'], 2, 'The reflection accrues a two-way phase change.'),
   sources: [mit('L13'), vt('I', '§3.15, Input Impedance of a Terminated Lossless Transmission Line'), network],
 };
 

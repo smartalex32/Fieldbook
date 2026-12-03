@@ -6,12 +6,26 @@ import { indexCatalog } from '../src/catalog/manifest.js';
 import course from '../src/courses/rf-electromagnetic-engineering/course.js';
 import {
   impedance, inputReflection, linkBudget, normalisedField, planeWave, reflection,
-  reflectionMetrics, standingVoltage, VACUUM_SPEED,
+  reflectionMetrics, standingExtrema, standingVoltage, VACUUM_SPEED,
 } from '../src/courses/rf-electromagnetic-engineering/labs/models.js';
 
 function close(actual, expected, tolerance = 1e-9) {
   assert.ok(Math.abs(actual - expected) <= tolerance, 'Expected ' + actual + ' within ' + tolerance + ' of ' + expected);
 }
+
+test('first standing-wave extrema match the envelope for resistive and reactive loads', () => {
+  const high = standingExtrema(reflection(100, 0));
+  const low = standingExtrema(reflection(25, 0));
+  close(high.maxAt, 0);
+  close(low.maxAt, 0.25);
+  close(standingExtrema(reflection(0, 0)).minAt, 0);
+  assert.equal(standingExtrema(reflection(50, 0)).maxAt, null);
+  for (const load of [reflection(100, 0), reflection(25, 0), reflection(60, -25)]) {
+    const { maximum, minimum, maxAt, minAt } = standingExtrema(load);
+    close(standingVoltage(load, maxAt), maximum);
+    close(standingVoltage(load, minAt), minimum);
+  }
+});
 
 test('RF curriculum indexes with complete assessments, documented destinations and referenced labs', () => {
   const [indexed] = indexCatalog([course]).courses;

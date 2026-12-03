@@ -42,6 +42,19 @@ export function standingVoltage(loadReflection, distanceWavelengths) {
   return Math.hypot(1 + real, imaginary);
 }
 
+// Distances increase towards the source. Report the first extremum of each kind.
+// For a match the envelope is flat and neither extremum has a unique location.
+export function standingExtrema([real, imaginary]) {
+  const magnitude = Math.hypot(real, imaginary);
+  const maxAt = (Math.atan2(imaginary, real) / (4 * Math.PI) + 0.5) % 0.5;
+  return {
+    maximum: 1 + magnitude,
+    minimum: 1 - magnitude,
+    maxAt: magnitude === 0 ? null : maxAt,
+    minAt: magnitude === 0 ? null : (maxAt + 0.25) % 0.5,
+  };
+}
+
 export function reflectionMetrics(loadReflection) {
   const computedMagnitude = Math.hypot(...loadReflection);
   const magnitude = computedMagnitude >= 1 - Number.EPSILON ? 1 : computedMagnitude;

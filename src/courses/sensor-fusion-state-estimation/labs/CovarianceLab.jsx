@@ -14,7 +14,7 @@ export default function CovarianceLab() {
   const ellipse = covarianceEllipse([0, 0], covariance);
   const diagonal = covarianceEllipse([0, 0], [eastVariance, 0, northVariance]);
   return <div className="extra-lab">
-    <Slider name="Map rotation" value={angle} min={0} max={180} onChange={setAngle} format={value => value + '°'} />
+    <Slider name="Sensor heading" value={angle} min={0} max={180} onChange={setAngle} format={value => value + '°'} />
     <Slider name="Forward spread" value={forwardSpread} min={0.5} max={4} step={0.1} onChange={setForwardSpread} format={value => fixed(value) + ' m'} />
     <Slider name="Left spread" value={leftSpread} min={0.5} max={4} step={0.1} onChange={setLeftSpread} format={value => fixed(value) + ' m'} />
     <Axes square label={'95% position ellipses for a ' + angle + ' degree sensor rotation'}

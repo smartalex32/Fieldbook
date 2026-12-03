@@ -62,7 +62,7 @@ export const kalmanFilter = {
   prerequisites: ['recursive-estimation'],
   illustration: false,
   lab: 'cart-trajectory',
-  labPrompt: 'Move Epoch to 12 s. Compare the two estimates and the position ellipse. Raise Position sensor spread and see how much both trajectories follow the observations.',
+  labPrompt: 'At 12 s, read the east velocity correction from the position fix in the position-only filter. Change position sensor spread and compare that correction and the position ellipse. The correction uses joint position–velocity covariance.',
   labModelNote: 'Both filters use constant-velocity motion. The second filter has a separate velocity observation with independent errors. The synthetic turn challenges both motion models.',
   intuition: 'The predicted position is 9 m and the camera reports 12 m. A large discrepancy can mean a bad prediction or a noisy reading. The correction should reflect both modelled uncertainties.',
   concepts: [
@@ -203,7 +203,7 @@ export const measurementAssociation = {
   minutes: 14,
   markdown: true,
   prerequisites: ['fusion-architectures'],
-  illustration: false,
+  figureAfter: 'Resolve competing assignments together',
   intuition: 'Two luggage carts cross in a terminal. A camera returns two unlabelled detections. The state filter needs to decide which detection belongs to each cart before using it as evidence.',
   concepts: [
     {

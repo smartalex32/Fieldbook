@@ -36,7 +36,7 @@ const diagrams = {
     nodes: [
       { x: 85, y: 63, title: 'Reporting', detail: 'Module' },
       { x: 85, y: 136, title: 'Bookings', detail: 'Module', secondary: true },
-      { x: 255, y: 63, title: 'Report Worker', detail: 'Host A process' },
+      { x: 255, y: 63, title: 'Reminder Worker', detail: 'Host A process' },
       { x: 255, y: 136, title: 'Booking App', detail: 'Host A process', secondary: true },
     ],
     edges: [

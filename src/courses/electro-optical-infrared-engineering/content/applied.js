@@ -63,6 +63,9 @@ export const signalAndNoise = {
   examples: [{
     title: 'A dim leaf feature above a background',
     text: 'In one exposure take 400 signal electrons, 100 background electrons, 9 dark electrons and 5 electrons root-mean-square read noise. The standard deviation is \\(\\sqrt{400+100+9+25}=23.1\\) electrons. The signal-to-noise ratio is \\(400/23.1=17.3\\). If exposure doubles and stays linear, the counts double while the read variance stays 25. The ratio becomes \\(800/\\sqrt{1043}=24.8\\).',
+  }, {
+    title: 'From scene radiance to collected charge',
+    text: 'An on-axis monochromatic scene at 550 nm fills the view and has radiance 0.50 W/(m²·sr). In the paraxial model, f/4 optics with transmission 0.80 give irradiance 0.80 × 0.50 × π/(4 × 4²) ≈ 0.0196 W/m². With a 5 µm square pixel and 2 ms exposure, energy at the pixel is about 9.82 × 10⁻¹⁶ J. A photon carries about 3.61 × 10⁻¹⁹ J, so the mean count is about 2,720 photons. At 60% quantum efficiency, the signal is about 1,630 electrons. With a separate background of 300 electrons, negligible dark charge and 10 electrons RMS read noise, the SNR is about 1,630/√2,030 ≈ 36.2. For a 6,000-electron full well, mean charge uses about 32% of capacity.',
   }],
   questions: [
     { prompt: 'An imager’s temporal output noise is 3 DN near a reference, and its response changes by 25 DN per kelvin. Estimate its NETD.', answer: 'Divide the noise by the slope, \\((3\\ \\mathrm{DN})/(25\\ \\mathrm{DN/K})=0.12\\ \\mathrm K\\). A radiance or temperature bias is a separate effect.' },
@@ -120,7 +123,7 @@ export const thermalInterpretation = {
   intuition: 'A painted wall and a polished frame at the same temperature appear different in a building survey. The image can partly show the cooler room reflected by the frame.',
   illustration: false,
   lab: 'thermal',
-  labPrompt: 'With both patches at 310 K, set frame emissivity near 0.95 and compare it with the wall. Then reduce frame emissivity and warm the surroundings. Watch the apparent contrast shrink or reverse.',
+  labPrompt: 'Set both patches to 310 K and the path to 10 m with 0.010 m⁻¹ extinction. At 293 K surroundings, lower frame emissivity from 0.95 to 0.35 and compare apparent contrast. Hold emissivity fixed and raise surroundings to 310 K, then 320 K. Compare the sign of frame minus wall.',
   concepts: [
     {
       title: 'Emission and reflection can trade places',

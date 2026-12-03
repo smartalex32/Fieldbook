@@ -37,7 +37,7 @@ test('software architecture curriculum is indexed with the planned route order, 
   assert.equal(indexed.assessments.size, lessons.length + units.length + 1);
   assert.deepEqual([...new Set(lessons.filter(lesson => lesson.lab).map(lesson => lesson.lab))].sort(),
     Object.keys(course.labs).sort());
-  assert.equal(course.overview.minutes, lessons.reduce((total, lesson) => total + lesson.minutes, 0) + 3 * units.length + 60);
+  assert.equal(course.overview.minutes, lessons.reduce((total, lesson) => total + lesson.minutes, 0) + 3 * units.length + 150);
 });
 
 test('both independent syllabus maps have destinations from the curriculum or reasons to defer', () => {

@@ -15,7 +15,7 @@ export default {
   overview: {
     discipline: 'modeling',
     difficulty: 'Foundations',
-    minutes: 210,
+    minutes: 255,
     audience: 'STEM professionals, including software engineers, who need to justify using a model or simulation in an engineering decision.',
     prerequisites: [
       { label: 'Basic algebra and programming, with experience reading a simple simulation.' },

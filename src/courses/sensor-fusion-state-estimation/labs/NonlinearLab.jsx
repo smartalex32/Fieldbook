@@ -24,12 +24,13 @@ export default function NonlinearLab({ initialMean = 0, initialPriorSpread = 2 }
   const [reading, setReading] = useState(4);
   const [readingSpread, setReadingSpread] = useState(1);
   const [count, setCount] = useState(600);
+  const [seed, setSeed] = useState(29);
   const variance = priorSpread ** 2;
   const observationVariance = readingSpread ** 2;
   const extended = extendedUpdate(mean, variance, reading, observationVariance);
   const unscented = unscentedUpdate(mean, variance, reading, observationVariance);
-  const particles = useMemo(() => particleUpdate(mean, priorSpread, reading, readingSpread, count),
-    [mean, priorSpread, reading, readingSpread, count]);
+  const particles = useMemo(() => particleUpdate(mean, priorSpread, reading, readingSpread, count, seed),
+    [mean, priorSpread, reading, readingSpread, count, seed]);
   const spread = [extended, unscented].map(estimate => Math.abs(estimate.mean) + 4 * Math.sqrt(estimate.variance));
   const particleExtent = Math.max(...particles.particles.map(particle => Math.abs(particle.position)));
   const axisHalfWidth = Math.ceil(Math.max(8, particleExtent, ...spread) / 4) * 4;
@@ -46,6 +47,7 @@ export default function NonlinearLab({ initialMean = 0, initialPriorSpread = 2 }
     <Slider name="Squared-offset reading" value={reading} min={0} max={9} step={0.25} onChange={setReading} format={value => fixed(value, 2) + ' m²'} />
     <Slider name="Reading spread" value={readingSpread} min={0.25} max={3} step={0.25} onChange={setReadingSpread} format={value => fixed(value, 2) + ' m²'} />
     <Slider name="Particles" value={count} min={100} max={1200} step={100} onChange={setCount} />
+    <Slider name="Particle seed" value={seed} min={11} max={50} onChange={setSeed} />
     <Axes square label="Posterior rail position density from the extended and unscented Kalman updates and weighted particle histogram"
       xLabel="Signed rail position (m)" yLabel="Density (1/m)" xDomain={xDomain} xTicks={xTicks}
       yDomain={[0, 4 * tickInterval]} yTicks={yTicks}>

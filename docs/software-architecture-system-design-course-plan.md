@@ -2,7 +2,7 @@
 
 ## Audience and scope
 
-The default audience is STEM professionals with software development experience, including engineers entering architecture. Learners should have written and tested a small application, read a function signature and seen a web request and a database record. No cloud, distributed systems or vendor setup is assumed. The default scope is the shared architecture core from two university outlines, followed by evidence-led design and evolution of civil software. No sources were supplied. The default checkpoint is no authoring pause. This handoff assigns registration, browser inspection and independent review to the integration lead. Use international English and SI time units.
+The default audience is STEM professionals with software development experience, including engineers entering architecture. Learners should have written and tested a small application, read a function signature and seen a web request and a database record. No cloud, distributed systems or vendor setup is assumed. The default scope is the shared architecture core from two university outlines, followed by evidence-led design and evolution of civil software. No sources were supplied. The default checkpoint is no authoring pause. Use international English and SI time units.
 
 The recurring synthetic case is Brookfield's municipal library room-booking service. Readers request slots and librarians manage bookings. Reminders and reporting can lag under specified conditions. A municipal recycling calendar supplies a transfer exercise and a park facilities service supplies the capstone. Every load, latency, duration, rating and target is a teaching assumption or its arithmetic consequence. No number is presented as a production benchmark.
 
@@ -48,7 +48,7 @@ The CMU description publishes core topics rather than weekly detail. The Waterlo
 | Micro architectural design patterns | CMU core topics | `modules-and-dependencies`, `application-architectures`. Catalogue breadth deferred. |
 | Macro architectural patterns | CMU core topics | `application-architectures`, `deployment-boundaries`, `events-and-delivery` |
 | Service-oriented architecture | CMU core topics | `deployment-boundaries`, `api-communication`. Enterprise middleware deferred. |
-| Architectural modelling | CMU core topics | `communicating-views`, `state-and-invariants` |
+| Architectural modelling | CMU core topics | `communicating-views`. Formal model notation is deferred. |
 | Viewpoints and perspectives | CMU core topics | `communicating-views` |
 | Architectural analysis techniques | CMU core topics | `evaluating-tradeoffs`, `architecture-review` |
 | Quality-of-service tactics | CMU core topics | `capacity-and-bottlenecks`, `reliability-and-resilience`, `observability`, `defensive-architecture` |
@@ -69,7 +69,7 @@ The CMU description publishes core topics rather than weekly detail. The Waterlo
 
 ## Outline
 
-Lessons are estimated at 14 minutes each, including practice. Six unit checks total 18 minutes at about 3 minutes each. The project and capstone questions add an estimated 60 minutes, for 330 minutes total.
+Lessons are estimated at 14 minutes each, including practice. Six unit checks total 18 minutes at about 3 minutes each. Allow 150 minutes to draft the views, run a reproducible comparison and prepare the capstone evidence, for 420 minutes total.
 
 | Group / unit | Lesson ID and outcome | Prior lessons | Illustration |
 | --- | --- | --- | --- |
@@ -120,6 +120,6 @@ Full design-pattern catalogues, formal graph algebra and layout, automated archi
 
 - Author reference and arithmetic check — Codex implementation, 3 December 2026. Synthetic examples are scoped to their stated assumptions. Focused Node tests reproduce model benchmarks and edge cases.
 - Independent technical review — Codex, 3 December 2026, on `2e35a55`. Checked all lessons, exercises, scored items, models, diagrams and the coverage map. Exhaustive checks over the lab controls reproduced the capacity, comparison, message projection and failure results. The capstone now specifies a 600-request fixture and a separate timed recovery experiment with passing and failing benchmarks. The contract now defines concurrent same-key behaviour, and the fallback drill reconciles retry and delivery state. Scored answer positions were varied, the holiday closure assessment now tests the rule, and the process and migration diagrams show the fault path and shadow comparison.
-- Independent instructional review — in progress.
+- Independent instructional review — Claude Sonnet, 3 December 2026, on `2e35a55`. Reviewed every lesson, worked number, assessment, lab prompt and coverage map. Corrected the unordered-increment answer, taught queue age in the reliability lesson and gave the capstone time for a complete evidence package. Defined connection pools and delivery intent before use, derived the connection estimates, and aligned the compatibility and retry examples with their learning outcomes.
 - Browser integration, keyboard and visual review — Chromium and WebKit checked at 320 and 1280 px in light and dark. The catalog exposes a Software Engineering domain and links to Systems Engineering preparation. Integration fixed empty illustration sections on lessons without diagrams.
 - Human subject-matter expert approval — pending.

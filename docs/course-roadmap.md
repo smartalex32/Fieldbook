@@ -2,11 +2,11 @@
 
 This is the development tracker for the published catalog and proposed courses. Published IDs are permanent. Proposed IDs are reserved here until registration.
 
-[Phase 1 issue](https://github.com/smartalex32/Fieldbook/issues/1) · [Phase 2 issue](https://github.com/smartalex32/Fieldbook/issues/2) · [Implementation and checkpoint](course-expansion-checkpoint.md)
+[Phase 1 issue](https://github.com/smartalex32/Fieldbook/issues/1) · [First five courses](https://github.com/smartalex32/Fieldbook/issues/2) · [Batch 2 issue](https://github.com/smartalex32/Fieldbook/issues/5) · [Implementation and checkpoint](course-expansion-checkpoint.md)
 
 - **P0** covers the four published courses and the shared course standard.
 - **P1** covers the five authorized workstreams after the Phase 1 checkpoint.
-- **P2** identifies the subsequent batch. **P3** covers the rest of the backlog.
+- **P2** covers the five Batch 2 workstreams. **P3** covers the rest of the backlog.
 - Prerequisites describe suggested entry knowledge. Dependencies name courses whose content sets a scope boundary or supplies a reusable reference. All recommendations are nonblocking.
 - Course reviews track technical and instructional findings independently. Record AI review and human subject-matter expert approval as distinct statuses.
 
@@ -14,8 +14,8 @@ This is the development tracker for the published catalog and proposed courses. 
 
 | ID | Course | Priority | Status | Prerequisites | Scope | Dependencies | Assigned agent | Review |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| applied-engineering-mathematics | [Applied Engineering Mathematics](applied-engineering-mathematics-course-plan.md) | P1 | Integrated on the course-standard branch | Secondary algebra | Units, functions, vectors, matrices, calculus and differential equations for engineering models | Phase 1 | Codex math worker | AI review complete, human SME pending |
-| probability-statistics-data-analysis | [Probability, Statistics & Data Analysis](probability-statistics-data-analysis-course-plan.md) | P1 | Integrated on the course-standard branch | Secondary algebra | Random variables, inference, regression, design of experiments and uncertainty | Math for calculus refreshers, Phase 1 | Codex statistics worker | AI review complete, human SME pending |
+| applied-engineering-mathematics | [Applied Engineering Mathematics](applied-engineering-mathematics-course-plan.md) | P1 | Integrated in the catalog (previous batch) | Secondary algebra | Units, functions, vectors, matrices, calculus and differential equations for engineering models | Phase 1 | Codex math worker | AI review complete, human SME pending |
+| probability-statistics-data-analysis | [Probability, Statistics & Data Analysis](probability-statistics-data-analysis-course-plan.md) | P1 | Integrated in the catalog (previous batch) | Secondary algebra | Random variables, inference, regression, design of experiments and uncertainty | Math for calculus refreshers, Phase 1 | Codex statistics worker | AI review complete, human SME pending |
 | numerical-methods | Numerical Methods | P3 | Backlog | Calculus, matrices, programming | Error, conditioning, approximation, integration and solver convergence | Math, scientific-computing | Unassigned | Pending |
 | optimization-operations-research | Optimization & Operations Research | P3 | Backlog | Linear algebra, calculus, probability | Constrained optimization, integer programming, queues and decisions | Math, probability | Unassigned | Pending |
 | coordinate-systems-transformations | Coordinate Systems & Transformations | P3 | Backlog | Vectors and trigonometry | Frames, rotations, homogeneous transformations and geodesy | Math, GIS | Unassigned | Pending |
@@ -26,10 +26,10 @@ This is the development tracker for the published catalog and proposed courses. 
 | ID | Course | Priority | Status | Prerequisites | Scope | Dependencies | Assigned agent | Review |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | radar | Radar Engineering | P0 | Published, Phase 1 migrated | Secondary algebra | Civil radar from echo timing through measurement, interpretation and validation | Math and DSP refreshers | Codex integration lead | AI review complete, human SME pending |
-| electro-optical-infrared-engineering | Electro-Optical & Infrared Engineering | P2 | Subsequent batch | Waves, logarithms and basic probability | Radiometry, optics, detectors, image formation and calibration | Physics, DSP | Unassigned | Pending |
-| digital-signal-processing | [Digital Signal Processing](digital-signal-processing-course-plan.md) | P1 | Integrated on the course-standard branch | Algebra, complex numbers and basic programming | Sampling, convolution, spectra, filtering and measurement | Math, Phase 1 | Codex DSP worker | AI review complete, human SME pending |
-| rf-electromagnetic-engineering | RF & Electromagnetic Engineering | P2 | Subsequent batch | Waves and complex numbers | Fields, guided waves, matching, antennas and measurement | Math, physics, electrical fundamentals | Unassigned | Pending |
-| sensor-fusion-state-estimation | Sensor Fusion & State Estimation | P2 | Subsequent batch | Matrices and probability | State models, filtering, uncertainty, association and validation | Math, probability, DSP | Unassigned | Pending |
+| electro-optical-infrared-engineering | [Electro-Optical & Infrared Engineering](electro-optical-infrared-engineering-course-plan.md) | P2 | Registered on the integration branch | Waves, logarithms and basic probability | Radiometry, optics, detectors, image formation and calibration | RF/EM, Math, DSP | Codex EO/IR worker | AI review complete, human SME pending |
+| digital-signal-processing | [Digital Signal Processing](digital-signal-processing-course-plan.md) | P1 | Integrated in the catalog (previous batch) | Algebra, complex numbers and basic programming | Sampling, convolution, spectra, filtering and measurement | Math, Phase 1 | Codex DSP worker | AI review complete, human SME pending |
+| rf-electromagnetic-engineering | [RF & Electromagnetic Engineering](rf-electromagnetic-engineering-course-plan.md) | P2 | Registered on the integration branch | Waves and complex numbers | Fields, guided waves, matching, antennas and measurement | Math, DSP, Radar | Codex RF worker | AI review complete, human SME pending |
+| sensor-fusion-state-estimation | [Sensor Fusion & State Estimation](sensor-fusion-state-estimation-course-plan.md) | P2 | Registered on the integration branch | Matrices and probability | State models, filtering, uncertainty, association and validation | Math, probability, DSP | Codex fusion worker | AI review complete, human SME pending |
 | orbital-mechanics-space-systems | Orbital Mechanics & Space Systems | P3 | Backlog | Mechanics, vectors and calculus | Two-body motion, orbits, reference frames and civil mission trades | Physics, coordinate systems, systems engineering | Unassigned | Pending |
 | guidance-navigation-control | Guidance, Navigation & Control | P3 | Backlog | Differential equations, signals and mechanics | Civil navigation, estimation and feedback for safe systems | Math, DSP, sensor fusion | Unassigned | Pending |
 | gis-remote-sensing-geospatial-engineering | GIS, Remote Sensing & Geospatial Engineering | P3 | Backlog | Coordinates and data literacy | Spatial data, projections, earth observation and spatial analysis | Coordinate systems, EO/IR, Radar | Unassigned | Pending |
@@ -41,10 +41,10 @@ This is the development tracker for the published catalog and proposed courses. 
 | ID | Course | Priority | Status | Prerequisites | Scope | Dependencies | Assigned agent | Review |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | ai-ml | AI and Machine Learning | P0 | Published, Phase 1 migrated | Programming and introductory calculus, matrices and probability | Model development, evaluation, deep learning, generative models and deployment | Math, probability | Codex integration lead | AI review complete, human SME pending |
-| modeling-simulation | [Modeling & Simulation](modeling-simulation-course-plan.md) | P1 | Integrated on the course-standard branch | Algebra and basic programming | Conceptual models, time advancement, continuous and event models, experiments and credibility | Math, probability, Phase 1 | Codex simulation worker | AI review complete, human SME pending |
+| modeling-simulation | [Modeling & Simulation](modeling-simulation-course-plan.md) | P1 | Integrated in the catalog (previous batch) | Algebra and basic programming | Conceptual models, time advancement, continuous and event models, experiments and credibility | Math, probability, Phase 1 | Codex simulation worker | AI review complete, human SME pending |
 | distributed-simulation | Distributed Simulation | P3 | Backlog | Simulation and networking | Event ordering, time management, federation and interoperability | Modeling & Simulation, distributed systems | Unassigned | Pending |
 | digital-engineering-mbse | Digital Engineering & Model-Based Systems Engineering | P3 | Backlog | Systems lifecycle and requirements | Model relationships, views, traceability and digital threads | Systems engineering, requirements engineering | Unassigned | Pending |
-| verification-validation-accreditation | Verification, Validation & Accreditation | P2 | Subsequent batch | Simulation and basic inference | Evidence planning, uncertainty, intended use and accreditation decisions | Modeling & Simulation, probability, systems engineering | Unassigned | Pending |
+| verification-validation-accreditation | [Verification, Validation & Accreditation](verification-validation-accreditation-course-plan.md) | P2 | Registered on the integration branch | Simulation and basic inference | Evidence planning, uncertainty, intended use and accreditation decisions | Modeling & Simulation, probability, systems engineering | Codex VV&A worker | AI review complete, human SME pending |
 | scientific-computing | Scientific Computing | P3 | Backlog | Programming and numerical methods | Reproducible performance, scientific data and computation workflows | Numerical methods, concurrency | Unassigned | Pending |
 | data-engineering | Data Engineering | P3 | Backlog | Programming and SQL | Data contracts, pipelines, quality and batch/stream processing | Database engineering, distributed systems | Unassigned | Pending |
 | data-visualization-analysis | Data Visualization & Analysis | P3 | Backlog | Statistics and data literacy | Visual encoding, exploration, uncertainty and analytical communication | Probability, technical writing | Unassigned | Pending |
@@ -54,7 +54,7 @@ This is the development tracker for the published catalog and proposed courses. 
 
 | ID | Course | Priority | Status | Prerequisites | Scope | Dependencies | Assigned agent | Review |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| software-architecture-system-design | Software Architecture & System Design | P2 | Subsequent batch | Software development experience | Quality attributes, decomposition, interfaces and trade studies | Systems engineering, software design patterns | Unassigned | Pending |
+| software-architecture-system-design | [Software Architecture & System Design](software-architecture-system-design-course-plan.md) | P2 | Registered on the integration branch | Software development experience | Quality attributes, decomposition, interfaces and trade studies | Systems Engineering | Codex architecture worker | AI review complete, human SME pending |
 | software-design-patterns | Software Design Patterns | P3 | Backlog | Programming and composition | Recurring design problems, patterns and trade-offs | Architecture | Unassigned | Pending |
 | distributed-systems | Distributed Systems | P3 | Backlog | Networking, programming and concurrency | Replication, consistency, failure models and coordination | Networking, concurrency, database engineering | Unassigned | Pending |
 | concurrency-parallel-programming | Concurrency & Parallel Programming | P3 | Backlog | Programming and operating systems | Coordination, synchronization, scheduling and parallel speedup | Linux and OS, software performance | Unassigned | Pending |
@@ -86,7 +86,7 @@ This is the development tracker for the published catalog and proposed courses. 
 
 | ID | Course | Priority | Status | Prerequisites | Scope | Dependencies | Assigned agent | Review |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| systems-engineering | [Systems Engineering](systems-engineering-course-plan.md) | P1 | Integrated on the course-standard branch | General engineering or software experience | Stakeholder needs, architecture, interfaces, trade studies, lifecycle and evidence | Phase 1, Modeling & Simulation as optional application | Codex systems worker | AI review complete, human SME pending |
+| systems-engineering | [Systems Engineering](systems-engineering-course-plan.md) | P1 | Integrated in the catalog (previous batch) | General engineering or software experience | Stakeholder needs, architecture, interfaces, trade studies, lifecycle and evidence | Phase 1, Modeling & Simulation as optional application | Codex systems worker | AI review complete, human SME pending |
 | requirements-engineering | Requirements Engineering | P3 | Backlog | Systems lifecycle | Elicitation, modeling, quality, traceability and change | Systems engineering | Unassigned | Pending |
 | technical-project-management | Technical Project Management | P3 | Backlog | Team project experience | Scope, schedules, cost, execution and communication | Risk management, leadership | Unassigned | Pending |
 | engineering-economics | Engineering Economics | P3 | Backlog | Algebra and basic probability | Discounting, lifecycle cost, sensitivity and investment comparisons | Probability, risk management | Unassigned | Pending |
@@ -119,3 +119,33 @@ See the [starting references](phase-2-source-map.md) for source coverage by work
 | Systems Engineering | Technical work experience | Lifecycle, stakeholder needs, interfaces, trades, traceability and evidence planning | Modeling provides optional evidence examples; requirements engineering and MBSE own their deeper methods |
 
 Each workstream teaches the minimum just-in-time refresher it needs while same-batch links are being prepared. Use one integration lead for the registry, shared components, and roadmap status. Workers own their course directory, plan and course tests in separate worktrees.
+
+## Batch 2 prerequisite and terminology agreements
+
+The starting catalog contains all nine courses, including all five from the previous batch. The preflight at `37060cf` passed 87 Node tests, 58 Chromium tests, 26 focused WebKit tests and the production build. The previous batch's plans, reviews and catalog identifiers carry forward.
+
+The full baseline WebKit run exposed a startup race in hash navigation. Subscribing and then reconciling the current bookmark fixed the AI/ML walkthrough. All 59 WebKit checks then passed, including the focused regression.
+
+All preparation links are optional. Each course gives a short refresher at first use and teaches the domain application. Course workers own their manifests, media, model tests and plans. The integration lead owns registry links and browser checks.
+
+| Workstream | Reuse and local entry knowledge | Course owns |
+| --- | --- | --- |
+| EO/IR | Math units and scaling, DSP sampling, Radar's measurement chain, and RF's wave terminology | Radiometric and photometric quantities, source spectra, optical image formation, detectors and imaging performance |
+| RF/EM | Math phasors, DSP sampled signals and Radar's frequency-domain applications | Electromagnetic fields, waves and interfaces, including the shared conventions for frequency, wavelength, phase and polarization |
+| Sensor Fusion | Math matrices and least squares, probability conditioning and covariance, DSP correlation and lag | State estimates, frame and covariance transformations, timestamped updates, associations and consistency diagnostics |
+| VV&A | M&S intended use and model credibility, statistics experimental design and intervals, Systems Engineering evidence and configuration control | Credibility evidence, validation experiments and accreditation decisions scoped to a stated intended use |
+| Software Architecture | Systems Engineering architecture views, interface contracts and trade studies, Containerization delivery examples and Security+ defensive controls | Software boundaries, state and deployment choices, quality attribute trade-offs and decision records |
+
+Use SI units. Specify the medium with wave speed, keep frequency continuous across a stationary interface, and identify phase and polarization conventions. EO/IR distinguishes radiance from irradiance. RF distinguishes field amplitude from power. Fusion specifies state frame, epoch, covariance units and noise assumptions. VV&A distinguishes input uncertainty, parameter uncertainty, model discrepancy and numerical error. Software Architecture uses stakeholder needs, measurable requirements, views, interfaces and traceability as defined in Systems Engineering.
+
+Reuse the shared lesson renderer, `StaticFigure`, `PlotKit`, `LabCard`, `SourceDocuments` and the shared assessment routes. Existing labs serve as refreshers and benchmarks. DSP's aliasing lab introduces sampling before EO/IR applies it to detector pitch. Math's phasor sum and Radar's line-matching labs introduce calculations RF applies to measurement and link design. Math's sensor fit and Radar's tracking lab provide examples for Fusion. M&S step-size and replication labs support VV&A's verification and evidence exercises. Systems Engineering's return-service trade lab provides a starting method for Software Architecture's quality-attribute decisions.
+
+## Batch 2 integration
+
+The five courses add 76 lessons, 30 static diagrams, 20 interactive labs, 76 lesson checks, 30 unit assessments and five capstones. The catalog now contains 14 courses and 322 lessons. The previous nine courses retain all 246 ordered lesson IDs, assessment and lab IDs, and published default lesson destinations. The new courses reuse the existing domain, search, progress, assessment and reference routes.
+
+Claude Sonnet reviewed curriculum design and independently reviewed instruction. Gemini verified primary references and scope across the five courses. Separate Codex worktrees authored each course, and independent Codex reviewers checked worked examples, answer keys and lab models. The course plans record findings and corrections. Every review is an AI review. Human subject-matter expert approval is pending for all five courses.
+
+Final validation passed on 3 December 2026. The Node suite passed 124 tests and Chromium and WebKit each passed 90 browser tests. The browser checks cover every new lesson and its media at 320 and 1280 px in light and dark themes, plus catalog navigation, optional preparation, search, practice, scoring, progress and lab interactions. The production build passed.
+
+The entry script is about 780 kB compressed. Course media are loaded on demand. The initial bundle still includes eager lesson content, which is a candidate for investigation before the next expansion.

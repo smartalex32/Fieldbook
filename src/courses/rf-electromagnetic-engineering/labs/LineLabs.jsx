@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Axes, Legend, Metrics, Slider, color } from '../../../components/lab/PlotKit.jsx';
-import { impedance, inputReflection, reflection, reflectionMetrics, standingVoltage } from './models.js';
+import { impedance, inputReflection, reflection, reflectionMetrics, standingExtrema, standingVoltage } from './models.js';
 
 const resistanceGrid = [0.2, 0.5, 1, 2, 5];
 const reactanceGrid = [-5, -2, -1, -0.5, -0.2, 0.2, 0.5, 1, 2, 5];
@@ -28,6 +28,8 @@ export function StandingWaveLab() {
   const load = useLoad();
   const gamma = reflection(load.resistance, load.reactance);
   const { powerFraction, vswr, returnLossDb } = reflectionMetrics(gamma);
+  const { maximum, minimum, maxAt, minAt } = standingExtrema(gamma);
+  const describe = (voltage, distance) => metric(voltage, 2, ' V') + ' at ' + metric(distance, 3, ' λ');
   return <div className="extra-lab">
     <LoadControls {...load} />
     <Axes square label="Standing-wave peak voltage versus distance from the load"
@@ -40,6 +42,8 @@ export function StandingWaveLab() {
       ['Reflected power', metric(100 * powerFraction, 1, '%')],
       ['VSWR', metric(vswr, 2)],
       ['Return loss', metric(returnLossDb, 2, ' dB')],
+      ['First maximum', maxAt === null ? 'No standing wave' : describe(maximum, maxAt)],
+      ['First minimum', minAt === null ? 'Flat 1.00 V envelope' : describe(minimum, minAt)],
     ]} />
     <p className="lab-caption">Uniform lossless 50 Ω line, passive load and fixed 1 V peak incident wave. The plot shows the voltage magnitude envelope. A lossless purely reactive load reflects all incident power.</p>
   </div>;

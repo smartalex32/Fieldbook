@@ -96,7 +96,7 @@ export const verificationLessons = [
     prerequisites: ['software-verification'],
     intuition: 'Three correct uses of the same algorithm give three temperatures. The supervisor needs one with a small enough numerical error to distinguish two settings.',
     lab: 'convergence',
-    labPrompt: 'Start with four coarse steps. Increase that count to eight and compare the finest error and both observed orders. Find the first coarse count whose finest result is within 0.10 K.',
+    labPrompt: 'Set the coarse count to five, then eight, to compare finest runs of 20 and 32 steps. Compare both errors with the 0.10 K budget. Explain why the 32-step baseline leaves more headroom.',
     labModelNote: 'The exact reference solves the same cooling equation. Every row ends at 600 s, so the comparison isolates the time discretisation under the lab assumptions.',
     concepts: [
       ['Use an exact solution of the specified model', String.raw`The idealised model gives a cooling rate of change proportional to the current temperature excess. Forward Euler multiplies the current excess by one minus the rate times the step. The exact exponential comes from solving the same rate equation.

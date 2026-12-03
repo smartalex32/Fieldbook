@@ -4,13 +4,18 @@ export const mit = (section, topic) => ({
 });
 
 export const arizona = (lectures, topic) => ({
-  label: `University of Arizona · OPTI 306 · Lectures ${lectures}, ${topic}`,
+  label: `University of Arizona · OPTI 306 syllabus · Sessions ${lectures}, ${topic}`,
   url: 'https://optics.arizona.edu/sites/default/files/2025-11/OPTI-306-Syllabus-F25.pdf',
 });
 
 export const si = {
   label: 'NIST · SP 330, §2 Table 1, Defining constants of the SI',
   url: 'https://www.nist.gov/pml/special-publication-330/sp-330-section-2',
+};
+
+export const radiometry = {
+  label: 'J. M. Palmer · Radiometry and Photometry FAQ, quantities and units',
+  url: 'https://wp.optics.arizona.edu/jpalmer/radiometry/radiometry-and-photometry-faq/',
 };
 
 export const photometry = {
@@ -44,7 +49,7 @@ export const emva = (section, topic) => ({
 });
 
 export const transfer = {
-  label: 'ESA Earth Observation · Lei Hu, Land Surface Temperature and Evapotranspiration, §1',
+  label: 'ESA Earth Observation · Tian Hu, Land Surface Temperature and Evapotranspiration Estimation, §1',
   url: 'https://eo4society.esa.int/wp-content/uploads/2025/12/LST_and_ET_Hu/Temperature%20and%20evapotranspiration_Hu.pdf#page=3',
 };
 

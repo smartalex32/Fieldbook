@@ -21,12 +21,13 @@ const sequences = {
     ],
   },
   'acceptance-and-traceability': {
-    title: 'A trace for the endpoint benchmark',
-    caption: 'The criterion and evidence are individually identified. A different baseline or operating condition needs its own trace.',
+    title: 'Three findings in an evidence trace',
+    caption: 'A numerical result meets its criterion, a mean interval crosses the agreement limit, and an untested condition leaves a gap.',
+    independent: true,
     rows: [
-      ['Claim for G1.4', 'Numerical accuracy at 600 s'],
-      ['C-NUM-01', 'Absolute error at most 0.10 K'],
-      ['E-07 benchmark', '0.0582 K error at 32 steps'],
+      ['C-NUM-01 · Met', 'E-07 error 0.0582 K ≤ 0.10 K', 'var(--green)'],
+      ['C-AGR-02 · Inconclusive', 'Interval crosses the +0.50 K limit', 'var(--warm)'],
+      ['C-COV-03 · Gap', 'No observations for the new condition', 'var(--muted)'],
     ],
   },
   'continuous-validation': {
@@ -87,15 +88,17 @@ export default function Illustration({ lesson }) {
     return (
       <StaticFigure title="Separate runs before opening the holdout"
         caption="Freeze the fitted model using development runs. Compare its predictions with outcomes from fresh, independent runs."
-        viewBox="0 0 338 186">
+        viewBox="0 0 338 244">
         {arrow}
         <Box x={69} y={8} width={200} title="Independent cooldown runs" detail="Assign whole runs to each role" tone="var(--accent)" />
         <path d="M169 51V65H89V80" fill="none" stroke="var(--muted)" strokeWidth="1.4" markerEnd={marker} />
         <path d="M169 65H249V80" fill="none" stroke="var(--muted)" strokeWidth="1.4" markerEnd={marker} />
-        <Box x={14} y={80} width={150} title="Calibration" detail="Choose and freeze values" tone="var(--accent)" />
+        <Box x={14} y={80} width={150} title="Calibration runs" detail="Fit and freeze parameters" tone="var(--accent)" />
         <Box x={174} y={80} width={150} title="Holdout" detail="Reserve observed outcomes" tone="var(--green)" />
-        <path d="M89 123V139H169V143 M249 123V139H169" fill="none" stroke="var(--muted)" strokeWidth="1.4" />
-        <text x="169" y="165" textAnchor="middle" fontSize="14" fill="var(--text)">Compare model with observations</text>
+        <path d="M89 123V143 M89 186V196H149V204 M249 123V196H189V204" fill="none"
+          stroke="var(--muted)" strokeWidth="1.4" markerEnd={marker} />
+        <Box x={14} y={143} width={150} title="Frozen model" detail="Predict holdout outcomes" tone="var(--accent)" />
+        <text x="169" y="224" textAnchor="middle" fontSize="14" fill="var(--text)">Compare predictions with observations</text>
       </StaticFigure>
     );
   }
@@ -105,11 +108,10 @@ export default function Illustration({ lesson }) {
   return (
     <StaticFigure title={sequence.title} caption={sequence.caption} viewBox="0 0 338 192">
       {arrow}
-      <path d="M169 51V74" fill="none" stroke="var(--muted)" strokeWidth="1.4" markerEnd={marker} />
-      <path d="M169 118V141" fill="none" stroke="var(--muted)" strokeWidth="1.4" markerEnd={marker} />
-      {sequence.rows.map(([title, detail], index) => (
+      {!sequence.independent && <path d="M169 51V74 M169 118V141" fill="none" stroke="var(--muted)" strokeWidth="1.4" markerEnd={marker} />}
+      {sequence.rows.map(([title, detail, tone], index) => (
         <Box key={title} x={36} y={8 + 67 * index} width={266} title={title} detail={detail}
-          tone={index === 2 ? 'var(--green)' : 'var(--accent)'} />
+          tone={tone ?? (index === 2 ? 'var(--green)' : 'var(--accent)')} />
       ))}
     </StaticFigure>
   );

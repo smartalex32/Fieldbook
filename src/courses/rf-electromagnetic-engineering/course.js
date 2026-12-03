@@ -15,7 +15,7 @@ export default {
     minutes: 240,
     audience: 'STEM professionals and software engineers working with radio systems, antenna specifications or bench measurements.',
     prerequisites: [
-      { label: 'Algebra, trigonometry and introductory voltage, current and power. Vectors and sinusoidal phasors are refreshed in the course.' },
+      { label: 'Algebra, trigonometry, logarithms, basic complex numbers and introductory voltage, current and power. Refresh phasors with the linked mathematics lesson.' },
     ],
     objectives: [
       'Explain field sources and apply wavelength, phase and polarisation to a measured wave.',

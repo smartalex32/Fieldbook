@@ -18,10 +18,10 @@ export default {
   overview: {
     discipline: 'sensors',
     difficulty: 'Foundations',
-    minutes: 245,
+    minutes: 255,
     audience: 'STEM professionals and software engineers learning to model and evaluate civil optical and thermal measurements.',
     prerequisites: [
-      { label: 'Algebra, scientific notation, graphs and basic probability. Wavelength, optical terminology and spatial sampling are introduced in the lessons.' },
+      { label: 'Algebra, scientific notation, graphs, trigonometry, exponentials and introductory probability, including mean and variance. Wavelength, optical terminology and spatial sampling are introduced in the lessons.' },
     ],
     objectives: [
       'Trace reflected and emitted light into band radiance, sensor irradiance and digital readings.',

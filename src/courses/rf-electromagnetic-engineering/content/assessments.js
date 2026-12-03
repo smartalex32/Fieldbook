@@ -44,7 +44,7 @@ export const antennaCheck = {
   title: 'Interpret the antenna specification',
   questions: [
     item('pattern', 'An ideal short vertical dipole is measured at equal distance and matched polarisation. Which direction has more power?',
-      ['45° from vertical over 90°', '90° from vertical over 45°', 'Equal power at 45° and 90°'],
+      ['More power 45° from the dipole axis.', 'More power perpendicular to the dipole axis.', 'Equal power in both directions.'],
       1, 'The short dipole has sin²θ power. At these angles the response is 0.5 and 1 of peak, respectively.', 'antenna-radiation'),
     item('realised-gain', 'Antenna directivity is 10 in the link direction, radiation efficiency is 0.80 and |Γ| is 0.50. What is the realised linear gain?',
       ['4.0', '6.0', '8.0'],
@@ -81,11 +81,11 @@ export const instrumentCheck = {
 export const capstone = {
   id: 'rooftop-telemetry-capstone',
   title: 'Qualify a rooftop telemetry link',
-  description: 'The scored items check two baseline calculations. Use the project criteria to review the full link argument and measurement plan.',
+  description: 'The scored items check three baseline calculations. Use the project criteria to review the full link argument and measurement plan.',
   task: [
     'A rooftop gateway collects weather observations over a **2.4 GHz, 2.0 km** line-of-sight path. Use 20 dBm transmitter output, 6 dBi directional gain per antenna, 3 dB combined additional loss, 1 MHz equivalent noise bandwidth, 290 K source temperature, 5 dB receiver noise figure and 13 dB required signal-to-noise ratio. The antennas are matched and aligned in the baseline.',
     'Produce a reproducible worksheet with the input values, vacuum-speed approximation for air, wavelength, midpoint first Fresnel radius, free-space path loss, receiver power, sensitivity and margin. A roof lies 4.0 m below the centre ray at the midpoint. Record what that geometry supports and what further evidence would quantify the loss.',
-    'Repeat the budget for 12 dB more path loss and a 45° relative linear polarisation rotation. Then try halving the noise bandwidth and state the condition under which that change is usable. Compare the predictions with the link lab. Round the combined additional loss to the nearest decibel for the slider, and keep the unrounded value in the worksheet.',
+    'Repeat the budget for 12 dB more path loss and a 45° relative linear polarisation rotation. Then try halving the noise bandwidth and state the condition under which that change is usable. Compare the predictions with the link lab. The lab has no polarisation control. Combine the baseline 3 dB, additional path loss of 12 dB and polarisation loss of about 3.01 dB. Enter 18 dB in the lab and retain the unrounded sum in the worksheet.',
     'Write a verification plan for measuring the antenna input reflection and for repeating a receive-level survey. Include the calibration plane, instrument, settings, repeat runs and how you would interpret a discrepancy between the ledger and the survey.',
   ].join('\n\n'),
   criteria: [

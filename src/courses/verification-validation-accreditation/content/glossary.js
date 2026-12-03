@@ -37,7 +37,7 @@ export const glossary = [
   [['Regression test', 'regression tests'], 'A check that reveals an unexpected change in established behaviour after a modification.'],
   [['Replication', 'replications'], 'A fresh run under the same planned conditions, independently prepared when the analysis requires independent observations.'],
   [['Reproducibility'], 'The ability to regenerate a reported result from documented materials and procedures according to a stated agreement criterion.'],
-  [['Residual', 'residuals'], 'The signed prediction minus observation difference for a matched run in this course.'],
+  [['Residual', 'residuals'], 'The signed prediction minus observation difference for a matched run in this course. Sensor Fusion uses observation minus prediction for the pre-update innovation.'],
   [['Sensitivity analysis'], 'A study of how variation in inputs or assumptions affects an output or decision.'],
   [['Temperature excess'], 'Inside temperature minus ambient temperature, expressed in kelvins in this course.'],
   [['Test oracle'], 'An independent basis for the result or behaviour that an implementation is expected to produce.'],

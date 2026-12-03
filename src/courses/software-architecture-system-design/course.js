@@ -31,7 +31,7 @@ export default {
   overview: {
     discipline: 'software',
     difficulty: 'Foundations',
-    minutes: 330,
+    minutes: 420,
     audience: 'Software developers and STEM professionals with experience building and testing a small application.',
     objectives: [
       'Translate stakeholder needs into measurable quality scenarios and trace them to evidence.',

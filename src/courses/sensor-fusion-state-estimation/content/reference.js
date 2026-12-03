@@ -25,7 +25,7 @@ export const glossary = [
   [['Weighted least squares', 'WLS'], 'Fitting by minimising squared residuals weighted by inverse error covariance.'],
   [['Process noise', 'Process disturbance'], 'A random part of the state transition used to represent variation beyond the nominal motion model.'],
   [['Markov model'], 'A model in which the current state carries the relevant past information for the next transition.'],
-  [['Innovation', 'Innovations'], 'The observation minus its prediction before the correction at that epoch.'],
+  [['Innovation', 'Innovations'], 'The observation minus its prediction before the correction at that epoch. The VV&A course uses prediction minus observation for its signed validation residual.'],
   [['Innovation covariance'], 'The predicted covariance of the innovation. It includes state uncertainty projected into the observation and observation noise.'],
   [['Kalman filter', 'KF'], 'A recursive estimator that gives the exact Gaussian posterior for a linear model with Gaussian initial state and appropriately independent Gaussian noise.'],
   [['Kalman gain'], 'A linear map from observation innovation to a correction in state units.'],

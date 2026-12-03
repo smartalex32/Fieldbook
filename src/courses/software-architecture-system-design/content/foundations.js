@@ -64,7 +64,7 @@ export const foundations = [
       { prompt: 'Two modules share a Room record with a field carrying raw vendor-specific time codes. Which dependency remains even after their imports are separated?', answer: 'Both still depend on the vendor representation. Put its decoding in the owning module and pass the operations or values consumers need, such as a slot identifier and bookable status. Check each consumer against that public meaning.' },
       { prompt: 'A single module owns fee waivers, HTML printing and branch hours because all mention a room. What change test would reveal weak cohesion?', answer: 'Trace a printing template change and a closure rule change to their owners, tests and callers. If they can evolve independently and affect different clients, a room name alone gives little reason to co-locate the responsibilities. Keep a common room identity where the contract needs it.' },
     ],
-    takeaways: 'Compare candidate boundaries using real changes and invariants. Examine imports, storage and callers before claiming independence.',
+    takeaways: 'Compare candidate boundaries using real changes and the facts that must stay true. Examine imports, storage and callers before claiming independence.',
     sources: [sources.modules],
   },
   {
@@ -78,7 +78,7 @@ export const foundations = [
     concepts: [
       {
         title: 'Give the boundary a behavioural promise',
-        text: 'An interface contract documents the agreed behaviour of an exchange. Use the system-level contract to find both parties, what flows between them and who owns the outcome. A software contract also states preconditions, facts required before a call, and postconditions, promises after it returns. For reserve, the caller supplies a reader, a slot and a request identifier. Bookings checks permission and slot availability at acceptance and, on success, stores a reservation before returning its identifier.',
+        text: 'An interface contract documents the agreed behaviour of an exchange. Use the system-level contract to find both parties, what flows between them and who owns the outcome. A software contract also states preconditions, facts required before a call, and postconditions, promises after it returns. For reserve, the caller supplies a reader, a slot and an idempotency key. Bookings checks permission and slot availability at acceptance and, on success, stores a reservation before returning its identifier.',
       },
       {
         title: 'Make ambiguity and repetition explicit',
@@ -95,7 +95,7 @@ export const foundations = [
     }],
     questions: [
       { prompt: 'The callee records the idempotency key after saving a reservation in a separate write. What failure invalidates the promise?', answer: 'A process crash can fall between the writes. On retry the reservation exists but the outcome for the key does not. Store the key and outcome with the reservation as one all-or-nothing operation and exercise the crash gap in a test.' },
-      { prompt: 'A client generates a fresh key each time it reaches its 0.40 s timeout. What should change?', answer: 'Retain the original key and payload across attempts and stop within the agreed retry window. On continued ambiguity, show an unknown outcome and check status. A fresh key creates another operation and loses the link to the first outcome.' },
+      { prompt: 'A client generates a fresh key each time its request times out. What should change?', answer: 'Retain the original key and payload across attempts and stop within the agreed retry window. On continued ambiguity, show an unknown outcome and check status. A fresh key creates another operation and loses the link to the first outcome.' },
       { prompt: 'Two requests with key K17 and the same payload arrive together. What would demonstrate that the claim handles concurrent retries?', answer: 'Release both requests at the same time against a free slot. Verify one reservation and one intent to send a reminder. Check that both callers receive the same receipt, whether the second waits or retrieves the committed outcome on retry.' },
     ],
     sources: [sources.http, sources.transactions],
@@ -175,8 +175,8 @@ export const foundations = [
     intuition: 'Bookings and Reminders have clean code boundaries. A bug in the reminder sender can still stop the process running both. The team is considering sending reminders from a separate process.',
     lab: 'runtime-dependency',
     labOptions: { initialMode: 'shared' },
-    labPrompt: 'Start with shared deployment. Mark the reminder process failed, then compare separate deployment with blocking and deferred handoff. Follow which part a booking confirmation must wait for.',
-    labModelNote: 'The shared fault stops the whole application process. The booking store remains healthy, and a deferred handoff stores its intent with the booking.',
+    labPrompt: 'Start with shared deployment. Mark the reminder process failed, then compare separate deployment with blocking and deferred handoff. Watch Booking outcome and Reminder outcome.',
+    labModelNote: 'The shared fault stops the whole application process. The booking store remains healthy, and a deferred handoff stores a delivery intent with the booking. A delivery intent is a durable record that a notification is owed.',
     concepts: [
       {
         title: 'Distinguish the boundaries',

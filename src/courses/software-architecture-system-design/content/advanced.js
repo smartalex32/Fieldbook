@@ -42,7 +42,7 @@ export const advanced = [
     minutes: 14,
     prerequisites: ['capacity-and-bottlenecks', 'defensive-architecture'],
     lab: 'design-decision',
-    labPrompt: 'At the default 48-connection ceiling, compare both options at 50% and 80% isolation weight. Lower the ceiling to 39, then to 31. Inspect how screening and ranking respond.',
+    labPrompt: 'At the 48-connection ceiling, compare the options at 50% and 80% isolation weight and find the tie. Lower the ceiling to 39 to screen out the independent service, then to 31 to screen out both.',
     labModelNote: 'The connection estimates and ratings are synthetic. The scores rank only eligible options for the stated preferences.',
     intuition: 'The library has one operations team. It needs to isolate reminder faults without exhausting a database connection allowance. The team can choose either a jointly released delivery worker or an independent reminder service.',
     concepts: [
@@ -61,7 +61,7 @@ export const advanced = [
     ],
     examples: [{
       title: 'Find the conditions under which the choice flips',
-      text: 'The joint release needs 32 connections and scores 3 for isolation and 5 for simplicity. The independent service needs 40 and scores 5 and 2 respectively. At a ceiling of 48 both are eligible. At weight 50%, the scores are 4.0 and 3.5. At 60%, both score 3.8. At 80%, the scores are 3.4 and 4.4 and the independent service leads. At a ceiling of 39 only the joint release is eligible. Measure peak connection counts and test reminder and shared-store failures before adopting the result.',
+      text: 'Both options budget 2 booking processes with 12 connections each. The joint release adds one worker with 8 connections, totalling 32. The independent service runs two 8-connection instances, totalling 40. The joint release scores 3 for isolation and 5 for simplicity. The independent service scores 5 and 2. At a ceiling of 48 both are eligible. At weight 50%, the scores are 4.0 and 3.5. At 60%, both score 3.8. At 80%, the scores are 3.4 and 4.4 and the independent service leads. At a ceiling of 39 only the joint release is eligible. Measure peak connection counts and test reminder and shared-store failures before adopting the result.',
     }],
     questions: [
       { prompt: 'At 39 available connections and 80% isolation weight, which design proceeds and what evidence is still needed?', answer: 'The joint release is provisionally eligible at an estimate of 32 connections. The independent service, estimated at 40, fails the mandatory screen. Run the stated fault and highest expected load with measured pool use and booking success, and keep the design provisional until the results meet both requirements.' },

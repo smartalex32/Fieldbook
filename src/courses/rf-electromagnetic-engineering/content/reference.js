@@ -52,6 +52,7 @@ export const glossary = [
   [['Fading', 'fade'], 'Variation in received strength due to changes in propagation.'],
   [['Free-space path loss'], 'Power reduction from geometric spreading and the isotropic receiving reference in free space.'],
   [['Link margin'], 'Predicted received level minus required sensitivity at the same receiver input plane.'],
+  [['Decibel','decibels'], 'A logarithmic ratio. A power ratio uses ten times its base-ten logarithm. An amplitude ratio uses twenty times its base-ten logarithm when the impedances are equal and real.'],
   [['dBm'], 'A power level expressed in decibels relative to one milliwatt.'],
   [['dBi'], 'Gain expressed in decibels relative to an isotropic radiator.'],
   [['Effective isotropic radiated power', 'EIRP'], 'Accepted transmit power multiplied by directional gain, or their sum in dBm and dBi.'],

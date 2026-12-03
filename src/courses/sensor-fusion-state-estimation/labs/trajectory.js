@@ -71,6 +71,7 @@ export function cartTrajectory({ positionSpread = 2, accelerationSpread = 0.2, o
     let observation = null;
     let velocityObservation = null;
     let positionNis = null;
+    let eastVelocityCorrection = null;
     if (epoch > 0) {
       // Acceleration over the preceding one-second interval, in m/s².
       const acceleration = epoch >= 10 && epoch <= 15 ? [-0.27, 0.38] : [0, 0];
@@ -85,7 +86,9 @@ export function cartTrajectory({ positionSpread = 2, accelerationSpread = 0.2, o
       positionOnly = positionOnly.map(axis => predictAxis(axis, 1, accelerationSpread));
       velocityAided = velocityAided.map(axis => predictAxis(axis, 1, accelerationSpread));
       if (observation) {
+        const eastVelocityBeforeFix = positionOnly[0].mean[1];
         positionOnly = positionOnly.map((axis, i) => correctAxis(axis, 0, observation[i], positionSpread ** 2));
+        eastVelocityCorrection = positionOnly[0].mean[1] - eastVelocityBeforeFix;
         velocityAided = velocityAided.map((axis, i) => correctAxis(axis, 0, observation[i], positionSpread ** 2));
         positionNis = positionOnly[0].nis + positionOnly[1].nis;
       }
@@ -94,7 +97,7 @@ export function cartTrajectory({ positionSpread = 2, accelerationSpread = 0.2, o
       }
     }
     return {
-      epoch, truth, observation, velocityObservation, positionNis,
+      epoch, truth, observation, velocityObservation, positionNis, eastVelocityCorrection,
       positionOnly: report(positionOnly, truth),
       velocityAided: report(velocityAided, truth),
     };
