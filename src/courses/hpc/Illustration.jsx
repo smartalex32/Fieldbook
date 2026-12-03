@@ -186,6 +186,8 @@ function ClusterFigure() {
 function ConvergenceFigure() {
   return <>
     <path d="M76 23V140H503" fill="none" stroke={color.muted} />
+    <text x="35" y="87" transform="rotate(-90 35 87)" textAnchor="middle" fill={color.muted} fontSize="14">RMS error (log)</text>
+    <Label x={281} y={184} size={14}>Grid spacing (log)</Label>
     <polyline points="126,46 282,85 438,124" fill="none" stroke={color.lime} strokeWidth="3" />
     {[126, 282, 438].map((x, i) => <g key={x}>
       <circle cx={x} cy={46 + 39 * i} r="4" fill={color.lime} />

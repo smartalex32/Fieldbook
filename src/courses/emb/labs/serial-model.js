@@ -68,7 +68,8 @@ function i2cFrame(byte, address, acknowledge) {
   scl.set(stopLow, 0);
   sda.set(stopLow + 2, 0);
   scl.set(stopLow + 5, 1);
-  const stop = stopLow + 7;
+  // Standard-mode STOP setup is at least 4 µs after SCL rises.
+  const stop = stopLow + 9;
   sda.set(stop, 1); // STOP after the acknowledgment bit, with SCL high.
   return { lines: [scl, sda], samples, start: 5, stop, end: stop + 8, frameTime: stop - 5, data };
 }

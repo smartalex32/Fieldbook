@@ -74,7 +74,7 @@ export const applied = [
       ['address', 'An I²C write begins with wire byte 0x52 before the ACK clock. What is the 7-bit address?', ['0x52', '0xA4', '0x29'], 2, 'Remove the bottom direction bit by shifting right once. 0x52 is the whole wire byte and 0xA4 shifts in the wrong direction.'],
     ],
     lab: 'serial-bus',
-    labPrompt: 'Use byte 150 (0x96) to distinguish bit order. Switch SPI phase to move the sampling markers, then select I²C address NACK and count the remaining clocks.',
+    labPrompt: 'Use byte 150 (0x96) to distinguish bit order. Switch SPI phase to move the sampling markers, then select I²C address NACK. Count the nine sampled bits and identify the unsampled SCL rise before STOP.',
     labModelNote: 'No RC distortion, clock stretching, parity, extra bus traffic or repeated START. I²C NACK terminates this single-controller write.',
     takeaways: 'First mark the electrical idle, the framing and the sampling instant. Then count symbols and check device timing limits.',
     sources: ['uart', 'spi', 'i2c', 'ut'],

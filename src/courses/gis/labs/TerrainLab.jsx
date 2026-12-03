@@ -19,6 +19,10 @@ export default function TerrainLab({ initialMode = 'Elevation' }) {
   const visibility = useMemo(() => mode === 'Viewshed' ? viewshed(dem, size, size, col, row, height, cellMetres) : null,
     [mode, col, row, height]);
   const profile = profileToEast(dem, size, col, row, height, cellMetres);
+  const clearance = profile.slice(1, -1).reduce((lowest, point) => {
+    const value = point.sight - point.terrain;
+    return !lowest || value < lowest.value ? { distance: point.distance, value } : lowest;
+  }, null);
   const selected = traits[row * size + col];
   const profileDistance = profile.at(-1).distance;
   const profileCeiling = Math.ceil(Math.max(...profile.flatMap(point => [point.sight, point.terrain])) / 100) * 100;
@@ -81,5 +85,8 @@ export default function TerrainLab({ initialMode = 'Elevation' }) {
       </>}
     </Axes>
     <p>Solid line shows terrain. Dashed line shows the sightline to the ground cell at the east edge of the observer’s row.</p>
+    <p>{clearance
+      ? 'Minimum signed clearance is ' + clearance.value.toFixed(1) + ' m at ' + clearance.distance + ' m east. A negative value places terrain above the sightline.'
+      : 'There are no interior terrain samples between the observer and the east edge.'}</p>
   </div>;
 }

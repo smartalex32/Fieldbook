@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { Axes, Metrics, Slider, color } from '../../../components/lab/PlotKit.jsx';
 import { elevationProfile, lidarSpacing, sliceReturns, transects } from './lidar-model.js';
 
+const metres = value => value === null ? 'Unavailable' : value.toFixed(1) + ' m';
+
 export default function LidarLab() {
   const [row, setRow] = useState(10);
   const [filter, setFilter] = useState('All');
@@ -9,6 +11,7 @@ export default function LidarLab() {
   const points = sliceReturns(row, filter);
   const profile = elevationProfile(row);
   const probe = profile[32];
+  const key = mode.toLowerCase();
 
   return <div className="extra-lab">
     <div className="lab-controls">
@@ -39,15 +42,26 @@ export default function LidarLab() {
     <Axes label={mode + ' profile for the selected transect'} xLabel="Distance east (m)"
       yLabel={mode === 'CHM' ? 'Height above ground (m)' : 'Ground elevation (m)'}
       xTicks={[0, 25, 50, 75, 100]} yTicks={[0, 20, 40, 60]} xDomain={[0, 100]} yDomain={[0, 60]}>
-      {(x, y) => <polyline fill="none" stroke={color.teal} strokeWidth="3"
-        points={profile.map(point => [x(point.x), y(point[mode.toLowerCase()])].join(',')).join(' ')} />}
+      {(x, y) => <path fill="none" stroke={color.teal} strokeWidth="3"
+        d={profile.map((point, i) => point[key] === null ? ''
+          : (profile[i - 1]?.[key] != null ? 'L' : 'M') + x(point.x) + ' ' + y(point[key])).join(' ')} />}
     </Axes>
     <Metrics items={[
       ['Displayed points', points.length],
       ['Ground returns displayed', points.filter(point => point.classification === 2).length],
-      ['DTM at 64 m', probe.dtm.toFixed(1) + ' m'],
-      ['DSM at 64 m', probe.dsm.toFixed(1) + ' m'],
-      ['CHM at 64 m', probe.chm.toFixed(1) + ' m'],
+      ['DTM at 64 m', metres(probe.dtm)],
+      ['DSM at 64 m', metres(probe.dsm)],
+      ['CHM at 64 m', metres(probe.chm)],
+      ['Structure height at 64 m', metres(probe.structure)],
     ]} />
+    <p>At 20 m south the 64 m probe is on a roof. At 4 m south its last return is a branch and there is no ground estimate. Gaps in a profile mark unavailable values.</p>
+    <details>
+      <summary>Read transect values</summary>
+      <ul>
+        {profile.map(point => <li key={point.x}>
+          {point.x} m east · {point.surfaceClass} · ground {metres(point.dtm)} · surface {metres(point.dsm)} · canopy {metres(point.chm)}
+        </li>)}
+      </ul>
+    </details>
   </div>;
 }

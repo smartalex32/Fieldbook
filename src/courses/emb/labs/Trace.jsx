@@ -2,10 +2,18 @@ import React from 'react';
 
 const xAt = (time, duration) => 95 + time * 494 / duration;
 
+export function scrollTrace(event) {
+  const panel = event.currentTarget;
+  if (event.target !== panel || panel.scrollWidth <= panel.clientWidth) return;
+  if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+  event.preventDefault();
+  panel.scrollLeft += event.key === 'ArrowLeft' ? -48 : 48;
+}
+
 export function Trace({ label, duration, rows, markers = [], units, cursor = null, ticks }) {
   const bottom = rows.length * 34 + 34;
   return (
-    <figure className="lab-figure extra-plot emb-trace" tabIndex={0} aria-label="Scrollable timing diagram">
+    <figure className="lab-figure extra-plot emb-trace" tabIndex={0} aria-label="Scrollable timing diagram" onKeyDown={scrollTrace}>
       <svg viewBox={'0 0 612 ' + (bottom + 36)} role="img" aria-label={label}>
         {ticks.map(tick => (
           <g key={tick}>
@@ -36,7 +44,7 @@ export function Trace({ label, duration, rows, markers = [], units, cursor = nul
         )}
         <text x="342" y={bottom + 32} textAnchor="middle">{units}</text>
       </svg>
-      <figcaption>Scroll horizontally to inspect the full trace.</figcaption>
+      <figcaption>Scroll horizontally or focus the trace and use the Left and Right arrow keys.</figcaption>
     </figure>
   );
 }

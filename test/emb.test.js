@@ -64,6 +64,8 @@ test('emb documents five live preparation routes for registry integration', () =
 
 test('LAB-EMB-01 ADC follows the endpoint floor convention and reports signed error', () => {
   const reference = 3.3;
+  assert.equal(quantize(2.30, 10).code, 713);
+  close(quantize(2.30, 10).errorVolts, 0);
   for (const bits of [8, 10, 12]) {
     const max = 2 ** bits - 1;
     const half = quantize(1.65, bits);
@@ -143,6 +145,7 @@ test('LAB-EMB-03 I²C START, STOP and ninth-clock NACK preserve wire direction a
   for (const acknowledge of ['ack', 'address-nack', 'data-nack']) {
     const frame = serialFrame({ protocol: 'I²C', address: 0x48, byte: 0x96, acknowledge });
     const [clock, data] = frame.lines;
+    assert.ok(frame.stop - clock.edges.at(-1)[0] >= 4);
     assert.equal(levelAt(clock, frame.start), 1);
     assert.equal(levelAt(data, frame.start - 0.01), 1);
     assert.equal(levelAt(data, frame.start), 0);

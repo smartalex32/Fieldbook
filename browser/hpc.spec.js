@@ -11,7 +11,14 @@ test('sparse editor supports keyboard edits, row traversal and reset', async ({ 
   const lab = page.getByRole('region', { name: 'Sparse matrix and SpMV format explorer' });
   await lab.getByRole('button', { name: 'Clear matrix' }).press('Enter');
   await expect(metric(lab, 'Nonzero entries')).toHaveText('0');
-  await lab.getByRole('button', { name: 'Row 0, column 2, value 0' }).press('Space');
+  await page.keyboard.press('Tab');
+  await expect(lab.getByRole('button', { name: 'Row 0, column 0, value 0' })).toBeFocused();
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('ArrowRight');
+  await expect(lab.getByRole('button', { name: 'Row 0, column 2, value 0' })).toBeFocused();
+  await page.keyboard.press('Space');
+  await page.keyboard.press('Tab');
+  await expect(lab.getByRole('combobox', { name: 'Sparse storage format' })).toBeFocused();
   await lab.getByRole('button', { name: 'Next term' }).press('Enter');
   await expect(lab.getByText('Running sum 3', { exact: false })).toBeVisible();
   await lab.getByRole('combobox', { name: 'Sparse storage format' }).selectOption('csc');

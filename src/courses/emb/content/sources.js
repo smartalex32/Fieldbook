@@ -25,6 +25,7 @@ export const sources = {
   linux: ['EMB-17 · Linux kernel documentation, How realtime kernels differ', 'https://docs.kernel.org/core-api/real-time/differences.html'],
   cpp: ['EMB-18 · ISO WG21 N4861 (April 2020), [intro.races], [atomics.order], [dcl.constexpr]', 'https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2020/n4861.pdf'],
   gcc: ['EMB-19 · GNU Compiler Collection manual, When is a Volatile Object Accessed?', 'https://gcc.gnu.org/onlinedocs/gcc/Volatiles.html'],
+  stmAdc: ['EMB-22 · STMicroelectronics AN2834 §4.4.3, sampling time and source impedance', 'https://www.st.com/resource/en/application_note/an2834-how-to-optimize-the-adc-accuracy-in-the-stm32-mcus-stmicroelectronics.pdf#page=44'],
   stmTimer: ['EMB-20 · STMicroelectronics AN4013 rev. 15 (2026), STM32 timers, time base and PWM', 'https://www.st.com/resource/en/application_note/an4013-stm32-crossseries-timer-overview-stmicroelectronics.pdf'],
 };
 

@@ -135,16 +135,22 @@ test('LiDAR slices retain return semantics and support nonnegative height differ
     const last = sliceReturns(row, 'Last');
     const ground = sliceReturns(row, 'Ground-classified');
     assert.equal(first.length, samplesPerTransect);
-    assert.deepEqual(last, ground);
+    assert.deepEqual(last.filter(point => point.classification === 2), ground);
     assert.ok(first.every(point => point.number === 1 && point.classification !== 2));
     assert.ok(ground.every(point => point.number === point.total && point.classification === 2));
     for (const [col, profile] of elevationProfile(row).entries()) {
-      assert.equal(profile.dtm, ground[col].z);
+      assert.equal(profile.dtm, ground.find(point => point.col === col)?.z ?? null);
       assert.equal(profile.dsm, first[col].z);
-      assert.equal(profile.chm, profile.dsm - profile.dtm);
-      assert.ok(profile.chm >= 0);
+      const height = profile.dtm === null ? null : profile.dsm - profile.dtm;
+      assert.equal(profile.chm, profile.surfaceClass === 'Vegetation' ? height : null);
+      assert.equal(profile.structure, profile.surfaceClass === 'Building' ? height : null);
     }
   }
   assert.equal(sliceReturns(10, 'First').filter(point => point.classification === 6).length, 8);
   assert.equal(sliceReturns(0, 'First').filter(point => point.classification === 6).length, 0);
+  assert.equal(elevationProfile(10)[32].structure, 9);
+  assert.equal(elevationProfile(10)[32].chm, null);
+  assert.equal(sliceReturns(2, 'Last')[32].classification, 5);
+  assert.equal(elevationProfile(2)[32].dtm, null);
+  assert.equal(elevationProfile(2)[32].chm, null);
 });

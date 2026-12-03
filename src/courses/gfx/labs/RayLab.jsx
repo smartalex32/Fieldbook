@@ -9,6 +9,13 @@ const boxes = node => [node.box, ...(node.children?.flatMap(boxes) ?? [])];
 const outline = boxes(rayTree);
 const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
 
+function firstHit({ points }) {
+  const hit = points.find(part => part.kind === 'hit');
+  if (!hit) return 'No hit';
+  const distance = Math.hypot(hit.to[0] - hit.from[0], hit.to[1] - hit.from[1]);
+  return 'Circle ' + hit.id + ' at ' + distance.toFixed(2) + ' m';
+}
+
 export default function RayLab({ initialBounds = false }) {
   const [scene, setScene] = useState(rayDefaults);
   const [showBounds, setShowBounds] = useState(initialBounds);
@@ -68,6 +75,8 @@ export default function RayLab({ initialBounds = false }) {
     <Legend items={[[ 'Primary and reflected (solid)', color.lime ], [ 'Light query (dashed)', color.amber ], [ 'Aim point (cross)', color.teal ]]} />
     <p className="lab-caption">{descriptions.join(' ') || 'Camera and aim coincide. Move either point to give the ray a direction.'}</p>
     <Metrics items={[
+      ['Brute-force primary hit', firstHit(baseline)],
+      ['Hierarchy primary hit', firstHit(accelerated)],
       ['Brute-force circle tests', baseline.primitives],
       ['Hierarchy circle tests', accelerated.primitives],
       ['Hierarchy box tests', accelerated.boxes],

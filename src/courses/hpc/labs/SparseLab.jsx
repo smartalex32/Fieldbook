@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { Metrics, Slider } from '../../../components/lab/PlotKit.jsx';
 import { Action, Select } from './Controls.jsx';
 import { multiplyRow, sparseFormats, stencilMatrix } from './models.js';
@@ -7,12 +7,15 @@ import './hpc-labs.css';
 const input = Array.from({ length: 8 }, (_, index) => index + 1);
 const stencil = () => stencilMatrix(4, 2);
 const empty = () => input.map(() => input.map(() => 0));
+const arrowSteps = { ArrowLeft: [0, -1], ArrowRight: [0, 1], ArrowUp: [-1, 0], ArrowDown: [1, 0] };
 
 export default function SparseLab() {
   const [matrix, setMatrix] = useState(stencil);
   const [format, setFormat] = useState('csr');
   const [row, setRow] = useState(0);
   const [completed, setCompleted] = useState(0);
+  const [focusCell, setFocusCell] = useState(0);
+  const editor = useRef(null);
   const { entries, csr, csc, bytes } = sparseFormats(matrix);
   const { terms, total } = multiplyRow(csr, row, input);
   const current = terms[completed - 1];
@@ -30,15 +33,29 @@ export default function SparseLab() {
     setCompleted(0);
   }
 
+  function moveFocus(event, i, j) {
+    const step = arrowSteps[event.key];
+    if (!step) return;
+    event.preventDefault();
+    const nextRow = i + step[0];
+    const nextColumn = j + step[1];
+    if (nextRow < 0 || nextRow >= input.length || nextColumn < 0 || nextColumn >= input.length) return;
+    editor.current.children[nextRow * input.length + nextColumn].focus();
+  }
+
   return <div className="hpc-lab">
     <p>Rows and columns start at zero. Values use 8 B and indices use 4 B. Counts cover matrix payload. The input vector is [1, 2, 3, 4, 5, 6, 7, 8].</p>
     <div className="hpc-actions">
       <Action onClick={() => { setMatrix(stencil()); setCompleted(0); }}>Load five-point stencil</Action>
       <Action onClick={() => { setMatrix(empty()); setCompleted(0); }}>Clear matrix</Action>
     </div>
-    <div className="hpc-matrix" role="group" aria-label="Editable coefficient matrix">
+    <p>Use arrow keys to move between cells, Space to change a value, and Tab to continue to the storage format.</p>
+    <div className="hpc-matrix" ref={editor} role="group" aria-label="Editable coefficient matrix">
       {matrix.map((values, i) => values.map((value, j) => <button type="button" key={i + '-' + j}
         aria-label={'Row ' + i + ', column ' + j + ', value ' + value} aria-pressed={value !== 0}
+        tabIndex={focusCell === i * input.length + j ? 0 : -1}
+        onFocus={() => setFocusCell(i * input.length + j)}
+        onKeyDown={event => moveFocus(event, i, j)}
         className={i === row && j === current?.column ? 'hpc-active' : i === row ? 'hpc-row' : undefined}
         onClick={() => toggle(i, j)}>{value}</button>))}
     </div>

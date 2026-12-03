@@ -67,6 +67,9 @@ export default function SerialLab() {
             </g>
           ),
         }))} />
+      {protocol === 'I²C' && acknowledge === 'address-nack' && (
+        <p>The first nine SCL rising edges sample address, direction and NACK. The last rise prepares STOP and carries no sampled bit.</p>
+      )}
       <div role="status" aria-label="Decoded frame">
         <Metrics items={[
           ['Wire duration', frame.frameTime.toFixed(2) + ' µs'],

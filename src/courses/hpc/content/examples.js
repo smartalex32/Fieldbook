@@ -78,6 +78,8 @@ int main() {
     for (const int tile : {rows, 32}) {
         std::vector<double> elapsed;
         for (int trial = 0; trial < 8; ++trial) {
+            // Reset outside timing so an unwritten element fails either variant.
+            std::fill(out.begin(), out.end(), -1.0);
             const auto t0 = std::chrono::steady_clock::now();
             for (int ii = 0; ii < rows; ii += tile)
                 for (int jj = 0; jj < cols; jj += tile)
@@ -119,7 +121,7 @@ int main() {
     constexpr int n = 1 << 20;
     std::unique_ptr<double[]> a(new double[n]); // no value-initialisation
     double sum = 0.0;
-    #pragma omp parallel default(none) shared(a, sum)
+    #pragma omp parallel default(none) shared(a, sum) firstprivate(n)
     {
         #pragma omp for schedule(static)
         for (int i = 0; i < n; ++i) a[i] = i % 8;

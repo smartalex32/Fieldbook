@@ -50,7 +50,10 @@ export function divideClip([x, y, z, w]) {
 }
 
 function planeValues([x, y, z, w], api) {
-  return [w + x, w - x, w + y, w - y, api === 'webgl' ? w + z : z, w - z];
+  // Treat rounding at a homogeneous clip plane consistently in the segment and point tests.
+  const tolerance = 8 * Number.EPSILON * Math.max(Math.abs(x), Math.abs(y), Math.abs(z), Math.abs(w));
+  return [w + x, w - x, w + y, w - y, api === 'webgl' ? w + z : z, w - z]
+    .map(distance => Math.abs(distance) <= tolerance ? 0 : distance);
 }
 
 // Restrict the parametric segment against the same six homogeneous half-spaces used for polygons.

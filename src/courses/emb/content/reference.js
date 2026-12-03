@@ -66,7 +66,7 @@ export const reference = {
   ]),
   equations: entries([
     ['gpio-adc-dac', 'Endpoint ADC model', '\\(D=\\lfloor(V_{in}/V_{ref})(2^N-1)\\rfloor\\), \\(0\\le V_{in}\\le V_{ref}\\). Voltages in V, N in bits, D an integer code.'],
-    ['timers-counters-pwm', 'Inclusive PWM counter', '\\(f_{PWM}=f_{timer}/[(PSC+1)(ARR+1)]\\) in Hz. Duty is \\(CCR/(ARR+1)\\) for active-high up-counting and compare in range.'],
+    ['timers-counters-pwm', 'Inclusive PWM counter', '\\(f_{PWM}=f_{timer}/[(PSC+1)(ARR+1)]\\) in Hz. Duty is \\(CCR/(ARR+1)\\) for active-high up-counting with ARR ≥ 1 and compare in range.'],
     ['scheduling-rm-edf', 'RM and EDF utilisation', '\\(U=\\sum C_i/T_i\\). RM sufficient bound is \\(n(2^{1/n}-1)\\). EDF is feasible iff \\(U\\le 1\\) for independent periodic tasks with implicit deadlines, preemption and no overhead on one core.'],
     ['wcet-schedulability', 'Fixed-priority response', '\\(R_i^{(k+1)}=C_i+\\sum_{j\\in hp(i)}\\lceil R_i^{(k)}/T_j\\rceil C_j\\). Start at execution demand. Use consistent units and the independent, implicit-deadline, fully preemptive model without blocking, jitter or overhead.'],
     ['power-low-power-modes', 'Charge and average current', '\\(I_{avg}=\\sum I_kt_k/T\\), \\(Q=I_{avg}T\\). Use amperes and hours for charge in Ah, or amperes and seconds for coulombs. Count every state at one electrical boundary.'],

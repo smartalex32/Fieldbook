@@ -17,7 +17,7 @@ export default {
   overview: {
     discipline: 'software',
     difficulty: 'Applied',
-    minutes: 925,
+    minutes: 995,
     audience: 'STEM professionals and software developers who know basic programming, algebra, trigonometry and vector operations, and want to build or assess interactive graphics.',
     prerequisites: [{ label: 'Read JavaScript and work with arrays, dot products, matrices and basic interpolation' }],
     objectives: [

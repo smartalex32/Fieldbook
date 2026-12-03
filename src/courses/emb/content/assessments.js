@@ -81,7 +81,7 @@ export const capstone = makeAssessment(
     '1. Use a hardware-trigger model for 12-bit ADC acquisition at one record per second. Use a two-half DMA buffer with an explicit ownership and sequence protocol. Include a simulated MMIO register with a documented access policy and calibrated stage conversion. Exercise overrun, disconnect and invalid data.',
     '2. Specify a Classical CAN standard-ID message with a maximum eight data bytes containing sequence, scaled stage, temperature and validity. Document byte order, calibration, rollover and stale-data rules, arbitration and retry policy. Preserve at least 10 minutes of local records when storage starts empty. Show recovery throughput including new arrivals.',
     '3. Analyse the CPU arithmetic baseline separately using tasks (2,5), (1,10), (8,25) in milliseconds and implicit deadlines. Show exact RM response-time iterations and the EDF condition. Then identify how your actual IRQ, DMA and transport paths might violate model assumptions and charge or bound them explicitly rather than substituting the baseline proof.',
-    '4. Define safe reset outputs, independent progress checks, recovery and data preservation. Starting with the lesson’s synthetic 60 s energy profile, budget five years of charge plus 30 days without harvest. Add a documented reserve, usable-capacity adjustment, variable radio retries and wakeup feasibility.',
+    '4. Define safe reset outputs, independent progress checks, recovery and data preservation. For power, use 60 acquisitions per minute at 12 mA for 0.10 s each, and one radio burst per minute at 60 mA for 0.20 s. Assume non-overlapping states at the battery and 0.010 mA for the remaining 53.80 s. Budget five years of charge and size the minimum stored charge for a 30-day no-harvest interval. Add a documented reserve, usable-capacity adjustment, variable radio retries and wakeup feasibility.',
     '5. Submit host test results and a HIL plan with sequence-numbered inputs, injected NACK/backpressure/reset and timestamped external-trigger, ISR-entry and commit endpoints. Record assumptions and an acceptance threshold for each test.',
   ].join('\n\n'),
   [
@@ -89,13 +89,13 @@ export const capstone = makeAssessment(
     'Trace memory ordering and ownership to the target or fake HAL; distinguish volatile device access from synchronization.',
     'Compute baseline RM responses 2, 3 and 18 ms and EDF utilisation 0.82; document the acquisition path’s separate timing obligations.',
     'Provide a physically meaningful CAN interface contract and storage recovery calculation with an overload rule.',
-    'Show baseline charge about 10.08 Ah, 30-day no-sun load about 0.166 Ah, and explicitly calculated allowances.',
+    'Show average current about 1.409 mA, five-year charge about 61.76 Ah, 30-day no-sun load about 1.01 Ah, and explicitly calculated allowances.',
     'Identify which claims are analytically bounded, exercised on the host, or awaiting target measurements.',
   ],
   [
     ['wcet-schedulability', 'fixed-point', 'What response time does RTA give the lowest-priority baseline task?', ['8 ms', '18 ms', '25 ms'], 1, 'The fixed point includes 8 ms own work, 8 ms from A and 2 ms from B. 8 ms alone omits interference, and 25 ms is the deadline.'],
     ['dma-zero-copy', 'ownership', 'A consumer sees an overrun while a DMA region could be in use. What should it do?', ['Mark the gap and avoid reading or publishing potentially overwritten storage', 'Use the same pointer after waiting for the next cycle', 'Declare the pointer volatile and assume it is stable'], 0, 'Ownership must be restored before use. Delay and volatile do not prevent reuse or identify corrupted data.'],
     ['watchdogs-fault-safety', 'reset', 'How should the node restore configuration after an interrupted flash write?', ['Assume the latest slot is valid', 'Ask the gateway to re-energise all outputs before self-check', 'Keep outputs safe and select a committed, validated calibration record'], 2, 'Validate the record before accepting it, and hold safe states through restart. A partial write may leave inconsistent bytes.'],
-    ['power-low-power-modes', 'charge', 'How much baseline battery charge does the 60 s lesson profile need over five synthetic years?', ['About 0.23 Ah', 'About 10.08 Ah', 'About 15.5 Ah before any derating'], 1, '0.22995 mA × 43,830 h is about 10.08 Ah. 15.5 Ah is nameplate capacity after the 65% usable assumption.'],
+    ['power-low-power-modes', 'charge', 'How much baseline battery charge does the capstone’s one-record-per-second profile need over five synthetic years?', ['About 10.08 Ah', 'About 61.76 Ah', 'About 1.01 Ah'], 1, 'The minute uses 72 + 12 + 0.538 mA·s, giving 1.40897 mA. Multiply by 43,830 h and convert from mAh. The first choice uses one acquisition per minute. The last is the capstone’s 30-day consumption.'],
   ],
 );

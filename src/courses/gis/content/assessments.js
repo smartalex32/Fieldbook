@@ -80,7 +80,7 @@ export const capstone = {
   id: 'gis-cascade-basin-capstone',
   title: 'Cascade Basin watershed and wildfire risk assessment',
   description: 'Build a reproducible inspection-priority brief. The scored questions measure selected calculation and interpretation skills. The project uses the self-review criteria below.',
-  task: `Create a small, versioned assessment of post-fire inspection priorities for a synthetic Cascade Basin. Use the fixture below and the lab surfaces for your baseline. You can deliver an executable prototype in an external geospatial stack or a documented design with computed fixture results and request/response examples.
+  task: `Create a small, versioned assessment of post-fire inspection priorities for a synthetic Cascade Basin. Use the table as the fixed numeric baseline. The terrain and LiDAR lab surfaces are separate synthetic scenes for testing sensitivity. You can deliver an executable prototype in an external geospatial stack or a documented design with computed fixture results and request/response examples.
 
 | Grid cell | Basin | Pre NIR / SWIR2 | Post NIR / SWIR2 | DTM / DSM (m) | Evidence |
 | --- | --- | --- | --- | --- | --- |
@@ -89,13 +89,13 @@ export const capstone = {
 | B1 | Lower | 0.30 / 0.25 | 0.28 / 0.25 | 241 / 250 | Built |
 | B2 | Lower | 0.48 / 0.12 | Cloud | 238 / 253 | Vegetation |
 
-1. Treat the table as four equal 20 m × 20 m cells. Give the bands a common CRS, origin and vertical reference. Use Red = 0.07 for the valid fixture samples and compute pre/post NDVI, dNBR and CHM where supported. Apply a vegetation mask to the canopy report and show unavailable change separately. Label this simplified fixture as corrected and co-registered.
+1. Use EPSG:32610 and an upper-left origin of (500000, 5200040) m, growing columns east and rows south in 20 m steps. The rows in the table are in raster order: A1 and A2 in the north row, B1 and B2 in the south row. The band and elevation fixtures share a grid. Declare one consistent synthetic vertical reference for both elevation surfaces. Use Red = 0.07 for the valid fixture samples and compute pre/post NDVI, dNBR and CHM where supported. Apply a vegetation mask to the canopy report and show unavailable change separately. Label this simplified fixture as corrected and co-registered.
 2. In EPSG:32610 metres, stage Upper as the rectangle [500000, 5200020] to [500040, 5200040] and Lower as [500000, 5200000] to [500040, 5200020]. Create gauges G1=(500010, 5200030), G2=(500010, 5200010) and G3=(500020, 5200020). Write and exercise or dry-run a PostGIS join that includes the shared edge, then show exclusive counts under one documented ownership rule.
 3. Decide which basins warrant field checks and specify how you would test the ranking with probability samples, independent observations, coverage and bias analysis. Use the lab’s terrain and LiDAR models to discuss limitations when using slope, drainage routes or canopy height as evidence.
 4. Design or assemble a CesiumJS terrain viewer. Show where PostGIS features, COG-backed reflectance and 3D Tiles canopy content enter the stack. Describe a test for range reads, feature identity, ground placement and stable release metadata. Record visual and numerical acceptance checks in the delivery notes.`,
   criteria: [
     'Report Upper valid change coverage of 100% and Lower coverage of 50%. Show the dNBR sign and preserve B2 as unknown.',
-    'Report A1 and A2 canopy heights of 12 m and 18 m. Flag B1 as built and show ground support before deriving any vegetation height.',
+    'Report A1, A2 and B2 canopy heights of 12 m, 18 m and 15 m. B2’s valid LiDAR estimate does not fill its missing optical change. Flag B1 as built and show ground support before deriving any vegetation height.',
     'Show two gauges per basin in the inclusive join, then assign the shared-edge gauge only once with an explicit decision rule.',
     'Document horizontal and vertical reference, input dates or synthetic status, model assumptions, independent validation and the limits of any hazard inference.',
     'Specify the analysis source, web delivery contract and test evidence for each viewer layer.',

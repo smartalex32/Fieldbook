@@ -1,10 +1,11 @@
 export const referenceVolts = 3.3;
 
-// Ideal endpoint-scaled floor quantizer. Valid input is 0 to Vref, resolution 8/10/12 bits.
+// Ideal endpoint-scaled floor quantizer on the slider's 0.01 V grid.
 export function quantize(volts, bits) {
   const maxCode = 2 ** bits - 1;
   const stepVolts = referenceVolts / maxCode;
-  const code = Math.floor(volts / referenceVolts * maxCode);
+  const centivolts = Math.round(volts * 100);
+  const code = Math.floor(centivolts * maxCode / Math.round(referenceVolts * 100));
   const reconstructedVolts = code * stepVolts;
   return { code, stepVolts, reconstructedVolts, errorVolts: reconstructedVolts - volts };
 }

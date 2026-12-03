@@ -99,7 +99,7 @@ export const gpu = lesson({
   summary: 'Account for launch and transfer time, reuse resident data and verify that a device actually ran.',
   minutes: 45,
   prerequisites: [architecture.id, threads.id],
-  outcome: 'Estimate an offload crossover and design a measured comparison for a resident pipeline.',
+  outcome: 'Compare separate and resident data regions and design a controlled measurement for an accelerated pipeline.',
   intuition: 'A device kernel takes a fraction of a millisecond. A forecast still takes longer because each operation crosses the host-to-device link and back.',
   concepts: [
     ['Budget the full path', 'For discrete accelerators, record bytes sent host-to-device and back, effective link rate, launch and synchronisation, and device kernel time. If phases are serial, add the costs. If they overlap, measure the critical path. Keep fields resident over many timesteps and transfer only needed snapshots. Overlap asynchronous copies with work only when buffers, dependencies and the hardware permit concurrent execution. Time from before the first transfer to after the final completion to support a turnaround claim.'],
@@ -109,7 +109,7 @@ export const gpu = lesson({
   figureAfter: 'Budget the full path',
   examples: [['Keep both stages in a single device data region', 'Save as offload.cpp. Compile with the OpenMP-enabled compiler first, then add its target-specific offload settings on a machine with a compatible accelerator. The data region encloses two synchronous launches. Split them into separate data regions to measure copy overhead, then fuse them to remove the intermediate device load and store. Use `OMP_TARGET_OFFLOAD=MANDATORY` on a configured accelerator when device execution is required, and verify placement with runtime or profiler evidence.' + code('cpp', target)]],
   questions: [
-    ['A 48 MB round trip runs at 12 GB/s and costs 0.1 ms in launch overhead. The kernel takes 1 ms. Does a single offload beat a 4 ms CPU path?', 'The transfer costs $48/12{,}000=0.004$ s. The serial device path costs $4+0.1+1=5.1$ ms, slower than 4 ms. Ten such kernels with one shared transfer would take $4+10(1.1)=15$ ms given the same assumptions, compared to 40 ms on the CPU.'],
+    ['For the supplied two-stage kernel, compare split and resident data regions. Assume each split region moves 48 MB across a 12 GB/s link, while a shared region moves 48 MB total. Launch and kernel times match. What changes?', 'The traffic term falls from 8 ms to 4 ms. Both variants still launch two kernels. Compare the outputs first, then instrument their transfer and kernel phases. [Review the offload crossover in Concurrency](#course/concurrency-parallel-programming/conc-gpu-simt-architecture).'],
     ['Fusion cuts bytes and lowers occupancy. Which evidence decides whether to adopt it?', 'Compare verified end-to-end and kernel times at representative batch sizes and record actual memory traffic and resource use. The lower traffic can win despite lower occupancy, or register spills can erase the savings.'],
   ],
   takeaways: 'Report transfer and completion times, verify device execution and treat occupancy as evidence about resources.',

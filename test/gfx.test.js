@@ -77,6 +77,16 @@ test('perspective foreshortens and orthographic XY stays fixed with distance', (
   }
 });
 
+test('cube faces on the near and far planes survive both clip conventions', () => {
+  for (const api of ['webgl', 'webgpu']) {
+    for (const z of [-2.75, -19]) {
+      const scene = projectionScene({ z, near: 1.75, far: 20, api });
+      assert.equal(scene.insideCount, 8);
+      assert.equal(scene.ndcEdges.length, 12);
+    }
+  }
+});
+
 test('MVP keeps the target centred and clips a cube as the near plane advances', () => {
   const scene = projectionScene({ cameraX: 3, cameraY: 2, targetX: 1, targetY: -1 });
   const target = transform(scene.matrices.V, [1, -1, -8, 1]);
@@ -118,12 +128,15 @@ test('GGX roughness broadens its normal-incidence slice and lowers its peak', ()
   assert.deepEqual(diffuse, [0, 0, 0]);
 });
 
-test('selected passive GGX fixtures have a cosine-weighted hemispherical return below one', () => {
-  for (const [roughness, metalness, angle, reflectance] of [[0.3, 0, 0, 0.25], [0.65, 0, 0.95, 1], [0.65, 1, 0, 1]]) {
+test('cosine-weighted GGX fixtures include the grazing-angle energy overshoot', () => {
+  for (const [roughness, metalness, angle, reflectance, expected] of [
+    [0.3, 0, 0, 0.25, 0.2791], [0.65, 0, 0.95, 1, 0.9939], [0.65, 1, 0, 1, 0.7646],
+    [0.3, 0, 80 * Math.PI / 180, 1, 1.221262],
+  ]) {
     const light = [Math.sin(angle), 0, Math.cos(angle)];
     const base = [reflectance, reflectance, reflectance];
-    const steps = 160;
-    const azimuths = 120;
+    const steps = 240;
+    const azimuths = 240;
     const cellSolidAngle = 2 * Math.PI / (steps * azimuths);
     let reflected = 0;
     for (let i = 0; i < steps; i++) {
@@ -136,7 +149,7 @@ test('selected passive GGX fixtures have a cosine-weighted hemispherical return 
         reflected += (diffuse[0] + specular[0]) * cos * cellSolidAngle;
       }
     }
-    assert.ok(reflected > 0.25 && reflected <= 1, 'hemisphere return = ' + reflected);
+    near(reflected, expected, 0.01);
   }
 });
 

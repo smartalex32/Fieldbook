@@ -39,9 +39,17 @@ test('GIS labs update area distortion, visibility, spectra and LiDAR return filt
   await page.goto('/#course/gis/gis-lidar-point-clouds');
   const lidar = page.getByRole('region', { name: 'Slice LiDAR returns and canopy profiles' });
   await expect(metric(lidar, 'Displayed points')).toHaveText('100');
+  await expect(metric(lidar, 'CHM at 64 m')).toHaveText('Unavailable');
+  await expect(metric(lidar, 'Structure height at 64 m')).toHaveText('9.0 m');
   await lidar.getByRole('combobox', { name: 'Return filter' }).selectOption('Ground-classified');
   await expect(metric(lidar, 'Ground returns displayed')).toHaveText('50');
   await expect(metric(lidar, 'Displayed points')).toHaveText('50');
   await lidar.getByRole('combobox', { name: 'Derived profile' }).selectOption('CHM');
   await expect(lidar.getByRole('img', { name: 'CHM profile for the selected transect' })).toBeVisible();
+  const transect = lidar.getByRole('slider', { name: 'North–south transect' });
+  await transect.press('Home');
+  await transect.press('ArrowRight');
+  await transect.press('ArrowRight');
+  await expect(metric(lidar, 'DTM at 64 m')).toHaveText('Unavailable');
+  await expect(metric(lidar, 'CHM at 64 m')).toHaveText('Unavailable');
 });
