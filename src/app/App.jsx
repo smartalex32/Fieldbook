@@ -1,10 +1,13 @@
-import React, { Suspense, useEffect, useRef, useState } from 'react';
+import React, { Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Menu, Moon, Sun, UserRound, X } from 'lucide-react';
 import { courseHref, progressKey } from '../catalog.js';
 import Catalog from './Catalog.jsx';
 import CourseSidebar from './CourseSidebar.jsx';
 import Lesson from './Lesson.jsx';
 import { completedLessons } from './navigation.jsx';
+
+const compactLayout = '(max-width: 800px)';
+const drawerControls = 'a[href], button:not(:disabled), input:not(:disabled)';
 
 function loadProgress(catalog) {
   try {
@@ -25,19 +28,77 @@ export default function App({ catalog }) {
   const completed = course ? completedLessons(progress, course.id) : [];
   const Sources = course?.Sources;
   const [menu, setMenu] = useState(false);
+  const [compact, setCompact] = useState(() => window.matchMedia(compactLayout).matches);
+  const drawerOpen = compact && menu;
   const [theme, setTheme] = useState(() => document.documentElement.dataset.theme);
   const menuButton = useRef(null);
+  const closeButton = useRef(null);
+  const drawer = useRef(null);
 
   useEffect(() => {
-    if (!menu) return;
-    function handleEscape(event) {
-      if (event.key !== 'Escape') return;
-      setMenu(false);
-      menuButton.current?.focus();
+    const media = window.matchMedia(compactLayout);
+    function handleLayout() {
+      setCompact(media.matches);
+      if (!media.matches) setMenu(false);
     }
-    window.addEventListener('keydown', handleEscape);
-    return () => window.removeEventListener('keydown', handleEscape);
-  }, [menu]);
+    media.addEventListener('change', handleLayout);
+    return () => media.removeEventListener('change', handleLayout);
+  }, []);
+
+  function dismissMenu() {
+    setMenu(false);
+    requestAnimationFrame(() => menuButton.current?.focus({ preventScroll: true }));
+  }
+
+  useLayoutEffect(() => {
+    if (!drawerOpen) return;
+    const panel = drawer.current;
+    const viewport = window.visualViewport;
+
+    function fitDrawer() {
+      if (!viewport) return;
+      panel.style.setProperty('--drawer-height', viewport.height + 'px');
+      panel.style.setProperty('--drawer-top', viewport.offsetTop + 'px');
+    }
+
+    function handleKey(event) {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        dismissMenu();
+        return;
+      }
+      if (event.key !== 'Tab') return;
+      const controls = [...panel.querySelectorAll(drawerControls)]
+        .filter(control => control.getClientRects().length > 0);
+      const first = controls[0];
+      const last = controls.at(-1);
+      if (event.shiftKey ? document.activeElement === first : document.activeElement === last) {
+        event.preventDefault();
+        (event.shiftKey ? last : first)?.focus();
+      }
+    }
+
+    fitDrawer();
+    closeButton.current?.focus({ preventScroll: true });
+    viewport?.addEventListener('resize', fitDrawer);
+    viewport?.addEventListener('scroll', fitDrawer);
+    panel.addEventListener('keydown', handleKey);
+    return () => {
+      viewport?.removeEventListener('resize', fitDrawer);
+      viewport?.removeEventListener('scroll', fitDrawer);
+      panel.removeEventListener('keydown', handleKey);
+    };
+  }, [drawerOpen]);
+
+  useEffect(() => {
+    const color = getComputedStyle(document.documentElement).getPropertyValue('--canvas').trim();
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', color);
+  }, [theme]);
+
+  function focusMain() {
+    requestAnimationFrame(() => document.getElementById('main-content')?.focus({ preventScroll: true }));
+  }
+
   useEffect(() => {
     function navigate() {
       const next = resolveRoute(window.location.hash);
@@ -47,7 +108,7 @@ export default function App({ catalog }) {
       }
       setMenu(false);
       window.scrollTo({ top: 0, behavior: 'instant' });
-      document.getElementById('main-content')?.focus({ preventScroll: true });
+      focusMain();
     }
     window.addEventListener('hashchange', navigate);
     return () => window.removeEventListener('hashchange', navigate);
@@ -84,15 +145,16 @@ export default function App({ catalog }) {
     });
   }
   function closeMenuOnSelect() {
-    if (!menu) return;
+    if (!drawerOpen) return;
     setMenu(false);
-    document.getElementById('main-content')?.focus({ preventScroll: true });
+    focusMain();
   }
 
   return (
     <>
       <a
         className="skip-link"
+        inert={drawerOpen}
         href="#main-content"
         onClick={event => {
           event.preventDefault();
@@ -101,43 +163,55 @@ export default function App({ catalog }) {
       >
         Skip to content
       </a>
-      <div className={'layout' + (menu ? ' menu-open' : '')}>
-        <button
-          type="button"
-          className="menu-toggle button"
-          ref={menuButton}
-          aria-label={menu ? 'Close navigation' : 'Open navigation'}
-          aria-controls="course-sidebar"
-          aria-expanded={menu}
-          onClick={() => setMenu(!menu)}
-        >
-          {menu ? <X size={19} /> : <Menu size={19} />}
-        </button>
-        <div className="workspace-controls">
+      <div className={'layout' + (drawerOpen ? ' menu-open' : '')}>
+        <div className="workspace-bar" inert={drawerOpen}>
           <button
             type="button"
-            className="theme-toggle"
-            role="switch"
-            aria-label="Dark mode"
-            aria-checked={theme === 'dark'}
-            onClick={toggleTheme}
+            className="menu-toggle"
+            ref={menuButton}
+            aria-label="Open navigation"
+            aria-controls="course-sidebar"
+            aria-expanded={drawerOpen}
+            onClick={() => setMenu(true)}
           >
-            <span className="theme-thumb" aria-hidden="true">{theme === 'dark' ? <Moon size={14} /> : <Sun size={14} />}</span>
+            <Menu size={22} aria-hidden="true" />
           </button>
-          <button type="button" className="account-button button" aria-label="Account" aria-disabled="true"><UserRound size={19} /></button>
+          <div className="workspace-controls">
+            <button
+              type="button"
+              className="theme-toggle"
+              role="switch"
+              aria-label="Dark mode"
+              aria-checked={theme === 'dark'}
+              onClick={toggleTheme}
+            >
+              <span className="theme-track" aria-hidden="true">
+                <span className="theme-thumb">{theme === 'dark' ? <Moon size={14} /> : <Sun size={14} />}</span>
+              </span>
+            </button>
+            <button type="button" className="account-button" aria-label="Account" aria-disabled="true">
+              <span className="account-icon" aria-hidden="true"><UserRound size={16} /></span>
+            </button>
+          </div>
         </div>
-        {menu && <button type="button" aria-label="Close navigation" className="sidebar-backdrop" onClick={() => setMenu(false)} />}
-        {course
-          ? <CourseSidebar
-              key={course.id}
-              route={route}
-              activeLesson={activeLessons.get(course.id)}
-              completed={completed}
-              menu={menu}
-              onSelect={closeMenuOnSelect}
-            />
-          : <Catalog sidebar courses={courses} progress={progress} menu={menu} onSelect={closeMenuOnSelect} />}
-        <main id="main-content" className="main" tabIndex={-1}>
+        <div className="sidebar-backdrop" aria-hidden="true" onClick={dismissMenu} />
+        <div className="sidebar-drawer" ref={drawer}
+          role={drawerOpen ? 'dialog' : undefined} aria-modal={drawerOpen || undefined}
+          aria-label={drawerOpen ? 'Course navigation' : undefined} inert={compact && !drawerOpen}>
+          <button type="button" className="drawer-close button" aria-label="Close navigation"
+            ref={closeButton} onClick={dismissMenu}><X size={19} aria-hidden="true" /></button>
+          {course
+            ? <CourseSidebar
+                key={course.id}
+                route={route}
+                activeLesson={activeLessons.get(course.id)}
+                completed={completed}
+                menu={drawerOpen}
+                onSelect={closeMenuOnSelect}
+              />
+            : <Catalog sidebar courses={courses} progress={progress} onSelect={closeMenuOnSelect} />}
+        </div>
+        <main id="main-content" className="main" tabIndex={-1} inert={drawerOpen}>
           {route.page === 'catalog' && <Catalog courses={courses} progress={progress} />}
           {route.page === 'sources' && (
             <Suspense fallback={<p role="status">Loading sources…</p>}>

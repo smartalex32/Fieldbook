@@ -7,7 +7,10 @@ import App from '../../src/app/App.jsx';
 import { createCatalog } from '../../src/catalog.js';
 import radar from '../../src/courses/radar/course.js';
 import measurements from './measurements/course.js';
+import { stressCourse } from './stress.js';
 
-const catalog = createCatalog([radar, measurements], { legacyCourseId: 'radar' });
+const data = new URLSearchParams(window.location.search).get('data');
+const definitions = data === 'empty' ? [] : data === 'worst' ? [stressCourse, measurements] : data === 'single' ? [measurements] : [radar, measurements];
+const catalog = createCatalog(definitions, { legacyCourseId: 'radar' });
 
 createRoot(document.getElementById('root')).render(<App catalog={catalog} />);

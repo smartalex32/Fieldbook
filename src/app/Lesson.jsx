@@ -1,4 +1,4 @@
-import React, { lazy, Suspense, useEffect, useState } from 'react';
+import React, { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Activity, ArrowLeft, ArrowRight, ArrowUpRight, BookOpen, Check, ChevronDown, CircleHelp, Layers3 } from 'lucide-react';
 import { courseHref } from '../catalog.js';
 import { LessonText, LessonTextProvider } from '../LessonText.jsx';
@@ -26,18 +26,65 @@ export default function Lesson({ course, lesson, initialSection, completed, togg
   const previous = lessons[allIndex - 1];
   const next = lessons[allIndex + 1];
   const [section, setSection] = useState(initialSection ?? 'concepts');
+  const tabs = useRef(null);
+  const requestedSection = useRef(null);
   const sections = [
     { id: 'concepts', name: 'Concepts', icon: Layers3 },
     ...(hasIllustrations ? [{ id: 'illustrations', name: 'Illustrations', icon: Activity }] : []),
     { id: 'practice', name: 'Practice', icon: CircleHelp },
   ];
   useEffect(() => {
-    setSection(initialSection ?? 'concepts');
-    if (initialSection) document.getElementById(initialSection)?.scrollIntoView();
+    const navigation = tabs.current;
+    const main = navigation.closest('main');
+    const anchors = [...main.querySelectorAll('.section-anchor')];
+    let frame = 0;
+
+    function measureTabs() {
+      main.style.setProperty('--lesson-tabs-height', navigation.offsetHeight + 'px');
+    }
+
+    function readSection() {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const readingLine = navigation.getBoundingClientRect().bottom + 18;
+        const visible = anchors.findLast(anchor => anchor.getBoundingClientRect().top <= readingLine);
+        setSection(visible?.id ?? 'concepts');
+      });
+    }
+
+    const observer = new ResizeObserver(() => {
+      measureTabs();
+      // A lazily loaded diagram or lab can grow above an explicit jump target.
+      // Keep that target in view until the reader interacts again.
+      requestedSection.current?.scrollIntoView({ behavior: 'instant' });
+      readSection();
+    });
+    observer.observe(main);
+    observer.observe(navigation);
+    measureTabs();
+    if (initialSection) {
+      requestedSection.current = document.getElementById(initialSection);
+      requestedSection.current?.scrollIntoView({ behavior: 'instant' });
+    }
+    readSection();
+    window.addEventListener('scroll', readSection, { passive: true });
+    const intentEvents = ['pointerdown', 'keydown', 'wheel'];
+    function clearRequestedSection() {
+      requestedSection.current = null;
+    }
+    for (const event of intentEvents) window.addEventListener(event, clearRequestedSection, { passive: true, capture: true });
+    return () => {
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+      window.removeEventListener('scroll', readSection);
+      for (const event of intentEvents) window.removeEventListener(event, clearRequestedSection, true);
+      main.style.removeProperty('--lesson-tabs-height');
+    };
   }, [initialSection]);
   function scrollToSection(id) {
     setSection(id);
     const target = document.getElementById(id);
+    requestedSection.current = target;
     target?.focus({ preventScroll: true });
     target?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
   }
@@ -58,7 +105,7 @@ export default function Lesson({ course, lesson, initialSection, completed, togg
           </div>
         )}
       </header>
-      <nav className="lesson-tabs" aria-label="Lesson sections">
+      <nav className="lesson-tabs" aria-label="Lesson sections" ref={tabs}>
         {sections.map(({ id, name, icon: Icon }) => (
           <button type="button" className={section === id ? 'current' : ''} aria-current={section === id ? 'location' : undefined} key={id}
                   onClick={() => scrollToSection(id)}><Icon size={16} />{name}</button>
