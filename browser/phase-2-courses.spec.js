@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { courses } from '../src/courses.js';
+import { catalog, courses } from '../src/courses.js';
 
 test.describe.configure({ mode: 'parallel' });
 
@@ -12,13 +12,13 @@ const phaseTwoIds = [
 ];
 
 test('the five courses are reachable through the catalog and prerequisite links', async ({ page }) => {
-  await page.goto('/');
   const main = page.getByRole('main');
   for (const id of phaseTwoIds) {
-    await expect(main.locator('.course-entry[href="#course/' + id + '/overview"]')).toBeVisible();
+    await page.goto('/#domain/' + catalog.domainOf(catalog.coursesById.get(id)).id);
+    await expect(main.locator('.course-card[href="#course/' + id + '/overview"]')).toBeVisible();
   }
-  await main.getByText('Engineering model developer', { exact: true }).press('Enter');
-  await main.locator('.course-paths').getByRole('link', { name: 'Modeling & Simulation', exact: true }).click();
+  await page.goto('/#domain/modeling');
+  await main.getByRole('link', { name: 'Modeling & Simulation', exact: true }).click();
   await main.getByRole('link', { name: 'Review sampling variability before comparing replications' }).click();
   await expect(page).toHaveURL('/#course/probability-statistics-data-analysis/sampling-distributions');
   await expect(main.getByRole('button', { name: 'Mark complete' })).toBeVisible();

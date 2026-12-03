@@ -5,7 +5,7 @@ const lessons = course.curriculum.flatMap(group => group.units.flatMap(unit => u
 const base = '/#course/containerization';
 
 test('Containerization supports search, glossary, practice, sources and scoped progress', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/#domain/infrastructure');
   const card = page.getByRole('main').getByRole('link', { name: 'Containerization', exact: true });
   await expect(card.getByRole('progressbar')).toHaveAttribute('value', '0');
   await card.click();
@@ -43,9 +43,9 @@ test('Containerization supports search, glossary, practice, sources and scoped p
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Course sources');
   await page.getByText('Technical references by lesson', { exact: true }).click();
   await expect(page.getByRole('link', { name: 'Open Container Initiative · Runtime Specification' })).toBeVisible();
-  await page.getByRole('link', { name: 'Back to Courses' }).click();
+  await page.getByRole('link', { name: 'Infrastructure & security' }).click();
   await expect(card.getByRole('progressbar')).toHaveAttribute('value', '1');
-  await expect(page.getByRole('main').getByRole('link', { name: 'Radar', exact: true }).getByRole('progressbar'))
+  await expect(page.getByRole('main').getByRole('link', { name: 'Security+', exact: true }).getByRole('progressbar'))
     .toHaveAttribute('value', '0');
 });
 

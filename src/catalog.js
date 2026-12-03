@@ -1,4 +1,5 @@
 import { indexCatalog } from './catalog/manifest.js';
+import { disciplineProfiles, disciplines, otherDomain } from './learning.js';
 
 export { normalizeSearch } from './catalog/manifest.js';
 export const progressKey = 'fieldbook-course-progress';
@@ -15,13 +16,35 @@ export function assessmentHref(course, assessment) {
   return courseHref(course) + '/assessment/' + assessment.id;
 }
 
-export function createCatalog(definitions, { legacyCourseId, learningPaths = [] } = {}) {
-  const indexed = indexCatalog(definitions, learningPaths);
+export function domainHref(domain) {
+  return '#domain/' + domain.id;
+}
+
+// Domains group courses by their overview discipline in registry order. Only domains with courses are listed.
+function groupDomains(courses) {
+  const domains = [
+    ...Object.entries(disciplines).map(([id, title]) => ({ id, title, ...disciplineProfiles[id] })),
+    otherDomain,
+  ].map(domain => ({
+    ...domain,
+    courses: courses.filter(course => (course.overview?.discipline ?? otherDomain.id) === domain.id),
+  })).filter(domain => domain.courses.length);
+  const domainsByCourse = new Map(domains.flatMap(domain => domain.courses.map(course => [course.id, domain])));
+  return { domains, domainsById: new Map(domains.map(domain => [domain.id, domain])), domainsByCourse };
+}
+
+export function createCatalog(definitions, { legacyCourseId } = {}) {
+  const indexed = indexCatalog(definitions);
   const { courses, coursesById } = indexed;
+  const { domains, domainsById, domainsByCourse } = groupDomains(courses);
   const legacy = coursesById.get(legacyCourseId);
 
   function resolveRoute(hash) {
     const id = hash.slice(1);
+    if (id.startsWith('domain/')) {
+      const domain = domainsById.get(id.slice(7));
+      if (domain) return { page: 'domain', domain };
+    }
     if (id.startsWith('course/')) {
       const [, courseId, lessonId, extra, unexpected] = id.split('/');
       const course = coursesById.get(courseId);
@@ -65,5 +88,8 @@ export function createCatalog(definitions, { legacyCourseId, learningPaths = [] 
     }));
   }
 
-  return { ...indexed, resolveRoute, readProgress };
+  return {
+    ...indexed, domains, resolveRoute, readProgress,
+    domainOf: course => domainsByCourse.get(course.id),
+  };
 }

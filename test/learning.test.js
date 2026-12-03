@@ -16,7 +16,21 @@ test('overview navigation preserves bare course routes and existing Radar aliase
   assert.equal(catalog.resolveRoute('#lab/overview').lesson.id, 'what-is-radar');
   assert.equal(catalog.resolveRoute(assessmentHref(radar, radar.capstone)).page, 'assessment');
   assert.equal(catalog.resolveRoute(assessmentHref(radar, radar.capstone) + '/surplus').page, 'catalog');
-  assert.deepEqual(catalog.learningPaths[0].courses.map(course => course.id), ['radar', 'digital-signal-processing', 'ai-ml', 'containerization']);
+  assert.equal(Reflect.has(catalog, 'learningPaths'), false);
+});
+
+test('domains group courses by discipline and resolve their own routes', () => {
+  assert.deepEqual(catalog.domains.map(domain => domain.id),
+    ['mathematics', 'sensors', 'modeling', 'infrastructure', 'professional']);
+  const sensors = catalog.resolveRoute('#domain/sensors');
+  assert.equal(sensors.page, 'domain');
+  assert.deepEqual(sensors.domain.courses.map(course => course.id), ['digital-signal-processing', 'radar']);
+  assert.equal(catalog.domainOf(radar), sensors.domain);
+  assert.equal(catalog.resolveRoute('#domain/energy').page, 'catalog');
+  assert.equal(catalog.resolveRoute('#domain/').page, 'catalog');
+  assert.equal(catalog.resolveRoute('#courses').page, 'catalog');
+  assert.equal(catalog.resolveRoute('').page, 'catalog');
+  assert.equal(catalog.resolveRoute('#course/radar').lesson.id, radar.lessons.find(l => l.id === radar.defaultLessonId)?.id ?? radar.lessons[0].id);
 });
 
 test('resume selects a visited unfinished lesson before a first unfinished fallback', () => {

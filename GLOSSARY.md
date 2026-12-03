@@ -1,8 +1,8 @@
 # Fieldbook
 
-## Learning path
+## Domain
 
-An ordered set of course recommendations for a learner role.
+A browsing group of courses that share an overview `discipline`. Each domain has its own page at `#domain/<discipline>`.
 
 ## Lesson completion
 

@@ -4,12 +4,16 @@ const fixture = '/browser/fixtures/index.html';
 
 test('a second course uses the shared UI, media, and scoped progress', async ({ page }) => {
   await page.goto(fixture);
-  const entries = page.locator('.catalog-grid').getByRole('link');
-  await expect(entries).toHaveCount(2);
-  await expect(entries.nth(0)).toHaveAccessibleName('Measurement basics');
-  await expect(entries.nth(1)).toHaveAccessibleName('Radar');
+  const domains = page.locator('.domain-grid > li > a');
+  await expect(domains).toHaveCount(2);
+  await expect(domains.nth(0)).toHaveAccessibleName('Sensors, aerospace and physical systems');
+  await expect(domains.nth(1)).toHaveAccessibleName('More courses');
 
-  await entries.nth(0).click();
+  await domains.nth(1).click();
+  const entry = page.getByRole('main').getByRole('link', { name: 'Measurement basics', exact: true });
+  await entry.click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Measurement basics');
+  await page.getByRole('link', { name: 'Start course' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Choose a unit');
   await expect(page.locator('#concepts math')).toHaveCount(1);
   await expect(page.getByRole('img', { name: 'Scale marks' })).toBeVisible();
@@ -37,10 +41,12 @@ test('a second course uses the shared UI, media, and scoped progress', async ({ 
   await page.getByText('Measurement notes', { exact: true }).click();
   await expect(page.getByText('Report the unit alongside the number.')).toBeVisible();
 
-  await page.getByRole('link', { name: 'Back to Courses' }).click();
+  await page.getByRole('link', { name: 'More courses' }).click();
   await page.reload();
-  await expect(entries.nth(0).getByRole('progressbar')).toHaveAttribute('value', '1');
-  await expect(entries.nth(1).getByRole('progressbar')).toHaveAttribute('value', '0');
+  await expect(entry.getByRole('progressbar')).toHaveAttribute('value', '1');
+  await page.goto(fixture + '#domain/sensors');
+  await expect(page.getByRole('main').getByRole('link', { name: 'Radar', exact: true }).getByRole('progressbar'))
+    .toHaveAttribute('value', '0');
 
   await page.goto(fixture + '#pulse-echo');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Pulse radar & ranging');

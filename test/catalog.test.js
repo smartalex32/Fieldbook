@@ -24,6 +24,15 @@ test('A second manifest registers independently and shares the catalog navigatio
   assert.equal(Reflect.has(measurements, 'lessons'), false);
 });
 
+test('Courses without a discipline appear in a fallback domain', () => {
+  const { domains, domainOf, resolveRoute } = createCatalog([radar, measurements], { legacyCourseId: 'radar' });
+  assert.deepEqual(domains.map(domain => [domain.id, domain.courses.map(course => course.id)]),
+    [['sensors', ['radar']], ['other', ['measurements']]]);
+  const [, measurementCourse] = domains;
+  assert.equal(resolveRoute('#domain/other').domain, measurementCourse);
+  assert.equal(domainOf(measurementCourse.courses[0]).id, 'other');
+});
+
 test('Progress stays scoped when two courses use the same lesson ID', () => {
   const { readProgress } = createCatalog([radar, measurements], { legacyCourseId: 'radar' });
   const stored = new Map([['radar-fieldbook-progress', '["pulse-echo"]']]);

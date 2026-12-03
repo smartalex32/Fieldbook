@@ -5,7 +5,7 @@ const lessons = aiMl.curriculum.flatMap(group => group.units.flatMap(unit => uni
 
 test('AI and ML renders manuscript structure, math, glossary, and practice on mobile', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });
-  await page.goto('/');
+  await page.goto('/#domain/modeling');
   await page.getByRole('main').getByRole('link', { name: 'AI and Machine Learning', exact: true }).click();
   await page.getByRole('link', { name: 'Start course' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(lessons[0].title);

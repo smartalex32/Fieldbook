@@ -11,8 +11,10 @@ function openLab(page, id) {
 test('starts with beginner concepts, then static and interactive illustrations, then practice', async ({ page }) => {
   await page.goto('/');
   await expect(page).toHaveTitle('Fieldbook');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Courses');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Learn engineering by working the problem');
   const sidebar = page.locator('#course-sidebar');
+  await sidebar.getByRole('link', { name: /^Sensors & aerospace/ }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Sensors, aerospace and physical systems');
   const radarEntry = sidebar.getByRole('link', { name: 'Radar', exact: true });
   await expect(radarEntry.getByRole('progressbar')).toHaveAttribute('value', '0');
   await expect(radarEntry).toContainText('0 / ' + lessons.length);
@@ -23,7 +25,8 @@ test('starts with beginner concepts, then static and interactive illustrations, 
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Radar');
   await page.getByRole('link', { name: 'Start course' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(lessons[0].title);
-  await expect(sidebar.getByRole('link', { name: 'Radar', exact: true })).toHaveCount(0);
+  await expect(sidebar.getByRole('link', { name: 'Radar', exact: true })).toHaveAttribute('href', '#course/radar/overview');
+  await expect(sidebar.getByRole('link', { name: 'Overview', exact: true })).toHaveCount(0);
   await expect(sidebar.getByRole('link', { name: 'Curriculum', exact: true })).toHaveCount(0);
   const sources = sidebar.getByRole('link', { name: 'Sources', exact: true });
   const progress = sidebar.getByRole('progressbar');
@@ -52,8 +55,8 @@ test('starts with beginner concepts, then static and interactive illustrations, 
   await page.goBack();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(lessons[0].title);
   await expect(sidebar.getByRole('progressbar')).toHaveAttribute('value', '1');
-  await sidebar.getByRole('link', { name: 'Back to Courses' }).click();
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Courses');
+  await sidebar.getByRole('link', { name: 'Sensors & aerospace' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Sensors, aerospace and physical systems');
   await expect(radarEntry.getByRole('progressbar')).toHaveAttribute('value', '1');
   await page.goBack();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(lessons[0].title);
@@ -128,6 +131,8 @@ test('sidebar search finds an integrated lesson and Sources works on mobile', as
   await page.setViewportSize({ width: 360, height: 800 });
   await page.goto('/');
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  await page.getByRole('button', { name: 'Open navigation' }).click();
+  await page.locator('#course-sidebar').getByRole('link', { name: /^Sensors & aerospace/ }).click();
   await page.getByRole('button', { name: 'Open navigation' }).click();
   await page.locator('#course-sidebar').getByRole('link', { name: 'Radar', exact: true }).click();
   await page.getByRole('link', { name: 'Start course' }).click();

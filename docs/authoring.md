@@ -123,27 +123,27 @@ Use lesson references to credit specific claims and examples. For a course-wide 
 
 ## Check the course
 
-1. Open the catalog, select the course, and confirm the order of groups, units, and lessons. Open a lesson directly using its hash.
+1. Open the landing page, select the course's domain and then the course, and confirm the order of groups, units, and lessons. Open a lesson directly using its hash.
 2. Check a lesson at a narrow viewport. Exercise glossary triggers, equations, diagrams, labs, and practice answers where used.
 3. Mark a lesson complete, reload, then open another course and confirm it has its own progress.
 4. Run the build and tests in the [README](../README.md#develop-and-validate).
 
-## Course overview, paths and references
+## Course overview and references
 
 Add an `overview` object to each published course.
 
 | Field | Shape |
 | --- | --- |
-| `discipline` | A key from `disciplines` in [src/learning.js](../src/learning.js) |
+| `discipline` | A key from `disciplines` in [src/learning.js](../src/learning.js). It places the course in that domain's page and sidebar list. Courses without an overview appear under More courses. |
 | `difficulty` | Entry difficulty. Use `Foundations` for entry-level study, `Applied` for engineering practice, or `Advanced` for specialist reasoning. State changes in depth in the preparation or curriculum. |
 | `minutes` | Positive integer editorial estimate for typical study, including practice. Record the planning basis in the course plan. |
 | `audience` | The intended learner and context |
 | `objectives` | List of observable course outcomes |
 | `prerequisites` | Optional list of `{ label, courseId?, lessonId? }`. Link only to published IDs. Use a text description for knowledge whose course is still planned. |
 
-The catalog links to `#course/<id>/overview`. The bare hash and existing lesson and source bookmarks still work. Reserve `overview`, `reference`, and `sources` for page routes. A course can name an existing `defaultLessonId` to preserve a published bare-hash destination when changing its curriculum sequence.
+Domain pages and the course sidebar title link to `#course/<id>/overview`. The bare hash and existing lesson and source bookmarks still work. Reserve `overview`, `reference`, and `sources` for page routes. A course can name an existing `defaultLessonId` to preserve a published bare-hash destination when changing its curriculum sequence.
 
-The integration lead maintains the catalog's ordered `learningPaths` entries in `src/courses.js`. An entry has `id`, `title`, `description` and `courseIds`. Start and resume links, curricula and prerequisite links are available regardless of completion status.
+Start and resume links, curricula and prerequisite links are available regardless of completion status. A new discipline needs a short sidebar label and a one-sentence summary in `disciplineProfiles`.
 
 The reference page at `#course/<id>/reference` reuses the glossary and searches term names, aliases and definitions. Add `reference.sheet` and `reference.equations` as optional arrays of `{ title, text, lessonId? }`. Use standard Fieldbook text and KaTeX delimiters. Include units and conditions with each formula, and link to the lesson that explains it.
 

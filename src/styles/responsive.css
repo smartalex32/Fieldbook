@@ -211,12 +211,19 @@
 
   .clear-search,
   .course-back,
+  .course-title-link,
   .lesson-link,
   .group-button,
   .unit-button,
   .sidebar-sources,
-  .course-entry-compact {
+  .domain-link,
+  .course-link {
     min-height: 44px;
+  }
+
+  .course-title-link {
+    display: flex;
+    align-items: center;
   }
 
   .clear-search {
@@ -234,12 +241,9 @@
   }
 
   .main > .lesson-breadcrumb,
-  .main > .page-heading:first-child {
+  .main > .page-heading:first-child,
+  .main > .home-hero {
     padding-inline-end: 0;
-  }
-
-  .catalog-grid {
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 255px), 1fr));
   }
 
   .lesson-tabs {

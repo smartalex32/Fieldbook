@@ -7,6 +7,7 @@ test('joins the catalog and renders every Security+ objective on mobile', async 
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   await page.goto('/');
+  await page.getByRole('main').getByRole('link', { name: 'Infrastructure and cybersecurity' }).click();
   await page.getByRole('main').getByRole('link', { name: 'Security+', exact: true }).click();
   await page.getByRole('link', { name: 'Start course' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toContainText('study plan');

@@ -13,8 +13,10 @@ for (const width of [320, 1280]) {
       await page.goto('/');
       await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
       await expect(main.getByRole('heading', { name: 'Infrastructure and cybersecurity' })).toBeVisible();
-      await main.getByText('Sensor software engineer', { exact: true }).press('Enter');
-      await expect(main.locator('.course-paths').getByRole('link', { name: 'Radar', exact: true })).toBeVisible();
+      await expect(page.getByText(/learning path/i)).toHaveCount(0);
+      await fits();
+      await main.getByRole('link', { name: 'Infrastructure and cybersecurity' }).press('Enter');
+      await expect(main.getByRole('link', { name: 'Containerization', exact: true })).toBeVisible();
       await fits();
 
       for (const id of ['radar', 'containerization', 'ai-ml', 'security-plus']) {

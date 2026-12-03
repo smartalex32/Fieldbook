@@ -6,11 +6,11 @@ Use this guide to find the owner of a change and check the interface it crosses.
 
 | Change | Start here |
 | --- | --- |
-| Register a course, link a prerequisite or edit a role path | [Course registry](../src/courses.js) |
+| Register a course or link a prerequisite | [Course registry](../src/courses.js) |
 | Validate a manifest, index a curriculum or change what lessons can be searched by | [Manifest indexing](../src/catalog/manifest.js) |
-| Resolve a hash route or migrate lesson completion | [Catalog interface](../src/catalog.js) |
+| Resolve a hash route, group courses into domains or migrate lesson completion | [Catalog interface](../src/catalog.js) |
 | Interpret browser-stored scores or choose a resume lesson | [Learning records](../src/learning.js) and the call sites in [App](../src/app/App.jsx) |
-| Change the course overview, sidebar, lesson layout or assessment flow | [App views](../src/app/) |
+| Change the landing page, domain pages, course overview, sidebars, lesson layout or assessment flow | [App views](../src/app/) and [browse styles](../src/styles/browse.css) |
 | Change prose, glossary tooltips, Markdown or equations | [Shared lesson rendering](../src/components/lesson/) |
 | Change plots, lab controls, figure captions or source document presentation | [Shared components](../src/components/) and [theme styles](../src/styles/) |
 | Change a course's explanation, figures, questions or model | Start at its `src/courses/<course-id>/course.js` and follow the manifest imports. The [roadmap](course-roadmap.md) links to plans and reviews. |
@@ -19,7 +19,7 @@ Use this guide to find the owner of a change and check the interface it crosses.
 
 Start each new course with a Node-importable `course.js` manifest. Use `content/` when lesson prose, assessments or reference data need their own files. Use `labs/` for interactive modules and their pure calculations. Keep course-wide media entry points beside the manifest and load them lazily. A small course can start with fewer files. Follow the local layout of an existing course when editing it.
 
-Register each course once. Keep cross-course links and role path ordering with the registry so course manifests can be indexed on their own. When courses are developed concurrently, each worktree owns one course, its plan and its focused tests. The integration branch owns the registry, shared presentation and integrated browser checks.
+Register each course once. Keep cross-course links with the registry so course manifests can be indexed on their own. When courses are developed concurrently, each worktree owns one course, its plan and its focused tests. The integration branch owns the registry, shared presentation and integrated browser checks.
 
 Treat the curriculum as ordered Course → Group → Unit → Lesson data. Preserve published IDs, existing hash destinations and storage keys. A data change that affects persisted attempts needs an assessment revision or an explicit migration. Record what happens to existing browser data and verify it through the catalog or learner flow.
 

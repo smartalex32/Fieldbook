@@ -11,7 +11,7 @@ npm ci
 npm run dev
 ```
 
-Open the address printed by Vite. Browse courses by discipline or role, then open an overview to start, resume or browse its curriculum and reference material. Worked exercises reveal answers. Optional knowledge checks, unit assessments and capstones provide scored feedback. Fieldbook saves completion, latest assessment results, and theme locally in the browser.
+Open the address printed by Vite. Choose a domain on the landing page, then open a course overview to start, resume or browse its curriculum and reference material. Worked exercises reveal answers. Optional knowledge checks, unit assessments and capstones provide scored feedback. Fieldbook saves completion, latest assessment results, and theme locally in the browser.
 
 ## Author a course
 
