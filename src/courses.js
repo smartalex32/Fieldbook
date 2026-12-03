@@ -71,12 +71,13 @@ const preparation = {
   'distributed-simulation': [
     { label: 'Review discrete-event execution', courseId: 'modeling-simulation', lessonId: 'discrete-events' },
     { label: 'Review latency and capacity', courseId: 'computer-networking', lessonId: 'latency-and-capacity' },
-    { label: 'Review communication, causality and failures', courseId: 'distributed-systems' },
+    { label: 'Review happens-before and causality', courseId: 'distributed-systems', lessonId: 'happens-before' },
     { label: 'Refresh coordinate and frame conventions', courseId: 'coordinate-systems-transformations', lessonId: 'coordinates-and-frames' },
     { label: 'Prepare reproducible simulation evidence', courseId: 'verification-validation-accreditation', lessonId: 'reproducible-baselines' },
   ],
   'distributed-systems': [
     { label: 'Review transport choices', courseId: 'computer-networking', lessonId: 'transport-choices' },
+    { label: 'Review latency, throughput and capacity', courseId: 'computer-networking', lessonId: 'latency-and-capacity' },
     { label: 'Review state and invariants', courseId: 'software-architecture-system-design', lessonId: 'state-and-invariants' },
     { label: 'See service discovery in a cluster', courseId: 'containerization', lessonId: 'service-discovery' },
     { label: 'Plan evidence for a failed deployment', courseId: 'devsecops-ci-cd', lessonId: 'deployment-recovery' },

@@ -34,7 +34,9 @@ for (const { width, theme } of viewports) {
     await expect(page).toHaveURL(/#domain\/sensors$/);
     await expect(heading).toHaveText('Sensors, aerospace and physical systems');
     await expect(page).toHaveTitle('Sensors, aerospace and physical systems | Fieldbook');
-    await expect(main.locator('.course-card')).toHaveCount(5);
+    await expect(main.locator('.course-card')).toHaveCount(7);
+    await expect(main.getByRole('link', { name: 'Orbital Mechanics & Space Systems', exact: true })).toBeVisible();
+    await expect(main.getByRole('link', { name: 'Guidance, Navigation & Control', exact: true })).toBeVisible();
     await fits();
     await openNavigation('Domain navigation');
     await expect(domainNav.getByRole('link', { name: /^Sensors & aerospace/ })).toHaveAttribute('aria-current', 'page');

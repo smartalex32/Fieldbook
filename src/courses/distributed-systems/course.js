@@ -17,7 +17,7 @@ export default {
   overview: {
     discipline: 'software',
     difficulty: 'Applied',
-    minutes: 456,
+    minutes: 468,
     audience: 'Software developers and STEM professionals designing or operating services across multiple nodes.',
     objectives: [
       'Trace network exchanges and distinguish an unknown outcome from a confirmed effect.',

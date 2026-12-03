@@ -49,7 +49,7 @@ const lessonItems = [
     'Declare the attribute in a SOM and discover the object instance',
   ], 0, 'The publisher declares the capability, and instance attribute ownership supplies authority. Discovery and subscriptions are separate.'),
   item('ordered-work', 'hla-federation-lifecycle', 'A recorder needs HLA time-stamp ordered delivery for a managed input stream. What must the run agreement configure?', [
-    'Receive ordering with a faster monotonic recorder clock',
+    'Receive order with application timestamps but no time roles',
     'Timestamped services with applicable ordering and time roles',
     'Ownership transfer with a later federation stop marker',
   ], 1, 'Time-stamp order depends on the relevant timestamped services, order and time management configuration. Faster wall clocks and ownership do not supply it.'),
@@ -97,7 +97,7 @@ export const unitAssessments = {
       'The cab is virtual and the frame agreement needs a test.',
       'The cab is constructive and there is an integer encoding mismatch.',
     ], 1, 'The trainee operates simulated equipment. The message arrived and decoded, so inject known branch positions to check its meaning.'),
-  'clocks-and-execution': item('tick-and-pace', 'step-and-event-execution',
+  'clocks-and-execution': item('tick-and-pace', 'simulation-clocks',
     'A change at simulated 3.4 s is applied on the next 1 s tick. With both clocks anchored at zero and pacing of 2 simulated seconds per wall second, which deadline applies to that tick?', [
       '1.7 s elapsed wall time',
       '2.0 s elapsed wall time',
@@ -144,14 +144,14 @@ export const unitAssessments = {
 export const capstone = {
   id: 'coupled-city-study',
   title: 'Capstone · Defend a coupled city study',
-  description: 'Closed questions check timing and evidence decisions. Use the criteria to review the experiment and design record separately.',
+  description: 'Closed questions check architecture, completion and model evidence. Use the criteria to review the experiment and design record separately.',
   task: `A municipal team wants to run an offline stormwater study and show its status on a field dashboard. A separate operator-in-the-loop transport rehearsal consumes simulated road closure status. Deliver a short decision record and a reproducible co-simulation evidence package.
 
 1. Assign the models, publishers, consumers and authoritative writers. Compare Distributed Interactive Simulation (DIS), High Level Architecture (HLA), HELICS and conventional messaging, then choose an approach for each path and justify the clock boundary.
 2. Run the two-tank fixture twice at 1 s and compare the CSV traces. Compare with 0.5 s and 4 s, and include 8 s as a negative case. Report the first invalid depth, conservation drift and largest sampled gap error.
 3. Use **0.15 m maximum gap error** and **zero negative depths** as fictional teaching acceptance criteria. Select a passing step and name the evidence needed to apply a real basin threshold.
 4. Introduce a deterministic late input or loss case using the synchronisation or latency lab. Record what arrived, when it could be applied or displayed, and how you recovered or labelled the run.
-5. Document initial exchange, granted or applied timestamps, stop and drain conditions, versions, coordinate or datum metadata, reproducibility policy and a scaling experiment that preserves the accuracy checks.`,
+5. Document initial exchange, granted or applied timestamps, stop and drain conditions, versions, coordinate or datum metadata and reproducibility policy. Design a scaling experiment that preserves the accuracy checks.`,
   criteria: [
     'Participant, writer and consumer roles are explicit. The four-way comparison includes both timing and semantic contracts.',
     'Pacing, logical ordering and simulated time are separate. The run defines readiness, applied event order, failure policy and final drain.',
@@ -177,7 +177,7 @@ export const capstone = {
       'Incomplete, because required end-of-run evidence is missing',
     ], 2, 'Completion includes the required final effects and records. A final time grant does not prove those records were stored.'),
     item('operating-claim', 'scaling-and-credibility', 'What would justify using the synthetic model to make a real basin decision?', [
-      'Convergent synthetic traces and comparison with relevant basin observations',
+      'Verified numerical behaviour and relevant basin validation data',
       'Identical synthetic trace hashes and a faster scheduler',
       'A conservative time manager and error-free message parsing',
     ], 0, 'Numerical verification and relevant physical validation support different parts of the decision. The synthetic fixture supplies only the former.'),
@@ -191,8 +191,8 @@ export const unitFollowUps = {
       'Copy the same input file to the recorder before running scenarios.',
       'Couple a traffic model and a signal model within one shared scenario.',
     ], 2, 'Participants in a federation exchange information as one shared simulation evolves. Copying inputs and collecting summaries can coordinate independent replications.'),
-  'clocks-and-execution': item('ties-and-causality', 'simulation-clocks',
-    'A crossing and a signal decision have the same scenario timestamp. Lamport counters differ and there is no known message or same-process chain between the events. How should a replay reproduce the phase policy?', [
+  'clocks-and-execution': item('ties-and-causality', 'step-and-event-execution',
+    'A crossing and a signal decision have the same scenario timestamp. Lamport counters differ and there is no known message or same-process chain between the events. The scenario applies occupancy changes before signal decisions. How should a replay reproduce this phase policy?', [
       'Set crossing before signal by the scenario’s phase key.',
       'Set lower counter before higher because it proves causality.',
       'Set first wall arrival before second regardless of phase.',

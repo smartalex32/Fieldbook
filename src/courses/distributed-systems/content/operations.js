@@ -4,6 +4,7 @@ import { cambridge, sources as s } from './sources.js';
 export const transactions = [
   lesson({
     id: 'atomic-commit',
+    minutes: 17,
     illustration: true,
     figureAfter: 'Prepare first, decide second',
     title: 'Two-phase commit across owners',
@@ -51,7 +52,7 @@ export const transactions = [
     concepts: [
       ['Make each durable boundary explicit', 'Keep the last-copy decision and operation record in one transaction at the reservation owner. Put notification intent in that same commit through an outbox. Let the caller recover the reservation outcome by operation identifier; let the delivery path expose a separate notification status.'],
       ['Separate proof of success from proof of delivery', 'A producer acknowledgement may mean the intent is accepted, while a consumer acknowledgement may mean its own durable processing finished. An external side effect like email depends on the provider’s own contract. Track an unknown outcome when that boundary lacks a reliable identifier or a status API.'],
-      ['Replay and reconcile', 'Recovery processes read a durable checkpoint and retry unresolved work under the same identifier. Find intents whose age exceeds the stated delivery objective. Distinguish a still-pending step from a permanent rejection, and record manual reconciliation as a workflow decision with evidence.'],
+      ['Replay and reconcile', 'Recovery processes read a durable checkpoint and retry unresolved work under the same identifier. If a lease grants one resumer ownership, atomically reject its stale fencing tokens at the resource it can update. Find intents whose age exceeds the stated delivery objective. Distinguish a still-pending step from a permanent rejection, and record manual reconciliation as a workflow decision with evidence.'],
     ],
     examples: [['Follow one operation identifier', 'Operation L42 commits hold H7 and notification intent E9. The client misses the response and retries L42, receiving H7. The relay sends E9 twice. A consumer with durable deduplication records one local send intent, and the email provider’s contract determines the final external-effect claim.']],
     questions: [
@@ -90,18 +91,18 @@ export const resilience = [
     prerequisites: ['deadlines-and-retries', 'queues-streams-pubsub'],
     intuition: 'The end of a reading challenge doubles search traffic while a lookup worker is unavailable.',
     concepts: [
-      ['Keep a rate balance', String.raw`Let $\lambda$ be offered arrivals per second and $\mu$ be potential completions per second. In a fixed-rate, work-conserving model with a nonempty queue and no rejections, the backlog changes by $(\lambda-\mu)\Delta t$ requests over $\Delta t$ seconds, floored at zero when draining. If admitted demand exceeds capacity for long enough, a finite queue fills. Bigger queues can hide overload while increasing wait.`],
+      ['Keep a rate balance', String.raw`Let $\lambda$ be offered arrivals per second and $\mu$ be potential completions per second. In a fixed-rate model whose workers serve whenever work is queued with a nonempty queue and no rejections, the backlog changes by $(\lambda-\mu)\Delta t$ requests over $\Delta t$ seconds, floored at zero when draining. If admitted demand exceeds capacity for long enough, a finite queue fills. Bigger queues can hide overload while increasing wait.`],
       ['Choose who slows down', '**Backpressure** communicates limited downstream capacity so upstream sends less or waits, for example using pull-based credits. **Load shedding** rejects work to protect useful throughput. Bound in-flight calls, limit queues, give clients actionable retry signals, and prioritize essential work. Measure the rate of rejected or expired work alongside throughput.'],
       ['Plan for skew and failures', 'Estimate capacity after removing the largest failure domain included in the operating model. A failure domain is a set of components likely to fail together. Measure the actual bottleneck and replay bursty traffic. For a stable system measured at one boundary, Little’s law relates average number in system to admitted throughput times average sojourn time. An unstable queue cannot be sized by assuming a steady average.'],
     ],
     examples: [['Detect a capacity deficit', 'At 120 arrivals/s and 100 completions/s, a queue grows by 20 requests/s when full service is used. A buffer of 60 waiting requests fills in 3 s from empty. If arrivals drop to 80 requests/s after capacity recovers to 100 requests/s, 60 queued requests take 3 s to drain under the constant-rate model.']],
     questions: [
-      ['Three zones each provide 60 requests/s. With one zone down and 100 admitted requests/s, how much steady headroom remains?', 'Two zones provide 120 requests/s, leaving 20 requests/s with balanced work and a fluid model. Hot keys or shared bottlenecks can reduce the usable headroom.'],
+      ['Three zones each provide 60 requests/s. With one zone down and 100 admitted requests/s, how much steady headroom remains?', 'Two zones provide 120 requests/s, leaving 20 requests/s with balanced work and rates averaged as a continuous flow. Hot keys or shared bottlenecks can reduce the usable headroom.'],
       ['A stable lookup service admits 150 requests/s with a mean stay of 0.08 s. What is its mean number in flight, including waiting?', 'Use Little’s law at the lookup boundary: 150 requests/s × 0.08 s = 12 requests on average. The rate and duration describe the same admitted population.'],
     ],
     lab: 'failure',
     labOptions: { mode: 'failure' },
-    labPrompt: 'Run the healthy queue, then remove one worker and observe backlog and rejections. Turn on backpressure and compare rejected work with work deferred upstream.',
+    labPrompt: 'Run the healthy queue, then remove one worker and observe backlog and rejections. Turn on backpressure and compare rejected work with work deferred upstream. After repair, a zero local queue can still leave upstream work owed.',
     labModelNote: 'A deterministic one-second model serves before capping queued excess. Upstream deferrals are counted and left outside the model. It gives counts rather than response-time percentiles.',
     check: ['A worker pool sustains 90 completions/s while 110 requests/s are admitted. How does a nonempty unbounded queue change?', ['It grows at 20 requests/s', 'It drains at 20 requests/s', 'It stabilizes at 20 requests'], 0, 'The rate difference is 110 − 90 = 20 requests/s until a limit or policy changes one of the rates.'],
     sources: [s.overload, s.cascade, s.tail, s.little],

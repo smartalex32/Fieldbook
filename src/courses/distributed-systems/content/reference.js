@@ -58,8 +58,8 @@ export const glossary = [
   [['Load balancing'], 'Choosing destinations for work across eligible backends.'],
   [['Failure domain', 'failure domains'], 'A set of components that can fail together through a common dependency or location.'],
   [['Graceful degradation'], 'Serving a declared reduced function when resources or dependencies are impaired.'],
-  [['Trace', 'traces'], 'A record connecting spans from related work across processes and messages.'],
-  [['Span', 'spans'], 'A timed operation in a trace with context, attributes and optional causal links.'],
+  [['Distributed trace'], 'A record connecting spans from related work across processes and messages.'],
+  [['Trace span'], 'A timed operation in a trace with context, attributes and optional causal links.'],
   [['Failure injection'], 'Introducing a specified fault under controlled conditions to test a system claim.'],
   [['Service-level objective', 'service-level objectives'], 'A target for a precisely defined service indicator over a stated population and window.'],
 ];

@@ -9,6 +9,38 @@ checkCourseExperience('distributed-simulation');
 checkCourseExperience('orbital-mechanics-space-systems');
 checkCourseExperience('guidance-navigation-control');
 
+test('orbital elements change the conic while camera rotation preserves inertial state', async ({ page }) => {
+  await page.goto('/#course/orbital-mechanics-space-systems/classical-elements');
+  const lab = page.getByRole('region', { name: 'Explore orbit geometry' });
+  const metric = name => lab.locator('dl > div').filter({ hasText: name }).locator('dd');
+  const position = metric('Inertial position x, y, z');
+  await expect(metric('Conic')).toHaveText('Elliptic');
+  const initialPosition = await position.textContent();
+  const plot = lab.getByRole('img', { name: 'Three-dimensional Earth orbit in an orthographic view' });
+  const orbit = plot.locator('polyline').last();
+  const initialProjection = await orbit.getAttribute('points');
+  await lab.getByRole('slider', { name: 'Camera azimuth' }).press('End');
+  await expect(orbit).not.toHaveAttribute('points', initialProjection);
+  await expect(position).toHaveText(initialPosition);
+  await lab.getByRole('slider', { name: 'Eccentricity' }).press('End');
+  await expect(metric('Conic')).toHaveText('Hyperbolic');
+  await expect(metric('Period')).toHaveText('Open path');
+});
+
+test('GNC loop gain changes both final speed and gain crossover', async ({ page }) => {
+  await page.goto('/#course/guidance-navigation-control/bode-and-margins');
+  const lab = page.getByRole('region', { name: 'Compare step and Bode responses' });
+  const metric = name => lab.locator('dl > div').filter({ hasText: name }).locator('dd');
+  await expect(metric('Final output')).toHaveText('0.667 m/s');
+  await expect(metric('Gain crossover')).toHaveText('1.732 rad/s');
+  const gain = lab.getByRole('slider', { name: 'Proportional loop gain' });
+  await gain.fill('4');
+  await expect(metric('Final output')).toHaveText('0.800 m/s');
+  await expect(metric('Gain crossover')).toHaveText('3.873 rad/s');
+  await gain.press('Home');
+  await expect(metric('Gain crossover')).toHaveText('No crossing');
+});
+
 test('simulation preparation opens distributed systems with independent progress', async ({ page }) => {
   await page.goto('/#course/distributed-simulation/overview');
   const main = page.getByRole('main');
@@ -16,10 +48,11 @@ test('simulation preparation opens distributed systems with independent progress
   await main.getByRole('button', { name: 'Mark complete' }).click();
 
   await page.goto('/#course/distributed-simulation/overview');
-  await main.getByRole('link', { name: 'Review communication, causality and failures' }).click();
-  await expect(page).toHaveURL('/#course/distributed-systems/overview');
+  await main.getByRole('link', { name: 'Review happens-before and causality' }).click();
+  await expect(page).toHaveURL('/#course/distributed-systems/happens-before');
+  await page.goto('/#course/distributed-systems/overview');
   await expect(main.getByRole('progressbar')).toHaveAttribute('value', '0');
-  await page.goBack();
+  await page.goto('/#course/distributed-simulation/overview');
   await page.reload();
   await expect(main.getByRole('progressbar')).toHaveAttribute('value', '1');
 });

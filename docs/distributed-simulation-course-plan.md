@@ -106,9 +106,9 @@ The error oracle is the largest absolute gap difference over exchange samples. A
 | Symbol | Meaning | Unit |
 | --- | --- | --- |
 | t, t₀ | Simulation time and pacing anchor | s |
-| w, w₀, wₛ | Wall (render) reading, pacing anchor and sample reading | s |
+| w, w₀, wₛ | Monotonic wall render reading, pacing anchor and sample reading | s |
 | wₜₐᵣ𝓰ₑₜ, r | Paced wall-clock target and rate | s, simulation s/wall s |
-| tᵢ, Lᵢ, B | Sender’s simulation time, lookahead and lower bound over relevant senders | s |
+| tᵢ, ℓᵢ, B | Sender’s simulation time, lookahead and lower bound over relevant senders | s |
 | xₛ, x̂ | Sample position and projected position | m |
 | vₛ, a | Sample velocity and constant actual acceleration | m/s, m/s² |
 | h | Coupling communication step | s |
@@ -125,4 +125,4 @@ Georgia Tech’s Test and Training Enabling Architecture, detailed simulated-env
 
 Author review on 3 December 2026 checked the edition records and source boundaries, lesson sequence, worked maths, solved assessment items and fixture assumptions. The 11 focused Node checks passed alongside the complete 178-test Node suite. The standard production build passed, and a production build with temporary in-memory registration compiled the four lazy labs, figures and Sources without changing the registry. Against the same base, temporary registration added 32,427 gzip bytes to the eager entry chunk (928,613 to 961,040 bytes). The course is registered on the Batch 4 integration branch.
 
-Independent AI technical review by Codex Sol on 3 December 2026 checked all 16 lessons, 32 worked answers, 36 scored items, the four models, the CLI and public edition records. Independent checks covered 31 federation delays, 27 synchronisation settings and 81,796 cart settings. The 0.5 s tank run met the 0.15 m sampled gap threshold with a maximum error of 0.102946 m. The 1 s run failed it at 0.235759 m. The lead clarified causal ordering, late-event response, transport latency, stage versus depth, and HLA and HELICS timing. A separate local C smoke test against the published HELICS 3.7.1 binary received a 0.25 s grant and a 12 kW sample in response to a 2 s request. Clause-level and cross-vendor RTI conformance were outside the review. Independent instructional review and human subject-matter expert approval are pending.
+Independent AI technical review by Codex Sol on 3 December 2026 checked all 16 lessons, 32 worked answers, 36 scored items, the four models, the CLI and public edition records. Independent checks covered 31 federation delays, 27 synchronisation settings and 81,796 cart settings. The 0.5 s tank run met the 0.15 m sampled gap threshold with a maximum error of 0.102946 m. The 1 s run failed it at 0.235759 m. The lead clarified causal ordering, late-event response, transport latency, stage versus depth, and HLA and HELICS timing. A separate local C smoke test against the published HELICS 3.7.1 binary received a 0.25 s grant and a 12 kW sample in response to a 2 s request. Clause-level and cross-vendor RTI conformance were outside the review. Independent AI instructional review by Claude Sonnet on 3 December 2026 checked all lesson sequences, assessments, examples and labs, and both courses’ time conventions. The revisions distinguish monotonic elapsed time from calendar timestamps, state the capstone and assessment inputs explicitly, and connect time roles and lookahead to practice. Human subject-matter expert approval is pending.

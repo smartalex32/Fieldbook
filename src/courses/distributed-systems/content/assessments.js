@@ -92,7 +92,7 @@ export const evidenceReview = review('architecture-evidence-review', 'Review · 
     ['Drop the reply after commit and retry the same key', 'Drop every request before the service receives it', 'Restart a read-only cache before a healthy hold request'], 0,
     'Only the first creates an unknown caller result after a durable mutation.'],
   ['architecture-selection', 'Search may be stale temporarily but confirmed holds must stay unique. Which architecture fits a branch partition?',
-    ['Confirm hold writes at every local catalog replica', 'Stop both search and holds for every branch worldwide', 'Allow labelled stale search and require authority for confirmed holds'], 2,
+    ['Confirm hold writes at every local catalog replica', 'Let each isolated branch accept holds from its latest replica', 'Allow labelled stale search and require authority for confirmed holds'], 2,
     'Specify behavior per operation. Search can keep its weaker guarantee while hold allocation requires current authority.'],
 ]);
 
@@ -115,7 +115,7 @@ export const capstone = {
   task: [
     'Harbor County expects 120 lookups/s at peak. Three zones each sustain 55 lookups/s in isolation. A lookup objective is 99% successful within 200 ms over 10 minutes. In the outage scenario, one zone remains unavailable for that entire window and demand stays at 120/s. Count timeouts, rejections and deferred lookups that miss 200 ms against the original attempt population. Catalog data may be up to 60 s old in degraded mode. No physical copy may have more than one active confirmed hold. Notifications may lag by up to 120 s after recovery.',
     '1. Draw a service diagram and list the owner, acknowledgement boundary and consistency promise for lookup, reservation and notification. Compare a single-owner design with replicated or sharded ownership and write down when you would switch.',
-    '2. Use the exchange, replica and capacity labs or the Node fixtures on the Sources page to capture a baseline, a lost reply, an isolated replica and a worker outage. Record control values and the model’s limits. Sketch a durable state history for a retry and relay replay with stable keys.',
+    '2. Use the exchange, replica and capacity labs or the Node fixtures on the Sources page to capture a baseline, a lost reply, an isolated replica and a worker outage. The lab uses 50 requests/s per worker to show queue mechanics. Calculate the capstone’s capacity separately from the figures above. Record control values and the model’s limits. Sketch a durable state history for a retry and relay replay with stable keys.',
     '3. Compute the post-fault deficit and the upper bound on the steady-state success fraction. Change one operating control or capacity assumption and predict its effect on the objective. Specify a controlled load test that could disprove the 200 ms objective, including timeouts, rejected requests, queue age and what counts as successful recovery.',
     '4. Turn the findings into a one-page decision record. Include one recommendation for future measurement and the exact evidence that would reverse the architecture choice.',
   ].join('\n\n'),

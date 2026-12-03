@@ -60,7 +60,7 @@ export const time = [
     ],
     lab: 'clocks',
     labOptions: { mode: 'clocks' },
-    labPrompt: 'Step through A’s send and B’s receive, then compare with C’s independent event. Increase C’s wall-clock offset and compare the same logical timestamps.',
+    labPrompt: 'At step 4, compare C’s Lamport counter with A’s send and read the vector verdict. Continue to B’s receive. Change C’s calendar-clock offset and compare the same logical timestamps.',
     labModelNote: 'The script replays a fixed causal history with three processes. The offset changes displayed wall time without editing the message history.',
     check: ['Two independent events have Lamport counters 2 and 5. What follows?', ['The first event must precede the second', 'The second event must precede the first', 'The counter values alone do not decide causality'], 2, 'Lamport counters respect a causal edge when one exists. Independent histories can yield unequal counters.'],
     sources: [cambridge('§4.1, pp. 36–40'), s.lamport, s.vector],
@@ -70,13 +70,13 @@ export const time = [
 export const storage = [
   lesson({
     id: 'replication-and-sharding',
-    title: 'Copies and partitions of data',
+    title: 'Copies and shards of data',
     summary: 'Choose where a record lives and when a write is acknowledged.',
     prerequisites: ['delivery-and-idempotency', 'logical-clocks'],
     intuition: 'A single catalog store is growing too large. The library also wants to keep serving after a machine goes offline.',
     concepts: [
       ['Shard for distribution, replicate for redundancy', 'A **shard** owns a subset of records. A hash of a book identifier can spread keys, while ranges support scans over adjacent keys. Neither guarantees balanced traffic: the same popular key still has one shard. A **replica** is another copy of the data for a shard. Across failure domains, copies may survive different faults.'],
-      ['Choose the acknowledgement boundary', 'Leader-based replication routes writes through a leader and copies a sequence of updates to followers. **Asynchronous replication** can acknowledge after local persistence, before a follower durably stores the write. **Synchronous replication** waits for the declared participants or threshold, adding their latency to the acknowledgement path. A multi-leader design accepts writes at more than one leader and needs a conflict policy. Leaderless designs send to replica sets and use version rules to reconcile histories.'],
+      ['Choose the acknowledgement boundary', 'Leader-based replication routes writes through a leader and copies a sequence of updates to followers. **Asynchronous replication** can acknowledge after local persistence, before a follower durably stores the write. **Synchronous replication** waits for the declared participants or threshold, adding their latency to the acknowledgement path. A multi-leader design accepts writes at more than one leader and needs a conflict policy. Leaderless designs send to replica sets and use version rules to reconcile histories. For two writers, versions [1,0] and [0,1] are incomparable by vector order. Preserve them as concurrent alternatives until a domain rule resolves the conflict.'],
       ['Quorums promise intersection under stated conditions', String.raw`For a fixed set of $N$ replicas, a write set of size $W$ and read set of size $R$ must intersect if $R+W>N$. All three are replica counts. A **quorum** is a set sufficient for the operation under its protocol. Intersection gives a common node. It does not on its own specify version selection, concurrent writes, read repair, persistence or membership transitions. A **sloppy quorum** may substitute nodes outside the usual set and needs separate reasoning.`],
     ],
     examples: [['Three copies per shard', 'With N = 3, W = 2 and R = 2, any read pair intersects every write pair. With R = 1 the read can select the single replica outside the write pair. With 8 equal-sized shards and three replicas per shard you store 24 shard copies, roughly three times the unreplicated data volume before metadata and history.']],
@@ -125,7 +125,7 @@ export const storage = [
     lab: 'replicas',
     labOptions: { mode: 'replicas' },
     labPrompt: 'Write on the majority side and read on C. Switch on the partition and repeat. Compare a local read with a two-replica read, then heal and step through repair.',
-    labModelNote: 'One writer assigns increasing versions on a fixed three-replica set. Two acknowledgement copies and explicit synchronous repair simplify production protocols.',
+    labModelNote: 'One writer assigns increasing versions on a fixed three-replica set. Two acknowledgement copies and explicit synchronous repair simplify production protocols. The lab isolates the partition decision. Compare normal-operation latency and freshness using the worked scenario.',
     check: ['A replica is partitioned from a completed write and cannot see its value. Which action defends linearizability?', ['Serve its previous version immediately', 'Return a value based on its local clock', 'Withhold a successful read until enough evidence arrives'], 2, 'The isolated replica cannot distinguish histories in which the unseen write did or did not happen.'],
     sources: [s.cap, s.pacelc, s.dynamo],
   }),
@@ -134,6 +134,7 @@ export const storage = [
 export const coordination = [
   lesson({
     id: 'consensus',
+    minutes: 17,
     title: 'Agreement with missing nodes',
     summary: 'Separate consensus safety from progress and calculate a majority threshold.',
     prerequisites: ['partitions-and-pacelc'],
@@ -153,6 +154,7 @@ export const coordination = [
   }),
   lesson({
     id: 'raft-and-paxos',
+    minutes: 20,
     title: 'Raft logs and Paxos ballots',
     summary: 'Trace an election and current-term commit, and explain how Paxos carries a chosen value forward.',
     prerequisites: ['consensus'],
@@ -169,7 +171,7 @@ export const coordination = [
     ],
     lab: 'election',
     labOptions: { mode: 'election' },
-    labPrompt: 'Compare the healthy election and commit with the isolated old leader scenario. Track the term, votes and copies at each step.',
+    labPrompt: 'Compare the healthy election and commit with the isolated old leader scenario. Track term, votes and copies. Then choose A isolated; C down and check whether B gains a majority.',
     labModelNote: 'The model follows one fixed three-voter election and one current-term entry per scenario. The majority-side logs start equally up to date. The partition case begins with an empty log and no committed entries.',
     check: ['A Raft leader has majority copies only for an old-term entry. What can directly advance commitment by counting copies?', ['A current-term entry stored on a majority', 'Any older entry stored on the same majority', 'An acknowledgement from a single follower'], 0, 'Raft counts replicas for current-term entries. The newer committed prefix can carry earlier entries with it.'],
     sources: [s.raft, s.paxos, cambridge('§6.2, pp. 61–66')],
