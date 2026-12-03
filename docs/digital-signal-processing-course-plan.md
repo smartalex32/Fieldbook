@@ -1,0 +1,86 @@
+# Digital Signal Processing course plan
+
+## Audience and scope
+
+Course ID `digital-signal-processing`. Uses the brief's default audience of STEM professionals, including software engineers entering a new discipline, and its default scope of shared undergraduate DSP followed by civil engineering practice. Requires algebra, basic coding and familiarity with sine and cosine. A short complex-number refresher supports frequency analysis. Applied Engineering Mathematics owns general complex algebra, Probability, Statistics & Data Analysis owns inference and noise foundations, and Radar owns radar applications. Examples use synthetic audio, temperature and vibration in SI units with international English. The checkpoint was cleared at `663e44a`.
+
+Allow 210 minutes, including 148 minutes for 12 lessons with practice and lab exploration, 22 minutes for five cumulative unit checks, and 40 minutes to implement and document the capstone. The lesson estimates range from 9 to 14 minutes. The first group starts with clocked measurements and reaches system analysis, the second develops frequency and transform methods, and the third uses those methods to specify and verify filters and rate changes.
+
+## Sources
+
+All accessed 3 December 2026. UT Austin, UToledo and MIT serve as independent curriculum cross-checks. MIT teaching materials and the SciPy API definition support the equations. Example inputs, criteria and numerical cases are original synthetic teaching data.
+
+- Güner Arslan, University of Texas at Austin, [EE 351M Digital Signal Processing, lecture index](https://signal.ece.utexas.edu/~arslan/courses/dsp/), lectures 1–26. Topic coverage and mainstream undergraduate sequencing. The index was accessible, with slide decks linked as PowerPoint files.
+- University of Toledo Department of Electrical Engineering and Computer Science, [EECS 4380 Digital Signal Processing course syllabus](https://www.utoledo.edu/engineering/electrical-engineering-computer-science/current-students/syllabi/eecs-4380-digital-signal-processing.html), Topics and Student Learning Objectives, updated 15 July 2024. Includes convolution, correlation, transform analysis, filter implementation and multirate systems.
+- Alan V. Oppenheim, MIT OpenCourseWare, [6.341 Discrete-Time Signal Processing syllabus](https://ocw.mit.edu/courses/6-341-discrete-time-signal-processing-fall-2005/pages/syllabus/) and [lecture notes](https://ocw.mit.edu/courses/6-341-discrete-time-signal-processing-fall-2005/pages/lecture-notes/), Fall 2005. Especially lectures 2, 4–11, 15–19 and 21 for phase, sampling, filter design, multirate analysis and finite-record spectra.
+- Alan V. Oppenheim, MIT OpenCourseWare, [RES.6-008 Digital Signal Processing study materials](https://ocw.mit.edu/courses/res-6-008-digital-signal-processing-spring-2011/pages/study-materials/), Spring 2011 publication. Lectures 2–10 for sequences, linear systems, DTFT, z-transform, DFT and circular convolution, and 11–20 for digital filter structures, design and the FFT.
+- Alan V. Oppenheim, MIT OpenCourseWare, [RES.6-007 Signals and Systems, lecture 11](https://ocw.mit.edu/courses/res-6-007-signals-and-systems-spring-2011/resources/lecture-11-discrete-time-fourier-transform/), Spring 2011 publication. DTFT conventions and the connection between convolution and multiplication.
+- SciPy developers, [`scipy.signal.correlate` API reference](https://docs.scipy.org/doc/scipy/reference/generated/scipy.signal.correlate.html), Notes. Full linear correlation, conjugation, zero extension and lag ordering.
+
+## Coverage map
+
+| Topic | Reference | Destination |
+| --- | --- | --- |
+| Introduction, discrete sequences and conversion | UT 1–3, 7, 24 · UToledo Topics · MIT 1, 4, 6 | `sampled-signals`, `sampling-and-aliasing`. Covers ideal reconstruction and scalar quantisation. Converter architecture and oversampled noise shaping deferred. |
+| LTI, difference equations, stability and convolution | UT 3–4 · UToledo SLOs 1–2 | `discrete-lti-systems`, `impulse-response-and-convolution` |
+| Discrete convolution and correlation | UToledo description | `impulse-response-and-convolution`, `correlation-and-lag` |
+| Continuous and discrete Fourier analysis, properties and LTI frequency response | UT 5–7, 10–12 · UToledo SLOs 4–5 · MIT 2, 4 | `discrete-time-fourier-transform`, `z-transform-and-stability`. Continuous-time Fourier analysis is reference context. Fractional-delay design and general magnitude-phase relationships deferred. |
+| z-transform, inverse and rational response | UT 8–11 · UToledo SLO 3 | `z-transform-and-stability`. Invert simple rational transforms by a geometric series and region of convergence. General inverse-transform methods deferred. |
+| Minimum-phase and all-pass systems | UT 13 · MIT 3 | Deferred. Requires a deeper treatment of phase and system factorisation. |
+| Generalised linear phase, FIR structures and design by windowing | UT 14–15, 17 · UToledo SLOs 2, 7 · MIT 2, 7, 9 | `fir-filter-design` |
+| Recursive structures and IIR design from continuous-time prototypes | UT 15–16 · UToledo SLOs 2, 7 · MIT 7–8 | `iir-filter-design`. One-pole design and second-order sections. Full prototype transformations deferred. |
+| Optimum FIR approximation | UT 18 | Deferred. Window design suffices for the initial specification and verification exercise. |
+| Discrete Fourier series, DFT and Fourier-domain linear filtering | UT 19–20 · UToledo Topics and SLO 6 · MIT 15–16 | `dft-and-fft`. Fourier series coefficients for the implied periodic sequence. |
+| FFT and spectral analysis | UT 21–22 · UToledo Topics · MIT 17, 19, 21 | `dft-and-fft`, `windows-and-spectral-measurement`. Radix-2 decomposition and short-time analysis. |
+| Periodogram, Goertzel and chirp transform | MIT 18, 20 | Deferred. Stochastic spectral estimation needs probability preparation. Alternate transforms address specialised computational needs. |
+| Rate change, decimation, interpolation, polyphase and multichannel systems | UT 23 · UToledo SLO 8 · MIT 5, 10–11, 22 | `resampling`. Integer and rational conversion and polyphase computation. Modulated filter banks deferred. |
+| Finite precision | UT 25 · MIT 6–7 | `sampled-signals`, `iir-filter-design`. Amplitude quantisation and coefficient/precision checks. Fixed-point error analysis deferred. |
+| Linear prediction, all-pole models, Levinson–Durbin and adaptive filters | UT 26 · MIT 12–13 | Deferred. Model estimation and adaptation need additional preparation. |
+| Guest lecture, Caruso audio example and exams | MIT 14, 23, syllabus | Original civil vibration project and cumulative assessments. |
+
+## Outline
+
+**Foundations** follows a time-domain measurement from sample clock through system output. **Frequency and transforms** develops frequency-response reasoning and finite-record analysis. **Engineering practice** selects, compares and verifies filters and rate converters.
+
+| Unit | Lesson ID | Outcome | Prerequisites | Media |
+| --- | --- | --- | --- | --- |
+| Clocked measurements | `sampled-signals` | Convert a sample index into a time and separate timing from amplitude quantisation. | Algebra, basic coding | Figure |
+| Clocked measurements | `sampling-and-aliasing` | Predict where a real tone folds and specify pre-sampling protection. | `sampled-signals` | Lab |
+| Discrete systems | `discrete-lti-systems` | Test linearity, time invariance, causality and bounded-input bounded-output stability. | `sampled-signals` | Figure |
+| Discrete systems | `impulse-response-and-convolution` | Predict finite output by superposing shifted impulse responses. | `discrete-lti-systems` | Lab |
+| Discrete systems | `correlation-and-lag` | Recover a signed delay between finite traces and report limitations. | `impulse-response-and-convolution` | Figure |
+| Transform analysis | `discrete-time-fourier-transform` | Predict steady-state gain and phase from an impulse response. | `sampling-and-aliasing`, `impulse-response-and-convolution` | — |
+| Transform analysis | `z-transform-and-stability` | Recover an impulse response and determine stability from the region of convergence. | `discrete-time-fourier-transform` | Figure |
+| Finite-record spectra | `dft-and-fft` | Map bins to physical frequencies and size padding for linear convolution. | `discrete-time-fourier-transform` | — |
+| Finite-record spectra | `windows-and-spectral-measurement` | Choose window, record length and padding for a spectral measurement. | `dft-and-fft` | Lab |
+| Filters and rate conversion | `fir-filter-design` | Build a low-pass FIR and check gain and latency. | `impulse-response-and-convolution`, `discrete-time-fourier-transform`, `windows-and-spectral-measurement` | Figure |
+| Filters and rate conversion | `iir-filter-design` | Design and verify a one-pole smoother and interpret implementation trade-offs. | `z-transform-and-stability`, `fir-filter-design` | Lab |
+| Filters and rate conversion | `resampling` | Specify the filter, gain and operation ordering for a rational rate conversion. | `sampling-and-aliasing`, `fir-filter-design` | Lab |
+
+## Labs
+
+- **Compare aliased tones.** Vary source frequency at a fixed 80 Hz clock. Two zero-phase cosines share all sample values. Intersample curves are known model inputs, and the display assumes exact timing and amplitude.
+- **Build convolution one shift at a time.** Select one input impulse, compare its weighted contribution to the full output, and walk to the tail. The finite records use zero extension without wraparound.
+- **Inspect finite-record spectra.** Vary detuning, window and zero padding. One stationary tone is used, with coherent-gain correction for an interior bin-centred tone and no stochastic measurement uncertainty.
+- **Compare a recursive step response.** Vary the pole around the stability boundary and examine the finite transient. The input gain stays fixed at 0.25 to keep the pole-at-one case observable. Stable unit-gain design is treated separately in the lesson.
+- **Filter before retaining samples.** Set smoothing depth and compare the 15 Hz alias and the 5 Hz wanted component after decimation. Uses coherent synthetic tones, trims startup and assesses two specified frequencies rather than a continuous transition band.
+
+Unit checks draw together adjacent lessons. The capstone verifies an 80 Hz vibration-logging pipeline reduced to 40 Hz against specified pass gain, alias suppression and delay limits. Scored decisions assess reasoning. A separate rubric checks the learner's reproducible evidence.
+
+## Notation
+
+`n` is a sample index, `k` a bin index (or a summation index local to a formula), `ℓ` a lag in samples and `m` an output index. `t` and `T_s` are time and sampling interval in seconds. `f` and `f_s` are physical frequency and sample rate in hertz, `ω` is digital angular frequency in rad/sample. `x`, `y`, `h` are input, output and impulse response. `X`, `Y`, `H` denote their transforms with argument distinguishing conventions. `N` is transform size, `R` observed sample count, `L` and `M` are integer expansion and decimation factors. The signal unit depends on the sensor.
+
+## Future candidates
+
+General inverse z-transform methods, minimum-phase/all-pass design, advanced linear-phase types, equiripple approximation, analog prototype transformations, fractional delay, converter architectures and oversampled noise shaping, fixed-point analysis, advanced spectral estimators, alternate transforms, modulated filter banks, prediction and adaptive methods. These extend beyond the evidence and engineering decisions taught here.
+
+## Excluded topics
+
+Weapons, targeting and attack applications are excluded under the civil-use scope. Radar interpretation is covered by the Radar course.
+
+## Review record
+
+Implementation verification, 3 December 2026: Checked the manifest and routes in an isolated catalog, rendered the lesson equations through Markdown and KaTeX checks, and compared the model outputs with independent limits or closed-form results. The four-pass project candidate gives approximately 0.9253 m/s² wanted amplitude, 0.05716 m/s² alias amplitude and 25 ms delay. The checks cover reference formulas, sample-grid aliases, finite convolution tails, coherent spectral amplitude, and the stable and unstable ends of the feedback model.
+
+Independent instructional and technical review and integrated app checks are assigned by the integration lead. Human subject-matter expert review is pending.

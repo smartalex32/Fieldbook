@@ -1,0 +1,150 @@
+import { check, references } from './teaching.js';
+
+const m = String.raw;
+
+export const fir = {
+  id: 'fir-filter-design',
+  title: 'Design a finite impulse response filter',
+  summary: 'Construct a low-pass filter with a known delay and verify it against a frequency mask.',
+  outcome: 'Choose finite filter coefficients and measure passband gain, stopband attenuation and delay.',
+  minutes: 13,
+  markdown: true,
+  prerequisites: ['impulse-response-and-convolution', 'discrete-time-fourier-transform', 'windows-and-spectral-measurement'],
+  figureAfter: 'Symmetry makes the delay predictable',
+  intuition: 'A vibration logger should retain slow motion and suppress faster vibration. An average may be enough, provided its response meets measurable limits.',
+  concepts: [
+    {
+      title: 'Start with a frequency and latency specification',
+      text: m`A **finite impulse response (FIR)** filter has finitely many nonzero impulse response samples, called **taps**. Its output is convolution with those coefficients. A **low-pass filter** passes low frequencies and attenuates high frequencies. Specify the **passband** (frequencies to retain), **stopband** (frequencies to suppress), the intervening **transition band**, and acceptable gain in each. A gain of 0.1 represents $20\log_{10}(0.1)=-20\,\mathrm{dB}$, or 20 dB of attenuation, relative to unity amplitude gain.
+
+A moving average is easy to implement. Equal coefficients sum to 1, so it preserves constant inputs in steady state. Its gain can rise again after a zero, so test the required stopband across frequency.`,
+    },
+    {
+      title: 'Build a windowed low-pass filter',
+      text: m`A frequency response that is exactly 1 below a cutoff and 0 above it has an infinite, two-sided sinc response. To build an odd-length causal approximation with $P=2D+1$ taps, window and shift the ideal response:
+
+$$
+g[n]=w[n]\,(2f_c/f_s)\operatorname{sinc}((2f_c/f_s)(n-D)),\qquad 0\le n<P.
+$$
+
+The cutoff $f_c$ and sample rate $f_s$ are in hertz, $D$ is the integer centre in samples and $w[n]$ is a symmetric taper. For example, use the symmetric Hann $w[n]=0.5-0.5\cos(2\pi n/(P-1))$ for odd $P\ge3$. This taper is symmetric about $D$. Compute the dimensionless taps $h[n]=g[n]/\sum_k g[k]$ for unity gain at zero frequency, provided the sum is nonzero. Here $f_c$ is the ideal step location. The realised response transitions across a band around it.
+
+Evaluate the actual $|H(e^{j\omega})|$ over pass and stop frequencies. A longer filter can narrow the transition for the same window family, at the cost of more memory, work and delay. Change the window to change the trade-off between sidelobes and transition width.`,
+    },
+    {
+      title: 'Symmetry makes the delay predictable',
+      text: m`Real taps symmetric around $D=(P-1)/2$ samples give a phase with slope $-D$ radians per rad/sample where the gain is nonzero and the phase is continuous. **Group delay** is the negative derivative of unwrapped phase with respect to digital angular frequency. Here it is constant at $D$ samples, or $D/f_s$ seconds. This **linear-phase** behaviour keeps in-band frequency components aligned in time. Symmetry still allows unequal gain across the passband.
+
+Verify the starting state and the tail separately. An impulse exposes all taps and a step reveals the settling behaviour and the final DC gain.`,
+    },
+  ],
+  examples: [{ title: 'Cascade two short averages', text: m`Applying the two-tap average $[1,1]/2$ twice gives $[1,2,1]/4$. Its gain at angle $\omega$ is $\cos^2(\omega/2)$ and its delay is one sample. At 20 Hz with an 80 Hz clock, the gain is $\cos^2(\pi/4)=0.5$ (about −6.0 dB), and the delay is $1/(80\,\mathrm{Hz})=12.5\,\mathrm{ms}$.` }],
+  questions: [
+    { prompt: 'How much group delay does a symmetric 41-tap filter add at 1 kHz?', answer: m`The centre is $(41-1)/2=20$ samples, so delay is $20/(1000\,\mathrm{Hz})=20\,\mathrm{ms}$ in the passband. Buffering adds separate latency.` },
+    { prompt: 'A response has gain 1 at zero and a deep null at 120 Hz. Is that enough evidence for a stopband of 100–200 Hz?', answer: 'Check the largest gain across 100–200 Hz. A single null can occur between sidelobes with appreciable gain elsewhere in the interval.' },
+  ],
+  knowledgeCheck: check('fir-filter-design', 'Budget FIR delay', {
+    prompt: 'Which symmetric FIR has 25 ms of group delay at 80 Hz?',
+    choices: ['3 taps', '5 taps', '7 taps'], correct: 1,
+    explanation: '25 ms at 80 Hz is two samples. A symmetric five-tap FIR has its centre at index 2.',
+  }),
+  sources: [references.fir, references.dtft],
+};
+
+export const iir = {
+  id: 'iir-filter-design',
+  title: 'Design a recursive smoother',
+  summary: 'Tune a one-pole filter, calculate its settling behaviour and test implementation state.',
+  outcome: 'Choose a stable one-pole coefficient for a required time constant and identify when phase or numerical effects matter.',
+  minutes: 12,
+  markdown: true,
+  illustration: false,
+  prerequisites: ['z-transform-and-stability', 'fir-filter-design'],
+  intuition: 'A temperature display can smooth readings with one stored state. Its memory also determines how long an actual change takes to show up.',
+  concepts: [
+    {
+      title: 'Feedback implements a decaying memory',
+      text: m`An **infinite impulse response (IIR)** filter has a response that continues indefinitely in the mathematical model. Feedback uses past output values to implement such a response with finite state. For a unity-DC-gain one-pole smoother,
+
+$$
+y[n]=(1-a)x[n]+ay[n-1],\qquad H(z)=\frac{1-a}{1-az^{-1}}.
+$$
+
+Here $a$ is a dimensionless pole coefficient. For $0<a<1$, the causal impulse response is $(1-a)a^n$ at $n\ge0$, and the system is stable. A step to 1, starting at index zero from initial rest, gives $y[n]=1-a^{n+1}$. At the first update, the remaining error is $a$.`,
+    },
+    {
+      title: 'Design for a time constant or verify a frequency mask',
+      text: m`Set $a=e^{-T_s/\tau}$ so the step error falls to $e^{-1}$ of its initial value after an elapsed time constant $\tau$ seconds measured in update intervals. This matches the decay of a first-order continuous time response on the update grid. It does not specify an exact digital half-power frequency. For a passband or stopband requirement, evaluate $H$ at $z=e^{j2\pi f/f_s}$ and test gain and phase directly.
+
+Compared with a symmetric finite impulse response (FIR) filter, this smoother uses less state for a long tail. Its phase is generally nonlinear, so different frequencies can experience different group delays. Use the phase check when timing or shape fidelity matters.`,
+    },
+    {
+      title: 'Carry the state and verify stored coefficients',
+      text: 'In a streaming implementation, carry the last output to the next block. Declare initial conditions and compare a single block against split blocks as a check. For higher-order designs, a biquad is a section with a denominator and numerator of degree at most two in the one-sample delay. Implementing a high-order rational design as a cascade of second-order sections is often numerically better conditioned than multiplying all denominators into one polynomial. Verify stability with the stored coefficients and test representative input levels for clipping and rounding effects.',
+    },
+  ],
+  examples: [{ title: 'Choose a 2 s smoother at 10 Hz', text: m`With $T_s=0.10\,\mathrm{s}$ and $\tau=2.0\,\mathrm{s}$, $a=e^{-0.05}\approx0.95123$. After 20 updates the remaining step error is $a^{20}=e^{-1}\approx0.368$ of the original, so the output has reached about 63.2% of the step. The step sequence at index 19 has processed 20 values.` }],
+  lab: 'recursive-step',
+  labPrompt: 'Compare poles 0.75, 0.95 and 1.00. Watch how the same input drives settling or growth. Read the steady-state gain beside the plot.',
+  labModelNote: 'The lab fixes input gain at 0.25 to show the stability boundary cleanly. To design a unity DC gain, use the lesson’s input gain of 1 − a with a stable pole.',
+  questions: [
+    { prompt: 'For a unity-gain smoother with a = 0.8, how many updates are needed for the step error to drop to 10% or less?', answer: m`Solve $0.8^p\le0.10$, where $p$ counts updates. The logarithm gives $p\ge \ln(0.10)/\ln(0.8)\approx10.32$. At 11 updates the remaining fraction is about $0.0859$.` },
+    { prompt: 'A logger resets the smoother to zero between blocks of a constant 18 °C input. What symptom should a continuity test reveal?', answer: 'Each artificial reset replays the startup transient. With the original state preserved, the block boundary does not change the response to the same constant input.' },
+  ],
+  knowledgeCheck: check('iir-filter-design', 'Check a feedback implementation', {
+    prompt: 'For a one-pole smoother with fixed clock and unity DC gain, which change lengthens settling?',
+    choices: ['Move a from 0.6 to 0.9', 'Move a from 0.6 to 0.2', 'Keep a at 0.6 and shorten the test tone'],
+    correct: 0, explanation: 'The remaining step error decays as a to the power of the update count. A pole closer to 1 decays more slowly.',
+  }),
+  sources: [references.iir, references.z, references.fir],
+};
+
+export const resampling = {
+  id: 'resampling',
+  title: 'Resample without folding the wanted band',
+  summary: 'Combine interpolation, anti-alias filtering and decimation for rational rate conversion.',
+  outcome: 'Choose a resampling ratio, locate the filter at its operating rate and predict the consequences of skipping it.',
+  minutes: 14,
+  markdown: true,
+  illustration: false,
+  prerequisites: ['sampling-and-aliasing', 'fir-filter-design'],
+  intuition: 'A shop logger must halve its sample rate to fit a storage limit. Dropping alternate samples can move faster vibration into the band used for monitoring.',
+  concepts: [
+    {
+      title: 'Filter before deleting samples',
+      text: m`**Decimation** reduces the sample rate by an integer factor $M$. After applying a digital anti-alias low-pass to get $v[n]$, keep $y[m]=v[mM]$, where $m$ counts output samples. The new rate is $f_s/M$ hertz. An ideal low-pass would suppress everything above the new Nyquist frequency. In a practical design specify an allowed alias level in the band of interest and leave a transition band for attenuation.
+
+Dropping alternate samples at 80 Hz produces 40 Hz samples. A physical 25 Hz component that was represented faithfully at 80 Hz now appears at $|25-40|=15\,\mathrm{Hz}$. Its amplitude in the new record depends on the filter gain at 25 Hz before decimation.`,
+    },
+    {
+      title: 'Fill the new sample times by filtering',
+      text: m`To expand the rate by integer $L$, insert $L-1$ zeros between consecutive input samples. This **upsampling** step creates repeated spectral copies called **images**. Apply a low-pass **interpolation filter** to suppress the images and calculate values on the finer time grid. A constant input becomes one nonzero value per $L$ high-rate samples, so the low-pass needs gain $L$ at zero frequency to restore its average. Check individual phases for residual ripple.
+
+Combine the steps for rational conversion: expand by $L$, apply an interpolation and anti-alias filter at $L f_s$, then retain every $M$th filtered sample. Reduce $L/M$ first. The output rate is $f'_s=L f_s/M$. For a baseband signal the ideal filter cutoff is $\min(f_s,f'_s)/2$ in hertz, equal to $\pi/\max(L,M)$ in rad/sample at the expanded rate. For a real filter choose a passband strictly below this limit and define attenuation targets that protect it.`,
+    },
+    {
+      title: 'Compute only the terms that contribute',
+      text: m`In a **polyphase** implementation, split the filter taps by their index remainder modulo $L$. With coefficients $h$ and high-rate input that is nonzero only at indices $kL$, each retained output is
+
+$$
+y[m]=\sum_k h[mM-kL]x[k].
+$$
+
+The index $k$ counts input samples, $m$ counts output samples and coefficient indices are measured at the expanded rate. For each $m$ this uses only the phase with tap indices congruent to $mM$ modulo $L$. The formula gives a direct computation without allocating the inserted zeros or discarded outputs. Account for finite filter delay in seconds using the rate at which its taps are defined, and state the alignment and endpoint policy.`,
+    },
+  ],
+  examples: [{ title: 'Convert 120 Hz to 80 Hz', text: m`Reduce the ratio $80/120$ to $L/M=2/3$. Expand to $240\,\mathrm{Hz}$, filter with DC gain 2, then keep every third result. The ideal cutoff is $\min(120,80)/2=40\,\mathrm{Hz}$, or $2\pi(40/240)=\pi/3\,\mathrm{rad/sample}$ at the expanded rate. If the wanted band ends at 30 Hz, a real filter can use the available headroom to attenuate components by 40 Hz.` }],
+  lab: 'decimation',
+  labPrompt: 'Compare no filter, two averaging passes and four passes. Check the amplitude at 15 Hz after decimation and compare it with the retained 5 Hz amplitude and the delay.',
+  labModelNote: 'The two tones are coherent in the observation interval. The gain targets apply to the specified tones. A production anti-alias design also tests the bands between them.',
+  questions: [
+    { prompt: 'Convert 80 Hz to 120 Hz using integer expansion and decimation. State the intermediate rate and the ideal cutoff.', answer: m`Use $L/M=3/2$. The intermediate rate is $240\,\mathrm{Hz}$. The ideal cutoff is $40\,\mathrm{Hz}=\pi/3\,\mathrm{rad/sample}$ at the intermediate clock, with a DC gain of 3.` },
+    { prompt: 'After reducing 100 Hz to 25 Hz without a filter, where does a 21 Hz tone appear?', answer: m`The retained sequence uses a $25\,\mathrm{Hz}$ grid. Subtract $25\,\mathrm{Hz}$ and reflect $-4\,\mathrm{Hz}$ to obtain $4\,\mathrm{Hz}$. To protect a wanted 4 Hz tone, attenuate 21 Hz before dropping the samples.` },
+  ],
+  knowledgeCheck: check('resampling', 'Place the resampling filter', {
+    prompt: 'In a 3/2 converter with zero insertion, where does the combined low-pass filter operate?',
+    choices: ['Before insertion, with DC gain 1', 'After insertion and before decimation, with DC gain 3', 'After decimation, with DC gain 2'],
+    correct: 1, explanation: 'The filter removes images and suppresses prospective aliases at the intermediate clock. Its gain corrects the zero insertion.',
+  }),
+  sources: [references.rate, references.sampling],
+};
