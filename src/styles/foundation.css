@@ -23,7 +23,7 @@ html[data-theme="light"] {
   /* Typography hierarchy */
   --text: #161a20;
   --muted: #49525d;
-  --quiet: #66707c;
+  --quiet: #5d6672;
 
   /* Cobalt interface accents and semantic colors */
   --accent: #244cbe;
