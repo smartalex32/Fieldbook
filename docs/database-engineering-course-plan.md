@@ -51,7 +51,7 @@ Public editions and sections listed below were consulted on 2026-12-03. Book cov
 | Time buckets, retention, late data and BRIN range summaries | DB-04 #06; DB-06 BRIN and Table Partitioning; DB-08 Time Series | db-timeseries-storage-brin |
 | Vector metrics, graph/list ANN, recall and filtering | DB-01 ch. 31 (retrieval context only); DB-08 Vector Search; DB-11 Indexing | db-vector-search-hnsw |
 | Selection across relational, document, key-value, graph, wide-column and analytic columnar models | DB-01 ch. 8, 10–11; DB-02 ch. 2; DB-04 #06; DB-05 Property Graph Queries (bibliographic) | db-polyglot-architecture-tradeoffs |
-| Specialised academic topics outside the course | DB-01 ch. 26, 29–30, remaining ch. 31; DB-04 #25 | Deferred. See Future candidates. Chapter 32 has no author slide material listed. |
+| PostgreSQL case study and specialised academic topics | DB-01 ch. 26, 29–30, remaining ch. 31, [online ch. 32](https://www.db-book.com/online-chapters-dir/index.html); DB-04 #25 | Practical PostgreSQL behavior appears across planning, transactions and recovery. The textbook case study’s implementation detail and the wider survey are deferred. |
 
 ## Outline
 
@@ -160,7 +160,8 @@ Notation in the reference sheet uses (s=m/n), where (m) and (n) are matching and
 | VER-07 · MongoDB | Confirmed supported replica set/sharded cluster topology and standalone limits against the MongoDB 8.0 manual’s [Transaction Production Considerations](https://www.mongodb.com/docs/v8.0/core/transactions-production-consideration/). A local MongoDB Community 8.0.38 standalone accepted the bounded calibration report and rejected nine diagnostics with document-validation error 121. An isolated development replica set committed two related document updates. MongoDB Vector Search, PostGIS and pgvector coverage uses documentation. |
 | Additional operational evidence | A local PostgreSQL 17.12 point-in-time recovery drill restored two observation IDs from a physical base backup and archived WAL to a restore point before a deletion. The primary’s post-deletion count was zero. The earlier logical restore remains a separate check. Crash injection, multi-node failover, live workload tuning and HNSW benchmarking remain design or interpretation exercises. Plan counts and model traces should not be extrapolated to performance targets. |
 | Browser integration | Chromium passed all five course experience checks and the write-skew and Serializable retry replay. The course experience checks cover all 24 lesson routes and their media at 320 and 1280 px in both themes. |
-| Independent review | Separate technical and instructional review pending. Human subject-matter expert approval pending. |
+| Independent technical review, 2026-12-03 | A separate Codex Sol reviewer recalculated the five lab results, reviewed 42 scored items, checked figure labels and reproduced the SQL results and scan paths on PostgreSQL 17.12. Integration added a SQL guard and reran the exact example. Repeatable Read left zero stations active, while Serializable rejected one transaction and its retry changed zero rows. The strict SQLite fixture now rejects text and fractional seconds. The access-control snippets now specify separate fresh fixtures and the replay guidance calls for a fresh snapshot after the applicable barrier. |
+| Independent instructional review, 2026-12-03 | The same independent reviewer checked lesson order, assessment alignment, practice and source coverage. The unit reviews now ask linked questions about shared cases, the plan and vector prompts expose the intended contrasts, and the PostgreSQL textbook case study has an explicit coverage disposition. Human subject-matter expert approval is pending. |
 
 ## Future candidates
 

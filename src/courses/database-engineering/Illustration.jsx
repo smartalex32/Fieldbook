@@ -67,7 +67,7 @@ const figures = {
     arrows: [[171, 106, 201, 106], [359, 106, 389, 106]],
   },
   'db-replication-ha-failover': {
-    title: 'Receive, flush and replay',
+    title: 'Receipt can be ahead of replay',
     caption: 'A primary commit reaches a standby through several steps. A query’s age depends on replay, even if transport and durable storage are current.',
     boxes: [[17, 76, 145, ['Primary', 'Commit position 910']], [207, 76, 146, ['Standby receipt', 'Position 930']],
       [398, 76, 145, ['Standby replay', 'Position 890']]],
@@ -109,7 +109,7 @@ export default function Illustration({ lesson }) {
               <rect width={width} height={labels.length * 21 + 17} rx="8"
                 fill="var(--accent-soft)" stroke="var(--accent-border)" />
               {labels.map((label, index) => (
-                <text key={label} x="11" y={23 + 21 * index} fill="var(--text)"
+                <text key={index} x="11" y={23 + 21 * index} fill="var(--text)"
                   fontSize="15" fontWeight={index === 0 ? 700 : 400}>{label}</text>
               ))}
             </g>

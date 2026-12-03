@@ -57,7 +57,7 @@ ORDER BY observed_s;`)],
     minutes: 22,
     prerequisites: ['db-indexing-strategies-selectivity'],
     lab: 'lab-db-02',
-    labPrompt: 'Rewrite the computed predicate as a range. Then turn off the index and switch to broad matches. Explain which change makes a scan reasonable.',
+    labPrompt: 'Rewrite the computed predicate as a range. With the index available, switch from a narrow match to a broad match. Explain why the planner may prefer a scan. Then turn off the index and compare.',
     labModelNote: 'The synthetic cost model derives candidate work from explicit inputs. Run the separate SQL drill to see an actual PostgreSQL plan.',
     concepts: [
       ['Read the tree from its inputs', 'A plan is a tree of physical operators. Read scan nodes first, then joins, grouping and sorts. A sequential scan walks the table. An index scan finds matching index entries and can fetch scattered heap tuples. A bitmap heap scan collects candidate row locations and reads relevant pages in page order. Cardinality is the number of rows. The planner estimates it from statistics and predicates, then compares alternatives in model cost units.'],

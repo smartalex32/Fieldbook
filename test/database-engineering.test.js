@@ -5,7 +5,7 @@ import test from 'node:test';
 import { indexCatalog } from '../src/catalog/manifest.js';
 import course from '../src/courses/database-engineering/course.js';
 import {
-  expectedMinutes, missing, qualityQuery, rolling, schema, stationCounts,
+  expectedMinutes, missing, qualityQuery, rolling, sqliteSchema, stationCounts,
 } from '../src/courses/database-engineering/content/sql.js';
 import {
   coverageHistory, explainWork, indexWork, joinStations, searchNeighbors,
@@ -108,7 +108,7 @@ test('fixed graph search finds full ground truth after expanding the connected g
 test('published SQLite fixture and analytical queries return the taught results', t => {
   function query(sql) {
     return spawnSync('sqlite3', ['-batch', '-bail', '-separator', '|', ':memory:'], {
-      input: 'PRAGMA foreign_keys = ON;\n' + schema + '\n' + sql,
+      input: 'PRAGMA foreign_keys = ON;\n' + sqliteSchema + '\n' + sql,
       encoding: 'utf8',
     });
   }
@@ -121,7 +121,7 @@ test('published SQLite fixture and analytical queries return the taught results'
   assert.equal(counts.stdout.trim(), 'A|2|2|17.0\nB|1|0|\nC|0|0|');
   for (const [sql, expected] of [
     [missing, 'C'],
-    [rolling, 'A|180|14|12.0\nA|480|20|17.0\nB|180||'],
+    [rolling, 'A|180|14.0|12.0\nA|480|20.0|17.0\nB|180||'],
     [expectedMinutes, '120'],
     [qualityQuery, 'A|1'],
   ]) {
@@ -133,6 +133,9 @@ test('published SQLite fixture and analytical queries return the taught results'
     ["INSERT INTO observation VALUES ('D', 180, 185, NULL);", /FOREIGN KEY constraint failed/],
     ["INSERT INTO observation VALUES ('A', 60, 65, 15);", /UNIQUE constraint failed/],
     ["INSERT INTO observation VALUES ('A', 65, 61, 15);", /CHECK constraint failed/],
+    ["INSERT INTO observation VALUES ('A', 65, 68, 'bad');", /cannot store TEXT value in REAL column/],
+    ["INSERT INTO observation VALUES ('A', 'bad', 'later', 15);", /cannot store TEXT value in INTEGER column/],
+    ["INSERT INTO observation VALUES ('A', 120.5, 125, 15);", /cannot store REAL value in INTEGER column/],
   ]) {
     const invalid = query(insert);
     assert.notEqual(invalid.status, 0);

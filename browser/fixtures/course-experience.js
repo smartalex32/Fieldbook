@@ -15,7 +15,7 @@ async function answerAssessment(form, assessment) {
   return result;
 }
 
-export function checkCourseExperience(courseId) {
+export function checkCourseExperience(courseId, { checkConsole = false } = {}) {
   test.describe(courseId, () => {
     test('domain, preparation, concept search, scoring and completion', async ({ page }) => {
       const course = catalog.coursesById.get(courseId);
@@ -94,6 +94,11 @@ export function checkCourseExperience(courseId) {
           const main = page.getByRole('main');
           const pageErrors = [];
           page.on('pageerror', error => pageErrors.push(error.message));
+          if (checkConsole) {
+            page.on('console', message => {
+              if (message.type() === 'error') pageErrors.push(message.text());
+            });
+          }
           await page.setViewportSize({ width, height: 760 });
           await page.emulateMedia({ colorScheme: theme, reducedMotion: 'reduce' });
           const fits = () => expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);

@@ -1,28 +1,33 @@
 // The same fixture and queries are used in the lesson and local engine checks.
 // SQLite requires PRAGMA foreign_keys = ON for each connection.
-export const schema = `
+function fixture(temperatureType, tableOptions = '') {
+  return `
 CREATE TABLE station (
   station_id TEXT NOT NULL PRIMARY KEY,
   region TEXT NOT NULL
-);
+)${tableOptions};
 
 CREATE TABLE observation (
   station_id TEXT NOT NULL REFERENCES station(station_id),
   observed_s INTEGER NOT NULL CHECK (observed_s >= 0),
   received_s INTEGER NOT NULL CHECK (received_s >= observed_s),
-  temperature_c NUMERIC CHECK (temperature_c >= -273.15),
+  temperature_c ${temperatureType} CHECK (temperature_c >= -273.15),
   PRIMARY KEY (station_id, observed_s)
-);
+)${tableOptions};
 
 INSERT INTO station VALUES ('A', 'North'), ('B', 'Coast'), ('C', 'Coast');
 INSERT INTO observation VALUES
   ('A', 60, 65, 10), ('A', 180, 190, 14), ('A', 480, 500, 20),
   ('B', 180, 184, NULL);
 `;
+}
+
+export const schema = fixture('NUMERIC');
+export const sqliteSchema = fixture('REAL', ' STRICT');
 
 export const stationCounts = `
 SELECT s.station_id, COUNT(o.observed_s) AS samples,
-       COUNT(o.temperature_c) AS valid_temperatures,
+       COUNT(o.temperature_c) AS reported_temperatures,
        AVG(o.temperature_c) AS mean_c
 FROM station AS s
 LEFT JOIN observation AS o
