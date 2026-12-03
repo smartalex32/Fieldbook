@@ -1,0 +1,103 @@
+# Guidance, Navigation & Control course plan
+
+## Audience and scope
+
+STEM professionals, including software engineers new to control engineering. Entry preparation is algebra, matrix operations, introductory differential equations, complex numbers, mechanics, probability and basic programming. Optional preparation covers Applied Engineering Mathematics, Digital Signal Processing, Sensor Fusion & State Estimation, Coordinate Systems & Transformations and Numerical Methods. Batch 4 integration supplies the preparation links. Lessons refresh local terminology for direct arrivals.
+
+No source set was supplied. The coverage baseline is the authors’ public *Feedback Systems* second-edition draft and the independent MIT 6.302 syllabus, supplemented by original navigation, robotics and simulation references. The checkpoint defaults to continuous delivery. Use SI units, international English, right-handed column vectors, stated frame and timestamp conventions and synthetic data. Examples concern industrial equipment, civil ground robots and civilian spacecraft attitude. The 374-minute estimate includes 306 minutes of lessons, 28 minutes of unit assessments and 40 minutes for the capstone replay and short evidence report.
+
+Radar calibration used “What is radar?” and “How an echo measures distance” (three concepts and two revealable questions each), “Pulse radar & ranging” (four and three) and “Complex I/Q signals, phase & spectra” (three and three). The first pair defines detection, range, echo, pulse and round trip when introduced and asks learners to trace a signal or move the range from 30 to 80 km. The specialist examples define monostatic ranging, bin spacing and unambiguous range, and complex baseband, aliasing and zero-padding in context. Both specialist lessons have labs without an explicit lesson-level prompt. Numerical Methods supplied the unit assessment, source inventory and pure-model validation patterns.
+
+## Sources
+
+Opened 3 December 2026. Page ranges for Feedback Systems refer to the pagination printed in the linked draft. Modern Robotics citations use the printed May 2017 author preprint pagination.
+
+- **FBS** · Karl Johan Åström and Richard M. Murray, [Feedback Systems: An Introduction for Scientists and Engineers](https://www.cds.caltech.edu/~murray/books/AM05/pdf/fbs-public_25Sep16.pdf), 2nd ed., authors’ public draft v3.0h, 25 September 2016. Chapters 1–14 cover feedback, plant modelling, design, estimation and robustness. See the [published second edition](https://press.princeton.edu/books/hardcover/9780691193984/feedback-systems) for publication context.
+- **MIT 6.302** · James Roberge, Joel Dawson and Kent Lundberg, [Feedback Systems calendar](https://ocw.mit.edu/courses/6-302-feedback-systems-spring-2007/pages/calendar/), MIT OpenCourseWare, Spring 2007. Lecture and recitation inventory for classical feedback, stability, compensation and delays.
+- **MR** · Kevin M. Lynch and Frank C. Park, [Modern Robotics: Mechanics, Planning, and Control](https://hades.mech.northwestern.edu/images/b/b2/MR-2up.pdf), Cambridge University Press, May 2017 author preprint. §§2.1, 3.2, 8.2, 9.1, 13.3.1, 13.3.4 and 13.4 cover degrees of freedom, frames, rigid-body dynamics, trajectories, nonholonomic feedback and odometry.
+- **LQR and MPC** · Russ Tedrake, *Underactuated Robotics*, MIT, [Chapter 8, Linear Quadratic Regulators](https://underactuated.mit.edu/lqr.html), “Continuous-Time LQR,” and [Chapter 10, Trajectory Optimization](https://underactuated.mit.edu/trajopt.html), “Model-Predictive Control.” Quadratic cost, Riccati feedback and receding-horizon constraints.
+- **Pure pursuit** · R. Craig Coulter, [Implementation of the Pure Pursuit Path Tracking Algorithm](https://publications.ri.cmu.edu/storage/publications/pub_files/pub3/coulter_r_craig_1992_1/coulter_r_craig_1992_1.pdf), Carnegie Mellon Robotics Institute technical report CMU-RI-TR-92-01, January 1992, §§2 and 4. Planar lookahead geometry and lookahead sensitivity.
+- **INS** · Oliver J. Woodman, [An introduction to inertial navigation](https://www.cl.cam.ac.uk/techreports/UCAM-CL-TR-696.pdf), University of Cambridge Computer Laboratory technical report UCAM-CL-TR-696, August 2007. §§2–4 and 6–8 cover strapdown sensing, sensor error, propagation and aiding.
+- **ESA** · European Space Agency Navipedia, [GNSS Basic Observables](https://gssc.esa.int/navipedia/index.php/GNSS_Basic_Observables), “Pseudorange” and “Doppler shift,” and [An intuitive approach to the GNSS positioning](https://gssc.esa.int/navipedia/index.php/An_intuitive_approach_to_the_GNSS_positioning), clock offset analogy. Satellite navigation measurements, geometry, clock and propagation errors.
+- **NASA GNC** · NASA Small Spacecraft Systems Virtual Institute, [Small Spacecraft Technology State of the Art, §5 Guidance, Navigation, and Control](https://www.nasa.gov/smallsat-institute/sst-soa/guidance-navigation-and-control/). Spacecraft attitude determination, sensors and actuators. Examples use synthetic figures.
+- **NASA M&S** · NASA, [NASA-STD-7009B, Standard for Models and Simulations](https://standards.nasa.gov/standard/nasa/nasa-std-7009), 5 March 2024, §§4.2.3–4.2.8 pp. 28–30, §§4.3.3–4.3.9 pp. 32–38. Verification, validation, uncertainty, sensitivity and reporting.
+
+## Coverage map
+
+| Topic | Reference | Destination |
+| --- | --- | --- |
+| Feedback, feedforward, architecture and logic | FBS Chs. 1–2, 14; MIT L1–2, R1–3; NASA GNC §§5.1–5.3 | `gnc-roles`, `feedback-and-feedforward`, `simulation-and-validation`. Formal architecture composition and adaptive architectures deferred. |
+| Models, examples, equilibrium, dynamics and linearisation | FBS Chs. 3–6; MIT L3 and L8; MR §§2.1, 3.2, 8.2 | `rigid-body-kinematics`, `dynamic-plant-models`, `state-space`. Phase portraits, Lyapunov proofs, matrix-exponential derivations and the book's application-specific case studies deferred. |
+| Reachability, stabilisation, tracking and integral action | FBS Ch. 7 | `reachability-and-observability`, `state-feedback`, `pid-control`. Formal robust and integral state-feedback synthesis deferred. |
+| Output feedback, observers and Kalman estimation | FBS Ch. 8; INS §§6–8 | `reachability-and-observability`, `state-feedback`, `navigation-fusion`. Full matrix filter design and nonlinear estimators deferred to Sensor Fusion. |
+| Transfer functions, s-plane, first/second order, step response, errors | FBS Ch. 9; MIT L4–6, L20, R4 and R6 | `laplace-and-transfer-functions`, `first-and-second-order`, `poles-zeros-and-stability`, `feedback-and-feedforward`, `bode-and-margins` |
+| Frequency response, return ratio, Nyquist and margins | FBS Ch. 10; MIT L9–13, L22, R9–11, R14–15 and R22–23 | `bode-and-margins`, `sampled-control`. Nyquist principle introduced. Contour calculations, multiple-crossover analysis and Hall/Nichols techniques deferred. |
+| PID functions, tuning, windup and implementation | FBS Ch. 11 | `pid-control`, `tuning-and-saturation`, `sampled-control` |
+| Sensitivity, feedforward, loop shaping, compensation and root locus | FBS Ch. 12; MIT L7, L14–19, R7–8, R13 and R16–19 | `feedback-and-feedforward`, `bode-and-margins`, `tuning-and-saturation`. Root locus introduced as movement of closed-loop poles. Construction rules, lead/lag synthesis and nested compensation deferred. |
+| Uncertainty and robust performance | FBS Ch. 13; NASA M&S §§4.2–4.3 | `bode-and-margins`, `simulation-and-validation`. Formal robust-performance and robust pole-placement synthesis deferred. |
+| Physical circuit, oscillator and nonlinear compensation case studies | MIT R5, L11, R12, R20–21, L23, R24; FBS Ch. 4 | Deferred. These topics require their own application and nonlinear-analysis preparation. L24 is unspecified. Quiz, review and exam sessions are represented by the unit checks and capstone. |
+| Optimal control and constrained receding horizon | Tedrake Chs. 8 and 10 | `linear-quadratic-regulation`, `model-predictive-control`. General optimal-control proofs, numerical optimisation and invariant-set construction deferred. |
+| Sensors, inertial integration, bias, noise, odometry and satellite fixes | INS §§2–4, 6–8; MR §13.4; ESA Navipedia; NASA GNC §§5.2.2, 5.2.5, 5.2.9 | `motion-sensors-and-errors`, `dead-reckoning-and-gnss`, `navigation-fusion`. Full rotating-Earth mechanisation and raw carrier-phase positioning deferred. |
+| Path geometry, time schedules and mobile tracking | MR §§9.1, 13.3.1 and 13.3.4; Pure pursuit §§2 and 4 | `path-following`, `trajectory-tracking`. Global motion planning, collision avoidance and manipulation deferred. |
+| Sampled feedback, numerical and physical evidence | FBS §§3.2, 11.5, 13.1; NASA M&S §§4.2–4.3 | `sampled-control`, `simulation-and-validation` and capstone |
+
+## Outline
+
+**Plant and feedback foundations** describes what moves, what is known and how commands enter the plant. **Analysis and controller design** predicts response and selects a practical control law. **Navigation and integration** closes the loop on an estimated state and tests it against an explicit decision.
+
+| Unit | Lesson ID | Outcome | Earlier preparation | Media |
+| --- | --- | --- | --- | --- |
+| Motion and models | `gnc-roles` | Assign a reference, estimate and actuator action to their functions. | Entry preparation | Loop diagram |
+| Motion and models | `rigid-body-kinematics` | Rotate a body vector and distinguish pose from allowed velocity. | `gnc-roles` | Body and world frame diagram |
+| Motion and models | `dynamic-plant-models` | Derive a rate from force or torque and identify an equilibrium. | `rigid-body-kinematics` | Worked calculation |
+| Feedback representations | `feedback-and-feedforward` | Form a negative feedback loop and predict its residual error. | `dynamic-plant-models` | Feedback diagram |
+| Feedback representations | `laplace-and-transfer-functions` | Derive a zero-state input/output model from a differential equation. | `dynamic-plant-models`, `feedback-and-feedforward` | Worked derivation |
+| Feedback representations | `state-space` | Construct state and output equations and linearise about a declared point. | `dynamic-plant-models`, `laplace-and-transfer-functions` | Worked derivation |
+| Response and stability | `first-and-second-order` | Predict speed, overshoot and settling for canonical models. | `laplace-and-transfer-functions` | Step/Bode lab |
+| Response and stability | `poles-zeros-and-stability` | Determine stability and distinguish an input/output zero from a hidden mode. | `state-space`, `first-and-second-order` | Pole diagram |
+| Response and stability | `bode-and-margins` | Read frequency gain and phase and interpret margins under stated assumptions. | `feedback-and-feedforward`, `poles-zeros-and-stability` | Step/Bode lab |
+| Practical feedback | `pid-control` | Explain how each controller term affects an error signal. | `first-and-second-order`, `feedback-and-feedforward` | Worked calculation |
+| Practical feedback | `tuning-and-saturation` | Place nominal PI poles and reason about saturation and windup. | `pid-control`, `bode-and-margins` | Tuning lab |
+| Practical feedback | `sampled-control` | Compute a held-input update and distinguish physical sampling from solver steps. | `state-space`, `tuning-and-saturation` | Tuning lab |
+| State-based design | `reachability-and-observability` | Decide which states can be moved or inferred. | `state-space`, `poles-zeros-and-stability` | Worked ranks |
+| State-based design | `state-feedback` | Assign simple poles and distinguish an observer correction from a control action. | `reachability-and-observability` | Worked pole placement |
+| State-based design | `linear-quadratic-regulation` | Relate state and effort penalties to an unconstrained design trade-off. | `state-feedback` | Worked scalar solution |
+| State-based design | `model-predictive-control` | Evaluate an example constrained horizon and choose the first action. | `linear-quadratic-regulation`, `sampled-control` | Worked horizon |
+| Navigation | `motion-sensors-and-errors` | Distinguish measured quantities, deterministic errors and noise. | `rigid-body-kinematics`, `state-space` | Worked sensor check |
+| Navigation | `dead-reckoning-and-gnss` | Predict bias accumulation and explain what an absolute fix observes. | `motion-sensors-and-errors` | Worked inertial and wheel propagation |
+| Navigation | `navigation-fusion` | Predict uncertainty growth and correct a position estimate with a valid fix. | `dead-reckoning-and-gnss`, `reachability-and-observability` | Prediction/correction diagram and uncertainty lab |
+| Civil mobile robotics | `path-following` | Convert a geometric path error into a bounded turning command. | `rigid-body-kinematics`, `navigation-fusion` | Lookahead geometry diagram |
+| Civil mobile robotics | `trajectory-tracking` | Calculate a time-indexed tracking correction and bound wheel commands. | `path-following`, `sampled-control` | Worked wheel conversion |
+| Civil mobile robotics | `simulation-and-validation` | Replay a bounded controller and distinguish numerical evidence from physical evidence. | `trajectory-tracking`, `navigation-fusion` | Runnable civil cart replay |
+
+## Labs
+
+| ID | Controls and intended comparison | Assumptions and limits |
+| --- | --- | --- |
+| `feedback-step-bode` | Plant time constant and positive proportional loop gain. With a 1 s plant, increasing gain from 2 to 4 moves final step output from 2/3 to 4/5 and loop crossover from √3 to √15 rad/s. | Unit-gain first-order plant, unity measurement, zero state, no delays or limits. Bode plots show open-loop return ratio. |
+| `pid-tuning-stability` | Proportional gain, integral gain, sample period, symmetric actuator limit and conditional integration. Compare recovery after the reference drops at 6 s and compare nominal sampled pole radius with actual clipped response. | Unit-gain 1 s plant simulated with an exact zero-order hold. Controller computes output before extending its integrator. The linear stability readout ignores clipping and conditional integration. |
+| `navigation-uncertainty` | Displacement process standard deviation, fix standard deviation and outage duration. Watch uncertainty grow across missing fixes and drop at the next available fix. | Scalar linear random walk, 1 s steps, independent zero-mean model errors, zero-innovation synthetic fixes every 2 s when available. The vertical axis gives position standard deviation in metres. |
+
+## Assessment and verification targets
+
+Every lesson supplies one scored knowledge check and two revealable exercises. Each unit assessment covers every lesson in the unit and uses a common scenario or connects two ideas in a final item. The capstone pairs three scored engineering decisions with a separately reviewed replay. Its benchmark is a one-dimensional inspection cart with bounded speed, biased odometry and intermittent fixed-position observations. The runnable replay reproduces the scenario and two estimator modes, exports trace data and reports acceptance metrics. The learner adds convergence and sensor sensitivity evidence.
+
+## Notation
+
+Use right-handed column vectors. The world frame W has +z up, and the planar body frame B has +x forward and +y left. R_WB maps B components into W at the sample timestamp. Position p is in metres, speed v in m/s, acceleration a in m/s², heading θ in rad and yaw rate Ω in rad/s. Plant state x and estimate x̂ name their component units. Time t and sample interval h are in seconds and k indexes samples. Command u and measured output y carry the plant's declared units. Reference r and error e use units of y. P(s) is the plant transfer function, C(s) the controller, L(s) the return ratio and T(s) the closed-loop transfer. In navigation P denotes estimate variance (m²) when scalar, Q process variance (m² per step) and R observation variance (m²), with K the dimensionless correction gain. In optimal control Q and R weight state and control costs. All contextual overloads are defined where used.
+
+## Future candidates
+
+Follow-on coverage could add formal nonlinear stability, multi-axis attitude design, frequency-domain synthesis and robust control, numerical optimal-control methods, full inertial mechanisation, and autonomous system planning and physical test methods.
+
+## Excluded topics
+
+- Weapon-specific guidance and engagement
+
+## Review record
+
+Independent technical and instructional review belongs to Batch 4 integration. Human subject-matter expert approval is pending.
+
+3 December 2026, Codex author validation. The standalone catalog and six focused Node tests exercise route IDs, backward prerequisites, assessment references, lab declarations, strict equation rendering and numerical benchmarks. The lab checks cover the 120° nominal phase margin, nominal sampled stability versus clipping, anti-windup recovery and scalar variance reduction. The inspection replay gives final true position errors of 0.08213 m with fixes and 0.46377 m with odometry only. Four and eight Euler substeps give 0.08188 m and 0.08200 m, respectively, while 0.10 m/s odometry bias gives 0.24365 m. The fused baseline and both refinements pass the 0.10 m final error and 0.75 m/s applied command criteria. The odometry-only and increased-bias runs exceed the position tolerance.
+
+The full Node suite passed all 173 tests. The production build and a temporary in-memory catalog registration both compiled successfully. The registration compiled all three lazy labs, the figures and the course source view. The gzip entry bundle grew from 936.54 to 972.57 kB with this course added locally. Permanent registration, preparation links and browser verification are part of Batch 4 integration.

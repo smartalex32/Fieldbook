@@ -1,0 +1,140 @@
+import { cite } from './sources.js';
+
+export const stateDesignLessons = [
+  {
+    id: 'reachability-and-observability',
+    title: 'Controllability and observability',
+    summary: 'Check whether actuator inputs can move each state and measurements can reveal each state.',
+    outcome: 'Use two-state rank tests to distinguish reachability and observability.',
+    minutes: 15,
+    prerequisites: ['state-space', 'poles-zeros-and-stability'],
+    concepts: [
+      {
+        title: 'Can the input move every state?',
+        text: String.raw`For an $n$-state continuous linear time-invariant model, **reachability** means a suitable input can bring the zero state to any final state in finite time. In this setting it is equivalent to controllability, the ability to move any initial state to the origin. The test is full row rank $n$ of
+
+$$
+\mathcal C=[B\ AB\ \cdots\ A^{n-1}B].
+$$
+
+Here $A$ maps state to its derivative, $B$ maps input to state rate and $\mathcal C$ stacks the effects of input and repeated propagation. Rank is a dimensionless count. The ideal test assumes arbitrary inputs. Force bounds can restrict how far the plant moves in a given time.`,
+      },
+      {
+        title: 'Can the outputs reveal every state?',
+        text: String.raw`**Observability** asks whether output history and known inputs uniquely determine the initial state. The test is full column rank $n$ of
+
+$$
+\mathcal O=\begin{bmatrix}C_y\\C_yA\\\vdots\\C_yA^{n-1}\end{bmatrix}.
+$$
+
+The matrix $C_y$ maps state components into measured output. A position reading can reveal an otherwise unmeasured speed over time because position evolves with speed. A velocity reading of a moving cart does not reveal its initial position offset by itself.`,
+      },
+      {
+        title: 'Rank is an ideal structural test',
+        text: 'An exactly nonzero sensitivity may still produce changes too small to distinguish from noise. Scale state components before interpreting numerical rank or singular values. When full rank fails, stabilisability requires that all nondecaying modes can be controlled. Detectability requires that all nondecaying modes can be observed. Stable hidden modes can decay without direct correction.',
+      },
+    ],
+    examples: [{ title: 'One actuator moves two cart states', text: String.raw`Choose $[p,v]^\mathsf T$ in metres and m/s for $\dot p=v,\ \dot v=u$ with acceleration command in m/s². Then $B=[0,1]^\mathsf T$ and $AB=[1,0]^\mathsf T$ in compatible units. The columns are independent. With position output, $C_y=[1,0]$ and $C_yA=[0,1]$ are independent too. The actuator controls both states and position history observes both.` }],
+    questions: [
+      { prompt: 'Switch the double-integrator cart from a position measurement to a velocity measurement. What observability rank results?', answer: String.raw`Here $C_y=[0,1]$ and $C_yA=[0,0]$, so the rank is 1. The initial position offset produces no change in measured velocity.` },
+      { prompt: 'Two scalar modes are decoupled. Only the stable first mode accepts inputs, and the unactuated second mode grows. Is the system stabilisable?', answer: 'No. The growing mode lies outside the controllable subspace, so changing feedback through the first mode cannot make it decay.' },
+    ],
+    sources: [cite('feedback', '§7.1, pp. 7-1–7-8 and §8.1, pp. 8-1–8-5')],
+  },
+  {
+    id: 'state-feedback',
+    title: 'State feedback and observers',
+    summary: 'Place poles by using plant state, and recover unmeasured components from output history.',
+    outcome: 'Compute state feedback gains for a double integrator and explain observer correction.',
+    minutes: 15,
+    prerequisites: ['reachability-and-observability'],
+    concepts: [
+      {
+        title: 'Apply gains to deviations from an operating point',
+        text: String.raw`For a linear model around a feasible steady point, let $\mathbf x$ and $u$ denote state and input deviations. Applying $u=-K_f\mathbf x$ gives $\dot{\mathbf x}=(A-BK_f)\mathbf x$. The row $K_f$ maps state components into command units. A reachable model allows placement of the closed-loop eigenvalues by state feedback. For a nonzero reference, add the feasible equilibrium input or trajectory feedforward before applying the correction.`,
+      },
+      {
+        title: 'Estimate what the sensor does not measure',
+        text: String.raw`An **observer** predicts state using the same applied input as the plant and corrects the prediction with measurement residual. With no direct feedthrough,
+
+$$
+\dot{\hat{\mathbf x}}=A\hat{\mathbf x}+Bu+L_o(y-C_y\hat{\mathbf x}).
+$$
+
+The estimate $\hat{\mathbf x}$ has state units, $y-C_y\hat{\mathbf x}$ has output units and observer gain $L_o$ maps the residual into state-rate units. Under the exact linear model, the estimation error obeys $\dot{\mathbf e}_x=(A-L_oC_y)\mathbf e_x$ for $\mathbf e_x=\mathbf x-\hat{\mathbf x}$.`,
+      },
+      {
+        title: 'Combine the observer and controller',
+        text: 'Use the estimated state in the feedback law when all states are unavailable. In the ideal linear time-invariant model with matched applied input, the combined eigenvalues comprise the state feedback and observer eigenvalues. This separation allows the nominal gains to be designed independently. A very fast observer may amplify noise. Saturation, unmodelled delays and wrong input telemetry can cause errors that pole placement does not predict.',
+      },
+    ],
+    examples: [{ title: 'Regulate a small carriage position error', text: String.raw`For $\dot p=v,\ \dot v=u$ and $u=-k_p p-k_v v$, the characteristic polynomial is $s^2+k_v s+k_p$. Desired poles −1 and −2 s⁻¹ give $s^2+(3\,\mathrm{s^{-1}})s+2\,\mathrm{s^{-2}}$, so $k_v=3$ s⁻¹ and $k_p=2$ s⁻². With position error 0.1 m and velocity zero, command −0.2 m/s².` }],
+    questions: [
+      { prompt: 'For the same double integrator, what feedback gains place both poles at −3 s⁻¹?', answer: 'Expand (s + 3 s⁻¹)². The velocity gain is 6 s⁻¹ and the position gain is 9 s⁻².' },
+      { prompt: 'The observer receives a requested acceleration of 2 m/s², but the actuator telemetry reports 1 m/s² after clipping. Which input should prediction use?', answer: 'Use the applied 1 m/s², with the matching timestamp. The plant is evolving under the applied command, so predicting with 2 m/s² invents additional motion.' },
+    ],
+    sources: [cite('feedback', '§§7.2–7.3, pp. 7-9–7-29 and §§8.2–8.3, pp. 8-6–8-16')],
+  },
+  {
+    id: 'linear-quadratic-regulation',
+    title: 'Optimal control and linear quadratic regulation',
+    summary: 'Trade state deviation against effort with a quadratic cost.',
+    outcome: 'Interpret the cost weights and solve a scalar continuous-time regulation example.',
+    minutes: 15,
+    prerequisites: ['state-feedback'],
+    concepts: [
+      {
+        title: 'Define the objective and what is admissible',
+        text: String.raw`Optimal control selects a policy or input history that minimises a stated cost subject to a model and any constraints. The continuous infinite-horizon **linear quadratic regulator (LQR)** considers a linear plant and quadratic cost
+
+$$
+J=\int_0^\infty(\mathbf x^\mathsf T Q\mathbf x+u^\mathsf T R u)\,dt.
+$$
+
+Here $\mathbf x$ and $u$ are state and command deviations, and time $t$ is in s. The positive semidefinite state weight $Q$ and positive definite effort weight $R$ scale both terms to compatible cost per second. State and input can first be normalised by engineering tolerances or command scales.`,
+      },
+      {
+        title: 'Read a feedback gain from the cost model',
+        text: String.raw`For an unconstrained, stabilisable model with the required detectability of penalised state directions, a stabilising Riccati solution $S_c$ satisfies $A^\mathsf T S_c+S_c A-S_c B R^{-1} B^\mathsf T S_c+Q=0$. The gain $K_f=R^{-1} B^\mathsf T S_c$ maps state into command, and $u=-K_f\mathbf x$. The matrix $S_c$ gives the quadratic cost-to-go $\mathbf x^\mathsf T S_c\mathbf x$. The infinite horizon prices future state deviation, even when an immediate action increases effort.`,
+      },
+      {
+        title: 'Interpret weights through implementation',
+        text: 'A larger weight on a scaled state usually makes correcting that direction more important relative to effort. A larger effort penalty can slow the response. A hard actuator limit is a constraint, while an effort penalty allows large commands at a price. Simulate the resulting controller with saturation and uncertainty before drawing conclusions about the real plant.',
+      },
+    ],
+    examples: [{ title: 'Price effort on a normalised speed integrator', text: String.raw`Use $\dot x=(1\,\mathrm{s^{-1}})u$ for dimensionless $x,u$. Price $4x^2+u^2$ per second in arbitrary cost units. With $A=0$, the scalar Riccati equation in compatible units is $-S_c^2+4=0$. The stabilising root is $S_c=2$ cost units and $K_f=2$. For $x=0.3$, choose $u=-0.6$. The nominal closed-loop pole is −2 s⁻¹.` }],
+    questions: [
+      { prompt: 'In the scalar unit-rate integrator, quadruple the effort weight from 1 to 4 and keep the state weight at 4. What gain results?', answer: 'The scalar gain is the square root of the state-to-effort weight ratio, √(4/4) = 1. The nominal pole moves from −2 s⁻¹ to −1 s⁻¹.' },
+      { prompt: 'At state 0.8 the gain-2 regulator requests −1.6, but the actuator is limited to magnitude 1. What policy is physically applied?', answer: 'The applied command is −1 after clipping. The original optimum assumed an unconstrained command, so the clipped policy need not be optimal for the constrained system.' },
+    ],
+    sources: [cite('lqr', 'Continuous-Time LQR and local linearisation')],
+  },
+  {
+    id: 'model-predictive-control',
+    title: 'Model predictive control and constraints',
+    summary: 'Plan over a finite horizon, apply the first action and recompute from new evidence.',
+    outcome: 'Choose the first feasible action in a small receding-horizon problem.',
+    minutes: 14,
+    prerequisites: ['linear-quadratic-regulation', 'sampled-control'],
+    concepts: [
+      {
+        title: 'Predict states under candidate actions',
+        text: 'At a sample, start from the current estimate and predict a sequence of states under candidate input commands. **Model predictive control (MPC)** minimises a horizon cost that can include tracking, effort, command change and a terminal term. State and input constraints can model operating limits explicitly. The length and sampling of the horizon determine how far ahead the controller can anticipate a constraint.',
+      },
+      {
+        title: 'Apply one action and solve again',
+        text: 'Apply the first command from the selected sequence. New measurements and disturbances change the starting state, so solve again at the next tick. This receding-horizon update is feedback. A linear model, quadratic cost and linear constraints can form a quadratic programme. A nonlinear model can represent more motion detail and raise solve cost or make the optimisation harder to certify.',
+      },
+      {
+        title: 'Check feasibility and deadlines',
+        text: 'Constraints and a terminal cost alone do not guarantee stability or future feasibility. A design can use a verified terminal set and policy where the assumptions support them. Monitor solver status, maximum solve time and constraint margin. Decide explicitly what command to apply when the optimisation is infeasible, the estimate is stale, or the solver misses the deadline.',
+      },
+    ],
+    examples: [{ title: 'Select a bounded move for a feeder', text: 'A feeder starts at 0 m and needs to reach 1.2 m in two 1 s steps. At each step candidate speeds are 0, 0.6 and 1.2 m/s, with a hard cap of 0.6 m/s. The state adds held speed times 1 s. Use terminal squared error as the sole cost. The only feasible zero-cost sequence is (0.6, 0.6) m/s; apply 0.6 m/s and solve again from the measured position.' }],
+    questions: [
+      { prompt: 'A two-step plan is (0.6, 0.6) m/s. After the first move, a fresh estimate puts the feeder at 0.8 m. What should the controller do?', answer: 'Re-solve from 0.8 m with the current limits and horizon. The previously planned second command was conditional on the old predicted state.' },
+      { prompt: 'A hard feeder constraint requires 2.0 m of travel within two 1 s steps at no more than 0.6 m/s. Why does increasing the terminal error penalty fail to solve the problem?', answer: 'The reachable distance is at most 2 × 0.6 m = 1.2 m. A weight changes the ranking of feasible sequences. The hard terminal requirement leaves the feasible set empty.' },
+    ],
+    sources: [cite('mpc', 'Model-Predictive Control and optimisation formulations')],
+  },
+];

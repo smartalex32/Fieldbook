@@ -1,0 +1,217 @@
+import { cite } from './sources.js';
+
+export const motionLessons = [
+  {
+    id: 'gnc-roles',
+    title: 'Guidance, navigation and control roles',
+    summary: 'Follow a reference, an estimate and an actuator command through a civil inspection cart.',
+    outcome: 'Assign each signal in a motion loop to guidance, navigation or control.',
+    minutes: 10,
+    intuition: 'A cart must stop beside an inspection station even when its wheels roll slightly farther than expected. It needs a destination, an estimate of its own position and a way to change its motion.',
+    figureAfter: 'The loop closes through motion',
+    concepts: [
+      {
+        title: 'Give each function a question',
+        text: 'Guidance decides what motion to request. It produces a **reference**, such as where the cart should be at each instant. Navigation estimates present motion from observations and a model. Control uses the reference and the estimated or measured state to decide what command the actuators receive.',
+      },
+      {
+        title: 'The loop closes through motion',
+        text: 'The **plant** is the physical system being controlled. On the cart it includes the chassis and, depending on the model boundary, the wheels and motors. A motor converts an electrical command into wheel torque. Motion changes what the sensors observe, so the controller receives evidence about the effect of its previous commands.',
+      },
+      {
+        title: 'Use comparable signals',
+        text: 'The cart can compare a reference and an estimate when both describe the same coordinate at the same instant. Give each interface a unit, coordinate frame, timestamp and validity indicator. A pose stamped before the cart turned describes an earlier orientation. Extrapolate it with a motion model or declare it too old for the intended use.',
+      },
+    ],
+    examples: [{ title: 'Stop at a marked inspection bay', text: 'At sample time 8 s, guidance requests 4.0 m along the aisle. Navigation estimates 3.7 m along the same aisle at that time. Reference minus estimated position is 0.3 m. A forward correction can reduce the error, subject to the allowed speed and stopping distance.' }],
+    questions: [
+      { prompt: 'A floor marker reveals the cart is already at 6.2 m. Guidance requests 6.0 m at the same instant. What error reaches the controller?', answer: 'Subtract estimated position from reference: 6.0 m − 6.2 m = −0.2 m. The negative value means the cart has passed the reference when the aisle coordinate increases forward.' },
+      { prompt: 'A wheel encoder reports distance travelled and software combines it with a floor marker. Which function produces the combined position?', answer: 'Navigation estimates position. The encoder and floor marker are observations of motion or position. Guidance supplies the reference and control uses the estimate to command the motors.' },
+    ],
+    sources: [cite('feedback', '§§1.1–1.3, 1.8, pp. 1-1–1-5, 1-23–1-25'), cite('spacecraft', '§5.1, introduction')],
+  },
+  {
+    id: 'rigid-body-kinematics',
+    title: 'Rigid bodies, frames and kinematics',
+    summary: 'Describe pose and degrees of freedom, then rotate a body-frame vector into a world frame.',
+    outcome: 'Transform a planar velocity and explain the instantaneous rolling constraint.',
+    minutes: 13,
+    prerequisites: ['gnc-roles'],
+    figureAfter: 'Rotate body coordinates into the world',
+    concepts: [
+      {
+        title: 'Pose combines position and attitude',
+        text: 'Distances between points on a rigid body stay fixed. Its **pose** combines position with **attitude**, the orientation of the body relative to a named frame. A free rigid body in three dimensions has six configuration degrees of freedom, three translations and three rotations. A flat floor constrains a wheeled chassis to two translations and a heading. Orientation in three dimensions can use a rotation matrix or a unit quaternion. A unit quaternion uses four components with a unit-norm constraint and represents the same rotation with either sign.',
+      },
+      {
+        title: 'Rotate body coordinates into the world',
+        text: String.raw`Use right-handed column vectors. Let world frame W have +z up and body frame B have +x forward and +y left. Heading $\theta$ is measured in radians from world +x towards world +y. To express a vector from B in W at the same time, rotate its components.
+
+$$
+\mathbf v_W=R_{WB}(\theta)\mathbf v_B,\qquad
+R_{WB}(\theta)=\begin{bmatrix}\cos\theta&-\sin\theta\\\sin\theta&\cos\theta\end{bmatrix}.
+$$
+
+The velocity vectors $\mathbf v_B$ and $\mathbf v_W$ have units m/s and $R_{WB}$ is dimensionless. To transform a point from B to W, rotate its coordinates and then add the world position of the body origin. The reverse rotation is the transpose of $R_{WB}$.`,
+      },
+      {
+        title: 'A rolling constraint acts on velocity',
+        text: String.raw`**Kinematics** relates pose and motion. For a differential-drive chassis rolling without lateral slip, the axle midpoint has zero sideways velocity in B. The two instantaneously independent speed commands are forward speed $v$ in m/s and yaw rate $\Omega$ in rad/s. The chassis can reach a laterally displaced pose by turning and rolling even though it cannot slide sideways instantaneously.
+
+$$
+\dot p_x=v\cos\theta,\qquad \dot p_y=v\sin\theta,\qquad \dot\theta=\Omega.
+$$
+
+The world coordinates $p_x,p_y$ are in metres and the dot denotes differentiation in time. A fixed-frame circle traced by the cart does not imply its body has lateral speed.`,
+      },
+    ],
+    examples: [{ title: 'Turn north on a workshop map', text: String.raw`Let world +x point east and +y north, and $\theta=\pi/2$ rad. Body velocity $[0.8,0]^\mathsf T$ m/s rotates to world velocity $[0,0.8]^\mathsf T$ m/s. In 0.5 s at that heading and speed the cart moves 0.40 m north.` }],
+    questions: [
+      { prompt: 'A cart faces world +x and turns left through π/2 rad in place. How many configuration degrees of freedom did the manoeuvre use and how many does the chassis have?', answer: 'The manoeuvre changed heading alone. The planar chassis configuration still has three degrees of freedom: two position coordinates and heading.' },
+      { prompt: 'At a heading of π rad, what world velocity corresponds to 0.5 m/s forward without slip?', answer: 'Cosine of π is −1 and sine is zero. The world velocity is [−0.5, 0]ᵀ m/s.' },
+    ],
+    sources: [cite('robotics', '§2.1, pp. 12–17, §3.2.1, pp. 68–75, §13.3.1, pp. 521–527 and Appendix B.3, pp. 581–582')],
+  },
+  {
+    id: 'dynamic-plant-models',
+    title: 'Dynamic plant models and equilibrium',
+    summary: 'Build a force or torque balance and identify what the plant must remember.',
+    outcome: 'Compute a plant derivative and identify a nominal equilibrium.',
+    minutes: 13,
+    prerequisites: ['rigid-body-kinematics'],
+    concepts: [
+      {
+        title: 'Start with a force balance',
+        text: String.raw`**Dynamics** connects force and torque to acceleration. A longitudinal model of an industrial cart with viscous drag is
+
+$$
+m\dot v=F-bv+d.
+$$
+
+Mass $m$ is in kg, speed $v$ in m/s, applied force $F$ and disturbance $d$ in N, and drag coefficient $b$ in N·s/m. The model assumes straight motion, constant mass and drag proportional to speed. Wheel slip, actuator dynamics and static friction need more terms if they affect the intended use.`,
+      },
+      {
+        title: 'Choose state for the question',
+        text: String.raw`A **state** is the set of variables that, with the future inputs and model, determines future evolution. Speed is sufficient for the speed-only model. A position task also needs $p$ in metres with $\dot p=v$. For torque about a fixed principal axis, a simple attitude model is $J_a\dot\Omega=M$, where moment of inertia $J_a$ is in kg·m², angular acceleration $\dot\Omega$ is in rad/s² and torque $M$ is in N·m. Include angle as a state to predict orientation. In coupled three-axis rotation, the vector equation also contains the cross product of angular velocity and angular momentum.`,
+      },
+      {
+        title: 'Declare the operating point',
+        text: String.raw`An **equilibrium** is a constant state at a constant input with all its state derivatives zero. For the speed-only plant at $d=0$, $v_* = F_*/b$ is a speed equilibrium in m/s for $b>0$. If position is in the state and that speed is nonzero, position keeps changing. The combined plant then follows an operating trajectory. A local model can use deviations around either a fixed operating point or a moving reference.`,
+      },
+    ],
+    examples: [{ title: 'Acceleration falls as speed rises', text: 'For a 10 kg cart with drag coefficient 4 N·s/m, force 8 N and no disturbance, the acceleration at 0.5 m/s is (8 N − 2 N)/10 kg = 0.6 m/s². At 2 m/s, drag is 8 N, acceleration is zero, and speed stays at 2 m/s in this model.' }],
+    questions: [
+      { prompt: 'A load adds a constant opposing force of 2 N to the worked cart. What is its new steady speed at 8 N?', answer: 'At equilibrium applied force minus opposing force equals drag. Divide 6 N by 4 N·s/m to get 1.5 m/s.' },
+      { prompt: 'A civilian spacecraft instrument platform has inertia 5 kg·m² about a fixed axis and experiences 0.1 N·m torque about that axis for 2 s. How much does its angular rate change?', answer: 'Angular acceleration is 0.1 N·m / 5 kg·m² = 0.02 rad/s² under the fixed-axis model. Multiply by 2 s to get a rate change of 0.04 rad/s.' },
+    ],
+    sources: [cite('feedback', '§§3.1–3.3, pp. 3-1–3-29'), cite('robotics', '§8.2, pp. 283–290')],
+  },
+];
+
+export const representationLessons = [
+  {
+    id: 'feedback-and-feedforward',
+    title: 'Open loop, feedback and feedforward',
+    summary: 'Trace how a command follows a reference and how a disturbance enters the loop.',
+    outcome: 'Compute the tracking and disturbance paths for a unity negative-feedback system.',
+    minutes: 13,
+    prerequisites: ['dynamic-plant-models'],
+    figureAfter: 'Close the loop with a signed error',
+    concepts: [
+      {
+        title: 'Use the information available',
+        text: 'An **open-loop** command does not use the measured response. A timer-based conveyor command assumes its model still applies when the load changes. A **feedforward** command uses a reference or measured load to anticipate the needed action, such as commanding extra torque for a known load step. A closed loop can use feedforward and feedback together.',
+      },
+      {
+        title: 'Close the loop with a signed error',
+        text: String.raw`In unity negative feedback, subtract measured output $y$ from reference $r$ to obtain error $e=r-y$, with all three in output units. Controller $C$ maps error into command $u$. Plant $P$ maps command to output. Treat $P$ and $C$ as linear input/output operators with zero initial state, no sensor error and no limits.
+
+$$
+y=P C(r-y)+d_y,\quad
+y=\frac{L}{1+L}r+\frac{1}{1+L}d_y,\quad L=PC.
+$$
+
+Here $d_y$ is an additive disturbance in output units. The dimensionless **return ratio** $L$ describes one pass around the linear loop before subtraction. The factors $T=L/(1+L)$ and $S=1/(1+L)$ are complementary sensitivity and sensitivity. An input-side disturbance passes through $P S$.`,
+      },
+      {
+        title: 'Balance correction with uncertainty',
+        text: 'Large loop gain at low frequency can reduce slow disturbance error if the loop remains stable. The same feedback also responds to measurement noise. Sensor delay and actuator lag can change the phase of the correction. A feedforward term makes the nominal command available immediately; the feedback term deals with measured deviation from the model.',
+      },
+    ],
+    examples: [{ title: 'Conveyor speed under a steady load change', text: 'With a stable linear loop whose steady return ratio is 4, a 1 m/s reference gives 4/(1+4) × 1 m/s = 0.8 m/s before an added disturbance. A steady output disturbance of −0.2 m/s contributes −0.2 m/s / 5 = −0.04 m/s. The resulting speed is 0.76 m/s.' }],
+    questions: [
+      { prompt: 'The same loop has a steady return ratio of 9 and an output disturbance of −0.2 m/s at zero reference. What is the output deviation?', answer: 'The sensitivity is 1/(1+9) = 0.1. The steady output deviation is −0.02 m/s, assuming the loop is stable and unsaturated.' },
+      { prompt: 'A conveyor receives a scheduled torque increase when a stack is transferred onto it. Its encoder also corrects speed deviations. Classify the two command paths.', answer: 'The scheduled torque increase is feedforward. The encoder correction is feedback because the measured output affects the command.' },
+    ],
+    sources: [cite('feedback', '§§2.2–2.6, pp. 2-7–2-26 and §12.1, pp. 12-1–12-5')],
+  },
+  {
+    id: 'laplace-and-transfer-functions',
+    title: 'Laplace transforms and transfer functions',
+    summary: 'Turn a linear differential equation into an input/output ratio while tracking the initial condition.',
+    outcome: 'Derive a first-order plant transfer function and recover its steady gain.',
+    minutes: 13,
+    prerequisites: ['dynamic-plant-models', 'feedback-and-feedforward'],
+    concepts: [
+      {
+        title: 'Convert derivatives into algebra',
+        text: String.raw`The one-sided **Laplace transform** of cart speed is $V(s)=\int_0^\infty v(t)e^{-st}\,dt$ where it converges. Time $t$ is in seconds, $s$ is a complex frequency in s⁻¹ and $V$ carries speed times seconds. Integration by parts sends $\dot v$ to $sV(s)-v(0^-)$. The initial speed contributes to the response even with the force set to zero.`,
+      },
+      {
+        title: 'Define the zero-state response',
+        text: String.raw`Treat the mass $m$ and drag coefficient $b$ as constants and omit load disturbance. From $m\dot v+bv=F$ and $v(0^-)=0$,
+
+$$
+P(s)=\frac{V(s)}{\mathcal{L}\{F\}(s)}=\frac{1}{ms+b}
+=\frac{1/b}{1+\tau_p s},\qquad \tau_p=\frac{m}{b}.
+$$
+
+The force transform $\mathcal L\{F\}$ has units N·s, $P$ has units (m/s)/N and $\tau_p$ is the time constant in seconds. A **transfer function** relates a specified input and output for a linear time-invariant model at zero initial state. Multiplication combines cascaded blocks with compatible units.`,
+      },
+      {
+        title: 'A step probes both gain and speed',
+        text: String.raw`A force step of amplitude $F_0$ in N has Laplace transform $F_0/s$. Its output transform is $P(s)F_0/s$. With stable decay and $b>0$, the steady speed is $P(0)F_0=F_0/b$. To recover the full waveform, invert the transformed product or solve the time equation. For nonzero initial speed add the free response of the initial state.`,
+      },
+    ],
+    examples: [{ title: 'Read the force-to-speed gain', text: 'For mass 10 kg and drag 4 N·s/m, the time constant is 2.5 s. A force step of 8 N gives final speed 8 N × 0.25 (m/s)/N = 2 m/s under the linear drag model.' }],
+    questions: [
+      { prompt: 'Hold drag at 4 N·s/m and double the mass from 10 to 20 kg. How do the time constant and steady gain change?', answer: 'The time constant becomes 20 kg / (4 N·s/m) = 5 s. The steady gain stays at 0.25 (m/s)/N because it depends on drag alone.' },
+      { prompt: 'The cart starts at 1 m/s with zero input force. What term must the transformed equation retain?', answer: String.raw`The derivative contributes $sV-v(0^-)$, so $(ms+b)V=m v(0^-)$. There is a decaying speed response from stored motion even at zero input.` },
+    ],
+    sources: [cite('feedback', '§§6.1–6.3, pp. 6-1–6-27 and §§9.1–9.2, pp. 9-1–9-12')],
+  },
+  {
+    id: 'state-space',
+    title: 'State space and local linearisation',
+    summary: 'Keep internal variables, outputs and inputs separate and build a local model.',
+    outcome: 'Write a two-state plant and explain how an operating point changes a local slope.',
+    minutes: 15,
+    prerequisites: ['dynamic-plant-models', 'laplace-and-transfer-functions'],
+    concepts: [
+      {
+        title: 'Keep state and measurement distinct',
+        text: String.raw`A state-space model carries internal variables even when the sensor reports only one component. A linear time-invariant model writes their evolution and output as
+
+$$
+\dot{\mathbf x}=A\mathbf x+B u,\qquad y=C_y\mathbf x+D u.
+$$
+
+The column $\mathbf x$ contains physically named state components and $u$ is an input. Matrix $A$ maps state into state derivatives, $B$ maps input into state derivatives, $C_y$ selects or combines states into output $y$, and $D$ gives direct feedthrough. Entry units follow the row and column quantities. For cart state $[p,v]^\mathsf T$ in m and m/s, $A=\bigl[\begin{smallmatrix}0&1\\0&-b/m\end{smallmatrix}\bigr]$ and $B=[0,1/m]^\mathsf T$ for force input in N. If a marker camera reports position, $C_y=[1,0]$ and $D=0$.`,
+      },
+      {
+        title: 'Distinguish an initial state from an input',
+        text: String.raw`If $I$ is the identity matrix, then $P(s)=C_y(sI-A)^{-1}B+D$ for the specified output and zero initial state. The inverse maps input-induced state rates into transformed states. If the initial state is nonzero, transformation adds a separate term $C_y(sI-A)^{-1}\mathbf x(0^-)$. A measured output may hide a mode present in $A$.`,
+      },
+      {
+        title: 'Linearise a smooth model near a point',
+        text: String.raw`For a nonlinear derivative $\dot{\mathbf x}=f(\mathbf x,u)$, take partial derivatives with respect to state and input at the operating point. The resulting Jacobian matrices give $A$ and $B$ for small increments. For forward-only quadratic drag $c_q v^2$, with $c_q$ in N/(m/s)², the local drag slope is $2c_q v_*$ in N·s/m at the nominal speed $v_*$. Large excursions require a new local model or nonlinear simulation.`,
+      },
+    ],
+    examples: [{ title: 'Local drag grows with operating speed', text: 'For a drag coefficient of 3 N/(m/s)² and speed 2 m/s, the local slope is 12 N·s/m. A 0.1 m/s increase adds about 1.2 N of drag. The quadratic model gives 3 × (2.1² − 2.0²) N = 1.23 N.' }],
+    questions: [
+      { prompt: 'A position-only instrument is replaced by a direct velocity sensor. What changes in the two-state cart model?', answer: String.raw`Keep $A$ and $B$ for the same plant and force input. Set $C_y=[0,1]$ and retain $D=0$ for a direct measurement of the velocity state.` },
+      { prompt: 'At 1 m/s, what local slope does the worked drag model predict, and why does it differ from the slope at 2 m/s?', answer: 'The slope is 2 × 3 N/(m/s)² × 1 m/s = 6 N·s/m. The derivative of the quadratic drag varies linearly with the operating speed.' },
+    ],
+    sources: [cite('feedback', '§3.2, pp. 3-11–3-22, §6.4, pp. 6-28–6-32 and §9.2, pp. 9-3–9-12')],
+  },
+];
