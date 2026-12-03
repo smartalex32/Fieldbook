@@ -17,6 +17,7 @@ import humanComputerInteraction from './courses/human-computer-interaction/cours
 import modelingSimulation from './courses/modeling-simulation/course.js';
 import numericalMethods from './courses/numerical-methods/course.js';
 import orbitalMechanics from './courses/orbital-mechanics-space-systems/course.js';
+import operatingSystems from './courses/os/course.js';
 import probabilityStatistics from './courses/probability-statistics-data-analysis/course.js';
 import radar from './courses/radar/course.js';
 import requirementsEngineering from './courses/requirements-engineering/course.js';
@@ -196,13 +197,20 @@ const preparation = {
   radar: [
     { label: 'Explore sampling and aliasing in more depth', courseId: 'digital-signal-processing', lessonId: 'sampling-and-aliasing' },
   ],
+  os: [
+    { label: 'See how containers use kernel isolation', courseId: 'containerization', lessonId: 'kernel-isolation' },
+    { label: 'Review defensive identity and access decisions', courseId: 'security-plus', lessonId: 'objective-4-5' },
+    { label: 'Review networking through a socket interface', courseId: 'computer-networking', lessonId: 'socket-programming' },
+    { label: 'Review threads and their execution contexts', courseId: 'concurrency-parallel-programming', lessonId: 'conc-threads-virtual-coroutines' },
+    { label: 'Review artifact delivery in restricted networks', courseId: 'devsecops-ci-cd', lessonId: 'restricted-delivery' },
+  ],
 };
 
 export const definitions = [
   aiMl, appliedEngineeringMathematics, computerNetworking, concurrencyParallelProgramming, containerization,
   coordinateSystemsTransformations, databaseEngineering, devsecopsCiCd,
   digitalEngineeringMbse, digitalSignalProcessing, distributedSimulation, distributedSystems,
-  electroOpticalInfrared, guidanceNavigationControl, humanComputerInteraction, modelingSimulation, numericalMethods, orbitalMechanics,
+  electroOpticalInfrared, guidanceNavigationControl, humanComputerInteraction, modelingSimulation, numericalMethods, operatingSystems, orbitalMechanics,
   probabilityStatistics, radar, requirementsEngineering, rfElectromagnetic, securityPlus, sensorFusion,
   softwareArchitecture, softwareDesignPatterns, softwareTesting, systemsEngineering, verificationValidationAccreditation,
 ].map(course => {
