@@ -1,0 +1,100 @@
+export const diagrams = {
+  'what-is-a-container': {
+    title: 'Two copies of one image',
+    caption: 'The same packaged files start two independent processes. Both containers use the host kernel.',
+    rows: [['Pages image'], ['Container A', 'Container B'], ['Shared host kernel']],
+    links: [[0, 1], [0, 2], [1, 3], [2, 3]],
+  },
+  'kernel-isolation': {
+    title: 'Separate views and budgets',
+    caption: 'A namespace gives a process its view of resources. A control group accounts for and can limit resource usage.',
+    rows: [['Pages process'], ['Namespaces|Process and network views', 'Control group|CPU and memory budget'], ['Shared Linux kernel']],
+    links: [[0, 1], [0, 2], [1, 3], [2, 3]],
+  },
+  'runtime-stack': {
+    title: 'One Linux execution stack',
+    caption: 'A Docker request passes through the engine and container manager. A low-level runtime starts the process. The shim remains associated with the container.',
+    rows: [['Docker client'], ['Docker Engine'], ['containerd'], ['Shim and runc'], ['Pages process']],
+  },
+  'image-layers': {
+    title: 'Two private layers over shared content',
+    caption: 'Both containers reuse the same base layers. Copy-up and later changes go to the writable layer of the container that made the change.',
+    rows: [['Writable layer A', 'Writable layer B'], ['Pages code layer'], ['System library layer']],
+    links: [[0, 2], [1, 2], [2, 3]],
+  },
+  'build-an-image': {
+    title: 'A dependency cache and two stages',
+    caption: 'The first stage installs dependencies from the lockfile and compiles source files. The second stage copies built files onto the web-server base.',
+    rows: [['Dependency files', 'Application source'], ['Install dependencies', 'Compile Pages'], ['Runtime base', 'Copy compiled files'], ['Final Pages image']],
+    links: [[0, 2], [1, 3], [2, 3], [3, 5], [4, 6], [5, 6]],
+  },
+  'network-traffic': {
+    title: 'Published and internal connections',
+    caption: 'A browser reaches the published host port. Inside the bridge, Pages connects to the database by its service name and port.',
+    rows: [['Host browser'], ['Published port|Host port 8080'], ['Pages port 80'], ['Bridge network'], ['db port 5432']],
+  },
+  'persistent-data': {
+    title: 'Three lifetimes for working files',
+    caption: 'The old container loses its private writes when removed. Its replacement can reuse the named volume. The separate backup holds a recovery copy of the data.',
+    rows: [['Old database', 'Replacement'], ['Private writes', 'Named volume'], ['Backup copy']],
+    links: [[0, 2], [0, 3], [1, 3], [3, 4]],
+  },
+  'compose-a-stack': {
+    title: 'A front end and an internal peer',
+    caption: 'Compose starts both services on the project network. Only Pages publishes a host port. The renderer has a named cache volume.',
+    rows: [['Browser|Host port 8080'], ['Pages', 'Renderer'], ['Project network', 'Named volume']],
+    links: [[0, 1], [1, 3], [3, 2], [2, 4]],
+  },
+  'cluster-control-loop': {
+    title: 'From desired state to a worker node',
+    caption: 'Controllers create Pod declarations, the scheduler binds a node, and the kubelet and runtime start its containers. The API also records observed status.',
+    rows: [['API server|Stores desired state'], ['Controller|Creates the Pod'], ['Scheduler binds node'], ['Kubelet calls runtime'], ['Pod starts']],
+  },
+  'stateful-workloads': {
+    title: 'Persistent identity and storage',
+    caption: 'Each StatefulSet replica can use a separate claim. The storage system supplies the bound volume. The database must manage replication across replicas.',
+    rows: [['StatefulSet'], ['Database 0', 'Database 1'], ['Claim 0', 'Claim 1'], ['Volume 0', 'Volume 1']],
+    links: [[0, 1], [0, 2], [1, 3], [2, 4], [3, 5], [4, 6]],
+  },
+  'service-discovery': {
+    title: 'A stable name and replaceable backends',
+    caption: 'The client gets an address through DNS. The Service data plane uses endpoint readiness information and forwards requests to suitable backends.',
+    rows: [['Client'], ['DNS lookup', 'Service address'], ['Ready Pages A', 'Ready Pages B']],
+    links: [[0, 1], [0, 2], [2, 3], [2, 4]],
+  },
+  'ingress-and-gateway': {
+    title: 'A shared listener, separate routes',
+    caption: 'A gateway implementation can direct traffic to different services based on the route. The workloads still need ready endpoints.',
+    rows: [['Client and public DNS'], ['Gateway listener'], ['Pages route', 'Render route'], ['Pages Service', 'Render Service']],
+    links: [[0, 1], [1, 2], [1, 3], [2, 4], [3, 5]],
+  },
+  'delivery-pipeline': {
+    title: 'One digest in both environments',
+    caption: 'A build publishes exact image content. Staging and production reuse that digest while each supplies its own runtime configuration.',
+    rows: [['Reviewed commit'], ['Test and build'], ['Registry digest'], ['Staging settings', 'Production settings']],
+    links: [[0, 1], [0, 2], [2, 3], [2, 4]],
+  },
+  'artifact-trust': {
+    title: 'Three pieces of release evidence',
+    caption: 'Inventory describes contents, a signature links identity to a digest, and provenance records how the image was built. Release policy can require all three.',
+    rows: [['Published digest'], ['Inventory', 'Signature'], ['Provenance'], ['Release policy']],
+    links: [[0, 1], [0, 2], [0, 3], [1, 4], [2, 4], [3, 4]],
+  },
+  'operators-and-gitops': {
+    title: 'From version control to application state',
+    caption: 'Helm or Kustomize can render declared objects. A GitOps agent applies them to the API, and an operator acts on its custom resources.',
+    rows: [['Versioned source'], ['Rendered resources'], ['GitOps sync'], ['Cluster API'], ['Operator|Acts on resource']],
+  },
+  'service-mesh': {
+    title: 'Identity and traffic policy between services',
+    caption: 'In a sidecar design, proxies on the request path can authenticate each other and apply rules supplied by the mesh control plane.',
+    rows: [['Mesh control plane'], ['Pages proxy', 'Renderer proxy'], ['Pages process', 'Renderer process']],
+    links: [[0, 1], [0, 2], [1, 2], [3, 1], [2, 4]],
+  },
+  'isolation-options': {
+    title: 'Where application requests go',
+    caption: 'An ordinary container uses the host kernel directly. A VM-backed workload calls a guest kernel and reaches hardware through virtualisation.',
+    rows: [['Container app', 'VM-backed app'], ['Host system calls', 'Guest system calls'], ['Host kernel', 'Guest kernel'], ['Virtual hardware', 'Physical hardware']],
+    links: [[0, 2], [1, 3], [2, 4], [3, 5], [5, 6], [4, 7], [6, 7]],
+  },
+};
