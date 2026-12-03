@@ -238,6 +238,10 @@
     padding-inline-end: 0;
   }
 
+  .catalog-grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 255px), 1fr));
+  }
+
   .lesson-tabs {
     justify-content: space-around;
     margin-bottom: 22px;
