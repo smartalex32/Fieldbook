@@ -203,7 +203,7 @@
   letter-spacing: inherit;
   text-align: inherit;
   text-decoration: underline dotted;
-  text-decoration-color: color-mix(in srgb, var(--accent) 55%, var(--accent-border));
+  text-decoration-color: var(--glossary-underline);
   text-underline-offset: 0.19em;
   text-decoration-thickness: 1px;
   cursor: pointer;

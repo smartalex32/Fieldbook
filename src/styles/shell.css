@@ -93,7 +93,7 @@
   border-radius: 8px;
   background: var(--accent);
   color: var(--accent-ink);
-  box-shadow: 0 1px 2px rgba(216, 75, 18, 0.25);
+  box-shadow: var(--shadow-accent);
   flex: none;
 }
 

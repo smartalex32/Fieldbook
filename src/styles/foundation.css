@@ -25,12 +25,13 @@ html[data-theme="light"] {
   --muted: #49525d;
   --quiet: #66707c;
 
-  /* Signature engineering orange & semantic accents */
-  --accent: #d84b12;
-  --accent-hover: #bd3d0a;
+  /* Cobalt interface accents and semantic colors */
+  --accent: #244cbe;
+  --accent-hover: #1b3c9b;
   --accent-ink: #ffffff;
-  --accent-soft: #fcece5;
-  --accent-border: #ebad91;
+  --accent-soft: #e9efff;
+  --accent-border: #a5b8ee;
+  --glossary-underline: #e1774b;
 
   --green: #0c776e;
   --green-soft: #e4f3f1;
@@ -55,6 +56,7 @@ html[data-theme="light"] {
 
   /* Elevation & layout geometry */
   --shadow-xs: 0 1px 2px rgba(20, 24, 30, 0.04);
+  --shadow-accent: 0 1px 2px rgba(36, 76, 190, 0.24);
   --shadow-card: 0 1px 3px rgba(20, 24, 30, 0.05), 0 1px 2px rgba(20, 24, 30, 0.03);
   --shadow-drawer: 0 18px 40px rgba(15, 20, 26, 0.18);
   --sidebar-width: 296px;
@@ -96,6 +98,7 @@ html[data-theme="dark"] {
   --accent-ink: #190d06;
   --accent-soft: #302018;
   --accent-border: #824e35;
+  --glossary-underline: #c78159;
 
   --green: #34d5bf;
   --green-soft: #122928;
@@ -119,6 +122,7 @@ html[data-theme="dark"] {
   --lab-ramp-low: #173639;
 
   --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.24);
+  --shadow-accent: 0 1px 2px rgba(216, 75, 18, 0.24);
   --shadow-card: 0 2px 6px rgba(0, 0, 0, 0.28);
   --shadow-drawer: 0 20px 48px rgba(0, 0, 0, 0.55);
 }
