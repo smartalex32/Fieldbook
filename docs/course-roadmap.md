@@ -6,7 +6,7 @@ This is the development tracker for the published catalog and proposed courses. 
 
 - **P0** covers the four published courses and the shared course standard.
 - **P1** covers the five authorized workstreams after the Phase 1 checkpoint.
-- **P2** covers the five Batch 2 workstreams. **P3** covers Batch 3 and the remaining backlog. **P4** covers Batch 4. Active workstreams are identified by status.
+- **P2** covers the five Batch 2 workstreams. **P3** covers Batch 3 and the remaining backlog. **P4** covers Batch 4. **P5** covers Batch 5. Active workstreams are identified by status.
 - Prerequisites describe suggested entry knowledge. Dependencies name courses whose content sets a scope boundary or supplies a reusable reference. All recommendations are nonblocking.
 - Course reviews track technical and instructional findings independently. Record AI review and human subject-matter expert approval as distinct statuses.
 
@@ -55,13 +55,13 @@ This is the development tracker for the published catalog and proposed courses. 
 | ID | Course | Priority | Status | Prerequisites | Scope | Dependencies | Assigned agent | Review |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | software-architecture-system-design | [Software Architecture & System Design](software-architecture-system-design-course-plan.md) | P2 | Registered on the integration branch | Software development experience | Quality attributes, decomposition, interfaces and trade studies | Systems Engineering | Codex architecture worker | AI review complete, human SME pending |
-| software-design-patterns | Software Design Patterns | P3 | Backlog | Programming and composition | Recurring design problems, patterns and trade-offs | Architecture | Unassigned | Pending |
+| software-design-patterns | Software Design Patterns | P5 | Active workstream | Programming and composition | Recurring design problems, patterns and trade-offs | Architecture | Codex course worker | Independent reviews pending |
 | distributed-systems | [Distributed Systems](distributed-systems-course-plan.md) | P4 | Registered on the Batch 4 integration branch | Networking, programming and concurrency | Replication, consistency, failure models and coordination | Networking, Software Architecture, Containerization, DevSecOps | Codex course worker | AI reviews complete, human SME pending |
-| concurrency-parallel-programming | Concurrency & Parallel Programming | P3 | Backlog | Programming and operating systems | Coordination, synchronization, scheduling and parallel speedup | Linux and OS, software performance | Unassigned | Pending |
+| concurrency-parallel-programming | Concurrency & Parallel Programming | P5 | Active workstream | Programming and operating systems | Coordination, synchronization, scheduling and parallel speedup | Linux and OS, software performance | Codex course worker | Independent reviews pending |
 | software-testing-quality-engineering | [Software Testing & Quality Engineering](software-testing-quality-engineering-course-plan.md) | P4 | Registered on the Batch 4 integration branch | Software development experience | Test design, evidence, automation and quality feedback | Software Architecture, DevSecOps, Systems Engineering, VV&A | Codex course worker | AI reviews complete, human SME pending |
-| database-engineering | Database Engineering | P3 | Backlog | Programming and introductory SQL | Data models, queries, indexes, transactions and durability | Distributed systems for distributed storage | Unassigned | Pending |
+| database-engineering | Database Engineering | P5 | Active workstream | Programming and introductory SQL | Data models, queries, indexes, transactions and durability | Distributed systems for distributed storage | Codex course worker | Independent reviews pending |
 | software-performance-engineering | Software Performance Engineering | P3 | Backlog | Programming and basic statistics | Measurement, profiling, capacity and bottleneck analysis | Statistics, concurrency | Unassigned | Pending |
-| human-computer-interaction | Human-Computer Interaction | P3 | Backlog | Basic product or software development | User research, interaction, accessibility and evaluation | Probability and data analysis | Unassigned | Pending |
+| human-computer-interaction | UX Design & Human-Computer Interaction | P5 | Active workstream | Basic product or software development | User research, interaction, accessibility and evaluation | Probability and data analysis | Codex course worker | Independent reviews pending |
 | computer-graphics-visualization | Computer Graphics & Visualization | P3 | Backlog | Vectors and programming | Rendering, transformations, lighting and spatial visualization | Coordinate systems, math | Unassigned | Pending |
 | embedded-real-time-systems | Embedded & Real-Time Systems | P3 | Backlog | Programming, OS and electronics | Timing, hardware interfaces, concurrency and verification | Electrical fundamentals, Linux and OS | Unassigned | Pending |
 | software-modernization | Software Modernization | P3 | Backlog | Software design and delivery | Dependency mapping, incremental migration and change verification | Architecture, testing, DevSecOps | Unassigned | Pending |
@@ -87,7 +87,7 @@ This is the development tracker for the published catalog and proposed courses. 
 | ID | Course | Priority | Status | Prerequisites | Scope | Dependencies | Assigned agent | Review |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | systems-engineering | [Systems Engineering](systems-engineering-course-plan.md) | P1 | Integrated in the catalog (previous batch) | General engineering or software experience | Stakeholder needs, architecture, interfaces, trade studies, lifecycle and evidence | Phase 1, Modeling & Simulation as optional application | Codex systems worker | AI review complete, human SME pending |
-| requirements-engineering | Requirements Engineering | P3 | Backlog | Systems lifecycle | Elicitation, modeling, quality, traceability and change | Systems engineering | Unassigned | Pending |
+| requirements-engineering | Requirements Engineering | P5 | Active workstream | Systems lifecycle | Elicitation, modeling, quality, traceability and change | Systems engineering | Codex course worker | Independent reviews pending |
 | technical-project-management | Technical Project Management | P3 | Backlog | Team project experience | Scope, schedules, cost, execution and communication | Risk management, leadership | Unassigned | Pending |
 | engineering-economics | Engineering Economics | P3 | Backlog | Algebra and basic probability | Discounting, lifecycle cost, sensitivity and investment comparisons | Probability, risk management | Unassigned | Pending |
 | engineering-process-cmmi | Engineering Process & CMMI | P3 | Backlog | Engineering project experience | Process definition, maturity, measurement and improvement | Systems engineering, project management | Unassigned | Pending |
@@ -245,3 +245,7 @@ The eager entry script is approximately 1.11 MB compressed, up from 937 kB. The 
 - Database Engineering and Observability & Reliability Engineering build from the consistency, recovery and test evidence work.
 - Robotics & Autonomous Systems gives the frame, estimation, control and validation courses a common civilian application.
 - Measure and prototype on-demand lesson loading before the next catalog expansion. Add a browser-level payload budget once the loading design preserves direct bookmarks and local learner records.
+
+## Batch 5 preflight
+
+Five active workstreams continue from the Batch 4 merge. The [preflight and integration notes](batch-05/README.md) preserve the preliminary handoffs and record preparation, terminology and implementation decisions. Technical Project Management remains in the backlog.
