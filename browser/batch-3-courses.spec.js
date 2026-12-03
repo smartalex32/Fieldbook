@@ -57,6 +57,8 @@ test('digital-engineering-mbse screens a shorter reporting deadline against the 
   await expect(lab.getByText('20 s (timing pass), 1.200 W (power fail)', { exact: true })).toBeVisible();
   await lab.getByRole('slider', { name: 'Extra cycle energy' }).fill('3');
   await expect(lab.getByText('20 s (timing pass), 1.000 W (power pass)', { exact: true })).toBeVisible();
+  await lab.getByRole('slider', { name: 'Downstream time bound' }).fill('6');
+  await expect(lab.getByText('21 s (timing fail), 1.000 W (power pass)', { exact: true })).toBeVisible();
   await lab.getByRole('button', { name: 'Reset lab parameters' }).press('Enter');
   await expect(deadline).toHaveValue('35');
 });
@@ -72,5 +74,18 @@ test('digital-engineering-mbse retries the same record and ignores an unrelated 
   await lab.getByRole('button', { name: 'Acknowledge M-1' }).press('Enter');
   await expect(lab.getByText('Idle', { exact: true })).toBeVisible();
   await expect(lab.locator('dl > div').filter({ hasText: 'Transmissions' }).locator('dd')).toHaveText('2');
+  await expect(lab.locator('dl > div').filter({ hasText: 'Records stored at service' }).locator('dd')).toHaveText('1');
   await expect(lab.locator('dl > div').filter({ hasText: 'Confirmations' }).locator('dd')).toHaveText('1');
+});
+
+test('digital-engineering-mbse keeps evidence scoped to the exact candidate', async ({ page }) => {
+  await page.goto('/#course/digital-engineering-mbse/verification-and-validation');
+  const lab = page.getByRole('region', { name: 'Check a result against its review scope' });
+  const configuration = lab.getByRole('combobox', { name: 'Configuration under review' });
+  await configuration.selectOption('B-15');
+  await lab.getByRole('combobox', { name: 'Available result' }).selectOption('RUN-17B');
+  await expect(lab.getByText('Meets criterion in this run')).toBeVisible();
+  await configuration.selectOption('B-10');
+  await expect(lab.getByText('Out of scope')).toBeVisible();
+  await expect(lab.getByText('Configuration differs')).toBeVisible();
 });
