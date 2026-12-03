@@ -265,6 +265,14 @@ The five additions bring the integration branch to 29 courses and 604 lessons. T
 
 Codex Sol led the integration. Five isolated Codex worktrees authored the courses and five separate Codex sessions performed technical and instructional reviews. The supplied Gemini chat handoffs provided preliminary research and curriculum design. Claude reached its weekly limit and Gemini reached its account quota when called through T3. A separate Codex session verified the source register, and the course plans record the findings, corrections and limits. Human subject-matter expert approval is pending. The repository issue tracker had no Batch 5 match, so the roadmap and course plans carry the tracking record.
 
+### Validation
+
+On 3 December 2026, all 268 Node tests, 189 Chromium tests, 189 WebKit tests and the production build passed. All 32 Batch 5 Chromium tests also passed against the production build. The browser suite checks every new lesson and its registered media at 320 and 1280 CSS pixels in both themes, along with search, preparation links, scoring, feedback, scoped progress, and selected lab transitions. The compatibility check reproduced 24 previously registered courses, 509 lesson IDs, 867 bookmarks and 451 assessment records. The combined browser run logged one transient WebKit development module-load error near the Batch 4 tests. All 33 Batch 4 WebKit cases passed again in isolation without that error.
+
+Local evidence includes the Java, JavaScript, TypeScript, C++ and Python examples, PostgreSQL isolation and archive recovery, SQLite typing and WAL, MongoDB document validation and transaction behavior, the SysML model check, the Node JUnit job, the isolated browser worker example and the UX capstone report. See the course plans and the [Batch 5 verification record](batch-05/README.md) for runtime versions and scope.
+
+The compressed initial script is 1,272.93 kB, about 15% larger than the 1,106.96 kB baseline. Figures and labs load on demand. Vite still reports the existing bundle-size and Lucide directive warnings.
+
 ### Coverage and deferred depth
 
 - **Concurrency** covers process and thread execution, synchronization, task lifetimes, message passing, scaling, memory and heterogeneous computing, with controlled traces and Java, JavaScript, Python and C++ examples. Production GPU execution, Java preview execution and free-threaded Python performance are outside the runtime evidence.
