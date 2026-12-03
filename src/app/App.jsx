@@ -3,7 +3,7 @@ import { Menu, Moon, Sun, UserRound, X } from 'lucide-react';
 import { courseHref, progressKey } from '../catalog.js';
 import { learningRecordKey, readLearningRecords } from '../learning.js';
 import Assessment from './Assessment.jsx';
-import Catalog from './Catalog.jsx';
+import { DomainPage, DomainSidebar, Home } from './Catalog.jsx';
 import CourseOverview from './CourseOverview.jsx';
 import CourseReference from './CourseReference.jsx';
 import CourseSidebar from './CourseSidebar.jsx';
@@ -22,7 +22,7 @@ function loadProgress(catalog) {
 }
 
 export default function App({ catalog }) {
-  const { courses, coursesById, learningPaths, resolveRoute } = catalog;
+  const { courses, coursesById, domains, domainOf, resolveRoute } = catalog;
   const [route, setRoute] = useState(() => resolveRoute(window.location.hash));
   const [records, setRecords] = useState(() => {
     try {
@@ -33,6 +33,7 @@ export default function App({ catalog }) {
   });
   const [progress, setProgress] = useState(() => loadProgress(catalog));
   const { course, lesson, assessment } = route;
+  const domain = course ? domainOf(course) : route.domain;
   const completed = course ? completedLessons(progress, course.id) : [];
   const record = course ? records[course.id] : undefined;
   const Sources = course?.Sources;
@@ -149,9 +150,9 @@ export default function App({ catalog }) {
   }, [progress]);
   useEffect(() => {
     const suffix = { sources: ' Sources', reference: ' Reference' }[route.page] ?? '';
-    const title = lesson?.title ?? assessment?.title ?? (course && course.title + suffix);
+    const title = lesson?.title ?? assessment?.title ?? (course ? course.title + suffix : route.domain?.title);
     document.title = title ? title + ' | Fieldbook' : 'Fieldbook';
-  }, [course, lesson, assessment, route.page]);
+  }, [course, lesson, assessment, route.page, route.domain]);
 
   function saveScore(item, score) {
     setRecords(previous => {
@@ -245,16 +246,18 @@ export default function App({ catalog }) {
             ? <CourseSidebar
                 key={course.id}
                 route={route}
+                domain={domain}
                 activeLesson={course.lessonsById.get(record?.lastLesson)}
                 completed={completed}
                 menu={drawerOpen}
                 onSelect={closeMenuOnSelect}
               />
-            : <Catalog sidebar courses={courses} progress={progress} onSelect={closeMenuOnSelect} />}
+            : <DomainSidebar domains={domains} activeDomain={domain} progress={progress} onSelect={closeMenuOnSelect} />}
         </div>
         <main id="main-content" className="main" tabIndex={-1} inert={drawerOpen}>
-          {route.page === 'catalog' && <Catalog courses={courses} progress={progress} learningPaths={learningPaths} />}
-          {route.page === 'overview' && <CourseOverview key={course.id} course={course} coursesById={coursesById}
+          {route.page === 'catalog' && <Home domains={domains} courses={courses} progress={progress} records={records} />}
+          {route.page === 'domain' && <DomainPage key={domain.id} domain={domain} progress={progress} records={records} />}
+          {route.page === 'overview' && <CourseOverview key={course.id} course={course} domain={domain} coursesById={coursesById}
             completed={completed} record={record} />}
           {route.page === 'reference' && <CourseReference key={course.id} course={course} />}
           {assessment && <Assessment key={course.id + '/' + assessment.id} course={course} assessment={assessment}

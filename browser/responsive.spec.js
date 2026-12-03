@@ -121,7 +121,7 @@ test('empty and single-course catalogs stay legible on mobile and desktop', asyn
     await page.goto('/browser/fixtures/?data=empty');
     await expect(page.getByRole('main').getByRole('status')).toHaveText('No courses are available.');
     await fitsViewport(page);
-    await page.goto('/browser/fixtures/?data=single');
+    await page.goto('/browser/fixtures/?data=single#domain/other');
     await expect(page.getByRole('main').getByRole('link', { name: 'Measurement basics', exact: true })).toHaveCount(1);
     await fitsViewport(page);
   }

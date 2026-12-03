@@ -118,4 +118,4 @@ See the [starting references](phase-2-source-map.md) for source coverage by work
 | Modeling & Simulation | Algebra and basic coding | Model purpose and assumptions, continuous and event time, experimental design and simulation credibility | Math owns ODE formulation; probability owns inference and intervals; VV&A owns accreditation |
 | Systems Engineering | Technical work experience | Lifecycle, stakeholder needs, interfaces, trades, traceability and evidence planning | Modeling provides optional evidence examples; requirements engineering and MBSE own their deeper methods |
 
-Each workstream teaches the minimum just-in-time refresher it needs while same-batch links are being prepared. Use one integration lead for the registry, shared components, roadmap status, and learning paths. Workers own their course directory, plan and course tests in separate worktrees.
+Each workstream teaches the minimum just-in-time refresher it needs while same-batch links are being prepared. Use one integration lead for the registry, shared components, and roadmap status. Workers own their course directory, plan and course tests in separate worktrees.

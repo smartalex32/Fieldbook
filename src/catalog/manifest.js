@@ -163,7 +163,7 @@ function indexCourse(course) {
   return { ...course, lessons, lessonsById, assessments };
 }
 
-export function indexCatalog(definitions, learningPaths) {
+export function indexCatalog(definitions) {
   const courseIds = new Set();
   const courses = definitions.map(course => {
     addId(courseIds, course.id, 'course catalog');
@@ -179,16 +179,5 @@ export function indexCatalog(definitions, learningPaths) {
       }
     }
   }
-  const pathIds = new Set();
-  const paths = learningPaths.map(path => {
-    addId(pathIds, path.id, 'learning paths');
-    requireText(path, ['title', 'description'], 'Learning path "' + path.id + '"');
-    requireEntries(path.courseIds, 'Learning path "' + path.id + '"');
-    const courses = path.courseIds.map(id => {
-      if (!coursesById.has(id)) throw new TypeError('Unknown course "' + id + '" in path "' + path.title + '".');
-      return coursesById.get(id);
-    });
-    return { ...path, courses };
-  });
-  return { courses, coursesById, learningPaths: paths };
+  return { courses, coursesById };
 }

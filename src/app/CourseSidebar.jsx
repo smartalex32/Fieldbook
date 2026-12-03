@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, Check, ChevronDown, FileText, Search, X } from 'lucide-react';
-import { courseHref, courseOverviewHref, normalizeSearch } from '../catalog.js';
+import { courseHref, courseOverviewHref, domainHref, normalizeSearch } from '../catalog.js';
 import { CourseProgress, SidebarBrand } from './navigation.jsx';
 
 function LinkToLesson({ course, lesson, active, completed, onSelect, linkRef }) {
@@ -15,7 +15,7 @@ function LinkToLesson({ course, lesson, active, completed, onSelect, linkRef }) 
   );
 }
 
-export default function CourseSidebar({ route, activeLesson, completed, onSelect, menu }) {
+export default function CourseSidebar({ route, domain, activeLesson, completed, onSelect, menu }) {
   const [query, setQuery] = useState('');
   const { course } = route;
   const current = route.lesson ?? activeLesson ?? course.lessons[0];
@@ -59,12 +59,13 @@ export default function CourseSidebar({ route, activeLesson, completed, onSelect
     <aside className="sidebar" id="course-sidebar">
       <SidebarBrand onSelect={onSelect} />
       <div className="sidebar-top course-sidebar-header">
-        <a className="course-back" href="#courses" onClick={onSelect}><ArrowLeft size={16} />Back to Courses</a>
-        <h2>{course.title}</h2>
-        {course.overview && <a className="course-back" href={courseOverviewHref(course)}
-          aria-current={route.page === 'overview' ? 'page' : undefined} onClick={onSelect}>Overview</a>}
-      </div>
-      <div className="sidebar-top">
+        <a className="course-back" href={domain ? domainHref(domain) : '#courses'} onClick={onSelect}>
+          <ArrowLeft size={15} aria-hidden="true" />{domain?.label ?? 'All domains'}
+        </a>
+        <h2>
+          <a className="course-title-link" href={courseOverviewHref(course)}
+            aria-current={route.page === 'overview' ? 'page' : undefined} onClick={onSelect}>{course.title}</a>
+        </h2>
         <div className="search-box">
           <Search size={16} aria-hidden="true" />
           <input ref={input} aria-label="Search curriculum" type="search" placeholder="Find a concept…" value={query}
@@ -88,7 +89,7 @@ export default function CourseSidebar({ route, activeLesson, completed, onSelect
             <section className="side-group" key={group.id}>
               <button type="button" aria-expanded={expanded} aria-controls={'group-' + group.id}
                       className="group-button" disabled={Boolean(term)} onClick={() => toggle(group.id)}>
-                <span>{group.title}<small>{group.description}</small></span>
+                <span>{group.title}</span>
                 <ChevronDown size={16} aria-hidden="true" />
               </button>
               <div className="unit-list" id={'group-' + group.id} hidden={!expanded}>

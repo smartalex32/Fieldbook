@@ -1,8 +1,24 @@
 import React from 'react';
+import { ChartSpline, CodeXml, Layers, Radar, ShieldCheck, Sigma, Workflow, Zap } from 'lucide-react';
 import fieldbookIcon from '../assets/fieldbook.svg';
+
+const domainIcons = {
+  mathematics: Sigma,
+  sensors: Radar,
+  modeling: ChartSpline,
+  software: CodeXml,
+  infrastructure: ShieldCheck,
+  professional: Workflow,
+  energy: Zap,
+};
 
 export function completedLessons(progress, courseId) {
   return Object.hasOwn(progress, courseId) ? progress[courseId] : [];
+}
+
+export function DomainIcon({ domain, size = 18 }) {
+  const Icon = domainIcons[domain.id] ?? Layers;
+  return <Icon size={size} aria-hidden="true" />;
 }
 
 export function CourseProgress({ course, completed, context }) {
@@ -25,7 +41,7 @@ export function CourseProgress({ course, completed, context }) {
 export function SidebarBrand({ onSelect }) {
   return (
     <a className="brand" href="#courses" onClick={onSelect}>
-      <img className="brand-icon" src={fieldbookIcon} alt="" width="34" height="34" />
+      <img className="brand-icon" src={fieldbookIcon} alt="" width="30" height="30" />
       <span>Fieldbook</span>
     </a>
   );
