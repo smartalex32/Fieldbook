@@ -2,7 +2,7 @@
 
 Course ID `concurrency-parallel-programming`. Applied entry with an execution refresher, then shared-state reasoning, asynchronous architecture and hardware/evidence. The audience is software developers and STEM professionals who can read functions and simple collections in one mainstream language and use elementary algebra. Processes and threads are introduced before use. The course uses SI units and international English. OpenSky is a fictional civil atmospheric monitoring workspace with synthetic station observations, timestamps and freshness rules. Numerical examples use atmospheric grids, station calibration and simulation steps that have no dependencies on a live system.
 
-The inherited brief uses the shared introductory core plus applied cases, public authoritative support and no plan-only checkpoint. Preparation routes belong to the integration registry and remain optional. The [Batch 05 integration brief](batch-05/README.md) provides four optional preparation links for state invariants, distributed event ordering, floating-point rounding and discrete events. Local memory-model happens-before, lock behaviour and speedup are taught here. Database transactions, network protocols and replicated-system agreement belong to their respective courses.
+The course overview provides optional preparation links for state invariants, distributed event ordering, floating-point rounding and discrete events. Local memory-model happens-before, lock behaviour and speedup are taught here. Database transactions, network protocols and replicated-system agreement belong to their respective courses.
 
 ## Reviewable outcomes
 
@@ -29,7 +29,7 @@ The core is the intersection of local coordination and practical parallel perfor
 
 ## Coverage map
 
-Handoff identifiers match the [Batch 05 research preflight](batch-05/batch-05-research-preflight.md). Supporting sources below include the public counterparts used for technical verification. The three commercial books remain provenance and further reading. Their full text was unavailable for direct verification.
+Handoff identifiers match the Batch 5 research preflight. Supporting sources below include the public counterparts used for technical verification. The three commercial books remain provenance and further reading. Their full text was unavailable for direct verification.
 
 | Handoff ID | Authority and applicable scope | Implemented destinations and verification source |
 | --- | --- | --- |
@@ -54,7 +54,7 @@ The 18 lessons total 423 minutes. Add 45 minutes for six unit reviews with revis
 
 | Lesson | Outcome | Earlier lessons | Media | Minutes |
 | --- | --- | --- | --- | ---: |
-| `conc-concurrency-vs-parallelism` | Classify execution and trace CPU dispatch and waiting. | Entry background | Figure, execution timeline | 18 |
+| `conc-concurrency-vs-parallelism` | Classify execution and trace CPU dispatch and waiting. | Entry background | Figure, execution timeline lab | 18 |
 | `conc-scaling-laws-amdahl-gustafson` | Compute speedup for fixed and scaled work and mean occupancy. | `conc-concurrency-vs-parallelism` | Scaling lab | 24 |
 | `conc-threads-virtual-coroutines` | Identify who schedules work and what resources remain occupied. | `conc-concurrency-vs-parallelism` | Figure | 19 |
 | `conc-mutual-exclusion-primitives` | Preserve a two-field invariant and assign permits. | `conc-threads-virtual-coroutines` | Figure | 23 |
@@ -77,7 +77,7 @@ The 18 lessons total 423 minutes. Add 45 minutes for six unit reviews with revis
 
 | Handoff | Implementation and discriminating checks |
 | --- | --- |
-| Added execution timeline | One round-robin millisecond at a time, fixed A/B jobs, 1 or 2 cores, no dispatch cost. One core overlaps CPU with I/O wait. Two cores also overlap CPU work. |
+| Added execution timeline | Lab ID `execution-timeline`. One round-robin millisecond at a time, fixed A/B jobs, 1 or 2 cores, no dispatch cost. One core overlaps CPU with I/O wait. Two cores also overlap CPU work. |
 | LAB-CONC-01, scaling and queueing | Lab ID `scaling`. Fixed p and scaled s are controlled separately. Baseline-normalised overhead is α(N−1), preserving S(1)=1. At p=0.90 and N=16 the default fixed speedup is 6.4× and its ideal ceiling is 10×. Little's Law reports a stable-boundary mean. The decomposition preset reuses the controls and compares work per core with span. |
 | LAB-CONC-02, deadlock and interleaving | Lab ID `interleavings`. Finite abstract operations, scheduler choices and undo. A, B, A shows a single edge. A, B, A, B closes the cycle with opposite lock order. Exhaustively explore all enabled schedules under either lock policy in the finite model. Counter mode shows split operations and atomic repair. |
 | LAB-CONC-03, event loop | Lab ID `event-loop`. One scripted task source and no paint tick. A manual trace can be reversed with the slider. Default and nested promise reactions finish before the timer; the blocking parse keeps the active task occupied. |

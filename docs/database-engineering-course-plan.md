@@ -128,13 +128,13 @@ Reason about data placement, specialised workloads and the cost of operating mul
 
 ## Labs
 
-| ID | Lessons and controls | Meaning and scope |
+| Handoff and manifest IDs | Lessons and controls | Meaning and scope |
 | --- | --- | --- |
-| LAB-DB-01 | Storage and indexing. Row count and equality/range predicate. | Computes packed tree levels and page visits from 200 entries per leaf and 100 children per internal page. A range covers up to 400 aligned entries. Reports four potentially overlapping sorted runs and whether a hash index supports the predicate. Omits page splits, physical I/O and compaction scheduling. |
-| LAB-DB-02 | Query planning. Index, predicate shape, matching fraction and stale estimate. | Simulates a choice between full scan and index scan with disclosed cost units on one million rows. Displays an aggregation node, estimated rows and synthetic observed work. Omits expression indexes and other plan alternatives. The separate SQL exercise exposes actual EXPLAIN output. |
-| LAB-DB-03 | Isolation and MVCC. Isolation, previous step and next step. | Replays two station pauses at Repeatable Read and Serializable. Shows pending writes, committed coverage and a scripted abort and retry. The schedule illustrates one possible failure and does not implement engine conflict detection. |
-| LAB-DB-04 | Vector search. Query landmark and expansion budget. | Uses a connected, single-layer graph over nine 2D synthetic points. Counts expansions and compares discovered neighbours against exact top three with stable tie handling. Teaches the search-budget relationship separately from a production HNSW implementation. |
-| LAB-DB-05 | Relational operations. Inner/left join and event-time cutoff. | Matches the four-row fixture, preserves unmatched stations for a left join, and distinguishes joined rows from available temperatures. |
+| LAB-DB-01, `lab-db-01` | Storage and indexing. Row count and equality/range predicate. | Computes packed tree levels and page visits from 200 entries per leaf and 100 children per internal page. A range covers up to 400 aligned entries. Reports four potentially overlapping sorted runs and whether a hash index supports the predicate. Omits page splits, physical I/O and compaction scheduling. |
+| LAB-DB-02, `lab-db-02` | Query planning. Index, predicate shape, matching fraction and stale estimate. | Simulates a choice between full scan and index scan with disclosed cost units on one million rows. Displays an aggregation node, estimated rows and synthetic observed work. Omits expression indexes and other plan alternatives. The separate SQL exercise exposes actual EXPLAIN output. |
+| LAB-DB-03, `lab-db-03` | Isolation and MVCC. Isolation, previous step and next step. | Replays two station pauses at Repeatable Read and Serializable. Shows pending writes, committed coverage and a scripted abort and retry. The schedule illustrates one possible failure and does not implement engine conflict detection. |
+| LAB-DB-04, `lab-db-04` | Vector search. Query landmark and expansion budget. | Uses a connected, single-layer graph over nine 2D synthetic points. Counts expansions and compares discovered neighbours against exact top three with stable tie handling. Teaches the search-budget relationship separately from a production HNSW implementation. |
+| LAB-DB-05, `lab-db-05` | Relational operations. Inner/left join and event-time cutoff. | Matches the four-row fixture, preserves unmatched stations for a left join, and distinguishes joined rows from available temperatures. |
 
 Notation in the reference sheet uses (s=m/n), where (m) and (n) are matching and total row counts, and (r_k=|A_k∩E_k|/k), where (A_k) and (E_k) are returned and exact top-k ID sets at the same filter and metric. Counts are dimensionless. Event and receipt times use the suffix `_s`, and temperature uses `_c` in °C. Log positions are illustrative ordering positions, with no direct time conversion.
 

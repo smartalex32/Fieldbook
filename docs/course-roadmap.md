@@ -271,7 +271,15 @@ On 3 December 2026, all 268 Node tests, 189 Chromium tests, 189 WebKit tests and
 
 Local evidence includes the Java, JavaScript, TypeScript, C++ and Python examples, PostgreSQL isolation and archive recovery, SQLite typing and WAL, MongoDB document validation and transaction behavior, the SysML model check, the Node JUnit job, the isolated browser worker example and the UX capstone report. See the course plans and the [Batch 5 verification record](batch-05/README.md) for runtime versions and scope.
 
-The compressed initial script is 1,272.93 kB, about 15% larger than the 1,106.96 kB baseline. Figures and labs load on demand. Vite still reports the existing bundle-size and Lucide directive warnings.
+The compressed initial script is about 1,273 kB, around 15% larger than the 1,106.96 kB baseline. Figures and labs load on demand. Vite still reports the existing bundle-size and Lucide directive warnings.
+
+### Maintainability pass
+
+Reviewed the integrated diff against the Batch 4 merge, from the registry and manifests through the lesson modules, figures, lab models and course plans. Concurrency, Database Engineering and Software Design Patterns now assign lessons or unit reviews by name. The Design Patterns refactoring lab reads runnable TypeScript excerpts with either LF or CRLF line endings, and its browser test checks both stage disclosures. The README points to the five courses by domain, and the plans identify the lab keys used by the manifests. The Concurrency Sources page names its research handoff. The [integration notes](batch-05/README.md) link to the archived reports.
+
+Compared the catalog before and after the pass and confirmed all 29 course definitions match. Checked all 95 new lessons against their plans and repeated the compatibility comparison for the 24 previously published courses, 509 lesson IDs, 867 bookmarks and 451 saved assessment records.
+
+The pass verified 71 local documentation links and 177 relative imports and lazy media paths. All 268 Node tests, 189 Chromium tests, 189 WebKit tests and the production build passed. All 32 Batch 5 Chromium cases also passed against the production build, including the lesson and media checks at 320 and 1280 CSS pixels in both themes.
 
 ### Coverage and deferred depth
 

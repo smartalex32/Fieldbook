@@ -37,8 +37,8 @@ export const lessonChecks = [
   check('review-trigger', 'selection-tradeoffs-adrs', 'Which is a concrete reason to revisit the closed-variant decision?', ['The codebase passes an arbitrary file count', 'A new engineering manager starts', 'Independent extensions must add node kinds without a core release'], 2, 'An independently extensible variant set changes the core assumption on which the decision rested.'),
 ];
 
-export const unitReviews = [
-  {
+export const unitReviews = {
+  designPrinciples: {
     id: 'pat-design-principles-review',
     title: 'Review contracts and composition',
     description: 'OpenSky replaces its archive index and overlays independently configurable guide snapping on the latest station reading.',
@@ -47,7 +47,7 @@ export const unitReviews = [
       check('rules-and-kinds', 'composition-over-inheritance', 'After switching indexes, the editor adds guide snapping for both notes and nodes. Where does the rule belong so the archive contract stays stable?', ['In a type check in every drag handler', 'In its own callable rule injected into movable shapes', 'In two new subclasses of the base shape'], 1, 'Delegation makes the rule independent of shape classes.'),
     ],
   },
-  {
+  construction: {
     id: 'pat-construction-review',
     title: 'Review construction and lifetime',
     description: 'Two jobs share one station connection, but each has a different output format.',
@@ -56,7 +56,7 @@ export const unitReviews = [
       check('deterministic-instance', 'dependency-injection-ioc', 'Configuration is immutable and one test must use a different clock. How should construction work?', ['Set a global testing flag around the test', 'Pass the shared configuration and the chosen clock at assembly', 'Look both up from a static singleton inside each operation'], 1, 'The composition root controls lifetime and the test can assemble a local graph.'),
     ],
   },
-  {
+  collaboration: {
     id: 'pat-collaboration-review',
     title: 'Review wrappers and interactions',
     description: 'A migrated temperature sensor feeds the diagram editor, which creates reversible annotations while its decoder is instrumented.',
@@ -65,7 +65,7 @@ export const unitReviews = [
       check('undo-trace', 'behavioral-strategy-command', 'The editor has timed and decoded a reading. The operator undoes a move of its annotation, then adds a resize. What happens to the old move in a linear history?', ['The new edit drops the redo branch', 'Redo remains available as before', 'The move is undone again when the editor closes'], 0, 'Redo represents the abandoned future of the previous state. A successful new command starts a new linear future.'),
     ],
   },
-  {
+  boundaries: {
     id: 'pat-boundaries-review',
     title: 'Review state across boundaries',
     description: 'A newer Hill observation passes decoding but its persistence transaction fails. The picker and details currently show the last committed Hill reading.',
@@ -74,7 +74,7 @@ export const unitReviews = [
       check('state-derived', 'frontend-component-patterns', 'After the failed commit, a filter hides Hill in the picker. What should the detail panel show?', ['No selection after the shared transition, with the last committed observation still in storage', 'The newer uncommitted observation, marked as current', 'The old Hill details, because the failure overrides the filter'], 0, 'Rollback preserves the committed state. The shared transition clears selection across both views when the filter hides Hill.'),
     ],
   },
-  {
+  refactoring: {
     id: 'pat-refactoring-review',
     title: 'Review change evidence',
     description: 'The same age rule appears across three views and the clock is hard to substitute.',
@@ -83,7 +83,7 @@ export const unitReviews = [
       check('regression-check', 'refactoring-toward-patterns', 'Which case guards error precedence when moving selection to a lookup table?', ['Unknown channel with a future observation', 'The order of keys inside the table', 'A successful read of a known channel only'], 0, 'The overlapping invalid conditions reveal whether validation order changed.'),
     ],
   },
-  {
+  selection: {
     id: 'pat-selection-review',
     title: 'Review plug-in decisions',
     description: 'The fixed input set is becoming independently extensible while the editor’s shape kinds stay closed.',
@@ -92,7 +92,7 @@ export const unitReviews = [
       check('reject-visitor', 'selection-tradeoffs-adrs', 'Why can the editor omit Visitor for its closed node set?', ['Visitor cannot represent an output operation', 'Runtime loading solves the same immediate requirement at lower cost', 'An exhaustive function adds the needed operation with less machinery'], 2, 'Both approaches can add an operation. The function preserves exhaustiveness without an accept/visit protocol.'),
     ],
   },
-];
+};
 
 export const capstone = {
   id: 'pat-extensible-telemetry-editor',

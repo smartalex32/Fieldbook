@@ -2,7 +2,7 @@ import { lazy } from 'react';
 import { modeling } from './content/relational.js';
 import { storage } from './content/storage.js';
 import { transactions } from './content/transactions.js';
-import { application } from './content/application.js';
+import { engines, operations } from './content/application.js';
 import { scale, specialties } from './content/advanced.js';
 import { capstone, reviews } from './content/assessments.js';
 import { glossary, reference } from './content/reference.js';
@@ -25,8 +25,8 @@ const curriculum = [
     description: 'Protect changes from concurrency, interruptions and incompatible clients.',
     units: [
       unit('transactions', 'Transactions and crash recovery', transactions),
-      unit('engines', 'Embedded and document databases', application.slice(0, 2)),
-      unit('operations', 'Schema changes, access and recovery', application.slice(2)),
+      unit('engines', 'Embedded and document databases', engines),
+      unit('operations', 'Schema changes, access and recovery', operations),
     ],
   },
   {

@@ -2,7 +2,8 @@ import React, { useState } from 'react';
 import { runFreshnessStage } from '../examples/freshness.ts';
 import freshnessSource from '../examples/freshness.ts?raw';
 
-const code = freshnessSource.split(/^\/\/ (?:Stage \d|Fixtures)\n/m).slice(1, 5);
+// Keep the displayed excerpts tied to the runnable example's stage markers.
+const code = freshnessSource.split(/^\/\/ (?:Stage \d|Fixtures)\r?\n/m).slice(1, 5);
 const stages = [
   { label: 'Inline branches', dependencies: 'Channel names, age limits and reference clock live in the entry point.' },
   { label: 'Extract age classification', dependencies: 'The helper owns the age rule. The entry point still knows channels, limits and the clock.' },

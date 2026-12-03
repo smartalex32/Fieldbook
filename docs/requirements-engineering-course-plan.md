@@ -73,11 +73,11 @@ LAB-REQ-01 checks visible prompts rather than a conformance score or normative r
 
 ## Lab evidence
 
-| Exercise | Model and limits | Checked contrast |
+| Handoff and manifest IDs | Model and limits | Checked contrast |
 | --- | --- | --- |
-| LAB-REQ-01 | Selected lexical patterns and timing/state prompts. These prompts do not grade domain correctness or conformance. | Initial timing and state drafts each raise four prompts. The two worked rewrites raise none. An empty draft and a joined action get distinct feedback. |
-| LAB-REQ-02 | Breadth-first traversal of a 17-node fixed graph. Orphans lack a transitive path to an approved need over rationale edges. Verification coverage requires a direct planned check. | SYS-01 has one upstream and eleven downstream records. Removing the operator link leaves five transitive orphans without changing planned coverage. Removing the SW-01 to T-01 link leaves just SW-01 without a planned check. |
-| LAB-REQ-04 | Greedy feasible bundles ranked by delay points per person-day, with binding items reserved before scoring. The fixture has only direct dependencies. | Four days cannot cover five binding days. At eight days the third item is diagnostics. At 11 days and 20 export delay points, the optional bundle selects the history filter before export. All 240 feasible slider combinations preserve effort and dependency invariants. |
+| LAB-REQ-01, `lab-req-01` | Selected lexical patterns and timing/state prompts. These prompts do not grade domain correctness or conformance. | Initial timing and state drafts each raise four prompts. The two worked rewrites raise none. An empty draft and a joined action get distinct feedback. |
+| LAB-REQ-02, `lab-req-02` | Breadth-first traversal of a 17-node fixed graph. Orphans lack a transitive path to an approved need over rationale edges. Verification coverage requires a direct planned check. | SYS-01 has one upstream and eleven downstream records. Removing the operator link leaves five transitive orphans without changing planned coverage. Removing the SW-01 to T-01 link leaves just SW-01 without a planned check. |
+| LAB-REQ-04, `lab-req-04` | Greedy feasible bundles ranked by delay points per person-day, with binding items reserved before scoring. The fixture has only direct dependencies. | Four days cannot cover five binding days. At eight days the third item is diagnostics. At 11 days and 20 export delay points, the optional bundle selects the history filter before export. All 240 feasible slider combinations preserve effort and dependency invariants. |
 
 Symbols used in the reference sheet are age `t_a`, evaluation time `t_e` and acquisition time `t_o` (seconds); volatility `V` as a percentage and counts `N_a`, `N_m`, `N_d` and `N_0`; delay score `C` (points), duration `D` (person-days) and local ranking score `S` (points per person-day).
 

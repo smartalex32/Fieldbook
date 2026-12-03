@@ -1,6 +1,6 @@
 import { anemicModel, depth, gof, injection, patterns, refactoring, ts } from './sources.js';
 
-export const evolution = [
+export const refactoringLessons = [
   {
     id: 'pat-code-smells-antipatterns',
     title: 'Code smells and anti-patterns',
@@ -68,6 +68,9 @@ export const evolution = [
     }],
     sources: [refactoring('Extract Function', 'extractFunction'), refactoring('Replace Conditional with Polymorphism', 'replaceConditionalWithPolymorphism'), injection, depth],
   },
+];
+
+export const extension = [
   {
     id: 'pat-extensible-plugin-architectures',
     title: 'Combine plug-in seams for telemetry',

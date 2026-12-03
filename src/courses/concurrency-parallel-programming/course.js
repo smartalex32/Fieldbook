@@ -8,16 +8,35 @@ import {
 } from './content/assessments.js';
 import { glossary, reference } from './content/reference.js';
 
-const units = [
-  { id: 'execution-and-scaling', title: 'Execution and scaling', lessons: execution, assessment: executionReview },
-  { id: 'shared-state', title: 'Shared state and synchronisation', lessons: synchronisation, assessment: synchronisationReview },
-  { id: 'asynchronous-architectures', title: 'Bounded asynchronous architectures', lessons: asynchronous, assessment: asynchronousReview },
-  { id: 'parallel-decomposition', title: 'Runtime and parallel decomposition', lessons: decomposition, assessment: decompositionReview },
-  { id: 'hardware-memory', title: 'Memory, visibility and progress', lessons: memory, assessment: memoryReview },
-  { id: 'acceleration-and-evidence', title: 'Acceleration and evidence', lessons: acceleration, assessment: accelerationReview },
+const curriculum = [
+  {
+    id: 'foundations', title: 'Execution and coordination',
+    description: 'Trace scheduling decisions and protect shared program state.',
+    units: [
+      { id: 'execution-and-scaling', title: 'Execution and scaling', lessons: execution, assessment: executionReview },
+      { id: 'shared-state', title: 'Shared state and synchronisation', lessons: synchronisation, assessment: synchronisationReview },
+    ],
+  },
+  {
+    id: 'applied', title: 'Concurrent architectures',
+    description: 'Bound a telemetry pipeline and decide where independent work should execute.',
+    units: [
+      { id: 'asynchronous-architectures', title: 'Bounded asynchronous architectures', lessons: asynchronous, assessment: asynchronousReview },
+      { id: 'parallel-decomposition', title: 'Runtime and parallel decomposition', lessons: decomposition, assessment: decompositionReview },
+    ],
+  },
+  {
+    id: 'advanced', title: 'Hardware and evidence',
+    description: 'Reason about cache lines, language guarantees and accelerator costs, then build a reproducible case for the result.',
+    units: [
+      { id: 'hardware-memory', title: 'Memory, visibility and progress', lessons: memory, assessment: memoryReview },
+      { id: 'acceleration-and-evidence', title: 'Acceleration and evidence', lessons: acceleration, assessment: accelerationReview },
+    ],
+  },
 ];
 
-const minutes = units.flatMap(unit => unit.lessons).reduce((sum, lesson) => sum + lesson.minutes, 135);
+const minutes = curriculum.flatMap(group => group.units).flatMap(unit => unit.lessons)
+  .reduce((sum, lesson) => sum + lesson.minutes, 135);
 
 export default {
   id: 'concurrency-parallel-programming',
@@ -40,23 +59,7 @@ export default {
       { label: 'Optional for runnable examples: a terminal with Java 21, Node, Python 3.11+ or a C++20 compiler.' },
     ],
   },
-  curriculum: [
-    {
-      id: 'foundations', title: 'Execution and coordination',
-      description: 'Trace scheduling decisions and protect shared program state.',
-      units: units.slice(0, 2),
-    },
-    {
-      id: 'applied', title: 'Concurrent architectures',
-      description: 'Bound a telemetry pipeline and decide where independent work should execute.',
-      units: units.slice(2, 4),
-    },
-    {
-      id: 'advanced', title: 'Hardware and evidence',
-      description: 'Reason about cache lines, language guarantees and accelerator costs, then build a reproducible case for the result.',
-      units: units.slice(4),
-    },
-  ],
+  curriculum,
   glossary,
   reference,
   capstone,

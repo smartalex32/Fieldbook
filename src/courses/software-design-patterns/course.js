@@ -1,8 +1,8 @@
 import { lazy } from 'react';
 import { capstone, lessonChecks, unitReviews } from './content/assessments.js';
 import { boundaries } from './content/boundaries.js';
-import { evolution } from './content/evolution.js';
-import { foundations } from './content/foundations.js';
+import { refactoringLessons, extension } from './content/evolution.js';
+import { construction, designPrinciples } from './content/foundations.js';
 import { glossary } from './content/glossary.js';
 import { patternFamilies } from './content/pattern-families.js';
 
@@ -49,8 +49,8 @@ export default {
       title: 'Foundations',
       description: 'Define local contracts, separate independent variation and make construction explicit.',
       units: [
-        unit('design-principles', 'Modularity and design principles', foundations.slice(0, 3), unitReviews[0]),
-        unit('construction', 'Inversion of control and construction', foundations.slice(3), unitReviews[1]),
+        unit('design-principles', 'Modularity and design principles', designPrinciples, unitReviews.designPrinciples),
+        unit('construction', 'Inversion of control and construction', construction, unitReviews.construction),
       ],
     },
     {
@@ -58,8 +58,8 @@ export default {
       title: 'Applied patterns',
       description: 'Trace object collaboration and choose contracts for data and component state.',
       units: [
-        unit('collaboration', 'Structural and behavioural design', patternFamilies, unitReviews[2]),
-        unit('application-boundaries', 'Functional, data and presentation boundaries', boundaries, unitReviews[3]),
+        unit('collaboration', 'Structural and behavioural design', patternFamilies, unitReviews.collaboration),
+        unit('application-boundaries', 'Functional, data and presentation boundaries', boundaries, unitReviews.boundaries),
       ],
     },
     {
@@ -67,8 +67,8 @@ export default {
       title: 'Evolution and trade-offs',
       description: 'Refactor with evidence, assemble extensions and justify the smallest useful design.',
       units: [
-        unit('safe-refactoring', 'Refactoring and code smells', evolution.slice(0, 2), unitReviews[4]),
-        unit('selecting-patterns', 'Extension and pattern selection', evolution.slice(2), unitReviews[5]),
+        unit('safe-refactoring', 'Refactoring and code smells', refactoringLessons, unitReviews.refactoring),
+        unit('selecting-patterns', 'Extension and pattern selection', extension, unitReviews.selection),
       ],
     },
   ],

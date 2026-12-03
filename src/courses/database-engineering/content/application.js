@@ -1,7 +1,7 @@
 import { code, lesson, reference as ref } from './lesson.js';
 import { patchObservation, qualityQuery, rowPolicy } from './sql.js';
 
-export const application = [
+export const engines = [
   lesson({
     id: 'db-sqlite-wal-embedded-patterns',
     title: 'SQLite at the monitoring station',
@@ -63,6 +63,9 @@ db.calibration.createIndex({ stationId: 1 });`)],
     check: ['Which data fits naturally inside the calibration document?', ['Every historical observation from the station', 'A bounded set of diagnostics read with that calibration', 'A shared station record edited independently by other services'], 1, 'The set is bounded and changes with the rest of the report.'],
     sources: [ref('DB-08', 'Embedded Data', 'data-modeling/embedding/'), ref('DB-08', 'Schema Validation', 'core/schema-validation/'), ref('DB-08', 'Atomicity and Transactions', 'core/write-operations-atomicity/'), ref('DB-08', 'Transaction Production Considerations', 'core/transactions-production-consideration/')],
   }),
+];
+
+export const operations = [
   lesson({
     id: 'db-migrations-backup-pitr',
     title: 'Compatible schema migrations',

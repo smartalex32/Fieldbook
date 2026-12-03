@@ -1,6 +1,6 @@
 import { depth, gof, injection, java, solid, substitution, ts, uml } from './sources.js';
 
-export const foundations = [
+export const designPrinciples = [
   {
     id: 'pat-coupling-cohesion-deep-modules',
     title: 'Abstraction, cohesion and deep modules',
@@ -111,6 +111,9 @@ In Unified Modeling Language (UML) a hollow triangle points from a subtype to it
     }],
     sources: [gof('Ch. 1, inheritance versus object composition'), java('Item 18'), ts.compatibility, uml],
   },
+];
+
+export const construction = [
   {
     id: 'pat-dependency-injection-ioc',
     title: 'Dependency injection and control inversion',
