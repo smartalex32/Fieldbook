@@ -1,0 +1,112 @@
+import { dlmf, fnc } from './sources.js';
+
+const math = String.raw;
+
+export const approximationLessons = [
+  {
+    id: 'interpolation-and-splines',
+    title: 'Interpolate samples with polynomials and splines',
+    summary: 'Compare global and piecewise interpolants and identify where exact sample agreement can mislead.',
+    outcome: 'Choose a reconstruction for a smooth sampled signal and test it between sample locations.',
+    minutes: 15,
+    prerequisites: ['error-and-convergence', 'direct-linear-solvers'],
+    intuition: 'Two good temperature readings surround one missed timestamp. A straight segment and a smooth curve both meet the samples. Compare their predictions in the gap.',
+    lab: 'interpolation-comparison',
+    labPrompt: 'Raise Sample intervals from 6 to 12. Compare errors between sample nodes and near the ends of the interval.',
+    labModelNote: 'All methods pass through the noiseless nodes of the known benchmark curve. Each maximum is measured on a dense display grid, so it is a sampled estimate of the continuous maximum.',
+    concepts: [
+      { title: 'Start with two neighbouring samples', text: math`Interpolation estimates values inside the sampled domain with a function that passes through the observed nodes. For neighbours $(x_0,y_0),(x_1,y_1)$, use $(1-w)y_0+wy_1$ with $w=(x-x_0)/(x_1-x_0)$. For smooth functions the piecewise linear value error scales as $O(h^2)$ with maximum spacing $h$. The slope usually jumps at nodes. Outside the sampled domain the same expression extrapolates, and its error can grow quickly.` },
+      { title: 'Know what a global polynomial guarantees', text: math`Distinct nodes $x_0,\ldots,x_n$ determine a unique interpolating polynomial of degree at most $n$. In the Lagrange basis,
+
+$$
+p(x)=\sum_{i=0}^n y_i\prod_{j\ne i}\frac{x-x_j}{x_i-x_j}.
+$$
+
+Each basis is 1 at its own node and 0 at the others. Barycentric evaluation is a more efficient form. A high-degree polynomial at equally spaced nodes may oscillate near endpoints even in exact arithmetic, as the Runge benchmark $1/(1+25x^2)$ demonstrates. If nodes can be chosen, clustering Chebyshev nodes near the endpoints can improve global polynomial interpolation of smooth functions.` },
+      { title: 'Join local cubics smoothly', text: 'A cubic spline uses one cubic per interval, agrees with the samples and makes its first and second derivatives match at internal nodes. Two end conditions close the system. A natural spline sets second derivatives at both ends to zero. A clamped spline prescribes endpoint slopes. Cubic smoothness alone does not guarantee monotonicity. Use linear interpolation or a shape-preserving piecewise cubic if overshoot would violate a physical limit.' },
+    ],
+    examples: [
+      { title: 'Fill a short gap in a weather trace', text: math`A sensor reads 280 K at 0 s and 286 K at 6 s. The linear estimate at 2 s has weight $2/6=1/3$, giving $280+(286-280)/3=282$ K. A changing rate inside the gap can change the estimate. Interpolation also cannot recover aliased content from samples that have already lost the frequency distinction.` },
+    ],
+    questions: [
+      { prompt: 'Two interpolants match every sample. One produces negative water levels between positive readings. Which check caught a failure the training residual missed?', answer: 'The between-node physical bound caught overshoot. At the measured nodes both have zero residual. Compare values on a denser grid and consider a shape-preserving method.' },
+      { prompt: 'What does a natural spline prescribe at each endpoint?', answer: 'It sets the second derivative to zero. The endpoint slopes can be nonzero and follow from the fitted pieces.' },
+    ],
+    takeaways: 'Evaluate between nodes. Choose smoothness, end conditions and physical bounds based on the intended use.',
+    sources: [dlmf(3, 'Interpolation, Lagrange interpolation'), fnc('5.3', 'Cubic splines', 'splines'), fnc('9.3', 'Stability of polynomial interpolation', 'stability-1')],
+  },
+  {
+    id: 'least-squares-approximation',
+    title: 'Fit polynomial models with least squares',
+    summary: 'Fit a low-degree trend to noisy data and distinguish residual quality from coefficient accuracy and prediction quality.',
+    outcome: 'Construct a polynomial design matrix and choose a reliable fit and a prediction check.',
+    minutes: 15,
+    prerequisites: ['interpolation-and-splines', 'direct-linear-solvers'],
+    intuition: 'A pressure sensor drifts slowly. Repeated calibration readings differ slightly, so a curve through every point can follow noise.',
+    concepts: [
+      { title: 'Fit a basis in an overdetermined system', text: math`For readings $(x_i,y_i)$, choose scaled predictor $z_i=(x_i-x_c)/s$, where centre $x_c$ and positive scale $s$ have the units of $x$. The degree-$d$ model uses design row $[1,z_i,\ldots,z_i^d]$. With matrix $X$ formed from those rows and coefficients $\beta$, least squares minimizes $\|X\beta-y\|_2^2$, the sum of squared reading residuals. With more observations than coefficients, the goal is a trend and exact agreement is generally impossible.` },
+      { title: 'Use QR and diagnose rank', text: math`At a least-squares solution the residual is perpendicular to the columns of $X$, giving $X^TX\beta=X^Ty$. The normal equations square the 2-norm condition number of full-column-rank $X$. Instead, thin QR writes $X=QR$ with orthonormal columns of $Q$ and upper triangular $R$. Solve $R\beta=Q^Ty$. A rank-revealing factorization or singular value decomposition helps when columns are nearly dependent. Scaling and a better basis can improve the coefficient problem.` },
+      { title: 'Separate fitting from checking predictions', text: 'Higher degree can decrease the training residual while amplifying noise and worsening predictions. Reserve independent calibration points or use a split that respects time dependence. Inspect residuals across the operating range and compare predictions in the units that matter. Numerical conditioning and statistical uncertainty require separate assessments.' },
+    ],
+    examples: [
+      { title: 'Fit a linear pressure trend', text: math`Take pressures 100, 101 and 104 kPa at 0, 1 and 2 h, with $z=(t-1\,\mathrm{h})/(1\,\mathrm{h})$. The design columns $[1,1,1]^T$ and $[-1,0,1]^T$ are perpendicular. Projecting gives intercept $(100+101+104)/3=101.667$ kPa and slope coefficient $(-100+104)/2=2$ kPa. Predicted readings are $99.667,101.667,103.667$ kPa. The measured-minus-predicted residuals sum to zero and have zero dot product with the scaled time column.` },
+    ],
+    applications: 'Fit pressures [100, 100.5, 101.1, 101.75, 102.55, 103.5] kPa at hours 10000 through 10005. In a raw cubic design, the final row contains powers up to roughly 10¹². Centre at 10002.5 h and divide by 2.5 h, then the corresponding scaled row is [1, 1, 1, 1]. In binary64, the scaled matrix has a 2-norm condition number about 6.91 (about 47.8 after forming the normal equations), while the raw matrix is numerically close to rank deficient. Use thin QR on the scaled columns. At a held-out time of 10003.5 h, the prediction is about 102.136 kPa. Against a separate 102.160 kPa reading, the absolute prediction error is about 0.024 kPa. Use multiple holdouts for a performance claim.',
+    questions: [
+      { prompt: 'Write the quadratic design row for z = −0.5. What units do the coefficients carry when readings are in kelvins?', answer: 'The row is [1, −0.5, 0.25]. Its entries are dimensionless, so each coefficient carries kelvins.' },
+      { prompt: 'The design has 2-norm condition number 10⁵. Estimate the normal-equation matrix condition number and choose a solve.', answer: math`It is $(10^5)^2=10^{10}$ for full column rank. Prefer QR, with a rank or singular-value check when needed. Report prediction performance separately.` },
+    ],
+    takeaways: 'Scale before building polynomial powers, use a stable factorization and verify predictions on separate data.',
+    sources: [{ label: 'LAPACK Users’ Guide, 3rd ed., Linear Least Squares (LLS) Problems', url: 'https://www.netlib.org/lapack/lug/node27.html' }, fnc('3.3', 'The QR factorization', 'qr'), dlmf(11, 'Approximation techniques, least squares')],
+  },
+  {
+    id: 'numerical-differentiation',
+    title: 'Differentiate sampled signals',
+    summary: 'Balance finite-difference truncation with roundoff and measurement noise.',
+    outcome: 'Select a derivative stencil and use an error curve to choose a useful spacing.',
+    minutes: 15,
+    prerequisites: ['conditioning-and-stability', 'interpolation-and-splines'],
+    intuition: 'The operations team wants the rate of water-level rise. Two levels close in time may be almost identical, so dividing their difference by a short interval can amplify measurement error.',
+    lab: 'difference-error',
+    labPrompt: 'Move Selected log₁₀ step from −2 towards −16. Switch from binary64 to binary32 and compare where the central difference stops improving.',
+    labModelNote: 'The smooth benchmark is a noiseless 1 V exponential with a 1 s time constant. Binary32 mode rounds sample values with Math.fround and evaluates the remaining arithmetic in binary64.',
+    concepts: [
+      { title: 'Replace a local slope by nearby differences', text: math`For a smooth signal $f$ and positive spacing $h$, the forward difference is $[f(t+h)-f(t)]/h$, with truncation error $O(h)$. The central difference is $[f(t+h)-f(t-h)]/(2h)$, with truncation error $O(h^2)$ when the third derivative is bounded nearby. The symmetric Taylor expansions cancel the even terms. If the two available gaps are unequal, use their actual timestamps and a stencil derived for those gaps, such as by differentiating a fitted local quadratic. When samples are available only on one side, use a suitable one-sided stencil.` },
+      { title: 'Small differences magnify input errors', text: math`If each measured value can differ by up to $\epsilon$ in signal units, the central derivative can differ by up to $\epsilon/h$ from the same stencil on exact samples. This is a worst-case bound, not a noise distribution. Finite arithmetic also adds absolute sample errors that are enlarged by division. Approximate truncation and roundoff terms $C h^2+D u/h$ explain a useful interior range of steps. The observed curve can be jagged when samples round to the same number.` },
+      { title: 'Match the stencil to the signal and available data', text: 'An offline estimate may use later samples. A live derivative must use past and current data or accept a delay. Fitting a smooth local polynomial before differentiating can suppress noise at the cost of bandwidth. Interpolating extra points into a fixed noisy record does not create independent measurements. Check the response on a known signal at a relevant frequency.' },
+    ],
+    examples: [
+      { title: 'Slope of a rising level', text: math`At times 4 s and 6 s, the readings are 1.03 m and 1.07 m. The central estimate at 5 s is $(1.07-1.03)/2=0.02$ m/s. With each level uncertain by at most 0.002 m, the slope perturbation from those readings is bounded by $0.002/1=0.002$ m/s before considering truncation.` },
+    ],
+    questions: [
+      { prompt: 'If truncation dominates, what happens to central-difference error when h is halved? What happens to the worst-case measurement error bound?', answer: 'The leading truncation term drops to about one-quarter. The measurement bound doubles if the absolute reading uncertainty stays fixed.' },
+      { prompt: 'Why might computing the slope from two adjacent samples of a nearly constant signal give zero?', answer: 'Both values can round to the same stored value. The resulting finite difference can be zero even when the analytic slope is nonzero.' },
+    ],
+    takeaways: 'A finer derivative stencil spacing trades lower truncation against greater sensitivity to value error.',
+    sources: [dlmf(4, 'Numerical differentiation'), fnc('5.5', 'Convergence of finite differences', 'fd-converge')],
+  },
+  {
+    id: 'numerical-quadrature',
+    title: 'Integrate rates with numerical quadrature',
+    summary: 'Estimate totals from rates and select fixed or adaptive quadrature using smoothness and sample availability.',
+    outcome: 'Compute a composite quadrature estimate and check its error and evaluation budget.',
+    minutes: 15,
+    prerequisites: ['error-and-convergence', 'interpolation-and-splines'],
+    intuition: 'The station records flow rates while a pump runs. To estimate the total volume, decide what the flow probably did between readings.',
+    figureAfter: 'Integrate an interpolant',
+    concepts: [
+      { title: 'Integrate an interpolant', text: math`Numerical **quadrature** approximates an integral from weighted function values. With consecutive times $t_i,t_{i+1}$ and flows $q_i,q_{i+1}$, trapezoidal area is $(t_{i+1}-t_i)(q_i+q_{i+1})/2$. Sum the panels for a composite rule. On a uniform mesh and a twice continuously differentiable integrand the composite trapezoid has error $O(h^2)$ over a fixed interval. The formula also integrates a piecewise linear trace exactly on an irregular grid.` },
+      { title: 'Use higher order when smoothness warrants it', text: math`Composite Simpson integrates pairs of equal-width panels using $(h/3)(q_{2j}+4q_{2j+1}+q_{2j+2})$. It is exact for polynomial degree up to three and has $O(h^4)$ global error for sufficiently smooth data, for example with a continuous fourth derivative. Use an even number of intervals. Gaussian rules instead choose interior nodes and weights for polynomial exactness. An $n$-node Gauss–Legendre rule is exact through degree $2n-1$ on a finite unweighted interval.` },
+      { title: 'Refine where the integrand needs it', text: 'When you can evaluate the integrand, adaptive quadrature compares a coarse panel with subdivided panels, accepts the region if the estimated local error fits its budget and otherwise splits again. Narrow pulses or discontinuities can fool sparse evaluations. Split at known changes and check work limits and missed features. For a fixed logger record, handle gaps and sampling explicitly because additional model evaluations are unavailable.' },
+    ],
+    examples: [
+      { title: 'Total a synthetic two-second flow', text: math`Use $q(t)=(t/1\,\mathrm{s})^2\,\mathrm{m^3/s}$ on $[0,2]$ s, so the exact total is $8/3$ m³. Readings at 0, 1 and 2 s are 0, 1 and 4 m³/s. The two trapezoids give $0.5+2.5=3$ m³. Simpson gives $(1\,\mathrm{s})[0+4(1)+4] /3=8/3$ m³, exact because this example is quadratic.` },
+    ],
+    questions: [
+      { prompt: 'Readings at times 0, 1 and 3 s are 2, 4 and 6 m³/s. Calculate the piecewise linear total.', answer: 'The 1 s panel has average 3 m³/s, contributing 3 m³. The 2 s panel has average 5 m³/s, contributing 10 m³. The sum is 13 m³. Equal-step Simpson weights do not apply.' },
+      { prompt: 'A smooth callable integrand shows a second-order trapezoid regime. Error is 0.12 m³ at h = 1 s. Predict error at h = 0.25 s.', answer: math`If the regime continues, the leading error shrinks by $(1/4)^2=1/16$, giving $0.0075$ m³. Confirm it against a reference or another refinement.` },
+    ],
+    takeaways: 'The spacing and units of samples belong in every panel calculation. Check smoothness and coverage before relying on formal order.',
+    sources: [dlmf(5, 'Quadrature, trapezoidal, Simpson and Gaussian rules'), fnc('5.7', 'Adaptive integration', 'adaptive')],
+  },
+];

@@ -1,0 +1,222 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { test } from 'node:test';
+import katex from 'katex';
+import React from 'react';
+import Markdown from 'react-markdown';
+import { renderToStaticMarkup } from 'react-dom/server';
+import remarkMath from 'remark-math';
+import { createCatalog } from '../src/catalog.js';
+import course from '../src/courses/coordinate-systems-transformations/course.js';
+import {
+  add, angularCoordinates, applyMatrix, applyTransform, axisAngleQuaternion, axisAngleRotation, axisRotation,
+  cartesianFromCylindrical, cartesianFromSpherical, eulerRotation, identity, inverseRigid, multiply, polarJacobian,
+  quaternionRotation, radians, rigidTransform, scale, slerp, subtract, transformCovariance, transpose,
+} from '../src/courses/coordinate-systems-transformations/labs/geometry.js';
+import {
+  ecefToEnu, ecefToEnuBasis, ecefToToyInertial, enuToNed, geodeticToEcef, station, wgs84,
+} from '../src/courses/coordinate-systems-transformations/labs/earth.js';
+import {
+  covarianceContour, stationChain, yawCovariance,
+} from '../src/courses/coordinate-systems-transformations/labs/station.js';
+
+function near(actual, expected, tolerance = 1e-10) {
+  if (Array.isArray(expected)) {
+    assert.equal(actual.length, expected.length);
+    expected.forEach((value, i) => near(actual[i], value, tolerance));
+    return;
+  }
+  assert.ok(Math.abs(actual - expected) <= tolerance, `${actual} ≠ ${expected} within ${tolerance}`);
+}
+
+const catalog = createCatalog([course]);
+const indexed = catalog.coursesById.get(course.id);
+
+test('course indexes standalone with cumulative checks, cited lessons and each lab in use', () => {
+  const units = indexed.curriculum.flatMap(group => group.units);
+  assert.deepEqual(indexed.curriculum.map(group => group.id), ['foundations', 'applied', 'advanced']);
+  assert.equal(indexed.lessons[0].id, 'coordinates-and-frames');
+  assert.ok(units.every(unit => unit.assessment.questions.length >= 2));
+  assert.ok(indexed.lessons.every(lesson =>
+    lesson.examples.length && lesson.questions.length && lesson.knowledgeCheck.questions.length &&
+    lesson.sources.every(source => source?.url.startsWith('https://'))));
+  assert.deepEqual(new Set(indexed.lessons.flatMap(lesson => lesson.lab ? [lesson.lab] : [])), new Set(Object.keys(course.labs)));
+  const route = '#course/' + course.id;
+  for (const page of ['overview', 'reference', 'sources']) {
+    assert.equal(catalog.resolveRoute(route + '/' + page).page, page);
+  }
+  for (const assessment of [...units.map(unit => unit.assessment), course.capstone]) {
+    assert.equal(catalog.resolveRoute(route + '/assessment/' + assessment.id).assessment.id, assessment.id);
+  }
+  assert.equal(indexed.assessments.get(course.capstone.id).scope, 'Capstone');
+  assert.ok(indexed.overview.minutes > indexed.lessons.reduce((sum, lesson) => sum + lesson.minutes, 0));
+});
+
+test('course plan maps the coverage and ordered prerequisites to published IDs', async () => {
+  const plan = await readFile(new URL('../docs/coordinate-systems-transformations-course-plan.md', import.meta.url), 'utf8');
+  const [coverage, outline] = plan.split('## Coverage map')[1].split('## Outline');
+  const ids = new Set([...indexed.lessonsById.keys(), course.capstone.id]);
+  for (const [, id] of coverage.matchAll(/`([a-z-]+)`/g)) assert.ok(ids.has(id), id);
+  const rows = [...outline.matchAll(/^\| [^|]+ \| `([a-z-]+)` · [^|]+ \| ([^|]+) \|/gm)];
+  assert.deepEqual(rows.map(row => row[1]), indexed.lessons.map(lesson => lesson.id));
+  for (const [, id, prerequisites] of rows) {
+    const expected = prerequisites.trim() === 'Entry preparation' ? [] : prerequisites.trim().split(', ');
+    assert.deepEqual(indexed.lessonsById.get(id).prerequisites ?? [], expected, id);
+  }
+});
+
+test('lesson equations survive Markdown parsing and reference math renders', () => {
+  for (const lesson of indexed.lessons) {
+    const passages = [
+      ...lesson.concepts.flatMap(({ text, details, derivation }) => [text, details, derivation]),
+      ...lesson.examples.map(({ text }) => text),
+      ...lesson.questions.map(({ answer }) => answer),
+    ].filter(Boolean);
+    for (const text of passages) {
+      const equations = [...text.matchAll(/(\$\$?)([^$]+)\1/g)];
+      const markup = renderToStaticMarkup(React.createElement(Markdown, {
+        remarkPlugins: [remarkMath],
+        components: {
+          code({ className, children }) {
+            if (!className?.includes('language-math')) return null;
+            katex.renderToString(children.trim(), { throwOnError: true });
+            return React.createElement('span', { className: 'parsed-equation' });
+          },
+        },
+        children: text,
+      }));
+      assert.equal([...markup.matchAll(/class="parsed-equation"/g)].length, equations.length, lesson.id);
+    }
+  }
+  for (const { text } of course.reference.equations) {
+    for (const [, formula] of text.matchAll(/\\\(([\s\S]*?)\\\)/g)) {
+      assert.doesNotThrow(() => katex.renderToString(formula, { throwOnError: true }));
+    }
+  }
+});
+
+test('polar and spatial coordinates distinguish horizontal and slant radius and handle singular axes', () => {
+  near(cartesianFromCylindrical(8, Math.PI / 3, 0), [4, 4 * Math.sqrt(3), 0]);
+  const recovered = angularCoordinates([-3, -4, 12]);
+  near(recovered.radiusM, 5);
+  near(recovered.rangeM, 13);
+  near(cartesianFromSpherical(recovered.rangeM, recovered.azimuthRad, recovered.elevationRad), [-3, -4, 12]);
+  assert.equal(angularCoordinates([0, 0, 12]).azimuthRad, null);
+  assert.equal(angularCoordinates([0, 0, 12]).elevationRad, Math.PI / 2);
+  assert.equal(angularCoordinates([0, 0, 0]).elevationRad, null);
+  const zenith = cartesianFromSpherical(10, 2, Math.PI / 2);
+  near(zenith, [0, 0, 10]);
+  assert.equal(angularCoordinates(zenith).azimuthRad, null);
+});
+
+test('active and passive basis probes differ and Euler products respect chronological order', () => {
+  const z = axisRotation('Z', Math.PI / 2);
+  near(applyMatrix(z, [2, 1, 0]), [-1, 2, 0]);
+  near(applyMatrix(transpose(z), [2, 1, 0]), [1, -2, 0]);
+  const angles = [90, 90, 0].map(radians);
+  near(applyMatrix(eulerRotation('ZYX', angles, true), [1, 0, 0]), [0, 0, -1]);
+  near(applyMatrix(eulerRotation('ZYX', angles, false), [1, 0, 0]), [0, 1, 0]);
+  near(eulerRotation('ZYX', [40, 35, 15].map(radians), true),
+    eulerRotation('XYZ', [15, 35, 40].map(radians), false));
+  const lockedA = eulerRotation('ZYX', [40, 90, 15].map(radians), true);
+  const lockedB = eulerRotation('ZYX', [60, 90, 35].map(radians), true);
+  near(lockedA, lockedB);
+  near(multiply(transpose(lockedA), lockedA), identity);
+  assert.ok(Math.abs(eulerRotation('ZYX', [40, 80, 15].map(radians), true)[0][0] -
+    eulerRotation('ZYX', [60, 80, 35].map(radians), true)[0][0]) > 0.04);
+});
+
+test('Rodrigues and Hamilton quaternions agree for an inclined hinge and opposite signs', () => {
+  const axis = [1, 1, 0];
+  const alpha = Math.PI / 2;
+  const rotation = axisAngleRotation(axis, alpha);
+  const quaternion = axisAngleQuaternion(axis, alpha);
+  near(applyMatrix(rotation, [1, 0, 0]), [0.5, 0.5, -1 / Math.sqrt(2)]);
+  near(quaternionRotation(quaternion), rotation);
+  near(quaternionRotation(scale(quaternion, -1)), rotation);
+  near(applyMatrix(rotation, axis), axis);
+  assert.throws(() => axisAngleRotation([0, 0, 0], 1), RangeError);
+  assert.throws(() => quaternionRotation([0, 0, 0, 0]), RangeError);
+});
+
+test('SLERP takes the short branch at steady rate and handles coincident orientations', () => {
+  const start = axisAngleQuaternion([0, 0, 1], radians(170));
+  const end = axisAngleQuaternion([0, 0, 1], radians(-170));
+  const basis = [1, 0, 0];
+  for (const [fraction, angle] of [[0, 170], [0.25, 175], [0.5, 180], [0.75, 185], [1, 190]]) {
+    const interpolated = slerp(start, end, fraction);
+    near(Math.hypot(...interpolated), 1);
+    near(applyMatrix(quaternionRotation(interpolated), basis),
+      [Math.cos(radians(angle)), Math.sin(radians(angle)), 0]);
+    near(quaternionRotation(slerp(start, scale(end, -1), fraction)), quaternionRotation(interpolated));
+  }
+  near(slerp(start, scale(start, -1), 0.5), start);
+  near(Math.hypot(...slerp([1, 0, 0, 0], axisAngleQuaternion([0, 0, 1], 1e-6), 0.43)), 1);
+});
+
+test('rigid mapping uses offset for points, composes in labelled order and inverts', () => {
+  const mount = rigidTransform(identity, [2, 0, 1]);
+  const pose = rigidTransform(axisRotation('Z', Math.PI / 2), [3, 4, 0]);
+  const full = multiply(pose, mount);
+  near(applyTransform(full, [0, 0, 0]), [3, 6, 1]);
+  near(applyTransform(full, [1, 0, 0], 0), [0, 1, 0]);
+  near(applyTransform(inverseRigid(full), [3, 6, 1]), [0, 0, 0]);
+  near(applyTransform(inverseRigid(full), applyTransform(full, [8, 2, -1])), [8, 2, -1]);
+});
+
+test('WGS 84 equator and pole, ENU orientation and round trip', () => {
+  const a = 6378137;
+  near(geodeticToEcef(0, 0, 100), [a + 100, 0, 0], 1e-8);
+  near(geodeticToEcef(0, -Math.PI / 2, 100), [0, -a - 100, 0], 1e-8);
+  near(geodeticToEcef(Math.PI / 2, 0, 0), [0, 0, 6356752.314245179], 1e-7);
+  // At 45°N a unit ellipsoid normal points equally up and out in the meridian plane.
+  const atSeaLevel = geodeticToEcef(station.latitudeRad, station.longitudeRad, 0);
+  const anchor = geodeticToEcef(station.latitudeRad, station.longitudeRad, station.heightM);
+  near(subtract(anchor, atSeaLevel), [0, -120 / Math.sqrt(2), 120 / Math.sqrt(2)], 1e-8);
+  const delta = [1, 2, 3];
+  near(ecefToEnu(add(anchor, delta), anchor, station.latitudeRad, station.longitudeRad),
+    [1, 5 / Math.sqrt(2), 1 / Math.sqrt(2)], 1e-8);
+  near(ecefToEnu(anchor, anchor, station.latitudeRad, station.longitudeRad), [0, 0, 0]);
+  const basis = ecefToEnuBasis(0, Math.PI / 2);
+  near(applyMatrix(basis, [5, 0, 0]), [-5, 0, 0]);
+  near(applyMatrix(transpose(basis), [-5, 0, 0]), [5, 0, 0]);
+  near(enuToNed([4, 6, 2]), [6, 4, -2]);
+});
+
+test('toy Earth spin has a fixed axis and rotates +X to +Y at a quarter turn', () => {
+  const quarter = Math.PI / (2 * wgs84.nominalSpinRadPerSecond);
+  const p = [100, 0, 20];
+  near(ecefToToyInertial(p, 0), p);
+  near(ecefToToyInertial(p, quarter), [0, 100, 20]);
+  near(ecefToToyInertial([0, 0, 20], quarter), [0, 0, 20]);
+});
+
+test('station lab baseline and capstone agree with independent world and Earth benchmarks', () => {
+  const common = { mountYawRad: 0, bodyYawRad: Math.PI / 2, bodyEastM: 10 };
+  const lab = stationChain({ ...common, pointSensorM: [4, 0, 1] });
+  near(lab.originWorldM, [10, 4, 2]);
+  near(lab.pointBodyM, [5, 0, 3]);
+  near(lab.pointWorldM, [10, 8, 3]);
+  const pointSensorM = [2, 1, 0];
+  const result = stationChain({ ...common, pointSensorM });
+  near(result.pointWorldM, [9, 6, 2]);
+  const ecef = add(geodeticToEcef(0, 0, 100), applyMatrix(transpose(ecefToEnuBasis(0, 0)), result.pointWorldM));
+  near(ecef, [6378239, 9, 6]);
+  near(enuToNed(result.pointWorldM), [6, 9, -2]);
+  near(applyTransform(inverseRigid(result.sensorToWorld), result.pointWorldM), pointSensorM);
+  for (const heading of [89, 91]) {
+    const shifted = stationChain({ ...common, pointSensorM, bodyYawRad: radians(heading) });
+    near(Math.hypot(...subtract(shifted.pointWorldM, result.pointWorldM)), 2 * Math.sqrt(10) * Math.sin(radians(0.5)));
+  }
+});
+
+test('covariance rotates and range-bearing uncertainty scales into the transverse direction', () => {
+  near(yawCovariance(Math.PI / 4, 2, 1), [[2.5, 1.5], [1.5, 2.5]]);
+  near(yawCovariance(Math.PI / 2, 0.2, 0.1), [[0.01, 0], [0, 0.04]]);
+  near(yawCovariance(2.1, 2, 2), [[4, 0], [0, 4]]);
+  const contour = covarianceContour(Math.PI / 2, 2, 1);
+  near(contour[0], [0, 2]);
+  near(contour[16], [-1, 0]);
+  near(contour.at(-1), contour[0]);
+  near(transformCovariance(polarJacobian(50, 0), [[0.04, 0], [0, 0.0001]]), [[0.04, 0], [0, 0.25]]);
+});

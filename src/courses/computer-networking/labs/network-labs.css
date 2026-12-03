@@ -1,0 +1,67 @@
+.network-path {
+  display: block;
+  width: 100%;
+  max-width: 30rem;
+  margin-inline: auto;
+}
+
+.network-packet.is-moving {
+  transition: transform 400ms linear;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .network-packet.is-moving {
+    transition: none;
+  }
+}
+
+.network-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-block: 0.75rem;
+}
+
+.network-select {
+  display: grid;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.network-select select {
+  width: 100%;
+  min-width: 0;
+  padding: 0.4rem;
+  color: var(--text);
+  background: var(--plot);
+  border: 1px solid var(--line);
+  border-radius: 0.35rem;
+  font: inherit;
+}
+
+.network-stages {
+  display: grid;
+  gap: 0.5rem;
+  padding-inline-start: 1.7rem;
+}
+
+.network-stages li {
+  padding-inline-start: 0.4rem;
+  border-inline-start: 2px solid var(--line);
+}
+
+.network-stages li[data-status="Confirmed"] {
+  border-color: var(--green);
+}
+
+.network-stages li[data-status="Stopped"] {
+  border-color: var(--warm);
+}
+
+.network-stages span {
+  display: block;
+}
+
+.network-path + .network-buttons + div .lab-metrics dd {
+  overflow-wrap: anywhere;
+}

@@ -1,0 +1,94 @@
+import { dlmf, fnc, scipy } from './sources.js';
+
+const math = String.raw;
+
+export const dynamicsLessons = [
+  {
+    id: 'euler-and-runge-kutta',
+    title: 'Advance an ODE with Euler and Runge–Kutta',
+    summary: 'Compare a first-order time step with a multistage fourth-order step on the same initial-value problem.',
+    outcome: 'Compute a time step and compare accuracy at equal final time and measured work.',
+    minutes: 16,
+    prerequisites: ['numerical-differentiation', 'numerical-quadrature'],
+    intuition: 'A tank model knows its level and current outflow. Predict how much remains after the next half-second, including how the outflow changes along the way.',
+    lab: 'ode-comparison',
+    labPrompt: 'Set Steps over 4 s to 8, then 16 and 32, with Decay rate 1.00 s⁻¹. Compare endpoint errors and slope evaluations.',
+    labModelNote: 'The benchmark is a dimensionless linear decay with a known exact curve. Choose a stable step when estimating accuracy order.',
+    concepts: [
+      { title: 'Specify the state and its rate', text: math`An ordinary differential equation (ODE) uses one independent variable, here time $t$. An initial-value problem specifies $y'=f(t,y)$ and $y(t_0)=y_0$. The state may be a vector. Forward Euler advances $y_{n+1}=y_n+h f(t_n,y_n)$, where $h$ is the step in seconds and $f$ has units of state per second. Smoothness gives a one-step defect $O(h^2)$ from exact starting data. Across a fixed interval, under appropriate regularity and stability, global error is $O(h)$.` },
+      { title: 'Combine slopes from inside the step', text: math`Classical RK4 uses four slopes. Here $k_i$ are rates, so multiply by $h$ to get state increments.
+
+$$
+\begin{aligned}
+k_1 &= f(t,y), & k_2 &= f(t+h/2,y+hk_1/2),\\
+k_3 &= f(t+h/2,y+hk_2/2), & k_4 &= f(t+h,y+hk_3),\\
+y_{\mathrm{next}} &= y+h(k_1+2k_2+2k_3+k_4)/6.
+\end{aligned}
+$$
+
+For a sufficiently smooth problem the local defect is $O(h^5)$ and global error over a fixed interval is $O(h^4)$. Extra evaluations per step can pay off if fewer steps achieve the same error.` },
+      { title: 'Use the same quantity of interest', text: 'Compare at the same final time and with the same initial conditions. Report absolute error against an exact solution or independently verified reference. Count rate evaluations and factorization work where relevant. Endpoint accuracy can hide intermediate excursions, so also inspect the time trace when its shape affects the decision.' },
+    ],
+    examples: [
+      { title: 'Step a well-mixed storage decay', text: math`For $y'=-y/(1\,\mathrm{s})$, $y(0)=1$ in normalized storage, take $h=0.5$ s. Euler returns 0.5. RK4 slopes in s⁻¹ are $-1,-0.75,-0.8125,-0.59375$, so the update gives $0.6067708$. The exact $e^{-0.5}=0.6065307$ lies within about $0.0002402$ of RK4. Euler used one rate evaluation and RK4 used four. At equal work, use four Euler steps of 0.125 s to get 0.875⁴ ≈ 0.58618 and an endpoint error about 0.02035, still larger than the one-step RK4 error.` },
+    ],
+    questions: [
+      { prompt: 'If stable smooth runs are in their asymptotic range, how should global Euler and RK4 errors respond to doubling the number of steps?', answer: 'At fixed final time, the step halves. Euler error should approximately halve and RK4 error should fall to about one-sixteenth.' },
+      { prompt: 'A three-component state stores volume, mass and temperature. How do RK4 stage units stay consistent?', answer: 'Each right-hand-side component is a rate in that component’s units per second. Multiplying by the step gives increments in m³, kg and K respectively.' },
+    ],
+    takeaways: 'Check time traces, final-time error and work together when comparing methods.',
+    sources: [dlmf(7, 'Ordinary differential equations, Euler and Runge–Kutta'), fnc('6.4', 'Runge–Kutta methods', 'rk')],
+  },
+  {
+    id: 'adaptive-time-stepping',
+    title: 'Adapt time steps to a tolerance',
+    summary: 'Use a local error estimate to accept and resize steps in a changing simulation.',
+    outcome: 'Set absolute and relative tolerances for a state and check their effect on the final quantity.',
+    minutes: 14,
+    prerequisites: ['euler-and-runge-kutta'],
+    intuition: 'A simulation starts with a fast drawdown and ends with a slow tail. One fixed step either wastes work late or misses changes early.',
+    concepts: [
+      { title: 'Estimate error while advancing', text: math`An embedded Runge–Kutta pair shares intermediate rate evaluations to generate two estimates of different orders. Their difference estimates local error. Step doubling offers another approach. Compare one step of size $h$ with two of size $h/2$ starting from the same state. For a fixed-step method of order $p$ in its local asymptotic regime, dividing the magnitude of their difference by $2^p-1$ estimates the error of the two half steps.` },
+      { title: 'Scale the budget by component', text: math`A typical scale for component $i$ is $\mathrm{atol}_i+\mathrm{rtol}|y_i|$, in its state units. Normalize each estimated local error by a corresponding scale and combine the ratios in a norm. If that measure exceeds one, reject the step and try a smaller one. Otherwise accept the step and propose a new step with a safety factor and bounded growth. Near zero the absolute tolerance dominates. Implementations can differ in where they evaluate the scale or which norm they use.` },
+      { title: 'Check the quantity used for the decision', text: 'SciPy solve_ivp defaults to RK45, an embedded 5(4) pair. Its rtol and atol control local error estimates. Output times requested through t_eval can be interpolated values, distinct from the internal steps. These tolerances do not bound the accumulated endpoint error. A tighter tolerance run can expose it in an endpoint or threshold time. Known jumps should be handled by splitting the integration. Event detection by sign changes can miss multiple crossings within one step.',
+        details: 'Reproduce the tolerance comparison for the ideal drawdown with initial volume 1 m³ and decay rate 1 s⁻¹. With SciPy, call `solve_ivp(lambda t, v: -v, (0, 4), [1], rtol=1e-3, atol=1e-6)` in seconds and cubic metres. Repeat with `rtol=1e-6, atol=1e-9`. Record `nfev` and absolute endpoint error against 0.01831563889 m³. Compare integration work and endpoint error with no requested output grid.' },
+    ],
+    examples: [
+      { title: 'Set a meaningful local scale', text: math`At 10 m³, an absolute tolerance of 0.001 m³ and relative tolerance of $10^{-4}$ give scale $0.001+10^{-4}(10)=0.002$ m³. An estimated scalar local error of 0.003 m³ exceeds the scale. At near-empty conditions the scale approaches 0.001 m³, which remains a meaningful unit-bearing floor.` },
+    ],
+    questions: [
+      { prompt: 'An order-one step gives 0.50, and two half steps give 0.5625. Estimate the local error magnitude of the two-half-step value using the leading-term model.', answer: math`The difference magnitude is 0.0625 and $2^1-1=1$, giving 0.0625 in state units. This is an estimate whose accuracy requires the local regime.` },
+      { prompt: 'A plot shows 100 equally spaced requested times. Did the integrator take exactly 99 internal steps?', answer: 'It may have used a different number of adaptive steps and interpolated at the requested times. Inspect internal work or evaluation statistics to compare cost.' },
+    ],
+    takeaways: 'Set tolerances in the scale of each state, and verify decision quantities separately from the local step controller.',
+    sources: [scipy, fnc('6.5', 'Adaptive Runge–Kutta', 'adaptive-rk')],
+  },
+  {
+    id: 'stiffness-and-stability',
+    title: 'Diagnose stiffness and time-step stability',
+    summary: 'Recognise when fast stable modes restrict explicit step size and compare implicit and explicit updates.',
+    outcome: 'Predict growth or decay for the scalar test equation and justify a stiff solver choice.',
+    minutes: 15,
+    prerequisites: ['adaptive-time-stepping'],
+    intuition: 'The tank drains slowly, but its valve actuator settles almost immediately. A fast mode that scarcely affects the eventual water level can still force a tiny explicit step.',
+    lab: 'ode-comparison',
+    labOptions: { initialSteps: 8, initialRate: 1 },
+    labPrompt: 'Keep eight steps over 4 s. Raise Decay rate from 1.00 to 6.00 s⁻¹. Compare amplification and inspect Forward Euler, RK4 and Backward Euler.',
+    labModelNote: 'The fast scalar decay isolates stability. Stiff engineering systems can retain slow modes of interest long after faster modes decay. Stable implicit curves may still have substantial time-discretization error.',
+    concepts: [
+      { title: 'Predict perturbation growth from a test equation', text: math`For $y'=\lambda y$ with $\lambda=-k<0$, exact magnitudes decay. A one-step recurrence $y_{n+1}=R(h\lambda)y_n$ defines an amplification factor $R$. Forward Euler has $R(z)=1+z$, so $0<kh<2$ gives decay, $kh=2$ gives alternating magnitude one, and $kh>2$ gives growing oscillations. For RK4, $R(z)=1+z+z^2/2+z^3/6+z^4/24$. Its stable interval on the negative real axis extends to about $z=-2.785$ with magnitude one at the boundary.` },
+      { title: 'Separate fast stability limits from slow accuracy targets', text: 'In a stiff problem, explicit stability can demand steps much shorter than those needed to resolve the quantity of interest. A slow storage mode and a rapidly decaying actuator mode may coexist. Even after the fast transient seems absent, perturbations in that mode may grow if outside the method’s stability region. Compare work with an implicit method before assuming a small accepted step is required for accuracy.' },
+      { title: 'Implicit steps trade solves for stability', text: math`Backward Euler uses $y_{n+1}=y_n+h f(t_{n+1},y_{n+1})$. Its scalar decay factor is $1/(1+kh)$, strictly between zero and one for $kh>0$. General systems require linear or nonlinear solves, often using a Jacobian (matrix of partial derivatives of the rates). SciPy offers Radau and BDF methods for stiff problems. Compare work, residuals of the implicit solves and time-refinement error before accepting a result.` },
+    ],
+    examples: [
+      { title: 'An unresolved fast mode', text: math`For $k=6\,\mathrm{s^{-1}}$ and $h=0.5$ s, $kh=3$. Forward Euler multiplies by $-2$, RK4 by $1.375$ and Backward Euler by $1/4$. The exact multiplier is $e^{-3}\approx0.0498$. Backward Euler decays at this step but underestimates the rate of decay here.` },
+    ],
+    applications: 'Consider two independent decays at 0.1 s⁻¹ and 1000 s⁻¹ over 40 s. Forward Euler must take steps below 0.002 s to keep the fast mode strictly decaying, which requires more than 20 000 steps. If the slow mode were the only state, steps around 0.5 s already give roughly 1% absolute-scale error or less over this example. A stiff solver can take small steps for the initial transient and larger stable steps later. Check the tolerances and the slow output before accepting the result.',
+    questions: [
+      { prompt: 'For k = 10 s⁻¹, what constant step range gives strictly decaying Forward Euler magnitudes?', answer: math`Use $0<kh<2$. Thus $0<h<0.2$ s. At $0.2$ s the numerical magnitude is constant and the sign alternates.` },
+      { prompt: 'A large implicit step keeps all computed levels bounded. What more should you check before reporting an accurate time-to-threshold?', answer: 'Refine time steps or tolerances and compare threshold times against a benchmark. Also check nonlinear solve errors and the event search resolution. Boundedness diagnoses only one aspect of the method.' },
+    ],
+    takeaways: 'A stable method controls perturbation growth. Time resolution and solver accuracy still govern the approximation error.',
+    sources: [fnc('11.3', 'Absolute stability', 'absstab-diffusion'), fnc('11.4', 'Stiffness', 'stiffness'), scipy],
+  },
+];
