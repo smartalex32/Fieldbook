@@ -70,7 +70,7 @@ A is an independent industry syllabus and B is a textbook. Destinations below ma
 | Quality and strategy | `risk-strategy` | Allocate test effort by impact, likelihood and evidence cost | `quality-claims` | — |
 | Quality and strategy | `test-levels-types` | Select the test level, objective and information basis | `risk-strategy` | — |
 | Systematic design | `partitions-boundaries` | Derive boundary inputs and independent expected results | `test-levels-types` | Boundary test design lab |
-| Systematic design | `decisions-and-states` | Cover feasible condition combinations and event sequences | `partitions-boundaries` | — |
+| Systematic design | `decisions-and-states` | Cover feasible condition combinations and event sequences | `partitions-boundaries` | Observation state diagram |
 | Systematic design | `coverage-and-mutation` | Interpret structural coverage and demonstrate a surviving mutant | `partitions-boundaries`, `decisions-and-states` | Coverage and detection lab |
 
 ### Executable tests — Choose feedback appropriate to each boundary
@@ -91,7 +91,7 @@ A is an independent industry syllabus and B is a textbook. Destinations below ma
 | Complex behaviour | `concurrency-and-distribution` | Expose an interleaving defect and verify a retry invariant | `decisions-and-states`, `contracts-and-integration` | Lost update lab |
 | Complex behaviour | `numerical-software` | Choose a numerical oracle, tolerance and refinement check | `properties-and-parser-inputs` | — |
 | Complex behaviour | `flakes-and-root-cause` | Distinguish infrastructure, test and product faults with discriminating evidence | `concurrency-and-distribution` | — |
-| Release evidence | `traceability` | Carry a requirement through to a versioned observation and residual risk | `flakes-and-root-cause` | — |
+| Release evidence | `traceability` | Carry a requirement through to a versioned observation and residual risk | `flakes-and-root-cause` | Bidirectional evidence trace |
 | Release evidence | `ci-quality-gates` | Decide whether a candidate can advance using current evidence | `traceability`, `performance-and-load` | Release evidence lab |
 | Release evidence | `quality-improvement` | Design and evaluate a corrective-action experiment | `ci-quality-gates` | — |
 | Release evidence | `model-use-decision` | Recommend approval or a restriction for a defined model use | `numerical-software`, `ci-quality-gates` | — |

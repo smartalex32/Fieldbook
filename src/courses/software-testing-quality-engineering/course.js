@@ -58,6 +58,7 @@ export default {
   glossary,
   reference,
   capstone,
+  Illustration: lazy(() => import('./Illustration.jsx')),
   labs: {
     'boundary-design': { title: 'Design a boundary test suite', Component: lazy(() => import('./labs/BoundaryDesign.jsx')) },
     'coverage-detection': { title: 'Compare coverage and fault detection', Component: lazy(() => import('./labs/CoverageDetection.jsx')) },

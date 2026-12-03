@@ -2,6 +2,7 @@ export function lesson({ check, ...content }) {
   return {
     minutes: 12,
     markdown: true,
+    illustration: false,
     ...content,
     knowledgeCheck: {
       id: content.id + '-check',

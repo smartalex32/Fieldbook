@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import { Metrics } from '../../../components/lab/PlotKit.jsx';
 import { CasePicker, ResultList } from './LabParts.jsx';
 import { correctionCases, correctionResults } from './models.js';
 
@@ -19,12 +18,22 @@ export default function CoverageDetection() {
       </label>
     </div>
     <p>The reference adds 10 mm to depths above 1000 mm. The exact expectations at 999, 1000 and 1001 mm are 999, 1000 and 1011 mm respectively.</p>
-    <div aria-live="polite" aria-atomic="true">
-      <Metrics items={[
-        ['Branch coverage', (coverage * 50) + '%'],
-        ['Mutants detected', killed + ' / ' + results.length],
-      ]} />
-    </div>
+    <dl className="quality-comparison" aria-live="polite" aria-atomic="true">
+      <div>
+        <dt>Branch coverage</dt>
+        <dd>{coverage * 50}%
+          <span className="quality-bar" aria-hidden="true"><span style={{ width: coverage * 50 + '%' }} /></span>
+        </dd>
+      </div>
+      <div>
+        <dt>Mutants detected</dt>
+        <dd>{killed} / {results.length}
+          <span className="quality-bar quality-bar-detection" aria-hidden="true">
+            <span style={{ width: killed * 100 / results.length + '%' }} />
+          </span>
+        </dd>
+      </div>
+    </dl>
     <ResultList label="Mutation results">
       {results.map(({ label, detectedBy }) => (
         <li key={label}>

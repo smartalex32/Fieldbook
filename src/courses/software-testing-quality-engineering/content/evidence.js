@@ -76,6 +76,8 @@ export const releaseLessons = [
     summary: 'Follow a requirement through the verification method, test result and release decision.',
     outcome: 'Recognise missing, stale and inapplicable evidence in a small trace matrix.',
     prerequisites: ['flakes-and-root-cause'],
+    illustration: true,
+    figureAfter: 'Follow the claim in both directions',
     concepts: [
       concept('Follow the claim in both directions', 'Traceability links claims, risks, design, tests, findings and decisions. Forward tracing asks whether an important claim has an appropriate check. Backward tracing asks why the check exists. A single test may support multiple claims and one claim may require several observations. A linked test case provides evidence of intent. A result with context supports a decision.'),
       concept('Make results specific enough to compare', 'Record the requirement revision, test and fixture versions, build identity, execution environment, expected and observed outcomes, exclusions, timestamp and links to reports. Capture blockers and skipped results explicitly. If a calibration schema changed, re-evaluate evidence that depended on it, even if the test runner is untouched. Record exceptions with scope and owner.'),

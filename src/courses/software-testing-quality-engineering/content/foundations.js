@@ -82,6 +82,8 @@ export const designLessons = [
     summary: 'Model combinations of conditions and sequences of events.',
     outcome: 'Derive cases from feasible decision rules and state transitions.',
     prerequisites: ['partitions-boundaries'],
+    illustration: true,
+    figureAfter: 'State determines the response to an event',
     concepts: [
       concept('A decision table makes combinations explicit', 'A decision table pairs conditions with actions. The station may publish automatically only if the reading is fresh and its calibration is valid. Under normal rules, freshness and calibration are independent. The four possible condition combinations have these outcomes.\n\n| Fresh | Calibrated | Action |\n| --- | --- | --- |\n| Yes | Yes | Publish |\n| Yes | No | Hold for calibration |\n| No | Yes | Mark stale |\n| No | No | Mark stale |\n\nThe last two rules can merge only if calibration has no separate side effect in the stale case. Infeasible combinations should be justified and recorded.'),
       concept('State determines the response to an event', 'A state is relevant information retained across steps. An observation starts Pending. Commit moves it to Stored. A send failure leaves it Stored. A successful delivery acknowledgement moves it to Published. Repeating an acknowledgement leaves it Published without adding another publication record. Test the acknowledgement in Pending as well, where it should be rejected.'),
