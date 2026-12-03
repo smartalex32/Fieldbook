@@ -98,7 +98,7 @@ export function DeploymentLab() {
           format={value => value + '%'} />
         <Slider name="Candidate error rate" value={candidateError} onChange={setCandidateError} min={0} max={20} step={0.5}
           format={value => value + '%'} />
-        <label><input type="checkbox" checked={compatible} onChange={event => setCompatible(event.target.checked)} /> Previous image supports stored observations</label>
+        <label><input type="checkbox" checked={compatible} onChange={event => setCompatible(event.target.checked)} /> Previous image safely reads and writes current state</label>
         <label><input type="checkbox" checked={rollbackRequested} onChange={event => setRollbackRequested(event.target.checked)} /> Evaluate rollback request</label>
       </div>
       <div aria-live="polite"><Metrics items={[
@@ -107,7 +107,7 @@ export function DeploymentLab() {
         ['Service gate', gateResult(result.serviceBreach)],
         ['Decision', result.decision],
       ]} /></div>
-      <p className="lab-caption">The previous image has a constant 0.5% error rate. The candidate limit is {candidateErrorLimit}% and the service limit is {serviceErrorLimit}%. The model uses fixed rates and assumes rollback is authorised. The proposed error mix describes the selected traffic before any rollback.</p>
+      <p className="lab-caption">The previous image has a constant 0.5% error rate. The candidate limit is {candidateErrorLimit}% and the service limit is {serviceErrorLimit}%. The model uses fixed rates and assumes rollback is authorised. It evaluates eligibility without changing the running service. The proposed error mix describes the selected traffic before any rollback.</p>
     </div>
   );
 }

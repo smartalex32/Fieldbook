@@ -134,7 +134,7 @@ test('a canary can breach independently of aggregate errors and rollback respect
   assert.deepEqual(evaluateRollout({ ...healthy, traffic: 60, candidateError: 3 }), {
     mixedError: 2, candidateBreach: false, serviceBreach: false, decision: 'Within model limits',
   });
-  assert.equal(evaluateRollout({ ...breach, rollbackRequested: true }).decision, 'Previous image restored');
+  assert.equal(evaluateRollout({ ...breach, rollbackRequested: true }).decision, 'Image rollback eligible');
   assert.equal(evaluateRollout({ ...breach, compatible: false, rollbackRequested: true }).decision,
     'Image rollback blocked by stored state');
 });

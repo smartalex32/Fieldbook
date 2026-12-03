@@ -30,7 +30,7 @@ export const collaboration = [
     intuition: 'One engineer changes the unit conversion while a second updates the input record format. Both changes pass with yesterday’s version of the other file.',
     concepts: [
       { title: 'Names move and commits identify snapshots', text: 'Git records a commit as a versioned snapshot with parent history. A branch is a movable name pointing to a commit. Creating a topic branch allows new work to advance independently of the shared default branch. A merge integrates histories. Git can move the target pointer forward when it is an ancestor of the incoming commit. When histories diverge it can combine changes using their common ancestor. A conflicting edit must be resolved and the result retested.' },
-      { title: 'Review and test the integration result', text: 'A merge request (MR) proposes integrating a branch and gathers review and automated evidence. GitLab merge request pipelines normally test the source branch. A merged results pipeline tests a temporary merge commit that combines source and target, when available and mergeable. Merge trains account for earlier queued merges. Confirm the tested revision before relying on a green result, and revalidate if the target changes before merge.' },
+      { title: 'Review and test the integration result', text: 'A merge request (MR) proposes integrating a branch and gathers review and automated evidence. GitLab merge request pipelines normally test the source branch. A merged results pipeline tests a temporary merge commit that combines source and target, when available and mergeable. Merge trains account for earlier queued merges. GitLab Free supports ordinary merge request pipelines. Merged results and merge trains require Premium or Ultimate. Confirm the tested revision before relying on a green result, and revalidate if the target changes before merge.' },
       { title: 'Protect the shared branch', text: 'A protected branch restricts who can push or merge. Use short-lived changes, independent review for high-impact files and successful required checks before merge. A conflict-free merge can still be wrong when two edits change the meaning of a field. Prefer a test that covers the station-to-ingest contract over an inspection of changed lines alone.' },
     ],
     figureAfter: 'Review and test the integration result',
@@ -56,12 +56,12 @@ export const collaboration = [
     ],
     figureAfter: 'Keep a deployable result ready',
     examples: [{ title: 'A first GitLab pipeline for a synthetic station', text: [
-      'In a disposable GitLab project, add the following as `.gitlab-ci.yml`. It assumes a Linux runner with POSIX shell utilities and no privileged access, private dependencies or credentials. GitLab uses `workflow: rules` to choose when a pipeline is created. The script checks a synthetic record of one observation.',
+      'In a disposable GitLab project, add the following as `.gitlab-ci.yml`. Use a dedicated disposable Linux runner and restrict this exercise to your own trusted branches. The Shell executor shares its host between jobs. Use a separate isolated container executor for work requiring a separate job boundary. This exercise needs POSIX shell tools, without privilege, private dependencies or credentials. GitLab uses `workflow: rules` to choose when a pipeline is created. The script checks a synthetic record of one observation.',
       `\`\`\`yaml
 workflow:
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
-    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+    - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
 stages: [verify]
 check_fixture:
   stage: verify
@@ -75,7 +75,7 @@ check_fixture:
       { prompt: 'Production installs every qualifying change, but users see its new alert format after a scheduled toggle. Is the production deployment continuous?', answer: 'Yes. Production installation follows every qualifying change automatically. The separate toggle schedules the user-facing release.' },
     ],
     takeaways: 'Ask what triggers shared integration, what evidence makes a result ready and what triggers production activation.',
-    sources: [s.cd, s.yaml, s.mr],
+    sources: [s.cd, s.yaml, s.mr, s.runnerSecurity],
   },
 ];
 
@@ -124,7 +124,7 @@ The path $P$ lists dependent jobs, $t_j$ is job $j$’s duration in minutes, and
     ],
     figureAfter: 'Give each store a job',
     examples: [{ title: 'Add build and test jobs to the station exercise', text: [
-      'Keep the `workflow` from the first example. Replace its `stages` and `check_fixture` with the fragment below. It assumes the same shell runner. The generated CSV is a stand-in for a compiled deliverable. The style job is independent of build, while the unit check reads the build artifact.',
+      'Keep the `workflow` from the first example. Replace its `stages` and `check_fixture` with the fragment below. It uses the same dedicated disposable runner and trusted branches. The generated CSV is a stand-in for a compiled deliverable. The style job is independent of build, while the unit check reads the build artifact.',
       `\`\`\`yaml
 stages: [build, verify]
 build_station:
@@ -173,7 +173,7 @@ check_unit:
       { title: 'Validate the failure path', text: 'Test that an invalid record is rejected and diagnosed without erasing previously accepted observations. A smoke test checks a small essential path after deployment. Compare what it observes with the release decision: one process responding can establish basic liveness while a numbered fixture successfully stored at ingest establishes a limited user-path result.' },
     ],
     figureAfter: 'Choose the smallest boundary that can fail',
-    examples: [{ title: 'Add one contract failure and one success', text: 'Keep the build output and add an integration job with a `needs` entry for `build_station`. Have its test runner feed a dated observation and an otherwise identical record without the timestamp to the ingest test instance. Expect one durable stored record and one explicit rejection. Attach the runner’s report and keep its failing exit status. In this fixture one success out of two inputs is correct because rejection was required for the second input.' }],
+    examples: [{ title: 'Add one contract failure and one success', text: 'In a separate disposable exercise branch, keep the build output and add an integration job with a `needs` entry for `build_station`. Have its test runner feed a dated observation and an otherwise identical record without the timestamp to the ingest test instance. Expect one durable stored record and one explicit rejection. Attach the runner’s report and keep its failing exit status. One success out of two inputs is correct here because rejection was required for the second input. The later CSV promotion example keeps the build, style and unit graph. If you extend that graph, add the integration job to the staging job’s required needs so staging waits for success.' }],
     questions: [
       { prompt: 'Which test should explain a mismatch between a water level of 125 cm and 1.25 m? Which establishes that an encoded record reaches ingest?', answer: 'Use the conversion unit test for the calculation and an integration or end-to-end test for encoding, transport and storage, depending on how much of the system is required.' },
       { prompt: 'A required test passes only after three unchanged retries. How should the release owner treat that history?', answer: 'Preserve all attempts and investigate flakiness, for example unstable timing or test data. Report the scope of the uncertainty and follow the release policy for retryable infrastructure faults or explicitly approved quarantines.' },

@@ -17,11 +17,11 @@ The integration lead owns registration and optional preparation links. Suggested
 
 ## Sources
 
-Accessed 3 December 2026. The course uses published standards and documentation for definitions. GitLab examples use standard YAML where possible and label platform capabilities that vary by tier or version.
+Accessed 3 December 2026. The course uses published standards and documentation for definitions. The teaching YAML uses GitLab 19.6 syntax and an isolated disposable exercise project and runner. Core exercises use features available on Free. The optional protected-environment workflow is Premium or Ultimate, and the SBOM-based offline scanner example names GitLab 19.6 Self-Managed Ultimate.
 
 | Key | Citation | Use |
 | --- | --- | --- |
-| HB | University of Borås, [C1DOIA syllabus, DevOps: Continuous Development, Integration and Delivery](https://epi01.hb.se/globalassets/global/hb---externt/international-office/kursplaner-informatik/vt26_c1doia._devops---continuous-development-integration-and-delivery.pdf), spring 2026, pp. 1–2 | Independent scope, culture and delivery project |
+| HB | University of Borås, [C1DOIA syllabus, DevOps: Continuous Development, Integration and Delivery](https://www.hb.se/globalassets/global/hb---externt/international-office/kursplaner-informatik/vt26_c1doia._devops---continuous-development-integration-and-delivery.pdf), spring 2026, pp. 1–2 | Independent scope, culture and delivery project |
 | KTH | KTH Royal Institute of Technology, [DD2482 Automated Software Testing and DevOps, syllabus edition 2](https://www.kth.se/student/kurser/kurs/kursplan/DD2482-20221.pdf?lang=en), spring 2022, pp. 2–3 | Independent scope, test quality and collaborative delivery |
 | SSDF | Souppaya, Scarfone and Dodson, NIST [SP 800-218, Secure Software Development Framework 1.1](https://csrc.nist.gov/pubs/sp/800/218/final), February 2022 | Prepare the Organization, Protect the Software, Produce Well-Secured Software, Respond to Vulnerabilities |
 | Status | NIST, [SSDF publications](https://csrc.nist.gov/Projects/ssdf/publications) | Revision 1 proposing SSDF 1.2 is a draft. The course references the final 1.1. |
@@ -137,3 +137,5 @@ The course author cross-checked standards, prerequisite direction, examples and 
 - The six focused Node tests exercise the standalone catalog, curriculum order, coverage, references, formula syntax and four pure lab models. The full Node suite passed 130 tests.
 - The regular production build and all 90 existing Chromium checks passed. A temporary in-memory registration also built the new course and verified all 76 lesson, width and theme combinations at 320 and 1280 px. The course check included figure label fit, typeset math, all lab controls, overview, sources, reference, answer reveal and completion and score persistence.
 - The three GitLab YAML fragments parsed locally. Their POSIX scripts passed the expected paths and rejected an incorrect unit and changed candidate. GitLab event and environment behavior was checked against the official documentation. This validation used no GitLab instance.
+
+Independent technical AI review by Codex Sol on 3 December 2026 covered 19 lessons, 38 practice answers, 41 scored items, 19 figures and four lab models. It reproduced the DORA ledger, candidate/aggregate error rates, boundary cases and local fixture scripts. Integration clarified the required job graph and runner boundary, checked the signer–builder pair and predicate, tied consumed advisory data to the candidate, and corrected rollback eligibility and version/tier guidance. The YAML and local fixture scripts were tested. GitLab runner execution and human subject-matter expert approval are pending.

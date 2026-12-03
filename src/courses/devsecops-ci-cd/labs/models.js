@@ -74,7 +74,7 @@ export function evaluateRollout({ traffic, candidateError, compatible, rollbackR
   const serviceBreach = mixedError > serviceErrorLimit;
   let decision = candidateBreach || serviceBreach ? 'Hold traffic' : 'Within model limits';
   if (rollbackRequested) {
-    decision = compatible ? 'Previous image restored' : 'Image rollback blocked by stored state';
+    decision = compatible ? 'Image rollback eligible' : 'Image rollback blocked by stored state';
   }
   return { mixedError, candidateBreach, serviceBreach, decision };
 }

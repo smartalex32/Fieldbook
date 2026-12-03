@@ -52,12 +52,12 @@ export const releaseMechanics = [
     intuition: 'The station update passed on staging, but the production script builds again with a different base image. What did the staging result certify?',
     concepts: [
       { title: 'Keep code identity stable across environments', text: 'Promotion advances a previously built and evaluated candidate to another environment or release channel. Configure staging and production for their own service addresses and capacity while keeping the candidate bytes fixed. Building again can change the produced bytes and their history. A candidate built anew goes through its own verification and promotion.' },
-      { title: 'Make the approval mean something', text: 'A gate checks specified conditions for a decision. Record the digest, test scope, target environment, identity of the approver if applicable and the policy evaluated. A blocking manual job is a useful teaching mechanism. A real production authorization also needs controls on who can approve and deploy. GitLab deployment approvals apply to protected environments and depend on tier. A runner tag selects workers and does not authorise a deployment.' },
+      { title: 'Make the approval mean something', text: 'A gate checks specified conditions for a decision. Record the digest, test scope, target environment, identity of the approver if applicable and the policy evaluated. A blocking manual job is a useful teaching mechanism. A real production authorization also needs controls on who can approve and deploy. GitLab protected-environment deployment approvals require Premium or Ultimate. Approval satisfies a control but the approved job still has to be started. A runner tag selects workers and does not authorise a deployment.' },
       { title: 'Serialize changes to a shared environment', text: 'Two pipelines can otherwise overlap changes to one environment or let an older candidate overwrite a newer one. GitLab `resource_group` can limit a named deployment resource to one job at a time. Serialization prevents overlap. An ordering or freshness check must still prevent obsolete release decisions, and a separate, authorised recovery procedure permits intentional downgrade.' },
     ],
     figureAfter: 'Keep code identity stable across environments',
     examples: [{ title: 'Add a production decision to the CSV pipeline', text: [
-      'Keep the earlier YAML, set `stages: [build, verify, staging, production]` and append these jobs. The two jobs only read and compare the CSV artifact. The named GitLab environments are teaching records and the local file checks represent staging evidence and simulated production admission.',
+      'Keep the build, style and unit YAML from the build-inputs lesson, set `stages: [build, verify, staging, production]` and append these jobs. The two jobs only read and compare the CSV artifact. The named GitLab environments are teaching records and the local file checks represent staging evidence and simulated production admission.',
       `\`\`\`yaml
 stage_station:
   stage: staging
@@ -82,7 +82,7 @@ deploy_station:
     - job: stage_station
       artifacts: true
   rules:
-    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+    - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
       when: manual
       allow_failure: false
   resource_group: teaching-production
@@ -91,7 +91,7 @@ deploy_station:
     - cksum dist/observation.csv > candidate.txt
     - cmp staged.txt candidate.txt
 \`\`\``,
-      'Expect the default-branch pipeline to wait for the manual job, while the merge request pipeline runs staging and has no production job. The short-lived artifacts suit this exercise. A real release would use a durable registry and a cryptographic content digest with authenticated evidence. The `cksum` teaching check is only for accidental mismatches.',
+      'Expect a push pipeline on the default branch to wait for the manual job, while the merge request pipeline runs staging and has no production job. The short-lived artifacts suit this exercise. A real release would use a durable registry and a cryptographic content digest with authenticated evidence. The `cksum` teaching check is only for accidental mismatches.',
     ].join('\n\n') }],
     questions: [
       { prompt: 'The approved staging digest is A and the production job resolves a tag to B. Both show version 1.5.0. What should the gate do?', answer: 'Hold the change. The approval covers A. Resolve the authorized artifact by its recorded digest, or evaluate B and obtain an approval bound to B.' },

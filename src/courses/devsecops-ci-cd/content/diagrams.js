@@ -62,7 +62,7 @@ export const diagrams = {
   'deployment-recovery': {
     title: 'Recovery depends on preserved state compatibility',
     caption: 'A hold stops wider exposure. If the previous image can safely work with the current data, image rollback is an option. Otherwise use an approved forward or state recovery.',
-    nodes: [[162, 25, 'Canary health fails'], [162, 84, 'Check stored state'], [78, 143, 'Roll back image', true], [246, 143, 'Recover state / fix', true]],
+    nodes: [[162, 25, 'Canary health fails'], [162, 84, 'Check stored state'], [78, 143, 'Compatible: rollback', true], [246, 143, 'Incompatible: recover', true]],
     edges: [[0, 1], [1, 2], [1, 3]],
   },
   'gitops-reconciliation': {
@@ -85,8 +85,8 @@ export const diagrams = {
   },
   'signing-and-provenance': {
     title: 'Verify three conditions before admitting an artifact',
-    caption: 'Authenticate the signed claim, bind it to the actual artifact digest and compare build details with policy. Admission requires every condition.',
-    nodes: [[78, 25, 'Trusted signer'], [246, 25, 'Subject digest'], [78, 92, 'Expected builder'], [246, 92, 'Admission result', true]],
+    caption: 'Authenticate the claim and check its predicate type. Bind it to the actual artifact digest and validate the signer–builder pair and build details against policy. Admission requires every condition.',
+    nodes: [[78, 25, 'Trusted pair'], [246, 25, 'Subject digest'], [78, 92, 'Predicate type'], [246, 92, 'Admission result', true]],
     edges: [[0, 3], [1, 3], [2, 3]],
   },
   'restricted-delivery': {

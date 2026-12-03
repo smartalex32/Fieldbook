@@ -17,6 +17,8 @@ export const sources = {
   concurrency: { label: 'GitLab, Resource group', url: gitlab + 'ci/resource_groups/' },
   secrets: { label: 'GitLab, Use external secrets in CI/CD', url: gitlab + 'ci/secrets/' },
   scans: { label: 'GitLab, Detect', url: gitlab + 'user/application_security/detect/' },
+  runnerSecurity: { label: 'GitLab, Security for self-managed runners, Shell executor', url: gitlab + 'runner/security/#usage-of-shell-executor' },
+  packageMetadata: { label: 'GitLab, Package Metadata Database, advisory datasets and formats', url: gitlab + 'user/application_security/detect/package-metadata-database/' },
   offline: { label: 'GitLab, Offline environments', url: gitlab + 'user/application_security/offline_deployments/' },
   actions: { label: 'GitHub Actions, Workflow syntax', url: 'https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax' },
   jenkins: { label: 'Jenkins, Pipeline Syntax', url: 'https://www.jenkins.io/doc/book/pipeline/syntax/' },
