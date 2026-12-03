@@ -87,7 +87,7 @@ function DefinitionTooltip({ id, active, close }) {
   return createPortal(
     <div ref={tooltip} id={id} role="tooltip" className="definition-tooltip">
       <strong>{entry.label}</strong>
-      <span>{entry.definition}</span>
+      <span><LessonText definitions={false}>{entry.definition}</LessonText></span>
     </div>,
     document.body,
   );
@@ -138,9 +138,9 @@ function addDefinitions(value, { names, pattern }, result, offset) {
   result.push(value.slice(end));
 }
 
-export function LessonText({ children }) {
+export function LessonText({ children, definitions = true }) {
   const context = useContext(GlossaryContext);
-  const lookup = context?.lookup ?? emptyGlossary;
+  const lookup = (definitions && context?.lookup) || emptyGlossary;
   return useMemo(() => {
     const result = [];
     let end = 0;

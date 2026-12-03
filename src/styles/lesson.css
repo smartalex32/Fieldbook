@@ -189,6 +189,142 @@
   overflow-wrap: anywhere;
 }
 
+.concept-list-reading {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.concept-list-reading article {
+  min-width: 0;
+}
+
+.lesson-markdown {
+  color: var(--muted);
+  font-size: 14.25px;
+  line-height: 1.68;
+  overflow-wrap: anywhere;
+}
+
+.lesson-markdown > * + * {
+  margin-block-start: 0.8em;
+}
+
+.concept-list-reading h3 + .lesson-markdown {
+  margin-block-start: 8px;
+}
+
+.lesson-markdown p {
+  max-width: 82ch;
+}
+
+.lesson-outcome {
+  max-width: 76ch;
+  margin-block-start: 14px;
+  padding-inline-start: 12px;
+  border-inline-start: 2px solid var(--line-strong);
+}
+
+.lesson-outcome > strong {
+  color: var(--text);
+  font-size: 13px;
+}
+
+.lesson-outcome .lesson-markdown p {
+  margin-block-start: 4px;
+  font-size: inherit;
+}
+
+.lesson-markdown :is(h1, h2, h3, h4, h5, h6, strong) {
+  color: var(--text);
+}
+
+.lesson-markdown :is(h1, h2, h3, h4, h5, h6) {
+  font-size: 1em;
+  font-weight: 760;
+  line-height: 1.4;
+}
+
+.lesson-markdown :is(ol, ul) {
+  padding-inline-start: 1.6em;
+}
+
+.lesson-markdown li + li {
+  margin-block-start: 0.25em;
+}
+
+.lesson-markdown blockquote {
+  border-inline-start: 2px solid var(--line-strong);
+  padding-inline-start: 12px;
+}
+
+.lesson-markdown a {
+  color: var(--green);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.lesson-markdown code {
+  background: var(--surface-muted);
+  border-radius: 4px;
+  padding: 2px 4px;
+  color: var(--text);
+  font: 0.89em var(--mono);
+  white-space: break-spaces;
+}
+
+.lesson-markdown pre {
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--surface-muted);
+  overflow-x: auto;
+}
+
+.lesson-markdown pre code {
+  padding: 0;
+  white-space: pre;
+}
+
+.lesson-table {
+  overflow-x: auto;
+}
+
+.lesson-table table {
+  width: max-content;
+  min-width: 100%;
+  border-collapse: collapse;
+  font-size: 0.91em;
+}
+
+.lesson-table :is(th, td) {
+  min-width: 7ch;
+  max-width: 36ch;
+  padding: 7px 9px;
+  border: 1px solid var(--line);
+  vertical-align: top;
+  text-align: left;
+}
+
+.lesson-table th {
+  background: var(--surface-muted);
+  color: var(--text);
+}
+
+.practice-question > .lesson-markdown {
+  border-top: 1px solid var(--line-subtle);
+  background: var(--surface-raised);
+  padding: 14px 18px 16px clamp(14px, 5vw - 8px, 46px);
+}
+
+.practice-question .lesson-markdown p {
+  border: 0;
+  background: none;
+  padding: 0;
+}
+
+.practice-question .lesson-markdown > * + p {
+  margin-block-start: 0.8em;
+}
+
 .definition-term {
   appearance: none;
   display: inline;
