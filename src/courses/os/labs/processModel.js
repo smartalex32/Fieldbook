@@ -12,12 +12,24 @@ export function initialTree() {
   };
 }
 
+export function processActionBlock(process, action) {
+  if (!process) return 'Choose a process present in the tree.';
+  if (process.state === 'Z') return 'A zombie cannot execute. Select its parent and wait.';
+  if (process.pid === 1 && (action === 'exit' || action === 'terminate')) {
+    return 'PID 1 remains in the model to adopt and reap children.';
+  }
+  if (process.state === 'S' && action !== 'wake' && action !== 'terminate') {
+    return 'Wake the sleeping process before it can execute an action.';
+  }
+  return null;
+}
+
 export function processStep(tree, pid, action) {
   const { processes } = tree;
   const selected = processes.find(process => process.pid === pid);
   const report = message => ({ ...tree, message });
-  if (!selected) return report('Choose a process present in the tree.');
-  if (selected.state === 'Z') return report('A zombie cannot execute. Select its parent and wait.');
+  const blocked = processActionBlock(selected, action);
+  if (blocked) return report(blocked);
 
   switch (action) {
     case 'fork':
@@ -41,7 +53,6 @@ export function processStep(tree, pid, action) {
       };
     case 'exit':
     case 'terminate':
-      if (pid === 1) return report('PID 1 remains in the model to adopt and reap children.');
       return {
         ...tree,
         processes: processes.map(process => {

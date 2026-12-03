@@ -8,6 +8,9 @@ checkCourseExperience('os', { checkConsole: true });
 test('reaps a simulated child while preserving the parent', async ({ page }) => {
   await page.goto('/#course/os/os-processes-threads-lifecycle');
   const lab = page.getByRole('region', { name: 'Replay a process tree' });
+  await expect(lab.getByRole('button', { name: 'Fork child' })).toBeDisabled();
+  await expect(lab.getByRole('button', { name: 'Exit', exact: true })).toBeDisabled();
+  await lab.getByRole('button', { name: 'Wake', exact: true }).press('Enter');
   await lab.getByRole('button', { name: 'Exit', exact: true }).press('Enter');
   await expect(lab.getByRole('status')).toContainText('PID 3 exited and is a zombie');
   await lab.getByRole('combobox', { name: 'Selected PID' }).selectOption('2');

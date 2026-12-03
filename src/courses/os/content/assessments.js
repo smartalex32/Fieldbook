@@ -56,7 +56,7 @@ const formative = {
   ],
   'os-namespaces-cgroups': [
     ['budget', 'A workload sees itself as PID 1 and is limited to 0.5 CPU. Which mechanism enforces bandwidth?', 'The cgroup CPU quota', 1, ['The PID namespace', 'The network namespace'], 'Namespaces control visibility. A quota in cpu.max sets maximum CPU bandwidth.'],
-    ['memory', 'Host memory is available, but the gateway died near its cgroup limit. Which measurement best supports a group OOM kill?', 'An oom_kill counter increase in the relevant scope', 2, ['A single host MemFree value', 'The presence of a mount namespace'], 'A scoped OOM event delta ties the cgroup and interval to a termination.'],
+    ['memory', 'The service’s local oom_kill counter increased. What would identify a local memory limit as the trigger?', 'Local max and oom deltas aligned with the kernel OOM record and checked against ancestor limits', 2, ['The victim count by itself', 'A host MemFree snapshot from the same interval'], 'The victim count includes processes in the cgroup killed by any OOM killer. Check which limit initiated the decision.'],
   ],
   'os-systemd-shell-automation': [
     ['order', 'After=collector.service was added. Why can the daemon still start without the collector?', 'After constrains ordering only when both units are queued', 0, ['After marks the collector as the restart handler', 'After controls the daemon’s process user'], 'Dependency and ordering directives express separate constraints.'],
@@ -113,7 +113,7 @@ export const unitChecks = {
   },
   memory: {
     title: 'Account for a forked decoder',
-    task: 'Replay a read and write of 3ABC in the fork scenario. Record frames and the fault type. Then calculate EMAT with 95% hits and explain why the estimate does not price the observed fault.',
+    task: 'Replay a read and write of 3ABC in the fork scenario. Record frames and the fault type. Calculate EMAT at 95% hits with a 1 ns lookup, 100 ns per memory access, and one walked level. Explain why the estimate does not price the observed fault.',
     criteria: ['Identify the private writer frame and unchanged parent frame.', 'Use units and separate the resident-access timing model from fault and pressure evidence.'],
     questions: [
       item('access', 'os-page-faults-mmap-cow', 'A cached translation still points to a write-protected shared page. Which event can an attempted write produce?', 'A TLB hit followed by a copy-on-write fault', 1, ['A forced TLB miss followed by normal writable access', 'A guaranteed major page-in on storage'], 'The cached permissions still require fault handling for that write.'),
@@ -152,7 +152,7 @@ export const unitChecks = {
     task: 'Pick one gateway symptom and lay out an aligned measurement window with a baseline. Include a read-only source, a tracing fallback and the access boundary for recovery.',
     criteria: ['Record scope and separate observations from diagnosis.', 'Use an observation that could disprove the leading hypothesis.'],
     questions: [
-      item('throttle', 'os-diagnostics-use-method', 'Host utilisation is low, and service throttle counters increase during the delay. Which comparison could support a CPU quota diagnosis?', 'Check latency and throttle deltas under the same workload and quota scope', 0, ['Rank packages by offline installation size', 'Compare file link counts before and after a rename'], 'Comparable intervals can align throttling with the delayed requests.'),
+      item('throttle', 'os-diagnostics-use-method', 'Host utilisation is low, and service throttle counters increase during the delay. Which comparison could support a CPU quota diagnosis?', 'Check latency and throttle deltas under the same workload and quota scope', 0, ['Compare host run-queue depth while ignoring the service quota', 'Compare application lock waits while holding no record of throttle intervals'], 'Comparable intervals can align throttling with the delayed requests.'),
       item('denied', 'os-restricted-nonroot-envs', 'The restricted target denies stack collection. What can a fallback verify?', 'Triage reasoning on synthetic data plus any permitted target observations', 1, ['The same measured stacks as a successful live trace', 'Kernel configuration that was never observed'], 'The fallback preserves evidence about what was tested and what remains uncertain.'),
     ],
   },
@@ -202,13 +202,15 @@ if __name__ == "__main__":
 
 Run python3 gateway.py in that directory on a filesystem that supports directory synchronisation. Record the identity, interpreter version, expected and observed checkpoint, and result with samples.txt missing in a fresh workspace. A failed sync after rename is an uncertain commit. Explain how a rerun handles a complete checkpoint and account for a crash-abandoned temporary file. For a version with dependencies, specify a verified target-compatible wheelhouse and lock file using the restricted-environment lesson.
 
-Draft a systemd service for this batch job with Type=oneshot, an approved non-root User, an explicit WorkingDirectory and persistent writable state. Adapt the resource limits and filesystem controls from the service lesson. The real-time receiver extension would need readiness, signal handling and bounded drain. Record how the unit would be verified on a supported target, including how to confirm effective cgroup controls. A local parse or foreground replay is valid partial evidence.
+Draft a systemd service for this batch job with Type=oneshot, an approved non-root User, an explicit WorkingDirectory and persistent writable state. Adapt the resource limits and filesystem controls from the service lesson. The real-time receiver extension would need readiness, signal handling and bounded drain. Tie ExecStart to the staged interpreter and script by absolute path. Set WorkingDirectory to the approved state path that contains the staged samples.txt. Record bundle identity and verify that the launcher identity can read the staged inputs and write checkpoint.txt without root. For a supervised target test, collect the service identity, resolved executable and launch result from the approved service manager, and inspect effective CPU and memory settings while the cgroup is present. Arrange the evidence collection before launching a short-lived oneshot, whose cgroup may disappear after exit.
+
+If no compatible target is available, use this labelled synthetic acceptance record. Bundle verified, interpreter /opt/cascade/.venv/bin/python, service UID 1203, working directory /var/lib/cascade, three lines accepted, exit 0, checkpoint 3, cpu.max 50000 100000, memory.high 201326592 bytes and memory.max 268435456 bytes. Describe which fields establish function or configuration, and which observations still require a real target. The local replay establishes only the observed workspace result.
 
 ### Explain three incident records
 
 | Record | Before → during the 30 s symptom window |
 | --- | --- |
-| Cache or OOM | Host available 1,900 → 1,840 MiB and free 97 → 81 MiB. Service memory.current peaks at 256 MiB against a 256 MiB limit. Service oom_kill increments from 0 to 1. |
+| Cache or OOM | Host available 1,900 → 1,840 MiB and free 97 → 81 MiB. Service memory.current peaks at 256 MiB against a 256 MiB limit. Service-local oom_kill increments from 0 to 1. Local max and oom deltas and the kernel OOM record are missing. |
 | Descriptor leak | Client count stays at 20. Open descriptors 34 → 250 while the limit stays 256. Filesystem allocation remains elevated after rotation. The writer still holds descriptors for deleted segments. |
 | CPU scheduling | Host CPU busy 32% → 35%. Service cpu.max is 50000 100000. Its nr_throttled increases by 245 and request p95 latency rises from 12 to 73 ms. |
 
@@ -216,11 +218,11 @@ For each record, give a likely mechanism, one read-only check that could disting
   criteria: [
     'Include reproducible unprivileged command, target identity, runtime version, input and expected output, observed result and failure case.',
     'Include a bounded service draft, writable path reasoning and a test for effective enforcement as distinct from a successful parse.',
-    'Account for cgroup OOM despite healthy host availability, inode lifetime despite disappearing names, and service quota throttling despite spare host CPU.',
+    'Distinguish the OOM victim’s cgroup from the initiating constraint and name the missing evidence. Explain inode lifetime after unlink and quota throttling despite spare host CPU.',
     'For each incident, name a falsifying observation and an acceptance measure. Identify unverified production assumptions and the responsible owner.',
   ],
   questions: [
-    item('oom', 'os-namespaces-cgroups', 'Which observation best distinguishes the first record from healthy host caching alone?', 'The service’s scoped oom_kill counter increased at its memory limit', 1, ['Host unused memory decreased by 16 MiB', 'Host available memory remained above 1 GiB'], 'The event counter locates the termination in the service’s memory scope.'),
+    item('oom', 'os-namespaces-cgroups', 'Which observation best distinguishes the first record from healthy host caching alone?', 'The service-local oom_kill counter registered a victim during the symptom window', 1, ['Host unused memory fell during the sample', 'The service’s cached data approached the configured limit'], 'The counter places a victim in the service. Establish the initiating limit using local and ancestor max and oom deltas and the kernel OOM record.'),
     item('inode', 'os-filesystems-inodes-fds', 'Why can the deleted segments still occupy space?', 'The writer’s descriptors still reference the unlinked file objects', 0, ['All deleted names stay active until the next boot', 'The new segments use the same path names'], 'Unlink removes names. The open references continue to hold the old objects.'),
     item('quota', 'os-diagnostics-use-method', 'What should the CPU investigation prioritise?', 'Service bandwidth delay measured with aligned throttle and latency deltas', 2, ['More host memory based on the free column alone', 'Changing the size of the archive without measuring CPU delay'], 'A local quota can bind while the host as a whole is mostly idle.'),
     item('scope', 'os-restricted-nonroot-envs', 'What does a successful offline foreground run establish?', 'The selected inputs and program worked under the recorded workspace identity', 1, ['The production manager enforced the service ceiling', 'The daemon survived every target crash scenario'], 'The run supports functional evidence at its recorded scope.'),

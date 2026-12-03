@@ -40,6 +40,12 @@ test('OS assessment, lab and preparation routes match the course plan and prefli
 
 test('fork and exec preserve distinct identity rules and wait reaps only an exited child', () => {
   const original = initialTree();
+  for (const action of ['fork', 'exec', 'exit', 'wait']) {
+    const blocked = processStep(original, 3, action);
+    assert.equal(blocked.processes, original.processes);
+    assert.match(blocked.message, /Wake the sleeping process/);
+  }
+  assert.equal(processStep(original, 3, 'terminate').processes[2].state, 'Z');
   let tree = processStep(original, 2, 'fork');
   assert.deepEqual(tree.processes.at(-1), { pid: 4, parent: 2, image: 'gateway', state: 'R' });
   assert.equal(original.processes.length, 3);
@@ -57,7 +63,7 @@ test('exit reparents living children to init and forced termination still leaves
   assert.deepEqual(tree.processes.at(-1), { pid: 3, parent: 1, image: 'decoder', state: 'S' });
   assert.equal(tree.processes[1].state, 'Z');
   assert.deepEqual(processStep(tree, 2, 'fork').processes, tree.processes);
-  tree = processStep(tree, 1, 'wait');
+  tree = processStep(processStep(tree, 1, 'wake'), 1, 'wait');
   assert.deepEqual(tree.processes.map(process => process.pid), [1, 3]);
   assert.equal(processStep(tree, 3, 'wake').processes[1].state, 'R');
 });

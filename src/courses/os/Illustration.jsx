@@ -39,8 +39,8 @@ const diagrams = {
   },
   'os-permissions-users-capabilities': {
     title: 'Two ways to hand a daemon a listener',
-    caption: 'An approved supervisor can open an endpoint and pass the descriptor to a daemon. A daemon allowed to bind itself needs the relevant capability only when the port is privileged under the namespace settings.',
-    rows: [['Supervisor binds', 'Daemon binds'], ['Passed descriptor', 'Port capability'], ['Daemon accepts', 'Daemon accepts']],
+    caption: 'A supervisor can pass an open descriptor. For self-binding, the daemon first requests the port. The kernel checks the namespace’s threshold and, when the port is privileged, the relevant capability. After a successful bind, the daemon can listen and accept.',
+    rows: [['Supervisor binds', 'Bind request'], ['Passed descriptor', 'Privilege check'], ['Daemon accepts', 'Bind allowed']],
     parallel: true,
   },
   'os-namespaces-cgroups': {

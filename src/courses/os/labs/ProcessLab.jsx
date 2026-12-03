@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { initialTree, processStep } from './processModel.js';
+import { initialTree, processActionBlock, processStep } from './processModel.js';
 import './labs.css';
 
 const stateName = { R: 'R · runnable', S: 'S · sleeping', Z: 'Z · zombie' };
@@ -24,7 +24,7 @@ export default function ProcessLab() {
   const selected = tree.processes.find(process => process.pid === pid);
   return (
     <div className="os-lab">
-      <p>Each branch contains the parent and its children. One thread runs per process. PID 1 imitates the init service that adopts children and stays alive for the model.</p>
+      <p>Each branch contains the parent and its children. One thread runs per process. Wake a sleeping process before asking it to run a command. The simulated termination comes from outside the selected process. PID 1 stays alive to adopt children.</p>
       <label className="os-field">Selected PID
         <select value={pid} onChange={event => setPid(Number(event.target.value))}>
           {tree.processes.map(process => <option key={process.pid} value={process.pid}>PID {process.pid} · {process.image}</option>)}
@@ -32,7 +32,7 @@ export default function ProcessLab() {
       </label>
       <div className="os-actions">
         {actions.map(([action, label]) => (
-          <button className="button" type="button" key={action} disabled={selected?.state === 'Z' || (pid === 1 && ['exit', 'terminate'].includes(action))}
+          <button className="button" type="button" key={action} disabled={Boolean(processActionBlock(selected, action))}
             onClick={() => setTree(previous => processStep(previous, pid, action))}>{label}</button>
         ))}
       </div>
