@@ -41,6 +41,19 @@ test('GNC loop gain changes both final speed and gain crossover', async ({ page 
   await expect(metric('Gain crossover')).toHaveText('No crossing');
 });
 
+test('the polar ground-track display treats longitude as undefined without losing elevation', async ({ page }) => {
+  await page.goto('/#course/orbital-mechanics-space-systems/ground-tracks-and-visibility');
+  const lab = page.getByRole('region', { name: 'Find a ground station pass' });
+  const track = lab.getByRole('img', { name: 'Two-orbit Earth-fixed ground track with current sub-satellite point and station' });
+  await lab.getByRole('slider', { name: 'Inclination' }).fill('90');
+  await lab.getByRole('slider', { name: 'Elapsed time' }).fill('12.5');
+  await expect(lab.getByText('Undefined at the pole', { exact: true })).toBeVisible();
+  await expect(track.locator('circle')).toHaveCount(0);
+  await expect(lab.locator('dl > div').filter({ hasText: 'Current elevation' }).locator('dd')).toHaveText(/^-?\d+(\.\d+)?°$/);
+  await lab.getByRole('slider', { name: 'Elapsed time' }).fill('12.4');
+  await expect(track.locator('circle')).toBeVisible();
+});
+
 test('simulation preparation opens distributed systems with independent progress', async ({ page }) => {
   await page.goto('/#course/distributed-simulation/overview');
   const main = page.getByRole('main');
