@@ -41,3 +41,9 @@ Radar draws from both *Radar Engineering, Second Illustrated Edition* coursebook
 - [Source inventory](docs/source-audit.md) maps the material to the coursebooks and Radartutorial.
 - [Curriculum cross-check](docs/curriculum-crosscheck.md) compares the scope with public radar references and records specialized topics for possible follow-up.
 - Lab inputs and plotted results use synthetic scenes and stated model assumptions. The original PDFs remain the source for their complete assessments and worked solutions.
+
+## AI and Machine Learning
+
+Open `#course/ai-ml` to study statistical learning, neural networks, generative models, reinforcement learning, and production ML. The course starts with mathematical foundations and assumes introductory calculus, linear algebra, probability, and programming. Its Sources page contains the outline, coverage map, notation, bibliography, and media inventory.
+
+The labs use small reproducible models and state their assumptions in the app. The [curriculum review](docs/ai-ml-course-review.md) records additions and topics for future study.

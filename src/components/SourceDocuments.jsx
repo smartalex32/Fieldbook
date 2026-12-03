@@ -1,9 +1,11 @@
-import React from 'react';
+import React, { lazy, Suspense } from 'react';
 import { ChevronDown, Compass } from 'lucide-react';
 import Markdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 
-export default function SourceDocuments({ heading, description, documents }) {
+const LessonMarkdown = lazy(() => import('../LessonMarkdown.jsx'));
+
+export default function SourceDocuments({ heading, description, documents, richMarkdown = false }) {
   return (
     <>
       <div className="lesson-breadcrumb"><Compass size={15} /> Sources</div>
@@ -15,7 +17,11 @@ export default function SourceDocuments({ heading, description, documents }) {
         <details className="source-document" key={title}>
           <summary>{title}<ChevronDown size={18} /></summary>
           <div className="markdown">
-            <Markdown remarkPlugins={[remarkGfm]} components={{ h1: 'h2' }}>{document}</Markdown>
+            {richMarkdown ? (
+              <Suspense fallback={null}><LessonMarkdown text={document} /></Suspense>
+            ) : (
+              <Markdown remarkPlugins={[remarkGfm]} components={{ h1: 'h2' }}>{document}</Markdown>
+            )}
           </div>
         </details>
       ))}

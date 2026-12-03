@@ -1,8 +1,19 @@
-import React, { Suspense, useEffect, useState } from 'react';
+import React, { lazy, Suspense, useEffect, useState } from 'react';
 import { Activity, ArrowLeft, ArrowRight, ArrowUpRight, BookOpen, Check, ChevronDown, CircleHelp, Layers3 } from 'lucide-react';
 import { courseHref } from '../catalog.js';
 import { LessonText, LessonTextProvider } from '../LessonText.jsx';
 import LabCard from './LabCard.jsx';
+
+const LessonMarkdown = lazy(() => import('../LessonMarkdown.jsx'));
+
+function LessonProse({ text, markdown }) {
+  if (!markdown) return <p><LessonText>{text}</LessonText></p>;
+  return (
+    <Suspense fallback={null}>
+      <LessonMarkdown text={text} />
+    </Suspense>
+  );
+}
 
 export default function Lesson({ course, lesson, initialSection, completed, toggleComplete, theme }) {
   const { lessons } = course;
@@ -40,6 +51,12 @@ export default function Lesson({ course, lesson, initialSection, completed, togg
       <header className="page-heading">
         <h1><LessonText>{lesson.title}</LessonText></h1>
         <p><LessonText>{lesson.summary}</LessonText></p>
+        {lesson.markdown && lesson.outcome && (
+          <div className="lesson-outcome">
+            <strong>Learning outcome</strong>
+            <LessonProse text={lesson.outcome} markdown />
+          </div>
+        )}
       </header>
       <nav className="lesson-tabs" aria-label="Lesson sections">
         {sections.map(({ id, name, icon: Icon }) => (
@@ -49,11 +66,11 @@ export default function Lesson({ course, lesson, initialSection, completed, togg
       </nav>
       <section id="concepts" tabIndex={-1} className="content-section section-anchor">
         <h2>Concepts &amp; definitions</h2>
-        <div className="concept-list">
+        <div className={lesson.markdown ? 'concept-list concept-list-reading' : 'concept-list'}>
           {lesson.concepts.map(concept => (
             <article key={concept.title}>
               <h3><LessonText>{concept.title}</LessonText></h3>
-              <p><LessonText>{concept.text}</LessonText></p>
+              <LessonProse text={concept.text} markdown={lesson.markdown} />
             </article>
           ))}
         </div>
@@ -73,7 +90,7 @@ export default function Lesson({ course, lesson, initialSection, completed, togg
               <CircleHelp size={19} /><span><LessonText>{question.prompt}</LessonText></span>
               <span className="reveal"><span className="show-answer">Reveal answer</span><span className="hide-answer">Hide answer</span><ChevronDown size={16} /></span>
             </summary>
-            <p><LessonText>{question.answer}</LessonText></p>
+            <LessonProse text={question.answer} markdown={lesson.markdown} />
           </details>
         ))}
       </section>

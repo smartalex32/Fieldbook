@@ -76,6 +76,8 @@ Lesson text supports KaTeX. In a JavaScript string, double each backslash. Inlin
 
 The optional `glossary` lists aliases and definitions. The first alias titles the tooltip, and the remaining aliases let learners click other spellings or abbreviations in lesson text.
 
+For long-form lessons, set `markdown: true` on the lesson. Concept bodies and worked answers then support Markdown lists, tables, code fences, and dollar-delimited LaTeX. The optional `outcome` uses the same format. Keep titles, summaries, and question prompts in the regular Fieldbook text format so they work in headings, navigation, and search.
+
 ## Add visuals and course sources
 
 Keep course-specific assets and components beside the manifest. The following optional fields can be used together or independently. Omit the fields you do not need.
@@ -113,7 +115,7 @@ Set `Illustration: lazy(() => import('./Illustration.jsx'))` in the manifest. Th
 
 ### Course sources
 
-Use lesson references to credit specific claims and examples. For a course-wide bibliography or source inventory, set `Sources: lazy(() => import('./Sources.jsx'))` in the manifest. The shared [SourceDocuments](../src/components/SourceDocuments.jsx) accepts a `heading`, `description`, and `documents` array of `[title, markdown]` pairs. Import Markdown with Vite’s `?raw` suffix inside the sources component. The course sidebar links to `#course/<id>/sources` when the manifest supplies a sources component.
+Use lesson references to credit specific claims and examples. For a course-wide bibliography or source inventory, set `Sources: lazy(() => import('./Sources.jsx'))` in the manifest. The shared [SourceDocuments](../src/components/SourceDocuments.jsx) accepts a `heading`, `description`, and `documents` array of `[title, markdown]` pairs. Set `richMarkdown` on the component to render dollar-delimited equations alongside Markdown. Import Markdown with Vite’s `?raw` suffix inside the sources component. The course sidebar links to `#course/<id>/sources` when the manifest supplies a sources component.
 
 ## Check the course
 
