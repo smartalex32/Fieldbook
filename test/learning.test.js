@@ -16,7 +16,7 @@ test('overview navigation preserves bare course routes and existing Radar aliase
   assert.equal(catalog.resolveRoute('#lab/overview').lesson.id, 'what-is-radar');
   assert.equal(catalog.resolveRoute(assessmentHref(radar, radar.capstone)).page, 'assessment');
   assert.equal(catalog.resolveRoute(assessmentHref(radar, radar.capstone) + '/surplus').page, 'catalog');
-  assert.deepEqual(catalog.learningPaths[0].courses.map(course => course.id), ['radar', 'ai-ml', 'containerization']);
+  assert.deepEqual(catalog.learningPaths[0].courses.map(course => course.id), ['radar', 'digital-signal-processing', 'ai-ml', 'containerization']);
 });
 
 test('resume selects a visited unfinished lesson before a first unfinished fallback', () => {

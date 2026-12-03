@@ -11,6 +11,19 @@ const phaseTwoIds = [
   'systems-engineering',
 ];
 
+test('the five courses are reachable through the catalog and prerequisite links', async ({ page }) => {
+  await page.goto('/');
+  const main = page.getByRole('main');
+  for (const id of phaseTwoIds) {
+    await expect(main.locator('.course-entry[href="#course/' + id + '/overview"]')).toBeVisible();
+  }
+  await main.getByText('Engineering model developer', { exact: true }).press('Enter');
+  await main.locator('.course-paths').getByRole('link', { name: 'Modeling & Simulation', exact: true }).click();
+  await main.getByRole('link', { name: 'Review confidence intervals before comparing replications' }).click();
+  await expect(page).toHaveURL('/#course/probability-statistics-data-analysis/confidence-intervals');
+  await expect(main.getByRole('button', { name: 'Mark complete' })).toBeVisible();
+});
+
 for (const course of courses.filter(({ id }) => phaseTwoIds.includes(id))) {
   for (const width of [320, 1280]) {
     for (const theme of ['light', 'dark']) {
