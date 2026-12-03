@@ -93,3 +93,11 @@ test('legacy hashes keep their destinations', async ({ page }) => {
   await page.goto('/#domain/not-a-domain');
   await expect(heading).toHaveText('Learn engineering by working the problem');
 });
+
+test('startup follows a bookmark change from the bare course route', async ({ page }) => {
+  await page.goto('/#course/ai-ml');
+  await page.evaluate(() => {
+    window.location.hash = 'course/ai-ml/foundations-sup-framing';
+  });
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Problem Framing, Data Pipelines, and Baselines');
+});
