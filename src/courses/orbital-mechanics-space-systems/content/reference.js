@@ -5,7 +5,7 @@ export const glossary = [
   [['Epoch'], 'The instant to which a state, observation or other record refers, expressed in a named time scale.'],
   [['Gravitational parameter', 'Earth GM'], 'Product of the gravitational constant and the relevant mass. Its SI unit is m³/s². The relative two-body model uses the sum of the body masses.'],
   [['Specific energy', 'specific orbital energy'], 'Two-body kinetic plus potential energy per unit mass, in m²/s².'],
-  [['Specific angular momentum', 'angular momentum'], 'The cross product of inertial position and velocity. Its direction determines the two-body orbital plane.'],
+  [['Specific angular momentum'], 'Orbital angular momentum per unit mass, in m²/s, given by inertial position crossed with velocity. This vector determines the two-body orbital plane.'],
   [['Areal rate'], 'Area swept by the position vector per unit time. In the two-body model it is half the specific angular momentum magnitude.'],
   [['Semimajor axis', 'semi-major axis'], 'Half the long axis of an ellipse. The signed orbital convention uses a negative value for hyperbolic motion.'],
   [['Semilatus rectum', 'semi-latus rectum'], 'The parameter p in the conic’s focus-centred radius equation, equal to h²/μ in the two-body problem.'],

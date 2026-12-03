@@ -30,7 +30,7 @@ export const energy = {
   minutes: 14,
   markdown: true,
   prerequisites: ['gravity-and-state'],
-  intuition: 'A spacecraft moves faster near the low point of an ellipse. Two conserved quantities let you compare points before solving for the time between them.',
+  intuition: 'A spacecraft moves faster near periapsis, the closest point of its ellipse, than at apoapsis, its farthest point. Two conserved quantities let you compare those points before solving for the time between them.',
   concepts: [
     { title: 'Specific energy is energy per unit mass', text: math`For a central inverse-square force, $\varepsilon=v^2/2-\mu/r$, where $v$ is inertial speed in m/s and $r$ is radius in m. The zero of potential energy is at infinite distance. Both terms are in m²/s². Gravity exchanges kinetic and potential energy with their sum fixed. Specific energy below zero gives a bound orbit for nonzero angular momentum.`,
       derivation: math`Taking the time derivative using $\dot r=\mathbf r\cdot\mathbf v/r$ gives $\dot\varepsilon=\mathbf v\cdot(-\mu\mathbf r/r^3)+\mu\dot r/r^2=0$.` },
@@ -59,7 +59,7 @@ export const conics = {
   examples: [{ title: 'An ellipse between 7000 and 9000 km', text: 'The semimajor axis is 8000 km and eccentricity is (9000 − 7000)/(9000 + 7000) = 0.125. With consistent SI inputs the period is 7121 s (118.7 min). Vis-viva gives 8.004 km/s at periapsis and 6.225 km/s at apoapsis.' }],
   lab: 'orbit-elements',
   labOptions: { spatial: false },
-  labPrompt: 'Set eccentricity to 0, 0.6, 1 and 1.4 at a fixed periapsis radius. Compare specific energy and the farthest extent of each curve.',
+  labPrompt: 'Set eccentricity to 0, 0.6, 1 and 1.4 at a fixed periapsis radius. Observe when the path stops closing and how the sign of specific energy changes. Compare the ellipse’s apoapsis with the drawing limit for open paths.',
   labModelNote: 'The focus stays at Earth’s centre. The view clips open branches and shows a finite segment. Phase is an angle within the plotted segment. Equal phase steps generally span unequal times.',
   questions: [{ prompt: 'At 7000 km radius, compare circular and escape speed.', answer: 'Circular speed is 7.546 km/s. Escape requires √2 times that speed, or 10.672 km/s, in the ideal two-body model.' }],
   takeaways: 'Eccentricity sets shape. Energy supplies the same bound or escape classification for non-radial two-body states.',

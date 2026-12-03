@@ -70,7 +70,7 @@ export default function GroundTrackLab() {
       ...(current.longitude === null ? [['Current longitude', 'Undefined at the pole']] : []),
       ['Current access', current.elevation >= mask * RAD ? 'Above mask' : 'Below mask'],
       ['Windows in view', String(windows.length)],
-      ['First window', first ? minutes(first[0]) + ' to ' + minutes(first[1]) : 'None detected'],
+      ['First window', first ? first.map(elapsed => fixed(elapsed, 2) + ' s').join(' to ') : 'None detected'],
     ]} />
   </div>;
 }

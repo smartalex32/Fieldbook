@@ -83,11 +83,14 @@ export default function OrbitElementsLab({ spatial = true }) {
       ['Radius', km(Math.round(norm(position) / 1000))],
       ['Speed', fixed(norm(velocity) / 1000, 3) + ' km/s'],
       ['Specific energy', fixed(specificEnergy({ position, velocity }) / 1e6, 2) + ' MJ/kg'],
+      eccentricity < 1
+        ? ['Apoapsis radius', km(Math.round(semimajor * (1 + eccentricity) / 1000))]
+        : ['Drawing limit', km(4 * periapsis)],
       ['Period', eccentricity < 1 ? fixed(period(semimajor) / 60) + ' min' : 'Open path'],
       ['Escape speed here', fixed(Math.sqrt(2 * MU / norm(position)) / 1000, 3) + ' km/s'],
       ['Inertial position x, y, z', position.map(value => fixed(value / 1000, 1)).join(', ') + ' km'],
       ['Inertial velocity x, y, z', velocity.map(value => fixed(value / 1000, 3)).join(', ') + ' km/s'],
     ]} />
-    {eccentricity >= 1 && <p className="lab-caption">Open paths are drawn out to four periapsis radii.</p>}
+    {eccentricity >= 1 && <p className="lab-caption">Open paths extend beyond the plot and have no apoapsis. A rounded energy of 0.00 MJ/kg at the parabolic threshold represents zero.</p>}
   </div>;
 }

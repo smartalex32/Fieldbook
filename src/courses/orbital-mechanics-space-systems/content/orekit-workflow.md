@@ -71,3 +71,36 @@ Expect elapsed time near 1457.129 s and position near (0, 7000000, 0) m. The 0.1
 - **TLE path.** Load UTC data before parsing the epoch. Validate the two raw lines with **TLE.isFormatOK(line1, line2)** and reject a false result or a checksum exception. Construct **TLE**, use **TLEPropagator.selectExtrapolator(tle)** and read the result in the propagator’s TEME frame. Validate against the [Vallado verification vectors](https://celestrak.org/publications/AIAA/2006-6753/) with the same epoch offset, parameters, units and frame. Compare any dated station predictions after a timed transform into the chosen terrestrial frame.
 - **Estimation path.** Build an initial guess with **NumericalPropagatorBuilder** and a chosen integration builder. Set the measurement epochs and uncertainties on Orekit **PV** observations for a first synthetic fit, using **ObservableSatellite(0)** for the one builder. Use **BatchLSEstimator** with a least-squares optimiser such as **LevenbergMarquardtOptimizer**, add observations and call **estimate()**. Begin with force parameters fixed and a perturbed initial state. Estimate only separately observable parameters after checking residuals and parameter correlations. For a concrete fit, generate truth with the dated access fixture’s initial inertial orbit and a **KeplerianPropagator**. Create four noise-free **PV** observations at 0, 300, 900 and 1200 s from that epoch in GCRF, with standard deviations of 10 m and 0.1 m/s and unit base weight. Perturb the initial position by (100, −50, 25) m and velocity by (0.1, −0.2, 0.3) m/s. Use **DormandPrince853IntegratorBuilder(0.01, 60, 0.001)**, Cartesian orbit type through the reference orbit, **PositionAngleType.TRUE** and 100 m position scale. Set iteration and evaluation limits and convergence threshold, then compare the fitted state at 2700 s with truth. A 1 mm check is appropriate for this noise-free, matched-model fixture. Inspect the physical covariance and repeat with perturbed observations before moving to real measurement data and models.
 - **Record.** Save input states or elements, epochs, frames, raw observations, Orekit and dependency versions, data snapshot, force and solver configuration, fit covariance units, residuals, held-out errors and the prediction interval the evidence covers.
+
+### Check a historical scientific satellite against a published SGP4 vector
+
+Save the following as **TleCheck.java**. Run **java -cp 'lib/*' TleCheck.java /path/to/orekit-data** using the same pinned Java libraries and data snapshot as the dated access exercise. The archived Vanguard 1 test record and its TEME state at the element epoch come from the [Vallado verification set](https://celestrak.org/publications/AIAA/2006-6753/). It is a historical verification input. Both reference vectors below are in SI. The tolerances accommodate rounding in the published vector.
+
+```java
+import java.io.File;
+import org.hipparchus.geometry.euclidean.threed.Vector3D;
+import org.orekit.data.DataContext;
+import org.orekit.data.DirectoryCrawler;
+import org.orekit.propagation.analytical.tle.TLE;
+import org.orekit.propagation.analytical.tle.TLEPropagator;
+
+class TleCheck {
+    public static void main(String[] args) {
+        DataContext.getDefault().getDataProvidersManager()
+            .addProvider(new DirectoryCrawler(new File(args[0])));
+        String first = "1 00005U 58002B   00179.78495062  .00000023  00000-0  28098-4 0  4753";
+        String second = "2 00005  34.2682 348.7242 1859667 331.7664  19.3264 10.82419157413667";
+        if (!TLE.isFormatOK(first, second)) throw new IllegalArgumentException("Invalid TLE");
+        var tle = new TLE(first, second);
+        var propagator = TLEPropagator.selectExtrapolator(tle);
+        var pv = propagator.getPVCoordinates(tle.getDate(), propagator.getFrame());
+        var referencePosition = new Vector3D(7022465.29266, -1400082.96755, 39.95155);
+        var referenceVelocity = new Vector3D(1893.841015, 6405.893759, 4534.807250);
+        double dr = pv.getPosition().distance(referencePosition);
+        double dv = pv.getVelocity().distance(referenceVelocity);
+        System.out.printf("%s position error %.3g m, velocity error %.3g m/s%n",
+                          propagator.getFrame().getName(), dr, dv);
+        if (dr > 0.02 || dv > 2e-6) throw new AssertionError("TEME reference mismatch");
+    }
+}
+```

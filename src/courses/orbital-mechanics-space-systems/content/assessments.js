@@ -16,7 +16,7 @@ const checks = {
   'orbital-time-of-flight': ['On an ellipse with e = 0.4, what anomaly grows linearly in time?',
     ['True anomaly', 'Mean anomaly', 'Eccentric anomaly'], 1, 'Mean anomaly grows with the constant mean motion. Kepler’s equation maps it to eccentric anomaly.'],
   'reference-frames': ['What extra term appears in a co-origin rotating-frame velocity transform?',
-    ['The rotation-rate contribution acting on position', 'A constant addition to Earth GM', 'A change of all speed units'], 0, 'The time derivative of the component rotation multiplies inertial position.'],
+    ['The time derivative of the rotation acting on position', 'The time derivative of the rotation acting on velocity', 'The inverse rotation acting on the already rotated velocity'], 0, 'The product rule differentiates both factors. The additional term multiplies position by the time derivative of the frame rotation.'],
   'time-and-earth-orientation': ['Which scale drives the Earth rotation angle in the IERS chain?',
     ['TT', 'TAI', 'UT1'], 2, 'UT1 tracks Earth’s measured rotation. The other scales have separate uses for time tags and celestial models.'],
   'ground-tracks-and-visibility': ['The sub-satellite point does not cross a station, but elevation reaches 40°. With a 10° mask, what does the geometry show?',
@@ -112,8 +112,8 @@ export const operationsAssessment = assessment('spacecraft-operations-assessment
     ['SGP4 to TEME, then a timed frame conversion for station geometry', 'TLE angles straight to ITRF', 'Kepler propagation of the raw fields into GCRF'], 0, 'The TLE and SGP4 are paired. TEME needs a timed conversion before computing terrestrial access.'),
   question('contact', 'spacecraft-subsystems', 'A usable contact is 5 min at a constant 8 Mbit/s net. How much data can be offloaded?',
     ['40 Mbit', '4800 Mbit', '2400 Mbit'], 2, 'Five minutes is 300 seconds. Multiply by 8 Mbit/s to get 2400 Mbit.'),
-  question('density', 'space-environment', 'A solar storm changes orbit predictions and the mission has tight contact margins. Which evidence is most relevant?',
-    ['Only a fresh TLE checksum', 'A refreshed orbit and updated access uncertainty based on recent measurements', 'Only additional storage capacity'], 1, 'The density and drag environment can change, which makes older predictions less useful for tight scheduling.'),
+  question('density', 'space-environment', 'The 5 min, 8 Mbit/s contact just covered 2400 Mbit of backlog. After a solar storm, updated tracking supports only 4 min of usable time. What should the team plan for?',
+    ['No backlog, because the downlink bitrate has not changed', '480 Mbit of backlog and a revised schedule with an access uncertainty margin', '1920 Mbit of backlog and the original schedule'], 1, 'Four minutes carries 1920 Mbit at the same net rate, leaving 480 Mbit. Updated tracking and access uncertainty should inform the revised schedule.'),
 ]);
 
 export const evidenceAssessment = assessment('orbit-evidence-assessment', 'Evaluate an orbit solution', [
@@ -131,7 +131,7 @@ export const capstone = {
   description: 'Use the labs and an analytical or Orekit replay to review a synthetic observation plan. The score covers the closed questions. Assess the brief with the criteria below.',
   task: [
     'A coastal mapper starts at the ascending node of a circular orbit 600 km above the 6378.137 km reference sphere. Initial inclination is 98°, RAAN is 0°, and the reference meridian is aligned with inertial +x at elapsed time zero. Use an equatorial station at longitude 0° and a 10° elevation mask. The sensor produces 3 Mbit/s for 4 min per orbit and the net downlink is 5 Mbit/s. A baseline eclipse is 32 min at 45 W.',
-    'Record the inertial state, units, frame and time origin. Report period, node drift and the access windows over two orbits, including any window clipped at the endpoints. Compare a 30° elevation mask and explain what you would need to claim for a real station. Balance data and eclipse energy and explain where the estimate could fail.',
+    'Record the inertial state, units, frame and time origin. Use the spherical two-body access lab with 600 km altitude, 98° inclination and the stated station to report the two-orbit access windows, including a window clipped by the run boundary. Compare 10° and 30° elevation masks using the event readout in seconds. Estimate J2 node drift separately as a first-order correction. Balance data and eclipse energy and explain where the estimates could fail for a real station.',
     'Run the propagation comparison with two step sizes and the perturbation lab with J2 only, then with drag only. Record the different initial radius of the perturbation fixture. State what each comparison isolates. Use the Orekit check or an independent analytical calculation as a limiting benchmark. Propose an observation fit and held-out validation, with a reproducible ledger of input provenance, time, force options and acceptance thresholds tied to access time and delivered data.',
   ].join('\n\n'),
   criteria: [

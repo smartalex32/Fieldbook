@@ -52,6 +52,9 @@ test('the polar ground-track display treats longitude as undefined without losin
   await expect(lab.locator('dl > div').filter({ hasText: 'Current elevation' }).locator('dd')).toHaveText(/^-?\d+(\.\d+)?°$/);
   await lab.getByRole('slider', { name: 'Elapsed time' }).fill('12.4');
   await expect(track.locator('circle')).toBeVisible();
+  await lab.getByRole('slider', { name: 'Inclination' }).fill('98');
+  await lab.getByRole('slider', { name: 'Elevation mask' }).fill('30');
+  await expect(lab.locator('dl > div').filter({ hasText: 'First window' }).locator('dd')).toHaveText('0.00 s to 122.16 s');
 });
 
 test('simulation preparation opens distributed systems with independent progress', async ({ page }) => {

@@ -129,15 +129,16 @@ function Spacecraft() {
 
 function Determination() {
   return <StaticFigure title="Observed range and predicted range"
-    caption="At one measurement epoch, the predicted range comes from a propagated trial orbit, a timed station position and a measurement model. The residual is observed minus predicted.">
-    <path d="M45 155 Q180 109 313 158" fill="none" stroke={muted} strokeWidth="2" />
-    <Arrow from={[112, 139]} to={[343, 62]} />
-    <Arrow from={[112, 139]} to={[368, 99]} stroke={secondary} />
-    <rect x="105" y="131" width="14" height="11" fill={text} />
+    caption="An observed range constrains the spacecraft to a sphere around the station. The arc is one cross-section of that sphere. A propagated trial orbit gives one trial position and range. The residual is observed minus predicted.">
+    <path d="M250 24A180 180 0 0 1 286 132" fill="none" stroke={secondary} strokeWidth="3" strokeDasharray="6 4" />
+    <Arrow from={[106, 132]} to={[319, 77]} />
+    <circle cx="319" cy="77" r="4" fill={primary} />
+    <rect x="100" y="127" width="12" height="10" fill={text} />
     <g fill={text} fontSize="17">
-      <text x="50" y="168">Station</text>
-      <text x="353" y="62">Observation direction</text>
-      <text x="379" y="102">Trial direction</text>
+      <text x="76" y="158">Station</text>
+      <text x="264" y="31">Equal-range locus</text>
+      <text x="333" y="82">Trial position</text>
+      <text x="140" y="121">Predicted range</text>
     </g>
   </StaticFigure>;
 }
