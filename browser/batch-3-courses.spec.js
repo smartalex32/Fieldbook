@@ -25,3 +25,17 @@ test('digital-engineering-mbse screens a shorter reporting deadline against the 
   await lab.getByRole('button', { name: 'Reset lab parameters' }).press('Enter');
   await expect(deadline).toHaveValue('35');
 });
+
+test('digital-engineering-mbse retries the same record and ignores an unrelated receipt', async ({ page }) => {
+  await page.goto('/#course/digital-engineering-mbse/state-machines');
+  const lab = page.getByRole('region', { name: 'Replay a lost acknowledgement' });
+  for (const event of ['Store and send M-1', 'Lose the link', 'Restore the link', 'Acknowledge M-2']) {
+    await lab.getByRole('button', { name: event }).press('Enter');
+  }
+  await expect(lab.getByText('Acknowledge M-2 · ignored in this state', { exact: true })).toBeVisible();
+  await expect(lab.getByText('Awaiting receipt', { exact: true })).toBeVisible();
+  await lab.getByRole('button', { name: 'Acknowledge M-1' }).press('Enter');
+  await expect(lab.getByText('Idle', { exact: true })).toBeVisible();
+  await expect(lab.locator('dl > div').filter({ hasText: 'Transmissions' }).locator('dd')).toHaveText('2');
+  await expect(lab.locator('dl > div').filter({ hasText: 'Confirmations' }).locator('dd')).toHaveText('1');
+});
