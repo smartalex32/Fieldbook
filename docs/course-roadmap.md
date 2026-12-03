@@ -30,8 +30,8 @@ This is the development tracker for the published catalog and proposed courses. 
 | digital-signal-processing | [Digital Signal Processing](digital-signal-processing-course-plan.md) | P1 | Integrated in the catalog (previous batch) | Algebra, complex numbers and basic programming | Sampling, convolution, spectra, filtering and measurement | Math, Phase 1 | Codex DSP worker | AI review complete, human SME pending |
 | rf-electromagnetic-engineering | [RF & Electromagnetic Engineering](rf-electromagnetic-engineering-course-plan.md) | P2 | Registered on the integration branch | Waves and complex numbers | Fields, guided waves, matching, antennas and measurement | Math, DSP, Radar | Codex RF worker | AI review complete, human SME pending |
 | sensor-fusion-state-estimation | [Sensor Fusion & State Estimation](sensor-fusion-state-estimation-course-plan.md) | P2 | Registered on the integration branch | Matrices and probability | State models, filtering, uncertainty, association and validation | Math, probability, DSP | Codex fusion worker | AI review complete, human SME pending |
-| orbital-mechanics-space-systems | Orbital Mechanics & Space Systems | P4 | Active workstream | Mechanics, vectors and calculus | Two-body motion, orbits, reference frames and civil mission trades | Math, physics refresher, Coordinate Systems, Numerical Methods, M&S | Codex course worker | Pending |
-| guidance-navigation-control | Guidance, Navigation & Control | P4 | Active workstream | Differential equations, signals and mechanics | Civil navigation, estimation and feedback for safe systems | Math, DSP, Sensor Fusion, Coordinate Systems, Numerical Methods | Codex course worker | Pending |
+| orbital-mechanics-space-systems | [Orbital Mechanics & Space Systems](orbital-mechanics-space-systems-course-plan.md) | P4 | Registered on the Batch 4 integration branch | Mechanics, vectors and calculus | Two-body motion, orbits, reference frames and civil mission trades | Math, physics refresher, Coordinate Systems, Numerical Methods, M&S | Codex course worker | Instructional review underway, human SME pending |
+| guidance-navigation-control | [Guidance, Navigation & Control](guidance-navigation-control-course-plan.md) | P4 | Registered on the Batch 4 integration branch | Differential equations, signals and mechanics | Civil navigation, estimation and feedback for safe systems | Math, DSP, Sensor Fusion, Coordinate Systems, Numerical Methods | Codex course worker | Instructional review underway, human SME pending |
 | gis-remote-sensing-geospatial-engineering | GIS, Remote Sensing & Geospatial Engineering | P3 | Backlog | Coordinates and data literacy | Spatial data, projections, earth observation and spatial analysis | Coordinate systems, EO/IR, Radar | Unassigned | Pending |
 | electrical-engineering-fundamentals | Electrical Engineering Fundamentals | P3 | Backlog | Algebra and basic physics | Circuits, signals, electronics, power and measurement | Physics, math | Unassigned | Pending |
 | robotics-autonomous-systems | Robotics & Autonomous Systems | P3 | Backlog | Programming, mechanics and matrices | Kinematics, sensing, feedback and safe civil autonomy | Coordinate systems, estimation, embedded systems | Unassigned | Pending |
@@ -42,7 +42,7 @@ This is the development tracker for the published catalog and proposed courses. 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | ai-ml | AI and Machine Learning | P0 | Published, Phase 1 migrated | Programming and introductory calculus, matrices and probability | Model development, evaluation, deep learning, generative models and deployment | Math, probability | Codex integration lead | AI review complete, human SME pending |
 | modeling-simulation | [Modeling & Simulation](modeling-simulation-course-plan.md) | P1 | Integrated in the catalog (previous batch) | Algebra and basic programming | Conceptual models, time advancement, continuous and event models, experiments and credibility | Math, probability, Phase 1 | Codex simulation worker | AI review complete, human SME pending |
-| distributed-simulation | [Distributed Simulation](distributed-simulation-course-plan.md) | P4 | Registered on the Batch 4 integration branch | Simulation and networking | Event ordering, time management, federation and interoperability | M&S, Networking, Distributed Systems, Coordinate Systems, VV&A | Codex course worker | Instructional review underway, human SME pending |
+| distributed-simulation | [Distributed Simulation](distributed-simulation-course-plan.md) | P4 | Registered on the Batch 4 integration branch | Simulation and networking | Event ordering, time management, federation and interoperability | M&S, Networking, Distributed Systems, Coordinate Systems, VV&A | Codex course worker | AI reviews complete, human SME pending |
 | digital-engineering-mbse | [Digital Engineering & Model-Based Systems Engineering](digital-engineering-mbse-course-plan.md) | P3 | Registered on the Batch 3 integration branch | Systems lifecycle and requirements | Model relationships, views, traceability and digital threads | Systems Engineering, M&S, Software Architecture, VV&A | Codex course worker | AI reviews complete, human SME pending |
 | verification-validation-accreditation | [Verification, Validation & Accreditation](verification-validation-accreditation-course-plan.md) | P2 | Registered on the integration branch | Simulation and basic inference | Evidence planning, uncertainty, intended use and accreditation decisions | Modeling & Simulation, probability, systems engineering | Codex VV&A worker | AI review complete, human SME pending |
 | scientific-computing | Scientific Computing | P3 | Backlog | Programming and numerical methods | Reproducible performance, scientific data and computation workflows | Numerical methods, concurrency | Unassigned | Pending |
@@ -56,7 +56,7 @@ This is the development tracker for the published catalog and proposed courses. 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | software-architecture-system-design | [Software Architecture & System Design](software-architecture-system-design-course-plan.md) | P2 | Registered on the integration branch | Software development experience | Quality attributes, decomposition, interfaces and trade studies | Systems Engineering | Codex architecture worker | AI review complete, human SME pending |
 | software-design-patterns | Software Design Patterns | P3 | Backlog | Programming and composition | Recurring design problems, patterns and trade-offs | Architecture | Unassigned | Pending |
-| distributed-systems | [Distributed Systems](distributed-systems-course-plan.md) | P4 | Registered on the Batch 4 integration branch | Networking, programming and concurrency | Replication, consistency, failure models and coordination | Networking, Software Architecture, Containerization, DevSecOps | Codex course worker | Independent review underway, human SME pending |
+| distributed-systems | [Distributed Systems](distributed-systems-course-plan.md) | P4 | Registered on the Batch 4 integration branch | Networking, programming and concurrency | Replication, consistency, failure models and coordination | Networking, Software Architecture, Containerization, DevSecOps | Codex course worker | AI reviews complete, human SME pending |
 | concurrency-parallel-programming | Concurrency & Parallel Programming | P3 | Backlog | Programming and operating systems | Coordination, synchronization, scheduling and parallel speedup | Linux and OS, software performance | Unassigned | Pending |
 | software-testing-quality-engineering | [Software Testing & Quality Engineering](software-testing-quality-engineering-course-plan.md) | P4 | Registered on the Batch 4 integration branch | Software development experience | Test design, evidence, automation and quality feedback | Software Architecture, DevSecOps, Systems Engineering, VV&A | Codex course worker | AI reviews complete, human SME pending |
 | database-engineering | Database Engineering | P3 | Backlog | Programming and introductory SQL | Data models, queries, indexes, transactions and durability | Distributed systems for distributed storage | Unassigned | Pending |
@@ -211,3 +211,37 @@ Reuse `StaticFigure`, `PlotKit`, `LabCard`, `SourceDocuments` and existing asses
 Claude Sonnet reviewed the prerequisite and terminology agreements. The review informed the mechanics refreshers, the time vocabulary, and evidence criteria. Assessments use a reproducible scenario and ask learners to justify a claim with a measured, computed or observed result. Scope and depth follow each discipline's coverage map.
 
 Prior batches exposed lazy-rendering failures that Node could not detect, numerical and keyed-answer mistakes, and stale version claims. The integrated checks will exercise the new routes and media in both themes at 320 and 1280 px, run an independent model and assessment review, and pin version-specific claims to primary sources. Measure the entry payload again because the build still loads lesson content eagerly.
+
+## Batch 4 integration
+
+All five courses are registered on the Batch 4 integration branch. The catalog contains 24 courses and 509 lessons. The additions supply 101 lesson checks, 36 unit assessments and five project capstones.
+
+| Course plan and source map | Groups | Units | Lessons | Static figures | Labs |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| [Orbital Mechanics & Space Systems](orbital-mechanics-space-systems-course-plan.md) | 3 | 7 | 20 | 6 | 4 |
+| [Guidance, Navigation & Control](guidance-navigation-control-course-plan.md) | 3 | 7 | 22 | 6 | 3 |
+| [Distributed Simulation](distributed-simulation-course-plan.md) | 4 | 8 | 16 | 2 | 4 |
+| [Software Testing & Quality Engineering](software-testing-quality-engineering-course-plan.md) | 3 | 6 | 19 | 2 | 4 |
+| [Distributed Systems](distributed-systems-course-plan.md) | 3 | 8 | 24 | 5 | 5 |
+| **Total** | **16** | **36** | **101** | **21** | **20** |
+
+Codex Sol led integration. Five isolated Codex worktrees authored the courses, and separate Codex reviewers checked their technical content and models. Claude Sonnet reviewed curriculum architecture and independently reviewed instruction for Software Testing and both distributed courses. Claude reached its weekly limit during the aerospace instructional review, so separate Codex reviewers took those two assignments. Gemini hit its account quota during source research. A separate Codex Sol session took over primary-source verification across all five courses. The plans record review scope, corrections and evidence. Human subject-matter expert approval is pending.
+
+Validation on 3 December 2026 passed 216 Node tests, 156 Chromium tests, 156 WebKit tests, the production build, and 32 Batch 4 Chromium tests against the built site. Browser coverage includes each new lesson and its media at 320 and 1280 px in both themes, preparation links, concept search, reference and sources pages, lab controls, assessments and progress. The compatibility comparison reproduced 19 published courses, 408 lesson IDs, 699 bookmarks and 309 assessment records. Playwright Firefox could not open its temporary profile on this machine.
+
+The Orekit quarter-period and dated station checks, the GNC replay, the two-tank coupling fixture, the distributed-service replay and the JavaScript, TypeScript, Java and Python testing examples ran successfully. The engineering fixtures establish the results under their stated assumptions. Physical validation, clause-level HLA conformance and cross-vendor RTI interoperability remain outside the demonstrated evidence.
+
+The eager entry script is approximately 1.11 MB compressed, up from 937 kB. The Vite chunk-size and Lucide module-directive warnings remain. Media and course source views load on demand.
+
+### Cross-course learning sequences
+
+- **Civil spacecraft analysis.** Coordinate Systems and Numerical Methods prepare learners for timed orbit-state and force-model work in Orbital Mechanics. Guidance, Navigation & Control adds body attitude, nav estimates and closed-loop behaviour. Software Testing and VV&A help define independent benchmarks, numerical tolerances and intended-use evidence.
+- **Transportation and grid simulation.** Computer Networking and Distributed Systems introduce delivery, causal order and partial failures. Distributed Simulation applies those ideas to time advance, pacing and interoperability. VV&A supplies experiment and replay evidence.
+- **Reliable service delivery.** Software Architecture, Containerization and Distributed Systems lead into Software Testing’s coverage, contract and recovery exercises. DevSecOps then carries versioned evidence into a release decision.
+
+### Recommended Batch 5 priorities
+
+- Physics for Engineers and Concurrency & Parallel Programming fill two recurring preparation gaps.
+- Database Engineering and Observability & Reliability Engineering build from the consistency, recovery and test evidence work.
+- Robotics & Autonomous Systems gives the frame, estimation, control and validation courses a common civilian application.
+- Measure and prototype on-demand lesson loading before the next catalog expansion. Add a browser-level payload budget once the loading design preserves direct bookmarks and local learner records.

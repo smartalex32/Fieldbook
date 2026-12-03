@@ -14,7 +14,7 @@ export const modelReview = review('system-models-review', 'Review · System and 
 
 export const communicationReview = review('service-communication-review', 'Review · Calls and messages', [
   ['request-reply', 'An HTTP hold request yields 202 and a job identifier. Which user-facing status follows from that evidence?',
-    ['Hold confirmed', 'Hold canceled', 'Request accepted for processing'], 2,
+    ['Hold confirmed', 'Hold canceled', 'Request accepted'], 2,
     'The acknowledgement covers acceptance. Completion needs separate evidence.'],
   ['queues-streams-pubsub', 'Two consumers need separate ordered replay of changes for a book. Which routing fits?',
     ['Key the retained stream by book with independent consumer positions', 'Spread each book’s events randomly with one shared position', 'Use one acknowledged queue and alternate workers across teams'], 0,
@@ -99,7 +99,7 @@ export const evidenceReview = review('architecture-evidence-review', 'Review · 
 export const capstone = {
   ...review('library-service-capstone', 'Capstone · Harbor County Library', [
     ['partitions-and-pacelc', 'East is isolated from the other two copies. How should it handle a request for the last copy?',
-      ['Confirm from yesterday’s catalog', 'Wait or reject pending authoritative confirmation', 'Assign a hold if the local kiosk retries'], 1,
+      ['Confirm using the last replicated catalog state', 'Assign a hold when a second kiosk retries the same copy', 'Wait or reject until the owner can confirm the hold'], 2,
       'The last-copy invariant requires evidence from the authoritative path.'],
     ['delivery-and-idempotency', 'The client retries a timed-out operation. Which key should it send?',
       ['The original caller-scoped operation key', 'A new unique key for each retry', 'The trace ID of a different successful call'], 0,
@@ -108,7 +108,7 @@ export const capstone = {
       ['0 requests/s', '5 requests/s', '10 requests/s'], 2,
       'Two surviving workers provide 110 requests/s in the model, 10 below the offered rate.'],
     ['failure-injection', 'A fault run finishes with one durable hold, but no records show queue drain. Which question remains open?',
-      ['Whether the observed hold had a durable state', 'Whether the service recovered within its queue objective', 'Whether the simulation included a hold request'], 1,
+      ['Whether the hold persisted in the final store', 'Whether the fault was within the declared model', 'Whether the queue recovered within its objective'], 2,
       'The durable reservation count checks one safety claim. Recovery requires time and backlog evidence.'],
   ]),
   description: 'Use a design record and synthetic histories to defend a library reservation and catalog architecture. The scored questions cover model interpretation; apply the criteria to the design evidence.',

@@ -56,7 +56,7 @@ const lessonItems = [
   item('granted-time', 'helics-time-grants', 'A HELICS model requests 10 s and gets an eligible interrupting grant at 7 s. What should it do?', [
     'Advance to 10 s, then mark 7 s data as delivered',
     'Advance to 10 s using the 7 s data from the start',
-    'Advance to 7 s and handle the new input per its step policy',
+    'Advance to 7 s and apply the declared input policy',
   ], 2, 'The grant sets the time the federate may process at this stage. The 10 s request is a proposed target.'),
   item('unit-conversion', 'coupling-and-model-interfaces', 'A tank uses a held inflow of 6 L/s over a 2 s coupling interval. Which volume is in cubic metres?', [
     '0.012 m³',

@@ -62,7 +62,7 @@ export const time = [
     labOptions: { mode: 'clocks' },
     labPrompt: 'At step 4, compare C’s Lamport counter with A’s send and read the vector verdict. Continue to B’s receive. Change C’s calendar-clock offset and compare the same logical timestamps.',
     labModelNote: 'The script replays a fixed causal history with three processes. The offset changes displayed wall time without editing the message history.',
-    check: ['Two independent events have Lamport counters 2 and 5. What follows?', ['The first event must precede the second', 'The second event must precede the first', 'The counter values alone do not decide causality'], 2, 'Lamport counters respect a causal edge when one exists. Independent histories can yield unequal counters.'],
+    check: ['Two independent events have Lamport counters 2 and 5. What follows?', ['The first event must precede the second', 'The second event must precede the first', 'The counters alone do not decide causality'], 2, 'Lamport counters respect a causal edge when one exists. Independent histories can yield unequal counters.'],
     sources: [cambridge('§4.1, pp. 36–40'), s.lamport, s.vector],
   }),
 ];
@@ -103,7 +103,7 @@ export const storage = [
       ['A read starts at 18 ms, before the write completes at 22 ms, and returns the old value at 24 ms. Does this alone violate linearizability?', 'No. The operations overlap. If the sequential specification permits it, place the read just before the write during their overlap.'],
       ['A user writes at East then routes to West and sees old state. Which targeted guarantee is broken if it applies across both branches for that session?', 'Read-your-writes. The same session is promised visibility of its completed write. Other sessions can have different guarantees.'],
     ],
-    check: ['Why can two overlapping operations appear in different valid orders across different histories?', ['Their response intervals have no required real-time order between them', 'Their network request order defines a mandatory commit order', 'Their wall-clock timestamps replace the sequential specification'], 0, 'Overlap permits either order as long as the resulting sequential history is legal.'],
+    check: ['Why can two overlapping operations appear in different valid orders across different histories?', ['Their response intervals have no required real-time order between them', 'Their network request order defines a mandatory commit order', 'Their wall-clock timestamps define what a read may return'], 0, 'Overlap permits either order as long as the resulting sequential history is legal.'],
     sources: [cambridge('§§7.2–7.3, pp. 70–78'), s.linear, s.dynamo, s.spanner],
   }),
   lesson({
@@ -126,7 +126,7 @@ export const storage = [
     labOptions: { mode: 'replicas' },
     labPrompt: 'Write on the majority side and read on C. Switch on the partition and repeat. Compare a local read with a two-replica read, then heal and step through repair.',
     labModelNote: 'One writer assigns increasing versions on a fixed three-replica set. Two acknowledgement copies and explicit synchronous repair simplify production protocols. The lab isolates the partition decision. Compare normal-operation latency and freshness using the worked scenario.',
-    check: ['A replica is partitioned from a completed write and cannot see its value. Which action defends linearizability?', ['Serve its previous version immediately', 'Return a value based on its local clock', 'Withhold a successful read until enough evidence arrives'], 2, 'The isolated replica cannot distinguish histories in which the unseen write did or did not happen.'],
+    check: ['A replica is partitioned from a completed write and cannot see its value. Which action defends linearizability?', ['Serve its previous version immediately', 'Return a value based on its local clock', 'Wait for the required evidence or refuse the read'], 2, 'The isolated replica cannot distinguish histories in which the unseen write did or did not happen.'],
     sources: [s.cap, s.pacelc, s.dynamo],
   }),
 ];
@@ -149,7 +149,7 @@ export const coordination = [
       ['Compare four and five voters. How many unavailable voters can each tolerate while retaining a reachable majority?', 'Four needs three, so it can lose one. Five needs three, so it can lose two, assuming the remaining voters can talk to one another.'],
       ['A system stops deciding when two of three replicas are unreachable. Does stopping violate consensus safety?', 'Stopping can preserve safety. The system makes no conflicting decision. Liveness needs conditions that give the protocol a reachable majority.'],
     ],
-    check: ['What additional condition does a numerical majority need for normal progress?', ['Surviving voters with working paths and a protocol that can settle leadership', 'Each surviving voter having the same local wall-clock reading', 'Each unavailable voter sending explicit permission to continue'], 0, 'Counting replicas is only a reachability prerequisite. Timely exchanges and protocol state govern progress.'],
+    check: ['What helps a leader-driven protocol make progress even when some voters are unavailable?', ['Matching wall-clock readings across all surviving voters', 'Local timeouts that let each surviving voter act alone', 'A reachable majority and enough time to settle leadership'], 2, 'Counting replicas is only a reachability prerequisite. Timely exchanges and protocol state govern progress.'],
     sources: [cambridge('§6.1, pp. 58–60'), s.flp, s.raft, s.paxos],
   }),
   lesson({

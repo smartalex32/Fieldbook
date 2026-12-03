@@ -40,7 +40,7 @@ export const transactions = [
       ['Why can a reader see “pending” before a saga is finished?', 'The seat hold is already committed at the seat service. The workflow can expose this state while later steps run. A transaction with stronger isolation could hide intermediate effects.'],
       ['A confirmation email was already sent. What can compensation honestly promise?', 'It can send a correction and record the corrected workflow state. It cannot withdraw what the reader already saw.'],
     ],
-    check: ['When is a saga the strongest fit for a workflow?', ['Every participant must hold uncommitted locks to the end', 'Intermediate states are acceptable and reversal has a business meaning', 'Every external side effect must be physically reversible'], 1, 'Locally committed steps can become visible. Compensation amends their effects according to business rules.'],
+    check: ['When is a saga the strongest fit for a workflow?', ['Every participant must hold uncommitted locks to the end', 'Intermediate states and business compensation are acceptable', 'Every external side effect must be physically reversible'], 1, 'Locally committed steps can become visible. Compensation amends their effects according to business rules.'],
     sources: [s.saga, s.outbox],
   }),
   lesson({
@@ -59,7 +59,7 @@ export const transactions = [
       ['The relay logs E9 as published. What can a support agent say about the reader’s email?', 'Publishing shows progress at the broker boundary. Check the consumer and provider status before claiming email delivery.'],
       ['The same idempotency key arrives with a different book identifier. How should recovery treat it?', 'Reject the conflict. Replaying the prior result or treating the changed payload as the same operation would give an ambiguous contract.'],
     ],
-    check: ['The API must recover an unknown hold result after a restart. Which is sufficient evidence?', ['A previously received broker publish acknowledgement', 'A durable operation record atomically committed with the hold', 'A trace span showing the handler was invoked'], 1, 'The durable result and hold share a commit boundary. Invocation and publication tell you about different parts of the path.'],
+    check: ['The API must recover an unknown hold result after a restart. Which is sufficient evidence?', ['A previously received broker publish acknowledgement', 'The operation result stored in the same commit as the hold', 'A trace span showing the handler was invoked'], 1, 'The durable result and hold share a commit boundary. Invocation and publication tell you about different parts of the path.'],
     sources: [s.outbox, s.kafka, s.saga],
   }),
 ];
@@ -81,7 +81,7 @@ export const resilience = [
       ['An operation has 40 ms remaining and the policy requires 15 ms backoff plus at least 35 ms for a useful attempt. Should it retry?', 'No. The retry needs at least 50 ms. Return the appropriate result under the operation contract and preserve the key for later reconciliation.'],
       ['A circuit opens after errors. How does a half-open state help recovery?', 'It permits a limited number of test calls so recovery can be detected without immediately sending all waiting traffic.'],
     ],
-    check: ['Which retry plan best controls a transient outage at a shared dependency?', ['Retry at every tier until a successful response', 'Resume retries for every caller at the same time', 'Bound retries at one tier and add jitter within the deadline'], 2, 'One retry owner limits amplification, while jitter spreads the allowed attempts.'],
+    check: ['Which retry plan best controls a transient outage at a shared dependency?', ['Retry at every tier until a successful response', 'Resume retries for every caller at the same time', 'Bound retries to one tier and stagger their timing'], 2, 'One retry owner limits amplification, while jitter spreads the allowed attempts.'],
     sources: [s.grpc, s.retry, s.breaker, s.cascade],
   }),
   lesson({
@@ -136,7 +136,7 @@ export const evidence = [
     prerequisites: ['physical-clocks', 'deadlines-and-retries', 'queues-streams-pubsub'],
     intuition: 'The kiosk sees a 220 ms reservation. Each server reports a shorter duration, and the notification is processed several seconds later.',
     concepts: [
-      ['Propagate context', 'A **trace** groups related work; a **span** records one timed operation, its attributes and links. World Wide Web Consortium Trace Context defines the traceparent propagation header and optional tracestate. A trace ID correlates activity; an operation ID deduplicates business effects. Retain both under their respective storage and privacy policies.'],
+      ['Propagate context', 'A **distributed trace** groups related work; a **trace span** records one timed operation, its attributes and links. World Wide Web Consortium Trace Context defines the traceparent propagation header and optional tracestate. A trace ID correlates activity; an operation ID deduplicates business effects. Retain both under their respective storage and privacy policies.'],
       ['Use boundaries to read the timeline', 'Trace span relationships and local durations can identify which work a caller waited for. Separate network transit, queue wait, service and retries. Parallel branches overlap; summing their durations can exceed the parent. Cross-host wall-clock skew can make spans appear out of order. Keep causal context and local elapsed durations when investigating.'],
       ['Keep evidence about asynchronous work', 'Carry message context forward. For processing batched or separately scheduled deliveries, span links can associate the work with producer spans. Sampling leaves some traces absent. Record aggregate request, error and saturation metrics as well as trace examples, and avoid including sensitive reader data in propagated context.'],
     ],
