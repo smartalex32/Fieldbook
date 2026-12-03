@@ -31,7 +31,6 @@ html[data-theme="light"] {
   --accent-ink: #ffffff;
   --accent-soft: #e9efff;
   --accent-border: #a5b8ee;
-  --glossary-underline: #e1774b;
 
   --green: #0c776e;
   --green-soft: #e4f3f1;
@@ -98,7 +97,6 @@ html[data-theme="dark"] {
   --accent-ink: #190d06;
   --accent-soft: #302018;
   --accent-border: #824e35;
-  --glossary-underline: #c78159;
 
   --green: #34d5bf;
   --green-soft: #122928;
