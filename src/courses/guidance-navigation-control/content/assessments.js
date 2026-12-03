@@ -21,10 +21,10 @@ export const knowledgeChecks = Object.fromEntries([
   question('state-space', 'measured-output', 'A two-state cart stores position then speed. Which output row selects speed?', [
     '[0, 1]', '[1, 0]', '[1, 1]',
   ], 0, 'Multiplication by [0, 1] keeps the second state component. The plant state still contains position.'),
-  question('first-and-second-order', 'step-fraction', 'A first-order speed response will change by 2 m/s. How large is its change one time constant after the step?', [
+  question('first-and-second-order', 'step-fraction', 'A single-pole speed lag with no direct feedthrough will change by 2 m/s. How large is its change one time constant after the step?', [
     '0.74 m/s', '1.26 m/s', '2.00 m/s',
   ], 1, 'The achieved fraction is 1−exp(−1) ≈ 0.632. The remaining fraction is exp(−1).'),
-  question('poles-zeros-and-stability', 'hidden-mode', 'A speed transfer function has a stable pole. The full state matrix has an additional hidden eigenvalue at +1 s⁻¹. Which conclusion follows?', [
+  question('poles-zeros-and-stability', 'hidden-mode', 'The reduced speed transfer function has a single stable pole. The full state matrix has an additional hidden eigenvalue at +1 s⁻¹. Which conclusion follows?', [
     'The speed channel and full state are both asymptotically stable.', 'The speed channel and full state are both unstable.', 'The speed channel is stable and the full state is internally unstable.',
   ], 2, 'The reduced channel has only stable poles. A nonzero initial hidden state grows because its eigenvalue has positive real part.'),
   question('bode-and-margins', 'phase-margin', 'An open-loop return ratio has one gain crossover and phase −135° there. What is the conventional phase margin?', [
@@ -116,7 +116,7 @@ export const responseAssessment = {
   title: 'Read the loop response evidence',
   description: 'Use step tests and Bode plots to make distinct performance and stability decisions.',
   questions: [
-    question('first-and-second-order', 'step-time', 'A first-order response has time constant 0.5 s. When does it first reach 90% of its final step change?', [
+    question('first-and-second-order', 'step-time', 'A single-pole lag with no direct feedthrough has time constant 0.5 s. When does it first reach 90% of its final step change?', [
       '0.50 s', '1.15 s', '1.96 s',
     ], 1, 'Solve exp(−t/0.5 s)=0.1. Time is 0.5 s × ln(10) ≈ 1.15 s.'),
     question('poles-zeros-and-stability', 'slow-mode', 'The controller adds a real mode at −0.2 s⁻¹. If that mode is excited, what transient should the test window cover?', [

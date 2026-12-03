@@ -182,7 +182,9 @@ test('inspection replay keeps command and estimate timing consistent and reprodu
   assert.ok(reacquisition.variance < fused.trace[79].variance);
   close(reacquisition.requested, 1.4 * (4 - reacquisition.estimate));
   assert.equal(fused.trace.at(-1).applied, null);
-  assert.throws(() => inspectionReplay({ eulerSubsteps: 0 }), /positive integer/);
+  assert.throws(() => inspectionReplay({ eulerSubsteps: 0 }), /integer from 1 to 1000/);
+  assert.throws(() => advanceCart(0, 0, 0, Number.MAX_SAFE_INTEGER + 1), /integer from 1 to 1000/);
+  assert.throws(() => inspectionReplay({ odometryBias: 1e308 }), /finite numerical range/);
   assert.equal(replayCsv(fused.trace).split('\n').length, 142);
 
   const replay = fileURLToPath(new URL('../src/courses/guidance-navigation-control/implementation/replay.js', import.meta.url));

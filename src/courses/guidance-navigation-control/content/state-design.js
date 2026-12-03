@@ -95,7 +95,7 @@ Here $\mathbf x$ and $u$ are state and command deviations, and time $t$ is in s.
       },
       {
         title: 'Read a feedback gain from the cost model',
-        text: String.raw`For an unconstrained, stabilisable model with the required detectability of penalised state directions, a stabilising Riccati solution $S_c$ satisfies $A^\mathsf T S_c+S_c A-S_c B R^{-1} B^\mathsf T S_c+Q=0$. The gain $K_f=R^{-1} B^\mathsf T S_c$ maps state into command, and $u=-K_f\mathbf x$. The matrix $S_c$ gives the quadratic cost-to-go $\mathbf x^\mathsf T S_c\mathbf x$. The infinite horizon prices future state deviation, even when an immediate action increases effort.`,
+        text: String.raw`For this unconstrained problem, standard sufficient conditions are stabilisability of $(A,B)$ and detectability of $(A,C_Q)$ with $Q=C_Q^\mathsf T C_Q$. In particular, every nondecaying mode must be visible to the cost. A stabilising Riccati solution $S_c$ satisfies $A^\mathsf T S_c+S_c A-S_c B R^{-1} B^\mathsf T S_c+Q=0$. The gain $K_f=R^{-1} B^\mathsf T S_c$ maps state into command, and $u=-K_f\mathbf x$. The matrix $S_c$ gives the quadratic cost-to-go $\mathbf x^\mathsf T S_c\mathbf x$. The infinite horizon prices future state deviation, even when an immediate action increases effort.`,
       },
       {
         title: 'Interpret weights through implementation',
@@ -113,7 +113,7 @@ Here $\mathbf x$ and $u$ are state and command deviations, and time $t$ is in s.
     id: 'model-predictive-control',
     title: 'Model predictive control and constraints',
     summary: 'Plan over a finite horizon, apply the first action and recompute from new evidence.',
-    outcome: 'Choose the first feasible action in a small receding-horizon problem.',
+    outcome: 'Apply the first action of the minimum-cost feasible sequence in a small receding-horizon problem.',
     minutes: 14,
     prerequisites: ['linear-quadratic-regulation', 'sampled-control'],
     concepts: [

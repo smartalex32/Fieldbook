@@ -19,6 +19,9 @@ export function advanceCart(position, speed, command, eulerSubsteps) {
       speed: speed + (command - speed) * change,
     };
   }
+  if (!Number.isSafeInteger(eulerSubsteps) || eulerSubsteps < 1 || eulerSubsteps > 1000) {
+    throw new RangeError('Euler substeps must be an integer from 1 to 1000.');
+  }
 
   const step = period / eulerSubsteps;
   for (let index = 0; index < eulerSubsteps; index++) {
@@ -35,8 +38,8 @@ export function advanceCart(position, speed, command, eulerSubsteps) {
  * in this fixture, so variance is not an empirical error bound.
  */
 export function inspectionReplay({ useFixes = true, odometryBias = 0.035, eulerSubsteps } = {}) {
-  if (eulerSubsteps !== undefined && (!Number.isInteger(eulerSubsteps) || eulerSubsteps < 1)) {
-    throw new RangeError('Euler substeps must be a positive integer.');
+  if (!Number.isFinite(odometryBias)) {
+    throw new RangeError('Odometry bias must be finite (m/s).');
   }
   const trace = [];
   let position = 0;
@@ -52,6 +55,9 @@ export function inspectionReplay({ useFixes = true, odometryBias = 0.035, eulerS
     const reference = Math.min(target, referenceSpeed * time);
     const feedforward = reference < target ? referenceSpeed : 0;
     const requested = tick < sampleCount ? feedforward + 1.4 * (reference - estimate) : null;
+    if (!Number.isFinite(estimate) || (requested !== null && !Number.isFinite(requested))) {
+      throw new RangeError('The odometry bias exceeds the model’s finite numerical range.');
+    }
     const applied = requested === null ? null : limitSymmetric(requested, maxCommand);
     trace.push({ time, reference, position, speed, estimate, variance, fix, requested, applied });
     if (applied === null) break;

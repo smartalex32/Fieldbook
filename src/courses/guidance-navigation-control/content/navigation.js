@@ -43,7 +43,7 @@ export const navigationLessons = [
       },
       {
         title: 'Rotate specific force before integrating',
-        text: String.raw`A strapdown inertial navigation system estimates attitude from sampled gyro rates. In a local approximation that neglects frame rotation, it converts body specific force $\mathbf f_B$ to world acceleration as $\mathbf a_W=R_{WB}\mathbf f_B+\mathbf g_W$. All three vectors have units m/s² and gravity $\mathbf g_W$ points down. Integrate acceleration to velocity and velocity to position. A fixed horizontal acceleration bias $b_a$ in m/s² with exact attitude and zero initial error causes velocity error $b_a t$ and position error $b_a t^2/2$ after time $t$ in seconds. Gyro error can also tilt the estimated gravity direction and leak gravity into horizontal acceleration.`,
+        text: String.raw`A strapdown inertial navigation system estimates attitude from sampled gyro rates. In a local approximation that neglects frame rotation, it converts body specific force $\mathbf f_B$ to world acceleration as $\mathbf a_W=R_{WB}\mathbf f_B+\mathbf g_W$. Here the body-to-world attitude rotation is a 3 × 3 matrix. All three vectors have units m/s² and gravity $\mathbf g_W$ points down. Integrate acceleration to velocity and velocity to position. A fixed horizontal acceleration bias $b_a$ in m/s² with exact attitude and zero initial error causes velocity error $b_a t$ and position error $b_a t^2/2$ after time $t$ in seconds. Gyro error can also tilt the estimated gravity direction and leak gravity into horizontal acceleration.`,
       },
       {
         title: 'Satellite timing constrains position and clock offset',

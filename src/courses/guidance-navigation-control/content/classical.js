@@ -12,7 +12,7 @@ export const responseLessons = [
     concepts: [
       {
         title: 'One time constant gives 63 percent of the change',
-        text: String.raw`A stable first-order plant initially at rest under a constant step has the response
+        text: String.raw`A stable single-pole lag with no direct feedthrough, initially at rest, responds to a constant step as follows
 
 $$
 y(t)=y_\infty(1-e^{-t/\tau_p}).
