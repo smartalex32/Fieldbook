@@ -18,6 +18,7 @@ export default function IntakeTrace() {
               ' s, finish ' + finish + ' s, bay ' + bay}</title>
             <line x1={x(arrival)} x2={x(start)} stroke={color.muted} strokeWidth="3" strokeDasharray="3 2" />
             <line x1={x(start)} x2={x(finish)} stroke={bay === 1 ? color.lime : color.teal} strokeWidth="5" />
+            <text x={x(start) + 4} y={-7} fill="var(--text)" fontSize="11">{'Bay ' + bay}</text>
             <circle cx={x(arrival)} r="2" fill="var(--text)" />
           </g>
         ))}

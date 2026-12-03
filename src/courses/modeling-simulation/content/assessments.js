@@ -32,9 +32,9 @@ export const timeAssessment = {
       ['Continuous rate rules for both processes', 'Ticket events and a continuous volume balance', 'Tank observations and ticket counts at fixed intervals'], 1,
       'A ticket arrives at a particular timestamp. A balance describes the tank’s continuously changing volume between observations.'),
     decision('queue-tie', 'discrete-events',
-      'Three trucks arrive at 0 s, 20 s and 40 s. Their service durations are 40 s, 45 s and 20 s. What is the third truck’s wait with one initially free bay?',
+      'Truck 1 finishes at 40 s. Truck 2 and truck 3 arrive together at 40 s in that listed order. Truck 2 needs 45 s. With one bay and input order breaking arrival ties, how long does truck 3 wait?',
       ['20 s', '40 s', '45 s'], 2,
-      'At 40 s the first truck leaves. The second has priority and finishes at 85 s. The third waits 85 s − 40 s = 45 s.'),
+      'Process the release, then both arrivals in input order. Truck 2 takes the free bay until 85 s. Reversing the equal-time arrival order would give truck 3 the bay first.'),
     decision('choose-refinement', 'step-size',
       'For the ideal tank at 200 s, which is the coarsest tested step that meets a 2 m³ endpoint tolerance?',
       ['25 s per step', '12.5 s per step', '6.25 s per step'], 1,
@@ -54,7 +54,7 @@ export const experimentsAssessment = {
     decision('paired-size', 'replication-and-uncertainty',
       'A paired comparison uses 64 waves and has a 6-point standard error. What should you expect at 256 independent wave pairs with comparable variation?',
       ['About 1.5 percentage points', 'About 3 percentage points', 'About 6 percentage points'], 1,
-      'Four times the sample count gives about twice the precision measured by the reciprocal of the standard error. The expected standard error falls by a factor of two.'),
+      'With similar spread among the paired differences, the standard error scales with the inverse square root of the number of pairs. Quadrupling that count halves it.'),
     decision('range', 'sensitivity-and-robustness',
       'At fixed service assumptions, shortening arrival spacing raises the one-bay estimate from 33% to 56%. What does this imply for a 40% ceiling?',
       ['One bay meets the rule across the tested spacing range', 'Spacing changes the estimate without changing its eligibility', 'One bay passes at the longer spacing and fails at the shorter spacing'], 2,
@@ -85,18 +85,19 @@ export const evidenceAssessment = {
 export const capstone = {
   id: 'depot-screening-study',
   title: 'Screen a depot staffing decision',
+  revision: 2,
   description: 'Submit the closed decisions for a score. Use the rubric to self-review a reproducible engineering memo.',
   task: `Prepare a short memo for a municipal recycling depot manager. Use the synthetic models in **Repeat runs and compare options** and **Check the effect of the time step**.
 
-1. **Define the intended use.** Screen one and two intake bays for a wave of eight trucks at an initially empty depot. Prefer the smaller staffing option whose estimated fraction of waves with a maximum intake wait strictly over 60 s is at most 40% in every tested scenario. Service takes 40 s for regular loads or 100 s for long loads. Begin with 60 s between arrivals and 25% probability of a long load. Test 45 s with the same probability, 50% long loads with the original spacing, and both changes together.
-2. **Run the queue experiment.** Use seed 2026 and 256 replicated waves per scenario. Record the exceedance count and estimated fraction for each option, the paired reduction and its standard error in percentage points. Explain how service durations are matched within each pair and why observing zero exceedances has limited meaning on its own. Include one deterministic check, for example the waits of the second and third trucks for an empty one-bay system with arrivals at 0, 60 and 120 s and 100 s service for all three trucks.
-3. **Check the separate tank calculation.** A buffer tank starts at 100 m³ and drains with no inflow and a proportional loss coefficient of 0.01 s⁻¹. Compare forward Euler at 8 and 16 equal steps over 200 s with the exact solution. Record the endpoint errors and the coarsest of these steps that meets a 2 m³ tolerance.
+1. **Define the intended use.** Screen one and two intake bays for a wave of eight trucks at an initially empty depot. Prefer the smaller staffing option whose estimated fraction of waves with a maximum intake wait strictly over 60 s is at most 40% in every tested scenario. Service takes 40 s for regular loads or 100 s for long loads. Begin with 60 s between arrivals and 25% probability of a long load. Test 35 s with the same probability, 75% long loads with the original spacing, and both changes together.
+2. **Run the queue experiment.** Use seed 2031 and 128 replicated waves per scenario. Record the exceedance count and estimated fraction for each option, the paired reduction and its standard error in percentage points. Explain how service durations are matched within each pair and why observing zero exceedances has limited meaning on its own. Include one deterministic check, for example the waits of the second and third trucks for an empty one-bay system with arrivals at 0, 60 and 120 s and 100 s service for all three trucks.
+3. **Check the separate tank calculation.** A buffer tank starts at 100 m³ and drains with no inflow and a proportional loss coefficient of 0.01 s⁻¹. Compare forward Euler at 16 and 32 equal steps over 200 s with the exact solution. Record the endpoint errors and the coarsest tested step that meets a 1 m³ tolerance.
 4. **Recommend an action and state the limits.** Apply the staffing rule to the scenario results. Describe what the deterministic trace and exact tank result verify. Specify the relevant field observations and one validation criterion for a monitored staffing trial.`,
   criteria: [
     'Intended use is reproducible. It defines both staffing options, the initial and stopping conditions, the threshold, the strict exceedance metric, and the 40% rule.',
-    'The run table covers all four input combinations, records seed 2026 and 256 paired waves per scenario, and includes counts, denominators, paired differences and standard errors.',
-    'The trace gives waits of 40 s and 80 s for vehicles 2 and 3. The numerical comparison gives errors of about 3.52 m³ and 1.73 m³ and explains the choice of 16 steps.',
-    'The recommendation follows the scenario evidence and distinguishes sampling variation, uncertainty in inputs and the limits of the model. It explains why a synthetic zero count gives limited field evidence.',
+    'The run table covers all four input combinations, records seed 2031 and 128 wave pairs, and shows counts of 47/0, 107/3, 124/0 and 128/70 for one/two bays. Paired standard errors should be about 4.28, 3.46, 1.54 and 4.42 percentage points.',
+    'The trace gives waits of 40 s and 80 s for vehicles 2 and 3. The numerical comparison gives errors of about 1.73 m³ and 0.85 m³ and explains the choice of 32 steps.',
+    'The recommendation records that neither option meets the joint stress scenario and and distinguishes sampling variation, uncertainty in inputs and the limits of the model. It explains why a synthetic zero count gives limited field evidence.',
     'The proposed field check uses independently observed arrival, start, completion and staffing data under comparable conditions, with a predeclared tolerance tied to wait outcomes or wave exceedance.',
   ],
   questions: [
@@ -105,17 +106,17 @@ export const capstone = {
       ['All trucks with a service duration of 100 s', 'All waves containing at least one wait strictly over 60 s', 'All waves containing a wait of exactly 60 s or more'], 1,
       'The numerator counts waves meeting the strict exceedance definition. A truck waiting exactly 60 s does not by itself classify the wave as an exceedance.'),
     decision('paired-result', 'replication-and-uncertainty',
-      'In the baseline, 84/256 one-bay waves and 0/256 two-bay waves exceed the limit. What is the paired estimate of the reduction?',
-      ['About 32.8 percentage points', 'About 16.4 percentage points', 'About 100 percentage points'], 0,
-      'The sum of the paired differences is 84. There are 256 pairs, yielding 84/256 = 0.328125.'),
+      'Under joint stress, 128/128 one-bay waves and 70/128 two-bay waves exceed the limit. What is the paired reduction?',
+      ['About 45.3 percentage points', 'About 54.7 percentage points', 'About 100 percentage points'], 0,
+      'Seventy pairs exceed with both options. The remaining 58 improve, giving (128 − 70)/128 ≈ 0.453.'),
     decision('stress-decision', 'sensitivity-and-robustness',
-      'One bay is at 32.8% in the baseline and 56.3% with closer arrivals. Two bays record 0/256 in all four scenarios. Which option meets the stipulated rule across the tested scenarios?',
-      ['One bay, because baseline passes', 'Either option, because the scenarios can be averaged', 'Two bays, because one bay fails the closer-arrival scenario'], 2,
-      'The rule must hold in each scenario. One failed scenario is enough to rule out the smaller staffing option in this study.'),
+      'In the joint stress case, 100% of one-bay waves and about 54.7% of two-bay waves exceed the limit. Which option meets the 40% rule across all scenarios?',
+      ['One bay, because its baseline passes', 'Two bays, because it improves on one bay', 'Neither option, because both fail joint stress'], 2,
+      'Both estimates exceed the ceiling in one required scenario. Review operational alternatives or gather evidence about how often joint stress occurs.'),
     decision('numerical-evidence', 'step-size',
-      'Which numerical setting meets the 2 m³ endpoint tolerance for the stated tank model?',
-      ['8 steps of 25 s', '16 steps of 12.5 s', 'Both 8 and 16 steps'], 1,
-      'The 8-step error is about 3.52 m³ and exceeds the tolerance. The 16-step error is about 1.73 m³ and passes.'),
+      'Which numerical setting meets the 1 m³ endpoint tolerance for the stated tank model?',
+      ['16 steps of 12.5 s', '32 steps of 6.25 s', 'Both 16 and 32 steps'], 1,
+      'The 16-step error exceeds the limit at about 1.73 m³. The 32-step error is about 0.85 m³ and passes.'),
     decision('field-evidence', 'verification-and-validation',
       'What additional evidence best supports use of the finding during actual shifts?',
       ['Representative observed waits with staffing and arrival conditions recorded', 'Perfect agreement between two reruns using seed 2026', 'A finer step size in the separate tank calculation'], 0,

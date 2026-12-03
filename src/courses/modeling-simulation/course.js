@@ -16,7 +16,7 @@ export default {
   overview: {
     discipline: 'modeling',
     difficulty: 'Foundations',
-    minutes: 170,
+    minutes: 185,
     audience: 'STEM professionals and software engineers who need to build or evaluate small engineering simulations.',
     prerequisites: [
       { label: 'Algebra, reading graphs and basic coding with variables, branching, loops and functions.' },

@@ -27,19 +27,19 @@ All sources accessed 2026-12-03.
 | --- | --- | --- |
 | Quantity dimensions, prefixes and characteristic scales | UWE p. 3; BIPM §§2.3, 3, 5 | `units-and-scaling` |
 | Polynomials, rational and piecewise functions, domains | UWE p. 3; Precalculus §§1.2, 3.6–3.7 | `engineering-functions` |
-| Partial fractions | UWE p. 3 | `accumulation-and-balance` for simple distinct factors |
+| Partial fractions | UWE p. 3 | Introduced for simple distinct factors in `accumulation-and-balance`. Method practice is deferred. |
 | Trigonometric functions, radians, phase | UWE p. 3; Precalculus §§5.2, 6.1 | `engineering-functions` |
 | Exponential and logarithmic functions | UWE p. 3; Precalculus ch. 4; NIST §8.7 | `exponentials-and-logarithms` |
 | Complex roots, algebra, rectangular/polar/exponential forms, Argand diagram, principal phase and De Moivre | UWE p. 3; Precalculus §§3.1, 8.5; MIT DE lectures 5–6 | `complex-numbers` |
 | Euler representation and single-frequency sums | UWE p. 3; MIT DE lectures 6–7 | `phasors-and-phase` |
 | Scalar/vector quantities, forces, positions, components, addition, unit vectors, dot and cross products, 3D geometry | UWE p. 3; UCL detailed syllabus; Calculus III §§2.1–2.4 | `vectors-and-projections` |
-| Matrix properties, determinants, inverse, Gaussian elimination and linear systems | UWE p. 3; MIT CSE lectures 1, 3; MIT LA units I–II | `matrix-models` |
+| Matrix properties, determinants, inverse, Gaussian elimination and linear systems | UWE p. 3; MIT CSE lectures 1, 3; MIT LA units I–II | `matrix-models` teaches modelling and solution checks. Determinants, inverses and elimination are introduced. |
 | Eigenvalues, eigenvectors, positive definiteness | UWE p. 3; MIT CSE lectures 5–7; MIT LA units II–III | `eigenvectors-and-modes`, with positive definiteness for symmetric stiffness |
 | Geometric least squares | MIT CSE lectures 10–11; MIT LA lecture 16 | `least-squares-fit` |
 | Limits, standard derivatives, linearity, product, quotient, chain, higher derivatives, turning points | UWE p. 3; UCL detailed syllabus; Calculus I chs. 3–4 | `rates-and-derivatives`, `sensitivity-and-optima` |
 | Parametric differentiation, sequences/series, binomial theorem, Maclaurin and Taylor expansions | UWE p. 3 | `rates-and-derivatives` for rates along time-parameterised positions; `sensitivity-and-optima` for first-order Taylor. General expansions and convergence deferred |
 | Partial derivatives, multivariable chain rule, gradient and divergence | UCL detailed syllabus; MIT CSE lectures 21–22; Calculus III §§4.3–4.6 | `sensitivity-and-optima` for partials, gradients and chain rule; divergence deferred with field calculus |
-| Definite/indefinite integrals, standard integrals, by parts, mean, root mean square, centroid and area moments | UWE p. 3; UCL detailed syllabus; Calculus I chs. 5–6 | `accumulation-and-balance` |
+| Definite/indefinite integrals, standard integrals, by parts, mean, root mean square, centroid and area moments | UWE p. 3; UCL detailed syllabus; Calculus I chs. 5–6 | `accumulation-and-balance` practises signed accumulation. Substitution, integration by parts, centroid and area moments are introduced with further practice deferred. |
 | First-order equations, simple modelling, initial and boundary conditions | UWE pp. 3–4; UCL detailed syllabus; MIT CSE lecture 2 and 21; MIT DE lectures 3–4; EPA §6.2 | `first-order-balances` for initial values and balance modelling; boundary-value machinery and splines deferred |
 | Second-order constant-coefficient equations, natural/forced response, cooling and mechanical/electrical analogues | UWE pp. 3–4; UCL detailed syllabus; MIT CSE lectures 8–9; MIT DE lectures 11–16 | `first-order-balances` for cooling analogy; `second-order-response` for civil vibration and equivalent equation forms |
 | Impulses and Laplace transforms, inverse transforms, standard transforms, transform solutions | UWE p. 4; MIT CSE lecture 4 | Deferred to continuous-time system analysis |
@@ -118,4 +118,6 @@ None.
 
 ## Review record
 
-On 2026-12-03, the Codex implementation author checked the lesson calculations and assessment keys by substitution, verified course equations with KaTeX and compared the lab models with analytic cases. The basin check covered both cap transitions, continuous depth and discharge, and conservation across the model range. Author review corrected the MIT lecture links and aligned the assumed outlet laws with their stated operating ranges. Independent Codex technical review verified all 37 scored answers, six figures, 73 phase settings, 25 calibration offsets and 416 storage scenarios. The phasor exercise now identifies the measured signal as a delayed copy. Independent instructional review and human subject-matter expert approval are pending.
+On 2026-12-03, the Codex implementation author checked the lesson calculations and assessment keys by substitution, verified course equations with KaTeX and compared the lab models with analytic cases. The basin check covered both cap transitions, continuous depth and discharge, and conservation across the model range. Author review corrected the MIT lecture links and aligned the assumed outlet laws with their stated operating ranges. Independent Codex technical review verified all 37 scored answers, six figures, 73 phase settings, 25 calibration offsets and 416 storage scenarios. The phasor exercise now identifies the measured signal as a delayed copy. Human subject-matter expert approval is pending.
+
+2026-12-03, independent Claude instructional review. Added a computable slope and intercept derivation, plus direct practice on forced amplitude and phase. The coverage map distinguishes introductory exposure to integration methods and matrix properties from practiced outcomes.

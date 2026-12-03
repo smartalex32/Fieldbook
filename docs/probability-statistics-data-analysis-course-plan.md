@@ -116,4 +116,6 @@ Author-independent technical and instructional review is pending with the integr
 
 ## Independent technical review
 
-On 2026-12-03, an independent Codex reviewer checked 29 scored answers and five figures, and recalculated the three lab models across their control values. The paired interval was [3.81, 8.19] s and the exact audit upper bound was 7.22%. The capstone now states the small-sample normality approximation and explains how additional audit outcomes can affect the bound. The Harvard syllabus link was updated. Independent instructional review and human subject-matter expert approval are pending.
+On 2026-12-03, an independent Codex reviewer checked 29 scored answers and five figures, and recalculated the three lab models across their control values. The paired interval was [3.81, 8.19] s and the exact audit upper bound was 7.22%. The capstone now states the small-sample normality approximation and explains how additional audit outcomes can affect the bound. The Harvard syllabus link was updated. Human subject-matter expert approval is pending.
+
+2026-12-03, independent Claude instructional review. Separated leverage from discrepancy in the influence lab, added scenarios and normal-tail and logistic practice, and clarified the exponential prerequisites and normal-approximation heuristic.

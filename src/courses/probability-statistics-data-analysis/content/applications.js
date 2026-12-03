@@ -36,7 +36,7 @@ Here $b_1$ has response units per predictor unit and $b_0$ has response units. T
     minutes: 14,
     prerequisites: ['least-squares', 'confidence-intervals'],
     lab: 'calibration-influence',
-    labPrompt: 'Move the added load from 6 N to 10 N while keeping its reading at 20 mV. Watch how the fitted slope and the added point’s residual change. Then return to 6 N and move the reading instead.',
+    labPrompt: 'Keep the offset from the baseline fit at +5 mV. Move the added load from 3 N to 10 N. Compare the change in slope and the added point’s residual at the two loads. Then reset to 3 N and vary the offset to isolate the effect of a larger discrepancy.',
     labModelNote: 'The plot compares unweighted least-squares fits with and without the added reading. A small residual can result from the added point pulling the line toward itself.',
     concepts: [
       {
@@ -63,6 +63,7 @@ Here $b_1$ has response units per predictor unit and $b_0$ has response units. T
     outcome: 'Explain what a coefficient holds fixed and when the data support that comparison.',
     minutes: 12,
     prerequisites: ['regression-diagnostics', 'conditional-probability'],
+    intuition: 'Two production lines appear to have different pass rates. Compare them at the same workload before deciding whether line assignment explains the difference.',
     concepts: [
       {
         title: 'Additional predictors change the comparison',
@@ -74,11 +75,13 @@ Here $b_1$ has response units per predictor unit and $b_0$ has response units. T
       },
       {
         title: 'Use a probability scale for a binary response',
-        text: String.raw`**Logistic regression** fits the log of the odds rather than the probability directly. For an event probability $0\lt p\lt1$, the **odds** are $p/(1-p)$. A linear log-odds equation $\log[p/(1-p)]=b_0+b_1x$ implies that a one-unit increase in $x$ multiplies odds by $e^{b_1}$, with predictors coded in their stated units. The logarithm is natural. With a coefficient of $\log 2$, odds double. A baseline probability of 0.20 gives odds 0.25, which become 0.50 and therefore probability $0.50/(1+0.50)=1/3$. The probability change depends on the starting probability.`,
+        text: String.raw`**Logistic regression** fits the log of the odds rather than the probability directly. For an event probability $0\lt p\lt1$, the **odds** are $p/(1-p)$. A linear log-odds equation $\log[p/(1-p)]=b_0+b_1x$ implies that a one-unit increase in $x$ multiplies odds by $e^{b_1}$, with predictors coded in their stated units. The natural logarithm reverses exponentiation with base e, approximately 2.718. Here exp(log 2) = 2. With a coefficient of $\log 2$, odds double. A baseline probability of 0.20 gives odds 0.25, which become 0.50 and therefore probability $0.50/(1+0.50)=1/3$. The probability change depends on the starting probability.`,
       },
     ],
     examples: [{ title: 'One adjustment explains a reversal', text: 'On low workload, lines A and B pass 19/20 and 90/100, or 95% and 90%. On high workload they pass 70/100 and 13/20, or 70% and 65%. A is ahead within both workload levels, but overall A passes 89/120 ≈ 74.2% and B passes 103/120 ≈ 85.8%. B handled more of the easier jobs. Select an explicit workload mix when making a fair comparison.' }],
-    questions: [{ prompt: 'A duration model in seconds is 20 + 0.6x − 2g + 0.3xg, where x is temperature in degrees Celsius relative to 20 °C and g is 1 for line B. What is B minus A at 30 °C?', answer: 'At 30 °C, x = 10 °C above the reference. Holding that temperature fixed, the terms shared with A cancel. The difference is −2 s + (0.3 s/°C)(10 °C) = +1 s. At 20 °C the contrast would be −2 s.' }],
+    questions: [{ prompt: 'A duration model in seconds is 20 + 0.6x − 2g + 0.3xg, where x is temperature in degrees Celsius relative to 20 °C and g is 1 for line B. What is B minus A at 30 °C?', answer: 'At 30 °C, x = 10 °C above the reference. Holding that temperature fixed, the terms shared with A cancel. The difference is −2 s + (0.3 s/°C)(10 °C) = +1 s. At 20 °C the contrast would be −2 s.' },
+      { prompt: 'A setting triples the baseline odds. At a baseline probability of 0.25, what is the new fitted probability?', answer: 'The original odds are 0.25/0.75 = 1/3. Tripling them gives odds of 1, which corresponds to probability 1/(1 + 1) = 0.50.' },
+    ],
     sources: [openIntro('§§9.1, 9.3–9.5, Multiple and logistic regression', '343–352, 358–382')],
   },
 ];
@@ -118,6 +121,7 @@ export const experiments = [
     minutes: 14,
     prerequisites: ['randomised-experiments', 'adjusted-regression'],
     figureAfter: 'Check the simple effects before averaging',
+    intuition: 'A cooling process has two temperature settings and two fan speeds. The useful speed may depend on the temperature you choose.',
     concepts: [
       {
         title: 'Cover all combinations',
@@ -146,6 +150,7 @@ export const experiments = [
     outcome: 'Write an analysis plan that names the effect, error target, decision rule and design limits.',
     minutes: 12,
     prerequisites: ['factorial-experiments', 'categorical-inference'],
+    intuition: 'Your pilot is about to start. Agree what would count as success before the first new measurement arrives.',
     concepts: [
       {
         title: 'Design around the smallest useful effect',

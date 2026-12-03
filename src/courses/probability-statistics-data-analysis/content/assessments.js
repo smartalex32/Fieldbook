@@ -53,6 +53,7 @@ export const assessments = {
     description: 'Work across measurement tails, arrival rates and sampling variability.',
     questions: [
       question('tail', 'continuous-models', 'A normally modelled volume has mean 20 mL and standard deviation 2 mL. What is the standard score of 23 mL?', ['0.67', '1.5', '11.5'], 1, 'The score is the 3 mL difference divided by 2 mL, giving 1.5 without units.'),
+      question('normal-tail', 'continuous-models', 'A normal volume model has mean 20 mL and standard deviation 2 mL. The standard normal cumulative probability at z = 1.5 is 0.9332. What fraction exceeds 23 mL?', ['About 6.7%', 'About 50%', 'About 93.3%'], 0, 'Standardise to 1.5. The table gives the lower tail, so the fraction above the threshold is 1 − 0.9332.'),
       question('window', 'rates-and-waiting', 'Independent service requests follow a homogeneous Poisson process at four per hour. What is the chance of a wait longer than 15 min?', ['About 1.8%', 'About 25%', 'About 36.8%'], 2, 'A 15 min window is 0.25 h, so it contains one expected request. A longer wait means zero events, with probability exp(−1).'),
       question('averaging', 'sampling-distributions', 'Under independent sampling, a mean’s standard error is 3 s with 25 observations. What is it with 100 observations at the same population spread?', ['1.5 s', '0.75 s', '3 s'], 0, 'Sample size quadruples. The standard error scales as one over the square root of sample size and therefore halves.'),
     ],

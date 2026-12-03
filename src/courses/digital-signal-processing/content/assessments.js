@@ -88,10 +88,10 @@ export const filteringCheck = {
 export const capstone = {
   id: 'vibration-logger-project',
   title: 'Qualify a lower-rate vibration logger',
-  description: 'The decision score measures five design judgments. Use the project rubric to score your implementation evidence separately.',
+  description: 'The decision score measures five judgments about the baseline and averaging paths. Use the project rubric to score your implementation evidence separately.',
   task: [
     'A civil workshop logger stores acceleration at 80 Hz. The archive format requires 40 Hz. Use a synthetic two-second record with a 1 m/s² cosine at 5 Hz and a 0.6 m/s² cosine at 25 Hz, both starting at phase zero. The 5 Hz output must have peak amplitude at least 0.900 m/s². The folded component must be at most 0.060 m/s². The filter delay budget is 25 ms, excluding processing and transport.',
-    'Implement three paths in code or a spreadsheet. Use unfiltered decimation as a baseline. Compare two and four passes of the causal two-tap average [0.5, 0.5] before decimation. Use initial rest and retain even input indices after filtering. Measure the output from input indices 80 through 158 inclusive (40 retained values) so each test tone spans an integer number of cycles. Convert interior bin magnitudes to peak amplitudes using twice the magnitude divided by 40. Use the decimation lab as a cross-check.',
+    'Implement four paths in code or a spreadsheet. Use unfiltered decimation as a baseline. Compare two and four passes of the causal two-tap average [0.5, 0.5] before decimation. Use initial rest and retain even input indices after filtering. Measure the output from input indices 80 through 158 inclusive (40 retained values) so each test tone spans an integer number of cycles. Convert interior bin magnitudes to peak amplitudes using twice the magnitude divided by 40. For the fourth path, design a five-tap symmetric Hann-windowed sinc with 12 Hz ideal cutoff and unit DC gain. Compute its two gains and delay using your coefficients. Use the decimation lab to cross-check the averaging paths after calculating the results.',
     'Submit the steps or code to reproduce your result, the filter coefficients, both amplitudes and delay for each path, and a decision against the three limits. Include at least one impulse or constant-input test. State what you would verify before adopting the design for a continuous band of real measurements.',
   ].join('\n\n'),
   criteria: [

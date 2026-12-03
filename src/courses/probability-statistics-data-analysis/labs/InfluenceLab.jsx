@@ -6,24 +6,26 @@ const base = fitLine(baseline);
 const at = (line, load) => line.intercept + line.slope * load;
 
 export default function InfluenceLab() {
-  const [load, setLoad] = useState(6);
-  const [reading, setReading] = useState(20);
+  const [load, setLoad] = useState(3);
+  const [offset, setOffset] = useState(5);
+  const reading = at(base, load) + offset;
   const updated = fitLine([...baseline, [load, reading]]);
   const residual = reading - at(updated, load);
 
   return <div className="extra-lab">
     <div className="lab-controls">
       <Slider name="Added load (N)" value={load} min={2} max={10} onChange={setLoad} />
-      <Slider name="Added reading (mV)" value={reading} min={4} max={28} onChange={setReading} />
+      <Slider name="Offset from baseline fit (mV)" value={offset} min={-5} max={7} onChange={setOffset} />
     </div>
     <Metrics items={[
       ['Baseline slope', base.slope.toFixed(2) + ' mV/N'],
       ['Updated slope', updated.slope.toFixed(2) + ' mV/N'],
+      ['Added reading', reading.toFixed(2) + ' mV'],
       ['Added residual', residual.toFixed(2) + ' mV'],
     ]} />
     <Axes square label="Five calibration observations, the added observation and both fitted lines"
       xLabel="Load (N)" yLabel="Output (mV)" xDomain={[0, 11]} xTicks={[0, 2, 4, 6, 8, 10]}
-      yDomain={[0, 32]} yTicks={[0, 8, 16, 24, 32]}>
+      yDomain={[-2, 32]} yTicks={[0, 8, 16, 24, 32]}>
       {(x, y) => {
         const right = Math.max(5, load);
         return <>

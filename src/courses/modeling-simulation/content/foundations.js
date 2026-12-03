@@ -125,7 +125,7 @@ export const discreteEvents = {
   }],
   questions: [
     { prompt: 'With the same four trucks and two initially free bays, compute the wait of vehicle 3.', answer: 'Vehicle 1 finishes at 80 s in bay 1 and vehicle 2 finishes at 30 s + 45 s = 75 s in bay 2. Vehicle 3 arrives at 80 s and takes bay 2 because it became free first. The wait is 80 s − 80 s = 0 s.' },
-    { prompt: 'A different single-bay queue has empty storage for waiting trucks. A departure and an arrival have the same timestamp. Why is the handler order important?', answer: 'An arrival processed while the bay is still occupied would have nowhere to wait. Processing the departure first frees the bay and admits the arrival. Specify the ordering because it affects acceptance.' },
+    { prompt: 'A different single-bay queue has no waiting room. A departure and an arrival have the same timestamp. Why is the handler order important?', answer: 'An arrival processed while the bay is still occupied would have nowhere to wait. Processing the departure first frees the bay and admits the arrival. Specify the ordering because it affects acceptance.' },
   ],
   knowledgeCheck: {
     id: 'event-trace-check',
@@ -220,7 +220,7 @@ export const stepSize = {
     text: 'At 8 steps the error is 3.522 m³. At 16 steps the 12.5 s step gives about 11.807 m³, for error 1.727 m³. Among the two runs only the 16-step result meets a 2 m³ endpoint tolerance. A decision based on threshold-crossing time would need a separate error check on that time.',
   }],
   questions: [
-    { prompt: 'The one-step simulation runs for 200 s. Calculate its endpoint and explain the sign.', answer: 'The step ratio is (0.01 s⁻¹)(200 s) = 2, so the multiplier is 1 − 2 = −1. The simulated volume becomes −100 m³ because Euler holds the initial loss rate over the full interval. Exact decay stays positive.' },
+    { prompt: 'The one-step simulation runs for 200 s. Calculate its endpoint and explain the sign.', answer: 'The ratio of the step duration to the characteristic decay time is (0.01 s⁻¹)(200 s) = 2, so the multiplier is 1 − 2 = −1. The simulated volume becomes −100 m³ because Euler holds the initial loss rate over the full interval. Exact decay stays positive.' },
     { prompt: 'If the endpoint must be within 1 m³, do 16 or 32 steps meet the tolerance?', answer: 'At 16 steps the endpoint error is about 1.727 m³. At 32 steps, $h=6.25$ s and $100(1-0.0625)^{32}\\approx12.679$ m³. The difference from 13.534 m³ is about 0.855 m³, so 32 steps meet the 1 m³ rule.' },
   ],
   knowledgeCheck: {

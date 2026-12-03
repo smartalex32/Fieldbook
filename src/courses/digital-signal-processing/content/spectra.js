@@ -7,7 +7,7 @@ export const dtft = {
   title: 'Frequency response from an impulse',
   summary: 'Use the discrete-time Fourier transform to predict how a filter changes tones.',
   outcome: 'Calculate a discrete-time frequency response and interpret magnitude and phase.',
-  minutes: 13,
+  minutes: 16,
   markdown: true,
   illustration: false,
   prerequisites: ['sampling-and-aliasing', 'impulse-response-and-convolution'],
@@ -15,28 +15,30 @@ export const dtft = {
   concepts: [
     {
       title: 'Each frequency describes a rotation',
-      text: m`Use $j$ for the square root of $-1$. The expression $e^{j\theta}=\cos\theta+j\sin\theta$ represents a unit-length point at angle $\theta$ in radians. Its magnitude is its distance from the origin and its phase is that angle. Multiplication by a complex number scales the magnitude and adds a phase angle.
-
-The **discrete-time Fourier transform (DTFT)** represents a discrete sequence using a continuous frequency coordinate:
+      text: m`Use $j$ for the imaginary unit, written $i$ in Applied Engineering Mathematics. The expression $e^{j\theta}=\cos\theta+j\sin\theta$ represents a unit-length point at angle $\theta$ in radians. Its magnitude is its distance from the origin and its phase is that angle. Multiplication by a complex number scales the magnitude and adds a phase angle. For example, at $\omega=\pi/2$, the time indices 0 and 1 receive weights 1 and $-j$. Samples $[2,1]$ contribute $2(1)+1(-j)=2-j$.`,
+    },
+    {
+      title: 'Sum the weighted samples',
+      text: m`The **discrete-time Fourier transform (DTFT)** represents a discrete sequence using a continuous frequency coordinate:
 
 $$
 X(e^{j\omega})=\sum_{n=-\infty}^{\infty}x[n]e^{-j\omega n}.
 $$
 
-Here $n$ counts samples, $\omega$ is in rad/sample and $X$ has the units of $x$. The sum converges for finite or absolutely summable sequences. It repeats every $2\pi$ rad/sample, and for real $x$ the negative and positive frequency values are conjugates. The continuous-time Fourier transform instead integrates over time and uses a physical frequency variable. Under uniform sampling, physical frequency maps to $\omega=2\pi f/f_s$, with both $f$ and $f_s$ in hertz.`,
+Here $n$ counts samples, $\omega$ is in rad/sample and $X$ has the units of $x$. The sum converges for finite or absolutely summable sequences. Adding $2\pi$ leaves every integer-index weight unchanged. This explains why adding one sample rate to a physical tone produces the same samples. For real $x$ the negative and positive frequency values are conjugates. The continuous-time Fourier transform instead integrates over time and uses a physical frequency variable. Under uniform sampling, physical frequency maps to $\omega=2\pi f/f_s$, with both $f$ and $f_s$ in hertz.`,
       derivation: m`Reconstruct an absolutely summable sequence by integrating $X(e^{j\omega})e^{j\omega n}$ over one complete period and dividing by $2\pi$. For any nonzero integer $d$, $e^{j\omega d}$ integrates to zero over that period. The term with index $n$ survives because its exponential is 1 throughout.`,
     },
     {
       title: 'Read the gain and phase at the input frequency',
       text: m`A linear time-invariant (LTI) system driven by a complex tone at $\omega$ returns that tone times $H(e^{j\omega})$, the DTFT of $h[n]$. This is its **frequency response**. For a real filter in steady state, a real cosine changes amplitude by the dimensionless gain $|H|$ (when input and output use the same units) and phase by $\arg H$ in radians. Phase is undefined at zero gain. In general, for absolutely summable signals and impulse responses, convolution in time gives multiplication in frequency, $Y=XH$.
 
-For the equal two-point average,
+Delaying a response by one sample multiplies its transform by $e^{-j\omega}$. The gain stays fixed and the phase shifts by $-\omega$ radians. For the equal two-point average, the taps at indices 0 and 1 contribute $1/2$ and $e^{-j\omega}/2$. Factor out $e^{-j\omega/2}$ and use the cosine sum:
 
 $$
 H(e^{j\omega})=\tfrac12(1+e^{-j\omega})=e^{-j\omega/2}\cos(\omega/2).
 $$
 
-The magnitude at zero frequency, called **DC**, is 1. At $\omega=\pi$ rad/sample the gain is zero. In the interval $-\pi<\omega<\pi$ the phase is $-\omega/2$, representing half a sample of delay for those frequencies.`,
+The magnitude at zero frequency, called **direct current (DC)**, is 1. At $\omega=\pi$ rad/sample the gain is zero. In the interval $-\pi<\omega<\pi$ the phase is $-\omega/2$, representing half a sample of delay for those frequencies.`,
       derivation: m`Substitute a unit-amplitude input $e^{j\omega n}$ into the convolution sum. The factor $e^{j\omega n}$ comes outside the sum and the remaining sum is $\sum_k h[k]e^{-j\omega k}$. This assumes a stable system and a tone present for all time, corresponding to the steady-state part of a started tone.`,
     },
   ],
@@ -75,6 +77,10 @@ $$
 The **region of convergence (ROC)** contains the $z$ values for which the sum converges absolutely. On the unit circle $z=e^{j\omega}$, the formula is the discrete-time Fourier transform (DTFT) whenever the ROC contains that circle. For a rational system response $H(z)$, its **poles** and **zeros** are the uncancelled denominator and numerator roots, respectively.
 
 Consider $h[n]=a^n$ for $n\ge0$ and zero earlier, with real $a\ne 0$. Its transform sums the geometric series in $az^{-1}$, giving $H(z)=1/(1-az^{-1})$ for $|z|>|a|$. Both $a$ and $h$ are dimensionless for a unit-preserving filter. The outer ROC includes the unit circle exactly when $|a|<1$.`,
+    },
+    {
+      title: 'Use powers to represent delay',
+      text: m`Shifting a sequence right by one sample moves every transform term from $z^{-n}$ to $z^{-(n+1)}$, which multiplies the transform by $z^{-1}$. From initial rest, a recursion $y[n]=x[n]+ay[n-1]$ gives $Y(z)=X(z)+az^{-1}Y(z)$, so $H(z)=Y(z)/X(z)=1/(1-az^{-1})$ where the transform relation is defined.`,
     },
     {
       title: 'Invert by checking which powers occur',

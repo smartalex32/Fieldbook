@@ -20,13 +20,16 @@ const preparation = {
   ],
   'modeling-simulation': [
     { label: 'Refresh first-order balance models', courseId: 'applied-engineering-mathematics', lessonId: 'first-order-balances' },
-    { label: 'Review confidence intervals before comparing replications', courseId: 'probability-statistics-data-analysis', lessonId: 'confidence-intervals' },
+    { label: 'Review sampling variability before comparing replications', courseId: 'probability-statistics-data-analysis', lessonId: 'sampling-distributions' },
   ],
   'probability-statistics-data-analysis': [
-    { label: 'Optional mathematics refresher for continuous distributions', courseId: 'applied-engineering-mathematics', lessonId: 'accumulation-and-balance' },
+    { label: 'Refresh exponentials and natural logarithms', courseId: 'applied-engineering-mathematics', lessonId: 'exponentials-and-logarithms' },
+  ],
+  'systems-engineering': [
+    { label: 'Optional application: evidence for a simulation model', courseId: 'modeling-simulation', lessonId: 'verification-and-validation' },
   ],
   radar: [
-    { label: 'Optional preparation for signal processing: sampling and aliasing', courseId: 'digital-signal-processing', lessonId: 'sampling-and-aliasing' },
+    { label: 'Explore sampling and aliasing in more depth', courseId: 'digital-signal-processing', lessonId: 'sampling-and-aliasing' },
   ],
 };
 

@@ -81,13 +81,13 @@ function Coverage() {
   const intervals = [[67, 231], [108, 282], [160, 319], [74, 224], [194, 324], [90, 262]];
   const target = 180;
   return <StaticFigure viewBox="0 0 360 180" title="Fixed mean, changing intervals"
-    caption="Each horizontal interval comes from a different sample. The vertical line is the same population mean throughout. Five intervals cross it and one misses. This small diagram illustrates coverage without estimating its long-run rate.">
+    caption="Each horizontal interval comes from a different sample. The vertical line is the same population mean throughout. Five intervals cross it. The dashed horizontal interval misses. This small diagram illustrates coverage without estimating its long-run rate.">
     <Label x={target} y={22}>Population mean</Label>
     <line x1={target} y1="32" x2={target} y2="166" stroke={muted} strokeDasharray="4 4" />
     {intervals.map(([left, right], index) => {
       const y = 47 + 22 * index;
       const stroke = left < target ? primary : warning;
-      return <g key={index} stroke={stroke} strokeWidth="2.5">
+      return <g key={index} stroke={stroke} strokeWidth="2.5" strokeDasharray={left < target ? undefined : "4 3"}>
         <path d={'M' + left + ' ' + (y - 5) + 'v10 M' + right + ' ' + (y - 5) + 'v10 M' + left + ' ' + y + 'H' + right} />
         <circle cx={(left + right) / 2} cy={y} r="4" fill={stroke} />
       </g>;

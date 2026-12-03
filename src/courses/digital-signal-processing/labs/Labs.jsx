@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Axes, Legend, Metrics, Slider, color } from '../../../components/lab/PlotKit.jsx';
-import { convolutionExample, cosine, decimationExample, realAlias, recursiveStep, sampleRate, vibrationCase, windowSpectrum } from './models.js';
+import { convolutionExample, cosine, decimationExample, realAlias, recursiveStep, sampleRate, windowSpectrum } from './models.js';
 
 function Curve({ points, x, y, tone, dashed = false }) {
   return <polyline
@@ -122,8 +122,6 @@ export function RecursiveStepLab() {
 export function DecimationLab() {
   const [passes, setPasses] = useState(0);
   const { wantedAmplitude, aliasAmplitude, aliasFrequency, delayMs } = decimationExample(passes);
-  const { minimumWantedGain, maximumAliasGain, unwantedAmplitude, maximumDelayMs } = vibrationCase;
-  const aliasLimit = maximumAliasGain * unwantedAmplitude;
 
   return <div className="extra-lab">
     <Slider name="Two-tap averaging passes" value={passes} min={0} max={6} format={value => value + ' passes'} onChange={setPasses} />
@@ -131,9 +129,6 @@ export function DecimationLab() {
       ['5 Hz retained amplitude', wantedAmplitude.toFixed(3) + ' m/s²'],
       ['15 Hz alias amplitude', aliasAmplitude.toFixed(3) + ' m/s²'],
       ['Filter group delay', delayMs.toFixed(1) + ' ms'],
-      ['Project limits met', [
-        wantedAmplitude >= minimumWantedGain, aliasAmplitude <= aliasLimit, delayMs <= maximumDelayMs,
-      ].filter(Boolean).length + ' of 3'],
     ] } />
     <Axes square label="Output amplitudes at the wanted five hertz tone and the fifteen hertz alias"
       xLabel="Output frequency (Hz)" yLabel="Peak acceleration (m/s²)" xTicks={[0, 5, 10, 15, 20]} yTicks={[0, 0.5, 1]}
@@ -144,6 +139,6 @@ export function DecimationLab() {
       </>}
     </Axes>
     <Legend items={ [['Wanted component', color.lime], ['Folded component', color.teal]] } />
-    <p className="lab-caption">The input uses a 1 m/s² tone at 5 Hz and a 0.6 m/s² tone at 25 Hz, sampled at 80 Hz. The model discards the first second, then measures a coherent second at 40 Hz. The project requires at least 0.900 m/s² wanted amplitude, at most 0.060 m/s² alias amplitude and at most 25 ms filter delay.</p>
+    <p className="lab-caption">The input uses a 1 m/s² tone at 5 Hz and a 0.6 m/s² tone at 25 Hz, sampled at 80 Hz. The model discards the first second, then measures a coherent second at 40 Hz.</p>
   </div>;
 }

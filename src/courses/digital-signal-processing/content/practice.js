@@ -7,7 +7,7 @@ export const fir = {
   title: 'Design a finite impulse response filter',
   summary: 'Construct a low-pass filter with a known delay and verify it against a frequency mask.',
   outcome: 'Choose finite filter coefficients and measure passband gain, stopband attenuation and delay.',
-  minutes: 13,
+  minutes: 16,
   markdown: true,
   prerequisites: ['impulse-response-and-convolution', 'discrete-time-fourier-transform', 'windows-and-spectral-measurement'],
   figureAfter: 'Symmetry makes the delay predictable',
@@ -15,7 +15,7 @@ export const fir = {
   concepts: [
     {
       title: 'Start with a frequency and latency specification',
-      text: m`A **finite impulse response (FIR)** filter has finitely many nonzero impulse response samples, called **taps**. Its output is convolution with those coefficients. A **low-pass filter** passes low frequencies and attenuates high frequencies. Specify the **passband** (frequencies to retain), **stopband** (frequencies to suppress), the intervening **transition band**, and acceptable gain in each. A gain of 0.1 represents $20\log_{10}(0.1)=-20\,\mathrm{dB}$, or 20 dB of attenuation, relative to unity amplitude gain.
+      text: m`A **finite impulse response (FIR)** filter has finitely many nonzero impulse response samples, called **taps**. Its output is convolution with those coefficients. A **low-pass filter** passes low frequencies and attenuates high frequencies. Specify the **passband** (frequencies to retain), **stopband** (frequencies to suppress), the intervening **transition band**, and acceptable gain in each. In decibels (dB), a gain of 0.1 represents $20\log_{10}(0.1)=-20\,\mathrm{dB}$, or 20 dB of attenuation, relative to unity amplitude gain.
 
 A moving average is easy to implement. Equal coefficients sum to 1, so it preserves constant inputs in steady state. Its gain can rise again after a zero, so test the required stopband across frequency.`,
     },
@@ -27,7 +27,7 @@ $$
 g[n]=w[n]\,(2f_c/f_s)\operatorname{sinc}((2f_c/f_s)(n-D)),\qquad 0\le n<P.
 $$
 
-The cutoff $f_c$ and sample rate $f_s$ are in hertz, $D$ is the integer centre in samples and $w[n]$ is a symmetric taper. For example, use the symmetric Hann $w[n]=0.5-0.5\cos(2\pi n/(P-1))$ for odd $P\ge3$. This taper is symmetric about $D$. Compute the dimensionless taps $h[n]=g[n]/\sum_k g[k]$ for unity gain at zero frequency, provided the sum is nonzero. Here $f_c$ is the ideal step location. The realised response transitions across a band around it.
+The cutoff $f_c$ and sample rate $f_s$ are in hertz, $D$ is the integer centre in samples and $w[n]$ is a symmetric taper. For example, use the symmetric Hann $w[n]=0.5-0.5\cos(2\pi n/(P-1))$ for odd $P\ge3$. Unlike the periodic Hann used to analyse a record, this form gives equal mirrored tap weights and zero at both ends. Compute the dimensionless taps $h[n]=g[n]/\sum_k g[k]$ for unity gain at zero frequency, provided the sum is nonzero. Here $f_c$ is the ideal step location. The realised response transitions across a band around it.
 
 Evaluate the actual $|H(e^{j\omega})|$ over pass and stop frequencies. A longer filter can narrow the transition for the same window family, at the cost of more memory, work and delay. Change the window to change the trade-off between sidelobes and transition width.`,
     },
@@ -40,11 +40,12 @@ Verify the starting state and the tail separately. An impulse exposes all taps a
   ],
   examples: [{ title: 'Cascade two short averages', text: m`Applying the two-tap average $[1,1]/2$ twice gives $[1,2,1]/4$. Its gain at angle $\omega$ is $\cos^2(\omega/2)$ and its delay is one sample. At 20 Hz with an 80 Hz clock, the gain is $\cos^2(\pi/4)=0.5$ (about −6.0 dB), and the delay is $1/(80\,\mathrm{Hz})=12.5\,\mathrm{ms}$.` }],
   questions: [
-    { prompt: 'How much group delay does a symmetric 41-tap filter add at 1 kHz?', answer: m`The centre is $(41-1)/2=20$ samples, so delay is $20/(1000\,\mathrm{Hz})=20\,\mathrm{ms}$ in the passband. Buffering adds separate latency.` },
+    { prompt: 'How much group delay does a symmetric 41-tap filter add at a 1 kHz sample rate?', answer: m`The centre is $(41-1)/2=20$ samples, so delay is $20/(1000\,\mathrm{Hz})=20\,\mathrm{ms}$ in the passband. Buffering adds separate latency.` },
+    { prompt: 'At an 80 Hz sample rate, use two successive two-tap averages. Find the gain at 10 Hz and attenuation at 30 Hz.', answer: m`The cascade gain is $\cos^2(\pi f/f_s)$. It is about 0.854 at 10 Hz and 0.146 at 30 Hz. The latter corresponds to about 16.7 dB of attenuation using $-20\log_{10}(0.146)$.` },
     { prompt: 'A response has gain 1 at zero and a deep null at 120 Hz. Is that enough evidence for a stopband of 100–200 Hz?', answer: 'Check the largest gain across 100–200 Hz. A single null can occur between sidelobes with appreciable gain elsewhere in the interval.' },
   ],
   knowledgeCheck: check('fir-filter-design', 'Budget FIR delay', {
-    prompt: 'Which symmetric FIR has 25 ms of group delay at 80 Hz?',
+    prompt: 'Which symmetric FIR has 25 ms of group delay at an 80 Hz sample rate?',
     choices: ['3 taps', '5 taps', '7 taps'], correct: 1,
     explanation: '25 ms at 80 Hz is two samples. A symmetric five-tap FIR has its centre at index 2.',
   }),
@@ -74,7 +75,7 @@ Here $a$ is a dimensionless pole coefficient. For $0<a<1$, the causal impulse re
     },
     {
       title: 'Design for a time constant or verify a frequency mask',
-      text: m`Set $a=e^{-T_s/\tau}$ so the step error falls to $e^{-1}$ of its initial value after an elapsed time constant $\tau$ seconds measured in update intervals. This matches the decay of a first-order continuous time response on the update grid. It does not specify an exact digital half-power frequency. For a passband or stopband requirement, evaluate $H$ at $z=e^{j2\pi f/f_s}$ and test gain and phase directly.
+      text: m`Set $a=e^{-T_s/\tau}$ so the step error falls to $e^{-1}$ of its initial value after $\tau$ seconds, when that time falls on the update grid. This matches the decay of a first-order continuous time response on the update grid. It does not specify an exact digital half-power frequency. For a passband or stopband requirement, evaluate $H$ at $z=e^{j2\pi f/f_s}$ and test gain and phase directly. For $a=0.5$ at half the sample rate, $z=-1$ gives $H=0.5/(1+0.5)=1/3$, or about 9.54 dB of attenuation.
 
 Compared with a symmetric finite impulse response (FIR) filter, this smoother uses less state for a long tail. Its phase is generally nonlinear, so different frequencies can experience different group delays. Use the phase check when timing or shape fidelity matters.`,
     },

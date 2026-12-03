@@ -63,4 +63,4 @@ All five authorized courses are registered on `fieldbook/course-standard`. Toget
 
 The production build and 85 Node tests passed. The 53-test Chromium suite and 21 focused WebKit checks passed, covering every lesson, figure placement, lab, overview, reference and capstone in the five new courses at 320 and 1280 px in both themes. The integration checks also cover all five catalog entries and navigation through a nonblocking prerequisite link.
 
-Independent technical review is documented in each course plan. Systems Engineering has also cleared its independent instructional review. Further instructional reviews and all human subject-matter expert approvals are tracked in the [roadmap](course-roadmap.md). The Vite entry bundle is about 615 kB compressed and still triggers the existing size warning.
+All five courses cleared independent technical and instructional AI review. Each course plan records findings and corrections. Human subject-matter expert approval is pending in the [roadmap](course-roadmap.md). The Vite entry bundle is about 615 kB compressed and still triggers the existing size warning.

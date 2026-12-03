@@ -73,6 +73,7 @@ Here $z^*$ is the standard normal critical value, about 1.960 for 95%. Everythin
     outcome: 'Specify a test direction, calculate a tail probability and explain what the result supports.',
     minutes: 14,
     prerequisites: ['confidence-intervals'],
+    intuition: 'A trial suggests a change is real, but the improvement could still be too small to justify replacing the current process.',
     concepts: [
       {
         title: 'Specify the reference before looking',

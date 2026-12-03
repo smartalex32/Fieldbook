@@ -17,7 +17,7 @@ export default {
   overview: {
     discipline: 'sensors',
     difficulty: 'Applied',
-    minutes: 210,
+    minutes: 226,
     audience: 'STEM professionals and software engineers analysing and processing sampled measurements.',
     prerequisites: [
       { label: 'Secondary-school algebra, sine and cosine, and basic programming with arrays.' },

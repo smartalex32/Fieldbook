@@ -121,7 +121,8 @@ export const probability = [
     prerequisites: ['events-and-counting'],
     lab: 'alert-rates',
     labPrompt: 'Raise Fault prevalence from 2% to 20%. Compare the expected true and false alerts and explain why the share of alerts with a fault changes.',
-    labModelNote: 'The lab uses a two-state model with fixed alert rates. The counts are expected counts per 10,000 checks, and a fault can change the chance of an alert.',
+    labModelNote: 'The lab uses a two-state model with fixed alert rates. The counts are expected counts per 10,000 checks, and the model assigns different alert rates to faulty and healthy equipment.',
+    intuition: 'A rare equipment fault can trigger an alert, but healthy equipment can also alert. An alert is evidence you need to interpret, not a diagnosis.',
     concepts: [
       {
         title: 'Conditioning changes the denominator',
@@ -144,6 +145,7 @@ export const probability = [
     outcome: 'Choose a discrete distribution from the way observations are generated.',
     minutes: 15,
     prerequisites: ['conditional-probability'],
+    intuition: 'Compare counting faults among ten units with counting how many units you check before the first fault. The stopping rule changes the distribution.',
     concepts: [
       {
         title: 'A random variable gives each outcome a number',
@@ -207,7 +209,7 @@ export const models = [
     concepts: [
       {
         title: 'Separate the rate from the window',
-        text: String.raw`In a **homogeneous Poisson process**, separate time windows have independent counts, and the rate $\lambda$ is constant. Events occur singly, with probability approximately $\lambda\,dt$ over a very short time $dt$ and negligible chance of multiple arrivals to first order. Over an interval of duration $t$, the expected count is $m=\lambda t$. Then the **Poisson distribution** gives $P(X=k)=e^{-m}m^k/k!$, with random count $X$ and realised count $k\ge0$. The number $e$ is the base of the natural exponential. The mean and the variance of the count both have numerical value $m$. Use matching time units, for example events per hour and duration in hours.`,
+        text: String.raw`In a **homogeneous Poisson process**, separate time windows have independent counts, and the rate $\lambda$ is constant. Events occur singly, with probability approximately $\lambda\,\Delta t$ over a very short interval $\Delta t$ and negligible chance of multiple arrivals to first order. Over an interval of duration $t$, the expected count is $m=\lambda t$. Then the **Poisson distribution** gives $P(X=k)=e^{-m}m^k/k!$, with random count $X$ and realised count $k\ge0$. The number $e$ is approximately 2.718. Enter $e^{-m}$ with the exp function on a calculator. The mean and the variance of the count both have numerical value $m$. Use matching time units, for example events per hour and duration in hours.`,
       },
       {
         title: 'A long wait means an empty window',
@@ -240,7 +242,7 @@ export const models = [
       },
       {
         title: 'Separate concentration from shape',
-        text: 'With independent, identically distributed observations and finite variance, the **law of large numbers** says that the average concentrates near the population mean as sample size grows. The **central limit theorem** says that the sampling distribution of the mean, centred and scaled by its standard error, approaches a standard normal distribution when the variance is positive and finite. There is no universal sufficient sample size. Strong skew and rare events can require many observations. For a proportion, inspect expected successes and failures before using a normal approximation. Shared stations, batches or time trends require an analysis that accounts for dependence.',
+        text: 'With independent, identically distributed observations and finite variance, the **law of large numbers** says that the average concentrates near the population mean as sample size grows. The **central limit theorem** says that the sampling distribution of the mean, centred and scaled by its standard error, approaches a standard normal distribution when the variance is positive and finite. There is no universal sufficient sample size. Strong skew and rare events can require many observations. For a proportion, use at least 10 expected successes and 10 expected failures as a screening heuristic for a normal approximation. Check the exact binomial model for rare events or decision-critical tails. Shared stations, batches or time trends require an analysis that accounts for dependence.',
       },
     ],
     examples: [{ title: 'Plan a precision improvement', text: String.raw`If individual readings have $\sigma=12$ s, then independent samples of 9 have $SE=12/3=4$ s. Independent samples of 36 have $SE=12/6=2$ s. Individual readings still have a standard deviation of 12 s.` }],

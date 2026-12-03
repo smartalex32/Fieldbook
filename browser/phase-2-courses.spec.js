@@ -19,8 +19,8 @@ test('the five courses are reachable through the catalog and prerequisite links'
   }
   await main.getByText('Engineering model developer', { exact: true }).press('Enter');
   await main.locator('.course-paths').getByRole('link', { name: 'Modeling & Simulation', exact: true }).click();
-  await main.getByRole('link', { name: 'Review confidence intervals before comparing replications' }).click();
-  await expect(page).toHaveURL('/#course/probability-statistics-data-analysis/confidence-intervals');
+  await main.getByRole('link', { name: 'Review sampling variability before comparing replications' }).click();
+  await expect(page).toHaveURL('/#course/probability-statistics-data-analysis/sampling-distributions');
   await expect(main.getByRole('button', { name: 'Mark complete' })).toBeVisible();
 });
 

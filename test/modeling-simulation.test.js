@@ -99,19 +99,19 @@ test('the teaching generator reproduces the published Park–Miller checkpoint',
 });
 
 test('the seeded paired experiment reproduces the capstone counts, prefixes and sampling error', () => {
-  const baseline = { ...intakeExperiment, replications: 256 };
+  const baseline = { ...intakeExperiment, seed: 2031, replications: 128 };
   const scenarios = [
-    [60, 0.25, 84, 0.029403146715355242],
-    [45, 0.25, 144, 0.031065632609231775],
-    [60, 0.50, 201, 0.0257199025008015],
-    [45, 0.50, 243, 0.013748798827881614],
+    [60, 0.25, 47, 0, 0.042773974706069945],
+    [35, 0.25, 107, 3, 0.03463462265730888],
+    [60, 0.75, 124, 0, 0.015439349844538378],
+    [35, 0.75, 128, 70, 0.04417241936858356],
   ];
-  for (const [arrivalSpacing, longProbability, oneCount, expectedError] of scenarios) {
+  for (const [arrivalSpacing, longProbability, oneCount, twoCount, expectedError] of scenarios) {
     const settings = { ...baseline, arrivalSpacing, longProbability };
     const result = compareIntake(settings);
     assert.equal(result.oneCount, oneCount);
-    assert.equal(result.twoCount, 0);
-    assert.equal(result.reduction, oneCount / settings.replications);
+    assert.equal(result.twoCount, twoCount);
+    assert.equal(result.reduction, (oneCount - twoCount) / settings.replications);
     assert.ok(Math.abs(result.standardError - expectedError) < 1e-12);
     assert.deepEqual(compareIntake(settings), result);
     const shortRun = compareIntake({ ...settings, replications: 16 });
