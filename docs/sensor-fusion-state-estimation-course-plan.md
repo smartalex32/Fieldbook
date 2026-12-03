@@ -1,0 +1,137 @@
+# Sensor Fusion & State Estimation course plan
+
+## Audience and scope
+
+Defaults applied. The audience is STEM professionals, including software engineers entering estimation. Scope starts with the core shared by the reference curricula, then applies it to civilian positioning and monitoring. The brief requested no supplied sources and no design checkpoint. The course ID and topic list were supplied. Examples use SI units and international English.
+
+Foundations assume algebra, vectors, matrix multiplication and introductory probability. Applied work uses these skills to build a state estimator and run it on timestamped measurements. Advanced work uses first derivatives, Gaussian moments and basic programming to compare nonlinear methods and diagnose consistency. Math owns matrix algebra and least-squares computation, Probability owns conditioning and inference, and Digital Signal Processing owns correlation and lag. This course owns frame and epoch conventions, estimation covariance and timed updates. Verification, Validation & Accreditation (VV&A) owns evidentiary uncertainty and formal acceptance decisions. The capstone produces an estimator evidence record for a specified synthetic case.
+
+Registry preparation links can point to Applied Engineering Mathematics’ `least-squares-fit`, Probability, Statistics & Data Analysis’s `conditional-probability`, and Digital Signal Processing’s `correlation-and-lag`.
+
+Planning time is 192 minutes for 14 lessons with practice, 30 minutes for six unit checks, and 60 minutes for the capstone, for 282 minutes total.
+
+### Radar calibration
+
+| Lesson | Concepts / worked questions | First-use vocabulary | Interaction |
+| --- | --- | --- | --- |
+| What is radar? | 3 / 2 | Detection, range, radio wave, echo, scatter, transmitter, antenna and receiver | Step through antenna, cloud, return and display |
+| How an echo measures distance | 3 / 2 | Pulse, echo delay and microsecond | Compare echo onset at 30 and 80 km |
+| Pulse radar & ranging | 4 / 3 | Monostatic pulse geometry, slant range, range cell, bin spacing, accuracy, pulse repetition frequency and interval | Pulse lab without a bespoke prompt |
+| Complex I/Q signals, phase & spectra | 3 / 3 | Complex baseband, in-phase and quadrature, modulus, phase, signed Doppler, Nyquist and zero-padding | I/Q lab without a bespoke prompt |
+
+## Sources
+
+Accessed 3 December 2026. Page ranges refer to the published edition. Numerical examples and simulation parameters are original synthetic cases, with formulas checked against the cited sections and lab limits checked in Node.
+
+- **SS.** Simo Särkkä and Lennart Svensson, *Bayesian Filtering and Smoothing*, 2nd ed., Cambridge University Press, 2023. [Publisher contents](https://assets.cambridge.org/97811089/26645/frontmatter/9781108926645_frontmatter.pdf) and [author-hosted text](https://users.aalto.fi/~ssarkka/pub/bfs_book_2023_online.pdf). State models, batch and recursive estimation, covariance propagation, Gaussian and particle filters, and method selection.
+- **UU.** Uppsala University, *Syllabus for Sensor Fusion*, 1EL891, Content and Learning outcomes. [Syllabus](https://www.uu.se/en/study/syllabus?query=8e4f7930-164a-11f1-9ed1-51bcbc0e4a82). Independent breadth check covering physical and virtual sensors, state-space models, discretisation and filtering.
+- **NTNU.** Norwegian University of Science and Technology, *Sensor Fusion*, TTK4250, Autumn 2026, Course content and Learning outcome. [Curriculum](https://www.ntnu.edu/studies/courses/TTK4250). Independent breadth check for Gaussian estimation, association and specialist navigation topics.
+- **ROS.** Tully Foote and Mike Purvis, *Standard Units of Measure and Coordinate Conventions*, ROS Enhancement Proposal 103, Coordinate Frame Conventions and Covariance Representation. [REP 103](https://github.com/ros-infrastructure/rep/blob/master/rep-0103.rst). Wim Meeussen, *Coordinate Frames for Mobile Platforms*, ROS Enhancement Proposal 105, Coordinate Frames. [REP 105](https://github.com/ros-infrastructure/rep/blob/master/rep-0105.rst).
+- **MF.** ROS 2 maintainers, *message_filters*, documentation, §§2, 5–6. [Timestamp ordering and synchronisation policies](https://github.com/ros2/message_filters/blob/rolling/doc/index.rst). Supports timestamp ordering, buffering and matching.
+- **ST.** Stone Soup contributors, *Data association – multi-target tracking*, tutorial 6, Background, v1.9.1. [Tutorial](https://stonesoup.readthedocs.io/en/v1.9.1/auto_tutorials/06_DataAssociation-MultiTargetTutorial.html). Supports one-to-one assignment, candidate hypotheses and global cost.
+- **CI.** Jeffrey K. Uhlmann, “Covariance consistency methods for fault-tolerant distributed data fusion”, *Information Fusion* 4(3), 2003, pp. 201–215, §5. [Article](https://www.sciencedirect.com/science/article/pii/S1566253503000368). Supports covariance intersection and the unknown-correlation problem.
+- **CK.** Mark Psiaki (lecturer) and Kevin Kircher (scribe), *Model-Based Estimation Notes*, Cornell MAE 6780, Spring 2014, §5.7. [Notes](https://kircher.mae.cornell.edu/mbe.pdf#page=29). Supports normalised innovation and estimation error diagnostics, innovation whiteness and consistency assumptions.
+
+## Coverage map
+
+Maps every numbered chapter and the technical appendix of SS, and the published content lines of UU and NTNU. Supplementary sources map engineering topics beyond the filtering text.
+
+| Topic | Reference | Destination |
+| --- | --- | --- |
+| Purpose, prediction, filtering, smoothing | SS 1 | `state-and-measurements`, `recursive-estimation` |
+| Bayes, likelihood, maximum likelihood, posterior mode and mean | SS 2 | `bayesian-estimation` |
+| Batch and recursive regression, drift | SS 3 | `weighted-least-squares`, `recursive-estimation` |
+| Sampled motion and discretised process noise | SS 4.1–4.2 | `recursive-estimation` |
+| Stochastic discretisation and integration methods | SS 4.3–4.6 | Deferred to continuous-time modelling study |
+| State-space models, noisy/nonlinear observations, measurement inputs, static parameter models | SS 5.1–5.4 | `state-and-measurements`, `weighted-least-squares`, `extended-kalman-filter` |
+| Autoregressive and hidden Markov models | SS 5.5–5.6 | Deferred to time-series and discrete-state estimation |
+| Bayesian recursion, Gaussian and affine solutions | SS 6.1–6.4 | `recursive-estimation`, `kalman-filter` |
+| Discrete-state recursion | SS 6.5 | `recursive-estimation` teaches the finite-state case |
+| Local linearisation and EKF | SS 7.1–7.2, 7.6 | `extended-kalman-filter` includes Jacobian checks |
+| Higher-order and iterative EKFs | SS 7.3–7.5 | Deferred to nonlinear optimisation |
+| Gaussian moments, unscented transform and UKF | SS 8.1–8.2, 8.7–8.8 | `unscented-kalman-filter` |
+| Quadrature, cubature and higher-order Gaussian integration | SS 8.3–8.6, 8.9 | Deferred to numerical integration |
+| Statistical linearisation and regression filters | SS 9 | Deferred to specialist Gaussian approximations |
+| Posterior linearisation filters | SS 10 | Deferred to iterative estimation |
+| Importance sampling, recursive weights and resampling | SS 11.1–11.5 | `particle-filter` |
+| Auxiliary and Rao–Blackwellised filters | SS 11.6–11.7 | Deferred to sequential Monte Carlo extensions |
+| Linear, affine and discrete-state smoothers | SS 12 | `recursive-estimation` introduces smoothing; algorithms deferred to offline trajectory estimation |
+| Extended smoothing | SS 13 | Deferred to offline trajectory estimation |
+| General Gaussian smoothing | SS 14 | Deferred to offline trajectory estimation |
+| Particle smoothing | SS 15 | Deferred to offline trajectory estimation |
+| Learning state-space parameters | SS 16 | Deferred to system identification |
+| Method selection and further topics | SS 17 | `estimator-consistency`; specialist directions deferred |
+| Gaussian identities, matrix decompositions and advanced derivations | SS Appendix | `covariance-and-ellipses`, `bayesian-estimation`, `unscented-kalman-filter`; general matrix methods belong to Math, specialist derivations deferred |
+| Physical and virtual sensor models | UU | `state-and-measurements` |
+| Static parameter estimation and optimisation | UU | `weighted-least-squares`; general optimisation deferred |
+| Deterministic/stochastic dynamics and discretisation | UU | `recursive-estimation` |
+| Linear/nonlinear Kalman filtering | UU | `kalman-filter`, `extended-kalman-filter`, `unscented-kalman-filter` |
+| Particle filtering | UU | `particle-filter` |
+| Fusion examples, random variables, total probability, Gaussian product and estimators | NTNU | `state-and-measurements`, `bayesian-estimation`, `recursive-estimation`; orthogonality derivation deferred to estimation theory |
+| Kalman, white-noise-driven processes and EKF | NTNU | `recursive-estimation`, `kalman-filter`, `extended-kalman-filter` |
+| Gaussian mixtures, hybrid systems and interacting multiple models | NTNU | `particle-filter` introduces multimodality; mixture and switching algorithms deferred |
+| Single/multiple-object association, PDAF and JPDA, detection and initiation | NTNU, ST | `measurement-association` covers gating, global assignment and probabilistic alternatives; detector design and track lifecycle algorithms deferred |
+| Smoothing, graphical models and information filtering | NTNU | `recursive-estimation`, `fusion-architectures`; smoothers and graph algorithms deferred |
+| Loosely coupled inertial navigation, inertial error and attitude models | NTNU | `fusion-architectures` introduces coupling and shared-error provenance; inertial mechanisation and attitude filtering deferred |
+| Feature-based simultaneous localisation and mapping, data association and graphical methods | NTNU | Deferred to a mapping-focused course |
+| Units, local and sensor frames, covariance rotation | ROS | `frames-and-transforms`, `covariance-and-ellipses` |
+| Timestamp order, matching and buffering | MF | `measurement-timing` |
+| Distributed fusion and unknown cross-correlation | CI | `fusion-architectures` |
+| NIS, NEES and innovation whiteness | CK | `estimator-consistency` |
+
+## Outline
+
+- **Foundations** develops observation contracts and combines same-epoch evidence.
+- **Applied** updates a moving estimate, then handles real measurement streams and ambiguous identity.
+- **Advanced** compares nonlinear approximations and checks what estimator uncertainty describes.
+
+| Unit | Lesson ID | Outcome and prerequisites | Media |
+| --- | --- | --- | --- |
+| States, frames and uncertainty | `state-and-measurements` | Specify an observable measurement of a hidden state; entry contract | Figure |
+| States, frames and uncertainty | `frames-and-transforms` | Transform a point at a named epoch; `state-and-measurements` | Figure |
+| States, frames and uncertainty | `covariance-and-ellipses` | Transform and read position covariance; `frames-and-transforms` | Lab |
+| Same-epoch estimation | `bayesian-estimation` | Update a prior and choose a point estimate; `covariance-and-ellipses` | — |
+| Same-epoch estimation | `weighted-least-squares` | Fit a state from independent or correlated measurements; `bayesian-estimation` | — |
+| Filtering a moving state | `recursive-estimation` | Predict a state and its covariance to the next epoch; `weighted-least-squares` | Figure |
+| Filtering a moving state | `kalman-filter` | Compute a linear Gaussian measurement update; `recursive-estimation` | Lab |
+| Filtering a moving state | `measurement-timing` | Order observations and handle missing and late records; `kalman-filter` | Figure and lab |
+| Combining measurement streams | `fusion-architectures` | Choose a fusion boundary and account for shared evidence; `measurement-timing` | Figure |
+| Combining measurement streams | `measurement-association` | Gate and assign candidate measurements at a common epoch; `fusion-architectures` | — |
+| Nonlinear filters | `extended-kalman-filter` | Linearise a nonlinear measurement locally; `kalman-filter` | Lab |
+| Nonlinear filters | `unscented-kalman-filter` | Predict nonlinear measurement moments with sigma points; `extended-kalman-filter` | Lab |
+| Nonlinear filters | `particle-filter` | Update and interpret a weighted position distribution; `unscented-kalman-filter` | Lab |
+| Estimator evidence | `estimator-consistency` | Diagnose consistency with residual and reference evidence; `measurement-association`, `particle-filter` | Lab |
+
+## Labs
+
+- **Rotate a covariance ellipse.** Controls change map orientation and sensor-axis standard deviations. Overlay the correctly rotated covariance and a diagonal-only approximation at one static epoch. The sensor axes are independent and pose is exact. The plot uses Gaussian 95% contours.
+- **Follow a survey cart.** Scrub through a planar local-map trajectory, change stated sensor noise and process acceleration spread, and enable a scheduled position-sensor outage. Compare a position-only filter and one with independent wheel velocity observations. The reproducible seed, known timestamps and identities, independent errors, and a deterministic turn let learners isolate settings. The manoeuvre deliberately differs from the motion model. A one-run error or coverage fraction is descriptive.
+- **Compare nonlinear updates.** Compare an extended Kalman filter, an unscented Kalman filter and the weighted measurement step of a bootstrap particle filter. Change prior centre/spread, reading, sensor spread and particle count. All methods use the same single-epoch scalar squared-offset model with additive Gaussian noise. The particle display precedes resampling; the exercise isolates observation ambiguity and does not benchmark complete trackers.
+
+## Symbols and units
+
+| Symbol | Meaning and unit |
+| --- | --- |
+| x, x̂, e | True state, estimated state and state error; per component, e.g. m or m/s |
+| p, v | Position (m), velocity (m/s) |
+| z, h, H, n | Observation, predicted observation function, its linear map/Jacobian (observation units divided by state units), and observation error (observation units) |
+| f, F, w | State transition, its matrix/Jacobian (destination/source component units), process disturbance (state units) |
+| P, Q, R | State-error, process and observation covariance; entries are products of corresponding component units |
+| C, b | Frame rotation (dimensionless) and destination-frame translation (m); C with an xz subscript denotes state–observation cross-covariance |
+| ν, S, K | Innovation (observation units), its covariance (products of observation units), and gain (state units divided by observation units) |
+| k, t, Δt | Dimensionless step index, epoch and elapsed time (s); − and + denote pre- and post-observation estimates |
+| a, G, σₐ | Acceleration (m/s²), step map from acceleration to state increments, and acceleration standard deviation (m/s²) |
+| χ, ω | Sigma points (state units) and dimensionless weights |
+| d², ε | Squared normalised errors (dimensionless) |
+
+## Future candidates
+
+Offline smoothing and graph optimisation, continuous-time stochastic discretisation, finite-state and hybrid models, advanced Gaussian and particle methods, system identification, attitude and inertial mechanisation, simultaneous localisation and mapping, and full multi-object track management. These directions require additional modelling and algorithm work beyond the course's planar civil case studies.
+
+## Excluded topics
+
+- Military targeting and weapon guidance. Outside the course's civilian scope.
+
+## Review record
+
+Author verification by Codex, 3 December 2026. Checked source coverage and formulas, reconstructed worked examples, and exercised the standalone catalog and pure lab models. The focused course tests and the full Node suite passed. The standard Vite build passed, and a separate Vite build of the course entry compiled the five lazy media modules before registration. Author-independent technical and instructional review, integrated browser verification, and human subject-matter approval are pending.
