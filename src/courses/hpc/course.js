@@ -1,0 +1,70 @@
+import { lazy } from 'react';
+import { workflows, floatingPoint, dense, sparse } from './content/foundations.js';
+import { locality, libraries, architecture } from './content/kernels.js';
+import { threads, ranks, decomposition, gpu } from './content/parallel.js';
+import { scaling, roofline, io, clusters, verification } from './content/evidence.js';
+import { modelReview, storageReview, kernelReview, parallelReview, decompositionReview,
+  measurementReview, campaignReview, capstone } from './content/assessments.js';
+import { glossary, reference } from './content/reference.js';
+
+export default {
+  id: 'hpc',
+  title: 'Scientific & High-Performance Computing',
+  summary: 'Implement scientific kernels on CPUs and accelerators, then verify their numerical results, scaling and data products.',
+  overview: {
+    discipline: 'mathematics',
+    difficulty: 'Applied',
+    minutes: 1220,
+    audience: 'STEM practitioners who know basic numerical methods and programming and want to implement, measure and verify scientific workloads.',
+    objectives: [
+      'Choose precision, layouts and numerical library routines using error and traffic budgets.',
+      'Implement race-free OpenMP loops, MPI halo exchange and a resident accelerator pipeline.',
+      'Interpret scaling, Roofline, allocation and I/O evidence at matched scopes.',
+      'Verify a parallel solver against an exact field and deliver a reproducible performance and output record.',
+    ],
+    prerequisites: [
+      { label: 'Read array-oriented Python and basic C++ loops and compile command-line programmes.' },
+    ],
+  },
+  curriculum: [
+    {
+      id: 'foundations',
+      title: 'Foundations',
+      description: 'Set the discrete and numerical contract, then count storage and work.',
+      units: [
+        { id: 'model-and-precision', title: 'Scientific workflow and precision', lessons: [workflows, floatingPoint], assessment: modelReview },
+        { id: 'data-representation', title: 'Dense and sparse data', lessons: [dense, sparse], assessment: storageReview },
+      ],
+    },
+    {
+      id: 'applied',
+      title: 'Applied execution',
+      description: 'Map kernels to memory, hardware lanes, threads and ranks.',
+      units: [
+        { id: 'numerical-kernels', title: 'Locality, libraries and architecture', lessons: [locality, libraries, architecture], assessment: kernelReview },
+        { id: 'parallel-kernels', title: 'Shared and distributed execution', lessons: [threads, ranks], assessment: parallelReview },
+      ],
+    },
+    {
+      id: 'advanced',
+      title: 'Advanced performance and practice',
+      description: 'Choose decompositions and hardware from measured numerical evidence.',
+      units: [
+        { id: 'decomposition-and-offload', title: 'Decomposition and offload', lessons: [decomposition, gpu], assessment: decompositionReview },
+        { id: 'performance-evidence', title: 'Scaling and bottleneck evidence', lessons: [scaling, roofline], assessment: measurementReview },
+        { id: 'scientific-production', title: 'Archives, clusters and verification', lessons: [io, clusters, verification], assessment: campaignReview },
+      ],
+    },
+  ],
+  labs: {
+    'sparse-formats': { title: 'Sparse matrix and SpMV format explorer', Component: lazy(() => import('./labs/SparseLab.jsx')) },
+    'cache-stride': { title: 'Cache blocking and stride trace', Component: lazy(() => import('./labs/CacheLab.jsx')) },
+    'domain-halos': { title: 'Domain decomposition and halo budget', Component: lazy(() => import('./labs/HaloLab.jsx')) },
+    roofline: { title: 'Roofline model explorer', Component: lazy(() => import('./labs/RooflineLab.jsx')) },
+  },
+  Illustration: lazy(() => import('./Illustration.jsx')),
+  Sources: lazy(() => import('./Sources.jsx')),
+  glossary,
+  reference,
+  capstone,
+};
