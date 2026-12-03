@@ -44,3 +44,6 @@
     transition: none;
   }
 }
+.simulation-timeline-key {
+  padding: 0 0.75rem 0.75rem;
+}

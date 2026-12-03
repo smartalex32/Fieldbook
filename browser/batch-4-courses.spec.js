@@ -26,6 +26,7 @@ test('simulation lab changes the strict safe bound and exposes local rollback wo
   await page.goto('/#course/distributed-simulation/conservative-synchronization');
   const lab = page.getByRole('region', { name: 'Compare safe advance and rollback' });
   const metric = name => lab.locator('dl > div').filter({ hasText: name }).locator('dd');
+  await expect(lab.getByRole('img', { name: 'Local events and the incoming time on one simulation timeline' })).toBeVisible();
   await expect(metric('Safe to process')).toHaveText('None');
   await lab.getByRole('checkbox', { name: 'Process optimistically' }).check();
   await expect(metric('Local events to replay')).toHaveText('12 s, 13 s');
@@ -49,6 +50,26 @@ test('distributed systems lab distinguishes a lost request from a lost reply aft
   for (let index = 0; index < 3; index++) await next.press('Enter');
   await expect(metric('Caller result')).toHaveText('Unknown');
   await expect(metric('Durable holds')).toHaveText('1');
+});
+
+test('distributed systems lab tracks the old Raft entry and the new commit separately', async ({ page }) => {
+  await page.goto('/#course/distributed-systems/raft-and-paxos');
+  const lab = page.getByRole('region', { name: 'Elect a leader and commit a log entry' });
+  const choice = lab.getByRole('combobox', { name: 'Voter reachability' });
+  const next = lab.getByRole('button', { name: 'Next step' });
+  const metric = name => lab.locator('dl > div').filter({ hasText: name }).locator('dd');
+  await choice.selectOption('partition');
+  await next.press('Enter');
+  await expect(metric('Copies of term 1, index 1')).toHaveText('1');
+  await next.press('Enter');
+  await expect(lab.getByText('A still holds its uncommitted term 1 entry', { exact: false })).toBeVisible();
+  await expect(metric('Copies of term 2, index 1')).toHaveText('0');
+  await next.press('Enter');
+  await next.press('Enter');
+  await expect(metric('Committed')).toHaveText('No');
+  await next.press('Enter');
+  await expect(metric('Copies of term 2, index 1')).toHaveText('2');
+  await expect(metric('Committed')).toHaveText('Yes');
 });
 
 test('testing distinguishes branch coverage, exact expectations and boundary detection', async ({ page }) => {

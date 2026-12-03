@@ -109,7 +109,12 @@ function ElectionView({ frame, step }) {
   return <>
     <Topology labels={['Voter A', 'Voter B', 'Voter C']} states={frame.roles} transfer={frame.transfer}
       cutAfter={frame.isolated ? 0 : undefined} active={frame.isolated && frame.term > 1 ? 1 : 0} step={step} />
-    <Metrics items={[['Term in focus', frame.term], ['Votes', frame.votes], ['Copies of term ' + frame.term + ', index 1', frame.copies], ['Committed', frame.committed ? 'Yes' : 'No']]} />
+    <Metrics items={[
+      ['Term in focus', frame.term],
+      ['Votes', frame.votes],
+      [frame.term ? 'Copies of term ' + frame.term + ', index 1' : 'Entry copies', frame.copies],
+      ['Committed', frame.committed ? 'Yes' : 'No'],
+    ]} />
     {frame.isolated && frame.term === 2 && <p>A still holds its uncommitted term 1 entry at index 1.</p>}
   </>;
 }

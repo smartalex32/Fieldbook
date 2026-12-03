@@ -1,9 +1,34 @@
 import React, { useState } from 'react';
-import { Metrics, Slider } from '../../../components/lab/PlotKit.jsx';
+import { Legend, Metrics, Slider, color } from '../../../components/lab/PlotKit.jsx';
 import { synchronizationWindow } from './models.js';
+import './federation.css';
 
 const seconds = value => value + ' s';
 const listTimes = times => times.length ? times.map(seconds).join(', ') : 'None';
+const axisX = time => 34 + (time - 9) * 72;
+
+function EventTimeline({ model, optimistic }) {
+  const marked = optimistic ? model.replay : model.safe;
+  const marker = optimistic ? model.inputSeconds : model.boundSeconds;
+  const markerLabel = optimistic ? 'Incoming event' : 'Earliest incoming event';
+  const eventLabel = optimistic ? 'Replay local event' : 'Safe local event';
+  return <figure className="lab-figure extra-plot">
+    <svg viewBox="0 0 500 110" role="img" aria-label="Local events and the incoming time on one simulation timeline">
+      <line x1={axisX(9)} x2={axisX(15)} y1="64" y2="64" stroke="var(--line-strong)" />
+      {[9, 10, 11, 12, 13, 14, 15].map(time => <g key={time}>
+        <path d={`M${axisX(time)} 64v8`} stroke="var(--line-strong)" />
+        <text x={axisX(time)} y="94" textAnchor="middle" fill="var(--text)" fontSize="17">{seconds(time)}</text>
+      </g>)}
+      <path d={`M${axisX(marker)} 18v51`} stroke={color.amber} strokeWidth="3" strokeDasharray="6 4" />
+      {model.localEvents.map(time => <circle key={time} cx={axisX(time)} cy="48" r="8"
+        fill={marked.includes(time) ? color.teal : 'var(--plot)'} stroke={color.teal} strokeWidth="3" />)}
+    </svg>
+    <figcaption className="simulation-timeline-key lab-caption">
+      <Legend items={[[markerLabel, color.amber], [eventLabel, color.teal]]} />
+      <span>Filled dots {optimistic ? 'need replay' : 'are safe to process'}. Open dots {optimistic ? 'keep their local result' : 'wait for a later bound'}.</span>
+    </figcaption>
+  </figure>;
+}
 
 export default function SynchronizationLab({ initialMode = 'conservative' }) {
   const optimisticDefault = initialMode === 'optimistic';
@@ -29,6 +54,7 @@ export default function SynchronizationLab({ initialMode = 'conservative' }) {
           {' '}Process optimistically
         </label>
       </div>
+      <EventTimeline model={model} optimistic={optimistic} />
       <div aria-live="polite">
         <Metrics items={[
           ['Sender simulation time', seconds(model.senderSeconds)],
