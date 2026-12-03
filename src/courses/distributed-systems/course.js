@@ -15,7 +15,7 @@ export default {
   title: 'Distributed Systems',
   summary: 'Learn how networked services communicate, agree and recover, from a single timed-out request to a replicated service under load.',
   overview: {
-    discipline: 'infrastructure',
+    discipline: 'software',
     difficulty: 'Applied',
     minutes: 456,
     audience: 'Software developers and STEM professionals designing or operating services across multiple nodes.',

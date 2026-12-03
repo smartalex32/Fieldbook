@@ -7,6 +7,8 @@ import coordinateSystemsTransformations from './courses/coordinate-systems-trans
 import devsecopsCiCd from './courses/devsecops-ci-cd/course.js';
 import digitalEngineeringMbse from './courses/digital-engineering-mbse/course.js';
 import digitalSignalProcessing from './courses/digital-signal-processing/course.js';
+import distributedSimulation from './courses/distributed-simulation/course.js';
+import distributedSystems from './courses/distributed-systems/course.js';
 import electroOpticalInfrared from './courses/electro-optical-infrared-engineering/course.js';
 import modelingSimulation from './courses/modeling-simulation/course.js';
 import numericalMethods from './courses/numerical-methods/course.js';
@@ -161,7 +163,8 @@ const preparation = {
 
 export const definitions = [
   aiMl, appliedEngineeringMathematics, computerNetworking, containerization, coordinateSystemsTransformations, devsecopsCiCd,
-  digitalEngineeringMbse, digitalSignalProcessing, electroOpticalInfrared, modelingSimulation, numericalMethods,
+  digitalEngineeringMbse, digitalSignalProcessing, distributedSimulation, distributedSystems,
+  electroOpticalInfrared, modelingSimulation, numericalMethods,
   probabilityStatistics, radar, rfElectromagnetic, securityPlus, sensorFusion,
   softwareArchitecture, softwareTesting, systemsEngineering, verificationValidationAccreditation,
 ].map(course => {
