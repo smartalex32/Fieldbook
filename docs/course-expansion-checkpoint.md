@@ -30,7 +30,7 @@
 | Validation | 50 Node tests, production build, 32 Chromium tests, and seven shared-flow WebKit checks at desktop and mobile widths in both themes | Pass |
 | Independent review | Claude instructional review and Codex technical fallback, with dispositions below | AI review complete |
 
-Phase 1 cleared the implementation checkpoint. The [five authorized workstreams](https://github.com/smartalex32/Fieldbook/issues/2) can begin from this baseline. Every new course also requires its own coverage map, curriculum plan, validation and independent technical and instructional review. Human subject-matter expert approvals are recorded explicitly when received.
+Phase 1 cleared the implementation checkpoint at `663e44a`. The [five authorized workstreams](https://github.com/smartalex32/Fieldbook/issues/2) can begin from this baseline. Every new course also requires its own coverage map, curriculum plan, validation and independent technical and instructional review. Human subject-matter expert approvals are recorded explicitly when received.
 
 ## Phase 1 implementation and migration notes
 
