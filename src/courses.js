@@ -39,11 +39,13 @@ const preparation = {
   'devsecops-ci-cd': [
     { label: 'Review identity and access decisions', courseId: 'security-plus', lessonId: 'objective-4-5' },
     { label: 'Review how a container image is built', courseId: 'containerization', lessonId: 'build-an-image' },
+    { label: 'Review image identity and artifact trust', courseId: 'containerization', lessonId: 'artifact-trust' },
     { label: 'Review deployment and rollback behaviour', courseId: 'containerization', lessonId: 'deployments-and-rollouts' },
     { label: 'Review application configuration and secrets', courseId: 'containerization', lessonId: 'config-and-secrets' },
     { label: 'Review how modules depend on each other', courseId: 'software-architecture-system-design', lessonId: 'modules-and-dependencies' },
   ],
   'digital-engineering-mbse': [
+    { label: 'Refresh measurable requirements', courseId: 'systems-engineering', lessonId: 'measurable-requirements' },
     { label: 'Review architecture views', courseId: 'systems-engineering', lessonId: 'architecture-views' },
     { label: 'Review system interface contracts', courseId: 'systems-engineering', lessonId: 'interface-contracts' },
     { label: 'Review configuration and change control', courseId: 'systems-engineering', lessonId: 'configuration-change' },

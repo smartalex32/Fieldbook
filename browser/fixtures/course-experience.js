@@ -108,7 +108,10 @@ export function checkCourseExperience(courseId) {
             await test.step(lesson.title, async () => {
               await page.goto(base + '/' + lesson.id);
               await expect(main.getByRole('heading', { level: 1 })).toHaveText(lesson.title);
-              const term = main.locator('#concepts .definition-term').first();
+              if (!checkedGlossary && lesson.markdown) {
+                await expect(main.locator('#concepts article .lesson-markdown').first()).toBeVisible();
+              }
+              const term = main.locator('#concepts .definition-term:visible').first();
               if (!checkedGlossary && await term.count()) {
                 await term.scrollIntoViewIfNeeded();
                 await term.press('Enter');

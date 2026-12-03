@@ -152,7 +152,7 @@ The entry script is about 780 kB compressed. Course media are loaded on demand. 
 
 ## Batch 3 prerequisite and terminology agreements
 
-The starting point is the Batch 2 merge on `main` (`497f2d3`) with 14 courses and 322 lessons. Preflight passed 124 Node tests, 90 Chromium tests and the production build.
+The starting point is the Batch 2 merge on `main` (`497f2d3`) with 14 courses and 322 lessons. Preflight passed 124 Node tests, 90 Chromium tests, 90 WebKit tests and the production build.
 
 All preparation links are optional. The existing courses supply the methods below, and the new courses introduce the terms they need at first use. The shared application is a synthetic municipal environmental monitoring station that measures water level and weather, performs local calculations, and forwards observations to an ingest service. Use SI units, timestamped observations, versioned inputs and stated assumptions. The station is a teaching scenario with no real operational dependencies.
 
@@ -165,3 +165,5 @@ All preparation links are optional. The existing courses supply the methods belo
 | Digital Engineering & MBSE | Systems Engineering views and interfaces, M&S intended use, Software Architecture decisions and VV&A evidence traceability | Interconnected system models, configuration, exchange and digital threads. Distinguish MBSE, digital engineering, simulation and digital twins. Label SysML version and the scope of each authority claim. |
 
 Course worktrees own their manifest, lesson data, visuals, labs, focused tests and curriculum plan. The integration branch owns registration, course links and integrated browser coverage.
+
+Claude Sonnet's curriculum review used the life of a station observation to connect the disciplines. A frame convention defines what a reading means, a numerical method computes or aggregates it, the network moves it, CI verifies and releases the processing service, and the system model traces the reading back to requirements and evidence. Use the links to revisit each step. Each course sets its own scope and exercise parameters.
