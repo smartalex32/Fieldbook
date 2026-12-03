@@ -8,6 +8,7 @@ export const stationArchitecture = [
     outcome: 'Explain how a part, its usage, and a diagram of the system are represented in each generation.',
     minutes: 14,
     prerequisites: ['requirements-and-traceability'],
+    intuition: 'Two teams draw the same controller part. One exports a SysML v1 block diagram and the other exchanges a SysML v2 model. Check what each tool says the controller is and which station role it occupies.',
     concepts: [
       {
         title: 'A language for shared meanings',
@@ -15,11 +16,11 @@ export const stationArchitecture = [
       },
       {
         title: 'Version 1 extends Unified Modeling Language',
-        text: 'SysML v1.7 was adopted in June 2024. SysML v1 builds on Unified Modeling Language (UML), using a profile to extend selected UML constructs with stereotypes such as «block» and «requirement». A block defines a kind of element and can be reused as the type of a part property. A block definition diagram describes kinds and relationships such as composition, while an internal block diagram shows part roles and connections in a context. Packages group model elements. Libraries can provide reusable types.',
+        text: 'SysML v1 builds on Unified Modeling Language (UML), using a profile to extend selected UML constructs with stereotypes such as «block» and «requirement». A block defines a kind of element and can be reused as the type of a part property. A block definition diagram describes kinds and relationships such as composition, while an internal block diagram shows part roles and connections in a context. Packages group model elements. Libraries can provide reusable types.',
       },
       {
         title: 'Version 2 separates definitions and usages',
-        text: 'SysML v2.0 was adopted in 2025 and formally published in September 2025. The language PDF used here is the March 2026 editorial document. Version 2 is founded on Kernel Modeling Language (KerML) and specifies textual and graphical notation. Definitions describe kinds, and usages declare roles in context. Parts, actions, states, requirements and constraints have corresponding definition and usage constructs. Views select model content for a purpose. OMG also publishes a separate Systems Modeling Application Programming Interface (API) and Services specification.',
+        text: 'Version 2 is founded on Kernel Modeling Language (KerML) and specifies textual and graphical notation. Definitions describe kinds, and usages declare roles in context. Parts, actions, states, requirements and constraints have corresponding definition and usage constructs. Views select model content for a purpose. OMG also publishes a separate Systems Modeling Application Programming Interface (API) and Services specification. In v1, «deriveReqt», «satisfy» and «verify» express the derivation, satisfaction and verification links introduced earlier. In v2, a verification case names a subject and an objective identifying what it verifies. An executed case can produce a pass, fail, inconclusive or error verdict.',
       },
       {
         title: 'Compare meaning during migration',
@@ -31,7 +32,7 @@ export const stationArchitecture = [
       text: 'In v1, a Controller block types the part property controller inside Station. The v2 fragment below defines that kind and uses it in Station. The role describes a part of Station. Assigning a serial number to an installed controller is a separate modelling decision.\n\n```text\npart def Controller;\npart def Station {\n    part controller : Controller;\n}\n```',
     }],
     questions: [
-      { prompt: 'Does updating a v2 textual declaration create a second controller if it is also shown graphically?', answer: 'The two notations can represent the same model element. Confirm the usage identity in the model and compare the specific tool’s synchronisation behaviour.' },
+      { prompt: 'Add a Modem definition and a part named radio to Station in the v2 fragment. What type should radio use?', answer: 'Write `part def Modem;` alongside Controller and `part radio : Modem;` inside the Station definition. The declaration names the station role and uses the Modem definition as its type.' },
       { prompt: 'An imported model still displays the controller box but its requirement relationship is missing. What did migration preserve?', answer: 'The visible controller representation survived. The satisfaction claim is missing and must be restored or explicitly recorded as a migration gap before the imported model is used for review.' },
     ],
     takeaways: 'State the language version in reviews and verify meaning across version changes.',
@@ -49,6 +50,7 @@ export const stationArchitecture = [
     outcome: 'Describe component roles and define the direction, data and responsibilities of an interface.',
     minutes: 14,
     prerequisites: ['sysml-versions', 'system-context'],
+    intuition: 'A retry sends M-1 a second time. The controller keeps a local copy and the operations service must recognise the repeat. Draw enough internal structure to show who owns each decision.',
     figureAfter: 'Inside the station boundary',
     concepts: [
       {
@@ -82,6 +84,7 @@ export const stationArchitecture = [
     outcome: 'Decompose a top-level function and model a nominal flow with an alternative branch.',
     minutes: 14,
     prerequisites: ['structure-and-interfaces'],
+    intuition: 'A water-level sample arrives below the reporting threshold. Follow what the controller does with that sample, then change the reading and see which actions run.',
     figureAfter: 'From a sample to a confirmed report',
     concepts: [
       {
@@ -115,9 +118,10 @@ export const stationArchitecture = [
     outcome: 'Predict the next state and retained record from a delivered event.',
     minutes: 14,
     prerequisites: ['functions-and-activities'],
+    intuition: 'The service saves M-1 just before the link drops. When the station reconnects, it needs to decide whether to clear the local record or resend it.',
     figureAfter: 'The delivery state machine',
     lab: 'delivery-states',
-    labPrompt: 'Store and send M-1, lose the link, then restore it. Send an acknowledgement for another ID before confirming M-1. Compare the state, pending record and counters.',
+    labPrompt: 'Store and send M-1, lose the link, then restore it. Send an acknowledgement for another ID before confirming M-1. Check that M-2 leaves M-1 pending. After M-1 is acknowledged, compare two sends with one stored record and one matching receipt.',
     labModelNote: 'The lab starts with an idle, connected station and tests retry on reconnect. The activity also specifies a timeout retry when the link stays up. This lab tracks event order without a clock, so a lost receipt on a live link leaves M-1 pending.',
     concepts: [
       {
@@ -126,11 +130,11 @@ export const stationArchitecture = [
       },
       {
         title: 'The delivery state machine',
-        text: 'A transition changes state or executes an effect in response to an event. Its trigger specifies the event. A guard is a condition that must hold. Its effect is work performed when it fires. The trigger “acknowledgement arrived” has a guard “record ID matches pending ID”. The effect clears the record. Link loss preserves it and enters Offline. Link restoration resends that same ID and returns to Awaiting receipt.',
+        text: 'A transition changes state or executes an effect in response to an event. Its trigger specifies the event. A guard is a condition that must hold. Its effect is work performed when it fires. The trigger “acknowledgement arrived” has a guard “record ID matches pending ID”. The effect clears the record. Link loss preserves it and enters Offline. The successful first delivery has already stored M-1 at the service. Link restoration resends that same ID and returns to Awaiting receipt.',
       },
       {
         title: 'Check state invariants and event order',
-        text: 'An invariant is a property that stays true whenever its stated condition holds. While Offline with a pending report, the record remains stored. Two transmissions of the same record can produce one confirmed report because the service uses stable IDs. A late acknowledgement while Offline is ignored in this simplified model. A fuller design would specify timeouts, repeated outages, simultaneous events, queueing and acceptance rules for late messages.',
+        text: 'An invariant is a property that stays true whenever its stated condition holds. While Offline with a pending report, the record remains stored. In this fixture, two transmissions produce one stored record because the service recognises the same ID. The controller separately counts one matching receipt. A late acknowledgement while Offline is ignored in this simplified model. A fuller design would specify timeouts, repeated outages, simultaneous events, queueing and acceptance rules for late messages.',
       },
     ],
     examples: [{
@@ -151,6 +155,7 @@ export const stationArchitecture = [
     outcome: 'Identify a viewpoint and find inconsistencies between a sequence, interface and state model.',
     minutes: 14,
     prerequisites: ['state-machines', 'structure-and-interfaces'],
+    intuition: 'The modem team and the service team agree that M-1 is delivered, but list different moments of acknowledgement. Walk through their messages to locate the disagreement.',
     figureAfter: 'A durable receipt comes after storage',
     concepts: [
       {
@@ -175,7 +180,7 @@ export const stationArchitecture = [
       { prompt: 'Give a viewpoint and a corresponding view for the field maintenance team.', answer: 'A maintenance viewpoint can require replaceable parts, owners and disconnect boundaries. A station maintenance view applies those conventions to the level sensor, controller, modem and their field connections.' },
     ],
     takeaways: 'Use a viewpoint to choose what to show and shared identities to keep views consistent.',
-    sources: [iso, sysml1('Clause 12, Interactions'), sysml2('§§7.16–7.17 and 7.26, Messages, Actions, Views and Viewpoints')],
+    sources: [iso, sysml1('Clause 12, Interactions'), sysml2('§§7.16–7.17 and 7.26, flows and messages, actions, views and viewpoints')],
   },
 ];
 
@@ -187,6 +192,7 @@ export const analysisAndDecisions = [
     outcome: 'Calculate nominal latency and average power with the correct bound, quantities and units.',
     minutes: 14,
     prerequisites: ['structure-and-interfaces', 'requirements-and-traceability'],
+    intuition: 'A faster sample reduces the longest wait for a crossing but consumes energy more often. Make the timing and power calculations refer to the same sample period.',
     figureAfter: 'Bind one period into two analyses',
     concepts: [
       {
@@ -232,9 +238,10 @@ Average draw $P$, idle draw $P_0$ and budget $P_{\max}$ are in watts. Extra ener
     outcome: 'Screen candidate designs and explain what evidence is needed before selecting an option.',
     minutes: 14,
     prerequisites: ['constraints-and-budgets'],
+    intuition: 'The operator asks for 20 s instead of 35 s. A 15 s sample fits the timing allocation on paper. Check whether the power budget allows it.',
     lab: 'sampling-trade',
-    labPrompt: 'At the original 35 s deadline, locate 30 s sampling. Set the deadline to 20 s, then lower the cycle energy from 6 J to 3 J and compare the candidates.',
-    labModelNote: 'The sliders vary two screening assumptions. Candidate passes are conditional on the nominal timing and average-power model.',
+    labPrompt: 'At the original 35 s deadline, locate 30 s sampling. Set the deadline to 20 s, then lower the cycle energy from 6 J to 3 J and compare the candidates. Raise the downstream bound from 5 s to 6 s and check which candidates remain.',
+    labModelNote: 'The sliders vary deadline, cycle energy and the downstream bound. Candidate passes are conditional on the nominal timing and average-power model.',
     concepts: [
       {
         title: 'Screen hard limits before ranking',
@@ -248,19 +255,19 @@ $$
 \frac{E}{P_{\max}-P_0}\leq T\leq D-d.
 $$
 
-The bounds are in seconds: $E$ is extra cycle energy in joules, $P_{\max}$ and $P_0$ are power budget and idle draw in watts, and $D$, $d$ and $T$ are deadline, downstream allowance and period in seconds. With 6 J, the lower bound is about 17.14 s. The intervals fail to overlap. A positive cycle energy also precludes satisfying an average budget at or below idle draw within this model.`,
+The bounds are in seconds: $E$ is extra cycle energy in joules, $P_{\max}$ and $P_0$ are power budget and idle draw in watts, and $D$, $d$ and $T$ are deadline, downstream allowance and period in seconds. With 6 J, the lower bound is about 17.14 s. The bounds do not overlap. A positive cycle energy also precludes satisfying an average budget at or below idle draw within this model.`,
       },
       {
         title: 'Test what could change the recommendation',
-        text: 'Sensitivity analysis varies assumptions and observes whether a candidate changes status or rank. At 3 J, the power lower bound is about 8.57 s and 15 s becomes feasible under the nominal assumptions. If downstream time increases to 6 s, 15 s sampling again misses the deadline. Record assumed bounds, consequences, decision owner and next measurement. Where two models disagree, compare scope and inputs before interpreting their results together.',
+        text: 'Sensitivity analysis varies assumptions and observes whether a candidate changes status or rank. At 3 J, the power lower bound is about 8.57 s and 15 s becomes feasible under the nominal assumptions. If downstream time increases to 6 s, 15 s sampling misses the deadline. Record assumed bounds, consequences, decision owner and next measurement. Where two models disagree, compare scope and inputs before interpreting their results together.',
       },
     ],
     examples: [{
       title: 'Record a conditional recommendation',
-      text: 'At 20 s deadline and 3 J per cycle, 10 s sampling yields 15 s latency and 1.10 W, while 15 s sampling yields 20 s and 1.00 W. Both pass the hard limits. The 15 s design draws less power, while the 10 s design has 5 s timing margin. Measure actual downstream time and cycle energy before choosing between those benefits.',
+      text: 'At 20 s deadline and 3 J per cycle, 10 s sampling yields 15 s latency and 1.10 W, while 15 s sampling yields 20 s and 1.00 W. Both pass the hard limits. Baseline A uses a 30 s period, 6 J per cycle and a 35 s deadline. The 15 s design B-15 draws less power, while the 10 s design B-10 has 5 s timing margin. Both B designs use 3 J per cycle and the proposed 20 s deadline. Measure actual downstream time and cycle energy before choosing between those benefits.',
     }],
     questions: [
-      { prompt: 'For 6 J per cycle, can a faster candidate alone solve the proposed deadline?', answer: 'At 15 s the timing bound passes while power is 1.20 W. Shorter periods raise the modelled draw. Either improve cycle energy, reduce the downstream bound enough to permit a longer period, or obtain an approved change to constraints after review.' },
+      { prompt: 'For 6 J per cycle, can a faster candidate alone solve the proposed deadline?', answer: 'At 15 s the timing bound passes while power is 1.20 W. Shorter periods raise the modelled draw. Either improve cycle energy, reduce the downstream allowance to 2.86 s or less to permit a period of at least 17.14 s, or obtain an approved change to constraints after review.' },
       { prompt: 'A spreadsheet scores a 30 s period highest for the 20 s deadline because of battery life. Can the team select it on that score?', answer: 'A 30 s period has a 35 s latency bound with the stated downstream allowance. It fails a hard constraint, so the weighted score cannot make it feasible.' },
     ],
     takeaways: 'Record feasible alternatives and show which uncertain inputs could change the selection.',

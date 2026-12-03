@@ -8,6 +8,7 @@ export const lifecycleInformation = [
     outcome: 'Choose which artifacts to link or synchronise and name an authority for each.',
     minutes: 14,
     prerequisites: ['trade-studies', 'sequence-and-viewpoints'],
+    intuition: 'A service ticket reports that ST-01 is slow. The team needs the installed configuration, the most recent observed state and a way to rehearse an outage.',
     figureAfter: 'From design baseline to station in service',
     concepts: [
       {
@@ -20,12 +21,15 @@ export const lifecycleInformation = [
       },
       {
         title: 'A twin represents a real counterpart',
-        text: 'The National Institute of Standards and Technology (NIST) describes digital twins as electronic representations of real-world entities. In this course a station twin represents a named installed unit and has a defined process for synchronising relevant state with that unit. Specify station identity, tracked variables, update cadence, timestamps, data quality and stale-state handling. Live actuation is an optional design choice. A simulation executes model rules for a scenario and may be entirely disconnected. A twin can include simulation, but the design-period timing sweep and a dashboard fed by cached results answer different questions.',
+        text: 'The National Institute of Standards and Technology (NIST) describes digital twins as electronic representations of real-world entities. For the station exercise, we add a synchronisation criterion to this broad description. The twin represents a named installed unit and has a defined process for synchronising relevant state with that unit. Specify station identity, tracked variables, update cadence, timestamps, data quality and stale-state handling. Live actuation is an optional design choice. A simulation executes model rules for a scenario and may be entirely disconnected. A twin can include simulation, but the design-period timing sweep and a dashboard fed by cached results answer different questions.',
       },
     ],
     examples: [{
+      title: 'Classify the station capabilities',
+      text: '| Capability | Station example |\n| --- | --- |\n| Model-based systems engineering | Model the station boundary, link R-17 to the delivery design and allocate sampling to the controller. |\n| Digital engineering | Govern and connect the approved requirement, model, firmware build, verification report and maintenance record across their lifecycles. The digital thread carries the links and revisions. |\n| Simulation | Replay a synthetic outage against delivery rules to explore what happens to pending records. |\n| Digital twin | Synchronise the observed state of installed ST-01 to a representation and mark stale observations for the operator. |',
+    }, {
       title: 'Handle stale state',
-      text: 'The installed station’s state entry shows 10:00 UTC and a quality flag. At 10:06 the operations display needs to know whether that age exceeds the purpose-specific freshness limit. If the local limit is 5 minutes, flag the representation as stale and retain the source timestamp so the operator can interpret it. Check that maintenance records still identify the hardware that sent the reading.',
+      text: 'The installed station’s state entry shows 10:00 Coordinated Universal Time (UTC) and a quality flag. At 10:06 the operations display needs to know whether that age exceeds the purpose-specific freshness limit. If the local limit is 5 minutes, flag the representation as stale and retain the source timestamp so the operator can interpret it. Check that maintenance records still identify the hardware that sent the reading.',
     }],
     questions: [
       { prompt: 'Is a synthetic outage simulation a twin of ST-01?', answer: 'It is a simulation of chosen delivery rules. For the course’s twin use, identify a particular installed counterpart and define how its observed state updates the representation.' },
@@ -44,6 +48,7 @@ export const lifecycleInformation = [
     outcome: 'Design a model exchange test that checks identities, values, units and relationships.',
     minutes: 14,
     prerequisites: ['digital-thread-and-twins', 'sysml-versions'],
+    intuition: 'Firmware receives a value of 15 from the model. If the importer uses milliseconds and the model uses seconds, a valid number can become a thousandfold error.',
     concepts: [
       {
         title: 'Choose the exchange that serves the consumer',
@@ -51,7 +56,7 @@ export const lifecycleInformation = [
       },
       {
         title: 'Keep version and element identity distinct',
-        text: 'The Object Management Group (OMG) Systems Modeling Application Programming Interface (API) and Services v1.0 specifies services for Kernel Modeling Language (KerML)-based models, including Systems Modeling Language (SysML) v2. It defines platform-independent services and concrete REST over HTTP and Open Services for Lifecycle Collaboration (OSLC) models. Projects, branches and commits support versioned access. Element identity lets a client track a record across versions. Check the provider’s conformance and supported services and record project, commit, element and schema or library version.',
+        text: 'The Object Management Group (OMG) Systems Modeling Application Programming Interface (API) and Services v1.0 specifies services for Kernel Modeling Language (KerML)-based models, including Systems Modeling Language (SysML) v2. It defines platform-independent services and concrete Representational State Transfer (REST) over Hypertext Transfer Protocol (HTTP) and Open Services for Lifecycle Collaboration (OSLC) models. Projects, branches and commits support versioned access. Element identity lets a client track a record across versions. Check the provider’s conformance and supported services and record project, commit, element and schema or library version.',
       },
       {
         title: 'Check semantics in the receiving tool',
@@ -88,13 +93,14 @@ export const evidenceAndChange = [
     outcome: 'Distinguish system and model verification and validation, and evaluate whether evidence applies.',
     minutes: 15,
     prerequisites: ['model-exchange', 'trade-studies'],
+    intuition: 'The bench report shows 19 s against the new 20 s limit. Before release, check which build ran, what the instrument measured and what the operators still need to demonstrate.',
     lab: 'evidence-fit',
     labPrompt: 'Review RUN-17A for baseline A, then select the bench fixture RUN-17B for candidate B-15. Change only the review target to B-10 and see whether the result carries over.',
     labModelNote: 'The lab checks configuration, method scope and the elapsed-time criterion. A matching fixture is still one example of evidence, with limited coverage.',
     concepts: [
       {
         title: 'Specify the subject and the claim',
-        text: 'System verification evaluates whether the built system meets specified requirements. System validation evaluates fitness for the intended use. For R-17, time from a qualifying crossing to a matching durable acknowledgement under defined nominal conditions. To validate the station’s intended use, exercise realistic reporting with operators and ask whether they can recognise, interpret and respond to the information in time. A fast receipt covers one part of that broader use.',
+        text: 'System verification evaluates whether the built system meets specified requirements. System validation evaluates fitness for the intended use. For R-17, verification measures time from a qualifying crossing to a matching durable acknowledgement under defined nominal conditions. To validate the station’s intended use, exercise realistic reporting with operators and ask whether they can recognise, interpret and respond to the information in time. A fast receipt covers one part of that broader use.',
       },
       {
         title: 'Check the model and its adequacy',
@@ -123,6 +129,7 @@ export const evidenceAndChange = [
     outcome: 'Produce a change review that identifies affected artifacts, assigns action owners and names release evidence.',
     minutes: 15,
     prerequisites: ['verification-and-validation', 'digital-thread-and-twins'],
+    intuition: 'A pilot update to the sampling period looks like a one-line change. The reviewer needs to identify affected service owners and decide which prior results can still support the release.',
     lab: 'change-impact',
     labPrompt: 'Start at R-17. Follow the review paths to power and prior evidence, then hide the sampling-to-power dependency. Change the starting point to P-03 and explain the difference.',
     labModelNote: 'Review links are curated directions used for change exploration. Missing links can hide real dependencies, and reachable artifacts need human disposition.',
@@ -146,7 +153,7 @@ export const evidenceAndChange = [
     }],
     questions: [
       { prompt: 'Removing one dependency leaves the power model out of the review queue. Can its owner skip review?', answer: 'The formula uses P-03 directly, so the dependency exists even if the link is missing. Restore it and recompute power for the proposed interval.' },
-      { prompt: 'A manager proposes measuring MBSE adoption by diagram count. What alternative would measure this pilot’s purpose?', answer: 'Measure time to trace a change to owners and evidence, and record dependencies missed at the first review. Those metrics tell the team whether the model improves a real release decision.' },
+      { prompt: 'A manager proposes measuring model-based systems engineering (MBSE) adoption by diagram count. What alternative would measure this pilot’s purpose?', answer: 'Measure time to trace a change to owners and evidence, and record dependencies missed at the first review. Those metrics tell the team whether the model improves a real release decision.' },
     ],
     takeaways: 'Use trace results to prepare a review, and keep the approved, proposed and installed configurations identifiable.',
     sources: [dodi('§§3.3–3.5, training, implementation and maintenance of authoritative sources'), nasa('§6.5, Configuration Management'), mit],

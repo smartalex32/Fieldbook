@@ -11,7 +11,8 @@ export default function DeliveryLab() {
       const next = deliveryStep(previous.model, event);
       return {
         model: next,
-        message: label + (next === previous.model ? ' · ignored in this state' : ' · transition taken'),
+        message: label + (next !== previous.model ? ' · transition taken'
+          : event === 'send' && previous.model.confirmations > 0 ? ' · fixture complete' : ' · ignored in this state'),
       };
     });
   }
@@ -28,12 +29,13 @@ export default function DeliveryLab() {
           ['State', model.state],
           ['Pending record', model.pending ?? 'None'],
           ['Transmissions', model.transmissions],
+          ['Records stored at service', model.storedRecords],
           ['Confirmations', model.confirmations],
           ['Latest event', message],
         ]} />
       </div>
-      <p className="lab-caption">This scenario starts connected and idle. It models one stored record, serial events and
-        only the delivery transitions shown in the lesson. It has no queue, timer or network process. Start a fresh
+      <p className="lab-caption">The first send reaches storage and the fixture deduplicates repeats by record ID. It
+        models one record and serial events, with no queue, timer or network process. Start a fresh
         M-1 scenario with Reset.</p>
     </div>
   );

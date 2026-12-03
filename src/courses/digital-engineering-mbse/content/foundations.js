@@ -1,4 +1,4 @@
-import { dodi, mit, nasa, sysml1, sysml2 } from './sources.js';
+import { dodi, mit, nasa, sysml2 } from './sources.js';
 
 export const workingWithModels = [
   {
@@ -11,7 +11,7 @@ export const workingWithModels = [
     concepts: [
       {
         title: 'Engineering information across the lifecycle',
-        text: 'Digital engineering uses maintained digital data and models to inform decisions from initial design through operation and retirement. A model is a purposeful representation of part of a system. The station team can connect the reporting deadline, the approved controller setting and the test result so a maintainer can see why the setting exists and which build was tested.',
+        text: 'Digital engineering uses maintained digital data and models to inform decisions from initial design through operation and retirement. A model is a purposeful representation of part of a system. The station team can connect the reporting deadline, the approved controller setting and the test result so a maintainer can see why the setting exists and which build was tested. An authoritative source is the record designated to govern a value. A release identifies an approved version of information or software for use.',
       },
       {
         title: 'Documents and models organise work differently',
@@ -24,10 +24,10 @@ export const workingWithModels = [
     ],
     examples: [{
       title: 'One deadline, two audiences',
-      text: 'The approved requirements repository owns R-17, the station reporting deadline. The field manual displays a copy for technicians and names the requirements release. The controller design links to R-17 by identifier. When an engineer proposes a new deadline, the team can find the design link and regenerate the manual after approval.',
+      text: 'The approved requirements repository owns the 35 s reporting requirement, which the team identifies as R-17. The field manual displays a copy for technicians and names the requirements release. The controller design links to R-17 by identifier. When an engineer proposes a new deadline, the team can find the design link and regenerate the manual after approval.',
     }],
     questions: [
-      { prompt: 'The signed specification says 35 s, but a project dashboard says 20 s. What do you check first?', answer: 'Check which source owns the approved deadline and which configuration each value refers to. The dashboard may be showing a proposal. Until the authority approves it, the proposed value cannot replace the approved value.' },
+      { prompt: 'The signed specification says 35 s, but a project dashboard says 20 s. What do you check first?', answer: 'Check which source owns the approved deadline and which version of the station design each value refers to. The dashboard may be showing a proposal. Until the authority approves it, the proposed value cannot replace the approved value.' },
       { prompt: 'Can the team use MBSE while technicians still receive a PDF?', answer: 'Yes. The system model can govern engineering relationships and support reviews. The document can deliver a snapshot, with its origin and release identified.' },
     ],
     takeaways: 'Give each important value an owner and a way for downstream users to find the applicable version.',
@@ -44,7 +44,7 @@ export const workingWithModels = [
     concepts: [
       {
         title: 'Abstraction for a decision',
-        text: 'Abstraction preserves details that matter to a question and leaves others out. A model boundary specifies what is inside the representation and what is treated as an input or external influence. For screening station timing, include the sampling clock and a downstream time bound. Treat stream-level change as an input. Omit waterproofing details unless they affect the decision.',
+        text: 'Abstraction preserves details that matter to a question and leaves others out. A model boundary specifies what is inside the representation and what is treated as an input or external influence. For screening station timing, include the sampling clock and an allowance for all work after the sample. Treat stream-level change as an input. Omit waterproofing details unless they affect the decision.',
       },
       {
         title: 'Different models answer different questions',
@@ -60,7 +60,7 @@ export const workingWithModels = [
       text: 'Use a clock and fixed processing allowance to reject clearly slow sample periods during design screening. State that the clock runs periodically and the link stays nominal. Save antenna placement, network loss and storage queue effects for studies in which they can affect the result.',
     }],
     questions: [
-      { prompt: 'What would you add to study reports arriving immediately after a 10-minute outage?', answer: 'Represent the local queue, recovery rate and receiver acknowledgement, plus the outage start and end. A fixed nominal transmission allowance leaves out the accumulation and drain of records.' },
+      { prompt: 'What would you add to study reports arriving immediately after a 10-minute outage?', answer: 'Represent where messages wait locally, how quickly they can be sent when the link returns, and how the receiver confirms each message. Record when the outage starts and ends. A fixed nominal transmission allowance leaves out the accumulation and drain of records.' },
       { prompt: 'Can an accurate enclosure geometry establish that reports arrive within 35 s?', answer: 'The geometry can answer fit and packaging questions. A timing claim needs event times, a model of the delivery path, or direct measurements of the integrated system under specified conditions.' },
     ],
     takeaways: 'Name the decision and operating conditions before adding detail or interpreting a result.',
@@ -110,6 +110,7 @@ export const designIntent = [
     outcome: 'Write a measurable requirement and explain the distinct claims made by trace relationships.',
     minutes: 12,
     prerequisites: ['system-context'],
+    intuition: 'The operator asks for a faster report. A reviewer opens a design entry and a bench result to learn which one proposes a solution and which one actually measures it.',
     figureAfter: 'Follow intent, design and evidence',
     concepts: [
       {
@@ -118,22 +119,22 @@ export const designIntent = [
       },
       {
         title: 'Follow intent, design and evidence',
-        text: 'Traceability lets reviewers follow rationale and dependencies between identified artifacts. In version 1 of the Systems Modeling Language (SysML), «deriveReqt» relates a derived requirement to its source requirement, «refine» adds precision, «satisfy» identifies a design element claimed to fulfil a requirement, and «verify» connects a test case to the requirement it checks. A generic «trace» supplies weaker semantics. Containment organises requirements hierarchically. Use a specific derivation link when there is a derivation to explain.\n\nIn SysML v2, a requirement can express constraints on its subject, and a verification case defines a subject and an objective naming the requirements to verify. Running the case can produce a pass, fail, inconclusive or error verdict. A linked run record can retain the measurements and configuration behind that verdict.',
+        text: 'Traceability lets reviewers follow rationale and dependencies between identified artifacts. A derivation explains how one requirement follows from another. A refinement adds precision. A satisfaction claim names the design intended to fulfil a requirement. A verification link identifies the planned check. Hierarchy organises requirements, and a general trace records an association whose meaning the team must explain.',
       },
       {
         title: 'A design claim and a check result have different jobs',
-        text: 'The station design is the subject of the satisfaction claim for R-17. The controller schedule P-03 and IF-02 help implement it. VC-17 names the verification case and its timing procedure. RUN-17A is a result for a specified configuration. Keep the procedure, result, acceptance criterion and configuration separately identifiable so a reviewer can tell whether evidence applies. Trace directions in the teaching diagram show the review path. Formal notation assigns directions according to each relationship.',
+        text: 'The delivery design D-17 is the subject of the satisfaction claim for R-17. The controller schedule P-03 and IF-02 help implement it. VC-17 names the verification case and its timing procedure. RUN-17A is a result for a specified configuration. Keep the procedure, result, acceptance criterion and configuration separately identifiable so a reviewer can tell whether evidence applies. Trace directions in the teaching diagram show the review path. Formal notation assigns directions according to each relationship.',
       },
     ],
     examples: [{
       title: 'Write down the sampling rationale',
-      text: 'The schedule uses 30 s because the station team reserves 5 s for downstream work within the 35 s deadline. Record the allocation rationale alongside R-17 and P-03. The 30 s setting is a design parameter here. If the team flows that limit into a separate requirement, give it a requirement ID and record its derivation.',
+      text: 'The schedule uses 30 s because the station team reserves 5 s for downstream work within the 35 s deadline. Record the allocation rationale alongside R-17 and P-03. The 30 s setting is a design parameter here. The station and service owners could agree a separate 5 s nominal bound from sample to matching receipt. Record its derivation from R-17 and assign the network and service owners responsibility for their parts of that time.',
     }],
     questions: [
       { prompt: 'A test records 31 s from sensor sample to acknowledgement. Does it establish R-17?', answer: 'Its start point differs. R-17 starts at the physical crossing and includes the wait for the next sample. Collect that event time on a comparable clock and measure through the matching acknowledgement.' },
-      { prompt: 'There is a «verify» relationship but the test has yet to run. What has been established?', answer: 'The model identifies a planned check. Evidence requires an executed case with recorded conditions, configuration and result.' },
+      { prompt: 'There is a verification link but the test has yet to run. What has been established?', answer: 'The model identifies a planned check. Evidence requires an executed case with recorded conditions, configuration and result.' },
     ],
     takeaways: 'Preserve why a requirement exists, how a design intends to meet it and which result supports the claim.',
-    sources: [nasa('§§4.2 and 5.3, technical requirements and product verification'), sysml1('Clause 16, Requirements'), sysml2('§§7.21 and 7.24, Requirements and Verification Cases')],
+    sources: [nasa('§§4.2 and 5.3, technical requirements and product verification')],
   },
 ];

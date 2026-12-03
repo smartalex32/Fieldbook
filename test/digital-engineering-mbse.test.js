@@ -37,8 +37,8 @@ test('the standalone manifest resolves course, lesson and assessment routes', ()
     assert.ok(route.assessment.questions.every(item => unit.lessons.some(lesson => lesson.id === item.lessonId)));
   }
   const capstone = catalog.resolveRoute(base + '/assessment/' + course.capstone.id).assessment;
-  assert.equal(capstone.questions.length, 4);
-  assert.equal(capstone.criteria.length, 5);
+  assert.equal(capstone.questions.length, 5);
+  assert.equal(capstone.criteria.length, 8);
   assert.equal(course.overview.minutes, course.lessons.reduce((sum, lesson) => sum + lesson.minutes, 0) + 75);
   assert.equal(course.lessons.filter(({ illustration }) => illustration).length, 8);
   assert.deepEqual(Object.keys(course.labs), course.lessons.flatMap(({ lab }) => lab ?? []));
@@ -80,7 +80,7 @@ test('the lesson and reference equations render with their respective delimiters
 test('the delivery model preserves the record on loss and permits one matching confirmation', () => {
   assert.equal(deliveryStep(initialDelivery, 'acknowledge'), initialDelivery);
   const sent = deliveryStep(initialDelivery, 'send');
-  assert.deepEqual(sent, { state: 'Awaiting receipt', pending: 'M-1', transmissions: 1, confirmations: 0 });
+  assert.deepEqual(sent, { state: 'Awaiting receipt', pending: 'M-1', transmissions: 1, confirmations: 0, storedRecords: 1 });
   const offline = deliveryStep(sent, 'lose-link');
   assert.deepEqual(offline, { ...sent, state: 'Offline' });
   assert.equal(deliveryStep(offline, 'acknowledge'), offline);
@@ -92,10 +92,10 @@ test('the delivery model preserves the record on loss and permits one matching c
   assert.equal(deliveryStep(replayed, 'acknowledge-other'), replayed);
 
   const confirmed = deliveryStep(replayed, 'acknowledge');
-  assert.deepEqual(confirmed, { state: 'Idle', pending: null, transmissions: 2, confirmations: 1 });
+  assert.deepEqual(confirmed, { state: 'Idle', pending: null, transmissions: 2, confirmations: 1, storedRecords: 1 });
   assert.equal(deliveryStep(confirmed, 'acknowledge'), confirmed);
   assert.equal(deliveryStep(confirmed, 'send'), confirmed);
-  assert.deepEqual(initialDelivery, { state: 'Idle', pending: null, transmissions: 0, confirmations: 0 });
+  assert.deepEqual(initialDelivery, { state: 'Idle', pending: null, transmissions: 0, confirmations: 0, storedRecords: 0 });
 });
 
 test('sampling feasibility keeps timing and power limits independent', () => {
@@ -113,6 +113,8 @@ test('sampling feasibility keeps timing and power limits independent', () => {
   assert.deepEqual(feasible(6, 20), []);
   assert.deepEqual(feasible(3, 20), [10, 15]);
   assert.equal(screenSampling(15, 3, 20).averageWatts, 1);
+  assert.equal(screenSampling(15, 3, 20, 6).meetsTiming, false);
+  assert.equal(screenSampling(10, 3, 20, 6).feasible, true);
   assert.equal(screenSampling(10, 0, 15).averageWatts, 0.8);
   assert.equal(screenSampling(20, 7, 25).feasible, true);
   assert.equal(screenSampling(20, 7.001, 25).meetsPower, false);
@@ -130,7 +132,7 @@ test('evidence status requires both a configuration and method match', () => {
   assert.deepEqual(reviewEvidence('B-15', 'bench', original).mismatch, ['Configuration differs']);
   assert.deepEqual(reviewEvidence('A', 'bench', simulation).mismatch, ['Configuration differs', 'Method scope differs']);
   assert.equal(reviewEvidence('B-15', 'bench', simulation).status, 'Out of scope');
-  assert.equal(reviewEvidence('B-15', 'simulation', simulation).status, 'Meets criterion in this run');
+  assert.equal(reviewEvidence('B-15', 'simulation', simulation).status, 'Screening result within criterion');
   assert.equal(reviewEvidence('B-15', 'bench', candidate).status, 'Meets criterion in this run');
   assert.deepEqual(reviewEvidence('B-10', 'bench', candidate).mismatch, ['Configuration differs']);
   assert.equal(reviewEvidence('B-15', 'bench', { ...candidate, elapsedSeconds: 20 }).meetsTiming, true);
@@ -142,7 +144,7 @@ test('change review traverses linked dependencies and suppresses duplicate desti
   const ids = items => items.map(({ id }) => id);
   assert.deepEqual(ids(full), ['D-17', 'VC-17', 'P-03', 'IF-02', 'RUN-17A', 'TIME-17', 'POWER-01']);
   assert.deepEqual(ids(assessImpact('R-17', false)), ids(full).filter(id => id !== 'POWER-01'));
-  assert.deepEqual(ids(assessImpact('P-03')), ['TIME-17', 'POWER-01', 'VC-17', 'RUN-17A']);
+  assert.deepEqual(ids(assessImpact('P-03')), ['TIME-17', 'POWER-01', 'IF-02', 'VC-17', 'RUN-17A']);
   assert.deepEqual(ids(assessImpact('IF-02')), ['TIME-17', 'VC-17', 'RUN-17A']);
   assert.deepEqual(assessImpact('VC-17'), [{ id: 'RUN-17A', via: 'VC-17', reason: 'Review prior evidence applicability' }]);
   assert.deepEqual(assessImpact('RUN-17A'), []);

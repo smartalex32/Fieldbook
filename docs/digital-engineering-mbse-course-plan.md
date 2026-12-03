@@ -34,6 +34,8 @@ Public sources checked 2026-12-03. Specifications inform terminology and example
 
 ## Coverage map
 
+The map distinguishes the supporting lessons from full notation or tool proficiency. Isolated syntax, including pins, swimlanes, generalisation and interaction references, is introduced at recognition level.
+
 | Topic | Reference | Destination |
 | --- | --- | --- |
 | Introductory modelling and object-oriented thinking | Georgia Tech 1a | `model-abstraction`, `sysml-versions`. Proprietary tool operation deferred |
@@ -103,8 +105,8 @@ Estimate 204 lesson minutes plus 75 minutes for six unit assessments (5 minutes 
 
 | Lab | Control and expected observations | Assumptions and limits |
 | --- | --- | --- |
-| Delivery states | Send, lose link, restore, then confirm. Record M-1 survives and two sends produce one confirmation. A confirmation with a different ID leaves the current record pending. | One stored record and serial events, no queue, elapsed time or transport process. |
-| Sampling trade | At 35 s and 6 J, 30 s sampling yields 35 s bound and 1.00 W. Select the 20 s deadline to see why 15 s sampling at 6 J fails on power. At 3 J it passes both checks with 20 s and 1.00 W. | Periodic nominal sampling, 5 s downstream bound, constant 0.80 W idle, one extra energy increment per cycle. Screening only. |
+| Delivery states | Send, lose link, restore, then confirm. Record M-1 survives and two sends yield one stored record and one confirmation. A confirmation with a different ID leaves the current record pending. | One stored record and serial events, no queue, elapsed time or transport process. |
+| Sampling trade | At 35 s and 6 J, 30 s sampling yields 35 s bound and 1.00 W. Select the 20 s deadline to see why 15 s sampling at 6 J fails on power. At 3 J it passes both checks with 20 s and 1.00 W. Raise the downstream bound to 6 s to see the 15 s period fail timing and compare the feasible bounds. | Periodic nominal sampling, 5 s downstream bound, constant 0.80 W idle, one extra energy increment per cycle. Screening only. |
 | Evidence fit | Change the review baseline or method scope. An apparent pass from the old configuration is out of scope. The B-15 fixture also stays out of scope for B-10 even though the deadline is the same. An aligned nominal result is still limited to its method and conditions. | Synthetic evidence metadata, a single measured time per fixture and exact baseline/scope match. No automatic equivalence or approval. |
 | Change impact | Start at R-17 with complete links. Delivery, sampling, interface, power, verification and prior evidence enter review. Hide the P-03-to-power dependency to see the power analysis disappear from the result. | Directed review edges, deliberately limited station model, reachability is a review queue. |
 
@@ -135,4 +137,4 @@ None required by the assigned civilian scope.
 - The README Node suite passed 131 tests, including seven focused course tests. The standard production build and 90 existing browser tests passed.
 - A temporary production build included the course through an in-memory registry addition. Chromium rendered all lessons, the overview and the source map at 320 px and 1280 px in light and dark themes. The run exercised all four labs and reset controls, figure expansion, glossary, practice, reference math, completion and the seven unit/capstone assessment routes and score persistence.
 - On 3 December 2026, an independent Codex Sol reviewer checked all 15 lessons, 30 worked practice answers, 32 scored keys, eight figures and four lab models. The review reproduced 2,945 trade-lab settings, the original 12 evidence selections, the delivery transitions and all eight impact-lab settings. The integrated course now identifies the B-15 fixture by build and configuration, distinguishes timeout from reconnect, marks teaching figures and arrow conventions, corrects specification citations, and narrows the source map's claims for CAD, prototypes and matrices.
-- Independent instructional AI review is in progress. Human subject-matter expert approval is pending.
+- On 3 December 2026, Claude Sonnet independently reviewed sequencing, assessment alignment, worked numbers, the four lab models and the course plan. The integrated course introduces station scenarios in each lesson, teaches trace semantics before version-specific notation, compares and assesses the four modelling capabilities, improves distractors and cumulative items, and adds the downstream sensitivity, stored-record and evidence-scope interactions. The impact model includes cadence effects on the service interface. Worked examples cover the candidate trade and v2 part declarations. The coverage map identifies recognition-level notation and deferred tool workflows. Human subject-matter expert approval is pending.

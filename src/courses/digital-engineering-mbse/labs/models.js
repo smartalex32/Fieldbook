@@ -4,6 +4,7 @@ export const initialDelivery = Object.freeze({
   pending: null,
   transmissions: 0,
   confirmations: 0,
+  storedRecords: 0,
 });
 
 export const deliveryEvents = [
@@ -17,7 +18,8 @@ export const deliveryEvents = [
 export function deliveryStep(previous, event) {
   const { state, pending, transmissions, confirmations } = previous;
   if (state === 'Idle' && event === 'send' && confirmations === 0) {
-    return { ...previous, state: 'Awaiting receipt', pending: 'M-1', transmissions: transmissions + 1 };
+    // In this fixture the first send is stored before its receipt is lost.
+    return { ...previous, state: 'Awaiting receipt', pending: 'M-1', transmissions: transmissions + 1, storedRecords: 1 };
   }
   if (state === 'Awaiting receipt' && event === 'lose-link') {
     return { ...previous, state: 'Offline' };
@@ -40,20 +42,26 @@ export const stationLimits = {
 
 // Nominal periodic sampling with serial delivery, bounded downstream work,
 // constant idle draw and one fixed extra energy increment per cycle.
-export function screenSampling(periodSeconds, cycleJoules, deadlineSeconds) {
+export function screenSampling(periodSeconds, cycleJoules, deadlineSeconds, downstreamSeconds = stationLimits.downstreamSeconds) {
   if (!Number.isFinite(periodSeconds) || periodSeconds <= 0 ||
       !Number.isFinite(cycleJoules) || cycleJoules < 0 ||
-      !Number.isFinite(deadlineSeconds) || deadlineSeconds < 0) {
-    throw new RangeError('Provide a positive period and nonnegative finite energy and deadline.');
+      !Number.isFinite(deadlineSeconds) || deadlineSeconds < 0 ||
+      !Number.isFinite(downstreamSeconds) || downstreamSeconds < 0) {
+    throw new RangeError('Provide a positive period and nonnegative finite energy, deadline and downstream time.');
   }
 
-  const { downstreamSeconds, idleWatts, budgetWatts } = stationLimits;
+  const { idleWatts, budgetWatts } = stationLimits;
   const latencySeconds = periodSeconds + downstreamSeconds;
   const averageWatts = idleWatts + cycleJoules / periodSeconds;
   const meetsTiming = latencySeconds <= deadlineSeconds;
   // Treat floating-point error at the inclusive budget boundary as equality.
   const meetsPower = averageWatts <= budgetWatts + Number.EPSILON;
   return { latencySeconds, averageWatts, meetsTiming, meetsPower, feasible: meetsTiming && meetsPower };
+}
+
+export function samplingBounds(cycleJoules, deadlineSeconds, downstreamSeconds) {
+  const { idleWatts, budgetWatts } = stationLimits;
+  return { minPeriod: cycleJoules / (budgetWatts - idleWatts), maxPeriod: deadlineSeconds - downstreamSeconds };
 }
 
 // Synthetic course fixtures, never observations from a field station.
@@ -76,7 +84,14 @@ export function reviewEvidence(configuration, scope, run) {
   const mismatch = [];
   if (run.configuration !== configuration) mismatch.push('Configuration differs');
   if (run.scope !== scope) mismatch.push('Method scope differs');
-  const status = mismatch.length ? 'Out of scope' : meetsTiming ? 'Meets criterion in this run' : 'Exceeds criterion in this run';
+  let status = 'Out of scope';
+  if (!mismatch.length) {
+    if (scope === 'simulation') {
+      status = meetsTiming ? 'Screening result within criterion' : 'Screening result exceeds criterion';
+    } else {
+      status = meetsTiming ? 'Meets criterion in this run' : 'Exceeds criterion in this run';
+    }
+  }
   return { deadlineSeconds, meetsTiming, mismatch, status };
 }
 
@@ -100,6 +115,7 @@ const reviewLinks = [
   ['D-17', 'IF-02', 'Review exchange and receipt assumptions'],
   ['P-03', 'TIME-17', 'Recompute sampling wait'],
   ['P-03', 'POWER-01', 'Recompute average draw'],
+  ['P-03', 'IF-02', 'Review delivery at the new cadence'],
   ['IF-02', 'TIME-17', 'Review downstream bound'],
   ['IF-02', 'VC-17', 'Review the end event'],
   ['TIME-17', 'VC-17', 'Review timing cases'],

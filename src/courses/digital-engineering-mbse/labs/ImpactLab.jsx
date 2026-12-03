@@ -27,7 +27,7 @@ export default function ImpactLab() {
         <Metrics items={affected.map(({ id, via, reason }) => [id + ' · ' + impactItems[id], reason + ' · via ' + via])} />
       </div>
       <p className="lab-caption">This limited graph follows directed change-review links and lists the first path found
-        to each artifact. Its output is a review queue. Missing relationships can hide affected artifacts.</p>
+        to each artifact. Its output lists what to review. Owners decide the order. Missing relationships can hide affected artifacts.</p>
     </div>
   );
 }
