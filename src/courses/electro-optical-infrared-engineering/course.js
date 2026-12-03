@@ -1,0 +1,74 @@
+import { lazy } from 'react';
+import { calibratedImagery, contrastAndSampling, designTradeoffs, validatingPerformance } from './content/advanced.js';
+import { atmosphericPaths, focalPlaneArrays, signalAndNoise, thermalInterpretation } from './content/applied.js';
+import {
+  capstone, detectorCheck, imageFormationCheck, imageryCheck, lessonChecks, measurementCheck, performanceCheck, sceneCheck,
+} from './content/assessments.js';
+import {
+  aperturesAndField, lightAndBands, opticalDiffraction, radiometricQuantities, raysAndFocus, thermalSpectra,
+} from './content/foundations.js';
+import { glossary, reference } from './content/reference.js';
+
+const lessons = (...entries) => entries.map(lesson => ({ ...lesson, knowledgeCheck: lessonChecks[lesson.id] }));
+
+export default {
+  id: 'electro-optical-infrared-engineering',
+  title: 'Electro-Optical & Infrared Engineering',
+  summary: 'Follow visible and infrared light through optics, detectors and processing to calibrated images and engineering decisions.',
+  overview: {
+    discipline: 'sensors',
+    difficulty: 'Foundations',
+    minutes: 245,
+    audience: 'STEM professionals and software engineers learning to model and evaluate civil optical and thermal measurements.',
+    prerequisites: [
+      { label: 'Algebra, scientific notation, graphs and basic probability. Wavelength, optical terminology and spatial sampling are introduced in the lessons.' },
+    ],
+    objectives: [
+      'Trace reflected and emitted light into band radiance, sensor irradiance and digital readings.',
+      'Predict image geometry, optical contrast, spatial sampling and detector noise.',
+      'Explain thermal contrast using emissivity, reflected surroundings and atmospheric transmission.',
+      'Compare candidate instruments and design validation against independent references.',
+    ],
+  },
+  curriculum: [
+    {
+      id: 'foundations',
+      title: 'Foundations',
+      description: 'Describe the light leaving a scene and predict how an optical system forms an image.',
+      units: [
+        { id: 'light-measurements', title: 'Light and measurements', lessons: lessons(lightAndBands, radiometricQuantities, thermalSpectra), assessment: measurementCheck },
+        { id: 'forming-an-image', title: 'Forming an image', lessons: lessons(raysAndFocus, aperturesAndField, opticalDiffraction), assessment: imageFormationCheck },
+      ],
+    },
+    {
+      id: 'applied',
+      title: 'Applied',
+      description: 'Follow light through detectors and atmospheric paths to explain a thermal recording.',
+      units: [
+        { id: 'detectors-and-sensitivity', title: 'Detectors and sensitivity', lessons: lessons(focalPlaneArrays, signalAndNoise), assessment: detectorCheck },
+        { id: 'scene-and-atmosphere', title: 'Scene and atmosphere', lessons: lessons(atmosphericPaths, thermalInterpretation), assessment: sceneCheck },
+      ],
+    },
+    {
+      id: 'advanced',
+      title: 'Advanced',
+      description: 'Qualify contrast, calibration and uncertainty, then compare measurement architectures.',
+      units: [
+        { id: 'from-samples-to-evidence', title: 'From samples to evidence', lessons: lessons(contrastAndSampling, calibratedImagery), assessment: imageryCheck },
+        { id: 'engineering-decisions', title: 'Engineering decisions', lessons: lessons(validatingPerformance, designTradeoffs), assessment: performanceCheck },
+      ],
+    },
+  ],
+  glossary,
+  reference,
+  capstone,
+  Illustration: lazy(() => import('./Illustration.jsx')),
+  Sources: lazy(() => import('./Sources.jsx')),
+  labs: {
+    spectrum: { title: 'Compare thermal spectra', Component: lazy(() => import('./labs/SpectrumLab.jsx')) },
+    rays: { title: 'Focus a greenhouse camera', Component: lazy(() => import('./labs/RayLab.jsx')) },
+    imaging: { title: 'Compare blur and sampling', Component: lazy(() => import('./labs/ImagingLab.jsx')) },
+    exposure: { title: 'Budget a pixel exposure', Component: lazy(() => import('./labs/ExposureLab.jsx')) },
+    thermal: { title: 'Interpret a wall and frame', Component: lazy(() => import('./labs/ThermalLab.jsx')) },
+  },
+};

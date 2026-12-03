@@ -1,0 +1,126 @@
+# Electro-Optical & Infrared Engineering course plan
+
+## Audience and scope
+
+This course is for STEM professionals, including software engineers, who need to trace optical measurements from a scene to a defensible interpretation. It assumes algebra, scientific notation, basic probability and familiarity with graphs. Integrals express sums over wavelength or direction. The lessons explain their meaning and give finite-band examples. Foundations introduces optical quantities and image formation. Applied connects them to detectors and paths. Advanced develops contrast, processing, uncertainty and validation.
+
+The brief's default audience and shared introductory scope apply. No sources were supplied. The course uses public teaching and measurement references, SI units and international English. The review checkpoint is off. All teaching scenes, lab values and capstone requirements are synthetic. Examples use a greenhouse, building survey or civil instrument test. The 245-minute estimate combines 200 minutes of lesson study and practice with 45 minutes for unit checks and the capstone.
+
+RF owns general electromagnetic waves, phase and polarisation. This course refreshes the optical implications and owns radiometry, optical image formation and optical detectors. Optional preparation links for the registry are [Math · Units and scaling](#course/applied-engineering-mathematics/units-and-scaling), [DSP · Sampling and aliasing](#course/digital-signal-processing/sampling-and-aliasing) and [Radar · How an echo measures distance](#course/radar/how-an-echo-measures-distance). Radar illustrates how a sensor infers a quantity through a calibrated measurement chain. Passive optical imaging measures band-limited irradiance across a focal plane. Wave optics and spatial sampling are refreshed within the course.
+
+## Sources
+
+All sources were checked on 3 December 2026. The two independent course schedules define the coverage cross-check. The other sources support specific equations, instrument examples and measurement procedures.
+
+- George Barbastathis, Colin Sheppard and Se Baek Oh. *2.71 Optics*, Spring 2009, Massachusetts Institute of Technology OpenCourseWare, [calendar](https://ocw.mit.edu/courses/2-71-optics-spring-2009/pages/calendar/) and [lecture slides](https://ocw.mit.edu/courses/2-71-optics-spring-2009/pages/lecture-slides/). Image geometry, stops, aberrations, phase, diffraction, spatial sampling and transfer.
+- R. John Koshel. *OPTI 306 Radiometry, Sources, and Detectors*, Fall 2025, University of Arizona Wyant College of Optical Sciences, [syllabus and lecture schedule, pp. 1–3](https://optics.arizona.edu/sites/default/files/2025-11/OPTI-306-Syllabus-F25.pdf). Radiometric taxonomy, throughput, radiative transfer, sources, detector families and noise.
+- National Institute of Standards and Technology. *The International System of Units (SI)*, Special Publication 330, [§2, Table 1](https://www.nist.gov/pml/special-publication-330/sp-330-section-2). Exact vacuum light speed, Planck and Boltzmann constants, luminous efficacy reference.
+- National Institute of Standards and Technology. [*Realization of the candela*](https://www.nist.gov/pml/sensor-science/optical-radiation/realization-candela), photopic weighting equation. Spectral luminous efficiency and 683 lm/W scale.
+- Samuel J. Ling, Jeff Sanny and William Moebs. *University Physics Volume 3*, OpenStax, 2016, [§4.5 Circular Apertures and Resolution](https://openstax.org/books/university-physics-volume-3/pages/4-5-circular-apertures-and-resolution) and [§6.1 Blackbody Radiation](https://openstax.org/books/university-physics-volume-3/pages/6-1-blackbody-radiation). Airy first minimum, Rayleigh criterion, Planck distribution, Wien and Stefan–Boltzmann laws.
+- U.S. Geological Survey. [*Landsat 8*](https://www.usgs.gov/landsat-missions/landsat-8), OLI and TIRS band tables. Examples of reflected-light and thermal passbands.
+- NASA Science. [*Infrared Detectors*](https://science.nasa.gov/mission/webb/infrared-detectors/), Webb detector materials and focal plane modules. Example of cool infrared photon-detector arrays.
+- Hamamatsu Photonics. [*Two-color detector K3413-05*](https://www.hamamatsu.com/us/en/product/optical-sensors/infrared-detector/two-color-detector/K3413-05.html), device architecture and spectral response, and [*Technical note: Si photodiodes*, §2-4](https://www.hamamatsu.com/content/dam/hamamatsu-photonics/sites/documents/99_SALES_LIBRARY/ssd/si_pd_kspd9001e.pdf#page=6), noise bandwidth and noise-equivalent power.
+- Teledyne FLIR. [*How are FLIR’s microbolometer arrays packaged?*](https://oem.flir.com/support/support-center/knowledge-base/how-are-flirs-microbolometer-arrays-packaged-are-they-under-vacuum-why/), thermistor elements and thermal isolation.
+- European Machine Vision Association. *EMVA Standard 1288*, Release 4.0 Linear, 16 June 2021, [§§2, 5–8](https://www.emva.org/wp-content/uploads/EMVA1288Linear_4.0Release.pdf). Photon conversion, gain, temporal noise, saturation, spatial nonuniformity and measurement conditions.
+- U.S. Geological Survey. [*Using the USGS Landsat Level-1 Data Product*](https://www.usgs.gov/landsat-missions/using-usgs-landsat-level-1-data-product) and [*Landsat Collection 2 Atmospheric Auxiliary Data*](https://www.usgs.gov/landsat-missions/landsat-collection-2-atmospheric-auxiliary-data). Calibrated radiance, brightness temperature and atmospheric correction inputs.
+- Lei Hu. [*Land Surface Temperature and Evapotranspiration*, §1, slide 3](https://eo4society.esa.int/wp-content/uploads/2025/12/LST_and_ET_Hu/Temperature%20and%20evapotranspiration_Hu.pdf), European Space Agency Earth observation teaching materials. Surface emission, reflected downwelling radiance, path attenuation and upwelling radiance.
+- Brandon Lane and Eric Whitenton. [*Calibration and Measurement Procedures for a High Magnification Thermal Camera*](https://doi.org/10.6028/NIST.IR.8098), NISTIR 8098, 2016, §§2–6 (pp. 3–34). Thermal calibration, emissivity measurement, spatial response and uncertainty.
+- National Institute of Standards and Technology. [*Evaluation of Thermal Imaging Cameras*](https://www.nist.gov/publications/evaluation-thermal-imaging-cameras), 2008. Noise-equivalent temperature difference and distinctions among thermal sensitivity, spatial resolution and system detection.
+
+## Coverage map
+
+Numbered sessions and lectures below follow the public schedules. Administrative sessions are included for traceability. A topic mapped to a lesson can be treated at refresher or survey depth.
+
+| Topic | Reference | Destination |
+| --- | --- | --- |
+| Introductory optics, reflection and refraction | MIT 1 | `light-and-bands`, `rays-and-focus` |
+| Optics history | MIT 1 | Deferred to keep study time on measurement |
+| Reflection, refraction and dispersion | MIT 2 | `rays-and-focus` |
+| Prisms and paraboloidal reflectors | MIT 2–3 | Deferred to optical component design |
+| Focusing and paraxial imaging | MIT 3 | `rays-and-focus` |
+| Aspheres, ellipsoids and ray-transfer matrices | MIT 3 | Deferred to multi-element design |
+| Sign convention, thin lenses and real/virtual images | MIT 4 | `rays-and-focus` |
+| Finite imaging | MIT 5 | `rays-and-focus` |
+| Thick lenses, lens combinations and the eye | MIT 5 | Deferred to optical system design |
+| Stops, pupils, numerical aperture and field of view | MIT 6 | `apertures-and-field` |
+| Window conjugates, mirror layout, magnifier, microscope, telescope | MIT 6–8 | Deferred to instrument layout |
+| Geometrical and chromatic aberrations | MIT 8–9 | `apertures-and-field` |
+| Gradient-index media and Hamiltonian ray tracing | MIT 9, 11 | Deferred to specialised optical design |
+| Wave models, phasors, dispersion, electromagnetic fields and polarisation | MIT 11–14, 26 | `light-and-bands`, `optical-diffraction` refresher. Maxwell derivation, full wave equations, group velocity, vector energy flux, wave plates and high-NA polarisation deferred to wave optics or RF |
+| Energy flux and irradiance | MIT 14 | `radiometric-quantities` |
+| Huygens superposition, interference, Fresnel diffraction | MIT 15 | `optical-diffraction`. Detailed interferometers and near-field propagation deferred |
+| Amplitude and phase gratings | MIT 16 | Deferred to spectroscopy |
+| Far-field diffraction and spatial Fourier transforms | MIT 17 | `optical-diffraction`, `contrast-and-sampling` |
+| Spatial filtering and Fourier properties of lenses | MIT 18 | `contrast-and-sampling`. Fresnel propagation transfer function deferred |
+| 4f architecture, pupil masks and point spread | MIT 19 | `optical-diffraction`, `contrast-and-sampling`. Physical 4f layout and pupil-mask design deferred |
+| Shift invariance, amplitude transfer, numerical aperture, sampling and spatial bandwidth | MIT 20 | `contrast-and-sampling`, `apertures-and-field`. Coherent transfer, space-bandwidth product, pupil engineering, phase contrast and Talbot effect deferred |
+| Coherence, optical and modulation transfer | MIT 22 | `contrast-and-sampling` |
+| Single-lens imaging and resolution | MIT 23, 25 | `rays-and-focus`, `optical-diffraction` |
+| Defocus and depth of field/focus | MIT 25–26 | `apertures-and-field` |
+| Deconvolution and regularisation | MIT 26 | `calibrated-imagery`. Specific Tikhonov solver deferred |
+| Quizzes and project | MIT 10, 21, 24 | Unit checks and building-survey capstone |
+| Intro and radiometry | Arizona 1 | `radiometric-quantities` |
+| Units, solid angle, projected area, radiance and luminance | Arizona 2–3 | `radiometric-quantities` |
+| Radiant intensity, exitance, irradiance and power | Arizona 4–5 | `radiometric-quantities` |
+| Throughput, étendue and radiant transfer | Arizona 6–7 | `apertures-and-field`, `atmospheric-paths` |
+| Configuration factors and far-field approximations | Arizona 8–9 | `radiometric-quantities`. Arbitrary configuration-factor integrals deferred |
+| Cosine laws and aperture/lens radiometers | Arizona 10–11 | `radiometric-quantities`, `apertures-and-field`. Integrating-sphere implementation deferred |
+| Transmission, reflectance, scatter and absorption | Arizona 12–14 | `atmospheric-paths`, `thermal-interpretation` |
+| Luminescent sources | Arizona 14 | `thermal-spectra` compares source families. Detailed emission mechanisms deferred |
+| Thermal sources, blackbodies and emissivity | Arizona 16–20 | `thermal-spectra`, `thermal-interpretation` |
+| Colour and laser safety | Arizona 21 | `light-and-bands`, `radiometric-quantities` introduce human weighting. Colourimetry and laser laboratory practice deferred |
+| Detector and noise introduction, noise bandwidth and addition | Arizona 22–24 | `focal-plane-arrays`, `signal-and-noise` |
+| Photon, photoemissive, photoconductive and photovoltaic detectors | Arizona 25–28 | `focal-plane-arrays`. Device fabrication and transport equations deferred |
+| Detector arrays and thermal detectors | Arizona 29–30 | `focal-plane-arrays` |
+| Exams, project, recitations and elective slot | Arizona 15, 31 and pp. 2–4 | Scored checks, capstone and lab practice. Open-choice lecture deferred |
+| Calibration, temperature retrieval and correction | NISTIR 8098, USGS Level-1 and atmospheric auxiliary data | `thermal-interpretation`, `calibrated-imagery`, `validating-performance` |
+| Linear-sensor sensitivity and performance | EMVA 1288 Linear §§2, 5–8 | `signal-and-noise`, `validating-performance`, `design-tradeoffs` |
+
+## Outline
+
+| Group and unit | Lesson | Prerequisites | Illustration |
+| --- | --- | --- | --- |
+| Foundations · Light and measurements | light-and-bands · Light, bands and measurements | Entry algebra | Measurement-chain figure |
+| Foundations · Light and measurements | radiometric-quantities · Radiance, irradiance and photometry | light-and-bands | Receiving-cone figure |
+| Foundations · Light and measurements | thermal-spectra · Planck spectra and thermal emission | radiometric-quantities | Spectrum lab |
+| Foundations · Forming an image | rays-and-focus · Rays, lenses and focus | light-and-bands | Ray lab |
+| Foundations · Forming an image | apertures-and-field · Apertures, throughput and field of view | rays-and-focus, radiometric-quantities | Ray lab |
+| Foundations · Forming an image | optical-diffraction · Diffraction and optical resolution | apertures-and-field | Imaging lab |
+| Applied · Detectors and sensitivity | focal-plane-arrays · Visible and infrared focal planes | thermal-spectra, apertures-and-field | Detector-chain figure |
+| Applied · Detectors and sensitivity | signal-and-noise · Exposure, noise and sensitivity | focal-plane-arrays | Exposure lab |
+| Applied · Scene and atmosphere | atmospheric-paths · Transmission and path radiance | thermal-spectra | Thermal lab |
+| Applied · Scene and atmosphere | thermal-interpretation · Interpreting a thermal image | atmospheric-paths, signal-and-noise | Thermal lab |
+| Advanced · From samples to evidence | contrast-and-sampling · Image contrast and spatial sampling | optical-diffraction, focal-plane-arrays | Imaging lab |
+| Advanced · From samples to evidence | calibrated-imagery · Calibration and image processing | contrast-and-sampling, thermal-interpretation | Processing-chain figure |
+| Advanced · Engineering decisions | validating-performance · Validate a performance claim | calibrated-imagery, signal-and-noise | None |
+| Advanced · Engineering decisions | design-tradeoffs · Choose a measurement architecture | validating-performance, apertures-and-field | Imaging lab |
+
+## Labs
+
+| Lab | Learner controls and observations | Used in | Assumptions and limits |
+| --- | --- | --- | --- |
+| Compare thermal spectra | Adjust temperature and band edges. Compare peak wavelength with band-integrated radiance. | thermal-spectra | Ideal blackbodies in vacuum with rectangular passband. No instrument response. |
+| Focus a greenhouse camera | Change object distance, focal length or opening. Observe the ray intersection, sensor plane and defocus. | rays-and-focus, apertures-and-field | Positive ideal thin lens in air with real image. No aberration or diffraction in the drawing. |
+| Compare blur and sampling | Change aperture, wavelength, pitch or grating frequency. Observe optical contrast, pixel contrast and sampled shape. | optical-diffraction, contrast-and-sampling, design-tradeoffs | Incoherent circular pupil, square pixels with full fill, static sinusoid, shift-invariant focus. No aberrations, noise or processing. |
+| Budget a pixel exposure | Change exposure and light rates. Compare signal-to-noise ratio and saturation headroom. | signal-and-noise | Linear photon detector, independent Poisson arrivals and additive read noise. No spatial effects or quantisation. |
+| Interpret a wall and frame | Change emissivity, surroundings and path. Compare apparent temperatures and the brightness of equal-temperature surfaces. | atmospheric-paths, thermal-interpretation | Opaque diffuse grey surfaces, non-scattering isothermal path with constant absorption across a synthetic band. Two uniform patches and no instrument noise. |
+
+## Notation
+
+Use vacuum wavelength λ₀ (m) on all spectra, frequency ν (Hz), medium wavelength λₘ (m), vacuum light speed c (m/s), and refractive index n (dimensionless). Photon energy Q (J), radiant flux Φ (W), area A (m²), solid angle Ω (sr), irradiance E (W/m²), radiant intensity I (W/sr), exitance M (W/m²), radiance L (W/(m²·sr)), and spectral radiance Lλ or Planck radiance Bλ (W/(m²·sr·m) internally, per µm where stated). Temperature T is in K and ε is emissivity. Focal length f, object distance u, image distance v, aperture diameter D, pitch p and image height z are in m. F-number N is dimensionless. Spatial frequency ξ is in cycles/m of image space. Path length ℓ is in m, extinction coefficient κ in m⁻¹ and transmission τ is dimensionless. Exposure time t is in s and photon conversion efficiency η is dimensionless. S, B and Dₑ denote electron counts for signal, background and dark charge respectively. Noise σ with a subscript takes the units of the measured quantity.
+
+## Future candidates
+
+Interferometers, grating spectroscopy, polarisation optics, near-field diffraction, thick-lens and multi-element optical design, pupil engineering, detailed detector electronics, integrating-sphere metrology, colourimetry and line-by-line atmospheric transport can be developed as electives. Each requires additional laboratory or mathematical preparation.
+
+## Excluded topics
+
+- Weapon targeting and guidance
+- Surveillance and countermeasure design
+- High-power directed-energy systems
+
+## Review record
+
+- Author technical checks cover SI conversions, benchmark examples and model limits. Focused Node coverage checks exercise the standalone course manifest.
+- Independent technical and instructional reviews pending. Human subject-matter expert approval pending.
+- Registry integration and browser verification are assigned to the integration lead.
