@@ -7,15 +7,20 @@ import coordinateSystemsTransformations from './courses/coordinate-systems-trans
 import devsecopsCiCd from './courses/devsecops-ci-cd/course.js';
 import digitalEngineeringMbse from './courses/digital-engineering-mbse/course.js';
 import digitalSignalProcessing from './courses/digital-signal-processing/course.js';
+import distributedSimulation from './courses/distributed-simulation/course.js';
+import distributedSystems from './courses/distributed-systems/course.js';
 import electroOpticalInfrared from './courses/electro-optical-infrared-engineering/course.js';
+import guidanceNavigationControl from './courses/guidance-navigation-control/course.js';
 import modelingSimulation from './courses/modeling-simulation/course.js';
 import numericalMethods from './courses/numerical-methods/course.js';
+import orbitalMechanics from './courses/orbital-mechanics-space-systems/course.js';
 import probabilityStatistics from './courses/probability-statistics-data-analysis/course.js';
 import radar from './courses/radar/course.js';
 import rfElectromagnetic from './courses/rf-electromagnetic-engineering/course.js';
 import securityPlus from './courses/security-plus/course.js';
 import sensorFusion from './courses/sensor-fusion-state-estimation/course.js';
 import softwareArchitecture from './courses/software-architecture-system-design/course.js';
+import softwareTesting from './courses/software-testing-quality-engineering/course.js';
 import systemsEngineering from './courses/systems-engineering/course.js';
 import verificationValidationAccreditation from './courses/verification-validation-accreditation/course.js';
 
@@ -63,12 +68,33 @@ const preparation = {
   'digital-signal-processing': [
     { label: 'Refresh complex numbers', courseId: 'applied-engineering-mathematics', lessonId: 'complex-numbers' },
   ],
+  'distributed-simulation': [
+    { label: 'Review discrete-event execution', courseId: 'modeling-simulation', lessonId: 'discrete-events' },
+    { label: 'Review latency and capacity', courseId: 'computer-networking', lessonId: 'latency-and-capacity' },
+    { label: 'Review happens-before and causality', courseId: 'distributed-systems', lessonId: 'happens-before' },
+    { label: 'Refresh coordinate and frame conventions', courseId: 'coordinate-systems-transformations', lessonId: 'coordinates-and-frames' },
+    { label: 'Prepare reproducible simulation evidence', courseId: 'verification-validation-accreditation', lessonId: 'reproducible-baselines' },
+  ],
+  'distributed-systems': [
+    { label: 'Review transport choices', courseId: 'computer-networking', lessonId: 'transport-choices' },
+    { label: 'Review latency, throughput and capacity', courseId: 'computer-networking', lessonId: 'latency-and-capacity' },
+    { label: 'Review state and invariants', courseId: 'software-architecture-system-design', lessonId: 'state-and-invariants' },
+    { label: 'See service discovery in a cluster', courseId: 'containerization', lessonId: 'service-discovery' },
+    { label: 'Plan evidence for a failed deployment', courseId: 'devsecops-ci-cd', lessonId: 'deployment-recovery' },
+  ],
   'electro-optical-infrared-engineering': [
     { label: 'Refresh units and scaling', courseId: 'applied-engineering-mathematics', lessonId: 'units-and-scaling' },
     { label: 'Review wave speed, wavelength and phase', courseId: 'rf-electromagnetic-engineering', lessonId: 'waves-and-phase' },
     { label: 'Review how a wave is polarised', courseId: 'rf-electromagnetic-engineering', lessonId: 'polarisation' },
     { label: 'Review sampling and aliasing', courseId: 'digital-signal-processing', lessonId: 'sampling-and-aliasing' },
     { label: 'Compare another sensor measurement chain', courseId: 'radar', lessonId: 'what-is-radar' },
+  ],
+  'guidance-navigation-control': [
+    { label: 'Refresh second-order models', courseId: 'applied-engineering-mathematics', lessonId: 'second-order-response' },
+    { label: 'Review sampled-system stability', courseId: 'digital-signal-processing', lessonId: 'z-transform-and-stability' },
+    { label: 'Refresh measurement timing', courseId: 'sensor-fusion-state-estimation', lessonId: 'measurement-timing' },
+    { label: 'Review body-to-world transforms', courseId: 'coordinate-systems-transformations', lessonId: 'sensor-body-world-chains' },
+    { label: 'Review time integration', courseId: 'numerical-methods', lessonId: 'euler-and-runge-kutta' },
   ],
   'modeling-simulation': [
     { label: 'Refresh first-order balance models', courseId: 'applied-engineering-mathematics', lessonId: 'first-order-balances' },
@@ -81,6 +107,13 @@ const preparation = {
     { label: 'Review sampling and aliasing', courseId: 'digital-signal-processing', lessonId: 'sampling-and-aliasing' },
     { label: 'Explore step-size error in a simulation', courseId: 'modeling-simulation', lessonId: 'step-size' },
     { label: 'Place convergence evidence in a verification plan', courseId: 'verification-validation-accreditation', lessonId: 'numerical-verification' },
+  ],
+  'orbital-mechanics-space-systems': [
+    { label: 'Refresh vectors and projections', courseId: 'applied-engineering-mathematics', lessonId: 'vectors-and-projections' },
+    { label: 'Refresh Newtonian mechanics and gravitation' },
+    { label: 'Review Earth rotation and epochs', courseId: 'coordinate-systems-transformations', lessonId: 'earth-rotation-and-epochs' },
+    { label: 'Compare numerical integration methods', courseId: 'numerical-methods', lessonId: 'euler-and-runge-kutta' },
+    { label: 'Review continuous-time simulation', courseId: 'modeling-simulation', lessonId: 'continuous-time' },
   ],
   'probability-statistics-data-analysis': [
     { label: 'Refresh exponentials and natural logarithms', courseId: 'applied-engineering-mathematics', lessonId: 'exponentials-and-logarithms' },
@@ -107,6 +140,12 @@ const preparation = {
     { label: 'See release trade-offs in a rolling deployment', courseId: 'containerization', lessonId: 'deployments-and-rollouts' },
     { label: 'Refresh identity and access decisions', courseId: 'security-plus', lessonId: 'objective-4-5' },
   ],
+  'software-testing-quality-engineering': [
+    { label: 'Review software contracts', courseId: 'software-architecture-system-design', lessonId: 'software-contracts' },
+    { label: 'Review test evidence in a delivery pipeline', courseId: 'devsecops-ci-cd', lessonId: 'test-evidence' },
+    { label: 'Refresh measurable requirements', courseId: 'systems-engineering', lessonId: 'measurable-requirements' },
+    { label: 'Review evidence traceability', courseId: 'verification-validation-accreditation', lessonId: 'acceptance-and-traceability' },
+  ],
   'systems-engineering': [
     { label: 'Optional application: evidence for a simulation model', courseId: 'modeling-simulation', lessonId: 'verification-and-validation' },
   ],
@@ -127,9 +166,10 @@ const preparation = {
 
 export const definitions = [
   aiMl, appliedEngineeringMathematics, computerNetworking, containerization, coordinateSystemsTransformations, devsecopsCiCd,
-  digitalEngineeringMbse, digitalSignalProcessing, electroOpticalInfrared, modelingSimulation, numericalMethods,
+  digitalEngineeringMbse, digitalSignalProcessing, distributedSimulation, distributedSystems,
+  electroOpticalInfrared, guidanceNavigationControl, modelingSimulation, numericalMethods, orbitalMechanics,
   probabilityStatistics, radar, rfElectromagnetic, securityPlus, sensorFusion,
-  softwareArchitecture, systemsEngineering, verificationValidationAccreditation,
+  softwareArchitecture, softwareTesting, systemsEngineering, verificationValidationAccreditation,
 ].map(course => {
   const links = preparation[course.id];
   if (!links) return course;

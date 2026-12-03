@@ -1,0 +1,42 @@
+const cambridgeUrl = 'https://www.cl.cam.ac.uk/teaching/2324/ConcDisSys/tlh-materials/dist-sys-notes.pdf';
+
+export const cambridge = (section) => ({
+  label: 'Harris and Kleppmann, Distributed Systems (2023/24), ' + section,
+  url: cambridgeUrl,
+});
+
+export const sources = {
+  http: ['IETF RFC 9110, HTTP Semantics (2022), §§9.2 and 15.3.3', 'https://www.rfc-editor.org/rfc/rfc9110.html'],
+  rest: ['Fielding, Architectural Styles and the Design of Network-based Software Architectures (2000), §5.1', 'https://ics.uci.edu/~fielding/pubs/dissertation/rest_arch_style.htm'],
+  grpc: ['gRPC, Core concepts, architecture and lifecycle, RPC life cycle', 'https://grpc.io/docs/what-is-grpc/core-concepts/'],
+  kafka: ['Apache Kafka 4.4 Design, The Consumer and Message Delivery Semantics', 'https://kafka.apache.org/44/design/design/'],
+  sqs: ['Amazon SQS Developer Guide, Amazon SQS at-least-once delivery', 'https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/standard-queues-at-least-once-delivery.html'],
+  fanout: ['Amazon SNS Developer Guide, Fanout Amazon SNS notifications to Amazon SQS queues', 'https://docs.aws.amazon.com/sns/latest/dg/sns-sqs-as-subscriber.html'],
+  ntp: ['IETF RFC 5905, Network Time Protocol Version 4 (2010), §8', 'https://www.rfc-editor.org/rfc/rfc5905'],
+  lamport: ['Lamport, Time, Clocks, and the Ordering of Events in a Distributed System (1978), pp. 559–562', 'https://lamport.azurewebsites.net/pubs/time-clocks.pdf'],
+  vector: ['Mattern, Virtual Time and Global States of Distributed Systems (1989), §§7–8', 'https://vs.inf.ethz.ch/publ/papers/VirtTimeGlobStates.pdf'],
+  dynamo: ['DeCandia et al., Dynamo (2007), §§4.2–4.7', 'https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf'],
+  linear: ['Herlihy and Wing, Linearizability (1990), §§2–3', 'https://cs.brown.edu/people/mph/HerlihyW90/p463-herlihy.pdf'],
+  cap: ['Gilbert and Lynch, Brewer’s Conjecture and the Feasibility of Consistent, Available, Partition-Tolerant Web Services (2002), §§2–3', 'https://groups.csail.mit.edu/tds/papers/Gilbert/Brewer6.pdf'],
+  pacelc: ['Abadi, Consistency Tradeoffs in Modern Distributed Database System Design (2012), pp. 39–41', 'https://www.cs.umd.edu/~abadi/papers/abadi-pacelc.pdf'],
+  spanner: ['Corbett et al., Spanner: Google’s Globally-Distributed Database (2013), §§3–4', 'https://storage.googleapis.com/gweb-research2023-media/pubtools/1974.pdf'],
+  commit: ['Gray and Lamport, Consensus on Transaction Commit (2006), §3', 'https://arxiv.org/pdf/cs/0408036'],
+  saga: ['Garcia-Molina and Salem, Sagas (1987), §§2–4', 'https://www.cs.cornell.edu/andru/cs711/2002fa/reading/sagas.pdf'],
+  outbox: ['AWS Prescriptive Guidance, Transactional outbox pattern', 'https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/transactional-outbox.html'],
+  conditionalUpdate: ['PostgreSQL documentation, Transaction Isolation, Read Committed', 'https://www.postgresql.org/docs/current/transaction-iso.html#XACT-READ-COMMITTED'],
+  flp: ['Fischer, Lynch and Paterson, Impossibility of Distributed Consensus with One Faulty Process (1985), §§1–3', 'https://groups.csail.mit.edu/tds/papers/Lynch/jacm85.pdf'],
+  raft: ['Ongaro and Ousterhout, In Search of an Understandable Consensus Algorithm, extended version (2014), §§2, 5–6', 'https://raft.github.io/raft.pdf'],
+  paxos: ['Lamport, Paxos Made Simple (2001), §§2–3', 'https://lamport.azurewebsites.net/pubs/paxos-simple.pdf'],
+  chubby: ['Burrows, The Chubby Lock Service (2006), §§2.4 and 2.8', 'https://storage.googleapis.com/gweb-research2023-media/pubtools/4444.pdf'],
+  tail: ['Dean and Barroso, The Tail at Scale (2013), pp. 74–80', 'https://research.google/pubs/the-tail-at-scale/'],
+  retry: ['Brooker, Timeouts, retries, and backoff with jitter (2019), AWS Builders’ Library', 'https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/'],
+  breaker: ['AWS Prescriptive Guidance, Circuit breaker pattern, Implementation', 'https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/circuit-breaker.html'],
+  little: ['Little, A Proof for the Queuing Formula L = λW (1961), pp. 383–387', 'https://bpb-us-e1.wpmucdn.com/sites.mit.edu/dist/9/2055/files/2020/05/ContentServer.pdf'],
+  overload: ['Google SRE, Handling Overload, chapter 21', 'https://sre.google/sre-book/handling-overload/'],
+  cascade: ['Google SRE, Addressing Cascading Failures, chapter 22', 'https://sre.google/sre-book/addressing-cascading-failures/'],
+  discovery: ['Kubernetes, Service, Services in Kubernetes and EndpointSlices', 'https://kubernetes.io/docs/concepts/services-networking/service/'],
+  cache: ['IETF RFC 9111, HTTP Caching (2022), §§4.2–4.3', 'https://www.rfc-editor.org/rfc/rfc9111'],
+  trace: ['W3C Trace Context Level 1 (2021), §§2–4', 'https://www.w3.org/TR/trace-context/'],
+  otel: ['OpenTelemetry, Traces, Spans and Span Links', 'https://opentelemetry.io/docs/concepts/signals/traces/'],
+  testing: ['Google SRE, Testing for Reliability, chapter 17', 'https://sre.google/sre-book/testing-reliability/'],
+};

@@ -1,0 +1,85 @@
+import { lazy } from 'react';
+import {
+  capstone, integrationAssessment, knowledgeChecks, motionAssessment, navigationAssessment,
+  representationAssessment, responseAssessment, stateDesignAssessment, tuningAssessment,
+} from './content/assessments.js';
+import { practicalControlLessons, responseLessons } from './content/classical.js';
+import { motionLessons, representationLessons } from './content/foundations.js';
+import { integrationLessons } from './content/integration.js';
+import { navigationLessons } from './content/navigation.js';
+import { glossary, reference } from './content/reference.js';
+import { stateDesignLessons } from './content/state-design.js';
+
+function unit(id, title, lessons, assessment) {
+  return {
+    id,
+    title,
+    assessment,
+    lessons: lessons.map(lesson => ({
+      ...lesson,
+      markdown: true,
+      illustration: Boolean(lesson.figureAfter),
+      knowledgeCheck: knowledgeChecks[lesson.id],
+    })),
+  };
+}
+
+export default {
+  id: 'guidance-navigation-control',
+  title: 'Guidance, Navigation & Control',
+  summary: 'Model civilian motion, estimate state from sensors, and design and test feedback that follows a reference.',
+  overview: {
+    discipline: 'sensors',
+    difficulty: 'Applied',
+    minutes: 374,
+    audience: 'STEM professionals and software engineers learning feedback and navigation for civil robots, industrial drives and civilian spacecraft attitude.',
+    prerequisites: [{ label: 'Introductory differential equations, complex numbers, matrices, mechanics, probability and basic programming.' }],
+    objectives: [
+      'Distinguish guidance, navigation and control and describe a plant with consistent units, frames and timing.',
+      'Predict the response and stability of a linear model using transfer functions, state space and frequency response.',
+      'Tune a sampled feedback controller and assess constraints, observability and estimator limitations.',
+      'Compare state feedback, linear quadratic regulation and model predictive control for civilian plants.',
+      'Propagate and correct a navigation estimate and use it in a reproducible tracking and verification exercise.',
+    ],
+  },
+  curriculum: [
+    {
+      id: 'plant-and-feedback-foundations',
+      title: 'Plant and Feedback Foundations',
+      description: 'Identify the signals in the loop and represent the plant from forces to state updates.',
+      units: [
+        unit('motion-models', 'Motion and models', motionLessons, motionAssessment),
+        unit('feedback-representations', 'Feedback representations', representationLessons, representationAssessment),
+      ],
+    },
+    {
+      id: 'analysis-and-controller-design',
+      title: 'Analysis and Controller Design',
+      description: 'Read response and stability evidence, then choose a practical feedback design.',
+      units: [
+        unit('response-stability', 'Response and stability', responseLessons, responseAssessment),
+        unit('practical-feedback', 'Practical feedback', practicalControlLessons, tuningAssessment),
+        unit('state-based-design', 'State-based design', stateDesignLessons, stateDesignAssessment),
+      ],
+    },
+    {
+      id: 'navigation-and-integration',
+      title: 'Navigation and Integration',
+      description: 'Estimate where a civil robot is, track its reference and test how well it performs.',
+      units: [
+        unit('navigation', 'Navigation', navigationLessons, navigationAssessment),
+        unit('civil-mobile-robotics', 'Civil mobile robotics', integrationLessons, integrationAssessment),
+      ],
+    },
+  ],
+  glossary,
+  reference,
+  capstone,
+  labs: {
+    'feedback-step-bode': { title: 'Explore feedback response', Component: lazy(() => import('./labs/Feedback.jsx')) },
+    'pid-tuning-stability': { title: 'Tune a sampled loop under limits', Component: lazy(() => import('./labs/Tuning.jsx')) },
+    'navigation-uncertainty': { title: 'Predict uncertainty through a fix outage', Component: lazy(() => import('./labs/Navigation.jsx')) },
+  },
+  Illustration: lazy(() => import('./Illustration.jsx')),
+  Sources: lazy(() => import('./Sources.jsx')),
+};
