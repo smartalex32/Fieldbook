@@ -1,0 +1,162 @@
+import { check, item } from './checks.js';
+import { calculus, linearAlgebra } from './sources.js';
+
+const math = String.raw;
+
+export const linearModels = [
+  {
+    id: 'vectors-and-projections',
+    title: 'Vectors, projections and moments',
+    summary: 'Resolve loads and motion into directions that have physical meaning.',
+    outcome: 'Compute a signed component and a moment using a declared coordinate frame.',
+    minutes: 14,
+    prerequisites: ['engineering-functions'],
+    figureAfter: 'A dot product extracts a signed component',
+    intuition: 'A maintenance load pulls on a walkway bracket. The component along a brace and the turning effect about the base describe different demands.',
+    concepts: [
+      {
+        title: 'Coordinates depend on a frame',
+        text: math`A **scalar** has one numerical value with a unit. A geometric **vector** has direction and magnitude. Choose an origin and mutually perpendicular axes before assigning components. A position vector points from the origin to a point. Subtraction of two positions gives the displacement from the second point to the first. Add forces component by component when they use the same frame and unit.
+
+The magnitude of $\mathbf r=(r_x,r_y,r_z)$ is $\sqrt{r_x^2+r_y^2+r_z^2}$. A **unit vector** $\widehat{\mathbf r}=\mathbf r/\|\mathbf r\|$ specifies the direction with length one and no physical unit. The zero vector cannot define a direction.`,
+      },
+      {
+        title: 'A dot product extracts a signed component',
+        text: math`The **dot product** multiplies matching components and adds. In an orthonormal frame, $\mathbf F\cdot\widehat{\mathbf r}$ is the signed component of a force $\mathbf F$ along the unit direction $\widehat{\mathbf r}$. Its unit is the unit of force. A negative component means the load acts partly opposite the chosen direction. Multiply that scalar by $\widehat{\mathbf r}$ to get the vector projection.
+
+More generally $\mathbf F\cdot\mathbf r=\|\mathbf F\|\,\|\mathbf r\|\cos\theta$, where $\theta$ is the angle between nonzero vectors. For force and displacement this gives work in joules when force is in newtons and displacement in metres and the force stays constant.`,
+      },
+      {
+        title: 'A cross product gives the rotation axis',
+        text: math`The **cross product** of two three-dimensional vectors gives a vector perpendicular to both. For an applied force the **moment**, or turning effect, about the origin is $\mathbf M=\mathbf r\times\mathbf F$. Here $\mathbf r$ points from the origin to the force application point, and its unit is metres. The magnitude $\|\mathbf r\|\,\|\mathbf F\|\sin\theta$ has units of newton metres if the force is in newtons. In a right-handed frame, curl from $\mathbf r$ toward $\mathbf F$ and the thumb shows the positive moment direction. Swapping the order reverses the result.`,
+        details: math`For vectors $\mathbf r$ and $\mathbf F$, compute the components as $(r_y F_z-r_z F_y,\ r_z F_x-r_x F_z,\ r_x F_y-r_y F_x)$. A force whose line of action passes through the origin has zero moment about it.`,
+      },
+    ],
+    examples: [
+      { title: 'Resolve a bracket load', text: math`Use horizontal $x$, vertical $z$ and a right-handed third axis $y$. A brace goes up 4 m over a horizontal 3 m, giving its unit direction $(3,0,4)/5$. A pull $\mathbf F=(6,0,-8)\ \mathrm{kN}$ gives $(18-32)/5=-2.8\ \mathrm{kN}$ along the brace. If applied at $\mathbf r=(2,0,0)\ \mathrm m$, the moment about the base is $(0,16,0)\ \mathrm{kN\,m}$. Changing the point of application can change the moment while leaving the force projection fixed.` },
+    ],
+    questions: [
+      { prompt: 'A cable pulls with components (3, 4, 0) kN. How large is the pull, and what is its signed component along negative y?', answer: math`The magnitude is $\sqrt{3^2+4^2}=5\ \mathrm{kN}$. Dotting with $(0,-1,0)$ gives $-4\ \mathrm{kN}$ along negative $y$.` },
+      { prompt: 'A 12 kN force acts in negative z at a point 0.5 m along positive x from the origin. Find its moment about the origin.', answer: math`The lever arm and force are perpendicular. The moment has magnitude $(0.5\ \mathrm m)(12\ \mathrm{kN})=6\ \mathrm{kN\,m}$. The right-hand rule for $\mathbf r\times\mathbf F$ points in positive $y$.` },
+    ],
+    knowledgeCheck: check('vectors-check', 'Check force resolution',
+      item('perpendicular-force', 'A force is perpendicular to a brace and does not act at its base. What can you conclude immediately?',
+        ['Its projection on the brace is zero.', 'Its moment about the base is zero.', 'Its magnitude is zero.'],
+        0, 'Perpendicular vectors have zero dot product. The moment also depends on the line of action.')),
+    sources: [calculus(3, '§§2.1–2.4 Vectors, dot product and cross product', '2-key-concepts')],
+  },
+  {
+    id: 'matrix-models',
+    title: 'Matrices and coupled equations',
+    summary: 'Represent coupled measurements or balances as a matrix and test whether the equations determine the unknowns.',
+    outcome: 'Solve a small coupled system by elimination and use the residual and rank to interpret the result.',
+    minutes: 16,
+    illustration: false,
+    prerequisites: ['vectors-and-projections'],
+    intuition: 'Two connected platforms share a load. Pushing on one moves both. A separate equation for each platform must include that coupling.',
+    concepts: [
+      {
+        title: 'Rows are equations and columns are effects',
+        text: math`A **matrix** is an ordered table of coefficients. In $\mathbf A\mathbf x=\mathbf b$ each row of $\mathbf A$ gives one equation for the unknowns in the column vector $\mathbf x$. Each column gives the pattern in outputs $\mathbf b$ produced by one unit of the corresponding input. An $m\times n$ matrix maps $n$ input components to $m$ output components. Each product in a row must have that row's output units. The **transpose** $\mathbf A^T$ swaps rows and columns. A product of two matrices represents doing the right-hand mapping first, then the left-hand mapping.`,
+      },
+      {
+        title: 'Eliminate variables while preserving solutions',
+        text: math`**Gaussian elimination** uses row exchanges, multiplication by a nonzero scalar, and addition of multiples of rows to eliminate unknowns. Apply every operation to the right-hand side as well. A **pivot** is a nonzero leading coefficient used to eliminate a variable. The **rank** is the number of independent rows or columns and equals the pivot count. In an eliminated system a zero coefficient row with a nonzero right-hand side means the equations disagree. A consistent system with fewer pivots than unknowns leaves free variables.
+
+For a square matrix, the **determinant** is zero exactly when the mapping is **singular**, meaning it has no inverse. For a $2\times2$ matrix with rows $(a,b)$ and $(c,d)$ the determinant is $ad-bc$. An **inverse matrix** $\mathbf A^{-1}$ undoes the mapping, with $\mathbf A^{-1}\mathbf A=\mathbf I$, where $\mathbf I$ leaves a vector unchanged. For a small hand calculation, elimination can solve directly for the unknowns.`,
+      },
+      {
+        title: 'Check in the original equations',
+        text: math`The **residual** $\mathbf b-\mathbf A\mathbf x$ is the part of the measured or requested output left after subtracting the model prediction. Its entries inherit the output units. Near-zero residuals verify the algebra against those equations. Physical checks ask separately whether the chosen equations, loads and boundaries describe the structure. Two observations of the same linear combination may leave a transfer effect unidentifiable even when they agree exactly.`,
+      },
+    ],
+    examples: [
+      { title: 'Displacements of two linked platforms', text: math`Use $\mathbf K\mathbf u=\mathbf F$ with stiffness rows $(3,-1)$ and $(-1,3)$ in $\mathrm{kN/mm}$, displacement $\mathbf u=(u_1,u_2)^T$ in millimetres, and load $\mathbf F=(8,0)^T\ \mathrm{kN}$. The second row gives $u_1=3u_2$. Substitution into the first gives $8u_2=8$ with coefficient $8\ \mathrm{kN/mm}$ and right-hand side $8\ \mathrm{kN}$, hence $u_2=1\ \mathrm{mm}$ and $u_1=3\ \mathrm{mm}$. The predicted forces are $(9-1,-3+3)=(8,0)\ \mathrm{kN}$. This idealised stiffness is linear in displacement within the exercise's operating range.` },
+    ],
+    questions: [
+      { prompt: 'For the same stiffness, both platforms receive 4 kN. What are the two displacements?', answer: math`Symmetry gives $u_1=u_2$. Either row then gives $(3-1)u_1=4$ in consistent $\mathrm{kN/mm}$ and $\mathrm{kN}$, so both move $2\ \mathrm{mm}$. Substitution returns $4\ \mathrm{kN}$ in each row.` },
+      { prompt: 'Two load readings imply x + y = 4 kN and 2x + 2y = 9 kN. What can elimination tell you?', answer: math`Subtract twice the first equation from the second to obtain $0=1\ \mathrm{kN}$. The equations are inconsistent under this model. The repeated coefficient pattern cannot determine the two loads individually.` },
+    ],
+    knowledgeCheck: check('matrices-check', 'Check coupled systems',
+      item('matrix-column', 'In the platform example, what does the first column predict?',
+        ['The displacements for a 1 kN force on platform 1.', 'The forces for a 1 mm displacement of platform 1 with platform 2 held fixed.', 'The forces for a 1 mm displacement of both platforms.'],
+        1, 'Multiplication by the input (1, 0) mm selects the first stiffness column.')),
+    sources: [linearAlgebra('Unit I, geometry, elimination and multiplication', 'ax-b-and-the-four-subspaces'), linearAlgebra('Unit II, determinants and inverse matrices', 'least-squares-determinants-and-eigenvalues')],
+  },
+  {
+    id: 'least-squares-fit',
+    title: 'Least squares as projection',
+    summary: 'Fit a calibration by minimising the squared residuals and examine what the fit leaves behind.',
+    outcome: 'Interpret a fitted slope, intercept and residuals in their measurement units.',
+    minutes: 16,
+    illustration: false,
+    prerequisites: ['matrix-models'],
+    lab: 'sensor-fit',
+    labPrompt: 'Set the high-depth reading offset to 0 mm, then to +30 mm. Watch how one reading changes all three residuals. Add the residuals, then multiply each by its reference depth and add again. Both sums should be zero to rounding.',
+    labModelNote: 'The plot subtracts the ideal reading (1000 mm per metre of depth) from both observations and predictions so the errors are visible. The fit is computed in the original millimetre readings.',
+    intuition: 'A water-level probe is checked at three known depths. The outputs nearly lie on a line. You need a repeatable way to select the line and see how well the model describes the checks.',
+    concepts: [
+      {
+        title: 'A fitted line is a family of possible readings',
+        text: math`Use $y=\beta_0+\beta_1 h$ for indicated depth $y$ in millimetres and reference depth $h$ in metres. Offset $\beta_0$ is in millimetres and gain $\beta_1$ is in millimetres per metre. Put a 1 and the reference depth in each row of a **design matrix** $\mathbf A$. Its two columns describe the reading patterns caused by offset and gain. With more observations than adjustable coefficients, there are more equations than unknowns. Such a system is **overdetermined**.`,
+      },
+      {
+        title: 'Find the closest achievable reading vector',
+        text: math`In **least squares** choose $\widehat{\boldsymbol\beta}$ to minimise $\|\mathbf y-\mathbf A\boldsymbol\beta\|^2$, the sum of squared reading residuals in $\mathrm{mm^2}$. The predicted vector $\mathbf A\widehat{\boldsymbol\beta}$ is the projection onto the space spanned by the columns of $\mathbf A$. The leftover $\mathbf e=\mathbf y-\mathbf A\widehat{\boldsymbol\beta}$ is perpendicular to every column, so $\mathbf A^T\mathbf e=0$. For this straight-line fit, let $\bar h$ and $\bar y$ be sample means. Compute $\widehat\beta_1=\sum(h_i-\bar h)(y_i-\bar y)/\sum(h_i-\bar h)^2$, then $\widehat\beta_0=\bar y-\widehat\beta_1\bar h$. The numerator is in metre-millimetres and the denominator in square metres, giving gain in millimetres per metre. The two columns are independent when the reference depths include at least two distinct values. If every depth is the same, the model can fit an indicated value there, but offset and gain cannot be determined separately.`,
+        derivation: math`For any coefficient change $\delta\boldsymbol\beta$, the residual becomes $\mathbf e-\mathbf A\delta\boldsymbol\beta$. When $\mathbf e$ is perpendicular to the columns, the squared length splits into $\|\mathbf e\|^2+\|\mathbf A\delta\boldsymbol\beta\|^2$. Every change can only add squared error. The condition also yields $\mathbf A^T\mathbf A\widehat{\boldsymbol\beta}=\mathbf A^T\mathbf y$, called the normal equations.`,
+      },
+      {
+        title: 'Use the residual pattern to test the fit',
+        text: 'Residuals can flag an offset, a misread point, or a systematic curve left by a straight-line model. Ordinary least squares in this lesson treats reference depths as fixed and reading residuals as equally important. A good fit at the measured depths leaves open how the sensor behaves outside them, and the geometric fit alone gives no uncertainty interval.',
+      },
+    ],
+    examples: [
+      { title: 'Calibrate at three known depths', text: math`At reference depths $0,1,2\ \mathrm m$, the readings are $0,1000,2030\ \mathrm{mm}$. The mean depth is $1\ \mathrm m$, so the centred depths are $-1,0,1\ \mathrm m$. The slope numerator is $2030\ \mathrm{m\,mm}$ and the denominator $2\ \mathrm{m^2}$. The reading mean is $1010\ \mathrm{mm}$. With fitted coefficients $\beta_0=-5\ \mathrm{mm}$ and $\beta_1=1015\ \mathrm{mm/m}$, the predicted readings are $-5,1010,2025\ \mathrm{mm}$, giving residuals $5,-10,5\ \mathrm{mm}$. The residual sum is zero, and the depth-weighted sum is $0-10+10=0\ \mathrm{m\,mm}$. These are the two perpendicularity checks. The negative fitted reading at zero is the estimated calibration offset for an empty basin.` },
+    ],
+    questions: [
+      { prompt: 'The last reading changes from 2030 mm to 1970 mm, with the other two fixed. What gain and offset do you get?', answer: math`With centred depths −1, 0 and 1 m, the slope numerator becomes 1970 m·mm and the denominator stays 2 m². This gives $\beta_1=(1970-0)/(2\ \mathrm m)=985\ \mathrm{mm/m}$. The line passes through the mean reference depth $1\ \mathrm m$ at the mean indicated reading $(0+1000+1970)/3=990\ \mathrm{mm}$. Thus $\beta_0=990-985=5\ \mathrm{mm}$.` },
+      { prompt: 'Would six repeat readings at 1 m establish gain separately from offset?', answer: 'No. Every equation still has the same offset and gain coefficient pattern. Take readings at distinct reference depths to constrain the two coefficients separately.' },
+    ],
+    knowledgeCheck: check('fit-check', 'Check the fitted model',
+      item('test-residual', 'For depths 0, 1 and 2 m, which set can be the least-squares residuals of a line with a free intercept?',
+        ['(3, 0, −3) mm', '(−2, −2, −2) mm', '(−2, 4, −2) mm'],
+        2, 'The residuals must sum to zero, and the product sum with the depths must also vanish. Only (−2, 4, −2) satisfies both.')),
+    sources: [linearAlgebra('Unit II, lecture 16, Projection Matrices and Least Squares', 'least-squares-determinants-and-eigenvalues/projection-matrices-and-least-squares')],
+  },
+  {
+    id: 'eigenvectors-and-modes',
+    title: 'Eigenvectors and coupled modes',
+    summary: 'Identify load patterns that a coupled stiffness matrix scales without mixing their shapes.',
+    outcome: 'Use eigenvectors to predict how a symmetric two-platform system responds to in-phase and opposing loads.',
+    minutes: 14,
+    prerequisites: ['matrix-models'],
+    figureAfter: 'Two shapes describe a symmetric pair',
+    intuition: 'The linked platforms are easier to move together than to pull in opposite directions. The connector stretches only when their motions differ.',
+    concepts: [
+      {
+        title: 'A matrix can leave a direction intact',
+        text: math`An **eigenvector** of a square matrix is a nonzero vector $\mathbf v$ that satisfies $\mathbf K\mathbf v=\lambda\mathbf v$. The **eigenvalue** $\lambda$ measures how much the matrix scales the direction. If $\mathbf K$ is stiffness in $\mathrm{kN/mm}$, $\lambda$ has the same unit. An eigenvector can be represented as a dimensionless shape. Multiplying it by a displacement gives physical motion. To find eigenvalues, look for singular $\mathbf K-\lambda\mathbf I$, which allows a nonzero vector in its null space, the set of vectors mapped to zero.`,
+      },
+      {
+        title: 'Two shapes describe a symmetric pair',
+        text: math`For the platform stiffness with rows $(3,-1)$ and $(-1,3)$ in $\mathrm{kN/mm}$, the shape $(1,1)^T$ has eigenvalue $2\ \mathrm{kN/mm}$. Both platforms move together. The shape $(1,-1)^T$ has eigenvalue $4\ \mathrm{kN/mm}$. Their opposite movement changes the connector’s length and needs more force per unit amplitude. These **modes** are independent response shapes. For a symmetric real stiffness matrix one can choose mutually perpendicular eigenvectors spanning the space. A load resolved into those shapes gives a displacement along each shape by dividing its load coefficient by the corresponding stiffness.`,
+      },
+      {
+        title: 'Read zero stiffness in context',
+        text: math`A stiffness matrix is **positive definite** when $\mathbf u^T\mathbf K\mathbf u>0$ for every nonzero displacement $\mathbf u$. For a real symmetric matrix this is equivalent to all eigenvalues being positive. The product has units of force times length and equals twice the stored elastic energy in the linear spring model. A zero eigenvalue can flag rigid motion, an unrestrained direction in which the assembly stores no elastic energy. To predict vibration frequencies, the stiffness must be paired with inertia. A stiffness eigenvalue measures force per length.`,
+      },
+    ],
+    examples: [
+      { title: 'Split a one-sided push into mode loads', text: math`The load $(8,0)^T\ \mathrm{kN}$ decomposes as $4(1,1)^T+4(1,-1)^T$ in kilonewtons. Divide each coefficient by its eigenvalue to get $2(1,1)^T+1(1,-1)^T=(3,1)^T\ \mathrm{mm}$. This reproduces the elimination result with the same assumed linear stiffness.` },
+    ],
+    questions: [
+      { prompt: 'What displacement gives a load of (4, −4) kN on the linked platforms?', answer: math`The load is $4\ \mathrm{kN}$ times the opposing shape $(1,-1)^T$. Its eigenvalue is $4\ \mathrm{kN/mm}$, so the displacement is $(1,-1)^T\ \mathrm{mm}$.` },
+      { prompt: 'What does a zero stiffness eigenvalue do to a load with a nonzero component along that mode in this symmetric model?', answer: 'No finite displacement in the linear model can balance a load component in that direction. Check the supports and whether additional physics is needed.' },
+    ],
+    knowledgeCheck: check('modes-check', 'Check stiffness modes',
+      item('same-load', 'Two modal load coefficients have equal magnitude. Which mode has the larger displacement coefficient?',
+        ['The mode with greater stiffness.', 'The mode with lower positive stiffness.', 'Both always have equal displacement coefficients.'],
+        1, 'Divide each load coefficient by its stiffness. Lower positive stiffness gives a larger displacement.')),
+    sources: [linearAlgebra('Unit II, lecture 21, Eigenvalues and Eigenvectors', 'least-squares-determinants-and-eigenvalues/eigenvalues-and-eigenvectors'), linearAlgebra('Unit III, lecture 25, Symmetric Matrices and Positive Definiteness', 'positive-definite-matrices-and-applications/symmetric-matrices-and-positive-definiteness')],
+  },
+];

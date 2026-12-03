@@ -1,0 +1,147 @@
+import { readFileSync } from 'node:fs';
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import katex from 'katex';
+import { createCatalog } from '../src/catalog.js';
+import course from '../src/courses/probability-statistics-data-analysis/course.js';
+import {
+  alertOutcomes, baseline, binomialMasses, fitLine, proportionStandardError,
+} from '../src/courses/probability-statistics-data-analysis/labs/models.js';
+
+const { resolveRoute, courses: [indexed] } = createCatalog([course]);
+const root = '#course/' + course.id;
+const near = (actual, expected) => assert.ok(Math.abs(actual - expected) < 1e-12, actual + ' ≈ ' + expected);
+
+test('probability curriculum implements the plan and exposes its course routes', () => {
+  const plan = readFileSync(new URL('../docs/probability-statistics-data-analysis-course-plan.md', import.meta.url), 'utf8');
+  const outline = plan.split('## Outline\n')[1].split('## Labs\n')[0];
+  const planned = [...outline.matchAll(/^\|[^|]*\| `([a-z-]+)` \|[^|]*\|[^|]*\| ([^|]+) \|$/gm)];
+  assert.deepEqual(indexed.lessons.map(lesson => lesson.id), planned.map(([, id]) => id));
+  assert.equal(resolveRoute(root).lesson.id, 'data-collection');
+  assert.equal(resolveRoute(root + '/overview').page, 'overview');
+  assert.equal(resolveRoute(root + '/reference').page, 'reference');
+  assert.equal(resolveRoute(root + '/sources').page, 'sources');
+  assert.equal(indexed.overview.minutes, indexed.lessons.reduce((sum, lesson) => sum + lesson.minutes, 0) + 36 + 48);
+
+  const usedLabs = new Set();
+  indexed.lessons.forEach((lesson, index) => {
+    assert.equal(resolveRoute(root + '/' + lesson.id).lesson.id, lesson.id);
+    assert.ok(lesson.outcome && lesson.examples.length && lesson.questions.length);
+    assert.ok(lesson.sources.length && lesson.sources.every(({ url }) => url.startsWith('https://')));
+    const visual = planned[index][2].trim();
+    assert.equal(Boolean(lesson.figureAfter), visual !== '—' && !visual.endsWith('lab'));
+    assert.equal(Boolean(lesson.lab), visual.endsWith('lab'));
+    if (lesson.lab) {
+      assert.ok(lesson.labPrompt && lesson.labModelNote);
+      usedLabs.add(lesson.lab);
+    }
+  });
+  assert.deepEqual(usedLabs, new Set(Object.keys(course.labs)));
+});
+
+test('unit assessments cumulatively revisit every lesson in their unit', () => {
+  for (const group of indexed.curriculum) {
+    for (const unit of group.units) {
+      const route = resolveRoute(root + '/assessment/' + unit.assessment.id);
+      assert.equal(route.page, 'assessment');
+      assert.deepEqual(new Set(route.assessment.questions.map(q => q.lessonId)), new Set(unit.lessons.map(l => l.id)));
+    }
+  }
+  for (const lesson of indexed.lessons.filter(item => item.knowledgeCheck)) {
+    assert.equal(indexed.assessments.get(lesson.knowledgeCheck.id).owner.id, lesson.id);
+    assert.equal(resolveRoute(root + '/assessment/' + lesson.knowledgeCheck.id).page, 'catalog');
+  }
+});
+
+test('lesson and reference formulas pass KaTeX parsing', () => {
+  function verifyMath(prose, pattern, location) {
+    for (const [, block, inline] of prose.matchAll(pattern)) {
+      assert.doesNotThrow(() => katex.renderToString((block ?? inline).trim(), {
+        throwOnError: true, displayMode: Boolean(block),
+      }), location + ' ' + (block ?? inline));
+    }
+  }
+  for (const lesson of indexed.lessons) {
+    const prose = [
+      ...lesson.concepts.flatMap(({ text, derivation }) => [text, derivation]),
+      ...lesson.examples.map(({ text }) => text),
+      ...lesson.questions.map(({ answer }) => answer),
+    ];
+    for (const text of prose.filter(Boolean)) {
+      verifyMath(text, /\$\$([^$]+)\$\$|\$([^$\n]+)\$/g, lesson.id);
+    }
+  }
+  for (const { title, text } of indexed.reference.equations) {
+    verifyMath(text, /\\\[([^]+?)\\\]|\\\(([^]+?)\\\)/g, title);
+  }
+});
+
+test('alerts model uses both causes and handles no possible alert', () => {
+  const { trueAlerts, falseAlerts, alerts, posterior } = alertOutcomes(0.02, 0.9, 0.05);
+  near(trueAlerts, 180);
+  near(falseAlerts, 490);
+  near(alerts, 670);
+  near(posterior, 18 / 67);
+  near(alertOutcomes(0.20, 0.9, 0.05).posterior, 9 / 11);
+  assert.equal(alertOutcomes(0, 0.9, 0.05).posterior, 0);
+  assert.equal(alertOutcomes(1, 0.9, 0.05).posterior, 1);
+  assert.equal(alertOutcomes(0, 0.9, 0).posterior, null);
+});
+
+test('binomial masses match direct enumeration and the proportion’s theoretical moments', () => {
+  const small = binomialMasses(4, 0.5);
+  [1, 4, 6, 4, 1].forEach((coefficient, k) => near(small[k], coefficient / 16));
+  assert.deepEqual(binomialMasses(3, 0), [1, 0, 0, 0]);
+  assert.deepEqual(binomialMasses(3, 1), [0, 0, 0, 1]);
+  for (const n of [5, 10, 40, 80]) {
+    for (const p of [0.05, 0.30, 0.50, 0.95]) {
+      const masses = binomialMasses(n, p);
+      near(masses.reduce((sum, mass) => sum + mass, 0), 1);
+      near(masses[0], (1 - p) ** n);
+      near(masses[n], p ** n);
+      near(masses.reduce((sum, mass, k) => sum + k / n * mass, 0), p);
+      const variance = masses.reduce((sum, mass, k) => sum + (k / n - p) ** 2 * mass, 0);
+      near(Math.sqrt(variance), proportionStandardError(n, p));
+    }
+  }
+  near(proportionStandardError(10, 0.3), 2 * proportionStandardError(40, 0.3));
+});
+
+test('regression lab fits the analytical line and a high-leverage contrast', () => {
+  assert.deepEqual(fitLine([[1, 3], [2, 5], [4, 9]]), { slope: 2, intercept: 1 });
+  assert.equal(fitLine([[2, 3], [2, 4]]), null);
+  assert.equal(fitLine([[2, 3]]), null);
+  const original = fitLine(baseline);
+  near(original.slope, 2);
+  near(original.intercept, 1.2);
+  const nearby = fitLine([...baseline, [6, 20]]);
+  near(nearby.slope, 104 / 35);
+  near(20 - (nearby.intercept + nearby.slope * 6), 68 / 21);
+  const farther = fitLine([...baseline, [10, 20]]);
+  near(farther.slope, 568 / 305);
+  assert.ok(Math.abs(20 - (farther.intercept + farther.slope * 10)) < 0.3);
+});
+
+test('capstone’s keyed bounds follow from the supplied pilot and rule', () => {
+  const route = resolveRoute(root + '/assessment/' + course.capstone.id);
+  assert.equal(route.page, 'assessment');
+  const { task, questions, criteria } = route.assessment;
+  assert.equal(criteria.length, 5);
+  const differences = [...task.matchAll(/^\| \d+ \| (\d+) \| (\d+) \|$/gm)]
+    .map(([, current, candidate]) => Number(current) - Number(candidate));
+  assert.equal(differences.length, 8);
+  const mean = differences.reduce((sum, value) => sum + value, 0) / differences.length;
+  const sumSquared = differences.reduce((sum, value) => sum + (value - mean) ** 2, 0);
+  const margin = 2.365 * Math.sqrt(sumSquared / (differences.length - 1) / differences.length);
+  const roundedInterval = [mean - margin, mean + margin].map(value => value.toFixed(2)).join(', ');
+  const n = Number(task.match(/0 restart failures in (\d+)/)[1]);
+  const upper = 1 - 0.05 ** (1 / n);
+  const keyed = id => {
+    const question = questions.find(q => q.id === id);
+    return question.choices[question.correct];
+  };
+  assert.ok(keyed('mean-interval').includes('[' + roundedInterval + ']'));
+  assert.ok(keyed('audit-bound').includes((100 * upper).toFixed(2) + '%'));
+  assert.ok(mean - margin < 4 && upper > 0.05);
+  assert.match(keyed('adoption'), /^Defer adoption/);
+});

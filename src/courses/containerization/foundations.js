@@ -99,6 +99,23 @@ const artifacts = unit('artefacts', 'Build and distribute images', [
     ],
   }),
   lesson('build-an-image', 'Build recipes, caching and stages', 'Read a Dockerfile and order the work so code edits reuse dependency layers.', {
+    minutes: 20,
+    applications: `**Pages exercise 1 · Package a visible change.** Use a new folder with a Docker engine running. Save a file named \`index.html\` containing \`<h1>Pages v1</h1>\` and this Dockerfile:
+
+\`\`\`dockerfile
+FROM nginx:alpine
+COPY index.html /usr/share/nginx/html/index.html
+\`\`\`
+
+\`\`\`sh
+docker build -t fieldbook-pages:v1 .
+docker image inspect --format '{{.Id}}' fieldbook-pages:v1
+docker run --rm -d --name fieldbook-pages -p 127.0.0.1:8080:80 fieldbook-pages:v1
+curl --retry 5 --retry-connrefused -fsS http://127.0.0.1:8080/
+docker stop fieldbook-pages
+\`\`\`
+
+Change the marker to Pages v2 and build with tag \`fieldbook-pages:v2\`. Run the new tag with the same mapping and verify the marker changed. Record the tag, local image ID and response for each build. Stop the second container before starting the Compose exercise.`,
     figure: true,
     concepts: [
       ['A recipe with inputs', 'A **Dockerfile** describes the inputs and instructions for building an image. The **build context** is the set of files the builder can access for instructions such as COPY. A .dockerignore file excludes paths like local build output or credentials. FROM picks a base, RUN executes a build-time command, and CMD supplies runtime defaults. A successful build does not start a persistent service.'],
@@ -208,6 +225,27 @@ const localApplications = unit('local-applications', 'Connect a local applicatio
     ],
   }),
   lesson('compose-a-stack', 'One local stack with Compose', 'Wire an application, an internal endpoint and managed storage in a Compose file.', {
+    minutes: 25,
+    prerequisites: ['build-an-image', 'network-traffic', 'persistent-data'],
+    applications: `**Pages exercise 2 · Check routing and persistence.** Use the Compose file above in a new exercise directory. Change the Pages image to \`fieldbook-pages:v2\` if you built it locally. The internal renderer still serves the stock page. Run:
+
+\`\`\`sh
+docker compose up -d
+curl --retry 5 --retry-connrefused -fsS http://127.0.0.1:8080/
+docker compose exec -T pages sh -c '
+  for attempt in 1 2 3 4 5; do
+    wget -T 2 -qO- http://renderer/ && exit 0
+    sleep 1
+  done
+  exit 1
+'
+docker compose exec renderer sh -c 'echo preview-v2 > /var/cache/nginx/fieldbook-marker'
+docker compose up -d --force-recreate renderer
+docker compose exec renderer cat /var/cache/nginx/fieldbook-marker
+docker compose down
+\`\`\`
+
+The host request should show the front-end page. The request from Pages should reach the internal renderer. Record the renderer response and check that the replacement container still reads \`preview-v2\`. The marker tests the named volume's lifetime. A reboot or host replacement requires separate recovery evidence. Compose down keeps the volume.`,
     figure: true,
     concepts: [
       ['Declare the parts together', 'Docker Compose reads a file describing **services**, or runnable application components, plus their networks and mounts. This example uses nginx for the Pages front end and a separate nginx process as a stand-in for an internal rendering service. Compose puts them on a project network and gives the renderer the hostname renderer. Only the front end is published to the host.'],
@@ -238,6 +276,9 @@ The example keeps nginx’s cache directory in a named volume to demonstrate the
       ['Docker Docs · Compose application model', 'https://docs.docker.com/compose/intro/compose-application-model/'],
       ['Docker Docs · Startup order', 'https://docs.docker.com/compose/how-tos/startup-order/'],
       ['Docker Docs · Networking in Compose', 'https://docs.docker.com/compose/how-tos/networking/'],
+      ['Docker Docs · Compose exec', 'https://docs.docker.com/reference/cli/docker/compose/exec/'],
+      ['Docker Docs · Compose up', 'https://docs.docker.com/reference/cli/docker/compose/up/'],
+      ['Docker Docs · Volumes', 'https://docs.docker.com/engine/storage/volumes/'],
     ],
   }),
 ]);

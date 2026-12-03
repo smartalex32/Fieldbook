@@ -1,4 +1,4 @@
-export function lesson(id, title, summary, { concepts, practice, sources, lab, figure = false }) {
+export function lesson(id, title, summary, { concepts, practice, sources, lab, figure = false, ...instruction }) {
   return {
     id,
     title,
@@ -8,6 +8,7 @@ export function lesson(id, title, summary, { concepts, practice, sources, lab, f
     questions: practice.map(([prompt, answer]) => ({ prompt, answer })),
     sources: sources.map(([label, url]) => ({ label, url })),
     illustration: figure,
+    ...instruction,
     ...(lab && { lab: lab.id, labPrompt: lab.prompt }),
   };
 }

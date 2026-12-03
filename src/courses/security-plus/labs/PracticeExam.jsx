@@ -1,6 +1,7 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
 import { mockQuestions } from '../content/mock-exam.js';
 import { assembleForm, scoreForm } from './exam-model.js';
+import { saveExamReadiness } from './readiness.js';
 import './study.css';
 
 const form = assembleForm(mockQuestions);
@@ -11,12 +12,15 @@ function formatRemaining(milliseconds) {
   return Math.floor(totalSeconds / 60) + ':' + String(totalSeconds % 60).padStart(2, '0');
 }
 
-function ExamResults({ answers, expired, onRetry }) {
+function ExamResults({ answers, expired, timed, onRetry }) {
   const { byDomain, correct, unanswered } = scoreForm(form, answers);
   const [missedOnly, setMissedOnly] = useState(true);
   const heading = useRef(null);
 
-  useEffect(() => { heading.current?.focus(); }, []);
+  useEffect(() => {
+    heading.current?.focus();
+    saveExamReadiness(window, scoreForm(form, answers), timed);
+  }, [answers, timed]);
 
   const review = missedOnly ? form.filter(item => answers[item.id] !== item.correct) : form;
   return (
@@ -73,7 +77,7 @@ function ExamSession({ timed, onRetry }) {
 
   useEffect(() => { questionAnchor.current?.focus(); }, [position, reviewing]);
 
-  if (result) return <ExamResults answers={answers} expired={result === 'expired'} onRetry={onRetry} />;
+  if (result) return <ExamResults answers={answers} expired={result === 'expired'} timed={timed} onRetry={onRetry} />;
 
   const answered = Object.keys(answers).length;
   const { id, prompt, choices } = form[position];

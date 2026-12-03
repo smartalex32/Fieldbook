@@ -1,0 +1,252 @@
+import { harvard, nist, openIntro } from './sources.js';
+
+export const data = [
+  {
+    id: 'data-collection',
+    title: 'From a question to a data table',
+    summary: 'Define the units, measurements and target of a study before collecting data.',
+    outcome: 'Write a measurement protocol and identify what one row represents.',
+    minutes: 10,
+    intuition: 'A workshop wants to know how often refill stations take more than 40 seconds. Its log contains one row per button press, and a single refill can include two presses. What should it count?',
+    concepts: [
+      {
+        title: 'State the target before choosing columns',
+        text: 'The **observational unit** is the entity observed, such as one refill attempt. The **population** is the entire set of units the question concerns, for example all attempts at six stations during the coming operating week. A **sample** is the subset measured. An **estimand** is the precise population quantity of interest, such as the proportion of attempts that exceed 40 s under the stated start, stop and cancellation rules.',
+      },
+      {
+        title: 'Write a measurement protocol',
+        text: 'A **variable** is a recorded property of each unit. Elapsed time is numerical and can take any value within the timer’s precision. Station identity and completion status are categorical, meaning their values label groups. A count is numerical and discrete, taking separate values such as 0, 1 and 2. Specify the clock, the start and stop signals, units, and what happens when a timer reading is absent. Keep the raw observations and record any recoding.',
+      },
+      {
+        title: 'Preserve the denominator',
+        text: 'An aborted refill can still belong to the population. Before collecting data, specify whether the question concerns durations among completed attempts or service failures among all attempts. If a timer fails, flag the unknown duration and keep its row. Missingness related to long durations can make the observed share misleading. Repeated attempts at a station can also share conditions, which matters when estimating uncertainty.',
+      },
+    ],
+    examples: [{ title: 'Name the quantity from the log', text: 'Of 50 attempts, 45 have observed durations, 9 exceed 40 s and 5 have unknown duration. The observed-duration rate is 9/45 = 20%. Across all 50 attempts, the rate could range from 9/50 = 18% to 14/50 = 28% if all unknown durations were eventually classifiable. Keep both the observed result and the missing count.' }],
+    questions: [{ prompt: 'Three presses occur during a 52-second refill. Another attempt stops at 20 seconds because the operator cancels. How many rows belong in a table of all attempts?', answer: 'Two rows, one for each attempt. Assign 52 s to the first and record the second as cancelled at 20 s. Whether it counts as a service failure depends on the written outcome rule. Presses can go in a separate event table keyed to the attempt.' }],
+    takeaways: 'Write the target, unit, outcome and cleanup rules before using the table to compute rates.',
+    sources: [openIntro('§§1.1–1.2, Comparative evidence and data basics', '9–21')],
+  },
+  {
+    id: 'sampling-designs',
+    title: 'Who gets into the sample?',
+    summary: 'Compare simple random, stratified and cluster sampling and identify coverage and response gaps.',
+    outcome: 'Choose a sampling design that matches the target population and field constraints.',
+    minutes: 12,
+    prerequisites: ['data-collection'],
+    intuition: 'A station log captured every weekday visit but went offline on Saturday and Sunday. A random draw from its thousands of entries still leaves out an entire operating condition.',
+    figureAfter: 'Spread the draw across groups or visit whole groups',
+    concepts: [
+      {
+        title: 'Start with a frame',
+        text: 'The **sampling frame** is the list or mechanism that makes units available for selection. A **simple random sample** of fixed size gives each subset of that size the same chance of selection. A convenience sample uses accessible units, such as the first 50 weekday visitors. **Coverage bias** can arise when the frame misses parts of the target systematically. **Nonresponse bias** can arise when selected units with different outcomes respond at different rates. A bigger draw from the same frame reduces neither bias by itself.',
+      },
+      {
+        title: 'Spread the draw across groups or visit whole groups',
+        text: 'In **stratified sampling**, divide the frame into non-overlapping strata such as weekday and weekend, then draw from every stratum. If sampling fractions differ, combine stratum estimates using population shares. In one-stage **cluster sampling**, randomly select whole groups such as stations and observe every eligible unit in the selected groups. It can save travel, but observations within a station may resemble one another. A multistage design samples units within chosen groups.',
+      },
+      {
+        title: 'Selection without replacement changes the next draw',
+        text: 'Once one station ID is drawn without replacement, it cannot appear again. If the draw is a small fraction of a large frame, treating draws as independent is often adequate. For a large fraction, use the actual finite-population design. The dependence shrinks sampling variation for a simple random sample and measuring the entire frame eliminates selection variation within that frame.',
+      },
+    ],
+    examples: [{ title: 'Combine unequal sampling fractions', text: 'Weekdays account for 80% of visits and weekends 20%. Take 50 observations from each stratum for coverage. If the measured delay rates are 10% and 30%, the weighted estimate is 0.80 × 0.10 + 0.20 × 0.30 = 0.14, or 14%. The raw pooled rate of 20% describes this deliberately balanced sample.' }],
+    questions: [{ prompt: 'A technician draws three stations at random and logs every attempt there. What design is this? Why might 600 attempts contain less information than 600 independently selected attempts?', answer: 'The stations are clusters. Attempts within one station share equipment, settings and local traffic, so outcomes may be related. Analyse the chosen clusters as part of the design and report the number of stations alongside the number of attempts.' }],
+    takeaways: 'Match the frame to the target. Carry the selection design into the estimate and its uncertainty.',
+    sources: [openIntro('§1.3 and §3.3, Sampling strategies and small populations', '22–31, 112–114')],
+  },
+  {
+    id: 'describing-data',
+    title: 'Describe the shape before averaging',
+    summary: 'Read typical values, tails, spread and base counts from simple summaries.',
+    outcome: 'Choose numerical and categorical summaries that preserve the differences relevant to a decision.',
+    minutes: 12,
+    prerequisites: ['data-collection'],
+    intuition: 'Two pumps each have a mean delivery time of 11 seconds. One is steady. The other delays just often enough for customers to remember it.',
+    figureAfter: 'Two processes can share a mean',
+    concepts: [
+      {
+        title: 'Two processes can share a mean',
+        text: 'A dot plot places one dot per observation on a number line. A **histogram** counts observations in intervals, making shape visible in a larger set. Use common bin edges to compare groups. A long right tail indicates a few larger observations. In a time-ordered process, also plot the observations in collection order to reveal drift that a histogram discards.',
+      },
+      {
+        title: 'Choose a centre and a spread',
+        text: String.raw`The **sample mean** is $\bar x=\sum_i x_i/n$, where $x_i$ is reading $i$ and $n$ is the count. The **median** is the middle ordered value, averaging the two middle values for an even count. A percentile marks a position in the ordered values. The **interquartile range** is the 75th percentile minus the 25th, describing the middle half. State the percentile convention for small samples. The **sample standard deviation** $s$ is the square root of $s^2=\sum_i(x_i-\bar x)^2/(n-1)$, for $n\gt1$. Deviations and $s$ have the original units, while the sample variance $s^2$ has squared units. The $n-1$ denominator accounts for estimating the centre and gives an unbiased variance estimate for independent draws from a common population with finite variance.`,
+      },
+      {
+        title: 'Show counts alongside rates',
+        text: 'A **contingency table** cross-tabulates counts for two categorical variables. Put numerators and denominators next to rates, especially for unequal groups. The fraction of one station’s attempts that were late uses that station’s attempt count. The fraction of all late attempts that came from that station uses the total late count. State which question the denominator answers.',
+      },
+    ],
+    examples: [{ title: 'Describe four timed attempts', text: String.raw`At 8, 9, 11 and 16 s, the mean is $44/4=11$ s and the median is $(9+11)/2=10$ s. Squared deviations total $9+4+0+25=38$ s², so $s=\sqrt{38/3}\approx3.56$ s. The 16 s run pulls the mean upward. If the service target is 12 s, report 1 of 4 above target as well.` }],
+    questions: [{ prompt: 'Station A has 8 late attempts out of 40. Station B has 12 out of 120. Which has the higher late rate, and which contributes more late attempts?', answer: 'A has 8/40 = 20% late and B has 12/120 = 10% late. A has the higher within-station rate. B contributes 12 of the 20 late attempts, the larger count.' }],
+    takeaways: 'Show the distribution and denominator with the summary most directly tied to the decision.',
+    sources: [openIntro('§§2.1–2.2, Numerical and categorical summaries', '41–70')],
+  },
+];
+
+export const probability = [
+  {
+    id: 'events-and-counting',
+    title: 'Events, overlap and counting',
+    summary: 'Translate questions about sets of outcomes into probabilities.',
+    outcome: 'Compute a union or complement and count equally likely selections.',
+    minutes: 12,
+    prerequisites: ['describing-data'],
+    intuition: 'A process log labels delays as warm-up related, load related or both. Adding the first two counts treats a delay with both labels twice.',
+    concepts: [
+      {
+        title: 'Outcomes form events',
+        text: String.raw`The **sample space** is the set of possible outcomes. An **event** is a subset. Probability $P(A)$ assigns event $A$ a number from 0 to 1. For a finite set of equally likely outcomes, it is the count in $A$ divided by the sample-space count. The **complement** $A^c$ contains all outcomes outside $A$, so $P(A^c)=1-P(A)$. If needing at least one success, start by asking how to count zero.`,
+      },
+      {
+        title: 'Count the overlap once',
+        text: String.raw`The **intersection** $A\cap B$ includes outcomes in both events. The **union** $A\cup B$ includes outcomes in either or both. Since both individual counts include the intersection, subtract it once: $P(A\cup B)=P(A)+P(B)-P(A\cap B)$. If $A$ and $B$ are **disjoint**, their intersection is empty and the subtraction is zero. All probabilities here are dimensionless fractions.`,
+      },
+      {
+        title: 'Choose when order matters',
+        text: String.raw`An ordered two-stage choice from 6 IDs without replacement has $6\times5=30$ outcomes. If order is irrelevant, each pair appears twice, so there are 15 unordered choices. In general $\binom{n}{k}=n!/[k!(n-k)!]$ counts unordered choices of $k$ distinct units from $n$. Here $m!$ is the product of integers from 1 through $m$, with $0!=1$. Use equal counts to assign probabilities only when the design makes the relevant outcomes equally likely.`,
+      },
+    ],
+    examples: [{ title: 'Find at least one label', text: 'Among 100 equally likely logged delays, 22 carry the warm-up label, 18 the load label and 5 both. The chance of at least one label is (22 + 18 − 5)/100 = 35%. The chance of neither is 1 − 0.35 = 65%.' }],
+    questions: [{ prompt: 'Choose two of six equally likely station IDs without replacement, ignoring order. Exactly two IDs are outdoors. What is the chance both selected IDs are outdoors?', answer: String.raw`There are $\binom{6}{2}=15$ equally likely pairs. Only one pair has both outdoor IDs, so the probability is $1/15\approx6.67\%$.` }],
+    sources: [openIntro('§3.1, Defining probability', '81–94'), harvard('Lectures 1–3, Counting and inclusion–exclusion')],
+  },
+  {
+    id: 'conditional-probability',
+    title: 'What an alert says about its cause',
+    summary: 'Update probabilities from evidence while keeping the prior rate in view.',
+    outcome: 'Compute an alert’s probability of indicating a genuine fault.',
+    minutes: 14,
+    prerequisites: ['events-and-counting'],
+    lab: 'alert-rates',
+    labPrompt: 'Raise Fault prevalence from 2% to 20%. Compare the expected true and false alerts and explain why the share of alerts with a fault changes.',
+    labModelNote: 'The lab uses a two-state model with fixed alert rates. The counts are expected counts per 10,000 checks, and the model assigns different alert rates to faulty and healthy equipment.',
+    intuition: 'A rare equipment fault can trigger an alert, but healthy equipment can also alert. An alert is evidence you need to interpret, not a diagnosis.',
+    concepts: [
+      {
+        title: 'Conditioning changes the denominator',
+        text: String.raw`A **conditional probability** answers a question within a subgroup. In $P(A\mid B)=P(A\cap B)/P(B)$, event $B$ is the subgroup and $A$ is the event of interest. The denominator must be positive. Rearranging gives the multiplication rule $P(A\cap B)=P(A\mid B)P(B)$. **Independence** means the joint probability equals the product of the individual probabilities. For a positive $P(B)$, independence means learning $B$ leaves $P(A)$ unchanged.`,
+      },
+      {
+        title: 'Reverse the condition using the total alert rate',
+        text: String.raw`Let $F$ mean fault and $A$ mean alert. The **prior probability** $P(F)$ is the fault rate before seeing the alert. **Sensitivity** is $P(A\mid F)$, and the **false-positive rate** is $P(A\mid F^c)$. Sum the two paths to an alert to get $P(A)=P(A\mid F)P(F)+P(A\mid F^c)P(F^c)$. Then **Bayes’ rule** gives $P(F\mid A)=P(A\mid F)P(F)/P(A)$, the **posterior probability** after observing an alert. Rates and probabilities are fractions.`,
+      },
+    ],
+    examples: [{ title: 'Start with 10,000 checks', text: 'At 2% prevalence, expect 200 faulty checks. At 90% sensitivity, 180 produce alerts. Of 9,800 healthy checks, 5% or 490 trigger false alerts. The fault probability among alerts is 180/(180 + 490) ≈ 26.9%.' }],
+    questions: [{ prompt: 'A fault occurs on 10% of checks. Sensitivity is 80% and the false-positive rate is 10%. Out of 1,000 checks, how many alerts do you expect and what share indicate a fault?', answer: 'Expect 100 faults, of which 80 produce an alert. Of 900 checks without a fault, 90 produce an alert. There are 170 expected alerts and the model assigns probability 80/170 ≈ 47.1% to a fault given an alert.' }],
+    takeaways: 'Multiply along each route, add across routes, then divide by the total for the event you observed.',
+    sources: [openIntro('§3.2, Conditional probability', '95–111'), harvard('Lectures 4–6, Conditioning, total probability and Bayes')],
+  },
+  {
+    id: 'discrete-models',
+    title: 'Model a count or number of trials',
+    summary: 'Use probability masses and distinguish fixed trial counts from stopping rules.',
+    outcome: 'Choose a discrete distribution from the way observations are generated.',
+    minutes: 15,
+    prerequisites: ['conditional-probability'],
+    intuition: 'Compare counting faults among ten units with counting how many units you check before the first fault. The stopping rule changes the distribution.',
+    concepts: [
+      {
+        title: 'A random variable gives each outcome a number',
+        text: String.raw`A **random variable** $X$ maps the outcome to a number, such as the count of late attempts. For a discrete variable the **probability mass function** gives $P(X=k)$ at each possible value $k$. Masses sum to 1. The **expected value** is $\mu=\sum_k kP(X=k)$, a probability-weighted average in the units of $X$. The population variance is $\sigma^2=\sum_k(k-\mu)^2P(X=k)$ in squared units. Its square root $\sigma$ is the population standard deviation. A **Bernoulli variable** records a single outcome as 1 for the chosen event and 0 otherwise. With event probability $p$, its mean is $p$ and variance is $p(1-p)$.`,
+      },
+      {
+        title: 'Fix the number of trials to count successes',
+        text: String.raw`A **binomial distribution** counts the number of successes $k$ in $n$ independent Bernoulli trials with the same $p$. A success is simply the labelled event and can be a failure in engineering terms. Each specific sequence with $k$ successes has probability $p^k(1-p)^{n-k}$ and there are $\binom{n}{k}$ ways to place those successes. Therefore $P(X=k)=\binom{n}{k}p^k(1-p)^{n-k}$. The mean is $np$ and the variance is $np(1-p)$ in count-squared units. When sampling without replacement from a small fixed lot, use the **hypergeometric distribution**. For $K$ marked units among $N$, the count of equally likely samples with $k$ marked is $\binom{K}{k}\binom{N-K}{n-k}$ out of $\binom{N}{n}$, with infeasible counts assigned zero probability.`,
+      },
+      {
+        title: 'Fix the target count to model waiting in trials',
+        text: String.raw`A **geometric distribution** gives the number of trials up to and including the first success. To first succeed on trial $k\ge1$, miss $k-1$ times and then succeed, giving $(1-p)^{k-1}p$ for fixed $0\lt p\le1$. The mean is $1/p$ trials. The **negative binomial distribution** extends this to a fixed target $j$ successes. For success $j$ on trial $k\ge j$, put $j-1$ successes among the previous $k-1$ trials and put one at the end. This gives $\binom{k-1}{j-1}p^j(1-p)^{k-j}$. A shared fault or a probability that changes as equipment warms up violates the fixed independent trial model.`,
+      },
+    ],
+    examples: [{ title: 'A short queue of independent jobs', text: String.raw`With $n=5$ jobs and late probability $p=0.20$, the chance of two late jobs is $\binom{5}{2}(0.20)^2(0.80)^3=0.2048$. The expected late count is $5(0.20)=1$ job. The expectation averages over batches and is compatible with any count from 0 to 5 in one batch.` }],
+    questions: [
+      { prompt: 'Two of ten sensors in a lot are faulty. Choose three without replacement and find the probability of no faults.', answer: String.raw`There are $\binom{8}{3}=56$ clean samples out of $\binom{10}{3}=120$. The probability is $56/120\approx46.7\%$. The later draws depend on what the earlier draws removed.` },
+      { prompt: 'On each independent test, a warning occurs with probability 0.25. What is the chance the first warning occurs on the third test?', answer: 'Two misses followed by a warning have probability 0.75² × 0.25 = 0.140625, or about 14.1%.' },
+    ],
+    sources: [openIntro('§§3.3–3.4 and §§4.2–4.4, Random variables and trial-based distributions', '112–124, 144–162'), harvard('Lectures 7–10, Discrete models and expectation')],
+  },
+];
+
+export const models = [
+  {
+    id: 'continuous-models',
+    title: 'Density, tails and the normal model',
+    summary: 'Read continuous probability as area and standardise a normal measurement.',
+    outcome: 'Convert a measurement threshold to a normal tail probability and explain when that model is plausible.',
+    minutes: 13,
+    prerequisites: ['discrete-models'],
+    intuition: 'A nozzle fills around 500 mL. A quality limit at 506 mL is meaningful, even though the probability that an ideal continuous reading equals exactly 506 mL is zero.',
+    figureAfter: 'Standardise before reading the normal tail',
+    concepts: [
+      {
+        title: 'Find probability over an interval',
+        text: String.raw`A **probability density** assigns non-negative heights to a continuous scale. Probability is area under the curve over an interval, and total area is 1. A density over millilitres has units of inverse millilitres. The **cumulative distribution function** $F_X(x)=P(X\le x)$ gives the probability at or below $x$ for a random variable $X$. A **quantile** is a value where cumulative probability reaches a specified level. Under a **uniform distribution** on $[a,b]$, all intervals of the same length have the same probability within the range, and the density is the constant $1/(b-a)$, with $a$ and $b$ in the units of $X$.`,
+        derivation: String.raw`If a continuous density is $f_X$, the cumulative probability is $F_X(x)=\int_{-\infty}^{x}f_X(v)\,dv$, where $v$ ranges over values in the units of $X$. Differentiating recovers the density where it is continuous. For example, a constant density of $1/(b-a)$ integrates to exactly one on $[a,b]$.`,
+      },
+      {
+        title: 'Standardise before reading the normal tail',
+        text: String.raw`The **normal distribution** is symmetric with mean $\mu$ and standard deviation $\sigma\gt0$ in the same units as the observation $x$. The **standard score** $z=(x-\mu)/\sigma$ gives the signed distance from the mean in standard deviations. For a normal variable it lives on the standard normal scale, with mean 0 and standard deviation 1. The two-sided central 95% lies approximately between $z=-1.960$ and $z=1.960$. A normal table or software returns cumulative probability. Subtract it from one for the upper tail.`,
+      },
+      {
+        title: 'Inspect the shape behind the model',
+        text: 'A normal curve can approximate stable, roughly symmetric readings with thin tails. Durations may be bounded near zero and skewed. A **lognormal distribution** describes positive readings whose logarithms are normal. A heavy-tailed process can produce far more extreme readings than a normal approximation suggests. Inspect a histogram and time plot before trusting a tail calculation. Independence across observations is a separate requirement when modelling a sample.',
+      },
+    ],
+    examples: [{ title: 'Estimate overfill under a normal model', text: String.raw`For $\mu=500$ mL and $\sigma=3$ mL, the 506 mL limit has $z=(506-500)/3=2$. The standard normal table gives $P(Z\le2)\approx0.97725$, where $Z$ is standard normal, so about 2.28% exceed the limit under this model.` }],
+    questions: [{ prompt: 'An independent timing offset is modelled as uniform between −2 ms and 2 ms. What is the chance its magnitude exceeds 1 ms?', answer: 'Two 1 ms intervals qualify, from −2 to −1 and from 1 to 2. Their total length of 2 ms divided by the full 4 ms is 0.50. Single endpoints have zero probability under this continuous model.' }],
+    sources: [openIntro('§3.5 and §4.1, Continuous and normal distributions', '125–129, 133–143'), nist('§1.3.6.6, Gallery of distributions', 'eda/section3/eda366.htm')],
+  },
+  {
+    id: 'rates-and-waiting',
+    title: 'Event counts and time between arrivals',
+    summary: 'Use Poisson counts and exponential waits for stable independent arrivals.',
+    outcome: 'Compute count and waiting probabilities with consistent rate and time units.',
+    minutes: 13,
+    prerequisites: ['continuous-models'],
+    intuition: 'A facility receives three routine service requests per hour on average. A planner asks how often the next 20 minutes will be quiet.',
+    concepts: [
+      {
+        title: 'Separate the rate from the window',
+        text: String.raw`In a **homogeneous Poisson process**, separate time windows have independent counts, and the rate $\lambda$ is constant. Events occur singly, with probability approximately $\lambda\,\Delta t$ over a very short interval $\Delta t$ and negligible chance of multiple arrivals to first order. Over an interval of duration $t$, the expected count is $m=\lambda t$. Then the **Poisson distribution** gives $P(X=k)=e^{-m}m^k/k!$, with random count $X$ and realised count $k\ge0$. The number $e$ is approximately 2.718. Enter $e^{-m}$ with the exp function on a calculator. The mean and the variance of the count both have numerical value $m$. Use matching time units, for example events per hour and duration in hours.`,
+      },
+      {
+        title: 'A long wait means an empty window',
+        text: String.raw`Let $T$ be the time to the next arrival. Then $P(T\gt t)=P(X=0)=e^{-\lambda t}$ for $t\ge0$, the survival probability of an **exponential distribution**. For positive $\lambda$, the mean wait is $1/\lambda$ in time units. The model is **memoryless**: after a quiet period, the probability of another quiet interval of a given length is unchanged. This follows because the next interval has independent counts. Time-varying demand, bursts and outages can break these assumptions.`,
+      },
+    ],
+    examples: [{ title: 'Translate 20 minutes into the rate’s units', text: String.raw`At $\lambda=3$ per hour and $t=1/3$ hour, $m=1$. The chance of no arrivals is $e^{-1}\approx0.368$. The chance of at least one is $1-e^{-1}\approx0.632$. Equivalently, about 36.8% of waits exceed 20 min.` }],
+    questions: [{ prompt: 'A service receives a stable two requests per hour under a Poisson process. What is the probability of exactly two requests in 30 minutes? What is the mean wait?', answer: String.raw`The 0.5 h window has $m=2(0.5)=1$ expected request. Exactly two has mass $e^{-1}1^2/2!\approx0.184$. The mean wait is $1/(2\,\text{h}^{-1})=0.5$ h, or 30 min.` }],
+    sources: [openIntro('§4.5, Poisson distribution', '163–167'), harvard('Lectures 11, 16 and 24, Counts, exponential waiting and Poisson processes'), nist('§1.3.6.6.7, Exponential distribution', 'eda/section3/eda3667.htm')],
+  },
+  {
+    id: 'sampling-distributions',
+    title: 'How estimates move from sample to sample',
+    summary: 'Distinguish spread of observations from spread of an estimate.',
+    outcome: 'Calculate the standard error of a mean or proportion and check the conditions behind its use.',
+    minutes: 14,
+    prerequisites: ['continuous-models', 'sampling-designs'],
+    intuition: 'Two crews measure different sets of lamps from the same process and get slightly different average lifetimes. How much disagreement is ordinary sampling variation?',
+    lab: 'sample-precision',
+    labPrompt: 'Increase Sample size from 10 to 40 at 30% event probability. Compare the width and spacing of the bars, then lower the event probability to 5% and inspect the shape.',
+    labModelNote: 'Each bar is exact probability mass at an attainable sample proportion. The model assumes independent trials at a common probability and has no coverage or measurement bias.',
+    concepts: [
+      {
+        title: 'Imagine repeating the same design',
+        text: 'A **statistic** is a number computed from the observed sample. A **parameter** describes the population or probability model. A **point estimate** uses one statistic to estimate a parameter. The statistic varies across repetitions of the design, and its probability distribution across those repetitions is its **sampling distribution**. The standard deviation of that distribution is the **standard error**.',
+      },
+      {
+        title: 'Averaging reduces independent variation',
+        text: String.raw`For $n$ independent draws from a common population with finite standard deviation $\sigma$, the sample mean has mean $\mu$ and standard error $SE(\bar x)=\sigma/\sqrt n$. These three quantities have the original measurement units. In practice estimate the standard error by $s/\sqrt n$, using the sample standard deviation $s$. A sample proportion $\hat p=X/n$ is an average of Bernoulli indicators, so $SE(\hat p)=\sqrt{p(1-p)/n}$ for independent trials with common $p$. The proportions and their standard error are dimensionless. Quadrupling sample size halves these standard errors under the model.`,
+      },
+      {
+        title: 'Separate concentration from shape',
+        text: 'With independent, identically distributed observations and finite variance, the **law of large numbers** says that the average concentrates near the population mean as sample size grows. The **central limit theorem** says that the sampling distribution of the mean, centred and scaled by its standard error, approaches a standard normal distribution when the variance is positive and finite. There is no universal sufficient sample size. Strong skew and rare events can require many observations. For a proportion, use at least 10 expected successes and 10 expected failures as a screening heuristic for a normal approximation. Check the exact binomial model for rare events or decision-critical tails. Shared stations, batches or time trends require an analysis that accounts for dependence.',
+      },
+    ],
+    examples: [{ title: 'Plan a precision improvement', text: String.raw`If individual readings have $\sigma=12$ s, then independent samples of 9 have $SE=12/3=4$ s. Independent samples of 36 have $SE=12/6=2$ s. Individual readings still have a standard deviation of 12 s.` }],
+    questions: [{ prompt: 'At an event probability of 0.20, compare the standard errors of sample proportions from 25 and 100 independent trials. Which is more credible for a normal approximation?', answer: String.raw`The errors are $\sqrt{0.2(0.8)/25}=0.08$ and $\sqrt{0.2(0.8)/100}=0.04$, or 8 and 4 percentage points. The 100-trial design expects 20 successes and 80 failures, versus 5 and 20 at 25 trials. The larger design is the better normal approximation here. Use the exact binomial model if precision around the tails matters.` }],
+    sources: [openIntro('§5.1 and §7.1, Sampling variability and one-sample means', '170–180, 251–261'), harvard('Lecture 29, Law of large numbers and central limit theorem')],
+  },
+];

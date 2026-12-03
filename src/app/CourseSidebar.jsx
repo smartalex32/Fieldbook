@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, Check, ChevronDown, FileText, Search, X } from 'lucide-react';
-import { courseHref, normalizeSearch } from '../catalog.js';
+import { courseHref, courseOverviewHref, normalizeSearch } from '../catalog.js';
 import { CourseProgress, SidebarBrand } from './navigation.jsx';
 
 function LinkToLesson({ course, lesson, active, completed, onSelect, linkRef }) {
@@ -61,6 +61,8 @@ export default function CourseSidebar({ route, activeLesson, completed, onSelect
       <div className="sidebar-top course-sidebar-header">
         <a className="course-back" href="#courses" onClick={onSelect}><ArrowLeft size={16} />Back to Courses</a>
         <h2>{course.title}</h2>
+        {course.overview && <a className="course-back" href={courseOverviewHref(course)}
+          aria-current={route.page === 'overview' ? 'page' : undefined} onClick={onSelect}>Overview</a>}
       </div>
       <div className="sidebar-top">
         <div className="search-box">
@@ -115,6 +117,9 @@ export default function CourseSidebar({ route, activeLesson, completed, onSelect
         {term && !course.lessons.some(matchesQuery) && <p className="no-results" role="status">No matching concepts.</p>}
       </nav>
       <div className="sidebar-footer">
+        {(course.glossary?.length > 0 || course.reference) && <a className="sidebar-sources"
+          href={courseHref(course) + '/reference'} aria-current={route.page === 'reference' ? 'page' : undefined}
+          onClick={onSelect}><FileText size={17} />Course reference</a>}
         {course.Sources && (
           <a className="sidebar-sources" href={courseHref(course) + '/sources'}
              aria-current={route.page === 'sources' ? 'page' : undefined} onClick={onSelect}>

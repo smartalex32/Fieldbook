@@ -3,7 +3,7 @@ import { ChevronDown, Compass } from 'lucide-react';
 import Markdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 
-const LessonMarkdown = lazy(() => import('../LessonMarkdown.jsx'));
+const LessonMarkdown = lazy(() => import('./lesson/LessonMarkdown.jsx'));
 
 export default function SourceDocuments({ heading, description, documents, richMarkdown = false }) {
   return (

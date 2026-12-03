@@ -152,6 +152,8 @@ const foundations = [
     title: 'Radar architecture & viewing geometry',
     summary: 'Separate logical radar functions from hardware enclosures and map slant-range, bearing, elevation, and bistatic path sums into explicit coordinate frames.',
     lab: 'geometry',
+    prerequisites: ['from-echo-to-display', 'pulse-echo'],
+    intuition: 'A return from a point above the radar can have the same echo delay as a return on the ground. A map also needs to know how steeply the antenna was looking. Compare the line of sight with its shadow on the ground.',
     concepts: [
       {
         title: 'Logical functions versus physical boxes',
@@ -249,7 +251,7 @@ const foundations = [
       },
       {
         title: 'Modulation bandwidth versus pulse timing',
-        text: 'Fine range separability is governed by effective waveform bandwidth \\(\\Delta R \\approx \\frac{c}{2 B}\\) after matched filtering, whereas pulse repetition frequency PRF governs how often slow-time phase is sampled. Separating bandwidth from PRF prevents confusing range resolution (meters between adjacent scatterers) with unambiguous range \\(R_{u} = \\frac{c}{2 \\cdot \\mathrm{PRF}}\\).' +
+        text: 'Fine range separability is governed by effective waveform bandwidth \\(\\Delta R \\approx \\frac{c}{2 B}\\) after matched filtering. A matched filter compares the received data with a copy of the sent waveform to find where it fits. Pulse repetition frequency (PRF) governs how often slow-time phase is sampled. Separating bandwidth from PRF prevents confusing range resolution (meters between adjacent scatterers) with unambiguous range \\(R_{u} = \\frac{c}{2 \\cdot \\mathrm{PRF}}\\).' +
           "\n\nUse the right clock for the right measurement. Samples inside the pulse represent delay and are constrained by waveform bandwidth and receiver sampling. Samples across repeated pulses represent phase evolution and are constrained by the PRF. Making one stream faster does not automatically increase the other stream’s unambiguous span.",
       },
       {

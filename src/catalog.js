@@ -1,112 +1,39 @@
-const byTitle = new Intl.Collator('en', { sensitivity: 'base' });
-const slug = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-const componentTypes = new Set([
-  Symbol.for('react.lazy'), Symbol.for('react.memo'), Symbol.for('react.forward_ref'),
-]);
+import { indexCatalog } from './catalog/manifest.js';
 
+export { normalizeSearch } from './catalog/manifest.js';
 export const progressKey = 'fieldbook-course-progress';
-
-export function normalizeSearch(value) {
-  return value.normalize('NFKD').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
-}
 
 export function courseHref(course, lesson) {
   return '#course/' + course.id + (lesson ? '/' + lesson.id : '');
 }
 
-function addId(ids, id, label) {
-  if (typeof id !== 'string' || !slug.test(id)) {
-    throw new TypeError(label + ' needs a lowercase, hyphenated ID. Received ' + String(id));
-  }
-  if (ids.has(id)) throw new TypeError('Duplicate ID "' + id + '" in ' + label);
-  ids.add(id);
+export function courseOverviewHref(course) {
+  return courseHref(course) + '/overview';
 }
 
-function requireEntries(entries, label) {
-  if (!Array.isArray(entries) || entries.length === 0) {
-    throw new TypeError(label + ' needs at least one entry.');
-  }
+export function assessmentHref(course, assessment) {
+  return courseHref(course) + '/assessment/' + assessment.id;
 }
 
-function requireText(entry, fields, label) {
-  for (const field of fields) {
-    if (typeof entry?.[field] !== 'string' || !entry[field].trim()) {
-      throw new TypeError(label + ' needs a nonempty "' + field + '" string.');
-    }
-  }
-}
-
-function indexCourse(course) {
-  const navigationIds = new Set();
-  const lessonIds = new Set();
-  const context = 'course "' + course.id + '"';
-  const labs = course.labs ?? {};
-  requireText(course, ['title', 'summary'], 'Course "' + course.id + '"');
-  requireEntries(course.curriculum, 'Curriculum for ' + context);
-  for (const [id, lab] of Object.entries(labs)) {
-    const label = 'Lab "' + id + '" in ' + context;
-    requireText(lab, ['title'], label);
-    const { Component } = lab;
-    if (typeof Component !== 'function' && !componentTypes.has(Component?.$$typeof)) {
-      throw new TypeError(label + ' needs a React Component.');
-    }
-  }
-
-  const lessons = course.curriculum.flatMap(group => {
-    addId(navigationIds, group.id, 'sidebar of ' + context);
-    const groupLabel = 'Group "' + group.id + '" in ' + context;
-    requireText(group, ['title'], groupLabel);
-    requireEntries(group.units, 'Units in ' + groupLabel);
-    return group.units.flatMap(unit => {
-      addId(navigationIds, unit.id, 'sidebar of ' + context);
-      const unitLabel = 'Unit "' + unit.id + '" in ' + context;
-      requireText(unit, ['title'], unitLabel);
-      requireEntries(unit.lessons, 'Lessons in ' + unitLabel);
-      return unit.lessons.map((lesson, index) => {
-        addId(lessonIds, lesson.id, 'lessons of ' + context);
-        const label = 'Lesson "' + lesson.id + '" in ' + context;
-        if (lesson.id === 'sources') {
-          throw new TypeError('Lesson ID "sources" is reserved in ' + context);
-        }
-        if (lesson.lab !== undefined && !Object.hasOwn(labs, lesson.lab)) {
-          throw new TypeError('Unknown lab "' + lesson.lab + '" in ' + context + ', lesson "' + lesson.id + '"');
-        }
-        requireText(lesson, ['title', 'summary'], label);
-        if (!Array.isArray(lesson.concepts) || !Array.isArray(lesson.questions)) {
-          throw new TypeError(label + ' needs concepts and questions arrays.');
-        }
-        lesson.concepts.forEach((concept, i) => requireText(concept, ['title', 'text'], label + ', concept ' + (i + 1)));
-        lesson.questions.forEach((question, i) => requireText(question, ['prompt', 'answer'], label + ', question ' + (i + 1)));
-        return {
-          ...lesson, group, unit, position: index + 1,
-          searchText: normalizeSearch([
-            lesson.title, lesson.summary, ...lesson.concepts.flatMap(({ title, text }) => [title, text]),
-          ].join(' ')),
-        };
-      });
-    });
-  });
-  return { ...course, lessons, lessonsById: new Map(lessons.map(lesson => [lesson.id, lesson])) };
-}
-
-export function createCatalog(definitions, { legacyCourseId } = {}) {
-  const courseIds = new Set();
-  const courses = definitions.map(course => {
-    addId(courseIds, course.id, 'course catalog');
-    return indexCourse(course);
-  }).sort((a, b) => byTitle.compare(a.title, b.title));
-
-  const coursesById = new Map(courses.map(course => [course.id, course]));
+export function createCatalog(definitions, { legacyCourseId, learningPaths = [] } = {}) {
+  const indexed = indexCatalog(definitions, learningPaths);
+  const { courses, coursesById } = indexed;
   const legacy = coursesById.get(legacyCourseId);
 
   function resolveRoute(hash) {
     const id = hash.slice(1);
     if (id.startsWith('course/')) {
-      const [, courseId, lessonId, extra] = id.split('/');
+      const [, courseId, lessonId, extra, unexpected] = id.split('/');
       const course = coursesById.get(courseId);
+      if (course && lessonId === 'assessment' && extra && unexpected === undefined) {
+        const assessment = course.assessments.get(extra);
+        if (assessment && assessment.scope !== 'Knowledge check') return { page: 'assessment', course, assessment };
+      }
       if (course && extra === undefined) {
         if (lessonId === 'sources' && course.Sources) return { page: 'sources', course };
-        const lesson = lessonId ? course.lessonsById.get(lessonId) : course.lessons[0];
+        if (lessonId === 'overview') return { page: 'overview', course };
+        if (lessonId === 'reference' && (course.glossary?.length || course.reference)) return { page: 'reference', course };
+        const lesson = lessonId ? course.lessonsById.get(lessonId) : course.lessonsById.get(course.defaultLessonId) ?? course.lessons[0];
         if (lesson) return { page: 'lesson', course, lesson };
       }
     }
@@ -138,5 +65,5 @@ export function createCatalog(definitions, { legacyCourseId } = {}) {
     }));
   }
 
-  return { courses, resolveRoute, readProgress };
+  return { ...indexed, resolveRoute, readProgress };
 }

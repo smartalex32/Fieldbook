@@ -25,6 +25,25 @@ export default {
   id: 'security-plus',
   title: 'Security+',
   summary: 'Prepare for CompTIA Security+ V8 (SY0-801) with objective-aligned lessons, defensive casework, and a mixed-domain practice exam.',
+  overview: {
+    discipline: 'infrastructure',
+    difficulty: 'Foundations',
+    minutes: 660,
+    audience: 'IT and software professionals preparing for Security+ or reviewing defensive security fundamentals.',
+    objectives: [
+      'Explain defensive controls and connect them to the SY0-801 objectives.',
+      'Interpret evidence and choose a defensible response in representative scenarios.',
+      'Use the practice exam and objective completion to identify domain study priorities.',
+    ],
+    prerequisites: [{ label: 'Basic IT experience. Use the network and system primer if the terminology is unfamiliar.' }],
+  },
+  reference: {
+    sheet: [
+      { title: 'Build an objective-based study plan', text: 'Use the course outline to identify the objective behind each question. Revisit the linked lesson and repeat the reasoning with a new example.', lessonId: 'exam-orientation' },
+      { title: 'Read a raw practice score', text: 'Check the number of questions attempted and the counts by domain. Use the explanations to decide which objective to review next.', lessonId: 'practice-exam' },
+    ],
+  },
+  Readiness: lazy(() => import('./Readiness.jsx')),
   curriculum,
   glossary,
   labs: {

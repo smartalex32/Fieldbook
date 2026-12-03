@@ -9,6 +9,7 @@ test('Containerization supports search, glossary, practice, sources and scoped p
   const card = page.getByRole('main').getByRole('link', { name: 'Containerization', exact: true });
   await expect(card.getByRole('progressbar')).toHaveAttribute('value', '0');
   await card.click();
+  await page.getByRole('link', { name: 'Start course' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(lessons[0].title);
 
   const search = page.getByRole('searchbox', { name: 'Search curriculum' });

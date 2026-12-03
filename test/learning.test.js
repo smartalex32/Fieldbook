@@ -1,0 +1,63 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { assessmentHref, courseOverviewHref, createCatalog } from '../src/catalog.js';
+import { catalog, courses, definitions, readProgress } from '../src/courses.js';
+import { learningRecordKey, readLearningRecords, resumeLesson, scoreAssessment } from '../src/learning.js';
+
+const ai = courses.find(course => course.id === 'ai-ml');
+const radar = courses.find(course => course.id === 'radar');
+
+test('overview navigation preserves bare course routes and existing Radar aliases', () => {
+  assert.equal(catalog.resolveRoute(courseOverviewHref(ai)).page, 'overview');
+  assert.equal(catalog.resolveRoute('#course/ai-ml').lesson.id, 'foundations-math-vectors');
+  assert.equal(resumeLesson(ai, []).id, 'foundations-sup-framing');
+  assert.equal(catalog.resolveRoute('#course/radar/reference').page, 'reference');
+  assert.equal(catalog.resolveRoute('#sources').course, radar);
+  assert.equal(catalog.resolveRoute('#lab/overview').lesson.id, 'what-is-radar');
+  assert.equal(catalog.resolveRoute(assessmentHref(radar, radar.capstone)).page, 'assessment');
+  assert.equal(catalog.resolveRoute(assessmentHref(radar, radar.capstone) + '/surplus').page, 'catalog');
+  assert.deepEqual(catalog.learningPaths[0].courses.map(course => course.id), ['radar', 'digital-signal-processing', 'ai-ml', 'containerization']);
+});
+
+test('resume selects a visited unfinished lesson before a first unfinished fallback', () => {
+  const [first, second, third] = ai.lessons;
+  assert.equal(resumeLesson(ai, [], third.id), third);
+  assert.equal(resumeLesson(ai, [first.id], first.id), second);
+  assert.equal(resumeLesson(ai, [], 'unknown-id'), first);
+});
+
+test('assessment records are independent of lesson completion and honor item revision', () => {
+  const [check] = ai.assessments.values();
+  const score = { correct: 1, total: check.questions.length, revision: 1 };
+  const storage = { getItem: key => key === learningRecordKey ? JSON.stringify({
+    'ai-ml': {
+      lastLesson: ai.lessons[0].id,
+      scores: {
+        [check.id]: score,
+        'supervised-learning-assessment': { correct: 2, total: 3, revision: 0 },
+        'removed-check': { correct: 0, total: 1 },
+      },
+    },
+  }) : null };
+  assert.deepEqual(readLearningRecords(storage, courses), {
+    'ai-ml': { lastLesson: ai.lessons[0].id, scores: { [check.id]: score } },
+  });
+  assert.deepEqual(readProgress(storage), {});
+  assert.equal(scoreAssessment(check.questions, { 'prediction-time': 2 }), 1);
+  assert.deepEqual(readLearningRecords({ getItem: () => '{' }, courses), {});
+});
+
+test('invalid references and grading keys fail at course registration', () => {
+  const [manifest] = definitions;
+  assert.throws(() => createCatalog([{
+    ...manifest,
+    overview: { ...manifest.overview, prerequisites: [{ label: 'Missing', courseId: 'unknown' }] },
+  }]), /Invalid prerequisite/);
+  assert.throws(() => createCatalog([{
+    ...manifest,
+    capstone: {
+      ...manifest.capstone,
+      questions: [{ ...manifest.capstone.questions[0], correct: -1 }],
+    },
+  }]), /valid correct choice index/);
+});

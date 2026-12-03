@@ -1,8 +1,8 @@
 import React, { Suspense, useState } from 'react';
 import { Activity, RotateCcw } from 'lucide-react';
-import { LessonText } from '../LessonText.jsx';
+import { LessonText } from '../components/lesson/LessonText.jsx';
 
-export default function LabCard({ lab: { title, Component }, theme, prompt, options }) {
+export default function LabCard({ lab: { title, Component }, theme, prompt, modelNote, options }) {
   const [revision, setRevision] = useState(0);
   return (
     <section className="experiment" aria-label={title}>
@@ -23,6 +23,7 @@ export default function LabCard({ lab: { title, Component }, theme, prompt, opti
         <Suspense fallback={<p className="lab-loading" role="status">Loading lab…</p>}>
           <Component key={revision} {...options} theme={theme} />
         </Suspense>
+        {modelNote && <p className="lab-model-note"><LessonText>{modelNote}</LessonText></p>}
       </div>
     </section>
   );

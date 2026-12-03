@@ -7,7 +7,7 @@ Give this document to an agent and replace the course area placeholder. The othe
 | Field | Value | Default when blank |
 | --- | --- | --- |
 | Course area | `{{COURSE_AREA}}` | Required |
-| Audience | `{{AUDIENCE}}` | Curious adults with secondary-school algebra and no prior knowledge of the area. Later groups reach early-undergraduate or early-practitioner depth. |
+| Audience | `{{AUDIENCE}}` | STEM professionals, including software engineers studying an unfamiliar discipline. Start from the stated prerequisites and progress to engineering practice. |
 | Scope and emphasis | `{{SCOPE}}` | The core body of knowledge that two or more standard introductory textbooks or university syllabi share, followed by the area's main real-world applications |
 | Provided sources | `{{SOURCES}}` | None. Research public authoritative sources. |
 | Exclusions | `{{EXCLUSIONS}}` | Topics whose detail would give meaningful uplift toward harm. List them by title only. |
@@ -18,9 +18,7 @@ Use SI units and international English. Record every default you apply in the co
 
 ## Your task
 
-You are building a new Fieldbook course for the course area above. Fieldbook is an app of illustrated courses. Each course is a sequence of groups, each group holds units, and each unit holds lessons. Every lesson follows one **lesson arc**, which runs Concepts → Illustrations → Practice. Concepts teach the idea and define its terms. Illustrations show it with a static figure, an interactive lab, or both when they help. Practice applies it through questions with revealable worked answers.
-
-The Radar course is the exemplar for structure, tone, depth, and visual style. Match it. Use the same level of explanation and practice, adapted to the subject.
+You are building a new Fieldbook course for the course area above. Fieldbook is an app of illustrated courses. Each course is a sequence of groups, each group holds units, and each unit holds lessons. Use a flexible instructional sequence. Orient the learner, introduce an understandable problem, build intuition and concepts, work a concrete example, explore a model when useful, and connect the lesson to engineering decisions. Give the learner independent practice and takeaways where they serve a learning goal. Radar supplies examples of depth, diagrams and worked answers. Consult the current shared authoring standard for the optional lesson sections.
 
 With repository access, you design, research, author, register, test, and verify the course in the app. Without repository access, complete steps 1–6 and deliver the course files ready to drop in, then list the steps you could not run.
 
@@ -31,9 +29,9 @@ With repository access, you design, research, author, register, test, and verify
 - `src/courses/radar/` is the exemplar. Its `course.js` default export shows the full module. `content/` holds lessons and the glossary, and `labs/` holds the labs.
 - `src/courses.js` registers courses. A new course adds one import and one entry in the `definitions` array.
 - `src/components/StaticFigure.jsx`, `src/components/SourceDocuments.jsx`, and `src/components/lab/PlotKit.jsx` are the shared building blocks for figures, source lists, and lab plots and controls.
-- `README.md` lists the build and test commands.
+- [Development guide](development.md) maps app modules and records code, documentation and test conventions. [README](../README.md#develop-and-validate) lists the commands.
 
-Your course lives entirely in `src/courses/<course-id>/`, plus its registry entry, its tests, and its plan in `docs/<course-id>-course-plan.md`. Other courses and shared components stay as they are. When a shared component lacks something you need, compose it inside your course folder and mention the gap in your report.
+Work in an isolated worktree. Own `src/courses/<course-id>/`, course-specific tests, and `docs/<course-id>-course-plan.md`. The integration lead owns the registry, shared components and [roadmap](course-roadmap.md). Report shared component gaps and provide a scoped patch or reproduction for the lead.
 
 ## Steps
 
@@ -75,7 +73,7 @@ Shape the outline the way Radar does.
 - Group related lessons into units. Use multiple lessons per unit where the subject has distinct steps.
 - Give each lesson one clear learning outcome. Use roughly ten to fifteen minutes as a planning guide.
 
-Let the subject set the size. Count the distinct prerequisite chains and the applications worth teaching, then size the course to cover them. For calibration, Radar is a full engineering discipline drawn from two coursebooks and a reference website, and it fills three groups and sixty-six lessons. A narrow practical topic may fill two groups with a handful of units. Plan illustrations at this stage too. Give each lesson a static figure, a lab, both, or neither, using the guidance in the rubric. Several lessons can share one lab through different lab options.
+Let the subject set the size. Count the distinct prerequisite chains and the applications worth teaching, then size the course to cover them. For calibration, Radar is a full engineering discipline drawn from two coursebooks and a reference website, and it spans the published Foundations, Advanced Techniques and Applications sequence. A narrow practical topic may fill two groups with a handful of units. Plan illustrations at this stage too. Give each lesson a static figure, a lab, both, or neither, using the guidance in the rubric. Several lessons can share one lab through different lab options.
 
 Write the course plan to `docs/<course-id>-course-plan.md` using the template below.
 
@@ -95,7 +93,7 @@ Build the static figures and labs the plan calls for. Use `StaticFigure` for fig
 
 ### 6. Register the course
 
-Export the course module from `src/courses/<course-id>/course.js` as `docs/authoring.md` describes. Add its import and its `definitions` entry to `src/courses.js`. Give the course a short noun title and a one-sentence summary in the style of Radar's ("Learn how radar works, from the first echo through signal processing and real-world applications.").
+Export the course module from `src/courses/<course-id>/course.js` as `docs/authoring.md` describes. The integration lead adds its import and `definitions` entry in `src/courses.js`. Give the course a short noun title and a one-sentence summary in the style of Radar's ("Learn how radar works, from the first echo through signal processing and real-world applications.").
 
 **Done when** `node -e "import('./src/courses/<course-id>/course.js').then(m => console.log(m.default.id))"` prints the course ID, and the course appears in the `courses` export of `src/courses.js`.
 
@@ -155,14 +153,16 @@ Titles only, with reasons.
 
 ## Lesson template
 
-Each lesson carries these parts. `docs/authoring.md` gives the field names and syntax.
+Choose the parts that serve the learning outcome. `docs/authoring.md` gives the field names and syntax.
 
 - **ID.** Kebab-case, unique within the course, and permanent once published.
 - **Title.** A plain phrase or question a newcomer can read, such as "How an echo measures distance".
 - **Summary.** One or two sentences naming what the learner will be able to do or explain.
-- **Concepts.** Usually two to four, each with a short title and one paragraph of about three to six sentences. Each concept carries one idea. Order them so each builds on the one before.
+- **Orientation and intuition.** State useful prerequisites, study time and relevance. Begin with a concrete scenario that gives the learner a reason to use the concept.
+- **Concepts.** Put explanations, equations and useful figures beside the idea they support. Give advanced derivations their own disclosure when the learner can apply the result independently.
 - **Illustrations.** A static figure, a lab, both, or neither. A lab comes with a prompt that gives a concrete action and names what to observe.
-- **Practice.** Usually two or three questions, each with a worked answer the learner reveals.
+- **Application and practice.** Work through an example, then give revealable exercises and optional scored knowledge checks. Explain limitations and common mistakes.
+- **Takeaways.** Capture useful review cues, equations and related learning when appropriate.
 - **Sources.** One or more precise references that support the lesson's facts.
 
 ## Editorial rubric
@@ -215,6 +215,16 @@ Apply every item to every lesson it touches.
 - Every lesson lists the sources that support its facts. Cite precisely, giving the document, section, and pages for books and the page title and `https://` URL for websites.
 - Course-level sources appear in the course's `Sources` view, built with `SourceDocuments`.
 - The course plan records each source's access date and the topics it supports.
+- Reconcile transferred skills and concepts against the roadmap's prerequisite contracts. Link an earlier course for a full treatment and provide the refresher needed for a standalone lesson.
+
+### Assessment and review
+
+- Each scored item assesses an explicit skill. The correct choice and explanations can be checked from the taught material. Use plausible distractors that reveal predictable mistakes.
+- Keep choices similar in structure and length. Read the question with each answer to check that grammar and wording do not reveal the key.
+- A cumulative unit assessment connects lessons. A capstone asks the learner for reproducible evidence and includes criteria they can use to review their work.
+- Have an author-independent reviewer recalculate equations and examples, check figure labels and assumptions, and compare lab outputs with analytical or limiting cases. Have an instructional reviewer check sequencing, workload and assessment alignment.
+- Record the model or reviewer, date, reviewed scope, findings, and their disposition. Record AI review and human subject-matter expert approval separately.
+
 
 ### Visual system
 
@@ -225,11 +235,11 @@ Apply every item to every lesson it touches.
 
 - The course appears in the catalog with its title, summary, and a progress bar starting at zero.
 - Course search finds lessons by title and concept text.
-- Each lesson shows its Concepts, Illustrations when present, and Practice sections in that order.
+- The overview offers audience, outcomes, preparation, curriculum, study time and progress. The lesson renders the optional sections in instructional order. Figures can sit beside the relevant concepts.
 - Glossary terms open definitions by click and by keyboard, and close with Escape.
 - Equations render as typeset math with no raw delimiters visible.
 - Labs and figures read clearly in both themes.
-- Worked answers reveal and hide.
+- Worked answers reveal and hide. Scored feedback explains the reasoning, survives reload as a latest result, and leaves manual lesson completion independent.
 - Marking a lesson complete survives a reload, and Next lesson follows the outline order.
 - If the course supplies a Sources view, it opens at `#course/<course-id>/sources`.
 - No page scrolls horizontally at 320 px.

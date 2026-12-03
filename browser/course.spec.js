@@ -20,6 +20,8 @@ test('starts with beginner concepts, then static and interactive illustrations, 
   await expect(page.locator('.topbar')).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Account' })).toBeDisabled();
   await radarEntry.click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Radar');
+  await page.getByRole('link', { name: 'Start course' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(lessons[0].title);
   await expect(sidebar.getByRole('link', { name: 'Radar', exact: true })).toHaveCount(0);
   await expect(sidebar.getByRole('link', { name: 'Curriculum', exact: true })).toHaveCount(0);
@@ -30,7 +32,7 @@ test('starts with beginner concepts, then static and interactive illustrations, 
   await expect(page.locator('.main .section-anchor')).toHaveCount(3);
   expect(await page.locator('.main .section-anchor').evaluateAll(items => items.map(item => item.id)))
     .toEqual(['concepts', 'illustrations', 'practice']);
-  await expect(page.locator('#illustrations .static-illustration')).toBeVisible();
+  await expect(page.locator('#concepts .static-illustration')).toBeVisible();
   await expect(page.locator('#illustrations .experiment')).toBeVisible();
   await page.locator('.experiment').getByRole('button', { name: 'Echo', exact: true }).click();
   await expect(page.locator('.chain-description')).toContainText('raindrops');
@@ -104,7 +106,7 @@ test('every lab renders in a lesson and interactive controls still respond', asy
   for (const lesson of lessonsByLab.values()) {
     await page.evaluate(id => { window.location.hash = id; }, lesson.id);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(lesson.title);
-    await expect(page.locator('.experiment-body > :not([role=status], .lab-prompt)')).toBeVisible();
+    await expect(page.locator('.experiment-body > :not([role=status], .lab-prompt, .lab-model-note)')).toBeVisible();
   }
   await openLab(page, 'fmcw');
   await expect(page.getByText('9.00 MHz', { exact: true })).toBeVisible();
@@ -128,6 +130,7 @@ test('sidebar search finds an integrated lesson and Sources works on mobile', as
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
   await page.getByRole('button', { name: 'Open navigation' }).click();
   await page.locator('#course-sidebar').getByRole('link', { name: 'Radar', exact: true }).click();
+  await page.getByRole('link', { name: 'Start course' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(lessons[0].title);
   await page.getByRole('button', { name: 'Open navigation' }).click();
   await page.getByRole('searchbox', { name: 'Search curriculum' }).fill('display geometry');

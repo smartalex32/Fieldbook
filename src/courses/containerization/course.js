@@ -3,13 +3,40 @@ import foundations from './foundations.js';
 import orchestration from './orchestration.js';
 import operations from './operations.js';
 import platforms from './platforms.js';
+import { pagesLocalAssessment, pagesCapstone } from './assessments.js';
 import { glossary } from './glossary.js';
 
 export default {
   id: 'containerization',
   title: 'Containerization',
   summary: 'Learn how containers run, ship and scale, then choose the infrastructure to build and operate them.',
-  curriculum: [foundations, orchestration, operations, platforms],
+  overview: {
+    discipline: 'infrastructure',
+    difficulty: 'Applied',
+    minutes: 510,
+    audience: 'Developers and platform engineers packaging an application and planning its deployment and operation.',
+    objectives: [
+      'Build and inspect a container image, then run connected services with persistent data.',
+      'Reason about placement, readiness and capacity during an update.',
+      'Choose a delivery and recovery model with observable evidence.',
+    ],
+    prerequisites: [
+      { label: 'Basic command-line use and HTTP request and response concepts.' },
+      { label: 'Optional security refresher: network and system primer', courseId: 'security-plus', lessonId: 'network-and-system-primer' },
+    ],
+  },
+  reference: {
+    sheet: [
+      { title: 'Check host and service paths', text: 'A localhost request checks a published port. An in-stack request checks name resolution and the internal service path.', lessonId: 'compose-a-stack' },
+      { title: 'Collect release evidence', text: 'Track the image digest, rollout readiness, application response and recovery evidence.', lessonId: 'choose-a-stack' },
+    ],
+  },
+  capstone: pagesCapstone,
+  curriculum: [
+    { ...foundations, units: foundations.units.map(unit =>
+      unit.id === 'local-applications' ? { ...unit, assessment: pagesLocalAssessment } : unit) },
+    orchestration, operations, platforms,
+  ],
   glossary,
   labs: {
     pull: { title: 'Estimate a registry pull', Component: lazy(() => import('./PullLab.jsx')) },

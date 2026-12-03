@@ -6,6 +6,7 @@ import { examDomains, objectives, objectiveDocument } from '../src/courses/secur
 import { mockQuestions } from '../src/courses/security-plus/content/mock-exam.js';
 import { figures } from '../src/courses/security-plus/figures.js';
 import { assembleForm, scoreForm } from '../src/courses/security-plus/labs/exam-model.js';
+import { domainReadiness, saveExamReadiness } from '../src/courses/security-plus/labs/readiness.js';
 import { courseHref, courses, resolveRoute } from '../src/courses.js';
 
 const course = courses.find(entry => entry.id === securityPlus.id);
@@ -68,4 +69,24 @@ test('The mixed-domain form is weighted and scores choices and omitted items by 
   assert.equal(score.unanswered, 1);
   assert.deepEqual(score.byDomain.map(domain => domain.total), [8, 12, 9, 14, 7]);
   assert.deepEqual(score.byDomain.map(domain => domain.score), [7, 11, 9, 14, 7]);
+});
+
+test('Readiness keeps objective completion and practice evidence independent', () => {
+  const values = new Map();
+  const browser = { localStorage: {
+    getItem: key => values.get(key) ?? null,
+    setItem: (key, value) => values.set(key, value),
+  } };
+  const form = assembleForm(mockQuestions);
+  const question = form[0];
+  saveExamReadiness(browser, scoreForm(form, { [question.id]: question.correct }), false);
+  const { domains: readiness, attempt } = domainReadiness(browser, ['objective-1-1', 'exam-orientation']);
+  assert.equal(readiness[0].studied, 1);
+  assert.equal(readiness[0].next.id, 'objective-1-2');
+  assert.deepEqual(readiness[0].practice, { number: 1, score: 1, total: 8 });
+  assert.equal(readiness[1].studied, 0);
+  assert.equal(readiness[1].practice.score, 0);
+  assert.equal(attempt.unanswered, 49);
+  assert.equal(attempt.timed, false);
+  assert.equal(domainReadiness({}, []).domains[0].practice, null);
 });
