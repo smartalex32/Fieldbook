@@ -57,4 +57,8 @@ export const labs = {
     title: 'Micro-Doppler spectrogram',
     Component: lazyView(() => import('./micro-doppler.jsx'), module => module.MicroDoppler),
   },
+  'specialist-model': {
+    title: 'Explore the measurement model',
+    Component: lazy(() => import('./SpecialistLab.jsx')),
+  },
 };

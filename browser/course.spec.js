@@ -15,7 +15,7 @@ test('starts with beginner concepts, then static and interactive illustrations, 
   const sidebar = page.locator('#course-sidebar');
   const radarEntry = sidebar.getByRole('link', { name: 'Radar', exact: true });
   await expect(radarEntry.getByRole('progressbar')).toHaveAttribute('value', '0');
-  await expect(radarEntry).toContainText('0 / 66');
+  await expect(radarEntry).toContainText('0 / ' + lessons.length);
   await expect(radarEntry).not.toContainText('Lessons completed');
   await expect(page.locator('.topbar')).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Account' })).toBeDisabled();
@@ -116,7 +116,7 @@ test('every lab renders in a lesson and interactive controls still respond', asy
   await page.getByRole('button', { name: 'Radial velocity' }).click();
   await expect(page.getByRole('img', { name: /showing radial velocity/i })).toBeVisible();
   await openLab(page, 'scopes');
-  await page.getByRole('button', { name: 'RHI' }).click();
+  await page.getByRole('group', { name: 'Radar display view' }).getByRole('button', { name: 'RHI', exact: true }).click();
   await expect(page.getByRole('img', { name: /height versus ground range/i })).toBeVisible();
   expect(errors).toEqual([]);
 });

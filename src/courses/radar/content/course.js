@@ -20,19 +20,23 @@ const foundations = [
     concepts: [
       {
         title: 'Round-trip time of flight',
-        text: 'A monostatic pulsed radar radiates a short burst of electromagnetic energy and listens for echoes from objects in its path. Because the wave travels outbound to the reflector and back to the same antenna at the speed of light \\(c = 299{,}792{,}458\\,\\mathrm{m/s}\\) in free space, slant range is \\(R = \\frac{c \\tau}{2}\\), where \\(\\tau\\) is calibrated round-trip delay from transmit start to echo start. Omitting the factor of 2 doubles every distance estimate.',
+        text: 'A monostatic pulsed radar radiates a short burst of electromagnetic energy and listens for echoes from objects in its path. Because the wave travels outbound to the reflector and back to the same antenna at the speed of light \\(c = 299{,}792{,}458\\,\\mathrm{m/s}\\) in free space, slant range is \\(R = \\frac{c \\tau}{2}\\), where \\(\\tau\\) is calibrated round-trip delay from transmit start to echo start. Omitting the factor of 2 doubles every distance estimate.' +
+          "\n\nSlant range follows the direct line from antenna to object. A target 3 km horizontally away and 4 km higher is 5 km away on that line. The range formula measures 5 km from the delay, and a separate elevation measurement or height assumption is needed to infer the 3 km ground distance.",
       },
       {
         title: 'From physical scene to reported marker',
-        text: 'A radar screen never displays ground truth directly; it shows the output of a measurement chain spanning electromagnetic scattering, antenna capture, analog conditioning, I/Q digitization, delay estimation, and coordinate projection. Each boundary requires explicit units, a time reference, and calibration provenance. Independent random jitter and unremoved systematic offsets combine in variance as \\(\\sigma_{\\mathrm{total}} ^{2} = \\sigma_{\\mathrm{random}} ^{2} + \\sigma_{\\mathrm{bias}} ^{2}\\).',
+        text: 'A radar screen never displays ground truth directly; it shows the output of a measurement chain spanning electromagnetic scattering, antenna capture, analog conditioning, I/Q digitization, delay estimation, and coordinate projection. Each boundary requires explicit units, a time reference, and calibration provenance. If repeated error has variance \\(\\sigma^2\\) and a fixed bias \\(b\\), its mean squared error is \\(\\sigma^2+b^2\\). The fixed offset does not increase the scatter across repeats.' +
+          "\n\nAt each interface ask what raw quantity is stored and what transformation follows. A sample index becomes a time only after applying the clock interval and trigger offset. A fitted time becomes a range only after propagation conversion. A constant trigger offset shifts the mean, while random trigger jitter broadens repeats. Estimate and report those separately.",
       },
       {
         title: 'Resolution, bin spacing, and accuracy',
-        text: 'An unmodulated pulse of duration \\(\\tau_p\\) spans a physical two-way range cell of \\(\\Delta R \\approx \\frac{c \\tau_{p}}{2}\\): two reflectors closer than \\(\\Delta R\\) merge into a single overlapping return. Range-bin spacing \\(\\frac{c}{2 f_{s}}\\) only sets how finely the ADC discretizes delay, whereas accuracy measures closeness to true distance including clock and cable-delay biases. Narrow bins do not guarantee meter-level accuracy.',
+        text: 'An unmodulated pulse of duration \\(\\tau_p\\) spans a physical two-way range cell of \\(\\Delta R \\approx \\frac{c \\tau_{p}}{2}\\): two reflectors closer than \\(\\Delta R\\) merge into a single overlapping return. Range-bin spacing \\(\\frac{c}{2 f_{s}}\\) only sets how finely the ADC discretizes delay, whereas accuracy measures closeness to true distance including clock and cable-delay biases. Narrow bins do not guarantee meter-level accuracy.' +
+          "\n\nAs a concrete comparison, a 10 MHz sample clock gives 15 m bin spacing. A 1 μs rectangular pulse still has about 150 m width-limited resolution. Ten plotted bins across one return are plausible. A strong isolated return can be fitted to sub-bin precision even though two returns at that separation could not be distinguished.",
       },
       {
         title: 'Pulse repetition and unambiguous range',
-        text: 'Launching pulses at a uniform pulse repetition frequency PRF (interval \\(\\mathrm{PRI} = \\frac{1}{\\mathrm{PRF}}\\)) sets a maximum conventional unambiguous range \\(R_{u} = \\frac{c \\cdot \\mathrm{PRI}}{2} = \\frac{c}{2 \\cdot \\mathrm{PRF}}\\). Echoes from reflectors beyond \\(R_{u}\\) arrive after the next pulse has transmitted, folding into an artificially short second-time-around range unless pulse tagging or multi-PRF logic resolves the ambiguity.',
+        text: 'Launching pulses at a uniform pulse repetition frequency PRF (interval \\(\\mathrm{PRI} = \\frac{1}{\\mathrm{PRF}}\\)) sets a maximum conventional unambiguous range \\(R_{u} = \\frac{c \\cdot \\mathrm{PRI}}{2} = \\frac{c}{2 \\cdot \\mathrm{PRF}}\\). Echoes from reflectors beyond \\(R_{u}\\) arrive after the next pulse has transmitted, folding into an artificially short second-time-around range unless pulse tagging or multi-PRF logic resolves the ambiguity.' +
+          "\n\nImagine labeling every pulse on a timing diagram. A return 1.25 intervals after pulse A arrives 0.25 intervals after pulse B. With identical pulses, arrival time by itself cannot identify the label. The apparent range is one quarter of the unambiguous range, even though the actual reflector is farther away.",
       },
     ],
     questions: [
@@ -63,19 +67,23 @@ const foundations = [
     concepts: [
       {
         title: 'Power ratios versus amplitude ratios',
-        text: 'Radar link budgets span more than fifteen orders of magnitude, from kilowatts on transmit to femtowatts on receive. Converting power ratios via \\(G_{\\mathrm{dB}} = 10 \\log _{10} (\\frac{P _{2}}{P _{1}})\\) turns cascaded multiplications into simple additions and subtractions: \\(+ 3\\,\\mathrm{dB} \\approx 2\\)× power, \\(+ 6\\,\\mathrm{dB} \\approx 4\\)× power, and \\(+ 10\\,\\mathrm{dB} = 10\\)× power. The \\(20 \\log _{10} (\\frac{V _{2}}{V _{1}})\\) rule applies to voltage or field magnitudes only across equal impedances.',
+        text: 'Radar link budgets span more than fifteen orders of magnitude, from kilowatts on transmit to femtowatts on receive. Converting power ratios via \\(G_{\\mathrm{dB}} = 10 \\log _{10} (\\frac{P _{2}}{P _{1}})\\) turns cascaded multiplications into simple additions and subtractions: \\(+ 3\\,\\mathrm{dB} \\approx 2\\)× power, \\(+ 6\\,\\mathrm{dB} \\approx 4\\)× power, and \\(+ 10\\,\\mathrm{dB} = 10\\)× power. The \\(20 \\log _{10} (\\frac{V _{2}}{V _{1}})\\) rule applies to voltage or field magnitudes only across equal impedances.' +
+          "\n\nA factor of ten in power is +10 dB. Under equal impedance that same change is a voltage ratio of about 3.16, which also gives +10 dB using the amplitude formula. If the impedances differ, compute each power before comparing. A receiver sees both voltage and load conditions.",
       },
       {
         title: 'Absolute references and linear noise addition',
-        text: 'Plain dB is a dimensionless relative ratio, whereas dBm references \\(1\\,\\mathrm{mW} (P_{\\mathrm{dBm}} = 10 \\log _{10} (\\frac{P}{1\\,\\mathrm{mW}}))\\) and dBW references \\(1\\,\\mathrm{W} (0\\,\\mathrm{dBW} = + 30\\,\\mathrm{dBm})\\). Because logarithms turn products into sums—not sums into sums—you can add gain in dB to a power in dBm, but you must convert independent noise or signal sources to linear milliwatts before adding them together.',
+        text: 'Plain dB is a dimensionless relative ratio, whereas dBm references \\(1\\,\\mathrm{mW} (P_{\\mathrm{dBm}} = 10 \\log _{10} (\\frac{P}{1\\,\\mathrm{mW}}))\\) and dBW references \\(1\\,\\mathrm{W} (0\\,\\mathrm{dBW} = + 30\\,\\mathrm{dBm})\\). Because logarithms turn products into sums—not sums into sums—you can add gain in dB to a power in dBm, but you must convert independent noise or signal sources to linear milliwatts before adding them together.' +
+          "\n\nTwo independent sources each at −90 dBm combine to about −87 dBm. You are doubling a power, so the total moves 3 dB above either input. Adding the numerical labels to obtain −180 dBm would imply a result much weaker than either source. The same distinction matters when combining interference and noise.",
       },
       {
         title: 'Verification versus physical validation',
-        text: 'An auditable engineering notebook states every assumption (free-space vs. attenuated path, point vs. fluctuating scatterer, slant vs. ground range) before computing numbers. Code verification asks whether software solves the chosen equations correctly—tested with zero-noise fixtures and limiting invariants—whereas validation asks whether those equations match calibrated real-world measurements.',
+        text: 'An auditable engineering notebook states every assumption (free-space vs. attenuated path, point vs. fluctuating scatterer, slant vs. ground range) before computing numbers. Code verification asks whether software solves the chosen equations correctly—tested with zero-noise fixtures and limiting invariants—whereas validation asks whether those equations match calibrated real-world measurements.' +
+          "\n\nA simulation can pass an exact range-delay unit test and still underestimate sea clutter. Verification found no error in the implementation of the chosen equation. Validation asks whether its assumptions and predictions agree with measured data over the declared operating conditions. Keep both records so a clean unit test is never mistaken for field evidence.",
       },
       {
         title: 'Bias, RMSE, and random-seed discipline',
-        text: 'Estimator bias is the mean signed error \\(E [\\hat{r} - r_{\\mathrm{true}}]\\), whereas root-mean-square error \\(\\mathrm{RMSE} = \\sqrt{E [(\\hat{r} - r_{\\mathrm{true}}) ^{2}]}\\) combines systematic bias and random spread. Pinning a fixed random seed makes unit regressions deterministic, while characterizing statistical uncertainty requires independent trial ensembles and explicit confidence bounds.',
+        text: 'Estimator bias is the mean signed error \\(E [\\hat{r} - r_{\\mathrm{true}}]\\), whereas root-mean-square error \\(\\mathrm{RMSE} = \\sqrt{E [(\\hat{r} - r_{\\mathrm{true}}) ^{2}]}\\) combines systematic bias and random spread. Pinning a fixed random seed makes unit regressions deterministic, while characterizing statistical uncertainty requires independent trial ensembles and explicit confidence bounds.' +
+          "\n\nIf every measurement is 4 m high, the bias is +4 m and the RMSE is 4 m with zero scatter. If the errors alternate between +4 and −4 m, the bias disappears but RMSE stays 4 m. Paired noise seeds make an option comparison less noisy, while independent seeds are still needed to characterize spread.",
       },
     ],
     questions: [
@@ -106,15 +114,18 @@ const foundations = [
     concepts: [
       {
         title: 'Why coherent radar retains I + jQ',
-        text: 'Downconverting a radio echo against cosine and sine local oscillators produces complex baseband samples \\(z [n] = I [n] + j Q [n]\\). The modulus |z[n]| measures echo envelope strength while \\(\\angle z [n] = \\operatorname{atan2} (Q , I)\\) tracks carrier phase relative to the reference clock. Taking |I + jQ| too early discards pulse-to-pulse phase progression, making signed Doppler velocity, coherent integration, SAR focusing, and digital beamforming impossible.',
+        text: 'Downconverting a radio echo against cosine and sine local oscillators produces complex baseband samples \\(z [n] = I [n] + j Q [n]\\). The modulus |z[n]| measures echo envelope strength while \\(\\angle z [n] = \\operatorname{atan2} (Q , I)\\) tracks carrier phase relative to the reference clock. Taking |I + jQ| too early discards pulse-to-pulse phase progression, making signed Doppler velocity, coherent integration, SAR focusing, and digital beamforming impossible.' +
+          "\n\nPicture a point rotating in a plane. In-phase is its horizontal coordinate and quadrature is its vertical coordinate. A single projection cannot distinguish the two directions of rotation. Keeping both coordinates lets software recover phase and preserve signed Doppler under the chosen mixer convention.",
       },
       {
         title: 'Nyquist bounds and spectral aliasing',
-        text: 'Discrete-time sampling repeats a continuous spectrum at integer multiples of the sample rate \\(f_{s}\\). For a real-valued channel, tones above \\(f_{\\mathrm{Nyquist}} = \\frac{f_{s}}{2}\\) fold back into \\([0 , \\frac{f_{s}}{2}]\\); for calibrated complex I/Q baseband, signed frequencies span \\((\\frac{- f_{s}}{2} , \\frac{+ f_{s}}{2})\\). Analog anti-alias filtering must precede digitization because aliased energy cannot be separated once sampled.',
+        text: 'Discrete-time sampling repeats a continuous spectrum at integer multiples of the sample rate \\(f_{s}\\). For a real-valued channel, tones above \\(f_{\\mathrm{Nyquist}} = \\frac{f_{s}}{2}\\) fold back into \\([0 , \\frac{f_{s}}{2}]\\); for calibrated complex I/Q baseband, signed frequencies span \\((\\frac{- f_{s}}{2} , \\frac{+ f_{s}}{2})\\). Analog anti-alias filtering must precede digitization because aliased energy cannot be separated once sampled.' +
+          "\n\nSampling makes frequencies separated by an integer multiple of the sampling rate indistinguishable. For example, at 1 kHz sampling, a complex tone at +700 Hz has the same samples as one at −300 Hz. An analog anti-alias filter excludes unwanted content before it becomes indistinguishable in the digitizer.",
       },
       {
         title: 'Observation window versus FFT zero-padding',
-        text: 'Observing a coherent tone over a finite interval \\(T_{\\mathrm{obs}}\\) multiplies the infinite signal by a time window, giving a fundamental mainlobe spectral resolution of \\(\\Delta f \\approx \\frac{1}{T_{\\mathrm{obs}}}\\). Zero-padding an N-point record to a much larger FFT interpolates the curve on a finer frequency grid and helps locate an isolated peak, but only a longer physical observation \\(T_{\\mathrm{obs}}\\) separates two closely spaced spectral lines.',
+        text: 'Observing a coherent tone over a finite interval \\(T_{\\mathrm{obs}}\\) multiplies the infinite signal by a time window, giving a fundamental mainlobe spectral resolution of \\(\\Delta f \\approx \\frac{1}{T_{\\mathrm{obs}}}\\). Zero-padding an N-point record to a much larger FFT interpolates the curve on a finer frequency grid and helps locate an isolated peak, but only a longer physical observation \\(T_{\\mathrm{obs}}\\) separates two closely spaced spectral lines.' +
+          "\n\nAn FFT of a 10 ms observation has a natural bin spacing of 100 Hz before padding. Appending zeros can make the spectrum look smoother and help fit a peak. Two close physical tones still contribute the same observed data. To resolve them more cleanly, increase the coherent observation time or use a justified estimator.",
       },
     ],
     questions: [
@@ -144,15 +155,18 @@ const foundations = [
     concepts: [
       {
         title: 'Logical functions versus physical boxes',
-        text: 'Every active radar performs distinct logical roles: waveform timing, RF power amplification, transmit/receive isolation, antenna radiation/capture, low-noise conditioning and downconversion, digitization, range–Doppler estimation, detection, tracking, and operator presentation. Combining receiver and DSP onto one board keeps both functions intact; unplugging a display removes visualization while internal detections continue.',
+        text: 'Every active radar performs distinct logical roles: waveform timing, RF power amplification, transmit/receive isolation, antenna radiation/capture, low-noise conditioning and downconversion, digitization, range–Doppler estimation, detection, tracking, and operator presentation. Combining receiver and DSP onto one board keeps both functions intact; unplugging a display removes visualization while internal detections continue.' +
+          "\n\nUse the chain to trace an engineering fault. A known tone observed correctly at the digitizer but missing from the display points you downstream of acquisition. If the digitizer is already clipped, no later display setting can recover the original waveform. A calibration injection at a defined interface narrows the search.",
       },
       {
         title: 'Monostatic, bistatic, and passive geometries',
-        text: 'A monostatic radar shares a co-located site so constant round-trip delay \\(R = \\frac{c \\tau}{2}\\) traces concentric spheres (circles in plan view). A bistatic system separates transmitter and receiver, so echo delay fixes the path sum \\(R_{T} + R_{R} = c \\tau\\)—tracing an ellipsoid (ellipse in 2D) with TX and RX as foci. Passive civilian research radars omit a dedicated transmitter and correlate opportunistic broadcast signals against a reference channel.',
+        text: 'A monostatic radar shares a co-located site so constant round-trip delay \\(R = \\frac{c \\tau}{2}\\) traces concentric spheres (circles in plan view). A bistatic system separates transmitter and receiver, so echo delay fixes the path sum \\(R_{T} + R_{R} = c \\tau\\)—tracing an ellipsoid (ellipse in 2D) with TX and RX as foci. Passive civilian research radars omit a dedicated transmitter and correlate opportunistic broadcast signals against a reference channel.' +
+          "\n\nAn equal-delay contour for separated sites is an ellipse in a horizontal slice because the sum of distances to its two foci is constant. A passive receiver often compares an echo against the directly received broadcast, which supplies the timing reference. Subtracting that reference changes the reported delay origin and leaves the ellipse geometry intact.",
       },
       {
         title: 'Slant range, ground range, and angular frames',
-        text: 'Delay measures slant range along the direct propagation path, which exceeds horizontal ground range \\(R_{g} \\approx R \\cos (\\mathrm{el})\\) whenever sensor and reflector differ in altitude. Converting range, azimuth ψ, and elevation el into 3D position requires declaring the zero-angle reference (e.g., clockwise from true North vs. vessel heading), platform attitude, and Earth curvature.',
+        text: 'Delay measures slant range along the direct propagation path, which exceeds horizontal ground range \\(R_{g} \\approx R \\cos (\\mathrm{el})\\) whenever sensor and reflector differ in altitude. Converting range, azimuth ψ, and elevation el into 3D position requires declaring the zero-angle reference (e.g., clockwise from true North vs. vessel heading), platform attitude, and Earth curvature.' +
+          "\n\nBefore transforming an example, draw the antenna location and specify whether azimuth starts at north or east. In a local east–north–up frame, zero bearing normally projects onto north. An elevation angle above the horizon allocates part of the slant distance to height. Forgetting that projection distorts coverage maps especially near steep look angles.",
       },
     ],
     questions: [
@@ -183,19 +197,23 @@ const foundations = [
     concepts: [
       {
         title: 'Two-way spreading and the R⁻⁴ law',
-        text: 'A transmitter of power \\(P_{t}\\) and linear antenna gain \\(G_{t}\\) illuminates a far-field reflector at distance R with incident flux \\(S_{i} = \\frac{P_{t} G_{t}}{4 \\pi R ^{2}}\\). A reflector of radar cross section σ scatters an equivalent isotropic flux \\(\\frac{S_{i} \\sigma}{4 \\pi R ^{2}}\\) back toward the radar, where an effective aperture \\(A_{e} = \\frac{G_{r} \\lambda ^{2}}{4 \\pi}\\) captures \\(P_{r} = \\frac{P_{t} G_{t} G_{r} \\lambda ^{2} \\sigma}{(4 \\pi) ^{3} R ^{4} L}\\), with linear system losses \\(L \\ge 1\\).',
+        text: 'A transmitter of power \\(P_{t}\\) and linear antenna gain \\(G_{t}\\) illuminates a far-field reflector at distance R with incident flux \\(S_{i} = \\frac{P_{t} G_{t}}{4 \\pi R ^{2}}\\). A reflector of radar cross section σ scatters an equivalent isotropic flux \\(\\frac{S_{i} \\sigma}{4 \\pi R ^{2}}\\) back toward the radar, where an effective aperture \\(A_{e} = \\frac{G_{r} \\lambda ^{2}}{4 \\pi}\\) captures \\(P_{r} = \\frac{P_{t} G_{t} G_{r} \\lambda ^{2} \\sigma}{(4 \\pi) ^{3} R ^{4} L}\\), with linear system losses \\(L \\ge 1\\).' +
+          "\n\nRead the equation as a chain: radiate power, spread it on the outward leg, scatter a fraction back, spread again, then collect it at the receiver. For an isolated reflector, doubling range makes both spreading factors four times worse, yielding 1/16 of the received power, about −12 dB. A beam-filling distributed scene follows a different model.",
       },
       {
         title: 'Thermal noise and signal-to-noise ratio',
-        text: 'Echo detectability depends on signal-to-noise ratio rather than received watts alone. Available receiver noise power is \\(P_{n} = k T_{\\mathrm{sys}} B\\) (or \\(k T _{0} B F\\) using Boltzmann constant \\(k \\approx 1.38 \\times 10 ^{-23} \\,\\mathrm{J/K}\\), reference \\(T _{0} = 290\\,\\mathrm{K}\\), noise bandwidth B, and linear noise factor F), giving single-pulse \\(\\mathrm{SNR} = \\frac{P_{r}}{k T_{\\mathrm{sys}} B}\\) under stated matched assumptions.',
+        text: 'Echo detectability depends on signal-to-noise ratio rather than received watts alone. Available receiver noise power is \\(P_{n} = k T_{\\mathrm{sys}} B\\) (or \\(k T _{0} B F\\) using Boltzmann constant \\(k \\approx 1.38 \\times 10 ^{-23} \\,\\mathrm{J/K}\\), reference \\(T _{0} = 290\\,\\mathrm{K}\\), noise bandwidth B, and linear noise factor F), giving single-pulse \\(\\mathrm{SNR} = \\frac{P_{r}}{k T_{\\mathrm{sys}} B}\\) under stated matched assumptions.' +
+          "\n\nThermal noise is the input-equivalent noise power over the effective noise bandwidth. Doubling that bandwidth at the same system temperature doubles the integrated thermal noise. Compare signal and noise at the same processing stage. Post-filter SNR can differ from receiver-input SNR because the filter correlates the waveform while limiting accepted noise.",
       },
       {
         title: 'Fourth-root maximum range scaling',
-        text: 'Solving the idealized free-space point-target equation for maximum range at a required minimum \\(\\mathrm{SNR}_{\\min}\\) yields \\(R_{\\mathrm{max}} \\propto (\\frac{P_{t} G_{t} G_{r} \\lambda ^{2} \\sigma}{L \\cdot \\mathrm{SNR}_{\\mathrm{min}}}) ^{\\frac{1}{4}}\\). Doubling target distance cuts echo power by \\(2 ^{4} = 16 (- 12.04\\,\\mathrm{dB})\\), so doubling transmit power (+3 dB) extends ideal thermal-limited range by only \\(2 ^{\\frac{1}{4}} - 1 \\approx 18.9 \\%\\); reaching twice the range takes 16× the power.',
+        text: 'Solving the idealized free-space point-target equation for maximum range at a required minimum \\(\\mathrm{SNR}_{\\min}\\) yields \\(R_{\\mathrm{max}} \\propto (\\frac{P_{t} G_{t} G_{r} \\lambda ^{2} \\sigma}{L \\cdot \\mathrm{SNR}_{\\mathrm{min}}}) ^{\\frac{1}{4}}\\). Doubling target distance cuts echo power by \\(2 ^{4} = 16 (- 12.04\\,\\mathrm{dB})\\), so doubling transmit power (+3 dB) extends ideal thermal-limited range by only \\(2 ^{\\frac{1}{4}} - 1 \\approx 18.9 \\%\\); reaching twice the range takes 16× the power.' +
+          "\n\nTo double range with all else fixed you need sixteen times the power or an equivalent gain in the numerator. This is why antenna placement, unwanted losses, or clutter control can be better investments than asking for more transmitter power. The relation predicts sensitivity-limited range only, so still check visibility and geometry.",
       },
       {
         title: 'Fixed gain versus fixed physical aperture',
-        text: 'Seeing \\(\\lambda ^{2}\\) in the numerator of \\(P_{r}\\) tempts analysts to assume longer wavelengths always boost received power. That holds only when \\(G_{t}\\) and \\(G_{r}\\) are held constant by scaling dish size with \\(\\lambda\\). If physical aperture area \\(A_{e}\\) is fixed instead, \\(G = \\frac{4 \\pi A_{e}}{\\lambda ^{2}}\\) makes \\(G_{t} G_{r} \\lambda ^{2} \\propto \\frac{A_{e} ^{2}}{\\lambda ^{2}}\\), favoring shorter wavelengths until atmospheric loss or clutter intervenes.',
+        text: 'Seeing \\(\\lambda ^{2}\\) in the numerator of \\(P_{r}\\) tempts analysts to assume longer wavelengths always boost received power. That holds only when \\(G_{t}\\) and \\(G_{r}\\) are held constant by scaling dish size with \\(\\lambda\\). If physical aperture area \\(A_{e}\\) is fixed instead, \\(G = \\frac{4 \\pi A_{e}}{\\lambda ^{2}}\\) makes \\(G_{t} G_{r} \\lambda ^{2} \\propto \\frac{A_{e} ^{2}}{\\lambda ^{2}}\\), favoring shorter wavelengths until atmospheric loss or clutter intervenes.' +
+          "\n\nGain and effective aperture are linked by wavelength. Holding gain fixed while changing wavelength changes effective aperture. Holding physical dish area and efficiency fixed produces a different result because gain rises as wavelength decreases. Write which hardware is held constant before interpreting any frequency trade.",
       },
     ],
     questions: [
@@ -226,15 +244,18 @@ const foundations = [
     concepts: [
       {
         title: 'Line-of-sight radial velocity projection',
-        text: 'When a reflector moves with 3D velocity \\(\\vec v\\) relative to a monostatic radar at carrier wavelength \\(\\lambda = \\frac{c}{f_{c}}\\), each meter of radial travel shortens or lengthens the two-way path by 2 m, producing a Doppler shift \\(\\lvert f_D \\rvert = \\frac{2\\lvert v_r \\rvert}{\\lambda}\\) where \\(v_{r} = \\vec{v} \\cdot \\hat{r}\\). Motion perpendicular to the beam (such as an aircraft flying a circular arc centered on the radar) yields \\(v_{r} = 0\\) and zero instantaneous Doppler.',
+        text: 'When a reflector moves with 3D velocity \\(\\vec v\\) relative to a monostatic radar at carrier wavelength \\(\\lambda = \\frac{c}{f_{c}}\\), each meter of radial travel shortens or lengthens the two-way path by 2 m, producing a Doppler shift \\(\\lvert f_D \\rvert = \\frac{2\\lvert v_r \\rvert}{\\lambda}\\) where \\(v_{r} = \\vec{v} \\cdot \\hat{r}\\). Motion perpendicular to the beam (such as an aircraft flying a circular arc centered on the radar) yields \\(v_{r} = 0\\) and zero instantaneous Doppler.' +
+          "\n\nA car driving across the radar view may have a large road speed and almost no instantaneous Doppler as it passes the perpendicular point. The measured speed is the projection along the line to the radar. Recovering road speed needs an angle, motion model, or another measurement.",
       },
       {
         title: 'Modulation bandwidth versus pulse timing',
-        text: 'Fine range separability is governed by effective waveform bandwidth \\(\\Delta R \\approx \\frac{c}{2 B}\\) after matched filtering, whereas pulse repetition frequency PRF governs how often slow-time phase is sampled. Separating bandwidth from PRF prevents confusing range resolution (meters between adjacent scatterers) with unambiguous range \\(R_{u} = \\frac{c}{2 \\cdot \\mathrm{PRF}}\\).',
+        text: 'Fine range separability is governed by effective waveform bandwidth \\(\\Delta R \\approx \\frac{c}{2 B}\\) after matched filtering, whereas pulse repetition frequency PRF governs how often slow-time phase is sampled. Separating bandwidth from PRF prevents confusing range resolution (meters between adjacent scatterers) with unambiguous range \\(R_{u} = \\frac{c}{2 \\cdot \\mathrm{PRF}}\\).' +
+          "\n\nUse the right clock for the right measurement. Samples inside the pulse represent delay and are constrained by waveform bandwidth and receiver sampling. Samples across repeated pulses represent phase evolution and are constrained by the PRF. Making one stream faster does not automatically increase the other stream’s unambiguous span.",
       },
       {
         title: 'The coupled range–Doppler PRF dilemma',
-        text: 'Sampling slow-time phase once per pulse restricts unaliased Doppler to \\([-\\mathrm{PRF}/2,\\,\\mathrm{PRF}/2]\\), bounding unambiguous radial speed to \\(| v_{r} | < \\frac{\\lambda \\cdot \\mathrm{PRF}}{4}\\). Multiplying both limits reveals the monostatic product \\(R_{u} \\cdot v_{\\mathrm{max}} = \\frac{c \\lambda}{8}\\): raising PRF widens velocity coverage for fast storm winds but shrinks \\(R_{u}\\), motivating dual-PRF or staggered-PRT schemes in operational weather radars.',
+        text: 'Sampling slow-time phase once per pulse restricts unaliased Doppler to \\([-\\mathrm{PRF}/2,\\,\\mathrm{PRF}/2]\\), bounding unambiguous radial speed to \\(| v_{r} | < \\frac{\\lambda \\cdot \\mathrm{PRF}}{4}\\). Multiplying both limits reveals the monostatic product \\(R_{u} \\cdot v_{\\mathrm{max}} = \\frac{c \\lambda}{8}\\): raising PRF widens velocity coverage for fast storm winds but shrinks \\(R_{u}\\), motivating dual-PRF or staggered-PRT schemes in operational weather radars.' +
+          "\n\nAt a fixed wavelength, doubling PRF doubles the unambiguous speed magnitude but halves unambiguous range. A second PRF offers another folded observation whose consistent candidate may resolve the ambiguity. The two estimates still need to correspond to the same scene and enough time stability for the comparison.",
       },
     ],
     questions: [
@@ -264,15 +285,18 @@ const foundations = [
     concepts: [
       {
         title: 'Plane waves, wavelength, and power density',
-        text: 'Far from a radiating source, electric field E and magnetic field H are mutually orthogonal and transverse to propagation, carrying average power density \\(S_{\\mathrm{avg}} = \\frac{\\lvert E_{\\mathrm{rms}}\\rvert^2}{\\eta}\\) (\\(\\eta \\approx 377\\,\\mathrm{\\Omega }\\) in free space). While wavelength obeys \\(\\lambda = \\frac{c}{f}\\) in vacuum, dielectric media and waveguides alter phase velocity \\(v_{p}\\) and guided wavelength; in free space |E| falls as \\(\\frac{1}{R}\\) so one-way power density falls as \\(\\frac{1}{R ^{2}}\\).',
+        text: 'Far from a radiating source, electric field E and magnetic field H are mutually orthogonal and transverse to propagation, carrying average power density \\(S_{\\mathrm{avg}} = \\frac{\\lvert E_{\\mathrm{rms}}\\rvert^2}{\\eta}\\) (\\(\\eta \\approx 377\\,\\mathrm{\\Omega }\\) in free space). While wavelength obeys \\(\\lambda = \\frac{c}{f}\\) in vacuum, dielectric media and waveguides alter phase velocity \\(v_{p}\\) and guided wavelength; in free space |E| falls as \\(\\frac{1}{R}\\) so one-way power density falls as \\(\\frac{1}{R ^{2}}\\).' +
+          "\n\nAn isotropic reference spreads power over a sphere whose area grows as 4π times distance squared. At twice the radius each square metre receives one quarter of the flux. A directional antenna redistributes those watts by angle, so use its gain in the actual look direction rather than its peak for every direction.",
       },
       {
         title: 'Polarization alignment and depolarization',
-        text: 'Polarization traces the electric-field vector tip over an RF cycle—linear (horizontal H, vertical V), circular, or elliptical. Two ideal linearly polarized antennas rotated by angle \\(\\theta\\) couple power as \\(\\cos^2\\theta\\) (zero ideal coupling at 90°). Rough terrain, tilted rain/hail, and complex structures depolarize echoes; dual-polarization weather radars transmit/receive H and V intentionally to classify hydrometeors.',
+        text: 'Polarization traces the electric-field vector tip over an RF cycle—linear (horizontal H, vertical V), circular, or elliptical. Two ideal linearly polarized antennas rotated by angle \\(\\theta\\) couple power as \\(\\cos^2\\theta\\) (zero ideal coupling at 90°). Rough terrain, tilted rain/hail, and complex structures depolarize echoes; dual-polarization weather radars transmit/receive H and V intentionally to classify hydrometeors.' +
+          "\n\nTwo ideal linear polarizations rotated 45° apart couple half the power because the receiving voltage is proportional to the field projection. A raindrop ensemble or a rough surface can also create a real orthogonal component. A measured cross-polar return can include both scattering physics and leakage between imperfect channels.",
       },
       {
         title: 'Fraunhofer far-field distance',
-        text: 'Standard antenna gain patterns and \\(\\frac{1}{R ^{2}}\\) spreading require spherical wavefront curvature across aperture width D to stay small, satisfied beyond the Fraunhofer boundary \\(R_{F} \\approx \\frac{2 D ^{2}}{\\lambda}\\). Inside \\(R_{F}\\), near-field phase variation alters beam shape, and one-way Friis transmission never substitutes for two-way radar scattering.',
+        text: 'Standard antenna gain patterns and \\(\\frac{1}{R ^{2}}\\) spreading require spherical wavefront curvature across aperture width D to stay small, satisfied beyond the Fraunhofer boundary \\(R_{F} \\approx \\frac{2 D ^{2}}{\\lambda}\\). Inside \\(R_{F}\\), near-field phase variation alters beam shape, and one-way Friis transmission never substitutes for two-way radar scattering.' +
+          "\n\nFor a 1 m aperture at a 3 cm wavelength, twice the diameter squared divided by wavelength is about 67 m. A chamber with a reflector 5 m away is therefore unlikely to reproduce the far-field angular pattern directly. A near-field scan with an appropriate transform, or a qualified far-field range, answers a different measurement question.",
       },
     ],
     questions: [
@@ -302,19 +326,23 @@ const foundations = [
     concepts: [
       {
         title: 'Coherent multipath reinforcement and cancellation',
-        text: 'When a direct wave and a smooth water- or ground-reflected wave reach a target coherently, complex electric fields add before squaring: \\(E_{\\mathrm{total}} = \\sum a_{k} e ^{j \\phi_{k}}\\) and \\(P \\propto | E_{\\mathrm{total}} | ^{2}\\). Two equal-amplitude paths give \\(| A + A e ^{j \\phi} | ^{2} = A ^{2} (2 + 2 \\cos \\phi)\\), swinging from \\(4 A ^{2} (+ 6.02\\,\\mathrm{dB})\\) in phase down to 0 (deep fade) at \\(\\phi = \\pi\\); incoherent power addition \\(2 A ^{2}\\) holds only when phase randomizes rapidly.',
+        text: 'When a direct wave and a smooth water- or ground-reflected wave reach a target coherently, complex electric fields add before squaring: \\(E_{\\mathrm{total}} = \\sum a_{k} e ^{j \\phi_{k}}\\) and \\(P \\propto | E_{\\mathrm{total}} | ^{2}\\). Two equal-amplitude paths give \\(| A + A e ^{j \\phi} | ^{2} = A ^{2} (2 + 2 \\cos \\phi)\\), swinging from \\(4 A ^{2} (+ 6.02\\,\\mathrm{dB})\\) in phase down to 0 (deep fade) at \\(\\phi = \\pi\\); incoherent power addition \\(2 A ^{2}\\) holds only when phase randomizes rapidly.' +
+          "\n\nAt a 10 cm wavelength, increasing one path by 5 cm changes its relative phase by half a cycle. Two comparable contributions can go from reinforcement to cancellation over a small geometric change. Averaging received powers before adding the fields would erase that effect, even if both separate powers were correct.",
       },
       {
         title: 'Reflection, edge diffraction, and terrain masking',
-        text: 'Smooth surfaces much larger than \\(\\lambda\\) produce directional specular reflections, rough surfaces scatter energy diffusely, and sharp ridges diffract weakened fields slightly into geometric shadow zones. When topography completely blocks line of sight (terrain masking), adding digital integration gain cannot conjure echoes that never reached the reflector.',
+        text: 'Smooth surfaces much larger than \\(\\lambda\\) produce directional specular reflections, rough surfaces scatter energy diffusely, and sharp ridges diffract weakened fields slightly into geometric shadow zones. When topography completely blocks line of sight (terrain masking), adding digital integration gain cannot conjure echoes that never reached the reflector.' +
+          "\n\nPlot the terrain and the line of sight in the same height datum. A ridge can block the direct path, and an obstacle just below that line can still intrude into the first Fresnel zone. Sharp edges also diffract some energy into the shadow. A simple visible/hidden flag is useful screening, while a loss estimate needs more geometry.",
       },
       {
         title: 'Refractivity bending and two-way weather effects',
-        text: 'Vertical gradients in atmospheric temperature, pressure, and humidity bend radio rays—causing standard refraction (often approximated by a \\(\\frac{4}{3}\\)-Earth radius model), subrefraction (upward bend), superrefraction, or coastal surface ducting. Precipitation introduces two distinct frequency-dependent mechanisms: two-way path attenuation \\(L_{\\mathrm{2way}} \\approx \\frac{2 \\alpha_{\\mathrm{dB}}}{\\,\\mathrm{km}} \\cdot R_{\\mathrm{km}}\\) that weakens distant targets, plus volumetric backscatter clutter.',
+        text: 'Vertical gradients in atmospheric temperature, pressure, and humidity bend radio rays—causing standard refraction (often approximated by a \\(\\frac{4}{3}\\)-Earth radius model), subrefraction (upward bend), superrefraction, or coastal surface ducting. Precipitation introduces two distinct frequency-dependent mechanisms: two-way path attenuation \\(L_{\\mathrm{2way}} \\approx \\frac{2 \\alpha_{\\mathrm{dB}}}{\\,\\mathrm{km}} \\cdot R_{\\mathrm{km}}\\) that weakens distant targets, plus volumetric backscatter clutter.' +
+          "\n\nSeparate bending from loss when describing a wet or layered atmosphere. The refractive profile moves the beam footprint and changes the altitude sampled. Rain can attenuate both legs and reduce the received power from a more distant object. A range gate can still be correctly timed while its visibility estimate is wrong.",
       },
       {
         title: 'Choosing a decision-appropriate propagation model',
-        text: 'Credible siting studies layer models progressively: Level 1 free-space bounds, Level 2 terrain visibility and standard refraction, Level 3 two-ray/diffraction/clutter surfaces, and Level 4 seasonal weather and measured field validation—taking care never to double-count atmospheric loss inside a lumped system-loss term.',
+        text: 'Credible siting studies layer models progressively: Level 1 free-space bounds, Level 2 terrain visibility and standard refraction, Level 3 two-ray/diffraction/clutter surfaces, and Level 4 seasonal weather and measured field validation—taking care never to double-count atmospheric loss inside a lumped system-loss term.' +
+          "\n\nChoose the simplest model that answers the decision within the tolerance. Free-space spreading is a good first budget in open line of sight. A coastal coverage claim needs an additional horizon and terrain check. If the conclusion changes across plausible weather or surface conditions, show that sensitivity alongside the nominal result.",
       },
     ],
     questions: [
@@ -344,15 +372,18 @@ const foundations = [
     concepts: [
       {
         title: 'Quadrature digitization, range bins, and clipping',
-        text: 'A digital receiver filters the selected band, mixes to I/Q baseband against a phase-locked oscillator, and samples at rate \\(f_{s}\\), spacing adjacent fast-time range samples by \\(\\Delta R_{s} = \\frac{c}{2 f_{s}}\\). Effective dynamic range depends on analog linearity, clock jitter, and effective number of bits (ENOB)—not nominal ADC bit count alone—and increasing \\(f_{s}\\) never restores a waveform clipped by analog saturation.',
+        text: 'A digital receiver filters the selected band, mixes to I/Q baseband against a phase-locked oscillator, and samples at rate \\(f_{s}\\), spacing adjacent fast-time range samples by \\(\\Delta R_{s} = \\frac{c}{2 f_{s}}\\). Effective dynamic range depends on analog linearity, clock jitter, and effective number of bits (ENOB)—not nominal ADC bit count alone—and increasing \\(f_{s}\\) never restores a waveform clipped by analog saturation.' +
+          "\n\nA sample carries a timestamp and a digital amplitude. Quantization rounds that amplitude, while clipping discards values beyond full scale. A later filter can reduce quantization noise in some settings, but it cannot recover clipped peaks. Inspect raw I/Q and sample-clock metadata before trusting range bins.",
       },
       {
         title: 'Matched filtering maximizes output SNR',
-        text: 'For a known waveform \\(s(t)\\) corrupted by additive white Gaussian noise (AWGN), the linear filter maximizing peak output SNR is the time-reversed complex conjugate \\(h(t) = s^*(T-t)\\). At peak alignment, signal contributions sum coherently to total pulse energy \\(E = \\int \\lvert s(t) \\rvert^2\\,dt\\) so output SNR scales with \\(\\frac{E}{N _{0}}\\) rather than instantaneous peak transmit power.',
+        text: 'For a known waveform \\(s(t)\\) corrupted by additive white Gaussian noise (AWGN), the linear filter maximizing peak output SNR is the time-reversed complex conjugate \\(h(t) = s^*(T-t)\\). At peak alignment, signal contributions sum coherently to total pulse energy \\(E = \\int \\lvert s(t) \\rvert^2\\,dt\\) so output SNR scales with \\(\\frac{E}{N _{0}}\\) rather than instantaneous peak transmit power.' +
+          "\n\nThe matched filter computes how well the received samples agree with a delayed replica of the transmitted waveform. At the correct delay, signal terms line up with the replica while uncorrelated noise mostly does not. If the waveform or Doppler differs significantly from the replica, the resulting processing gain can fall.",
       },
       {
         title: 'Chirp compression and sidelobe masking',
-        text: 'Sweeping a long pulse of duration T across modulation bandwidth B (time–bandwidth product BT ≫ 1) decouples transmitted energy from range resolution \\(\\Delta R \\approx \\frac{c}{2 B}\\). However, linear-FM ambiguity surfaces exhibit range–Doppler coupling and −13.3 dB sinc-like range sidelobes that can bury a weak echo sitting beside a strong reflector unless mismatched/windowed compression is applied.',
+        text: 'Sweeping a long pulse of duration T across modulation bandwidth B (time–bandwidth product BT ≫ 1) decouples transmitted energy from range resolution \\(\\Delta R \\approx \\frac{c}{2 B}\\). However, linear-FM ambiguity surfaces exhibit range–Doppler coupling and −13.3 dB sinc-like range sidelobes that can bury a weak echo sitting beside a strong reflector unless mismatched/windowed compression is applied.' +
+          "\n\nFor equal peak power, a longer chirp carries more energy. Its useful bandwidth determines how narrowly a matched processor can concentrate a return in delay. The response also has sidelobes, which may conceal a weak neighboring echo. A window can reduce sidelobes while broadening the main peak.",
       },
     ],
     questions: [
@@ -382,19 +413,23 @@ const foundations = [
     concepts: [
       {
         title: 'Two-dimensional fast-time / slow-time processing',
-        text: 'In a pulsed-Doppler coherent processing interval (CPI) of N uniform pulses at rate PRF (duration \\(T_{\\mathrm{CPI}} = \\frac{N}{\\mathrm{PRF}}\\)), each pulse is first compressed in fast time to form a range–pulse matrix y[r, p], then transformed across pulses via an N-point slow-time FFT at every range bin. Doppler bin spacing is \\(\\Delta f_{D} = \\frac{\\mathrm{PRF}}{N}\\), corresponding to radial velocity spacing \\(\\Delta v \\approx \\frac{\\lambda \\cdot \\mathrm{PRF}}{2 N} = \\frac{\\lambda}{2 T_{\\mathrm{CPI}}}\\).',
+        text: 'In a pulsed-Doppler coherent processing interval (CPI) of N uniform pulses at rate PRF (duration \\(T_{\\mathrm{CPI}} = \\frac{N}{\\mathrm{PRF}}\\)), each pulse is first compressed in fast time to form a range–pulse matrix y[r, p], then transformed across pulses via an N-point slow-time FFT at every range bin. Doppler bin spacing is \\(\\Delta f_{D} = \\frac{\\mathrm{PRF}}{N}\\), corresponding to radial velocity spacing \\(\\Delta v \\approx \\frac{\\lambda \\cdot \\mathrm{PRF}}{2 N} = \\frac{\\lambda}{2 T_{\\mathrm{CPI}}}\\).' +
+          "\n\nLay the samples out with fast time across each row and pulse number down the columns. Range processing runs along rows, then Doppler processing follows each range gate down a column. A swapped axis or clock can move a perfectly recognizable peak to the wrong physical coordinates.",
       },
       {
         title: 'Coherent versus noncoherent integration',
-        text: 'Summing N phase-aligned pulses coherently \\((| \\sum z_{n} | ^{2})\\) boosts output SNR by up to \\(N (10 \\log _{10} N \\,\\mathrm{dB})\\) in independent AWGN while preserving Doppler sign. If target phase fluctuates randomly, radial acceleration smears energy across Doppler bins, or range migrates across cells during \\(T_{\\mathrm{CPI}}\\), coherent gain drops; noncoherent power summation \\(\\sum | z_{n} | ^{2}\\) tolerates unknown phase but loses velocity sign.',
+        text: 'Summing N phase-aligned pulses coherently \\((| \\sum z_{n} | ^{2})\\) boosts output SNR by up to \\(N (10 \\log _{10} N \\,\\mathrm{dB})\\) in independent AWGN while preserving Doppler sign. If target phase fluctuates randomly, radial acceleration smears energy across Doppler bins, or range migrates across cells during \\(T_{\\mathrm{CPI}}\\), coherent gain drops; noncoherent power summation \\(\\sum | z_{n} | ^{2}\\) tolerates unknown phase but loses velocity sign.' +
+          "\n\nCoherent integration aligns complex samples before summing. With equal aligned signals and independent noise, amplitude grows as the number of pulses while noise power grows linearly, yielding an SNR gain proportional to pulse count. Noncoherent integration combines detected magnitudes or powers when phase alignment is unavailable.",
       },
       {
         title: 'MTI clutter cancellation and blind speeds',
-        text: 'Stationary terrain and buildings cluster near \\(f_{D} = 0\\,\\mathrm{Hz}\\) for a fixed sensor. A two-pulse moving-target indicator (MTI) canceller \\(y [p] = x [p] - x [p - 1]\\) applies high-pass response \\(| H (f_{D}) | = | 1 - e ^{\\frac{- j 2 \\pi f_{D}}{\\mathrm{PRF}}} | = 2 | \\sin (\\frac{\\pi f_{D}}{\\mathrm{PRF}}) |\\), nulling static clutter at \\(f_{D} = 0\\) but also erasing real targets near zero radial speed and at recurring blind speeds \\(v_{r} = \\frac{m \\lambda \\cdot \\mathrm{PRF}}{2}\\).',
+        text: 'Stationary terrain and buildings cluster near \\(f_{D} = 0\\,\\mathrm{Hz}\\) for a fixed sensor. A two-pulse moving-target indicator (MTI) canceller \\(y [p] = x [p] - x [p - 1]\\) applies high-pass response \\(| H (f_{D}) | = | 1 - e ^{\\frac{- j 2 \\pi f_{D}}{\\mathrm{PRF}}} | = 2 | \\sin (\\frac{\\pi f_{D}}{\\mathrm{PRF}}) |\\), nulling static clutter at \\(f_{D} = 0\\) but also erasing real targets near zero radial speed and at recurring blind speeds \\(v_{r} = \\frac{m \\lambda \\cdot \\mathrm{PRF}}{2}\\).' +
+          "\n\nA two-pulse canceler subtracts consecutive samples, giving zero for a return unchanged between pulses. A moving echo can also be nulled when its phase advances by a whole cycle per interval. This explains blind speeds even when a true object is strong at the receiver.",
       },
       {
         title: 'Window sidelobes, ENBW, and FFT scaling contracts',
-        text: 'Replacing a rectangular slow-time window (−13.3 dB peak sidelobe, \\(\\mathrm{ENBW} = 1.0\\) bin) with a Hann taper drops peak sidelobes to −31.5 dB so weak moving echoes stand clear of wind-blown clutter skirts, at the price of doubling mainlobe null width, halving coherent amplitude gain, and widening equivalent noise bandwidth to 1.5 bins. Downstream detectors require documented FFT scaling.',
+        text: 'Replacing a rectangular slow-time window (−13.3 dB peak sidelobe, \\(\\mathrm{ENBW} = 1.0\\) bin) with a Hann taper drops peak sidelobes to −31.5 dB so weak moving echoes stand clear of wind-blown clutter skirts, at the price of doubling mainlobe null width, halving coherent amplitude gain, and widening equivalent noise bandwidth to 1.5 bins. Downstream detectors require documented FFT scaling.' +
+          "\n\nA window depresses the ends of the observation so energy from an off-bin tone leaks less strongly into distant bins. It also widens the mainlobe and changes signal and noise scaling. Equivalent noise bandwidth expresses the noise admitted relative to a reference bin. Record the window and normalization with any reported dB values.",
       },
     ],
     questions: [
@@ -424,15 +459,18 @@ const foundations = [
     concepts: [
       {
         title: 'Duty cycle, average RF power, and thermal load',
-        text: 'For rectangular pulses of width \\(\\tau_p\\) at rate PRF, transmit duty cycle is \\(d = \\mathrm{PRF} \\cdot \\tau_{p}\\) and average RF output is \\(P_{\\mathrm{avg}} = P_{\\mathrm{peak}} \\cdot d\\). While peak power stresses waveguide breakdown and receiver protectors, average RF power and power-amplifier wall-plug efficiency govern DC supply sizing and cooling—distinct from directional \\(\\mathrm{EIRP} = P_{t} G_{t}\\).',
+        text: 'For rectangular pulses of width \\(\\tau_p\\) at rate PRF, transmit duty cycle is \\(d = \\mathrm{PRF} \\cdot \\tau_{p}\\) and average RF output is \\(P_{\\mathrm{avg}} = P_{\\mathrm{peak}} \\cdot d\\). While peak power stresses waveguide breakdown and receiver protectors, average RF power and power-amplifier wall-plug efficiency govern DC supply sizing and cooling—distinct from directional \\(\\mathrm{EIRP} = P_{t} G_{t}\\).' +
+          "\n\nA transmitter delivering 1 kW during pulses at 1% duty cycle supplies 10 W average RF power into its load. Electrical input can be far larger than 10 W because the amplifier is imperfect and other circuits also consume power. Peak power determines voltage stress, while average losses and cooling determine steady temperature.",
       },
       {
         title: 'Amplifier nonlinearity and spectral regrowth',
-        text: 'Driving an RF power amplifier near or beyond its 1 dB compression point \\((P_{\\mathrm{1dB}})\\) introduces amplitude compression (AM/AM) and phase distortion (AM/PM). Nonlinearity generates out-of-band harmonics and third-order intermodulation (IM3) spurs that violate spectrum masks, while distorting chirp envelopes and raising pulse-compression range sidelobes.',
+        text: 'Driving an RF power amplifier near or beyond its 1 dB compression point \\((P_{\\mathrm{1dB}})\\) introduces amplitude compression (AM/AM) and phase distortion (AM/PM). Nonlinearity generates out-of-band harmonics and third-order intermodulation (IM3) spurs that violate spectrum masks, while distorting chirp envelopes and raising pulse-compression range sidelobes.' +
+          "\n\nWhen an amplifier approaches saturation, output is no longer proportional to input. A waveform whose amplitude varies can acquire distortion and unwanted neighboring-frequency energy. Compare the observed spectrum before and after amplification at the same stated measurement settings. Backoff often improves linearity while reducing the usable average power.",
       },
       {
         title: 'Duplexing, leakage, and near-range blind zones',
-        text: 'Shared-aperture monostatic radars route +50 to +90 dBm transmit pulses away from −100 dBm low-noise amplifiers using circulators, T/R switches, and receiver limiters, leaving residual leakage \\(P_{\\mathrm{leak}} (\\,\\mathrm{dBm}) \\approx P_{\\mathrm{tx}} (\\,\\mathrm{dBm}) - I_{\\mathrm{iso}} (\\,\\mathrm{dB})\\). Because the receiver is blanked during \\(\\tau_p\\) and requires protector recovery \\(\\tau_{\\mathrm{rec}}\\), echoes closer than \\(R_{\\mathrm{min}} \\approx \\frac{c (\\tau_{p} + \\tau_{\\mathrm{rec}})}{2}\\) are eclipsed; simultaneous FMCW radars instead rely on continuous antenna/coupler isolation.',
+        text: 'Shared-aperture monostatic radars route +50 to +90 dBm transmit pulses away from −100 dBm low-noise amplifiers using circulators, T/R switches, and receiver limiters, leaving residual leakage \\(P_{\\mathrm{leak}} (\\,\\mathrm{dBm}) \\approx P_{\\mathrm{tx}} (\\,\\mathrm{dBm}) - I_{\\mathrm{iso}} (\\,\\mathrm{dB})\\). Because the receiver is blanked during \\(\\tau_p\\) and requires protector recovery \\(\\tau_{\\mathrm{rec}}\\), echoes closer than \\(R_{\\mathrm{min}} \\approx \\frac{c (\\tau_{p} + \\tau_{\\mathrm{rec}})}{2}\\) are eclipsed; simultaneous FMCW radars instead rely on continuous antenna/coupler isolation.' +
+          "\n\nDuring transmission leakage may exceed the receiver’s usable input range. Protection and switching reduce risk, but analog stages still take time to settle. A sample recorded before the chain recovers cannot be trusted. A 2 μs total blanked interval corresponds to about 300 m of unavailable monostatic range in air.",
       },
     ],
     questions: [
@@ -462,15 +500,18 @@ const foundations = [
     concepts: [
       {
         title: 'Thermal noise floor and linear Friis cascades',
-        text: 'At reference temperature \\(T _{0} = 290\\,\\mathrm{K}\\), thermal noise spectral density \\(k T _{0}\\) is −174 dBm/Hz, so receiver input-referred noise floor in bandwidth B is \\(N_{\\mathrm{dBm}} \\approx - 174 + 10 \\log _{10} (B_{\\mathrm{Hz}}) + \\mathrm{NF}_{\\mathrm{dB}}\\). Across cascaded stages, Friis’s formula \\(F_{\\mathrm{sys}} = F _{1} + \\frac{F _{2} - 1}{G _{1}} + \\frac{F _{3} - 1}{G _{1} G _{2}}\\) uses linear ratios—showing why a low-noise, high-gain first LNA suppresses downstream mixer noise while passive cable loss ahead of the LNA directly degrades NF dB-for-dB.',
+        text: 'At reference temperature \\(T _{0} = 290\\,\\mathrm{K}\\), thermal noise spectral density \\(k T _{0}\\) is −174 dBm/Hz, so receiver input-referred noise floor in bandwidth B is \\(N_{\\mathrm{dBm}} \\approx - 174 + 10 \\log _{10} (B_{\\mathrm{Hz}}) + \\mathrm{NF}_{\\mathrm{dB}}\\). Across cascaded stages, Friis’s formula \\(F_{\\mathrm{sys}} = F _{1} + \\frac{F _{2} - 1}{G _{1}} + \\frac{F _{3} - 1}{G _{1} G _{2}}\\) uses linear ratios—showing why a low-noise, high-gain first LNA suppresses downstream mixer noise while passive cable loss ahead of the LNA directly degrades NF dB-for-dB.' +
+          "\n\nThe first amplifier usually matters most to a cascade noise budget because its gain reduces the input-referred contribution of later stages. A lossy passive component in front is particularly costly because it attenuates the echo before amplification. Quote noise factor as a linear ratio in Friis, then convert the final result to dB.",
       },
       {
         title: 'The hardware dynamic-range triangle',
-        text: 'Receivers face a three-way tension among sensitivity (low NF for faint distant echoes), strong-signal headroom (high input \\(P_{\\mathrm{1dB}}\\) and ADC full-scale limit against clutter and TX leakage), and instantaneous bandwidth. Adding front-end gain lowers downstream noise impact but hastens analog compression, which no post-ADC algorithm can undo.',
+        text: 'Receivers face a three-way tension among sensitivity (low NF for faint distant echoes), strong-signal headroom (high input \\(P_{\\mathrm{1dB}}\\) and ADC full-scale limit against clutter and TX leakage), and instantaneous bandwidth. Adding front-end gain lowers downstream noise impact but hastens analog compression, which no post-ADC algorithm can undo.' +
+          "\n\nThe weak end is limited by noise and the strong end by compression or digitizer clipping. Between them, unexpected tones or intermodulation can also look like targets. Check full-scale conditions with both the expected echo and stronger nearby signals rather than assuming the nominal bit count describes usable dynamic range.",
       },
       {
         title: 'Shared clocks, timing bias, and phase calibration',
-        text: 'Coherent radars lock waveform triggers, local oscillators, and ADC sample clocks to one master reference. An uncalibrated delay offset \\(\\Delta t\\) biases monostatic range by \\(\\Delta R = \\frac{c \\cdot \\Delta t}{2} (10\\,\\mathrm{ns} \\to 1.5\\,\\mathrm{m})\\) and shifts carrier phase by \\(\\Delta \\phi = 2 \\pi f_{c} \\Delta t\\), while unsynchronized oscillator drift ruins slow-time Doppler coherence. Calibration constants must specify their physical reference plane and travel as versioned metadata with recorded I/Q.',
+        text: 'Coherent radars lock waveform triggers, local oscillators, and ADC sample clocks to one master reference. An uncalibrated delay offset \\(\\Delta t\\) biases monostatic range by \\(\\Delta R = \\frac{c \\cdot \\Delta t}{2} (10\\,\\mathrm{ns} \\to 1.5\\,\\mathrm{m})\\) and shifts carrier phase by \\(\\Delta \\phi = 2 \\pi f_{c} \\Delta t\\), while unsynchronized oscillator drift ruins slow-time Doppler coherence. Calibration constants must specify their physical reference plane and travel as versioned metadata with recorded I/Q.' +
+          "\n\nA fixed 20 ns timestamp offset implies roughly 3 m of range bias. A relative phase offset between channels has a different consequence, shifting an angle estimate or reducing coherent sum gain. Use a known reference to measure each error and preserve which clock and channel configuration the correction applies to.",
       },
     ],
     questions: [
@@ -500,15 +541,18 @@ const foundations = [
     concepts: [
       {
         title: 'Directivity, efficiency, and effective aperture',
-        text: 'Directivity \\(D_{\\mathrm{dir}}\\) measures how sharply an antenna concentrates radiated power relative to an isotropic sphere; realized gain \\(G = \\eta D_{\\mathrm{dir}}\\) (\\(0 < \\eta \\le 1\\), quoted in dBi) accounts for ohmic and feed losses. Receive capture area and linear gain obey the fundamental wavelength identity \\(A_{e} = \\frac{G \\lambda ^{2}}{4 \\pi}\\).',
+        text: 'Directivity \\(D_{\\mathrm{dir}}\\) measures how sharply an antenna concentrates radiated power relative to an isotropic sphere; realized gain \\(G = \\eta D_{\\mathrm{dir}}\\) (\\(0 < \\eta \\le 1\\), quoted in dBi) accounts for ohmic and feed losses. Receive capture area and linear gain obey the fundamental wavelength identity \\(A_{e} = \\frac{G \\lambda ^{2}}{4 \\pi}\\).' +
+          "\n\nDirectivity measures how strongly an antenna concentrates its radiation compared with an isotropic radiator. Gain includes losses, so an inefficient antenna can still have a narrow pattern but deliver less usable power. Effective receiving area is the flux-to-power conversion for aligned polarization at the specified direction.",
       },
       {
         title: 'Beamwidth scale versus angle-estimation precision',
-        text: 'An aperture of width D produces a half-power (−3 dB) mainlobe angular width on the order of \\(\\theta_{\\mathrm{3dB}} \\approx \\frac{k \\lambda}{D}\\) radians (with \\(k \\approx 0.89\\)–1.22 depending on shape and illumination taper), spanning a cross-range spot width \\(R\\theta_{\\mathrm{3\\,dB}}\\) at distance R. While \\(\\theta_{\\mathrm{3\\,dB}}\\) governs two-target angular resolution, a calibrated high-SNR estimator can pinpoint a single isolated reflector to a small fraction of a beamwidth.',
+        text: 'An aperture of width D produces a half-power (−3 dB) mainlobe angular width on the order of \\(\\theta_{\\mathrm{3dB}} \\approx \\frac{k \\lambda}{D}\\) radians (with \\(k \\approx 0.89\\)–1.22 depending on shape and illumination taper), spanning a cross-range spot width \\(R\\theta_{\\mathrm{3\\,dB}}\\) at distance R. While \\(\\theta_{\\mathrm{3\\,dB}}\\) governs two-target angular resolution, a calibrated high-SNR estimator can pinpoint a single isolated reflector to a small fraction of a beamwidth.' +
+          "\n\nThe beamwidth is a property of the response to angle. A sufficiently strong single return can be centered much more precisely than that width, just as the center of a broad image spot can be fitted. Two overlapping sources, channel mismatch, or a biased pointing reference change the problem and can dominate the achieved accuracy.",
       },
       {
         title: 'Sidelobe ingress and illumination tapering',
-        text: 'Real installed patterns follow \\(\\lvert \\mathrm{AF}(\\theta) \\cdot \\mathrm{EF}(\\theta) \\rvert^2\\), where the array factor AF combines elements and EF is the individual element pattern. Real hardware changes the pattern through radomes, struts, and mutual coupling. Because sidelobes remain nonzero, an intense off-axis clutter feature or vessel 35 dB stronger than a boresight buoy can overpower the buoy through a −25 dB sidelobe (+10 dB net advantage) and report a false bearing. Tapering edge illumination lowers sidelobes at the cost of a wider mainbeam and lower aperture efficiency.',
+        text: 'Real installed patterns follow \\(\\lvert \\mathrm{AF}(\\theta) \\cdot \\mathrm{EF}(\\theta) \\rvert^2\\), where the array factor AF combines elements and EF is the individual element pattern. Real hardware changes the pattern through radomes, struts, and mutual coupling. Because sidelobes remain nonzero, an intense off-axis clutter feature or vessel 35 dB stronger than a boresight buoy can overpower the buoy through a −25 dB sidelobe (+10 dB net advantage) and report a false bearing. Tapering edge illumination lowers sidelobes at the cost of a wider mainbeam and lower aperture efficiency.' +
+          "\n\nTapering means feeding or illuminating the aperture edges less strongly. This reduces the sharp discontinuity at the edge, and typically lowers angular sidelobes at the price of a wider main beam and some peak gain. Compare the loaded pattern with representative nearby strong returns rather than reading sidelobe level alone.",
       },
     ],
     questions: [
@@ -538,19 +582,23 @@ const foundations = [
     concepts: [
       {
         title: 'Progressive phase gradient and grating lobes',
-        text: 'In a uniform linear array with element spacing d, a plane wave from angle \\(\\theta _{0}\\) off broadside experiences path-length step \\(d \\sin \\theta _{0}\\) between neighbors, requiring steering phase step \\(\\Delta \\phi = - (\\frac{2 \\pi d}{\\lambda}) \\sin \\theta _{0}\\) to align coherently. When d exceeds \\(\\lambda/2\\), wide steering angles allow additional directions to match \\(\\Delta\\phi\\) modulo \\(2\\pi\\)—forming ambiguous grating lobes—while projected aperture \\(\\cos \\theta _{0}\\) broadens the beam and reduces off-boresight gain.',
+        text: 'In a uniform linear array with element spacing d, a plane wave from angle \\(\\theta _{0}\\) off broadside experiences path-length step \\(d \\sin \\theta _{0}\\) between neighbors, requiring steering phase step \\(\\Delta \\phi = - (\\frac{2 \\pi d}{\\lambda}) \\sin \\theta _{0}\\) to align coherently. When d exceeds \\(\\lambda/2\\), wide steering angles allow additional directions to match \\(\\Delta\\phi\\) modulo \\(2\\pi\\)—forming ambiguous grating lobes—while projected aperture \\(\\cos \\theta _{0}\\) broadens the beam and reduces off-boresight gain.' +
+          "\n\nEach neighboring element sees a slightly different phase for a slanted wavefront. Apply the opposite relative shift and the channels add in the chosen direction. If the spacing is too large, another direction can satisfy the same phase differences modulo a full turn, so a strong grating lobe is indistinguishable by phase alone.",
       },
       {
         title: 'Analog, digital, and hybrid array architectures',
-        text: 'Analog phased arrays apply RF/IF phase shifters and sum into one receiver, minimizing ADC cost while forming a single agile beam at a time. Digital beamforming digitizes elements or subarrays to form many simultaneous receive beams at higher data, power, and synchronization cost; hybrid subarrays balance both.',
+        text: 'Analog phased arrays apply RF/IF phase shifters and sum into one receiver, minimizing ADC cost while forming a single agile beam at a time. Digital beamforming digitizes elements or subarrays to form many simultaneous receive beams at higher data, power, and synchronization cost; hybrid subarrays balance both.' +
+          "\n\nAn analog network can combine many elements into one output before digitization. A fully digital array samples individual channels, allowing multiple beams and retrospective beam changes within the captured data. A hybrid system digitizes subarrays. The recoverable spatial information depends on where irreversible combining occurred.",
       },
       {
         title: 'Coverage solid angle, dwell, and revisit budgets',
-        text: 'Surveying M beam positions sequentially with dwell \\(T_{\\mathrm{dwell}}\\) and switching overhead \\(T_{\\mathrm{sw}}\\) takes \\(T_{\\mathrm{revisit}} = M (T_{\\mathrm{dwell}} + T_{\\mathrm{sw}}) + T_{\\mathrm{frame}}\\). Halving beamwidth in both azimuth and elevation quadruples M (4×), creating a fundamental search-throughput tension between single-look integration dwell and track update latency.',
+        text: 'Surveying M beam positions sequentially with dwell \\(T_{\\mathrm{dwell}}\\) and switching overhead \\(T_{\\mathrm{sw}}\\) takes \\(T_{\\mathrm{revisit}} = M (T_{\\mathrm{dwell}} + T_{\\mathrm{sw}}) + T_{\\mathrm{frame}}\\). Halving beamwidth in both azimuth and elevation quadruples M (4×), creating a fundamental search-throughput tension between single-look integration dwell and track update latency.' +
+          "\n\nAn airport-style surveillance budget can spend longer on selected angular cells or revisit all cells sooner. Added dwell usually collects more usable measurements, but consumes time in the same scan budget. Compare the revisit interval as well as dwell and account for pointing, switching, and processing overhead.",
       },
       {
         title: 'Monopulse estimation and scan-angle calibration',
-        text: 'Amplitude or phase monopulse compares simultaneous sum (Σ) and difference (Δ) beams on a single pulse so target RCS fluctuations do not corrupt angle estimates as they do in sequential lobing. Because mutual coupling and element patterns vary across steering angle and temperature, phase/gain calibration must be verified off boresight—a linear phase ramp shifts pointing, whereas random element errors raise sidelobes.',
+        text: 'Amplitude or phase monopulse compares simultaneous sum (Σ) and difference (Δ) beams on a single pulse so target RCS fluctuations do not corrupt angle estimates as they do in sequential lobing. Because mutual coupling and element patterns vary across steering angle and temperature, phase/gain calibration must be verified off boresight—a linear phase ramp shifts pointing, whereas random element errors raise sidelobes.' +
+          "\n\nSet a reference direction with a known source and measure the sum and difference for small offsets on each side. This establishes the sign and slope of the ratio. Recheck away from broadside because scan angle and component errors can distort both the slope and where the ratio crosses zero.",
       },
     ],
     questions: [
@@ -580,15 +628,18 @@ const foundations = [
     concepts: [
       {
         title: 'Binary hypotheses and exponential power thresholds',
-        text: 'Each resolution cell poses a statistical test between \\(H _{0}\\) (noise/clutter only) and \\(H _{1}\\) (target plus background). For circular complex Gaussian thermal noise \\(z \\sim \\mathrm{CN} (0 , \\mu _{0})\\), a single square-law sample \\(T = | z | ^{2}\\) follows an exponential distribution under \\(H _{0}\\) with survival \\(P (T > \\gamma | H _{0}) = \\exp (\\frac{- \\gamma}{\\mu _{0}})\\), yielding analytical threshold \\(\\gamma = - \\mu _{0} \\ln (P_{\\mathrm{FA}})\\).',
+        text: 'Each resolution cell poses a statistical test between \\(H _{0}\\) (noise/clutter only) and \\(H _{1}\\) (target plus background). For circular complex Gaussian thermal noise \\(z \\sim \\mathrm{CN} (0 , \\mu _{0})\\), a single square-law sample \\(T = | z | ^{2}\\) follows an exponential distribution under \\(H _{0}\\) with survival \\(P (T > \\gamma | H _{0}) = \\exp (\\frac{- \\gamma}{\\mu _{0}})\\), yielding analytical threshold \\(\\gamma = - \\mu _{0} \\ln (P_{\\mathrm{FA}})\\).' +
+          "\n\nA threshold turns a continuous statistic into a decision between noise-only and signal-present hypotheses. First derive the probability of crossing it under noise alone, then evaluate signal-present data at that same threshold. The exponential result assumes an ideal power statistic from circular complex Gaussian noise.",
       },
       {
         title: 'ROC operating points and scan-level false alarms',
-        text: 'Raising threshold \\(\\gamma\\) lowers false-alarm probability \\(P_{\\mathrm{FA}} = \\Pr(\\text{decide } H_1 \\mid H_0)\\) while simultaneously lowering detection probability \\(P_D = \\Pr(\\text{decide } H_1 \\mid H_1)\\), tracing a receiver operating characteristic (ROC) curve. Testing \\(N_{\\mathrm{cells}}\\) independent range–Doppler–angle cells per scan produces \\(N_{\\mathrm{cells}} \\cdot P_{\\mathrm{FA}}\\) expected raw false alarms per scan, and \\(P_{\\mathrm{FA}}\\) is never equal to \\(1 - \\Pr(H_1 \\mid \\text{alarm})\\), which also depends on target prior prevalence.',
+        text: 'Raising threshold \\(\\gamma\\) lowers false-alarm probability \\(P_{\\mathrm{FA}} = \\Pr(\\text{decide } H_1 \\mid H_0)\\) while simultaneously lowering detection probability \\(P_D = \\Pr(\\text{decide } H_1 \\mid H_1)\\), tracing a receiver operating characteristic (ROC) curve. Testing \\(N_{\\mathrm{cells}}\\) independent range–Doppler–angle cells per scan produces \\(N_{\\mathrm{cells}} \\cdot P_{\\mathrm{FA}}\\) expected raw false alarms per scan, and \\(P_{\\mathrm{FA}}\\) is never equal to \\(1 - \\Pr(H_1 \\mid \\text{alarm})\\), which also depends on target prior prevalence.' +
+          "\n\nA ROC plots detection probability against false-alarm probability as the threshold changes. False alarms per scan also depend on how many candidate cells are tested and how correlated they are. For rare independent events, a million tests can turn a seemingly tiny one-in-a-million cell rate into about one expected crossing.",
       },
       {
         title: 'Target RCS fluctuation and fade penalties',
-        text: 'Real aircraft, ships, and buoys rarely return constant power; classical Swerling I (exponential RCS constant within one scan, independent scan-to-scan) and Swerling II (independent pulse-to-pulse) capture stylized decorrelation limits. At high target \\(P_{D}\\) (e.g., 0.90), deep RCS fades demand several decibels more mean SNR than a steady reflector of equal average cross section.',
+        text: 'Real aircraft, ships, and buoys rarely return constant power; classical Swerling I (exponential RCS constant within one scan, independent scan-to-scan) and Swerling II (independent pulse-to-pulse) capture stylized decorrelation limits. At high target \\(P_{D}\\) (e.g., 0.90), deep RCS fades demand several decibels more mean SNR than a steady reflector of equal average cross section.' +
+          "\n\nA fluctuating reflector can be quite strong on average but sometimes nearly disappear. Models such as the Swerling families distinguish how quickly strength changes and how much variation occurs. Whether strength stays fixed across one dwell or refreshes pulse by pulse matters to how integration improves detection.",
       },
     ],
     questions: [
@@ -618,15 +669,18 @@ const foundations = [
     concepts: [
       {
         title: 'Cell-averaging CFAR and CFAR loss',
-        text: 'Because real background noise and clutter vary across range and azimuth, constant false alarm rate (CFAR) detectors estimate local mean power M̂ from N reference cells surrounding the cell under test (CUT), skipping adjacent guard cells so target mainlobe/sidelobe energy does not self-null the detector. Under iid exponential noise, CA-CFAR sets \\(\\gamma = \\alpha \\hat{M}\\) with \\(\\alpha = N (P_{\\mathrm{FA}} ^{\\frac{- 1}{N}} - 1)\\), which exceeds \\(- \\ln (P_{\\mathrm{FA}})\\) because finite-window variance requires extra SNR margin.',
+        text: 'Because real background noise and clutter vary across range and azimuth, constant false alarm rate (CFAR) detectors estimate local mean power M̂ from N reference cells surrounding the cell under test (CUT), skipping adjacent guard cells so target mainlobe/sidelobe energy does not self-null the detector. Under iid exponential noise, CA-CFAR sets \\(\\gamma = \\alpha \\hat{M}\\) with \\(\\alpha = N (P_{\\mathrm{FA}} ^{\\frac{- 1}{N}} - 1)\\), which exceeds \\(- \\ln (P_{\\mathrm{FA}})\\) because finite-window variance requires extra SNR margin.' +
+          "\n\nA constant false-alarm rate detector scales its threshold using neighboring training cells. Guard cells between the test cell and training window keep the target's own energy out of the noise estimate. The name describes a design goal under a statistical model, so measure false alarms when the neighborhood violates it.",
       },
       {
         title: 'Clutter edges, masking, and GO/OS-CFAR variants',
-        text: 'CA-CFAR fails when its reference window straddles two populations: approaching a sharp sea-to-land clutter step underestimates background and spikes false alarms, while placing the CUT just inside quiet water beside bright land—or having a second strong target in the training cells—inflates \\(\\gamma\\) and masks real echoes. Greatest-of (GO-CFAR) tames clutter-edge false alarms, whereas order-statistic (OS-CFAR) selects a sorted rank to resist isolated bright interferers.',
+        text: 'CA-CFAR fails when its reference window straddles two populations: approaching a sharp sea-to-land clutter step underestimates background and spikes false alarms, while placing the CUT just inside quiet water beside bright land—or having a second strong target in the training cells—inflates \\(\\gamma\\) and masks real echoes. Greatest-of (GO-CFAR) tames clutter-edge false alarms, whereas order-statistic (OS-CFAR) selects a sorted rank to resist isolated bright interferers.' +
+          "\n\nAt a land–sea boundary, the two halves of the training window can see very different echo levels. The larger-of-two approach raises the threshold near such transitions, while an order statistic can be more robust to a few outlying cells. Their response to neighboring targets and missed weak echoes should be compared on the same scenes.",
       },
       {
         title: 'Finite-trial uncertainty and the rule of three',
-        text: 'Credible ROC validation reserves held-out scenes, accounts for spatial correlation across oversampled bins, and reports binomial confidence intervals (such as Wilson or Clopper–Pearson). Observing zero false alarms across n independent \\(H _{0}\\) trials never proves \\(P_{\\mathrm{FA}} = 0\\); it bounds \\(P_{\\mathrm{FA}}\\) only to roughly \\(p_{\\mathrm{upper},95} \\approx \\frac{3}{n}\\) at 95% confidence.',
+        text: 'Credible ROC validation reserves held-out scenes, accounts for spatial correlation across oversampled bins, and reports binomial confidence intervals (such as Wilson or Clopper–Pearson). Observing zero false alarms across n independent \\(H _{0}\\) trials never proves \\(P_{\\mathrm{FA}} = 0\\); it bounds \\(P_{\\mathrm{FA}}\\) only to roughly \\(p_{\\mathrm{upper},95} \\approx \\frac{3}{n}\\) at 95% confidence.' +
+          "\n\nSeeing zero false detections in 1,000 independent trials still allows a 95% upper rate near 0.003. To substantiate a lower rate, collect more independent trials or use a validated rare-event method. Larger grids increase the raw number of cells, but correlations can reduce the number of independent opportunities.",
       },
     ],
     questions: [
@@ -656,15 +710,18 @@ const foundations = [
     concepts: [
       {
         title: 'Polar measurements to Cartesian ENU state',
-        text: 'Radars naturally observe polar quantities \\(z = [R , \\mathrm{az} , \\mathrm{el} , v_{r}] ^{T}\\), whereas physical object motion is nearly linear in local East–North–Up coordinates \\(x = [E , N , U , v_{E} , v_{N} , v_{U}] ^{T}\\). Converting position via \\(E = R \\cos (\\mathrm{el}) \\sin (\\mathrm{az})\\), \\(N = R \\cos (\\mathrm{el}) \\cos (\\mathrm{az})\\), \\(U = R \\sin (\\mathrm{el})\\) requires transforming measurement uncertainty via local Jacobian \\(P_{\\mathrm{xyz}} \\approx J P_{\\mathrm{polar}} J ^{T}\\) and propagating states to exact measurement timestamps rather than packet arrival times.',
+        text: 'Radars naturally observe polar quantities \\(z = [R , \\mathrm{az} , \\mathrm{el} , v_{r}] ^{T}\\), whereas physical object motion is nearly linear in local East–North–Up coordinates \\(x = [E , N , U , v_{E} , v_{N} , v_{U}] ^{T}\\). Converting position via \\(E = R \\cos (\\mathrm{el}) \\sin (\\mathrm{az})\\), \\(N = R \\cos (\\mathrm{el}) \\cos (\\mathrm{az})\\), \\(U = R \\sin (\\mathrm{el})\\) requires transforming measurement uncertainty via local Jacobian \\(P_{\\mathrm{xyz}} \\approx J P_{\\mathrm{polar}} J ^{T}\\) and propagating states to exact measurement timestamps rather than packet arrival times.' +
+          "\n\nPlace the radar and the local origin explicitly. For bearing clockwise from north, the east displacement is ground range times the sine of bearing and the north displacement uses cosine. Angular uncertainty spreads sideways with distance, so its conversion to metres depends on the measurement location.",
       },
       {
         title: 'Dynamical motion models and process noise',
-        text: 'State prediction \\(x ^{-} = F x + w\\) propagates kinematics over \\(\\Delta t\\)—for instance 1D constant velocity uses \\(x = [p , v] ^{T}\\) and \\(F = \\begin{bmatrix}1 & \\Delta t \\\\ 0 & 1\\end{bmatrix}\\), sitting between constant-position (CP) and constant-acceleration (CA) models. Process noise covariance Q represents unmodeled target accelerations (wind gusts, turns), wholly distinct from sensor observation noise R; setting Q too small yields deceptively smooth tracks that lag real maneuvers.',
+        text: 'State prediction \\(x ^{-} = F x + w\\) propagates kinematics over \\(\\Delta t\\)—for instance 1D constant velocity uses \\(x = [p , v] ^{T}\\) and \\(F = \\begin{bmatrix}1 & \\Delta t \\\\ 0 & 1\\end{bmatrix}\\), sitting between constant-position (CP) and constant-acceleration (CA) models. Process noise covariance Q represents unmodeled target accelerations (wind gusts, turns), wholly distinct from sensor observation noise R; setting Q too small yields deceptively smooth tracks that lag real maneuvers.' +
+          "\n\nA constant-velocity model predicts a straight-line displacement over elapsed time. Real buoy motion can change under wind and waves. Process noise represents this unmodeled change. Too little makes the filter slow to adapt, while too much makes tracks jitter when the measurements themselves are noisy.",
       },
       {
         title: 'Kalman innovation, precision gain, and Joseph update',
-        text: 'Unlike fixed-gain α–β trackers, a Kalman filter propagates \\(P ^{-} = F P F ^{T} + Q\\), computes measurement innovation \\(\\nu = z - H x ^{-}\\) and innovation covariance \\(S = H P ^{-} H ^{T} + R\\), and weights updates by \\(K = P ^{-} H ^{T} S ^{-1}\\): trusted measurements (small R) pull \\(x ^{+} = x ^{-} + K \\nu\\) strongly toward z, whereas noisy measurements receive small weight. Using Joseph form \\(P^+ = (I-KH)P^-(I-KH)^\\mathsf{T} + KRK^\\mathsf{T}\\) preserves matrix symmetry and positive definiteness in floating-point code.',
+        text: 'Unlike fixed-gain α–β trackers, a Kalman filter propagates \\(P ^{-} = F P F ^{T} + Q\\), computes measurement innovation \\(\\nu = z - H x ^{-}\\) and innovation covariance \\(S = H P ^{-} H ^{T} + R\\), and weights updates by \\(K = P ^{-} H ^{T} S ^{-1}\\): trusted measurements (small R) pull \\(x ^{+} = x ^{-} + K \\nu\\) strongly toward z, whereas noisy measurements receive small weight. Using Joseph form \\(P^+ = (I-KH)P^-(I-KH)^\\mathsf{T} + KRK^\\mathsf{T}\\) preserves matrix symmetry and positive definiteness in floating-point code.' +
+          "\n\nSubtract the predicted measurement from the observed one to form the innovation. Its expected covariance describes what size residual is plausible. The Kalman gain increases the contribution from measurements relative to prediction when they are informative. The Joseph covariance form helps preserve symmetry and nonnegative uncertainty in finite precision.",
       },
     ],
     questions: [
@@ -694,15 +751,18 @@ const foundations = [
     concepts: [
       {
         title: 'Mahalanobis gating in measurement space',
-        text: 'Before associating plots to tracks, each candidate detection \\(z\\) is tested against predicted measurement \\(Hx^-\\) using normalized innovation squared \\(d^2 = (z-Hx^-)^\\mathsf{T} S^{-1}(z-Hx^-) \\le \\gamma_{\\mathrm{gate}}\\). Crucially, the gate uses full innovation covariance \\(S = HP^-H^\\mathsf{T} + R\\) (never state covariance \\(P ^{-}\\) alone or a fixed meter circle), scaling automatically to tight range errors and wider cross-range beam errors.',
+        text: 'Before associating plots to tracks, each candidate detection \\(z\\) is tested against predicted measurement \\(Hx^-\\) using normalized innovation squared \\(d^2 = (z-Hx^-)^\\mathsf{T} S^{-1}(z-Hx^-) \\le \\gamma_{\\mathrm{gate}}\\). Crucially, the gate uses full innovation covariance \\(S = HP^-H^\\mathsf{T} + R\\) (never state covariance \\(P ^{-}\\) alone or a fixed meter circle), scaling automatically to tight range errors and wider cross-range beam errors.' +
+          "\n\nAn elliptical gate rotates and stretches with the measurement uncertainty. A residual of a given size is more plausible along its uncertain direction than along a tightly constrained direction. Compute distance in terms of innovation covariance, with bearing differences wrapped consistently across 0°.",
       },
       {
         title: 'Global assignment, crossings, and null hypotheses',
-        text: 'Passing a gate shows statistical plausibility, not identity—clutter or a second vessel can fall inside the same ellipse. Greedy nearest-neighbor matching can assign the wrong plot first or swap track IDs when paths cross; global 1-to-1 minimum-cost assignment (Hungarian/Munkres), JPDA, or multi-hypothesis tracking (MHT) incorporate joint likelihoods alongside explicit null assignments for missed detections and new tracks.',
+        text: 'Passing a gate shows statistical plausibility, not identity—clutter or a second vessel can fall inside the same ellipse. Greedy nearest-neighbor matching can assign the wrong plot first or swap track IDs when paths cross; global 1-to-1 minimum-cost assignment (Hungarian/Munkres), JPDA, or multi-hypothesis tracking (MHT) incorporate joint likelihoods alongside explicit null assignments for missed detections and new tracks.' +
+          "\n\nWhen two boats pass, assigning each the nearest plot independently can choose the same measurement twice or swap identities. A joint assignment enforces consistency across tracks and observations. Allow an unassigned plot and a missed prediction too, otherwise the algorithm can force a wrong update when detections are missing.",
       },
       {
         title: 'Track lifecycle, coasting, and evaluation metrics',
-        text: 'A single threshold crossing initiates only a tentative track; an M-of-N confirmation rule (e.g., 3 hits in 5 scans) filters isolated false alarms before promotion. Missed scans transition a track to coasting—propagating \\(x ^{-}\\) while expanding \\(P^- = FPF^\\mathsf{T} + Q\\)—until consecutive misses trigger deletion. Because spatial gates span many correlated cells, false-track probability never equals \\(P_{\\mathrm{FA}} ^{M}\\); evaluate ID switches, fragmentation, confirmation delay, and consistency alongside RMSE.',
+        text: 'A single threshold crossing initiates only a tentative track; an M-of-N confirmation rule (e.g., 3 hits in 5 scans) filters isolated false alarms before promotion. Missed scans transition a track to coasting—propagating \\(x ^{-}\\) while expanding \\(P^- = FPF^\\mathsf{T} + Q\\)—until consecutive misses trigger deletion. Because spatial gates span many correlated cells, false-track probability never equals \\(P_{\\mathrm{FA}} ^{M}\\); evaluate ID switches, fragmentation, confirmation delay, and consistency alongside RMSE.' +
+          "\n\nTentative tracks need repeated evidence, and confirmed tracks can coast across a brief gap using predictions. During coasting, age and uncertainty increase. A coasting symbol and a measured update should look distinguishable. Evaluate false tracks, dropped tracks, and identity swaps in addition to positional error.",
       },
     ],
     questions: [
@@ -735,15 +795,18 @@ const advanced = [
     concepts: [
       {
         title: 'Conditional radar cross section and dBsm',
-        text: 'Radar cross section σ (in m² or \\(\\sigma_{\\mathrm{dBsm}} = 10 \\log _{10} (\\frac{\\sigma}{1\\,\\mathrm{m^2}})\\)) relates far-field power scattered toward the receiver to incident power density. Rather than representing literal physical surface area, σ is a conditional electromagnetic response that depends strongly on carrier wavelength, transmit/receive polarization, monostatic-versus-bistatic angles, object material, and calibrated background subtraction.',
+        text: 'Radar cross section σ (in m² or \\(\\sigma_{\\mathrm{dBsm}} = 10 \\log _{10} (\\frac{\\sigma}{1\\,\\mathrm{m^2}})\\)) relates far-field power scattered toward the receiver to incident power density. Rather than representing literal physical surface area, σ is a conditional electromagnetic response that depends strongly on carrier wavelength, transmit/receive polarization, monostatic-versus-bistatic angles, object material, and calibrated background subtraction.' +
+          "\n\nRadar cross section is the area of a reference scatterer that would return the same power in the specified geometry. It can exceed the object's geometric area when energy is redirected efficiently back toward the receiver. Quote frequency, viewing aspect, and polarization because those can change the measured value.",
       },
       {
         title: 'Coherent multi-scatterer addition and deep fades',
-        text: 'Extended civilian reflectors—ships, aircraft, buoys, bridges—comprise multiple scattering centers whose complex fields superpose as \\(E_{\\mathrm{scat}} = \\sum a_{i} e ^{j \\phi_{i}}\\) before squaring. Tiny aspect shifts of fractions of a degree alter two-way path differences by \\(\\lambda/2\\), swinging two equal scatterers \\(| 1 + e ^{j \\Delta \\phi} | ^{2} = 2 + 2 \\cos \\Delta \\phi\\) from +6.02 dB constructive glints down to deep nulls that constant-RCS lookup tables miss.',
+        text: 'Extended civilian reflectors—ships, aircraft, buoys, bridges—comprise multiple scattering centers whose complex fields superpose as \\(E_{\\mathrm{scat}} = \\sum a_{i} e ^{j \\phi_{i}}\\) before squaring. Tiny aspect shifts of fractions of a degree alter two-way path differences by \\(\\lambda/2\\), swinging two equal scatterers \\(| 1 + e ^{j \\Delta \\phi} | ^{2} = 2 + 2 \\cos \\Delta \\phi\\) from +6.02 dB constructive glints down to deep nulls that constant-RCS lookup tables miss.' +
+          "\n\nConsider two reflecting surfaces with similar strengths but a relative path change of half a wavelength. Their fields can nearly cancel, yielding a weak total even when both scatter well independently. Measure a range of aspects or frequencies before interpreting one deep fade as a stable property.",
       },
       {
         title: 'Micro-Doppler signatures and window tradeoffs',
-        text: 'Alongside bulk translational radial motion, rotating wind-turbine blades, helicopter/drone rotors, spinning wheels, and pedestrian limbs impart time-varying radial velocities that generate sidebands \\(f_{\\mathrm{micro}} (t) \\approx \\frac{2 v_{\\mathrm{rad}} (t)}{\\lambda}\\) in time–frequency spectrograms. Short STFT windows pinpoint rapid blade flashes in time with wide spectral blur, whereas long windows sharpen harmonic spacing while smearing fast transients—and scan-to-scan fades challenge track continuity.',
+        text: 'Alongside bulk translational radial motion, rotating wind-turbine blades, helicopter/drone rotors, spinning wheels, and pedestrian limbs impart time-varying radial velocities that generate sidebands \\(f_{\\mathrm{micro}} (t) \\approx \\frac{2 v_{\\mathrm{rad}} (t)}{\\lambda}\\) in time–frequency spectrograms. Short STFT windows pinpoint rapid blade flashes in time with wide spectral blur, whereas long windows sharpen harmonic spacing while smearing fast transients—and scan-to-scan fades challenge track continuity.' +
+          "\n\nThe bulk motion of a wind turbine or vehicle sets a reference Doppler. Rotating or vibrating components cause sidebands or traces around it. Short windows localize motion in time but smear frequency, while longer ones can blend different rotation phases. The plot supports physical hypotheses that need independent corroboration.",
       },
     ],
     questions: [
@@ -773,15 +836,18 @@ const advanced = [
     concepts: [
       {
         title: 'Scene-dependent and heavy-tailed clutter laws',
-        text: 'Clutter is physically real backscatter from sea waves, terrain, forests, rain, or buildings, quantified relative to thermal noise by CNR \\(= \\frac{P_{\\mathrm{clutter}}}{P_{\\mathrm{thermal}}}\\). While uniform multi-scatterer speckle gives exponential power tails, low-grazing sea spikes and urban corners follow heavy-tailed Weibull, lognormal, K, or compound-Gaussian distributions that produce orders-of-magnitude more false alarms than Gaussian thermal models predict.',
+        text: 'Clutter is physically real backscatter from sea waves, terrain, forests, rain, or buildings, quantified relative to thermal noise by CNR \\(= \\frac{P_{\\mathrm{clutter}}}{P_{\\mathrm{thermal}}}\\). While uniform multi-scatterer speckle gives exponential power tails, low-grazing sea spikes and urban corners follow heavy-tailed Weibull, lognormal, K, or compound-Gaussian distributions that produce orders-of-magnitude more false alarms than Gaussian thermal models predict.' +
+          "\n\nClutter means echoes that are real but irrelevant to the measurement task. Sea surface spikes can occur more often than a simple exponential model predicts. A threshold based only on the mean can then miss the intended false-alert rate. Check the distribution tails for the operating conditions.",
       },
       {
         title: 'Spatial and Doppler covariance beyond histograms',
-        text: 'Matching a marginal amplitude histogram does not validate a clutter simulator. Two random fields with identical power histograms behave completely differently if one consists of independent pixels and the other forms wind-driven wave crests, spatial streaks, and sharp land–water clutter edges that bias adjacent CFAR cells and initiate persistent false tracks.',
+        text: 'Matching a marginal amplitude histogram does not validate a clutter simulator. Two random fields with identical power histograms behave completely differently if one consists of independent pixels and the other forms wind-driven wave crests, spatial streaks, and sharp land–water clutter edges that bias adjacent CFAR cells and initiate persistent false tracks.' +
+          "\n\nTwo scenes can have the same histogram but different organization. A ridge can create clusters of strong neighboring cells, while moving foliage can spread energy over Doppler. Record correlations and representative scene slices because a bank of neighboring samples does not necessarily supply independent evidence.",
       },
       {
         title: 'Detection, broad classification, and dataset leakage',
-        text: 'Threshold detection (something reflected energy), broad classification (e.g., bird flock vs. rain shaft vs. small craft), and unique identification carry vastly different evidential burdens. Credible signature studies hold out entire sites, days, weather conditions, and physical exemplars between train and test splits, reporting precision TP / (TP + FP), recall TP / (TP + FN), and probability calibration curves.',
+        text: 'Threshold detection (something reflected energy), broad classification (e.g., bird flock vs. rain shaft vs. small craft), and unique identification carry vastly different evidential burdens. Credible signature studies hold out entire sites, days, weather conditions, and physical exemplars between train and test splits, reporting precision TP / (TP + FP), recall TP / (TP + FN), and probability calibration curves.' +
+          "\n\nA model trained and tested on adjacent frames from the same run can learn background or instrument fingerprints. Hold out sessions, locations, or hardware before evaluating classification. A repeatable Doppler feature can support a broad interpretation, but the score alone cannot show the physical cause.",
       },
     ],
     questions: [
@@ -811,15 +877,18 @@ const advanced = [
     concepts: [
       {
         title: 'Linear sweeps and dechirp beat frequency',
-        text: 'Frequency-modulated continuous-wave (FMCW) radar sweeps carrier frequency linearly across bandwidth B in sweep duration \\(T_{\\mathrm{sweep}}\\) (slope \\(S = \\frac{B}{T_{\\mathrm{sweep}}}\\)) while mixing received echoes directly with a replica of the transmit chirp. For a stationary reflector at delay \\(\\tau = \\frac{2 R}{c}\\), mixer output is a low-frequency beat tone \\(\\lvert f_b\\rvert \\approx S\\tau = \\frac{2 S R}{c}\\), yielding \\(R = \\frac{c\\lvert f_b \\rvert}{2 S}\\) and nominal resolution \\(\\Delta R \\approx \\frac{c}{2 B}\\) using modest ADC sample rates.',
+        text: 'Frequency-modulated continuous-wave (FMCW) radar sweeps carrier frequency linearly across bandwidth B in sweep duration \\(T_{\\mathrm{sweep}}\\) (slope \\(S = \\frac{B}{T_{\\mathrm{sweep}}}\\)) while mixing received echoes directly with a replica of the transmit chirp. For a stationary reflector at delay \\(\\tau = \\frac{2 R}{c}\\), mixer output is a low-frequency beat tone \\(\\lvert f_b\\rvert \\approx S\\tau = \\frac{2 S R}{c}\\), yielding \\(R = \\frac{c\\lvert f_b \\rvert}{2 S}\\) and nominal resolution \\(\\Delta R \\approx \\frac{c}{2 B}\\) using modest ADC sample rates.' +
+          "\n\nOn a linear ramp the transmitted frequency has advanced while the echo was traveling. For a stationary point, their frequency difference equals the sweep slope times the round-trip delay. A steeper ramp turns the same delay into a larger beat frequency and may require a wider sampling bandwidth.",
       },
       {
         title: 'Range–Doppler coupling in a single sweep',
-        text: 'When a reflector moves radially, Doppler shift \\(f_{D} = \\frac{2 v_{r}}{\\lambda}\\) adds to or subtracts from delay beat frequency (\\(f_{\\mathrm{IF}} \\approx S \\tau \\pm f_{D}\\) depending on up/down slope and mixer sign convention). Consequently, one scalar beat frequency from a single chirp cannot uniquely separate target range and velocity without multi-slope waveforms or multi-chirp phase tracking.',
+        text: 'When a reflector moves radially, Doppler shift \\(f_{D} = \\frac{2 v_{r}}{\\lambda}\\) adds to or subtracts from delay beat frequency (\\(f_{\\mathrm{IF}} \\approx S \\tau \\pm f_{D}\\) depending on up/down slope and mixer sign convention). Consequently, one scalar beat frequency from a single chirp cannot uniquely separate target range and velocity without multi-slope waveforms or multi-chirp phase tracking.' +
+          "\n\nFor a moving reflector, the beat contains both the delay-related term and a Doppler term whose sign depends on the mixer convention. Treating the entire beat as range can bias the estimate. Up and down ramps can separate the terms in a controlled single-target example after pairing the corresponding echoes.",
       },
       {
         title: 'Fast-chirp 2D FFTs and continuous-wave constraints',
-        text: 'Modern automotive and industrial chirp-sequence radars transmit rapid microsecond sweeps spaced by repetition interval \\(T_{\\mathrm{rep}} = T_{\\mathrm{sweep}} + T_{\\mathrm{idle}}\\): a fast-time FFT along each chirp resolves beat range while a slow-time FFT across chirps measures \\(\\Delta \\phi = 2 \\pi f_{D} T_{\\mathrm{rep}}\\) for unambiguous velocity \\(| v_{r} | < \\frac{\\lambda}{4 T_{\\mathrm{rep}}}\\). Performance is bounded by TX-to-RX self-leakage, LO phase noise on close clutter, and IF anti-alias filter cutoff.',
+        text: 'Modern automotive and industrial chirp-sequence radars transmit rapid microsecond sweeps spaced by repetition interval \\(T_{\\mathrm{rep}} = T_{\\mathrm{sweep}} + T_{\\mathrm{idle}}\\): a fast-time FFT along each chirp resolves beat range while a slow-time FFT across chirps measures \\(\\Delta \\phi = 2 \\pi f_{D} T_{\\mathrm{rep}}\\) for unambiguous velocity \\(| v_{r} | < \\frac{\\lambda}{4 T_{\\mathrm{rep}}}\\). Performance is bounded by TX-to-RX self-leakage, LO phase noise on close clutter, and IF anti-alias filter cutoff.' +
+          "\n\nRange processing follows fast time inside a sweep. Velocity processing follows the phase across sweeps at a matched range gate. The longest beat your receiver can digitize limits visible range, and the chirp interval limits unambiguous speed. Gaps and multiple transmitters change the sampling interval seen by each channel.",
       },
     ],
     questions: [
@@ -849,15 +918,18 @@ const advanced = [
     concepts: [
       {
         title: 'Colocated MIMO and the virtual sum coarray',
-        text: 'Colocated multiple-input multiple-output (MIMO) radar radiates separable waveforms (via time, Doppler, or code division) from \\(N_{t}\\) transmit positions and records them on \\(N_{r}\\) receive positions. Under far-field narrowband conditions, two-way phase progression behaves like up to \\(N_{t} \\cdot N_{r}\\) virtual phase centers at sum coordinates \\(x_{\\mathrm{virt}} = x_{\\mathrm{TX}} + x_{\\mathrm{RX}}\\)—extending angular aperture without building \\(N_{t} \\cdot N_{r}\\) full receive chains.',
+        text: 'Colocated multiple-input multiple-output (MIMO) radar radiates separable waveforms (via time, Doppler, or code division) from \\(N_{t}\\) transmit positions and records them on \\(N_{r}\\) receive positions. Under far-field narrowband conditions, two-way phase progression behaves like up to \\(N_{t} \\cdot N_{r}\\) virtual phase centers at sum coordinates \\(x_{\\mathrm{virt}} = x_{\\mathrm{TX}} + x_{\\mathrm{RX}}\\)—extending angular aperture without building \\(N_{t} \\cdot N_{r}\\) full receive chains.' +
+          "\n\nIf positions are expressed relative to an origin, a far-field transmit–receive pair contributes angular phase proportional to the sum of their coordinates. Two pairs with the same sum do not give two distinct virtual positions, although both are measurements. Plot the unique positions before claiming a virtual aperture size.",
       },
       {
         title: 'Coarray gaps, coupling, and waveform separability',
-        text: 'Nominal channel product \\(N_{t} \\cdot N_{r}\\) never guarantees \\(N_{t} \\cdot N_{r}\\) ideal spatial degrees of freedom. Overlapping sum positions are redundant, sparse gaps in \\(x_{\\mathrm{virt}}\\) introduce high sidelobes or grating-lobe ambiguities, and imperfect waveform orthogonality, antenna mutual coupling, or uncalibrated TX/RX phase offsets degrade angular accuracy.',
+        text: 'Nominal channel product \\(N_{t} \\cdot N_{r}\\) never guarantees \\(N_{t} \\cdot N_{r}\\) ideal spatial degrees of freedom. Overlapping sum positions are redundant, sparse gaps in \\(x_{\\mathrm{virt}}\\) introduce high sidelobes or grating-lobe ambiguities, and imperfect waveform orthogonality, antenna mutual coupling, or uncalibrated TX/RX phase offsets degrade angular accuracy.' +
+          "\n\nSeparability means the receiver can attribute the contribution to the correct transmitter. Sequential chirps do this in time but make motion-induced phase matter. Simultaneous codes rely on their separation properties. Coupling and per-channel errors can invalidate the ideal position-based steering model.",
       },
       {
         title: 'Distributed multistatic delay ellipsoids',
-        text: 'Widely separated multistatic transmitters and receivers view targets from distinct aspect angles, measuring bistatic path sums \\(\\tau = \\frac{R_{T} + R_{R}}{c}\\) (ellipsoidal constant-delay surfaces) and diverse velocity projections. Fusing multistatic observations improves 3D observability only when station clocks, phase centers, and coordinate transforms are tightly synchronized.',
+        text: 'Widely separated multistatic transmitters and receivers view targets from distinct aspect angles, measuring bistatic path sums \\(\\tau = \\frac{R_{T} + R_{R}}{c}\\) (ellipsoidal constant-delay surfaces) and diverse velocity projections. Fusing multistatic observations improves 3D observability only when station clocks, phase centers, and coordinate transforms are tightly synchronized.' +
+          "\n\nSites distributed across a region measure different path sums to the same object. Each calibrated delay defines an ellipsoid in three dimensions. Intersecting independent surfaces narrows possible positions. Nearly tangent intersections or inaccurate synchronization can leave a much larger uncertainty in one direction.",
       },
     ],
     questions: [
@@ -887,15 +959,18 @@ const advanced = [
     concepts: [
       {
         title: 'Along-track synthetic aperture versus bandwidth range',
-        text: 'Synthetic aperture radar (SAR) carries a modest antenna along an aircraft or satellite path of length \\(L_{s}\\), coherently combining echoes across hundreds or thousands of pulses to emulate a huge along-track array. Slant-range resolution still comes from chirp bandwidth \\(\\Delta R_{s} \\approx \\frac{c}{2 B}\\), whereas focused cross-range resolution reaches \\(\\delta_{\\mathrm{az}} \\approx \\frac{L_{\\mathrm{ant}}}{2}\\) in ideal broadside stripmap mode and \\(\\delta_{\\mathrm{cr}} \\approx \\frac{\\lambda R}{2 L_{s}}\\) in narrow-angle spotlight mode.',
+        text: 'Synthetic aperture radar (SAR) carries a modest antenna along an aircraft or satellite path of length \\(L_{s}\\), coherently combining echoes across hundreds or thousands of pulses to emulate a huge along-track array. Slant-range resolution still comes from chirp bandwidth \\(\\Delta R_{s} \\approx \\frac{c}{2 B}\\), whereas focused cross-range resolution reaches \\(\\delta_{\\mathrm{az}} \\approx \\frac{L_{\\mathrm{ant}}}{2}\\) in ideal broadside stripmap mode and \\(\\delta_{\\mathrm{cr}} \\approx \\frac{\\lambda R}{2 L_{s}}\\) in narrow-angle spotlight mode.' +
+          "\n\nBandwidth separates echoes in slant range, while platform motion causes a succession of phase views that gives along-track discrimination. Increasing one resource does not automatically improve the other resolution. A ground-projected product must also account for incidence angle and terrain geometry.",
       },
       {
         title: 'Sub-wavelength motion compensation and ISAR',
-        text: 'While SAR relies on known platform translation past a quasi-static landscape, inverse SAR (ISAR) uses rotation of a moving vessel or astronomical body to generate cross-range angle diversity. Because two-way phase scales as \\(\\Delta \\phi = \\frac{4 \\pi \\Delta R}{\\lambda}\\), meter-resolution SAR still demands millimeter-fraction path tracking—uncorrected turbulence or clock drift blurs azimuth focus even when bandwidth is ample.',
+        text: 'While SAR relies on known platform translation past a quasi-static landscape, inverse SAR (ISAR) uses rotation of a moving vessel or astronomical body to generate cross-range angle diversity. Because two-way phase scales as \\(\\Delta \\phi = \\frac{4 \\pi \\Delta R}{\\lambda}\\), meter-resolution SAR still demands millimeter-fraction path tracking—uncorrected turbulence or clock drift blurs azimuth focus even when bandwidth is ample.' +
+          "\n\nRange errors shift phase by a significant fraction of a turn even when they are smaller than one range cell. Measure and correct the platform path, then compare focus against a reference point. In inverse SAR the object's motion provides changing view angles, so the source of phase history is different.",
       },
       {
         title: 'Ground-plane geometry, layover, shadow, and speckle',
-        text: 'SAR maps energy by slant delay and Doppler rather than camera angles: ground-range resolution stretches by \\(\\sin\\theta_i\\) with incidence angle, steep mountain slopes tilt toward the sensor (foreshortening and layover), and occluded valleys cast dark radar shadows. Rough surfaces within each pixel interfere coherently to create granular speckle; incoherent multi-looking smooths speckle at a direct tradeoff in spatial resolution.',
+        text: 'SAR maps energy by slant delay and Doppler rather than camera angles: ground-range resolution stretches by \\(\\sin\\theta_i\\) with incidence angle, steep mountain slopes tilt toward the sensor (foreshortening and layover), and occluded valleys cast dark radar shadows. Rough surfaces within each pixel interfere coherently to create granular speckle; incoherent multi-looking smooths speckle at a direct tradeoff in spatial resolution.' +
+          "\n\nOn a steep slope the summit can return before the base appears in slant range, producing layover. On the far side a ridge can hide the ground and create shadow. Speckle changes intensity due to coherent addition. These effects have distinct causes and should be flagged before interpreting brightness as a surface map.",
       },
     ],
     questions: [
@@ -925,15 +1000,18 @@ const advanced = [
     concepts: [
       {
         title: 'Element-level digital beamforming flexibility',
-        text: 'Digitizing every array element or subarray preserves spatial I/Q snapshots in memory, allowing one radar dwell to form multiple simultaneous receive beams across a wide sector, apply custom sidelobe tapers per beam, and monitor per-channel calibration health—trading off high ADC, optical-transport, and DSP power budgets.',
+        text: 'Digitizing every array element or subarray preserves spatial I/Q snapshots in memory, allowing one radar dwell to form multiple simultaneous receive beams across a wide sector, apply custom sidelobe tapers per beam, and monitor per-channel calibration health—trading off high ADC, optical-transport, and DSP power budgets.' +
+          "\n\nAn array processor preserves a vector of calibrated channel samples for each time or frequency cell. A beam is a weighted sum of that vector. Multiple weights can form several beams from the same recording, provided that earlier analog combining has preserved the necessary information.",
       },
       {
         title: 'Spatial nulling and degree-of-freedom tradeoffs',
-        text: 'Adaptive weight vectors can place deep directional nulls toward strong external radio sources, but an M-element array has only M − 1 independent spatial degrees of freedom. Steering a null near boresight distorts the mainlobe, reduces target gain, and can elevate sidelobes elsewhere; uncalibrated element gain/phase errors misplace the null in practice.',
+        text: 'Adaptive weight vectors can place deep directional nulls toward strong external radio sources, but an M-element array has only M − 1 independent spatial degrees of freedom. Steering a null near boresight distorts the mainlobe, reduces target gain, and can elevate sidelobes elsewhere; uncalibrated element gain/phase errors misplace the null in practice.' +
+          "\n\nAn array with a finite number of independent channels can enforce only a finite number of constraints. Suppressing a strong environmental contribution can also distort a nearby wanted response. Examine weight sensitivity and the resulting main beam over representative calibration errors before claiming that the suppression improves measurement quality.",
       },
       {
         title: 'Adaptive dwell scheduling and fixed-policy baselines',
-        text: 'Closed-loop (cognitive/adaptive) sensing adjusts revisit, dwell length, or waveform bandwidth based on live scene uncertainty—for example dwelling longer on developing severe-weather vortices. Because an adaptive loop can starve unvisited sectors or game narrow metrics, fair evaluation requires benchmarking against a fixed-policy baseline under identical total time, power, thermal, and spectrum limits.',
+        text: 'Closed-loop (cognitive/adaptive) sensing adjusts revisit, dwell length, or waveform bandwidth based on live scene uncertainty—for example dwelling longer on developing severe-weather vortices. Because an adaptive loop can starve unvisited sectors or game narrow metrics, fair evaluation requires benchmarking against a fixed-policy baseline under identical total time, power, thermal, and spectrum limits.' +
+          "\n\nIn a fixed revisit budget, extra dwell over a high-interest weather sector takes time from somewhere else. Compare the adaptive policy with a fixed, documented scan under the same time budget. Report both missed events and coverage gaps so the improvements in one region remain interpretable.",
       },
     ],
     questions: [
@@ -968,19 +1046,23 @@ const advanced = [
     concepts: [
       {
         title: 'Unintentional interference and receiver SINR',
-        text: 'Civilian radars share crowded bands with neighboring automotive chirps, 5 GHz wireless links near C-band weather radars, harbor vessels, and co-site electronics. For uncorrelated interference power \\(P_{i}\\) and thermal noise \\(P_{n}\\) at a defined reference plane, effective signal-to-interference-plus-noise ratio is \\(\\mathrm{SINR} = \\frac{P_{s}}{P_{n} + P_{i}}\\) in linear units—while strong bursts can also compress front-end amplifiers before the ADC.',
+        text: 'Civilian radars share crowded bands with neighboring automotive chirps, 5 GHz wireless links near C-band weather radars, harbor vessels, and co-site electronics. For uncorrelated interference power \\(P_{i}\\) and thermal noise \\(P_{n}\\) at a defined reference plane, effective signal-to-interference-plus-noise ratio is \\(\\mathrm{SINR} = \\frac{P_{s}}{P_{n} + P_{i}}\\) in linear units—while strong bursts can also compress front-end amplifiers before the ADC.' +
+          "\n\nFor a simple budget, add in-band interference and noise in watts, then divide received signal power by that total. An interferer outside the final passband can still compress an upstream amplifier. Separate the additive model from blocking by checking the instrument’s dynamic range and linearity.",
       },
       {
         title: 'How interference propagates through CFAR and tracking',
-        text: 'Elevated energy in CFAR reference cells inflates local thresholds and masks real precipitation or traffic echoes, whereas transient cross-chirp spikes trigger false plots that fragment tracks or induce coasting. Because PPI streaks or ghost tracks can equally stem from multipath, clock faults, or ADC clipping, diagnosis requires raw I/Q snapshots, saturation counters, and spectrum telemetry.',
+        text: 'Elevated energy in CFAR reference cells inflates local thresholds and masks real precipitation or traffic echoes, whereas transient cross-chirp spikes trigger false plots that fragment tracks or induce coasting. Because PPI streaks or ghost tracks can equally stem from multipath, clock faults, or ADC clipping, diagnosis requires raw I/Q snapshots, saturation counters, and spectrum telemetry.' +
+          "\n\nA burst can raise the local threshold, generate a series of false plots, or invalidate a group of samples altogether. Track symptoms back through timestamps and quality flags from digitizer to detector to tracker. The same missed update can have several causes, so a single scoreboard does not diagnose it.",
       },
       {
         title: 'Coexistence controls and graceful degradation',
-        text: 'Every mitigation carries a physical tradeoff: tighter preselection filters add insertion loss, gain back-off costs weak-echo sensitivity, and frequency notches widen range sidelobes. All bench injection tests belong inside shielded/licensed setups, and operational availability \\(A = \\frac{T_{\\mathrm{valid}}}{T_{\\mathrm{required}}}\\) counts only intervals meeting declared data-validity contracts.',
+        text: 'Every mitigation carries a physical tradeoff: tighter preselection filters add insertion loss, gain back-off costs weak-echo sensitivity, and frequency notches widen range sidelobes. All bench injection tests belong inside shielded/licensed setups, and operational availability \\(A = \\frac{T_{\\mathrm{valid}}}{T_{\\mathrm{required}}}\\) counts only intervals meeting declared data-validity contracts.' +
+          "\n\nFlag or exclude corrupted observations and preserve a clear estimate of what coverage remains. When conditions permit, use prequalified modes or scheduling rules to respect shared-spectrum obligations. Evaluate recovery and the return to trustworthy data, including missed samples during transitions.",
       },
       {
         title: 'End-to-end provenance and degraded-mode honesty',
-        text: 'Trusted sensing spans RF health, monotonic clock checks, versioned calibration hashes, and operator display rules. When interference or transport faults corrupt a dwell, safe software quarantines bad bins and displays explicit degraded/coasting warnings with last-valid timestamps rather than silently interpolating live-looking tracks.',
+        text: 'Trusted sensing spans RF health, monotonic clock checks, versioned calibration hashes, and operator display rules. When interference or transport faults corrupt a dwell, safe software quarantines bad bins and displays explicit degraded/coasting warnings with last-valid timestamps rather than silently interpolating live-looking tracks.' +
+          "\n\nStore which mode, timing, and data-quality checks produced each estimate. If the receiver was overloaded during a dwell, carry the affected interval into the product. A downstream user needs to distinguish an unavailable observation from a confident empty scene.",
       },
     ],
     questions: [
@@ -1010,15 +1092,18 @@ const advanced = [
     concepts: [
       {
         title: 'Semantic pipeline boundaries and typed schemas',
-        text: 'Production radar software enforces strict type boundaries: SampleBlock (calibrated complex I/Q samples, start time \\(t_0\\), and sample rate \\(f_s\\)), Detection (polar estimate with measurement time \\(t_{\\mathrm{meas}}\\) and covariance \\(R_{\\mathrm{meas}}\\)), TrackState (Cartesian state with state time \\(t_{\\mathrm{state}}\\), last observation time \\(t_{\\mathrm{last\\,obs}}\\), covariance \\(P_{\\mathrm{state}}\\), and lifecycle status), and TruthRecord (simulator/survey oracle, strictly isolated). Every boundary validates schema version, units, coordinate frame, and positive-semidefinite covariances.',
+        text: 'Production radar software enforces strict type boundaries: SampleBlock (calibrated complex I/Q samples, start time \\(t_0\\), and sample rate \\(f_s\\)), Detection (polar estimate with measurement time \\(t_{\\mathrm{meas}}\\) and covariance \\(R_{\\mathrm{meas}}\\)), TrackState (Cartesian state with state time \\(t_{\\mathrm{state}}\\), last observation time \\(t_{\\mathrm{last\\,obs}}\\), covariance \\(P_{\\mathrm{state}}\\), and lifecycle status), and TruthRecord (simulator/survey oracle, strictly isolated). Every boundary validates schema version, units, coordinate frame, and positive-semidefinite covariances.' +
+          "\n\nGive every array an axis order, units, coordinate frame, time origin, and calibration identifier. A consumer should reject incompatible or missing metadata before processing. A transposed range–Doppler array often looks visually reasonable, which makes semantic checks more valuable than relying on shape alone.",
       },
       {
         title: 'Sustained I/Q throughput and bounded backpressure',
-        text: 'Multi-channel digitizers generate raw payload rates \\(R_{\\mathrm{bytes}} = f_{s} \\cdot N_{\\mathrm{ch}} \\cdot B_{\\mathrm{sample}}\\) that easily reach hundreds of megabytes per second before headers. Bounded ring buffers, explicit drop counters, and decimated summary streams ensure a slow browser UI or disk logger never stalls real-time RF acquisition.',
+        text: 'Multi-channel digitizers generate raw payload rates \\(R_{\\mathrm{bytes}} = f_{s} \\cdot N_{\\mathrm{ch}} \\cdot B_{\\mathrm{sample}}\\) that easily reach hundreds of megabytes per second before headers. Bounded ring buffers, explicit drop counters, and decimated summary streams ensure a slow browser UI or disk logger never stalls real-time RF acquisition.' +
+          "\n\nThroughput is sustained data handled per second. Backpressure occurs when the consumer cannot keep up and queues grow. Declare whether the producer pauses, the oldest samples are dropped, or the mode degrades. A bounded queue helps control age while preserving explicit gaps in the data record.",
       },
       {
         title: 'CPI windows, timestamp age, and p99 tail deadlines',
-        text: 'End-to-end latency sums CPI collection window N / PRF, DSP compute, queue wait, network transport, and UI rendering—distinct from revisit interval and timestamp data age. Because garbage-collection pauses, GPU transfers, or dense clutter spikes inflate tail times, real-time budgets are verified at the 99th percentile (p99) rather than median throughput, with explicit policies when a pulse drops mid-CPI.',
+        text: 'End-to-end latency sums CPI collection window N / PRF, DSP compute, queue wait, network transport, and UI rendering—distinct from revisit interval and timestamp data age. Because garbage-collection pauses, GPU transfers, or dense clutter spikes inflate tail times, real-time budgets are verified at the 99th percentile (p99) rather than median throughput, with explicit policies when a pulse drops mid-CPI.' +
+          "\n\nTime from acquisition to usable output includes the observation window and every stage afterward. Median latency can meet the requirement while the 99th percentile exceeds it under heavy load. Report age at publication, not the compute time alone, and preserve the acquisition timestamp instead of replacing it.",
       },
     ],
     questions: [
@@ -1048,15 +1133,18 @@ const advanced = [
     concepts: [
       {
         title: 'The radar software verification pyramid',
-        text: 'Reliable pipelines combine unit tests of analytic invariants (doubling delay doubles R; two-way rain loss doubles one-way dB), independent reference implementations (catching shared formula bugs), deterministic golden-data archive replays, and non-RF adversarial inputs such as NaNs, clock rollovers, out-of-order packets, ADC clipping, and unknown coordinate frames.',
+        text: 'Reliable pipelines combine unit tests of analytic invariants (doubling delay doubles R; two-way rain loss doubles one-way dB), independent reference implementations (catching shared formula bugs), deterministic golden-data archive replays, and non-RF adversarial inputs such as NaNs, clock rollovers, out-of-order packets, ADC clipping, and unknown coordinate frames.' +
+          "\n\nUnit tests can check range from a known delay. Integration tests can verify scaling and timestamps across stages. Deterministic replay can reproduce a complete historical symptom. A field test exercises actual propagation and hardware. Use each layer to answer the kind of question it can isolate.",
       },
       {
         title: 'Visualizing uncertainty, track age, and bearing frames',
-        text: 'Trustworthy operator displays visually separate raw plots, tentative tracks, confirmed tracks, coasting predictions, and stale/faulted sources using redundant shape, dash, and color cues, 95% covariance ellipses, and numeric precision matched to real uncertainty. Azimuth labels must always state true north, magnetic north, or platform heading.',
+        text: 'Trustworthy operator displays visually separate raw plots, tentative tracks, confirmed tracks, coasting predictions, and stale/faulted sources using redundant shape, dash, and color cues, 95% covariance ellipses, and numeric precision matched to real uncertainty. Azimuth labels must always state true north, magnetic north, or platform heading.' +
+          "\n\nShow the time and coordinate frame of a track near its reported position. An ellipse can communicate uncertain location, while an age indicator distinguishes a fresh update from a prediction. An operator should never have to infer whether bearing is north-up or sensor-relative from the shape of a track.",
       },
       {
         title: 'Command-acknowledgment lifecycles and fault quarantine',
-        text: 'Clicking a UI waveform or gain control expresses requested intent—not applied hardware state—until the transceiver acknowledges the command and stamps subsequent sample blocks with the new configuration epoch. Packets arriving with corrupted schemas or missing reference frames must be quarantined before corrupting active tracks.',
+        text: 'Clicking a UI waveform or gain control expresses requested intent—not applied hardware state—until the transceiver acknowledges the command and stamps subsequent sample blocks with the new configuration epoch. Packets arriving with corrupted schemas or missing reference frames must be quarantined before corrupting active tracks.' +
+          "\n\nA command has intended, acknowledged, and observed states. An acknowledgment can mean the request was received before the radar actually switched modes. Record the hardware confirmation and quarantine products from inconsistent modes. This makes fault recovery auditable without silently mixing incompatible measurements.",
       },
     ],
     questions: [
@@ -1086,15 +1174,18 @@ const advanced = [
     concepts: [
       {
         title: 'Falsifiable requirements and traceability matrices',
-        text: 'Phrases like "detect small boats at long range" cannot pass or fail a test. A verifiable requirement states operating mode, target RCS/fluctuation model, range/sector envelope, clutter/weather regime, cell-level \\(P_{\\mathrm{FA}}\\) alongside post-tracker false-track rate, minimum \\(P_{D}\\) with statistical confidence, end-to-end latency, and the verification method linking requirement → subsystem allocation → test evidence.',
+        text: 'Phrases like "detect small boats at long range" cannot pass or fail a test. A verifiable requirement states operating mode, target RCS/fluctuation model, range/sector envelope, clutter/weather regime, cell-level \\(P_{\\mathrm{FA}}\\) alongside post-tracker false-track rate, minimum \\(P_{D}\\) with statistical confidence, end-to-end latency, and the verification method linking requirement → subsystem allocation → test evidence.' +
+          "\n\nTurn a goal such as finding weak precipitation sooner into a scenario, a measurement, and a pass condition. Name the atmosphere, coverage range, averaging window and acceptable missed rates. Record which analysis or test will supply evidence so acceptance does not depend on a favorable interpretation later.",
       },
       {
         title: 'Logarithmic fourth-root trades across domains',
-        text: 'In thermal-noise-limited monostatic operation where \\(R^4\\) scales with the net link-budget factor \\(K\\), decibel improvements scale ideal maximum range by \\(10^{\\Delta_{\\mathrm{dB}}/40}\\): +4 dB yields \\(1.259 \\times (+ 25.9 \\%)\\) range and +10 dB yields \\(1.778 \\times (+ 77.8 \\%)\\). Every knob couples across domains—wider bandwidth sharpens \\(\\frac{c}{2 B}\\) while stressing ADC rate, narrower beams boost gain while lengthening sequential revisit, and longer CPIs aid Doppler resolution while adding latency.',
+        text: 'In thermal-noise-limited monostatic operation where \\(R^4\\) scales with the net link-budget factor \\(K\\), decibel improvements scale ideal maximum range by \\(10^{\\Delta_{\\mathrm{dB}}/40}\\): +4 dB yields \\(1.259 \\times (+ 25.9 \\%)\\) range and +10 dB yields \\(1.778 \\times (+ 77.8 \\%)\\). Every knob couples across domains—wider bandwidth sharpens \\(\\frac{c}{2 B}\\) while stressing ADC rate, narrower beams boost gain while lengthening sequential revisit, and longer CPIs aid Doppler resolution while adding latency.' +
+          "\n\nAn extra 3 dB increases a point-target free-space range estimate by only about 19% with other factors held fixed. The same power or cooling allocation may improve availability more by reducing losses or increasing useful dwell. Compare designs traced to scenario-level metrics, not a chain of isolated gains.",
       },
       {
         title: 'Hard feasibility gates versus soft weighted scores',
-        text: 'Engineering trade studies track RF link margin (dB), deadline latency (ms), electrical power (W), thermal dissipation, mass (kg), and cost in separate unit-pure ledgers without double-counting gains. Non-negotiable hard constraints (safety, spectrum mask, solar power ceiling, latency deadline) screen out infeasible designs before soft weighted utility ranks surviving candidates.',
+        text: 'Engineering trade studies track RF link margin (dB), deadline latency (ms), electrical power (W), thermal dissipation, mass (kg), and cost in separate unit-pure ledgers without double-counting gains. Non-negotiable hard constraints (safety, spectrum mask, solar power ceiling, latency deadline) screen out infeasible designs before soft weighted utility ranks surviving candidates.' +
+          "\n\nCheck legal constraints, structural limits, and hard performance requirements before scoring preferences like cost or convenience. A strong weighted average can hide a failed essential requirement. Make the scoring units and sensitivities public to the design team so alternative weights can be evaluated.",
       },
     ],
     questions: [
@@ -1124,15 +1215,18 @@ const advanced = [
     concepts: [
       {
         title: 'RF reference planes and separated control/timing buses',
-        text: 'Pinning link and noise budgets to an explicit physical reference plane (such as the antenna port) prevents double-counted losses across RF and DSP teams. Clean architectures separate high-rate sample data, mode/command authority, and shared clock/calibration/health buses—tagging every packet with configuration epoch so mid-scan waveform switches never corrupt a coherent CPI.',
+        text: 'Pinning link and noise budgets to an explicit physical reference plane (such as the antenna port) prevents double-counted losses across RF and DSP teams. Clean architectures separate high-rate sample data, mode/command authority, and shared clock/calibration/health buses—tagging every packet with configuration epoch so mid-scan waveform switches never corrupt a coherent CPI.' +
+          "\n\nWrite which connector or virtual port defines the RF measurement plane and where gain and cable loss are removed. Clock or trigger connections carry timing, while control messages select the mode. Document these interfaces separately because a valid command timestamp does not prove the actual sample timing.",
       },
       {
         title: 'The progressive system verification ladder',
-        text: 'High-fidelity simulation verifies mathematical logic but cannot certify unmodeled radome reflections, amplifier spurs, thermal drift, or local clutter. Credible acceptance climbs from unit/Monte Carlo tests to calibrated bench injection, environmental chamber qualification, and multi-condition field trials matched to each requirement’s statistical population.',
+        text: 'High-fidelity simulation verifies mathematical logic but cannot certify unmodeled radome reflections, amplifier spurs, thermal drift, or local clutter. Credible acceptance climbs from unit/Monte Carlo tests to calibrated bench injection, environmental chamber qualification, and multi-condition field trials matched to each requirement’s statistical population.' +
+          "\n\nStart with components in isolation, then test subsystem interfaces, integrate on a controlled system, and finish with representative field observations. Each stage resolves a different source of error. Keeping known-input fixtures lets you revisit earlier boundaries when later tests reveal unexpected behavior.",
       },
       {
         title: 'Configuration baselines, part substitutions, and RF safety',
-        text: 'Long-lived weather, marine, and aviation radars maintain versioned baselines of schematics, antenna patterns, calibration tables, firmware hashes, and hazard controls (radiation exclusion interlocks, rotary-joint safety stops, spectrum licenses). Even a "drop-in" amplifier replacement demands impact analysis for noise figure, phase stability, compression, and recalibration, and design-review risks close only on measured data.',
+        text: 'Long-lived weather, marine, and aviation radars maintain versioned baselines of schematics, antenna patterns, calibration tables, firmware hashes, and hazard controls (radiation exclusion interlocks, rotary-joint safety stops, spectrum licenses). Even a "drop-in" amplifier replacement demands impact analysis for noise figure, phase stability, compression, and recalibration, and design-review risks close only on measured data.' +
+          "\n\nA replacement amplifier can match nominal gain but change noise, recovery, or transmit leakage. Update the configuration baseline and repeat the evidence affected by the substitution. RF exposure and equipment interlocks depend on the installed configuration and require their own qualified review.",
       },
     ],
     questions: [
@@ -1162,15 +1256,18 @@ const advanced = [
     concepts: [
       {
         title: 'Coherent baseband echo synthesis',
-        text: 'A physically grounded radar digital twin sums complex delayed and phase-shifted returns before adding receiver noise: \\(s_{\\mathrm{rx}} (t) = \\sum a_{i} s_{\\mathrm{tx}} (t - \\frac{2 R_{i} (t)}{c}) \\exp (\\frac{- j 4 \\pi R_{i} (t)}{\\lambda}) + n (t)\\). Retaining the carrier phase factor \\(-4\\pi R_i/\\lambda\\) captures Doppler evolution, array steering, and coherent multi-scatterer cross-terms that power-only addition destroys.',
+        text: 'A physically grounded radar digital twin sums complex delayed and phase-shifted returns before adding receiver noise: \\(s_{\\mathrm{rx}} (t) = \\sum a_{i} s_{\\mathrm{tx}} (t - \\frac{2 R_{i} (t)}{c}) \\exp (\\frac{- j 4 \\pi R_{i} (t)}{\\lambda}) + n (t)\\). Retaining the carrier phase factor \\(-4\\pi R_i/\\lambda\\) captures Doppler evolution, array steering, and coherent multi-scatterer cross-terms that power-only addition destroys.' +
+          "\n\nTo construct a simple synthetic echo, start with the transmitted waveform and apply separate delayed, phase-rotated, and amplitude-scaled copies. Sum the complex signals before adding receiver noise. These operations matter independently because an echo can line up in delay and still cancel another due to relative phase.",
       },
       {
         title: 'Strict isolation of simulator oracle truth',
-        text: 'Synthetic experiments generate ground-truth trajectories, RCS states, and object IDs alongside noisy simulated sensor measurements. Oracle truth taps directly to the post-run scoring engine—never into CFAR, gating, or Kalman code—and every tier is checked against deterministic invariants (zero targets → noise-only floor; +Δτ → +cΔτ/2 range; 2R → −12.04 dB echo power).',
+        text: 'Synthetic experiments generate ground-truth trajectories, RCS states, and object IDs alongside noisy simulated sensor measurements. Oracle truth taps directly to the post-run scoring engine—never into CFAR, gating, or Kalman code—and every tier is checked against deterministic invariants (zero targets → noise-only floor; +Δτ → +cΔτ/2 range; 2R → −12.04 dB echo power).' +
+          "\n\nSimulation truth is the scripted answer. Export it to an evaluator only after the detector or tracker has produced results. Giving the algorithm ground-truth association or a perfectly known noise floor can artificially improve the result. Define the evaluator boundary before running comparisons.",
       },
       {
         title: 'Rare-event sample sizes and conditional reporting',
-        text: 'Fixed seeds lock down deterministic regression tests, whereas performance estimation requires independent seeds across diverse scene geometries. By the one-sided 95% rule of three (\\(p_{\\mathrm{95}} \\approx \\frac{3}{n}\\) for zero observed events), certifying \\(P_{\\mathrm{FA}} \\le 10 ^{-6}\\) by direct counting takes \\(\\ge 3 \\times 10 ^{6}\\) independent \\(H _{0}\\) trials, and target \\(P_{D}\\) must be broken out by low-RCS/high-clutter corners rather than hidden in one easy average.',
+        text: 'Fixed seeds lock down deterministic regression tests, whereas performance estimation requires independent seeds across diverse scene geometries. By the one-sided 95% rule of three (\\(p_{\\mathrm{95}} \\approx \\frac{3}{n}\\) for zero observed events), certifying \\(P_{\\mathrm{FA}} \\le 10 ^{-6}\\) by direct counting takes \\(\\ge 3 \\times 10 ^{6}\\) independent \\(H _{0}\\) trials, and target \\(P_{D}\\) must be broken out by low-RCS/high-clutter corners rather than hidden in one easy average.' +
+          "\n\nRare-event estimates depend on enough independent opportunities in the conditions where the event can happen. Report how many trials you observed and uncertainty at the measured rate. A single mixture rate may hide poor behavior under sea clutter or intermittent interference, so show conditional results where consequential.",
       },
     ],
     questions: [
@@ -1200,15 +1297,18 @@ const advanced = [
     concepts: [
       {
         title: 'Aleatory, epistemic, and structural discrepancy budgets',
-        text: 'Total prediction uncertainty comprises aleatory randomness (irreducible thermal noise and wave fluctuations across trials), epistemic uncertainty (imprecisely known RCS priors, rain rates, or calibration constants), and structural model discrepancy (omitted physics like ducting or amplifier saturation). Running more Monte Carlo seeds shrinks only aleatory error bars, leaving epistemic and structural biases untouched.',
+        text: 'Total prediction uncertainty comprises aleatory randomness (irreducible thermal noise and wave fluctuations across trials), epistemic uncertainty (imprecisely known RCS priors, rain rates, or calibration constants), and structural model discrepancy (omitted physics like ducting or amplifier saturation). Running more Monte Carlo seeds shrinks only aleatory error bars, leaving epistemic and structural biases untouched.' +
+          "\n\nSome variability persists even with a perfect description, such as noise on repeated trials. Some comes from poorly known inputs, such as an uncertain receiver noise figure. A model can also omit a mechanism entirely, such as strong multi-path. More random draws cannot repair an omitted mechanism.",
       },
       {
         title: 'Sensitivity elasticities and measurement investment',
-        text: 'In free-space thermal-limited models, \\(\\frac{\\partial\\ln R_{\\max}}{\\partial\\ln\\sigma} = \\frac14\\) means an 81-fold RCS change shifts ideal range by 3×, whereas a +40% RCS tweak shifts range by only \\(1.4 ^{\\frac{1}{4}} - 1 \\approx + 8.8 \\%\\). Tornado sensitivity sweeps cross-multiply parameter uncertainty with output leverage to target expensive field calibration where it reduces total risk most.',
+        text: 'In free-space thermal-limited models, \\(\\frac{\\partial\\ln R_{\\max}}{\\partial\\ln\\sigma} = \\frac14\\) means an 81-fold RCS change shifts ideal range by 3×, whereas a +40% RCS tweak shifts range by only \\(1.4 ^{\\frac{1}{4}} - 1 \\approx + 8.8 \\%\\). Tornado sensitivity sweeps cross-multiply parameter uncertainty with output leverage to target expensive field calibration where it reduces total risk most.' +
+          "\n\nCompare the percentage change in a result with a small percentage change in an input to estimate local elasticity. A high sensitivity combined with an uncertain input points to a useful measurement. Check a wider range if the change crosses a threshold or the model response is nonlinear.",
       },
       {
         title: 'Layered credibility: replay, bench cables, and HIL',
-        text: 'Verification confirms code matches equations; validation confirms models match reality within a stated domain. Recorded field I/Q replay exposes real clutter anomalies, calibrated bench delay lines isolate fixed timing/gain offsets, and shielded hardware-in-the-loop (HIL) injection tests real RF saturation, clocks, and bus deadlines before open-air trials.',
+        text: 'Verification confirms code matches equations; validation confirms models match reality within a stated domain. Recorded field I/Q replay exposes real clutter anomalies, calibrated bench delay lines isolate fixed timing/gain offsets, and shielded hardware-in-the-loop (HIL) injection tests real RF saturation, clocks, and bus deadlines before open-air trials.' +
+          "\n\nReplay tests software against recordings. A cable bench exercises physical timing and level handling in a controlled path. Hardware-in-the-loop lets conditions evolve while real interfaces operate. Field data are still needed to judge scene fidelity and installation effects that the controlled layers abstract away.",
       },
     ],
     questions: [
@@ -1238,15 +1338,18 @@ const advanced = [
     concepts: [
       {
         title: 'Auditing a research claim ledger',
-        text: 'Before trusting a headline ROC or tracking plot, record its claim ledger: exact baseline comparator, \\(P_D,\\ P_{\\mathrm{FA}}\\) operating point, pre- versus post-integration SNR convention, target fluctuation and clutter laws, train/test split isolation, confidence intervals, and compute cost. Always separate absolute percentage-point change (0.50 → 0.58 is +8 pp) from relative percent change (+16%).',
+        text: 'Before trusting a headline ROC or tracking plot, record its claim ledger: exact baseline comparator, \\(P_D,\\ P_{\\mathrm{FA}}\\) operating point, pre- versus post-integration SNR convention, target fluctuation and clutter laws, train/test split isolation, confidence intervals, and compute cost. Always separate absolute percentage-point change (0.50 → 0.58 is +8 pp) from relative percent change (+16%).' +
+          "\n\nFor each numerical claim collect the metric, comparator, units, dataset or scene, sample count, and conditions of evaluation. This helps an engineer distinguish a gain in one simulated case from a performance guarantee. Ask what result would falsify the proposed explanation.",
       },
       {
         title: 'Theoretical, simulated, and experimental tiers',
-        text: 'Closed-form derivations prove behavior under exact mathematical axioms (such as iid AWGN), Monte Carlo runs test synthetic clutter models, and calibrated field campaigns with independent truth test one real instrument and site. Promoting a synthetic curve into an "operational guarantee" is a category error.',
+        text: 'Closed-form derivations prove behavior under exact mathematical axioms (such as iid AWGN), Monte Carlo runs test synthetic clutter models, and calibrated field campaigns with independent truth test one real instrument and site. Promoting a synthetic curve into an "operational guarantee" is a category error.' +
+          "\n\nA derivation demonstrates what follows under its assumptions. A simulation shows how the implemented model behaves. An experiment adds measurements from a real system and its limitations. Label the evidence type beside the result so a reader understands which questions remain open.",
       },
       {
         title: 'Baseline-first numerical reproduction',
-        text: 'Credible replication starts by coding a simple independent baseline (e.g., textbook matched filter + CA-CFAR) and verifying agreement with analytical curves on fixed seeds—exposing hidden differences in FFT scaling, window ENBW, guard-cell width, or under-sampled tail counts before evaluating the novel method.',
+        text: 'Credible replication starts by coding a simple independent baseline (e.g., textbook matched filter + CA-CFAR) and verifying agreement with analytical curves on fixed seeds—exposing hidden differences in FFT scaling, window ENBW, guard-cell width, or under-sampled tail counts before evaluating the novel method.' +
+          "\n\nReproduce the reference case before modifying the method. Check baseline waveform, noise convention, axis order, and normalization. An unexplained baseline disagreement can dominate the apparent advantage. Store the reproduction parameters and figures so a colleague can repeat the comparison.",
       },
     ],
     questions: [
@@ -1276,15 +1379,18 @@ const advanced = [
     concepts: [
       {
         title: 'Paired scenes and single-component ablations',
-        text: 'Evaluating baseline and candidate algorithms on identical seeded scenes eliminates scene-to-scene difficulty variance so paired differences isolate algorithmic impact. Ablation studies remove or swap exactly one module at a time—window function, CFAR estimator, or tracker gate—while holding data splits, thresholds, and compute/latency measurements fixed.',
+        text: 'Evaluating baseline and candidate algorithms on identical seeded scenes eliminates scene-to-scene difficulty variance so paired differences isolate algorithmic impact. Ablation studies remove or swap exactly one module at a time—window function, CFAR estimator, or tracker gate—while holding data splits, thresholds, and compute/latency measurements fixed.' +
+          "\n\nUse the same scenes and random draws for a baseline and an option when estimating their difference. Change one component or document a planned factorial comparison if effects interact. Report the spread of paired differences so a large improvement in one scene does not conceal weak or negative effects elsewhere.",
       },
       {
         title: 'Spotting publication failure modes',
-        text: 'Common radar evaluation pitfalls include train/test leakage (sharing flights, routes, or days across splits), Gaussian thermal stand-ins for spiky urban or sea scenes, cherry-picked scans, and quoting "99% overall accuracy" on 99%-negative range–Doppler grids where predicting empty space everywhere hides zero target detections.',
+        text: 'Common radar evaluation pitfalls include train/test leakage (sharing flights, routes, or days across splits), Gaussian thermal stand-ins for spiky urban or sea scenes, cherry-picked scans, and quoting "99% overall accuracy" on 99%-negative range–Doppler grids where predicting empty space everywhere hides zero target detections.' +
+          "\n\nWatch for metrics selected after seeing data, omitted failed trials, or a baseline tuned less carefully than the proposed method. Each can exaggerate a claimed gain. Ask for the denominator, scenario list, and independent evaluation conditions before using the result in a design trade.",
       },
       {
         title: 'Traceable figure captions and professional ethics',
-        text: 'Every engineering plot caption declares metric, units, dataset/scene provenance, independent sample count n, confidence-interval method, baseline, and model assumptions. Separate direct measurements from inferred hypotheses, anonymize sensitive civil field logs, and state plainly when evidence is insufficient.',
+        text: 'Every engineering plot caption declares metric, units, dataset/scene provenance, independent sample count n, confidence-interval method, baseline, and model assumptions. Separate direct measurements from inferred hypotheses, anonymize sensitive civil field logs, and state plainly when evidence is insufficient.' +
+          "\n\nA figure caption should identify units, axes, conditions, data version, and the relevant sample count or uncertainty. Mark simulated and measured curves clearly. Ethics includes avoiding presentation choices that make results look more general than the underlying evidence, even when the plotted values themselves are correct.",
       },
     ],
     questions: [
@@ -1314,15 +1420,18 @@ const advanced = [
     concepts: [
       {
         title: 'Pre-declared scenario contracts prevent overfitting',
-        text: 'An end-to-end radar prototype starts by freezing its scenario contract before algorithm tuning: coverage sector, moving target trajectories and RCS fluctuation models, nonhomogeneous coastline/weather clutter regions, compute/latency budgets, and numerical pass/fail gates—clearly marking simulated assumptions versus unvalidated hardware realities.',
+        text: 'An end-to-end radar prototype starts by freezing its scenario contract before algorithm tuning: coverage sector, moving target trajectories and RCS fluctuation models, nonhomogeneous coastline/weather clutter regions, compute/latency budgets, and numerical pass/fail gates—clearly marking simulated assumptions versus unvalidated hardware realities.' +
+          "\n\nDefine the expected scenario variants and metrics before tuning. Keep one collection for implementation and leave another unvisited until acceptance. A contract should specify range, tracks, environmental disturbances, output units, and the time reference shared across the simulation and processing code.",
       },
       {
         title: 'Deterministic verification of the range–Doppler chain',
-        text: 'Before injecting random noise, unit fixtures verify every link from delayed complex I/Q to matched-filter range bins and slow-time Doppler bins: \\(\\Delta R = \\frac{c}{2 B}\\), \\(R_{u} = \\frac{c}{2 \\cdot \\mathrm{PRF}}\\), \\(T_{\\mathrm{CPI}} = \\frac{N}{\\mathrm{PRF}}\\), \\(v_{N} = \\frac{\\lambda \\cdot \\mathrm{PRF}}{4}\\), and \\(\\Delta v = \\frac{\\lambda \\cdot \\mathrm{PRF}}{2 N}\\). Comparing quantized bin slant range against injected truth immediately exposes group-delay or off-by-one indexing bugs.',
+        text: 'Before injecting random noise, unit fixtures verify every link from delayed complex I/Q to matched-filter range bins and slow-time Doppler bins: \\(\\Delta R = \\frac{c}{2 B}\\), \\(R_{u} = \\frac{c}{2 \\cdot \\mathrm{PRF}}\\), \\(T_{\\mathrm{CPI}} = \\frac{N}{\\mathrm{PRF}}\\), \\(v_{N} = \\frac{\\lambda \\cdot \\mathrm{PRF}}{4}\\), and \\(\\Delta v = \\frac{\\lambda \\cdot \\mathrm{PRF}}{2 N}\\). Comparing quantized bin slant range against injected truth immediately exposes group-delay or off-by-one indexing bugs.' +
+          "\n\nVerify each axis with an isolated reflector of known range and speed. Follow its peak through delay, sample index, filtered response and Doppler bin before adding clutter. Exact cases make off-by-one errors, sign flips, and hidden normalization choices visible.",
       },
       {
         title: 'Deliberate stress cases and replay archiving',
-        text: 'Credible capstones test intentionally hard cases: targets exceeding unambiguous radial speed \\(v_{N}\\) (verifying predictable Doppler wrapping rather than silent corruption), weak craft beside bright harbor structures, and slow targets near zero-Doppler MTI notches—archiving config hashes, seeds, raw I/Q, and range–Doppler maps for deterministic replay.',
+        text: 'Credible capstones test intentionally hard cases: targets exceeding unambiguous radial speed \\(v_{N}\\) (verifying predictable Doppler wrapping rather than silent corruption), weak craft beside bright harbor structures, and slow targets near zero-Doppler MTI notches—archiving config hashes, seeds, raw I/Q, and range–Doppler maps for deterministic replay.' +
+          "\n\nDeliberately exercise weak adjacent returns, an ambiguous range, a dropout, and an overloaded receiver model. Store seeds, configuration, and reason codes with replays. A failure case is valuable when a colleague can rerun it and see which behavior changed after a fix.",
       },
     ],
     questions: [
@@ -1352,15 +1461,18 @@ const advanced = [
     concepts: [
       {
         title: 'End-to-end detector, tracker, and HMI integration',
-        text: 'Capstone evaluation benchmarks fixed known-noise thresholds against local CFAR variants across coastline clutter edges, feeds timestamped detections with realistic covariances into gated multi-target Kalman trackers tested through path crossings and missed scans, and verifies that UI displays preserve measurement timestamps and show coasting/stale uncertainty visibly.',
+        text: 'Capstone evaluation benchmarks fixed known-noise thresholds against local CFAR variants across coastline clutter edges, feeds timestamped detections with realistic covariances into gated multi-target Kalman trackers tested through path crossings and missed scans, and verifies that UI displays preserve measurement timestamps and show coasting/stale uncertainty visibly.' +
+          "\n\nFirst demonstrate the detector, track updates, and display separately. Then pass recorded timestamps and uncertainty through the full system and compare with independent scenario truth. A good component score cannot establish that the information survives integration with the same meaning.",
       },
       {
         title: 'Conjunctive acceptance gates and HOLD discipline',
-        text: 'Engineering acceptance evaluates every pre-declared requirement—\\(P_{D}\\) lower confidence bound, \\(P_{\\mathrm{FA}}\\) upper confidence bound, position/velocity RMSE, ID-switch rate, p99 display age, and valid sector coverage—on consistent denominators. If five gates pass and one hard gate fails (or lacks sufficient trials), overall acceptance is HOLD pending corrective work and full re-test.',
+        text: 'Engineering acceptance evaluates every pre-declared requirement—\\(P_{D}\\) lower confidence bound, \\(P_{\\mathrm{FA}}\\) upper confidence bound, position/velocity RMSE, ID-switch rate, p99 display age, and valid sector coverage—on consistent denominators. If five gates pass and one hard gate fails (or lacks sufficient trials), overall acceptance is HOLD pending corrective work and full re-test.' +
+          "\n\nUse conjunction for mandatory checks: all essential conditions must pass. Report HOLD if a check has missing evidence or a failed threshold, and say which condition blocks acceptance. This helps the team assign work without conflating uncertain status with measured failure.",
       },
       {
         title: 'Critical design review and explicit validity limits',
-        text: 'A professional design review is not a victory slideshow; it invites peers to falsify assumptions, audit negative test cases, and track residual risks with named owners. An unclassified software prototype demonstrates end-to-end quantitative fluency while stating plainly that RF hardware compression, chamber calibration, multipath, and field safety accreditation remain open.',
+        text: 'A professional design review is not a victory slideshow; it invites peers to falsify assumptions, audit negative test cases, and track residual risks with named owners. An unclassified software prototype demonstrates end-to-end quantitative fluency while stating plainly that RF hardware compression, chamber calibration, multipath, and field safety accreditation remain open.' +
+          "\n\nA credible review lists where validation applies and what would invalidate the result. Report coverage, interference conditions, motion assumptions, sample count, and residual uncertainty. Separate observed performance from unsupported extrapolation when recommending a next development step.",
       },
     ],
     questions: [

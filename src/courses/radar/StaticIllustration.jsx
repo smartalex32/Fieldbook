@@ -1,5 +1,6 @@
 import React, { useId } from 'react';
 import StaticFigure from '../../components/StaticFigure.jsx';
+import SpecialistFigure, { hasSpecialistFigure } from './illustrations/specialist.jsx';
 
 const ink = 'var(--text)';
 const quiet = 'var(--muted)';
@@ -240,17 +241,17 @@ function Geometry() {
 const diagrams = {
   overview: {
     title: 'A radar listens for an echo',
-    caption: 'A radar sends radio waves. Part of the signal can reflect from an object and return to the radar, where it can be measured.',
+    caption: 'A radar sends radio waves. Part of the signal can reflect from an object and return to the radar, where it can be measured. Follow the outgoing path, the interaction with the object, and the return path in that order. Strength and travel time describe different properties.',
     draw: Echo,
   },
   pulse: {
     title: 'The distance comes from a round trip',
-    caption: 'The pulse crosses the same gap twice. The time between sending the pulse and receiving its echo represents both legs of the trip.',
+    caption: 'The pulse crosses the same gap twice. The time between sending the pulse and receiving its echo represents both legs of the trip. Read the paths in sequence starting at the transmitter. A calibration offset added before dividing by two shifts every reported range.',
     draw: Echo,
   },
   range: {
     title: 'Farther reflectors produce weaker echoes',
-    caption: 'For the same point reflector in the ideal monostatic radar equation, doubling distance reduces received power to one-sixteenth.',
+    caption: 'For the same point reflector in the ideal monostatic radar equation, doubling distance reduces received power to one-sixteenth, a drop of about 12 dB. The bars show relative power on a linear scale. This example omits blockage, attenuation, and distributed-scene effects.',
     draw: () => <Chart horizontal="Range" vertical="Relative echo power">
       <rect x="166" y="58" width="66" height="91" rx="4" fill={orange} />
       <rect x="352" y="143.3125" width="66" height="5.6875" rx="2" fill={teal} />
@@ -262,28 +263,29 @@ const diagrams = {
   },
   doppler: {
     title: 'The beam sees motion along its own line',
-    caption: 'Doppler depends on the part of the boat’s velocity toward or away from the radar. Motion straight across the beam contributes no Doppler.',
+    caption: 'Doppler depends on the part of the boat’s velocity toward or away from the radar. Motion straight across the beam contributes no Doppler. Project the motion arrow onto the line joining sensor and boat. The sign changes when the boat goes from closing to receding under a fixed convention.',
     draw: Doppler,
   },
   array: {
     title: 'Several elements form one beam',
-    caption: 'Each array element contributes a wave. Relative phase determines which direction those waves reinforce each other.',
+    caption: 'Each array element contributes a wave. Relative phase determines which direction those waves reinforce each other. Compare the center of the brightest lobe with the smaller lobes away from the center. Steering, element spacing and taper can change the shape as well as the pointing.',
     draw: ArrayPattern,
   },
   chirp: {
     title: 'A chirp sweeps through frequencies',
-    caption: 'A linear chirp raises its frequency at a steady rate. Comparing the echo with the known sweep helps locate its delay after reception.',
+    caption: 'A linear chirp raises its frequency at a steady rate. Comparing the echo with the known sweep helps locate its delay after reception. Frequency is vertical and time runs across the diagram. The delayed sweep carries the same slope, and their separation develops into a beat signal if the receiver mixes them.',
     draw: () => <TraceChart horizontal="Time" vertical="Frequency"
-      traces={[{ d: 'M109 132L466 49' }]} points={[[109, 132], [466, 49]]} />,
+      traces={[{ d: 'M109 132L432 49' }, { d: 'M162 132L485 49', color: teal }, { d: 'M292 85V99', color: quiet, faint: true }]}
+      labels={[[412, 42, 'Transmit', orange], [475, 78, 'Echo', teal]]} />,
   },
   propagation: {
     title: 'Beam height and surface curvature',
-    caption: 'The beam can sit progressively higher above a curved surface. Refraction changes the path and therefore the height sampled at a distance.',
+    caption: 'The beam can sit progressively higher above a curved surface. Refraction changes the path and therefore the height sampled at a distance. The ground line and beam center are different curves. A beam occupies a volume around its center, so some parts of a target may be sampled even when the center is above it.',
     draw: Propagation,
   },
   detection: {
     title: 'A threshold turns measurements into decisions',
-    caption: 'Measurements above the threshold are reported as detections. Raising the threshold typically rejects more background fluctuations and more weak echoes.',
+    caption: 'Measurements above the threshold are reported as detections. Raising the threshold typically rejects more background fluctuations and more weak echoes. The same threshold can give different false-alarm rates as the background distribution changes. Compare peak heights and background before interpreting the crossing as an object.',
     draw: () => <TraceChart horizontal="Measurement index" vertical="Signal strength"
       traces={[{ d: 'M78 125L110 109 139 129 171 114 199 119 230 103 250 44 273 115 302 124 337 100 364 108 395 127 423 118 453 123 484 105 507 121', color: teal },
         { d: 'M74 77H513', faint: true }]}
@@ -291,7 +293,7 @@ const diagrams = {
   },
   tracking: {
     title: 'A track estimates a path from scattered measurements',
-    caption: 'The dots are individual observations of a drifting buoy. A tracking filter estimates a path, and the dashed segment extends that estimate forward.',
+    caption: 'The dots are individual observations of a drifting buoy. A tracking filter estimates a path, and the dashed segment extends that estimate forward. The solid estimate uses measurement updates, while prediction between or after observations depends on the motion model. An estimate should become less certain when updates stop.',
     draw: () => <TraceChart horizontal="Time" vertical="Along-channel position"
       traces={[{ d: 'M87 133C153 121 207 96 272 83S366 71 409 65', color: teal },
         { d: 'M410 65L503 51', color: teal, faint: true }]}
@@ -299,27 +301,27 @@ const diagrams = {
   },
   weather: {
     title: 'A weather sweep builds a map from many rays',
-    caption: 'Each ray points in a known direction, and echo delay places the return in a distance band. Together they give the echo a position on the map.',
+    caption: 'Each ray points in a known direction, and echo delay places the return in a distance band. Together they give the echo a position on the map. An angular ray is an observation direction and the distance bands are calibrated delay. At a longer distance the same angular increment covers a wider physical interval.',
     draw: Weather,
   },
   imaging: {
     title: 'A moving radar views the same ground from many positions',
-    caption: 'Synthetic aperture radar combines phase measurements from multiple sensor positions to focus an image of the ground.',
+    caption: 'Synthetic aperture radar combines phase measurements from multiple sensor positions to focus an image of the ground. Contrast the full flight path with one echo frame. The position and phase at each sample must line up for the selected ground point to add coherently.',
     draw: Imaging,
   },
   iq: {
     title: 'Two coordinates describe one signal sample',
-    caption: 'A sample has an in-phase coordinate I and a quadrature coordinate Q. The pair describes its magnitude and phase.',
+    caption: 'A sample has an in-phase coordinate I and a quadrature coordinate Q. The pair describes its magnitude and phase. The horizontal and vertical axes are measured components of the same signal. A point approaching the origin has weak magnitude, so its measured phase can vary sharply.',
     draw: IQ,
   },
   scopes: {
     title: 'A map and a range trace show different views of one echo',
-    caption: 'The map uses direction and distance to place the echo. The range trace uses distance and shows the echo as a peak.',
+    caption: 'The map uses direction and distance to place the echo. The range trace uses distance and shows the echo as a peak. In the map, equal distances form rings around the radar. On the range trace they occupy the same horizontal coordinate and need a separate angular measurement to be distinguished.',
     draw: Scopes,
   },
   fmcw: {
     title: 'A delayed sweep produces a beat frequency',
-    caption: 'For a stationary reflector, the echo is a delayed version of the outgoing sweep. During their overlap, the frequency difference is proportional to the delay.',
+    caption: 'For a stationary reflector, the echo is a delayed version of the outgoing sweep. During their overlap, the frequency difference is proportional to the delay. The chirp slope converts the visible vertical frequency difference to time delay. Motion adds another frequency term, so the same separation can have more than one cause.',
     draw: () => <TraceChart horizontal="Time" vertical="Frequency"
       traces={[{ d: 'M103 135L385 43' }, { d: 'M180 135L462 43', color: teal },
         { d: 'M277 78V103', color: quiet, width: 2 }]}
@@ -327,17 +329,17 @@ const diagrams = {
   },
   cfar: {
     title: 'Nearby cells estimate the local background',
-    caption: 'A cell-averaging detector uses the teal training cells to estimate background power. It skips the gray guard cells to reduce contamination by echoes spilling into adjacent cells.',
+    caption: 'A cell-averaging detector uses the teal training cells to estimate background power. It skips the gray guard cells to reduce contamination by echoes spilling into adjacent cells. The test cell sits at the center. A strong neighbor inside the training window can raise the estimate and hide a weak return in the test cell.',
     draw: Cfar,
   },
   matching: {
     title: 'A mismatch sends part of the wave back along the line',
-    caption: 'At a matched load, the reflected voltage is ideally zero. A different load can create a reflected wave that combines with the one traveling toward the load.',
+    caption: 'At a matched load, the reflected voltage is ideally zero. A different load can create a reflected wave that combines with the one traveling toward the load. Incident and reflected voltages add as signed fields. The standing wave describes their relative phase along the line, while reflected power describes a ratio at the chosen reference plane.',
     draw: Matching,
   },
   'range-doppler': {
     title: 'A range–Doppler map displays two measurements',
-    caption: 'Delay places each echo along the range axis. Phase change between observations places it along the radial-velocity axis.',
+    caption: 'Delay places each echo along the range axis. Phase change between observations places it along the radial-velocity axis. The zero-velocity line can contain real stationary reflectors or moving reflectors whose motion is transverse to the look. A single cell cannot distinguish those physical cases.',
     draw: () => <TraceChart horizontal="Range" vertical="Radial velocity"
       traces={[{ d: 'M73 94H515', color: quiet, faint: true, width: 1.5 }]}
       points={[[177, 94, quiet], [240, 94, quiet], [362, 58], [439, 119, teal]]}
@@ -345,23 +347,23 @@ const diagrams = {
   },
   pipeline: {
     title: 'Each processing stage adds to the result’s age',
-    caption: 'The result published at the end still describes the scene at capture time. Queueing, processing, and display can all add delay.',
+    caption: 'The result published at the end still describes the scene at capture time. Queueing, processing, and display can all add delay. Start timing at the reported acquisition timestamp rather than at the start of processing. The age at delivery includes everything that happened in between.',
     draw: () => <Flow stages={[[ 'Capture', 'Samples' ], [ 'Process', 'Estimates' ], [ 'Publish', 'Result' ]]} deadline />,
   },
   evidence: {
     title: 'More trials can narrow an upper bound',
-    caption: 'With zero events observed, more independent trials let you rule out higher event rates at the same confidence level. The bound expresses the uncertainty that remains after the trials.',
+    caption: 'With zero events observed, more independent trials let you rule out higher event rates at the same confidence level. The bound expresses the uncertainty that remains after the trials. The same count of zero measured events supports a different conclusion in a small and a large experiment. Correlated repeats provide less evidence than truly independent trials.',
     draw: () => <TraceChart horizontal="Number of trials" vertical="Upper rate bound"
       traces={[{ d: 'M86 43C103 90 148 114 224 132S411 144 503 146' }]} />,
   },
   geometry: {
     title: 'Two sensors define a two-leg path',
-    caption: 'In bistatic geometry, the signal travels from the transmitter to the reflector and then to the receiver. Echo delay can be compared with the direct path between sensors.',
+    caption: 'In bistatic geometry, the signal travels from the transmitter to the reflector and then to the receiver. Echo delay can be compared with the direct path between sensors. With the stations held fixed, all points of equal total path length fall on an ellipse in this plane. The straight baseline is the reference used when reporting excess delay.',
     draw: Geometry,
   },
   ambiguity: {
     title: 'A delay–Doppler diagram shows how two shifts interact',
-    caption: 'The bright ridge represents combinations of delay and Doppler that correlate strongly with the reference waveform. A tilted ridge illustrates why one shift can affect the estimate of the other.',
+    caption: 'The bright ridge represents combinations of delay and Doppler that correlate strongly with the reference waveform. A tilted ridge illustrates why one shift can affect the estimate of the other. The ridge is conceptual and its tilt depends on the waveform and sign convention. Reading across it shows why a change in Doppler can move the peak in delay.',
     draw: () => <Chart horizontal="Delay shift" vertical="Doppler shift">
       <g transform="rotate(-20 292 95)">
         <ellipse cx="292" cy="95" rx="147" ry="23" fill={orange} fillOpacity=".12" stroke={orange} strokeWidth="1.5" />
@@ -372,14 +374,14 @@ const diagrams = {
   },
   gpr: {
     title: 'One buried point can produce an arc in a radargram',
-    caption: 'The shortest echo time occurs directly above the buried reflector. Measurements from either side follow longer paths through the ground and return later.',
+    caption: 'The shortest echo time occurs directly above the buried reflector. Measurements from either side follow longer paths through the ground and return later. A wider arc can result from wave speed and survey geometry, so its width is not a direct image of object size. The coordinate under the apex gives the closest along-line position.',
     draw: () => <TraceChart horizontal="Position along survey line" vertical="Echo time increases down"
       traces={[{ d: 'M82 136C169 91 242 55 293 55S416 91 502 136' }]}
       points={[[293, 55]]} labels={[[292, 83, 'Closest pass', orange]]} />,
   },
   'micro-doppler': {
     title: 'Rotating parts can move toward and away from the sensor',
-    caption: 'The surface of a rotating object has changing radial velocity. The excursions above and below the baseline show motion relative to the object’s center.',
+    caption: 'The surface of a rotating object has changing radial velocity. The excursions above and below the baseline show motion relative to the object’s center. Read vertical excursions as line-of-sight motion, not whole-object speed. The displayed variations repeat with rotation and are easier to interpret with a known observation angle.',
     draw: () => <TraceChart horizontal="Time" vertical="Relative Doppler"
       traces={[{ d: 'M73 94H513', color: quiet, faint: true, width: 1.5 },
         { d: 'M80 94C115 36 151 36 187 94S259 152 295 94 367 36 403 94 475 152 511 94' }]} />,
@@ -389,17 +391,18 @@ const diagrams = {
 const lessonDiagrams = {
   'what-is-radar': {
     title: 'A rain cloud sends back a small part of the radio wave',
-    caption: 'The radar supplies the outgoing signal. Raindrops scatter some of the radio wave in different directions, and the receiver records the small part returning to the antenna.',
+    caption: 'The radar supplies the outgoing signal. Raindrops scatter some of the radio wave in different directions, and the receiver records the small part returning to the antenna. The two colored arrows distinguish the strong outgoing transmission from the much weaker measured return. Their lengths are schematic rather than a power scale.',
     draw: () => <Echo example="cloud" />,
   },
   'how-an-echo-measures-distance': {
     title: 'A 300 m range means 600 m of travel',
-    caption: 'The echo timer covers 300 m on the way out and 300 m on the way back. Range is half of that total distance.',
+    caption: 'The echo timer covers 300 m on the way out and 300 m on the way back. Range is half of that total distance. Follow both arrows before applying the factor of two. A timing measurement of this example describes 600 m of travel, and the estimated slant range is 300 m.',
     draw: () => <Echo example="distance" />,
   },
 };
 
 export default function StaticIllustration({ lesson }) {
+  if (hasSpecialistFigure(lesson.id)) return <SpecialistFigure lessonId={lesson.id} />;
   const { title, caption, draw: Diagram } = lessonDiagrams[lesson.id] ?? diagrams[lesson.lab] ?? diagrams.overview;
 
   return (
