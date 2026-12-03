@@ -137,7 +137,7 @@ export const capstone = {
   criteria: [
     'Initial state uses right-handed Earth-centred inertial position and velocity, SI, a declared relative time origin and a clear rotation convention.',
     'Period is near 96.7 min and first-order J2 node drift is about +1.01°/day. In the spherical fixture the sole window at both masks starts at t = 0 by clipping. It ends near 252 s at 10° and 122 s at 30°.',
-    'Data bookkeeping shows 720 Mbit generated per orbit and 144 s of net contact needed per orbit. Eclipse load is 86.4 kJ (24 Wh) before capacity margin.',
+    'Data bookkeeping shows 1,440 Mbit generated in two orbits. The two masks allow at most about 1,261 and 611 Mbit, leaving at least about 179 and 829 Mbit respectively. Explain how data availability during the initial pass affects the bound. Eclipse load is 86.4 kJ (24 Wh) before capacity margin.',
     'Paired numerical and force experiments declare settings, use common epochs within each comparison, and distinguish a synthetic benchmark from physical validation.',
     'The validation plan names usable observations, model provenance, held-out data, covariance conventions, forecast horizon and explicit mission acceptance thresholds.',
   ],

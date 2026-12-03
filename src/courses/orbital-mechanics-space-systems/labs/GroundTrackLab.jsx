@@ -44,7 +44,8 @@ export default function GroundTrackLab() {
       {(x, y) => <>
         {chunks.map(chunk => <polyline key={chunk[0].elapsed} fill="none" stroke={color.lime} strokeWidth="2"
           points={chunk.map(sample => [x(sample.longitude / RAD), y(sample.latitude / RAD)]).join(' ')} />)}
-        <circle cx={x(current.longitude / RAD)} cy={y(current.latitude / RAD)} r="5" fill={color.lime} stroke="var(--plot)" strokeWidth="1.5" />
+        {current.longitude !== null && <circle cx={x(current.longitude / RAD)} cy={y(current.latitude / RAD)}
+          r="5" fill={color.lime} stroke="var(--plot)" strokeWidth="1.5" />}
         <rect x={x(longitude) - 4} y={y(latitude) - 4} width="8" height="8" fill={color.blue} stroke="var(--plot)" />
       </>}
     </Axes>
@@ -66,6 +67,7 @@ export default function GroundTrackLab() {
     ]} />
     <Metrics items={[
       ['Current elevation', fixed(current.elevation / RAD) + '°'],
+      ...(current.longitude === null ? [['Current longitude', 'Undefined at the pole']] : []),
       ['Current access', current.elevation >= mask * RAD ? 'Above mask' : 'Below mask'],
       ['Windows in view', String(windows.length)],
       ['First window', first ? minutes(first[0]) + ' to ' + minutes(first[1]) : 'None detected'],

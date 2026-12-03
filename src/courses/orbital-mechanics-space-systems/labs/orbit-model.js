@@ -88,7 +88,11 @@ export function earthFixedPosition(position, elapsed) {
 }
 
 export function sphericalAngles([x, y, z]) {
-  return { longitude: Math.atan2(y, x), latitude: Math.atan2(z, Math.hypot(x, y)) };
+  const horizontal = Math.hypot(x, y);
+  return {
+    longitude: horizontal <= Math.abs(z) * 1e-12 ? null : Math.atan2(y, x),
+    latitude: Math.atan2(z, horizontal),
+  };
 }
 
 export function stationElevation(position, { longitude, latitude }) {
@@ -104,12 +108,20 @@ export function trackSample(elements, station, elapsed) {
 
 export function splitGroundTrack(samples) {
   const chunks = [];
-  for (const sample of samples) {
+  for (const [index, sample] of samples.entries()) {
     const last = chunks.at(-1)?.at(-1);
+    if (sample.longitude === null) {
+      const next = samples[index + 1];
+      // A polar sample has no longitude. Approach and depart on the
+      // respective neighbouring meridians instead of drawing across the top.
+      if (last) chunks.at(-1).push({ ...sample, longitude: last.longitude });
+      chunks.push(next && next.longitude !== null ? [{ ...sample, longitude: next.longitude }] : []);
+      continue;
+    }
     if (!last || Math.abs(last.longitude - sample.longitude) > Math.PI) chunks.push([]);
     chunks.at(-1).push(sample);
   }
-  return chunks;
+  return chunks.filter(chunk => chunk.length > 0);
 }
 
 // Only crossings bracketed by the sampling grid are detected.

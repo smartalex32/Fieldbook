@@ -181,6 +181,20 @@ test('station access matches an analytic circular pass and omits longitude seam 
   }
 });
 
+test('polar tracks terminate on both sides without assigning a longitude to the pole', () => {
+  const elements = { periapsis: 7e6, eccentricity: 0, inclination: 90 * RAD };
+  const quarter = period(elements.periapsis) / 4;
+  const station = { longitude: 0, latitude: 0 };
+  const samples = [quarter - 20, quarter, quarter + 20].map(elapsed => trackSample(elements, station, elapsed));
+  assert.equal(samples[1].longitude, null);
+  near(samples[1].latitude, Math.PI / 2, 1e-12);
+  const [approach, departure] = splitGroundTrack(samples);
+  assert.equal(approach.at(-1).longitude, samples[0].longitude);
+  assert.equal(departure[0].longitude, samples[2].longitude);
+  assert.equal(approach.at(-1).latitude, departure[0].latitude);
+  assert.ok(Number.isFinite(samples[1].elevation));
+});
+
 test('RK4 converges toward Kepler at one common epoch and preserves invariants under refinement', () => {
   const el = { periapsis: 7e6, eccentricity: 0.2 };
   const initial = conicState(el);
