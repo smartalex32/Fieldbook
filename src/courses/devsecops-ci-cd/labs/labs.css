@@ -1,0 +1,31 @@
+.delivery-lab .delivery-select {
+  display: grid;
+  gap: 4px;
+}
+
+.delivery-select select {
+  width: 100%;
+  min-width: 0;
+  padding: 4px;
+  color: var(--text);
+  background: var(--plot);
+  border: 1px solid var(--muted);
+  border-radius: 4px;
+  font: inherit;
+}
+
+.delivery-timeline {
+  display: block;
+  width: 100%;
+  max-width: 500px;
+  height: auto;
+  background: var(--plot);
+}
+
+.delivery-records {
+  padding-inline-start: 1.4em;
+}
+
+.delivery-records li + li {
+  margin-block-start: 0.4rem;
+}
