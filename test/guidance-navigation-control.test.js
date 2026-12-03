@@ -38,7 +38,7 @@ test('GNC curriculum and standalone catalog resolve every planned lesson, lab an
   const labs = new Set();
   for (const lesson of course.lessons) {
     assert.equal(route('/' + lesson.id).lesson.id, lesson.id);
-    assert.ok(lesson.outcome && lesson.concepts.length === 3 && lesson.examples.length === 1, lesson.id);
+    assert.ok(lesson.outcome && lesson.concepts.length >= 3 && lesson.examples.length === 1, lesson.id);
     assert.equal(lesson.questions.length, 2, lesson.id);
     assert.equal(lesson.knowledgeCheck.questions.length, 1, lesson.id);
     assert.ok(lesson.sources.length);
@@ -179,13 +179,18 @@ test('inspection replay keeps command and estimate timing consistent and reprodu
   assert.ok(fused.trace.every(row => row.applied === null || Math.abs(row.applied) <= 0.75));
   assert.deepEqual(fused.trace.filter(row => row.fix !== null).map(row => row.time), [2, 8, 10, 12, 14]);
   const reacquisition = fused.trace.find(row => row.time === 8);
-  assert.ok(reacquisition.variance < fused.trace[79].variance);
+  const before = fused.trace[79];
+  assert.ok(reacquisition.variance < before.variance);
+  close(reacquisition.prediction, before.estimate + (reacquisition.position - before.position) + 0.035 * 0.1);
+  assert.ok(Math.abs(reacquisition.fix - reacquisition.estimate) < Math.abs(reacquisition.fix - reacquisition.prediction));
   close(reacquisition.requested, 1.4 * (4 - reacquisition.estimate));
   assert.equal(fused.trace.at(-1).applied, null);
   assert.throws(() => inspectionReplay({ eulerSubsteps: 0 }), /integer from 1 to 1000/);
   assert.throws(() => advanceCart(0, 0, 0, Number.MAX_SAFE_INTEGER + 1), /integer from 1 to 1000/);
   assert.throws(() => inspectionReplay({ odometryBias: 1e308 }), /finite numerical range/);
-  assert.equal(replayCsv(fused.trace).split('\n').length, 142);
+  const csvRows = replayCsv(fused.trace).split('\n');
+  assert.equal(csvRows.length, 142);
+  assert.ok(csvRows[0].endsWith(',prediction'));
 
   const replay = fileURLToPath(new URL('../src/courses/guidance-navigation-control/implementation/replay.js', import.meta.url));
   const output = execFileSync(process.execPath, [replay, '--odometry-only', '--euler', '8'], { encoding: 'utf8' });

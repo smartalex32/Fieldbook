@@ -45,6 +45,7 @@ export function inspectionReplay({ useFixes = true, odometryBias = 0.035, eulerS
   let position = 0;
   let speed = 0;
   let estimate = 0;
+  let prediction = 0;
   let variance = 0.04;
   let fix = null;
   let fixCount = 0;
@@ -59,12 +60,13 @@ export function inspectionReplay({ useFixes = true, odometryBias = 0.035, eulerS
       throw new RangeError('The odometry bias exceeds the model’s finite numerical range.');
     }
     const applied = requested === null ? null : limitSymmetric(requested, maxCommand);
-    trace.push({ time, reference, position, speed, estimate, variance, fix, requested, applied });
+    trace.push({ time, reference, position, speed, estimate, variance, fix, requested, applied, prediction });
     if (applied === null) break;
     peakCommand = Math.max(peakCommand, Math.abs(applied));
 
     const next = advanceCart(position, speed, applied, eulerSubsteps);
-    estimate += next.position - position + odometryBias * period;
+    prediction = estimate + (next.position - position + odometryBias * period);
+    estimate = prediction;
     variance += processVariance;
     ({ position, speed } = next);
 
@@ -86,6 +88,6 @@ export function inspectionReplay({ useFixes = true, odometryBias = 0.035, eulerS
 }
 
 export function replayCsv(trace) {
-  const columns = ['time', 'reference', 'position', 'speed', 'estimate', 'variance', 'fix', 'requested', 'applied'];
+  const columns = ['time', 'reference', 'position', 'speed', 'estimate', 'variance', 'fix', 'requested', 'applied', 'prediction'];
   return [columns.join(','), ...trace.map(row => columns.map(column => row[column]).join(','))].join('\n');
 }

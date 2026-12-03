@@ -12,7 +12,7 @@ export const responseLessons = [
     concepts: [
       {
         title: 'One time constant gives 63 percent of the change',
-        text: String.raw`A stable single-pole lag with no direct feedthrough, initially at rest, responds to a constant step as follows
+        text: String.raw`A **pole** is a root of the reduced transfer function's denominator. A **mode** is a natural response pattern, such as the exponential decay $e^{-t/\tau_p}$ associated with the pole $-1/\tau_p$. A stable single-pole lag with no immediate output jump from the input step, meaning no direct feedthrough, responds from rest as follows
 
 $$
 y(t)=y_\infty(1-e^{-t/\tau_p}).
@@ -37,6 +37,7 @@ The natural frequency $\omega_n$ is in rad/s and the damping ratio $\zeta$ is di
     ],
     examples: [{ title: 'A tuned stage rings around its setpoint', text: String.raw`For $\zeta=0.5$ and $\omega_n=4$ rad/s, the damped frequency is $4\sqrt{0.75}=3.46$ rad/s. The overshoot is $e^{-\pi/\sqrt 3}\approx0.163$, so a 10 mm position step reaches about 11.6 mm at its peak.` }],
     lab: 'feedback-step-bode',
+    labOptions: { showBode: false },
     labPrompt: 'With plant time constant at 1 s, raise proportional loop gain from 2 to 4. Compare final output and closed-loop time constant.',
     labModelNote: 'The lab uses the first-order, unsaturated model. A faster response here tells you how a single real mode shifts under feedback.',
     questions: [

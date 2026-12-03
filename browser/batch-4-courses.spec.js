@@ -28,8 +28,14 @@ test('orbital elements change the conic while camera rotation preserves inertial
 });
 
 test('GNC loop gain changes both final speed and gain crossover', async ({ page }) => {
+  const lab = page.getByRole('region', { name: 'Explore feedback response' });
+  const bodeMagnitude = lab.getByRole('img', { name: 'Bode magnitude of the open-loop return ratio' });
+  await page.goto('/#course/guidance-navigation-control/first-and-second-order');
+  await expect(lab.getByRole('img', { name: 'Closed-loop step response to a one metre per second reference' })).toBeVisible();
+  await expect(bodeMagnitude).toHaveCount(0);
+
   await page.goto('/#course/guidance-navigation-control/bode-and-margins');
-  const lab = page.getByRole('region', { name: 'Compare step and Bode responses' });
+  await expect(bodeMagnitude).toBeVisible();
   const metric = name => lab.locator('dl > div').filter({ hasText: name }).locator('dd');
   await expect(metric('Final output')).toHaveText('0.667 m/s');
   await expect(metric('Gain crossover')).toHaveText('1.732 rad/s');

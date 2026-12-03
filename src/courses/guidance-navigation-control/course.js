@@ -76,7 +76,7 @@ export default {
   reference,
   capstone,
   labs: {
-    'feedback-step-bode': { title: 'Compare step and Bode responses', Component: lazy(() => import('./labs/Feedback.jsx')) },
+    'feedback-step-bode': { title: 'Explore feedback response', Component: lazy(() => import('./labs/Feedback.jsx')) },
     'pid-tuning-stability': { title: 'Tune a sampled loop under limits', Component: lazy(() => import('./labs/Tuning.jsx')) },
     'navigation-uncertainty': { title: 'Predict uncertainty through a fix outage', Component: lazy(() => import('./labs/Navigation.jsx')) },
   },

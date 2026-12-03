@@ -124,23 +124,23 @@ export const representationLessons = [
       },
       {
         title: 'Close the loop with a signed error',
-        text: String.raw`In unity negative feedback, subtract measured output $y$ from reference $r$ to obtain error $e=r-y$, with all three in output units. Controller $C$ maps error into command $u$. Plant $P$ maps command to output. Treat $P$ and $C$ as linear input/output operators with zero initial state, no sensor error and no limits.
+        text: String.raw`In unity negative feedback, subtract measured speed $y$ from reference $r$ to obtain error $e=r-y$, all in m/s. Consider the settled conveyor with no sensor error or actuator limit. The controller's steady gain $C_0$ converts speed error into force in N. The plant's steady gain $P_0$ converts force into speed. The two numbers multiply to give a dimensionless steady loop gain $L_0=P_0C_0$.
 
 $$
-y=P C(r-y)+d_y,\quad
-y=\frac{L}{1+L}r+\frac{1}{1+L}d_y,\quad L=PC.
+y=L_0(r-y)+d_y,\qquad
+y=\frac{L_0}{1+L_0}r+\frac{1}{1+L_0}d_y.
 $$
 
-Here $d_y$ is an additive disturbance in output units. The dimensionless **return ratio** $L$ describes one pass around the linear loop before subtraction. The factors $T=L/(1+L)$ and $S=1/(1+L)$ are complementary sensitivity and sensitivity. An input-side disturbance passes through $P S$.`,
+Here $d_y$ is a steady additive disturbance in m/s. The first factor scales the reference. The second factor, the steady **sensitivity**, is the fraction of the disturbance that remains after feedback.`,
       },
       {
         title: 'Balance correction with uncertainty',
-        text: 'Large loop gain at low frequency can reduce slow disturbance error if the loop remains stable. The same feedback also responds to measurement noise. Sensor delay and actuator lag can change the phase of the correction. A feedforward term makes the nominal command available immediately; the feedback term deals with measured deviation from the model.',
+        text: 'Larger positive steady gain reduces a constant output disturbance for a stable loop. A delayed measurement or slow actuator can make the correction arrive too late. Feedback also responds to measurement noise. Feedforward supplies an immediate command based on the model and feedback corrects measured deviations.',
       },
     ],
-    examples: [{ title: 'Conveyor speed under a steady load change', text: 'With a stable linear loop whose steady return ratio is 4, a 1 m/s reference gives 4/(1+4) × 1 m/s = 0.8 m/s before an added disturbance. A steady output disturbance of −0.2 m/s contributes −0.2 m/s / 5 = −0.04 m/s. The resulting speed is 0.76 m/s.' }],
+    examples: [{ title: 'Conveyor speed under a steady load change', text: 'With a stable linear loop whose steady loop gain is 4, a 1 m/s reference gives 4/(1+4) × 1 m/s = 0.8 m/s before an added disturbance. A steady output disturbance of −0.2 m/s contributes −0.2 m/s / 5 = −0.04 m/s. The resulting speed is 0.76 m/s.' }],
     questions: [
-      { prompt: 'The same loop has a steady return ratio of 9 and an output disturbance of −0.2 m/s at zero reference. What is the output deviation?', answer: 'The sensitivity is 1/(1+9) = 0.1. The steady output deviation is −0.02 m/s, assuming the loop is stable and unsaturated.' },
+      { prompt: 'The same loop has a steady loop gain of 9 and an output disturbance of −0.2 m/s at zero reference. What is the output deviation?', answer: 'The sensitivity is 1/(1+9) = 0.1. The steady output deviation is −0.02 m/s, assuming the loop is stable and unsaturated.' },
       { prompt: 'A conveyor receives a scheduled torque increase when a stack is transferred onto it. Its encoder also corrects speed deviations. Classify the two command paths.', answer: 'The scheduled torque increase is feedforward. The encoder correction is feedback because the measured output affects the command.' },
     ],
     sources: [cite('feedback', '§§2.2–2.6, pp. 2-7–2-26 and §12.1, pp. 12-1–12-5')],
@@ -171,6 +171,16 @@ The force transform $\mathcal L\{F\}$ has units N·s, $P$ has units (m/s)/N and 
       {
         title: 'A step probes both gain and speed',
         text: String.raw`A force step of amplitude $F_0$ in N has Laplace transform $F_0/s$. Its output transform is $P(s)F_0/s$. With stable decay and $b>0$, the steady speed is $P(0)F_0=F_0/b$. To recover the full waveform, invert the transformed product or solve the time equation. For nonzero initial speed add the free response of the initial state.`,
+      },
+      {
+        title: 'Extend the conveyor loop to changing inputs',
+        text: String.raw`Use $R(s)$, $Y(s)$ and $D_y(s)$ for the transforms of the speed reference, output and additive output disturbance. With zero initial state, the same unity negative-feedback equation becomes $Y=L(R-Y)+D_y$, where the **return ratio** $L(s)=P(s)C(s)$ describes one pass around the loop before subtraction and $C(s)$ is the controller transfer function. Solving for $Y$ gives
+
+$$
+Y=T R+S D_y,\qquad T=\frac{L}{1+L},\qquad S=\frac{1}{1+L}.
+$$
+
+The dimensionless factors $T$ and $S$ are complementary sensitivity and sensitivity. A disturbance added before the plant instead passes through $PS$. For a stable loop with finite steady gain, evaluating at $s=0$ recovers the conveyor's steady factors.`,
       },
     ],
     examples: [{ title: 'Read the force-to-speed gain', text: 'For mass 10 kg and drag 4 N·s/m, the time constant is 2.5 s. A force step of 8 N gives final speed 8 N × 0.25 (m/s)/N = 2 m/s under the linear drag model.' }],
