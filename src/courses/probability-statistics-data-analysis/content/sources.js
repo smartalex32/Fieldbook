@@ -10,7 +10,7 @@ export const nist = (section, path) => ({
 
 export const harvard = (lectures) => ({
   label: 'Blitzstein, Harvard Stat 110 · ' + lectures,
-  url: 'https://projects.iq.harvard.edu/files/stat110/files/stat110harvarditunesusyllabus.pdf',
+  url: 'https://projects.iq.harvard.edu/sites/projects.iq.harvard.edu/files/stat110/files/stat110harvarditunesusyllabus.pdf#page=1',
 });
 
 export const measurement = {

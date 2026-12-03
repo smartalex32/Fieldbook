@@ -13,7 +13,7 @@ Budget 266 minutes for 20 lesson readings and practice, 36 minutes for six cumul
 Accessed 2026-12-03.
 
 - David M. Diez, Mine Çetinkaya-Rundel and Christopher D. Barr. *OpenIntro Statistics*, 4th ed., OpenIntro, 2019. Chapters 1–9 and distribution tables support the algebra-first statistical sequence. [Publisher PDF](https://www.openintro.org/go/?id=os4_tablet)
-- Joseph K. Blitzstein. *Statistics 110: Probability*, Harvard University, Fall 2011. Lectures 1–34 support the independent probability coverage check and the conditioning, counting, distribution and sampling arguments. [Syllabus](https://projects.iq.harvard.edu/files/stat110/files/stat110harvarditunesusyllabus.pdf) · [Harvard course and textbook resources](https://stat110.hsites.harvard.edu/)
+- Joseph K. Blitzstein. *Statistics 110: Probability*, Harvard University, Fall 2011. Lectures 1–34 support the independent probability coverage check and the conditioning, counting, distribution and sampling arguments. [Syllabus](https://projects.iq.harvard.edu/sites/projects.iq.harvard.edu/files/stat110/files/stat110harvarditunesusyllabus.pdf#page=1) · [Harvard course and textbook resources](https://stat110.hsites.harvard.edu/)
 - NIST and SEMATECH. *e-Handbook of Statistical Methods*, 2003, updated 2012. Chapters 1, 2, 4, 5 and 7 support graphics, calibration, process models, experiments and comparisons. The lab models use the binomial mass in §1.3.6.6, §4.4.3.1 ordinary least squares, and the conditioning rules in Stat 110 and OpenIntro. [Handbook contents](https://www.itl.nist.gov/div898/handbook/toolaids/pff/index.htm)
 - Barry N. Taylor and Chris E. Kuyatt. *Guidelines for Evaluating and Expressing the Uncertainty of NIST Measurement Results*, 1994 ed., NIST Technical Note 1297. Sections 3–6 and Appendix A support the treatment of standard uncertainties and the propagation of correlated errors. [Technical note](https://doi.org/10.6028/NIST.TN.1297)
 - Ronald L. Wasserstein and Nicole A. Lazar. “The ASA Statement on p-Values: Context, Process, and Purpose.” *The American Statistician* 70(2), 129–133, 2016. The six principles support test interpretation and reporting. [Statement](https://doi.org/10.1080/00031305.2016.1154108)
@@ -112,3 +112,8 @@ The implementation author (Codex, 2026-12-03) compared the lesson equations and 
 The focused Node tests instantiate the manifest with `createCatalog`, verify the outline and routes, parse the equations with KaTeX, exercise model reference cases and recalculate the capstone bounds. The full test suite and production build passed. An isolated in-memory Vite build also compiled the course manifest and its lazy assets before integration.
 
 Author-independent technical and instructional review is pending with the integration lead. Human subject-matter approval is pending. The integration lead owns registry and browser checks.
+
+
+## Independent technical review
+
+On 2026-12-03, an independent Codex reviewer checked 29 scored answers and five figures, and recalculated the three lab models across their control values. The paired interval was [3.81, 8.19] s and the exact audit upper bound was 7.22%. The capstone now states the small-sample normality approximation and explains how additional audit outcomes can affect the bound. The Harvard syllabus link was updated. Independent instructional review and human subject-matter expert approval are pending.

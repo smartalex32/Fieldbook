@@ -56,3 +56,11 @@ Claude's initial architecture and sequencing audit confirmed the stable route an
 Gemini reported a quota limit. An independent Codex reviewer verified the authored questions, Harbor timing and range calculations, representative AI/ML worked values and lab behavior, rollout limits and the Security+ blueprint and raw count semantics. The review found an inaccurate Radar lab assumption note, an internal request startup race in the Pages exercise, and two inherited probability errors in the new disclosure. The lab note now distinguishes the one-reflector timing chart and two-reflector comparison. The Compose probe uses bounded retries. The probability lesson distinguishes discrete likelihood from continuous density and correctly identifies the metric as the square root of Jensen–Shannon divergence.
 
 These are AI reviews. Human subject-matter expert approval is pending.
+
+## Phase 2 integration checkpoint
+
+All five authorized courses are registered on `fieldbook/course-standard`. Together they add 68 lessons and 16 labs, plus course plans, worked practice, cumulative assessments and capstones. The four Phase 1 courses and their content are identical to the Phase 1 checkpoint. The catalog owns the cross-course prerequisite links, so manifests also work in isolation. Engineering model developer and systems integration engineer paths use the same navigation as the existing paths.
+
+The production build and 85 Node tests passed. The 53-test Chromium suite and 21 focused WebKit checks passed, covering every lesson, figure placement, lab, overview, reference and capstone in the five new courses at 320 and 1280 px in both themes. The integration checks also cover all five catalog entries and navigation through a nonblocking prerequisite link.
+
+Independent technical review is documented in each course plan. Systems Engineering has also cleared its independent instructional review. Further instructional reviews and all human subject-matter expert approvals are tracked in the [roadmap](course-roadmap.md). The Vite entry bundle is about 615 kB compressed and still triggers the existing size warning.

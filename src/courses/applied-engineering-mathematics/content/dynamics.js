@@ -99,6 +99,7 @@ Here $F_p$ is a force phasor in newtons, $\omega$ is the forcing angular frequen
   },
   {
     id: 'choosing-a-model',
+    illustration: false,
     title: 'Model assumptions and trade-offs',
     summary: 'Compare simplified models against a decision and test whether a plausible change reverses it.',
     outcome: 'State where a basin estimate applies, calculate margins and identify the evidence needed to distinguish outlet laws.',

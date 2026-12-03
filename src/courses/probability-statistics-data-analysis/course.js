@@ -22,7 +22,7 @@ export default {
   title: 'Probability, Statistics & Data Analysis',
   summary: 'Learn to collect defensible data, model uncertainty and make decisions from statistical evidence.',
   overview: {
-    discipline: 'modeling',
+    discipline: 'mathematics',
     difficulty: 'Foundations',
     minutes: 350,
     audience: 'STEM professionals who collect, analyse or review evidence from measurements, logs and experiments.',

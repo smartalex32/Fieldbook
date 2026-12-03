@@ -208,7 +208,7 @@ If the frequency differs, the relative angle changes with time. Keep each rotati
       { title: 'Two equal contributors one third of a turn apart', text: math`At $0^\circ$ and $120^\circ$, the $2\ \mathrm{mm}$ contributors are $(2+0i)\ \mathrm{mm}$ and $(-1+i\sqrt3)\ \mathrm{mm}$. Their sum is $(1+i\sqrt3)\ \mathrm{mm}$, or a $2\ \mathrm{mm}$ peak at $60^\circ$. The result assumes a linear response at the same sensor and one stable frequency.` },
     ],
     questions: [
-      { prompt: 'A 2 Hz displacement is measured 0.125 s late relative to its original clock. What phase difference does that delay introduce?', answer: math`The phase change is $-\omega\Delta t=-2\pi(2)(0.125)=-\pi/2$ radians, or $-90^\circ$, with the course's cosine convention.` },
+      { prompt: 'The observed copy of a 2 Hz displacement signal is delayed by 0.125 s. What is its phase relative to the original?', answer: math`The phase change is $-\omega\Delta t=-2\pi(2)(0.125)=-\pi/2$ radians, or $-90^\circ$, with the course's cosine convention.` },
       { prompt: 'A 3 mm peak leads a 1 mm peak by 180° at the same frequency. What peak remains?', answer: math`With the larger phasor as phase zero, the smaller has rectangular value $-1\ \mathrm{mm}$. The sum is $2\ \mathrm{mm}$ at the larger contributor's phase.` },
     ],
     knowledgeCheck: check('phasor-check', 'Check phase and superposition',
