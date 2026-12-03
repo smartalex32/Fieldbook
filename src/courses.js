@@ -2,6 +2,7 @@ import { createCatalog } from './catalog.js';
 import aiMl from './courses/ai-ml/course.js';
 import appliedEngineeringMathematics from './courses/applied-engineering-mathematics/course.js';
 import containerization from './courses/containerization/course.js';
+import digitalEngineeringMbse from './courses/digital-engineering-mbse/course.js';
 import digitalSignalProcessing from './courses/digital-signal-processing/course.js';
 import electroOpticalInfrared from './courses/electro-optical-infrared-engineering/course.js';
 import modelingSimulation from './courses/modeling-simulation/course.js';
@@ -119,7 +120,7 @@ const preparation = {
 };
 
 export const definitions = [
-  aiMl, appliedEngineeringMathematics, containerization, digitalSignalProcessing, electroOpticalInfrared,
+  aiMl, appliedEngineeringMathematics, containerization, digitalEngineeringMbse, digitalSignalProcessing, electroOpticalInfrared,
   modelingSimulation, probabilityStatistics, radar, rfElectromagnetic, securityPlus, sensorFusion,
   softwareArchitecture, systemsEngineering, verificationValidationAccreditation,
 ].map(course => {
