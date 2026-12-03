@@ -4,7 +4,7 @@ function item(id, lessonId, prompt, choices, correct, explanation) {
 
 export const checks = [
   item('point-or-displacement', 'coordinates-and-frames', 'Which quantity is unchanged by shifting only the origin of its frame?',
-    ['The position of the valve', 'The displacement between two valves', 'The coordinates assigned to the old survey mark'], 1,
+    ['The valve’s coordinates in the shifted frame', 'The displacement between two valves', 'The coordinates assigned to the old survey mark'], 1,
     'The same shift is subtracted from the two positions, so their difference remains the same.'),
   item('quadrant', 'cartesian-and-polar', 'Which signed mathematical azimuth describes a point 2 m west and 2 m north?',
     ['−45°', '45°', '135°'], 2, 'The radius points into quadrant II. Evaluate atan2(2, −2).'),

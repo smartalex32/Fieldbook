@@ -67,7 +67,7 @@ const figures = {
       <ellipse cx="124" cy="109" rx="94" ry="60" stroke={color.muted} fill="none" strokeWidth="2" />
       <path d="M30 109H275 M124 169V39" stroke={color.muted} fill="none" strokeWidth="1.5" />
       <path d="M124 109L178 60" stroke={color.teal} strokeWidth="2.5" strokeDasharray="6 3" />
-      <path d="M165 109L191 31" stroke={color.lime} strokeWidth="2.5" />
+      <path d="M156 109L191 31" stroke={color.lime} strokeWidth="2.5" />
       <Mark x={178} y={60} label="Surface point" />
       <text x="196" y="32" fill="var(--text)" fontSize="13">Ellipsoid normal</text>
       <text x="111" y="137" fill="var(--text)" fontSize="13">Centre</text>

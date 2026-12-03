@@ -9,7 +9,7 @@ export const sources = {
   slerp: { label: 'SciPy Slerp, shortest-path constant angular rate', url: 'https://docs.scipy.org/doc/scipy/reference/generated/scipy.spatial.transform.Slerp.html' },
   wgs: { label: 'NGA Geomatics, World Geodetic System 1984, Coordinate System and Defining Parameters', url: 'https://earth-info.nga.mil/?action=wgs84&dir=wgs84' },
   geocentric: { label: 'GeographicLib, Geocentric, Forward and Reverse', url: 'https://geographiclib.sourceforge.io/2009-03/classGeographicLib_1_1Geocentric.html' },
-  vertical: { label: 'NOAA National Geodetic Survey, Vertical Datums Transformation, Datums and Reference Frames', url: 'https://www.geodesy.noaa.gov/docs/datums.html' },
+  vertical: { label: 'NOAA National Geodetic Survey, Converting GPS Height into NAVD88 Elevation, Height Relationships', url: 'https://geodesy.noaa.gov/PUBS_LIB/gislis96.html' },
   topocentric: { label: 'PROJ, Geocentric to topocentric conversion, origin and operation parameters', url: 'https://proj.org/en/stable/operations/conversions/topocentric.html' },
   iers: { label: 'IERS Conventions (2010), ch. 5, pp. 43–71, Transformation between the ITRS and the GCRS', url: 'https://iers-conventions.obspm.fr/content/tn36.pdf#page=43' },
   spice: { label: 'NASA/JPL NAIF, SPICE Frames Required Reading, Frame Transformation Functions', url: 'https://naif.jpl.nasa.gov/pub/naif/toolkit_docs/C/req/frames.html' },

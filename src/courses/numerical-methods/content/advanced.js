@@ -12,7 +12,7 @@ export const advancedLessons = [
     prerequisites: ['iterative-linear-solvers', 'stiffness-and-stability'],
     figureAfter: 'Three ways to represent space',
     lab: 'diffusion-refinement',
-    labPrompt: 'Increase Spatial intervals from 8 to 32 in the stable refinement mode. Compare endpoint error and grid updates. Switch to Large time step at 32 intervals to see a short-wave perturbation grow.',
+    labPrompt: 'Increase Spatial intervals from 8 to 32 in the stable refinement mode. Compare maximum final error across the grid and grid updates. Switch to Large time step at 32 intervals to see a short-wave perturbation grow.',
     labModelNote: 'The lab uses constant diffusivity, fixed zero endpoint anomalies and a sine initial condition. The large-step case seeds a tiny high-frequency mode to make the instability visible. The plotted position profile is at the same final time in every run.',
     concepts: [
       { title: 'Supply a domain and the data that close the problem', text: math`A partial differential equation (PDE) relates derivatives with more than one independent variable. For heat diffusion along a rod, $u_t=\alpha u_{xx}$. Here $u$ is temperature anomaly in K, $x$ is position in m, $t$ is time in s and $\alpha>0$ has units m²/s. Specify the initial temperature and two boundary conditions, such as fixed temperatures (Dirichlet) or specified heat fluxes (Neumann). Diffusion is parabolic, steady Poisson problems are elliptic and ideal wave propagation is hyperbolic. The equation type affects the data needed and the propagation of information.` },

@@ -1,4 +1,4 @@
-import { dlmf, fnc, lapack } from './sources.js';
+import { dlmf, fnc } from './sources.js';
 
 const math = String.raw;
 
@@ -54,7 +54,7 @@ Each basis is 1 at its own node and 0 at the others. Barycentric evaluation is a
       { prompt: 'The design has 2-norm condition number 10⁵. Estimate the normal-equation matrix condition number and choose a solve.', answer: math`It is $(10^5)^2=10^{10}$ for full column rank. Prefer QR, with a rank or singular-value check when needed. Report prediction performance separately.` },
     ],
     takeaways: 'Scale before building polynomial powers, use a stable factorization and verify predictions on separate data.',
-    sources: [lapack, fnc('3.3', 'The QR factorization', 'qr'), dlmf(11, 'Approximation techniques, least squares')],
+    sources: [{ label: 'LAPACK Users’ Guide, 3rd ed., Linear Least Squares (LLS) Problems', url: 'https://www.netlib.org/lapack/lug/node27.html' }, fnc('3.3', 'The QR factorization', 'qr'), dlmf(11, 'Approximation techniques, least squares')],
   },
   {
     id: 'numerical-differentiation',
