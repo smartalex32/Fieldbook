@@ -138,7 +138,7 @@ function Determination() {
       <text x="76" y="158">Station</text>
       <text x="264" y="31">Equal-range locus</text>
       <text x="333" y="82">Trial position</text>
-      <text x="140" y="121">Predicted range</text>
+      <text x="140" y="144">Predicted range</text>
     </g>
   </StaticFigure>;
 }
