@@ -9,8 +9,8 @@ export default function Linear({ initialCoupling = 0.6 }) {
   const { trace, condition } = jacobiTrace(coupling, sweeps);
   const last = trace.at(-1);
   const series = [
-    ['Absolute residual', 'residual'],
-    ['Absolute forward error', 'error'],
+    ['Relative residual', 'relativeResidual'],
+    ['Relative forward error', 'error'],
   ].map(([label, key]) => ({ label, points: trace.map(row => [row.sweep, logError(row[key])]) }));
 
   return <div className="extra-lab">
@@ -24,10 +24,10 @@ export default function Linear({ initialCoupling = 0.6 }) {
       yDomain={[-16, 2]} yTicks={[-16, -12, -8, -4, 0]} series={series} />
     <Metrics items={[
       ['Per-sweep error factor', coupling.toFixed(2)],
-      ['Initial residual / error', `${trace[0].residual.toExponential(2)} / 1`],
-      ['Final residual / error', `${last.residual.toExponential(2)} / ${last.error.toExponential(2)}`],
+      ['Initial relative residual / error', `${trace[0].relativeResidual.toExponential(2)} / ${trace[0].error.toExponential(2)}`],
+      ['Final relative residual / error', `${last.relativeResidual.toExponential(2)} / ${last.error.toExponential(2)}`],
       ['Condition number (∞ norm)', Number.isFinite(condition) ? condition.toFixed(1) : 'Singular'],
     ]} />
-    <p className="lab-caption">Both diagonal entries are 1 and both off-diagonal entries equal the coupling. The right-hand side is chosen to admit the benchmark (1, −1), while Jacobi starts at (0, 0). At coupling 1, a zero residual allows infinitely many solutions. Zero and values below 10⁻¹⁶ appear at the plot floor.</p>
+    <p className="lab-caption">Both diagonal entries are 1 and both off-diagonal entries equal the coupling. The right-hand side is chosen to admit the benchmark (1, 1), while Jacobi starts at (0.5, 1.5). Both plotted quantities are scaled by their reference infinity norms. At coupling 1, a zero residual allows infinitely many solutions. Zero and values below 10⁻¹⁶ appear at the plot floor.</p>
   </div>;
 }

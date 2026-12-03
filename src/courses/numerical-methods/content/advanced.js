@@ -10,6 +10,7 @@ export const advancedLessons = [
     outcome: 'Specify initial and boundary data, choose a spatial representation and predict the explicit heat-step limit.',
     minutes: 17,
     prerequisites: ['iterative-linear-solvers', 'stiffness-and-stability'],
+    intuition: 'A temperature disturbance enters one end of a sensor housing. The far end responds later. A model now needs temperature at different locations as well as times.',
     figureAfter: 'Three ways to represent space',
     lab: 'diffusion-refinement',
     labPrompt: 'Increase Spatial intervals from 8 to 32 in the stable refinement mode. Compare maximum final error across the grid and grid updates. Switch to Large time step at 32 intervals to see a short-wave perturbation grow.',
@@ -42,6 +43,7 @@ For the standard one-dimensional uniform-grid heat scheme, $0\le\mu\le 1/2$ is t
     outcome: 'Select a stable gradient step on a quadratic and explain when stationarity supports a minimum claim.',
     minutes: 15,
     prerequisites: ['least-squares-approximation', 'open-root-solvers'],
+    intuition: 'The calibration team must adjust two parameters to reduce prediction error. One parameter changes the fit much more strongly than the other, so a single large step can overshoot.',
     concepts: [
       { title: 'Specify what counts as better', text: math`An optimization problem minimizes an objective $J(x)$ over a feasible set. A root solver instead seeks $f(x)=0$. A smooth unconstrained interior minimum satisfies $\nabla J=0$, where the gradient is the vector of partial derivatives. A stationary point may also be a maximum or saddle. For a differentiable convex objective on an unconstrained domain, a zero gradient identifies a global minimizer. A constrained minimum can occur at a boundary with nonzero gradient.` },
       { title: 'Choose a step as well as a direction', text: math`On dimensionless variables, gradient descent proposes $x_{k+1}=x_k-\eta\nabla J(x_k)$ with positive step parameter $\eta$. Backtracking reduces a trial step until it gives adequate decrease. Newton optimization solves $H d=-\nabla J$ for direction $d$, where the Hessian $H$ holds second partial derivatives. Positive definite curvature gives a descent direction away from stationarity. Indefinite or poorly scaled curvature may require a modified direction or a trust region that limits steps to where the local model is credible.` },
@@ -64,6 +66,7 @@ For the standard one-dimensional uniform-grid heat scheme, $0\le\mu\le 1/2$ is t
     outcome: 'Design a refinement study, estimate remaining numerical error and state what evidence supports an engineering decision.',
     minutes: 17,
     prerequisites: ['partial-differential-equations', 'numerical-optimization'],
+    intuition: 'Two engineers report different times for the tank to cross a threshold. They need to separate a numerical error from a difference in physical assumptions.',
     lab: 'diffusion-refinement',
     labPrompt: 'In stable refinement mode, record Maximum final error and Interior updates at 8, 16 and 32 intervals. Compute the two observed orders and compare the work ratios.',
     labModelNote: 'Time step also scales with space squared, so the lab measures a coupled space–time refinement rate. To isolate spatial order, separately make time error negligible or estimate it independently.',

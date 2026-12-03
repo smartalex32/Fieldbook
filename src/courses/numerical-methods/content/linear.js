@@ -10,10 +10,11 @@ export const linearLessons = [
     outcome: 'Choose a factorization and explain why an accurate residual may coexist with a large solution error.',
     minutes: 16,
     prerequisites: ['conditioning-and-stability'],
+    intuition: 'Two station balances use almost the same sensor mixture. A spreadsheet reports a small mismatch in both. Check how far the inferred individual contributions could still be wrong.',
     lab: 'linear-convergence',
     labOptions: { initialCoupling: 0.9 },
-    labPrompt: 'With Sweeps at 8, set Coupling to 0.95, 1.00 and 1.10. Compare the initial residual and initial forward error, then inspect the change in convergence.',
-    labModelNote: 'The exact solution is fixed in this synthetic two-equation system. A small residual can accompany a full unit of initial forward error. The coupling changes the problem itself.',
+    labPrompt: 'With Sweeps at 8, set Coupling to 0.95, 1.00 and 1.10. Compare the initial relative residual and initial relative forward error, then inspect the change in convergence.',
+    labModelNote: 'The exact solution is fixed in this synthetic two-equation system. A small relative residual can accompany a 50% initial relative forward error. The coupling changes the problem itself.',
     concepts: [
       { title: 'Eliminate and substitute', text: math`A square linear system $Ax=b$ collects known coefficients in $A$, unknowns in $x$ and right-hand sides in $b$. Elimination subtracts multiples of pivot rows to produce an upper triangular system $U$. The multipliers form a unit lower triangular factor $L$. Partial pivoting swaps in a large available entry in the current column, giving $PA=LU$ with permutation $P$. Solve $Ly=Pb$ by forward substitution, then $Ux=y$ by back substitution. Pivoting avoids dividing by zero when a usable pivot exists and usually limits growth. It cannot repair an ill-conditioned problem.` },
       { title: 'Use matrix structure and reuse work', text: math`Dense LU costs $O(n^3)$ operations and $O(n^2)$ storage for $n$ unknowns. Once factored, each additional right-hand side costs $O(n^2)$ operations to solve. Here $O$ describes growth with size. Solve using the factors instead of forming an inverse. For symmetric positive definite matrices, Cholesky uses $A=LL^T$. Positive definite means $v^TAv>0$ for every nonzero $v$. A banded or sparse factorization can save work, though elimination can create entries where the original matrix had zeros, called fill-in.` },
@@ -21,7 +22,7 @@ export const linearLessons = [
         derivation: math`Use $\|A^{-1}r\|\le\|A^{-1}\|\|r\|$ and $\|b\|=\|Ax\|\le\|A\|\|x\|$. Also, $\hat x$ is the exact solution for right-hand side $b-r$, so $r$ gives one backward perturbation with $A$ fixed.` },
     ],
     examples: [
-      { title: 'Check nearly dependent station balances', text: math`Use the dimensionless system $A=\begin{bmatrix}1&c\\c&1\end{bmatrix}$, $c=0.99$, $b=(0.01,-0.01)^T$. Eliminate row 2 using 0.99 times row 1. The final pivot is $1-0.99^2=0.0199$ and new right-hand side $-0.0199$, giving $x_2=-1$, then $x_1=1$. The guess $\hat x=0$ has absolute infinity-norm residual 0.01 and forward error 1. Its relative residual is 1 because the right-hand side is also small. The infinity-norm condition number is 199, so even genuinely small relative residuals need context.` },
+      { title: 'Check nearly dependent station balances', text: math`Use $A=\begin{bmatrix}1&c\\c&1\end{bmatrix}$, $c=0.99$, $b=(1.99,1.99)^T$. Eliminate row 2 using 0.99 times row 1. The final pivot and updated right-hand side are both 0.0199, giving $x_2=1$ and then $x_1=1$. The guess $\hat x=(0.5,1.5)^T$ gives $r=(0.005,-0.005)^T$. The relative infinity-norm residual is $0.005/1.99\approx0.00251$, about 0.25%, while the relative forward error is 50%. The condition number 199 accounts for this amplification.` },
     ],
     questions: [
       { prompt: 'A well-scaled nonsingular system has estimated condition number 200 and relative residual 0.00001. What upper bound would that condition number imply if exact?', answer: math`The bound is $200\times0.00001=0.002$, or 0.2% relative forward error. Treat a condition estimate as diagnostic evidence unless its accuracy is certified.` },
@@ -37,16 +38,17 @@ export const linearLessons = [
     outcome: 'Predict convergence in a two-equation example and compare sparse iteration with direct factorization.',
     minutes: 15,
     prerequisites: ['direct-linear-solvers'],
+    intuition: 'A fine station heat mesh has too many nodes for a dense matrix. Most nodes exchange heat with only a few neighbours. Use those connections to update a provisional solution.',
     lab: 'linear-convergence',
     labPrompt: 'Compare Coupling 0.60 with 0.95 at eight sweeps, then set it to 1.10. Watch the error history and read the predicted per-sweep factor.',
-    labModelNote: 'This lab starts Jacobi from zero. At c = 1 the system is singular and b = 0, so a zero residual cannot identify the benchmark solution. The chart marks exact zeros at its stated display floor.',
+    labModelNote: 'This lab starts from (0.5, 1.5). At c = 1 the system is singular and any pair summing to 2 solves it. A zero residual cannot identify the benchmark. The chart marks exact zeros at its stated display floor.',
     concepts: [
       { title: 'Update one estimate at a time', text: math`Jacobi solves each row for its diagonal variable using the previous sweep for all other variables. For nonzero diagonal $D$ of $A$, write $x^{(k+1)}=D^{-1}[b-(A-D)x^{(k)}]$. Gauss–Seidel instead reuses entries as soon as the current sweep computes them, changing the update and its parallelism. Initial guesses and the matrix determine the observed history.` },
       { title: 'Examine the propagation of errors', text: math`Subtract the exact fixed point to obtain $e^{(k+1)}=G e^{(k)}$, where $G=-D^{-1}(A-D)$. Convergence for every starting vector requires spectral radius $\rho(G)<1$, meaning every eigenvalue has modulus below 1. An eigenvalue is a scalar multiplier for a direction preserved by the update. Strict row diagonal dominance, with each diagonal magnitude greater than its off-diagonal row sum, is a convenient sufficient test for Jacobi.` },
       { title: 'Spend work where it reduces error', text: math`One sparse sweep costs about $O(\mathrm{nnz})$ for stored nonzeros, but the number of sweeps can dominate. Krylov solvers combine repeated matrix–vector products to improve the search. Conjugate gradients is suited to symmetric positive definite systems and GMRES handles general nonsymmetric systems. A preconditioner cheaply approximates useful parts of an inverse to improve convergence without changing the intended solution. Set a scaled residual target and work budget, and check sensitivity or known error where possible.` },
     ],
     examples: [
-      { title: 'Count a sweep', text: math`Take the previous $2\times2$ model with $c=0.6$ and $b=(0.4,-0.4)^T$. From zero the first sweep returns $(0.4,-0.4)^T$, the second $(0.64,-0.64)^T$. Infinity-norm error goes $1,0.6,0.36$ because the error direction $(1,-1)^T$ is an eigenvector of $G$ with multiplier 0.6. Both variables use the previous sweep.` },
+      { title: 'Count a sweep', text: math`Take the previous $2\times2$ model with $c=0.6$ and $b=(1.6,1.6)^T$. From $(0.5,1.5)^T$ the first sweep returns $(0.7,1.3)^T$, the second $(0.82,1.18)^T$. Infinity-norm error goes $0.5,0.3,0.18$ because the error direction $(1,-1)^T$ is an eigenvector of $G$ with multiplier 0.6. Both variables use the previous sweep.` },
     ],
     questions: [
       { prompt: 'With c = 0.8 and an initial infinity-norm error of 1 in the benchmark direction, estimate error after three Jacobi sweeps.', answer: math`Each sweep multiplies this error by 0.8. The third error is $0.8^3=0.512$ in normalized units.` },

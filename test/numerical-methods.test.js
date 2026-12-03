@@ -111,15 +111,16 @@ test('Jacobi residual and forward error decouple near the singular system', () =
   for (const coupling of [0.6, 0.95, 1.05, 1.1]) {
     const { condition, trace } = jacobiTrace(coupling, 32);
     close(condition, (1 + coupling) / Math.abs(1 - coupling));
-    for (const { sweep, first, residual, error } of trace) {
-      close(first, 1 - coupling ** sweep);
-      close(error, coupling ** sweep);
+    for (const { sweep, first, residual, relativeResidual, error } of trace) {
+      close(first, 1 - 0.5 * coupling ** sweep);
+      close(error, 0.5 * coupling ** sweep);
       close(residual, Math.abs(1 - coupling) * error);
+      close(relativeResidual, residual / (1 + coupling));
     }
   }
   const singular = jacobiTrace(1, 8);
   assert.equal(singular.condition, Infinity);
-  assert.ok(singular.trace.every(({ error, residual }) => error === 1 && residual === 0));
+  assert.ok(singular.trace.every(({ error, residual }) => error === 0.5 && residual === 0));
 });
 
 test('interpolants hit the nodes and match independent polynomial and natural spline benchmarks', () => {

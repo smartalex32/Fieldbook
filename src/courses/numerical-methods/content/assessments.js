@@ -32,7 +32,7 @@ const checks = [
     ['The values at both ends are zero', 'The first derivatives at both ends are zero', 'The cubic coefficients at both ends are zero', 'The second derivatives at both ends are zero'], 3,
     'Natural endpoint conditions fix the second derivatives at zero. Clamped conditions fix first derivatives.'),
   item('least-squares-approximation', 'A full-rank design matrix has a large 2-norm condition number. Which method avoids squaring it during the solve?',
-    ['Form the normal equations and use Cholesky', 'Compute a QR factorization of the design matrix', 'Invert the normal-equation matrix explicitly', 'Eliminate from the normal-equation matrix with pivoting'], 1,
+    ['Factor the Gram matrix by Cholesky', 'Factor the design matrix by QR', 'Invert the Gram matrix explicitly', 'Eliminate with pivoting in the Gram matrix'], 1,
     'QR works with the design matrix. Every option that forms its normal-equation matrix squares its 2-norm condition number.'),
   item('numerical-differentiation', 'Which pattern is expected when halving h in a central difference with smooth data and fixed sample error bound?',
     ['Leading truncation falls to one-quarter and the reading-error bound doubles',

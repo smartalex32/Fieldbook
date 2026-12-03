@@ -31,20 +31,17 @@ export function compareRoots(start, iterations) {
   return { exact, trace };
 }
 
-// A = [[1,c],[c,1]] with x = (1,-1). At c = 1, that x is only one of infinitely many solutions.
-// The infinity norms reduce to scalars because the Jacobi trace stays in this eigenvector direction.
+// A = [[1,c],[c,1]] with x = (1,1). The start (0.5,1.5) has error along (1,-1).
+// In the supported range c > 0, the right-hand side has infinity norm 1 + c.
 export function jacobiTrace(coupling, sweeps) {
-  const rhs = 1 - coupling;
-  let first = 0;
+  const rhs = 1 + coupling;
+  let first = 0.5;
   const trace = [];
   for (let sweep = 0; sweep <= sweeps; sweep++) {
-    trace.push({
-      sweep,
-      first,
-      residual: Math.abs(rhs - (1 - coupling) * first),
-      error: Math.abs(1 - first),
-    });
-    first = rhs + coupling * first;
+    const error = Math.abs(1 - first);
+    const residual = Math.abs(1 - coupling) * error;
+    trace.push({ sweep, first, residual, relativeResidual: residual / rhs, error });
+    first = rhs - coupling * (2 - first);
   }
   return { trace, condition: coupling === 1 ? Infinity : (1 + coupling) / Math.abs(1 - coupling) };
 }
