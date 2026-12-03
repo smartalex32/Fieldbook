@@ -22,7 +22,7 @@ The prerequisite links provide optional preparation. Batch 6 courses introduce t
 
 ## Integration status
 
-The [Linux & Operating Systems plan](../linux-operating-systems-course-plan.md) covers the first integrated workstream. It has 3 groups, 7 units, 18 lessons, 13 figures and 4 interactive labs. The course is registered in Infrastructure and cybersecurity with five optional preparation links to existing lessons. Initial integration passed 278 Node tests, all 9 focused browser tests in both Chromium and WebKit, and the production build. Independent technical and instructional reviews are in progress.
+The [Linux & Operating Systems plan](../linux-operating-systems-course-plan.md) covers the first integrated workstream. It has 3 groups, 7 units, 18 lessons, 13 figures and 4 interactive labs. The course is registered in Infrastructure and cybersecurity with five optional preparation links to existing lessons. Initial integration passed 278 Node tests, all 9 focused browser tests in both Chromium and WebKit, and the production build. Independent Codex technical and instructional reviews are complete and the course plan records the fixes and remaining target checks.
 
 ## Architecture decisions
 
@@ -31,6 +31,7 @@ The [Linux & Operating Systems plan](../linux-operating-systems-course-plan.md) 
 - Course worktrees own lessons, visuals, lab models, targeted tests and their course plan. The integration branch owns the registry, shared dependencies, integrated regression coverage and the batch record.
 - Browser demos use small deterministic models. Runtime experiments, real hardware and standards conformance need their own evidence. Course review records distinguish AI verification from human subject-matter approval.
 - An axe-core 4.14.1 baseline on 56 Batch 5 overview, lab, reference, source and capstone views flagged the light-theme quiet text token on the shared muted surface at 4.33:1. The adjusted token yields 5.01:1 and cleared the finding on the same views. The UX/HCI lab's intentionally low-contrast teaching specimen still appears in that scan.
+- The Linux accessibility scan flagged glossary buttons nested inside the practice answer disclosure. The practice renderer now places its answer button beside the glossary-enabled prompt. Existing tooltip, equation and answer behaviour passed the Radar and AI/ML browser cases. A production scan of 32 Linux views had no automated violations. Native screen-reader review remains open.
 
 ## Independent integration experiments
 
