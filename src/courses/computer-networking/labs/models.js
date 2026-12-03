@@ -123,22 +123,22 @@ export const topologyFaults = {
   backend: 'Backend unavailable',
 };
 
-export function topologyTrace(client, destination, fault) {
+export function topologyTrace(client, destination, fault, operatorEvidence = true) {
   const collector = destination === 'collector';
   const permitted = collector ? client === 'sensor' : client === 'operations';
   const destinationIp = collector ? '198.51.100.40' : '198.51.100.42';
   const gates = [
     { label: 'Name resolution', pass: fault !== 'name', evidence: fault === 'name' ? 'Synthetic resolver replies NXDOMAIN.' : 'Resolver returns ' + destinationIp + '.' },
-    { label: 'Routing', pass: fault !== 'route', evidence: fault === 'route' ? 'Gateway log shows no matching route.' : 'Gateway selects the service network.' },
-    { label: 'Firewall policy', pass: permitted, evidence: permitted ? 'Policy permits this client and service.' : 'Firewall log denies this crossing.' },
-    { label: 'Listener and TLS edge', pass: !(collector && fault === 'listener'), evidence: collector && fault === 'listener' ? 'Collector listener is confined to its own loopback.' : 'Client connects and verifies the edge identity.' },
-    { label: 'HTTP response', pass: true, evidence: fault === 'backend' ? 'The edge returned HTTP 503.' : 'The edge returned the expected status.' },
-    { label: 'Service operation', pass: fault !== 'backend', evidence: fault === 'backend' ? 'Backend health reports zero ready targets. Successful processing is unconfirmed.' : 'The fixture records the expected service result.' },
+    { label: 'Routing', pass: fault !== 'route', evidence: fault === 'route' ? 'Gateway log shows no matching route.' : 'Gateway selects the service network.', client: fault === 'route' ? 'The client sees a failed connection attempt.' : 'The client has a next hop configured.' },
+    { label: 'Firewall policy', pass: permitted, evidence: permitted ? 'Policy permits this client and service.' : 'Firewall log denies this crossing.', client: permitted ? 'The client can continue observing the path.' : 'No transport connection completes.' },
+    { label: 'Listener and TLS edge', pass: !(collector && fault === 'listener'), evidence: collector && fault === 'listener' ? 'Collector listener is confined to its own loopback.' : 'Client connects and verifies the edge identity.', client: collector && fault === 'listener' ? 'The client receives a connection refusal.' : 'Client connects and verifies the edge identity.' },
+    { label: 'HTTP response', pass: true, evidence: fault === 'backend' ? 'The edge returned HTTP 503 for request NB-358.' : 'The edge returned the expected status.' },
+    { label: 'Service operation', pass: fault !== 'backend', evidence: fault === 'backend' ? 'Backend health reports zero ready targets for NB-358.' : 'The fixture records the expected service result.', client: fault === 'backend' ? 'Successful processing is unconfirmed.' : 'The client receives the expected application result.' },
   ];
   const firstFailure = gates.findIndex(gate => !gate.pass);
-  return gates.map(({ label, pass, evidence }, index) => firstFailure >= 0 && index > firstFailure
+  return gates.map(({ label, pass, evidence, client: observation }, index) => firstFailure >= 0 && index > firstFailure
     ? { label, status: 'Unobserved', evidence: 'Earlier stage stopped the transaction.' }
-    : { label, status: pass ? 'Confirmed' : 'Stopped', evidence });
+    : { label, status: pass ? 'Confirmed' : 'Stopped', evidence: operatorEvidence ? evidence : observation ?? evidence });
 }
 
 // Aggregate fluid model. Rates are Mb/s, queue and dropped amounts Mb, each step 1 s.

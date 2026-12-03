@@ -47,8 +47,11 @@ test('computer-networking confirms the HTTP response when the backend operation 
   const scenario = lab.getByRole('combobox', { name: 'Scenario' });
   await scenario.selectOption('backend');
   await expect(lab.getByText('HTTP response · Confirmed', { exact: true })).toBeVisible();
-  await expect(lab.getByText('The edge returned HTTP 503.', { exact: true })).toBeVisible();
+  await expect(lab.getByText('The edge returned HTTP 503 for request NB-358.', { exact: true })).toBeVisible();
   await expect(lab.getByText('Service operation · Stopped', { exact: true })).toBeVisible();
+  await expect(lab.getByText('Successful processing is unconfirmed.', { exact: true })).toBeVisible();
+  await lab.getByRole('checkbox', { name: 'Show operator evidence' }).check();
+  await expect(lab.getByText('Backend health reports zero ready targets for NB-358.', { exact: true })).toBeVisible();
   await scenario.selectOption('healthy');
   await expect(lab.getByText('Service operation · Confirmed', { exact: true })).toBeVisible();
 });

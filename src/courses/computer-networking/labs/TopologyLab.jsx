@@ -34,11 +34,12 @@ function Topology({ client, destination, stages }) {
   );
 }
 
-export default function TopologyLab({ initialFault = 'healthy' }) {
+export default function TopologyLab({ initialFault = 'healthy', initialOperatorEvidence = true }) {
   const [client, setClient] = useState('sensor');
   const [destination, setDestination] = useState('collector');
   const [fault, setFault] = useState(initialFault);
-  const stages = topologyTrace(client, destination, fault);
+  const [operatorEvidence, setOperatorEvidence] = useState(initialOperatorEvidence);
+  const stages = topologyTrace(client, destination, fault, operatorEvidence);
 
   return (
     <div className="extra-lab">
@@ -49,6 +50,10 @@ export default function TopologyLab({ initialFault = 'healthy' }) {
             <option value="sensor">Field sensor</option>
             <option value="operations">Operations client</option>
           </select>
+        </label>
+        <label>
+          <input type="checkbox" checked={operatorEvidence} onChange={event => setOperatorEvidence(event.target.checked)} />
+          Show operator evidence
         </label>
         <label className="lab-control network-select">
           <span>Destination service</span>
@@ -73,7 +78,7 @@ export default function TopologyLab({ initialFault = 'healthy' }) {
           </li>
         ))}
       </ol>
-      <p className="lab-caption">One synthetic request to one selected service. Client addressing and the route to the resolver are assumed. The firewall permits sensor-to-collector and operations-to-dashboard traffic. The loopback fault affects only the collector.</p>
+      <p className="lab-caption">One synthetic request to one selected service. Client addressing and the route to the resolver are assumed. Status labels describe where the model reaches. The client view shows which observations are visible without access to network or service logs. The loopback fault affects only the collector.</p>
     </div>
   );
 }

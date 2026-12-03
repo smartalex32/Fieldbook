@@ -106,9 +106,9 @@ Each arrow names a prerequisite lesson. “Figure” indicates a captioned struc
 | Symbol | Meaning |
 | --- | --- |
 | \(p,N\) | IPv4 prefix length in bits and inclusive block size in addresses |
-| \(L,C\) | Wire unit length in bits and link capacity in bits/s |
+| \(L,C\) | Frame length at the measured link boundary in bits and link capacity in bits/s |
 | \(d,v\) | Link length in metres and propagation speed in metres/s |
-| \(T_s,T_p,T_q,T_f,T\) | Serialization, propagation, queueing, processing and observation times in seconds |
+| \(T_s,T_p,T_q,T_f,T_o,T_{rtt},T_{fill}\) | Serialisation, propagation, queueing, processing, observation duration, round-trip time and buffer fill time in seconds |
 | \(D,G,A\) | Measured throughput, useful goodput and offered rate in bits/s |
 | \(B,Q\) | Buffer capacity and instantaneous backlog in bits |
 | \(n_s,n_l\) | Sent and lost packet counts at stated observation points |
@@ -137,3 +137,5 @@ Radar calibration used 3 concepts and 2 questions in each of `what-is-radar` and
 Author review on 2026-12-03 checked prerequisites, question alignment and the worked arithmetic against the pure models. The ten focused checks validate the standalone manifest, equations and model outcomes. The loopback example prints `accepted` and exits. The repository Node and browser suites pass with the existing registry. An in-memory Vite registration compiles the course’s lazy assets and exercises all 21 lessons, available labs, reference, sources and capstone at 320 px and 1280 px in both themes. The integrated browser evidence is recorded in the Batch 3 roadmap.
 
 Independent technical AI review by Codex Sol on 3 December 2026 covered all 21 lessons, 13 figures, six labs and the scored assessments. It verified 231 subnet ranges, queue and QoS benchmarks, the loopback fixture and the Node suite. Integration separates observed HTTP responses from operation outcomes, makes fallback standby explicit during the capstone burst, processes one newline-delimited record regardless of receive chunking, updates TLS 1.3 and multicast references, and clarifies forwarding and IPv6 next-hop rules. Human subject-matter expert approval is pending.
+
+On 3 December 2026 Claude Sonnet independently reviewed all 21 lessons, assessments, lab models, glossary and plan. Integration defines delivery scope and link terms before use, adds cross-lesson assessment tasks and tighter distractors, practises window sizing and unequal path outcomes, and adds a controlled evidence reveal for diagnostics. The capstone now separates the healthy burst from failover and draws on a worked detection-to-receipt budget. The container topology exercise isolates listener scope, while the text and reference material cover bridge and port mapping. Additional worked examples expand switching, transport, naming, HTTPS and policy.

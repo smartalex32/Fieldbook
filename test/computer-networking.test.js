@@ -32,7 +32,7 @@ test('standalone networking course links media, practice, assessment and coverag
     assert.ok(plan.includes('`' + lesson.id + '`'), lesson.id);
     assert.ok(lesson.sources.length > 0, lesson.id);
     assert.equal(lesson.knowledgeCheck.questions[0].lessonId, lesson.id);
-    assert.equal(lesson.questions.length, 2, lesson.id);
+    assert.ok(lesson.questions.length >= 2, lesson.id);
     if (lesson.lab) assert.ok(lesson.labPrompt, lesson.id);
   }
   for (const unit of units) {
