@@ -4,6 +4,12 @@ import { courseHref } from '../catalog.js';
 import { LessonText, LessonTextProvider } from '../LessonText.jsx';
 import LabCard from './LabCard.jsx';
 
+function LessonParagraphs({ text }) {
+  return text.split(/\n\s*\n/).map((paragraph, index) => (
+    <p key={index}><LessonText>{paragraph}</LessonText></p>
+  ));
+}
+
 export default function Lesson({ course, lesson, initialSection, completed, toggleComplete, theme }) {
   const { lessons } = course;
   const Illustration = lesson.illustration === false ? null : course.Illustration;
@@ -53,7 +59,7 @@ export default function Lesson({ course, lesson, initialSection, completed, togg
           {lesson.concepts.map(concept => (
             <article key={concept.title}>
               <h3><LessonText>{concept.title}</LessonText></h3>
-              <p><LessonText>{concept.text}</LessonText></p>
+              <LessonParagraphs text={concept.text} />
             </article>
           ))}
         </div>
@@ -73,7 +79,7 @@ export default function Lesson({ course, lesson, initialSection, completed, togg
               <CircleHelp size={19} /><span><LessonText>{question.prompt}</LessonText></span>
               <span className="reveal"><span className="show-answer">Reveal answer</span><span className="hide-answer">Hide answer</span><ChevronDown size={16} /></span>
             </summary>
-            <p><LessonText>{question.answer}</LessonText></p>
+            <LessonParagraphs text={question.answer} />
           </details>
         ))}
       </section>

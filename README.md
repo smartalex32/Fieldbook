@@ -41,3 +41,12 @@ Radar draws from both *Radar Engineering, Second Illustrated Edition* coursebook
 - [Source inventory](docs/source-audit.md) maps the material to the coursebooks and Radartutorial.
 - [Curriculum cross-check](docs/curriculum-crosscheck.md) compares the scope with public radar references and records specialized topics for possible follow-up.
 - Lab inputs and plotted results use synthetic scenes and stated model assumptions. The original PDFs remain the source for their complete assessments and worked solutions.
+
+## Security+
+
+Security+ follows CompTIA's final V8 (SY0-801) objectives. It starts with an exam orientation and network primer, then covers all 27 numbered objectives through explanations, diagrams, revealable answers, and defensive case exercises. A fifty-question timed or untimed form provides a score by domain and links missed questions to the lessons.
+
+The [Security+ coverage and study guide](docs/security-plus-coverage.md) links the official outline and explains the practice format. Open `#course/security-plus` in Fieldbook to start.
+
+- [Domains 1–2](docs/security-plus-coverage-domains-1-2.md), [Domains 3–4](docs/security-plus-coverage-domains-3-4.md), and [Domain 5](docs/security-plus-coverage-domain-5.md) map the detailed blueprint topics to the concepts that teach them.
+- The [version crossover and glossary audit](docs/security-plus-crossover-and-glossary-audit.md) maps terminology and identifies changes for learners who have used SY0-701 material.

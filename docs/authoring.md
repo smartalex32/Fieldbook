@@ -66,7 +66,7 @@ Add `import waveBasics from './courses/wave-basics/course.js';` to `src/courses.
 
 - A course has one or more groups in `curriculum`. Each group has one or more `units`, and each unit has one or more `lessons`. The array order determines lesson order and which lesson opens first. The catalog sorts courses by title.
 - Use lowercase hyphen-separated IDs, such as `wave-basics`. Course IDs are unique across the catalog. Group and unit IDs share a namespace within a course. Lesson IDs are unique within their course and `sources` is reserved. Keep published course and lesson IDs stable because bookmarks and local completion records use them.
-- A lesson stores short explanations in `concepts` and the revealable exercise text in `questions`. An optional `sources` array holds references as `{ label, url? }`.
+- A lesson stores explanations in `concepts` and revealable exercise text in `questions`. Use a blank line (`\n\n` in JavaScript) to separate paragraphs in a concept or answer. An optional `sources` array holds references as `{ label, url? }`.
 - Keep the manifest importable by Node for catalog validation. Load JSX and Vite asset imports from lazy React components.
 - [Radar](../src/courses/radar/course.js) shows how to keep larger curricula, glossary data, and visuals in separate files imported by the course manifest.
 
