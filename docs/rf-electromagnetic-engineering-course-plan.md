@@ -4,7 +4,7 @@
 
 Course ID `rf-electromagnetic-engineering`. Default audience is STEM professionals, including software engineers, with algebra, trigonometry, and an introductory understanding of voltage, current and power. Complex numbers and vectors are refreshed where used. Default scope is the shared introductory core of MIT 6.013 and Virginia Tech's electromagnetics sequence, followed by civil wireless links and bench measurements. The default plan checkpoint is off. No source texts were supplied. Examples use international English and SI units, with decibels where RF practice uses logarithmic reference levels. Numerical scenarios and assessment inputs are synthetic.
 
-RF owns field and wave physics, phase, polarisation, and interfaces. Optical radiometry and imaging are the province of Electro-Optical & Infrared Engineering. Applied Engineering Mathematics (`phasors-and-phase`) supplies the in-depth complex-sinusoid refresher. Digital Signal Processing (`sampling-and-aliasing`) owns sample clocks and aliasing. Radar supplies echo and sensing applications. The integration lead owns catalog preparation links.
+RF owns field and wave physics, phase, polarisation, and interfaces. Optical radiometry and imaging are the province of Electro-Optical & Infrared Engineering. Applied Engineering Mathematics (`phasors-and-phase`) supplies the in-depth complex-sinusoid refresher. Digital Signal Processing (`sampling-and-aliasing`) owns sample clocks and aliasing. Radar supplies echo and sensing applications. The course overview links to Math, DSP, Radar and Electro-Optical & Infrared Engineering refreshers.
 
 Study time is 240 minutes, including worked examples and lesson practice. Allow about 45 additional minutes for the capstone and unit reviews.
 

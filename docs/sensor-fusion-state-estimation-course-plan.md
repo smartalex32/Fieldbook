@@ -6,7 +6,7 @@ Defaults applied. The audience is STEM professionals, including software enginee
 
 Foundations assume algebra, vectors, matrix multiplication and introductory probability. Applied work uses these skills to build a state estimator and run it on timestamped measurements. Advanced work uses first derivatives, Gaussian moments and basic programming to compare nonlinear methods and diagnose consistency. Math owns matrix algebra and least-squares computation, Probability owns conditioning and inference, and Digital Signal Processing owns correlation and lag. This course owns frame and epoch conventions, estimation covariance and timed updates. Verification, Validation & Accreditation (VV&A) owns evidentiary uncertainty and formal acceptance decisions. The capstone produces an estimator evidence record for a specified synthetic case.
 
-Registry preparation links can point to Applied Engineering Mathematics’ `least-squares-fit`, Probability, Statistics & Data Analysis’s `conditional-probability`, and Digital Signal Processing’s `correlation-and-lag`.
+The course overview links to Applied Engineering Mathematics’ matrix and least-squares lessons, the statistics and DSP refreshers, Radar’s Kalman example and the VV&A holdout lesson.
 
 Planning time is 192 minutes for 14 lessons with practice, 30 minutes for six unit checks, and 60 minutes for the capstone, for 282 minutes total.
 
@@ -106,7 +106,7 @@ Maps every numbered chapter and the technical appendix of SS, and the published 
 
 - **Rotate a covariance ellipse.** Controls change map orientation and sensor-axis standard deviations. Overlay the correctly rotated covariance and a diagonal-only approximation at one static epoch. The sensor axes are independent and pose is exact. The plot uses Gaussian 95% contours.
 - **Follow a survey cart.** Scrub through a planar local-map trajectory, change stated sensor noise and process acceleration spread, and enable a scheduled position-sensor outage. Compare a position-only filter and one with a synthetic map-frame velocity sensor with independently noisy east and north components. The reproducible seed, known timestamps and identities, independent errors, and a deterministic turn let learners isolate settings. The same true initial state and deterministic trajectory are used for all seeds. They differ from the uncertain initial state and stochastic acceleration assumed by the filters. Wheel odometry in a physical deployment would require a heading transformation and could induce correlation. A one-run error or coverage fraction is descriptive.
-- **Compare nonlinear updates.** Compare an extended Kalman filter, an unscented Kalman filter and the weighted measurement step of a bootstrap particle filter. Change prior centre/spread, reading, sensor spread and particle count. All methods use the same single-epoch scalar squared-offset model with additive Gaussian noise. The particle display precedes resampling; the exercise isolates observation ambiguity and does not benchmark complete trackers.
+- **Compare nonlinear updates.** Compare an extended Kalman filter, an unscented Kalman filter and the weighted measurement step of a bootstrap particle filter. Change prior centre and spread, reading, sensor spread, particle count and random seed. All methods use the same single-epoch scalar squared-offset model with additive Gaussian noise. The particle display precedes resampling; the exercise isolates observation ambiguity and does not benchmark complete trackers.
 
 ## Symbols and units
 

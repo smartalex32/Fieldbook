@@ -14,7 +14,7 @@ export const contrastAndSampling = {
   concepts: [
     {
       title: 'A point response becomes a contrast response',
-      text: 'For incoherent light, irradiances from independent points add. If the point spread function (PSF) is the same shape across the field, the image is a convolution, which sums shifted point responses weighted by scene irradiance. An optical transfer function (OTF) expresses this operation as a gain and phase shift for each spatial frequency. Spatial frequency \\(\\xi\\) measures cycles per metre of image space. The modulation transfer function (MTF) is the magnitude of the normalised OTF. For a sinusoidal stripe pattern, modulation is peak minus trough divided by peak plus trough. The MTF is the fraction of input modulation delivered to the image at that frequency.',
+      text: 'For incoherent light, irradiances from independent points add. If the point spread function (PSF) is the same shape across the field, the image is a convolution, which sums shifted point responses weighted by scene irradiance. The optical transfer function (OTF) is the spatial Fourier transform of the normalised point spread function under those assumptions. It gives the gain and phase shift for each sinusoidal spatial frequency. Spatial frequency \\(\\xi\\) measures cycles per metre of image space. The modulation transfer function (MTF) is the magnitude of the normalised OTF. For a sinusoidal stripe pattern, modulation is peak minus trough divided by peak plus trough. The MTF is the fraction of input modulation delivered to the image at that frequency.',
     },
     {
       title: 'The circular pupil and the pixel both reduce contrast',

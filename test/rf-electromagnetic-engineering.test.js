@@ -34,7 +34,8 @@ test('RF curriculum indexes with complete assessments, documented destinations a
   assert.equal(units.length, 6);
   assert.equal(indexed.lessons.length, 16);
   assert.equal(indexed.assessments.size, indexed.lessons.length + units.length + 1);
-  assert.equal(indexed.overview.minutes, indexed.lessons.reduce((sum, lesson) => sum + lesson.minutes, 0));
+  const assessmentMinutes = 45;
+  assert.equal(indexed.overview.minutes, indexed.lessons.reduce((sum, lesson) => sum + lesson.minutes, assessmentMinutes));
   assert.deepEqual(new Set(indexed.lessons.map(lesson => lesson.lab).filter(Boolean)), new Set(Object.keys(indexed.labs)));
 
   const plan = readFileSync(new URL('../docs/rf-electromagnetic-engineering-course-plan.md', import.meta.url), 'utf8');

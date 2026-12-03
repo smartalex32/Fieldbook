@@ -2,11 +2,11 @@
 
 ## Audience and scope
 
-This course is for STEM professionals, including software engineers, who need to trace optical measurements from a scene to a defensible interpretation. It assumes algebra, scientific notation, basic probability and familiarity with graphs. Integrals express sums over wavelength or direction. The lessons explain their meaning and give finite-band examples. Foundations introduces optical quantities and image formation. Applied connects them to detectors and paths. Advanced develops contrast, processing, uncertainty and validation.
+This course is for STEM professionals, including software engineers, who need to trace optical measurements from a scene to a defensible interpretation. It assumes algebra, scientific notation, trigonometry, exponentials, basic probability and familiarity with graphs. Integrals express sums over wavelength or direction. The lessons explain their meaning and give finite-band examples. Foundations introduces optical quantities and image formation. Applied connects them to detectors and paths. Advanced develops contrast, processing, uncertainty and validation.
 
 The brief's default audience and shared introductory scope apply. No sources were supplied. The course uses public teaching and measurement references, SI units and international English. The review checkpoint is off. All teaching scenes, lab values and capstone requirements are synthetic. Examples use a greenhouse, building survey or civil instrument test. The 255-minute estimate combines 210 minutes of lesson study and practice with 45 minutes for unit checks and the capstone.
 
-RF owns general electromagnetic waves, phase and polarisation. This course refreshes the optical implications and owns radiometry, optical image formation and optical detectors. Optional preparation links for the registry are [Math · Units and scaling](#course/applied-engineering-mathematics/units-and-scaling), [DSP · Sampling and aliasing](#course/digital-signal-processing/sampling-and-aliasing) and [Radar · How an echo measures distance](#course/radar/how-an-echo-measures-distance). Radar illustrates how a sensor infers a quantity through a calibrated measurement chain. Passive optical imaging measures band-limited irradiance across a focal plane. Wave optics and spatial sampling are refreshed within the course.
+RF owns general electromagnetic waves, phase and polarisation. This course refreshes the optical implications and owns radiometry, optical image formation and optical detectors. The course overview links to [Math · Units and scaling](#course/applied-engineering-mathematics/units-and-scaling), [DSP · Sampling and aliasing](#course/digital-signal-processing/sampling-and-aliasing), [Radar · What is radar?](#course/radar/what-is-radar), [RF · Waves and phase](#course/rf-electromagnetic-engineering/waves-and-phase) and [RF · Polarisation](#course/rf-electromagnetic-engineering/polarisation). Radar illustrates how a sensor infers a quantity through a calibrated measurement chain. Passive optical imaging measures band-limited irradiance across a focal plane. Wave optics and spatial sampling are refreshed within the course.
 
 ## Sources
 
@@ -59,7 +59,7 @@ Numbered sessions and lectures below follow the public schedules. Administrative
 | Single-lens imaging and resolution | MIT 23, 25 | `rays-and-focus`, `optical-diffraction` |
 | Defocus and depth of field/focus | MIT 25–26 | `apertures-and-field` |
 | Deconvolution and regularisation | MIT 26 | `calibrated-imagery`. Specific Tikhonov solver deferred |
-| Quizzes and project | MIT 10, 21, 24 | Unit checks and building-survey capstone |
+| Quizzes and project | MIT 10, 21, 24 | Unit assessments and [building-survey capstone](#course/electro-optical-infrared-engineering/assessment/building-survey-capstone) |
 | Intro and radiometry | Arizona 1 | `radiometric-quantities` |
 | Units, solid angle, projected area, radiance and luminance | Arizona 2–3 | `radiometric-quantities` |
 | Radiant intensity, exitance, irradiance and power | Arizona 4–5 | `radiometric-quantities` |

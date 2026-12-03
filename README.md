@@ -62,3 +62,5 @@ The [Security+ coverage and study guide](docs/security-plus-coverage.md) links t
 ## More courses
 
 The [Containerization course plan](docs/containerization-course-plan.md) covers the Pages delivery and recovery workflow. The [course roadmap](docs/course-roadmap.md) links to plans and review status for Applied Engineering Mathematics, Probability, Statistics & Data Analysis, Digital Signal Processing, Modeling & Simulation, and Systems Engineering.
+
+Batch 2 adds Electro-Optical & Infrared Engineering, Sensor Fusion & State Estimation, Software Architecture & System Design, Verification, Validation & Accreditation, and RF & Electromagnetic Engineering. Find their curriculum plans, prerequisite agreements and validation results in the [Batch 2 integration record](docs/course-roadmap.md#batch-2-integration).

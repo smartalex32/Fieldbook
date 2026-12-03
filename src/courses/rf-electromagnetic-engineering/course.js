@@ -12,7 +12,7 @@ export default {
   overview: {
     discipline: 'sensors',
     difficulty: 'Foundations',
-    minutes: 240,
+    minutes: 285,
     audience: 'STEM professionals and software engineers working with radio systems, antenna specifications or bench measurements.',
     prerequisites: [
       { label: 'Algebra, trigonometry, logarithms, basic complex numbers and introductory voltage, current and power. Refresh phasors with the linked mathematics lesson.' },

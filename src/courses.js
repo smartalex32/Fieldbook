@@ -56,12 +56,16 @@ const preparation = {
     { label: 'Review architecture views', courseId: 'systems-engineering', lessonId: 'architecture-views' },
     { label: 'Review interface contracts', courseId: 'systems-engineering', lessonId: 'interface-contracts' },
     { label: 'Review engineering trade studies', courseId: 'systems-engineering', lessonId: 'trade-studies' },
+    { label: 'See release trade-offs in a rolling deployment', courseId: 'containerization', lessonId: 'deployments-and-rollouts' },
+    { label: 'Refresh identity and access decisions', courseId: 'security-plus', lessonId: 'objective-4-5' },
   ],
   'systems-engineering': [
     { label: 'Optional application: evidence for a simulation model', courseId: 'modeling-simulation', lessonId: 'verification-and-validation' },
   ],
   'verification-validation-accreditation': [
     { label: 'Review intended use in simulation', courseId: 'modeling-simulation', lessonId: 'intended-use' },
+    { label: 'Review step-size error against an exact solution', courseId: 'modeling-simulation', lessonId: 'step-size' },
+    { label: 'Review simulation replication and uncertainty', courseId: 'modeling-simulation', lessonId: 'replication-and-uncertainty' },
     { label: 'Review confidence intervals', courseId: 'probability-statistics-data-analysis', lessonId: 'confidence-intervals' },
     { label: 'Review experimental design', courseId: 'probability-statistics-data-analysis', lessonId: 'randomised-experiments' },
     { label: 'Review configuration and change control', courseId: 'systems-engineering', lessonId: 'configuration-change' },

@@ -95,9 +95,17 @@ test('legacy hashes keep their destinations', async ({ page }) => {
 });
 
 test('startup follows a bookmark change from the bare course route', async ({ page }) => {
-  await page.goto('/#course/ai-ml');
-  await page.evaluate(() => {
-    window.location.hash = 'course/ai-ml/foundations-sup-framing';
+  await page.addInitScript(() => {
+    const subscribe = window.addEventListener;
+    window.addEventListener = function (type, ...args) {
+      if (type === 'hashchange') {
+        window.addEventListener = subscribe;
+        // Simulate a bookmark change whose event has already passed before subscription.
+        window.history.replaceState(null, '', '#course/ai-ml/foundations-sup-framing');
+      }
+      return subscribe.call(this, type, ...args);
+    };
   });
+  await page.goto('/#course/ai-ml');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Problem Framing, Data Pipelines, and Baselines');
 });

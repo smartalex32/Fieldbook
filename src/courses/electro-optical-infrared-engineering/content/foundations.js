@@ -197,7 +197,7 @@ export const opticalDiffraction = {
   concepts: [
     {
       title: 'Wave amplitudes add',
-      text: 'Geometrical rays locate ideal image points. Near one of those points, waves from across the pupil travel with different phase. Interference is the reinforcement or cancellation obtained by adding the fields before squaring their magnitude. Diffraction is the spreading and interference associated with finite openings or edges. Fresnel diffraction accounts for near-field curvature. Far-field, or Fraunhofer, diffraction describes an angular pattern that an ideal lens can also form in its focal plane.',
+      text: 'Geometrical rays locate ideal image points. The Huygens–Fresnel principle treats each point on the wavefront across the pupil as a source of a secondary wave. At an image point, add the arriving wave amplitudes with their phases before squaring the magnitude to obtain irradiance. The fields can reinforce or cancel, which is called interference. Diffraction is the spreading and interference associated with finite openings or edges. Fresnel diffraction accounts for near-field curvature. Far-field, or Fraunhofer, diffraction describes an angular pattern that an ideal lens can also form in its focal plane.',
     },
     {
       title: 'The Airy pattern is a point response',

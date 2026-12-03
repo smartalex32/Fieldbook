@@ -243,6 +243,9 @@ for (const courseId of courseIds) {
           await main.getByRole('link', { name: 'Read course sources' }).click();
           await expect(page).toHaveURL(base + '/sources');
           await expect(main.getByRole('heading', { level: 1 })).toBeVisible();
+          await main.locator('.source-document > summary').press('Enter');
+          await expect(main.getByRole('heading', { name: 'Coverage map', exact: true })).toBeVisible();
+          await expect(main.locator('.katex-error')).toHaveCount(0);
           await fits();
 
           await page.goto('/' + assessmentHref(course, course.capstone));
