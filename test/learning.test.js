@@ -25,7 +25,7 @@ test('domains group courses by discipline and resolve their own routes', () => {
   const software = catalog.resolveRoute('#domain/software');
   assert.equal(software.page, 'domain');
   assert.deepEqual(software.domain.courses.map(course => course.id), [
-    'concurrency-parallel-programming', 'database-engineering', 'distributed-systems',
+    'gfx', 'concurrency-parallel-programming', 'database-engineering', 'distributed-systems', 'emb',
     'software-architecture-system-design', 'software-design-patterns',
     'software-testing-quality-engineering', 'human-computer-interaction',
   ]);
@@ -36,7 +36,7 @@ test('domains group courses by discipline and resolve their own routes', () => {
   const sensors = catalog.resolveRoute('#domain/sensors');
   assert.equal(sensors.page, 'domain');
   assert.deepEqual(sensors.domain.courses.map(course => course.id), [
-    'digital-signal-processing', 'electro-optical-infrared-engineering', 'guidance-navigation-control',
+    'digital-signal-processing', 'electro-optical-infrared-engineering', 'gis', 'guidance-navigation-control',
     'orbital-mechanics-space-systems', 'radar',
     'rf-electromagnetic-engineering', 'sensor-fusion-state-estimation',
   ]);

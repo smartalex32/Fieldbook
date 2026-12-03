@@ -12,7 +12,7 @@ export default {
   title: 'Scientific & High-Performance Computing',
   summary: 'Implement scientific kernels on CPUs and accelerators, then verify their numerical results, scaling and data products.',
   overview: {
-    discipline: 'mathematics',
+    discipline: 'modeling',
     difficulty: 'Applied',
     minutes: 1220,
     audience: 'STEM practitioners who know basic numerical methods and programming and want to implement, measure and verify scientific workloads.',

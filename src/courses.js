@@ -17,6 +17,10 @@ import humanComputerInteraction from './courses/human-computer-interaction/cours
 import modelingSimulation from './courses/modeling-simulation/course.js';
 import numericalMethods from './courses/numerical-methods/course.js';
 import orbitalMechanics from './courses/orbital-mechanics-space-systems/course.js';
+import gfx from './courses/gfx/course.js';
+import gis from './courses/gis/course.js';
+import emb from './courses/emb/course.js';
+import hpc from './courses/hpc/course.js';
 import operatingSystems from './courses/os/course.js';
 import probabilityStatistics from './courses/probability-statistics-data-analysis/course.js';
 import radar from './courses/radar/course.js';
@@ -204,13 +208,41 @@ const preparation = {
     { label: 'Review threads and their execution contexts', courseId: 'concurrency-parallel-programming', lessonId: 'conc-threads-virtual-coroutines' },
     { label: 'Review artifact delivery in restricted networks', courseId: 'devsecops-ci-cd', lessonId: 'restricted-delivery' },
   ],
+  gfx: [
+    { label: 'Review vectors and projections', courseId: 'applied-engineering-mathematics', lessonId: 'vectors-and-projections' },
+    { label: 'Compose homogeneous transformations', courseId: 'coordinate-systems-transformations', lessonId: 'homogeneous-transforms' },
+    { label: 'Review interpolation assumptions', courseId: 'numerical-methods', lessonId: 'interpolation-and-splines' },
+    { label: 'Choose perceptually useful colour maps', courseId: 'human-computer-interaction', lessonId: 'ux-colormaps-perceptual-uniformity' },
+  ],
+  gis: [
+    { label: 'Review geodetic and Earth-centred coordinates', courseId: 'coordinate-systems-transformations', lessonId: 'geodetic-and-ecef' },
+    { label: 'Review coherent radar image formation', courseId: 'radar', lessonId: 'sar-coherent-imaging' },
+    { label: 'Review atmospheric transmission and passive sensing', courseId: 'electro-optical-infrared-engineering', lessonId: 'atmospheric-paths' },
+    { label: 'Relate satellite ground tracks to observation opportunities', courseId: 'orbital-mechanics-space-systems', lessonId: 'ground-tracks-and-visibility' },
+    { label: 'Review sampling designs before validating a map', courseId: 'probability-statistics-data-analysis', lessonId: 'sampling-designs' },
+    { label: 'Review index selectivity and exact refinement', courseId: 'database-engineering', lessonId: 'db-indexing-strategies-selectivity' },
+  ],
+  emb: [
+    { label: 'Review why a controller samples on a schedule', courseId: 'guidance-navigation-control', lessonId: 'sampled-control' },
+    { label: 'Review locks and ownership', courseId: 'concurrency-parallel-programming', lessonId: 'conc-mutual-exclusion-primitives' },
+    { label: 'Distinguish latency from capacity', courseId: 'computer-networking', lessonId: 'latency-and-capacity' },
+    { label: 'Specify a hardware and firmware interface', courseId: 'systems-engineering', lessonId: 'interface-contracts' },
+    { label: 'Review sampling and aliasing before configuring acquisition', courseId: 'digital-signal-processing', lessonId: 'sampling-and-aliasing' },
+  ],
+  hpc: [
+    { label: 'Review floating-point representation and rounding', courseId: 'numerical-methods', lessonId: 'binary-floating-point' },
+    { label: 'Review matrix models', courseId: 'applied-engineering-mathematics', lessonId: 'matrix-models' },
+    { label: 'Review the intended use of a scientific model', courseId: 'modeling-simulation', lessonId: 'intended-use' },
+    { label: 'Distinguish model time from elapsed time', courseId: 'distributed-simulation', lessonId: 'simulation-clocks' },
+    { label: 'Review how parallel work is decomposed', courseId: 'concurrency-parallel-programming', lessonId: 'conc-parallel-decomposition-patterns' },
+  ],
 };
 
 export const definitions = [
   aiMl, appliedEngineeringMathematics, computerNetworking, concurrencyParallelProgramming, containerization,
   coordinateSystemsTransformations, databaseEngineering, devsecopsCiCd,
   digitalEngineeringMbse, digitalSignalProcessing, distributedSimulation, distributedSystems,
-  electroOpticalInfrared, guidanceNavigationControl, humanComputerInteraction, modelingSimulation, numericalMethods, operatingSystems, orbitalMechanics,
+  electroOpticalInfrared, guidanceNavigationControl, humanComputerInteraction, modelingSimulation, numericalMethods, gfx, gis, emb, hpc, operatingSystems, orbitalMechanics,
   probabilityStatistics, radar, requirementsEngineering, rfElectromagnetic, securityPlus, sensorFusion,
   softwareArchitecture, softwareDesignPatterns, softwareTesting, systemsEngineering, verificationValidationAccreditation,
 ].map(course => {
