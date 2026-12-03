@@ -156,7 +156,7 @@ export default function Lesson({ course, lesson, initialSection, completed, togg
         {lesson.questions.map(question => (
           <details className="practice-question" key={question.prompt}>
             <summary>
-              <CircleHelp size={19} /><span><LessonText>{question.prompt}</LessonText></span>
+              <CircleHelp size={19} /><span><LessonText definitions={false}>{question.prompt}</LessonText></span>
               <span className="reveal"><span className="show-answer">Reveal answer</span><span className="hide-answer">Hide answer</span><ChevronDown size={16} /></span>
             </summary>
             <LessonProse text={question.answer} markdown={lesson.markdown} />

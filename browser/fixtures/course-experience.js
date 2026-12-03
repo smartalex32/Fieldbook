@@ -46,6 +46,7 @@ export function checkCourseExperience(courseId, { checkConsole = false } = {}) {
       await expect(page).toHaveURL('/' + courseHref(course, first));
       const practice = main.locator('.practice-question').first();
       const reveal = practice.locator('summary');
+      await expect(main.locator('.practice-question > summary .definition-term')).toHaveCount(0);
       await reveal.press('Enter');
       await expect(practice).toHaveAttribute('open', '');
       await reveal.press('Enter');
