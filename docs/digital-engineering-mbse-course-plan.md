@@ -8,7 +8,7 @@ The course follows a municipal water-level and weather monitoring station, ST-01
 
 ### Fieldbook handoffs
 
-These are optional links for the integration lead to add via the registry. The manifest teaches the required refreshers locally.
+The registry supplies optional preparation links. The manifest teaches the required refreshers locally.
 
 | Course | Published lesson | Use |
 | --- | --- | --- |

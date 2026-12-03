@@ -114,9 +114,6 @@ For the ellipsoid, a and b are the axes, f is flattening, e² is squared eccentr
 ## Review record
 
 - Author, 3 December 2026. Recalculated the benchmarks against analytical fixtures and executed the SciPy chain and Euler probes. The 136 Node tests, production build and existing 90 browser tests passed. Temporary in-memory registration compiled the new media and checked all course pages and lab reset behaviour at 320 and 1280 px in light and dark Chromium, plus catalog navigation, search, figure expansion, glossary, practice, scoring and completion. The browser run caught a multiline equation parsing error, which was corrected and covered by a Node regression test.
-- Independent technical review pending. Check numerical fixtures, sign conventions, subject-matter limits, assessment keys and model assumptions.
-- Independent instructional review pending. Check sequence, workload, terminology and practice-to-assessment transfer.
-- Human subject-matter approval pending. Registry, cross-course links and integrated browser coverage are owned by the Batch 3 integration lead.
 
 Independent technical AI review by Codex Sol on 3 December 2026 reproduced the course calculations and capstone. SciPy 1.18.1 and PROJ 9.8.1 matched 42 Euler and seven ECEF/ENU cases and independent quaternion, covariance and chain benchmarks. Integration clarified the optical axes and corrected the latitude diagram, NOAA citation, first knowledge-check choice and Sources coverage. Human subject-matter expert approval is pending.
 

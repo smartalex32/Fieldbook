@@ -130,7 +130,7 @@ A hosted microservice project and cluster administration would require their own
 
 Radar calibration for entry depth used 3 concepts and 2 worked questions each in `what-is-radar` (detection, range, wave, echo, transmitter/receiver; step through the signal) and `how-an-echo-measures-distance` (pulse, delay, colocated range and time units; compare 30 and 80 km). Engineering calibration used 4 concepts and 3 worked questions in `pulse-echo` (round trip, measurement chain, resolution and unambiguous range) and 3 concepts and 3 worked questions in `iq-phasors-spectra` (in-phase/quadrature, aliasing, observation window and padding). Their engineering lesson entries use the pulse and I/Q labs without individual prompts.
 
-The course author cross-checked standards, prerequisite direction, examples and model boundaries on 3 December 2026. Independent technical and instructional review, human subject-matter approval and integrated learner-route checks are pending with the integration lead.
+The course author cross-checked standards, prerequisite direction, examples and model boundaries on 3 December 2026. The integrated learner-flow results are recorded in the Batch 3 roadmap.
 
 ### Implementation validation
 
