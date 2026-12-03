@@ -2,10 +2,13 @@ import { createCatalog } from './catalog.js';
 import aiMl from './courses/ai-ml/course.js';
 import appliedEngineeringMathematics from './courses/applied-engineering-mathematics/course.js';
 import containerization from './courses/containerization/course.js';
+import coordinateSystemsTransformations from './courses/coordinate-systems-transformations/course.js';
+import devsecopsCiCd from './courses/devsecops-ci-cd/course.js';
 import digitalEngineeringMbse from './courses/digital-engineering-mbse/course.js';
 import digitalSignalProcessing from './courses/digital-signal-processing/course.js';
 import electroOpticalInfrared from './courses/electro-optical-infrared-engineering/course.js';
 import modelingSimulation from './courses/modeling-simulation/course.js';
+import numericalMethods from './courses/numerical-methods/course.js';
 import probabilityStatistics from './courses/probability-statistics-data-analysis/course.js';
 import radar from './courses/radar/course.js';
 import rfElectromagnetic from './courses/rf-electromagnetic-engineering/course.js';
@@ -120,8 +123,9 @@ const preparation = {
 };
 
 export const definitions = [
-  aiMl, appliedEngineeringMathematics, containerization, digitalEngineeringMbse, digitalSignalProcessing, electroOpticalInfrared,
-  modelingSimulation, probabilityStatistics, radar, rfElectromagnetic, securityPlus, sensorFusion,
+  aiMl, appliedEngineeringMathematics, containerization, coordinateSystemsTransformations, devsecopsCiCd,
+  digitalEngineeringMbse, digitalSignalProcessing, electroOpticalInfrared, modelingSimulation, numericalMethods,
+  probabilityStatistics, radar, rfElectromagnetic, securityPlus, sensorFusion,
   softwareArchitecture, systemsEngineering, verificationValidationAccreditation,
 ].map(course => {
   const links = preparation[course.id];
