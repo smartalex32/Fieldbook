@@ -20,6 +20,10 @@ Batch 6 starts at the clean Batch 5 merge, `2691f00`, with 29 registered courses
 
 The prerequisite links provide optional preparation. Batch 6 courses introduce the material needed for their own lessons. Cross-course pathways connect graphics with geospatial and HPC results, and embedded timing with Linux gateway resources. The Cascade Basin scenario is synthetic and civilian. Each course can teach its part with local fixtures. These fixtures support a common narrative without implying an integrated data pipeline or measured field deployment.
 
+## Integration status
+
+The [Linux & Operating Systems plan](../linux-operating-systems-course-plan.md) covers the first integrated workstream. It has 3 groups, 7 units, 18 lessons, 13 figures and 4 interactive labs. The course is registered in Infrastructure and cybersecurity with five optional preparation links to existing lessons. Initial integration passed 278 Node tests, all 9 focused browser tests in both Chromium and WebKit, and the production build. Independent technical and instructional reviews are in progress.
+
 ## Architecture decisions
 
 - The repository uses Node-importable JavaScript manifests, lazy JSX media, hash routes, and existing score and progress records. Keep `gfx`, `gis`, `emb`, `hpc` and `os` from the handoff. They replace unpublished roadmap reservations, so no route migration is required.
