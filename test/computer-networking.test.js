@@ -133,16 +133,16 @@ test('DHCP initial offer remains tentative and renewal preserves a valid lease',
 
 test('topology model stops at the earliest missing evidence or denied crossing', () => {
   const statuses = (client, service, fault) => topologyTrace(client, service, fault).map(gate => gate.status);
-  assert.deepEqual(statuses('sensor', 'collector', 'healthy'), Array(5).fill('Confirmed'));
-  assert.deepEqual(statuses('operations', 'dashboard', 'healthy'), Array(5).fill('Confirmed'));
+  assert.deepEqual(statuses('sensor', 'collector', 'healthy'), Array(6).fill('Confirmed'));
+  assert.deepEqual(statuses('operations', 'dashboard', 'healthy'), Array(6).fill('Confirmed'));
   assert.deepEqual(statuses('operations', 'collector', 'listener'),
-    ['Confirmed', 'Confirmed', 'Stopped', 'Unobserved', 'Unobserved']);
+    ['Confirmed', 'Confirmed', 'Stopped', 'Unobserved', 'Unobserved', 'Unobserved']);
   assert.deepEqual(statuses('sensor', 'collector', 'name'),
-    ['Stopped', 'Unobserved', 'Unobserved', 'Unobserved', 'Unobserved']);
+    ['Stopped', 'Unobserved', 'Unobserved', 'Unobserved', 'Unobserved', 'Unobserved']);
   assert.deepEqual(statuses('sensor', 'collector', 'listener'),
-    ['Confirmed', 'Confirmed', 'Confirmed', 'Stopped', 'Unobserved']);
+    ['Confirmed', 'Confirmed', 'Confirmed', 'Stopped', 'Unobserved', 'Unobserved']);
   assert.deepEqual(statuses('sensor', 'collector', 'backend'),
-    ['Confirmed', 'Confirmed', 'Confirmed', 'Confirmed', 'Stopped']);
+    ['Confirmed', 'Confirmed', 'Confirmed', 'Confirmed', 'Confirmed', 'Stopped']);
 });
 
 test('queue model reproduces the worked overload and conservative limiting cases', () => {

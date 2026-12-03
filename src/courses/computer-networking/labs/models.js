@@ -132,7 +132,8 @@ export function topologyTrace(client, destination, fault) {
     { label: 'Routing', pass: fault !== 'route', evidence: fault === 'route' ? 'Gateway log shows no matching route.' : 'Gateway selects the service network.' },
     { label: 'Firewall policy', pass: permitted, evidence: permitted ? 'Policy permits this client and service.' : 'Firewall log denies this crossing.' },
     { label: 'Listener and TLS edge', pass: !(collector && fault === 'listener'), evidence: collector && fault === 'listener' ? 'Collector listener is confined to its own loopback.' : 'Client connects and verifies the edge identity.' },
-    { label: 'Application response', pass: fault !== 'backend', evidence: fault === 'backend' ? 'Edge replies HTTP 503. Backend health log reports zero ready targets.' : 'The service returns its expected response.' },
+    { label: 'HTTP response', pass: true, evidence: fault === 'backend' ? 'The edge returned HTTP 503.' : 'The edge returned the expected status.' },
+    { label: 'Service operation', pass: fault !== 'backend', evidence: fault === 'backend' ? 'Backend health reports zero ready targets. Successful processing is unconfirmed.' : 'The fixture records the expected service result.' },
   ];
   const firstFailure = gates.findIndex(gate => !gate.pass);
   return gates.map(({ label, pass, evidence }, index) => firstFailure >= 0 && index > firstFailure

@@ -19,7 +19,7 @@ export const transport = [
       ['Why might a remote display never see a local multicast feed even after joining the group?', 'Local membership alone only expresses interest on that link. The network between sender and receiver must also support forwarding for that multicast group and scope.'],
     ],
     check: ['Which pattern fits sending one feed to willing receivers across a multicast-capable path?', ['Broadcast the feed', 'Address the group', 'Send one unicast to the default gateway'], 1, 'A multicast destination identifies the group and forwarding can replicate traffic where paths diverge.'],
-    sources: [rfc(1112, '§§2, 6', 'IPv4 multicast service and membership'), rfc(4291, '§§2, 2.7', 'IPv6 address types and multicast'), rfc(1812, '§4.2.3.1', 'IPv4 broadcast addresses'), rfc(9777, '§1', 'IPv6 multicast listener discovery')],
+    sources: [rfc(9776, '§§2–4', 'Internet Group Management Protocol version 3'), rfc(1112, '§§2, 6', 'IPv4 multicast service and membership'), rfc(4291, '§§2, 2.7', 'IPv6 address types and multicast'), rfc(1812, '§4.2.3.1', 'IPv4 broadcast addresses'), rfc(9777, '§1', 'IPv6 multicast listener discovery')],
   }),
   lesson({
     id: 'transport-choices',
@@ -129,6 +129,6 @@ export const applications = [
       ['The proxy returns HTTP 503 after a healthy client-side TLS handshake. Name two useful records.', 'Check the proxy’s upstream selection or connection logs and the collector’s request and health logs. The 503 confirms a response reached the client. It does not locate the underlying fault by itself.'],
     ],
     check: ['Which observation directly supports that an HTTP endpoint processed enough of the request to send a status?', ['A successful DNS answer', 'A successful TLS handshake', 'An HTTP 503 response'], 2, 'Only the HTTP status demonstrates that a server or intermediary sent an application-layer response.'],
-    sources: [rfc(9110, '§§4, 7, 9, 15', 'HTTP semantics'), rfc(9111, '§4.2', 'Cache freshness'), rfc(9112, '§§2 and 6', 'HTTP/1.1 framing'), rfc(9113, '§§4–5', 'HTTP/2 streams'), rfc(9114, '§§1, 4', 'HTTP/3 over QUIC'), rfc(8446, '§§1–2', 'TLS 1.3'), rfc(9525, '§6', 'Service identity verification')],
+    sources: [rfc(9110, '§§4, 7, 9, 15', 'HTTP semantics'), rfc(9111, '§4.2', 'Cache freshness'), rfc(9112, '§§2 and 6', 'HTTP/1.1 framing'), rfc(9113, '§§4–5', 'HTTP/2 streams'), rfc(9114, '§§1, 4', 'HTTP/3 over QUIC'), rfc(9846, '§§1–2', 'TLS 1.3'), rfc(9525, '§6', 'Service identity verification')],
   }),
 ];

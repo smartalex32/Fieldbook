@@ -41,6 +41,18 @@ test('computer-networking calculates alignment independently of longest-prefix r
   await expect(lab.getByText(/selects 192\.0\.2\.64\/26/)).toBeVisible();
 });
 
+test('computer-networking confirms the HTTP response when the backend operation stops', async ({ page }) => {
+  await page.goto('/#course/computer-networking/diagnosing-a-path');
+  const lab = page.getByRole('region', { name: 'Trace a service crossing' });
+  const scenario = lab.getByRole('combobox', { name: 'Scenario' });
+  await scenario.selectOption('backend');
+  await expect(lab.getByText('HTTP response · Confirmed', { exact: true })).toBeVisible();
+  await expect(lab.getByText('The edge returned HTTP 503.', { exact: true })).toBeVisible();
+  await expect(lab.getByText('Service operation · Stopped', { exact: true })).toBeVisible();
+  await scenario.selectOption('healthy');
+  await expect(lab.getByText('Service operation · Confirmed', { exact: true })).toBeVisible();
+});
+
 test('coordinate-systems-transformations preserves SLERP direction when quaternion sign changes', async ({ page }) => {
   await page.goto('/#course/coordinate-systems-transformations/quaternions-and-slerp');
   const lab = page.getByRole('region', { name: 'Interpolate two orientations' });

@@ -5,24 +5,27 @@ import { createConnection, createServer } from 'node:net';
 const host = '127.0.0.1';
 const reading = '{"station":"Northbank","waterLevelM":1.42}\n';
 
-// One newline-delimited request per connection. Bound the input and wait.
+// This fixture handles the first newline-delimited record and ignores bytes after it.
+// Bound the first record in bytes and limit idle time.
 const server = createServer(socket => {
   socket.setEncoding('utf8');
   socket.setTimeout(2000, () => socket.destroy());
   socket.on('error', () => socket.destroy());
 
   let buffer = '';
-  socket.on('data', chunk => {
+  function receive(chunk) {
     buffer += chunk;
-    if (buffer.length > 256) {
+    const newline = buffer.indexOf('\n');
+    const record = newline < 0 ? buffer : buffer.slice(0, newline + 1);
+    if (Buffer.byteLength(record) > 256) {
       socket.destroy();
       return;
     }
-
-    const newline = buffer.indexOf('\n');
     if (newline < 0) return;
-    socket.end(buffer === reading ? 'accepted\n' : 'invalid\n');
-  });
+    socket.off('data', receive);
+    socket.end(record === reading ? 'accepted\n' : 'invalid\n');
+  }
+  socket.on('data', receive);
 });
 
 const listening = once(server, 'listening');
