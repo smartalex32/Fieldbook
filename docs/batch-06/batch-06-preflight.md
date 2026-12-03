@@ -1,9 +1,9 @@
 # Fieldbook — Batch 6 Research and Curriculum Architecture
 
-**Document Status:** Preflight Research, Curriculum Coverage & Instructional Design Specification  
-**Target Audience:** Autonomous Course Implementation Agents (Codex T3), Lab Engineers, and Technical QA Reviewers  
-**Research Baseline Date:** December 2026  
-**Scope:** Five Batch 6 Courses — (1) Computer Graphics & Visualization (`gfx`), (2) GIS, Remote Sensing & Geospatial Engineering (`gis`), (3) Embedded & Real-Time Systems (`emb`), (4) Scientific & High-Performance Computing (`hpc`), (5) Linux & Operating Systems (`os`)  
+**Document Status:** Preflight Research, Curriculum Coverage & Instructional Design Specification\
+**Target Audience:** Autonomous Course Implementation Agents (Codex T3), Lab Engineers, and Technical QA Reviewers\
+**Research Baseline Date:** December 2026\
+**Scope:** Five Batch 6 Courses — (1) Computer Graphics & Visualization (`gfx`), (2) GIS, Remote Sensing & Geospatial Engineering (`gis`), (3) Embedded & Real-Time Systems (`emb`), (4) Scientific & High-Performance Computing (`hpc`), (5) Linux & Operating Systems (`os`)\
 **Repository Access Note:** Direct repository inspection was not available during this preflight. All cross-references to the 29 existing Fieldbook courses are denoted `[XREF: <Course Name> — <Topic>]` and must be resolved to exact lesson slugs by the T3 integration lead.
 
 ---
