@@ -1,0 +1,78 @@
+/* ─────────────────────────── Shared Lab Layout Hooks ─────────────────────────── */
+
+.lab-figure {
+  min-width: 0;
+}
+
+.lab-figure > svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.lab-controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+  gap: 13px;
+}
+
+.lab-control {
+  display: grid;
+  gap: 7px;
+  min-width: 0;
+  font-size: 13px;
+}
+
+.lab-controls input[type="range"] {
+  width: 100%;
+  margin-inline: 0;
+  accent-color: var(--accent);
+}
+
+.lab-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(135px, 100%), 1fr));
+  gap: 8px;
+}
+
+/* Keep the visual result beside its controls on wide screens and above them on phones. */
+.core-lab .lab-lead {
+  min-width: 0;
+}
+
+@container (min-width: 780px) {
+  .experiment-body .core-lab {
+    grid-template-columns: minmax(0, 1fr) minmax(230px, 28%);
+    align-items: start;
+  }
+
+  .experiment-body .core-lab > .lab-lead {
+    grid-row: 1;
+    grid-column: 1;
+  }
+
+  .experiment-body .core-lab > .lab-controls {
+    grid-area: 1 / 2;
+    grid-template-columns: minmax(0, 1fr);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 14px;
+    background: var(--surface-muted);
+    max-height: 540px;
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+
+  .experiment-body .core-lab[data-secondary="true"] > .lab-controls {
+    grid-row-end: span 2;
+  }
+
+  .experiment-body .core-lab > .lab-stage {
+    grid-row: 2;
+    grid-column: 1;
+  }
+
+  .experiment-body .core-lab > .lab-metrics {
+    grid-column: 1 / -1;
+  }
+}

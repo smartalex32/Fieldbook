@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { applications } from '../src/content/applications.js';
-import { course } from '../src/content/course.js';
-import { technology } from '../src/content/technology.js';
-import { curriculum } from '../src/content/curriculum.js';
+import { applications } from '../src/courses/radar/content/applications.js';
+import { course } from '../src/courses/radar/content/course.js';
+import { technology } from '../src/courses/radar/content/technology.js';
+import { curriculum } from '../src/courses/radar/content/curriculum.js';
 import { courseHref, courses, progressKey, readProgress, resolveRoute } from '../src/courses.js';
-import { labs } from '../src/labs/registry.js';
+import { labs } from '../src/courses/radar/labs/registry.js';
 
 const units = curriculum.flatMap(group => group.units);
 const lessons = units.flatMap(unit => unit.lessons);

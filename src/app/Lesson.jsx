@@ -1,0 +1,93 @@
+import React, { Suspense, useEffect, useState } from 'react';
+import { Activity, ArrowLeft, ArrowRight, ArrowUpRight, BookOpen, Check, ChevronDown, CircleHelp, Layers3 } from 'lucide-react';
+import { courseHref } from '../catalog.js';
+import { LessonText, LessonTextProvider } from '../LessonText.jsx';
+import LabCard from './LabCard.jsx';
+
+export default function Lesson({ course, lesson, initialSection, completed, toggleComplete, theme }) {
+  const { lessons } = course;
+  const Illustration = lesson.illustration === false ? null : course.Illustration;
+  const lab = lesson.lab && course.labs && Object.hasOwn(course.labs, lesson.lab)
+    ? course.labs[lesson.lab]
+    : undefined;
+  const hasIllustrations = Boolean(Illustration || lab);
+  const allIndex = lessons.findIndex(item => item.id === lesson.id);
+  const previous = lessons[allIndex - 1];
+  const next = lessons[allIndex + 1];
+  const [section, setSection] = useState(initialSection ?? 'concepts');
+  const sections = [
+    { id: 'concepts', name: 'Concepts', icon: Layers3 },
+    ...(hasIllustrations ? [{ id: 'illustrations', name: 'Illustrations', icon: Activity }] : []),
+    { id: 'practice', name: 'Practice', icon: CircleHelp },
+  ];
+  useEffect(() => {
+    setSection(initialSection ?? 'concepts');
+    if (initialSection) document.getElementById(initialSection)?.scrollIntoView();
+  }, [initialSection]);
+  function scrollToSection(id) {
+    setSection(id);
+    const target = document.getElementById(id);
+    target?.focus({ preventScroll: true });
+    target?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+  }
+  return (
+    <LessonTextProvider glossary={course.glossary}>
+      <div className="lesson-breadcrumb"><BookOpen size={15} /> {course.title}
+        <span aria-hidden="true">/</span> {lesson.group.title}
+        <span aria-hidden="true">/</span> {lesson.unit.title}
+        <span aria-hidden="true">/</span> Lesson {lesson.position} of {lesson.unit.lessons.length}
+      </div>
+      <header className="page-heading">
+        <h1><LessonText>{lesson.title}</LessonText></h1>
+        <p><LessonText>{lesson.summary}</LessonText></p>
+      </header>
+      <nav className="lesson-tabs" aria-label="Lesson sections">
+        {sections.map(({ id, name, icon: Icon }) => (
+          <button type="button" className={section === id ? 'current' : ''} aria-current={section === id ? 'location' : undefined} key={id}
+                  onClick={() => scrollToSection(id)}><Icon size={16} />{name}</button>
+        ))}
+      </nav>
+      <section id="concepts" tabIndex={-1} className="content-section section-anchor">
+        <h2>Concepts &amp; definitions</h2>
+        <div className="concept-list">
+          {lesson.concepts.map(concept => (
+            <article key={concept.title}>
+              <h3><LessonText>{concept.title}</LessonText></h3>
+              <p><LessonText>{concept.text}</LessonText></p>
+            </article>
+          ))}
+        </div>
+      </section>
+      {hasIllustrations && <section id="illustrations" tabIndex={-1} className="content-section section-anchor">
+        <h2>Illustrations</h2>
+        <div className="illustration-list">
+          {Illustration && <Suspense fallback={null}><Illustration lesson={lesson} /></Suspense>}
+          {lab && <LabCard lab={lab} theme={theme} prompt={lesson.labPrompt} options={lesson.labOptions} />}
+        </div>
+      </section>}
+      <section id="practice" tabIndex={-1} className="content-section section-anchor">
+        <h2>Practice</h2>
+        {lesson.questions.map(question => (
+          <details className="practice-question" key={question.prompt}>
+            <summary>
+              <CircleHelp size={19} /><span><LessonText>{question.prompt}</LessonText></span>
+              <span className="reveal"><span className="show-answer">Reveal answer</span><span className="hide-answer">Hide answer</span><ChevronDown size={16} /></span>
+            </summary>
+            <p><LessonText>{question.answer}</LessonText></p>
+          </details>
+        ))}
+      </section>
+      {Boolean(lesson.sources?.length) && <section className="lesson-references" aria-label="Lesson references">
+        <h2>References</h2>
+        <ul>{lesson.sources.map(({ label, url }) => <li key={label}>{url ? <a href={url}>{label} <ArrowUpRight size={13} /></a> : label}</li>)}</ul>
+      </section>}
+      <footer className="lesson-navigation">
+        {previous ? <a className="button" href={courseHref(course, previous)}><ArrowLeft size={16} />Previous</a> : <span />}
+        <button type="button" className="button complete-button" aria-pressed={completed} onClick={toggleComplete}>
+          <Check size={17} />{completed ? 'Completed' : 'Mark complete'}
+        </button>
+        {next && <a className="button button-primary" href={courseHref(course, next)}>Next lesson <ArrowRight size={16} /></a>}
+      </footer>
+    </LessonTextProvider>
+  );
+}

@@ -1,0 +1,520 @@
+/* ─────────────────────────── Main Lesson Sheet ─────────────────────────── */
+
+.main {
+  width: min(100%, 1120px);
+  min-width: 0;
+  margin-inline: auto;
+  padding: 24px clamp(22px, 4.2vw, 60px) 68px;
+}
+
+.main > .lesson-breadcrumb,
+.main > .page-heading:first-child {
+  padding-inline-end: 112px;
+}
+
+.lesson-breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  min-width: 0;
+  font: 500 11.5px/1.4 var(--mono);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--quiet);
+  font-variant-numeric: tabular-nums;
+}
+
+.lesson-breadcrumb svg {
+  color: var(--accent);
+  flex-shrink: 0;
+}
+
+.lesson-breadcrumb span {
+  color: var(--line-strong);
+}
+
+.page-heading {
+  margin: 14px 0 22px;
+}
+
+.page-heading h1 {
+  font-size: clamp(28px, 3.8vw, 44px);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.036em;
+  color: var(--text);
+  text-wrap: balance;
+}
+
+.page-heading p {
+  max-width: 68ch;
+  margin-top: 12px;
+  color: var(--muted);
+  font-size: clamp(15px, 1.5vw, 17px);
+  line-height: 1.65;
+}
+
+.lesson-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 28px;
+}
+
+.lesson-tabs button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 10px 14px 11px;
+  margin-bottom: -1px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 720;
+  transition: color 0.12s ease, border-color 0.12s ease;
+}
+
+.lesson-tabs button svg {
+  color: var(--quiet);
+  flex: none;
+}
+
+.lesson-tabs button:hover {
+  color: var(--text);
+}
+
+.lesson-tabs button:hover svg {
+  color: var(--text);
+}
+
+.lesson-tabs .current,
+.lesson-tabs button[aria-current="location"] {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+
+.lesson-tabs .current svg,
+.lesson-tabs button[aria-current="location"] svg {
+  color: var(--accent);
+}
+
+.section-anchor {
+  scroll-margin-top: 20px;
+}
+
+/* ─────────────────────────── Content Sections ─────────────────────────── */
+
+.content-section {
+  margin-top: 38px;
+  min-width: 0;
+}
+
+#concepts.content-section {
+  margin-top: 8px;
+}
+
+.content-section > h2 {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 19px;
+  font-weight: 780;
+  letter-spacing: -0.024em;
+  color: var(--text);
+  margin-bottom: 16px;
+}
+
+.content-section > h2::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--line-subtle);
+}
+
+/* 1. Concepts */
+.concept-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.concept-list article {
+  position: relative;
+  background: var(--surface);
+  padding: 18px 20px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  box-shadow: var(--shadow-xs);
+  transition: border-color 0.15s ease;
+}
+
+.concept-list article:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
+.concept-list article:last-child:nth-child(odd) p {
+  max-width: 82ch;
+}
+
+.concept-list article:hover {
+  border-color: var(--line-strong);
+}
+
+.concept-list h3 {
+  font-size: 15.5px;
+  font-weight: 760;
+  letter-spacing: -0.015em;
+  color: var(--text);
+  line-height: 1.35;
+}
+
+.concept-list p,
+.practice-question p {
+  line-height: 1.68;
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 14.25px;
+  overflow-wrap: anywhere;
+}
+
+.definition-term {
+  appearance: none;
+  display: inline;
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 2px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-underline-offset: 0.19em;
+  text-decoration-thickness: 1px;
+  cursor: pointer;
+}
+
+.definition-term:hover,
+.definition-term[aria-expanded="true"] {
+  background: var(--accent-soft);
+}
+
+.definition-term:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.definition-tooltip {
+  position: fixed;
+  z-index: 20;
+  pointer-events: none;
+  display: grid;
+  gap: 4px;
+  width: max-content;
+  max-width: min(320px, calc(100vw - 20px));
+  padding: 11px 14px;
+  border: 1px solid var(--line-strong);
+  border-top: 2px solid var(--accent);
+  border-radius: 7px;
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-drawer);
+  color: var(--muted);
+  font-size: 0.875rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.definition-tooltip strong {
+  color: var(--text);
+}
+
+.lesson-equation {
+  display: inline-block;
+  max-width: 100%;
+  overflow-x: auto;
+  padding: 0.12em 0;
+  vertical-align: middle;
+}
+
+.lesson-equation .katex {
+  font-size: 1.1em;
+}
+
+.lesson-equation.equation-display {
+  display: block;
+}
+
+.equation-display .katex-display > .katex {
+  width: max-content;
+  min-width: 100%;
+}
+
+/* 2. Illustrations (Static schematic + Interactive lab) */
+.illustration-list {
+  display: grid;
+  gap: 20px;
+  min-width: 0;
+}
+
+.static-illustration {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(240px, 1fr);
+  align-items: stretch;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+  min-width: 0;
+}
+
+.static-illustration > svg {
+  padding: 12px 16px;
+  border-right: 1px solid var(--line);
+  font-family: inherit;
+}
+
+.static-illustration figcaption {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+  padding: 20px 22px;
+  background: var(--surface-raised);
+  min-width: 0;
+}
+
+.static-illustration figcaption::before {
+  content: "CONCEPT DIAGRAM";
+  font: 600 10px/1 var(--mono);
+  letter-spacing: 0.1em;
+  color: var(--accent);
+}
+
+.static-illustration figcaption strong {
+  font-size: 16px;
+  font-weight: 760;
+  letter-spacing: -0.018em;
+  line-height: 1.3;
+  color: var(--text);
+}
+
+.static-illustration figcaption p {
+  font-size: 13.5px;
+  line-height: 1.62;
+  color: var(--muted);
+}
+
+.experiment {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+  overflow: clip;
+  min-width: 0;
+}
+
+.experiment-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  min-height: 64px;
+  padding: 12px 18px;
+  background: var(--surface-muted);
+  border-bottom: 1px solid var(--line);
+}
+
+.lab-reset {
+  margin-left: auto;
+  flex: none;
+}
+
+.experiment-heading h2 {
+  font-size: 16px;
+  font-weight: 760;
+  letter-spacing: -0.02em;
+  margin-top: 2px;
+  color: var(--text);
+}
+
+.eyebrow {
+  font: 600 10px/1.2 var(--mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.experiment-body {
+  padding: 18px;
+  container-type: inline-size;
+  min-width: 0;
+}
+
+.lab-prompt {
+  margin: 0 0 16px;
+  padding: 11px 14px;
+  border-left: 3px solid var(--accent);
+  border-radius: 0 8px 8px 0;
+  background: var(--accent-soft);
+  color: var(--text);
+  font-size: 13.5px;
+  line-height: 1.55;
+}
+
+.lab-loading {
+  padding: 16px;
+  min-height: 100px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* 3. Practice & Sources */
+.practice-question,
+.source-document {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  margin-bottom: 10px;
+  box-shadow: var(--shadow-xs);
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  transition: border-color 0.15s ease;
+}
+
+.practice-question:hover,
+.source-document:hover {
+  border-color: var(--line-strong);
+}
+
+.practice-question[open],
+.source-document[open] {
+  border-color: var(--accent-border);
+}
+
+.practice-question summary,
+.source-document > summary {
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  font-size: 14.25px;
+  font-weight: 700;
+  line-height: 1.45;
+  padding: 15px 17px;
+  color: var(--text);
+}
+
+summary::-webkit-details-marker {
+  display: none;
+}
+
+.practice-question summary > span:first-of-type {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.practice-question summary > svg {
+  flex-shrink: 0;
+  color: var(--accent);
+}
+
+.practice-question p {
+  border-top: 1px solid var(--line-subtle);
+  background: var(--surface-raised);
+  padding: 14px 18px 16px 46px;
+  margin-top: 0;
+}
+
+.reveal {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+  margin-left: auto;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  font: 600 11px/1.2 var(--mono);
+  color: var(--accent);
+  white-space: nowrap;
+  flex: none;
+}
+
+.hide-answer,
+.practice-question[open] .show-answer {
+  display: none;
+}
+
+.practice-question[open] .hide-answer {
+  display: inline;
+}
+
+details[open] summary .reveal svg,
+.source-document[open] > summary svg {
+  rotate: 180deg;
+}
+
+/* ─────────────────────────── References & Footer ─────────────────────────── */
+
+.lesson-references {
+  margin-top: 34px;
+  padding: 18px 20px;
+  border: 1px solid var(--line-subtle);
+  border-radius: 10px;
+  background: var(--surface-muted);
+}
+
+.lesson-references h2 {
+  font: 600 11px/1.2 var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--quiet);
+  margin-bottom: 10px;
+}
+
+.lesson-references ul {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.7;
+}
+
+.lesson-references li + li {
+  margin-top: 3px;
+}
+
+.lesson-references a,
+.related-lessons a {
+  color: var(--green);
+  font-weight: 600;
+}
+
+.lesson-references a:hover,
+.related-lessons a:hover {
+  text-decoration: underline;
+}
+
+.lesson-references a svg {
+  vertical-align: -2px;
+}
+
+.lesson-navigation {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-top: 28px;
+  padding-top: 22px;
+  border-top: 1px solid var(--line);
+}

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { curriculum } from '../src/content/curriculum.js';
+import { curriculum } from '../src/courses/radar/content/curriculum.js';
 
 const lessons = curriculum.flatMap(group => group.units.flatMap(unit => unit.lessons));
 const lessonsByLab = new Map(lessons.map(lesson => [lesson.lab, lesson]));
@@ -32,14 +32,14 @@ test('starts with beginner concepts, then static and interactive illustrations, 
     .toEqual(['concepts', 'illustrations', 'practice']);
   await expect(page.locator('#illustrations .static-illustration')).toBeVisible();
   await expect(page.locator('#illustrations .experiment')).toBeVisible();
-  await page.getByRole('button', { name: 'Echo', exact: true }).click();
+  await page.locator('.experiment').getByRole('button', { name: 'Echo', exact: true }).click();
   await expect(page.locator('.chain-description')).toContainText('raindrops');
 
   const firstQuestion = page.locator('.practice-question').first();
   await expect(firstQuestion.locator('p')).toBeHidden();
-  await firstQuestion.locator('summary').click();
+  await firstQuestion.locator('.reveal').click();
   await expect(firstQuestion.locator('p')).toBeVisible();
-  await firstQuestion.locator('summary').click();
+  await firstQuestion.locator('.reveal').click();
   await expect(firstQuestion.locator('p')).toBeHidden();
 
   await page.getByRole('button', { name: 'Mark complete' }).click();
@@ -55,6 +55,46 @@ test('starts with beginner concepts, then static and interactive illustrations, 
   await expect(radarEntry.getByRole('progressbar')).toHaveAttribute('value', '1');
   await page.goBack();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(lessons[0].title);
+});
+
+test('key terms open definitions and equations render as readable math', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 750 });
+  await page.goto('/#course/radar/what-is-radar');
+  const radar = page.getByRole('heading', { level: 1 }).getByRole('button', { name: 'radar', exact: true });
+  const tooltip = page.getByRole('tooltip');
+  await expect(radar).toHaveCSS('text-decoration-line', 'underline');
+  await radar.click();
+  await expect(radar).toHaveAttribute('aria-expanded', 'true');
+  await expect(tooltip).toContainText('Radio detection and ranging');
+  const box = await tooltip.boundingBox();
+  expect(box.x).toBeGreaterThanOrEqual(0);
+  expect(box.x + box.width).toBeLessThanOrEqual(320);
+  await page.getByRole('heading', { name: 'Concepts & definitions' }).click();
+  await expect(tooltip).toHaveCount(0);
+
+  await radar.press('Enter');
+  await expect(tooltip).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(tooltip).toHaveCount(0);
+  await expect(radar).toBeFocused();
+
+  const firstQuestion = page.locator('.practice-question').first();
+  await firstQuestion.locator('.definition-term').first().click();
+  await expect(tooltip).toBeVisible();
+  await expect(firstQuestion.locator('p')).toBeHidden();
+  await firstQuestion.locator('.reveal').click();
+  await expect(tooltip).toHaveCount(0);
+  await expect(firstQuestion.locator('p')).toBeVisible();
+
+  await page.getByRole('link', { name: 'Next lesson' }).click();
+  await expect(page.locator('.equation-display .katex-html .mfrac')).toHaveCount(1);
+  await expect(page.locator('.equation-display math')).toHaveCount(1);
+  await page.goto('/#course/radar/pulse-echo');
+  const answer = page.locator('.practice-question').first();
+  await answer.locator('.reveal').click();
+  await expect(answer.locator('p .katex-html .mfrac').first()).toBeVisible();
+  await expect(page.locator('.katex-error')).toHaveCount(0);
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
 });
 
 test('every lab renders in a lesson and interactive controls still respond', async ({ page }) => {

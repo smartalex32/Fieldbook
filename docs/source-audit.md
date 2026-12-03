@@ -52,7 +52,7 @@ Phase 10 is framed defensively in the books: interference taxonomy, coexistence 
 
 ## 3. radartutorial.eu (English) section index mapped to course coverage
 
-Legend: **C** = covered by the course (book reference), **P** = partial or only mentioned, **—** = not covered. "Web" marks topics supplied by this site's `src/content/applications.js`.
+Legend: **C** = covered by the course (book reference), **P** = partial or only mentioned, **—** = not covered. "Web" marks topics supplied by this site's `src/courses/radar/content/applications.js`.
 
 | # | radartutorial.eu section (site map URL) | Key subtopics | Coverage | Course ref / action |
 |---|---|---|---|---|
@@ -115,7 +115,7 @@ Legend: **C** = covered by the course (book reference), **P** = partial or only 
 
 Not used: USGS GPR page (the guessed URL returned 404 and no replacement was confirmed), and the EUMETSAT ASCAT page (403). The scatterometer lesson uses radartutorial wr14 instead.
 
-## 5. What the website adds (`src/content/applications.js`)
+## 5. What the website adds (`src/courses/radar/content/applications.js`)
 
 These are short original lessons. Each has concepts, self-check questions with answers, a lab link and sources. They fill civilian gaps the books leave open.
 

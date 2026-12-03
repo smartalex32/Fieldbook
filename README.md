@@ -2,10 +2,6 @@
 
 Fieldbook is a collection of illustrated courses with interactive labs and practice.
 
-## Radar
-
-An interactive radar engineering course built from the two *Radar Engineering, Second Illustrated Edition* coursebooks and their answer keys, with Radartutorial as a reference. The course begins with no radar prerequisites and progresses through related units in Foundations, Advanced Techniques, and Applications. Examples include civilian sensing and historical military and public-service uses. Radartutorial examples are used within the relevant units.
-
 ## Run locally
 
 Use Node.js 20.19+ or 22.12+.
@@ -15,16 +11,19 @@ npm ci
 npm run dev
 ```
 
-Vite prints the local address. The course works as a static site. Each lesson presents concepts, static and interactive illustrations, and practice with revealable answers. The sidebar lists courses alphabetically and shows progress for each course. Open a course to browse units, search its lessons, or find its sources. Theme and course progress are saved in the current browser.
+Open the address printed by Vite. Choose a course to browse or search its units, open a lesson, or view its sources when available. Exercises reveal worked answers, and you can open lessons in any order. Mark lessons complete to track progress. Fieldbook saves your progress and theme in the current browser.
 
-## Add a course
+## Author a course
 
-Register a stable course ID, title, summary, and curriculum in [src/courses.js](src/courses.js).
-Use Radar’s [curriculum](src/content/curriculum.js) as an example of the group → unit → lesson structure.
-Lesson IDs need to be unique within their course. Use lowercase hyphenated IDs and reserve `sources` for the course’s sources page.
-A course may provide its own illustration and sources views. Labs are optional and use [the lab registry](src/labs/registry.js).
+The [course authoring guide](docs/authoring.md) includes a copyable example, the course data structure, and instructions for adding glossaries, equations, illustrations, labs, and sources.
 
-## Validate
+Use the [course agent brief](docs/course-agent-brief.md) to draft a course with an agent or review the teaching material.
+
+## Develop and validate
+
+The app starts at [src/main.jsx](src/main.jsx). [src/app/](src/app/) contains the catalog, navigation, and lesson views. [src/courses/](src/courses/) holds course content and visualizations. Shared presentation components live in [src/components/](src/components/) and global styles in [src/styles/](src/styles/).
+
+[Node tests](test/) cover course data, navigation, progress, and radar models. [Browser tests](browser/) exercise the lesson and lab experience with Playwright.
 
 ```sh
 npm test
@@ -33,11 +32,12 @@ npx playwright install chromium --only-shell
 npm run test:browser
 ```
 
-The production build goes in `dist/`. Publish the directory with a static host. Hash-based lesson routes work without a server-side router.
+The Chromium install is needed once per Playwright version. The production build goes in `dist/` and can be served by any static host. Hash-based lesson routes work without a server-side router.
 
-## Curriculum and assumptions
+## Radar
+
+Radar draws from both *Radar Engineering, Second Illustrated Edition* coursebooks, their answer keys, and Radartutorial. It starts with no radar prerequisites and progresses through Foundations, Advanced Techniques, and Applications. Examples cover civilian sensing, military history, and public-service uses.
 
 - [Source inventory](docs/source-audit.md) maps the material to the coursebooks and Radartutorial.
 - [Curriculum cross-check](docs/curriculum-crosscheck.md) compares the scope with public radar references and records specialized topics for possible follow-up.
-- Each exercise has a revealable explanation. Progress markers are optional and lessons can be opened in any order.
 - Lab inputs and plotted results use synthetic scenes and stated model assumptions. The original PDFs remain the source for their complete assessments and worked solutions.

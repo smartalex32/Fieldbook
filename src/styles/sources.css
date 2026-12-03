@@ -1,0 +1,89 @@
+/* ─────────────────────────── Sources Markdown ─────────────────────────── */
+
+.source-document > summary {
+  justify-content: space-between;
+}
+
+.source-document > summary svg {
+  flex: none;
+  color: var(--quiet);
+  transition: rotate 0.15s ease;
+}
+
+.markdown {
+  color: var(--muted);
+  background: var(--surface-raised);
+  overflow-wrap: anywhere;
+  font-size: 14px;
+  line-height: 1.68;
+  padding: 20px;
+  border-top: 1px solid var(--line);
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.markdown h1,
+.markdown h2,
+.markdown h3 {
+  color: var(--text);
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+
+.markdown h1 {
+  font-size: 22px;
+}
+
+.markdown h2 {
+  font-size: 18px;
+  margin-top: 22px;
+}
+
+.markdown h2:first-child {
+  margin-top: 0;
+}
+
+.markdown h3 {
+  margin-top: 16px;
+  font-size: 15px;
+}
+
+.markdown p {
+  margin-block: 8px;
+}
+
+.markdown a {
+  color: var(--green);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.markdown code {
+  font-family: var(--mono);
+  font-size: 0.88em;
+  padding: 2px 5px;
+  border-radius: 4px;
+  background: var(--surface-muted);
+  color: var(--text);
+}
+
+.markdown table {
+  border-collapse: collapse;
+  width: 100%;
+  margin-block: 12px;
+  font-size: 13px;
+}
+
+.markdown th,
+.markdown td {
+  border: 1px solid var(--line);
+  vertical-align: top;
+  text-align: left;
+  padding: 8px 10px;
+}
+
+.markdown th {
+  background: var(--surface-muted);
+  color: var(--text);
+  font-weight: 700;
+}

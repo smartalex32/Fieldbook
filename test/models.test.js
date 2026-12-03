@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { clockBudget, dopplerResponse, gaussianTail, imageField, trackBuoy, weatherSample, wrappedDoppler, zeroEventBound } from '../src/labs/models.js';
+import { clockBudget, dopplerResponse, gaussianTail, imageField, trackBuoy, weatherSample, wrappedDoppler, zeroEventBound } from '../src/courses/radar/labs/models.js';
 
 test('Gaussian threshold yields the expected one-sided false-alarm rate', () => {
   assert.ok(Math.abs(gaussianTail(0) - .5) < 1e-6);
