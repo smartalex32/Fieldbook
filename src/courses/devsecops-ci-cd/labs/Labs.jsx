@@ -57,7 +57,7 @@ export function PipelineLab({ initialMode = 'stages' }) {
   );
 }
 
-export function DependencyLab({ initialAge = 2 }) {
+export function DependencyLab({ initialAge = 2, showAdvisoryAge = true }) {
   const [connected, setConnected] = useState(false);
   const [warmCache, setWarmCache] = useState(false);
   const [completeMirror, setCompleteMirror] = useState(true);
@@ -69,14 +69,14 @@ export function DependencyLab({ initialAge = 2 }) {
         <label><input type="checkbox" checked={connected} onChange={event => setConnected(event.target.checked)} /> Approved upstream is reachable</label>
         <label><input type="checkbox" checked={completeMirror} onChange={event => setCompleteMirror(event.target.checked)} /> Mirror has all locked inputs</label>
         <label><input type="checkbox" checked={warmCache} onChange={event => setWarmCache(event.target.checked)} /> Warm download cache</label>
-        <Slider name="Advisory data age" value={advisoryAge} onChange={setAdvisoryAge} min={0} max={14} step={1}
-          format={value => value + (value === 1 ? ' day' : ' days')} />
+        {showAdvisoryAge && <Slider name="Advisory data age" value={advisoryAge} onChange={setAdvisoryAge} min={0} max={14} step={1}
+          format={value => value + (value === 1 ? ' day' : ' days')} />}
       </div>
       <div aria-live="polite"><Metrics items={[
         ['Input source', result.input], ['Retrieval time', result.seconds === null ? 'Unavailable' : result.seconds + ' s'],
-        ['Decision', result.decision],
+        ['Decision', !showAdvisoryAge && result.seconds !== null ? 'Build inputs available' : result.decision],
       ]} /></div>
-      <p className="lab-caption">The model assumes exact locked versions and verified package identities. The cache speeds mirror retrieval and cannot supply an input the approved mirror lacks. The exercise holds promotion when advisory data exceeds {advisoryAgeLimit} days.</p>
+      <p className="lab-caption">The model assumes exact locked versions and verified package identities. The cache speeds mirror retrieval and cannot supply an input the approved mirror lacks. {showAdvisoryAge && <> The exercise holds promotion when advisory data exceeds {advisoryAgeLimit} days.</>}</p>
     </div>
   );
 }
@@ -105,7 +105,7 @@ export function DeploymentLab() {
         ['Proposed mixed error rate', result.mixedError.toFixed(2) + '%'],
         ['Candidate gate', traffic === 0 ? 'No candidate traffic' : gateResult(result.candidateBreach)],
         ['Service gate', gateResult(result.serviceBreach)],
-        ['Decision', result.decision],
+        ['Decision', !showAdvisoryAge && result.seconds !== null ? 'Build inputs available' : result.decision],
       ]} /></div>
       <p className="lab-caption">The previous image has a constant 0.5% error rate. The candidate limit is {candidateErrorLimit}% and the service limit is {serviceErrorLimit}%. The model uses fixed rates and assumes rollback is authorised. It evaluates eligibility without changing the running service. The proposed error mix describes the selected traffic before any rollback.</p>
     </div>

@@ -10,7 +10,7 @@ export const collaboration = [
     concepts: [
       { title: 'Start with the service outcome', text: 'The software development lifecycle spans planning, implementation, verification, release, operation and retirement. A deployment installs or activates a version in a target environment. A release makes a change available to its intended users. The two can happen at different times, for example when a setting keeps already-deployed behaviour disabled until operators are ready.' },
       { title: 'Make feedback part of the workflow', text: 'DevOps is a way for development and operations to share responsibility for safely changing a running service. Operators supply constraints and field evidence. Developers use that evidence in the next change. A pipeline is an automated sequence or network of software delivery tasks. It makes recurring checks repeatable and gives the team a shared account of what took place.' },
-      { title: 'Build security into the same loop', text: 'DevSecOps incorporates software security into those shared responsibilities and automated checks. Early feedback might flag an unreviewed build input. Work also continues after release, when owners reassess shipped software as new evidence arrives. The National Institute of Standards and Technology (NIST) Secure Software Development Framework (SSDF) groups practices around preparing the organisation, protecting software, producing well-secured software and responding to vulnerabilities.' },
+      { title: 'Build security into the same loop', text: 'DevSecOps incorporates software security into those shared responsibilities and automated checks. Start threat modelling by identifying what must be protected, where trust changes and which failures would matter. For the station, a proposed merge can change job instructions, while release credentials grant production access. Record a requirement that change checks run without production authority, then verify the runner separation during pipeline review. Work also continues after release, when owners reassess shipped software as new evidence arrives. The National Institute of Standards and Technology (NIST) Secure Software Development Framework (SSDF) groups practices around preparing the organisation, protecting software, producing well-secured software and responding to vulnerabilities.' },
     ],
     figureAfter: 'Make feedback part of the workflow',
     examples: [{ title: 'Turn an operator observation into a test', text: 'An operator reports three dated readings in the dashboard even though the station process is up. The team adds a fixture, meaning a saved example input, with numbered observations and timestamps. It checks freshness at ingest during verification, confirms it after deployment and assigns an owner to investigate a future freshness alert. This follows the service outcome across process boundaries.' }],
@@ -29,8 +29,8 @@ export const collaboration = [
     prerequisites: ['delivery-lifecycle'],
     intuition: 'One engineer changes the unit conversion while a second updates the input record format. Both changes pass with yesterday’s version of the other file.',
     concepts: [
-      { title: 'Names move and commits identify snapshots', text: 'Git records a commit as a versioned snapshot with parent history. A branch is a movable name pointing to a commit. Creating a topic branch allows new work to advance independently of the shared default branch. A merge integrates histories. Git can move the target pointer forward when it is an ancestor of the incoming commit. When histories diverge it can combine changes using their common ancestor. A conflicting edit must be resolved and the result retested.' },
-      { title: 'Review and test the integration result', text: 'A merge request (MR) proposes integrating a branch and gathers review and automated evidence. GitLab merge request pipelines normally test the source branch. A merged results pipeline tests a temporary merge commit that combines source and target, when available and mergeable. Merge trains account for earlier queued merges. GitLab Free supports ordinary merge request pipelines. Merged results and merge trains require Premium or Ultimate. Confirm the tested revision before relying on a green result, and revalidate if the target changes before merge.' },
+      { title: 'Names move and commits identify snapshots', text: 'The default branch is the repository’s usual shared integration branch. Git records a commit as a versioned snapshot with parent history. A branch is a movable name pointing to a commit. Creating a topic branch allows new work to advance independently of the shared default branch. A merge integrates histories. Git can move the target pointer forward when it is an ancestor of the incoming commit. When histories diverge it can combine changes using their common ancestor. A conflicting edit must be resolved and the result retested. Rebasing replays commits on a new base and creates new commit identities.' },
+      { title: 'Review and test the integration result', text: 'A merge request (MR) proposes integrating a branch and gathers review and automated evidence. GitLab merge request pipelines normally test the source branch. A merged results pipeline tests a temporary merge commit that combines source and target, when available and mergeable. A merge train tests the expected combination of a queued change and earlier queued merges. GitLab Free supports ordinary merge request pipelines. Merged results and merge trains require Premium or Ultimate. Confirm the tested revision before relying on a green result, and revalidate if the target changes before merge.' },
       { title: 'Protect the shared branch', text: 'A protected branch restricts who can push or merge. Use short-lived changes, independent review for high-impact files and successful required checks before merge. A conflict-free merge can still be wrong when two edits change the meaning of a field. Prefer a test that covers the station-to-ingest contract over an inspection of changed lines alone.' },
     ],
     figureAfter: 'Review and test the integration result',
@@ -56,7 +56,7 @@ export const collaboration = [
     ],
     figureAfter: 'Keep a deployable result ready',
     examples: [{ title: 'A first GitLab pipeline for a synthetic station', text: [
-      'In a disposable GitLab project, add the following as `.gitlab-ci.yml`. Use a dedicated disposable Linux runner and restrict this exercise to your own trusted branches. The Shell executor shares its host between jobs. Use a separate isolated container executor for work requiring a separate job boundary. This exercise needs POSIX shell tools, without privilege, private dependencies or credentials. GitLab uses `workflow: rules` to choose when a pipeline is created. The script checks a synthetic record of one observation.',
+      'In a disposable GitLab project, add the following as `.gitlab-ci.yml`. Use a dedicated disposable Linux runner and restrict this exercise to your own trusted branches. The Shell executor shares its host between jobs. Use a separate isolated container executor for work requiring a separate job boundary. This exercise needs POSIX shell tools, without privilege, private dependencies or credentials. GitLab uses `workflow: rules` to choose when a pipeline is created. The script converts a synthetic reading in centimetres to metres and checks the expected result. Change 125 to 120 on the input only and observe the failing check.',
       `\`\`\`yaml
 workflow:
   rules:
@@ -66,7 +66,12 @@ stages: [verify]
 check_fixture:
   stage: verify
   script:
-    - test "$(printf '%s' '2026-12-03T08:00:00Z,1.25,m' | cut -d, -f3)" = m
+    - |
+      convert() {
+        awk -F, '$3 == "cm" {printf "%.2f,m", $2 / 100}'
+      }
+      result="$(printf '%s' '2026-12-03T08:00:00Z,125,cm' | convert)"
+      test "$result" = "1.25,m"
 \`\`\``,
       'Open a merge request. Expect its pipeline to pass. Change the record unit to `cm` and expect the job to fail. The exercise verifies a unit field, so a wrong value labelled metres can still pass. The next unit extends this fixture into build and test jobs.',
     ].join('\n\n') }],
@@ -124,7 +129,7 @@ The path $P$ lists dependent jobs, $t_j$ is job $j$’s duration in minutes, and
     ],
     figureAfter: 'Give each store a job',
     examples: [{ title: 'Add build and test jobs to the station exercise', text: [
-      'Keep the `workflow` from the first example. Replace its `stages` and `check_fixture` with the fragment below. It uses the same dedicated disposable runner and trusted branches. The generated CSV is a stand-in for a compiled deliverable. The style job is independent of build, while the unit check reads the build artifact.',
+      'Keep the `workflow` from the first example. Replace its `stages` and `check_fixture` with the fragment below. It uses the same dedicated disposable runner and trusted branches. The generated CSV is a stand-in for a compiled deliverable. Reading it back checks artifact transfer and shape, while the earlier conversion fixture checked behaviour. The style job is independent of build, while the unit check reads the build artifact.',
       `\`\`\`yaml
 stages: [build, verify]
 build_station:
@@ -151,6 +156,7 @@ check_unit:
       'Set `artifacts: false` in `check_unit`. The job still waits for `build_station`, but a clean job workspace lacks the generated file and the check fails. In a real Node.js build, the build job could run `npm ci --cache .npm` and cache `.npm/` using a lockfile-based key. The `dist/` file would still travel as a job artifact.',
     ].join('\n\n') }],
     lab: 'dependency',
+    labOptions: { showAdvisoryAge: false },
     labPrompt: 'Warm the download cache, then remove one package from the approved mirror snapshot. Observe the build decision. Restore the mirror and compare warm and cold input times.',
     labModelNote: 'The required mirror snapshot is part of the station’s local release policy. Cache speed in this model is illustrative.',
     questions: [
@@ -173,7 +179,7 @@ check_unit:
       { title: 'Validate the failure path', text: 'Test that an invalid record is rejected and diagnosed without erasing previously accepted observations. A smoke test checks a small essential path after deployment. Compare what it observes with the release decision: one process responding can establish basic liveness while a numbered fixture successfully stored at ingest establishes a limited user-path result.' },
     ],
     figureAfter: 'Choose the smallest boundary that can fail',
-    examples: [{ title: 'Add one contract failure and one success', text: 'In a separate disposable exercise branch, keep the build output and add an integration job with a `needs` entry for `build_station`. Have its test runner feed a dated observation and an otherwise identical record without the timestamp to the ingest test instance. Expect one durable stored record and one explicit rejection. Attach the runner’s report and keep its failing exit status. One success out of two inputs is correct here because rejection was required for the second input. The later CSV promotion example keeps the build, style and unit graph. If you extend that graph, add the integration job to the staging job’s required needs so staging waits for success.' }],
+    examples: [{ title: 'Add one contract failure and one success', text: 'In a separate disposable exercise branch, keep the build output and add an integration job with a `needs` entry for `build_station`. Keep a failing case even if both cases reach the same code path. Line coverage tells you which code ran, and the assertions establish what happened. Have the test runner feed a dated observation and an otherwise identical record without the timestamp to the ingest test instance. Expect one durable stored record and one explicit rejection. Attach the runner’s report and keep its failing exit status. One success out of two inputs is correct here because rejection was required for the second input. The later CSV promotion example keeps the build, style and unit graph. If you extend that graph, add the integration job to the staging job’s required needs so staging waits for success.' }],
     questions: [
       { prompt: 'Which test should explain a mismatch between a water level of 125 cm and 1.25 m? Which establishes that an encoded record reaches ingest?', answer: 'Use the conversion unit test for the calculation and an integration or end-to-end test for encoding, transport and storage, depending on how much of the system is required.' },
       { prompt: 'A required test passes only after three unchanged retries. How should the release owner treat that history?', answer: 'Preserve all attempts and investigate flakiness, for example unstable timing or test data. Report the scope of the uncertainty and follow the release policy for retryable infrastructure faults or explicitly approved quarantines.' },
