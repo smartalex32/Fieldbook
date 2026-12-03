@@ -4,6 +4,7 @@ import appliedEngineeringMathematics from './courses/applied-engineering-mathema
 import computerNetworking from './courses/computer-networking/course.js';
 import containerization from './courses/containerization/course.js';
 import coordinateSystemsTransformations from './courses/coordinate-systems-transformations/course.js';
+import databaseEngineering from './courses/database-engineering/course.js';
 import devsecopsCiCd from './courses/devsecops-ci-cd/course.js';
 import digitalEngineeringMbse from './courses/digital-engineering-mbse/course.js';
 import digitalSignalProcessing from './courses/digital-signal-processing/course.js';
@@ -45,6 +46,11 @@ const preparation = {
     { label: 'See frame transforms in a sensor-fusion workflow', courseId: 'sensor-fusion-state-estimation', lessonId: 'frames-and-transforms' },
     { label: 'Interpret a covariance ellipse', courseId: 'sensor-fusion-state-estimation', lessonId: 'covariance-and-ellipses' },
     { label: 'Review how physical states evolve in a model', courseId: 'modeling-simulation', lessonId: 'continuous-time' },
+  ],
+  'database-engineering': [
+    { label: 'Review state and invariants', courseId: 'software-architecture-system-design', lessonId: 'state-and-invariants' },
+    { label: 'Review replication and sharding', courseId: 'distributed-systems', lessonId: 'replication-and-sharding' },
+    { label: 'Review latency and capacity', courseId: 'computer-networking', lessonId: 'latency-and-capacity' },
   ],
   'devsecops-ci-cd': [
     { label: 'Review identity and access decisions', courseId: 'security-plus', lessonId: 'objective-4-5' },
@@ -165,7 +171,8 @@ const preparation = {
 };
 
 export const definitions = [
-  aiMl, appliedEngineeringMathematics, computerNetworking, containerization, coordinateSystemsTransformations, devsecopsCiCd,
+  aiMl, appliedEngineeringMathematics, computerNetworking, containerization,
+  coordinateSystemsTransformations, databaseEngineering, devsecopsCiCd,
   digitalEngineeringMbse, digitalSignalProcessing, distributedSimulation, distributedSystems,
   electroOpticalInfrared, guidanceNavigationControl, modelingSimulation, numericalMethods, orbitalMechanics,
   probabilityStatistics, radar, rfElectromagnetic, securityPlus, sensorFusion,
