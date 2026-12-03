@@ -85,7 +85,7 @@ export const resilienceReview = review('resilience-review', 'Review · Serving t
 ]);
 
 export const evidenceReview = review('architecture-evidence-review', 'Review · Evidence and architecture', [
-  ['distributed-tracing', 'Two required spans run in parallel for 80 ms and 100 ms. The parent takes 140 ms. What path time remains to investigate beyond the children’s join?',
+  ['distributed-tracing', 'Two required spans launch together and take 80 ms and 100 ms. The parent takes 140 ms. What path time remains to investigate beyond the children’s join?',
     ['0 ms', '40 ms', '60 ms'], 1,
     'The join costs 100 ms when they launch together. The parent elapsed time exceeds that by 40 ms.'],
   ['failure-injection', 'Which fault probes whether a hold mutation is safe to replay?',
@@ -113,17 +113,17 @@ export const capstone = {
   ]),
   description: 'Use a design record and synthetic histories to defend a library reservation and catalog architecture. The scored questions cover model interpretation; apply the criteria to the design evidence.',
   task: [
-    'Harbor County expects 120 lookups/s at peak. Three zones each sustain 55 lookups/s in isolation. A lookup objective is 99% successful within 200 ms over 10 minutes. Catalog data may be up to 60 s old in degraded mode. No physical copy may have more than one active confirmed hold. Notifications may lag by up to 120 s after recovery.',
+    'Harbor County expects 120 lookups/s at peak. Three zones each sustain 55 lookups/s in isolation. A lookup objective is 99% successful within 200 ms over 10 minutes. In the outage scenario, one zone remains unavailable for that entire window and demand stays at 120/s. Count timeouts, rejections and deferred lookups that miss 200 ms against the original attempt population. Catalog data may be up to 60 s old in degraded mode. No physical copy may have more than one active confirmed hold. Notifications may lag by up to 120 s after recovery.',
     '1. Draw a service diagram and list the owner, acknowledgement boundary and consistency promise for lookup, reservation and notification. Compare a single-owner design with replicated or sharded ownership and write down when you would switch.',
     '2. Use the exchange, replica and capacity labs or the Node fixtures on the Sources page to capture a baseline, a lost reply, an isolated replica and a worker outage. Record control values and the model’s limits. Sketch a durable state history for a retry and relay replay with stable keys.',
-    '3. Compute the post-fault deficit. Change one operating control or capacity assumption and predict its effect. Specify a controlled load test that could disprove the 200 ms objective, including timeouts, rejected requests, queue age and what counts as successful recovery.',
+    '3. Compute the post-fault deficit and the upper bound on the steady-state success fraction. Change one operating control or capacity assumption and predict its effect on the objective. Specify a controlled load test that could disprove the 200 ms objective, including timeouts, rejected requests, queue age and what counts as successful recovery.',
     '4. Turn the findings into a one-page decision record. Include one recommendation for future measurement and the exact evidence that would reverse the architecture choice.',
   ].join('\n\n'),
   criteria: [
     'The diagram locates authoritative state and defines consistency, acknowledgement and a distinct user-visible outcome for each operation.',
     'The fault model declares reachability, durable recovery and correlated failures. The last-copy invariant holds through the illustrated partition and retry histories.',
     'The record gives repeatable lab settings, traces, observations and a clear limit on how the synthetic results generalize.',
-    'The capacity calculation identifies the 10 lookups/s deficit and shows how the chosen change moves demand or capacity. The test counts misses and checks recovery.',
+    'The calculation identifies the 10 lookups/s deficit and the 110/120 ≈ 91.7% capacity ceiling. Show how the proposed change affects the objective, count misses against attempted work and check recovery.',
     'The alternatives are compared against the actual requirements, and the decision includes a concrete trigger for reconsideration.',
   ],
 };

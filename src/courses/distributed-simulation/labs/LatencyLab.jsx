@@ -61,7 +61,7 @@ export default function LatencyLab() {
           ] : [['Display estimate', 'Awaiting the first sample']]),
         ]} />
       </div>
-      <p className="lab-caption">One accelerating cart and shared clocks at 1:1 pacing. Delay alternates above and below
+      <p className="lab-caption">One accelerating cart and shared clocks at 1:1 pacing. Each sample is sent when it is taken. Delay alternates above and below
         the baseline, floored at zero. Positions remain visible for comparison after the 300 ms freshness limit.</p>
     </div>
   );

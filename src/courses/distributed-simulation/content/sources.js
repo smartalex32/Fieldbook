@@ -12,6 +12,8 @@ export const sources = {
   disProfilesProject: source('IEEE P1278.2, DIS Communication Services and Profiles revision project', 'https://standards.ieee.org/ieee/1278.2/12401/'),
   deadReckoning: source('Open-DIS project, Dead Reckoning State Update, implementation tutorial', 'https://github.com/open-dis/dis-tutorial/blob/master/tutorial/V_DIS_Messages/DeadReckoningStateUpdate.md'),
   delay: source('IETF RFC 3393, IP Packet Delay Variation Metric, §§1.2, 2.7.1', 'https://datatracker.ietf.org/doc/html/rfc3393'),
+  oneWayDelay: source('IETF RFC 7679, A One-Way Delay Metric for IP Performance Metrics, §3', 'https://datatracker.ietf.org/doc/html/rfc7679#section-3'),
+  waterLevels: source('USGS, Stream-Gaging, Collecting the Data, Measuring Stage and Streamflow', 'https://pubs.usgs.gov/circ/circ1123/collection.html'),
   udp: source('IETF RFC 768, User Datagram Protocol, Introduction', 'https://datatracker.ietf.org/doc/rfc768/'),
   hla: source('IEEE 1516-2025, HLA Framework and Rules, public edition record and abstract', 'https://standards.ieee.org/ieee/1516/6687/'),
   interface: source('IEEE 1516.1-2025, HLA Federate Interface Specification, public edition record and downloads', 'https://standards.ieee.org/ieee/1516.1/6688/'),

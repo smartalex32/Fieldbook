@@ -114,7 +114,7 @@ export function electionHistory(scenario = 'healthy') {
   const frames = [
     {
       label: isolated ? 'A still believes it leads term 1 on its isolated side.' : 'All voters start as followers.',
-      term: isolated ? 1 : 0, roles: isolated ? ['Leader', 'Follower', 'Follower'] : Array(3).fill('Follower'),
+      term: isolated ? 1 : 0, roles: isolated ? ['Leader', 'Follower', scenario === 'unavailable' ? 'Unavailable' : 'Follower'] : Array(3).fill('Follower'),
       votes: 0, copies: 0, committed: false, isolated,
     },
   ];

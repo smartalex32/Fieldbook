@@ -98,9 +98,9 @@ Here $x_s$ and $\hat{x}$ are positions in metres, $v_s$ is the sampled velocity 
     labModelNote: 'An accelerating cart publishes every 100 ms over an imposed deterministic path. The render clock shares the sender clock and 1:1 pacing. Missing and late packets are simulated in memory.',
     examples: [{ title: 'Calculate extrapolation error', text: 'A packet samples position 4 m and velocity 3 m/s at wall second 1.0, arrives at 1.2, and is rendered at 1.5. Age is 0.5 s. The prediction is 4 m + (3 m/s)(0.5 s) = 5.5 m. If actual acceleration was 2 m/s², actual position is 5.75 m, so the prediction is low by 0.25 m.' }],
     questions: [
-      { prompt: 'A sample stamped 3.0 s arrives at 3.4 s. At render time 3.7 s, what are latency and sample age?', answer: 'Latency is 3.4 s − 3.0 s = 0.4 s. Age is 3.7 s − 3.0 s = 0.7 s. The calculation assumes a common clock basis.' },
+      { prompt: 'A sample taken at 3.0 s is sent at 3.1 s and received at 3.4 s. At render time 3.7 s, what are transport latency and sample age?', answer: 'Transport latency is 3.4 s − 3.1 s = 0.3 s. Age is 3.7 s − 3.0 s = 0.7 s. The calculation assumes a common clock basis.' },
       { prompt: 'A 5 s sample arrives after a 6 s sample. With position snapshots and no replay, which sample drives the current display?', answer: 'The sample stamped 6 s remains authoritative for the estimate. Keep late arrival for diagnostics if useful. Replacing the 6 s sample with it would increase age.' },
     ],
-    sources: [sources.delay, sources.udp, sources.deadReckoning],
+    sources: [sources.oneWayDelay, sources.delay, sources.udp, sources.deadReckoning],
   },
 ];
