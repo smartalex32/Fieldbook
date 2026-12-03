@@ -1,0 +1,10 @@
+export const dlmf = (section, title) => ({ label: `N. M. Temme, NIST DLMF, §3.${section}, ${title}`, url: `https://dlmf.nist.gov/3.${section}` });
+export const fnc = (section, title, slug) => ({ label: `Driscoll and Braun, Fundamentals of Numerical Computation, §${section}, ${title}`, url: `https://fncbook.com/${slug}/` });
+export const ieee = { label: 'IEEE Std 754-2019, §§3.3–3.4 and 4.3, Binary formats and rounding-direction attributes', url: 'https://standards.ieee.org/ieee/754/6210/' };
+export const lapack = { label: 'Anderson et al., LAPACK Users’ Guide, 3rd ed., Accuracy and Stability, Error Bounds for Linear Equation Solving', url: 'https://netlib.org/lapack/lug/node80.html' };
+export const scipy = { label: 'SciPy API reference, scipy.integrate.solve_ivp, method, rtol and atol', url: 'https://docs.scipy.org/doc/scipy/reference/generated/scipy.integrate.solve_ivp.html' };
+export const pde = { label: 'MIT 16.920J, Numerical Methods for Partial Differential Equations, Lecture 1 and method lecture notes', url: 'https://ocw.mit.edu/courses/16-920j-numerical-methods-for-partial-differential-equations-sma-5212-spring-2003/pages/lecture-notes/' };
+export const boyd = { label: 'Boyd and Vandenberghe, Convex Optimization, §§4.2 and 9.2–9.5', url: 'https://web.stanford.edu/~boyd/cvxbook/' };
+export const nasaVerification = { label: 'NASA Glenn NPARC Alliance, Verification Assessment', url: 'https://www.grc.nasa.gov/www/wind/valid/tutorial/verassess.html' };
+export const nasaGrid = { label: 'NASA Glenn NPARC Alliance, Examining Spatial (Grid) Convergence', url: 'https://www.grc.nasa.gov/www/wind/valid/tutorial/spatconv.html' };
+export const stationarySolvers = { label: 'Barrett et al., Templates for the Solution of Linear Systems, §2.2, Stationary Iterative Methods', url: 'https://www.netlib.org/linalg/html_templates/node11.html' };
