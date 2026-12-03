@@ -135,6 +135,15 @@ html[data-theme="dark"] {
   display: none !important;
 }
 
+html {
+  -webkit-text-size-adjust: 100%;
+  color-scheme: light;
+}
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+}
+
 body {
   margin: 0;
   min-width: 0;
@@ -150,9 +159,14 @@ select {
 
 button,
 a,
-input[type="range"],
 summary {
-  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+button:active:not(:disabled),
+.button:active,
+summary:active {
+  filter: brightness(0.93);
 }
 
 a {

@@ -1,4 +1,18 @@
-/* ─────────────────────────── Responsive Breakpoints ─────────────────────────── */
+@media (max-width: 1050px) {
+  .concept-list,
+  .static-illustration {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .concept-list article:last-child:nth-child(odd) {
+    grid-column: auto;
+  }
+
+  .static-illustration > svg {
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+}
 
 @media (max-width: 920px) {
   :root,
@@ -9,15 +23,6 @@
 
   .main {
     padding-inline: 22px;
-  }
-
-  .static-illustration {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .static-illustration > svg {
-    border-right: 0;
-    border-bottom: 1px solid var(--line);
   }
 
   .lab-picker {
@@ -34,7 +39,7 @@
 
   .lab-picker-mobile select {
     padding: 10px;
-    min-height: 42px;
+    min-height: 44px;
     inline-size: 100%;
     min-inline-size: 0;
     color: var(--text);
@@ -45,49 +50,95 @@
   }
 }
 
-@media (max-width: 720px) {
-  :root,
-  html[data-theme="light"],
-  html[data-theme="dark"] {
-    --sidebar-width: min(304px, 86vw);
-  }
-
-  button.menu-toggle {
-    position: absolute;
-    z-index: 3;
-    top: 12px;
-    left: 14px;
-    display: inline-flex;
-    min-height: 36px;
-    min-width: 36px;
-    padding: 6px;
-    flex: none;
-  }
-
+@media (max-width: 800px) {
   .layout {
+    --workspace-bar-height: calc(56px + env(safe-area-inset-top, 0px));
     display: block;
   }
 
-  .sidebar {
+  .workspace-bar {
+    position: sticky;
+    top: 0;
+    inset-inline-end: auto;
+    height: var(--workspace-bar-height);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-block-start: env(safe-area-inset-top, 0px);
+    padding-inline: calc(14px + env(safe-area-inset-left, 0px)) calc(14px + env(safe-area-inset-right, 0px));
+    border-bottom: 1px solid var(--line);
+    background: var(--canvas);
+  }
+
+  button.menu-toggle,
+  .drawer-close.button {
+    display: inline-flex;
+    min-height: 44px;
+    min-width: 44px;
+  }
+
+  .theme-toggle,
+  .account-button.button {
+    height: 44px;
+  }
+
+  .account-button.button {
+    width: 44px;
+  }
+
+  .sidebar-drawer {
     display: none;
   }
 
-  .menu-open .menu-toggle {
-    position: fixed;
-    z-index: 10;
-    left: calc(var(--sidebar-width) - 48px);
+  html:has(.menu-open) {
+    overflow: hidden;
+    overscroll-behavior: none;
   }
 
-  .menu-open .sidebar {
-    display: flex;
+  .menu-open .sidebar-drawer {
     position: fixed;
-    top: 0;
-    left: 0;
-    bottom: 0;
+    display: block;
     z-index: 9;
-    width: var(--sidebar-width);
-    height: 100dvh;
+    inset-block-start: var(--drawer-top, 0px);
+    inset-inline-start: 0;
+    width: min(380px, calc(100% - 24px));
+    height: var(--drawer-height, 100dvh);
     box-shadow: var(--shadow-drawer);
+    background: var(--sidebar);
+  }
+
+  .drawer-close {
+    position: absolute;
+    top: calc(7px + env(safe-area-inset-top, 0px));
+    inset-inline-end: 10px;
+    z-index: 2;
+    padding: 0;
+  }
+
+  .sidebar {
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    scrollbar-gutter: stable;
+    scroll-padding-block: calc(64px + env(safe-area-inset-top, 0px)) env(safe-area-inset-bottom, 0px);
+    padding-block: env(safe-area-inset-top, 0px) env(safe-area-inset-bottom, 0px);
+    padding-inline-start: env(safe-area-inset-left, 0px);
+  }
+
+  .sidebar > * {
+    flex-shrink: 0;
+  }
+
+  .sidebar .brand {
+    position: sticky;
+    top: env(safe-area-inset-top, 0px);
+    z-index: 1;
+    padding-inline-end: 64px;
+    background: var(--sidebar);
+  }
+
+  .sidebar-scroll {
+    flex: 0 0 auto;
+    overflow: visible;
   }
 
   .sidebar-backdrop {
@@ -95,21 +146,37 @@
     position: fixed;
     z-index: 8;
     background: var(--backdrop);
-    border: 0;
     inset: 0;
-    width: 100%;
+    cursor: default;
   }
 
   .search-box input {
+    min-height: 44px;
     font-size: 16px;
   }
 
-  .workspace-controls {
-    top: 12px;
+  .clear-search,
+  .course-back,
+  .lesson-link,
+  .group-button,
+  .unit-button,
+  .sidebar-sources,
+  .course-entry-compact {
+    min-height: 44px;
+  }
+
+  .clear-search {
+    min-width: 44px;
+  }
+
+  .group-button,
+  .unit-button {
+    align-items: center;
   }
 
   .main {
-    padding: 58px 14px 48px;
+    padding: 16px calc(14px + env(safe-area-inset-right, 0px))
+      calc(48px + env(safe-area-inset-bottom, 0px)) calc(14px + env(safe-area-inset-left, 0px));
   }
 
   .main > .lesson-breadcrumb,
@@ -117,27 +184,29 @@
     padding-inline-end: 0;
   }
 
-  .page-heading {
-    margin-bottom: 18px;
-  }
-
   .lesson-tabs {
+    justify-content: space-around;
     margin-bottom: 22px;
-    gap: 2px;
+    gap: 0;
   }
 
   .lesson-tabs button {
-    padding: 9px 10px 10px;
-    font-size: 12.5px;
+    flex: 1 1 auto;
+    justify-content: center;
+    min-height: 44px;
+    padding: 7px clamp(4px, 1.5vw, 12px);
+    font-size: 13px;
     gap: 5px;
   }
 
-  .concept-list {
-    grid-template-columns: minmax(0, 1fr);
+  .concept-list p,
+  .practice-question p,
+  .page-heading p {
+    font-size: 16px;
   }
 
-  .concept-list article:last-child:nth-child(odd) {
-    grid-column: auto;
+  .concept-list article {
+    padding: 16px;
   }
 
   .static-illustration figcaption {
@@ -154,8 +223,9 @@
 
   .practice-question summary,
   .source-document > summary {
+    min-height: 48px;
     padding: 13px 14px;
-    font-size: 13.75px;
+    font-size: 15px;
   }
 
   .practice-question p {
@@ -164,6 +234,25 @@
 
   .markdown {
     padding: 14px;
+  }
+
+  .lesson-navigation {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+  }
+
+  .lesson-navigation > .button {
+    min-height: 44px;
+  }
+
+  .lesson-navigation > span:empty {
+    display: none;
+  }
+
+  .lesson-navigation > .button-primary,
+  .lesson-navigation:has(> span:first-child) > .complete-button {
+    grid-column: 1 / -1;
   }
 }
 
@@ -181,14 +270,20 @@
   }
 }
 
-@media (max-width: 365px) {
-  .brand {
-    font-size: 14px;
-    padding-inline: 10px;
+@media (max-width: 359px) {
+  .lesson-tabs button svg {
+    display: none;
+  }
+}
+
+@media (any-pointer: coarse) {
+  .experiment .button,
+  .experiment input[type="range"],
+  .experiment select {
+    min-height: 44px;
   }
 
-  .lesson-tabs button {
-    padding-inline: 8px;
-    font-size: 12px;
+  .search-box input {
+    font-size: 16px;
   }
 }

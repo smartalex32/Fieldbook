@@ -320,7 +320,7 @@ html[data-theme="light"] .core-lab .lab-svg-center circle[stroke-width="1.2"] {
   border-radius: 6px;
   border: 1px solid var(--line-subtle, var(--lab-line));
   cursor: grab;
-  touch-action: none;
+  touch-action: pan-y pinch-zoom;
   -webkit-user-select: none;
   user-select: none;
   outline-offset: 2px;

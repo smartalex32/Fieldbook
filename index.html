@@ -2,7 +2,8 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
+    <meta name="theme-color" content="#f5f4ef" />
     <meta name="description" content="A collection of courses with illustrated lessons, interactive labs, and practice." />
     <title>Fieldbook</title>
     <link rel="icon" type="image/svg+xml" href="/src/assets/fieldbook.svg" />
@@ -14,6 +15,8 @@
       document.documentElement.dataset.theme = ['light', 'dark'].includes(storedTheme)
         ? storedTheme
         : matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+      document.querySelector('meta[name="theme-color"]').content =
+        document.documentElement.dataset.theme === 'dark' ? '#0d1116' : '#f5f4ef';
     </script>
   </head>
   <body>

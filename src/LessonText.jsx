@@ -29,33 +29,46 @@ function DefinitionTooltip({ id, active, close }) {
 
   useLayoutEffect(() => {
     const popup = tooltip.current;
+    const viewport = window.visualViewport;
     function position() {
       const anchor = trigger.getBoundingClientRect();
-      const width = document.documentElement.clientWidth;
-      const height = window.innerHeight;
+      const width = viewport?.width ?? document.documentElement.clientWidth;
+      const height = viewport?.height ?? window.innerHeight;
+      const viewportLeft = viewport?.offsetLeft ?? 0;
+      const viewportTop = viewport?.offsetTop ?? 0;
       const inset = 10;
       const gap = 8;
-      const left = Math.max(inset, Math.min(anchor.left, width - popup.offsetWidth - inset));
+      popup.style.maxWidth = Math.min(320, width - 2 * inset) + 'px';
+      popup.style.maxHeight = Math.floor(height * 0.6) + 'px';
+      const left = Math.max(viewportLeft + inset,
+        Math.min(anchor.left, viewportLeft + width - popup.offsetWidth - inset));
       const below = anchor.bottom + gap;
       const above = anchor.top - gap - popup.offsetHeight;
-      const preferAbove = below + popup.offsetHeight + inset > height && anchor.top > height - anchor.bottom;
-      const top = Math.max(inset, Math.min(preferAbove ? above : below, height - popup.offsetHeight - inset));
+      const viewportBottom = viewportTop + height;
+      const preferAbove = below + popup.offsetHeight + inset > viewportBottom
+        && anchor.top - viewportTop > viewportBottom - anchor.bottom;
+      const top = Math.max(viewportTop + inset,
+        Math.min(preferAbove ? above : below, viewportBottom - popup.offsetHeight - inset));
       popup.style.left = left + 'px';
       popup.style.top = top + 'px';
-      popup.style.visibility = anchor.bottom < 0 || anchor.top > height ? 'hidden' : 'visible';
+      popup.style.visibility = anchor.bottom < viewportTop || anchor.top > viewportBottom ? 'hidden' : 'visible';
     }
     position();
     window.addEventListener('resize', position);
     window.addEventListener('scroll', position, true);
+    viewport?.addEventListener('resize', position);
+    viewport?.addEventListener('scroll', position);
     return () => {
       window.removeEventListener('resize', position);
       window.removeEventListener('scroll', position, true);
+      viewport?.removeEventListener('resize', position);
+      viewport?.removeEventListener('scroll', position);
     };
   }, [trigger]);
 
   useEffect(() => {
     function dismissOutside(event) {
-      if (!trigger.contains(event.target)) close();
+      if (!trigger.contains(event.target) && !tooltip.current?.contains(event.target)) close();
     }
     function dismissWithKeyboard(event) {
       if (event.key !== 'Escape') return;

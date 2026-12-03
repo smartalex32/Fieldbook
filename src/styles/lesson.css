@@ -18,6 +18,7 @@
   align-items: center;
   gap: 6px 8px;
   min-width: 0;
+  overflow-wrap: anywhere;
   font: 500 11.5px/1.4 var(--mono);
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -45,6 +46,7 @@
   letter-spacing: -0.036em;
   color: var(--text);
   text-wrap: balance;
+  overflow-wrap: anywhere;
 }
 
 .page-heading p {
@@ -53,14 +55,19 @@
   color: var(--muted);
   font-size: clamp(15px, 1.5vw, 17px);
   line-height: 1.65;
+  overflow-wrap: anywhere;
 }
 
 .lesson-tabs {
+  position: sticky;
+  top: var(--workspace-bar-height, 0px);
+  z-index: 3;
   display: flex;
   flex-wrap: wrap;
   gap: 4px;
   border-bottom: 1px solid var(--line);
   margin-bottom: 28px;
+  background: var(--canvas);
 }
 
 .lesson-tabs button {
@@ -103,7 +110,7 @@
 }
 
 .section-anchor {
-  scroll-margin-top: 20px;
+  scroll-margin-top: calc(var(--workspace-bar-height, 0px) + var(--lesson-tabs-height, 44px) + 12px);
 }
 
 /* ─────────────────────────── Content Sections ─────────────────────────── */
@@ -170,6 +177,7 @@
   letter-spacing: -0.015em;
   color: var(--text);
   line-height: 1.35;
+  overflow-wrap: anywhere;
 }
 
 .concept-list p,
@@ -214,7 +222,8 @@
 .definition-tooltip {
   position: fixed;
   z-index: 20;
-  pointer-events: none;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
   display: grid;
   gap: 4px;
   width: max-content;
@@ -304,12 +313,70 @@
   letter-spacing: -0.018em;
   line-height: 1.3;
   color: var(--text);
+  overflow-wrap: anywhere;
 }
 
 .static-illustration figcaption p {
   font-size: 13.5px;
   line-height: 1.62;
   color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.expand-figure {
+  align-self: flex-start;
+  min-height: 44px;
+  margin-top: 4px;
+}
+
+.figure-dialog {
+  width: min(920px, calc(100% - 24px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)));
+  max-height: calc(100dvh - 24px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+  padding: 0;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: var(--shadow-drawer);
+  overscroll-behavior: contain;
+}
+
+.figure-dialog::backdrop {
+  background: var(--backdrop);
+}
+
+html:has(.figure-dialog[open]) {
+  overflow: hidden;
+}
+
+.figure-dialog-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  overflow-wrap: anywhere;
+}
+
+.figure-dialog-heading .button {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  flex: none;
+  font-size: 23px;
+}
+
+.figure-zoom {
+  overflow: auto;
+  padding: 12px;
+  background: var(--plot);
+}
+
+.figure-zoom svg {
+  display: block;
+  width: max(100%, 540px);
+  height: auto;
+  font-family: inherit;
 }
 
 .experiment {
@@ -343,6 +410,12 @@
   letter-spacing: -0.02em;
   margin-top: 2px;
   color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.experiment-heading > div:nth-child(2) {
+  min-width: 0;
+  flex: 1 1 9rem;
 }
 
 .eyebrow {
@@ -487,6 +560,7 @@ details[open] summary .reveal svg,
   font-size: 13px;
   color: var(--muted);
   line-height: 1.7;
+  overflow-wrap: anywhere;
 }
 
 .lesson-references li + li {

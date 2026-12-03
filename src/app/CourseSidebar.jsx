@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, Check, ChevronDown, FileText, Search } from 'lucide-react';
+import { ArrowLeft, Check, ChevronDown, FileText, Search, X } from 'lucide-react';
 import { courseHref, normalizeSearch } from '../catalog.js';
 import { CourseProgress, SidebarBrand } from './navigation.jsx';
 
@@ -23,24 +23,21 @@ export default function CourseSidebar({ route, activeLesson, completed, onSelect
   const term = normalizeSearch(query);
   const terms = term.split(' ');
   const input = useRef(null);
-  const sourcesLink = useRef(null);
   const activeLink = useRef(null);
   const matchesQuery = lesson => terms.every(word => course.lessonsById.get(lesson.id).searchText.includes(word));
 
-  useEffect(() => {
-    if (menu) (route.page === 'sources' ? sourcesLink : input).current?.focus();
-  }, [menu, route.page]);
   useEffect(() => {
     setOpened(previous => new Set(previous).add(current.group.id).add(current.unit.id));
   }, [current.group.id, current.unit.id]);
   useEffect(() => {
     const active = activeLink.current;
-    const scroll = active?.closest('.sidebar-scroll');
+    const scroll = active?.closest(menu ? '.sidebar' : '.sidebar-scroll');
     if (!scroll?.clientHeight) return;
     const target = active.getBoundingClientRect();
     const viewport = scroll.getBoundingClientRect();
-    if (target.top < viewport.top || target.bottom > viewport.bottom) {
-      scroll.scrollTop += target.top - viewport.top - 16;
+    const topInset = menu ? 64 : 0;
+    if (target.top < viewport.top + topInset || target.bottom > viewport.bottom) {
+      scroll.scrollTop += target.top - viewport.top - topInset - 8;
     }
   }, [current.id, opened, menu]);
 
@@ -66,11 +63,18 @@ export default function CourseSidebar({ route, activeLesson, completed, onSelect
         <h2>{course.title}</h2>
       </div>
       <div className="sidebar-top">
-        <label className="search-box">
+        <div className="search-box">
           <Search size={16} aria-hidden="true" />
           <input ref={input} aria-label="Search curriculum" type="search" placeholder="Find a concept…" value={query}
+                 autoCorrect="off" autoCapitalize="none" enterKeyHint="search"
                  onChange={event => setQuery(event.target.value)} />
-        </label>
+          {query && (
+            <button type="button" className="clear-search" aria-label="Clear search" onClick={() => {
+              setQuery('');
+              input.current?.focus();
+            }}><X size={16} aria-hidden="true" /></button>
+          )}
+        </div>
       </div>
       <nav className="sidebar-scroll" aria-label="Course units">
         {course.curriculum.map(group => {
@@ -108,11 +112,11 @@ export default function CourseSidebar({ route, activeLesson, completed, onSelect
             </section>
           );
         })}
-        {term && !course.lessons.some(matchesQuery) && <p className="no-results">No matching concepts.</p>}
+        {term && !course.lessons.some(matchesQuery) && <p className="no-results" role="status">No matching concepts.</p>}
       </nav>
       <div className="sidebar-footer">
         {course.Sources && (
-          <a className="sidebar-sources" href={courseHref(course) + '/sources'} ref={sourcesLink}
+          <a className="sidebar-sources" href={courseHref(course) + '/sources'}
              aria-current={route.page === 'sources' ? 'page' : undefined} onClick={onSelect}>
             <FileText size={17} />Sources
           </a>

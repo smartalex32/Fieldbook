@@ -1,10 +1,13 @@
 /* ─────────────────────────── Workspace Controls ─────────────────────────── */
 
-.workspace-controls {
+.workspace-bar {
   position: absolute;
   top: 17px;
   inset-inline-end: clamp(14px, 3vw, 36px);
-  z-index: 2;
+  z-index: 4;
+}
+
+.workspace-controls {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -92,6 +95,7 @@
 
 .menu-toggle,
 button.menu-toggle,
+.drawer-close,
 .sidebar-backdrop {
   display: none;
 }
@@ -106,13 +110,18 @@ button.menu-toggle,
   min-width: 0;
 }
 
-.sidebar {
-  display: flex;
-  flex-direction: column;
+.sidebar-drawer {
   position: sticky;
   top: 0;
   height: 100dvh;
   min-height: 0;
+  min-width: 0;
+}
+
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
   min-width: 0;
   border-right: 1px solid var(--line);
   background: var(--sidebar);
@@ -150,6 +159,7 @@ button.menu-toggle,
 .sidebar-top h2 {
   font-size: 13px;
   margin: 0 0 10px 2px;
+  overflow-wrap: anywhere;
 }
 
 .search-box {
@@ -190,10 +200,28 @@ button.menu-toggle,
   color: var(--quiet);
 }
 
+.search-box input::-webkit-search-cancel-button {
+  appearance: none;
+}
+
+.clear-search {
+  display: grid;
+  place-items: center;
+  background: transparent;
+  border: 0;
+  border-radius: 5px;
+  padding: 4px;
+  margin-inline-end: -6px;
+  min-width: 28px;
+  min-height: 28px;
+  flex: none;
+}
+
 .sidebar-scroll {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
+  overscroll-behavior-y: contain;
   padding: 2px 12px 18px;
   scrollbar-width: thin;
 }
@@ -324,6 +352,7 @@ button.menu-toggle,
   color: var(--muted);
   font-size: 14px;
   line-height: 1.55;
+  overflow-wrap: anywhere;
 }
 
 .side-group {
@@ -359,6 +388,7 @@ button.menu-toggle,
 
 .group-button span {
   min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .group-button small {
@@ -417,6 +447,12 @@ button.menu-toggle,
 
 .unit-button[aria-expanded="true"] {
   color: var(--text);
+}
+
+.unit-button span,
+.lesson-link > span:last-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .unit-button svg {
