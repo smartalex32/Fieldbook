@@ -1,0 +1,72 @@
+import { code, lesson, reference as ref } from './lesson.js';
+import { writeSkewFixture } from './sql.js';
+
+export const transactions = [
+  lesson({
+    id: 'db-acid-isolation-anomalies',
+    title: 'Transactions and isolation anomalies',
+    summary: 'Use a concurrent schedule to identify a broken coverage invariant.',
+    outcome: 'Distinguish lost update and write skew and predict the result of the coverage schedule.',
+    minutes: 22,
+    prerequisites: ['db-sql-joins-aggregates'],
+    lab: 'lab-db-03',
+    labPrompt: 'Step through both reads and both commits. Replay with Serializable and compare the final reporting count.',
+    labModelNote: 'The model chooses one abort victim in a fixed schedule. Real transaction ordering and the time or identity of a failure can vary.',
+    intuition: 'Two station operators want to pause reporting. Each sees two reporting stations, and each switches off a different one.',
+    concepts: [
+      ['Bundle a change and name its invariant', 'A transaction groups statements into a logical operation. With atomicity, either all its changes take effect or none do. In ACID, consistency means a valid state remains valid when correctly implemented transactions preserve the intended invariants. Isolation controls interactions with concurrent work. Durability covers committed changes under the configured failure assumptions. A transaction cannot enforce an unstated rule.'],
+      ['Name the observation or conflict', 'A dirty read sees uncommitted changes. A non-repeatable read sees a previously read row change after another commit. A phantom changes the set of rows matching a predicate. A lost update can occur when two clients read one counter then overwrite it from an old value. An atomic increment avoids this read–modify–write race for the simple counter. Write skew affects a rule over multiple rows, with writers updating disjoint rows after reading overlapping facts.'],
+      ['Read the engine’s guarantee', 'PostgreSQL Read Uncommitted behaves as Read Committed, which normally reads a new committed snapshot for each statement. Repeatable Read holds a snapshot across statements, prevents phantoms and still permits this write skew. A snapshot is the set of data versions visible at a point in transaction execution. Serializable guarantees the effect of a serial order for transactions that commit. One participant may have to retry.'],
+    ],
+    example: ['Reproduce coverage write skew in a scratch PostgreSQL database', 'Create the fixture once. In each of two sessions start a Repeatable Read transaction and run the count before either session updates. Both see 2. Then set A false in session 1 and B false in session 2, then commit both. Count reporting stations from a new transaction and read 0. Reset both rows to TRUE. Repeat at SERIALIZABLE: expect one transaction to fail with SQLSTATE 40001 at a statement or commit and the final count to be 1. Roll back a failed transaction before reuse.' + code('sql', writeSkewFixture) + code('sql', `
+BEGIN ISOLATION LEVEL REPEATABLE READ;
+SELECT COUNT(*) FROM station_coverage WHERE reporting;
+-- After both reads, use 'A' in session 1 and 'B' in session 2.
+UPDATE station_coverage SET reporting = FALSE WHERE station_id = 'A';
+COMMIT;`)],
+    practice: ['Both operators wrote different rows. Why can row-level write conflict detection miss the problem?', 'Neither row is written by both transactions. The conflict is the shared coverage rule. Each read depended on the row changed by the other transaction. Any serial order would make the second operator see only one reporting station.'],
+    check: ['Which choice protects this two-transaction PostgreSQL schedule when both enforce the same rule and retry correctly?', ['Read Committed with a separate count and update', 'Repeatable Read with a separate count and update', 'Serializable with a whole-transaction retry'], 2, 'Serializable rejects a conflicting schedule when both commits would have no valid serial order.'],
+    sources: [ref('DB-06', 'Transaction Isolation', 'transaction-iso.html'), ref('DB-09', 'Snapshot isolation and write skew')],
+  }),
+  lesson({
+    id: 'db-mvcc-locking-ssi',
+    title: 'Row versions, locks and transaction retries',
+    summary: 'Choose whether to rely on snapshots with retries or explicitly serialise a decision.',
+    outcome: 'Explain a visibility decision and outline a safe retry or locking strategy.',
+    minutes: 20,
+    prerequisites: ['db-acid-isolation-anomalies', 'db-storage-pages-btrees-lsm'],
+    figureAfter: 'A snapshot selects visible versions',
+    lab: 'lab-db-03',
+    labOptions: { initialMode: 'serializable' },
+    labPrompt: 'Step past the rejected commit. Follow what the retry sees and why it leaves one station reporting.',
+    labModelNote: 'The replay represents one explicit failure and retry. It omits general dependency tracking, real lock acquisition and wait times.',
+    concepts: [
+      ['A snapshot selects visible versions', 'Multiversion concurrency control (MVCC) retains old row versions so readers and writers can often proceed together. A PostgreSQL UPDATE creates a new tuple version. System column xmin identifies the inserting transaction for a tuple version. xmax can encode a deleting or locking transaction, and visibility also depends on commit state and the reader’s snapshot. A numeric comparison of two transaction identifiers is insufficient.'],
+      ['Locks protect conflicts and can deadlock', 'Two-phase locking acquires locks during a growing phase and releases them during a shrinking phase. Strict variants hold exclusive locks through transaction end. PostgreSQL combines version visibility with locks on writes and can explicitly lock rows with SELECT FOR UPDATE. Lock a common region guard row before reading the coverage count at Read Committed, with all participants following the protocol. Use a consistent lock order for multiple guards. A deadlock occurs when waiting forms a cycle, and the engine aborts a participant. Row locks on existing rows do not automatically protect future rows matching a predicate.'],
+      ['Resolve a dependency or retry the decision', 'PostgreSQL Serializable Snapshot Isolation (SSI) tracks read–write dependencies and can abort a transaction when a dangerous pattern threatens serializability. Its predicate locks track these dependencies rather than blocking ordinary writes. On serialization failure (40001), roll back and retry the whole decision with a fresh snapshot and bounded backoff. Avoid external effects before a successful commit. For an uncertain outcome after disconnect, use an idempotency key that identifies the request and reconcile the stored result.'],
+    ],
+    example: ['Retry a pause request from the start', 'In the coverage scenario a retry reads 1, so the service declines the pause. Repeating only the UPDATE would reuse an obsolete decision. For downstream notification, insert a uniquely keyed delivery record in the same commit as the state change, then publish from that record through a process that tolerates repeat delivery.'],
+    practice: ['Session 1 locks A then waits for B. Session 2 locks B then waits for A. What ordering prevents this cycle?', 'Acquire station locks in station_id order in both sessions. The second session can wait for A before acquiring B, so the first session can finish. Keep the wait and retry paths even with a consistent ordering convention.'],
+    check: ['What should retry after 40001?', ['Only the failed statement', 'The transaction including the reads and decision', 'Only COMMIT'], 1, 'The prior snapshot and derived decision are no longer valid for the retry.'],
+    sources: [ref('DB-04', 'lectures 18 and 20, Two-Phase Locking and MVCC'), ref('DB-06', 'Explicit Locking', 'explicit-locking.html'), ref('DB-06', 'System Columns', 'ddl-system-columns.html'), ref('DB-06', 'Serialization Failure Handling', 'mvcc-serialization-failure-handling.html')],
+  }),
+  lesson({
+    id: 'db-wal-crash-recovery',
+    title: 'Write-ahead logging and crash recovery',
+    summary: 'Trace durable commit, checkpoint and restart after interrupted writes.',
+    outcome: 'Identify which changes must survive a crash and separate log flush from page write.',
+    minutes: 18,
+    prerequisites: ['db-storage-pages-btrees-lsm', 'db-acid-isolation-anomalies'],
+    figureAfter: 'The log becomes durable before the dependent page',
+    intuition: 'An event commits while the page it changes is still in memory. A sudden restart must be able to restore the event.',
+    concepts: [
+      ['The log becomes durable before the dependent page', 'Write-ahead logging (WAL) records changes before their data pages can reach durable storage. With normal synchronous durable commit in PostgreSQL, the relevant log must be flushed before success is acknowledged. A dirty page is a changed cached page. It can lag the commit because restart can redo changes from WAL. A checkpoint bounds the usual restart work by establishing a recovery position. A storage device must honour flush requests for the promised durability.'],
+      ['Redo restores changes and visibility rules govern what survives', 'The teaching algorithm ARIES (Algorithms for Recovery and Isolation Exploiting Semantics) analyses log and checkpoint information, repeats history using redo, then undoes loser transactions. PostgreSQL also replays physical changes, but does not run a general ARIES row-undo phase. Transaction commit state and multiversion visibility keep uncommitted row versions invisible. SQLite rollback journalling saves original pages before modifying the database file. In SQLite WAL mode, readers can use a committed WAL prefix and checkpoints propagate changed pages back into the main file.'],
+      ['Separate failure scenarios', 'Crash recovery uses the local database and its log. Loss of the host or storage calls for a copy in a separate failure domain. A logical mistake that committed can be replayed faithfully by crash recovery and replication. Recovery to a point before it requires separate recovery history.'],
+    ],
+    example: ['Follow two interleaved writes', 'Update T1 at log position 20 and commit it durably at 30. T2 changes a page at 40 but has no durable commit when power fails. On restart with a valid WAL stream, T1 remains visible even if its page was never written. T2 remains invisible. In an ARIES-style design that may involve physical undo. PostgreSQL uses transaction state and cleanup of unneeded row versions.'],
+    practice: ['A client timed out after sending COMMIT just before the server crashed. Does timeout establish that the reading was lost?', 'The commit could have been flushed even if the client never got its acknowledgement. Reconnect and check the stable event identity before retrying the insert.'],
+    check: ['Why can a successful commit precede the table-page write?', ['The relevant commit and change records are already durable in the log', 'A checkpoint copies all table rows after each commit', 'Uncommitted pages are always kept off disk'], 0, 'The engine can redo a durable change on restart even while its data page lags.'],
+    sources: [ref('DB-04', 'lectures 21–22, Logging and Recovery'), ref('DB-06', 'Write-Ahead Logging', 'wal-intro.html'), ref('DB-07', 'WAL operation', 'wal.html')],
+  }),
+];
