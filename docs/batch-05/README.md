@@ -2,9 +2,9 @@
 
 ## Handoff
 
-The [research preflight](batch-05-research-preflight.md) and [curriculum architecture](batch-05-curriculum-architecture.md) are the original Gemini chat deliverables supplied for this batch. Their source, verification and lab identifiers are preserved verbatim. They describe proposals. The five course plans and the verification record supply implementation and review evidence.
+The [research preflight](batch-05-research-preflight.md) and [curriculum architecture](batch-05-curriculum-architecture.md) are the original Gemini chat deliverables supplied for this batch. Their source, verification and lab identifiers are preserved. Markdown hard breaks use the repository’s whitespace convention. They describe proposals. The five course plans and the [source verification record](source-verification.md) supply implementation and review evidence.
 
-Batch 5 starts from `f6981ff`, the Batch 4 merge. The baseline catalog has 24 courses and 509 lessons. All 216 baseline Node tests and the production build passed. Preserve the baseline routes, course and lesson IDs, defaults, and learning-record schema.
+Batch 5 starts from `f6981ff`, the Batch 4 merge. The baseline catalog has 24 courses and 509 lessons. All 216 baseline Node tests, 157 Chromium tests, 157 WebKit tests and the production build passed. The compatibility snapshot covers 867 bookmarks and 451 assessment records. The baseline entry bundle is 1,106.96 kB compressed. Preserve the baseline routes, course and lesson IDs, defaults, and learning-record schema.
 
 ## Prerequisite and terminology agreements
 
@@ -28,3 +28,23 @@ Use OpenSky as a synthetic civil atmospheric monitoring workspace with observati
 - Prefer stable runnable examples and explicitly scoped advanced API comparisons. Check the verification register against primary documentation. Record excluded or untested APIs, and preserve the distinction between accessibility criteria demonstrated by automated tests and audited conformance.
 - Apply the prior batches' review lessons. Give figures a teaching purpose, expose deterministic lab assumptions, verify calculation boundaries and scored keys, link missed questions to focused lessons, preserve published records and exercise direct routes at narrow and desktop widths in both themes. Measure bundle growth against the existing eager entry.
 - Human subject-matter expert approval remains pending. Technical Project Management remains in the backlog.
+
+## Additional handoff references
+
+These resolved lesson routes support optional reinforcement, examples and follow-up study. The prerequisite table above controls registration.
+
+| Proposed refresher | Published destination | Use |
+| --- | --- | --- |
+| Applied Engineering Mathematics scaling | `#course/applied-engineering-mathematics/units-and-scaling` | Scaling and units vocabulary. Concurrency teaches the speedup functions. |
+| Software Testing concurrency | `#course/software-testing-quality-engineering/concurrency-and-distribution` | Schedule-sensitive test evidence and independent replay. |
+| Distributed Systems events and replication | `#course/distributed-systems/queues-streams-pubsub`, `#course/distributed-systems/replication-and-sharding` | Distributed messaging and distributed-storage mechanics beyond process-local patterns. |
+| Security+ access controls | `#course/security-plus/objective-4-5` | Defensive identity and authorization vocabulary for database access control. |
+| Coordinate Systems geospatial reference | `#course/coordinate-systems-transformations/geodetic-and-ecef` | Reference frames and coordinate assumptions for spatial queries. |
+| AI and Machine Learning similarity and evaluation | `#course/ai-ml/genai-aa-rag`, `#course/ai-ml/genai-aa-eval` | Retrieval examples and evidence limits in human-AI interfaces. |
+| Statistics uncertainty | `#course/probability-statistics-data-analysis/confidence-intervals` | Interval interpretation for usability and uncertainty displays. |
+
+## Independent integration experiments
+
+On 3 December 2026, two local sessions in PostgreSQL 17.12 read that two stations were active, then each deactivated a distinct station. At `REPEATABLE READ`, both committed and zero stations remained active. At `SERIALIZABLE`, one transaction failed with SQLSTATE `40001` and one station remained active. This verifies the write-skew scenario on the locally available version. [PostgreSQL 19 transaction isolation](https://www.postgresql.org/docs/19/transaction-iso.html)
+
+Two SQLite 3.54.1 connections on the same host shared a temporary WAL-mode database. While the first held an uncommitted immediate write, the second read the old committed count and received `SQLITE_BUSY` on a competing immediate write. It read the new count after commit. [SQLite WAL concurrency](https://sqlite.org/wal.html#concurrency)

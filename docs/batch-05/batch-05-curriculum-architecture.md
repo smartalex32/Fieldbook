@@ -1,8 +1,8 @@
 # Fieldbook — Batch 5 Curriculum Architecture and Instructional Design
 
-**Document Status:** Curriculum Architecture & Instructional Design Specification  
-**Target Audience:** Autonomous Course Authoring, Interactive Lab Implementation, and QA/Integration Agents  
-**Upstream Input:** `batch-05-research-preflight.md` (December 2026 baseline)  
+**Document Status:** Curriculum Architecture & Instructional Design Specification\
+**Target Audience:** Autonomous Course Authoring, Interactive Lab Implementation, and QA/Integration Agents\
+**Upstream Input:** `batch-05-research-preflight.md` (December 2026 baseline)\
 **Repository Access Note:** Direct retrieval of `docs/authoring.md` and `docs/course-agent-brief.md` from `https://github.com/smartalex32/Fieldbook` was blocked in this environment. All structural decisions adhere strictly to the Fieldbook instructional philosophy specified in the project brief and are flagged for repository-aware schema/component validation by the engineering integration lead prior to implementation.
 
 ---

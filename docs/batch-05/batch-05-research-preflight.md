@@ -1,9 +1,9 @@
 # Fieldbook — Batch 5 Research and Curriculum Preflight
 
-**Document Status:** Preflight Research & Curriculum Architecture Specification  
-**Target Audience:** Multi-Agent Course Authoring, Implementation, and Verification Pipeline  
-**Date of Research Baseline:** December 2026  
-**Scope:** Five Batch 5 Courses — (1) Concurrency & Parallel Programming, (2) Software Design Patterns, (3) Database Engineering, (4) Requirements Engineering, (5) UX Design & Human-Computer Interaction  
+**Document Status:** Preflight Research & Curriculum Architecture Specification\
+**Target Audience:** Multi-Agent Course Authoring, Implementation, and Verification Pipeline\
+**Date of Research Baseline:** December 2026\
+**Scope:** Five Batch 5 Courses — (1) Concurrency & Parallel Programming, (2) Software Design Patterns, (3) Database Engineering, (4) Requirements Engineering, (5) UX Design & Human-Computer Interaction\
 
 ---
 
