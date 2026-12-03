@@ -105,7 +105,7 @@ export function DeploymentLab() {
         ['Proposed mixed error rate', result.mixedError.toFixed(2) + '%'],
         ['Candidate gate', traffic === 0 ? 'No candidate traffic' : gateResult(result.candidateBreach)],
         ['Service gate', gateResult(result.serviceBreach)],
-        ['Decision', !showAdvisoryAge && result.seconds !== null ? 'Build inputs available' : result.decision],
+        ['Decision', result.decision],
       ]} /></div>
       <p className="lab-caption">The previous image has a constant 0.5% error rate. The candidate limit is {candidateErrorLimit}% and the service limit is {serviceErrorLimit}%. The model uses fixed rates and assumes rollback is authorised. It evaluates eligibility without changing the running service. The proposed error mix describes the selected traffic before any rollback.</p>
     </div>

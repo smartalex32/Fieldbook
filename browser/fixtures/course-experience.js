@@ -136,6 +136,7 @@ export function checkCourseExperience(courseId) {
               }
               if (lesson.lab) {
                 const lab = main.getByRole('region', { name: course.labs[lesson.lab].title, exact: true });
+                await expect(lab).toBeVisible();
                 await expect(lab.getByText('Loading lab…')).toHaveCount(0);
                 const reset = lab.getByRole('button', { name: 'Reset lab parameters' });
                 const slider = lab.getByRole('slider').first();

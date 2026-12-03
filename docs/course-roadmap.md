@@ -167,3 +167,20 @@ All preparation links are optional. The existing courses supply the methods belo
 Course worktrees own their manifest, lesson data, visuals, labs, focused tests and curriculum plan. The integration branch owns registration, course links and integrated browser coverage.
 
 Claude Sonnet's curriculum review used the life of a station observation to connect the disciplines. A frame convention defines what a reading means, a numerical method computes or aggregates it, the network moves it, CI verifies and releases the processing service, and the system model traces the reading back to requirements and evidence. Use the links to revisit each step. Each course sets its own scope and exercise parameters.
+
+## Batch 3 integration
+
+Five courses are registered on the Batch 3 branch. The catalog contains 19 courses and 408 lessons. The five additions have 86 knowledge checks, 31 unit assessments and five project capstones.
+
+| Course plan and source map | Groups | Units | Lessons | Static figures | Labs |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| [Coordinate Systems & Transformations](coordinate-systems-transformations-course-plan.md) | 3 | 6 | 14 | 5 | 7 |
+| [Numerical Methods](numerical-methods-course-plan.md) | 3 | 6 | 17 | 4 | 6 |
+| [Computer Networking](computer-networking-course-plan.md) | 3 | 7 | 21 | 13 | 6 |
+| [DevSecOps & CI/CD](devsecops-ci-cd-course-plan.md) | 3 | 6 | 19 | 19 | 4 |
+| [Digital Engineering & Model-Based Systems Engineering](digital-engineering-mbse-course-plan.md) | 3 | 6 | 15 | 8 | 4 |
+| **Total** | **15** | **31** | **86** | **49** | **27** |
+
+Codex Sol led the integration and five Codex Sol worktrees authored the courses. Claude Sonnet provided curriculum architecture and author-independent instructional reviews. Gemini reached its account quota immediately. A separate Codex Sol session verified primary references, curriculum coverage and standards versions across all five subjects. Author-independent Codex Sol reviewers checked worked examples, scored keys, illustrations and lab models. The course plans record scope, findings and corrections. Human subject-matter expert approval is pending.
+
+Software Testing & Quality Engineering remains in the backlog. The Batch 3 courses use existing catalog, lesson, assessment and reference routes and leave the earlier curriculum IDs and stored records compatible.

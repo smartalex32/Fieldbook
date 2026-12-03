@@ -13,6 +13,34 @@ for (const courseId of [
   checkCourseExperience(courseId);
 }
 
+test('computer-networking changes the frame and hop budget at the router', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/#course/computer-networking/network-paths');
+  const lab = page.getByRole('region', { name: 'Trace a packet across two networks' });
+  const readout = name => lab.locator('dl > div').filter({ hasText: name }).locator('dd');
+  const next = lab.getByRole('button', { name: 'Next step' });
+  await expect(readout('MAC destination')).toHaveText('02:00:00:00:00:65');
+  await next.press('Enter');
+  await expect(readout('Time to Live')).toHaveText('64');
+  await next.press('Enter');
+  await expect(readout('Time to Live')).toHaveText('63');
+  await expect(readout('MAC destination')).toHaveText('02:00:00:00:01:40');
+  await expect(readout('IPv4 destination')).toHaveText('198.51.100.40');
+  await lab.getByRole('button', { name: 'Play packet' }).press('Enter');
+  await expect(lab.getByRole('img', { name: 'Packet at Collector' })).toBeVisible();
+  await expect(lab.locator('.network-packet')).toHaveCSS('transition-duration', '0s');
+});
+
+test('computer-networking calculates alignment independently of longest-prefix routing', async ({ page }) => {
+  await page.goto('/#course/computer-networking/cidr-and-subnetting');
+  const lab = page.getByRole('region', { name: 'Explore IPv4 prefix boundaries' });
+  const block = lab.locator('dl > div').filter({ hasText: 'Prefix' }).locator('dd');
+  await expect(block).toHaveText('192.0.2.64/26');
+  await lab.getByRole('slider', { name: 'Prefix length' }).press('ArrowRight');
+  await expect(block).toHaveText('192.0.2.64/27');
+  await expect(lab.getByText(/selects 192\.0\.2\.64\/26/)).toBeVisible();
+});
+
 test('coordinate-systems-transformations preserves SLERP direction when quaternion sign changes', async ({ page }) => {
   await page.goto('/#course/coordinate-systems-transformations/quaternions-and-slerp');
   const lab = page.getByRole('region', { name: 'Interpolate two orientations' });
