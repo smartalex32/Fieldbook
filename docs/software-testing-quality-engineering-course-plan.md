@@ -1,0 +1,138 @@
+# Software Testing & Quality Engineering course plan
+
+## Audience and scope
+
+The course assumes experience with functions, conditionals, simple data structures and basic software delivery. It starts with observable quality claims and reaches release and model-use decisions. Optional preparation comes from Software Architecture, Systems Engineering, DevSecOps and VV&A. The municipal water-level monitoring station is a fictional civilian system with synthetic observations. Examples use SI units and international English. A learner can read examples in any one language. Runnable examples use JavaScript and TypeScript in Node.js, plus Java and Python, with only standard-library dependencies.
+
+The course uses the brief's default audience of technical professionals, public primary references, common introductory scope followed by engineering applications, the requested course ID and no planning stop. The study estimate is 300 minutes. Lessons total 228 minutes, including in-lesson practice and labs. Six unit assessments allow 6 minutes each, with 36 minutes for a first capstone draft.
+
+## Sources
+
+Public publisher records and specifications consulted on 3 December 2026. Edition claims follow the publisher's status for the listed documents. The ISO and IEEE public catalogue descriptions establish edition and scope. Course activities make no conformance claim.
+
+| Ref | Source | Supports |
+| --- | --- | --- |
+| A | International Software Testing Qualifications Board, *Certified Tester Foundation Level Syllabus*, v4.0.1, 15 September 2024. [Official PDF](https://www.istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf) | Common terminology, lifecycle, core techniques, test management and tools |
+| B | Paul Ammann and Jeff Offutt, *Introduction to Software Testing*, 2nd ed., Cambridge University Press, 2017. [Authors' chapter map and preface](https://cs.gmu.edu/~offutt/softwaretest/preface-public.pdf) | Coverage criteria, mutation, regression, process and oracles |
+| C | MIT 6.102 course staff, *Software Construction*, spring 2026, Reading 2, “Testing”. [Course notes](https://web.mit.edu/6.102/www/sp26/classes/02-testing/) | Partitioning, black- and white-box design, automation and test-first programming |
+| D | ISO/IEC 25010:2023, *Systems and software engineering — Systems and software Quality Requirements and Evaluation (SQuaRE) — Product quality model*, ed. 2. [ISO record](https://www.iso.org/standard/78176.html) | Nine product quality characteristics, measurable quality claims. The 2011 edition is withdrawn |
+| E | ISO/IEC/IEEE 29119, *Software and systems engineering — Software testing*, ed. 2 of Parts [1:2022 General concepts](https://www.iso.org/standard/81291.html), [2:2021 Test processes](https://www.iso.org/standard/79428.html), [3:2021 Test documentation](https://www.iso.org/standard/79429.html) and [4:2021 Test techniques](https://www.iso.org/standard/79430.html) | Concepts, process, documentation and technique scope |
+| F | IEEE 1012-2024, *IEEE Standard for System, Software, and Hardware Verification and Validation*. [IEEE SA record](https://standards.ieee.org/ieee/1012/7324/) | Active V&V standard, superseding 1012-2016. Published in August 2025 |
+| G | Koen Claessen and John Hughes, “QuickCheck: A Lightweight Tool for Random Testing of Haskell Programs,” ICFP, 2000, pp. 268–279. [Author publication record](https://research.chalmers.se/en/publication/?id=237427) | Properties and case generators |
+| H | Pact maintainers, “Introduction,” and Cucumber maintainers, “Behaviour-Driven Development”. [Pact documentation](https://docs.pact.io/) · [Cucumber documentation](https://cucumber.io/docs/bdd/) | Consumer-driven contract workflow, examples and shared discovery |
+| I | W3C, *Web Content Accessibility Guidelines (WCAG) 2.2*, Recommendation, 12 December 2024 publication. [W3C standard](https://www.w3.org/TR/WCAG22/) | Testable accessibility criteria, including keyboard and reflow |
+| J | Jingyu Zhou et al., “FoundationDB: A Distributed Unbundled Transactional Key Value Store,” SIGMOD, 2021, §5. [Authors' paper](https://www.foundationdb.org/files/fdb-paper.pdf) | Deterministic scheduling, synthetic failures, invariants and recovery |
+| K | NASA, *Standard for Models and Simulations*, NASA-STD-7009B, 5 March 2024. [NASA record and public PDF](https://standards.nasa.gov/standard/NASA/NASA-STD-7009) | Model credibility, numerical verification, intended use and acceptance evidence |
+| L | Python Software Foundation, *Python Library Reference*, “math.isclose”. [Function specification](https://docs.python.org/3/library/math.html#math.isclose) | Symmetric tolerance rule, special values |
+| M | U.S. Department of Defense, DoDI 5000.61, *DoD Modeling and Simulation (M&S) Verification, Validation, and Accreditation (VV&A)*, 17 September 2024. [Issuance](https://www.esd.whs.mil/Portals/54/Documents/DD/issuances/dodi/500061p.pdf#page=3) | Accreditation as a use-specific decision by designated authority. The station uses a fictional decision process |
+| N | Betsy Beyer et al. (eds.), *Site Reliability Engineering*, O’Reilly, 2016. [Monitoring Distributed Systems](https://sre.google/sre-book/monitoring-distributed-systems/) · [Effective Troubleshooting](https://sre.google/sre-book/effective-troubleshooting/) | Latency, errors, saturation and tests of competing explanations |
+| O | Node.js project, *Modules: TypeScript*. [Runtime documentation](https://nodejs.org/api/typescript.html) | Running an erasable TypeScript example and the limits of type stripping |
+
+## Coverage map
+
+A is an independent industry syllabus and B is a textbook. Destinations below map their instructional chapters, with C as a second check on entry-level depth. Syllabus introduction, index, references and exam administration are front or back matter. This course has its own formative assessment.
+
+| Topic | Reference | Destination |
+| --- | --- | --- |
+| Objectives, testing and debugging, QA, errors, defects, failures and principles | A §§1.1–1.3, B ch. 1, C validation and difficulty | quality-claims, test-levels-types, flakes-and-root-cause |
+| Test activities, testware, context and traceability | A §1.4, B ch. 10 | risk-strategy, traceability |
+| Roles, skills, collaboration and independence | A §1.5 | quality-claims, risk-strategy |
+| Lifecycle, test-first, DevOps, early feedback and retrospectives | A §2.1, B ch. 4, C test-first | tdd-and-bdd, ci-quality-gates, quality-improvement |
+| Levels, types, confirmation, regression and maintenance | A §§2.2–2.3, B ch. 13, C unit, integration and regression | test-levels-types, traceability |
+| Static work products, review activities, roles and review types | A §§3.1–3.2 | quality-claims |
+| Test models and selecting criteria | A §4.1, B chs. 2, 5 | risk-strategy, partitions-boundaries, coverage-and-mutation |
+| Input space partitioning and boundary values | A §§4.2.1–4.2.2, B ch. 6, C partitions | partitions-boundaries |
+| Decision rules and state transitions, introductory graph obligations | A §§4.2.3–4.2.4, B ch. 7 | decisions-and-states |
+| Statement and branch coverage, limits of structural evidence, introductory logic obligations | A §4.3, B ch. 8, C coverage | coverage-and-mutation |
+| Syntax-based testing and mutation | B ch. 9 | properties-and-parser-inputs, coverage-and-mutation |
+| Error guessing, exploratory and checklist-based testing | A §4.4 | risk-strategy |
+| Collaborative stories, acceptance criteria and acceptance test-driven development | A §4.5 | tdd-and-bdd |
+| Planning, entry and exit, estimation, prioritisation, pyramid and testing quadrants | A §5.1, B chs. 10–11 | risk-strategy, test-levels-types, ci-quality-gates |
+| Risk identification, assessment and control | A §5.2 | risk-strategy |
+| Monitoring, metrics, reporting and completion | A §5.3 | ci-quality-gates, quality-improvement |
+| Configuration and defect management | A §§5.4–5.5 | traceability, flakes-and-root-cause |
+| Test tools, automation benefits and risks | A §§6.1–6.2, B chs. 3, 12, C automated unit tests | doubles-and-isolation, tdd-and-bdd, ui-and-accessibility, ci-quality-gates |
+| Oracles and practical assertions | B ch. 14, C automated unit tests and strategy documentation | partitions-boundaries, coverage-and-mutation, numerical-software |
+| Modelling quality and V&V responsibilities | D, F, K, M | quality-claims, model-use-decision |
+| Properties, generation and benign parser checks | G, B ch. 9 | properties-and-parser-inputs |
+| Executable interface contracts and collaborative examples | H, A §4.5 | contracts-and-integration, tdd-and-bdd |
+| UI, accessibility and performance evidence | I, A §2.2, D | ui-and-accessibility, performance-and-load |
+| Scheduling, distributed failure and recovery | J §5 | concurrency-and-distribution |
+| Tolerances, analytic and empirical comparisons | K, L | numerical-software, model-use-decision |
+
+## Outline
+
+### Foundations — Specify quality and derive test cases
+
+| Unit | Lesson ID | Outcome | Earlier prerequisites | Media |
+| --- | --- | --- | --- | --- |
+| Quality and strategy | `quality-claims` | Classify evidence as QA, QC, verification or validation in context | Basic programming | — |
+| Quality and strategy | `risk-strategy` | Allocate test effort by impact, likelihood and evidence cost | `quality-claims` | — |
+| Quality and strategy | `test-levels-types` | Select the test level, objective and information basis | `risk-strategy` | — |
+| Systematic design | `partitions-boundaries` | Derive boundary inputs and independent expected results | `test-levels-types` | Boundary test design lab |
+| Systematic design | `decisions-and-states` | Cover feasible condition combinations and event sequences | `partitions-boundaries` | — |
+| Systematic design | `coverage-and-mutation` | Interpret structural coverage and demonstrate a surviving mutant | `partitions-boundaries`, `decisions-and-states` | Coverage and detection lab |
+
+### Executable tests — Choose feedback appropriate to each boundary
+
+| Unit | Lesson ID | Outcome | Earlier prerequisites | Media |
+| --- | --- | --- | --- | --- |
+| Tests in code | `properties-and-parser-inputs` | Generate bounded grammar samples and preserve counterexamples | `coverage-and-mutation` | — |
+| Tests in code | `doubles-and-isolation` | Choose a double, state its blind spots and test the real adapter | `test-levels-types`, `partitions-boundaries` | — |
+| Tests in code | `tdd-and-bdd` | Turn a collaborative example into test-first feedback | `doubles-and-isolation` | — |
+| Interfaces and experiences | `contracts-and-integration` | Verify interface promises in both consumer and provider builds | `doubles-and-isolation` | — |
+| Interfaces and experiences | `ui-and-accessibility` | Combine semantic browser tests with manual accessibility evaluation | `contracts-and-integration` | — |
+| Interfaces and experiences | `performance-and-load` | Judge a latency objective with an explicit workload and denominator | `test-levels-types` | — |
+
+### Evidence and decisions — Test assumptions and use results in release decisions
+
+| Unit | Lesson ID | Outcome | Earlier prerequisites | Media |
+| --- | --- | --- | --- | --- |
+| Complex behaviour | `concurrency-and-distribution` | Expose an interleaving defect and verify a retry invariant | `decisions-and-states`, `contracts-and-integration` | Lost update lab |
+| Complex behaviour | `numerical-software` | Choose a numerical oracle, tolerance and refinement check | `properties-and-parser-inputs` | — |
+| Complex behaviour | `flakes-and-root-cause` | Distinguish infrastructure, test and product faults with discriminating evidence | `concurrency-and-distribution` | — |
+| Release evidence | `traceability` | Carry a requirement through to a versioned observation and residual risk | `flakes-and-root-cause` | — |
+| Release evidence | `ci-quality-gates` | Decide whether a candidate can advance using current evidence | `traceability`, `performance-and-load` | Release evidence lab |
+| Release evidence | `quality-improvement` | Design and evaluate a corrective-action experiment | `ci-quality-gates` | — |
+| Release evidence | `model-use-decision` | Recommend approval or a restriction for a defined model use | `numerical-software`, `ci-quality-gates` | — |
+
+## Labs
+
+| Lab | Interaction | Assumptions and limits |
+| --- | --- | --- |
+| Boundary test design | Add integer samples and inspect partitions, target boundary points and first disagreeing oracle | Fixed depth domain 0–3000 mm inclusive, with integer inputs and an off-by-one at the upper end. Type, calibration and integration behaviour are outside the model |
+| Coverage and detection | Toggle candidate inputs, then change the assertion from integer type to exact expected result | Boolean above-threshold decision with manually tracked branch outcomes in the reference. Three selected single-change mutants. Mutation score is about this set |
+| Lost update | Select step order, then compare separate reads/writes with an atomic increment | Two workers, one counter and no time model. Six order-preserving schedules under the split operation. No claim about their runtime probabilities |
+| Release evidence | Set evidence states, then inspect how current, missing, failing or stale evidence affects promotion | Three mandatory synthetic claims. All three must pass on the candidate. Approval policy and deployment remain human and organisational concerns |
+
+## Worked capstone
+
+Use this example to compare your evidence register after trying the project. The rows describe the synthetic reports given in the task. The follow-up tests have yet to produce evidence for B8.
+
+| Claim | B8 evidence | Finding and next action |
+| --- | --- | --- |
+| R-01 rev 1, inclusive raw depth range | T-01 sampled all three integer partitions | Partial. Expect rejection at −1 and 3001 mm and acceptance at 0 and 3000 mm. Add the missing endpoint checks against B8 and its supported interface types |
+| R-02 rev 1, correction above 1000 mm | Both decision outcomes observed by exact checks | Change `>` to `>=` in a local demonstration. The 999 and 1001 mm checks expect 999 and 1011 mm and leave this mutant alive. Add the 1000 mm check expecting 1000 mm. This kills the mutant, which would return 1010 mm |
+| R-03 rev 1, one record after retry | A timeout was observed, with no recorded replay | Missing durable evidence. In a controlled integration harness, commit an observation, withhold its acknowledgement, then replay the same ID. Query durable storage and confirm one row plus the required replay response. This covers one chosen order and one failure sequence |
+| R-04 rev 1, accessible Stale indication | Keyboard result for B7 only | Stale for B8. Use a reading aged 61 s, assert its Stale status within 2 s of arrival, then inspect focus, status perception and operation of related controls by keyboard and screen reader. Also check a reading aged 60 s against its specified boundary |
+| R-05 rev 1, target workload | p95 of successes 180 ms, 40 errors in 1000 attempts | Latency passes. A 4% error rate fails the 1% limit. Inspect the failures and rerun the stated workload after correction |
+
+Hold B8 for the failed workload gate and incomplete integrity and accessibility evidence. Link the candidate, fixture and environment identities to the follow-up observations. M3 meets the 20 mm slow-change holdout criterion with a maximum error of 16 mm. Retain the analytic check and propose training use under the tested conditions for decision by the designated authority. A fast-rise use needs relevant independent observations and its own acceptance criterion.
+
+## Future candidates
+
+- Advanced graph and clause criteria, including prime paths and modified condition/decision coverage. These need a dedicated logic and graph practice sequence.
+- Statistical reliability demonstration at production scale. Field exposure, sampling and confidence design warrant a separate applied treatment.
+- Framework-specific certification and tool administration for large organisations. Course examples focus on portable design decisions.
+
+## Excluded topics
+
+- Vulnerability reproduction and exploit development.
+- Offensive fuzzing workflows.
+
+## Review and validation
+
+- Author review checked the worked calculations, answer keys and stated model limits. The four labs have deterministic examples for the inclusive endpoint, surviving threshold mutant, order-dependent lost update and stale release evidence.
+- The Node suite checks the standalone catalog and routes, plan alignment, KaTeX equations and lab results. A temporary in-memory production build includes the new course and verifies its four lab chunks and source view.
+- The JavaScript, TypeScript, Java and Python snippets ran from the published lesson text. The TypeScript and Java checks also rejected their documented incorrect variants.
+- Catalog integration and responsive browser validation are assigned to the Batch 4 integration lead. Independent instructional review and human subject-matter approval are pending.
