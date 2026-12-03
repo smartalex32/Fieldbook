@@ -8,6 +8,7 @@ test('joins the catalog and renders every Security+ objective on mobile', async 
   page.on('pageerror', error => errors.push(error.message));
   await page.goto('/');
   await page.getByRole('main').getByRole('link', { name: 'Security+', exact: true }).click();
+  await page.getByRole('link', { name: 'Start course' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toContainText('study plan');
   const titles = new Set();
 
@@ -75,6 +76,9 @@ test('timed practice scores the current form when the time ends', async ({ page 
   await page.clock.fastForward(50 * 60_000 + 1000);
   await expect(lab.getByText('Your time ended and the form was scored.')).toBeVisible();
   await expect(lab.getByRole('status')).toContainText('50 unanswered');
+  await page.goto('/#course/security-plus/overview');
+  await expect(page.getByRole('main').getByText('0 of 8 correct on latest practice', { exact: true })).toBeVisible();
+  await expect(page.getByRole('main').getByText(/Latest timed practice.*50 unanswered/)).toBeVisible();
 });
 
 test('the official acronym glossary opens and closes within the course', async ({ page }) => {

@@ -11,11 +11,11 @@ npm ci
 npm run dev
 ```
 
-Open the address printed by Vite. Choose a course to browse or search its units, open a lesson, or view its sources when available. Exercises reveal worked answers, and you can open lessons in any order. Mark lessons complete to track progress. Fieldbook saves your progress and theme in the current browser.
+Open the address printed by Vite. Browse courses by discipline or role, then open an overview to start, resume or browse its curriculum and reference material. Worked exercises reveal answers. Optional knowledge checks, unit assessments and capstones provide scored feedback. Fieldbook saves completion, latest assessment results, and theme locally in the browser.
 
 ## Author a course
 
-The [course authoring guide](docs/authoring.md) includes a copyable example, the course data structure, and instructions for adding glossaries, equations, illustrations, labs, and sources.
+The [course roadmap](docs/course-roadmap.md) tracks development and review. The [course authoring guide](docs/authoring.md) includes a copyable example, the course data structure, and instructions for adding glossaries, equations, illustrations, labs, and sources.
 
 Use the [course agent brief](docs/course-agent-brief.md) to draft a course with an agent or review the teaching material.
 
@@ -45,7 +45,7 @@ Radar draws from both *Radar Engineering, Second Illustrated Edition* coursebook
 
 ## AI and Machine Learning
 
-Open `#course/ai-ml` to study statistical learning, neural networks, generative models, reinforcement learning, and production ML. The course starts with mathematical foundations and assumes introductory calculus, linear algebra, probability, and programming. Its Sources page contains the outline, coverage map, notation, bibliography, and media inventory.
+Open `#course/ai-ml` to study statistical learning, neural networks, generative models, reinforcement learning, and production ML. The course opens with problem framing, then uses mathematical refreshers and optional derivations. It assumes introductory calculus, linear algebra, probability, and programming. Its Sources page contains the outline, coverage map, notation, bibliography, and media inventory.
 
 The labs use small reproducible models and state their assumptions in the app. The [curriculum review](docs/ai-ml-course-review.md) records additions and topics for future study.
 

@@ -1,7 +1,11 @@
 import React, { Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Menu, Moon, Sun, UserRound, X } from 'lucide-react';
 import { courseHref, progressKey } from '../catalog.js';
+import { learningRecordKey, readLearningRecords } from '../learning.js';
+import Assessment from './Assessment.jsx';
 import Catalog from './Catalog.jsx';
+import CourseOverview from './CourseOverview.jsx';
+import CourseReference from './CourseReference.jsx';
 import CourseSidebar from './CourseSidebar.jsx';
 import Lesson from './Lesson.jsx';
 import { completedLessons } from './navigation.jsx';
@@ -18,14 +22,19 @@ function loadProgress(catalog) {
 }
 
 export default function App({ catalog }) {
-  const { courses, resolveRoute } = catalog;
+  const { courses, coursesById, learningPaths, resolveRoute } = catalog;
   const [route, setRoute] = useState(() => resolveRoute(window.location.hash));
-  const [activeLessons, setActiveLessons] = useState(
-    () => new Map(route.lesson ? [[route.course.id, route.lesson]] : []),
-  );
+  const [records, setRecords] = useState(() => {
+    try {
+      return readLearningRecords(localStorage, courses);
+    } catch {
+      return {};
+    }
+  });
   const [progress, setProgress] = useState(() => loadProgress(catalog));
-  const { course, lesson } = route;
+  const { course, lesson, assessment } = route;
   const completed = course ? completedLessons(progress, course.id) : [];
+  const record = course ? records[course.id] : undefined;
   const Sources = course?.Sources;
   const [menu, setMenu] = useState(false);
   const [compact, setCompact] = useState(() => window.matchMedia(compactLayout).matches);
@@ -96,16 +105,20 @@ export default function App({ catalog }) {
   }, [theme]);
 
   function focusMain() {
-    requestAnimationFrame(() => document.getElementById('main-content')?.focus({ preventScroll: true }));
+    const previousFocus = document.activeElement;
+    requestAnimationFrame(() => {
+      const main = document.getElementById('main-content');
+      const currentFocus = document.activeElement;
+      if (currentFocus === previousFocus || !main?.contains(currentFocus)) {
+        main?.focus({ preventScroll: true });
+      }
+    });
   }
 
   useEffect(() => {
     function navigate() {
       const next = resolveRoute(window.location.hash);
       setRoute(next);
-      if (next.lesson) {
-        setActiveLessons(previous => new Map(previous).set(next.course.id, next.lesson));
-      }
       setMenu(false);
       window.scrollTo({ top: 0, behavior: 'instant' });
       focusMain();
@@ -114,6 +127,20 @@ export default function App({ catalog }) {
     return () => window.removeEventListener('hashchange', navigate);
   }, [resolveRoute]);
   useEffect(() => {
+    if (!lesson) return;
+    setRecords(previous => previous[course.id]?.lastLesson === lesson.id ? previous : {
+      ...previous,
+      [course.id]: { ...previous[course.id], lastLesson: lesson.id },
+    });
+  }, [course, lesson]);
+  useEffect(() => {
+    try {
+      localStorage.setItem(learningRecordKey, JSON.stringify(records));
+    } catch {
+      // Learning records remain available during the session.
+    }
+  }, [records]);
+  useEffect(() => {
     try {
       localStorage.setItem(progressKey, JSON.stringify(progress));
     } catch {
@@ -121,9 +148,23 @@ export default function App({ catalog }) {
     }
   }, [progress]);
   useEffect(() => {
-    const title = lesson?.title ?? (course && course.title + ' Sources');
+    const suffix = { sources: ' Sources', reference: ' Reference' }[route.page] ?? '';
+    const title = lesson?.title ?? assessment?.title ?? (course && course.title + suffix);
     document.title = title ? title + ' | Fieldbook' : 'Fieldbook';
-  }, [course, lesson]);
+  }, [course, lesson, assessment, route.page]);
+
+  function saveScore(item, score) {
+    setRecords(previous => {
+      const entry = previous[course.id];
+      return {
+        ...previous,
+        [course.id]: {
+          ...entry,
+          scores: { ...entry?.scores, [item.id]: { ...score, revision: item.revision ?? 1 } },
+        },
+      };
+    });
+  }
 
   function toggleTheme() {
     const next = theme === 'light' ? 'dark' : 'light';
@@ -204,7 +245,7 @@ export default function App({ catalog }) {
             ? <CourseSidebar
                 key={course.id}
                 route={route}
-                activeLesson={activeLessons.get(course.id)}
+                activeLesson={course.lessonsById.get(record?.lastLesson)}
                 completed={completed}
                 menu={drawerOpen}
                 onSelect={closeMenuOnSelect}
@@ -212,7 +253,12 @@ export default function App({ catalog }) {
             : <Catalog sidebar courses={courses} progress={progress} onSelect={closeMenuOnSelect} />}
         </div>
         <main id="main-content" className="main" tabIndex={-1} inert={drawerOpen}>
-          {route.page === 'catalog' && <Catalog courses={courses} progress={progress} />}
+          {route.page === 'catalog' && <Catalog courses={courses} progress={progress} learningPaths={learningPaths} />}
+          {route.page === 'overview' && <CourseOverview key={course.id} course={course} coursesById={coursesById}
+            completed={completed} record={record} />}
+          {route.page === 'reference' && <CourseReference key={course.id} course={course} />}
+          {assessment && <Assessment key={course.id + '/' + assessment.id} course={course} assessment={assessment}
+            score={record?.scores?.[assessment.id]} onScore={saveScore} />}
           {route.page === 'sources' && (
             <Suspense fallback={<p role="status">Loading sources…</p>}>
               <Sources />
@@ -227,6 +273,8 @@ export default function App({ catalog }) {
               completed={completed.includes(lesson.id)}
               toggleComplete={toggleComplete}
               theme={theme}
+              scores={record?.scores}
+              onScore={saveScore}
             />
           )}
         </main>

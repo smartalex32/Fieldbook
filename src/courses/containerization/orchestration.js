@@ -77,6 +77,16 @@ const placement = unit('control-and-placement', 'Control and placement', [
 const workloads = unit('workloads', 'Workload controllers and state', [
   lesson('deployments-and-rollouts', 'Replicas and rolling updates', 'Balance spare placement capacity, service availability and change speed.', {
     lab: { id: 'rollout', prompt: 'With three desired replicas, keep all three available and lower Spare slots from 1 to 0. Then allow one unavailable replica and compare the first possible move.' },
+    minutes: 18,
+    applications: `**Pages exercise 3 · Plan a release under constrained capacity.** You verified a replacement and an internal request in the local stack. Now predict how Pages can replace three healthy replicas with a new version. Change one input at a time in the lab and record the availability floor and possible first move.
+
+| Spare slots | Replicas allowed unavailable | What to record |
+| --- | --- | --- |
+| 1 | 0 | Can a new replica start without stopping an old one? |
+| 0 | 0 | Can either first move satisfy both limits? |
+| 0 | 1 | What availability floor does this choice permit? |
+
+The team requires three ready replicas during the change. Choose a feasible row with that floor. Add two observations to the release record: when the replacement becomes ready and when a smoke check first succeeds against the new version. The lab models placement and availability budgets. A live release also depends on startup, readiness, dependencies and traffic routing.`,
     concepts: [
       ['A template with a target count', 'A **ReplicaSet** works to maintain a count of Pods matching a selector, using a template for new Pods. A **Deployment** manages ReplicaSets and changes the template across releases. When the Pages image digest changes, a rolling update can grow the new ReplicaSet and shrink the old one. This works best when old and new copies can serve side by side against the same dependencies.'],
       ['Read both update budgets', 'With four desired copies, maxUnavailable of 1 permits the controller to work towards a floor of three available copies during the update. MaxSurge of 1 permits up to one extra non-terminating replica above the target count. Availability can also require a ready period. The lab assumes equal Pod footprints and a healthy starting state. Real scheduling limits and slow termination can make an update slower or temporarily consume more resources.'],

@@ -123,3 +123,58 @@ Use lesson references to credit specific claims and examples. For a course-wide 
 2. Check a lesson at a narrow viewport. Exercise glossary triggers, equations, diagrams, labs, and practice answers where used.
 3. Mark a lesson complete, reload, then open another course and confirm it has its own progress.
 4. Run the build and tests in the [README](../README.md#develop-and-validate).
+
+## Course overview, paths and references
+
+Add an `overview` object to each published course.
+
+| Field | Shape |
+| --- | --- |
+| `discipline` | A key from `disciplines` in [src/learning.js](../src/learning.js) |
+| `difficulty` | Entry difficulty. Use `Foundations` for entry-level study, `Applied` for engineering practice, or `Advanced` for specialist reasoning. State changes in depth in the preparation or curriculum. |
+| `minutes` | Positive integer editorial estimate for typical study, including practice. Record the planning basis in the course plan. |
+| `audience` | The intended learner and context |
+| `objectives` | List of observable course outcomes |
+| `prerequisites` | Optional list of `{ label, courseId?, lessonId? }`. Link only to published IDs. Use a text description for knowledge whose course is still planned. |
+
+The catalog links to `#course/<id>/overview`. The bare hash and existing lesson and source bookmarks still work. Reserve `overview`, `reference`, and `sources` for page routes. A course can name an existing `defaultLessonId` to preserve a published bare-hash destination when changing its curriculum sequence.
+
+The integration lead maintains the catalog's ordered `learningPaths` entries in `src/courses.js`. An entry has `id`, `title`, `description` and `courseIds`. Start and resume links, curricula and prerequisite links are available regardless of completion status.
+
+The reference page at `#course/<id>/reference` reuses the glossary and searches term names, aliases and definitions. Add `reference.sheet` and `reference.equations` as optional arrays of `{ title, text, lessonId? }`. Use standard Fieldbook text and KaTeX delimiters. Include units and conditions with each formula, and link to the lesson that explains it.
+
+## Optional lesson sections
+
+Use the fields that help the learner. Keep the existing `concepts`, `questions`, references and lab fields.
+
+- Add `outcome`, `minutes`, `prerequisites` (earlier lesson IDs) and `relevance` where orientation requires them.
+- Use `intuition` for the concrete problem that makes the concept worth learning.
+- Set `figureAfter` to a concept title to place the lesson's registered figure immediately after that explanation. The `illustrations` anchor still hosts the lab if present.
+- Use a concept's `derivation` text for optional mathematical detail. Use a concept's `details` for optional implementation detail. Keep definitions, assumptions and the result in the main concept.
+- Add `examples` as `{ title, text }` entries for worked examples before the lab. Keep the existing revealable practice field for exercises.
+- Add `labModelNote` to connect a prompt with observations, assumptions or limits that matter for the specific lesson.
+- Use `applications` for implementation, decision trade-offs, common mistakes or a reproducible engineering exercise.
+- Use `takeaways` and `related` (lesson IDs) to aid review.
+
+## Scored assessment formats
+
+A lesson may supply `knowledgeCheck`, a unit may supply `assessment`, and a course may supply `capstone`. An assessment has a stable course-scoped `id`, a `title`, an optional `description`, and a `questions` array:
+
+```js
+{
+  id: 'timing-check',
+  title: 'Check timing and units',
+  questions: [{
+    id: 'period',
+    prompt: 'A cycle takes two seconds. What is its frequency?',
+    choices: ['0.5 Hz', '2 Hz', '4 Hz'],
+    correct: 0,
+    explanation: 'Frequency is cycles per second. Divide one cycle by two seconds.',
+    lessonId: 'period',
+  }],
+}
+```
+
+Each question uses one best choice, a zero-based `correct` index, and feedback that explains the reasoning. `lessonId` optionally points to a lesson to revisit. For a project-style capstone, include a Markdown `task` and an array of concrete `criteria` for self-review. Scores report performance on the closed questions. Unit assessments and capstones open at `#course/<id>/assessment/<assessmentId>`.
+
+Fieldbook stores the latest submitted score separately from manual lesson completion. Keep assessment IDs stable, and increment `revision` (default 1) when the questions or grading change enough to invalidate comparisons. Label partial evidence and describe what a score measures. Review every worked answer, keyed answer, numeric example and model before publishing.

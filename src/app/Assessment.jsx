@@ -1,0 +1,87 @@
+import React, { useId, useRef, useState } from 'react';
+import { courseHref, courseOverviewHref } from '../catalog.js';
+import { scoreAssessment } from '../learning.js';
+import { LessonText, LessonTextProvider } from '../LessonText.jsx';
+import LessonProse from './LessonProse.jsx';
+
+export function AssessmentForm({ course, assessment, score, onScore }) {
+  const prefix = useId();
+  const [answers, setAnswers] = useState({});
+  const [submitted, setSubmitted] = useState(false);
+  const result = useRef(null);
+  const firstChoice = useRef(null);
+  const { questions } = assessment;
+  const complete = Object.keys(answers).length === questions.length;
+  const correctCount = submitted ? scoreAssessment(questions, answers) : null;
+
+  function submit(event) {
+    event.preventDefault();
+    if (!complete || submitted) return;
+    setSubmitted(true);
+    onScore(assessment, { correct: scoreAssessment(questions, answers), total: questions.length });
+    requestAnimationFrame(() => result.current?.focus());
+  }
+
+  function restart() {
+    setAnswers({});
+    setSubmitted(false);
+    requestAnimationFrame(() => firstChoice.current?.focus());
+  }
+
+  return (
+    <form className="assessment-form" onSubmit={submit}>
+      {!submitted && score && <p>Latest result: {score.correct} of {score.total} correct.</p>}
+      {questions.map(({ id, prompt, choices, correct, explanation, lessonId }) => (
+        <fieldset key={id}>
+          <legend><LessonText>{prompt}</LessonText></legend>
+          {choices.map((choice, index) => (
+            <label className="assessment-choice" key={choice}>
+              <input type="radio" name={prefix + id} checked={answers[id] === index} disabled={submitted}
+                ref={id === questions[0].id && index === 0 ? firstChoice : undefined}
+                onChange={() => setAnswers(previous => ({ ...previous, [id]: index }))} />
+              <span><LessonText>{choice}</LessonText></span>
+            </label>
+          ))}
+          {submitted && (
+            <div className="assessment-feedback">
+              <strong>{answers[id] === correct ? 'Correct' : 'Best answer'} </strong>
+              {answers[id] !== correct && <LessonText>{choices[correct]}</LessonText>}
+              <LessonProse text={explanation} />
+              {lessonId && <a href={courseHref(course, course.lessonsById.get(lessonId))}>Review {course.lessonsById.get(lessonId).title}</a>}
+            </div>
+          )}
+        </fieldset>
+      ))}
+      <p className="assessment-status" role="status" tabIndex={-1} ref={result}>
+        {submitted && <strong>{correctCount} of {questions.length} correct.</strong>}
+      </p>
+      {submitted
+        ? <button className="button" type="button" onClick={restart}>Try again</button>
+        : <button className="button button-primary" disabled={!complete} type="submit">Check answers</button>}
+    </form>
+  );
+}
+
+export default function Assessment({ course, assessment, score, onScore }) {
+  return (
+    <LessonTextProvider glossary={course.glossary}>
+      <header className="page-heading">
+        <a href={courseOverviewHref(course)}>{course.title} overview</a>
+        <p>{assessment.scope}{assessment.scope === 'Unit assessment' && ' · ' + assessment.owner.title}</p>
+        <h1>{assessment.title}</h1>
+        {assessment.description && <LessonProse text={assessment.description} />}
+      </header>
+      {assessment.task && (
+        <section className="content-section">
+          <h2>Project</h2>
+          <LessonProse text={assessment.task} markdown />
+          <h3>Evidence to include</h3>
+          <ul>{assessment.criteria.map(criterion => <li key={criterion}>{criterion}</li>)}</ul>
+          <h3>Check your decisions</h3>
+          <p>The score covers the questions below. Use the criteria to review your project.</p>
+        </section>
+      )}
+      <AssessmentForm course={course} assessment={assessment} score={score} onScore={onScore} />
+    </LessonTextProvider>
+  );
+}

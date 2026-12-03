@@ -1,31 +1,20 @@
-import React, { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import React, { Suspense, useEffect, useRef, useState } from 'react';
 import { Activity, ArrowLeft, ArrowRight, ArrowUpRight, BookOpen, Check, ChevronDown, CircleHelp, Layers3 } from 'lucide-react';
-import { courseHref } from '../catalog.js';
+import { assessmentHref, courseHref, courseOverviewHref } from '../catalog.js';
 import { LessonText, LessonTextProvider } from '../LessonText.jsx';
+import { studyTime } from '../learning.js';
+import { AssessmentForm } from './Assessment.jsx';
 import LabCard from './LabCard.jsx';
+import LessonProse from './LessonProse.jsx';
 
-const LessonMarkdown = lazy(() => import('../LessonMarkdown.jsx'));
-
-function LessonProse({ text, markdown }) {
-  if (!markdown) {
-    return text.split(/\n\s*\n/).map((paragraph, index) => (
-      <p key={index}><LessonText>{paragraph}</LessonText></p>
-    ));
-  }
-  return (
-    <Suspense fallback={null}>
-      <LessonMarkdown text={text} />
-    </Suspense>
-  );
-}
-
-export default function Lesson({ course, lesson, initialSection, completed, toggleComplete, theme }) {
+export default function Lesson({ course, lesson, initialSection, completed, toggleComplete, theme, scores, onScore }) {
   const { lessons } = course;
   const Illustration = lesson.illustration === false ? null : course.Illustration;
   const lab = lesson.lab && course.labs && Object.hasOwn(course.labs, lesson.lab)
     ? course.labs[lesson.lab]
     : undefined;
-  const hasIllustrations = Boolean(Illustration || lab);
+  const figure = Illustration && <Suspense fallback={null}><Illustration lesson={lesson} /></Suspense>;
+  const hasIllustrations = Boolean((Illustration && !lesson.figureAfter) || lab);
   const allIndex = lessons.findIndex(item => item.id === lesson.id);
   const previous = lessons[allIndex - 1];
   const next = lessons[allIndex + 1];
@@ -35,7 +24,8 @@ export default function Lesson({ course, lesson, initialSection, completed, togg
   const sections = [
     { id: 'concepts', name: 'Concepts', icon: Layers3 },
     ...(hasIllustrations ? [{ id: 'illustrations', name: 'Illustrations', icon: Activity }] : []),
-    { id: 'practice', name: 'Practice', icon: CircleHelp },
+    ...(lesson.questions.length ? [{ id: 'practice', name: 'Practice', icon: CircleHelp }] : []),
+    ...(lesson.knowledgeCheck ? [{ id: 'knowledge-check', name: 'Knowledge check', icon: Check }] : []),
   ];
   useEffect(() => {
     const navigation = tabs.current;
@@ -94,7 +84,7 @@ export default function Lesson({ course, lesson, initialSection, completed, togg
   }
   return (
     <LessonTextProvider glossary={course.glossary}>
-      <div className="lesson-breadcrumb"><BookOpen size={15} /> {course.title}
+      <div className="lesson-breadcrumb"><BookOpen size={15} /> <a href={courseOverviewHref(course)}>{course.title}</a>
         <span aria-hidden="true">/</span> {lesson.group.title}
         <span aria-hidden="true">/</span> {lesson.unit.title}
         <span aria-hidden="true">/</span> Lesson {lesson.position} of {lesson.unit.lessons.length}
@@ -102,12 +92,20 @@ export default function Lesson({ course, lesson, initialSection, completed, togg
       <header className="page-heading">
         <h1><LessonText>{lesson.title}</LessonText></h1>
         <p><LessonText>{lesson.summary}</LessonText></p>
-        {lesson.markdown && lesson.outcome && (
+        {lesson.outcome && (
           <div className="lesson-outcome">
             <strong>Learning outcome</strong>
-            <LessonProse text={lesson.outcome} markdown />
+            <LessonProse text={lesson.outcome} markdown={lesson.markdown} />
           </div>
         )}
+        {lesson.minutes && <p className="lesson-duration">{studyTime(lesson.minutes)}</p>}
+        {lesson.prerequisites?.length > 0 && (
+          <p className="lesson-preparation">Recommended first: {lesson.prerequisites.map((id, index) => {
+            const prerequisite = course.lessonsById.get(id);
+            return <React.Fragment key={id}>{index > 0 && ', '}<a href={courseHref(course, prerequisite)}>{prerequisite.title}</a></React.Fragment>;
+          })}</p>
+        )}
+        {lesson.relevance && <LessonProse text={lesson.relevance} markdown={lesson.markdown} />}
       </header>
       <nav className="lesson-tabs" aria-label="Lesson sections" ref={tabs}>
         {sections.map(({ id, name, icon: Icon }) => (
@@ -117,23 +115,43 @@ export default function Lesson({ course, lesson, initialSection, completed, togg
       </nav>
       <section id="concepts" tabIndex={-1} className="content-section section-anchor">
         <h2>Concepts &amp; definitions</h2>
+        {lesson.intuition && <div className="lesson-intuition"><LessonProse text={lesson.intuition} markdown={lesson.markdown} /></div>}
         <div className={lesson.markdown ? 'concept-list concept-list-reading' : 'concept-list'}>
           {lesson.concepts.map(concept => (
             <article key={concept.title}>
               <h3><LessonText>{concept.title}</LessonText></h3>
               <LessonProse text={concept.text} markdown={lesson.markdown} />
+              {concept.derivation && <details className="lesson-disclosure">
+                <summary>Derivation</summary><LessonProse text={concept.derivation} markdown={lesson.markdown} />
+              </details>}
+              {concept.details && <details className="lesson-disclosure">
+                <summary>Technical details</summary><LessonProse text={concept.details} markdown={lesson.markdown} />
+              </details>}
+              {lesson.figureAfter === concept.title && figure}
             </article>
           ))}
         </div>
       </section>
+      {lesson.examples?.length > 0 && <section className="content-section">
+        <h2>Worked examples</h2>
+        {lesson.examples.map(({ title, text }) => <article key={title}>
+          <h3><LessonText>{title}</LessonText></h3>
+          <LessonProse text={text} markdown={lesson.markdown} />
+        </article>)}
+      </section>}
       {hasIllustrations && <section id="illustrations" tabIndex={-1} className="content-section section-anchor">
         <h2>Illustrations</h2>
         <div className="illustration-list">
-          {Illustration && <Suspense fallback={null}><Illustration lesson={lesson} /></Suspense>}
-          {lab && <LabCard lab={lab} theme={theme} prompt={lesson.labPrompt} options={lesson.labOptions} />}
+          {!lesson.figureAfter && figure}
+          {lab && <LabCard lab={lab} theme={theme} prompt={lesson.labPrompt} options={lesson.labOptions}
+            modelNote={lesson.labModelNote} />}
         </div>
       </section>}
-      <section id="practice" tabIndex={-1} className="content-section section-anchor">
+      {lesson.applications && <section className="content-section">
+        <h2>Engineering applications</h2>
+        <LessonProse text={lesson.applications} markdown={lesson.markdown} />
+      </section>}
+      {lesson.questions.length > 0 && <section id="practice" tabIndex={-1} className="content-section section-anchor">
         <h2>Practice</h2>
         {lesson.questions.map(question => (
           <details className="practice-question" key={question.prompt}>
@@ -144,11 +162,32 @@ export default function Lesson({ course, lesson, initialSection, completed, togg
             <LessonProse text={question.answer} markdown={lesson.markdown} />
           </details>
         ))}
-      </section>
+      </section>}
+      {lesson.knowledgeCheck && <section id="knowledge-check" tabIndex={-1} className="content-section section-anchor">
+        <h2>{lesson.knowledgeCheck.title}</h2>
+        <AssessmentForm course={course} assessment={lesson.knowledgeCheck} score={scores?.[lesson.knowledgeCheck.id]} onScore={onScore} />
+      </section>}
+      {lesson.takeaways && <section className="content-section">
+        <h2>Takeaways</h2>
+        <LessonProse text={lesson.takeaways} markdown={lesson.markdown} />
+      </section>}
+      {lesson.related?.length > 0 && <section className="lesson-references">
+        <h2>Related lessons</h2>
+        <ul>{lesson.related.map(id => {
+          const related = course.lessonsById.get(id);
+          return <li key={id}><a href={courseHref(course, related)}>{related.title}</a></li>;
+        })}</ul>
+      </section>}
       {Boolean(lesson.sources?.length) && <section className="lesson-references" aria-label="Lesson references">
         <h2>References</h2>
         <ul>{lesson.sources.map(({ label, url }) => <li key={label}>{url ? <a href={url}>{label} <ArrowUpRight size={13} /></a> : label}</li>)}</ul>
       </section>}
+      {lesson.unit.assessment && lesson.position === lesson.unit.lessons.length && (
+        <p className="assessment-link"><a href={assessmentHref(course, lesson.unit.assessment)}>Take the unit assessment</a></p>
+      )}
+      {!next && course.capstone && (
+        <p className="assessment-link"><a href={assessmentHref(course, course.capstone)}>Open the course capstone</a></p>
+      )}
       <footer className="lesson-navigation">
         {previous ? <a className="button" href={courseHref(course, previous)}><ArrowLeft size={16} />Previous</a> : <span />}
         <button type="button" className="button complete-button" aria-pressed={completed} onClick={toggleComplete}>

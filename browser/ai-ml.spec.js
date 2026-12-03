@@ -7,6 +7,7 @@ test('AI and ML renders manuscript structure, math, glossary, and practice on mo
   await page.setViewportSize({ width: 360, height: 800 });
   await page.goto('/');
   await page.getByRole('main').getByRole('link', { name: 'AI and Machine Learning', exact: true }).click();
+  await page.getByRole('link', { name: 'Start course' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(lessons[0].title);
 
   await page.goto('/#course/ai-ml/foundations-math-vectors');

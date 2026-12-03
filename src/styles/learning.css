@@ -1,0 +1,59 @@
+.course-actions,
+.assessment-link {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .6rem 1rem;
+}
+.course-actions { margin: 1rem 0 1.5rem; }
+.course-panel, .course-group, .assessment-form fieldset {
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: .75rem;
+  padding: clamp(.85rem, 2.2vw, 1.35rem);
+  background: var(--surface);
+}
+.course-panel + .content-section, .catalog-discipline, .course-paths { margin-top: 1.75rem; }
+.course-panel > progress { width: 100%; }
+.course-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr));
+  gap: .75rem 1.25rem;
+}
+.course-facts dd, .reference-list dd { margin: 0; }
+.course-facts dt, .reference-list dt { font-weight: 750; }
+.course-group { margin-block: .6rem; }
+.course-group summary, .lesson-disclosure summary { cursor: pointer; font-weight: 750; }
+.course-group ol { padding-inline-start: 1.65rem; }
+.course-group li, .course-panel li { margin-block: .35rem; }
+.course-group li small, .reference-list dt small {
+  display: block;
+  color: var(--muted);
+}
+.path-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr));
+  gap: 0 1rem;
+  align-items: start;
+}
+.course-entry .course-difficulty { font-size: .8rem; font-weight: 750; }
+.reference-search { max-width: 28rem; }
+.reference-list > div { padding-block: 1rem; border-bottom: 1px solid var(--line); }
+.reference-list dd p { margin-block: .35rem; }
+.lesson-disclosure { margin-top: .75rem; }
+.lesson-intuition { margin-bottom: 1rem; }
+.lesson-duration, .lesson-preparation, .lab-model-note { color: var(--muted); }
+.concept-list article:has(> .static-illustration) { grid-column: 1 / -1; }
+.concept-list article > .static-illustration { margin-top: 1rem; }
+.assessment-form fieldset { margin: 1rem 0; }
+.assessment-form legend { max-width: 100%; padding: 0 .35rem; font-weight: 750; }
+.assessment-choice {
+  display: flex;
+  align-items: flex-start;
+  gap: .6rem;
+  padding: .4rem 0;
+  cursor: pointer;
+}
+.assessment-choice input { margin-top: .35em; accent-color: var(--accent); }
+.assessment-feedback { margin-top: .75rem; border-top: 1px solid var(--line); padding-top: .75rem; }
+.assessment-status:empty { margin: 0; }

@@ -1,3 +1,4 @@
+import { radarBasics } from './assessments.js';
 import { applications } from './applications.js';
 import { course } from './course.js';
 import { technology } from './technology.js';
@@ -11,6 +12,7 @@ const introductoryLessons = [
     id: 'what-is-radar',
     title: 'What is radar?',
     summary: 'Start with a rain cloud and a simple question about where it is. Follow a radio signal out and part of it back.',
+    figureAfter: 'Send, receive, measure',
     lab: 'overview',
     labOptions: { introductory: true },
     labPrompt: 'Select each stage to follow the signal from the antenna to the rain cloud and back to the display.',
@@ -53,6 +55,14 @@ const introductoryLessons = [
     id: 'how-an-echo-measures-distance',
     title: 'How an echo measures distance',
     summary: 'Learn what a radar times, why the echo makes a round trip, and what a later echo can tell you.',
+    outcome: 'Estimate range from round-trip time and describe the assumption about the transmitter and receiver.',
+    minutes: 10,
+    prerequisites: ['what-is-radar'],
+    intuition: 'Imagine timing a clap and its echo. The time on the stopwatch includes travel to the wall and back. A pulse radar uses the same timing idea with radio waves.',
+    figureAfter: 'Out and back',
+    labModelNote: 'Compare echo onset in the timing chart, with pulse width and repetition interval held fixed. That chart uses a clear air path and one ideal reflector. The lower chart compares two separate echoes.',
+    takeaways: 'In the colocated geometry, use half the total travel distance. At about 300 metres per microsecond, 1 microsecond of round-trip time represents about 150 metres of range.',
+    related: ['from-echo-to-display', 'pulse-echo'],
     lab: 'pulse',
     labPrompt: 'Set Target range to 30 km and then to 80 km. Keep the other controls at their defaults and compare when the received echo appears in the timing chart.',
     concepts: [
@@ -232,7 +242,7 @@ function unit(id, title, lessonIds) {
     return lesson;
   });
 
-  return { id, title, lessons };
+  return { id, title, lessons, ...(id === 'radar-basics' && { assessment: radarBasics }) };
 }
 
 export const curriculum = [
