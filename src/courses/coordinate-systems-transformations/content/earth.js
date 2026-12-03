@@ -1,0 +1,90 @@
+import { sources } from './sources.js';
+
+const math = String.raw;
+
+export const geodetic = {
+  id: 'geodetic-and-ecef',
+  title: 'Geodetic coordinates, datums and ECEF',
+  summary: 'Convert latitude, longitude and ellipsoidal height to Earth-fixed Cartesian coordinates.',
+  prerequisites: ['cylindrical-and-spherical', 'homogeneous-transforms'],
+  minutes: 17,
+  markdown: true,
+  intuition: 'A survey receiver reports latitude, longitude and ellipsoidal height. The water department lists an elevation relative to its vertical datum. The two height values give useful answers to different questions.',
+  concepts: [
+    { title: 'The ellipsoid supplies a surface and a normal', text: math`An ellipsoid of revolution models the flattened Earth. World Geodetic System 1984 (WGS 84) uses semi-major axis $a=6378137$ m and inverse flattening $1/f=298.257223563$, with $f=(a-b)/a$ and polar semi-axis $b$ in metres. Geodetic latitude $\phi$ is the angle the ellipsoid normal makes with the equatorial plane. Geocentric latitude uses the line from the Earth centre. They coincide at the equator and poles but generally differ elsewhere. Use $\phi\in[-90^\circ,90^\circ]$, east-positive longitude $\lambda$ on $[-180^\circ,180^\circ)$, and ellipsoidal height $h$ in metres along the normal, positive outward.` },
+    { title: 'A datum fixes the reference and a realisation makes it usable', text: math`A geodetic datum ties positions to a reference system for Earth. A realisation supplies coordinates for physical reference markers and can specify their evolution with time. An ellipsoid by itself specifies only a shape. A coordinate epoch gives the date at which a coordinate is valid in its frame. Report datum or reference-frame realisation, coordinate epoch, axis order and height reference when accuracy depends on them.
+
+For matching height references, $h\approx H+N_g$: $H$ is orthometric height roughly measured from the geoid, and $N_g$ is the geoid separation above the ellipsoid, both in metres. The geoid is a gravity equipotential surface approximating mean sea level. Use an appropriate geoid model and vertical datum. A chart, flood or project elevation may use a different reference surface.` },
+    { title: 'Convert within one reference frame', text: math`Earth-centred, Earth-fixed (ECEF) Cartesian axes rotate with Earth. The origin is at Earth's centre, $+X$ intersects the equator and reference meridian, $+Y$ intersects the equator at 90° east, and $+Z$ points north. With $e^2=f(2-f)$ the squared eccentricity and $N=a/\sqrt{1-e^2\sin^2\phi}$ the prime-vertical radius of curvature in metres,
+
+$$
+\begin{aligned}X&=(N+h)\cos\phi\cos\lambda\\Y&=(N+h)\cos\phi\sin\lambda\\Z&=(N(1-e^2)+h)\sin\phi.\end{aligned}
+$$
+
+The outputs are in metres. A reverse conversion can recover longitude with $\operatorname{atan2}(Y,X)$ away from the poles, but latitude and height must account for flattening. Use an ellipsoid-aware inverse. At a pole longitude is arbitrary, and the centre has no useful site latitude or longitude.` },
+  ],
+  figureAfter: 'The ellipsoid supplies a surface and a normal',
+  lab: 'earth',
+  labPrompt: 'Set latitude and longitude to 0°. Increase the ellipsoidal height and check the ECEF X component. Then set longitude to +90° and watch which component carries that height.',
+  labModelNote: 'One WGS 84 ellipsoid is used at all slider settings. No datum shifts, geoid heights or tectonic velocities are being modelled.',
+  examples: [{ title: 'Check a height conversion before export', text: 'At an illustrative equator/prime-meridian control point the compatible orthometric height is 8 m and geoid separation is +12 m. Use h ≈ 20 m. ECEF is (6 378 157, 0, 0) m on WGS 84. Feeding 8 m into the ellipsoidal input would place the point 12 m too low.' }],
+  questions: [{ prompt: 'What ECEF position should a WGS 84 converter return at latitude 0°, longitude 90° W and ellipsoidal height 100 m?', answer: 'Use λ = −90°, N = a and sin φ = 0. X = 0 m, Y = −(6 378 137 + 100) m = −6 378 237 m, and Z = 0 m, apart from round-off.' }],
+  takeaways: 'Check angular order and units, sign of longitude and height reference. A conversion between representations leaves the datum unchanged.',
+  sources: [sources.wgs, sources.vertical, sources.geocentric],
+};
+
+export const localEarth = {
+  id: 'enu-and-ned',
+  title: 'Local east–north–up and north–east–down',
+  summary: 'Anchor a tangent frame and convert position differences into local directions.',
+  prerequisites: ['geodetic-and-ecef', 'basis-and-rotation'],
+  minutes: 15,
+  markdown: true,
+  intuition: 'A station operator wants “5 m east and 2 m above the mark” from two Earth-fixed rows whose components are millions of metres.',
+  concepts: [
+    { title: 'Local coordinates start with a named anchor', text: math`For east–north–up (ENU), choose an anchor at geodetic latitude $\phi_0$, longitude $\lambda_0$, and ellipsoidal height $h_0$. Compute its Earth-centred, Earth-fixed (ECEF) position $p_0$ in metres in the same reference frame and coordinate epoch as the input position $p$. The local vectors are projections of $p-p_0$, since the anchor must map to zero.` },
+    { title: 'Project onto tangent axes and the ellipsoid normal', text: math`With $s_\phi=\sin\phi_0$, $c_\phi=\cos\phi_0$, $s_\lambda=\sin\lambda_0$, $c_\lambda=\cos\lambda_0$, the ECEF-to-ENU matrix has dimensionless rows
+
+$$
+R=\begin{bmatrix}-s_\lambda & c_\lambda & 0\\
+-s_\phi c_\lambda&-s_\phi s_\lambda&c_\phi\\
+c_\phi c_\lambda&c_\phi s_\lambda&s_\phi\end{bmatrix}.
+$$
+
+The rows are the local east, north and up basis directions written in ECEF. Then $p_{ENU}=R(p-p_0)$ in metres and the reverse is $p=p_0+R^Tp_{ENU}$. A vector already expressed as an ECEF displacement only needs $R$.` },
+    { title: 'North–east–down reorders and reverses axes', text: math`A north–east–down (NED) system with the same anchor takes $(E,N_{local},U)\mapsto(N_{local},E,-U)$, in metres. Swapping two axes and reversing one sign preserves right-handedness. The local plane is tangent, so the up component of a distant equal-height point is generally nonzero. For the normal at a geographic pole use the pipeline's declared reference meridian to define east and north.` },
+  ],
+  illustration: false,
+  lab: 'earth',
+  labPrompt: 'Use the default probe 10 m along ECEF +Y. Set anchor latitude and longitude to 0° and compare the ENU and NED readouts. Then set the longitude to +90° and see where those same 10 m appear.',
+  labModelNote: 'The probe is built as anchor plus a pure ECEF +Y displacement. Its physical direction therefore differs from a probe held along local east.',
+  examples: [{ title: 'Check the basis at zero latitude and longitude', text: 'At that anchor the ECEF components (2, 4, 6) m of a displacement become east 4 m, north 6 m and up 2 m. The same displacement in NED is (6, 4, −2) m.' }],
+  questions: [{ prompt: 'At the equator and longitude +90°, where does a 5 m ECEF +X displacement point in ENU and NED?', answer: 'At that anchor east is −X, north is +Z, and up is +Y. The displacement is (−5, 0, 0) m in ENU and (0, −5, 0) m in NED.' }],
+  applications: 'In a PROJ pipeline declare a shared ellipsoid and topocentric origin. Geographic input needs conversion to geocentric coordinates before the topocentric step. Use distinct latitude and longitude values in tests to detect swapped axes.',
+  takeaways: 'Subtract the anchor before projecting a point. Record the anchor and its reference epoch.',
+  sources: [sources.topocentric, sources.ros],
+};
+
+export const inertial = {
+  id: 'earth-rotation-and-epochs',
+  title: 'Earth rotation, inertial frames and epochs',
+  summary: 'Identify the time tags needed to compare Earth-fixed and celestial coordinates.',
+  prerequisites: ['enu-and-ned', 'euler-order-and-gimbal-lock'],
+  minutes: 16,
+  markdown: true,
+  intuition: 'A point bolted to the water station has nearly constant Earth-fixed coordinates but sweeps around Earth’s spin axis in a celestial frame.',
+  concepts: [
+    { title: 'Name the celestial and terrestrial systems', text: 'Earth-centred inertial (ECI) is a family label for geocentric frames whose axes are approximately fixed with respect to distant celestial directions. An Earth-centred, Earth-fixed (ECEF) frame co-rotates. For precise work name the actual systems or frame realisations, for example the Geocentric Celestial Reference System (GCRS) and a realisation of the International Terrestrial Reference System (ITRS). Generic ECI leaves the axes and convention unresolved.' },
+    { title: 'Position rotation depends on the observation time', text: math`The lab aligns an Earth-fixed and a toy inertial frame at elapsed time $\Delta t=0$ s. Then $p_I=R_z(\omega\Delta t)p_F$ for position columns $p_F,p_I$ in metres, where $\omega=7.292115\times10^{-5}$ rad/s is the nominal WGS 84 spin rate used in this simplified model. To return to Earth-fixed coordinates at the same instant, use the transpose. With a time-varying rotation $R(t)$, inertial velocity is $Rv_F+\dot R p_F$ in m/s. Even when $v_F=0$, the second term can be nonzero.` },
+    { title: 'A precision transform needs Earth orientation and time scales', text: 'The International Earth Rotation and Reference Systems Service (IERS) transformation from celestial to terrestrial coordinates uses celestial pole motion, Earth rotation and polar motion. Universal Time 1 (UT1) tracks Earth rotation for the Earth Rotation Angle. Terrestrial Time (TT) is used in the celestial motion model. Coordinated Universal Time (UTC) is a civil timestamp scale with leap seconds. A production library needs consistent time conversions and Earth orientation parameters for the date. Observation time selects the rotating transformation. Coordinate epoch specifies when a position in its reference frame is valid. An origin epoch for elapsed seconds is another explicit input.' },
+  ],
+  illustration: false,
+  lab: 'earth',
+  labOptions: { initialHours: 1 },
+  labPrompt: 'Return elapsed time to 0 h and compare Earth-fixed and toy inertial coordinates. Increase it to 6 h. Check that ECEF and Z stay fixed while inertial X and Y change.',
+  labModelNote: 'The constant-spin graphic omits polar motion, precession, nutation and Earth-orientation data. Its aligned epoch is artificial.',
+  examples: [{ title: 'Budget a one-second timestamp error', text: math`At the equator with radius $a=6378137$ m, small timing error $\delta t$ gives a horizontal displacement about $a\omega|\delta t|$. With $\delta t=1$ s, that is about 465 m in the toy inertial transform. At the spin axis the position contribution vanishes.` }],
+  questions: [{ prompt: 'A fixed ECEF point is on +X at the lab’s aligned epoch. What does the toy inertial model predict after one quarter of its spin period, and what changes if you are given an actual UTC time?', answer: 'The spin angle is +90°, so the point lies along inertial +Y with the same radius. For real data declare the celestial and terrestrial frames, convert UTC to the required time scales and supply Earth-orientation inputs. The toy model’s arbitrary alignment cannot be inferred from UTC alone.' }],
+  takeaways: 'Name the actual frames, observation time and coordinate epoch. Use a state transform for position and velocity.',
+  sources: [sources.iers, sources.spice, sources.wgs],
+};
