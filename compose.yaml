@@ -1,0 +1,66 @@
+services:
+  db:
+    image: ${POSTGRES_IMAGE:-docker.io/library/postgres:17-bookworm}
+    environment:
+      POSTGRES_DB: fieldbook
+      POSTGRES_USER: fieldbook
+      POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password
+    secrets:
+      - source: fieldbook-postgres-password
+        target: postgres_password
+        mode: "0400"
+    volumes:
+      - fieldbook-db:/var/lib/postgresql/data
+    networks:
+      - fieldbook
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "fieldbook", "-d", "fieldbook"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+
+  app:
+    build:
+      context: .
+      dockerfile: Containerfile
+      args:
+        NODE_IMAGE: ${NODE_IMAGE:-docker.io/library/node:24-bookworm-slim}
+    image: ${FIELDBOOK_IMAGE:-localhost/fieldbook:local}
+    env_file: ${FIELDBOOK_ENV_FILE:-.env}
+    environment:
+      HOST: 0.0.0.0
+      PORT: "8080"
+      DATABASE_URL_FILE: /run/secrets/database_url
+      BETTER_AUTH_SECRET_FILE: /run/secrets/auth_secret
+      MIGRATE_ON_START: "true"
+    secrets:
+      - source: fieldbook-database-url
+        target: database_url
+        uid: "1001"
+        mode: "0400"
+      - source: fieldbook-auth-secret
+        target: auth_secret
+        uid: "1001"
+        mode: "0400"
+    ports:
+      - "127.0.0.1:${FIELDBOOK_PORT:-8080}:8080"
+    networks:
+      - fieldbook
+    depends_on:
+      - db
+    restart: unless-stopped
+
+secrets:
+  fieldbook-postgres-password:
+    external: true
+  fieldbook-database-url:
+    external: true
+  fieldbook-auth-secret:
+    external: true
+
+networks:
+  fieldbook:
+
+volumes:
+  fieldbook-db:

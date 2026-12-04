@@ -1,0 +1,25 @@
+[Unit]
+Description=Fieldbook application
+Requires=fieldbook-db.service
+After=fieldbook-db.service
+
+[Container]
+Image=localhost/fieldbook:local
+ContainerName=fieldbook-app
+Network=fieldbook.network
+EnvironmentFile=%h/.config/fieldbook/fieldbook.env
+Secret=fieldbook-database-url,target=database_url,uid=1001,mode=0400
+Secret=fieldbook-auth-secret,target=auth_secret,uid=1001,mode=0400
+Environment=DATABASE_URL_FILE=/run/secrets/database_url
+Environment=BETTER_AUTH_SECRET_FILE=/run/secrets/auth_secret
+Environment=HOST=0.0.0.0
+Environment=PORT=8080
+Environment=MIGRATE_ON_START=true
+PublishPort=127.0.0.1:8080:8080
+
+[Service]
+Restart=on-failure
+TimeoutStartSec=120
+
+[Install]
+WantedBy=default.target

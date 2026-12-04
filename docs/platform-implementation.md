@@ -12,10 +12,10 @@ Integration branch `fieldbook/account-backed-platform` starts at `b6a689c` on `m
 | Product design | Claude, reviewed by Codex | Existing rendered app, theme and interaction patterns | Implementation specification and responsive, accessible mockups | In progress |
 | Shared contracts and migration | Codex | Reviewed architecture and security | Validated request contracts, deterministic catalog projection and initial migrations | Type check and contract tests passed. Migration applied twice on PostgreSQL 17 |
 | Backend and identity | Codex | Reviewed architecture and security contracts | PostgreSQL migration and integration tests, Node and Worker entrypoints, Google and corporate OIDC | Pending |
-| Learning records | Codex | Database and session contracts | Consent-based guest import, account isolation, concurrent updates, offline retry, reset and assessment history | Pending |
+| Learning records | Codex | Database and session contracts | Consent-based guest import, account isolation, concurrent updates, offline retry, reset and assessment history | Routes and browser stores integrated. Real PostgreSQL route tests and 17 focused browser regressions passed. Session-backed UI validation pending |
 | Learner interface | Codex, reviewed by Claude | Design, learning and session contracts | Existing catalog plus sign-in, account preferences, resume, progress and history across viewports and themes | Pending |
-| Learning paths and curation | Codex, reviewed by Claude | Design, catalog and account contracts | Published paths, derived progress, saved paths, path editor, suggestions and deterministic recommendations | Pending |
-| Deployment and operations | Codex | Runtime configuration and migrations | Cloudflare and Neon configuration, rootless Podman, backup and restore, CI, local runbooks | Pending |
+| Learning paths and curation | Codex, reviewed by Claude | Design, catalog and account contracts | Published paths, derived progress, saved paths, path editor, suggestions and deterministic recommendations | Routes, five seeds and recommendation logic integrated. Real PostgreSQL route tests passed. UI pending design |
+| Deployment and operations | Codex | Runtime configuration and migrations | Cloudflare and Neon configuration, rootless Podman, backup and restore, CI, local runbooks | [Manifests and runbook](platform-deployment.md) drafted. Runtime smoke tests pending |
 | Regression and independent review | Codex and Claude | Integrated product and deployment | End-to-end acceptance, design and security review, accessible interaction, test and deployment evidence | Pending |
 
 ## Baseline
@@ -47,4 +47,4 @@ Prerequisite links include optional cross-references and cycles, such as Radar, 
 
 ## Resume work
 
-Implement the backend foundation, learning records and paths against the accepted contracts in separate worktrees. Integrate the runtime and identity entrypoints before validating the route packages end to end. Apply the design specification before introducing account, dashboard and path UI. Keep public provisioning and corporate installation gated by maintainer authorization. Record actual validation separately for native PostgreSQL, Workers, macOS Podman Machine and Linux Podman.
+Mount `createLearningRoutes({ clearSessionCookies })` and `createPathRoutes()` in both runtime entrypoints after the identity package lands. Apply a 64 KiB operations body cap and a 4 MiB administrative path import cap. Connect account, dashboard and path UI to the accepted design, then run the full two-browser and curator acceptance flow with PostgreSQL and a loopback OIDC provider. Keep public provisioning and corporate installation gated by maintainer authorization. Record actual validation separately for native PostgreSQL, Workers, macOS Podman Machine and Linux Podman.
