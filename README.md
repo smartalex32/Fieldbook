@@ -4,7 +4,7 @@ Fieldbook is a multidisciplinary engineering learning platform with illustrated 
 
 ## Run locally
 
-Use Node.js 20.19+ or 22.12+.
+Use Node.js 24 or later.
 
 ```sh
 npm ci

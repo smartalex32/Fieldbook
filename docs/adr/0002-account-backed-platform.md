@@ -1,9 +1,9 @@
 # Add an account-backed platform without forking the static catalog
 
-- **Status:** Proposed. Codex reviews it before implementation starts.
+- **Status:** Accepted for implementation after Codex review. Runtime and provider checks are listed under validation gates.
 - **Date:** 2026-12-04
 - **Supersedes:** The final sentence of [ADR 0001](0001-course-navigation-and-learning-records.md), which deferred identity and sharing. Everything else in ADR 0001 still applies.
-- **Scope:** Runtime architecture, portability, data model, API and synchronization contracts, deployment profiles, and the work breakdown. The security architecture deliverable owns the threat model, session and cookie policy, CSRF, rate-limit values, account-linking rules, the Google Workspace `hd` enforcement mechanism, and the administrator-grant procedure. Where this ADR names a security default, the security deliverable can override it. The design deliverable owns visual and interaction design. This ADR only fixes the routes and data those designs use.
+- **Scope:** Runtime architecture, portability, data model, API and synchronization contracts, deployment profiles, and the work breakdown. The [security design](../platform-security.md) owns the threat model, session and cookie policy, CSRF, rate-limit values, account-linking rules, the Google Workspace `hd` enforcement mechanism, and the administrator-grant procedure. Where this ADR names a security default, the security deliverable can override it. The design deliverable owns visual and interaction design. This ADR only fixes the routes and data those designs use.
 
 ## Context
 
@@ -102,11 +102,11 @@ src/                          existing frontend, plus:
 type CatalogIndex = {
   generatedFrom: string;            // git describe or content hash
   courses: Array<{
-    id: string; title: string; discipline: string; difficulty: 'Foundations'|'Applied'|'Advanced';
+    id: string; title: string; summary: string; discipline: string; difficulty: 'Foundations'|'Applied'|'Advanced'|null;
     minutes: number; lessonIds: string[];                       // ordered
     prerequisiteCourseIds: string[];                            // deduped, self-links removed; may be cyclic
     assessments: Array<{ id: string; scope: 'Knowledge check'|'Unit assessment'|'Capstone';
-                         revision: number; questionIds: string[]; answerKey: number[] }>;
+                         title: string; revision: number; questions: Array<{ id: string; choices: number; correct: number }> }>;
   }>;
 };
 ```
@@ -126,9 +126,9 @@ Both entrypoints parse the same variables. Workers read them from vars and secre
 | `GUEST_ACCESS` | `enabled` / `disabled` | `disabled` serves only `/api/auth/*`, `/api/config`, `/healthz` and the sign-in shell to anonymous requests. |
 | `AUTH_PROVIDERS` | `google,github,oidc` | Unknown or unconfigured providers fail startup. |
 | `AUTH_GOOGLE_CLIENT_ID` / `_SECRET` | | |
-| `AUTH_GOOGLE_ALLOWED_HD` | `corp.example` | Optional comma list. When set, the server rejects sign-ins without a matching ID-token `hd` claim. Enforcement is owned by the security deliverable. |
+| `AUTH_GOOGLE_ALLOWED_HD` | `corp.example` | One exact hosted domain, required when an internal deployment enables Google. The server verifies the ID-token `hd` claim. Enforcement is owned by the security deliverable. |
 | `AUTH_GITHUB_CLIENT_ID` / `_SECRET` | | |
-| `AUTH_OIDC_ID`, `AUTH_OIDC_NAME`, `AUTH_OIDC_DISCOVERY_URL`, `AUTH_OIDC_CLIENT_ID`, `AUTH_OIDC_CLIENT_SECRET`, `AUTH_OIDC_SCOPES` | `corp`, `Company SSO`, `https://idp/.well-known/openid-configuration` | One corporate provider in v1. Callback is `/api/auth/callback/<AUTH_OIDC_ID>` (the Better Auth 1.7 path). |
+| `AUTH_OIDC_ID`, `AUTH_OIDC_NAME`, `AUTH_OIDC_DISCOVERY_URL`, `AUTH_OIDC_CLIENT_ID`, `AUTH_OIDC_CLIENT_SECRET` | `corp`, `Company SSO`, `https://idp/.well-known/openid-configuration` | One corporate provider in v1. Callback is `/api/auth/callback/<AUTH_OIDC_ID>` (the Better Auth 1.7 path). |
 | `TRUST_PROXY_HEADER` | `x-forwarded-for` | Node behind a reverse proxy only. Better Auth 1.7 does not trust proxy headers by default. |
 | `MIGRATE_ON_START` | `true` | Node only. Runs `cli/migrate` under an advisory lock before listening. |
 | `NODE_EXTRA_CA_CERTS` | path | Internal CA for the IdP and database TLS. |
@@ -177,22 +177,23 @@ create table lesson_completion (
 
 -- Immutable. Never updated. Removed only by account deletion.
 create table assessment_attempt (
-  id                  uuid primary key,             -- client-generated attemptId
+  id                  uuid not null,                -- client-generated attemptId
   user_id             text not null references "user"(id) on delete cascade,
   course_id           text not null,
   assessment_id       text not null,
   revision            integer not null check (revision >= 1),
   correct             integer not null check (correct >= 0),
   total               integer not null check (total > 0 and correct <= total),
-  answers             jsonb,                        -- { [questionId]: choiceIndex } or null for imports
   scored_by           text not null check (scored_by in ('server','client')),
   source              text not null check (source in ('app','import')),
   course_epoch        integer not null,             -- epoch at submit; older epochs are history only
   submitted_at        timestamptz not null,
-  received_at         timestamptz not null default now()
+  received_at         timestamptz not null default now(),
+  primary key (user_id, id)
 );
 create index on assessment_attempt (user_id, course_id, assessment_id, submitted_at desc);
--- Imports derive a deterministic id (UUIDv5 over user-independent fields) so re-import is a no-op.
+-- Imports derive a deterministic attempt ID within the user account.
+-- learning_operation_receipt (user_id, op_id, received_at) prevents application across retries.
 
 create table user_preference (
   user_id          text primary key references "user"(id) on delete cascade,
@@ -225,7 +226,7 @@ create table learning_path_course (
   course_id  text not null,
   position   integer not null check (position >= 0),
   primary key (path_id, course_id),                  -- no duplicate courses
-  unique (path_id, position) deferrable initially deferred
+  unique (path_id, position)
 );
 
 create table saved_learning_path (
@@ -252,8 +253,9 @@ create table path_suggestion (
 create table admin_audit_event (
   id          uuid primary key default gen_random_uuid(),
   actor_id    text references "user"(id) on delete set null,
-  action      text not null,     -- path.create|path.update|path.publish|path.archive|path.duplicate|path.import|suggestion.dismiss|suggestion.convert
-  target_id   text not null,
+  target_user_id text references "user"(id) on delete set null,
+  action      text not null,
+  target_id   text,
   detail      jsonb not null default '{}',
   at          timestamptz not null default now()
 );
@@ -263,13 +265,13 @@ create table admin_audit_event (
 - Account deletion (`DELETE /api/me`) removes the user row, which cascades to sessions, accounts, learning records, preferences, saved paths and suggestions. Paths and audit rows keep `null` actors.
 - Expired `session` and `verification` rows and stale `rate_limit` rows are purged by a daily job: a Node timer, or a Workers Cron Trigger on the public profile.
 - Course resets keep assessment attempts as history (`course_epoch` < current).
-- No table stores IdP passwords or LDAP data. `account` stores provider tokens only if Better Auth requires them. The security deliverable decides whether to drop access and refresh tokens after sign-in.
+- No table stores IdP passwords or LDAP data. `account` stores provider tokens only if Better Auth requires them. Fieldbook requests no offline scope, uses local sign-out and minimizes provider token retention. Assessment answers are scored in memory and only result counts are persisted.
 
 **Future, not in scope:** add `bookmark` and `note` as `(user_id, course_id, lesson_id, …)` tables using the same per-record sync pattern. Nothing in this design blocks them.
 
 ## API contracts
 
-All requests are same-origin JSON under `/api`, and credentials are cookies. Mutations require `Content-Type: application/json` and must pass Better Auth's origin check, with the security deliverable's CSRF policy layered on top. Every request is validated with the Zod schema in `shared/contracts`.
+All requests are same-origin JSON under `/api`, and credentials are cookies. Mutations require `Content-Type: application/json` and must pass Better Auth's origin check, with the security deliverable's CSRF policy layered on top. Validate application input against the Zod schemas in `shared/contracts`. Private mutations send `X-Fieldbook-Account` with the client’s expected account ID. The session remains the source of ownership. A mismatch returns `409 account_changed` before reading or writing learner data.
 
 Errors use one envelope: `{ "error": { "code": string, "message": string, "details"?: unknown } }`.
 
@@ -279,7 +281,7 @@ Errors use one envelope: `{ "error": { "code": string, "message": string, "detai
 | 401 | `unauthenticated` |
 | 403 | `forbidden`, `guest_access_disabled` |
 | 404 | `not_found` |
-| 409 | `version_conflict`, `slug_taken` |
+| 409 | `version_conflict`, `slug_taken`, `account_changed` |
 | 413 | `too_large` |
 | 422 | `unknown_course`, `empty_path`, `duplicate_course` |
 | 429 | `rate_limited` |
@@ -321,8 +323,8 @@ type OpResult = { opId: uuid; status: 'applied' | 'duplicate' | 'superseded' | '
 | `POST /api/me/learning/ops` | `{ ops: Op[] }` (1–100, ≤ 64 KB) | `{ results: OpResult[], etag }`. Each op runs in its own savepoint within one transaction. |
 | `POST /api/me/learning/reset` | `{ scope: 'course', courseId } \| { scope: 'all' }` | `{ epochs: Record<CourseId, number> }`. Online only and never queued. |
 | `GET /api/me/assessment-attempts?courseId=&assessmentId=&before=&limit=` | | `{ attempts: Array<{ id, courseId, assessmentId, revision, correct, total, scoredBy, source, submittedAt, current: boolean }>, next? }`. `current` = current revision and current epoch. |
-| `POST /api/me/learning/import` | `ProgressExportV1` (below) | `{ lessons: { added, kept }, attempts: { added, duplicate }, courses: string[], ignored: Array<{ kind, id, reason }> }` |
-| `GET /api/me/export` | | `ProgressExportV1` plus `profile`, `preferences`, `savedPaths` and `suggestions` (the account data export) |
+| `POST /api/me/learning/import` | `{ progress: ProgressExportV1, epochs: Record<CourseId, number> }` | `{ lessons: { added, kept }, attempts: { added, duplicate }, courses: string[], ignored: Array<{ kind, id, reason }> }` |
+| `GET /api/me/export` | | Account export with `profile`, `progress`, `attempts`, `preferences`, `savedPaths` and `suggestions` (the account data export) |
 | `DELETE /api/me` | `{ confirm: 'delete' }`, fresh session | `204`, with session cookies cleared |
 | `GET /api/me/preferences` / `PUT` | `{ interests, experienceLevel, goals, version }` | the stored object. `409 version_conflict` returns the current value. |
 
@@ -333,7 +335,6 @@ type ProgressExportV1 = {
   completion: Record<CourseId, LessonId[]>;
   resume: Record<CourseId, LessonId>;
   latestScores: Record<CourseId, Record<AssessmentId, { correct: number; total: number; revision: number }>>;
-  attempts?: Array<{ id: uuid; courseId; assessmentId; revision; correct; total; submittedAt }>; // account exports only
 };
 ```
 
@@ -390,11 +391,11 @@ The app renders from `snapshot ⊕ outbox`, using the shared `merge.ts` rules fo
 
 | Op | Rule |
 | --- | --- |
-| any | Reject `unknown_*` against the catalog index. If `op.epoch < course_state.epoch`, return `stale_epoch` and change nothing. Clamp `occurredAt` to `[now − 30 days, now]`. |
+| any | Reject `unknown_*` against the catalog index. Require `op.epoch === course_state.epoch`. A lower value returns `stale_epoch`, and a higher value is invalid. An operation receipt prevents reapplication with a newly clamped time. Clamp `occurredAt` to `[now − 30 days, now]`. |
 | `lesson.set` | Upsert, applying only if `(occurredAt, opId) > (changed_at, op_id)` lexicographically. Otherwise return `superseded`. Same `opId` returns `duplicate`. Independent lessons never conflict. |
 | `course.visit` | `last_lesson_id`/`last_activity_at` move forward only when `occurredAt > last_activity_at`. `first_activity_at` is set once. |
-| `assessment.submit` | `insert … on conflict (id) do nothing` returns `duplicate` on conflict. If `revision` equals the index revision, the server recomputes `correct` from `answers` and stores `scored_by = 'server'`. Otherwise it stores the client counts with `scored_by = 'client'`. Attempts always bump activity. |
-| reset (endpoint) | `epoch += 1` and `reset_at = now()`. Delete `lesson_completion` for the course. Clear the resume pointer. Attempts remain as history. |
+| `assessment.submit` | `insert … on conflict (id) do nothing` returns `duplicate` on conflict. Require the current revision and total and validate question IDs and choice bounds. Compute the score from the supplied answers and store `scored_by = 'server'`. Older revisions are retained in history and can enter only through the explicit legacy import. Attempts always bump activity. |
+| reset (endpoint) | `epoch += 1` and `reset_at = now()`. Delete `lesson_completion` for the course. Clear the resume pointer and activity timestamps. Attempts remain as history. An all-course reset includes every catalog course and existing course state to fence off pending activity for never-synced courses. |
 
 **Client outbox.**
 - Ops are appended synchronously on user action.
@@ -410,14 +411,14 @@ The app renders from `snapshot ⊕ outbox`, using the shared `merge.ts` rules fo
 - **Assessment revisions:** `latest` shows the newest current-epoch attempt. The UI labels attempts whose revision differs from the current one as "earlier version" and keeps them in history, matching ADR 0001's discard-on-revision behavior for the headline score.
 - **Course completion** is derived: every lesson currently in the index is completed. Completion is never stored, and it is distinct from assessment results.
 - **Sign-out:** flush with a 5 s cap. If ops remain, offer "Export unsent changes" (a `ProgressExportV1` file), then delete that user's cache and outbox and call `sign-out`.
-- **Account switching:** switching is always sign-out, then sign-in, under the rules above. Because each request authenticates by cookie and carries no `userId`, a queued op can never apply to another account. The outbox is keyed by user and deleted on sign-out.
+- **Account switching:** switching is always sign-out, then sign-in, under the rules above. Every private write declares the expected account in a header. The outbox is keyed by user and deleted on sign-out. Broadcast changes across tabs and drop in-memory state before a different account is shown.
 - **Guest import:**
   - After sign-in, if guest keys contain any completion or score and `fieldbook-guest-import-v1` does not record this user, show the count and ask the learner to confirm.
-  - On confirm, `POST /api/me/learning/import`. Import is a **union**: a lesson is added only if the server has no row for it, and scores become attempts with deterministic IDs, `source = 'import'`, `scored_by = 'client'` and `answers = null`. Import never removes server data and ignores epochs.
+  - On confirm, `POST /api/me/learning/import`. Import is a **union**: a lesson is added only if the server has no row for it, and scores become attempts with deterministic IDs, `source = 'import'`, `scored_by = 'client'`. Lock the same course state used by queued operations and import only when the confirmed epoch matches. Import never removes server data or overwrites an explicit incomplete result.
   - Afterwards, record the import marker and offer to clear guest data. Declining leaves guest data untouched.
 - **Cross-origin migration:** guests can export and import `ProgressExportV1` files from the account menu, for example from localhost to production. The file goes into `GuestStore` locally, or into the account through the same endpoint.
 - **Theme:** device-local and unchanged (`radar-fieldbook-theme`), because it is read before first paint.
-- **Security+ practice summary:** device-local in v1 and documented as such. Its attempts are not course assessments.
+- **Security+ practice summary:** a separate device-local readiness result. Guests retain their existing key. Signed-in results use account-scoped session state and clear on session change.
 
 ## Learning paths, suggestions and recommendations
 
@@ -466,11 +467,11 @@ The app renders from `snapshot ⊕ outbox`, using the shared `merge.ts` rules fo
 | Workers requests | 100,000 per day. Static asset requests are free and unlimited. | Only `/api/*` counts. At about 15 API calls per signed-in session, that is about 6,000 sessions per day. |
 | Workers CPU | 10 ms per request. Cloudflare notes auth workloads typically use 10–20 ms. | **Primary risk.** There is no password hashing, but per-request Better Auth construction, session verification and OIDC callbacks must be measured on the real platform. Mitigations: cookie cache for session reads and lazy auth construction. The escalation is Workers Paid at USD 5 per month. |
 | Worker size | 64 MiB uncompressed | The spike was about 418 KiB compressed. Not a constraint. |
-| Hyperdrive | 100,000 queries per day, about 20 origin connections | At about 3 queries per API request, this binds at about 33,000 API requests per day, which is above the Workers bound. |
+| Hyperdrive | 100,000 queries per day, about 20 origin connections | At about 3 queries per API request, this binds at about 33,000 API requests per day, before the Workers request cap. |
 | Neon compute | 100 CU-hours per project per month. Scales to zero after 5 idle minutes and cannot be disabled on Free. | At 0.25 CU that is about 400 hours a month, or about 13 awake hours a day. Constant traffic exhausts it and **suspends compute** until the next period. |
 | Neon storage and transfer | 1 GB per project and 5 GB transfer per month. Writes that grow storage fail at the cap. | About 1 KB per learner per course means roughly 10⁵ learners. Not a near-term constraint. |
 
-Expected recurring cost is **USD 0**, excluding a domain. Paid infrastructure becomes necessary when any of these happens: sustained Workers CPU overruns (Workers Paid, USD 5 per month); more than about 6,000 daily active signed-in sessions; or the database staying awake more than about 13 hours a day (Neon's usage-based paid plan). If the API or database is unavailable, guests and the static catalog keep working. Signed-in learners keep working from their cache and outbox and see a sync-paused state.
+Expected recurring cost is **USD 0**, excluding a domain. Paid infrastructure becomes necessary when any of these happens: sustained Workers CPU overruns (Workers Paid, USD 5 per month); reaching the Hyperdrive query cap, at roughly 2,200 daily signed-in sessions in the example above; or the database staying awake more than about 13 hours a day (Neon's usage-based paid plan). If the API or database is unavailable, guests and the static catalog keep working. Signed-in learners keep working from their cache and outbox and see a sync-paused state.
 
 ### Internal (Podman)
 
@@ -499,7 +500,7 @@ Rootless units go in `~/.config/containers/systemd/`, with `loginctl enable-ling
 **SELinux and rootless operation.**
 - Named volumes need no relabeling.
 - Any bind mount, such as backup directories or secrets files, uses `:Z` (private) or `:z` (shared).
-- Never disable SELinux or use `--privileged`. Never use `label=disable`, except as a documented diagnosis step.
+- Never disable SELinux or use `--privileged`. Keep SELinux labeling enabled.
 - The database container runs under the default rootless user namespace.
 - Document `subuid`/`subgid` prerequisites and `podman unshare chown` for bind mounts.
 
@@ -544,7 +545,7 @@ Contracts land first on the integration branch. These files are owned by the orc
 
 ## Validation gates and open risks
 
-1. **Workers CPU (D2).** If p95 for `get-session`, snapshot or ops exceeds 10 ms on Free, enable the cookie cache, then move session reads before auth construction. If it still exceeds the limit, escalate the USD 5 per month decision to the maintainer.
+1. **Workers CPU (D2).** If p95 for `get-session`, snapshot or ops exceeds 10 ms on Free, reduce unnecessary auth initialization and database traffic. Keep the cookie cache off for immediate revocation. If it still exceeds the limit, escalate the USD 5 per month decision to the maintainer.
 2. **Hyperdrive per-request pool.** The spike validated it locally only. Verify on the real platform with Neon TLS. If it fails, use the `neon-serverless` adapter fallback.
 3. **`podman-compose` feature coverage** for `secrets`, `profiles` and health checks. Pin a tested version and record it.
 4. **UBI Node 24 minimal tag** availability on amd64 and arm64.
