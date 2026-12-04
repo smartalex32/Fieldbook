@@ -87,6 +87,7 @@ Operational requirements:
 - The IdP issuer origin goes in `trustedOrigins` only when the integration requires it.
 - If Keycloak is deployed for Fieldbook, it gets a dedicated realm. Its admin console is not exposed through the Fieldbook reverse proxy, and its client maps `email_verified` from the directory honestly.
 - Configure access to the Fieldbook OAuth client in the IdP when an internal rollout must target a directory group. Fieldbook administrator provisioning remains operator-owned.
+- Fieldbook requires `email_verified=true` by default. An internal operator can opt in to trusting the email claim of the configured, verified OIDC issuer when the directory controls it. See the [deployment runbook](platform-deployment.md#identity).
 
 ### Account linking
 
@@ -190,7 +191,7 @@ A reset must win over any write produced before it, including writes queued offl
 
 - Each `(user, course)` has a `generation` integer, stored on a course-state row. A reset runs in one transaction. It locks that row (`SELECT ... FOR UPDATE`), increments `generation`, removes or supersedes completion and resume rows for earlier generations, and records a reset event.
 - Every client write names the generation it was produced under. The write transaction locks or reads the same row and rejects a write whose generation is older than the current one with a specific `stale_generation` response. The client then discards that queued write and hydrates.
-- Assessment attempts from before a reset are kept as history, marked with their generation, and excluded from current-generation summaries. Full deletion happens through account deletion, or through an explicit "delete my assessment history" action that is labeled as permanent.
+- Assessment attempts from before a reset are kept as history, marked with their generation, and excluded from current-generation summaries. Account deletion cascades to assessment history.
 - A full-account reset follows the same rule with an account-level generation.
 - Use Drizzle transactions on a driver that supports interactive transactions in each runtime. Local Workerd has passed an interactive transaction against PostgreSQL with `pg`. Validate the selected Neon connection against the deployed runtime. Use a PostgreSQL TCP or WebSocket connection that supports interactive transactions and row locks.
 
@@ -210,11 +211,12 @@ A reset must win over any write produced before it, including writes queued offl
 | User profile and linked accounts | While the account exists | Account deletion removes it, cascading to the tables below |
 | Sessions | Until expiry or revocation. Expired rows are purged daily | Sign-out, "sign out other sessions", account deletion |
 | Lesson completion, resume, course state | While the account exists | Reset (current generation only) or account deletion |
-| Assessment attempts | While the account exists. Kept across resets as history | Explicit history deletion or account deletion |
+| Assessment attempts | While the account exists. Kept across resets as history. Each account can keep up to 10,000 attempts | Account deletion |
 | Preferences and saved paths | While the account exists | User removal or account deletion |
 | Suggestions | Until dismissed or converted, plus 180 days | Converted paths keep their curated content. Account deletion also removes the learner's suggestions |
 | Learning paths | Until archived and deleted by an administrator | Creator metadata becomes "deleted user" when the creator's account is deleted |
 | Rate-limit and verification rows | Minutes to hours | Purged by the library or a scheduled job |
+| Operation receipts | 31 days. Writes older than the 30-day offline window are declined | Daily cleanup or account deletion |
 | Role-change and reset audit events | 1 year | Purged by a scheduled job. Personal fields are cleared on account deletion |
 | Application logs | 30 days by default, configurable | Log rotation |
 | Backups | Per deployment policy, documented with the backup procedure | A deleted account can remain in backups until they expire. The privacy notice says so |

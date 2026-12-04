@@ -2,9 +2,10 @@ import { createHash } from 'node:crypto';
 import type { z } from 'zod';
 import type { CatalogIndex } from '../../shared/catalog-index.ts';
 import type { importProgress } from '../../shared/contracts/learning.ts';
-import { assessmentAttempt, courseState, lessonCompletion } from '../db/schema/index.ts';
+import { courseState, lessonCompletion } from '../db/schema/index.ts';
 import type { Database } from '../http.ts';
 import { lockAccount } from './account-lock.ts';
+import { assessmentCapacity, recordAttempt } from './assessment-storage.ts';
 import { lockCourse, scopeCourse } from './learning.ts';
 
 // Stable across retries, even if the same records arrive in a newly exported file.
@@ -20,7 +21,7 @@ function importId(fields: (string | number)[]): string {
 type Ignored = {
   kind: 'course' | 'lesson' | 'resume' | 'assessment';
   id: string;
-  reason: 'unknown_course' | 'unknown_lesson' | 'unknown_assessment' | 'stale_epoch' | 'invalid';
+  reason: 'unknown_course' | 'unknown_lesson' | 'unknown_assessment' | 'stale_epoch' | 'invalid' | 'attempt_limit';
 };
 
 export async function mergePortableProgress(
@@ -29,6 +30,8 @@ export async function mergePortableProgress(
   return db.transaction(async tx => {
     await lockAccount(tx, userId);
     const now = new Date();
+    const capacity = Object.keys(progress.latestScores).length
+      ? await assessmentCapacity(tx, userId) : { remaining: 0 };
     // Portable files have one export timestamp and no per-record clocks.
     const at = new Date(Math.max(0, Math.min(Date.parse(progress.exportedAt), now.getTime())));
     const report = {
@@ -91,11 +94,13 @@ export async function mergePortableProgress(
         }
         accepted = true;
         const id = importId(['assessment', userId, courseId, assessmentId, score.revision, score.correct, score.total]);
-        const [added] = await tx.insert(assessmentAttempt).values({
+        const stored = await recordAttempt(tx, capacity, {
           ...score, id, userId, courseId, assessmentId, courseEpoch: current,
           submittedAt: at, receivedAt: now, scoredBy: 'client', source: 'import',
-        }).onConflictDoNothing().returning({ id: assessmentAttempt.id });
-        if (added) {
+        });
+        if (stored === 'attempt_limit') {
+          ignore('assessment', assessmentId, 'attempt_limit');
+        } else if (stored === 'applied') {
           report.attempts.added++;
           if (isCurrent) newActivity = true;
         } else report.attempts.duplicate++;

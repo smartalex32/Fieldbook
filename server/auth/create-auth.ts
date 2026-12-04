@@ -118,8 +118,9 @@ export function createAuth(config: AppConfig, db: Database, options: AuthOptions
       validateUserInfo({ user, source }) {
         const provider = source.oauth?.providerId;
         const profile = source.oauth?.profile;
+        const trustedEmail = user.emailVerified === true || (oidc?.id === provider && oidc?.trustEmailClaim);
         const accepted = source.method === 'oauth' && provider !== undefined &&
-          providers.some(candidate => candidate.id === provider) && user.emailVerified === true &&
+          providers.some(candidate => candidate.id === provider) && trustedEmail &&
           (provider !== 'google' || !google?.hd || profile?.hd === google.hd) &&
           (!oidc || provider !== oidc.id || profile?.iss === oidc.issuer);
         if (provider === 'google') options.log?.(accepted ? 'google_identity_accepted' : 'google_identity_rejected');

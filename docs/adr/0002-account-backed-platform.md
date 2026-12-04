@@ -129,7 +129,7 @@ Both entrypoints parse the same variables. Workers read them from vars and secre
 | `AUTH_GOOGLE_ALLOWED_HD` | `corp.example` | One exact hosted domain, required when an internal deployment enables Google. The server verifies the ID-token `hd` claim. Enforcement is owned by the security deliverable. |
 | `AUTH_GITHUB_CLIENT_ID` / `_SECRET` | | |
 | `AUTH_OIDC_ID`, `AUTH_OIDC_NAME`, `AUTH_OIDC_DISCOVERY_URL`, `AUTH_OIDC_CLIENT_ID`, `AUTH_OIDC_CLIENT_SECRET` | `corp`, `Company SSO`, `https://idp/.well-known/openid-configuration` | One corporate provider in v1. Callback is `/api/auth/callback/<AUTH_OIDC_ID>` (the Better Auth 1.7 path). |
-| `TRUST_PROXY_HEADER` | `x-forwarded-for` | Node behind a reverse proxy only. Better Auth 1.7 does not trust proxy headers by default. |
+| `TRUST_PROXY_HEADER` | `x-real-ip` | Node behind a reverse proxy only. The proxy overwrites this header with one client IP. |
 | `MIGRATE_ON_START` | `true` | Node only. Runs `cli/migrate` under an advisory lock before listening. |
 | `NODE_EXTRA_CA_CERTS` | path | Internal CA for the IdP and database TLS. |
 | `LOG_LEVEL` | `info` | JSON lines to stdout. |
@@ -399,6 +399,7 @@ The app renders from `snapshot ⊕ outbox`, using the shared `merge.ts` rules fo
 
 **Client outbox.**
 - Ops are appended synchronously on user action.
+- Ops queued for more than 30 days expire. The service keeps receipts for 31 days and accepts up to 2,500 ops per account per UTC day. An account can keep up to 10,000 assessment attempts. Existing history stays available if the account reaches its limit.
 - The outbox flushes on change (2 s debounce), on `online`, on `visibilitychange → visible`, and before sign-out.
 - Retries use exponential backoff with jitter (1 s → 5 min). `401` pauses and prompts sign-in. `4xx` results drop the op and surface it. `5xx`, `429` and network errors keep it.
 - After each flush the client takes the returned ETag and refetches the snapshot if it changed.

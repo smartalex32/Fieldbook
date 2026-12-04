@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import test from 'node:test';
-import { eq } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import { migrate } from 'drizzle-orm/node-postgres/migrator';
 import { Hono } from 'hono';
@@ -10,6 +10,8 @@ import { attempt, preferences, snapshot } from '../shared/contracts/learning.ts'
 import * as schema from '../server/db/schema/index.ts';
 import { PlatformError } from '../server/http.ts';
 import { createLearningRoutes } from '../server/routes/learning.ts';
+import { cleanExpiredData } from '../server/auth/cleanup.ts';
+import { maxAssessmentAttempts } from '../server/services/assessment-storage.ts';
 
 const databaseUrl = process.env.FIELDBOOK_B3_TEST_DATABASE_URL;
 const learningPath = '/api/me/learning';
@@ -327,5 +329,34 @@ test('B3 learner routes on PostgreSQL', { skip: !databaseUrl && 'Set FIELDBOOK_B
     const [kept] = await db.select().from(schema.learningPath).where(eq(schema.learningPath.id, path.id));
     assert.equal(kept.createdBy, null);
     assert.equal(kept.updatedBy, other.id);
+  });
+
+  await t.test('bounds queued operation age and account storage growth without removing history', async () => {
+    const expiredId = randomUUID();
+    await db.insert(schema.learningOperationReceipt).values({
+      userId: other.id, opId: expiredId, receivedAt: new Date(now - 32 * 86_400_000),
+    });
+    await cleanExpiredData(db);
+    assert.equal((await db.select().from(schema.learningOperationReceipt)
+      .where(eq(schema.learningOperationReceipt.opId, expiredId))).length, 0);
+    const expired = complete('lesson-one', { opId: expiredId, occurredAt: time(-32 * 86_400_000) });
+    assert.deepEqual((await read(await write([expired], { owner: other }))).results,
+      [{ opId: expiredId, status: 'rejected', reason: 'expired' }]);
+
+    await db.execute(sql`
+      insert into assessment_attempt (user_id, id, course_id, assessment_id, revision, correct, total, scored_by, source, course_epoch, submitted_at)
+      select ${other.id}, gen_random_uuid(), 'course-one', 'check', 2, 0, 1, 'server', 'app', 0, now()
+      from generate_series(1, ${maxAssessmentAttempts})
+    `);
+    const assessment = submit();
+    assert.deepEqual((await read(await write([assessment], { owner: other }))).results,
+      [{ opId: assessment.opId, status: 'rejected', reason: 'attempt_limit' }]);
+    const [limit] = await db.select().from(schema.rateLimit).where(
+      eq(schema.rateLimit.key, 'fieldbook:ops:' + Math.floor(now / 86_400_000) + ':' + other.id),
+    );
+    await db.update(schema.rateLimit).set({ count: 2500 }).where(eq(schema.rateLimit.id, limit.id));
+    assert.equal((await write([complete('lesson-one')], { owner: other })).status, 429);
+    const retained = await db.execute(sql`select count(*)::int as total from assessment_attempt where user_id=${other.id}`);
+    assert.equal(retained.rows[0].total, maxAssessmentAttempts);
   });
 });

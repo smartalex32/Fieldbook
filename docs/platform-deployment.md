@@ -46,9 +46,11 @@ Set `AUTH_PROVIDERS` to a comma-separated list of enabled providers. Register ea
 
 For corporate OIDC, use a confidential client with authorization code flow, PKCE S256, and `openid email profile`. Verify that the issuer, discovery document and JWKS are reachable from the app, and that browsers can reach the authorization URL at the same canonical issuer. Restrict the OAuth client at the identity provider if only a subset of directory users should sign in.
 
+By default Fieldbook requires `email_verified=true`. A corporate OIDC deployment may set `AUTH_OIDC_TRUST_EMAIL_CLAIM=true` if the issuer omits that claim and the directory controls the email address. Confirm that users cannot choose their own email claim before enabling the option. It applies only to that deployment's generic OIDC issuer. Google and GitHub still require a verified email.
+
 For LDAP or Active Directory, configure federation in your corporate identity provider or a separately operated Keycloak instance. Give Keycloak its own database and realm. Create a confidential OIDC client in that realm and use its `/.well-known/openid-configuration` URL. Keep its administration routes distinct from the Fieldbook reverse proxy. TLS can terminate at an approved internal proxy configured for the identity provider's canonical HTTPS hostname. Mount the approved CA bundle read-only and set `NODE_EXTRA_CA_CERTS` for private certificate authorities. [Keycloak container operations](https://www.keycloak.org/server/containers), [Keycloak LDAP and Active Directory federation](https://www.keycloak.org/docs/latest/server_admin/#_ldap).
 
-Serve the application through a TLS-terminating reverse proxy. Preserve the configured origin. If sharing a reverse proxy client-IP header, arrange for that proxy to overwrite it and restrict direct access to the app's private port. Use the app's approved trusted-proxy configuration.
+Serve the application through a TLS-terminating reverse proxy. Preserve the configured origin and restrict direct access to the app's loopback port. Set `TRUST_PROXY_HEADER=x-real-ip` when the proxy overwrites that header with one client IP. For example, NGINX uses `proxy_set_header X-Real-IP $remote_addr;`. An appended forwarding chain is unsuitable here. Without the trusted header, the app uses the socket peer IP, which puts all clients behind a single proxy in the same sign-in rate-limit bucket.
 
 ### Quadlet, SELinux and disconnected installs
 
@@ -62,6 +64,8 @@ journalctl --user -u fieldbook.service
 ```
 
 An authorized host operator can enable user lingering for startup at boot. Named database volumes work with Podman's normal labeling. For a dedicated bind mount such as an internal CA file use `:ro,Z`, and use `:ro,z` only when several containers intentionally share that mount. Check ownership from inside the rootless namespace with `podman unshare` when using a writable bind mount. [Podman Quadlet reference](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html), [Podman rootless setup](https://github.com/containers/podman/blob/main/docs/tutorials/rootless_tutorial.md).
+
+For a production deployment, run migrations separately with a schema-owning database role and give the long-running app a database role with access to the application tables and no schema ownership. Set `FIELDBOOK_MIGRATE_ON_START=false` for Compose after applying migrations. Quadlet uses the value of `MIGRATE_ON_START` in its environment file and defaults to false. The local Compose workflow enables startup migration so it works with a fresh development database. The app containers run read-only with capabilities dropped and new privileges disabled.
 
 Build images on approved connected machines, using the default image tags from the manifests or the equivalent approved mirrors. Publish the selected Node and PostgreSQL images by immutable tag or digest in production. Build on a native ARM64 and AMD64 builder, or use an approved Podman multi-platform build setup. Export each image with `podman save --format oci-archive -o image.oci IMAGE` and load it on the restricted host with `podman load -i image.oci`. Mirror PostgreSQL and the chosen identity provider as well. An isolated internal deployment needs only its private PostgreSQL, OIDC issuer and proxy.
 
@@ -87,6 +91,8 @@ Validate the restored data against an isolated app instance and identity configu
 ## Public Cloudflare and Neon
 
 The repository's `wrangler.jsonc` holds the public Worker template, including a placeholder Hyperdrive ID. Before deploying, set the approved deployment's `PUBLIC_ORIGIN`, real cache-disabled Hyperdrive ID and Workers route or custom domain in a deployment-specific config. Static assets are served without invoking the Worker on ordinary asset requests. Only the API and health requests require compute. [Static Assets billing and limits](https://developers.cloudflare.com/workers/static-assets/billing-and-limitations/).
+
+The public template requires guest access. Use the internal Node profile for a private deployment. A private Worker variation must route every asset request through the Worker with `run_worker_first: true` and use a non-public profile, otherwise the asset service can answer without an authentication check.
 
 1. Create an authorized Neon PostgreSQL 17 project and use its **direct** connection string for migrations and Hyperdrive. Create the Hyperdrive binding with query caching disabled to preserve read-after-write behavior. The local Wrangler override is `CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE`. [Hyperdrive cache settings](https://developers.cloudflare.com/hyperdrive/concepts/query-caching/), [local connection override](https://developers.cloudflare.com/hyperdrive/configuration/local-development/).
 2. Configure Google OAuth for the deployed origin, including its exact callback. Store `BETTER_AUTH_SECRET`, OAuth credentials and any optional provider credentials as Worker secrets. Keep the deployment database connection string in the migration runner's secrets and Hyperdrive's configuration.

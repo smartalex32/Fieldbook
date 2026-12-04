@@ -34,6 +34,7 @@ const schema = z.object({
   AUTH_OIDC_ISSUER: z.url().optional(),
   AUTH_OIDC_CLIENT_ID: credential.optional(),
   AUTH_OIDC_CLIENT_SECRET: credential.optional(),
+  AUTH_OIDC_TRUST_EMAIL_CLAIM: z.enum(['true', 'false']).default('false'),
   COOKIE_PREFIX: z.string().regex(/^[a-z0-9][a-z0-9-]{0,63}$/).optional(),
   TRUST_PROXY_HEADER: z.string().regex(/^x-[a-z0-9][a-z0-9-]*$/).optional(),
 }).superRefine((env, ctx) => {
@@ -41,6 +42,9 @@ const schema = z.object({
     ctx.addIssue({ code: 'custom', path: [key], message: 'Missing or invalid for the deployment profile' });
   }
   if (!isAllowedUrl(env.PUBLIC_ORIGIN, env.FIELDBOOK_PROFILE)) invalid('PUBLIC_ORIGIN');
+  if (env.FIELDBOOK_PROFILE === 'public' && env.GUEST_ACCESS === 'disabled') invalid('GUEST_ACCESS');
+  if (env.AUTH_OIDC_TRUST_EMAIL_CLAIM === 'true' &&
+      (env.FIELDBOOK_PROFILE === 'public' || !env.AUTH_PROVIDERS.includes('oidc'))) invalid('AUTH_OIDC_TRUST_EMAIL_CLAIM');
   if (env.AUTH_PROVIDERS.includes('google')) {
     if (!env.AUTH_GOOGLE_CLIENT_ID) invalid('AUTH_GOOGLE_CLIENT_ID');
     if (!env.AUTH_GOOGLE_CLIENT_SECRET) invalid('AUTH_GOOGLE_CLIENT_SECRET');
@@ -79,7 +83,7 @@ type Client = { clientId: string; clientSecret: string };
 type Provider = { id: string; name: string } & Client & (
   { kind: 'google'; hd?: string } |
   { kind: 'github' } |
-  { kind: 'oidc'; discoveryUrl: string; issuer: string }
+  { kind: 'oidc'; discoveryUrl: string; issuer: string; trustEmailClaim: boolean }
 );
 
 export function readConfig(input: Record<string, unknown>) {
@@ -97,6 +101,7 @@ export function readConfig(input: Record<string, unknown>) {
       kind, id: env.AUTH_OIDC_ID!, name: env.AUTH_OIDC_NAME!, clientId: env.AUTH_OIDC_CLIENT_ID!,
       clientSecret: env.AUTH_OIDC_CLIENT_SECRET!, discoveryUrl: env.AUTH_OIDC_DISCOVERY_URL!,
       issuer: env.AUTH_OIDC_ISSUER ?? env.AUTH_OIDC_DISCOVERY_URL!.slice(0, -discoverySuffix.length),
+      trustEmailClaim: env.AUTH_OIDC_TRUST_EMAIL_CLAIM === 'true',
     };
   });
 

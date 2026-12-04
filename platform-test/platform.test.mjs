@@ -406,4 +406,14 @@ test('platform foundation and auth with PostgreSQL', { skip: !databaseUrl }, asy
       globalThis.fetch = savedFetch;
     }
   });
+
+  await t.test('can trust a directory-managed email claim from the configured OIDC issuer', async () => {
+    fixture.setClaims({ sub: 'directory-managed', email: 'directory-managed@example.test', email_verified: undefined });
+    const strict = await completeOidc(app, await begin(app, 'corp'));
+    assert.equal(strict.headers.get('Location'), '/#sign-in?error=1');
+    const trusted = appFor({ ...oidc, AUTH_OIDC_TRUST_EMAIL_CLAIM: 'true' }, db);
+    const signedIn = sessionCookie(await completeOidc(trusted, await begin(trusted, 'corp')));
+    const me = await trusted.request(origin + '/api/me', { headers: { Cookie: signedIn.cookie } });
+    assert.equal((await me.json()).user.email, 'directory-managed@example.test');
+  });
 });

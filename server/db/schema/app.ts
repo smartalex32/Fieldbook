@@ -65,7 +65,10 @@ export const learningOperationReceipt = pgTable('learning_operation_receipt', {
   userId: text('user_id').notNull().references(() => user.id, { onDelete: 'cascade' }),
   opId: uuid('op_id').notNull(),
   receivedAt: timestamp('received_at', { withTimezone: true }).notNull().defaultNow(),
-}, table => [primaryKey({ columns: [table.userId, table.opId] })]);
+}, table => [
+  primaryKey({ columns: [table.userId, table.opId] }),
+  index('learning_operation_receipt_retention').on(table.receivedAt),
+]);
 
 export const userPreference = pgTable('user_preference', {
   userId: text('user_id').primaryKey().references(() => user.id, { onDelete: 'cascade' }),

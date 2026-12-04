@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useState } from 'react';
 import { difficulty } from '../../../shared/contracts/common.ts';
 import { preferences, writePreferences } from '../../../shared/contracts/learning.ts';
 import { Banner } from './feedback.jsx';
@@ -47,7 +47,7 @@ export function useFieldbookTheme() {
     };
   }, []);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     document.documentElement.dataset.theme = theme;
     const color = getComputedStyle(document.documentElement).getPropertyValue('--canvas').trim();
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', color);

@@ -62,7 +62,7 @@ export const learningBatch = z.strictObject({ ops: z.array(learningOperation).mi
 export const operationResult = z.strictObject({
   opId: z.uuid(),
   status: z.enum(['applied', 'duplicate', 'superseded', 'stale_epoch', 'rejected']),
-  reason: z.enum(['unknown_course', 'unknown_lesson', 'unknown_assessment', 'invalid']).optional(),
+  reason: z.enum(['unknown_course', 'unknown_lesson', 'unknown_assessment', 'invalid', 'expired', 'attempt_limit']).optional(),
 });
 
 export const resetLearning = z.discriminatedUnion('scope', [

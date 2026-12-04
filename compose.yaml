@@ -33,7 +33,7 @@ services:
       PORT: "8080"
       DATABASE_URL_FILE: /run/secrets/database_url
       BETTER_AUTH_SECRET_FILE: /run/secrets/auth_secret
-      MIGRATE_ON_START: "true"
+      MIGRATE_ON_START: ${FIELDBOOK_MIGRATE_ON_START:-true}
     secrets:
       - source: fieldbook-database-url
         target: database_url
@@ -47,6 +47,10 @@ services:
       - "127.0.0.1:${FIELDBOOK_PORT:-8080}:8080"
     networks:
       - fieldbook
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    read_only: true
     depends_on:
       - db
     restart: unless-stopped

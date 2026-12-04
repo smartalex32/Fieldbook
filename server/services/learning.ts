@@ -3,10 +3,16 @@ import type { z } from 'zod';
 import type { CatalogIndex } from '../../shared/catalog-index.ts';
 import { epoch, type LearningOperation, type OperationResult, type resetLearning } from '../../shared/contracts/learning.ts';
 import { clampOccurredAt, compareEpoch, isNewerLessonChange, scoreSubmission } from '../../shared/learning/merge.ts';
-import { assessmentAttempt, courseState, learningOperationReceipt, lessonCompletion } from '../db/schema/index.ts';
+import { adminAuditEvent, courseState, learningOperationReceipt, lessonCompletion, rateLimit } from '../db/schema/index.ts';
 import { PlatformError, type Database } from '../http.ts';
 import { lockAccount, type AccountTransaction } from './account-lock.ts';
 import { buildSnapshot } from './learning-read.ts';
+import { assessmentCapacity, recordAttempt } from './assessment-storage.ts';
+
+const day = 86_400_000;
+const dailyOperationLimit = 2_500;
+const offlineWindow = 30 * day;
+const clockSkew = 5 * 60_000;
 
 export type CourseState = typeof courseState.$inferSelect;
 
@@ -35,10 +41,15 @@ export async function recordActivity(
 
 async function applyOperation(
   tx: AccountTransaction, userId: string, op: LearningOperation, catalog: CatalogIndex, now: Date,
+  capacity: { remaining: number },
 ): Promise<OperationResult> {
   const { courseId, opId } = op;
   const result = (status: OperationResult['status'], reason?: OperationResult['reason']): OperationResult =>
     reason ? { opId, status, reason } : { opId, status };
+
+  const occurredAt = Date.parse(op.occurredAt);
+  if (occurredAt < now.getTime() - offlineWindow) return result('rejected', 'expired');
+  if (occurredAt > now.getTime() + clockSkew) return result('rejected', 'invalid');
 
   const [receipt] = await tx.insert(learningOperationReceipt).values({ userId, opId, receivedAt: now })
     .onConflictDoNothing().returning({ opId: learningOperationReceipt.opId });
@@ -60,12 +71,13 @@ async function applyOperation(
     const correct = scoreSubmission(assessment, op);
     if (correct === null) return result('rejected', 'invalid');
 
-    const [attempt] = await tx.insert(assessmentAttempt).values({
+    const stored = await recordAttempt(tx, capacity, {
       userId, id: op.attemptId, courseId, assessmentId: op.assessmentId, revision: op.revision,
       correct, total: op.total, submittedAt: at, receivedAt: now, courseEpoch: op.epoch,
       scoredBy: 'server', source: 'app',
-    }).onConflictDoNothing().returning({ id: assessmentAttempt.id });
-    if (!attempt) return result('duplicate');
+    });
+    if (stored === 'duplicate') return result('duplicate');
+    if (stored === 'attempt_limit') return result('rejected', 'attempt_limit');
 
     await recordActivity(tx, existing ?? await lockCourse(tx, userId, courseId), at, now);
     return result('applied');
@@ -95,9 +107,20 @@ export async function applyOperations(db: Database, userId: string, catalog: Cat
   return db.transaction(async tx => {
     await lockAccount(tx, userId);
     const now = new Date();
+    const key = 'fieldbook:ops:' + Math.floor(now.getTime() / day) + ':' + userId;
+    const [budget] = await tx.insert(rateLimit).values({
+      id: crypto.randomUUID(), key, count: ops.length, lastRequest: now.getTime(),
+    }).onConflictDoUpdate({
+      target: rateLimit.key,
+      set: { count: sql`${rateLimit.count} + ${ops.length}`, lastRequest: now.getTime() },
+      setWhere: sql`${rateLimit.count} + ${ops.length} <= ${dailyOperationLimit}`,
+    }).returning({ key: rateLimit.key });
+    if (!budget) throw new PlatformError(429, 'rate_limited', 'Today’s learning sync limit was reached.');
+    const capacity = ops.some(op => op.type === 'assessment.submit')
+      ? await assessmentCapacity(tx, userId) : { remaining: 0 };
     const results: OperationResult[] = [];
     for (const op of ops) {
-      results.push(await tx.transaction(savepoint => applyOperation(savepoint, userId, op, catalog, now)));
+      results.push(await tx.transaction(savepoint => applyOperation(savepoint, userId, op, catalog, now, capacity)));
     }
     const { etag } = await buildSnapshot(tx, userId, catalog);
     return { results, etag };
@@ -134,6 +157,11 @@ export async function resetProgress(
     await tx.delete(lessonCompletion).where(and(
       eq(lessonCompletion.userId, userId), inArray(lessonCompletion.courseId, courseIds),
     ));
+    await tx.insert(adminAuditEvent).values({
+      actorId: userId, targetUserId: userId, action: 'progress.reset',
+      targetId: reset.scope === 'course' ? reset.courseId : null,
+      detail: { scope: reset.scope },
+    });
     return { epochs: Object.fromEntries(updated.map(state => [state.courseId, state.epoch])) };
   });
 }
