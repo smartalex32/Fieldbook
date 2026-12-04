@@ -59,7 +59,7 @@ async function smoke(base, child) {
 
   const initiated = await fetch(base + '/api/auth/sign-in/social', {
     method: 'POST', headers: { 'Content-Type': 'application/json', Origin: base },
-    body: JSON.stringify({ provider: 'fixture-runtime' }),
+    body: JSON.stringify({ provider: 'fixture-runtime', callbackURL: '/?fieldbookAuth=1#learning' }),
   });
   assert.equal(initiated.status, 200, await initiated.clone().text());
   const destination = await fetch((await initiated.json()).url, { redirect: 'manual' });
@@ -68,11 +68,32 @@ async function smoke(base, child) {
     headers: { Cookie: cookies(initiated) }, redirect: 'manual',
   });
   assert.equal(callback.status, 302);
-  assert.equal(callback.headers.get('Location'), '/');
+  assert.equal(callback.headers.get('Location'), '/?fieldbookAuth=1#learning');
   const cookie = cookies(callback);
   const me = await fetch(base + '/api/me', { headers: { Cookie: cookie } });
   assert.equal(me.status, 200, await me.clone().text());
-  assert.equal((await me.json()).user.email, email);
+  const { user } = await me.json();
+  assert.equal(user.email, email);
+  const learning = await fetch(base + '/api/me/learning', { headers: { Cookie: cookie } });
+  assert.equal(learning.status, 200, await learning.clone().text());
+  const before = await learning.json();
+  const completion = JSON.stringify({ ops: [{
+    opId: randomUUID(), occurredAt: new Date().toISOString(), courseId: 'radar', epoch: 0,
+    type: 'lesson.set', lessonId: 'what-is-radar', completed: true,
+  }] });
+  const mutation = accountId => fetch(base + '/api/me/learning/ops', {
+    method: 'POST', headers: { Cookie: cookie, Origin: base, 'Content-Type': 'application/json', 'X-Fieldbook-Account': accountId },
+    body: completion,
+  });
+  assert.equal((await mutation('a-different-account')).status, 409);
+  const applied = await mutation(user.id);
+  assert.equal(applied.status, 200, await applied.clone().text());
+  assert.equal((await applied.json()).results[0].status, 'applied');
+  const updated = await fetch(base + '/api/me/learning', { headers: { Cookie: cookie, 'If-None-Match': before.etag } });
+  assert.deepEqual((await updated.json()).courses.radar.completed.map(item => item.lessonId), ['what-is-radar']);
+  assert.equal((await fetch(base + '/api/admin/paths', { headers: { Cookie: cookie } })).status, 403);
+  const paths = await fetch(base + '/api/paths', { headers: { Cookie: cookie } });
+  assert.ok(Array.isArray((await paths.json()).paths));
   const authenticated = await fetch(base + '/', { headers: { Cookie: cookie } });
   assert.equal(authenticated.status, 200);
   assert.equal(authenticated.headers.get('Cache-Control'), 'no-store');

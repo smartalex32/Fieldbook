@@ -8,3 +8,5 @@ dist
 shared/generated
 test-results
 playwright-report
+docs/platform-design/baseline
+docs/platform-design/screenshots

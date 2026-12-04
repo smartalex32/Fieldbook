@@ -3,10 +3,11 @@ import metadata from '../../package.json' with { type: 'json' };
 import catalogFile from '../../shared/generated/catalog-index.json' with { type: 'json' };
 import { catalogIndex } from '../../shared/catalog-index.ts';
 import { createApp } from '../app.ts';
-import { cleanExpiredAuthData } from '../auth/cleanup.ts';
+import { cleanExpiredData } from '../auth/cleanup.ts';
 import { createAuth } from '../auth/create-auth.ts';
 import { readConfig } from '../config.ts';
 import type { PlatformEnv } from '../http.ts';
+import { platformRoutes } from '../routes/platform.ts';
 import { connectDatabase } from './database.ts';
 
 type WorkerBindings = Record<string, unknown> & {
@@ -19,7 +20,7 @@ const catalog = catalogIndex.parse(catalogFile);
 const log = (event: Record<string, string>) => console.log(JSON.stringify(event));
 const poolError = (error: Error) => log({ event: 'database_pool_error', type: error.name });
 
-export function createWorker(routers: Hono<PlatformEnv>[] = []) {
+export function createWorker(routers: Hono<PlatformEnv>[] = platformRoutes()) {
   return {
     async fetch(request: Request, env: WorkerBindings, execution: WorkerContext) {
       const config = readConfig(env);
@@ -66,7 +67,7 @@ export function createWorker(routers: Hono<PlatformEnv>[] = []) {
       readConfig(env);
       const { pool, db } = connectDatabase(env.HYPERDRIVE.connectionString, 1, poolError);
       try {
-        await cleanExpiredAuthData(db);
+        await cleanExpiredData(db);
       } finally {
         await pool.end();
       }

@@ -6,7 +6,7 @@ import { Hono } from 'hono';
 import migrationJournal from '../server/db/migrations/meta/_journal.json' with { type: 'json' };
 import { eq, sql } from 'drizzle-orm';
 import { createApp } from '../server/app.ts';
-import { cleanExpiredAuthData } from '../server/auth/cleanup.ts';
+import { cleanExpiredData } from '../server/auth/cleanup.ts';
 import { createAuth } from '../server/auth/create-auth.ts';
 import { clearSessionCookies } from '../server/auth/session.ts';
 import { changeAdminRole } from '../server/cli/admin.ts';
@@ -174,7 +174,7 @@ test('platform foundation and auth with PostgreSQL', { skip: !databaseUrl }, asy
       assert.equal((await post('/api/auth/' + path, origin, '{}')).status, 404);
     }
     const failed = await app.request(origin + '/api/auth/callback/corp?error=provider_private_error');
-    assert.equal(failed.headers.get('Location'), '/?auth=failed');
+    assert.equal(failed.headers.get('Location'), '/#sign-in?error=1');
   });
 
   await t.test('requires a signed, audience-, issuer-, nonce- and time-bound OIDC token', async () => {
@@ -185,13 +185,13 @@ test('platform foundation and auth with PostgreSQL', { skip: !databaseUrl }, asy
       fixture.setClaims(claims);
       const response = await completeOidc(app, await begin(app, 'corp'));
       assert.equal(response.status, 302);
-      assert.equal(response.headers.get('Location'), '/?auth=failed', JSON.stringify(claims));
+      assert.equal(response.headers.get('Location'), '/#sign-in?error=1', JSON.stringify(claims));
     }
     fixture.setClaims({});
     fixture.setMissingToken(true);
     try {
       const missing = await completeOidc(app, await begin(app, 'corp'));
-      assert.equal(missing.headers.get('Location'), '/?auth=failed');
+      assert.equal(missing.headers.get('Location'), '/#sign-in?error=1');
     } finally {
       fixture.setMissingToken(false);
     }
@@ -250,7 +250,7 @@ test('platform foundation and auth with PostgreSQL', { skip: !databaseUrl }, asy
     assert.equal(mutation.status, 409);
     fixture.setClaims({ sub: 'third-subject' });
     const collision = await completeOidc(app, await begin(app, 'corp'));
-    assert.equal(collision.headers.get('Location'), '/?auth=failed');
+    assert.equal(collision.headers.get('Location'), '/#sign-in?error=1');
     assert.equal((await db.select().from(account)).length, 2);
     fixture.setClaims({});
   });
@@ -345,7 +345,7 @@ test('platform foundation and auth with PostgreSQL', { skip: !databaseUrl }, asy
     });
     await db.insert(verification).values({ id: expiredId, identifier: 'fixture', value: 'fixture', expiresAt: expired });
     await db.insert(rateLimit).values({ id: expiredId, key: 'fixture-expired', count: 1, lastRequest: 1 });
-    await cleanExpiredAuthData(db);
+    await cleanExpiredData(db);
     assert.equal((await db.select().from(session).where(eq(session.id, expiredId))).length, 0);
     assert.equal((await db.select().from(verification).where(eq(verification.id, expiredId))).length, 0);
     assert.equal((await db.select().from(rateLimit).where(eq(rateLimit.id, expiredId))).length, 0);
@@ -393,15 +393,15 @@ test('platform foundation and auth with PostgreSQL', { skip: !databaseUrl }, asy
       for (const override of [{}, { hd: 'other.test' }, { hd: 'example.test', email_verified: false },
         { hd: 'example.test', email: 'second@example.test' }]) {
         const rejected = await googleCallback(override);
-        assert.equal(rejected.headers.get('Location'), '/?auth=failed', JSON.stringify(override));
+        assert.equal(rejected.headers.get('Location'), '/#sign-in?error=1', JSON.stringify(override));
       }
       const unsigned = await googleCallback({ hd: 'example.test' }, unknown);
-      assert.equal(unsigned.headers.get('Location'), '/?auth=failed');
+      assert.equal(unsigned.headers.get('Location'), '/#sign-in?error=1');
       const accepted = sessionCookie(await googleCallback({ hd: 'example.test' }));
       assert.match(accepted.raw, /^__Secure-fieldbook-internal\.session_token=/);
       assert.match(accepted.raw, /;\s*Secure/i);
       const moved = await googleCallback({ hd: 'other.test' });
-      assert.equal(moved.headers.get('Location'), '/?auth=failed');
+      assert.equal(moved.headers.get('Location'), '/#sign-in?error=1');
     } finally {
       globalThis.fetch = savedFetch;
     }

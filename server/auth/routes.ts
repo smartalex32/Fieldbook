@@ -7,7 +7,7 @@ import { appendCookies } from './session.ts';
 
 const signIn = z.strictObject({
   provider: z.string(),
-  callbackURL: z.string().max(2048).regex(/^\/(?:#[^\r\n\\]*)?$/).optional(),
+  callbackURL: z.string().max(2048).regex(/^\/(?:\?fieldbookAuth=1)?(?:#[^\r\n\\]*)?$/).optional(),
   disableRedirect: z.boolean().optional(),
 });
 const empty = z.strictObject({});
@@ -61,11 +61,12 @@ export async function handleAuth(
     const location = response.headers.get('Location');
     if (response.status >= 300 && response.status < 400 && location) {
       const destination = new URL(location, config.origin);
-      if (destination.origin === config.origin && destination.pathname === '/' && !destination.search) {
-        return context.redirect(destination.pathname + destination.hash, 302);
+      if (destination.origin === config.origin && destination.pathname === '/' &&
+          (!destination.search || destination.search === '?fieldbookAuth=1')) {
+        return context.redirect(destination.pathname + destination.search + destination.hash, 302);
       }
     }
-    return context.redirect('/?auth=failed', 302);
+    return context.redirect('/#sign-in?error=1', 302);
   }
   if (response.status >= 500) throw new PlatformError(503, 'unavailable', 'The service is temporarily unavailable.');
   if (response.status === 401) throw new PlatformError(401, 'unauthenticated', 'Sign in to continue.');

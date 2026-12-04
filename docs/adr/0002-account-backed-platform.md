@@ -368,7 +368,7 @@ type PathWrite = { slug: string; name: string; description: string; courseIds: s
 | `POST /api/admin/paths/:id/duplicate` | | `201 PathDetail`: a draft with slug `<slug>-copy[-n]` and `origin = 'admin'`. |
 | `GET /api/admin/paths/export?ids=` | | `{ format: 'fieldbook-paths', version: 1, paths: Array<PathWrite & { status }> }`. Contains no user or learner data. |
 | `POST /api/admin/paths/import` | the export document | Creates **drafts** only. Slug collisions get `-imported[-n]`. Per-path results report `unknownCourseIds`. |
-| `GET /api/admin/suggestions?status=open` | | suggestions with submitter `name` only, never their progress |
+| `GET /api/admin/suggestions?status=open` | | suggestion text, ordered course IDs and status |
 | `POST /api/admin/suggestions/:id/dismiss` | | `204` |
 | `POST /api/admin/suggestions/:id/convert` | | `201 PathDetail` (draft, `origin = 'suggestion'`). Drops unknown IDs and reports them. |
 

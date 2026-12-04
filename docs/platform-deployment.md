@@ -32,6 +32,8 @@ The app runs migration at startup. If the database is unavailable, inspect `podm
 
 Seed the optional library with `podman compose exec app node server/cli/seed-paths.ts`. The [five definitions](../data/learning-paths/README.md) can be edited in the curator workspace after seeding. Rerunning the seed command preserves those edits.
 
+Provision a curator after their first successful sign-in. Run `podman compose exec app node server/cli/admin.ts grant --user-id ID --operator OPERATOR --confirm-user ID`. You can select the account with `--provider PROVIDER --subject SUBJECT` instead of `--user-id`. An initial command without `--confirm-user` reports the ID for confirmation. Use `revoke` with the same arguments to remove the role. The change revokes the user's existing sessions and records the operator action. `node server/cli/admin.ts` also works against the approved database when run directly with its connection configuration.
+
 ### Identity
 
 Set `AUTH_PROVIDERS` to a comma-separated list of enabled providers. Register each callback exactly against the applicable origin.

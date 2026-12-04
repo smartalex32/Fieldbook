@@ -13,6 +13,17 @@ npm run dev
 
 Open the address printed by Vite. Choose a domain on the landing page, then open a course overview to start, resume or browse its curriculum and reference material. Worked exercises reveal answers. Optional knowledge checks, unit assessments and capstones provide scored feedback. Fieldbook saves completion, latest assessment results, and theme locally in the browser.
 
+### Run the account platform
+
+Use PostgreSQL 17 and a configured identity provider to exercise account features locally. From a fresh checkout, build the catalog and frontend with `npm run build`. Copy `.env.example` to `.env` and supply `DATABASE_URL` and a separately generated `BETTER_AUTH_SECRET` for this local deployment. Configure a provider when testing sign-in.
+
+```sh
+node --env-file=.env server/cli/migrate.ts
+node --env-file=.env server/entry/node.ts
+```
+
+Open `PUBLIC_ORIGIN` from `.env`. The [deployment runbook](docs/platform-deployment.md) covers identity configuration, seeds, administrator provisioning, Cloudflare and rootless Podman.
+
 ## Author a course
 
 The [course roadmap](docs/course-roadmap.md) tracks development and review. The [course authoring guide](docs/authoring.md) includes a copyable example, the course data structure, and instructions for adding glossaries, equations, illustrations, labs, and sources.
@@ -27,12 +38,15 @@ Use the [development guide](docs/development.md) to find the module that owns a 
 
 ```sh
 npm test
+npm run typecheck
 npm run build
 npx playwright install chromium --only-shell
 npm run test:browser
 ```
 
 The Chromium install is needed once per Playwright version. The production build goes in `dist/` and can be served by any static host. Hash-based lesson routes work without a server-side router.
+
+Platform integration checks use dedicated PostgreSQL test databases. Point `PLATFORM_TEST_DATABASE_URL`, `FIELDBOOK_B3_TEST_DATABASE_URL` and `FIELDBOOK_PATHS_TEST_DATABASE_URL` at test databases, then run `npm test`. `npm run test:platform:runtimes` checks both Node and local Workerd using the platform test URL. Set `PLATFORM_BROWSER_DATABASE_URL` and run `npm run test:browser:platform` for the account and curator browser flow.
 
 ## Radar
 

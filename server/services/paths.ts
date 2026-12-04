@@ -89,8 +89,9 @@ export async function listPublishedPaths(db: Database, available: ReadonlySet<st
 
 export async function getPublishedPath(db: Database, available: ReadonlySet<string>, slug: string): Promise<PathSummary> {
   const [row] = await db.select(pathFields).from(learningPath)
-    .where(and(eq(learningPath.status, 'published'), eq(learningPath.slug, slug)));
-  if (!row) throw notFound();
+    .where(eq(learningPath.slug, slug));
+  if (!row || row.status === 'draft') throw notFound();
+  if (row.status === 'archived') throw new PlatformError(404, 'path_archived', 'This learning path is archived.');
   return summarize(row, row.courseIds.filter(id => available.has(id)));
 }
 

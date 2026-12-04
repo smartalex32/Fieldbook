@@ -6,10 +6,11 @@ import metadata from '../../package.json' with { type: 'json' };
 import catalogFile from '../../shared/generated/catalog-index.json' with { type: 'json' };
 import { catalogIndex } from '../../shared/catalog-index.ts';
 import { createApp } from '../app.ts';
-import { cleanExpiredAuthData } from '../auth/cleanup.ts';
+import { cleanExpiredData } from '../auth/cleanup.ts';
 import { createAuth } from '../auth/create-auth.ts';
 import { migrateDatabase } from '../cli/migrate.ts';
 import type { PlatformEnv } from '../http.ts';
+import { platformRoutes } from '../routes/platform.ts';
 import { connectDatabase } from './database.ts';
 import { readNodeConfig } from './node-config.ts';
 
@@ -21,7 +22,7 @@ function log(event: Record<string, string>) {
   console.log(JSON.stringify(event));
 }
 
-export async function startNode(routers: Hono<PlatformEnv>[] = []) {
+export async function startNode(routers: Hono<PlatformEnv>[] = platformRoutes()) {
   const { app: config, DATABASE_URL, PORT, HOST, MIGRATE_ON_START } = readNodeConfig();
   const catalog = catalogIndex.parse(catalogFile);
   const poolError = () => log({ event: 'database_pool_error' });
@@ -61,7 +62,7 @@ export async function startNode(routers: Hono<PlatformEnv>[] = []) {
   }, () => log({ event: 'listening', profile: config.profile, host: HOST, port: String(PORT) }));
 
   const timer = setInterval(() => {
-    void cleanExpiredAuthData(db).catch(() => log({ event: 'auth_cleanup_failed' }));
+    void cleanExpiredData(db).catch(() => log({ event: 'data_retention_failed' }));
   }, day).unref();
   server.once('error', () => {
     log({ event: 'listen_failed' });

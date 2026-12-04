@@ -36,6 +36,13 @@ const isApi = (path: string) => path === '/api' || path.startsWith('/api/');
 const isAuth = (path: string) => path === '/api/auth' || path.startsWith('/api/auth/');
 const minute = 60_000;
 
+function requestLimit(path: string): number {
+  if (isAuth(path)) return 16 * 1024;
+  if (path === '/api/me/learning/ops') return 64 * 1024;
+  if (path === '/api/admin/paths/import') return 4 * 1024 * 1024;
+  return 2 * 1024 * 1024;
+}
+
 export function createApp({ config, catalog, version, database, auth, oauth, assets, routers = [], log }: AppDependencies) {
   const app = new Hono<PlatformEnv>();
   app.onError((error, context) => {
@@ -75,9 +82,8 @@ export function createApp({ config, catalog, version, database, auth, oauth, ass
       if (context.req.header('Content-Type')?.split(';', 1)[0].trim().toLowerCase() !== 'application/json') {
         throw new PlatformError(400, 'invalid_request', 'Send a JSON request.');
       }
-      const maxSize = isAuth(path) ? 16 * 1024 : 2 * 1024 * 1024;
       return bodyLimit({
-        maxSize,
+        maxSize: requestLimit(path),
         onError: () => { throw new PlatformError(413, 'too_large', 'The request body is too large.'); },
       })(context, next);
     }

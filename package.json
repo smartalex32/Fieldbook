@@ -9,6 +9,7 @@
     "preview": "vite preview --host 127.0.0.1",
     "test": "node --test",
     "test:browser": "playwright test",
+    "test:browser:platform": "playwright test --config platform-test/browser.config.mjs",
     "catalog:index": "node scripts/build-catalog-index.mjs",
     "prebuild": "npm run catalog:index",
     "pretest": "npm run catalog:index",

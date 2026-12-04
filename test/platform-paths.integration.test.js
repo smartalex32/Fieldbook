@@ -232,9 +232,8 @@ test('path routes and curation against PostgreSQL', { skip: !databaseUrl && 'Set
     assert.deepEqual(await expect(200, 'GET', endpoint, { actor: admin }), { suggestions: [] });
     const reviewed = await mutate(200, 'GET', '/api/admin/suggestions?status=open');
     assert.equal(reviewed.suggestions.length, 10);
-    assert.deepEqual(reviewed.suggestions[0].submitter, { name: learner.name });
     assert.deepEqual(Object.keys(reviewed.suggestions[0]).sort(), [
-      'convertedPathId', 'courseIds', 'createdAt', 'description', 'id', 'name', 'reviewedAt', 'status', 'submitter',
+      'convertedPathId', 'courseIds', 'createdAt', 'description', 'id', 'name', 'reviewedAt', 'status',
     ]);
     const id = created[0].body.id;
     const convertPath = `/api/admin/suggestions/${id}/convert`;

@@ -133,7 +133,7 @@ Administrator rights are granted only by someone with operator access to the dep
 | Own records, preferences, saved paths | Yes | Yes (own only) |
 | Another user's records, sessions or profile | No | No |
 | Create, edit, publish, archive, import or export paths | No | Yes |
-| Read suggestions | Own only | All. Shown with submitter display name only. No progress data |
+| Read suggestions | Own only | Suggestion text, course order and workflow status. Learner identity and progress stay private |
 | Aggregate statistics | No | Not in the first release. Any later aggregate needs its own privacy review and a minimum group size, and must not support per-person drill-down |
 
 Account export and deletion for someone who cannot sign in is an operator procedure with a recorded reason. It is not an administrator feature.
@@ -212,10 +212,10 @@ A reset must win over any write produced before it, including writes queued offl
 | Lesson completion, resume, course state | While the account exists | Reset (current generation only) or account deletion |
 | Assessment attempts | While the account exists. Kept across resets as history | Explicit history deletion or account deletion |
 | Preferences and saved paths | While the account exists | User removal or account deletion |
-| Suggestions | Until dismissed or converted, plus 180 days | Converted paths keep content but lose the submitter link once the suggestion is purged. Account deletion removes the submitter link at once |
+| Suggestions | Until dismissed or converted, plus 180 days | Converted paths keep their curated content. Account deletion also removes the learner's suggestions |
 | Learning paths | Until archived and deleted by an administrator | Creator metadata becomes "deleted user" when the creator's account is deleted |
 | Rate-limit and verification rows | Minutes to hours | Purged by the library or a scheduled job |
-| Role-change and reset audit events | 1 year, configurable per deployment | Purged by a scheduled job. Personal fields are cleared on account deletion |
+| Role-change and reset audit events | 1 year | Purged by a scheduled job. Personal fields are cleared on account deletion |
 | Application logs | 30 days by default, configurable | Log rotation |
 | Backups | Per deployment policy, documented with the backup procedure | A deleted account can remain in backups until they expire. The privacy notice says so |
 

@@ -46,8 +46,7 @@ export async function listAdminSuggestions(db: Database, status?: SuggestionStat
   return db.select({
     ...suggestionFields,
     convertedPathId: pathSuggestion.convertedPathId,
-    submitter: { name: user.name },
-  }).from(pathSuggestion).innerJoin(user, eq(pathSuggestion.userId, user.id))
+  }).from(pathSuggestion)
     .where(status && eq(pathSuggestion.status, status))
     .orderBy(desc(pathSuggestion.createdAt), desc(pathSuggestion.id));
 }
