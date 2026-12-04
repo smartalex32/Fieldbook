@@ -3,7 +3,6 @@ import { createRoot } from 'react-dom/client';
 import '@fontsource-variable/manrope';
 import '@fontsource/ibm-plex-mono/400.css';
 import '../../../src/styles.css';
-import '../../../docs/platform-design/mockups/platform.css';
 import { catalog } from '../../../src/courses.js';
 import { usePlatform } from '../../../src/learning-store/usePlatform.js';
 import { LearningPage, PathDetail, PathPage, PathsPage, SuggestPathPage } from '../../../src/platform/learner/index.jsx';

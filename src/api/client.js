@@ -13,8 +13,10 @@ export class ApiError extends Error {
 export function createApi(fetchRequest = fetch) {
   async function request(path, { method = 'GET', body, accountId, headers, signal, allowMissing = false } = {}) {
     const requestHeaders = new Headers(headers);
-    requestHeaders.set('Accept', 'application/json');
-    if (body !== undefined) requestHeaders.set('Content-Type', 'application/json');
+    requestHeaders.set('Accept', allowMissing ? 'application/json, text/html' : 'application/json');
+    if (body !== undefined || (method !== 'GET' && method !== 'HEAD')) {
+      requestHeaders.set('Content-Type', 'application/json');
+    }
     if (accountId !== undefined) requestHeaders.set(expectedAccountHeader, accountId);
 
     const response = await fetchRequest(path, {

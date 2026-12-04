@@ -1,8 +1,6 @@
-// Exercise the account module on its own while the application shell is integrated separately.
 import React, { useSyncExternalStore } from 'react';
 import { createRoot } from 'react-dom/client';
 import '../../src/styles.css';
-import '../../docs/platform-design/mockups/platform.css';
 import { usePlatform } from '../../src/learning-store/usePlatform.js';
 import {
   AccountControl, AccountPage, GuestImport, SignInPage, useFieldbookTheme,

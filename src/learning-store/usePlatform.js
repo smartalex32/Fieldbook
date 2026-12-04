@@ -34,7 +34,9 @@ export function usePlatform(catalog) {
   const [configuration, setConfiguration] = useState(undefined);
   const [profile, setProfile] = useState(null);
   const [store, setStore] = useState(null);
-  const [sessionReady, setSessionReady] = useState(false);
+  // The repository's Vite dev server is the standalone guest experience.
+  // A built deployment verifies the session before enabling progress writes.
+  const [sessionReady, setSessionReady] = useState(import.meta.env.DEV);
   const [fault, setFault] = useState(null);
   const [revision, setRevision] = useState(0);
   const verifiedAccount = useRef(null);
@@ -92,6 +94,9 @@ export function usePlatform(catalog) {
     const currentUrl = new URL(window.location.href);
     const signedIn = currentUrl.searchParams.has('fieldbookAuth');
     if (signedIn) {
+      try { sessionStorage.removeItem('fieldbook-auth-return'); } catch {
+        // The callback URL already contains the return destination.
+      }
       currentUrl.searchParams.delete('fieldbookAuth');
       window.history.replaceState(window.history.state, '', currentUrl);
     }

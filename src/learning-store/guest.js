@@ -52,6 +52,19 @@ export function createGuestStore(storage, catalog) {
       writeJSON(storage, learningRecordKey, records);
       publish({ ...view, records });
     },
+    reset(input) {
+      const affected = new Set(input.scope === 'course'
+        ? [input.courseId]
+        : [...Object.keys(view.progress), ...Object.keys(view.records)]);
+      const progress = Object.fromEntries(Object.entries(view.progress).filter(([id]) => !affected.has(id)));
+      const records = Object.fromEntries(Object.entries(view.records).flatMap(([id, record]) => {
+        if (!affected.has(id)) return [[id, record]];
+        return Object.keys(record.scores ?? {}).length ? [[id, { scores: record.scores }]] : [];
+      }));
+      writeJSON(storage, progressKey, progress);
+      writeJSON(storage, learningRecordKey, records);
+      publish({ ...view, progress, records });
+    },
     importProgress(input) {
       const data = portableProgress.parse(input);
       const progress = { ...view.progress };

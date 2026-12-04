@@ -72,7 +72,10 @@ function PracticeDescription({ guest }) {
 }
 
 function PracticeHistoryPage({ platform, catalog }) {
-  const [courseId, setCourseId] = useState('');
+  const [courseId, setCourseId] = useState(() => {
+    const requested = new URLSearchParams(window.location.hash.split('?')[1]).get('course');
+    return catalog.coursesById.has(requested) ? requested : '';
+  });
   const [cursors, setCursors] = useState(['']);
   const pageIndex = cursors.length - 1;
   const resource = usePracticeHistory(platform, historySize, { courseId, before: cursors[pageIndex] });

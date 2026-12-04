@@ -52,8 +52,8 @@ export function useResource(api, url, { accountId, revision, refreshSession } = 
   };
 }
 
-export function usePublishedPaths({ api }) {
-  return useResource(api, '/api/paths');
+export function usePublishedPaths({ api, configuration }) {
+  return useResource(api, configuration ? '/api/paths' : null);
 }
 
 export function useSavedPaths({ api, accountId, retry }) {

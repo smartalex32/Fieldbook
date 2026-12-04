@@ -4,12 +4,22 @@ import mark from '../../assets/fieldbook.svg';
 import { Banner } from './feedback.jsx';
 import { safeReturnHash } from './session.js';
 
+const returnKey = 'fieldbook-auth-return';
+
+function savedReturn() {
+  try {
+    return sessionStorage.getItem(returnKey);
+  } catch {
+    return null;
+  }
+}
+
 export function SignInPage({ platform, returnHash }) {
   const title = useRef(null);
   const [opening, setOpening] = useState(null);
   const [failed, setFailed] = useState(false);
   const { api, configuration, fault, retry } = platform;
-  const destination = safeReturnHash(returnHash);
+  const destination = safeReturnHash(returnHash ?? savedReturn());
   const guestAccess = configuration === null || configuration?.guestAccess === true;
   const callbackError = new URLSearchParams(window.location.search).has('error')
     || new URLSearchParams(window.location.hash.split('?')[1]).has('error');
@@ -21,6 +31,9 @@ export function SignInPage({ platform, returnHash }) {
     setOpening(id);
     setFailed(false);
     try {
+      try { sessionStorage.setItem(returnKey, destination); } catch {
+        // The provider callback still carries the return destination on success.
+      }
       const redirect = await api.signIn(id, '/?fieldbookAuth=1' + destination);
       window.location.assign(redirect);
     } catch {

@@ -139,7 +139,8 @@ function PathsCatalog({ platform, catalog }) {
   const published = usePublishedPaths(platform);
   const interests = useInterests(platform);
   const bookmarks = usePathBookmarks(platform);
-  const paths = published.data?.paths ?? noPaths;
+  const courseId = new URLSearchParams(window.location.hash.split('?')[1]).get('course');
+  const paths = (published.data?.paths ?? noPaths).filter(path => !courseId || path.courseIds.includes(courseId));
   const initialFilter = () => new URLSearchParams(window.location.hash.split('?')[1]).has('saved') ? 'Saved' : 'All';
   const [filter, setFilter] = useState(initialFilter);
   const [query, setQuery] = useState('');
@@ -354,19 +355,21 @@ export function PathDetail(props) {
 
 export function PathPage({ platform, catalog, slug }) {
   const valid = slugSchema.safeParse(slug).success;
-  const resource = useResource(platform.api, valid ? '/api/paths/' + encodeURIComponent(slug) : null);
-  const missing = !valid || resource.error?.status === 404;
+  const resource = useResource(platform.api, valid && platform.configuration ? '/api/paths/' + encodeURIComponent(slug) : null);
+  const missing = !valid || platform.configuration === null || resource.error?.status === 404;
+  const archived = resource.error?.code === 'path_archived';
   if (resource.data && !missing) return <>
     {resource.error && <LoadError resource={resource} title="Couldn’t refresh this learning path" />}
     <PathDetail platform={platform} catalog={catalog} path={resource.data} />
   </>;
   return <>
     <Breadcrumb href={listHref} label="Learning paths">Path</Breadcrumb>
-    <Heading title={missing ? 'Path not found' : 'Learning path'} />
+    <Heading title={archived ? 'Archived learning path' : missing ? 'Path not found' : 'Learning path'} />
     {missing
       ? <EmptyState icon={Route} title="This path isn’t available"
         actions={<a className="button button-primary" href={listHref}>Browse paths</a>}>
-        The address may have changed or the path may have been removed.
+        {archived ? 'This path was archived. You can still study every course in the catalog.'
+          : 'The address may have changed or the path may have been removed.'}
       </EmptyState>
       : resource.error
         ? <LoadError resource={resource} title="Couldn’t load this learning path" />
