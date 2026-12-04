@@ -85,6 +85,20 @@ test('wide lab charts keep readable axis labels at 320px', async ({ page }) => {
   }
 });
 
+test('software performance publishes both runnable capstone files', async ({ page }) => {
+  await page.goto('/#course/software-performance-engineering/sources');
+  for (const [label, filename] of [
+    ['Download the Python harness', 'station.py'],
+    ['Download the versioned fixture and oracle', 'station-v1.json'],
+  ]) {
+    const downloadEvent = page.waitForEvent('download');
+    await page.getByRole('main').getByRole('link', { name: label }).click();
+    const download = await downloadEvent;
+    expect(download.suggestedFilename()).toBe(filename);
+    expect(await download.failure()).toBeNull();
+  }
+});
+
 for (const id of courseIds) {
   checkCourseExperience(id, { checkConsole: true });
 

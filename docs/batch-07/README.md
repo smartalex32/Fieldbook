@@ -30,18 +30,32 @@ Each course worktree owns its Node-importable manifest, content, lazy media, mod
 
 Claude Sonnet is assigned preliminary research and curriculum planning. Five independent Codex Sol worktrees own course authoring and implementation. Their first step is completing the plan and checking source or model details. The integration lead registered the five courses. Independent Codex technical reviews and author-independent Claude instructional reviews followed authoring. The [verification record](verification.md) captures the integration lead's independent calculations, tool checks, and primary documentation spot checks.
 
+| Workstream | Author commit | Integration commit |
+| --- | --- | --- |
+| Electrical Engineering | `69693e6` | `6352454` |
+| Robotics | `d5930a9` | `969dd69` |
+| Software Performance | `da61557` | `272ea23` |
+| Optimization | `08fc3b2` | `8a327ea` |
+| Data Engineering | `b9e64e1` | `cd6f5ea` |
+
+Codex Sol integrated the catalog and owned shared component, application and browser-test changes. The two independent Codex technical reviews used separate worktrees. Two further Codex worktrees reviewed repository standards and acceptance coverage from `48b1307`. Claude Sonnet independently reviewed instructional quality. Gemini was excluded from provider assignments.
+
 ## Registered courses
 
 | Course | Groups | Units | Lessons | Figures | Labs | State |
 | --- | ---: | ---: | ---: | ---: | ---: | --- |
-| [Electrical Engineering Fundamentals](../electrical-engineering-fundamentals-course-plan.md) | 3 | 6 | 20 | 14 | 5 | Registered. Technical and instructional review underway. |
+| [Electrical Engineering Fundamentals](../electrical-engineering-fundamentals-course-plan.md) | 3 | 6 | 20 | 14 | 5 | Registered. Independent technical and instructional findings addressed. |
 | [Robotics & Autonomous Systems](../robotics-autonomous-systems-course-plan.md) | 3 | 6 | 27 | 6 | 4 | Registered. Technical and instructional review underway. |
-| [Software Performance Engineering](../software-performance-engineering-course-plan.md) | 3 | 7 | 19 | 9 | 4 | Registered. Technical and instructional review underway. |
+| [Software Performance Engineering](../software-performance-engineering-course-plan.md) | 3 | 7 | 19 | 9 | 4 | Registered. Independent technical and instructional findings addressed. |
 | [Optimization & Operations Research](../optimization-operations-research-course-plan.md) | 3 | 8 | 24 | 2 | 4 | Registered. Technical and instructional review underway. |
 | [Data Engineering](../data-engineering-course-plan.md) | 3 | 7 | 19 | 9 | 4 | Registered. Technical and instructional review underway. |
 | **Batch total** | **15** | **34** | **109** | **40** | **21** | **39 courses and 801 lessons across Fieldbook** |
 
+The batch contains 148 scored assessments, including one check per lesson, one per unit and five capstones. Figure counts refer to lesson-level illustrations. Lab counts refer to distinct registered activities.
+
 Electrical Engineering and Software Performance passed 13 integrated Chromium and 13 WebKit tests at desktop and 320 px widths in both themes, including direct navigation, prerequisite links, curriculum search, keyboard controls, capstone feedback and progress. The integrated tests exposed a Software Performance lesson rendering error. The lesson application notes now use the manifest's Markdown string format, and the Batch 7 manifest test checks prose field types. The compatibility replay passed all 1,160 prior bookmarks and 710 assessment records after registration.
+
+The registered snapshot passed 409 PostgreSQL-backed Node tests, type checking, the production build, four live platform browser tests, and the Node/private Worker/public Worker HTTP smoke checks. After the lab accessibility refinements, all 39 Batch 7 Chromium checks passed against the production build and axe-core 4.14.1 found zero automated violations across 164 views. The scan covered the overview, reference, expanded Sources, capstone and one route per distinct lab at 320 and 1,280 px in both themes.
 
 
 ## Curriculum sources and deferred depth
@@ -70,6 +84,12 @@ Registration uses the existing catalog and generated server index. Each course l
 | Data Engineering | Independent reviewer ran JSON, DuckDB, PyArrow, Avro, dbt, Spark 4.0.1 and Kafka 4.1.2 cases. Spark reached the close boundary and exercised a late event and equality case. Kafka aborted one output and offset transaction, then replay committed one output and the next offset. | The review identified worker isolation, identity validation and capstone correction cases. See the course plan for their resolution. |
 
 The [technical verification record](verification.md) includes additional independent reference cases. IEC and ISO catalogue checks establish public scope and edition. Live Linux profiling, safety conformance and native screen-reader evaluation remain separate from this evidence. Human subject-matter approval is pending.
+
+## Implementation and curriculum review
+
+- **Instructional review.** Electrical Engineering added quantitative device, filter, bandwidth, slew, ripple and ADC material. Its capstone now states where the reference error enters and asks for residual aliased amplitude. Software Performance now publishes a runnable scan/index benchmark, versioned input and correctness oracle. It includes a scheduled single-worker replay, portable profiling and more exercise depth. The fixture establishes local workload evidence. Application or fleet capacity needs a representative target workload.
+- **Standards review.** Corrected the Sensors navigation expectation, added text output for the loaded divider, fixed portable arrowhead colour and duplicate SVG marker IDs, and improved small-screen plot labels. The Robotics frame chart identifies the sensor by shape, and the Optimization chart uses coefficients from the solver model.
+- **Acceptance review.** The Robotics capstone defines its map from the route grid to the frame used by the observation. Both Robotics route geometry and Electrical overshoot have text equivalents. The Data Engineering workstream is addressing the additional curriculum cross-check and the correction fixture.
 
 ## Learning paths
 
