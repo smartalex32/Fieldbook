@@ -20,7 +20,7 @@ export default function QueueLab({ initialSpacing = 2 }) {
         <span><input type="checkbox" checked={slow} onChange={event => setSlow(event.target.checked)} /> Every fifth arrival needs 15 ms of service</span>
       </label>
     </div>
-    <Axes label="Response time of admitted jobs by arrival number, with rejected arrivals marked by crosses"
+    <Axes compactOnMobile label="Response time of admitted jobs by arrival number, with rejected arrivals marked by crosses"
       xLabel="Arrival number" yLabel="Response (ms)" xDomain={[1, 20]} yDomain={[0, 80]}
       xTicks={[1, 5, 10, 15, 20]} yTicks={[0, 20, 40, 60, 80]}>
       {(x, y) => result.jobs.map((job, index) => {

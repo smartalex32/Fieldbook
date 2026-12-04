@@ -1,4 +1,4 @@
-import React, { useId } from 'react';
+import React from 'react';
 import StaticFigure from '../../components/StaticFigure.jsx';
 
 const accent = 'var(--accent)';
@@ -15,15 +15,20 @@ function Source({ x, y }) {
   </g>;
 }
 
-function arrow(marker, x, y, endX, endY, stroke = accent) {
-  return <path d={`M${x} ${y}L${endX} ${endY}`} stroke={stroke} markerEnd={`url(#${marker})`} />;
+function arrow(x, y, endX, endY, stroke = accent) {
+  const heading = Math.atan2(endY - y, endX - x) * 180 / Math.PI;
+  return <>
+    <path d={`M${x} ${y}L${endX} ${endY}`} stroke={stroke} />
+    <path d="M-10 -4L0 0L-10 4Z" fill={stroke} stroke="none"
+      transform={`translate(${endX} ${endY}) rotate(${heading})`} />
+  </>;
 }
 
-function Plates({ marker }) {
+function Plates() {
   return <>
     <path d="M100 40V150M430 40V150" strokeWidth="5" />
     {[63, 95, 127].map(y => <g key={y}>
-      {arrow(marker, 127, y, 403, y)}
+      {arrow(127, y, 403, y)}
       <Label x={82} y={y + 6}>+</Label><Label x={447} y={y + 6}>−</Label>
     </g>)}
     <Label x={100} y={26}>High potential</Label><Label x={430} y={26}>Low potential</Label>
@@ -31,7 +36,7 @@ function Plates({ marker }) {
   </>;
 }
 
-function Divider({ marker }) {
+function Divider() {
   return <>
     <path d="M76 81V42H158M228 42H292V76M292 112V145H76V119M292 42H453V76M453 112V145H292" />
     <rect x="158" y="32" width="70" height="20" />
@@ -42,11 +47,11 @@ function Divider({ marker }) {
     <Label x={192} y={24}>Upper leg</Label><Label x={292} y={27}>Output</Label>
     <Label x={245} y={100}>Lower leg</Label><Label x={495} y={100}>Load</Label>
     <Label x={175} y={172}>0 V return</Label>
-    {arrow(marker, 344, 58, 417, 58, secondary)}
+    {arrow(344, 58, 417, 58, secondary)}
   </>;
 }
 
-function Loops({ marker, mesh = false }) {
+function Loops({ mesh = false }) {
   return <>
     <path d="M92 85V41H150M206 41H278V75M278 111V145H92V123M278 41H464V75M464 111V145H278" />
     <rect x="150" y="32" width="56" height="18" />
@@ -60,9 +65,9 @@ function Loops({ marker, mesh = false }) {
       <path d="M351 105a21 21 0 1 1 37 0m0-10v10h-10" stroke={secondary} />
       <Label x={182} y={128}>I₁ clockwise</Label><Label x={371} y={128}>I₂ clockwise</Label>
     </> : <>
-      {arrow(marker, 216, 61, 257, 61)}
-      {arrow(marker, 302, 80, 302, 119)}
-      {arrow(marker, 437, 80, 437, 119)}
+      {arrow(216, 61, 257, 61)}
+      {arrow(302, 80, 302, 119)}
+      {arrow(437, 80, 437, 119)}
       <Label x={364} y={72}>Branch currents</Label>
     </>}
   </>;
@@ -84,13 +89,13 @@ function Equivalents() {
   </>;
 }
 
-function Storage({ marker }) {
+function Storage() {
   return <>
     <path d="M50 89H135M159 89H242M135 49V129M159 49V129" stroke={accent} />
     <path d="M314 89H352a14 14 0 0 1 28 0a14 14 0 0 1 28 0a14 14 0 0 1 28 0a14 14 0 0 1 28 0H514" stroke={secondary} />
     <Label x={147} y={31}>Capacitor voltage</Label><Label x={415} y={31}>Inductor current</Label>
     <Label x={111} y={78}>+</Label><Label x={182} y={78}>−</Label>
-    {arrow(marker, 335, 129, 482, 129, secondary)}
+    {arrow(335, 129, 482, 129, secondary)}
     <Label x={148} y={157}>Electric field energy</Label><Label x={413} y={157}>Magnetic field energy</Label>
   </>;
 }
@@ -123,7 +128,7 @@ function Transformer() {
   </>;
 }
 
-function Devices({ marker }) {
+function Devices() {
   return <>
     <path d="M48 86H117M159 86H232M159 63v46" />
     <path d="M117 65v42l42-21Z" stroke={accent} />
@@ -132,8 +137,8 @@ function Devices({ marker }) {
     <path d="M379 34V66H399V119H379V153M312 93H360M360 73V113" stroke={secondary} />
     <Label x={465} y={40}>Drain</Label><Label x={465} y={155}>Source</Label>
     <Label x={319} y={119}>Gate</Label>
-    {arrow(marker, 419, 65, 419, 120, secondary)}
-    {arrow(marker, 76, 153, 202, 153)}
+    {arrow(419, 65, 419, 120, secondary)}
+    {arrow(76, 153, 202, 153)}
     <Label x={142} y={177}>Forward current</Label>
   </>;
 }
@@ -151,25 +156,25 @@ function Amplifier() {
   </>;
 }
 
-function Blocks({ marker, labels }) {
+function Blocks({ labels }) {
   const step = 510 / labels.length;
   return labels.map((lines, index) => {
     const x = 30 + index * step;
     return <g key={lines[0]}>
       <rect x={x} y="61" width={step - 22} height="66" rx="5" stroke={index % 2 ? secondary : accent} />
       {lines.map((label, row) => <Label key={label} x={x + (step - 22) / 2} y={91 + row * 21}>{label}</Label>)}
-      {index < labels.length - 1 && arrow(marker, x + step - 21, 94, x + step - 3, 94)}
+      {index < labels.length - 1 && arrow(x + step - 21, 94, x + step - 3, 94)}
     </g>;
   });
 }
 
-function ReturnPaths({ marker }) {
+function ReturnPaths() {
   return <>
     <rect x="100" y="30" width="132" height="46" rx="5" />
     <rect x="336" y="30" width="132" height="46" rx="5" />
     <path d="M166 76V114H283M402 76V114H283V128M283 147V161H260m46 0H283m-16 8h32m-24 8h16" />
     <rect x="273" y="128" width="20" height="19" stroke={accent} />
-    {arrow(marker, 346, 97, 300, 97, secondary)}
+    {arrow(346, 97, 300, 97, secondary)}
     <Label x={166} y={59}>Sensor return</Label><Label x={402} y={59}>Switching load</Label>
     <Label x={386} y={148}>Shared impedance</Label><Label x={172} y={169}>Reference</Label>
   </>;
@@ -193,18 +198,12 @@ const figures = {
 };
 
 export default function Illustration({ lesson }) {
-  const marker = useId();
   const figure = figures[lesson.id];
   if (!figure) return null;
   const [title, caption, Drawing] = figure;
   return <StaticFigure title={title} caption={caption} viewBox="0 0 560 190">
-    <defs>
-      <marker id={marker} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
-        <path d="M0 0L10 5L0 10Z" fill="context-stroke" />
-      </marker>
-    </defs>
     <g stroke="currentColor" fill="none" strokeWidth="2.5" strokeLinejoin="round">
-      <Drawing marker={marker} />
+      <Drawing />
     </g>
   </StaticFigure>;
 }

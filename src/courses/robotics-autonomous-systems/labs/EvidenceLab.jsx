@@ -8,7 +8,7 @@ const percent = probability => `${(100 * probability).toFixed(1)}%`;
 
 function GatePlot({ belief }) {
   return <>
-    <Axes label={`Gate A posterior ${percent(belief[0])}; gate B posterior ${percent(belief[1])}.`}
+    <Axes compactOnMobile label={`Gate A posterior ${percent(belief[0])}; gate B posterior ${percent(belief[1])}.`}
       xLabel="pose hypothesis (1 = A, 2 = B)" yLabel="Posterior (%)" xTicks={[1, 2]} yTicks={percentages}
       xDomain={[0.4, 2.6]} yDomain={[0, 100]}>
       {(x, y) => <>
@@ -24,7 +24,7 @@ function GatePlot({ belief }) {
 function OccupancyPlot({ cells }) {
   const values = cells.map(({ probability, observed }) => observed ? percent(probability) : 'unknown');
   return <>
-    <Axes label={`Occupancy probabilities along the beam in cells 1 to 8: ${values.join(', ')}.`}
+    <Axes compactOnMobile label={`Occupancy probabilities along the beam in cells 1 to 8: ${values.join(', ')}.`}
       xLabel="Cell along beam" yLabel="Occupancy (%)" xTicks={[1, 2, 3, 4, 5, 6, 7, 8]} yTicks={percentages}
       xDomain={[0.4, cellCount + 0.6]} yDomain={[0, 100]}>
       {(x, y) => <>

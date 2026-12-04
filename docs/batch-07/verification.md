@@ -29,3 +29,11 @@ Inspected on 4 December 2026. These checks concern the stated sections and publi
 ## Java profiling workflow check
 
 OpenJDK 21.0.13.1 on arm64 macOS compiled and ran a small Java driver that repeatedly summed integers 0 through 8,191 for 1.25 s and asserted the result 33,550,336 each time. With `-XX:StartFlightRecording=filename=fixture.jfr,settings=profile`, `jfr summary fixture.jfr` reported 97 execution samples and zero garbage-collection events on that run. The fixture checks capture and inspection on this JDK. Sample counts depend on runtime conditions and do not establish production performance or the absence of allocation.
+
+## Recorded regression causes and corrections
+
+- The Markdown renderer expects a string for lesson application notes. Software Performance originally passed objects in an array. The lesson records now use Markdown strings, and the integration validator checks optional prose fields for all five courses.
+- The shared workspace bar now supplies a header landmark. Focusable lesson-table wrappers keep their label and keyboard position as groups. A prior automated scan flagged unlabeled page regions and duplicate table landmarks. The follow-up scan over 164 production views returned zero automated violations before the later course refinements.
+- Sensor-domain navigation now expects ten registered courses and checks the two new cards. The progress test waits for the enabled completion control, confirms the click changed its pressed state, and then reloads.
+- The mobile versions of the wider Batch 7 axes use a narrower coordinate canvas and sparser horizontal ticks. The paired browser check measures the projected label size on the queue and frequency plots at 320 px and checks for page overflow.
+- Circuit arrowheads use the arrow's theme colour and local geometry, including in the expanded figure. The loaded-divider and RLC readouts expose numerical changes outside the plots. The Robotics frame lab distinguishes origins by marker shape, and the route lab lists the traversed cells. The LP plot consumes the same constraint rows and objective coefficients as its model.

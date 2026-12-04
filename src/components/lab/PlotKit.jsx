@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import './plot-kit.css';
 
 const fixed = (value, digits = 1) => value.toFixed(digits);
@@ -41,18 +41,35 @@ function Legend({ items }) {
   </div>;
 }
 
-function Axes({ label, xLabel, yLabel, xTicks, yTicks, xDomain, yDomain, square = false, children }) {
+const compactPlotQuery = '(max-width: 550px)';
+
+function Axes({ label, xLabel, yLabel, xTicks, yTicks, xDomain, yDomain, square = false, compactOnMobile = false, children }) {
+  const [narrow, setNarrow] = useState(() =>
+    compactOnMobile && (globalThis.matchMedia?.(compactPlotQuery)?.matches ?? false),
+  );
+  useEffect(() => {
+    if (!compactOnMobile) return;
+    const query = window.matchMedia(compactPlotQuery);
+    const update = () => setNarrow(query.matches);
+    update();
+    query.addEventListener('change', update);
+    return () => query.removeEventListener('change', update);
+  }, [compactOnMobile]);
+  const compact = compactOnMobile && narrow && !square;
   const left = 52;
-  const right = square ? 260 : 604;
+  const right = square ? 260 : compact ? 330 : 604;
   const top = 22;
   const bottom = 230;
+  const horizontalTicks = compact && xTicks.length > 5
+    ? xTicks.filter((_, index) => (index % 2 === 0 && index < xTicks.length - 2) || index === xTicks.length - 1)
+    : xTicks;
   const x = value => left + (value - xDomain[0]) * (right - left) / (xDomain[1] - xDomain[0]);
   const y = value => bottom - (value - yDomain[0]) * (bottom - top) / (yDomain[1] - yDomain[0]);
   return <figure className={'lab-figure extra-plot' + (square ? ' square-plot' : '')}>
-    <svg viewBox={square ? '0 0 282 282' : '0 0 623 282'} role="img" aria-label={label}>
+    <svg viewBox={`0 0 ${right + (square ? 22 : 19)} 282`} role="img" aria-label={label}>
       {yTicks.map(tick => <g key={tick}><line className="gridline" x1={left} x2={right} y1={y(tick)} y2={y(tick)} />
         <text x={left - 7} y={y(tick) + 4} textAnchor="end">{tick}</text></g>)}
-      {xTicks.map(tick => <g key={tick}><line className="gridline" x1={x(tick)} x2={x(tick)} y1={top} y2={bottom} />
+      {horizontalTicks.map(tick => <g key={tick}><line className="gridline" x1={x(tick)} x2={x(tick)} y1={top} y2={bottom} />
         <text x={x(tick)} y={bottom + 18} textAnchor="middle">{tick}</text></g>)}
       <path className="axisline" d={`M${left} ${top}V${bottom}H${right}`} />
       <text className="axis-title" x={(left + right) / 2} y={270} textAnchor="middle">{xLabel}</text>

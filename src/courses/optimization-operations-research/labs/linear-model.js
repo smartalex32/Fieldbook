@@ -12,13 +12,14 @@ function intersection({ a, b, limit }, other) {
 
 export function evaluateMix({ capacity, minimum, maxRepairs = 8, inspectionValue }) {
   const rows = [
-    { a: -1, b: 0, limit: 0 },
-    { a: 0, b: -1, limit: 0 },
-    { a: 2, b: 1, limit: 8 },
-    { a: 1, b: 2, limit: capacity },
-    { a: -1, b: -1, limit: -minimum },
-    { a: 0, b: 1, limit: maxRepairs },
+    { id: 'inspection-domain', a: -1, b: 0, limit: 0 },
+    { id: 'repair-domain', a: 0, b: -1, limit: 0 },
+    { id: 'operator', a: 2, b: 1, limit: 8 },
+    { id: 'instrument', a: 1, b: 2, limit: capacity },
+    { id: 'minimum', a: -1, b: -1, limit: -minimum },
+    { id: 'repair-limit', a: 0, b: 1, limit: maxRepairs },
   ];
+  const objective = { id: 'objective', a: inspectionValue, b: 2 };
   const vertices = [];
   for (const [index, row] of rows.entries()) {
     for (const other of rows.slice(index + 1)) {
@@ -30,14 +31,14 @@ export function evaluateMix({ capacity, minimum, maxRepairs = 8, inspectionValue
       if (feasible && !duplicate) vertices.push(point);
     }
   }
-  if (!vertices.length) return { vertices, maximizers: [], score: null };
+  if (!vertices.length) return { rows, objective, vertices, maximizers: [], score: null };
 
   const centreX = vertices.reduce((total, [x]) => total + x, 0) / vertices.length;
   const centreY = vertices.reduce((total, [, y]) => total + y, 0) / vertices.length;
   const angle = ([x, y]) => Math.atan2(y - centreY, x - centreX);
   vertices.sort((left, right) => angle(left) - angle(right));
 
-  const value = ([x, y]) => inspectionValue * x + 2 * y;
+  const value = ([x, y]) => objective.a * x + objective.b * y;
   const score = Math.max(...vertices.map(value));
-  return { vertices, maximizers: vertices.filter(p => score - value(p) <= tolerance), score };
+  return { rows, objective, vertices, maximizers: vertices.filter(p => score - value(p) <= tolerance), score };
 }

@@ -6,12 +6,23 @@ const domain = [0, 8];
 const ticks = [0, 2, 4, 6, 8];
 const decimal = value => Number(value.toFixed(3)).toString();
 
-// Clip a positive-coefficient boundary to the square plot.
-function boundary(a, b, limit) {
-  if (limit < 0 || limit > 8 * (a + b)) return [];
-  const x0 = Math.max(0, (limit - 8 * b) / a);
-  const x1 = Math.min(8, limit / a);
-  return [[x0, (limit - a * x0) / b], [x1, (limit - a * x1) / b]];
+const lineStyles = {
+  operator: { label: 'Operator (solid)', tone: color.blue, dash: '' },
+  instrument: { label: 'Instrument (dashed)', tone: color.teal, dash: '7 4' },
+  minimum: { label: 'Minimum total (dotted)', tone: color.amber, dash: '2 4' },
+  'repair-limit': { label: 'Repair limit (dash-dot)', tone: color.muted, dash: '9 3 2 3' },
+  objective: { label: 'Best score (long dash)', tone: 'var(--text)', dash: '12 5' },
+};
+
+// Keep the intersections of the equality line with the plot's four edges.
+function boundary({ a, b, limit }) {
+  const [min, max] = domain;
+  const atXEdges = b === 0 ? [] : domain.map(x => [x, (limit - a * x) / b]);
+  const atYEdges = a === 0 ? [] : domain.map(y => [(limit - b * y) / a, y]);
+  return [
+    ...atXEdges,
+    ...atYEdges,
+  ].filter(([x, y]) => min <= x && x <= max && min <= y && y <= max);
 }
 
 export default function FeasibleRegion({ initialCapacity = 8 }) {
@@ -19,16 +30,10 @@ export default function FeasibleRegion({ initialCapacity = 8 }) {
   const [minimum, setMinimum] = useState(0);
   const [maxRepairs, setMaxRepairs] = useState(8);
   const [inspectionValue, setInspectionValue] = useState(3);
-  const { vertices, maximizers, score } = evaluateMix({ capacity, minimum, maxRepairs, inspectionValue });
-  const boundaries = [
-    { label: 'Operator (solid)', tone: color.blue, dash: '', points: boundary(2, 1, 8) },
-    { label: 'Instrument (dashed)', tone: color.teal, dash: '7 4', points: boundary(1, 2, capacity) },
-    { label: 'Minimum total (dotted)', tone: color.amber, dash: '2 4', points: boundary(1, 1, minimum) },
-    { label: 'Repair limit (dash-dot)', tone: color.muted, dash: '9 3 2 3', points: [[0, maxRepairs], [8, maxRepairs]] },
-  ];
-  if (score !== null) boundaries.push({
-    label: 'Best score (long dash)', tone: 'var(--text)', dash: '12 5', points: boundary(inspectionValue, 2, score),
-  });
+  const { rows, objective, vertices, maximizers, score } = evaluateMix({ capacity, minimum, maxRepairs, inspectionValue });
+  const chartRows = rows.filter(({ id }) => Object.hasOwn(lineStyles, id));
+  if (score !== null) chartRows.push({ ...objective, limit: score });
+  const boundaries = chartRows.map(row => ({ ...lineStyles[row.id], points: boundary(row) }));
 
   return <div className="extra-lab">
     <div className="lab-controls">

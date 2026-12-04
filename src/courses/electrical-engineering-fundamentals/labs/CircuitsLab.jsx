@@ -15,7 +15,7 @@ export function OhmLab() {
   return <div className="extra-lab">
     <Slider name="Source voltage" value={voltage} min={0} max={5} step={0.1} format={volts} onChange={setVoltage} />
     <Slider name="Resistance" value={resistance} min={100} max={2000} step={100} format={ohms} onChange={setResistance} />
-    <Axes label="Resistor current versus voltage with the selected operating point" xLabel="Voltage (V)" yLabel="Current (mA)"
+    <Axes compactOnMobile label="Resistor current versus voltage with the selected operating point" xLabel="Voltage (V)" yLabel="Current (mA)"
       xTicks={[0, 1, 2, 3, 4, 5]} yTicks={[0, 10, 20, 30, 40, 50]} xDomain={[0, 5]} yDomain={[0, 52]}>
       {(x, y) => <>
         <path d={`M${x(0)} ${y(0)}L${x(5)} ${y(maximumCurrent)}`} stroke={color.lime} strokeWidth="3" />
@@ -60,6 +60,7 @@ export function DividerLab({ initialLoad = 10, initiallyConnected = false }) {
       </g>
     </StaticFigure>
     <Metrics items={[
+      ['Output voltage', volts(result.outputVoltage)],
       ['Supply current', milliamps(result.sourceCurrent)],
       ['Lower-leg current', milliamps(result.lowerCurrent)],
       ['Load current', milliamps(result.loadCurrent)],

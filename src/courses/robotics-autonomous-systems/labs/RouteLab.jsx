@@ -44,7 +44,7 @@ function RouteGrid({ grid, route, blocked }) {
 function SpeedPlot({ distance, duration }) {
   const peak = cubicRun(distance, duration, duration / 2).speed;
   const max = Math.max(1, Math.ceil(peak));
-  return <Axes label="Speed versus time on the longest straight run, with a dashed speed limit"
+  return <Axes compactOnMobile label="Speed versus time on the longest straight run, with a dashed speed limit"
     xLabel="Time since run start (s)" yLabel="Speed (m/s)" xTicks={[0, duration / 2, duration]}
     yTicks={[0, 0.5, 1, ...(max > 1 ? [max] : [])]} xDomain={[0, duration]} yDomain={[0, max]}>
     {(x, y) => <>

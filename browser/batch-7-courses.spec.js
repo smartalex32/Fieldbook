@@ -20,6 +20,11 @@ const labCases = [
     metric: 'Current', initial: '5.000 mA', changed: '0.000 mA',
   },
   {
+    courseId: 'electrical-engineering-fundamentals', labId: 'divider',
+    role: 'checkbox', control: 'Connect load', key: 'Space',
+    metric: 'Output voltage', initial: '2.50 V', changed: '1.67 V',
+  },
+  {
     courseId: 'electrical-engineering-fundamentals', labId: 'transients', lessonId: 'rlc-transients',
     role: 'slider', control: 'Series resistance', key: 'End',
     metric: 'Overshoot above final value', initial: '16.3%', changed: '0.0%',
@@ -60,6 +65,25 @@ for (const { courseId, labId, lessonId, role, control, key, metric, initial, cha
     await expect(result).toHaveText(initial);
   });
 }
+
+test('wide lab charts keep readable axis labels at 320px', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 760 });
+  for (const [id, labId] of [
+    ['electrical-engineering-fundamentals', 'frequency-response'],
+    ['software-performance-engineering', 'queue'],
+  ]) {
+    const course = catalog.coursesById.get(id);
+    await page.goto('/' + courseHref(course, course.lessons.find(lesson => lesson.lab === labId)));
+    const lab = page.getByRole('region', { name: course.labs[labId].title, exact: true });
+    const axis = lab.locator('svg .axis-title').first();
+    await expect(axis).toBeVisible();
+    const renderedFont = await axis.evaluate(node =>
+      parseFloat(getComputedStyle(node).fontSize) * node.getScreenCTM().a,
+    );
+    expect(renderedFont).toBeGreaterThanOrEqual(11);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  }
+});
 
 for (const id of courseIds) {
   checkCourseExperience(id, { checkConsole: true });

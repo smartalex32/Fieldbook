@@ -57,7 +57,8 @@ test('LP polygon agrees with the dual oracle and exposes flat edges and degenera
   near(normal.score, 8 * (4 / 3) + 8 / 3);
   assert.equal(solve({ inspectionValue: 4 }).maximizers.length, 2);
   assert.equal(solve({ inspectionValue: 4 }).score, 16);
-  assert.deepEqual(solve({ minimum: 6 }), { vertices: [], maximizers: [], score: null });
+  const { vertices, maximizers, score } = solve({ minimum: 6 });
+  assert.deepEqual({ vertices, maximizers, score }, { vertices: [], maximizers: [], score: null });
   assert.deepEqual(solve({ minimum: 16 / 3 }).vertices, [[8 / 3, 8 / 3]]);
   assert.deepEqual(solve({ capacity: 0 }).vertices, [[0, 0]]);
   const line = solve({ minimum: 1, maxRepairs: 0 });
