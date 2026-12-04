@@ -13,7 +13,13 @@
     "prebuild": "npm run catalog:index",
     "pretest": "npm run catalog:index",
     "typecheck": "tsc --noEmit",
-    "db:generate": "drizzle-kit generate"
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "node server/cli/migrate.ts",
+    "admin": "node server/cli/admin.ts",
+    "start": "node server/entry/node.ts",
+    "test:platform": "node --test platform-test/*.test.mjs",
+    "pretypecheck": "npm run catalog:index",
+    "test:platform:runtimes": "node platform-test/runtime-smoke.mjs"
   },
   "dependencies": {
     "@better-auth/drizzle-adapter": "1.7.29",
