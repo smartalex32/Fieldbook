@@ -292,7 +292,7 @@ function PathDetailContent({ platform, catalog, path, preview }) {
   }
 
   return <>
-    {preview && <div className="preview-banner" role="region" aria-label="Preview">
+    {preview && preview.banner !== false && <div className="preview-banner" role="region" aria-label="Preview">
       <span><Eye size={18} aria-hidden="true" />{path.status === 'published' ? 'Preview of a published path.' : 'Preview of a draft. Learners can’t see this path yet.'}</span>
       <div className="button-row">
         <a className="button" href={preview.editorHref ?? '#admin/paths/' + path.id}><Pencil size={14} aria-hidden="true" />Back to editor</a>

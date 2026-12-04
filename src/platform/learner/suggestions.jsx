@@ -262,12 +262,12 @@ function SuggestionForm({ platform, catalog }) {
 }
 
 export function SuggestPathPage({ platform, catalog }) {
-  const { accountId, configuration, learning } = platform;
+  const { accountId, configuration, sessionReady } = platform;
   const signIn = Boolean(configuration?.providers.length);
 
   useEffect(() => {
-    if (!accountId && signIn && learning) window.location.replace(signInHref(suggestionHref));
-  }, [accountId, signIn, learning]);
+    if (!accountId && signIn && sessionReady) window.location.replace(signInHref(suggestionHref));
+  }, [accountId, signIn, sessionReady]);
 
   return <>
     <Breadcrumb href="#paths" label="Learning paths">Suggest a path</Breadcrumb>

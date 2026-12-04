@@ -1,5 +1,5 @@
-import { createHash } from 'node:crypto';
-import { mkdir, writeFile } from 'node:fs/promises';
+import { createHash, randomUUID } from 'node:crypto';
+import { mkdir, rename, rm, writeFile } from 'node:fs/promises';
 import { catalog } from '../src/courses.js';
 
 export function projectCatalog(source) {
@@ -35,5 +35,11 @@ export function projectCatalog(source) {
 if (import.meta.main) {
   const target = new URL('../shared/generated/catalog-index.json', import.meta.url);
   await mkdir(new URL('./', target), { recursive: true });
-  await writeFile(target, JSON.stringify(projectCatalog(catalog)) + '\n');
+  const temporary = new URL('./catalog-index-' + randomUUID() + '.tmp', target);
+  try {
+    await writeFile(temporary, JSON.stringify(projectCatalog(catalog)) + '\n');
+    await rename(temporary, target);
+  } finally {
+    await rm(temporary, { force: true });
+  }
 }

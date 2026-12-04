@@ -6,7 +6,8 @@ import { usePlatform } from '../learning-store/usePlatform.js';
 import {
   AccountControl, AccountPage, GuestImport, SignInPage, readGuestPreferences, requestGuestImport, useFieldbookTheme,
 } from '../platform/account/index.jsx';
-import { LearningPage, PathPage, PathsPage, SuggestPathPage } from '../platform/learner/index.jsx';
+import { AdminPage } from '../platform/admin/index.jsx';
+import { LearningPage, PathDetail, PathPage, PathsPage, SuggestPathPage } from '../platform/learner/index.jsx';
 import { AdminSidebar, GuestNote, PrimaryNav } from '../platform/Navigation.jsx';
 import { platformTitle, resolvePlatformRoute } from '../platform/routes.js';
 import Assessment from './Assessment.jsx';
@@ -240,6 +241,8 @@ export default function App({ catalog }) {
             {route.page === 'paths' && <PathsPage key={routeHash.current} platform={learnerPlatform} catalog={catalog} />}
             {route.page === 'path' && <PathPage key={route.slug} platform={learnerPlatform} catalog={catalog} slug={route.slug} />}
             {route.page === 'suggest-path' && <SuggestPathPage platform={learnerPlatform} catalog={catalog} />}
+            {route.page.startsWith('admin-') && <AdminPage platform={platform} catalog={catalog} route={route}
+              renderPathPreview={path => <PathDetail platform={learnerPlatform} catalog={catalog} path={path} preview={{ banner: false }} />} />}
             {route.page === 'catalog' && <Home domains={domains} courses={courses} progress={progress} records={records}
               paths={paths} snapshot={view.snapshot} />}
             {route.page === 'domain' && <DomainPage key={domain.id} domain={domain} progress={progress} records={records} />}

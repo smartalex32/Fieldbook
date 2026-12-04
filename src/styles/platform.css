@@ -817,7 +817,7 @@ fieldset.field { margin: 0; padding: 0; border: 0; }
 .auth-page::before {
   content: "";
   position: absolute;
-  inset: 0 calc(-1 * clamp(22px, 4.2vw, 60px));
+  inset: 0;
   z-index: -1;
   background-image:
     linear-gradient(var(--line-subtle) 1px, transparent 1px),
@@ -1121,4 +1121,3 @@ fieldset.field { margin: 0; padding: 0; border: 0; }
 textarea { font: inherit; }
 .textarea { font-size: 14px; }
 .lesson-disclosure.surface-panel > summary { font-size: 13.5px; }
-

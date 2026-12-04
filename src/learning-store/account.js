@@ -153,6 +153,8 @@ export function createAccountStore({
           if (disposed) return false;
           let discarded = 0;
           let reset = 0;
+          let expired = 0;
+          let limited = 0;
           const submitted = new Set(operations.map(item => item.opId));
           const acknowledgments = results.map(item => operationResult.parse(item));
           for (const result of acknowledgments) {
@@ -161,11 +163,15 @@ export function createAccountStore({
           if (submitted.size) throw new Error('Incomplete learning operation response.');
           for (const result of acknowledgments) {
             if (result.status === 'stale_epoch') reset += 1;
-            if (result.status === 'rejected') discarded += 1;
+            if (result.reason === 'expired') expired += 1;
+            else if (result.reason === 'attempt_limit') limited += 1;
+            else if (result.status === 'rejected') discarded += 1;
             remove(result.opId);
           }
           if (reset) notice = 'Some changes were skipped because progress was reset on another device.';
-          if (discarded) notice = 'Some learning changes could not be saved. The current record has been refreshed.';
+          else if (expired) notice = 'Some learning changes were older than the 30-day offline window and were skipped.';
+          else if (limited) notice = 'Your account reached the practice history limit. Existing results are still available.';
+          else if (discarded) notice = 'Some learning changes could not be saved. The current record has been refreshed.';
         } else {
           await hydrate();
           if (disposed) return false;

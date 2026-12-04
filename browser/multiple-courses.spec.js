@@ -45,8 +45,9 @@ test('a second course uses the shared UI, media, and scoped progress', async ({ 
   await page.reload();
   await expect(entry.getByRole('progressbar')).toHaveAttribute('value', '1');
   await page.goto(fixture + '#domain/sensors');
-  await expect(page.getByRole('main').getByRole('link', { name: 'Radar', exact: true }).getByRole('progressbar'))
-    .toHaveAttribute('value', '0');
+  const radarCard = page.getByRole('main').getByRole('link', { name: 'Radar', exact: true });
+  await expect(radarCard.getByRole('progressbar')).toHaveCount(0);
+  await expect(radarCard.getByText(/^[0-9]+ lessons$/)).toBeVisible();
 
   await page.goto(fixture + '#pulse-echo');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Pulse radar & ranging');

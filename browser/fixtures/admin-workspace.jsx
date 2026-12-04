@@ -5,7 +5,6 @@ import { AdminPage } from '../../src/platform/admin/index.jsx';
 import '@fontsource-variable/manrope';
 import '@fontsource/ibm-plex-mono/400.css';
 import '../../src/styles.css';
-import '../../docs/platform-design/mockups/platform.css';
 
 const courses = [
   { id: 'database', title: 'Database Engineering', lessons: [{ id: 'schema' }] },

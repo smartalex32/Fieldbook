@@ -16,7 +16,8 @@ const databaseUrl = process.env.PLATFORM_BROWSER_DATABASE_URL;
 if (!databaseUrl) throw new Error('Set PLATFORM_BROWSER_DATABASE_URL to a dedicated PostgreSQL test database.');
 
 const root = fileURLToPath(new URL('..', import.meta.url));
-const evidence = fileURLToPath(new URL('../test-results/platform-evidence/', import.meta.url));
+const evidence = fileURLToPath(new URL('../platform-test-results/evidence/', import.meta.url));
+const fullEvidence = process.env.FIELDBOOK_CAPTURE_PLATFORM === '1';
 const first = catalog.coursesById.get('modeling-simulation');
 const second = catalog.coursesById.get('systems-engineering');
 const provider = 'fixture-browser';
@@ -73,12 +74,16 @@ function identity(name) {
 async function signIn(page, claims, destination) {
   issuer.setClaims(claims);
   await page.goto(origin + '/#sign-in?return=' + encodeURIComponent(destination));
+  if (fullEvidence && claims.name === 'Fixture Learner' && destination === '#learning') {
+    await expect(page.getByRole('button', { name: /Fixture OIDC/ })).toBeVisible();
+    await capture(page, 'sign-in');
+  }
   await page.getByRole('button', { name: /Fixture OIDC/ }).click();
   await expect(page).toHaveURL(origin + '/' + destination);
 }
 
 async function promote(subject) {
-  const { db, pool } = connectDatabase(databaseUrl, 1);
+  const { db, pool } = connectDatabase(databaseUrl, 1, () => {});
   try {
     const [record] = await db.select({ id: account.userId }).from(account).where(eq(account.accountId, subject));
     expect(record?.id).toBeTruthy();
@@ -89,13 +94,36 @@ async function promote(subject) {
   }
 }
 
+async function capture(page, name, fallback) {
+  if (!fullEvidence) {
+    if (fallback) await page.screenshot({ path: evidence + fallback, fullPage: true, animations: 'disabled' });
+    return;
+  }
+  const original = page.viewportSize();
+  const originalTheme = await page.evaluate(() => matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  for (const [size, width, height] of [['phone', 390, 844], ['tablet', 820, 1180], ['desktop', 1440, 900]]) {
+    await page.setViewportSize({ width, height });
+    for (const theme of ['light', 'dark']) {
+      await page.emulateMedia({ colorScheme: theme });
+      await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+      const reflows = await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1);
+      expect(reflows, name + ' at ' + width + 'px in ' + theme).toBe(true);
+      await page.screenshot({ path: evidence + name + '-' + size + '-' + theme + '.png', fullPage: true, animations: 'disabled' });
+    }
+  }
+  await page.setViewportSize(original);
+  await page.emulateMedia({ colorScheme: originalTheme });
+}
+
 function lessonHash(course) {
   return '#course/' + course.id + '/' + course.lessons.at(-1).id;
 }
 
 async function checkPath(page, title, progress) {
-  await expect(page.getByRole('heading', { name: title, exact: true })).toBeVisible();
-  await expect(page.locator('main progress[max="2"]').first()).toHaveAttribute('value', String(progress));
+  await expect(page.getByRole('heading', { level: 1, name: title, exact: true })).toBeVisible();
+  const bar = page.getByRole('progressbar', { name: 'Path progress', exact: true });
+  await expect(bar).toHaveAttribute('max', '2');
+  await expect(bar).toHaveAttribute('value', String(progress));
 }
 
 test('guest progress follows the learner to another browser and updates a path published by a curator', async ({ browser }) => {
@@ -113,12 +141,16 @@ test('guest progress follows the learner to another browser and updates a path p
     }, Object.fromEntries([first, second].map(course => [course.id, course.lessons.slice(0, -1).map(lesson => lesson.id)])));
 
     const page = await guest.newPage();
+    if (fullEvidence) {
+      await page.goto(origin + '/#courses');
+      await capture(page, 'catalog');
+    }
     await page.goto(origin + '/' + lessonHash(first));
     await page.getByRole('button', { name: 'Mark complete', exact: true }).click();
     await signIn(page, learnerIdentity, '#learning');
     const importButton = page.getByRole('button', { name: 'Import progress', exact: true });
     await expect(importButton).toBeVisible();
-    await page.screenshot({ path: evidence + 'guest-import-desktop-light.png', fullPage: true });
+    await capture(page, 'guest-import', 'guest-import-desktop-light.png');
     await importButton.click();
     await expect(importButton).toBeHidden();
 
@@ -126,9 +158,18 @@ test('guest progress follows the learner to another browser and updates a path p
     await signIn(mobile, learnerIdentity, '#course/' + first.id + '/overview');
     const completedProgress = mobile.getByRole('main').getByRole('progressbar', { name: first.title + ' progress' });
     await expect(completedProgress).toHaveAttribute('value', String(first.lessons.length));
+    if (fullEvidence) await capture(mobile, 'course-overview');
     await mobile.goto(origin + '/#learning');
     await expect(mobile.getByRole('heading', { name: 'My learning', exact: true })).toBeVisible();
-    await mobile.screenshot({ path: evidence + 'my-learning-mobile-dark.png', fullPage: true });
+    await capture(mobile, 'my-learning', 'my-learning-mobile-dark.png');
+    if (fullEvidence) {
+      await mobile.goto(origin + '/#learning/assessments');
+      await expect(mobile.getByRole('heading', { level: 1, name: 'Practice history' })).toBeVisible();
+      await capture(mobile, 'practice-history');
+      await mobile.goto(origin + '/#account');
+      await expect(mobile.getByRole('heading', { level: 1, name: /Account/ })).toBeVisible();
+      await capture(mobile, 'account');
+    }
 
     const admin = await curator.newPage();
     await signIn(admin, curatorIdentity, '#courses');
@@ -145,20 +186,56 @@ test('guest progress follows the learner to another browser and updates a path p
     await admin.getByRole('button', { name: 'Move ' + first.title + ' up' }).click();
     await admin.getByRole('button', { name: 'Save draft' }).click();
     await expect(admin).toHaveURL(/#admin\/paths\/[a-f0-9-]{36}/);
-    await admin.screenshot({ path: evidence + 'curator-editor-desktop-light.png', fullPage: true });
+    const editorUrl = admin.url();
+    await capture(admin, 'curator-editor', 'curator-editor-desktop-light.png');
+    if (fullEvidence) {
+      await admin.getByRole('link', { name: 'Preview', exact: true }).click();
+      await expect(admin.getByRole('heading', { level: 1, name: title })).toBeVisible();
+      await capture(admin, 'curator-preview');
+      await admin.goto(editorUrl);
+    }
     await admin.getByRole('button', { name: /^Publish(?:…|\.\.\.)?$/ }).click();
     await admin.getByRole('button', { name: 'Publish path', exact: true }).click();
 
     await mobile.goto(origin + '/#paths');
-    await mobile.getByRole('link', { name: title, exact: true }).click();
-    const pathUrl = mobile.url();
+    const publishedLink = mobile.getByRole('region', { name: 'All paths' }).getByRole('link', { name: title, exact: true });
+    await expect(publishedLink).toBeVisible();
+    if (fullEvidence) await capture(mobile, 'path-catalog');
+    const pathUrl = new URL(await publishedLink.getAttribute('href'), mobile.url()).href;
+    await publishedLink.click();
+    await expect(mobile).toHaveURL(pathUrl);
     await checkPath(mobile, title, 1);
-    await mobile.screenshot({ path: evidence + 'path-detail-mobile-dark.png', fullPage: true });
+    await capture(mobile, 'path-detail', 'path-detail-mobile-dark.png');
     await mobile.goto(origin + '/' + lessonHash(second));
     await mobile.getByRole('button', { name: 'Mark complete', exact: true }).click();
+    await expect.poll(async () => {
+      const response = await mobile.request.get(origin + '/api/me/learning');
+      return (await response.json()).courses?.[second.id]?.completed.length;
+    }).toBe(second.lessons.length);
     await mobile.goto(pathUrl);
     await checkPath(mobile, title, 2);
     expect((await mobile.request.get(origin + '/api/admin/paths')).status()).toBe(403);
+
+    await admin.goto(editorUrl);
+    await admin.getByRole('button', { name: 'Move ' + second.title + ' up' }).click();
+    await admin.getByRole('button', { name: 'Publish changes…', exact: true }).click();
+    await admin.getByRole('button', { name: 'Publish changes', exact: true }).click();
+    await expect(admin.getByText('Published path updated.', { exact: true })).toBeVisible();
+    await mobile.reload();
+    await checkPath(mobile, title, 2);
+    await expect(mobile.locator('.path-step').first()).toContainText(second.title);
+
+    if (fullEvidence) {
+      await mobile.goto(origin + '/#paths/suggest');
+      await expect(mobile.getByRole('heading', { level: 1, name: /Suggest a (?:learning )?path/i })).toBeVisible();
+      await capture(mobile, 'suggest-path');
+      await admin.goto(origin + '/#admin/paths');
+      await expect(admin.getByRole('link', { name: title, exact: true })).toBeVisible();
+      await capture(admin, 'curator-paths');
+      await admin.goto(origin + '/#admin/suggestions');
+      await expect(admin.getByRole('heading', { level: 1, name: /suggestions/i })).toBeVisible();
+      await capture(admin, 'curator-suggestions');
+    }
   } finally {
     await Promise.all([guest.close(), secondBrowser.close(), curator.close()]);
   }

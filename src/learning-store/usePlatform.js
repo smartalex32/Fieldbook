@@ -34,9 +34,7 @@ export function usePlatform(catalog) {
   const [configuration, setConfiguration] = useState(undefined);
   const [profile, setProfile] = useState(null);
   const [store, setStore] = useState(null);
-  // The repository's Vite dev server is the standalone guest experience.
-  // A built deployment verifies the session before enabling progress writes.
-  const [sessionReady, setSessionReady] = useState(import.meta.env.DEV);
+  const [sessionReady, setSessionReady] = useState(false);
   const [fault, setFault] = useState(null);
   const [revision, setRevision] = useState(0);
   const verifiedAccount = useRef(null);
@@ -186,10 +184,14 @@ export function usePlatform(catalog) {
     if (accountId) writeJSON(storage, importKey(accountId), true);
   }
 
-  const learning = profile ? accountStore : sessionReady && configuration?.guestAccess !== false ? guest : null;
+  // The repository's Vite server supports standalone guest learning before
+  // discovery. A configured deployment waits for the actual session identity.
+  const standaloneDevelopment = import.meta.env.DEV && configuration === undefined;
+  const guestCanSave = (sessionReady || standaloneDevelopment) && configuration?.guestAccess !== false;
+  const learning = profile ? accountStore : guestCanSave ? guest : null;
 
   return {
-    api, configuration, profile, accountId, fault, retry,
+    api, configuration, profile, accountId, sessionReady, fault, retry,
     learning,
     view: profile && !accountStore
       ? { progress: {}, records: {}, sync: 'loading' }
