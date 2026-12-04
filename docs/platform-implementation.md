@@ -29,7 +29,9 @@ Integration branch `fieldbook/account-backed-platform` starts at `b6a689c` on `m
 
 ## Runtime experiment
 
-An isolated Hono endpoint using Better Auth 1.7.29, pg 8.23.1 and Drizzle 0.45.4 bundled with Wrangler 4.171.0 at about 418 KiB compressed. After creating Better Auth's schema in native PostgreSQL 17, Node resolved a guest session and two local Workerd requests each completed a transaction and resolved a guest session. Before migration, Better Auth returned a schema mismatch as expected. The experiment used a request-scoped pool in Workerd and sent no cloud requests. This establishes driver interoperability locally. Provider callbacks, Worker CPU limits, Neon TLS and connection pooling still need validation against deployment configurations.
+An isolated Hono endpoint using Better Auth 1.7.29, pg 8.23.1 and Drizzle 0.45.4 bundled with Wrangler 4.171.0 at about 418 KiB compressed. After creating Better Auth's schema in native PostgreSQL 17, Node resolved a guest session and two local Workerd requests each completed a transaction and resolved a guest session. Before migration, Better Auth returned a schema mismatch as expected. The experiment used a request-scoped pool in Workerd and sent no cloud requests.
+
+Chromium signed two independent contexts in through a loopback `oidc-provider` 9.16.0 instance with discovery, PKCE and ID-token verification. Both identities resolved through Workerd and signing out one left the other active. This establishes local driver and OIDC interoperability. Production Google and corporate callbacks, Workers CPU limits, Neon TLS and connection pooling still need validation against deployment configurations.
 
 Prerequisite links include optional cross-references and cycles, such as Radar, RF and Electro-Optical & Infrared. Recommendation traversal needs a visited set and bounded explainable ranking. Seed sequences should reflect course coverage and learner preparation without treating every reference as a hard dependency.
 
