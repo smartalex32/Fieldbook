@@ -43,7 +43,7 @@ The five archived proposals come from Claude Sonnet's local commit `e6086df`. Ea
 | Electrical Engineering | `69693e6` | `6352454` |
 | Robotics | `d5930a9`, review follow-up `d405697` | `969dd69`, `b3b6ad5` |
 | Software Performance | `da61557`, review follow-up `e3af8df` | `272ea23`, `a80fd4d` |
-| Optimization | `08fc3b2` | `8a327ea` |
+| Optimization | `08fc3b2`, review follow-up `4e62a4e` | `8a327ea`, `f99f433` |
 | Data Engineering | `b9e64e1`, review follow-up `30ba535` | `cd6f5ea`, `7fac37b` |
 
 Codex Sol integrated the catalog and owned shared component, application and browser-test changes. The two independent Codex technical reviews used separate worktrees. Two further Codex worktrees reviewed repository standards and acceptance coverage from `48b1307`. Claude Sonnet independently reviewed instructional quality. Codex authors supplied preliminary source and curriculum work where Claude’s handoff arrived after their planning checkpoint. Gemini was excluded from provider assignments.
@@ -55,7 +55,7 @@ Codex Sol integrated the catalog and owned shared component, application and bro
 | [Electrical Engineering Fundamentals](../electrical-engineering-fundamentals-course-plan.md) | 3 | 6 | 20 | 14 | 5 | Registered. Independent technical and instructional findings addressed. |
 | [Robotics & Autonomous Systems](../robotics-autonomous-systems-course-plan.md) | 3 | 6 | 27 | 6 | 4 | Registered. Independent technical and instructional findings addressed. |
 | [Software Performance Engineering](../software-performance-engineering-course-plan.md) | 3 | 7 | 19 | 9 | 4 | Registered. Independent technical and instructional findings addressed. |
-| [Optimization & Operations Research](../optimization-operations-research-course-plan.md) | 3 | 8 | 24 | 2 | 4 | Registered. Technical and instructional review underway. |
+| [Optimization & Operations Research](../optimization-operations-research-course-plan.md) | 3 | 8 | 24 | 2 | 4 | Registered. Independent technical and instructional findings addressed. |
 | [Data Engineering](../data-engineering-course-plan.md) | 3 | 7 | 19 | 9 | 4 | Registered. Technical and instructional review underway. |
 | **Batch total** | **15** | **34** | **109** | **40** | **21** | **39 courses and 801 lessons across Fieldbook** |
 
@@ -101,6 +101,7 @@ The [technical verification record](verification.md) includes additional indepen
 
 - **Instructional review.** Electrical Engineering added quantitative device, filter, bandwidth, slew, ripple and ADC material. Its capstone now states where the reference error enters and asks for residual aliased amplitude. Software Performance now publishes a runnable scan/index benchmark, versioned input and correctness oracle. It includes a scheduled single-worker replay, portable profiling and more exercise depth. The fixture establishes local workload evidence. Application or fleet capacity needs a representative target workload.
 - **Robotics instructional follow-up.** The arm lab now visualises both Jacobian columns, including lost directions. The course adds statics, clearer footprint and discretisation evidence, frame and arm transfer practice, and a scoped stop-and-separation case. Zero failures in 30 independent synthetic runs yields a 9.5% upper bound under the stated binomial model. The capstone binds the route, map, mission clock and arm reach to the same fixture.
+- **Optimization instructional follow-up.** Added runnable setup at first use, more worked examples for sensitivity, flow, search, tournaments and queues, and a technician roster with a priced disruption in the capstone. Separate enumeration confirmed 5 h and 7 h nominal optima and a 30-credit recourse witness covering both room and staff extensions. The plan identifies specialist topics left for later study.
 - **Standards review.** Corrected the Sensors navigation expectation, added text output for the loaded divider, fixed portable arrowhead colour and duplicate SVG marker IDs, and improved small-screen plot labels. The Robotics frame chart identifies the sensor by shape, and the Optimization chart uses coefficients from the solver model.
 - **Acceptance review.** The Robotics capstone defines its map from the route grid to the frame used by the observation. Both Robotics route geometry and Electrical overshoot have text equivalents. The Data Engineering follow-up added the CMU curriculum cross-check and a concrete, replayable correction fixture.
 
