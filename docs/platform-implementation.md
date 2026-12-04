@@ -8,7 +8,7 @@ Integration branch `fieldbook/account-backed-platform` starts at `b6a689c` on `m
 | --- | --- | --- | --- | --- |
 | Repository baseline | Codex | Existing catalog, app, documentation and tests | Inventory published routes and persistence, run Node, production build and Playwright | Passed, no baseline failures |
 | Architecture and contracts | Claude, reviewed by Codex | Repository assessment and official dependency documentation | ADR with runtime and cost tradeoffs, schema, API and synchronization contracts | In progress |
-| Authentication and threat model | Claude, reviewed by Codex | Existing storage and configured provider model | Threat model, authorization and privacy constraints, verification cases | In progress |
+| Authentication and threat model | Claude, reviewed by Codex | Existing storage and configured provider model | Threat model, authorization and privacy constraints, verification cases | [Design integrated](platform-security.md). Control validation pending implementation |
 | Product design | Claude, reviewed by Codex | Existing rendered app, theme and interaction patterns | Implementation specification and responsive, accessible mockups | In progress |
 | Backend and identity | Codex | Reviewed architecture and security contracts | PostgreSQL migration and integration tests, Node and Worker entrypoints, Google and corporate OIDC | Pending |
 | Learning records | Codex | Database and session contracts | Consent-based guest import, account isolation, concurrent updates, offline retry, reset and assessment history | Pending |
@@ -46,4 +46,4 @@ Prerequisite links include optional cross-references and cycles, such as Radar, 
 
 ## Resume work
 
-Review the architecture and security deliverables together and record the agreed contracts before branching implementation by ownership. Apply the design specification before introducing account, dashboard and path UI. Keep public provisioning and corporate installation gated by maintainer authorization. Record actual validation separately for native PostgreSQL, Workers, macOS Podman Machine and Linux Podman.
+Review the architecture against the integrated security design and record the agreed contracts before branching implementation by ownership. Apply the design specification before introducing account, dashboard and path UI. Keep public provisioning and corporate installation gated by maintainer authorization. Record actual validation separately for native PostgreSQL, Workers, macOS Podman Machine and Linux Podman.
