@@ -39,13 +39,17 @@ async function availablePort() {
 function cookies(response) {
   return response.headers.getSetCookie().map(cookie => cookie.split(';')[0]).join('; ');
 }
-async function smoke(base, child) {
+async function waitForRuntime(base, child) {
   for (let attempt = 0; attempt < 100; attempt++) {
     if (child.exitCode !== null || child.signalCode !== null) throw new Error('Runtime exited on startup.');
     const live = await fetch(base + '/healthz?live=1').catch(() => null);
-    if (live?.ok) break;
+    if (live?.ok) return;
     await delay(100);
   }
+  throw new Error('Runtime did not become live.');
+}
+
+async function smokePrivate(base) {
   for (let repeat = 0; repeat < 3; repeat++) {
     const response = await fetch(base + '/healthz');
     assert.equal(response.status, 200, await response.clone().text());
@@ -105,21 +109,48 @@ async function smoke(base, child) {
   assert.equal((await fetch(base + '/api/me', { headers: { Cookie: cookie } })).status, 401);
 }
 
+async function smokePublic(base) {
+  const page = await fetch(base + '/');
+  assert.equal(page.status, 200);
+  assert.match(page.headers.get('Content-Security-Policy'), /default-src 'self'; form-action 'self'/);
+  assert.match(await page.text(), /id="root"/);
+  const ready = await fetch(base + '/healthz');
+  assert.equal(ready.status, 200);
+  assert.equal((await ready.json()).db, 'ok');
+  const configuration = await fetch(base + '/api/config');
+  assert.equal(configuration.status, 200);
+  assert.equal(configuration.headers.get('Cache-Control'), 'no-store');
+  const { profile, guestAccess, providers } = await configuration.json();
+  assert.equal(profile, 'public');
+  assert.equal(guestAccess, true);
+  assert.deepEqual(providers, [{ id: 'google', name: 'Google', kind: 'google' }]);
+  const paths = await fetch(base + '/api/paths');
+  assert.equal(paths.status, 200);
+  assert.ok(Array.isArray((await paths.json()).paths));
+  assert.equal((await fetch(base + '/api/me')).status, 401);
+}
+
 try {
-  for (const runtime of ['node', 'worker']) {
+  for (const runtime of ['node', 'private worker', 'public worker']) {
+    const worker = runtime !== 'node';
+    const publicProfile = runtime === 'public worker';
     const port = await availablePort();
     const base = `http://127.0.0.1:${port}`;
     issuer.setClaims({ sub: subject, email });
-    const vars = { ...input, PUBLIC_ORIGIN: base, BETTER_AUTH_SECRET: randomBytes(32).toString('base64url') };
+    const settings = publicProfile ? {
+      FIELDBOOK_PROFILE: 'public', GUEST_ACCESS: 'enabled', PUBLIC_ORIGIN: 'https://fieldbook.test',
+      AUTH_PROVIDERS: 'google', AUTH_GOOGLE_CLIENT_ID: 'local-smoke-client', AUTH_GOOGLE_CLIENT_SECRET: 'local-smoke-credential',
+    } : { ...input, PUBLIC_ORIGIN: base };
+    const vars = { ...settings, BETTER_AUTH_SECRET: randomBytes(32).toString('base64url') };
     const filename = dir + '/wrangler.json';
-    const args = runtime === 'worker' ? [
+    const args = worker ? [
       'node_modules/wrangler/bin/wrangler.js', 'dev', '--config', filename, '--port', String(port), '--ip', '127.0.0.1',
     ] : ['server/entry/node.ts'];
-    if (runtime === 'worker') {
+    if (worker) {
       await writeFile(filename, JSON.stringify({
         name: 'fieldbook-local', main: root + '/server/entry/worker.ts',
         compatibility_date: '2026-12-04', compatibility_flags: ['nodejs_compat'],
-        assets: { directory: root + '/dist', binding: 'ASSETS', run_worker_first: true },
+        assets: { directory: root + '/dist', binding: 'ASSETS', run_worker_first: publicProfile ? ['/api/*', '/healthz'] : true },
         hyperdrive: [{ binding: 'HYPERDRIVE', id: '00000000000000000000000000000000', localConnectionString: connectionString }],
         vars,
       }));
@@ -135,7 +166,8 @@ try {
     child.stdout.on('data', buffer => { log += buffer; });
     child.stderr.on('data', buffer => { log += buffer; });
     try {
-      await smoke(base, child);
+      await waitForRuntime(base, child);
+      await (publicProfile ? smokePublic(base) : smokePrivate(base));
       console.log(`${runtime} HTTP smoke passed`);
     } catch (error) {
       console.error(log.split('\n').filter(line => !line.includes('SECRET'))

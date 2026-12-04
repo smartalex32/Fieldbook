@@ -46,7 +46,7 @@ npm run test:browser
 
 The Chromium install is needed once per Playwright version. The production build goes in `dist/` and can be served by any static host. Hash-based lesson routes work without a server-side router.
 
-Platform integration checks use dedicated PostgreSQL test databases. Point `PLATFORM_TEST_DATABASE_URL`, `FIELDBOOK_B3_TEST_DATABASE_URL` and `FIELDBOOK_PATHS_TEST_DATABASE_URL` at test databases, then run `npm test`. `npm run test:platform:runtimes` checks both Node and local Workerd using the platform test URL. Set `PLATFORM_BROWSER_DATABASE_URL` and run `npm run test:browser:platform` for the account and curator browser flow.
+Platform integration checks use dedicated PostgreSQL test databases. Point `PLATFORM_TEST_DATABASE_URL`, `FIELDBOOK_B3_TEST_DATABASE_URL` and `FIELDBOOK_PATHS_TEST_DATABASE_URL` at fresh test databases, then run `npm test`. `npm run test:platform:runtimes` checks Node and both local Worker asset policies using the platform test URL. Build the frontend, set `PLATFORM_BROWSER_DATABASE_URL` to a separate test database, and run `npm run test:browser:platform` for the account and curator browser flow. The test suites provide their own local identity provider.
 
 ## Radar
 

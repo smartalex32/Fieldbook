@@ -197,6 +197,18 @@ test('guest progress follows the learner to another browser and updates a path p
     await admin.getByRole('button', { name: /^Publish(?:…|\.\.\.)?$/ }).click();
     await admin.getByRole('button', { name: 'Publish path', exact: true }).click();
 
+    const { user } = await (await admin.request.get(origin + '/api/me')).json();
+    const headers = { Origin: origin, 'Content-Type': 'application/json', 'X-Fieldbook-Account': user.id };
+    const overlappingPath = await admin.request.post(origin + '/api/admin/paths', {
+      headers, data: { name: title + ' companion', slug: 'companion-' + randomUUID(), description: '', courseIds: [second.id, first.id] },
+    });
+    await expect(overlappingPath).toBeOK();
+    const companion = await overlappingPath.json();
+    const publishCompanion = await admin.request.post(origin + '/api/admin/paths/' + companion.id + '/publish', {
+      headers, data: { version: companion.version },
+    });
+    await expect(publishCompanion).toBeOK();
+
     await mobile.goto(origin + '/#paths');
     const publishedLink = mobile.getByRole('region', { name: 'All paths' }).getByRole('link', { name: title, exact: true });
     await expect(publishedLink).toBeVisible();
@@ -214,6 +226,9 @@ test('guest progress follows the learner to another browser and updates a path p
     }).toBe(second.lessons.length);
     await mobile.goto(pathUrl);
     await checkPath(mobile, title, 2);
+    await mobile.goto(origin + '/#paths');
+    await mobile.getByRole('region', { name: 'All paths' }).getByRole('link', { name: companion.name, exact: true }).click();
+    await checkPath(mobile, companion.name, 2);
     expect((await mobile.request.get(origin + '/api/admin/paths')).status()).toBe(403);
 
     await admin.goto(editorUrl);
@@ -221,7 +236,7 @@ test('guest progress follows the learner to another browser and updates a path p
     await admin.getByRole('button', { name: 'Publish changes…', exact: true }).click();
     await admin.getByRole('button', { name: 'Publish changes', exact: true }).click();
     await expect(admin.getByText('Published path updated.', { exact: true })).toBeVisible();
-    await mobile.reload();
+    await mobile.goto(pathUrl);
     await checkPath(mobile, title, 2);
     await expect(mobile.locator('.path-step').first()).toContainText(second.title);
 
@@ -264,5 +279,32 @@ test('a different account in the same browser starts with its own learning recor
     expect((await (await page.request.get(origin + '/api/me')).json()).user.email).toBe(next.email);
   } finally {
     await context.close();
+  }
+});
+
+test('the path catalog shows loading and recovery when the service is unavailable', async ({ page }) => {
+  const pathEndpoint = origin + '/api/paths';
+  const failure = Promise.withResolvers();
+  await page.route(pathEndpoint, async route => {
+    await failure.promise;
+    await route.fulfill({ status: 503, json: { error: { code: 'unavailable', message: 'Service unavailable.' } } });
+  });
+
+  try {
+    await page.goto(origin + '/#paths');
+    const catalog = page.getByRole('region', { name: 'All paths' });
+    await expect(catalog.locator('.skeleton')).toBeVisible();
+    await capture(page, 'paths-loading');
+
+    failure.resolve();
+    await expect(catalog.getByRole('alert')).toContainText('Couldn’t load learning paths');
+    await capture(page, 'paths-unavailable');
+
+    await page.unroute(pathEndpoint);
+    await catalog.getByRole('button', { name: 'Retry', exact: true }).click();
+    await expect(catalog.getByRole('alert')).toHaveCount(0);
+    await expect(catalog.getByText('Loading learning paths')).toHaveCount(0);
+  } finally {
+    failure.resolve();
   }
 });
