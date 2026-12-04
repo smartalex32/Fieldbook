@@ -58,7 +58,7 @@ const components = {
   },
   table({ node, children, ...props }) {
     return (
-      <div className="lesson-table" role="region" aria-label="Scrollable lesson table" tabIndex={0}>
+      <div className="lesson-table" role="group" aria-label="Scrollable lesson table" tabIndex={0}>
         <table {...props}>{children}</table>
       </div>
     );

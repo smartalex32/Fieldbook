@@ -44,8 +44,8 @@ for (const course of courses.filter(({ id }) => phaseTwoIds.includes(id))) {
         await expect(page).toHaveURL(base + '/' + course.lessons[0].id);
         await fits();
 
-        for (const lesson of course.lessons) {
-          await page.goto(base + '/' + lesson.id);
+        for (const [index, lesson] of course.lessons.entries()) {
+          if (index > 0) await page.goto(base + '/' + lesson.id);
           await expect(main.getByRole('heading', { level: 1 })).toHaveText(lesson.title);
           if (lesson.figureAfter || (course.Illustration && lesson.illustration !== false)) {
             const figure = main.locator('.static-illustration').first();
@@ -67,7 +67,7 @@ for (const course of courses.filter(({ id }) => phaseTwoIds.includes(id))) {
         await fits();
         await main.getByRole('link', { name: 'Read course sources' }).click();
         await expect(page).toHaveURL(base + '/sources');
-        await expect(main.getByRole('heading', { level: 1 })).toBeVisible();
+        await expect(main.locator('.source-document').first()).toBeVisible();
         await fits();
 
         await page.goto(base + '/assessment/' + course.capstone.id);

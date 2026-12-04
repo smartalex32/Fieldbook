@@ -39,11 +39,12 @@ The [published IDs fixture](../test/fixtures/published-catalog-ids.json) records
 
 ## Review course additions before opening a pull request
 
-For each course or batch, review the full diff against the target branch after integrating the content.
+Before opening a pull request for an addition, review the full integrated diff against the target branch. Apply the checks below to the surfaces the change affects.
 
-- Walk from the registry through each manifest, lesson module, illustration and lab. Check file ownership, naming, imports, lazy media and model assumptions against the conventions above. Reuse shared components where they fit the teaching interaction.
-- Check that the README and roadmap help authors and learners find the courses, and that each plan matches its manifest, source coverage, assessments and review record.
-- Check published routes, lesson IDs and learning records for compatibility. Run the README validation commands and exercise the new course routes, figures and lab controls at narrow and desktop widths in light and dark themes.
-- Resolve findings that affect the current change. Record validation results and any remaining maintainability work in the pull request.
+- **Readability and code quality.** Follow the normal entry point through the change. Check that names, control flow, data shapes, and tests make the behavior easy to trace. Look for duplicated rules, hidden coupling, unhandled errors, and unnecessary abstractions. For labs, check units, assumptions, and boundary results against the model and the learner's instructions.
+- **File and folder structure.** Check ownership, import direction, and lazy loading. Keep course-only content and models in the owning course. Reuse shared components and move behavior into a shared module when it has a common contract. Keep fixtures, debug routes, and temporary assets out of the production build.
+- **Documentation.** Follow new or changed links. Check that setup and validation commands work and that the README, roadmap, and course plan match the registered curriculum, source coverage, assessments, review status, and known limitations. Check published routes, IDs, and learning records for compatibility.
+- **Adversarial UI testing.** Use realistic edge inputs at the same boundary as ordinary data. Try long and unbroken text, multilingual content, missing optional fields, empty and single-item states, large collections, and boundary values where applicable. Run the changed flows at 320 px and desktop widths in both themes, with enlarged text, keyboard input, and touch where relevant. For async UI, interrupt or fail a request and check what stays usable and how the user recovers. Look for page overflow, clipped or unreachable controls, lost focus or progress, invalid readouts, and uncaught errors. Use the [browser fixtures](../browser/fixtures/) for synthetic course data.
+- **PR evidence.** Run the applicable commands in the README against the integrated change. Record the browsers, fixtures, reproduction steps, outcomes, and any remaining findings in the PR or its linked review record. Address issues introduced by the change and identify any failures reproduced on the baseline. Keep a regression check for a corrected failure when the existing suite would miss it.
 
 For architecture decisions with lasting compatibility implications, see [docs/adr/](adr/). For the distinction between completion, assessment and readiness, see the [project glossary](../GLOSSARY.md).

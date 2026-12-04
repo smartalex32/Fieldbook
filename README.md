@@ -34,6 +34,8 @@ Use the [course agent brief](docs/course-agent-brief.md) to draft a course with 
 
 Use the [development guide](docs/development.md) to find the module that owns a change. Start course content from its manifest in [src/courses/](src/courses/) and app behavior from [src/main.jsx](src/main.jsx).
 
+Before opening a PR for an addition, complete the [maintainability and adversarial UI checks](docs/development.md#review-course-additions-before-opening-a-pull-request).
+
 [Node tests](test/) cover course data, navigation, progress and course models. [Browser tests](browser/) exercise the lesson and lab experience with Playwright.
 
 ```sh
@@ -86,3 +88,5 @@ Batch 4 adds Orbital Mechanics & Space Systems, Guidance, Navigation & Control, 
 Batch 5 adds Concurrency & Parallel Programming, Database Engineering, Software Design Patterns, and UX Design & Human-Computer Interaction under Software engineering. Find Requirements Engineering under Engineering practice. The [Batch 5 integration record](docs/course-roadmap.md#batch-5-integration) links to each course plan, suggested study sequences and validation results.
 
 Batch 6 adds Computer Graphics & Visualization and Embedded & Real-Time Systems under Software engineering, GIS, Remote Sensing & Geospatial Engineering under Sensors & aerospace, Scientific & High-Performance Computing under Modeling & data science, and Linux & Operating Systems under Infrastructure & security. The [Batch 6 implementation record](docs/batch-06/README.md) links to course plans, review findings and validation.
+
+Batch 7 adds Electrical Engineering Fundamentals, Robotics & Autonomous Systems, Software Performance Engineering, Optimization & Operations Research, and Data Engineering. Find their curriculum plans, verification evidence and cross-course preparation in the [Batch 7 integration record](docs/batch-07/README.md).

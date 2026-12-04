@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import './plot-kit.css';
 
 const fixed = (value, digits = 1) => value.toFixed(digits);
@@ -41,23 +41,42 @@ function Legend({ items }) {
   </div>;
 }
 
-function Axes({ label, xLabel, yLabel, xTicks, yTicks, xDomain, yDomain, square = false, children }) {
-  const left = 52;
-  const right = square ? 260 : 604;
+const compactPlotWidth = 500;
+
+function Axes({ label, xLabel, yLabel, xTicks, compactXTicks, yTicks, xDomain, yDomain, square = false, responsive = false, children }) {
+  const figure = useRef(null);
+  const adaptive = responsive && !square;
+  const [compact, setCompact] = useState(adaptive);
+  useEffect(() => {
+    if (!adaptive) return;
+    const observer = new ResizeObserver(([entry]) => setCompact(entry.contentRect.width < compactPlotWidth));
+    observer.observe(figure.current);
+    return () => observer.disconnect();
+  }, [adaptive]);
+  const narrow = adaptive && compact;
+  const left = adaptive ? 66 : 52;
+  const right = square ? 260 : narrow ? 330 : 604;
   const top = 22;
   const bottom = 230;
+  const yTitleX = adaptive ? 24 : 14;
+  const horizontalTicks = narrow
+    ? compactXTicks ?? xTicks.filter((_, index) =>
+      xTicks.length <= 5 || (index % 2 === 0 && index < xTicks.length - 2) || index === xTicks.length - 1,
+    )
+    : xTicks;
   const x = value => left + (value - xDomain[0]) * (right - left) / (xDomain[1] - xDomain[0]);
   const y = value => bottom - (value - yDomain[0]) * (bottom - top) / (yDomain[1] - yDomain[0]);
-  return <figure className={'lab-figure extra-plot' + (square ? ' square-plot' : '')}>
-    <svg viewBox={square ? '0 0 282 282' : '0 0 623 282'} role="img" aria-label={label}>
+  const layout = square ? ' square-plot' : narrow ? ' compact-axes' : adaptive ? ' wide-axes' : '';
+  return <figure ref={figure} className={'lab-figure extra-plot' + layout}>
+    <svg viewBox={`0 0 ${right + (square ? 22 : 19)} 282`} role="img" aria-label={label}>
       {yTicks.map(tick => <g key={tick}><line className="gridline" x1={left} x2={right} y1={y(tick)} y2={y(tick)} />
         <text x={left - 7} y={y(tick) + 4} textAnchor="end">{tick}</text></g>)}
-      {xTicks.map(tick => <g key={tick}><line className="gridline" x1={x(tick)} x2={x(tick)} y1={top} y2={bottom} />
+      {horizontalTicks.map(tick => <g key={tick}><line className="gridline" x1={x(tick)} x2={x(tick)} y1={top} y2={bottom} />
         <text x={x(tick)} y={bottom + 18} textAnchor="middle">{tick}</text></g>)}
       <path className="axisline" d={`M${left} ${top}V${bottom}H${right}`} />
       <text className="axis-title" x={(left + right) / 2} y={270} textAnchor="middle">{xLabel}</text>
-      <text className="axis-title" x={14} y={(top + bottom) / 2} textAnchor="middle"
-            transform={`rotate(-90 14 ${(top + bottom) / 2})`}>{yLabel}</text>
+      <text className="axis-title" x={yTitleX} y={(top + bottom) / 2} textAnchor="middle"
+            transform={`rotate(-90 ${yTitleX} ${(top + bottom) / 2})`}>{yLabel}</text>
       {children(x, y, top, bottom)}
     </svg>
   </figure>;

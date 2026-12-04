@@ -1,0 +1,163 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import test from 'node:test';
+import katex from 'katex';
+import { indexCatalog } from '../src/catalog/manifest.js';
+import definition from '../src/courses/optimization-operations-research/course.js';
+import { evaluateMix } from '../src/courses/optimization-operations-research/labs/linear-model.js';
+import { descend, surfaces } from '../src/courses/optimization-operations-research/labs/objective-model.js';
+import { dominates, designs, paretoFront, selectDesigns } from '../src/courses/optimization-operations-research/labs/pareto-model.js';
+import { jobs, searchSchedule } from '../src/courses/optimization-operations-research/labs/schedule-model.js';
+
+const course = indexCatalog([definition]).courses[0];
+const near = (value, expected, tolerance = 1e-10) => {
+  assert.ok(Math.abs(value - expected) < tolerance, `Expected ${value} near ${expected}`);
+};
+
+test('curriculum and course plan agree on the preparation chain and media', () => {
+  const plan = readFileSync(new URL('../docs/optimization-operations-research-course-plan.md', import.meta.url), 'utf8');
+  const plannedLessons = Array.from(plan.matchAll(/^\|[^|]*\| `([\w-]+)` \|/gm), match => match[1]);
+  assert.deepEqual(plannedLessons, course.lessons.map(lesson => lesson.id));
+  assert.deepEqual(course.curriculum.map(group => group.units.length), [2, 3, 3]);
+  assert.equal(course.assessments.size, 33);
+  assert.equal(course.capstone.questions.length, 5);
+  assert.match(plan, /^## Coverage map$/m);
+  const hostedLabs = new Set();
+  for (const lesson of course.lessons) {
+    assert.ok(lesson.examples?.length && lesson.questions?.length && lesson.knowledgeCheck?.questions.length, lesson.id);
+    assert.ok(lesson.sources.every(({ url }) => new URL(url).protocol === 'https:'), lesson.id);
+    if (lesson.lab) {
+      hostedLabs.add(lesson.lab);
+      assert.ok(lesson.labPrompt && lesson.labModelNote, lesson.id);
+    }
+  }
+  assert.deepEqual([...hostedLabs].sort(), Object.keys(course.labs).sort());
+});
+
+test('lesson and reference equations parse with KaTeX', () => {
+  const lessonTexts = course.lessons.flatMap(({ concepts, examples, questions }) =>
+    [...concepts.map(({ text }) => text), ...examples.map(({ text }) => text), ...questions.map(({ answer }) => answer)]);
+  for (const text of lessonTexts) {
+    for (const [, display, inline] of text.matchAll(/\$\$([\s\S]+?)\$\$|\$([^\n$]+)\$/g)) {
+      katex.renderToString(display ?? inline, { displayMode: Boolean(display), throwOnError: true, strict: 'error' });
+    }
+  }
+  for (const { text } of course.reference.equations) {
+    for (const [, display, inline] of text.matchAll(/\\\[([\s\S]+?)\\\]|\\\((.*?)\\\)/g)) {
+      katex.renderToString(display ?? inline, { displayMode: Boolean(display), throwOnError: true, strict: 'error' });
+    }
+  }
+});
+
+test('LP polygon agrees with the dual oracle and exposes flat edges and degenerate regions', () => {
+  const solve = overrides => evaluateMix({ capacity: 8, minimum: 0, inspectionValue: 3, ...overrides });
+  const normal = solve();
+  assert.equal(normal.vertices.length, 4);
+  assert.deepEqual(normal.maximizers, [[8 / 3, 8 / 3]]);
+  near(normal.score, 8 * (4 / 3) + 8 / 3);
+  assert.equal(solve({ inspectionValue: 4 }).maximizers.length, 2);
+  assert.equal(solve({ inspectionValue: 4 }).score, 16);
+  const { vertices, maximizers, score } = solve({ minimum: 6 });
+  assert.deepEqual({ vertices, maximizers, score }, { vertices: [], maximizers: [], score: null });
+  assert.deepEqual(solve({ minimum: 16 / 3 }).vertices, [[8 / 3, 8 / 3]]);
+  assert.deepEqual(solve({ capacity: 0 }).vertices, [[0, 0]]);
+  const line = solve({ minimum: 1, maxRepairs: 0 });
+  assert.deepEqual(line.vertices, [[4, 0], [1, 0]]);
+  assert.deepEqual(line.maximizers, [[4, 0]]);
+  for (let capacity = 0; capacity <= 18; capacity++) {
+    const expected = capacity <= 4 ? 3 * capacity : Math.min(16, (32 + capacity) / 3);
+    near(solve({ capacity }).score, expected);
+  }
+});
+
+test('gradient path agrees with independent quadratic and double-well oracles', () => {
+  const start = [1, 0.5];
+  assert.deepEqual(descend('bowl', start, 0.1, 0).path, [start]);
+  const quadratic = descend('bowl', start, 0.1, 3);
+  near(quadratic.path.at(-1)[0], 0.8 ** 3);
+  near(quadratic.path.at(-1)[1], 0.5 * 0.6 ** 3);
+  assert.equal(descend('bowl', [1, 1], 0.6, 20).status, 'Proposed point left the plot');
+  near(surfaces.wells.value(1, 0), -2 / 3);
+  near(surfaces.wells.value(-1, 0), 2 / 3);
+  const saddle = descend('wells', [-0.25, 0], 0.1, 20);
+  assert.equal(saddle.status, 'Near stationary');
+  assert.ok(saddle.value > 2 / 3);
+  assert.ok(descend('wells', [-1.2, 0.5], 0.1, 20).path.at(-1)[0] < 0);
+  assert.ok(descend('wells', [0.7, 0.5], 0.1, 20).path.at(-1)[0] > 0);
+});
+
+test('schedule witnesses obey the rooms, deadline and precedence across slider inputs', () => {
+  for (const roomCount of [1, 2]) {
+    for (let releaseB = 0; releaseB <= 4; releaseB++) {
+      // With one room, A and C can cover hours 0–5, then B covers 5–7.
+      // With two rooms, start A and C consecutively in room 1 and release B in room 2.
+      const minimumFinish = roomCount === 1 ? 7 : Math.max(5, releaseB + 2);
+      for (let deadline = 3; deadline <= 9; deadline++) {
+        const result = searchSchedule({ roomCount, releaseB, deadline, budget: 450 });
+        assert.equal(result.ruleBound, minimumFinish);
+        if (deadline < minimumFinish) {
+          assert.equal(result.best, null);
+          assert.match(result.status, /^Infeasible/);
+          continue;
+        }
+        assert.equal(result.best.finish, minimumFinish);
+        assert.match(result.status, /^Optimal/);
+        const { intervals } = result.best;
+        assert.equal(intervals.length, 3);
+        const byJob = Object.fromEntries(intervals.map(job => [job.id, job]));
+        assert.ok(byJob.C.start >= byJob.A.end && byJob.B.start >= releaseB);
+        for (let hour = 0; hour < 9; hour++) {
+          const active = intervals.filter(job => hour >= job.start && hour < job.end);
+          for (const job of active) {
+            assert.ok(job.room >= 1 && job.room <= roomCount);
+            assert.ok(job.end <= deadline && job.end === job.start + job.duration);
+          }
+          assert.ok(active.length <= roomCount);
+          assert.equal(new Set(active.map(job => job.room)).size, active.length);
+        }
+      }
+    }
+  }
+});
+
+test('the scheduling budget distinguishes no witness from partial progress and proof', () => {
+  const solve = budget => searchSchedule({ roomCount: 2, releaseB: 0, deadline: 7, budget });
+  assert.equal(solve(0).status, 'Budget reached without a witness');
+  assert.equal(solve(100).status, 'Feasible, budget reached');
+  assert.equal(solve(100).checked, 100);
+  assert.equal(solve(100).best.finish, 7);
+  assert.equal(solve(100).ruleBound, 5);
+  assert.equal(solve(159).status, 'Optimal by lower bound');
+  assert.ok(solve(159).checked < solve(159).candidateCount);
+  assert.equal(solve(450).status, 'Optimal by enumeration');
+});
+
+test('the roster capstone uses the nominal lab jobs and links to its scheduling lesson', () => {
+  const { task } = course.capstone;
+  const jobRows = [...task.matchAll(/^\| ([ABC]) · ([^|]+) \| (\d+) h \| (\d+) \| (.+) \|$/gm)];
+  assert.deepEqual(jobRows.map(([, id, name, duration]) => ({ id, name, duration: Number(duration) })), jobs);
+  assert.equal(Number(jobRows.find(([, id]) => id === 'C')[4]), 0);
+  assert.equal(jobRows.find(([, id]) => id === 'C')[5], 'A must finish first');
+  const [, lessonId] = task.match(/\]\(#course\/optimization-operations-research\/([\w-]+)\)/);
+  const lesson = course.lessons.find(({ id }) => id === lessonId);
+  assert.equal(lesson?.lab, 'schedule-search');
+  const disrupted = searchSchedule({ roomCount: 2, releaseB: 4, deadline: 5, budget: 450 });
+  assert.equal(disrupted.best, null);
+  assert.equal(disrupted.ruleBound, 6);
+});
+
+test('Pareto selection keeps ties, respects caps and exposes an unsupported efficient design', () => {
+  const [a, b, c, d] = designs;
+  assert.equal(dominates(b, d), true);
+  assert.equal(dominates(b, b), false);
+  assert.deepEqual(paretoFront(designs), [a, b, c]);
+  const weight = costWeight => selectDesigns({ rule: 'weight', costWeight }).selected;
+  const cap = emissionsCap => selectDesigns({ rule: 'cap', emissionsCap }).selected;
+  assert.deepEqual(weight(0), [c]);
+  assert.deepEqual(weight(1), [a]);
+  assert.deepEqual(weight(0.5), [a, c]);
+  for (let i = 0; i <= 100; i++) assert.ok(!weight(i / 100).includes(b));
+  assert.deepEqual(cap(6), [b]);
+  assert.deepEqual(cap(5.5), [c]);
+  assert.deepEqual(cap(1.5), []);
+});

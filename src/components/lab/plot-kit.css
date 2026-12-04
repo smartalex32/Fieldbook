@@ -4,6 +4,21 @@
   min-width: 0;
 }
 
+.extra-plot.wide-axes text {
+  font-size: 14px;
+}
+
+.extra-plot.compact-axes text {
+  font-size: 15px;
+}
+
+.lab-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+}
+
 .extra-plot {
   border: 1px solid var(--line);
   border-radius: 9px;

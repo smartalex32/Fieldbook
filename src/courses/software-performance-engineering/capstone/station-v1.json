@@ -1,0 +1,33 @@
+{
+  "version": "station-v1",
+  "tenants": ["north", "south"],
+  "generated_stations_per_tenant": 10000,
+  "initial": [
+    ["north", "ridge", 100, 2, 12],
+    ["north", "ridge", 100, 3, 13],
+    ["north", "ridge", 101, 1, 11],
+    ["north", "valley", 102, 1, 20],
+    ["south", "ridge", 100, 1, 31],
+    ["south", "harbour", 103, 1, 32]
+  ],
+  "updates": [
+    ["north", "ridge", 99, 4, 14],
+    ["north", "ridge", 105, 2, 99],
+    ["north", "valley", 102, 1, 21],
+    ["south", "harbour", 103, 2, 33]
+  ],
+  "before": [
+    ["north", ["valley", "ridge", "harbour", "ridge"], ["ok", [[102, 1, 20], [100, 3, 13], null, [100, 3, 13]]]],
+    ["south", ["ridge", "harbour", "valley"], ["ok", [[100, 1, 31], [103, 1, 32], null]]],
+    ["north", ["s09999", "absent"], ["ok", [[9999, 1, 9999], null]]],
+    ["south", [], ["ok", []]],
+    ["unknown", ["ridge"], ["unknown_tenant", []]]
+  ],
+  "after": [
+    ["north", ["valley", "ridge", "harbour", "ridge"], ["ok", [[102, 1, 21], [99, 4, 14], null, [99, 4, 14]]]],
+    ["south", ["ridge", "harbour", "valley"], ["ok", [[100, 1, 31], [103, 2, 33], null]]],
+    ["south", ["s09999", "absent"], ["ok", [[9999, 1, 19999], null]]],
+    ["north", ["absent"], ["ok", [null]]],
+    ["unknown", ["ridge"], ["unknown_tenant", []]]
+  ]
+}
