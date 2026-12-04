@@ -42,7 +42,7 @@ export default function PipelineLab({ initialStage = 'received' }) {
         </thead>
         <tbody>
           {(joined ? result.joined : result.records).map((row, index) => <tr key={index}>
-            <th scope="row">{row.key}</th>
+            <th scope="row">{row.key ?? `No key (${row.station}, ${JSON.stringify(row.sequence) ?? 'missing'})`}</th>
             <td>{received ? (row.value === null ? 'Missing' : `${row.value} ${row.unit}`) :
               (row.kelvins === undefined ? '—' : `${row.kelvins} K`)}</td>
             <td>{joined ? row.match : (received ? row.attempt : `${row.attempt} · ${row.status} · ${row.reason}`)}</td>
@@ -50,6 +50,6 @@ export default function PipelineLab({ initialStage = 'received' }) {
         </tbody>
       </table>}
     </div>
-    <p className="sensor-lab-note">The fixture keeps six input attempts in memory. The join displays every station match. The release requires exactly one match per accepted observation.</p>
+    <p className="sensor-lab-note">The fixture keeps six input attempts in memory. Attempt 6 sends the text "2" as its sequence. Only positive safe integers can form a key. The release requires exactly one station match per accepted observation.</p>
   </div>;
 }

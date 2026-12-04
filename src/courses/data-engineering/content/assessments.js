@@ -150,20 +150,77 @@ export const capstone = {
   description: 'Use the project criteria to review your release evidence. The scored questions assess specific decisions from the same monitoring case.',
   task: `Deliver a reproducible release for the synthetic monitoring network. Use the six attempts in the Sensor pipeline lab as the source fixture and the six arrivals in the Event timeline lab as an independent timing fixture.
 
-1. Record input versions, observation keys, units and interval boundaries. Keep a disposition ledger and produce station counts and means in SQL or Python.
+1. Record input versions, observation keys, units and interval boundaries. Keep a disposition ledger and produce station counts and means in SQL, Python or JavaScript.
 2. Build a station mart at a declared grain. Introduce a duplicate station mapping, show the inflated candidate and demonstrate that the gate stops publication.
 3. Show which old and new readers can read the added quality field. Include a release test that catches a silent change of temperature units.
-4. Trace an event on the 10 s boundary, a late reading and a crash between external write and progress. Show how to publish a correction and prove a repeat attempt leaves the intended result.
-5. Package the output manifest and versioned evidence. Describe the intended analytical or scientific consumer and defend placement and access under an hourly deadline or restricted boundary.`,
+4. Trace an event on the 10 s boundary and a late reading in the timing fixture. In the separate batch fixture below, simulate a crash after publishing the correction but before recording progress. Retry the same correction and verify the visible output.
+5. Package the output manifest and versioned evidence. Describe the intended analytical or scientific consumer and defend placement and access under an hourly deadline or restricted boundary.
+
+### Correction fixture
+
+Use the three accepted readings as revision 1 of each key for the synthetic hour [00:00, 01:00) UTC. The correction changes A/2 from 294 K to 300 K at revision 2 in the same hour. Keep the original release and replace the served aggregates for that hour using the latest revision of each key. A newer revision replaces the current value. An older revision is ignored. A repeat of the current revision and temperature is a replay. A different temperature at the current revision is a conflict and must be rejected and investigated.
+
+| Release | Station A | Station B | All readings |
+| --- | --- | --- | --- |
+| Baseline | 2 at 293 K mean | 1 at 296 K mean | 3 at 294 K mean |
+| Corrected and after retry | 2 at 296 K mean | 1 at 296 K mean | 3 at 296 K mean |
+
+Copy the code to \`correction.mjs\` and run \`node correction.mjs\`. The assertions compare the visible readings and aggregates in memory. For your release evidence, show how the chosen sink durably enforces the revision policy and replaces the aggregate for the affected hour.
+
+\`\`\`js
+import assert from 'node:assert/strict';
+
+const readings = new Map([
+  ['A/1', { revision: 1, kelvins: 292 }],
+  ['A/2', { revision: 1, kelvins: 294 }],
+  ['B/1', { revision: 1, kelvins: 296 }],
+]);
+
+function applyReading(key, revision, kelvins) {
+  const current = readings.get(key);
+  if (revision < current.revision) return;
+  if (revision === current.revision) {
+    if (kelvins !== current.kelvins) throw new Error('Conflicting revision');
+    return;
+  }
+  readings.set(key, { revision, kelvins });
+}
+
+function aggregate(station) {
+  const rows = [...readings].filter(([key]) => !station || key.startsWith(station + '/'));
+  const total = rows.reduce((sum, [, reading]) => sum + reading.kelvins, 0);
+  return { count: rows.length, meanK: total / rows.length };
+}
+
+const release = () => ({ A: aggregate('A'), B: aggregate('B'), all: aggregate() });
+const baseline = release();
+assert.deepEqual(baseline, {
+  A: { count: 2, meanK: 293 }, B: { count: 1, meanK: 296 }, all: { count: 3, meanK: 294 },
+});
+
+applyReading('A/2', 2, 300);
+const corrected = release();
+assert.deepEqual(corrected, {
+  A: { count: 2, meanK: 296 }, B: { count: 1, meanK: 296 }, all: { count: 3, meanK: 296 },
+});
+
+// Simulate redelivery after publication and before saving progress.
+applyReading('A/2', 2, 300);
+assert.deepEqual(release(), corrected);
+applyReading('A/2', 1, 294);
+assert.throws(() => applyReading('A/2', 2, 301), /Conflicting revision/);
+assert.deepEqual(readings.get('A/2'), { revision: 2, kelvins: 300 });
+assert.deepEqual(release(), corrected);
+\`\`\``,
   criteria: [
     'A reader can recreate the identified inputs and verify the 3 accepted, 1 replayed and 2 quarantined attempts, including a 294 K overall mean.',
     'The model preserves one observation per key and blocks a dimension join that would produce five rows from the three facts.',
     'The compatibility evidence tests both directions and demonstrates which semantic changes still require contract tests.',
-    'The timeline labels half-open windows and its watermark policy, and the retry trace shows one intended visible effect after recovery.',
+    'The timeline labels half-open windows and its watermark policy. Correction evidence identifies A/2 and its revision, reproduces both releases and shows that retry preserves three facts and the 296 K overall mean.',
     'Versioned lineage links input, run and output. The chosen deployment has an explicit authorisation boundary, user-facing freshness or coverage indicator, and recovery procedure.',
   ],
   questions: [
-    scored('count', 'de-transforms', 'Six input attempts include one exact replay and two quarantined values. How many facts reach the quality gate?',
+    scored('count', 'de-transforms', 'Six input attempts include one exact replay and two quarantines. How many facts reach the quality gate?',
       ['2', '3', '4'], 1, 'The three categories account for all six attempts. Subtract one replay and two quarantines.'),
     scored('reader', 'de-schema', 'When the V2 Avro reader defaults quality to unknown, which read requires that default?',
       ['V1 reader consumes V2', 'V2 reader consumes V2', 'V2 reader consumes V1'], 2, 'The V1 writer did not supply the field the V2 reader now expects.'),

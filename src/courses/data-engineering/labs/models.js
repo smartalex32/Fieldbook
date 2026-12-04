@@ -6,15 +6,19 @@ const sensorAttempts = [
   { station: 'B', sequence: 1, value: 296, unit: 'K' },
   { station: 'A', sequence: 2, value: 20.85, unit: '°C' },
   { station: 'B', sequence: 2, value: null, unit: 'K' },
-  { station: 'C', sequence: 1, value: 300, unit: 'K' },
+  { station: 'A', sequence: '2', value: 20.85, unit: '°C' },
 ];
 
 export function transformSensorBatch(attempts, stations) {
   const seen = new Map();
   return attempts.map((record, index) => {
     const { station, sequence, value, unit } = record;
+    const attempt = index + 1;
+    if (!Number.isSafeInteger(sequence) || sequence < 1) {
+      return { ...record, attempt, key: null, status: 'quarantined', reason: 'Sequence must be a positive safe integer' };
+    }
     const key = station + '/' + sequence;
-    const base = { ...record, attempt: index + 1, key };
+    const base = { ...record, attempt, key };
     const kelvins = unit === '°C' ? value + 273.15 : value;
     if (!stations.has(station)) return { ...base, status: 'quarantined', reason: 'Unknown station' };
     if (!Number.isFinite(value) || (unit !== 'K' && unit !== '°C') || kelvins <= 0) {

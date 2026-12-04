@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import katex from 'katex';
 import { createCatalog } from '../src/catalog.js';
@@ -28,6 +29,7 @@ test('Data Engineering curriculum, coverage and assessments follow the manifest 
   const coverage = plan.split('## Coverage map\n')[1].split('## Outline\n')[0];
   assert.equal([...coverage.matchAll(/Berkeley outcome [1-8]/g)].length, 8);
   assert.equal([...coverage.matchAll(/RH ch\. \d+/g)].length, 11);
+  assert.equal([...coverage.matchAll(/15445\.courses\.cs\.cmu\.edu\/fall2025\/notes\//g)].length, 10);
   for (const id of new Set(coverage.match(/\bde-[a-z-]+\b/g))) assert.ok(course.lessonsById.has(id), id);
   for (const lesson of course.lessons) {
     assert.ok(plan.includes(lesson.id), lesson.id);
@@ -62,6 +64,10 @@ test('pipeline reconciles attempts, keeps K values and blocks a duplicate dimens
   assert.deepEqual(base.records.map(row => row.status), [
     'accepted', 'accepted', 'accepted', 'replay', 'quarantined', 'quarantined',
   ]);
+  assert.equal(base.records[4].reason, 'Invalid temperature or unit');
+  assert.equal(base.records[5].sequence, '2');
+  assert.equal(base.records[5].key, null);
+  assert.equal(base.records[5].reason, 'Sequence must be a positive safe integer');
   assert.equal(base.accepted.length + base.replayed + base.quarantined, base.records.length);
   assert.equal(base.meanKelvins, 294);
   assert.equal(base.joined.length, 3);
@@ -84,14 +90,44 @@ test('pipeline rejects invalid physical values and distinguishes conflict from e
     { ...baseline, sequence: 4, value: Number.NaN },
     { ...baseline, sequence: 5, unit: 'F' },
     { ...baseline, sequence: 6, value: '300' },
+    { ...baseline, station: 'C' },
   ];
   assert.deepEqual(transformSensorBatch(candidates, new Set(['A'])).map(record => record.reason), [
     'Valid observation',
     'Conflicting observation identity',
     'Identical observation',
     ...Array(5).fill('Invalid temperature or unit'),
+    'Unknown station',
   ]);
   assert.deepEqual(transformSensorBatch([], new Set()), []);
+});
+
+test('pipeline requires a positive safe integer before forming an observation key', () => {
+  const payload = { station: 'A', value: 300, unit: 'K' };
+  const max = Number.MAX_SAFE_INTEGER;
+  const invalid = [payload, ...[null, '1', 0, -1, 1.5, max + 1, NaN, Infinity].map(sequence => ({ ...payload, sequence }))];
+  const minimum = { ...payload, sequence: 1 };
+  const maximum = { ...payload, sequence: max };
+  const records = transformSensorBatch([...invalid, minimum, maximum, minimum, maximum], new Set(['A']));
+  for (const [index, attempt] of invalid.entries()) {
+    assert.deepEqual(records[index], {
+      ...attempt,
+      attempt: index + 1,
+      key: null,
+      status: 'quarantined',
+      reason: 'Sequence must be a positive safe integer',
+    });
+  }
+  assert.deepEqual(records.slice(invalid.length).map(({ key, status, kelvins }) => [key, status, kelvins]), [
+    ['A/1', 'accepted', 300], [`A/${max}`, 'accepted', 300],
+    ['A/1', 'replay', undefined], [`A/${max}`, 'replay', undefined],
+  ]);
+});
+
+test('published correction example reproduces both releases and checks retries', () => {
+  const script = dataEngineering.capstone.task.match(/```js\n([\s\S]+?)\n```/)?.[1];
+  assert.ok(script);
+  execFileSync(process.execPath, ['--input-type=module'], { input: script });
 });
 
 test('single Avro field addition distinguishes all supported reader and writer directions', () => {
