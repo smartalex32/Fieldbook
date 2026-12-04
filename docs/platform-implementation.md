@@ -35,6 +35,15 @@ Chromium signed two independent contexts in through a loopback `oidc-provider` 9
 
 Prerequisite links include optional cross-references and cycles, such as Radar, RF and Electro-Optical & Infrared. Recommendation traversal needs a visited set and bounded explainable ranking. Seed sequences should reflect course coverage and learner preparation without treating every reference as a hard dependency.
 
+## Integration checks to preserve
+
+- Run the existing static-site Playwright suite against its original entrypoint. Add a separate platform suite against the production-style same-origin server, PostgreSQL and a loopback OIDC provider. Use independent browser contexts for cross-device and cross-account flows.
+- Exercise legacy Radar completion, course completion and readiness as separate records. Include an old assessment revision in import and verify that current assessment displays use the current revision while history retains the old result with its revision context.
+- Simulate two clients completing different lessons concurrently, retrying the same assessment, and applying a reset before an older offline update arrives. Include a sign-out or account change with an outstanding mutation. A request authenticated after the change must never apply the previous account's payload to the new account.
+- Exercise both guest policies at the server. In a guest-disabled deployment, include direct requests for the course assets as well as navigation, published paths and learning records.
+- Create and publish a path in the editor and read it in a separate learner context. Edit course ordering, add a course and archive the path. Check that the same existing course completion feeds each path and survives edits. Verify that ordinary users cannot call curator APIs and that curators cannot read another learner's records.
+- Validate readiness, migration, restart, persistent data, backup and restore independently of browser functionality. Record operating system, architecture, Podman version and guest context for each container result.
+
 ## Resume work
 
 Review the architecture and security deliverables together and record the agreed contracts before branching implementation by ownership. Apply the design specification before introducing account, dashboard and path UI. Keep public provisioning and corporate installation gated by maintainer authorization. Record actual validation separately for native PostgreSQL, Workers, macOS Podman Machine and Linux Podman.
