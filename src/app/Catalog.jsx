@@ -1,5 +1,5 @@
 import React, { useId } from 'react';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, CircleCheck } from 'lucide-react';
 import { courseHref, courseOverviewHref, domainHref } from '../catalog.js';
 import { resumeLesson, studyTime } from '../learning.js';
 import fieldbookIcon from '../assets/fieldbook.svg';
@@ -11,6 +11,7 @@ const lessonCount = courses => courses.reduce((total, course) => total + course.
 function CourseCard({ course, completed, record, headingLevel: Heading = 'h2' }) {
   const id = useId();
   const started = completed.length > 0 || record?.lastLesson;
+  const finished = completed.length === course.lessons.length;
   const { overview } = course;
   return (
     <a className="course-card" href={courseOverviewHref(course)} aria-labelledby={id}>
@@ -21,15 +22,21 @@ function CourseCard({ course, completed, record, headingLevel: Heading = 'h2' })
       <Heading className="course-card-title" id={id}>{course.title}</Heading>
       <p>{course.summary}</p>
       <span className="course-card-footer">
-        <CourseProgress course={course} completed={completed} context="compact" />
-        <span className="course-card-cta">{started ? 'Continue' : 'View course'}<ArrowRight size={15} aria-hidden="true" /></span>
+        {finished ? <span className="status" data-state="complete"><CircleCheck size={14} aria-hidden="true" /> Completed</span>
+          : started ? <CourseProgress course={course} completed={completed} context="compact" />
+            : <span className="course-card-status">{count(course.lessons.length, 'lesson')}</span>}
+        <span className="course-card-cta">{finished ? 'Review' : started ? 'Continue' : 'View course'}<ArrowRight size={15} aria-hidden="true" /></span>
       </span>
     </a>
   );
 }
 
-export function Home({ domains, courses, progress, records }) {
-  const inProgress = courses.filter(course => completedLessons(progress, course.id).length || records[course.id]?.lastLesson);
+export function Home({ domains, courses, progress, records, children, snapshot }) {
+  const activity = course => Date.parse(snapshot?.courses[course.id]?.lastActivityAt ?? '') || 0;
+  const inProgress = courses.filter(course => {
+    const done = completedLessons(progress, course.id).length;
+    return done < course.lessons.length && (done || records[course.id]?.lastLesson);
+  }).sort((a, b) => activity(b) - activity(a)).slice(0, 3);
   return (
     <>
       <header className="home-hero">
@@ -44,7 +51,10 @@ export function Home({ domains, courses, progress, records }) {
       </header>
       {inProgress.length > 0 && (
         <section className="content-section" aria-labelledby="continue-heading">
-          <h2 id="continue-heading">Continue learning</h2>
+          <div className="section-header">
+            <h2 id="continue-heading">Continue learning</h2>
+            <a className="section-link" href="#learning">All in My learning <ArrowRight size={14} aria-hidden="true" /></a>
+          </div>
           <ul className="resume-list">{inProgress.map(course => {
             const completed = completedLessons(progress, course.id);
             const next = resumeLesson(course, completed, records[course.id]?.lastLesson);
@@ -80,6 +90,7 @@ export function Home({ domains, courses, progress, records }) {
           ))}</ul>
         ) : <p role="status">No courses are available.</p>}
       </section>
+      {children}
     </>
   );
 }
@@ -111,10 +122,11 @@ export function DomainPage({ domain, progress, records }) {
   );
 }
 
-export function DomainSidebar({ domains, activeDomain, progress, onSelect }) {
+export function DomainSidebar({ domains, activeDomain, progress, onSelect, primaryNav, footer }) {
   return (
     <aside className="sidebar" id="course-sidebar">
       <SidebarBrand onSelect={onSelect} />
+      {primaryNav}
       <nav className="sidebar-scroll domain-nav" aria-labelledby="domain-nav-label">
         <h2 className="sidebar-label" id="domain-nav-label">Domains</h2>
         {domains.length ? <ul className="domain-list">{domains.map(domain => {
@@ -141,6 +153,7 @@ export function DomainSidebar({ domains, activeDomain, progress, onSelect }) {
           );
         })}</ul> : <p className="no-results">No courses are available.</p>}
       </nav>
+      {footer}
     </aside>
   );
 }

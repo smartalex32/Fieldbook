@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>System states · Fieldbook mockup</title>
+<link rel="stylesheet" href="../../../node_modules/@fontsource-variable/manrope/index.css">
+<link rel="stylesheet" href="../../../node_modules/@fontsource/ibm-plex-mono/400.css">
+<link rel="stylesheet" href="../../../src/styles.css">
+<link rel="stylesheet" href="platform.css">
+<script src="icons.js"></script>
+</head>
+<body data-nav="learning">
+<main>
+  <header class="page-heading"><h1>Loading, empty, error and sync states</h1><p>Reference sheet. Each block is the exact component to use for that situation.</p></header>
+
+  <section class="content-section" aria-labelledby="sync-h">
+    <h2 id="sync-h">Sync status (account menu line and toolbar badge)</h2>
+    <div class="state-grid">
+      <p class="sync-line" data-sync="synced"><i data-icon="circle-check" data-size="15"></i><span>Progress saved to your account</span></p>
+      <p class="sync-line" data-sync="syncing"><i data-icon="refresh-cw" data-size="15"></i><span>Saving progress…</span></p>
+      <p class="sync-line" data-sync="offline"><i data-icon="cloud-off" data-size="15"></i><span>Offline. Changes are kept on this device and will sync.</span></p>
+      <p class="sync-line" data-sync="error"><i data-icon="triangle-alert" data-size="15"></i><span>Couldn’t save to your account.</span><button type="button" class="button button-quiet">Retry</button></p>
+    </div>
+    <div class="state-badges" aria-hidden="true">
+      <span class="account-button"><span class="account-avatar">SR</span></span><span class="state-caption">synced: no badge</span>
+      <span class="account-button" style="position:relative"><span class="account-avatar">SR</span><span class="sync-badge" data-sync="syncing"><i data-icon="refresh-cw" data-size="10"></i></span></span><span class="state-caption">syncing</span>
+      <span class="account-button" style="position:relative"><span class="account-avatar">SR</span><span class="sync-badge" data-sync="offline"><i data-icon="cloud-off" data-size="10"></i></span></span><span class="state-caption">offline</span>
+      <span class="account-button" style="position:relative"><span class="account-avatar">SR</span><span class="sync-badge" data-sync="error"><i data-icon="triangle-alert" data-size="10"></i></span></span><span class="state-caption">error</span>
+    </div>
+  </section>
+
+  <section class="content-section" aria-labelledby="banner-h">
+    <h2 id="banner-h">Page-level banners</h2>
+    <div class="state-stack">
+      <div class="banner" data-tone="warning" role="status"><i data-icon="user-round"></i><div><strong>Your session ended.</strong><p>Recent progress is kept on this device. Sign in again to save it to your account.</p></div><div class="button-row"><a class="button" href="sign-in.html">Sign in</a></div></div>
+      <div class="banner" role="status"><i data-icon="info"></i><div><strong>Progress for Radar was reset on another device.</strong><p>Lessons completed here before the reset weren’t restored.</p></div><div class="button-row"><button class="icon-button" aria-label="Dismiss"><i data-icon="x"></i></button></div></div>
+      <div class="banner" data-tone="neutral"><i data-icon="info"></i><div><strong>Saved in this browser only.</strong><p>Sign in to keep your progress across devices. Nothing you’ve done here is lost when you do.</p></div><div class="button-row"><a class="button" href="sign-in.html">Sign in</a></div></div>
+      <div class="banner" data-tone="neutral"><i data-icon="archive"></i><div><strong>This path is no longer maintained.</strong><p>Its courses are still available, and your progress in them is unchanged.</p></div><span></span></div>
+      <div class="banner" data-tone="error" role="alert"><i data-icon="circle-alert"></i><div><strong>We couldn’t load your learning records.</strong><p>The catalog still works. Showing what this device last saved.</p></div><div class="button-row"><button class="button">Try again</button></div></div>
+    </div>
+  </section>
+
+  <section class="content-section" aria-labelledby="load-h">
+    <h2 id="load-h">Loading</h2>
+    <div class="state-two">
+      <div class="surface-panel" aria-busy="true" aria-label="Loading saved paths">
+        <span class="skeleton" style="width:40%"></span><span class="skeleton" style="width:85%;height:16px"></span><span class="skeleton" style="width:100%;height:6px"></span><span class="skeleton" style="width:60%"></span>
+      </div>
+      <ul class="resume-list" aria-busy="true" aria-label="Loading courses in progress">
+        <li class="resume-entry"><span><span class="skeleton" style="width:55%;height:14px"></span><span class="skeleton" style="width:75%;margin-top:8px"></span></span><span class="skeleton" style="height:6px"></span></li>
+        <li class="resume-entry"><span><span class="skeleton" style="width:45%;height:14px"></span><span class="skeleton" style="width:65%;margin-top:8px"></span></span><span class="skeleton" style="height:6px"></span></li>
+      </ul>
+    </div>
+    <p class="field-hint spaced">Course catalog, lessons and labs never wait for the server — they render from the bundled manifests immediately. Skeletons appear only for account data, after a 300 ms delay, and never replace content already shown from the local cache.</p>
+  </section>
+
+  <section class="content-section" aria-labelledby="empty-h">
+    <h2 id="empty-h">Empty</h2>
+    <div class="state-two">
+      <div class="empty-state"><i data-icon="bookmark" data-size="28"></i><h3>No saved paths</h3><p>Save a path to keep it on My learning. Saving doesn’t enroll you or change progress.</p><a class="button" href="paths.html">Browse paths</a></div>
+      <div class="empty-state"><i data-icon="search" data-size="28"></i><h3>No courses match “quantum”</h3><p>Try a broader term or clear the domain filter.</p><button class="button">Clear search</button></div>
+    </div>
+  </section>
+
+  <section class="content-section" aria-labelledby="toast-h">
+    <h2 id="toast-h">Toasts (polite, auto-dismiss 6 s, pause on hover/focus)</h2>
+    <div class="state-stack toast-demo">
+      <div class="toast" role="status"><i data-icon="circle-check" data-size="18"></i><span>Path published. It’s live in Learning paths.</span><button type="button" class="icon-button" aria-label="Dismiss"><i data-icon="x"></i></button></div>
+      <div class="toast" role="status"><i data-icon="archive" data-size="18"></i><span>Suggestion dismissed.</span><button type="button" class="button button-quiet">Undo</button></div>
+      <div class="toast" data-tone="error" role="alert"><i data-icon="triangle-alert" data-size="18"></i><span>Couldn’t save the draft. Check your connection.</span><button type="button" class="button button-quiet">Retry</button></div>
+    </div>
+  </section>
+
+  <section class="content-section" aria-labelledby="denied-h">
+    <h2 id="denied-h">Not authorized / not found</h2>
+    <div class="empty-state"><i data-icon="shield" data-size="28"></i><h3>You don’t have access to this page</h3><p>Learning path management is available to Fieldbook administrators.</p><a class="button" href="catalog.html">Go to the catalog</a></div>
+  </section>
+</main>
+<script src="mock.js"></script>
+</body>
+</html>

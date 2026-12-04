@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Suggest a path · Fieldbook mockup</title>
+<link rel="stylesheet" href="../../../node_modules/@fontsource-variable/manrope/index.css">
+<link rel="stylesheet" href="../../../node_modules/@fontsource/ibm-plex-mono/400.css">
+<link rel="stylesheet" href="../../../src/styles.css">
+<link rel="stylesheet" href="platform.css">
+<script src="icons.js"></script>
+</head>
+<body data-nav="paths">
+<main>
+  <nav class="lesson-breadcrumb" aria-label="Breadcrumb"><a href="paths.html">Learning paths</a><span aria-hidden="true">/</span>Suggest a path</nav>
+  <header class="page-heading"><h1>Suggest a learning path</h1><p>Propose an order of existing courses for a goal. Administrators read every suggestion and may turn it into a published path. Suggestions aren’t published automatically.</p></header>
+
+  <div class="banner" data-tone="success" role="status" data-when="sent"><i data-icon="circle-check"></i><div><strong>Thanks — your suggestion was sent.</strong><p>You can see its status under “Your suggestions” below.</p></div><span></span></div>
+
+  <div class="editor-layout">
+    <form class="form-stack" aria-labelledby="form-h">
+      <h2 id="form-h" class="visually-hidden">Suggestion</h2>
+      <div class="field">
+        <label for="sname">Proposed name</label>
+        <input class="text-input" id="sname" value="Data Engineering Foundations" maxlength="80">
+      </div>
+      <div class="field">
+        <label for="sgoal">What should someone be able to do after this path?</label>
+        <textarea class="textarea" id="sgoal" maxlength="600" aria-describedby="sgoal-hint">Design a relational schema for sensor data, analyse it statistically, and run the pipeline reliably across machines.</textarea>
+        <p class="field-hint" id="sgoal-hint">Up to 600 characters. <span class="num">104 / 600</span></p>
+      </div>
+      <div class="field">
+        <span class="field-label" id="order-label">Courses, in the order you’d recommend</span>
+        <ol class="order-list" aria-labelledby="order-label">
+          <li class="order-item"><span class="icon-button drag-handle" aria-hidden="true"><i data-icon="grip-vertical"></i></span><span class="order-index">1</span>
+            <span><strong>Probability, Statistics &amp; Data Analysis</strong><small>probability-statistics-data-analysis</small></span>
+            <span class="order-actions"><button type="button" class="icon-button" aria-label="Move Probability, Statistics &amp; Data Analysis up" disabled><i data-icon="arrow-up"></i></button><button type="button" class="icon-button" aria-label="Move Probability, Statistics &amp; Data Analysis down"><i data-icon="arrow-down"></i></button><button type="button" class="icon-button" aria-label="Remove Probability, Statistics &amp; Data Analysis"><i data-icon="x"></i></button></span></li>
+          <li class="order-item"><span class="icon-button drag-handle" aria-hidden="true"><i data-icon="grip-vertical"></i></span><span class="order-index">2</span>
+            <span><strong>Database Engineering</strong><small>database-engineering</small></span>
+            <span class="order-actions"><button type="button" class="icon-button" aria-label="Move Database Engineering up"><i data-icon="arrow-up"></i></button><button type="button" class="icon-button" aria-label="Move Database Engineering down"><i data-icon="arrow-down"></i></button><button type="button" class="icon-button" aria-label="Remove Database Engineering"><i data-icon="x"></i></button></span></li>
+          <li class="order-item"><span class="icon-button drag-handle" aria-hidden="true"><i data-icon="grip-vertical"></i></span><span class="order-index">3</span>
+            <span><strong>Distributed Systems</strong><small>distributed-systems</small></span>
+            <span class="order-actions"><button type="button" class="icon-button" aria-label="Move Distributed Systems up"><i data-icon="arrow-up"></i></button><button type="button" class="icon-button" aria-label="Move Distributed Systems down" disabled><i data-icon="arrow-down"></i></button><button type="button" class="icon-button" aria-label="Remove Distributed Systems"><i data-icon="x"></i></button></span></li>
+        </ol>
+        <p class="field-hint">Add 2–12 courses from the list.</p>
+      </div>
+      <div class="field">
+        <label for="snote">Anything else? <span class="field-hint">(optional)</span></label>
+        <textarea class="textarea" id="snote" rows="3" maxlength="600"></textarea>
+      </div>
+      <div class="button-row"><button type="submit" class="button button-primary"><i data-icon="send"></i>Send suggestion</button><a class="button button-quiet" href="paths.html">Cancel</a></div>
+
+    </form>
+
+    <aside aria-label="Add courses">
+      <div class="picker" role="search" aria-label="Find courses">
+        <p class="panel-title">Add courses</p>
+        <label class="search-box"><i data-icon="search"></i><span class="visually-hidden">Search courses</span><input type="search" value="data" aria-controls="sugg-results"></label>
+        <p class="field-hint" role="status">5 courses match “data”</p>
+        <ul class="picker-results" id="sugg-results">
+          <li class="picker-result"><span><strong>Database Engineering</strong><small>Software engineering · 24 lessons</small></span><button type="button" class="button" disabled aria-label="Database Engineering added"><i data-icon="check" data-size="14"></i>Added</button></li>
+          <li class="picker-result"><span><strong>Probability, Statistics &amp; Data Analysis</strong><small>Mathematics &amp; science · 20 lessons</small></span><button type="button" class="button" disabled aria-label="Probability, Statistics &amp; Data Analysis added"><i data-icon="check" data-size="14"></i>Added</button></li>
+          <li class="picker-result"><span><strong>AI and Machine Learning</strong><small>Modeling &amp; data science · 30 lessons</small></span><button type="button" class="button" aria-label="Add AI and Machine Learning"><i data-icon="plus" data-size="14"></i>Add</button></li>
+          <li class="picker-result"><span><strong>Scientific &amp; High-Performance Computing</strong><small>Modeling &amp; data science · 16 lessons</small></span><button type="button" class="button" aria-label="Add Scientific &amp; High-Performance Computing"><i data-icon="plus" data-size="14"></i>Add</button></li>
+          <li class="picker-result"><span><strong>GIS, Remote Sensing &amp; Geospatial Engineering</strong><small>Sensors &amp; aerospace · 18 lessons</small></span><button type="button" class="button" aria-label="Add GIS, Remote Sensing &amp; Geospatial Engineering"><i data-icon="plus" data-size="14"></i>Add</button></li>
+        </ul>
+      </div>
+    </aside>
+  </div>
+
+  <section class="content-section" aria-labelledby="mine-h">
+    <h2 id="mine-h">Your suggestions</h2>
+    <ul class="resume-list">
+      <li><div class="resume-entry"><span><strong>Embedded Signal Chain</strong><small>Sent Nov 2 · 4 courses</small></span><span class="status" data-state="complete"><i data-icon="circle-check"></i>Used for a path</span></div></li>
+      <li><div class="resume-entry"><span><strong>Graphics for Scientists</strong><small>Sent Dec 1 · 3 courses</small></span><span class="status"><i data-icon="clock"></i>Received</span></div></li>
+    </ul>
+  </section>
+
+  <aside class="mock-annotation"><strong>Design notes — suggest a path</strong>
+    Route <code>#paths/suggest</code>, signed-in users only (guests are sent to sign-in with a return route). It reuses the editor’s <code>CoursePicker</code> and <code>OrderedCourseList</code> components without drag-and-drop pointer affordances being required — up/down/remove buttons are the primary method.
+    User-visible statuses are only <b>Received</b>, <b>Used for a path</b> and <b>Closed</b>; no approval workflow, comments, or votes. Rate-limit errors appear as an error banner above the submit button.
+  </aside>
+</main>
+<script src="mock.js"></script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+[Unit]
+Description=Fieldbook PostgreSQL
+
+[Container]
+Image=docker.io/library/postgres:17-bookworm
+ContainerName=fieldbook-db
+Network=fieldbook.network
+NetworkAlias=db
+Volume=fieldbook-db.volume:/var/lib/postgresql/data
+Secret=fieldbook-postgres-password,target=postgres_password
+Environment=POSTGRES_PASSWORD_FILE=/run/secrets/postgres_password
+Environment=POSTGRES_USER=fieldbook
+Environment=POSTGRES_DB=fieldbook
+HealthCmd=pg_isready -U fieldbook -d fieldbook
+HealthInterval=10s
+HealthTimeout=5s
+HealthRetries=6
+
+[Service]
+Restart=on-failure

@@ -1,0 +1,258 @@
+import { expect, test } from '@playwright/test';
+
+const harness = '/browser/fixtures/account-harness.html';
+const progressKey = 'fieldbook-course-progress';
+const at = '2026-12-04T10:00:00.000Z';
+const providers = [
+  { id: 'company', name: 'Company SSO', kind: 'oidc' },
+  { id: 'google', name: 'Google', kind: 'google' },
+];
+const profile = {
+  user: { id: 'member-a', name: 'Sam Rivera', email: 'sam@example.test', image: 'https://avatar.example.test/a.png' },
+  roles: [],
+};
+const preferences = { interests: [], experienceLevel: null, goals: [], version: 2, updatedAt: null };
+const snapshot = {
+  etag: '"before"',
+  courses: { radar: { epoch: 3, completed: [{ lessonId: 'first', at }], latest: {} } },
+};
+
+async function api(page, { guest = false, guestAccess = true } = {}) {
+  const state = { profile: guest ? null : profile, snapshot, preferences, opsFail: true };
+  await page.route('**/api/**', async route => {
+    const request = route.request();
+    const pathname = new URL(request.url()).pathname;
+    const json = (body, status = 200) => route.fulfill({ json: body, status });
+    if (pathname === '/api/config') return json({ profile: 'development', guestAccess, providers, catalogVersion: 'test' });
+    if (pathname === '/api/me' && request.method() === 'GET') {
+      return state.profile ? json(state.profile) : json({ error: { code: 'unauthenticated' } }, 401);
+    }
+    if (pathname === '/api/me/learning') return json(state.snapshot);
+    if (pathname === '/api/me/learning/ops') {
+      return state.opsFail ? json({ error: { code: 'invalid_request' } }, 400)
+        : json({ results: request.postDataJSON().ops.map(op => ({ opId: op.opId, status: 'applied' })) });
+    }
+    if (pathname === '/api/me/preferences') {
+      if (request.method() === 'PUT') {
+        const body = request.postDataJSON();
+        if (body.version !== state.preferences.version) {
+          return json({ error: { code: 'version_conflict', details: state.preferences } }, 409);
+        }
+        state.preferences = { ...body, version: body.version + 1, updatedAt: at };
+      }
+      return json(state.preferences);
+    }
+    if (pathname === '/api/auth/sign-out') {
+      state.profile = null;
+      return json({ success: true });
+    }
+    return route.fallback();
+  });
+  return state;
+}
+
+test('provider order, busy state and callback keep only validated internal destinations', async ({ page }) => {
+  await api(page, { guest: true, guestAccess: false });
+  let release;
+  const pending = new Promise(resolve => { release = resolve; });
+  const callbacks = [];
+  await page.route('**/api/auth/sign-in/social', async route => {
+    callbacks.push(route.request().postDataJSON());
+    await pending;
+    return route.fulfill({ status: 403, json: { error: { message: 'account-enumeration-test' } } });
+  });
+  await page.goto(harness + '#sign-in?return=' + encodeURIComponent('#course/radar/first'));
+  await expect(page.getByRole('heading', { name: 'Sign in to Fieldbook' })).toBeFocused();
+  await expect(page.getByRole('link', { name: 'Continue without an account' })).toHaveCount(0);
+  const options = page.getByRole('list', { name: 'Sign-in options' }).getByRole('button');
+  await expect(options).toHaveCount(2);
+  await expect(options.nth(0)).toHaveAccessibleName('Continue with Company SSO');
+  await expect(options.nth(1)).toHaveAccessibleName('Continue with Google');
+  await page.getByRole('button', { name: 'Continue with Company SSO' }).click();
+  await expect(page.getByRole('button', { name: 'Opening Company SSO…' })).toHaveAttribute('aria-busy', 'true');
+  await expect(page.getByRole('button', { name: 'Continue with Google' })).toBeDisabled();
+  release();
+  await expect(page.getByRole('alert')).toContainText('Fieldbook couldn’t sign you in.');
+  await expect(page.getByText('account-enumeration-test')).toHaveCount(0);
+  expect(callbacks[0]).toMatchObject({ provider: 'company', callbackURL: '/?fieldbookAuth=1#course/radar/first' });
+
+  await page.goto(harness + '#sign-in?return=' + encodeURIComponent('#//example.test'));
+  await page.getByRole('button', { name: 'Continue with Google' }).click();
+  await expect.poll(() => callbacks[1]?.callbackURL).toBe('/?fieldbookAuth=1#courses');
+});
+
+test('guest review restores focus and reports the actual merge before clearing local records', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ colorScheme: 'dark' });
+  const state = await api(page);
+  await page.addInitScript(key => {
+    if (!sessionStorage.getItem('seeded')) {
+      localStorage.setItem(key, JSON.stringify({ radar: ['first', 'second'] }));
+      sessionStorage.setItem('seeded', 'yes');
+    }
+  }, progressKey);
+  let imports = 0;
+  await page.route('**/api/me/learning/import', async route => {
+    imports++;
+    expect(route.request().headers()['x-fieldbook-account']).toBe(profile.user.id);
+    expect(route.request().postDataJSON().epochs).toEqual({ radar: 3 });
+    if (imports === 1) return route.fulfill({ status: 503, json: { error: { code: 'unavailable' } } });
+    return route.fulfill({ json: {
+      lessons: { added: 1, kept: 1 }, attempts: { added: 0, duplicate: 0 }, courses: ['radar'], ignored: [],
+    } });
+  });
+  await page.goto(harness + '#account');
+  const dialog = page.getByRole('dialog');
+  await expect(dialog.getByRole('heading')).toBeFocused();
+  await expect(dialog.getByText('2 lessons completed in 1 course')).toBeVisible();
+  expect(await dialog.evaluate(panel => panel.scrollWidth)).toBe(390);
+  await page.keyboard.press('Escape');
+  await expect(dialog).toHaveCount(0);
+  expect(imports).toBe(0);
+  await page.reload();
+  const review = page.getByRole('button', { name: 'Review import…' });
+  await expect(review).toBeVisible();
+  await expect(dialog).toHaveCount(0);
+  await review.click();
+  await page.keyboard.press('Escape');
+  await expect(review).toBeFocused();
+  await review.click();
+  await expect(dialog.getByRole('checkbox', { name: /Remove the guest copy/ })).toBeChecked();
+  await dialog.getByRole('button', { name: 'Import progress' }).click();
+  await expect(dialog.getByRole('alert')).toContainText('couldn’t import');
+  expect(await page.evaluate(key => localStorage.getItem(key), progressKey)).toContain('second');
+  await dialog.getByRole('button', { name: 'Retry import' }).click();
+  await expect(page.getByText('Imported 1 lesson and 0 practice results.')).toBeVisible();
+  await expect(dialog).toHaveCount(0);
+  await expect(review).toHaveCount(0);
+  expect(await page.evaluate(key => localStorage.getItem(key), progressKey)).toBeNull();
+
+  state.profile = { user: { id: 'another-member', name: 'Drew', email: 'drew@example.test' }, roles: [] };
+  await page.evaluate(() => window.dispatchEvent(new StorageEvent('storage', { key: 'fieldbook-session-change' })));
+  await expect(page.getByRole('button', { name: 'Account: Drew' })).toBeVisible();
+  await expect(page.getByText('Imported 1 lesson and 0 practice results.')).toHaveCount(0);
+});
+
+test('account menu supports keyboard controls, retries sync and offers pending sign-out choices', async ({ page }) => {
+  const state = await api(page);
+  const avatarRequests = [];
+  page.on('request', request => {
+    if (request.url().includes('avatar.example.test')) avatarRequests.push(request.url());
+  });
+  await page.goto(harness);
+  const button = page.getByRole('button', { name: /Account: Sam Rivera/ });
+  await button.press('ArrowDown');
+  await expect(page.getByRole('menuitem', { name: 'My learning' })).toBeFocused();
+  await page.keyboard.press('ArrowDown');
+  await expect(page.getByRole('menuitem', { name: 'Saved paths' })).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(button).toBeFocused();
+  await expect(page.getByRole('menu')).toHaveCount(0);
+
+  await page.getByRole('button', { name: 'Complete a lesson' }).click();
+  await expect(button).toHaveAccessibleName('Account: Sam Rivera, Sync needs attention');
+  await button.click();
+  const retry = page.getByRole('menuitem', { name: 'Retry' });
+  await expect(retry).toBeVisible();
+  const retried = page.waitForResponse(response => response.url().endsWith('/api/me/learning/ops'));
+  await retry.click();
+  expect((await retried).status()).toBe(400);
+  await page.getByRole('menuitem', { name: 'Sign out' }).click();
+  const dialog = page.getByRole('alertdialog');
+  await expect(dialog.getByRole('heading', { name: '1 change hasn’t synced yet' })).toBeFocused();
+  await dialog.getByRole('button', { name: 'Sync and sign out' }).click();
+  await expect(dialog.getByRole('alert')).toContainText('couldn’t sync');
+  await dialog.getByRole('button', { name: 'Cancel' }).click();
+  await expect(button).toBeFocused();
+  await button.press('Space');
+  await page.getByRole('menuitem', { name: 'Sign out' }).click();
+  await dialog.getByRole('button', { name: 'Sign out anyway' }).click();
+  await expect(page.getByRole('link', { name: 'Sign in' })).toBeVisible();
+  await expect(page.getByText('Completed lessons: 0')).toBeVisible();
+
+  state.profile = { user: { id: 'member-b', name: 'Drew', email: 'drew@example.test' }, roles: ['admin'] };
+  state.snapshot = { etag: '"empty"', courses: {} };
+  await page.reload();
+  const second = page.getByRole('button', { name: 'Account: Drew' });
+  await second.click();
+  await expect(page.getByRole('menuitem', { name: 'Manage learning paths' })).toBeVisible();
+  await expect(page.getByText('Completed lessons: 0')).toBeVisible();
+  expect(avatarRequests).toEqual([]);
+});
+
+test('a guest reviews and merges a portable progress file locally', async ({ page }) => {
+  await api(page, { guest: true });
+  await page.goto(harness + '#account');
+  await expect(page.getByRole('link', { name: 'Sign in' }).first()).toBeVisible();
+  const data = {
+    format: 'fieldbook-progress', version: 1, exportedAt: at, origin: 'https://other.example.test',
+    completion: { radar: ['first', 'unknown-lesson'] }, resume: {}, latestScores: {},
+  };
+  await page.locator('input[type=file]').setInputFiles({
+    name: 'progress.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(data)),
+  });
+  const dialog = page.getByRole('dialog');
+  await expect(dialog.getByRole('heading', { name: 'Import progress from progress.json?' })).toBeFocused();
+  await expect(dialog.getByText('Records with courses or material unavailable on this site: 1.')).toBeVisible();
+  expect(await page.evaluate(key => localStorage.getItem(key), progressKey)).toBeNull();
+  await dialog.getByRole('button', { name: 'Import progress' }).click();
+  await expect(page.getByText('Imported 1 lesson and 0 practice results. Skipped 1 item that couldn’t be imported.')).toBeVisible();
+  expect(await page.evaluate(key => JSON.parse(localStorage.getItem(key)), progressKey)).toEqual({ radar: ['first'] });
+});
+
+test('preferences keep versions, account export is scoped and reset and deletion require confirmation', async ({ page }) => {
+  const state = await api(page);
+  await page.goto(harness + '#account');
+  const interest = page.getByRole('checkbox', { name: 'Sensors and aerospace' });
+  await interest.check();
+  state.preferences = { ...preferences, version: 3, experienceLevel: 'Advanced' };
+  await page.getByRole('button', { name: 'Save interests' }).click();
+  await expect(page.getByText('Your preferences changed on another device.')).toBeVisible();
+  await page.getByRole('button', { name: 'Load latest version' }).click();
+  await expect(page.getByRole('radio', { name: /Advanced/ })).toBeChecked();
+  await interest.check();
+  await page.getByRole('button', { name: 'Save interests' }).click();
+  await expect(page.locator('.save-state')).toHaveText('Saved');
+  expect(state.preferences).toMatchObject({ version: 4, interests: ['sensors'], experienceLevel: 'Advanced' });
+
+  await page.getByRole('button', { name: 'Toggle theme' }).click();
+  await expect(page.getByRole('radio', { name: 'Dark' })).toBeChecked();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+
+  await page.route('**/api/me/export', route => {
+    expect(route.request().headers()['x-fieldbook-account']).toBe(profile.user.id);
+    return route.fulfill({ json: { profile: profile.user, progress: { courses: [], completions: [] } } });
+  });
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Download', exact: true }).click();
+  expect((await download).suggestedFilename()).toBe('fieldbook-account.json');
+
+  await page.locator('input[type=file]').setInputFiles({ name: 'wrong.json', mimeType: 'application/json', buffer: Buffer.from('{}') });
+  await expect(page.getByRole('dialog').getByRole('alert')).toHaveText('This file isn’t a Fieldbook progress export.');
+  await page.keyboard.press('Escape');
+
+  await page.route('**/api/me/learning/reset', route => {
+    expect(route.request().headers()['x-fieldbook-account']).toBe(profile.user.id);
+    expect(route.request().postDataJSON()).toEqual({ scope: 'all' });
+    state.snapshot = { etag: '"reset"', courses: {} };
+    return route.fulfill({ json: { epochs: { radar: 4 } } });
+  });
+  await page.getByRole('button', { name: 'Reset progress…' }).click();
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Reset progress' }).click();
+  await expect(page.getByText('Lesson completion and resume locations were reset.')).toBeVisible();
+
+  await page.route('**/api/me', async route => {
+    if (route.request().method() !== 'DELETE') return route.fallback();
+    expect(route.request().headers()['x-fieldbook-account']).toBe(profile.user.id);
+    expect(route.request().postDataJSON()).toEqual({ confirm: 'delete' });
+    state.profile = null;
+    return route.fulfill({ status: 204 });
+  });
+  await page.getByRole('button', { name: 'Delete account…' }).click();
+  const dialog = page.getByRole('alertdialog');
+  await expect(dialog.getByRole('button', { name: 'Delete account' })).toBeDisabled();
+  await dialog.getByLabel('Type delete to confirm').fill('delete');
+  await dialog.getByRole('button', { name: 'Delete account' }).click();
+  await expect(page.getByText('Your account was deleted.')).toBeVisible();
+  await expect(page).toHaveURL(/#courses$/);
+});

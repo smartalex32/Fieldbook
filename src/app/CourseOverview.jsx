@@ -1,5 +1,5 @@
-import React, { Suspense } from 'react';
-import { ArrowRight, BookOpen, Check, Library, ListTree } from 'lucide-react';
+import React, { Suspense, useId, useRef, useState } from 'react';
+import { ArrowRight, BookOpen, Check, Library, ListTree, RotateCcw, Route } from 'lucide-react';
 import { assessmentHref, courseHref, courseOverviewHref, domainHref } from '../catalog.js';
 import { resumeLesson, studyTime } from '../learning.js';
 import { CourseProgress } from './navigation.jsx';
@@ -21,13 +21,57 @@ function showCurriculum(event) {
   target.scrollIntoView();
 }
 
-export default function CourseOverview({ course, domain, coursesById, completed, record }) {
+function ResetCourse({ course, accountId, reset }) {
+  const dialog = useRef(null);
+  const titleId = useId();
+  const descriptionId = useId();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState(false);
+
+  async function confirm() {
+    setBusy(true);
+    setError(false);
+    try {
+      await reset({ scope: 'course', courseId: course.id });
+      dialog.current?.close();
+    } catch {
+      setError(true);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return <>
+    <button type="button" className="overview-link-button" onClick={() => {
+      setError(false);
+      dialog.current?.showModal();
+    }}><RotateCcw size={16} aria-hidden="true" />Reset course progress…</button>
+    <dialog className="dialog" role="alertdialog" ref={dialog} aria-labelledby={titleId} aria-describedby={descriptionId}
+      onCancel={event => { if (busy) event.preventDefault(); }}>
+      <h2 id={titleId}>Reset progress for {course.title}?</h2>
+      <p id={descriptionId}>This clears lesson completion and your resume location {accountId ? 'across your account' : 'in this browser'}. Your practice results stay available.</p>
+      {error && <p role="alert">Progress couldn’t be reset. Try again.</p>}
+      <div className="dialog-actions">
+        <button type="button" className="button" autoFocus disabled={busy} onClick={() => dialog.current?.close()}>Cancel</button>
+        <button type="button" className="button button-danger-solid" disabled={busy} onClick={confirm}>
+          {busy ? 'Resetting…' : 'Reset course progress'}
+        </button>
+      </div>
+    </dialog>
+  </>;
+}
+
+export default function CourseOverview({ course, domain, coursesById, completed, record, accountId, reset, paths = [], snapshot }) {
   const { overview, Readiness } = course;
   const resume = resumeLesson(course, completed, record?.lastLesson);
-  const started = record?.lastLesson || completed.length;
+  const started = Boolean(record?.lastLesson || completed.length);
   const finished = completed.length === course.lessons.length;
   const units = course.curriculum.reduce((total, group) => total + group.units.length, 0);
   const hasReference = course.glossary?.length > 0 || course.reference;
+  const scores = Object.entries(record?.scores ?? {});
+  const attemptDates = snapshot?.latest ?? {};
+  const latest = scores.reduce((recent, item) => !recent || (attemptDates[item[0]]?.submittedAt ?? '') >= (attemptDates[recent[0]]?.submittedAt ?? '') ? item : recent, null);
+  const completedAt = finished && snapshot?.completed.reduce((latest, item) => item.at > latest ? item.at : latest, '');
 
   return (
     <>
@@ -52,10 +96,31 @@ export default function CourseOverview({ course, domain, coursesById, completed,
             {finished ? 'Review lessons' : started ? 'Resume learning' : 'Start course'}<ArrowRight size={16} aria-hidden="true" />
           </a>
           <p className="overview-next">{finished ? 'All lessons completed.' : <><span>{started ? 'Up next' : 'First lesson'}</span>{resume.title}</>}</p>
+          {completedAt && <p className="panel-text">Completed on {new Date(completedAt).toLocaleDateString(undefined, { dateStyle: 'medium' })}</p>}
+          {course.assessments.size > 0 && <div className="panel-block">
+            <h2 className="panel-title">Practice results</h2>
+            <p className="panel-text">{latest
+              ? <>{scores.length} of {course.assessments.size} assessments attempted · latest <strong>{latest[1].correct} / {latest[1].total}</strong> on {course.assessments.get(latest[0])?.title}</>
+              : 'No practice attempts yet'}</p>
+            <a className="section-link" href={'#learning/assessments?course=' + course.id}>
+              Attempt history <ArrowRight size={14} aria-hidden="true" />
+            </a>
+          </div>}
+          {paths.length > 0 && <div className="panel-block">
+            <h2 className="panel-title">In learning paths</h2>
+            <ul className="panel-paths">{paths.slice(0, 3).map(path => (
+              <li key={path.id}><a href={'#path/' + path.slug}>
+                <Route size={16} aria-hidden="true" />
+                <span>{path.name}<small>Step {path.courseIds.indexOf(course.id) + 1} of {path.courseIds.length}</small></span>
+              </a></li>
+            ))}</ul>
+            {paths.length > 3 && <a className="section-link" href={'#paths?course=' + course.id}>+{paths.length - 3} more</a>}
+          </div>}
           <ul className="overview-links">
             <li><a href="#curriculum" onClick={showCurriculum}><ListTree size={16} aria-hidden="true" />Browse curriculum</a></li>
             {hasReference && <li><a href={courseHref(course) + '/reference'}><BookOpen size={16} aria-hidden="true" />Course reference</a></li>}
             {course.Sources && <li><a href={courseHref(course) + '/sources'}><Library size={16} aria-hidden="true" />Sources</a></li>}
+            {reset && started && <li><ResetCourse course={course} accountId={accountId} reset={reset} /></li>}
           </ul>
         </aside>
         <div className="overview-body">

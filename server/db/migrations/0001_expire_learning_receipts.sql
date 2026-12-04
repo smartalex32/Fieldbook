@@ -1,0 +1,1 @@
+CREATE INDEX "learning_operation_receipt_retention" ON "learning_operation_receipt" USING btree ("received_at");

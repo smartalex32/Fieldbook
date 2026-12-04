@@ -1,4 +1,5 @@
 import React, { useId, useRef, useState } from 'react';
+import { ZoomIn, ZoomOut } from 'lucide-react';
 import { LessonText } from './lesson/LessonText.jsx';
 
 export default function StaticFigure({ title, caption, viewBox = '0 0 560 190', children }) {
@@ -7,6 +8,7 @@ export default function StaticFigure({ title, caption, viewBox = '0 0 560 190', 
   const trigger = useRef(null);
   const dialog = useRef(null);
   const [expanded, setExpanded] = useState(false);
+  const [zoomed, setZoomed] = useState(false);
 
   return (
     <figure className="static-illustration">
@@ -26,15 +28,24 @@ export default function StaticFigure({ title, caption, viewBox = '0 0 560 190', 
       <dialog className="figure-dialog" ref={dialog} aria-labelledby={labelId + '-large'}
         onClose={() => {
           setExpanded(false);
+          setZoomed(false);
           trigger.current?.focus({ preventScroll: true });
         }}>
         <div className="figure-dialog-heading">
           <strong id={labelId + '-large'}>{title}</strong>
-          <button className="button" type="button" aria-label="Close expanded diagram"
-            onClick={() => dialog.current.close()}><span aria-hidden="true">×</span></button>
+          <div className="figure-dialog-controls">
+            {expanded && <button className="button" type="button"
+              aria-label={zoomed ? 'Fit diagram to screen' : 'Zoom in on diagram'}
+              onClick={() => setZoomed(value => !value)}>
+              {zoomed ? <ZoomOut size={19} aria-hidden="true" /> : <ZoomIn size={19} aria-hidden="true" />}
+            </button>}
+            <button className="button" type="button" aria-label="Close expanded diagram"
+              onClick={() => dialog.current.close()}><span aria-hidden="true">×</span></button>
+          </div>
         </div>
         {expanded && (
-          <div className="figure-zoom" tabIndex={0} role="region" aria-label="Expanded diagram">
+          <div className="figure-zoom" data-zoomed={zoomed} tabIndex={zoomed ? 0 : undefined}
+            role="region" aria-label="Expanded diagram">
             <svg viewBox={viewBox} role="img" aria-labelledby={labelId + '-large'}>{children}</svg>
           </div>
         )}

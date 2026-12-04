@@ -1,0 +1,65 @@
+/* The native dialog owns the top layer. The inner panel uses Fieldbook's dialog styles. */
+dialog.account-dialog {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  border: 0;
+  color: inherit;
+}
+
+dialog.account-dialog:not([open]) {
+  display: none;
+}
+
+dialog.account-dialog::backdrop {
+  background: transparent;
+}
+
+.account-toc-button {
+  width: 100%;
+  padding: 6px 0;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: start;
+}
+
+.account-toc-button:hover {
+  color: var(--accent);
+}
+
+@media (max-width: 800px) {
+  .account-toc-button,
+  .auth-card .auth-guest,
+  .workspace-controls .sign-in-button,
+  .sync-line button,
+  .toast .icon-button {
+    min-height: 44px;
+  }
+
+  .auth-card .provider-button {
+    min-height: 48px;
+  }
+}
+
+.account-wrap {
+  position: relative;
+}
+
+.account-dialog h2 {
+  overflow-wrap: anywhere;
+}
+
+.settings-facts dd,
+.provider-button {
+  overflow-wrap: anywhere;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .provider-button[aria-busy="true"] .provider-mark svg {
+    animation: fb-spin 1.2s linear infinite;
+  }
+}

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Path suggestions · Fieldbook mockup</title>
+<link rel="stylesheet" href="../../../node_modules/@fontsource-variable/manrope/index.css">
+<link rel="stylesheet" href="../../../node_modules/@fontsource/ibm-plex-mono/400.css">
+<link rel="stylesheet" href="../../../src/styles.css">
+<link rel="stylesheet" href="platform.css">
+<script src="icons.js"></script>
+</head>
+<body data-sidebar="admin" data-nav="admin-suggestions" data-user="admin">
+<main>
+  <header class="page-heading"><h1>Path suggestions</h1><p>Ideas sent by learners. Turn a useful one into a draft you can edit, or dismiss it.</p></header>
+  <nav class="view-tabs" aria-label="Suggestion status">
+    <a href="#" aria-current="page">New <span class="nav-count">3</span></a>
+    <a href="#">Converted <span class="nav-count">4</span></a>
+    <a href="#">Dismissed <span class="nav-count">7</span></a>
+  </nav>
+
+  <div class="editor-layout">
+    <ul class="resume-list suggestion-list" aria-label="New suggestions">
+      <li><a class="resume-entry" href="#" aria-current="true"><span><strong>Data Engineering Foundations</strong><small>3 courses · Dec 3</small></span><span class="status" data-state="progress"><i data-icon="circle-dot"></i>New</span></a></li>
+      <li><a class="resume-entry" href="#"><span><strong>Graphics for Scientists</strong><small>3 courses · Dec 1</small></span><span class="status" data-state="progress"><i data-icon="circle-dot"></i>New</span></a></li>
+      <li><a class="resume-entry" href="#"><span><strong>Space Sensing End to End</strong><small>5 courses · Nov 28 · 1 unavailable course</small></span><span class="status" data-state="progress"><i data-icon="circle-dot"></i>New</span></a></li>
+    </ul>
+
+    <article class="surface-panel" aria-labelledby="sg-h">
+      <p class="panel-title">Suggestion</p>
+      <h2 id="sg-h" class="suggestion-title">Data Engineering Foundations</h2>
+      <p class="panel-text">“Design a relational schema for sensor data, analyse it statistically, and run the pipeline reliably across machines.”</p>
+      <p class="panel-title">Proposed order</p>
+      <ol class="suggestion-order">
+        <li>Probability, Statistics &amp; Data Analysis</li>
+        <li>Database Engineering</li>
+        <li>Distributed Systems</li>
+      </ol>
+      <p class="field-hint">Sent by a learner on Dec 3. Their identity is not shown here; suggestions aren’t linked to learning records.</p>
+      <div class="button-row"><a class="button button-primary" href="admin-path-editor.html"><i data-icon="pencil"></i>Create draft from this</a><button type="button" class="button">Dismiss</button></div>
+    </article>
+  </div>
+
+  <aside class="mock-annotation"><strong>Design notes — suggestion review</strong>
+    Route <code>#admin/suggestions</code> (detail <code>#admin/suggestions/&lt;id&gt;</code> on mobile). Exactly two actions: “Create draft from this” (opens the editor pre-filled; the suggestion becomes Converted and links to the draft) and “Dismiss” (undo toast for 8 s).
+    No reply threads, assignment, scoring or approval chains. Whether to show the submitter’s name to admins is an open architecture/privacy decision; this design defaults to hiding it.
+  </aside>
+</main>
+<script src="mock.js"></script>
+</body>
+</html>

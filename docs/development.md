@@ -10,6 +10,9 @@ Use this guide to find the owner of a change and check the interface it crosses.
 | Validate a manifest, index a curriculum or change what lessons can be searched by | [Manifest indexing](../src/catalog/manifest.js) |
 | Resolve a hash route, group courses into domains or migrate lesson completion | [Catalog interface](../src/catalog.js) |
 | Interpret browser-stored scores or choose a resume lesson | [Learning records](../src/learning.js) and the call sites in [App](../src/app/App.jsx) |
+| Change account progress, portable import or offline synchronization | [Client stores](../src/learning-store/) and [learning routes](../server/routes/learning.ts) |
+| Change authentication, role checks or deployment runtime | [App API](../server/app.ts), [identity](../server/auth/) and [deployment runbook](platform-deployment.md) |
+| Change learning paths, saved paths, curation or recommendations | [Path API](../server/routes/paths.ts), [shared learning logic](../shared/learning/) and [platform UI](../src/platform/) |
 | Change the landing page, domain pages, course overview, sidebars, lesson layout or assessment flow | [App views](../src/app/) and [browse styles](../src/styles/browse.css) |
 | Change prose, glossary tooltips, Markdown or equations | [Shared lesson rendering](../src/components/lesson/) |
 | Change plots, lab controls, figure captions or source document presentation | [Shared components](../src/components/) and [theme styles](../src/styles/) |
@@ -22,6 +25,8 @@ Start each new course with a Node-importable `course.js` manifest. Use `content/
 Register each course once. Keep cross-course links with the registry so course manifests can be indexed on their own. When courses are developed concurrently, each worktree owns one course, its plan and its focused tests. The integration branch owns the registry, shared presentation and integrated browser checks.
 
 Treat the curriculum as ordered Course → Group → Unit → Lesson data. Preserve published IDs, existing hash destinations and storage keys. A data change that affects persisted attempts needs an assessment revision or an explicit migration. Record what happens to existing browser data and verify it through the catalog or learner flow.
+
+The [published IDs fixture](../test/fixtures/published-catalog-ids.json) records the baseline protected by the compatibility test. Add newly published IDs to it when preparing a release. Keep existing entries unless an explicit compatibility migration replaces them.
 
 ## Coding and documentation standards
 

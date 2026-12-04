@@ -1,0 +1,14 @@
+{
+  "seedKey": "scientific-computing",
+  "slug": "modeling-and-scientific-computing",
+  "name": "Modeling and Scientific Computing",
+  "description": "Translate engineering questions into models, choose numerical methods, and scale the resulting workloads while checking their accuracy.",
+  "courseIds": [
+    "applied-engineering-mathematics",
+    "probability-statistics-data-analysis",
+    "modeling-simulation",
+    "numerical-methods",
+    "concurrency-parallel-programming",
+    "hpc"
+  ]
+}

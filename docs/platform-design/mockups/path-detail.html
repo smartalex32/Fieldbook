@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Path detail · Fieldbook mockup</title>
+<link rel="stylesheet" href="../../../node_modules/@fontsource-variable/manrope/index.css">
+<link rel="stylesheet" href="../../../node_modules/@fontsource/ibm-plex-mono/400.css">
+<link rel="stylesheet" href="../../../src/styles.css">
+<link rel="stylesheet" href="platform.css">
+<script src="icons.js"></script>
+</head>
+<body data-nav="paths">
+<main>
+  <!-- Admin preview mode (?state=preview&user=admin): same page, banner on top, learner actions inert. -->
+  <div class="preview-banner" role="region" aria-label="Preview" data-when="preview">
+    <span><i data-icon="eye"></i>Preview of a draft. Learners can’t see this path yet.</span>
+    <span class="button-row"><a class="button" href="admin-path-editor.html"><i data-icon="pencil"></i>Back to editor</a><button type="button" class="button button-primary">Publish…</button></span>
+  </div>
+
+  <nav class="lesson-breadcrumb" aria-label="Breadcrumb"><a href="paths.html">Learning paths</a><span aria-hidden="true">/</span>Path</nav>
+  <header class="page-heading overview-heading">
+    <h1>Infrastructure and Cybersecurity</h1>
+    <p>From operating systems and networks to containers, delivery pipelines and Security+ preparation. Follow the order or jump to any course — prerequisites are recommendations, not gates.</p>
+  </header>
+  <dl class="overview-facts">
+    <div><dt>Courses</dt><dd>5</dd></div>
+    <div><dt>Lessons</dt><dd>122</dd></div>
+    <div><dt>Estimated study time</dt><dd>53 hr 39 min</dd></div>
+    <div><dt>Level</dt><dd>Foundations → Applied</dd></div>
+  </dl>
+
+  <div class="overview-layout">
+    <aside class="overview-panel" aria-label="Your progress on this path">
+      <div class="course-progress-label"><span>Courses completed</span><strong>2 / 5</strong></div>
+      <progress aria-label="Path progress" value="2" max="5"></progress>
+      <a class="button button-primary" href="course-overview.html">Continue Containerization<i data-icon="arrow-right"></i></a>
+      <p class="overview-next"><span>Next recommended</span>Containerization · step 3, 14 of 33 lessons done</p>
+      <div class="button-row panel-actions">
+        <button type="button" class="save-toggle" aria-pressed="true"><i data-icon="bookmark-check" data-size="15"></i>Saved</button>
+        <button type="button" class="save-toggle" aria-label="Copy link to this path"><i data-icon="link" data-size="15"></i>Copy link</button>
+      </div>
+      <p class="field-hint">Progress comes from your course records. Completing a course updates every path that includes it.</p>
+    </aside>
+
+    <div class="overview-body">
+      <section class="content-section" aria-labelledby="seq-h">
+        <h2 id="seq-h">Recommended sequence</h2>
+        <ol class="path-sequence">
+          <li class="path-step" data-state="complete">
+            <span class="step-marker" aria-hidden="true"><i data-icon="check" data-size="16"></i></span>
+            <article class="step-card" aria-labelledby="s1">
+              <div class="step-card-head"><h3 id="s1"><a href="course-overview.html"><span class="visually-hidden">Step 1: </span>Linux &amp; Operating Systems</a></h3><span class="status" data-state="complete"><i data-icon="circle-check"></i>Completed</span></div>
+              <p>Trace how an operating system manages execution, memory and storage, then use those mechanisms to diagnose and operate Linux services.</p>
+              <div class="step-card-foot"><span class="path-meta">Foundations · 18 lessons · 22 hr</span></div>
+            </article>
+          </li>
+          <li class="path-step" data-state="complete">
+            <span class="step-marker" aria-hidden="true"><i data-icon="check" data-size="16"></i></span>
+            <article class="step-card" aria-labelledby="s2">
+              <div class="step-card-head"><h3 id="s2"><a href="course-overview.html"><span class="visually-hidden">Step 2: </span>Computer Networking</a></h3><span class="status" data-state="complete"><i data-icon="circle-check"></i>Completed</span></div>
+              <p>Learn how computer networks deliver information, from the first Ethernet frame to distributed services and failure diagnosis.</p>
+              <div class="step-card-foot"><span class="path-meta">Foundations · 21 lessons · 5 hr 54 min</span></div>
+            </article>
+          </li>
+          <li class="path-step" data-state="progress" data-next>
+            <span class="step-marker" aria-hidden="true">3</span>
+            <article class="step-card" aria-labelledby="s3">
+              <span class="next-label">Next recommended</span>
+              <div class="step-card-head"><h3 id="s3"><a href="course-overview.html"><span class="visually-hidden">Step 3: </span>Containerization</a></h3><span class="status" data-state="progress"><i data-icon="circle-dot"></i>In progress</span></div>
+              <p>Learn how containers run, ship and scale, then choose the infrastructure to build and operate them.</p>
+              <div class="step-card-foot"><span class="compact-progress"><progress aria-label="Containerization progress" value="14" max="33"></progress><strong>14 / 33</strong></span><a class="section-link" href="#">Resume: Image layers and build caching<i data-icon="arrow-right" data-size="14"></i></a></div>
+            </article>
+          </li>
+          <li class="path-step">
+            <span class="step-marker" aria-hidden="true">4</span>
+            <article class="step-card" aria-labelledby="s4">
+              <div class="step-card-head"><h3 id="s4"><a href="course-overview.html"><span class="visually-hidden">Step 4: </span>DevSecOps &amp; CI/CD</a></h3><span class="status"><i data-icon="circle-dashed"></i>Not started</span></div>
+              <p>Take a municipal monitoring station change from review through a verified build, controlled deployment and observable recovery.</p>
+              <div class="step-card-foot"><span class="path-meta">Foundations · 19 lessons · 6 hr 15 min</span><span class="prereq-note">Builds on step 3</span></div>
+            </article>
+          </li>
+          <li class="path-step">
+            <span class="step-marker" aria-hidden="true">5</span>
+            <article class="step-card" aria-labelledby="s5">
+              <div class="step-card-head"><h3 id="s5"><a href="course-overview.html"><span class="visually-hidden">Step 5: </span>Security+</a></h3><span class="status"><i data-icon="circle-dashed"></i>Not started</span></div>
+              <p>Prepare for CompTIA Security+ V8 (SY0-801) with objective-aligned lessons, defensive casework, and a mixed-domain practice exam.</p>
+              <div class="step-card-foot"><span class="path-meta">Foundations · 31 lessons · 11 hr</span></div>
+            </article>
+          </li>
+        </ol>
+      </section>
+    </div>
+  </div>
+
+  <aside class="mock-annotation"><strong>Design notes — path detail</strong>
+    Route <code>#path/&lt;slug&gt;</code> (stable, shareable). Reuses the course-overview grammar: heading → facts strip → sticky right panel → body. The panel CTA targets the <em>next recommended</em> course = first step not completed, preferring an in-progress one at or before it.
+    Every step links straight to its course; nothing is locked. Status uses icon + word + marker shape (check / dashed ring / numeral), never colour alone. Completed path: CTA “Review path”, label “All 5 courses completed”.
+    Unknown or removed course IDs are omitted for learners and counts exclude them. Archived path URLs still resolve with a neutral banner “This path is no longer maintained” and no Save button. Preview: <code>?state=preview&amp;user=admin</code>.
+  </aside>
+</main>
+<script src="mock.js"></script>
+</body>
+</html>

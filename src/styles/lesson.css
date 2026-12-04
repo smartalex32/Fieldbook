@@ -163,10 +163,6 @@
   grid-column: 1 / -1;
 }
 
-.concept-list article:last-child:nth-child(odd) p {
-  max-width: 82ch;
-}
-
 .concept-list article:hover {
   border-color: var(--line-strong);
 }
@@ -214,6 +210,11 @@
 
 .lesson-markdown p {
   max-width: 82ch;
+}
+
+:is(.concept-list, .practice-question) .lesson-markdown p,
+.lesson-markdown p:has(> .equation-display:only-child) {
+  max-width: none;
 }
 
 .lesson-outcome {
@@ -383,8 +384,9 @@
 .lesson-equation {
   display: inline-block;
   max-width: 100%;
-  overflow-x: auto;
-  padding: 0.12em 0;
+  overflow: auto hidden;
+  /* Allow room for KaTeX glyphs that extend past their advance box. */
+  padding: 0.32em 0.18em;
   vertical-align: middle;
 }
 
@@ -397,8 +399,8 @@
 }
 
 .equation-display .katex-display > .katex {
-  width: max-content;
-  min-width: 100%;
+  /* Let long expressions wrap at the break points emitted by KaTeX. */
+  white-space: normal;
 }
 
 /* 2. Illustrations (Static schematic + Interactive lab) */
@@ -486,12 +488,22 @@ html:has(.figure-dialog[open]) {
 }
 
 .figure-dialog-heading {
+  position: sticky;
+  top: 0;
+  z-index: 1;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
   padding: 10px 14px;
   overflow-wrap: anywhere;
+  background: var(--surface);
+}
+
+.figure-dialog-controls {
+  display: flex;
+  flex: none;
+  gap: 6px;
 }
 
 .figure-dialog-heading .button {
@@ -510,9 +522,13 @@ html:has(.figure-dialog[open]) {
 
 .figure-zoom svg {
   display: block;
-  width: max(100%, 540px);
+  width: 100%;
   height: auto;
   font-family: inherit;
+}
+
+.figure-zoom[data-zoomed="true"] svg {
+  width: max(150%, 540px);
 }
 
 .experiment {

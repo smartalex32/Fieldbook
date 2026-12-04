@@ -7,7 +7,8 @@ const base = '/#course/containerization';
 test('Containerization supports search, glossary, practice, sources and scoped progress', async ({ page }) => {
   await page.goto('/#domain/infrastructure');
   const card = page.getByRole('main').getByRole('link', { name: 'Containerization', exact: true });
-  await expect(card.getByRole('progressbar')).toHaveAttribute('value', '0');
+  await expect(card.getByRole('progressbar')).toHaveCount(0);
+  await expect(card.getByText(lessons.length + ' lessons', { exact: true })).toBeVisible();
   await card.click();
   await page.getByRole('link', { name: 'Start course' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(lessons[0].title);
@@ -45,8 +46,9 @@ test('Containerization supports search, glossary, practice, sources and scoped p
   await expect(page.getByRole('link', { name: 'Open Container Initiative · Runtime Specification' })).toBeVisible();
   await page.getByRole('link', { name: 'Infrastructure & security' }).click();
   await expect(card.getByRole('progressbar')).toHaveAttribute('value', '1');
-  await expect(page.getByRole('main').getByRole('link', { name: 'Security+', exact: true }).getByRole('progressbar'))
-    .toHaveAttribute('value', '0');
+  const securityCard = page.getByRole('main').getByRole('link', { name: 'Security+', exact: true });
+  await expect(securityCard.getByRole('progressbar')).toHaveCount(0);
+  await expect(securityCard.getByText(/^[0-9]+ lessons$/)).toBeVisible();
 });
 
 const viewports = [320, 1280].flatMap(width => ['light', 'dark'].map(theme => ({ width, theme })));

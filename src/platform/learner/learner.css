@@ -1,0 +1,70 @@
+.path-bookmark {
+  position: relative;
+  flex: none;
+}
+
+.path-bookmark-popover {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: var(--z-popover);
+  width: min(252px, calc(100vw - 40px));
+  padding: 12px;
+  box-shadow: var(--shadow-drawer);
+}
+
+.panel-actions .path-bookmark-popover {
+  right: auto;
+  left: 0;
+}
+
+.path-card-description {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.path-card h3,
+.path-meta,
+.suggestion-form .order-item small {
+  overflow-wrap: anywhere;
+}
+
+.history-course-filter {
+  flex-basis: 100%;
+}
+
+.history-course-filter[open] summary {
+  margin-bottom: 8px;
+}
+
+.suggestion-form .order-item {
+  grid-template-columns: 26px minmax(0, 1fr) auto;
+  padding-inline-start: 8px;
+}
+
+@media (min-width: 1101px) {
+  .suggestion-form { grid-template-rows: min-content 1fr; }
+  .suggestion-form > aside {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+}
+
+@media (max-width: 800px) {
+  .suggestion-form .order-item {
+    grid-template-columns: 18px minmax(0, 1fr) auto;
+    gap: 4px;
+  }
+
+  .history-course-filter > summary {
+    min-height: 44px;
+  }
+}
+
+@media (max-width: 360px) {
+  .suggestion-form .order-actions {
+    grid-column: 2;
+  }
+}

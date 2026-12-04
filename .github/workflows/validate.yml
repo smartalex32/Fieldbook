@@ -1,0 +1,69 @@
+name: Validate Fieldbook
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  static:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - run: npx playwright install chromium --only-shell --with-deps
+      - run: npm run test:browser
+
+  postgres:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Start PostgreSQL with rootless Podman
+        run: |
+          if ! command -v podman >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y podman
+          fi
+          fieldbook_test_password=$(openssl rand -hex 24)
+          echo "::add-mask::$fieldbook_test_password"
+          podman run -d --name fieldbook-test-db -p 127.0.0.1:55431:5432 \
+            -e POSTGRES_USER=fieldbook -e POSTGRES_DB=fieldbook \
+            -e POSTGRES_PASSWORD="$fieldbook_test_password" docker.io/library/postgres:17-bookworm
+          for attempt in $(seq 1 30); do
+            if podman exec fieldbook-test-db pg_isready -h 127.0.0.1 -U fieldbook -d fieldbook; then
+              fieldbook_test_url="postgresql://fieldbook:$fieldbook_test_password@127.0.0.1:55431/fieldbook"
+              podman exec fieldbook-test-db createdb -U fieldbook fieldbook_identity
+              podman exec fieldbook-test-db createdb -U fieldbook fieldbook_browser
+              printf 'FIELDBOOK_B3_TEST_DATABASE_URL=%s\n' "$fieldbook_test_url" >> "$GITHUB_ENV"
+              printf 'FIELDBOOK_PATHS_TEST_DATABASE_URL=%s\n' "$fieldbook_test_url" >> "$GITHUB_ENV"
+              printf 'PLATFORM_TEST_DATABASE_URL=%s_identity\n' "$fieldbook_test_url" >> "$GITHUB_ENV"
+              printf 'PLATFORM_BROWSER_DATABASE_URL=%s_browser\n' "$fieldbook_test_url" >> "$GITHUB_ENV"
+              exit 0
+            fi
+            sleep 1
+          done
+          podman logs fieldbook-test-db
+          exit 1
+      - run: npm test
+      - run: npm run build
+      - run: npm run test:platform:runtimes
+      - run: npx playwright install chromium --only-shell --with-deps
+      - run: npm run test:browser:platform
+      - name: Remove test database container
+        if: always()
+        run: podman rm --force --volumes fieldbook-test-db || true

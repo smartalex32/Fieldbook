@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Platform mockups · Fieldbook</title>
+<link rel="stylesheet" href="../../../node_modules/@fontsource-variable/manrope/index.css">
+<link rel="stylesheet" href="../../../node_modules/@fontsource/ibm-plex-mono/400.css">
+<link rel="stylesheet" href="../../../src/styles.css">
+<link rel="stylesheet" href="platform.css">
+<style>
+  body { padding: 32px clamp(16px, 4vw, 48px) 64px; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
+  .gallery li { display: grid; gap: 8px; padding: 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+  .gallery img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: top; border: 1px solid var(--line); border-radius: 6px; background: var(--surface-muted); }
+  .gallery h2 { font-size: 15px; font-weight: 780; }
+  .gallery p { color: var(--muted); font-size: 13px; }
+  .gallery .links { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12.5px; }
+  .gallery .links a { color: var(--accent); font-weight: 700; }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 24px; }
+</style>
+</head>
+<body>
+  <header class="page-heading">
+    <h1>Fieldbook platform mockups</h1>
+    <p>Phase 0B design prototypes. Each screen loads the real app stylesheet plus <code>platform.css</code>. Open a screen and resize the window, or use the variant links. Spec: <a class="section-link" href="../spec.md">spec.md</a>.</p>
+  </header>
+  <div class="controls">
+    <a class="button" href="?theme=light">Light thumbnails</a><a class="button" href="?theme=dark">Dark thumbnails</a>
+  </div>
+  <ul class="gallery" id="gallery"></ul>
+<script>
+  const theme = new URLSearchParams(location.search).get('theme') || 'light';
+  document.documentElement.dataset.theme = theme;
+  const screens = [
+    ['catalog', 'Catalog with primary navigation', 'Landing page, new nav, continue learning, paths teaser.', [['Guest', 'user=guest'], ['Account menu', 'menu=open'], ['Admin menu, offline', 'menu=open&user=admin&sync=offline']]],
+    ['domain', 'Course card progress', 'Not started, in progress and completed card states.', []],
+    ['course-overview', 'Course overview progress', 'Practice results, path membership, reset.', [['Reset dialog', 'dialog=reset']]],
+    ['sign-in', 'Sign in', 'Configured providers, guest option, errors.', [['Error', 'user=guest&state=error'], ['Guest disabled', 'user=guest&state=gate&sidebar=none']]],
+    ['import-progress', 'Guest progress import', 'Post-sign-in merge dialog.', [['Imported', 'state=done']]],
+    ['account', 'Account & preferences', 'Profile, theme, interests, data, reset/delete.', [['Unsynced sign-out', 'dialog=signout'], ['Guest data present', 'state=guestdata']]],
+    ['my-learning', 'My learning', 'Personal dashboard.', [['Empty', 'state=empty'], ['Guest data banner', 'state=guestdata']]],
+    ['paths', 'Learning path catalog', 'Suggested paths with reasons, all paths, suggest CTA.', []],
+    ['path-detail', 'Path detail', 'Sequence, derived progress, next recommended.', [['Admin preview', 'user=admin&state=preview']]],
+    ['suggest-path', 'Suggest a path', 'Learner suggestion form.', [['Sent', 'state=sent']]],
+    ['admin-paths', 'Manage paths', 'Admin list, warnings, import/export.', [['', 'user=admin']]],
+    ['admin-path-editor', 'Path editor', 'Details, ordering, picker, publish.', [['Conflict', 'user=admin&state=conflict'], ['Publish dialog', 'user=admin&dialog=publish']]],
+    ['admin-suggestion', 'Suggestion review', 'Convert or dismiss.', []],
+    ['states', 'System states', 'Sync, banners, loading, empty, toasts, access.', []],
+  ];
+  document.getElementById('gallery').innerHTML = screens.map(([file, title, text, variants]) => `
+    <li>
+      <a href="${file}.html?theme=${theme}"><img src="../screenshots/${file}-desktop-${theme}.png" alt="" loading="lazy"></a>
+      <h2><a href="${file}.html?theme=${theme}">${title}</a></h2>
+      <p>${text}</p>
+      <div class="links">${variants.filter(([l]) => l).map(([label, q]) => `<a href="${file}.html?theme=${theme}&${q}">${label}</a>`).join('')}
+        <a href="../screenshots/${file}-mobile-${theme}.png">Phone screenshot</a></div>
+    </li>`).join('');
+</script>
+</body>
+</html>

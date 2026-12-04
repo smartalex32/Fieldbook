@@ -1,0 +1,11 @@
+{
+  "seedKey": "applied-machine-learning",
+  "slug": "applied-machine-learning",
+  "name": "Applied Machine Learning",
+  "description": "Review engineering mathematics and statistical reasoning before studying model selection, neural networks and production machine learning.",
+  "courseIds": [
+    "applied-engineering-mathematics",
+    "probability-statistics-data-analysis",
+    "ai-ml"
+  ]
+}

@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Path editor · Fieldbook mockup</title>
+<link rel="stylesheet" href="../../../node_modules/@fontsource-variable/manrope/index.css">
+<link rel="stylesheet" href="../../../node_modules/@fontsource/ibm-plex-mono/400.css">
+<link rel="stylesheet" href="../../../src/styles.css">
+<link rel="stylesheet" href="platform.css">
+<script src="icons.js"></script>
+</head>
+<body data-sidebar="admin" data-nav="admin-paths" data-user="admin">
+<main>
+  <header class="admin-header">
+    <div class="admin-title">
+      <a class="course-back" href="admin-paths.html"><i data-icon="arrow-left" data-size="14"></i>Paths</a>
+      <h1>Scientific Computing</h1>
+      <span class="status" data-state="draft"><i data-icon="pencil"></i>Draft</span>
+      <span class="save-state" role="status">Unsaved changes</span>
+    </div>
+    <div class="button-row">
+      <a class="button" href="path-detail.html?state=preview&amp;user=admin"><i data-icon="eye"></i>Preview</a>
+      <button type="button" class="button">Save draft</button>
+      <button type="button" class="button button-primary" data-open-dialog="publish">Publish…</button>
+    </div>
+  </header>
+
+  <div class="banner" data-tone="error" role="alert" data-when="conflict">
+    <i data-icon="triangle-alert"></i>
+    <div><strong>Someone else saved this path at 10:42.</strong><p>Your changes weren’t saved, so nothing was overwritten. Load their version, or keep your edits as a new draft and compare.</p></div>
+    <div class="button-row"><button type="button" class="button">Load latest version</button><button type="button" class="button">Save mine as a copy</button></div>
+  </div>
+
+  <div class="editor-layout spaced">
+    <div class="form-stack">
+      <section class="surface-panel" aria-labelledby="details-h">
+        <h2 class="panel-title" id="details-h">Details</h2>
+        <div class="field"><label for="pname">Name</label><input class="text-input" id="pname" value="Scientific Computing" maxlength="80"></div>
+        <div class="field"><label for="pslug">URL</label>
+          <div class="input-prefix"><span>#path/</span><input class="text-input" id="pslug" value="scientific-computing" aria-describedby="pslug-hint"></div>
+          <p class="field-hint" id="pslug-hint">Lowercase letters, numbers and hyphens. Changing a published URL breaks shared links.</p></div>
+        <div class="field"><label for="pdesc">Description</label>
+          <textarea class="textarea" id="pdesc" maxlength="600">Choose numerical methods with evidence, implement kernels on CPUs and accelerators, then visualise the results.</textarea>
+          <p class="field-hint"><span class="num">112 / 600</span></p></div>
+      </section>
+
+      <section class="surface-panel" aria-labelledby="courses-h">
+        <div class="section-header"><h2 class="panel-title" id="courses-h">Courses in this path · 4</h2><span class="field-hint">Drag, or use the arrow buttons</span></div>
+        <ol class="order-list" aria-labelledby="courses-h" aria-describedby="order-help">
+          <li class="order-item"><button type="button" class="icon-button drag-handle" aria-label="Reorder Numerical Methods, position 1 of 4" aria-describedby="order-help"><i data-icon="grip-vertical"></i></button><span class="order-index">1</span>
+            <span><strong>Numerical Methods</strong><small>numerical-methods · 17 lessons</small></span>
+            <span class="order-actions"><button type="button" class="icon-button" aria-label="Move Numerical Methods up" disabled><i data-icon="arrow-up"></i></button><button type="button" class="icon-button" aria-label="Move Numerical Methods down"><i data-icon="arrow-down"></i></button><button type="button" class="icon-button" aria-label="Remove Numerical Methods"><i data-icon="trash-2"></i></button></span></li>
+          <li class="order-item" data-grabbed><button type="button" class="icon-button drag-handle" aria-label="Reorder Scientific &amp; High-Performance Computing, position 2 of 4" aria-pressed="true"><i data-icon="grip-vertical"></i></button><span class="order-index">2</span>
+            <span><strong>Scientific &amp; High-Performance Computing</strong><small>hpc · 16 lessons</small></span>
+            <span class="order-actions"><button type="button" class="icon-button" aria-label="Move Scientific &amp; High-Performance Computing up"><i data-icon="arrow-up"></i></button><button type="button" class="icon-button" aria-label="Move Scientific &amp; High-Performance Computing down"><i data-icon="arrow-down"></i></button><button type="button" class="icon-button" aria-label="Remove Scientific &amp; High-Performance Computing"><i data-icon="trash-2"></i></button></span></li>
+          <li class="order-item" data-invalid><span class="icon-button drag-handle" aria-hidden="true"><i data-icon="triangle-alert"></i></span><span class="order-index">3</span>
+            <span><strong>Unavailable course</strong><small>parallel-io — not in this Fieldbook’s catalog</small></span>
+            <span class="order-actions"><button type="button" class="button button-danger" aria-label="Remove unavailable course parallel-io"><i data-icon="trash-2" data-size="14"></i>Remove</button></span></li>
+          <li class="order-item"><button type="button" class="icon-button drag-handle" aria-label="Reorder Computer Graphics &amp; Visualization, position 4 of 4"><i data-icon="grip-vertical"></i></button><span class="order-index">4</span>
+            <span><strong>Computer Graphics &amp; Visualization</strong><small>gfx · 18 lessons</small></span>
+            <span class="order-actions"><button type="button" class="icon-button" aria-label="Move Computer Graphics &amp; Visualization up"><i data-icon="arrow-up"></i></button><button type="button" class="icon-button" aria-label="Move Computer Graphics &amp; Visualization down" disabled><i data-icon="arrow-down"></i></button><button type="button" class="icon-button" aria-label="Remove Computer Graphics &amp; Visualization"><i data-icon="trash-2"></i></button></span></li>
+        </ol>
+        <p class="visually-hidden" id="order-help">Press Space to pick up a course, the arrow keys to move it, Space to drop and Escape to cancel.</p>
+        <p class="visually-hidden" role="status" aria-live="assertive">Scientific &amp; High-Performance Computing picked up. Position 2 of 4.</p>
+        <p class="field-error"><i data-icon="circle-alert" data-size="14"></i>Remove the unavailable course before publishing.</p>
+      </section>
+
+      <details class="surface-panel lesson-disclosure" aria-label="More actions">
+        <summary>More actions</summary>
+        <div class="button-row spaced"><button type="button" class="button"><i data-icon="copy"></i>Duplicate</button><button type="button" class="button"><i data-icon="download"></i>Export JSON</button><button type="button" class="button button-danger"><i data-icon="archive"></i>Archive…</button></div>
+      </details>
+    </div>
+
+    <aside aria-label="Add courses">
+      <div class="picker" role="search" aria-label="Find courses">
+        <p class="panel-title">Add courses from the catalog</p>
+        <label class="search-box"><i data-icon="search"></i><span class="visually-hidden">Search courses</span><input type="search" placeholder="Search 34 courses" aria-controls="picker-results"></label>
+        <div class="picker-filters" role="group" aria-label="Filter by domain">
+          <button type="button" class="filter-chip" aria-pressed="false">All</button>
+          <button type="button" class="filter-chip" aria-pressed="true">Modeling</button>
+          <button type="button" class="filter-chip" aria-pressed="false">Software</button>
+          <button type="button" class="filter-chip" aria-pressed="false">Mathematics</button>
+          <button type="button" class="filter-chip" aria-pressed="false">Sensors</button>
+        </div>
+        <p class="field-hint" role="status">6 courses in Modeling &amp; data science</p>
+        <ul class="picker-results" id="picker-results">
+          <li class="picker-result"><span><strong>AI and Machine Learning</strong><small>ai-ml · Advanced · 30 lessons</small></span><button type="button" class="button" aria-label="Add AI and Machine Learning"><i data-icon="plus" data-size="14"></i>Add</button></li>
+          <li class="picker-result"><span><strong>Digital Engineering &amp; MBSE</strong><small>digital-engineering-mbse · 15 lessons</small></span><button type="button" class="button" aria-label="Add Digital Engineering &amp; MBSE"><i data-icon="plus" data-size="14"></i>Add</button></li>
+          <li class="picker-result"><span><strong>Distributed Simulation</strong><small>distributed-simulation · 16 lessons</small></span><button type="button" class="button" aria-label="Add Distributed Simulation"><i data-icon="plus" data-size="14"></i>Add</button></li>
+          <li class="picker-result"><span><strong>Modeling &amp; Simulation</strong><small>modeling-simulation · 10 lessons</small></span><button type="button" class="button" aria-label="Add Modeling &amp; Simulation"><i data-icon="plus" data-size="14"></i>Add</button></li>
+          <li class="picker-result"><span><strong>Scientific &amp; High-Performance Computing</strong><small>hpc · 16 lessons</small></span><button type="button" class="button" disabled aria-label="Scientific &amp; High-Performance Computing is in this path"><i data-icon="check" data-size="14"></i>Added</button></li>
+          <li class="picker-result"><span><strong>Verification, Validation &amp; Accreditation</strong><small>verification-validation-accreditation · 14 lessons</small></span><button type="button" class="button" aria-label="Add Verification, Validation &amp; Accreditation"><i data-icon="plus" data-size="14"></i>Add</button></li>
+        </ul>
+      </div>
+    </aside>
+  </div>
+
+  <div class="dialog-backdrop" data-dialog="publish" hidden>
+    <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="pub-title">
+      <h2 id="pub-title" tabindex="-1">Publish “Scientific Computing”?</h2>
+      <p>It will appear in Learning paths for everyone who can use this Fieldbook, at <span class="num">#path/scientific-computing</span>. Learners’ existing course progress counts immediately.</p>
+      <ul class="reason-list">
+        <li><i data-icon="check" data-size="14"></i>Name and description are set</li>
+        <li><i data-icon="check" data-size="14"></i>3 courses, no duplicates</li>
+      </ul>
+      <div class="dialog-actions"><button type="button" class="button" data-close-dialog>Cancel</button><button type="button" class="button button-primary" data-close-dialog>Publish path</button></div>
+    </div>
+  </div>
+
+  <aside class="mock-annotation"><strong>Design notes — path editor</strong>
+    Routes <code>#admin/paths/new</code> and <code>#admin/paths/&lt;id&gt;</code>. Two columns ≥1100px (form + sticky course picker); one column below, with the picker after the course list. Saving is explicit (Save draft); leaving with unsaved changes prompts.
+    Reordering: pointer drag on the handle, <b>or</b> up/down buttons, <b>or</b> keyboard pick-up on the handle (Space, arrows, Space/Escape) with assertive live-region announcements. Below 800px the drag handle is hidden; buttons remain.
+    Server validation drives the inline errors (duplicate, unknown course, empty, slug taken). Stale edits return a conflict (<code>?state=conflict</code>) and never silently overwrite. Editing a published path: primary button reads “Publish changes…”, and “Unpublish to draft” moves to More actions.
+  </aside>
+</main>
+<script src="mock.js"></script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+.git
+.env
+.env.*
+.dev.vars*
+.secrets
+node_modules
+dist
+shared/generated
+test-results
+playwright-report
+docs/platform-design/baseline
+docs/platform-design/screenshots

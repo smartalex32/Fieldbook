@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Import guest progress · Fieldbook mockup</title>
+<link rel="stylesheet" href="../../../node_modules/@fontsource-variable/manrope/index.css">
+<link rel="stylesheet" href="../../../node_modules/@fontsource/ibm-plex-mono/400.css">
+<link rel="stylesheet" href="../../../src/styles.css">
+<link rel="stylesheet" href="platform.css">
+<script src="icons.js"></script>
+</head>
+<body data-nav="catalog" data-sync="syncing">
+<main>
+  <header class="home-hero">
+    <img class="home-mark" src="../../../src/assets/fieldbook.svg" alt="" width="48" height="48">
+    <h1>Learn engineering by working the problem</h1>
+    <p>Illustrated lessons, interactive labs and practice, organized by domain.</p>
+  </header>
+
+  <!-- Shown once per account per browser, immediately after sign-in, when this browser holds guest progress. -->
+  <div class="dialog-backdrop" data-dialog="import" data-unless="done">
+    <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="import-title" aria-describedby="import-desc">
+      <h2 id="import-title" tabindex="-1">Add this browser’s progress to your account?</h2>
+      <p id="import-desc">You studied on this browser before signing in. Importing merges it with your account. Nothing already in your account is removed.</p>
+
+      <dl class="compare">
+        <div>
+          <dt><i data-icon="layout-grid" data-size="14"></i>This browser</dt>
+          <dd><b>14</b> lessons completed in <b>3</b> courses</dd>
+          <dd><b>5</b> practice results</dd>
+        </div>
+        <div>
+          <dt><i data-icon="user-round" data-size="14"></i>Your account</dt>
+          <dd><b>22</b> lessons completed in <b>4</b> courses</dd>
+          <dd><b>9</b> practice results</dd>
+        </div>
+      </dl>
+
+      <details class="lesson-disclosure import-detail">
+        <summary>What will change</summary>
+        <ul class="reason-list">
+          <li><i data-icon="plus" data-size="14"></i><span><b>Radar</b>: 9 lessons added (account has 0)</span></li>
+          <li><i data-icon="plus" data-size="14"></i><span><b>Containerization</b>: 3 lessons added (account has 11)</span></li>
+          <li><i data-icon="check" data-size="14"></i><span><b>Computer Networking</b>: already complete in your account</span></li>
+          <li><i data-icon="history" data-size="14"></i><span>5 practice attempts added to your history with their original dates</span></li>
+          <li><i data-icon="clock" data-size="14"></i><span>Resume locations: the most recent one wins for each course</span></li>
+        </ul>
+      </details>
+
+      <label class="choice"><input type="checkbox" checked><span>Remove the guest copy from this browser after importing<small>Recommended on shared computers.</small></span></label>
+
+      <div class="dialog-actions">
+        <button type="button" class="button" data-close-dialog>Not now</button>
+        <button type="button" class="button button-primary" data-close-dialog>Import progress</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-region" aria-live="polite" data-when="done">
+    <div class="toast" role="status"><i data-icon="circle-check" data-size="18"></i><span>Imported 12 lessons and 5 practice results.</span><button type="button" class="icon-button" aria-label="Dismiss"><i data-icon="x"></i></button></div>
+  </div>
+
+  <aside class="mock-annotation"><strong>Design notes — guest progress import</strong>
+    Trigger: first successful sign-in on a browser that holds non-empty guest records not yet imported or dismissed for this account. The dialog is modal, focus starts on the heading, Escape = “Not now”.
+    Counts come from a dry-run merge so “will change” is accurate (e.g. 12 lessons actually added, not 14 local). “Not now” keeps the guest copy untouched and leaves an import banner in My learning and an “Import from this browser” action in Account → Data.
+    While importing, the primary button shows “Importing…” with <code>aria-busy</code>; on success a polite toast confirms (<code>?state=done</code>); on failure the dialog stays open with an error banner and Retry. Cross-origin moves (e.g. localhost → production) use the file export/import in Account.
+  </aside>
+</main>
+<script src="mock.js"></script>
+</body>
+</html>

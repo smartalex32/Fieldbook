@@ -23,3 +23,15 @@ An activity that integrates competencies from several units in a course.
 ## Domain readiness
 
 A Security+ study indicator combining completed objective lessons and the raw result from the latest submitted practice form.
+
+## Course completion
+
+A learner has completed every lesson in the current course. Assessment performance is tracked separately.
+
+## Learning path
+
+An optional sequence of existing courses curated around a topic or goal. Its progress comes from the learner’s **course completion** records.
+
+## Progress reset
+
+An intentional restart of one or all courses that clears lesson completion and resume state. Earlier assessment attempts remain in the learner’s history.

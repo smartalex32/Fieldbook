@@ -4,12 +4,13 @@
   align-items: baseline;
   gap: .6rem 1rem;
 }
-.assessment-form fieldset {
-  min-width: 0;
+.assessment-card {
+  margin: 1rem 0;
   border: 1px solid var(--line);
   border-radius: .75rem;
   padding: clamp(.85rem, 2.2vw, 1.35rem);
   background: var(--surface);
+  overflow-wrap: anywhere;
 }
 .reference-list dd { margin: 0; }
 .reference-list dt { font-weight: 750; }
@@ -26,8 +27,13 @@
 .lesson-duration, .lesson-preparation, .lab-model-note { color: var(--muted); }
 .concept-list article:has(> .static-illustration) { grid-column: 1 / -1; }
 .concept-list article > .static-illustration { margin-top: 1rem; }
-.assessment-form fieldset { margin: 1rem 0; }
-.assessment-form legend { max-width: 100%; padding: 0 .35rem; font-weight: 750; }
+.assessment-card fieldset {
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.assessment-card legend { max-inline-size: 100%; padding: 0; font-weight: 750; }
 .assessment-choice {
   display: flex;
   align-items: flex-start;
@@ -35,6 +41,7 @@
   padding: .4rem 0;
   cursor: pointer;
 }
-.assessment-choice input { margin-top: .35em; accent-color: var(--accent); }
+.assessment-choice input { flex: none; margin: .35em 0 0; accent-color: var(--accent); }
+.assessment-choice > span { min-inline-size: 0; }
 .assessment-feedback { margin-top: .75rem; border-top: 1px solid var(--line); padding-top: .75rem; }
 .assessment-status:empty { margin: 0; }

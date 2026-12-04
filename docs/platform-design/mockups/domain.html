@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Domain progress · Fieldbook mockup</title>
+<link rel="stylesheet" href="../../../node_modules/@fontsource-variable/manrope/index.css">
+<link rel="stylesheet" href="../../../node_modules/@fontsource/ibm-plex-mono/400.css">
+<link rel="stylesheet" href="../../../src/styles.css">
+<link rel="stylesheet" href="platform.css">
+<script src="icons.js"></script>
+</head>
+<body data-domain="infrastructure">
+<main>
+  <nav class="lesson-breadcrumb" aria-label="Breadcrumb"><a href="catalog.html">Domains</a><span aria-hidden="true">/</span>Infrastructure &amp; security</nav>
+  <header class="page-heading domain-heading">
+    <span class="domain-heading-icon"><i data-icon="shield-check" data-size="22"></i></span>
+    <div><h1>Infrastructure and cybersecurity</h1><p>Package, operate and defend the services that run engineering work.</p></div>
+  </header>
+  <p class="domain-summary">5 courses · 122 lessons · 53 hr 39 min of study</p>
+
+  <ul class="course-grid">
+    <!-- State: completed -->
+    <li><a class="course-card" href="course-overview.html" aria-labelledby="c1">
+      <span class="course-card-meta"><span class="tag">Foundations</span><span>22 hr</span></span>
+      <h2 class="course-card-title" id="c1">Linux &amp; Operating Systems</h2>
+      <p>Trace how an operating system manages execution, memory and storage, then use those mechanisms to diagnose and operate Linux services.</p>
+      <span class="course-card-footer">
+        <span class="status" data-state="complete"><i data-icon="circle-check"></i>Completed</span>
+        <span class="course-card-cta">Review<i data-icon="arrow-right" data-size="15"></i></span>
+      </span></a></li>
+    <!-- State: completed -->
+    <li><a class="course-card" href="course-overview.html" aria-labelledby="c2">
+      <span class="course-card-meta"><span class="tag">Foundations</span><span>5 hr 54 min</span></span>
+      <h2 class="course-card-title" id="c2">Computer Networking</h2>
+      <p>Learn how computer networks deliver information, from the first Ethernet frame to distributed services and failure diagnosis.</p>
+      <span class="course-card-footer">
+        <span class="status" data-state="complete"><i data-icon="circle-check"></i>Completed</span>
+        <span class="course-card-cta">Review<i data-icon="arrow-right" data-size="15"></i></span>
+      </span></a></li>
+    <!-- State: in progress -->
+    <li><a class="course-card" href="course-overview.html" aria-labelledby="c3">
+      <span class="course-card-meta"><span class="tag">Applied</span><span>8 hr 30 min</span></span>
+      <h2 class="course-card-title" id="c3">Containerization</h2>
+      <p>Learn how containers run, ship and scale, then choose the infrastructure to build and operate them.</p>
+      <span class="course-card-footer">
+        <span class="compact-progress"><progress aria-label="Containerization progress" value="14" max="33"></progress><strong>14 / 33</strong></span>
+        <span class="course-card-cta">Continue<i data-icon="arrow-right" data-size="15"></i></span>
+      </span></a></li>
+    <!-- State: not started -->
+    <li><a class="course-card" href="course-overview.html" aria-labelledby="c4">
+      <span class="course-card-meta"><span class="tag">Foundations</span><span>6 hr 15 min</span></span>
+      <h2 class="course-card-title" id="c4">DevSecOps &amp; CI/CD</h2>
+      <p>Take a municipal monitoring station change from review through a verified build, controlled deployment and observable recovery.</p>
+      <span class="course-card-footer">
+        <span class="course-card-status">19 lessons</span>
+        <span class="course-card-cta">View course<i data-icon="arrow-right" data-size="15"></i></span>
+      </span></a></li>
+    <!-- State: not started -->
+    <li><a class="course-card" href="course-overview.html" aria-labelledby="c5">
+      <span class="course-card-meta"><span class="tag">Foundations</span><span>11 hr</span></span>
+      <h2 class="course-card-title" id="c5">Security+</h2>
+      <p>Prepare for CompTIA Security+ V8 (SY0-801) with objective-aligned lessons, defensive casework, and a mixed-domain practice exam.</p>
+      <span class="course-card-footer">
+        <span class="course-card-status">31 lessons</span>
+        <span class="course-card-cta">View course<i data-icon="arrow-right" data-size="15"></i></span>
+      </span></a></li>
+  </ul>
+
+  <aside class="mock-annotation"><strong>Design notes — course card progress</strong>
+    Three states, each distinguishable without colour: <b>Not started</b> shows the lesson count in mono (no empty bar — today every card shows a grey “0 / N” bar, which is noise for a 34-course catalog);
+    <b>In progress</b> keeps the existing compact bar + “n / N” and the CTA reads “Continue”; <b>Completed</b> replaces the bar with a green status chip (check icon + word) and the CTA reads “Review”.
+    “Started” means ≥1 completed lesson or a resume location, matching today’s <code>CourseCard</code> rule. Assessment results are never shown on cards.
+  </aside>
+</main>
+<script src="mock.js"></script>
+</body>
+</html>
