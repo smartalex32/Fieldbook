@@ -10,17 +10,18 @@ export const continuous = [
     outcome: 'Classify an engineering model as convex or identify which equation breaks the classification.',
     prerequisites: ['feasibility', 'graphical-lp'],
     concepts: [
-      { title: 'Line segments test sets and functions', text: math`A set is **convex** when the whole segment between any two of its points lies in it. A function $f$ is convex on a convex domain when $f(tx+(1-t)y)\le t f(x)+(1-t) f(y)$ for $0\le t\le1$. Its value along the segment stays at or below the chord. For a twice differentiable function on an open convex domain, a positive semidefinite Hessian everywhere is equivalent to convexity. This means second directional curvature is nonnegative in every direction.` },
+      { title: 'Line segments test sets and functions', text: math`A set is **convex** when the whole segment between any two of its points lies in it. A **convex function** on a convex domain stays at or below the chord joining any two points of its graph. For points $x,y$ and a fraction $0\le t\le1$, this means $f(tx+(1-t)y)\le t f(x)+(1-t)f(y)$. For example, $f(x)=x^2$ has value 0 at the midpoint between −1 and 1, where the chord has height 1.` },
+      { title: 'A curvature test for smooth functions', text: math`The **Hessian** $H_f(x)$ is the matrix of second partial derivatives of $f$ at $x$. A symmetric matrix $H$ is **positive semidefinite** (PSD) when $v^THv\ge0$ for every direction vector $v$. For a twice continuously differentiable function on an open convex domain, $v^TH_f(x)v$ measures second directional curvature. The function is convex exactly when its Hessian is PSD everywhere on that domain.` },
       { title: 'Use the inequality direction that preserves convexity', text: math`A standard convex minimisation uses a convex objective, convex inequalities written $g_i(x)\le0$, and affine equality constraints $Ax=b$. Intersections of their convex feasible sets stay convex. The equality $x^2=1$ allows two separated values, despite the convex squared function. A nonlinear engineering expression can be convex, for example the quadratic penalty $x^2+2y^2$ under an affine demand balance.` },
       { title: 'Local improvement along the segment', text: 'Suppose a feasible point is locally best and a distant feasible point has strictly lower cost. Their segment lies in the feasible set. Convexity makes nearby points along it strictly better, contradicting the local minimum. Thus a local minimum is global in a convex minimisation. Strict convexity ensures uniqueness if a minimiser exists. Existence still needs a separate argument, such as continuity on a compact feasible set.' },
     ],
-    examples: [{ title: 'Split a service load between two machines', text: math`Let $x,y$ be nonnegative normalised loads with $x+y=3$. The cost $x^2+2y^2$ has Hessian with diagonal entries 2 and 4 and zero off-diagonal entries. Substitute $y=3-x$ to get a quadratic whose derivative is $6x-12$. The stationary point on the line is $(2,1)$ and costs 6. Convexity and its feasible location certify it. Two end allocations have costs 18 and 9.` }],
+    examples: [{ title: 'Split a service load between two machines', text: math`Let $x,y$ be nonnegative normalised loads with $x+y=3$. The cost $x^2+2y^2$ has Hessian with diagonal entries 2 and 4 and zero off-diagonal entries. In direction $v=(v_1,v_2)$ its curvature is $2v_1^2+4v_2^2\ge0$, so the cost is convex. Substitute $y=3-x$ to get a quadratic whose derivative is $6x-12$. The stationary point on the line is $(2,1)$ and costs 6. Convexity and its feasible location certify it. Two end allocations have costs 18 and 9.` }],
     questions: [{ prompt: 'A planner requires x² + y² ≥ 1. Show that the feasible set can fail to be convex even though the squared norm is convex.', answer: 'The points (−1, 0) and (1, 0) both satisfy it. Their midpoint (0, 0) violates it. The required superlevel set of this convex function has a hole.' }],
     lab: 'objective-search',
     labOptions: { initialSurface: 'bowl' },
     labPrompt: 'Choose the quadratic bowl. Move the starting point and compare the trajectories to the certified optimum.',
     labModelNote: 'The plotted domain is a window on an unconstrained normalised objective. The plotted grid is sampled. The exact optimum follows from the stated equation.',
-    sources: [convexBook('2.1, 3.1, 4.2', 'convex sets, functions and optimization', 35)],
+    sources: [convexBook('2.1.4', '23–24', 'convex sets'), convexBook('3.1', '67–72', 'convex functions and the Hessian'), convexBook('4.2', '136–139', 'convex optimization and global optimality')],
   },
   {
     id: 'gradient-search',
@@ -38,7 +39,7 @@ export const continuous = [
     lab: 'objective-search',
     labPrompt: 'Place the start to the left of −0.25, then to the right. Increase the step size and compare stationarity, step-limit and plot-exit results.',
     labModelNote: 'The chart samples objective height and draws fixed-step descent. It stops before drawing an off-window step. The oracle uses the polynomial, independent of plot resolution.',
-    sources: [convexBook('9.1–9.5', 'descent and step selection', 471), convexBook('1.4', 'local nonlinear optimisation', 23)],
+    sources: [convexBook('9.2–9.3', '463–467', 'descent and step selection'), convexBook('1.4', '9–10', 'local nonlinear optimisation')],
   },
   {
     id: 'lagrange-kkt',
@@ -62,9 +63,14 @@ The multipliers $\lambda_i\ge0$ price inequalities and the equality multipliers 
 A constraint with slack therefore has zero multiplier. A tight inequality can still have a zero multiplier. Multipliers are expressed in objective units per constraint unit.` },
       { title: 'Separate necessity and sufficiency', text: 'Local optima of differentiable problems satisfy KKT under a suitable constraint qualification, such as linear independence of active constraint gradients. A suitable strictly feasible point gives Slater’s condition for a convex problem. When the objective and inequalities are convex and equalities affine, a stationary Lagrangian is minimised at the KKT point. The complementary terms vanish there, which proves global optimality. In a nonconvex problem, KKT generally gives a candidate, with further analysis needed.' },
     ],
-    examples: [{ title: 'Find the minimum-effort point past a threshold', text: math`Minimise $x^2+2y^2$ subject to $3-x-y\le0$ on $\mathbb R^2$. The candidate $(2,1)$ is on the boundary. Stationarity gives $2x-\lambda=0$ and $4y-\lambda=0$, so $\lambda=4$. It is nonnegative and $4(3-2-1)=0$. All conditions hold and convexity certifies a global minimum of 6. The objective gradient is $(4,4)$ and is cancelled by the multiplier times $(-1,-1)$.` }],
-    questions: [{ prompt: 'In the same example, why does the zero-gradient point (0, 0) fail to solve the model?', answer: 'Its objective gradient vanishes but its threshold residual is 3, violating the inequality. Feasibility is required before stationarity can support the constrained claim.' }],
-    sources: [convexBook('5.1, 5.5', 'Lagrangian and KKT conditions', 255), {
+    examples: [{ title: 'Find the minimum-effort point past a threshold', text: math`Let $x,y$ be amounts of load and measure $x^2+2y^2$ in effort points, with the coefficients in points per squared load unit. Minimise this cost subject to $3-x-y\le0$ on $\mathbb R^2$. At the boundary point $(2,1)$, the objective gradient $(4,4)$ points toward greater load and the constraint gradient $(-1,-1)$ points toward smaller load. Both are perpendicular to the boundary. Stationarity gives $2x-\lambda=0$ and $4y-\lambda=0$, so $\lambda=4$ points per load unit. It is nonnegative and $4(3-2-1)=0$. All conditions hold and convexity certifies a global minimum of 6 points.
+
+Raising the threshold by $0.3$ load units predicts about $4(0.3)=1.2$ extra points. Reapplying the same conditions at 3.3 gives $(2.2,1.1)$ and cost $2.2^2+2(1.1)^2=7.26$ points, a gain of 1.26 points. The local multiplier gives a first-order prediction, and the cost curve adds 0.06 point over this change.` }],
+    questions: [
+      { prompt: 'In the same example, why does the zero-gradient point (0, 0) fail to solve the model?', answer: 'Its objective gradient vanishes but its threshold residual is 3, violating the inequality. Feasibility is required before stationarity can support the constrained claim.' },
+      { prompt: 'Extra practice · Check the multiplier −4 at (2, 1) and the multiplier 4 at (3, 1). Which feasibility and slackness checks pass?', answer: 'At (2, 1) the row is tight and complementary slackness holds, but −4 violates dual feasibility. At (3, 1) the point and multiplier pass primal and dual feasibility, but 4 times the constraint residual −1 gives −4, so complementary slackness fails.' },
+    ],
+    sources: [convexBook('5.5.3–5.6.3', '243–252', 'KKT conditions and local sensitivity'), {
       label: 'Boyd, Vandenberghe and Nobel · Duality slides, KKT and Slater',
       url: 'https://web.stanford.edu/class/ee364a/lectures/duality.pdf',
     }],

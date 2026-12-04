@@ -20,7 +20,9 @@ export const scheduling = [
       {
         title: 'Reproduce the two-room case with OR-Tools 9.12',
         text: [
-          'Use cumulative capacity with demand one per job. The bound is read only when the result carries a feasible objective. The snippet runs with OR-Tools 9.12.4544.',
+          'For this optional example, use the [Python 3.12 environment from the first solver example](#course/optimization-operations-research/linear-solvers). Run `python -m pip install ortools==9.12.4544`, save the code as `workshop.py`, and run `python workshop.py`.',
+          '',
+          'Use cumulative capacity with demand one per job. The expected result is a 5 h makespan and a 5 h bound. This snippet reports the bound with the feasible objective so you can compare them.',
           '```python',
           'from ortools.sat.python import cp_model',
           '',
@@ -63,9 +65,9 @@ export const scheduling = [
       { title: 'Encode rest in the time windows', text: 'When matches use equal-duration slots and a team needs at least one full slot off, bound its appearances in every pair of consecutive slots by one. This includes the pairs around a venue blackout. For variable durations, compare end and start times using the actual rest interval. Define whether a cancelled or moved match changes the rule.' },
       { title: 'Optimise a measurable service goal', text: 'Stakeholders might care about the latest finish, unequal waits or total court rental. Model the non-negotiable rules first. Minimising makespan tends to cluster activity, which can conflict with broadcast spacing or venue staffing. A plan should be readable as a calendar and as per-team lists of opponents and gaps.' },
     ],
-    examples: [{ title: 'Four teams, two courts, three rounds', text: 'Use periods 1, 3 and 5. Put AB and CD in period 1, AC and BD in period 3, and AD and BC in period 5. Any period-2 blackout is respected and each team rests in periods 2 and 4. The six matches are the six distinct pairs. Each team plays three times with a full gap between matches, so any schedule starting at period 1 or later needs period 5 or later for its third match.' }],
-    questions: [{ prompt: 'Only one court is available in period 3. Which checks fail if AC and BD both stay there?', answer: 'The court capacity fails if both use the remaining court. If one stays on the closed court, venue availability fails. Match coverage and per-team concurrency can still pass, which is why these are separate checks.' }],
-    sources: [cpSat, jobShop, orLecture('11, 14', 'indexed combinations and binary constraints')],
+    examples: [{ title: 'Four teams and a binding venue blackout', text: 'With both courts open, put AB and CD in period 1, AC and BD in period 3, and AD and BC in period 5. Each pair appears once and each team has a full period off between matches. Now close both courts in period 3. To finish by period 5, each team would have to play exactly in periods 1, 3 and 5, the only three nonadjacent slots available within that horizon. The blackout therefore requires a finish at period 6 or later. Move the three rounds to periods 1, 4 and 6 using the same pairs and one court per match. This respects the blackout and rest and achieves the lower bound of period 6.' }],
+    questions: [{ prompt: 'Suppose only one court closes in period 3. Can the tournament still finish by period 5?', answer: 'Each team would still have to play in period 3 to finish three matches by period 5. That requires two matches in that period. One court can host only one, so period 5 is impossible. The rounds in periods 1, 4 and 6 remain feasible.' }],
+    sources: [cpSat, jobShop, orLecture(11, '5–9', 'binary constraints')],
   },
   {
     id: 'dynamic-programming',
@@ -85,7 +87,6 @@ Set $V_{H}$ from terminal cost or required end state. Impossible terminal states
     examples: [{ title: 'Carry 1 kWh into an expensive hour', text: 'An ideal 1 kWh store starts and ends empty. Two 1-hour periods cost 1 and 4 credits/kWh, and the second period has a 1 kWh load. In the final period the future cost is 4 for an empty store and 0 for a full one. The first period chooses between leaving it empty for total 4 and charging for total 1. The backward recursion values energy by what it can replace later. This toy store has unit efficiency and can exchange up to 1 kW.' }],
     questions: [{ prompt: 'Change the terminal requirement to finish full. The grid can serve the load and charge the store in the same hour. Compare two endpoint policies, charging a full 1 kWh in the first period or postponing the entire charge to the last period. What is the total cost of each policy?', answer: 'Charging early costs 1, then serving the final load from the grid costs 4, for 5 total. Waiting and buying both the final load and the charge at 4 per kWh costs 8. Discharging a full store at the final load would violate the new terminal condition.' }],
     sources: [
-      { label: 'Bertsekas, MIT 6.231 (2015), L1–3 · finite horizon and optimality', url: 'https://ocw.mit.edu/courses/6-231-dynamic-programming-and-stochastic-control-fall-2015/pages/lecture-notes/' },
       { label: 'Tedrake, Underactuated Robotics, ch. 7 · finite-horizon update', url: 'https://underactuated-r1.csail.mit.edu/dp.html' },
     ],
   },

@@ -1,3 +1,5 @@
+import { jobs } from '../labs/schedule-model.js';
+
 function question(lessonId, prompt, choices, correct, explanation) {
   return { id: lessonId, lessonId, prompt, choices, correct, explanation };
 }
@@ -20,7 +22,7 @@ const lessonQuestions = [
   question('branch-and-bound', 'A minimisation search has incumbent 42 and lower bound 39. Which interval is certified to contain the minimum?',
     ['[42, 45]', '[39, 42]', '[39, 45]'], 1, 'The incumbent supplies an upper bound for minimisation. The relaxation supplies a valid lower bound.'),
   question('constraint-programming', 'An optimisation run returns UNKNOWN without an assignment. Which conclusion is justified?',
-    ['The best objective is unbounded', 'Every domain combination is infeasible', 'The run established neither a witness nor an infeasibility proof'], 2, 'A budget limit can stop the search before either kind of evidence is found.'),
+    ['The run proved the objective is unbounded', 'The run ruled out all candidate assignments', 'The run has neither a witness nor a proof'], 2, 'A budget limit can stop the search before either kind of evidence is found.'),
   question('network-flow', 'A verified S–T flow delivers 12 t/h. Which added fact proves it is maximum?',
     ['An S–T cut has total forward capacity 12 t/h', 'The sink has 18 t/h total inbound capacity', 'Every node satisfies its flow balance'], 0, 'Any feasible throughput is bounded by the cut capacity, and the witness matches it.'),
   question('transport-assignment', 'Two stores hold 4 and 5 tonnes. Two markets require 6 and 4 tonnes. There is no shortage variable or extra source. What is the model status?',
@@ -81,7 +83,7 @@ const unitQuestions = {
   'networks-logistics': [
     question('network-flow', 'Two stores can jointly ship 9 t/h but the only arcs entering the market together allow 7 t/h. What maximum can you certify without a witness?',
       ['An upper bound of 7 t/h', 'An optimum of 7 t/h', 'A lower bound of 9 t/h'], 0, 'The incoming cut bounds every feasible flow. Reaching it requires a compatible flow assignment.'),
-    question('routing', 'The market shipment is split across customers and a single truck can carry the total. What remains before dispatch?',
+    question('routing', 'Customers have fixed delivery windows, and a single truck can carry their total demand. What remains before dispatch?',
       ['Only the arc capacities are needed', 'A depot-connected route satisfying time windows', 'A second shipment optimum of the same cost'], 1, 'Aggregate tonnage does not produce a visit order or arrival times. A route witness must check both.'),
   ],
   'time-scheduling': [
@@ -92,7 +94,7 @@ const unitQuestions = {
   ],
   'continuous-decisions': [
     question('convexity', 'An engineer keeps a strictly convex objective but adds a binary design decision. Which claim about a local minimum still follows from the original convexity argument?',
-      ['It is global and unique', 'The convexity argument no longer applies to the mixed-domain feasible set', 'It is global if the objective gradient is zero'], 1, 'The proof uses feasible line segments. Binary variables can break precisely that assumption.'),
+      ['It must be the unique global optimum', 'The line-segment proof no longer applies', 'A zero gradient would prove it global'], 1, 'The proof uses feasible line segments. Binary variables can break precisely that assumption.'),
     question('lagrange-kkt', 'For min x² with x ≥ 2, written 2 − x ≤ 0, which pair satisfies KKT?',
       ['x = 0 and λ = 0', 'x = 2 and λ = 0', 'x = 2 and λ = 4'], 2, 'At x = 2, feasibility and complementary slackness hold. Stationarity requires 2x − λ = 0, so λ = 4.'),
   ],
@@ -104,7 +106,7 @@ const unitQuestions = {
   ],
   'optimization-practice': [
     question('solver-selection', 'After a 10 s MIP limit, you have a verified 105-credit plan and a valid 100-credit lower bound. Which report is correct?',
-      ['Exact optimum of 105', 'Exact optimum of 100', 'Feasible 105, bound 100, gap 5 after 10 s'], 2, 'A feasible plan and a lower bound bracket the minimum. The unclosed gap should be reported with the limit.'),
+      ['Optimal at 105, with an unused bound of 100', 'Optimal at 100, with a spare witness at 105', 'Feasible at 105, with bound 100 and gap 5'], 2, 'A feasible plan and a lower bound bracket the minimum. The unclosed gap should be reported with the limit.'),
     question('model-verification', 'The 5-credit gap is acceptable but the first trip exceeds axle load because axle load was omitted. What should happen?',
       ['Add and validate the constraint, then rerun and verify the new plan', 'Accept the plan because it fits the objective-gap tolerance', 'Increase the search budget with the same constraints'], 0, 'A mathematically valid loose optimum under an incomplete model does not meet an operational requirement. Model the load before selecting a plan.'),
   ],
@@ -124,23 +126,29 @@ export const capstone = {
   title: 'Capstone · Schedule a municipal repair workshop',
   description: 'Prepare an auditable recommendation. The score checks interpretation, and the criteria guide review of your schedule and evidence record.',
   task: [
-    'A municipal workshop wants to finish three maintenance jobs as early as possible. Work starts at hour 0 and the workshop closes at hour 7. Starts occur on whole hours. The jobs are nonpreemptive, each occupies one identical room, and staff can cover either room in the base case.',
+    'A municipal workshop wants to finish three maintenance jobs as early as possible. Use the same jobs as the [scheduling lab](#course/optimization-operations-research/resource-scheduling). Work starts at hour 0 and normal closing is hour 7. Starts occur on whole hours. Each job is nonpreemptive and occupies one identical room and one qualified technician throughout. A job ending at hour 3 frees its room and technician for another job starting at hour 3.',
     '',
     '| Job | Duration | Release | Requirement |',
     '| --- | --- | --- | --- |',
-    '| A · Set up | 3 h | 0 | None |',
-    '| B · Inspect spare | 2 h | 0 | None |',
-    '| C · Calibrate | 2 h | 0 | A must finish first |',
+    ...jobs.map(({ id, name, duration }) =>
+      `| ${id} · ${name} | ${duration} h | 0 | ${id === 'C' ? 'A must finish first' : 'None'} |`),
     '',
-    'Build the two-room model and a one-room contingency. Then compare a disruption in which B is released at hour 4 and the workshop must close at hour 5 with both rooms open. Use the scheduling lab, an independently coded enumeration, or OR-Tools. Save the starts, assignments and resulting statuses.',
+    '| Technician | Qualified jobs | Normal availability | Disrupted availability |',
+    '| --- | --- | --- | --- |',
+    '| Imani | A and C | Hours 0–7 | Hours 0–5 |',
+    '| Jules | B | Hours 0–7 | Hours 4–5, with optional overtime to hour 6 |',
     '',
-    'Submit a short decision brief with a model, a witness or an infeasibility argument for each case, any bound, the resource justification, and a validation check against the actual duty roster. Explain what evidence you would record if search stopped early. Consider whether the shorter two-room finish is worth an extra room if the decision maker values each hour saved at 20 credits and the extra room costs 50 credits per shift.',
+    'Both technicians can work in either room. Availability ends at the stated hour and allows a job to finish exactly then.',
+    '',
+    '1. **Normal plan.** Find the earliest finish with two rooms and with one. You can use the lab for the room-only model, enumerate by hand, or use a solver. Assign a technician to every job and check the lab or solver witness against the roster. Compare the two plans at 20 credits per hour saved and a charge of 50 credits per shift for the second room.',
+    '2. **Disruption.** For this exercise assume both rooms were booked before the disruption was known, so the booking charge is already committed. Just before dispatch, learn that the spare for B arrives at hour 4 and regular access to both rooms ends at hour 5. Show whether a schedule exists under regular access. Management needs all three jobs complete by hour 6. It can extend room 2 and Jules’s shift to hour 6 for 15 credits each, or send B to a qualified contractor on release for 45 credits. The contractor uses no workshop room or staff time and commits to completing the same two-hour job offsite by hour 6. Choose the least incremental cost that meets the new deadline. Show which paid actions are needed and why a cheaper permitted option cannot work.',
+    '3. **Decision brief.** Record starts, finishes, room and technician assignments (or the offsite handoff), checks for all rows, and a bound or infeasibility proof for each claim. State which decisions were fixed before the disruption and which could change after the announcement. Give one validation check that could reverse your recommendation, such as whether Jules and room 2 can both cover the full final hour. Record the method and, if you used a solver, its version, budget and status. Explain which evidence would remain usable if the run stopped early.',
   ].join('\n'),
   criteria: [
-    'Define integer starts, end times, the capacity and precedence constraints, the deadline, and makespan in hours.',
-    'Check a complete witness for each feasible case and support each global or infeasibility claim with a valid bound or exhaustive search.',
-    'Report both normal makespans, the disruption result, and the economics of saving two hours against the second room’s cost.',
-    'Record solve method, budget and status and include a real-world assumption to verify with workshop staff before dispatch.',
+    'State starts, ends, release times, precedence, room capacity, technician qualifications and availability, and the deadline. Recompute makespan in hours from the assignments.',
+    'Check the normal two-room and one-room witnesses against the roster and show why neither can finish earlier. Price the difference in makespan and the extra room.',
+    'Use the release and duration of B to prove the hour-5 case infeasible. Under the hour-6 requirement, give a feasible recourse witness with total incremental cost. Establish a cost bound by checking regular access, individual extensions, paired extensions and the contractor.',
+    'Record the decision timing, method and any search limits. Identify an operational assumption to verify and say what you would do if it failed.',
   ],
   questions: [
     question('resource-scheduling', 'What is the optimal makespan in the two-room base case?',

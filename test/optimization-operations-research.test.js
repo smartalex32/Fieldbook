@@ -7,7 +7,7 @@ import definition from '../src/courses/optimization-operations-research/course.j
 import { evaluateMix } from '../src/courses/optimization-operations-research/labs/linear-model.js';
 import { descend, surfaces } from '../src/courses/optimization-operations-research/labs/objective-model.js';
 import { dominates, designs, paretoFront, selectDesigns } from '../src/courses/optimization-operations-research/labs/pareto-model.js';
-import { searchSchedule } from '../src/courses/optimization-operations-research/labs/schedule-model.js';
+import { jobs, searchSchedule } from '../src/courses/optimization-operations-research/labs/schedule-model.js';
 
 const course = indexCatalog([definition]).courses[0];
 const near = (value, expected, tolerance = 1e-10) => {
@@ -130,6 +130,20 @@ test('the scheduling budget distinguishes no witness from partial progress and p
   assert.equal(solve(159).status, 'Optimal by lower bound');
   assert.ok(solve(159).checked < solve(159).candidateCount);
   assert.equal(solve(450).status, 'Optimal by enumeration');
+});
+
+test('the roster capstone uses the nominal lab jobs and links to its scheduling lesson', () => {
+  const { task } = course.capstone;
+  const jobRows = [...task.matchAll(/^\| ([ABC]) · ([^|]+) \| (\d+) h \| (\d+) \| (.+) \|$/gm)];
+  assert.deepEqual(jobRows.map(([, id, name, duration]) => ({ id, name, duration: Number(duration) })), jobs);
+  assert.equal(Number(jobRows.find(([, id]) => id === 'C')[4]), 0);
+  assert.equal(jobRows.find(([, id]) => id === 'C')[5], 'A must finish first');
+  const [, lessonId] = task.match(/\]\(#course\/optimization-operations-research\/([\w-]+)\)/);
+  const lesson = course.lessons.find(({ id }) => id === lessonId);
+  assert.equal(lesson?.lab, 'schedule-search');
+  const disrupted = searchSchedule({ roomCount: 2, releaseB: 4, deadline: 5, budget: 450 });
+  assert.equal(disrupted.best, null);
+  assert.equal(disrupted.ruleBound, 6);
 });
 
 test('Pareto selection keeps ties, respects caps and exposes an unsupported efficient design', () => {

@@ -33,7 +33,8 @@ export default {
     minutes: 386,
     audience: 'STEM practitioners and software engineers who need to plan resources, design trade-offs and explain solver results.',
     prerequisites: [
-      { label: 'Algebra, vectors and matrix products, introductory derivatives, elementary probability and basic Python.' },
+      { label: 'Algebra, vectors and matrix products, introductory derivatives and elementary probability.' },
+      { label: 'Basic Python is optional for running the solver and simulation snippets. Hand calculations and browser labs are available throughout.' },
     ],
     objectives: [
       'Formulate an optimisation model with explicit domains, units, constraints and a time of decision.',

@@ -1,4 +1,4 @@
-import { convexBook, decisionModels, orLecture } from './sources.js';
+import { convexBook, orLecture } from './sources.js';
 
 const math = String.raw;
 
@@ -20,7 +20,7 @@ export const tradeoffs = [
     lab: 'pareto-front',
     labPrompt: 'Sweep the cost weight through its range. Then select the emissions-cap rule and set the cap to 6. Compare the selected designs.',
     labModelNote: 'The candidate list is exhaustive for the toy case. The lab marks all score ties and computes dominance independently of the selection rule.',
-    sources: [convexBook('4.7', 'vector optimisation and scalarisation', 188)],
+    sources: [convexBook('4.7.1–4.7.4', '174–180', 'vector optimisation and scalarisation')],
   },
   {
     id: 'stochastic-robust',
@@ -35,8 +35,8 @@ export const tradeoffs = [
     ],
     examples: [{ title: 'Reserve infrastructure repair stock', text: math`Demand is 4 kits with probability 0.75 or 8 with probability 0.25. Reserve either 4 or 8 at 2 credits per kit. Emergency kits cost 6 each and are always available. Reserve 4 for expected cost $8+0.25(24)=14$ and worst cost 32. Reserve 8 for cost 16 in either case. Expected-cost optimisation picks 4. Minimising worst cost over those two demands picks 8. If emergency supply is prohibited, 8 is also the only commitment robustly meeting demand. Perfect foresight costs $0.75(8)+0.25(16)=10$ in expectation, making perfect information worth 4 credits in the stochastic model.` }],
     questions: [{ prompt: 'At what probability of demand 8 do the two commitments tie in expected cost?', answer: 'For reserve 4 the expected cost is 8 + 24p. Equating it with 16 gives p = 1/3. The two-option worst-case optimum still reserves 8 as long as both demands remain in its uncertainty set.' }],
-    sources: [decisionModels, orLecture('18–19', 'decision trees and value of information'), {
-      label: 'Bertsimas and Sim, The Price of Robustness (2004), pp. 35–37',
+    sources: [orLecture(18, '18–24', 'decision trees'), orLecture(19, '29–32', 'value of information'), {
+      label: 'Bertsimas and Sim, The Price of Robustness (2004), §§1–2.3, pp. 35–36 · protection and conservatism',
       url: 'https://www.mit.edu/~dbertsim/papers/Robust%20Optimization/The%20price%20of%20Robustness.pdf',
     }],
   },
@@ -47,16 +47,20 @@ export const tradeoffs = [
     outcome: 'Calculate M/M/1 waiting and design an uncertainty-aware comparison of two service policies.',
     prerequisites: ['stochastic-robust'],
     concepts: [
-      { title: 'Define the queue boundary and check stability', text: math`An M/M/1 queue has Poisson arrivals at rate $\lambda$, independent exponentially distributed service times of mean $1/\mu$, one server and an unlimited waiting area. For the steady-state first-come-first-served model require $0<\lambda<\mu$. Utilisation is $\rho=\lambda/\mu$. Mean time in the system is $W=1/(\mu-\lambda)$; mean time waiting before service is $W_q=W-1/\mu$. Little’s law gives $L=\lambda W$ for that same system boundary in steady state.` },
+      { title: 'Define the queue boundary and check stability', text: math`An M/M/1 queue has Poisson arrivals at rate $\lambda$, independent exponentially distributed service times of mean $1/\mu$, one server and an unlimited waiting area. For the steady-state first-come-first-served model require $0<\lambda<\mu$, with both rates in jobs per hour. Utilisation $\rho=\lambda/\mu$ is the fraction of time the server is busy. Mean system time is $W=1/(\mu-\lambda)$ hours. Mean wait before service is $W_q=W-1/\mu$ hours. Little’s law gives $L=\lambda W$ mean jobs inside the same system boundary in steady state. A mean wait target constrains $W_q$ directly. A utilisation target controls a different quantity, and a percentile wait target requires information about the distribution.` },
       { title: 'Simulate a changed operating regime', text: math`In a first-come-first-served single-server run, customer $i$ arrives at $a_i$ and needs duration $s_i$. Start at $b_i=\max(a_i,d_{i-1})$ and depart at $d_i=b_i+s_i$. Track $b_i-a_i$ for waiting and $d_i-a_i$ for system time. This recurrence can use peak-hour arrival patterns or service distributions from data. First test it on hand-checked event times and then against the stationary M/M/1 oracle under its assumptions.` },
       { title: 'Separate sampling uncertainty from model error', text: 'Monte Carlo repeats random input draws to estimate a performance statistic. For a steady-state estimate, choose and justify a warm-up period, then compare independent replications. Use the same underlying arrivals and job workloads when comparing policies and analyse paired differences across independent replications. With m independent paired differences of sample standard deviation s, the estimated standard error of their mean is s/√m. Within-run wait times are usually dependent. Hold out scenarios for evaluation after tuning a policy.' },
     ],
     examples: [
-      { title: 'Compare rates at a repair desk', text: math`With $\lambda=8$ jobs/hour and $\mu=10$, utilisation is 0.8. Mean system time is 0.5 h, mean wait is 0.4 h, and $L=4$ jobs. Raising $\mu$ to 12 gives mean system time 0.25 h and mean wait $1/4-1/12=1/6$ h. To test the calculation, run independent replications of exponential interarrival and service times, discard warm-up, and compare replicated means to the formula. Peaks, priorities or abandonment change the model, so a matching stationary benchmark verifies the recurrence without validating those assumptions.` },
+      { title: 'Choose a service rate for a mean wait target', text: math`The repair desk aims for a mean wait of at most 12 min before service. With $\lambda=8$ jobs/h and $\mu=10$ jobs/h, utilisation is 80%. Mean system time is 0.5 h, mean wait is 0.4 h (24 min), and $L=4$ jobs. Raising $\mu$ to 12 jobs/h gives mean system time 0.25 h and mean wait $1/4-1/12=1/6$ h (10 min), which meets the target. The 80%-busy desk was stable and still missed the target. A desk at 4 arrivals and 5 services per hour also runs at 80% utilisation, but its mean wait is $1/(5-4)-1/5=0.8$ h (48 min).
+
+Test the stationary result with independent replications of exponential interarrival and service times. Discard warm-up, then compare the estimated means to the formula. Peaks, priorities and abandonment change the model and call for a separate validation check.` },
       {
         title: 'Estimate the paired difference',
         text: [
-          'Use the same interarrival times and unit-mean work draws at both service rates within each run. The exact improvement in mean system time is 0.25 h. Run this Python 3.12 example and compare the empirical improvement and its standard error with that target. Check how increasing the warm-up and job count affects the estimate.',
+          'Use the same interarrival times and unit-mean work draws at both service rates within each run. The exact improvement in mean system time is 0.25 h. A run with the seeds below estimated 0.25643 h with a standard error of 0.00525 h.',
+          '',
+          'To reproduce this optional result, save the code as `queue_wait.py` and run `python queue_wait.py` with Python 3.12. It uses only the standard library. Try increasing the warm-up and job count, then compare the new estimate and standard error with the exact improvement.',
           '```python',
           'from math import sqrt',
           'from random import Random',
@@ -80,10 +84,16 @@ export const tradeoffs = [
         ].join('\n'),
       },
     ],
-    questions: [{ prompt: 'Jobs arrive at hours 0 and 0.2 and both take 0.5 h. What is the second job’s wait and system time? What if the steady arrival and service rates are equal?', answer: 'The first job departs at 0.5, so the second waits 0.3 h and departs at 1.0. It spends 0.8 h in the system. Equal positive rates do not give a stationary M/M/1 mean. Finite-run statistics are still computable but depend on the modelled horizon and initial state.' }],
-    sources: [decisionModels, {
-      label: 'MIT 2.854 Introduction to Manufacturing Systems (2016) · M/M/1 Queue',
-      url: 'https://ocw.mit.edu/courses/2-854-introduction-to-manufacturing-systems-fall-2016/resources/mit2_854f16_mm1queue/',
+    questions: [
+      { prompt: 'Jobs arrive at hours 0 and 0.2 and both take 0.5 h. What is the second job’s wait and system time? What if the steady arrival and service rates are equal?', answer: 'The first job departs at 0.5, so the second waits 0.3 h and departs at 1.0. It spends 0.8 h in the system. Equal positive rates do not give a stationary M/M/1 mean. Finite-run statistics are still computable but depend on the modelled horizon and initial state.' },
+      { prompt: 'Extra practice · The arrival rate rises to 9 jobs/h and the service rate stays at 12 jobs/h. Is the desk stable, and does the 12-minute mean wait target still hold?', answer: 'Utilisation is 9/12 = 75%, so it is stable under the model assumptions. Mean waiting is 1/(12 − 9) − 1/12 = 1/4 h, or 15 min. It misses the target by 3 min.' },
+    ],
+    sources: [{
+      label: 'MIT 2.854 Introduction to Manufacturing Systems (2016), M/M/1 Queue, pp. 1–2',
+      url: 'https://ocw.mit.edu/courses/2-854-introduction-to-manufacturing-systems-fall-2016/927056a1af54772a587fd84ad4951e71_MIT2_854F16_Mm1Queue.pdf',
+    }, {
+      label: 'Law, Statistical Analysis of Simulation Output Data (2020), §§4–5.1 · replications and warm-up',
+      url: 'https://www.informs-sim.org/wsc20papers/134.pdf#page=6',
     }],
   },
 ];

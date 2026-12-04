@@ -1,4 +1,4 @@
-import { convexBook, cpSat, decisionModels, orLecture, scipyLP, scipyMIP } from './sources.js';
+import { convexBook, cpSat, orLecture, scipyLP, scipyMIP, simulationValidation } from './sources.js';
 
 const math = String.raw;
 const pyomo = {
@@ -18,9 +18,23 @@ export const optimizationPractice = [
       { title: 'Simulated annealing can accept a worse move', text: math`For minimisation, a proposed move of cost increase $\Delta>0$ is accepted with probability $e^{-\Delta/T}$ at temperature $T>0$ in objective units. Lower cost is accepted in the basic rule. A cooling schedule gradually lowers $T$, making large uphill moves less likely. Record the best feasible solution seen separately from the current state. A finite run using a practical cooling schedule supplies no general global guarantee.` },
       { title: 'Genetic search changes a population', text: 'Use a population of candidate encodings, select parents using a fitness score, recombine parts of their encodings, and mutate some offspring. For permutations, use a crossover that preserves each stop exactly once, or repair duplicate and missing stops. Feasibility and diversity checks matter when a single elite family would crowd out alternatives. Compare repeat runs on the same instances at equal evaluation or wall-clock budgets. Separate tuning instances from test instances and disclose seeds, feasibility rate and variation.' },
     ],
-    examples: [{ title: 'Compare uphill acceptance rates', text: math`A feasible route is 100 km and a proposed neighbour is 102 km. At $T=1$ km, accept with probability $e^{-2}\approx0.1353$. At $T=4$ km the probability is $e^{-0.5}\approx0.6065$. Greedy descent rejects the move. If its best route remains 100 km, an independent LP lower bound of 95 km supports a 5 km gap for that incumbent. A second heuristic finding 99 km improves the incumbent while leaving the bound intact.` }],
+    examples: [
+      { title: 'Compare uphill acceptance rates', text: math`A feasible route is 100 km and a proposed neighbour is 102 km. At $T=1$ km, accept with probability $e^{-2}\approx0.1353$. At $T=4$ km the probability is $e^{-0.5}\approx0.6065$. Greedy descent rejects the move. If its best route remains 100 km, an independent LP lower bound of 95 km supports a 5 km gap for that incumbent. A second heuristic finding 99 km improves the incumbent while leaving the bound intact.` },
+      { title: 'Spend the same four evaluations on a small tour', text: `A van leaves depot 0, visits stops 1–4 once each and returns to 0. The symmetric distances in km are 0–1: 3, 0–2: 4, 0–3: 2, 0–4: 7, 1–2: 4, 1–3: 6, 1–4: 3, 2–3: 5, 2–4: 8 and 3–4: 6. A sequence lists only the four intermediate stops.
+
+All three methods first score [1, 2, 4, 3] at 23 km and [2, 1, 3, 4] at 27 km. Greedy search and annealing start from the cheaper of those two. The genetic method uses both as parents. Each method can evaluate two further candidates.
+
+| Method | Evaluation 3 | Evaluation 4 | Best of all four |
+| --- | --- | --- | --- |
+| Greedy | Reverse positions 3–4 to get [1, 2, 3, 4], 25 km. Reject. | Reverse positions 1–3 of the unchanged tour to get [4, 2, 1, 3], 27 km. Reject. | 23 km |
+| Annealing | Try the same 25 km move. At 4 km temperature, a random draw of 0.4 is below 0.6065, so accept. | Reverse positions 1–3 of the new tour to get [3, 2, 1, 4], 21 km. Accept. | 21 km |
+| Genetic | Keep the first two stops of parent 1 and append the unused stops in parent 2’s order. Child [1, 2, 3, 4] costs 25 km. | Swap the parents’ roles. Child [2, 1, 4, 3] costs 19 km. | 19 km |
+
+The child [2, 1, 4, 3] visits each stop once and costs 4 + 4 + 3 + 6 + 2 = 19 km including the return. An independent check of all 24 permutations gives minima of 21, 19, 19 and 21 km grouped by first stop 1, 2, 3 and 4. The corresponding gaps for this trace are 4, 2 and 0 km. To compare on larger held-out instances, for example, run each method with ten seeds and a budget of 1,000 candidate evaluations per seed, including initial candidates and rejected proposals. Report the distribution of best feasible costs, the fraction of runs with a witness and elapsed time. One trace shows how the moves differ. It gives no performance ranking on other instances.` },
+    ],
     questions: [{ prompt: 'A crossover produces a route that visits B twice and skips C. Its distance is shorter than the incumbent. How should it be scored?', answer: 'As an infeasible candidate it cannot replace the incumbent. Reject it, or repair it and then recheck coverage, routing constraints and the actual objective before updating the incumbent.' }],
     sources: [
+      orLecture(17, '21–30', 'route neighbourhood search'),
       { label: 'Kirkpatrick, Gelatt and Vecchi, Optimization by Simulated Annealing (1983), pp. 671–680', url: 'https://cgi.cse.unsw.edu.au/~cs4601/refs/papers/KirkpatrickGelattVecchi83.pdf' },
       { label: 'Winston, MIT 6.034, L13 (2010) · Genetic Algorithms', url: 'https://ocw.mit.edu/courses/6-034-artificial-intelligence-fall-2010/resources/lecture-13-learning-genetic-algorithms/' },
     ],
@@ -32,14 +46,18 @@ export const optimizationPractice = [
     outcome: 'Choose between a structured exact method, a local optimiser and a budgeted heuristic.',
     prerequisites: ['heuristic-search', 'lagrange-kkt', 'branch-and-bound'],
     concepts: [
-      { title: 'Exploit structure before adding compute', text: 'Use a network method for single-commodity flow if its structure survives all constraints. Use LP methods for linear continuous models, convex QP or conic methods for supported convex forms, and a gradient-based nonlinear method for a differentiable local problem. Use MILP for linear objectives with mixed domains. Consider CP-SAT for integer scheduling with precedences, exclusions and intervals. If a method supports only local evidence, plan separately for global certificates when the decision requires them.' },
-      { title: 'Complexity is about growth with input', text: math`Checking all subsets of $n$ binary decisions takes $2^n$ candidates, and a tour can require comparing factorially many permutations. General MILP and TSP families are NP-hard, although many structured instances solve quickly. Flow and LP have polynomial-time algorithms in the usual finite input model. This does not promise polynomial time for every simplex pivot rule. Dynamic programming can be exact but expensive when it enumerates many state combinations or depends on the numerical magnitude of a capacity rather than its bit length.` },
+      { title: 'Exploit structure before adding compute', text: 'Use a network method for single-commodity flow if its structure survives all constraints. Use linear programming (LP) methods for linear continuous models and convex quadratic programming (QP) for continuous models with a convex quadratic objective and linear constraints. A suitable conic solver can also handle some convex constraints such as a bound on a Euclidean norm. For a differentiable nonlinear model requiring local evidence, consider a gradient-based method. Use mixed-integer linear programming (MILP) for linear models with both continuous and integer choices. Consider OR-Tools CP-SAT for integer scheduling with precedences, exclusions and intervals. If a method supports only local evidence, plan separately for global certificates when the decision requires them.' },
+      { title: 'Complexity is about growth with input', text: math`Checking all subsets of $n$ binary decisions takes $2^n$ candidates. Exhaustively checking tours grows factorially with the number of stops. A problem family is **NP-hard** when every problem in NP can be translated into it in polynomial time. NP is the class of yes-or-no problems whose yes answers have certificates verifiable in polynomial time. Thus a polynomial-time algorithm for an NP-hard problem would solve all of NP in polynomial time. General mixed-integer linear programming (MILP) and the travelling salesperson problem (TSP) are NP-hard, and many structured instances solve quickly. Maximum flow and linear programming (LP) have polynomial-time algorithms on standard finite encodings, though some simplex pivot rules can take exponential time. Dynamic programming can be exact but expensive when the state count depends on a capacity’s numerical magnitude rather than its bit length.
+
+For comparison, looking up one already stored distance in an indexed array is $O(1)$ under a unit-cost random-access model. Its operation count is bounded independently of the number of stops. The statement covers a single lookup. Evaluating a route still needs one lookup per leg.` },
       { title: 'Model with a library, solve with a backend', text: 'Pyomo expresses variables and named equations. HiGHS provides algorithms for supported LP, linear MIP and continuous QP models. A modelling library may export to several solvers with different supported features. Set a time budget. Read termination and solution availability separately. Retrieve a witness and objective bound when the solver supplies them. Record versions, options, units, residuals and the convention for any gap. Keep incumbent and bound signs consistent when switching between min and max.' },
     ],
     examples: [{
       title: 'Solve the upgrade selection with Pyomo and HiGHS',
       text: [
-        'The pinned example uses Pyomo 6.9.3 and highspy 1.10.0. The expected maximum score is 4. Inspect the result before loading any variables, including on a time limit.',
+        'For this optional example, use the [Python 3.12 environment from the first solver example](#course/optimization-operations-research/linear-solvers). Run `python -m pip install pyomo==6.9.3 highspy==1.10.0`, save the code as `choose_upgrades.py`, and run `python choose_upgrades.py`.',
+        '',
+        'The expected maximum score is 4. Inspect the result before loading any variables, including on a time limit.',
         '```python',
         'import pyomo.environ as pyo',
         'from pyomo.contrib.appsi.solvers.highs import Highs',
@@ -62,16 +80,14 @@ export const optimizationPractice = [
         '```',
       ].join('\n'),
     }],
-    applications: [
-      'For the solver examples, use a Python 3.12 environment with these package versions.',
-      '```sh',
-      'python -m pip install scipy==1.15.3 ortools==9.12.4544 \u005c',
-      '    pyomo==6.9.3 highspy==1.10.0',
-      '```',
-      'Compare the solver results with the LP and branch-and-bound certificates already derived in the course. A command-line version change is a reason to confirm statuses and tolerances against the matching documentation.',
-    ].join('\n'),
-    questions: [{ prompt: 'A routing model changes from unlimited vehicles to at most three vans with hard time windows. Can you reuse a shortest-path algorithm as the complete solver?', answer: 'A shortest-path routine can still give useful travel costs or bounds. It does not allocate mutually exclusive stops across vans or enforce each van’s sequence of time windows. The full model needs these coupled decisions and a compatible routing, integer or constraint solver.' }],
-    sources: [pyomo, scipyLP, scipyMIP, cpSat, orLecture('12, 17', 'combinatorial search and routing'), {
+    questions: [
+      { prompt: 'A routing model changes from unlimited vehicles to at most three vans with hard time windows. Can you reuse a shortest-path algorithm as the complete solver?', answer: 'A shortest-path routine can still give useful travel costs or bounds. The full model also assigns each stop to a van and enforces that van’s sequence of time windows. Those coupled decisions need a compatible routing, integer or constraint solver.' },
+      { prompt: 'Extra practice · Classify three variants of a depot model. The first has linear lane costs and fixed depots. The second has linear costs and must choose which depots open. The third has fixed depots and a convex quadratic congestion penalty. What solver would you try for each?', answer: 'Use min-cost flow for the first when supplies, demands and capacities preserve the network structure. Use mixed-integer linear programming for the second because the opening choices are binary. Use a convex quadratic programming solver for the third if the other constraints remain linear and loads are continuous.' },
+    ],
+    sources: [pyomo, scipyLP, scipyMIP, cpSat, orLecture(12, '4–14', 'growth of enumeration'), orLecture(17, '7–9', 'TSP hardness'), {
+      label: 'Sipser, MIT 18.404J (2020), L14 · NP and polynomial-time reductions',
+      url: 'https://ocw.mit.edu/courses/18-404j-theory-of-computation-fall-2020/resources/lecture-14-p-and-np-sat-poly-time-reducibility/',
+    }, {
       label: 'HiGHS project · Supported solver families',
       url: 'https://highs.dev/',
     }],
@@ -89,6 +105,6 @@ export const optimizationPractice = [
     ],
     examples: [{ title: 'Check a maintenance recommendation', text: 'A workshop model gives a verified 5 h witness and a matching 5 h lower bound with two rooms, but the duty roster shows only one technician approved to staff either room. If each job needs that technician, the missing cumulative resource invalidates the operational recommendation. Add capacity one for technicians. The 7 h workload bound then applies. Document the corrected schedule, check its task annotations against operator rules, and compare its latest finish to the baseline.' }],
     questions: [{ prompt: 'The exact solver says OPTIMAL for a plan based on yesterday’s demand. What two types of evidence should accompany the rollout decision?', answer: 'Verify the plan and its objective and optimality evidence against the implemented and intended formulation. Validate whether today’s demand, resource levels and operating rules justify using that formulation, for example with held-out scenarios and operator review.' }],
-    sources: [pyomo, convexBook('11.4', 'feasibility checks', 593), decisionModels],
+    sources: [pyomo, convexBook('11.4', '579–580', 'phase I feasibility'), simulationValidation],
   },
 ];
