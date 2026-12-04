@@ -488,12 +488,22 @@ html:has(.figure-dialog[open]) {
 }
 
 .figure-dialog-heading {
+  position: sticky;
+  top: 0;
+  z-index: 1;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
   padding: 10px 14px;
   overflow-wrap: anywhere;
+  background: var(--surface);
+}
+
+.figure-dialog-controls {
+  display: flex;
+  flex: none;
+  gap: 6px;
 }
 
 .figure-dialog-heading .button {
@@ -512,9 +522,13 @@ html:has(.figure-dialog[open]) {
 
 .figure-zoom svg {
   display: block;
-  width: max(100%, 540px);
+  width: 100%;
   height: auto;
   font-family: inherit;
+}
+
+.figure-zoom[data-zoomed="true"] svg {
+  width: max(150%, 540px);
 }
 
 .experiment {

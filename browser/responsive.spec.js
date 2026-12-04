@@ -25,11 +25,37 @@ test.describe('phone viewport and touch', () => {
     const dialog = page.getByRole('dialog');
     await expect(dialog).toBeVisible();
     const diagram = dialog.getByRole('region', { name: 'Expanded diagram' });
-    expect(await diagram.evaluate(el => el.scrollWidth > el.clientWidth)).toBe(true);
+    const overflow = () => diagram.evaluate(el => el.scrollWidth - el.clientWidth);
+    await expect.poll(overflow).toBe(0);
+    await dialog.getByRole('button', { name: 'Zoom in on diagram' }).tap();
+    await expect.poll(overflow).toBeGreaterThan(0);
     await diagram.evaluate(el => { el.scrollLeft = 60; });
     expect(await diagram.evaluate(el => el.scrollLeft)).toBeGreaterThan(0);
+    await dialog.getByRole('button', { name: 'Fit diagram to screen' }).tap();
+    await expect.poll(overflow).toBe(0);
+    expect(await diagram.evaluate(el => el.scrollLeft)).toBe(0);
     await dialog.getByRole('button', { name: 'Close expanded diagram' }).tap();
     await expect(expand).toBeFocused();
+    await fitsViewport(page);
+  });
+
+  test('the expanded UX shape diagram fits on open and after reopening', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 640 });
+    await page.goto('/#course/human-computer-interaction/ux-perception-gestalt-attention');
+    const expand = page.getByRole('button', { name: 'Expand diagram' });
+    await expand.tap();
+    const dialog = page.getByRole('dialog', { name: 'A unique shape versus a shape–shade conjunction' });
+    const diagram = dialog.getByRole('region', { name: 'Expanded diagram' });
+    const overflow = () => diagram.evaluate(el => el.scrollWidth - el.clientWidth);
+    await expect.poll(overflow).toBe(0);
+
+    await dialog.getByRole('button', { name: 'Zoom in on diagram' }).tap();
+    await expect.poll(overflow).toBeGreaterThan(0);
+    await dialog.getByRole('button', { name: 'Close expanded diagram' }).tap();
+    await expect(expand).toBeFocused();
+    await expand.tap();
+    await expect.poll(overflow).toBe(0);
+    await expect(dialog.getByRole('button', { name: 'Zoom in on diagram' })).toBeVisible();
     await fitsViewport(page);
   });
 
