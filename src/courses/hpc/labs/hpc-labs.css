@@ -1,0 +1,94 @@
+.hpc-lab {
+  display: grid;
+  gap: 0.8rem;
+  min-width: 0;
+}
+
+.hpc-lab p,
+.hpc-lab figure {
+  margin: 0;
+}
+
+.hpc-lab .square-plot text {
+  font-size: 13px;
+}
+
+.hpc-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.hpc-select {
+  min-width: 0;
+}
+
+.hpc-select select {
+  width: 100%;
+  margin-top: 0.25rem;
+  color: var(--text);
+  background: var(--plot);
+  font: inherit;
+}
+
+.hpc-matrix {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 2px;
+  width: min(100%, 24rem);
+}
+
+.hpc-matrix > * {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 27px;
+  padding: 0;
+  border: 1px solid var(--line);
+  background: var(--plot);
+  color: var(--text);
+  font: inherit;
+}
+
+.hpc-matrix button[aria-pressed='true'],
+.hpc-matrix .hpc-row {
+  border-color: var(--muted);
+  font-weight: 700;
+}
+
+.hpc-matrix .hpc-active {
+  outline: 2px solid var(--accent);
+  outline-offset: -3px;
+}
+
+.hpc-matrix button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 0;
+  z-index: 1;
+}
+
+.hpc-index-arrays {
+  min-width: 0;
+  margin: 0;
+  font-family: var(--mono);
+}
+
+.hpc-index-arrays dd {
+  margin: 0 0 0.4em;
+  overflow-wrap: anywhere;
+}
+
+.hpc-halo-grid svg {
+  display: block;
+  width: min(100%, 20rem);
+  height: auto;
+}
+
+.hpc-bar-row {
+  margin-block: 0.45em;
+}
+
+.hpc-bar {
+  height: 0.45em;
+  margin-top: 0.2em;
+}

@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "src/styles/lesson.css"
+        ],
+        "createdAt": "2026-12-03T23:38:27.318Z",
+        "reason": "Codex: the established lab prompt uses this callout to identify experiment instructions above the controls. The rule predates Batch 6."
+      }
+    ]
+  }
+}

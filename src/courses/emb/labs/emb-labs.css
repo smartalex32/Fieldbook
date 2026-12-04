@@ -1,0 +1,87 @@
+.emb-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .65rem 1rem;
+  margin-block: .65rem;
+}
+
+.emb-controls label {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .35rem;
+}
+
+.emb-controls select {
+  font: inherit;
+  color: var(--text);
+  background: var(--plot);
+  max-inline-size: 100%;
+  min-block-size: 28px;
+}
+
+.emb-controls input[type="checkbox"] {
+  inline-size: 20px;
+  block-size: 20px;
+}
+
+.emb-task-controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 155px), 1fr));
+  gap: .65rem;
+}
+
+.emb-task-controls fieldset {
+  min-inline-size: 0;
+  border: 1px solid var(--line);
+}
+
+.emb-table {
+  overflow-x: auto;
+}
+
+.emb-table table {
+  inline-size: 100%;
+  text-align: start;
+  border-collapse: collapse;
+}
+
+.emb-table caption {
+  text-align: start;
+  font-weight: 700;
+}
+
+.emb-table th,
+.emb-table td {
+  text-align: start;
+  padding: .28rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.lab-figure.emb-trace {
+  overflow-x: auto;
+}
+
+.lab-figure.emb-trace > svg {
+  min-inline-size: 550px;
+}
+
+.emb-trace figcaption {
+  display: none;
+}
+
+@media (max-width: 550px) {
+  .emb-trace svg text {
+    font-size: 11px;
+  }
+
+  .emb-trace figcaption {
+    display: block;
+    position: sticky;
+    left: 0;
+    padding: .25rem .5rem .45rem;
+    color: var(--muted);
+    font-size: .8rem;
+  }
+}

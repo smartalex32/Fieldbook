@@ -309,7 +309,7 @@
   color: var(--text);
 }
 
-.practice-question > .lesson-markdown {
+.practice-answer > .lesson-markdown {
   border-top: 1px solid var(--line-subtle);
   background: var(--surface-raised);
   padding: 14px 18px 16px clamp(14px, 5vw - 8px, 46px);
@@ -604,14 +604,13 @@ html:has(.figure-dialog[open]) {
   border-color: var(--line-strong);
 }
 
-.practice-question[open],
+.practice-question:has(.reveal[aria-expanded="true"]),
 .source-document[open] {
   border-color: var(--accent-border);
 }
 
-.practice-question summary,
+.practice-heading,
 .source-document > summary {
-  cursor: pointer;
   list-style: none;
   display: flex;
   align-items: center;
@@ -623,16 +622,20 @@ html:has(.figure-dialog[open]) {
   color: var(--text);
 }
 
+.source-document > summary {
+  cursor: pointer;
+}
+
 summary::-webkit-details-marker {
   display: none;
 }
 
-.practice-question summary > span:first-of-type {
+.practice-heading > span {
   min-width: 0;
   overflow-wrap: anywhere;
 }
 
-.practice-question summary > svg {
+.practice-heading > svg {
   flex-shrink: 0;
   color: var(--accent);
 }
@@ -645,11 +648,14 @@ summary::-webkit-details-marker {
 }
 
 .reveal {
+  cursor: pointer;
   display: inline-flex;
   gap: 5px;
   align-items: center;
   margin-left: auto;
   padding: 4px 9px;
+  min-height: 24px;
+  border: 0;
   border-radius: 999px;
   background: var(--accent-soft);
   font: 600 11px/1.2 var(--mono);
@@ -658,16 +664,7 @@ summary::-webkit-details-marker {
   flex: none;
 }
 
-.hide-answer,
-.practice-question[open] .show-answer {
-  display: none;
-}
-
-.practice-question[open] .hide-answer {
-  display: inline;
-}
-
-details[open] summary .reveal svg,
+.reveal[aria-expanded="true"] svg,
 .source-document[open] > summary svg {
   rotate: 180deg;
 }

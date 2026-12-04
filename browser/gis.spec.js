@@ -1,0 +1,55 @@
+import { expect, test } from '@playwright/test';
+import { checkCourseExperience } from './fixtures/course-experience.js';
+
+test.describe.configure({ mode: 'parallel' });
+
+checkCourseExperience('gis', { checkConsole: true });
+
+test('GIS labs update area distortion, visibility, spectra and LiDAR return filters', async ({ page }) => {
+  function metric(lab, label) {
+    return lab.getByRole('term').getByText(label, { exact: true }).locator('..').locator('dd');
+  }
+
+  await page.goto('/#course/gis/gis-map-projections-geodesics');
+  const projection = page.getByRole('region', { name: 'Compare projections and Tissot indicatrices' });
+  await expect(metric(projection, 'Area scale at 60° N')).toHaveText('3.987×');
+  await projection.getByRole('combobox', { name: 'Projection' }).selectOption('albers');
+  await expect(metric(projection, 'Area scale at 60° N')).toHaveText('1.000×');
+  await projection.getByRole('button', { name: 'Choose Denver as origin' }).press('Enter');
+  await expect(projection.getByRole('combobox', { name: 'From city' })).toHaveValue('2');
+
+  await page.goto('/#course/gis/gis-los-viewshed-analysis');
+  const terrain = page.getByRole('region', { name: 'Explore terrain and viewshed' });
+  await expect(terrain.getByRole('combobox', { name: 'Map layer' })).toHaveValue('Viewshed');
+  const visibility = metric(terrain, 'Visible cells');
+  const original = Number.parseInt(await visibility.innerText(), 10);
+  await terrain.getByRole('slider', { name: 'Observer height' }).press('End');
+  expect(Number.parseInt(await visibility.innerText(), 10)).toBeGreaterThan(original);
+
+  await page.goto('/#course/gis/gis-correction-environmental-indices');
+  const spectral = page.getByRole('region', { name: 'Explore multispectral bands and indices' });
+  await expect(spectral.getByRole('combobox', { name: 'Map view' })).toHaveValue('Index');
+  await expect(metric(spectral, 'NDVI')).toHaveText('0.750');
+  const column = spectral.getByRole('slider', { name: 'Column' });
+  for (let i = 0; i < 6; i++) await column.press('ArrowLeft');
+  await expect(metric(spectral, 'Synthetic cover')).toHaveText('Open water');
+  await spectral.getByRole('combobox', { name: 'Spectral index' }).selectOption('NDWI');
+  await expect(metric(spectral, 'NDWI')).toHaveText('0.714');
+
+  await page.goto('/#course/gis/gis-lidar-point-clouds');
+  const lidar = page.getByRole('region', { name: 'Slice LiDAR returns and canopy profiles' });
+  await expect(metric(lidar, 'Displayed points')).toHaveText('100');
+  await expect(metric(lidar, 'CHM at 64 m')).toHaveText('Unavailable');
+  await expect(metric(lidar, 'Structure height at 64 m')).toHaveText('9.0 m');
+  await lidar.getByRole('combobox', { name: 'Return filter' }).selectOption('Ground-classified');
+  await expect(metric(lidar, 'Ground returns displayed')).toHaveText('50');
+  await expect(metric(lidar, 'Displayed points')).toHaveText('50');
+  await lidar.getByRole('combobox', { name: 'Derived profile' }).selectOption('CHM');
+  await expect(lidar.getByRole('img', { name: 'CHM profile for the selected transect' })).toBeVisible();
+  const transect = lidar.getByRole('slider', { name: 'North–south transect' });
+  await transect.press('Home');
+  await transect.press('ArrowRight');
+  await transect.press('ArrowRight');
+  await expect(metric(lidar, 'DTM at 64 m')).toHaveText('Unavailable');
+  await expect(metric(lidar, 'CHM at 64 m')).toHaveText('Unavailable');
+});

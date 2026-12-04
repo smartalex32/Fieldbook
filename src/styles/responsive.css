@@ -283,7 +283,7 @@
     padding: 12px;
   }
 
-  .practice-question summary,
+  .practice-heading,
   .source-document > summary {
     min-height: 48px;
     padding: 13px 14px;
@@ -328,6 +328,9 @@
   }
 
   .reveal {
+    justify-content: center;
+    min-width: 36px;
+    min-height: 36px;
     padding: 5px;
   }
 }
