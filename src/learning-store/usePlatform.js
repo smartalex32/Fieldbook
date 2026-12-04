@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { createApi } from '../api/client.js';
-import { clearAccountStorage, createAccountStore } from './account.js';
+import { clearAccountSnapshot, clearAccountStorage, createAccountStore } from './account.js';
 import { createGuestStore } from './guest.js';
 import { writeJSON } from './storage.js';
 
@@ -58,7 +58,7 @@ export function usePlatform(catalog) {
         if (abort.signal.aborted || attempt !== generation) return;
         const nextId = active?.user.id ?? null;
         if (verifiedAccount.current && verifiedAccount.current !== nextId) {
-          clearAccountStorage(storage, verifiedAccount.current);
+          clearAccountSnapshot(storage, verifiedAccount.current);
         }
         verifiedAccount.current = nextId;
         setProfile(active);
@@ -115,7 +115,7 @@ export function usePlatform(catalog) {
     const accountStore = createAccountStore({
       accountId, storage, catalog, api,
       onSessionChanged() {
-        clearAccountStorage(storage, accountId);
+        clearAccountSnapshot(storage, accountId);
         setProfile(null);
         retry();
       },

@@ -6,8 +6,12 @@ const accountKey = id => 'fieldbook-account-v1:' + encodeURIComponent(id);
 const outboxKey = id => 'fieldbook-outbox-v1:' + encodeURIComponent(id) + ':';
 const retryLimit = 300_000;
 
-export function clearAccountStorage(storage, accountId) {
+export function clearAccountSnapshot(storage, accountId) {
   removeValue(storage, accountKey(accountId));
+}
+
+export function clearAccountStorage(storage, accountId) {
+  clearAccountSnapshot(storage, accountId);
   for (const key of matchingKeys(storage, outboxKey(accountId))) removeValue(storage, key);
 }
 
@@ -237,7 +241,11 @@ export function createAccountStore({
         latest = updated;
         publish();
       }
-      if (key?.startsWith(prefix)) publish(pending().length ? 'saving' : status);
+      if (key?.startsWith(prefix)) {
+        const remaining = pending().length;
+        publish(remaining ? 'saving' : status);
+        if (remaining && !transmitting) schedule(2_000);
+      }
     },
     dispose() {
       disposed = true;
