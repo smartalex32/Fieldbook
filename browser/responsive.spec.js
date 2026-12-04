@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 const lesson = '/#course/radar/pulse-echo';
+const uxLesson = '/#course/human-computer-interaction/ux-perception-gestalt-attention';
 const stress = '/browser/fixtures/?data=worst#course/calibration-references';
 
 async function fitsViewport(page) {
@@ -41,7 +42,7 @@ test.describe('phone viewport and touch', () => {
 
   test('the expanded UX shape diagram fits on open and after reopening', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 640 });
-    await page.goto('/#course/human-computer-interaction/ux-perception-gestalt-attention');
+    await page.goto(uxLesson);
     const expand = page.getByRole('button', { name: 'Expand diagram' });
     await expand.tap();
     const dialog = page.getByRole('dialog', { name: 'A unique shape versus a shape–shade conjunction' });
@@ -56,6 +57,32 @@ test.describe('phone viewport and touch', () => {
     await expand.tap();
     await expect.poll(overflow).toBe(0);
     await expect(dialog.getByRole('button', { name: 'Zoom in on diagram' })).toBeVisible();
+    await fitsViewport(page);
+  });
+
+  test('the UX knowledge check keeps its prompt and feedback inside the card', async ({ page }) => {
+    await page.goto(uxLesson);
+    const check = page.locator('#knowledge-check');
+    await expect(check.getByRole('heading', { name: 'Check your understanding' })).toBeVisible();
+
+    const measureCard = () => check.locator('legend').evaluate(prompt => {
+      const fieldset = prompt.closest('fieldset');
+      const card = parseFloat(getComputedStyle(fieldset).borderTopWidth) > 0 ? fieldset : fieldset.parentElement;
+      const bounds = card.getBoundingClientRect();
+      return {
+        topInset: prompt.getBoundingClientRect().top - bounds.top,
+        horizontalOverflow: card.scrollWidth - card.clientWidth,
+      };
+    });
+    const initial = await measureCard();
+    expect(initial.topInset).toBeGreaterThanOrEqual(8);
+    expect(initial.horizontalOverflow).toBe(0);
+
+    await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
+    await check.getByRole('radio', { name: 'Make every tile pulse on refresh' }).check();
+    await check.getByRole('button', { name: 'Check answers' }).tap();
+    await expect(check.getByText('Best answer', { exact: true })).toBeVisible();
+    expect((await measureCard()).horizontalOverflow).toBe(0);
     await fitsViewport(page);
   });
 

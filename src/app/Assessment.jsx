@@ -32,25 +32,27 @@ export function AssessmentForm({ course, assessment, score, onScore, canSave = t
     <form className="assessment-form" onSubmit={submit}>
       {!submitted && score && <p>Latest result: {score.correct} of {score.total} correct.</p>}
       {questions.map(({ id, prompt, choices, correct, explanation, lessonId }) => (
-        <fieldset key={id}>
-          <legend><LessonText>{prompt}</LessonText></legend>
-          {choices.map((choice, index) => (
-            <label className="assessment-choice" key={choice}>
-              <input type="radio" name={prefix + id} checked={answers[id] === index} disabled={submitted}
-                ref={id === questions[0].id && index === 0 ? firstChoice : undefined}
-                onChange={() => setAnswers(previous => ({ ...previous, [id]: index }))} />
-              <span><LessonText>{choice}</LessonText></span>
-            </label>
-          ))}
-          {submitted && (
-            <div className="assessment-feedback">
-              <strong>{answers[id] === correct ? 'Correct' : 'Best answer'} </strong>
-              {answers[id] !== correct && <LessonText>{choices[correct]}</LessonText>}
-              <LessonProse text={explanation} />
-              {lessonId && <a href={courseHref(course, course.lessonsById.get(lessonId))}>Review {course.lessonsById.get(lessonId).title}</a>}
-            </div>
-          )}
-        </fieldset>
+        <div className="assessment-card" key={id}>
+          <fieldset>
+            <legend><LessonText>{prompt}</LessonText></legend>
+            {choices.map((choice, index) => (
+              <label className="assessment-choice" key={choice}>
+                <input type="radio" name={prefix + id} checked={answers[id] === index} disabled={submitted}
+                  ref={id === questions[0].id && index === 0 ? firstChoice : undefined}
+                  onChange={() => setAnswers(previous => ({ ...previous, [id]: index }))} />
+                <span><LessonText>{choice}</LessonText></span>
+              </label>
+            ))}
+            {submitted && (
+              <div className="assessment-feedback">
+                <strong>{answers[id] === correct ? 'Correct' : 'Best answer'} </strong>
+                {answers[id] !== correct && <LessonText>{choices[correct]}</LessonText>}
+                <LessonProse text={explanation} />
+                {lessonId && <a href={courseHref(course, course.lessonsById.get(lessonId))}>Review {course.lessonsById.get(lessonId).title}</a>}
+              </div>
+            )}
+          </fieldset>
+        </div>
       ))}
       <p className="assessment-status" role="status" tabIndex={-1} ref={result}>
         {submitted && <strong>{correctCount} of {questions.length} correct.</strong>}
