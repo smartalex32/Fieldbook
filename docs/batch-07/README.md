@@ -30,15 +30,23 @@ Each course worktree owns its Node-importable manifest, content, lazy media, mod
 
 Claude Sonnet is assigned preliminary research and curriculum planning. Five independent Codex Sol worktrees own course authoring and implementation. Their first step is completing the plan and checking source or model details. The integration lead registered the five courses. Independent Codex technical reviews and author-independent Claude instructional reviews followed authoring. The [verification record](verification.md) captures the integration lead's independent calculations, tool checks, and primary documentation spot checks.
 
+The five archived proposals come from Claude Sonnet's local commit `e6086df`. Each preserves the original retrieval date, inspected and blocked sources, proposed lesson IDs and verification register. The authors completed their own plans before implementation. Some started before the Claude handoff was available. Electrical Engineering and Robotics incorporated parts of the proposal during authoring. The final manifests keep their published-on-branch IDs and the course plans in the registration table describe the implemented sequences.
+
+- [Electrical Engineering preliminary plan](preliminary/electrical-engineering-fundamentals-course-plan.md)
+- [Robotics preliminary plan](preliminary/robotics-autonomous-systems-course-plan.md)
+- [Software Performance preliminary plan](preliminary/software-performance-engineering-course-plan.md)
+- [Optimization preliminary plan](preliminary/optimization-operations-research-course-plan.md)
+- [Data Engineering preliminary plan](preliminary/data-engineering-course-plan.md)
+
 | Workstream | Author commit | Integration commit |
 | --- | --- | --- |
 | Electrical Engineering | `69693e6` | `6352454` |
 | Robotics | `d5930a9` | `969dd69` |
-| Software Performance | `da61557` | `272ea23` |
+| Software Performance | `da61557`, review follow-up `e3af8df` | `272ea23`, `a80fd4d` |
 | Optimization | `08fc3b2` | `8a327ea` |
-| Data Engineering | `b9e64e1` | `cd6f5ea` |
+| Data Engineering | `b9e64e1`, review follow-up `30ba535` | `cd6f5ea`, `7fac37b` |
 
-Codex Sol integrated the catalog and owned shared component, application and browser-test changes. The two independent Codex technical reviews used separate worktrees. Two further Codex worktrees reviewed repository standards and acceptance coverage from `48b1307`. Claude Sonnet independently reviewed instructional quality. Gemini was excluded from provider assignments.
+Codex Sol integrated the catalog and owned shared component, application and browser-test changes. The two independent Codex technical reviews used separate worktrees. Two further Codex worktrees reviewed repository standards and acceptance coverage from `48b1307`. Claude Sonnet independently reviewed instructional quality. Codex authors supplied preliminary source and curriculum work where Claude’s handoff arrived after their planning checkpoint. Gemini was excluded from provider assignments.
 
 ## Registered courses
 
@@ -58,6 +66,10 @@ Electrical Engineering and Software Performance passed 13 integrated Chromium an
 The registered snapshot passed 409 PostgreSQL-backed Node tests, type checking, the production build, four live platform browser tests, and the Node/private Worker/public Worker HTTP smoke checks. After the lab accessibility refinements, all 39 Batch 7 Chromium checks passed against the production build and axe-core 4.14.1 found zero automated violations across 164 views. The scan covered the overview, reference, expanded Sources, capstone and one route per distinct lab at 320 and 1,280 px in both themes.
 
 
+## Release validation
+
+The integrated release candidate at `7fac37b` passed all 413 Node tests with fresh PostgreSQL databases, type checking and production compilation. The four live platform browser checks and the Node, private Worker and public Worker smoke checks passed on the same code. The production build includes both downloadable Software Performance capstone files. The eager entry is 5,100.39 kB, or 1,721.17 kB gzip, compared with 1,539.08 kB gzip at preflight. Lesson media remains on demand. The existing bundle-size and Lucide module-directive warnings remain.
+
 ## Curriculum sources and deferred depth
 
 | Course | Curriculum anchors actually inspected | Depth deferred |
@@ -66,7 +78,7 @@ The registered snapshot passed 409 PostgreSQL-backed Node tests, type checking, 
 | Robotics | Lynch and Park's *Modern Robotics* contents and selected sections. MIT *Robotic Manipulation* outline and supporting chapters. LaValle supports planning and UPC documents the standard DH convention. | Formal safety certification, hardware and middleware qualification, large-scale SLAM and full 3D contact or motion stacks. |
 | Software Performance | CMU 18-687 syllabus and Gregg's publisher table of contents and accessible excerpt. Official language, runtime and tool documentation supplies procedure-level evidence. | Linux capture permission and stack unwinding on a target, OS internals and production workloads. HPC retains scientific scaling and kernels. |
 | Optimization | MIT 15.053 lecture plan and Boyd and Vandenberghe's *Convex Optimization* contents and selected sections. Official solver documentation verifies status and API claims. | Large-scale algorithm implementation, detailed convergence proofs, and production solver and data-model assurance. |
-| Data Engineering | Berkeley DATASCI 204 public curriculum and *Fundamentals of Data Engineering* chapter outline. Engine and format claims have separate versioned specifications and experiments. | Engine internals, cluster failover, external transactional sinks and production governance approval. |
+| Data Engineering | Berkeley DATASCI 204 public curriculum, the *Fundamentals of Data Engineering* chapter outline, and ten CMU 15-445/645 lecture notes cross-checked against the Fall 2025 schedule. Engine and format claims have separate versioned specifications and experiments. | Engine internals, cluster failover, external transactional sinks and production governance approval. |
 
 ## Shared implementation changes
 
@@ -81,7 +93,7 @@ Registration uses the existing catalog and generated server index. Each course l
 
 | Robotics | Independent matrix composition, 360 inverse-arm/Jacobian checks, 256 independent breadth-first search comparisons, and recalculation of the control, localisation and trajectory examples. | Cited the taught standard DH convention and added a nonzero twist example. Fixed occupied-set distance and predictive likelihood language. Linked the capstone route and observation frames and added text route cells. |
 | Optimization | Independent LP vertex, dual and KKT calculations, 70 enumerated workshop fixtures, Pareto comparisons and tournament bound. SciPy HiGHS, OR-Tools, Pyomo and paired Monte Carlo examples ran locally. | The storage exercise now compares two stated endpoint policies and allows intermediate charge decisions in its continuous model. |
-| Data Engineering | Independent reviewer ran JSON, DuckDB, PyArrow, Avro, dbt, Spark 4.0.1 and Kafka 4.1.2 cases. Spark reached the close boundary and exercised a late event and equality case. Kafka aborted one output and offset transaction, then replay committed one output and the next offset. | The review identified worker isolation, identity validation and capstone correction cases. See the course plan for their resolution. |
+| Data Engineering | Independent reviewer ran JSON, DuckDB, PyArrow, Avro, dbt, Spark 4.0.1 and Kafka 4.1.2 cases. Spark reached the close boundary and exercised a late event and equality case. Kafka aborted one output and offset transaction, then replay committed one output and the next offset. | The worker uses committed reads, transaction-owned offsets and documented retry or close behaviour. The lab rejects invalid sequence identities. A runnable versioned correction changes the mean from 294 K to 296 K, and retry retains 296 K across three readings. |
 
 The [technical verification record](verification.md) includes additional independent reference cases. IEC and ISO catalogue checks establish public scope and edition. Live Linux profiling, safety conformance and native screen-reader evaluation remain separate from this evidence. Human subject-matter approval is pending.
 
@@ -89,7 +101,7 @@ The [technical verification record](verification.md) includes additional indepen
 
 - **Instructional review.** Electrical Engineering added quantitative device, filter, bandwidth, slew, ripple and ADC material. Its capstone now states where the reference error enters and asks for residual aliased amplitude. Software Performance now publishes a runnable scan/index benchmark, versioned input and correctness oracle. It includes a scheduled single-worker replay, portable profiling and more exercise depth. The fixture establishes local workload evidence. Application or fleet capacity needs a representative target workload.
 - **Standards review.** Corrected the Sensors navigation expectation, added text output for the loaded divider, fixed portable arrowhead colour and duplicate SVG marker IDs, and improved small-screen plot labels. The Robotics frame chart identifies the sensor by shape, and the Optimization chart uses coefficients from the solver model.
-- **Acceptance review.** The Robotics capstone defines its map from the route grid to the frame used by the observation. Both Robotics route geometry and Electrical overshoot have text equivalents. The Data Engineering workstream is addressing the additional curriculum cross-check and the correction fixture.
+- **Acceptance review.** The Robotics capstone defines its map from the route grid to the frame used by the observation. Both Robotics route geometry and Electrical overshoot have text equivalents. The Data Engineering follow-up added the CMU curriculum cross-check and a concrete, replayable correction fixture.
 
 ## Learning paths
 
