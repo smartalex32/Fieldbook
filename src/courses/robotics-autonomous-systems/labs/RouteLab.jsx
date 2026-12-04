@@ -103,6 +103,7 @@ export default function RouteLab() {
     {runs.length > 0 && <>
       <SpeedPlot distance={longest} duration={duration} />
       <Metrics items={[
+        [ 'Longest straight run', metric(longest, 'm') ],
         [ 'Translation limits', duration + 1e-10 >= requiredTime ? 'Within limits' : 'Limits exceeded' ],
         [ 'Peak speed / limit', `${metric(cubicRun(longest, duration, duration / 2).speed, 'm/s')} / 0.60 m/s` ],
         [ 'Peak acceleration / limit', `${metric(cubicRun(longest, duration, 0).acceleration, 'm/s²')} / 0.50 m/s²` ],

@@ -8,7 +8,7 @@ import {
 } from '../src/courses/robotics-autonomous-systems/labs/geometry.js';
 import { gateBelief, rayOccupancy } from '../src/courses/robotics-autonomous-systems/labs/evidence.js';
 import {
-  blockedCells, cubicRun, findGridRoute, minimumRunTime, straightRuns, surveyGrid,
+  blockedCells, cellMetres, cubicRun, findGridRoute, minimumRunTime, straightRuns, surveyGrid,
 } from '../src/courses/robotics-autonomous-systems/labs/route.js';
 
 function near(actual, expected, tolerance = 1e-10) {
@@ -85,6 +85,35 @@ test('Arm inverse distinguishes outer and inner failure, reach boundaries and th
   nearVector(armPose(collapsed.solutions[0], [1, 1]).tip, [0, 0]);
 });
 
+test('The bent arm tip force maps to signed joint torques consistent with moments about each pivot', () => {
+  const joints = [0, Math.PI / 2];
+  const { joint, tip } = armPose(joints);
+  const { matrix } = armJacobian(joints);
+  const [fx, fy] = [3, 2];
+  const actuatorTorque = [0, 1].map(i => matrix[0][i] * fx + matrix[1][i] * fy);
+  const moments = [[0, 0], joint].map(([x, y]) => (tip[0] - x) * fy - (tip[1] - y) * fx);
+  nearVector(actuatorTorque, [0, -1.2]);
+  nearVector(actuatorTorque, moments);
+  nearVector(armJacobian([0, Math.PI], [1, 1]).matrix.map(row => row[0]), [0, 0]);
+});
+
+test('The capstone goal pose reaches the nominal map target and rejects the alternate', () => {
+  const [column, row] = surveyGrid(false).goal;
+  const base = { translation: [cellMetres * column - 4, 3 - cellMetres * row], heading: radians(90) };
+  nearVector(base.translation, [1, 2]);
+  nearVector(transformPoint(base, [2.5, 0]), [1, 4.5]);
+  const target = [0.60, 2.60];
+  const localTarget = transformPoint(inverseTransform(base), target);
+  nearVector(localTarget, [0.60, 0.40]);
+  const nominal = inverseArm(localTarget);
+  assert.equal(nominal.status, 'reachable');
+  nearVector(nominal.solutions[0], [0, Math.PI / 2]);
+  nearVector(transformPoint(base, armPose(nominal.solutions[0]).tip), target);
+  const alternate = transformPoint(inverseTransform(base), [1, 3.05]);
+  nearVector(alternate, [1.05, 0]);
+  assert.equal(inverseArm(alternate).status, 'unreachable');
+});
+
 test('Independent cue weights and beam odds preserve the unknown-space distinction', () => {
   nearVector(gateBelief(0.8, 0), [0.5, 0.5]);
   nearVector(gateBelief(0.8, 2), [16 / 17, 1 / 17]);
@@ -153,6 +182,21 @@ test('A footprint margin can disconnect both routes without blocking either endp
     assert.equal(findGridRoute({ ...grid, start: [0, 0] }, blocked, algorithm).status, 'blocked endpoint');
     assert.deepEqual(findGridRoute({ ...grid, start: grid.goal }, blocked, algorithm).path, [grid.goal]);
   }
+});
+
+test('The open gate admits the point route but its square walls overlap a 0.26 m disc', () => {
+  const grid = surveyGrid(false);
+  const gate = [6, 2];
+  const direct = findGridRoute(grid, blockedCells(grid, 0), 'astar');
+  assert.deepEqual(direct.path[4], gate);
+  const obstacleDistance = Math.min(...grid.obstacles.map(([column, row]) => Math.hypot(
+    Math.max(0, Math.abs(column - gate[0]) - 0.5),
+    Math.max(0, Math.abs(row - gate[1]) - 0.5),
+  ) * cellMetres));
+  near(obstacleDistance, 0.25);
+  assert.ok(obstacleDistance < 0.26);
+  assert.equal(findGridRoute(grid, blockedCells(grid, 1), 'astar').status, 'no route');
+  near(minimumRunTime(straightRuns(direct.path)[0] * cellMetres, 0.6, 0.5), 10);
 });
 
 test('Cubic run meets analytic derivative and timing oracles', () => {

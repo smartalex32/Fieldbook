@@ -24,6 +24,8 @@ export const sources = {
   dh: { label: 'UPC Robotics I · Robot modelling, standard Denavit–Hartenberg convention', url: 'https://sir.upc.edu/projects/kinematics_dynamics_control_theory/foundations/robotmodelling/robotmodelling.html' },
   inverse: mit('Ch. 6 · Inverse kinematics, trajectory optimisation and sampling', 'trajectories'),
   singularity: mr('§5.3 · Singularities', '5-3-singularities'),
+  statics: mr('§5.2 · Statics of open chains', '5-2-statics-of-open-chains'),
+  graspFriction: mr('§12.2.1 · Friction', '12-2-1-friction'),
   dynamics: mr('§8.1 · Lagrangian formulation of dynamics', 'chapter-8-1-lagrangian-formulation-of-dynamics-part-1-of-2'),
   control: mit('Ch. 8 · Manipulator control and contact', 'force'),
   tracking: { label: 'Coulter, Implementation of the Pure Pursuit Path Tracking Algorithm · §2, pp. 4–6', url: 'https://publications.ri.cmu.edu/storage/publications/pub_files/pub3/coulter_r_craig_1992_1/coulter_r_craig_1992_1.pdf' },
@@ -52,4 +54,6 @@ export const sources = {
   isoRobot: iso('ISO 10218-1:2025 · Public scope for industrial robots', 73933),
   isoCell: iso('ISO 10218-2:2025 · Public scope for industrial applications and cells', 73934),
   isoTruck: iso('ISO 3691-4:2023 · Public scope for driverless industrial trucks and systems', 83545),
+  risk: { label: 'OSHA Technical Manual · Industrial robot systems, §§VII–VIII', url: 'https://www.osha.gov/otm/section-4-safety-hazards/chapter-4' },
+  binomial: { label: 'NIST Dataplot · One-sided upper exact binomial limit', url: 'https://www.itl.nist.gov/div898/software/dataplot/refman2/auxillar/exacbino.htm' },
 };

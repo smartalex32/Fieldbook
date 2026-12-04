@@ -17,7 +17,7 @@ export default {
   overview: {
     discipline: 'sensors',
     difficulty: 'Foundations',
-    minutes: 405,
+    minutes: 421,
     audience: 'STEM professionals learning to design, integrate or evaluate civilian robotic systems.',
     prerequisites: [
       { label: 'Read simple pseudocode and use algebra, trigonometry and vectors.' },

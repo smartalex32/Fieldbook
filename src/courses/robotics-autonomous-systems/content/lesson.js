@@ -4,7 +4,7 @@ export function scoredQuestion(lessonId, id, [prompt, choices, correct, explanat
 
 export function lesson({
   id, title, summary, outcome, minutes = 13, prerequisites = [], intuition,
-  concepts, example: [exampleTitle, exampleText], practice: [prompt, answer], check,
+  concepts, example: [exampleTitle, exampleText], practice, extraPractice = [], check, checkRevision = 1,
   sources, lab, labOptions, labPrompt, labModelNote, figureAfter, takeaway,
 }) {
   return {
@@ -13,9 +13,10 @@ export function lesson({
       title: conceptTitle, text, ...(derivation && { derivation }),
     })),
     examples: [{ title: exampleTitle, text: exampleText }],
-    questions: [{ prompt, answer }],
+    questions: [practice, ...extraPractice].map(([prompt, answer]) => ({ prompt, answer })),
     knowledgeCheck: {
       id: `${id}-check`,
+      revision: checkRevision,
       title: 'Check your understanding',
       questions: [scoredQuestion(id, 'apply', check)],
     },

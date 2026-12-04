@@ -29,6 +29,8 @@ export const bodies = [
     concepts: [
       ['Count independent choices', 'A **configuration** specifies the shape and placement of the robot. A degree of freedom is one independent coordinate needed to describe that configuration locally. A revolute joint rotates about an axis and a prismatic joint slides along one. Two independent revolute joints give a fixed-base planar arm two joint coordinates. In a closed chain, such as a four-bar linkage, closure constrains the joint angles, so counting hinges overstates mobility.'],
       ['Task coordinates and workspace', 'A task can specify only the tool position or also require an orientation. The **workspace** is the set of task values the mechanism can reach. A planar tool pose has three components: two positions and one heading. A two-joint arm can usually manage two independent task components locally. An arbitrary pose imposes a third requirement, which most joint configurations cannot satisfy.'],
+      ['Read the arm before moving it', 'In the lab, zero shoulder angle points the first link along +x. The elbow angle is measured from the first link to the second. Positive rotation turns counterclockwise on this plot. The aligned tool heading is the sum of those angles, measured from base +x. The 0.6 m and 0.4 m links reach 1.0 m when aligned and fold back to 0.2 m. With unrestricted joints, the position workspace fills the ring between those radii.'],
+      ['Count a planar linkage with a closed loop', String.raw`Grübler’s count for planar rigid links joined by simple revolute or prismatic joints is $3(N-1)-2j$. $N$ counts links including the ground, and $j$ counts joints. Each movable link starts with three freedoms and each joint removes two. A four-bar gives $3(4-1)-2(4)=1$. This count assumes the removed constraints are independent. A redundant brace can impose constraints already satisfied by the geometry, requiring a separate mobility analysis.`],
       ['Configuration versus immediate motion', 'A planar differential-drive base has three pose coordinates. Its conventional wheels can roll forward and turn the base, but they resist sideways motion without slip. This is a velocity constraint, so the base can still reach a point beside it by turning, driving and turning again.'],
     ],
     lab: 'arm-workspace', labPrompt: 'Hold the shoulder at 0°. Change the elbow from 90° to 0° and compare how far the tip reaches and how its heading changes.',
@@ -54,6 +56,9 @@ export const bodies = [
     labModelNote: 'The sensor and map example is planar, with aligned sensor/body axes. The camera optical convention in the lesson requires an additional three-dimensional rotation.',
     example: ['Locate a tagged station', 'A robot origin is at (1, 2) m in the map. Its heading is +90°. A point at (2, 0) m in the base rotates to (0, 2) m in map axes. Adding the origin gives (1, 4) m. To recover the base coordinates, subtract (1, 2) m and rotate −90°.'],
     practice: ['The sensor is 0.5 m forward of the base, with parallel axes. The observation is 2 m forward of the sensor. The base pose is (1, 2) m, +90°. Where is the observation in the map?', 'The base observation is (2.5, 0) m. After yaw it is (0, 2.5) m relative to the base in map axes. Its map coordinates are (1, 4.5) m.'],
+    extraPractice: [
+      ['Starting with that +90° base pose and map point (1, 4.5) m, recover the point in the base frame. Where would a unit direction along map +y point in the base?', 'Subtract the base origin to get (0, 2.5) m, then rotate by −90° to obtain (2.5, 0) m in the base. Rotate the unit direction (0, 1) by −90° with no translation. It points along base +x.'],
+    ],
     check: ['A vector expressed in C must be expressed in A. Which transform product has the right order?', ['T_AB × T_BC', 'T_BC × T_AB', 'T_BA × T_CB'], 0, 'T_BC first expresses the vector in B, then T_AB expresses it in A.'],
     sources: [sources.frames, sources.forward, sources.rep103],
   }),
@@ -111,7 +116,16 @@ A homogeneous chain gives the same result. With a sensor mount on the tip, multi
       ['Use the standard order', String.raw`Joint-to-link transform $A_i=R_z(\theta_i)T_z(d_i)T_x(a_i)R_x(\alpha_i)$ maps frame i into frame i−1. $\theta_i$ is the rotation about the preceding z axis in radians, $d_i$ the offset on that axis in metres, $a_i$ the common-normal length in metres, and $\alpha_i$ the twist around the new x axis in radians. A revolute joint varies $\theta_i$ and a prismatic joint varies $d_i$. For column points, multiply the row matrices as $A_1A_2\cdots A_n$.`],
       ['Test the zero and one-joint poses', 'A single joint moved from a known zero should move about or along the axis you assigned. Check the base and tool offsets independently of the table. Modified DH uses different frame attachment and a different transform sequence, so copy tables only with their original convention.'],
     ],
-    example: ['From the planar fixture to a twisted link', 'For the planar fixture both rows have zero twist and zero offset. Row 1 uses a₁ = 0.6 m, θ₁ = q₁. Row 2 uses a₂ = 0.4 m, θ₂ = q₂. At +90° and −90° the product gives (0.4, 0.6) m and the original heading. Now take one row with θ = α = 90°, a = 0.6 m and d = 0.2 m. The standard product maps the origin to (0, 0.6, 0.2) m. Multiplying the x-axis terms before the z-axis terms instead maps it to (0.6, −0.2, 0) m. Frame assignment and multiplication order both matter.'],
+    example: ['From the planar fixture to a twisted link', `Read the standard DH table for the arm at the right-angle calibration pose.
+
+| Joint row | θ (°) | d (m) | a (m) | α (°) |
+| --- | --- | --- | --- | --- |
+| 1 | q₁ = +90° | 0 | 0.6 | 0° |
+| 2 | q₂ = −90° | 0 | 0.4 | 0° |
+
+The angles are shown in degrees for inspection. Convert to radians for the formulas. The first row places the elbow at (0, 0.6) m in the base. The second row turns the second link back to base +x, so the product gives (0.4, 0.6) m with zero heading.
+
+Now take one row with θ = α = 90°, a = 0.6 m and d = 0.2 m. Acting on the origin, the rightmost rotation leaves it in place, the two translations give (0.6, 0, 0.2) m, and the z rotation gives (0, 0.6, 0.2) m. To check the twist, transform the local +z direction as well. The x rotation takes it to −y and the z rotation takes that to +x. Multiplying the x-axis terms before the z-axis terms instead maps the origin to (0.6, −0.2, 0) m.`],
     practice: ['A vertical slide changes by 0.08 m with the arm held at a fixed joint angle. Which parameter in its standard DH row changes?', 'The slide is prismatic, aligned with the preceding z axis. Its d parameter changes by 0.08 m in the positive-axis direction. The other parameters are fixed.'],
     check: ['Which parameter varies across poses for a standard revolute row?', ['The common-normal length a', 'The twist α', 'The joint angle θ'], 2, 'A revolute joint rotates about its joint axis. Standard DH represents that rotation with θ.'],
     sources: [sources.dh, { label: 'Lynch & Park, Modern Robotics · Appendix C', url: 'https://hades.mech.northwestern.edu/index.php/Modern_Robotics' }],
@@ -132,14 +146,17 @@ A homogeneous chain gives the same result. With a sensor mount on the tip, multi
     labModelNote: 'The solver constrains only planar tip position. It assumes unrestricted joints and no interference with the rover body.',
     example: ['Choose an elbow for the probe', 'The target (0.4, 0.6) m has squared radius 0.52 m². With links 0.6 m and 0.4 m, the squared link lengths also sum to 0.52 m², so c = 0 and the two elbow angles are ±90°. One verified solution is (90°, −90°). Select a branch after checking the surrounding fixtures.'],
     practice: ['Can these links reach a target 0.10 m from the shoulder?', 'No. The folded radius is |0.6−0.4| m = 0.20 m. The target is within the inner hole of this arm’s ideal workspace.'],
+    extraPractice: [
+      ['The probe target is (0.6, 0.4) m in base axes. Compare the candidates (0°, +90°) and (+90°, −90°) using forward kinematics. Which one reaches this target?', 'At (0°, +90°), the first link contributes (0.6, 0) m and the second contributes (0, 0.4) m. At (+90°, −90°), the links contribute (0, 0.6) m and (0.4, 0) m. Only the first candidate reaches the requested point. Each elbow branch requires its own shoulder angle.'],
+    ],
     check: ['The inverse solver returns a candidate that places the tip correctly but intersects a tray. How should the planner use that candidate?', ['Accept it after reducing speed', 'Treat the pose as geometrically reachable and reject this collision', 'Classify the pose as outside the workspace'], 1, 'Correct tip geometry can coexist with a colliding arm. Test the other branch and the full path if appropriate.'],
     sources: [sources.inverse, { label: 'Lynch & Park, Modern Robotics · Ch. 6', url: 'https://hades.mech.northwestern.edu/index.php/Modern_Robotics' }],
   }),
   lesson({
     id: 'jacobians-and-singularities', title: 'Jacobians and singularities',
     summary: 'Relate joint rates to tool velocity and recognise joint configurations that lose an instantaneous motion direction.',
-    outcome: 'Predict the zero radial velocity direction of a straight two-link arm and explain a damped velocity solve.',
-    minutes: 14, prerequisites: ['inverse-kinematics'],
+    outcome: 'Use the two Jacobian columns to predict instantaneous motion, identify lost directions and compute the joint torque for a planar tip force.',
+    minutes: 16, prerequisites: ['inverse-kinematics'],
     intuition: 'With an elbow bent, one joint movement can pull a probe straight towards its mount. With both links straight, a small joint movement initially moves the probe sideways instead.',
     concepts: [
       ['Differentiate the tool position', String.raw`The position **Jacobian** $J$ collects partial derivatives of the tip position with respect to the joint angles. Locally $\dot p=J(q)\dot q$, where $\dot p$ is tip velocity in m/s and $\dot q$ is joint rate in rad/s. The first column measures how both links contribute when the shoulder moves. The second comes only from the second link.
@@ -150,15 +167,21 @@ L_1\cos q_1+L_2\cos(q_1+q_2)&L_2\cos(q_1+q_2)
 \end{bmatrix}.
 $$
 The entries have units of m/rad in this positional task.`],
-      ['Detect loss of rank', String.raw`For the planar two-revolute arm, $\det J=L_1L_2\sin q_2$, in square metres per square radian. At $q_2=0$ or $\pi$ (modulo a full turn) the columns point in the same or opposite direction, so the position Jacobian has rank one. This **singularity** applies to the specified task. Inside the workspace, a poorly conditioned Jacobian can map a modest desired Cartesian speed to excessive rates. Use singular values or a condition measure for general Jacobians; the determinant test here is specific to this square matrix.`],
+      ['Detect loss of rank', String.raw`For the planar two-revolute arm, $\det J=L_1L_2\sin q_2$, in square metres per square radian. The rank counts the independent directions available from combinations of the columns. At $q_2=0$ or $\pi$ (modulo a full turn), the columns lie on one line, so this arm has rank one. A zero column contributes no direction. For example, if two equal links fold tip-to-shoulder, shoulder rotation gives zero instantaneous tip velocity while the elbow still contributes one direction. This **singularity** applies to the specified task. Inside the workspace, a poorly conditioned Jacobian can map a modest desired Cartesian speed to excessive rates. Use singular values or a condition measure for general Jacobians; the determinant test here is specific to this square matrix.`],
+      ['Map a tip force back to the joints', String.raw`In **statics**, the arm holds a fixed pose. Take both the tip force $F$ in newtons and the position Jacobian in base axes at the same tool point. For a desired force exerted by the tool on its surroundings, the actuator contribution is $\tau=J^TF$. The surroundings exert the opposite force on the tip. Equivalently, an external force $F_{\rm ext}$ acting on the tool contributes $J^TF_{\rm ext}$ as a joint load, and the motors supply its negative to balance it. Here $\tau$ is the vector of joint torques in N·m and $F_{\rm ext}$ is also in newtons. This calculation isolates the tip load and assumes no applied tip moment. Add gravity and other loads separately.
+
+For any small compatible displacement $\delta p=J\delta q$, joint work $\tau^T\delta q$ equals tip work $F^T\delta p$. Both are in joules, which explains the transpose. The rotation sense of positive torque matches the positive joint angle.`],
       ['Trade tracking error against joint speed', String.raw`A damped least-squares velocity solve minimizes $\|J\dot q-v_d\|^2+\lambda^2\|\dot q\|^2$. Here $v_d$ is a desired Cartesian velocity in m/s and $\lambda$ has compatible units m/rad for this position-only formulation. Penalising joint speed keeps a near-singular solve bounded at the price of tool error. Still enforce physical joint rate limits, and use explicit scaling before mixing angular and linear tool components.`],
     ],
     lab: 'arm-workspace', labOptions: { shoulder: 0, elbow: 0 },
-    labPrompt: 'Start with both joints straight. Increase the elbow angle to 90° and compare the determinant and the arrow for positive shoulder rate.',
-    labModelNote: 'The arrow is instantaneous tool velocity for a 1 rad/s shoulder rate and zero elbow rate. An arrow from one joint alone does not display all possible tool directions.',
-    example: ['A straight calibration pose', 'At q₁ = q₂ = 0, the position Jacobian columns are (0, 1.0) and (0, 0.4) m/rad. A shoulder rate of 0.2 rad/s and elbow rate of −0.25 rad/s give y velocity 0.20−0.10 = 0.10 m/s, with zero x velocity.'],
+    labPrompt: 'Compare both velocity arrows with the arm straight, bent at 90°, and folded at 180°. Which poses offer two independent directions?',
+    labModelNote: 'Each arrow uses +1 rad/s at its named joint and zero rate at the other. Scaling both arrows equally preserves their directions. Their linear combinations give the available instantaneous tip velocities.',
+    example: ['Check velocity and torque at the two calibration poses', 'At q₁ = q₂ = 0, the position Jacobian columns are (0, 1.0) and (0, 0.4) m/rad. A shoulder rate of 0.2 rad/s and elbow rate of −0.25 rad/s give y velocity 0.20−0.10 = 0.10 m/s, with zero x velocity.\n\nAt (0°, +90°), the columns are (−0.4, 0.6) and (−0.4, 0) m/rad. Suppose the tool pushes with force (3, 2) N in base axes. The shoulder dot product is −0.4 × 3 + 0.6 × 2 = 0 N·m. The elbow dot product is −0.4 × 3 = −1.2 N·m. For an independent moment check, the shoulder-to-tip vector (0.6, 0.4) m is parallel to the force, and the elbow-to-tip vector (0, 0.4) m gives a clockwise moment of 1.2 N·m. The contact reaction on the tool produces the opposite joint load.'],
     practice: ['At a straight pose along +x, can the tip have an immediate inward velocity along −x?', 'No. The x row of this position Jacobian is zero. The probe can move inward after changing posture, but its instantaneous x velocity is zero at the straight pose for finite joint rates.'],
+    extraPractice: [
+      ['At the straight +x pose, the environment pushes the tool in +y with 5 N. What actuator torques balance just that external load?', 'The joint load from the external force is (+5, +2) N·m from the two +y Jacobian columns. The actuators apply (−5, −2) N·m to balance it.'],
+    ],
     check: ['What is a direct consequence of damping a nearly singular velocity inverse?', ['It can reduce joint rates while accepting Cartesian tracking error', 'It restores every Cartesian direction at a singular pose', 'It guarantees that joint positions remain within limits'], 0, 'Damping penalises large rates but leaves the physical rank and independent position limits unchanged.'],
-    sources: [sources.forward, sources.singularity],
+    sources: [sources.forward, sources.singularity, sources.statics],
   }),
 ];

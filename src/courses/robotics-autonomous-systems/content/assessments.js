@@ -1,7 +1,7 @@
 import { scoredQuestion } from './lesson.js';
 
-function assessment(id, title, entries) {
-  return { id, title, questions: entries.map(([lessonId, questionId, ...item]) => scoredQuestion(lessonId, questionId, item)) };
+function assessment(id, title, entries, revision = 1) {
+  return { id, title, revision, questions: entries.map(([lessonId, questionId, ...item]) => scoredQuestion(lessonId, questionId, item)) };
 }
 
 export const checks = {
@@ -19,8 +19,10 @@ export const checks = {
     ['inverse-kinematics', 'workspace-hole', 'For that arm, a target is 0.15 m from its shoulder with no orientation constraint. What is its status?',
       ['Reachable at full extension', 'Reachable with two unrestricted branches', 'Unreachable because it is inside the folded radius'], 2, 'The closest distance is the link-length difference, 0.20 m.'],
     ['jacobians-and-singularities', 'branch-merge', 'At full extension, an inverse solution reaches the target. What extra condition limits local position tracking?',
-      ['The position Jacobian loses rank', 'Each joint angle measures an absolute heading', 'The shoulder axes become camera axes'], 0, 'The collinear links allow only one first-order tip-motion direction for this task.'],
-  ]),
+      ['The position Jacobian loses rank', 'Only the elbow changes instantaneous tip position', 'Only the shoulder changes instantaneous tip position'], 0, 'Both joints move the tip, but their velocity columns lie on one line. The position Jacobian loses the radial direction.'],
+    ['jacobians-and-singularities', 'tip-load', 'With both links pointing along +x, the surroundings apply a −3 N force along y to the tip. What pair of torques balances this load alone?',
+      ['(−3.0, −1.2) N·m', '(0.0, 0.0) N·m', '(3.0, 1.2) N·m'], 2, 'The external load acts clockwise with lever arms 1.0 m and 0.4 m. The actuators supply the opposite, positive torques.'],
+  ], 2),
   motion: assessment('motion-feedback-assessment', 'Motion and feedback', [
     ['locomotion', 'opposite-turn', 'With r = 0.10 m and b = 0.50 m, left rate is 4 rad/s and right rate is 2 rad/s. What is the body command in the ideal differential-drive model?',
       ['0.30 m/s forward and −0.40 rad/s yaw', '0.60 m/s forward and +0.40 rad/s yaw', '0.30 m/s forward and +0.40 rad/s yaw'], 0, 'The average rate is 3 rad/s and the right-minus-left rate is −2 rad/s.'],
@@ -50,33 +52,37 @@ export const checks = {
       ['The cancellation request timestamp', 'The planner lifecycle state alone', 'Measured wheel or base motion after cancellation'], 2, 'An action transition is protocol evidence. Measured motion addresses the physical stop requirement.'],
     ['shared-space-safety', 'hold-resume', 'A range watchdog latched the rover in hold. Fresh data returns. Which rule fits a requirement for deliberate restart?',
       ['Check fresh inputs and wait for the designated acknowledgement', 'Resume the old command on the first scan', 'Clear fault history before requesting a route'], 0, 'A latched hold persists until the specified readiness conditions and acknowledgement have been met.'],
-    ['verification-and-validation', 'trace-scope', 'A virtual test passes three injected fault scenarios. Which subsequent check addresses the staff interaction claim?',
-      ['Increase the simulated wheel torque', 'Observe representative staff identifying the hold and following the procedure', 'Rerun the same three scenarios without recording input times'], 1, 'Operational validation must address the real people and conditions named in the claim.'],
-  ]),
+    ['verification-and-validation', 'trace-scope', 'The software tests verify the hold transitions. Which observation directly addresses whether stewards can recognise a stale-scan hold and follow the restart procedure?',
+      ['Time from the stale scan to command inhibit in a simulator', 'Stewards identifying the hold cause and performing the procedure in a controlled trial', 'Time from physical braking onset to a measured stop in a bench trial'], 1, 'Each test measures a different claim. The controlled trial observes the people and actions specified in this workflow requirement.'],
+    ['shared-space-safety', 'risk-reduction', 'Visitors routinely cut through a narrow gate where the probe lowers into a sampling tray. Space is available at a station outside the visitor route. Which measure removes the shared sampling exposure at the source?',
+      ['Move the sampling station out of the visitor route', 'Add a guard around the probe at the existing station', 'Post a steward near the existing station during sampling'], 0, 'Relocating the task separates visitors from sampling by design. Guards and procedures can reduce remaining exposure where the task still occurs.'],
+  ], 2),
 };
 
 export const capstone = {
   ...assessment('coastal-survey-capstone', 'Coastal survey rover mission review', [
-    ['frames-and-transforms', 'capstone-sample-frame', 'The base is at (1, 2) m, yaw 90°, with a sensor 0.5 m forward. A sample lies 2 m ahead of the sensor. Where should the stamped sample appear?',
+    ['frames-and-transforms', 'capstone-sample-frame', 'The base is at (1, 2) m, yaw 90°, with a sensor 0.5 m forward. A reference marker lies 2 m ahead of the sensor. Where should the stamped observation appear?',
       ['(3.5, 2) m', '(1, 4.5) m', '(0.5, 4) m'], 1, 'Add the sensor offset before yawing the base-frame point, then translate to the map.'],
-    ['inverse-kinematics', 'capstone-probe-range', 'The 0.6 m and 0.4 m links are asked to place the probe 1.05 m from the shoulder. What mission evidence is appropriate?',
-      ['An unreachable result for the ideal model and a request to reposition', 'An elbow switch using the same base pose', 'A feasible pose certified by reducing speed'], 0, 'The ideal outer radius is only 1.00 m. Joint limits and obstacles can further reduce reach.'],
+    ['inverse-kinematics', 'capstone-probe-range', 'The arm shoulder is at map (1, 2) m with base yaw +90°. The station target is (0.6, 2.6) m in the map. Which base-frame target and ideal reach result follow?',
+      ['(0.6, 0.4) m, reachable', '(−0.4, 0.6) m, reachable', '(2.6, −0.6) m, unreachable'], 0, 'Subtract the shoulder origin to get (−0.4, 0.6) m in map axes, then rotate by −90° to obtain (0.6, 0.4) m in base axes. Its radius is about 0.72 m, between 0.20 and 1.00 m.'],
     ['obstacle-avoidance', 'capstone-stop-margin', 'The rover travels at 0.60 m/s with 0.25 s delay and 0.60 m/s² braking magnitude. How much nominal stopping room does it need?',
       ['0.15 m', '0.30 m', '0.45 m'], 2, 'The delay contribution is 0.15 m and the constant-braking contribution is 0.30 m. A physical allowance also considers uncertainty and operating conditions.'],
-    ['verification-and-validation', 'capstone-evidence-boundary', 'In the test, a stale scan triggers a timely software inhibit. Which claim can be scored directly from the trace?',
-      ['The commanded inhibit met the stale-scan response bound', 'Stopping distance was acceptable on all surfaces', 'All safety functions were compliant'], 0, 'The trace can establish command-level response for its specified fixture. Physical stop performance and applicable safety requirements need separate evidence.'],
-  ]),
+    ['verification-and-validation', 'capstone-evidence-boundary', 'A stale-scan trace has last capture at 5.00 s, the first decision above 0.25 s age at 5.28 s and command inhibit at 5.28 s. The requirement allows up to 0.05 s after the threshold. The trace omits measured motion. What result belongs in the dossier?',
+      ['Command response passed, physical halt unverified', 'Command response failed, physical halt unverified', 'Command response passed, physical halt verified'], 0, 'The inhibit occurred on the first eligible decision, 0.03 s after the threshold. Motion evidence would be needed to verify actual halt.'],
+    ['verification-and-validation', 'capstone-zero-failures', 'Thirty independent synthetic gate runs from a declared distribution have zero separation failures. What one-sided 95% upper failure bound can you report for that distribution?',
+      ['0.0%', '3.3%', '9.5%'], 2, 'Solve (1 − p)^30 = 0.05. The resulting bound applies to the sampled distribution and the independent, common-probability model.'],
+  ], 2),
   description: 'Use the synthetic coastal survey case to assemble a mission dossier. The score measures interpretation of fixture results. Review your dossier against the project criteria.',
   task: `Prepare an auditable survey mission that reaches a coastal monitoring station, places a probe and records an observation with its timestamp and frame.
 
-1. Plan the default route, close the direct gate and compare the detour, then increase clearance until the route is blocked. For the nominal route, select a run duration that meets both listed limits. Record how you would handle turns.
-2. Map a cell centre at column c and row r to map coordinates (0.5c − 4, 3 − 0.5r) m. The goal (10, 2) becomes (1, 2) m. The rover stops there and turns to +90° map yaw before sampling. Use this goal pose in the Frame lab and declare an observation time in seconds since the mission start, after the selected translation, turning and settling. Record one verified arm pose and one unreachable target in the Arm lab. State how the actual survey geometry could invalidate the reachable solution.
-3. Design three additional event traces: a newly blocked segment, an observation stale beyond 0.25 s, and a steward requesting a stop during station approach. Start each trace from a declared state. List the supervisor's and planner's events, timestamps, inhibition, measured-motion evidence needed, and explicit restart checks.
-4. State the verified model evidence and the field or bench evidence still needed. Include what you would change if two landmarks led to ambiguous localization.`,
+1. Plan the default route, close the direct gate and compare the detour, then increase the footprint margin to one cell and record the no-route result. For the nominal route, select a run duration that meets both listed limits. Record how you would handle turns.
+2. Map a cell centre at column c and row r to map coordinates (0.5c − 4, 3 − 0.5r) m. The goal (10, 2) becomes (1, 2) m. The rover stops there and turns to +90° map yaw before sampling. Use this goal pose in the Frame lab. With its 0.50 m forward mount and 2.00 m forward observation, record the mapped reference marker and an observation time in seconds since mission start, after translation, turning and settling. The arm shoulder coincides with the rover origin, with axes aligned to the base. The sampling point is (0.60, 2.60) m in the map. Convert it to base coordinates, use the Arm lab to select a branch and verify the forward pose, then transform the computed tip back into the map. Repeat the reach check for an alternate point at (1.00, 3.05) m and record the supervisor’s response. For the reachable point, state which tool heading, joint limits and collision checks still matter.
+3. Design three additional event traces: a newly blocked segment, an observation stale beyond 0.25 s, and a steward requesting a stop during station approach. Start each trace from a declared state. List the supervisor's and planner's events, timestamps, inhibition, measured-motion evidence needed, and explicit restart checks. For the steward stop, model the steward approaching along the path and use the shared-space lesson’s synthetic approach bounds and compare results at reported separations 0.86 m and 0.82 m. Keep a software inhibit timestamp and halt separation as separate evidence.
+4. Give one row linking the visitor-contact hazard to a risk reduction, a pass criterion, a test record and a remaining limitation. Identify field or bench evidence still needed. Report what zero failures in 30 independent synthetic runs would support, and explain what you would change if two landmarks led to ambiguous localization.`,
   criteria: [
-    'Transform direction, units, time and arm branch or reach status are reproducible from the recorded inputs.',
+    'The dossier connects the goal cell and stamped map observation to the station pose, transforms both map targets into the shoulder frame, and checks the chosen branch by transforming its computed tip back to the map.',
     'The nominal route, detour and no-route outcomes match the specified grid and margins, and selected timing meets both translational limits.',
     'Each fault case has an observable trigger, expected inhibit response, expected measured state and restart condition.',
-    'The evidence record distinguishes model results from physical and human-interaction claims, with stated limits for each.',
+    'The hazard record traces a risk reduction through its criterion, synthetic result and remaining exposure. It reports the statistical bound for the synthetic trials and identifies which physical and human-interaction claims still need evidence.',
   ],
 };
