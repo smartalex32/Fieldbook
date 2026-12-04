@@ -1,23 +1,30 @@
 import { lesson } from './lesson.js';
-import { code, localityCpp, serialisationJs, sqliteExample } from './examples.js';
-import { cacheLayers, caching, modelling, nodeTiming, sqlite, systems, zlib } from './sources.js';
+import { code, localityCpp, loopDelayJs, serialisationJs, sqliteExample, storagePython } from './examples.js';
+import { cacheLayers, caching, fileSync, loopDelay, modelling, nodeTiming, perf, sqlite, systems, zlib } from './sources.js';
 
 export const reduceWork = [
   lesson({
     id: 'complexity-and-locality', title: 'Complexity and data locality', minutes: 24,
     summary: 'Compare asymptotic work, data layout and access patterns on representative inputs.',
     outcome: 'Choose a representation using scaling evidence, memory footprint and output equivalence.',
-    prerequisites: ['reproducible-benchmarks'],
+    prerequisites: ['reproducible-benchmarks', 'sampling-and-flame-graphs'],
     concepts: [
       { title: 'Count work over the input range', text: 'Searching an unsorted sequence may inspect $n$ elements per lookup. A hash index usually costs $O(n)$ to build and expected $O(1)$ per lookup with a suitable hash and load factor. Account for the index’s extra storage, update cost and any change in duplicate resolution. A scan can win for small datasets or infrequent queries.' },
       { title: 'Follow the data through the memory hierarchy', text: 'Caches retrieve blocks of nearby bytes. Traversing adjacent elements tends to use the block before it is evicted and makes prefetch easier. Pointer chains and large strides can waste bandwidth and increase cache or translation misses. Distinguish CPU cache locality from HTTP or application result caching.' },
       { title: 'Bound the system benefit', text: 'If a phase taking fraction $f$ of baseline elapsed time gets $s$ times faster and everything else is unchanged, end-to-end speedup is $1/(1-f+f/s)$. A fourfold gain on 30% of a serial path gives $1/(0.70+0.30/4)\\approx1.29$. Shared resources and changes in contention can invalidate the fixed-other-work assumption.' },
     ],
-    examples: [{ title: 'Replay identical C++ data in two orders', text: 'Save as locality.cpp, compile with clang++ -std=c++17 -O2 locality.cpp -o locality, and run ./locality row 8 and ./locality column 8. Check equal checksums, alternate run order and compare variation. The matrix is a locality probe. Transfer the hypothesis to the actual layout and working set before making a release decision.' + code('cpp', localityCpp) }],
+    examples: [
+      { title: 'Predict a doubling before timing it', text: 'At 1,000 rows, one unsuccessful scan makes 1,000 comparisons. At 2,000 rows it makes 2,000, a factor of two. Compare every unordered pair of rows once and the count is $n(n-1)/2$. It grows from 499,500 to 1,999,000, about fourfold. A hash index still builds from twice as many rows, while the expected cost of a lookup stays roughly flat under similar hash and load conditions. Count work first, then measure elapsed time across sizes to see whether allocation or a cache boundary changes the timing ratio.' },
+      { title: 'Replay identical C++ data in two orders', text: 'Save as locality.cpp, compile with clang++ -std=c++17 -O2 locality.cpp -o locality, and run ./locality row 8 and ./locality column 8. Check equal checksums, alternate run order and compare variation. The matrix is a locality probe. Transfer the hypothesis to the actual layout and working set before making a release decision.' + code('cpp', localityCpp) },
+      { title: 'Sample the locality workload on Linux', text: 'Use a Linux host or guest with clang++ and perf installed and permission to record user-space CPU-clock events. Build the same locality.cpp with optimisation, debug symbols and frame pointers. Use an unprofiled run for timing and a separate recording for attribution. In the report, check the event and sample counts, find main and its callers, and note unresolved frames before comparing stack weights. If the run gathers too few samples, increase the repeat count for diagnosis. Compare row and column variants with the same repeat count and check their checksums.' + code('sh', 'clang++ -std=c++17 -O2 -g -fno-omit-frame-pointer locality.cpp -o locality\n./locality column 40\nperf --version\nperf record -e cpu-clock:u -F 99 --call-graph fp -- ./locality column 40\nperf report --stdio') },
+    ],
     applications: '**Preserve semantics when indexing.** A first-match scan and a dictionary built by overwriting duplicate keys return different values. Specify duplicate handling before substituting one for the other. Measure any index updates and cache pressure under the intended workload.',
-    questions: [{ prompt: 'A serial stage takes 10% of runtime and is sped up fivefold. What speedup follows under the fixed-other-work model?', answer: 'Remaining time is 0.90 + 0.10/5 = 0.92 of baseline. Speedup is about 1.09×.' }],
+    questions: [
+      { prompt: 'A serial stage takes 10% of runtime and is sped up fivefold. What speedup follows under the fixed-other-work model?', answer: 'Remaining time is 0.90 + 0.10/5 = 0.92 of baseline. Speedup is about 1.09×.' },
+      { prompt: 'An unsuccessful scan evaluates 4,000 rows. Predict its comparisons after two doublings. How does an all-pairs workload scale over those same doublings?', answer: 'The scan reaches 16,000 comparisons, a factor of four. Comparing each unordered pair once grows by approximately the square of that factor, about 16×.' },
+    ],
     check: ['stride', 'What can explain unequal row and column traversal times with equal checksums and operation counts?', ['Different arrival rates at the network interface.', 'Different spatial locality and effective cache-line use.', 'Different timeouts in the connection pool.'], 1, 'A strided walk can touch another cache line before reusing nearby data. Both walks can sum the same elements.'],
-    sources: [systems('§2.6, pp. 62–68 and §6.4, pp. 229–243'), { label: 'Clang Compiler User’s Manual, compiler options', url: 'https://clang.llvm.org/docs/UsersManual.html' }],
+    sources: [perf, systems('§2.6, pp. 62–68 and §6.4, pp. 229–243'), { label: 'Clang Compiler User’s Manual, compiler options', url: 'https://clang.llvm.org/docs/UsersManual.html' }],
   }),
   lesson({
     id: 'disk-and-network-io', title: 'Disk and network I/O', illustration: true,
@@ -29,11 +36,14 @@ export const reduceWork = [
       { title: 'Operations and bytes are complementary', text: 'Many small requests can be limited by per-operation delay or IOPS, while large sequential transfers can be limited by bytes/s. Overlapping work can use the device more fully, while increasing outstanding work can add queueing. Record request sizes, concurrency and whether arrivals are sequential or random.' },
       { title: 'The network has fixed and payload costs', text: 'Separate DNS, connection and TLS setup, request/response round trips, remote execution and payload transfer. A reused connection can remove setup from subsequent transactions. Retries and protocol flow control change the distribution, especially under contention.' },
     ],
-    examples: [{ title: 'Budget a download', text: 'A 2 MB payload at an effective 10 MB/s takes 200 ms to transfer. With 40 ms setup and 30 ms of remote work, and no overlap, the budget is 270 ms. Trace boundaries to see which stages actually overlap.' }],
+    examples: [
+      { title: 'Budget a download', text: 'A 2 MB payload at an effective 10 MB/s takes 200 ms to transfer. With 40 ms setup and 30 ms of remote work, and no overlap, the budget is 270 ms. Trace boundaries to see which stages actually overlap.' },
+      { title: 'Measure write, sync and repeated read separately', text: 'Save as storage.py and run python3 storage.py from a writable directory on the filesystem under test with room for a 16 MiB temporary file. The write plus flush moves data out of the Python buffer. The next measurement captures additional time through fsync on the open file. The script verifies byte equality outside each read timer. Both reads follow a write, so either can be served by the page cache. To investigate device work, record device bytes and request latency over the same windows on an isolated host and state the filesystem and cache conditions. A sync call probes this file boundary. Persistence guarantees for file creation, rename, storage caches and power loss require their own contract.' + code('python', storagePython) },
+    ],
     applications: '**Measure the actual storage promise.** Include synchronisation if the service promises persistence before acknowledgement. Closing a file can release a descriptor while dirty data remains buffered.',
     questions: [{ prompt: 'A second read reaches 2 GB/s on a 500 MB/s storage device. Which experiment would test whether this is a page-cache result?', answer: 'Compare controlled first-access and repeated reads with an isolated fixture and inspect storage counters. If repeated reads show no matching increase in device bytes, they can be served from memory.' }],
     check: ['boundary', 'Which measurement fits a write acknowledgement that promises durable data?', ['Time until the application formats the record.', 'Time until the buffered write call returns.', 'Time through the required persistence operation.'], 2, 'Measure the boundary named by the contract, including storage and synchronisation requirements.'],
-    sources: [cacheLayers, systems('Chs. 8–10, File Systems, Disks and Network')],
+    sources: [cacheLayers, fileSync, systems('Chs. 8–10, File Systems, Disks and Network')],
   }),
   lesson({
     id: 'serialisation-costs', title: 'Serialisation and payload cost',
@@ -48,7 +58,7 @@ export const reduceWork = [
     examples: [{ title: 'Verify a compressed JSON transport in Node', text: 'Save as encode.mjs and run node encode.mjs. Compare the byte counts, and observe the timing categories. The decode-and-check timing includes a correctness assertion. To estimate codec costs separately, time just the decode and validate outside the timer.' + code('javascript', serialisationJs) }],
     applications: '**Move work carefully off the event loop.** The example uses synchronous compression for a local experiment. On a busy server, compare async compression and pool load. Keep identical payloads and measure p95 across simultaneous requests.',
     questions: [{ prompt: 'Compression saves 80 kB at 20 MB/s and costs 6 ms of additional processing. What is the serial-path latency change?', answer: 'Transfer saves 80,000 / 20,000,000 s = 4 ms. Added processing is 6 ms, so the transfer plus processing path is about 2 ms slower.' }],
-    check: ['roundtrip', 'Which evidence supports changing an API payload format?', ['Smaller text in the application log alone.', 'A faster encoder across a single trivial object.', 'Measured bytes, encode/decode costs and verified schema semantics.'], 2, 'The change trades transfer against codec cost and needs to preserve the meaning of the payload.'],
+    check: ['roundtrip', 'Which evidence supports changing an API payload format?', ['Stable response bytes and verified encoder throughput.', 'Faster decoding and lower compression memory use.', 'Measured bytes and codec costs with schema checks.'], 2, 'The change trades transfer against codec cost and needs to preserve the meaning of the payload.'],
     sources: [nodeTiming, zlib, systems('§5.2, pp. 176–181 and Ch. 10, Network')],
   }),
 ];
@@ -64,11 +74,17 @@ export const manageConcurrency = [
       { title: 'Overlap independent waits', text: 'Two waits can overlap when neither call depends on the first result. Sending them together may reduce elapsed time while leaving service demand unchanged or increasing peak outstanding work. Size concurrency with the downstream service, and propagate deadlines and cancellation when the API supports them.' },
       { title: 'Measure event loop delay and resource limits', text: 'Measure callback duration, event loop delay and pool or I/O wait under the target load. Async wrappers can shift work to a thread pool, which has its own admission and queueing limits. Move substantial CPU work off the UI or request loop only after including transfer and scheduling costs.' },
     ],
-    examples: [{ title: 'Compare a serial and an overlapped wait', text: 'Each operation spends 1 ms dispatching followed by 5 ms waiting. Serial execution finishes after 12 ms. With serial dispatch but overlapped waits, operation B dispatches at 1 ms and finishes at 7 ms, with A finishing at 6 ms.' }],
+    examples: [
+      { title: 'Compare a serial and an overlapped wait', text: 'Each operation spends 1 ms dispatching followed by 5 ms waiting. Serial execution finishes after 12 ms. With serial dispatch but overlapped waits, operation B dispatches at 1 ms and finishes at 7 ms, with A finishing at 6 ms.' },
+      { title: 'Measure a blocked Node event loop', text: 'Save as loop-delay.mjs. Run node loop-delay.mjs wait and node loop-delay.mjs block in separate processes with Node.js 20 or later. Both spend about 120 ms in the test phase. The histogram samples timer intervals, expressed in nanoseconds by Node and converted here to milliseconds. With 10 ms resolution, an idle baseline has intervals around 10 ms. Inspect max for a rare stall that p95 can miss. Repeat in alternating order and keep the sample counts. This probe concerns the local loop, while traces or downstream wait metrics are needed to attribute a real request delay.' + code('javascript', loopDelayJs) },
+    ],
     applications: '**Test the bottleneck directly.** Before adding parallel fan-out, inspect downstream concurrency and compare latency with a bounded number of in-flight requests. A promise collection can create more pressure than the service can absorb.',
-    questions: [{ prompt: 'Two independent HTTP calls take 35 ms and 60 ms. If they start together and the join costs 5 ms, what is their ideal elapsed time?', answer: 'The join starts when the slower response arrives at 60 ms. Add 5 ms for a total of 65 ms, assuming the calls do not contend for resources.' }],
+    questions: [
+      { prompt: 'Two independent HTTP calls take 35 ms and 60 ms. If they start together and the join costs 5 ms, what is their ideal elapsed time?', answer: 'The join starts when the slower response arrives at 60 ms. Add 5 ms for a total of 65 ms, assuming the calls do not contend for resources.' },
+      { prompt: 'The delay probe shows similar p95s but a much higher maximum in block mode. Which evidence would you use to determine whether the stall affected traffic?', answer: 'Align the stall with request arrivals, callback times and request traces. A single long timer interval can exceed the maximum of the wait case without changing most samples.' },
+    ],
     check: ['loop', 'What delays other callbacks during synchronous JSON parsing inside an async function?', ['The synchronous parsing occupies the event loop thread.', 'The async declaration creates a separate parser thread.', 'The operating system records less scheduler activity.'], 0, 'An async declaration does not move synchronous execution to another thread.'],
-    sources: [nodeTiming, systems('§5.2, pp. 176–181 and §5.6, pp. 213–215')],
+    sources: [loopDelay, systems('§5.2, pp. 176–181 and §5.6, pp. 213–215')],
   }),
   lesson({
     id: 'locks-and-pools', title: 'Lock contention and resource pools', illustration: true,
@@ -122,7 +138,7 @@ export const optimiseData = [
     examples: [{ title: 'Translate hit rate into cost', text: 'At 90% hits of 2 ms and 10% misses of 40 ms, the mean is 0.9 × 2 + 0.1 × 40 = 5.8 ms. In a fixture with exactly 90 hits and 10 misses, nearest-rank p95 is 40 ms.' }],
     applications: '**Do not serve a stale success as fresh.** For a dashboard with a strict freshness requirement, count stale responses separately and record the returned revision. A faster wrong response fails acceptance.',
     questions: [{ prompt: 'A cache filled at 0 s has a TTL of 10 s. The origin changes at 2 s. With no invalidation, can a read at 6 s return stale data?', answer: 'Yes. The entry is 6 s old and still allowed by the TTL. The origin changed after the cached revision was loaded.' }],
-    check: ['invalidation', 'Which design most directly protects a per-tenant read-after-write contract?', ['Key by object ID alone and increase the TTL.', 'Include tenant identity and use revision-aware invalidation.', 'Track only the global mean hit latency.'], 1, 'Tenant-aware keys prevent identity collisions, and revision-aware updates can prevent stale entries from satisfying post-write reads.'],
+    check: ['invalidation', 'Which design most directly protects a per-tenant read-after-write contract?', ['Key by object and invalidate using its revision.', 'Key by tenant and object, and invalidate by revision.', 'Key by tenant and object, and refresh after expiry.'], 1, 'Tenant-aware keys prevent identity collisions, and revision-aware updates can prevent stale entries from satisfying post-write reads.'],
     sources: [caching, cacheLayers, systems('§5.2, pp. 176–181')],
   }),
   lesson({

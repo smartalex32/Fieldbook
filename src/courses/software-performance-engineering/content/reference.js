@@ -27,6 +27,13 @@ export const glossary = [
   [['INP', 'Interaction to Next Paint'], 'Core Web Vital capturing responsiveness across interactions during a page visit.'],
   [['LCP', 'Largest Contentful Paint'], 'Core Web Vital for the timing of the largest eligible visible content element during loading.'],
   [['CLS', 'Cumulative Layout Shift'], 'Core Web Vital for unexpected shifts of visible page content.'],
+  [['USE method'], 'A resource checklist that looks at utilisation, saturation and errors separately for each resource.'],
+  [['Service demand'], 'Mean busy time a completed job consumes at a resource across all its visits, excluding queue wait.'],
+  [['Visit ratio'], 'Mean number of visits to a resource per completed job in a matched, stable workload.'],
+  [['Open workload', 'Open arrivals'], 'Arrivals occur on a schedule independent of earlier completions.'],
+  [['Closed workload', 'Closed users'], 'A fixed population issues new work upon earlier completion, optionally after think time.'],
+  [['Event loop delay'], 'Timer scheduling delay used to detect when a loop cannot run pending callbacks promptly.'],
+  [['Oracle', 'Output oracle'], 'Independent expected results used to check correctness.'],
   [['Paired comparison'], 'A before/after comparison using matched conditions and computing a difference for each pair.'],
 ];
 
@@ -44,6 +51,7 @@ export const reference = {
     { title: 'Ideal pool capacity bound', text: '\\(X\\le m/d\\) operations/s for \\(m\\) equivalent slots each held for mean \\(d\\) seconds per operation.', lessonId: 'locks-and-pools' },
     { title: 'Amortised service cost per batched item', text: '\\(a/b+c\\) seconds/item with fixed setup \\(a\\) seconds, batch size \\(b\\) and per-item service time \\(c\\). If results are released together, each item sees the full \\(a+bc\\) seconds of batch service plus its own fill and queue delays.', lessonId: 'batching-and-backpressure' },
     { title: 'Mean cache response', text: '\\(\\bar{T}=h t_h+(1-h)t_m\\), where the hit fraction is \\(h\\) and hit and miss mean latencies use the same units.', lessonId: 'caches-and-invalidation' },
+    { title: 'Visit rate and single-slot utilisation', text: '\\(X_r=VX\\) visits/s and \\(U=X_rS=XD\\), with mean visits/job \\(V\\), jobs/s \\(X\\), busy seconds/visit \\(S\\) and busy seconds/job \\(D=VS\\). Use matched stable flow and the same resource boundary.', lessonId: 'load-and-capacity' },
     { title: 'Little’s law', text: '\\(L=XW\\), for mean in-system count \\(L\\), throughput \\(X\\) jobs/s and mean time \\(W\\) seconds over the same stable population and boundary.', lessonId: 'load-and-capacity' },
   ],
 };

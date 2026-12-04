@@ -183,3 +183,110 @@ export const webExample = `<!doctype html>
 export function code(language, source) {
   return '\n\n```' + language + '\n' + source + '\n```';
 }
+
+export const storagePython = `import os
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from time import perf_counter_ns
+
+payload = bytes(range(256)) * 65_536  # 16 MiB
+with TemporaryDirectory(dir=".") as directory:
+    path = Path(directory) / "readings.bin"
+    with path.open("wb") as file:
+        start = perf_counter_ns()
+        written = file.write(payload)
+        file.flush()
+        flushed = perf_counter_ns()
+        os.fsync(file.fileno())
+        synced = perf_counter_ns()
+    assert written == len(payload)
+    print("write + flush ms:", (flushed - start) / 1e6)
+    print("additional fsync ms:", (synced - flushed) / 1e6)
+
+    for label in ("post-write read", "repeated read"):
+        start = perf_counter_ns()
+        result = path.read_bytes()
+        elapsed = perf_counter_ns() - start
+        assert result == payload
+        print(label, "MiB/s:", len(payload) / 2**20 / (elapsed / 1e9))`;
+
+export const loopDelayJs = `import assert from "node:assert/strict";
+import { monitorEventLoopDelay, performance } from "node:perf_hooks";
+import { setTimeout as sleep } from "node:timers/promises";
+
+const mode = process.argv[2];
+assert.ok(["wait", "block"].includes(mode), "Choose wait or block");
+const histogram = monitorEventLoopDelay({ resolution: 10 });
+histogram.enable();
+await sleep(100); // Let the timer sampler start.
+if (mode === "block") {
+  const end = performance.now() + 120;
+  while (performance.now() < end) {
+    // Deliberately occupy this thread for the comparison.
+  }
+} else {
+  await sleep(120);
+}
+await sleep(100); // Let delayed callbacks and subsequent samples run.
+histogram.disable();
+assert.ok(histogram.count > 0);
+console.log({
+  mode,
+  samples: histogram.count,
+  p95Ms: histogram.percentile(95) / 1e6,
+  maxMs: histogram.max / 1e6,
+});`;
+
+export const reactExample = `import React, { Profiler, useMemo, useState } from "react";
+import { createRoot } from "react-dom/client";
+
+const rows = Array.from({ length: 5000 }, (_, id) => ({
+  id, station: "Station " + id, reading: (id * 97) % 5000,
+}));
+
+function selectRows(readings, query) {
+  return readings.filter(row => row.station.toLowerCase().includes(query))
+    .sort((a, b) => b.reading - a.reading || a.id - b.id)
+    .slice(0, 20);
+}
+
+function RowList({ visible }) {
+  return <ul>{visible.map(row => (
+    <li key={row.id}>{row.station}: {row.reading}</li>
+  ))}</ul>;
+}
+
+function Before({ readings, query }) {
+  return <RowList visible={selectRows(readings, query)} />;
+}
+
+function After({ readings, query }) {
+  const visible = useMemo(() => selectRows(readings, query), [readings, query]);
+  return <RowList visible={visible} />;
+}
+
+function Dashboard({ Readings }) {
+  const [filter, setFilter] = useState("");
+  const [highlight, setHighlight] = useState(false);
+  return (
+    <>
+      <label>Filter stations <input value={filter}
+        onChange={event => setFilter(event.target.value)} /></label>
+      <button aria-pressed={highlight} onClick={() => setHighlight(!highlight)}>
+        Highlight readings
+      </button>
+      <section style={{ backgroundColor: highlight ? "lightblue" : "transparent" }}>
+        <Readings readings={rows} query={filter.toLowerCase()} />
+      </section>
+    </>
+  );
+}
+
+const Readings = location.search === "?after" ? After : Before;
+createRoot(document.getElementById("root")).render(
+  <Profiler id="Dashboard" onRender={(id, phase, actual, base) => {
+    console.table({ id, phase, actualMs: actual, baseMs: base });
+  }}>
+    <Dashboard Readings={Readings} />
+  </Profiler>
+);`;
