@@ -3,8 +3,10 @@ export const timingPython = `import time
 wall_start = time.perf_counter()
 cpu_start = time.process_time()
 time.sleep(0.05)
-print("wall ms", (time.perf_counter() - wall_start) * 1000)
-print("process CPU ms", (time.process_time() - cpu_start) * 1000)`;
+wall_elapsed = time.perf_counter() - wall_start
+cpu_elapsed = time.process_time() - cpu_start
+print("wall ms", wall_elapsed * 1000)
+print("process CPU ms", cpu_elapsed * 1000)`;
 
 export const localityCpp = `#include <chrono>
 #include <cstdint>
@@ -115,7 +117,9 @@ assert before == db.execute(query, args).fetchall()
 assert before == [(t, 7 + t) for t in range(100, 110)]
 print(len(before), "verified rows")`;
 
-export const javaExample = `public class Warmup {
+export const javaExample = `import java.time.Instant;
+
+public class Warmup {
     static long sum(int seed) {
         long total = 0;
         for (int i = 0; i < 50_000; i++) {
@@ -126,6 +130,7 @@ export const javaExample = `public class Warmup {
 
     public static void main(String[] args) {
         for (int batch = 0; batch < 8; batch++) {
+            Instant recordedStart = Instant.now();
             long start = System.nanoTime();
             long result = 0;
             for (int call = 0; call < 2_000; call++) {
@@ -134,8 +139,9 @@ export const javaExample = `public class Warmup {
             if (result != 350_000_000L) {
                 throw new AssertionError(result);
             }
-            System.out.printf("batch %d: %.2f ms %d%n",
-                batch, (System.nanoTime() - start) / 1e6, result);
+            long elapsed = System.nanoTime() - start;
+            System.out.printf("%s batch %d: %.2f ms %d%n",
+                recordedStart, batch, elapsed / 1e6, result);
         }
     }
 }`;

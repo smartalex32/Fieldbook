@@ -5,17 +5,20 @@ import computerNetworking from './courses/computer-networking/course.js';
 import concurrencyParallelProgramming from './courses/concurrency-parallel-programming/course.js';
 import containerization from './courses/containerization/course.js';
 import coordinateSystemsTransformations from './courses/coordinate-systems-transformations/course.js';
+import dataEngineering from './courses/data-engineering/course.js';
 import databaseEngineering from './courses/database-engineering/course.js';
 import devsecopsCiCd from './courses/devsecops-ci-cd/course.js';
 import digitalEngineeringMbse from './courses/digital-engineering-mbse/course.js';
 import digitalSignalProcessing from './courses/digital-signal-processing/course.js';
 import distributedSimulation from './courses/distributed-simulation/course.js';
 import distributedSystems from './courses/distributed-systems/course.js';
+import electricalEngineering from './courses/electrical-engineering-fundamentals/course.js';
 import electroOpticalInfrared from './courses/electro-optical-infrared-engineering/course.js';
 import guidanceNavigationControl from './courses/guidance-navigation-control/course.js';
 import humanComputerInteraction from './courses/human-computer-interaction/course.js';
 import modelingSimulation from './courses/modeling-simulation/course.js';
 import numericalMethods from './courses/numerical-methods/course.js';
+import optimizationOperationsResearch from './courses/optimization-operations-research/course.js';
 import orbitalMechanics from './courses/orbital-mechanics-space-systems/course.js';
 import gfx from './courses/gfx/course.js';
 import gis from './courses/gis/course.js';
@@ -26,16 +29,57 @@ import probabilityStatistics from './courses/probability-statistics-data-analysi
 import radar from './courses/radar/course.js';
 import requirementsEngineering from './courses/requirements-engineering/course.js';
 import rfElectromagnetic from './courses/rf-electromagnetic-engineering/course.js';
+import roboticsAutonomousSystems from './courses/robotics-autonomous-systems/course.js';
 import securityPlus from './courses/security-plus/course.js';
 import sensorFusion from './courses/sensor-fusion-state-estimation/course.js';
 import softwareArchitecture from './courses/software-architecture-system-design/course.js';
 import softwareDesignPatterns from './courses/software-design-patterns/course.js';
+import softwarePerformance from './courses/software-performance-engineering/course.js';
 import softwareTesting from './courses/software-testing-quality-engineering/course.js';
 import systemsEngineering from './courses/systems-engineering/course.js';
 import verificationValidationAccreditation from './courses/verification-validation-accreditation/course.js';
 
 // The full catalog resolves these links. Course manifests can also run in isolation.
 const preparation = {
+  'electrical-engineering-fundamentals': [
+    { label: 'Refresh complex numbers and sinusoidal phase', courseId: 'applied-engineering-mathematics', lessonId: 'phasors-and-phase' },
+    { label: 'Review what changes when a signal is sampled', courseId: 'digital-signal-processing', lessonId: 'sampling-and-aliasing' },
+    { label: 'Follow circuits into distributed transmission lines', courseId: 'rf-electromagnetic-engineering', lessonId: 'transmission-lines' },
+    { label: 'See how firmware configures analogue interfaces', courseId: 'emb', lessonId: 'emb-gpio-adc-dac' },
+    { label: 'Follow electrical signals through a radar receiver', courseId: 'radar', lessonId: 'pulse-echo' },
+    { label: 'Connect sensor signals to calibrated imagery', courseId: 'electro-optical-infrared-engineering', lessonId: 'calibrated-imagery' },
+  ],
+  'robotics-autonomous-systems': [
+    { label: 'Compose coordinate transforms', courseId: 'coordinate-systems-transformations', lessonId: 'homogeneous-transforms' },
+    { label: 'Review feedback and feedforward', courseId: 'guidance-navigation-control', lessonId: 'feedback-and-feedforward' },
+    { label: 'Interpret localisation uncertainty', courseId: 'sensor-fusion-state-estimation', lessonId: 'covariance-and-ellipses' },
+    { label: 'Review embedded sensing and actuation interfaces', courseId: 'emb', lessonId: 'emb-can-bus-sensors-actuators' },
+    { label: 'Define the intended use of a simulation', courseId: 'modeling-simulation', lessonId: 'intended-use' },
+    { label: 'Review scene hierarchies and spatial bounds', courseId: 'gfx', lessonId: 'gfx-scene-graphs-bvh' },
+  ],
+  'software-performance-engineering': [
+    { label: 'Review Linux profiling and tracing', courseId: 'os', lessonId: 'os-tracing-perf-ebpf' },
+    { label: 'Review thread pools and work stealing', courseId: 'concurrency-parallel-programming', lessonId: 'conc-work-stealing-thread-pools' },
+    { label: 'Review backpressure in distributed services', courseId: 'distributed-systems', lessonId: 'backpressure-and-capacity' },
+    { label: 'Learn to read a database query plan', courseId: 'database-engineering', lessonId: 'db-query-planning-explain' },
+    { label: 'Compare scientific strong and weak scaling', courseId: 'hpc', lessonId: 'hpc-strong-weak-scaling' },
+    { label: 'Refresh load-test design and evidence', courseId: 'software-testing-quality-engineering', lessonId: 'performance-and-load' },
+  ],
+  'optimization-operations-research': [
+    { label: 'Refresh sensitivity and stationary points', courseId: 'applied-engineering-mathematics', lessonId: 'sensitivity-and-optima' },
+    { label: 'Review sampling uncertainty', courseId: 'probability-statistics-data-analysis', lessonId: 'variation-and-uncertainty' },
+    { label: 'Review numerical optimisation and stopping tests', courseId: 'numerical-methods', lessonId: 'numerical-optimization' },
+    { label: 'Compare optimisation in model training', courseId: 'ai-ml', lessonId: 'foundations-sup-opt' },
+    { label: 'Review robustness in simulation experiments', courseId: 'modeling-simulation', lessonId: 'sensitivity-and-robustness' },
+  ],
+  'data-engineering': [
+    { label: 'Refresh SQL joins and aggregation', courseId: 'database-engineering', lessonId: 'db-sql-joins-aggregates' },
+    { label: 'Review delivery semantics and idempotency', courseId: 'distributed-systems', lessonId: 'delivery-and-idempotency' },
+    { label: 'Review latency and capacity on network paths', courseId: 'computer-networking', lessonId: 'latency-and-capacity' },
+    { label: 'Review delivery in a restricted network', courseId: 'devsecops-ci-cd', lessonId: 'restricted-delivery' },
+    { label: 'Review how evaluation evidence is constructed', courseId: 'ai-ml', lessonId: 'foundations-sup-eval' },
+    { label: 'Review parallel scientific I/O', courseId: 'hpc', lessonId: 'hpc-parallel-io-formats' },
+  ],
   'ai-ml': [
     { label: 'Refresh vectors and projections', courseId: 'applied-engineering-mathematics', lessonId: 'vectors-and-projections' },
     { label: 'Refresh conditional probability', courseId: 'probability-statistics-data-analysis', lessonId: 'conditional-probability' },
@@ -240,11 +284,12 @@ const preparation = {
 
 export const definitions = [
   aiMl, appliedEngineeringMathematics, computerNetworking, concurrencyParallelProgramming, containerization,
-  coordinateSystemsTransformations, databaseEngineering, devsecopsCiCd,
+  coordinateSystemsTransformations, dataEngineering, databaseEngineering, devsecopsCiCd,
   digitalEngineeringMbse, digitalSignalProcessing, distributedSimulation, distributedSystems,
-  electroOpticalInfrared, guidanceNavigationControl, humanComputerInteraction, modelingSimulation, numericalMethods, gfx, gis, emb, hpc, operatingSystems, orbitalMechanics,
-  probabilityStatistics, radar, requirementsEngineering, rfElectromagnetic, securityPlus, sensorFusion,
-  softwareArchitecture, softwareDesignPatterns, softwareTesting, systemsEngineering, verificationValidationAccreditation,
+  electricalEngineering, electroOpticalInfrared, guidanceNavigationControl, humanComputerInteraction, modelingSimulation,
+  numericalMethods, gfx, gis, emb, hpc, operatingSystems, optimizationOperationsResearch, orbitalMechanics,
+  probabilityStatistics, radar, requirementsEngineering, rfElectromagnetic, roboticsAutonomousSystems, securityPlus, sensorFusion,
+  softwareArchitecture, softwareDesignPatterns, softwarePerformance, softwareTesting, systemsEngineering, verificationValidationAccreditation,
 ].map(course => {
   const links = preparation[course.id];
   if (!links) return course;

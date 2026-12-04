@@ -12,7 +12,7 @@ const documents = [
 ];
 
 export default function Sources() {
-  return <SourceDocuments heading="Coverage map"
+  return <SourceDocuments heading="Optimization & Operations Research sources"
     description="See where the course teaches topics from MIT 15.053 and Boyd and Vandenberghe, with study references and solver versions."
     documents={documents} />;
 }

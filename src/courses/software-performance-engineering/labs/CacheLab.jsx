@@ -16,7 +16,7 @@ export default function CacheLab() {
     </div>
     <Metrics items={[
       ['Hits', result.hits], ['Misses', result.misses],
-      ['Stale reads', result.stale], ['Mean latency', `${result.mean.toFixed(2)} ms`],
+      ['Stale reads', result.stale], ['Mean assigned cost', `${result.mean.toFixed(2)} ms`],
     ]} />
     <div className="markdown">
       <table>
@@ -27,6 +27,6 @@ export default function CacheLab() {
         </tr>)}</tbody>
       </table>
     </div>
-    <p>One key has four lookups and one origin update. Time to live controls expiry at the age boundary. Lookups are applied immediately in time order, and costs of 1 ms per hit and 8 ms per miss are model outputs. The replay excludes overlapping fetches and stampedes.</p>
+    <p>One key has four lookups and one origin update. Time to live controls expiry at the age boundary. Lookups and fills occur instantly at their logical event times. The assigned costs of 1 ms per hit and 8 ms per miss leave the replay clock unchanged.</p>
   </>;
 }

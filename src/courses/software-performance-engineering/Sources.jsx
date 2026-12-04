@@ -4,7 +4,7 @@ import plan from '../../../docs/software-performance-engineering-course-plan.md?
 
 export default function Sources() {
   return <SourceDocuments
-    heading="Coverage map"
+    heading="Software Performance Engineering sources"
     description="Find the curriculum sources, lab assumptions and runnable example verification."
     documents={[[ 'Curriculum and source ledger', plan.slice(plan.indexOf('\n') + 1) ]]}
     richMarkdown

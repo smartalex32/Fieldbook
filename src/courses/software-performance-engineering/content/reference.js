@@ -42,7 +42,7 @@ export const reference = {
     { title: 'Nearest-rank percentile', text: '\\(q_p=x_{(\\lceil np\\rceil)}\\) for \\(0<p\\leq 1\\) and \\(n>0\\) measurements sorted in increasing order.', lessonId: 'reproducible-benchmarks' },
     { title: 'End-to-end speedup', text: '\\(S=1/(1-f+f/s)\\). Here \\(f\\) is the serial baseline fraction accelerated by factor \\(s\\), with other work fixed.', lessonId: 'complexity-and-locality' },
     { title: 'Ideal pool capacity bound', text: '\\(X\\le m/d\\) operations/s for \\(m\\) equivalent slots each held for mean \\(d\\) seconds per operation.', lessonId: 'locks-and-pools' },
-    { title: 'Mean service time per batched item', text: '\\(a/b+c\\) seconds/item with fixed setup \\(a\\) seconds, batch size \\(b\\) and per-item service time \\(c\\). Add queue and fill delays to obtain response time.', lessonId: 'batching-and-backpressure' },
+    { title: 'Amortised service cost per batched item', text: '\\(a/b+c\\) seconds/item with fixed setup \\(a\\) seconds, batch size \\(b\\) and per-item service time \\(c\\). If results are released together, each item sees the full \\(a+bc\\) seconds of batch service plus its own fill and queue delays.', lessonId: 'batching-and-backpressure' },
     { title: 'Mean cache response', text: '\\(\\bar{T}=h t_h+(1-h)t_m\\), where the hit fraction is \\(h\\) and hit and miss mean latencies use the same units.', lessonId: 'caches-and-invalidation' },
     { title: 'Little’s law', text: '\\(L=XW\\), for mean in-system count \\(L\\), throughput \\(X\\) jobs/s and mean time \\(W\\) seconds over the same stable population and boundary.', lessonId: 'load-and-capacity' },
   ],

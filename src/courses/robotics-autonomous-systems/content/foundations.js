@@ -32,6 +32,7 @@ export const bodies = [
       ['Configuration versus immediate motion', 'A planar differential-drive base has three pose coordinates. Its conventional wheels can roll forward and turn the base, but they resist sideways motion without slip. This is a velocity constraint, so the base can still reach a point beside it by turning, driving and turning again.'],
     ],
     lab: 'arm-workspace', labPrompt: 'Hold the shoulder at 0°. Change the elbow from 90° to 0° and compare how far the tip reaches and how its heading changes.',
+    labOptions: { shoulder: 0, elbow: 90 },
     labModelNote: 'The shaded annulus displays ideal reachable positions for unrestricted planar joints. A real cradle, joint stop or cable can remove reachable configurations.',
     example: ['One sampling position, different demands', 'A base stays parked. With two arm angles, a tip position in the plane usually uses both freedoms. Adding the condition that a flat sampling head must stay horizontal can rule out that position, even though the plot still marks the position as reachable.'],
     practice: ['A planar arm has one revolute joint and a gripper that opens and closes along a slide. How many independent joint coordinates does it have? Does gripper opening necessarily add a tool-position coordinate?', 'Two independent coordinates describe the mechanism. Gripper opening changes jaw separation. It adds no translation if the tool point is defined at the fixed centre of that opening.'],

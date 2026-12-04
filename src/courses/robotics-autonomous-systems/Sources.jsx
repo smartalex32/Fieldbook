@@ -11,7 +11,7 @@ const documents = [
 ];
 
 export default function Sources() {
-  return <SourceDocuments heading="Coverage map"
+  return <SourceDocuments heading="Robotics & Autonomous Systems sources"
     description="Find the source curricula, versioned documentation and destinations for each topic."
     documents={documents} />;
 }

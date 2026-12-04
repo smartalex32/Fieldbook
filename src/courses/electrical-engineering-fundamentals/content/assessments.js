@@ -31,7 +31,7 @@ export const unitChecks = {
         ['0 V', '3 V', 'It depends on resistance'], 1, 'The capacitor voltage is continuous under finite currents. Resistance controls the subsequent discharge.'),
       question('decay-time', 'rc-rl-transients', 'A 10 mH inductor starts at 0.5 A and discharges through 5 Ω. What is its current after 2 ms?',
         ['0.184 A', '0.316 A', '0.500 A'], 0, 'L/R is 2 ms. The remaining fraction after one time constant is e⁻¹, about 0.368.'),
-      question('damping-threshold', 'rlc-transients', 'A 10 mH, 100 µF series RLC overshoots after a step. Which total resistance is consistent with the ideal model?',
+      question('damping-threshold', 'rlc-transients', 'The capacitor in a 10 mH, 100 µF series RLC overshoots after a positive step from zero capacitor voltage and zero inductor current. Which total resistance is consistent with the ideal model?',
         ['25 Ω', '20 Ω', '10 Ω'], 2, 'Critical damping occurs at 20 Ω. Among the choices, only 10 Ω is underdamped.'),
     ],
   },

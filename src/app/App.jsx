@@ -184,7 +184,7 @@ export default function App({ catalog }) {
         Skip to content
       </a>
       <div className={'layout' + (drawerOpen ? ' menu-open' : '') + (needsSignIn ? ' platform-auth' : '')}>
-        <div className="workspace-bar" inert={drawerOpen}>
+        <header className="workspace-bar" inert={drawerOpen}>
           {!needsSignIn && <button
             type="button"
             className="menu-toggle"
@@ -211,7 +211,7 @@ export default function App({ catalog }) {
             </button>
             {!signingIn && <AccountControl platform={platform} hash={routeHash.current} />}
           </div>
-        </div>
+        </header>
         <div className="sidebar-backdrop" aria-hidden="true" onClick={dismissMenu} />
         {!needsSignIn && <div className="sidebar-drawer" ref={drawer}
           role={drawerOpen ? 'dialog' : undefined} aria-modal={drawerOpen || undefined}

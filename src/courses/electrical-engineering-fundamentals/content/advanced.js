@@ -145,10 +145,10 @@ export const instrumentation = [
     example: ['An 80 Hz station sampler', 'For 12 bits on a 3.3 V span, $q_{\\rm LSB}=3.3/4096=0.000806$ V, or 0.806 mV. A 50 Hz interferer sampled at 80 Hz aliases to $|50-80|=30$ Hz. The filter ahead of the ADC must attenuate it if the 30 Hz component would interfere with analysis.'],
     practice: [['Find the voltage for code 192 of an ideal 8-bit DAC on a 2.56 V span.', 'Each code step is $2.56\\,\\mathrm V/256=10$ mV. Multiplying by 192 gives 1.92 V. The maximum code produces 2.55 V under the stated mapping.']],
     check: {
-      prompt: 'Which change prevents a 50 Hz component from folding into an 80 Hz sampled record?',
+      prompt: 'Which change reduces the amplitude of the 30 Hz alias from a 50 Hz interferer while keeping the sampling rate at 80 Hz?',
       choices: ['Raise the ADC bit depth', 'Average the already-digitised record', 'Attenuate 50 Hz before the ADC'],
       correct: 2,
-      explanation: 'Sampling already maps the 50 Hz component to 30 Hz. Removing it before digitisation stops that ambiguity.',
+      explanation: 'An analogue filter reduces the 50 Hz tone before sampling. Any residual tone still aliases to 30 Hz.',
     },
     applications: 'In a weather radar receiver, analogue filtering and gain condition weak electrical echoes before digitisation and digital estimation. In an electro-optical/infrared (EO/IR) receiver, analogue circuitry conditions detector signals before digitisation. In either chain, clipping, noise and aliasing at the interface change the available measurement evidence.',
     takeaways: 'Sampling governs frequency ambiguity. Quantisation governs amplitude steps. The analogue front end sets the waveform that reaches the converter.',

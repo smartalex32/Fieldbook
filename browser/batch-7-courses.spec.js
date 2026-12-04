@@ -1,0 +1,111 @@
+import { expect, test } from '@playwright/test';
+import { assessmentHref, courseHref } from '../src/catalog.js';
+import { catalog } from '../src/courses.js';
+import { checkCourseExperience } from './fixtures/course-experience.js';
+
+test.describe.configure({ mode: 'parallel' });
+
+const courseIds = [
+  'electrical-engineering-fundamentals',
+  'robotics-autonomous-systems',
+  'software-performance-engineering',
+  'optimization-operations-research',
+  'data-engineering',
+];
+
+const labCases = [
+  {
+    courseId: 'electrical-engineering-fundamentals', labId: 'ohm',
+    role: 'slider', control: 'Source voltage', key: 'Home',
+    metric: 'Current', initial: '5.000 mA', changed: '0.000 mA',
+  },
+  {
+    courseId: 'robotics-autonomous-systems', labId: 'arm-workspace',
+    role: 'slider', control: /Elbow/, key: 'Home',
+    metric: 'Position Jacobian', initial: 'Rank two', changed: 'Rank one (singular)',
+  },
+  {
+    courseId: 'software-performance-engineering', labId: 'cache',
+    role: 'checkbox', control: 'Invalidate on write', key: 'Space',
+    metric: 'Stale reads', initial: '2', changed: '0',
+  },
+  {
+    courseId: 'optimization-operations-research', labId: 'feasible-region',
+    role: 'slider', control: /Minimum total/, key: 'End',
+    metric: 'Status', initial: 'Optimal by vertices', changed: 'Infeasible',
+  },
+  {
+    courseId: 'data-engineering', labId: 'event-timeline',
+    role: 'slider', control: 'Arrival step', key: 'Home',
+    metric: 'Disposition', initial: 'Correction', changed: 'Accepted',
+  },
+];
+
+for (const { courseId, labId, role, control, key, metric, initial, changed } of labCases) {
+  test(courseId + ' recomputes ' + metric + ' after keyboard input and reset', async ({ page }) => {
+    const course = catalog.coursesById.get(courseId);
+    const lesson = course.lessons.find(item => item.lab === labId);
+    await page.goto('/' + courseHref(course, lesson));
+    const lab = page.getByRole('region', { name: course.labs[labId].title, exact: true });
+    const result = lab.locator('.lab-metrics > div').filter({ has: page.getByText(metric, { exact: true }) }).locator('dd');
+    await expect(result).toHaveText(initial);
+    await lab.getByRole(role, { name: control }).press(key);
+    await expect(result).toHaveText(changed);
+    await lab.getByRole('button', { name: 'Reset lab parameters' }).press('Enter');
+    await expect(result).toHaveText(initial);
+  });
+}
+
+for (const id of courseIds) {
+  checkCourseExperience(id, { checkConsole: true });
+
+  test(id + ' labels lab controls and links capstone feedback to the lesson', async ({ page }) => {
+    const course = catalog.coursesById.get(id);
+    const main = page.getByRole('main');
+    for (const [labId, { title }] of Object.entries(course.labs)) {
+      const lesson = course.lessons.find(item => item.lab === labId);
+      await page.goto('/' + courseHref(course, lesson));
+      const lab = main.getByRole('region', { name: title, exact: true });
+      await expect(lab.getByRole('button', { name: 'Reset lab parameters' })).toBeVisible();
+      await expect(lab.getByText('Loading lab…')).toHaveCount(0);
+      for (const role of ['button', 'slider', 'combobox', 'checkbox', 'spinbutton', 'radio', 'textbox', 'img']) {
+        for (const control of await lab.getByRole(role).all()) {
+          await expect(control).toHaveAccessibleName(/\S/);
+        }
+      }
+    }
+
+    const assessment = course.capstone;
+    const missedIndex = assessment.questions.findIndex(question => question.lessonId);
+    expect(missedIndex).toBeGreaterThanOrEqual(0);
+    await page.goto('/' + assessmentHref(course, assessment));
+    const form = main.locator('.assessment-form');
+    for (const [index, question] of assessment.questions.entries()) {
+      const choice = index === missedIndex ? (question.correct + 1) % question.choices.length : question.correct;
+      await form.locator('fieldset').nth(index).getByRole('radio').nth(choice).check();
+    }
+    await form.getByRole('button', { name: 'Check answers' }).press('Enter');
+    await expect(form.getByRole('status')).toHaveText(
+      `${assessment.questions.length - 1} of ${assessment.questions.length} correct.`,
+    );
+    const lesson = course.lessonsById.get(assessment.questions[missedIndex].lessonId);
+    await form.locator('fieldset').nth(missedIndex).getByRole('link', { name: 'Review ' + lesson.title }).click();
+    await expect(page).toHaveURL('/' + courseHref(course, lesson));
+  });
+}
+
+test('Batch 7 course completion remains scoped after reload', async ({ page }) => {
+  for (const [index, id] of courseIds.entries()) {
+    const course = catalog.coursesById.get(id);
+    const base = '/' + courseHref(course);
+    if (index % 2 === 0) {
+      await page.goto(base);
+      await page.getByRole('button', { name: 'Mark complete' }).press('Enter');
+    }
+    await page.goto(base + '/overview');
+    await expect(page.getByRole('main').getByRole('progressbar')).toHaveAttribute('value', index % 2 ? '0' : '1');
+  }
+  await page.goto('/' + courseHref(catalog.coursesById.get(courseIds[0])) + '/overview');
+  await page.reload();
+  await expect(page.getByRole('main').getByRole('progressbar')).toHaveAttribute('value', '1');
+});
