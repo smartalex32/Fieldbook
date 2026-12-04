@@ -1,0 +1,14 @@
+{
+  "seedKey": "radar-sensor-systems",
+  "slug": "radar-and-sensor-systems",
+  "name": "Radar and Sensor Systems",
+  "description": "Build the mathematical and signal-processing foundations for radar, connect measurements to RF hardware, and learn how multiple sensors inform one estimate.",
+  "courseIds": [
+    "applied-engineering-mathematics",
+    "probability-statistics-data-analysis",
+    "digital-signal-processing",
+    "radar",
+    "rf-electromagnetic-engineering",
+    "sensor-fusion-state-estimation"
+  ]
+}

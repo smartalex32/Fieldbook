@@ -1,0 +1,13 @@
+{
+  "seedKey": "infrastructure-and-security",
+  "slug": "infrastructure-and-security",
+  "name": "Infrastructure and Security",
+  "description": "Trace traffic through a network and a Linux host, practice security controls, and build a repeatable delivery pipeline for a containerized service.",
+  "courseIds": [
+    "computer-networking",
+    "os",
+    "security-plus",
+    "containerization",
+    "devsecops-ci-cd"
+  ]
+}

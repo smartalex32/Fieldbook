@@ -1,0 +1,12 @@
+{
+  "seedKey": "software-architecture",
+  "slug": "software-architecture-and-distributed-systems",
+  "name": "Software Architecture and Distributed Systems",
+  "description": "Design software boundaries, understand the networks and data stores behind them, and reason about coordination and failures across services.",
+  "courseIds": [
+    "software-architecture-system-design",
+    "computer-networking",
+    "database-engineering",
+    "distributed-systems"
+  ]
+}
