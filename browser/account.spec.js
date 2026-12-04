@@ -84,7 +84,7 @@ test('provider order, busy state and callback keep only validated internal desti
 test('guest review restores focus and reports the actual merge before clearing local records', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ colorScheme: 'dark' });
-  await api(page);
+  const state = await api(page);
   await page.addInitScript(key => {
     if (!sessionStorage.getItem('seeded')) {
       localStorage.setItem(key, JSON.stringify({ radar: ['first', 'second'] }));
@@ -126,6 +126,11 @@ test('guest review restores focus and reports the actual merge before clearing l
   await expect(dialog).toHaveCount(0);
   await expect(review).toHaveCount(0);
   expect(await page.evaluate(key => localStorage.getItem(key), progressKey)).toBeNull();
+
+  state.profile = { user: { id: 'another-member', name: 'Drew', email: 'drew@example.test' }, roles: [] };
+  await page.evaluate(() => window.dispatchEvent(new StorageEvent('storage', { key: 'fieldbook-session-change' })));
+  await expect(page.getByRole('button', { name: 'Account: Drew' })).toBeVisible();
+  await expect(page.getByText('Imported 1 lesson and 0 practice results.')).toHaveCount(0);
 });
 
 test('account menu supports keyboard controls, retries sync and offers pending sign-out choices', async ({ page }) => {

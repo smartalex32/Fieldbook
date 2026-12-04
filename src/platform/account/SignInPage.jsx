@@ -1,4 +1,4 @@
-import React, { useLayoutEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { RefreshCw, Shield } from 'lucide-react';
 import mark from '../../assets/fieldbook.svg';
 import { Banner } from './feedback.jsx';
@@ -25,6 +25,14 @@ export function SignInPage({ platform, returnHash }) {
     || new URLSearchParams(window.location.hash.split('?')[1]).has('error');
 
   useLayoutEffect(() => title.current.focus(), []);
+
+  useEffect(() => {
+    function restore(event) {
+      if (event.persisted) setOpening(null);
+    }
+    window.addEventListener('pageshow', restore);
+    return () => window.removeEventListener('pageshow', restore);
+  }, []);
 
   async function chooseProvider(id) {
     if (opening !== null) return;

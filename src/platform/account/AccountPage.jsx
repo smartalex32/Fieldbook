@@ -217,7 +217,7 @@ function DangerSettings({ platform, ready }) {
         window.location.hash = '#courses';
       } else {
         await platform.accountStore.reset({ scope: 'all' });
-        announceAccount('Lesson completion and resume locations were reset.');
+        announceAccount('Lesson completion and resume locations were reset.', platform.accountId);
       }
       setAction(null);
     } catch (failure) {

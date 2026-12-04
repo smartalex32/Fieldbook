@@ -14,8 +14,8 @@ export function requestGuestImport() {
   window.dispatchEvent(new Event(reviewEvent));
 }
 
-export function announceAccount(message) {
-  window.dispatchEvent(new CustomEvent(noticeEvent, { detail: message }));
+export function announceAccount(message, accountId) {
+  window.dispatchEvent(new CustomEvent(noticeEvent, { detail: { message, accountId } }));
 }
 
 function total(groups, count) {
@@ -109,7 +109,10 @@ export function ImportReview({ platform, source, onClose }) {
         }
       }
 
-      announceAccount('Imported ' + countLabel(lessons, 'lesson') + ' and ' + countLabel(attempts, 'practice result') + '.' + skipped + copy);
+      announceAccount(
+        'Imported ' + countLabel(lessons, 'lesson') + ' and ' + countLabel(attempts, 'practice result') + '.' + skipped + copy,
+        platform.accountId ?? null,
+      );
       onClose();
     } catch (failure) {
       setError(accountError(failure, 'Fieldbook couldn’t import this progress. Try again.'));
@@ -184,21 +187,28 @@ export async function readProgressFile(file, catalog) {
 }
 
 export function GuestImport({ platform }) {
-  const [message, setMessage] = useState('');
-  const dismissToast = useCallback(() => setMessage(''), []);
+  const [notice, setNotice] = useState(null);
+  const dismissToast = useCallback(() => setNotice(null), []);
+  const accountId = platform.accountId ?? null;
+  const visible = notice && (notice.accountId === undefined || notice.accountId === accountId);
 
   useEffect(() => {
     function notify(event) {
-      setMessage(event.detail);
+      const next = event.detail;
+      if (next.accountId === undefined || next.accountId === accountId) setNotice(next);
     }
     window.addEventListener(noticeEvent, notify);
     return () => window.removeEventListener(noticeEvent, notify);
-  }, []);
+  }, [accountId]);
+
+  useEffect(() => {
+    setNotice(current => current && (current.accountId === undefined || current.accountId === accountId) ? current : null);
+  }, [accountId]);
 
   return (
     <>
       {platform.accountId && <GuestMigration key={platform.accountId} platform={platform} />}
-      <AccountToast message={message} onDismiss={dismissToast} />
+      <AccountToast message={visible ? notice.message : ''} onDismiss={dismissToast} />
     </>
   );
 }

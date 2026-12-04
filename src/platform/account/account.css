@@ -57,3 +57,9 @@ dialog.account-dialog::backdrop {
 .provider-button {
   overflow-wrap: anywhere;
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .provider-button[aria-busy="true"] .provider-mark svg {
+    animation: fb-spin 1.2s linear infinite;
+  }
+}
