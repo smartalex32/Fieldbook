@@ -1,8 +1,10 @@
 import React from 'react';
+import { useLearnerSession } from '../../learning-store/LearnerSession.jsx';
 import { domainReadiness } from './labs/readiness.js';
 
 export default function Readiness({ completed }) {
-  const { domains, attempt } = domainReadiness(window, completed);
+  const browser = useLearnerSession();
+  const { domains, attempt } = domainReadiness(browser, completed);
   return (
     <section className="content-section">
       <h2>Domain readiness</h2>

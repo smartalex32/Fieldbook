@@ -1,4 +1,5 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
+import { useLearnerSession } from '../../../learning-store/LearnerSession.jsx';
 import { mockQuestions } from '../content/mock-exam.js';
 import { assembleForm, scoreForm } from './exam-model.js';
 import { saveExamReadiness } from './readiness.js';
@@ -13,14 +14,15 @@ function formatRemaining(milliseconds) {
 }
 
 function ExamResults({ answers, expired, timed, onRetry }) {
+  const browser = useLearnerSession();
   const { byDomain, correct, unanswered } = scoreForm(form, answers);
   const [missedOnly, setMissedOnly] = useState(true);
   const heading = useRef(null);
 
   useEffect(() => {
     heading.current?.focus();
-    saveExamReadiness(window, scoreForm(form, answers), timed);
-  }, [answers, timed]);
+    saveExamReadiness(browser, scoreForm(form, answers), timed);
+  }, [answers, browser, timed]);
 
   const review = missedOnly ? form.filter(item => answers[item.id] !== item.correct) : form;
   return (

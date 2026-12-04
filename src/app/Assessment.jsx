@@ -4,7 +4,7 @@ import { scoreAssessment } from '../learning.js';
 import { LessonText, LessonTextProvider } from '../components/lesson/LessonText.jsx';
 import LessonProse from '../components/lesson/LessonProse.jsx';
 
-export function AssessmentForm({ course, assessment, score, onScore }) {
+export function AssessmentForm({ course, assessment, score, onScore, canSave = true }) {
   const prefix = useId();
   const [answers, setAnswers] = useState({});
   const [submitted, setSubmitted] = useState(false);
@@ -16,9 +16,9 @@ export function AssessmentForm({ course, assessment, score, onScore }) {
 
   function submit(event) {
     event.preventDefault();
-    if (!complete || submitted) return;
+    if (!complete || submitted || !canSave) return;
     setSubmitted(true);
-    onScore(assessment, { correct: scoreAssessment(questions, answers), total: questions.length });
+    onScore(assessment, { correct: scoreAssessment(questions, answers), total: questions.length }, answers);
     requestAnimationFrame(() => result.current?.focus());
   }
 
@@ -57,12 +57,12 @@ export function AssessmentForm({ course, assessment, score, onScore }) {
       </p>
       {submitted
         ? <button className="button" type="button" onClick={restart}>Try again</button>
-        : <button className="button button-primary" disabled={!complete} type="submit">Check answers</button>}
+        : <button className="button button-primary" disabled={!complete || !canSave} type="submit">Check answers</button>}
     </form>
   );
 }
 
-export default function Assessment({ course, assessment, score, onScore }) {
+export default function Assessment({ course, assessment, score, onScore, canSave }) {
   return (
     <LessonTextProvider glossary={course.glossary}>
       <header className="page-heading">
@@ -81,7 +81,7 @@ export default function Assessment({ course, assessment, score, onScore }) {
           <p>The score covers the questions below. Use the criteria to review your project.</p>
         </section>
       )}
-      <AssessmentForm course={course} assessment={assessment} score={score} onScore={onScore} />
+      <AssessmentForm course={course} assessment={assessment} score={score} onScore={onScore} canSave={canSave} />
     </LessonTextProvider>
   );
 }

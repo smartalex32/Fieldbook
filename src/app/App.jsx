@@ -1,7 +1,8 @@
 import React, { Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Menu, Moon, Sun, UserRound, X } from 'lucide-react';
-import { courseHref, progressKey } from '../catalog.js';
-import { learningRecordKey, readLearningRecords } from '../learning.js';
+import { courseHref } from '../catalog.js';
+import { LearnerSession } from '../learning-store/LearnerSession.jsx';
+import { usePlatform } from '../learning-store/usePlatform.js';
 import Assessment from './Assessment.jsx';
 import { DomainPage, DomainSidebar, Home } from './Catalog.jsx';
 import CourseOverview from './CourseOverview.jsx';
@@ -13,26 +14,14 @@ import { completedLessons } from './navigation.jsx';
 const compactLayout = '(max-width: 800px)';
 const drawerControls = 'a[href], button:not(:disabled), input:not(:disabled)';
 
-function loadProgress(catalog) {
-  try {
-    return catalog.readProgress(localStorage);
-  } catch {
-    return {};
-  }
-}
-
 export default function App({ catalog }) {
   const { courses, coursesById, domains, domainOf, resolveRoute } = catalog;
   const routeHash = useRef(window.location.hash);
   const [route, setRoute] = useState(() => resolveRoute(routeHash.current));
-  const [records, setRecords] = useState(() => {
-    try {
-      return readLearningRecords(localStorage, courses);
-    } catch {
-      return {};
-    }
-  });
-  const [progress, setProgress] = useState(() => loadProgress(catalog));
+  const platform = usePlatform(catalog);
+  const { learning, view, accountId } = platform;
+  const { progress, records } = view;
+  const canSave = Boolean(learning && view.sync !== 'loading');
   const { course, lesson, assessment } = route;
   const domain = course ? domainOf(course) : route.domain;
   const completed = course ? completedLessons(progress, course.id) : [];
@@ -133,43 +122,16 @@ export default function App({ catalog }) {
     return () => window.removeEventListener('hashchange', navigate);
   }, [resolveRoute]);
   useEffect(() => {
-    if (!lesson) return;
-    setRecords(previous => previous[course.id]?.lastLesson === lesson.id ? previous : {
-      ...previous,
-      [course.id]: { ...previous[course.id], lastLesson: lesson.id },
-    });
-  }, [course, lesson]);
-  useEffect(() => {
-    try {
-      localStorage.setItem(learningRecordKey, JSON.stringify(records));
-    } catch {
-      // Learning records remain available during the session.
-    }
-  }, [records]);
-  useEffect(() => {
-    try {
-      localStorage.setItem(progressKey, JSON.stringify(progress));
-    } catch {
-      // The current session still tracks completion when storage is unavailable.
-    }
-  }, [progress]);
+    if (lesson && canSave) learning.visit(course.id, lesson.id);
+  }, [course, lesson, learning, canSave]);
   useEffect(() => {
     const suffix = { sources: ' Sources', reference: ' Reference' }[route.page] ?? '';
     const title = lesson?.title ?? assessment?.title ?? (course ? course.title + suffix : route.domain?.title);
     document.title = title ? title + ' | Fieldbook' : 'Fieldbook';
   }, [course, lesson, assessment, route.page, route.domain]);
 
-  function saveScore(item, score) {
-    setRecords(previous => {
-      const entry = previous[course.id];
-      return {
-        ...previous,
-        [course.id]: {
-          ...entry,
-          scores: { ...entry?.scores, [item.id]: { ...score, revision: item.revision ?? 1 } },
-        },
-      };
-    });
+  function saveScore(item, score, answers) {
+    learning?.saveScore(course.id, item.id, { ...score, revision: item.revision ?? 1 }, answers);
   }
 
   function toggleTheme() {
@@ -183,13 +145,7 @@ export default function App({ catalog }) {
     }
   }
   function toggleComplete() {
-    setProgress(previous => {
-      const entries = completedLessons(previous, course.id);
-      return {
-        ...previous,
-        [course.id]: entries.includes(lesson.id) ? entries.filter(id => id !== lesson.id) : [...entries, lesson.id],
-      };
-    });
+    learning?.setComplete(course.id, lesson.id, !completed.includes(lesson.id));
   }
   function closeMenuOnSelect() {
     if (!drawerOpen) return;
@@ -261,31 +217,34 @@ export default function App({ catalog }) {
             : <DomainSidebar domains={domains} activeDomain={domain} progress={progress} onSelect={closeMenuOnSelect} />}
         </div>
         <main id="main-content" className="main" tabIndex={-1} inert={drawerOpen}>
-          {route.page === 'catalog' && <Home domains={domains} courses={courses} progress={progress} records={records} />}
-          {route.page === 'domain' && <DomainPage key={domain.id} domain={domain} progress={progress} records={records} />}
-          {route.page === 'overview' && <CourseOverview key={course.id} course={course} domain={domain} coursesById={coursesById}
-            completed={completed} record={record} />}
-          {route.page === 'reference' && <CourseReference key={course.id} course={course} />}
-          {assessment && <Assessment key={course.id + '/' + assessment.id} course={course} assessment={assessment}
-            score={record?.scores?.[assessment.id]} onScore={saveScore} />}
-          {route.page === 'sources' && (
-            <Suspense fallback={<p role="status">Loading sources…</p>}>
-              <Sources />
-            </Suspense>
-          )}
-          {lesson && (
-            <Lesson
-              key={courseHref(course, lesson)}
-              course={course}
-              lesson={lesson}
-              initialSection={route.section}
-              completed={completed.includes(lesson.id)}
-              toggleComplete={toggleComplete}
-              theme={theme}
-              scores={record?.scores}
-              onScore={saveScore}
-            />
-          )}
+          <LearnerSession key={accountId ?? 'guest'} accountId={accountId}>
+            {route.page === 'catalog' && <Home domains={domains} courses={courses} progress={progress} records={records} />}
+            {route.page === 'domain' && <DomainPage key={domain.id} domain={domain} progress={progress} records={records} />}
+            {route.page === 'overview' && <CourseOverview key={course.id} course={course} domain={domain} coursesById={coursesById}
+              completed={completed} record={record} />}
+            {route.page === 'reference' && <CourseReference key={course.id} course={course} />}
+            {assessment && <Assessment key={course.id + '/' + assessment.id} course={course} assessment={assessment}
+              score={record?.scores?.[assessment.id]} onScore={saveScore} canSave={canSave} />}
+            {route.page === 'sources' && (
+              <Suspense fallback={<p role="status">Loading sources…</p>}>
+                <Sources />
+              </Suspense>
+            )}
+            {lesson && (
+              <Lesson
+                key={courseHref(course, lesson)}
+                course={course}
+                lesson={lesson}
+                initialSection={route.section}
+                completed={completed.includes(lesson.id)}
+                toggleComplete={toggleComplete}
+                theme={theme}
+                scores={record?.scores}
+                onScore={saveScore}
+                canSave={canSave}
+              />
+            )}
+          </LearnerSession>
         </main>
       </div>
     </>

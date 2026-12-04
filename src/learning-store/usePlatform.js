@@ -34,6 +34,7 @@ export function usePlatform(catalog) {
   const [configuration, setConfiguration] = useState(undefined);
   const [profile, setProfile] = useState(null);
   const [store, setStore] = useState(null);
+  const [sessionReady, setSessionReady] = useState(false);
   const [fault, setFault] = useState(null);
   const [revision, setRevision] = useState(0);
   const verifiedAccount = useRef(null);
@@ -61,15 +62,20 @@ export function usePlatform(catalog) {
         }
         verifiedAccount.current = nextId;
         setProfile(active);
+        setSessionReady(true);
         setFault(null);
         if (announce && active) sessionSignal(storage);
       } catch (error) {
-        if (!abort.signal.aborted && attempt === generation) setFault(error);
+        if (!abort.signal.aborted && attempt === generation) {
+          setFault(error);
+          setSessionReady(true);
+        }
       }
     }
 
     function onStorage(event) {
       if (event.key === sessionKey) {
+        setSessionReady(false);
         setProfile(null);
         void checkSession();
         return;
@@ -175,9 +181,11 @@ export function usePlatform(catalog) {
     if (accountId) writeJSON(storage, importKey(accountId), true);
   }
 
+  const learning = profile ? accountStore : sessionReady && configuration?.guestAccess !== false ? guest : null;
+
   return {
     api, configuration, profile, accountId, fault, retry,
-    learning: profile ? accountStore : guest,
+    learning,
     view: profile && !accountStore
       ? { progress: {}, records: {}, sync: 'loading' }
       : view,

@@ -28,7 +28,7 @@ function PracticeQuestion({ prompt, answer, markdown }) {
   );
 }
 
-export default function Lesson({ course, lesson, initialSection, completed, toggleComplete, theme, scores, onScore }) {
+export default function Lesson({ course, lesson, initialSection, completed, toggleComplete, theme, scores, onScore, canSave = true }) {
   const { lessons } = course;
   const Illustration = lesson.illustration === false ? null : course.Illustration;
   const lab = lesson.lab && course.labs && Object.hasOwn(course.labs, lesson.lab)
@@ -178,7 +178,8 @@ export default function Lesson({ course, lesson, initialSection, completed, togg
       </section>}
       {lesson.knowledgeCheck && <section id="knowledge-check" tabIndex={-1} className="content-section section-anchor">
         <h2>{lesson.knowledgeCheck.title}</h2>
-        <AssessmentForm course={course} assessment={lesson.knowledgeCheck} score={scores?.[lesson.knowledgeCheck.id]} onScore={onScore} />
+        <AssessmentForm course={course} assessment={lesson.knowledgeCheck} score={scores?.[lesson.knowledgeCheck.id]}
+          onScore={onScore} canSave={canSave} />
       </section>}
       {lesson.takeaways && <section className="content-section">
         <h2>Takeaways</h2>
@@ -203,7 +204,7 @@ export default function Lesson({ course, lesson, initialSection, completed, togg
       )}
       <footer className="lesson-navigation">
         {previous ? <a className="button" href={courseHref(course, previous)}><ArrowLeft size={16} />Previous</a> : <span />}
-        <button type="button" className="button complete-button" aria-pressed={completed} onClick={toggleComplete}>
+        <button type="button" className="button complete-button" aria-pressed={completed} disabled={!canSave} onClick={toggleComplete}>
           <Check size={17} />{completed ? 'Completed' : 'Mark complete'}
         </button>
         {next && <a className="button button-primary" href={courseHref(course, next)}>Next lesson <ArrowRight size={16} /></a>}
