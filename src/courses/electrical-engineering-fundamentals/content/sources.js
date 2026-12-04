@@ -12,8 +12,12 @@ export const sources = {
     url: 'https://ocw.mit.edu/courses/6-071j-introduction-to-electronics-signals-and-measurement-spring-2006/9d19116cbabeada1c98004a4367a0ee0_nodal_mesh_methd.pdf#page=11',
   },
   power: {
-    label: 'MIT 6.061 · Ch. 2 AC Power Flow and Ch. 3 Polyphase Networks',
-    url: 'https://ocw.mit.edu/courses/6-061-introduction-to-electric-power-systems-spring-2011/pages/readings/',
+    label: 'MIT 6.061 · Ch. 2 AC Power Flow',
+    url: 'https://ocw.mit.edu/courses/6-061-introduction-to-electric-power-systems-spring-2011/resources/mit6_061s11_ch2/',
+  },
+  polyphase: {
+    label: 'MIT 6.061 · Ch. 3 Polyphase Networks',
+    url: 'https://ocw.mit.edu/courses/6-061-introduction-to-electric-power-systems-spring-2011/resources/mit6_061s11_ch3/',
   },
   devices: {
     label: 'OpenStax University Physics 3 · §9.7 Semiconductor Devices',
@@ -22,6 +26,10 @@ export const sources = {
   adc: {
     label: 'Analog Devices MT-001 · Ideal quantisation, pp. 1–2',
     url: 'https://www.analog.com/media/en/training-seminars/tutorials/MT-001.pdf',
+  },
+  sampledData: {
+    label: 'Analog Devices MT-002 · Nyquist criterion and anti-alias filtering',
+    url: 'https://www.analog.com/media/en/training-seminars/tutorials/MT-002.pdf',
   },
   ground: {
     label: 'Analog Devices MT-031 · Ground and Power Planes, pp. 1–2',

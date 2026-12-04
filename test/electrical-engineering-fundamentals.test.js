@@ -4,7 +4,7 @@ import { indexCatalog } from '../src/catalog/manifest.js';
 import course from '../src/courses/electrical-engineering-fundamentals/course.js';
 import {
   divider, firstOrderStep, ohmicLoad, rcLowPass, seriesRlcFilter,
-  seriesRlcParameters, seriesRlcStep, sinusoidalPower,
+  seriesRlcOvershoot, seriesRlcParameters, seriesRlcStep, sinusoidalPower,
 } from '../src/courses/electrical-engineering-fundamentals/labs/models.js';
 
 function close(actual, expected, tolerance = 1e-12) {
@@ -71,11 +71,14 @@ test('series RLC classifies damping and agrees with analytic critical and underd
   }
   const critical = seriesRlcParameters(20, 0.01, 0.0001);
   close(seriesRlcStep(0.001, critical), 1 - 2 / Math.E);
+  assert.equal(seriesRlcOvershoot(critical), 0);
   const under = seriesRlcParameters(10, 0.01, 0.0001);
   const firstPeakTime = Math.PI / Math.sqrt(1000 ** 2 - 500 ** 2);
   close(seriesRlcStep(firstPeakTime, under), 1 + Math.exp(-500 * firstPeakTime));
+  close(seriesRlcOvershoot(under), Math.exp(-Math.PI / Math.sqrt(3)));
   const over = seriesRlcParameters(40, 0.01, 0.0001);
   assert.ok(seriesRlcStep(firstPeakTime, over) < 1);
+  assert.equal(seriesRlcOvershoot(over), 0);
 });
 
 test('sinusoidal power respects RMS amplitude, leading sign and phase endpoints', () => {

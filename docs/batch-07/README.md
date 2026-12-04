@@ -44,6 +44,16 @@ Claude Sonnet is assigned preliminary research and curriculum planning. Five ind
 Electrical Engineering and Software Performance passed 13 integrated Chromium and 13 WebKit tests at desktop and 320 px widths in both themes, including direct navigation, prerequisite links, curriculum search, keyboard controls, capstone feedback and progress. The integrated tests exposed a Software Performance lesson rendering error. The lesson application notes now use the manifest's Markdown string format, and the Batch 7 manifest test checks prose field types. The compatibility replay passed all 1,160 prior bookmarks and 710 assessment records after registration.
 
 
+## Curriculum sources and deferred depth
+
+| Course | Curriculum anchors actually inspected | Depth deferred |
+| --- | --- | --- |
+| Electrical Engineering | MIT 6.002 syllabus, calendar and lecture index. OpenStax *University Physics Volume 2* chapter and section outlines. MIT power notes and device documentation support specific examples. | Detailed device design, power-system protection, instrument certification, EMC compliance and physical bench checks. |
+| Robotics | Lynch and Park's *Modern Robotics* contents and selected sections. MIT *Robotic Manipulation* outline and supporting chapters. LaValle supports planning and UPC documents the standard DH convention. | Formal safety certification, hardware and middleware qualification, large-scale SLAM and full 3D contact or motion stacks. |
+| Software Performance | CMU 18-687 syllabus and Gregg's publisher table of contents and accessible excerpt. Official language, runtime and tool documentation supplies procedure-level evidence. | Linux capture permission and stack unwinding on a target, OS internals and production workloads. HPC retains scientific scaling and kernels. |
+| Optimization | MIT 15.053 lecture plan and Boyd and Vandenberghe's *Convex Optimization* contents and selected sections. Official solver documentation verifies status and API claims. | Large-scale algorithm implementation, detailed convergence proofs, and production solver and data-model assurance. |
+| Data Engineering | Berkeley DATASCI 204 public curriculum and *Fundamentals of Data Engineering* chapter outline. Engine and format claims have separate versioned specifications and experiments. | Engine internals, cluster failover, external transactional sinks and production governance approval. |
+
 ## Shared implementation changes
 
 Registration uses the existing catalog and generated server index. Each course loads its media on demand and uses the existing lesson, assessment, reference and progress routes. Two semantic app changes address the automated accessibility scan. The workspace header supplies a landmark for the navigation toggle, theme switch and account controls. Scrollable Markdown tables retain their keyboard focus and label as groups, avoiding repeated landmarks on reference pages.
@@ -55,4 +65,29 @@ Registration uses the existing catalog and generated server index. Each course l
 | Electrical Engineering | Independent Codex review recalculated worked examples and 41 keyed items. A separate integration matched all 46 RLC lab resistances. The review reproduced 20 Ω critical damping, 124.26 Hz and 203.84 Hz half-power points, and the capstone’s filter, timing and ADC values. | The RLC question specifies zero initial voltage and current. The ADC question distinguishes reducing the analogue interferer from eliminating the alias. |
 | Software Performance | Independent Codex review checked 43 keyed items and 180 FIFO control combinations against a separate event simulation. It ran Python, C++, Node, Java/JFR, DOM, SQLite and React exercises. The integration lead reran the revised Python and Java snippets. | The reference distinguishes amortised batch service cost from item response time. The React exercise resets the start state between trials. The cache replay labels assigned costs and logical timestamps. Python captures both clocks before printing. Java prints batch start instants beside monotonic durations. |
 
+| Robotics | Independent matrix composition, 360 inverse-arm/Jacobian checks, 256 independent breadth-first search comparisons, and recalculation of the control, localisation and trajectory examples. | Cited the taught standard DH convention and added a nonzero twist example. Fixed occupied-set distance and predictive likelihood language. Linked the capstone route and observation frames and added text route cells. |
+| Optimization | Independent LP vertex, dual and KKT calculations, 70 enumerated workshop fixtures, Pareto comparisons and tournament bound. SciPy HiGHS, OR-Tools, Pyomo and paired Monte Carlo examples ran locally. | The storage exercise now compares two stated endpoint policies and allows intermediate charge decisions in its continuous model. |
+| Data Engineering | Independent reviewer ran JSON, DuckDB, PyArrow, Avro, dbt, Spark 4.0.1 and Kafka 4.1.2 cases. Spark reached the close boundary and exercised a late event and equality case. Kafka aborted one output and offset transaction, then replay committed one output and the next offset. | The review identified worker isolation, identity validation and capstone correction cases. See the course plan for their resolution. |
+
 The [technical verification record](verification.md) includes additional independent reference cases. IEC and ISO catalogue checks establish public scope and edition. Live Linux profiling, safety conformance and native screen-reader evaluation remain separate from this evidence. Human subject-matter approval is pending.
+
+## Learning paths
+
+- **Build a monitoring station.** Start with electrical sensing and low-voltage supply budgets, then use DSP and Embedded Systems to configure acquisition and preserve units and timing. Data Engineering carries those measurements through validation, recovery, history and analytical serving.
+- **Survey the environment.** Coordinate Systems, Sensor Fusion and GNC prepare learners for Robotics. Use Robotics to plan and verify a local route, then Optimization to allocate charging time, visits and shared instruments across a whole mission.
+- **Serve trustworthy readings on time.** Database Engineering and Distributed Systems supply query and delivery foundations. Data Engineering defines freshness and replay guarantees. Software Performance measures whether the analytical endpoint and dashboard meet their budgets under a realistic load.
+- **Evaluate decisions with evidence.** Applied Mathematics and Numerical Methods lead into Optimization. Modeling & Simulation and Software Testing help distinguish a feasible plan, a solver certificate, and evidence that the plan meets engineering needs.
+
+## Retrospective
+
+Agreeing on course boundaries and optional preparation links let all five authors work independently. The preliminary research and independently inspected sources serve different needs. Research offers candidate sequences and references, while author-side source checks tie claims to the exact examples, versions, and assumptions in use. Keep a dated research handoff and record departures once the course is implemented.
+
+The integrated browser suite caught a prose field mismatch that did not fail manifest import or production compilation. Exercise the actual lesson document, its interactive outputs, and published routes early. Use frozen checkouts and separate ports for concurrent regression runs. This made it possible to distinguish six existing WebKit failures in the account and curator UI from batch regressions.
+
+## Recommended Batch 8 priorities
+
+1. **Power Systems Engineering.** Build on balanced AC circuits, transformers, losses, protection concepts and network models.
+2. **Renewable Energy Engineering.** Connect conversion and storage to uncertainty, dispatch and system-level trade-offs.
+3. **Observability & Reliability Engineering.** Extend performance budgets and pipeline health checks into telemetry, incident response, release signals and service-level evidence.
+4. **Physics for Engineers.** Give mechanics, energy, waves and fields a shared preparation path for electrical and robotic systems.
+5. **Data Visualization & Analysis.** Teach uncertainty-aware interpretation of validated analytical datasets, with accessible graphics and reproducible analytical provenance.

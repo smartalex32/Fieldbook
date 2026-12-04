@@ -56,6 +56,13 @@ export function seriesRlcStep(time, { naturalFrequency, decayRate, damping }) {
   return 1 - (fast * Math.exp(slow * time) - slow * Math.exp(fast * time)) / (fast - slow);
 }
 
+// Fraction by which the first positive-step peak exceeds steady state.
+export function seriesRlcOvershoot({ naturalFrequency, decayRate, damping }) {
+  if (damping !== 'Underdamped') return 0;
+  const frequency = Math.sqrt((naturalFrequency - decayRate) * (naturalFrequency + decayRate));
+  return Math.exp(-decayRate * Math.PI / frequency);
+}
+
 // RMS phasors with the voltage phase as reference and positive lag for inductive loads.
 export function sinusoidalPower(voltageRms, currentRms, lagDegrees) {
   const lag = lagDegrees * Math.PI / 180;

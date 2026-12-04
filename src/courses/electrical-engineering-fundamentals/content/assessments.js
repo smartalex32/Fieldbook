@@ -75,19 +75,19 @@ export const capstone = {
   id: 'environmental-station-capstone',
   title: 'Design a virtual environmental monitoring front end',
   description: 'Use the scored questions to check the analysis, then self-review the simulated design against the project criteria.',
-  task: `Design an acquisition chain using a synthetic sensor that produces **0.10–0.30 V open circuit** through **10 kΩ** of output resistance. Its useful signal band extends from DC to **2 Hz**, and a **50 Hz** disturbance of **10 mV peak at the sensor input to the gain stage** can appear. The controller uses an ideal **0–3.3 V, 12-bit ADC** at **80 samples/s**. A **5 V** rail feeds a nominal **3.3 V, 80 mA** load. Assume the amplifier’s valid output swing is 0.05–3.2 V and its input common-mode range includes the sensor range.
+  task: `Design an acquisition chain using a synthetic sensor that produces **0.10–0.30 V open circuit** through **10 kΩ** of output resistance. Its useful signal band extends from DC to **2 Hz**, and a **50 Hz** disturbance of **10 mV peak at the sensor input to the gain stage** can appear. The controller uses an ideal high-impedance **0–3.3 V, 12-bit ADC** at **80 samples/s**. Treat the ADC as a negligible load in the main calculation and identify the additional input-settling evidence a physical converter would require. A **5 V** rail feeds a nominal **3.3 V, 80 mA** load. Assume the amplifier’s valid output swing is 0.05–3.2 V and its input common-mode range includes the sensor range.
 
 1. Draw the sensor equivalent, input load, gain stage, filter, ADC, power stage and signal return. Target gain 10 V/V, at most 1% DC loading, less than 1 dB loss at 2 Hz and at least 20 dB attenuation at 50 Hz. Explain where to put the filtering and check both amplifier and ADC swing, including the disturbance.
-2. Choose a first-order low-pass section and use the frequency-response lab or your own virtual calculation to verify the two frequency limits. Tabulate its response to a step at 0, one time constant and five time constants. Calculate converter code width and the alias of the residual 50 Hz component.
+2. Choose a first-order low-pass section and use the frequency-response lab or your own virtual calculation to verify the two frequency limits. Tabulate its response to a step at 0, one time constant and five time constants. Calculate converter code width and the frequency and amplitude at the ADC of the residual alias. Express its peak amplitude in code widths.
 3. Estimate loss for a linear regulator versus a buck assumed to be 90% efficient at this operating point. Document the input headroom or ripple evidence you would need before choosing.
-4. Run or calculate a nominal case and two separate failures: increased loading and a 20 mA switched load sharing 0.10 Ω of return impedance. Report how the observed error changes in each case.
+4. Run or calculate a nominal case and two separate failures: increased loading and a 20 mA switched load sharing 0.10 Ω in the ADC reference return. In this failure the shift adds directly to the ADC reading after amplification. Report how the observed error changes in each case.
 
 Submit a labelled diagram, a calculation table and virtual evidence with model inputs and observed values. All experiments are virtual.`,
   criteria: [
     'Calculate the required input resistance from the source model, and demonstrate no more than 1% loss across the nominal range.',
     'Show gain, worst-case peak and swing margins, with and without the synthetic interferer.',
     'Document filter corner, both attenuation results, step timing, and the assumptions that make the results reproducible.',
-    'Compute the ADC code width and aliased frequency, and explain what the analogue filter preserves before sampling.',
+    'Compute ADC code width, alias frequency and residual peak amplitude. State where converter input loading and settling would matter.',
     'Account for supply power and regulator loss, and identify the independent checks on ripple, headroom and safety.',
     'Report the two failure traces separately and identify the expected sign or magnitude of each error.',
   ],
@@ -102,7 +102,7 @@ Submit a labelled diagram, a calculation table and virtual evidence with model i
       ['0.806 mV and 40 Hz', '0.806 mV and 30 Hz', '1.61 mV and 30 Hz'], 1, '3.3 V / 4096 gives 0.806 mV, and |50 − 80| gives 30 Hz.'),
     question('linear-heat', 'power-conversion', 'How much heat does the 5 V to 3.3 V linear regulator dissipate at 80 mA, neglecting control current?',
       ['0.264 W', '0.400 W', '0.136 W'], 2, 'The voltage drop is 1.7 V. Multiplying by 0.080 A yields 0.136 W.'),
-    question('return-step', 'measurement-emc-safety', 'What magnitude of reference error follows the 20 mA load step through a 0.10 Ω shared return?',
+    question('return-step', 'measurement-emc-safety', 'What magnitude of error at the ADC follows the 20 mA load step through the 0.10 Ω ADC reference return?',
       ['2.0 mV', '0.20 mV', '20 mV'], 0, 'The shared resistive drop is 0.020 A × 0.10 Ω = 0.0020 V.'),
   ],
 };

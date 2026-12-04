@@ -21,7 +21,7 @@ export const sources = {
   mobility: mr('§2.2 · Degrees of freedom of a robot', '2-2-degrees-of-freedom-of-a-robot'),
   frames: mr('§3.3.1 · Homogeneous transformation matrices', '3-3-1-homogeneous-transformation-matrices'),
   forward: mit('Ch. 3 · Spatial algebra, forward and differential kinematics', 'pick'),
-  dh: { label: 'LaValle, Planning Algorithms · §3.3.2, Kinematic chains', url: 'https://lavalle.pl/planning/ch3.pdf' },
+  dh: { label: 'UPC Robotics I · Robot modelling, standard Denavit–Hartenberg convention', url: 'https://sir.upc.edu/projects/kinematics_dynamics_control_theory/foundations/robotmodelling/robotmodelling.html' },
   inverse: mit('Ch. 6 · Inverse kinematics, trajectory optimisation and sampling', 'trajectories'),
   singularity: mr('§5.3 · Singularities', '5-3-singularities'),
   dynamics: mr('§8.1 · Lagrangian formulation of dynamics', 'chapter-8-1-lagrangian-formulation-of-dynamics-part-1-of-2'),

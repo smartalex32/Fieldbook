@@ -18,7 +18,7 @@ export default {
     audience: 'STEM professionals learning circuit and electronics fundamentals for signals, sensing and power.',
     prerequisites: [
       { label: 'Secondary-school algebra, scientific notation and basic physical units.' },
-      { label: 'The Applied lessons refresh exponential decay and complex phasors. Applied Engineering Mathematics provides more practice.' },
+      { label: 'The Applied group uses derivatives, exponential decay and complex arithmetic. Review first-order balances and phasors before modelling transients or AC.' },
     ],
     objectives: [
       'Compute signed voltages, currents, power and terminal equivalents in linear circuits.',

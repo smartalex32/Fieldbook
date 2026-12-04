@@ -1,9 +1,12 @@
 import React, { useState } from 'react';
 import { Axes, Legend, Metrics, Slider, color } from '../../../components/lab/PlotKit.jsx';
-import { firstOrderStep, rcLowPass, seriesRlcFilter, seriesRlcParameters, seriesRlcStep, sinusoidalPower } from './models.js';
+import { firstOrderStep, rcLowPass, seriesRlcFilter, seriesRlcOvershoot, seriesRlcParameters, seriesRlcStep, sinusoidalPower } from './models.js';
 
 const capacitance = 100e-6;
 const inductance = 10e-3;
+const frequencyPlotFloor = -50;
+const decibels = magnitude => 20 * Math.log10(magnitude);
+const plottedDecibels = magnitude => Math.max(frequencyPlotFloor, decibels(magnitude));
 const timeTicks = {
   rc: [0, 5, 10, 15, 20, 25, 30],
   rl: [0, 2, 4, 6, 8, 10, 12],
@@ -28,6 +31,7 @@ export function TransientLab({ initialMode = 'rc' }) {
     : milliseconds => firstOrderStep(milliseconds / 1000, timeConstant, 0, 1);
   const ticks = timeTicks[mode];
   const finalState = mode === 'rl' ? (5 / resistance).toFixed(3) + ' A' : '5.00 V';
+  const overshoot = seriesRlcOvershoot(parameters);
   return <div className="extra-lab">
     <label className="lab-control">
       <span>Circuit topology</span>
@@ -47,7 +51,8 @@ export function TransientLab({ initialMode = 'rc' }) {
       </>}
     </Axes>
     <Metrics items={mode === 'rlc'
-      ? [['Final state', finalState], ['Damping', parameters.damping], ['Critical resistance', parameters.criticalResistance.toFixed(1) + ' Ω']]
+      ? [['Final state', finalState], ['Damping', parameters.damping], ['Critical resistance', parameters.criticalResistance.toFixed(1) + ' Ω'],
+        ['Overshoot above final value', (100 * overshoot).toFixed(1) + '%']]
       : [['Final state', finalState], ['Time constant', (1000 * timeConstant).toFixed(2) + ' ms'], ['Fraction at one time constant', '63.2%']]} />
     <p className="lab-caption">Ideal 5 V step with zero initial stored energy, L = 10 mH and C = 100 µF where present. The dashed line is the final value.</p>
   </div>;
@@ -124,22 +129,22 @@ export function FrequencyLab({ initialMode = 'rc', initialRatio = 1 }) {
     </label>
     <Slider name="Frequency ratio" value={ratio} min={0.1} max={maximum} step={0.1} format={value => value.toFixed(1) + ' × reference'} onChange={setRatio} />
     {mode === 'rlc' && <Slider name="Series resistance" value={resistance} min={5} max={40} format={value => value + ' Ω'} onChange={setResistance} />}
-    <Axes label="Filter voltage magnitude ratio against frequency relative to cutoff or resonance"
-      xLabel="Frequency / reference frequency" yLabel="Output / input magnitude"
+    <Axes label="Filter voltage gain in decibels against frequency relative to cutoff or resonance"
+      xLabel="Frequency / reference frequency" yLabel="Voltage gain (dB)"
       xTicks={mode === 'rc' ? [0, 1, 5, 10, 15, 20] : [0, 1, 2, 3, 4, 5]}
-      yTicks={[0, 0.25, 0.5, 0.75, 1]} xDomain={[0, maximum]} yDomain={[0, 1.1]}>
+      yTicks={[-50, -40, -30, -20, -10, 0]} xDomain={[0, maximum]} yDomain={[frequencyPlotFloor, 2]}>
       {(x, y) => <>
-        <path d={sampledPath(x, y, maximum, value => response(value).magnitude)} fill="none" stroke={color.lime} strokeWidth="3" />
-        <circle cx={x(ratio)} cy={y(result.magnitude)} r="5" fill={color.teal} />
+        <path d={sampledPath(x, y, maximum, value => plottedDecibels(response(value).magnitude))} fill="none" stroke={color.lime} strokeWidth="3" />
+        <circle cx={x(ratio)} cy={y(plottedDecibels(result.magnitude))} r="5" fill={color.teal} />
       </>}
     </Axes>
     <Metrics items={[
       [mode === 'rc' ? 'Corner' : 'Resonance', referenceFrequency.toFixed(2) + ' Hz'],
       ['Selected frequency', (ratio * referenceFrequency).toFixed(2) + ' Hz'],
-      ['Magnitude', (20 * Math.log10(result.magnitude)).toFixed(2) + ' dB'],
+      ['Magnitude', decibels(result.magnitude).toFixed(2) + ' dB'],
       ['Phase', result.phaseDegrees.toFixed(1) + '°'],
       ['Input impedance magnitude', result.impedanceMagnitude.toFixed(1) + ' Ω'],
     ]} />
-    <p className="lab-caption">Ideal source, unloaded voltage output and ideal components. RC uses 400 Ω and 100 µF. Series RLC uses 10 mH and 100 µF with the selected resistance.</p>
+    <p className="lab-caption">Ideal source, unloaded voltage output and ideal components. RC uses 400 Ω and 100 µF. Series RLC uses 10 mH and 100 µF with the selected resistance. Values below −50 dB appear at the plot floor.</p>
   </div>;
 }

@@ -43,6 +43,7 @@ import verificationValidationAccreditation from './courses/verification-validati
 const preparation = {
   'electrical-engineering-fundamentals': [
     { label: 'Refresh complex numbers and sinusoidal phase', courseId: 'applied-engineering-mathematics', lessonId: 'phasors-and-phase' },
+    { label: 'Refresh derivatives and exponential response in first-order models', courseId: 'applied-engineering-mathematics', lessonId: 'first-order-balances' },
     { label: 'Review what changes when a signal is sampled', courseId: 'digital-signal-processing', lessonId: 'sampling-and-aliasing' },
     { label: 'Follow circuits into distributed transmission lines', courseId: 'rf-electromagnetic-engineering', lessonId: 'transmission-lines' },
     { label: 'See how firmware configures analogue interfaces', courseId: 'emb', lessonId: 'emb-gpio-adc-dac' },

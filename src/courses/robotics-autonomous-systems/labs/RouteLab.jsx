@@ -96,6 +96,10 @@ export default function RouteLab() {
       [ 'Search result', route.status ], [ 'Expanded cells', route.expanded.length ],
       [ 'Route distance', route.path.length ? metric(distance, 'm') : '—' ],
     ]} />
+    {route.path.length > 0 && <p className="lab-caption">
+      Route cells (column, row), with columns increasing right and rows increasing down.{' '}
+      {route.path.map(([column, row]) => `(${column}, ${row})`).join(' → ')}
+    </p>}
     {runs.length > 0 && <>
       <SpeedPlot distance={longest} duration={duration} />
       <Metrics items={[

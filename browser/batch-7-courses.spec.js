@@ -20,6 +20,11 @@ const labCases = [
     metric: 'Current', initial: '5.000 mA', changed: '0.000 mA',
   },
   {
+    courseId: 'electrical-engineering-fundamentals', labId: 'transients', lessonId: 'rlc-transients',
+    role: 'slider', control: 'Series resistance', key: 'End',
+    metric: 'Overshoot above final value', initial: '16.3%', changed: '0.0%',
+  },
+  {
     courseId: 'robotics-autonomous-systems', labId: 'arm-workspace',
     role: 'slider', control: /Elbow/, key: 'Home',
     metric: 'Position Jacobian', initial: 'Rank two', changed: 'Rank one (singular)',
@@ -41,10 +46,10 @@ const labCases = [
   },
 ];
 
-for (const { courseId, labId, role, control, key, metric, initial, changed } of labCases) {
+for (const { courseId, labId, lessonId, role, control, key, metric, initial, changed } of labCases) {
   test(courseId + ' recomputes ' + metric + ' after keyboard input and reset', async ({ page }) => {
     const course = catalog.coursesById.get(courseId);
-    const lesson = course.lessons.find(item => item.lab === labId);
+    const lesson = lessonId ? course.lessonsById.get(lessonId) : course.lessons.find(item => item.lab === labId);
     await page.goto('/' + courseHref(course, lesson));
     const lab = page.getByRole('region', { name: course.labs[labId].title, exact: true });
     const result = lab.locator('.lab-metrics > div').filter({ has: page.getByText(metric, { exact: true }) }).locator('dd');
@@ -100,7 +105,10 @@ test('Batch 7 course completion remains scoped after reload', async ({ page }) =
     const base = '/' + courseHref(course);
     if (index % 2 === 0) {
       await page.goto(base);
-      await page.getByRole('button', { name: 'Mark complete' }).press('Enter');
+      const completion = page.getByRole('button', { name: 'Mark complete' });
+      await expect(completion).toBeEnabled();
+      await completion.press('Enter');
+      await expect(page.getByRole('button', { name: 'Completed', exact: true })).toHaveAttribute('aria-pressed', 'true');
     }
     await page.goto(base + '/overview');
     await expect(page.getByRole('main').getByRole('progressbar')).toHaveAttribute('value', index % 2 ? '0' : '1');

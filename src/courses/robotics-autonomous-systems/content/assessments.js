@@ -69,8 +69,8 @@ export const capstone = {
   description: 'Use the synthetic coastal survey case to assemble a mission dossier. The score measures interpretation of fixture results. Review your dossier against the project criteria.',
   task: `Prepare an auditable survey mission that reaches a coastal monitoring station, places a probe and records an observation with its timestamp and frame.
 
-1. Compute a mapped observation in the Frame lab. Record one verified arm pose and one unreachable target in the Arm lab. State how the actual survey geometry could invalidate the reachable solution.
-2. Plan the default route, close the direct gate and compare the detour, then increase clearance until the route is blocked. For the nominal route, select a run duration that meets both listed limits. Record how you would handle turns.
+1. Plan the default route, close the direct gate and compare the detour, then increase clearance until the route is blocked. For the nominal route, select a run duration that meets both listed limits. Record how you would handle turns.
+2. Map a cell centre at column c and row r to map coordinates (0.5c − 4, 3 − 0.5r) m. The goal (10, 2) becomes (1, 2) m. The rover stops there and turns to +90° map yaw before sampling. Use this goal pose in the Frame lab and declare an observation time in seconds since the mission start, after the selected translation, turning and settling. Record one verified arm pose and one unreachable target in the Arm lab. State how the actual survey geometry could invalidate the reachable solution.
 3. Design three additional event traces: a newly blocked segment, an observation stale beyond 0.25 s, and a steward requesting a stop during station approach. Start each trace from a declared state. List the supervisor's and planner's events, timestamps, inhibition, measured-motion evidence needed, and explicit restart checks.
 4. State the verified model evidence and the field or bench evidence still needed. Include what you would change if two landmarks led to ambiguous localization.`,
   criteria: [
