@@ -12,7 +12,7 @@ const navigation = [
 export function PrimaryNav({ platform, route, onSelect }) {
   if (platform.configuration === undefined) return null;
   return (
-    <nav aria-label="Fieldbook">
+    <nav className="primary-navigation" aria-label="Fieldbook">
       <ul className="primary-nav">
         {navigation.filter(item => item.href !== '#paths' || platform.configuration).map(({ href, title, Icon, pages }) => (
           <li key={href}>
@@ -28,7 +28,7 @@ export function PrimaryNav({ platform, route, onSelect }) {
 }
 
 export function GuestNote({ platform, hash, onSelect }) {
-  if (platform.profile || !platform.configuration?.guestAccess || !platform.configuration.providers.length) return null;
+  if (platform.profile || platform.sessionUnavailable || !platform.configuration?.guestAccess || !platform.configuration.providers.length) return null;
   return <p className="sidebar-note">
     Your progress is saved in this browser. <a href={signInHref(hash)} onClick={onSelect}>Sign in</a> to keep it across devices.
   </p>;
@@ -60,6 +60,7 @@ export function AdminSidebar({ route, onSelect }) {
           </a></li>
         </ul>
       </nav>
+      <p className="sidebar-note">Individual learners’ records are private.</p>
     </aside>
   );
 }

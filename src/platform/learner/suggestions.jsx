@@ -1,7 +1,8 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { ArrowDown, ArrowUp, Check, CircleAlert, CircleCheck, CircleX, Clock, Plus, Search, Send, X } from 'lucide-react';
+import { ArrowDown, ArrowUp, CircleAlert, CircleCheck, CircleX, Clock, Send, X } from 'lucide-react';
 import { suggestionWrite } from '../../../shared/contracts/paths.ts';
-import { dateLabel, matchesSearch, signInHref } from './model.js';
+import { CoursePicker } from '../CoursePicker.jsx';
+import { dateLabel, signInHref } from './model.js';
 import { useResource } from './resources.js';
 import { Banner, Breadcrumb, Heading, Loading, LoadError, Status } from './ui.jsx';
 
@@ -16,45 +17,6 @@ const statuses = {
   converted: ['complete', CircleCheck, 'Used for a path'],
   dismissed: [undefined, CircleX, 'Closed'],
 };
-
-function CoursePicker({ catalog, added, onAdd, input }) {
-  const [query, setQuery] = useState('');
-  const [domain, setDomain] = useState('');
-  const results = catalog.courses.filter(course => (!domain || catalog.domainOf(course).id === domain)
-    && matchesSearch(query, course.title, course.id, course.summary));
-  return <aside aria-label="Add courses">
-    <div className="picker" role="search" aria-label="Find courses">
-      <h2 className="panel-title">Add courses</h2>
-      <label className="search-box"><Search size={16} aria-hidden="true" />
-        <span className="visually-hidden">Search courses</span>
-        <input ref={input} type="search" value={query} placeholder="Search courses"
-          onChange={event => setQuery(event.target.value)} aria-controls="suggestion-picker-results" />
-      </label>
-      <label className="field">
-        <span className="visually-hidden">Filter by domain</span>
-        <select className="select" value={domain} onChange={event => setDomain(event.target.value)}>
-          <option value="">All domains</option>
-          {catalog.domains.map(item => <option key={item.id} value={item.id}>{item.label}</option>)}
-        </select>
-      </label>
-      <p className="field-hint" role="status">{results.length} {results.length === 1 ? 'course' : 'courses'} found.</p>
-      <ul className="picker-results" id="suggestion-picker-results">{results.map(course => {
-        const isAdded = added.includes(course.id);
-        const full = added.length >= limits.courses;
-        const Icon = isAdded ? Check : Plus;
-        return <li className="picker-result" key={course.id}>
-          <span><strong>{course.title}</strong>
-            <small>{catalog.domainOf(course).label} · {course.lessons.length} lessons</small></span>
-          <button type="button" className="button" disabled={isAdded || full}
-            aria-label={isAdded ? course.title + ' added' : 'Add ' + course.title}
-            onClick={() => onAdd(course)}>
-            <Icon size={14} aria-hidden="true" />{isAdded ? 'Added' : 'Add'}
-          </button>
-        </li>;
-      })}</ul>
-    </div>
-  </aside>;
-}
 
 function MySuggestions({ resource }) {
   return <section className="content-section" aria-labelledby="my-suggestions">
@@ -130,11 +92,11 @@ function SuggestionForm({ platform, catalog }) {
     setDraft(current => ({ ...current, [field]: value }));
   }
 
-  function add(course) {
+  function add(id) {
+    const course = catalog.coursesById.get(id);
     if (draft.courseIds.length >= limits.courses || draft.courseIds.includes(course.id)) return;
     edit('courseIds', [...draft.courseIds, course.id]);
     setAnnouncement('Added ' + course.title + ' at position ' + (draft.courseIds.length + 1) + '.');
-    pickerInput.current?.focus();
   }
 
   function move(course, index, offset) {
@@ -220,6 +182,7 @@ function SuggestionForm({ platform, catalog }) {
         <div className="field" role="group" aria-labelledby="suggestion-course-order"
           {...fieldDescription('courseIds', errors, 'suggestion-course-hint')}>
           <span className="field-label" id="suggestion-course-order">Courses, in the order you’d recommend</span>
+          {!draft.courseIds.length && <p className="overview-audience">No courses added yet.</p>}
           <ol className="order-list" ref={courseList}>{draft.courseIds.map((id, index) => {
             const course = catalog.coursesById.get(id);
             return <li className="order-item" data-course={id} key={id}>
@@ -240,7 +203,7 @@ function SuggestionForm({ platform, catalog }) {
           <div className="visually-hidden" role="status">{announcement}</div>
         </div>
       </div>
-      <CoursePicker catalog={catalog} added={draft.courseIds} input={pickerInput} onAdd={add} />
+      <CoursePicker catalog={catalog} courseIds={draft.courseIds} searchRef={pickerInput} onAdd={add} limit={limits.courses} />
       <div className="form-stack">
         <div className="field">
           <label htmlFor="suggestion-note">Anything else? <span className="field-hint">(optional)</span></label>

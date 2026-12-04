@@ -7,7 +7,8 @@ import {
   AccountControl, AccountPage, GuestImport, SignInPage, readGuestPreferences, requestGuestImport, useFieldbookTheme,
 } from '../platform/account/index.jsx';
 import { AdminPage } from '../platform/admin/index.jsx';
-import { LearningPage, PathDetail, PathPage, PathsPage, SuggestPathPage } from '../platform/learner/index.jsx';
+import { FeaturedPaths, LearningPage, PathDetail, PathPage, PathsPage, SuggestPathPage } from '../platform/learner/index.jsx';
+import { Banner } from '../platform/learner/ui.jsx';
 import { AdminSidebar, GuestNote, PrimaryNav } from '../platform/Navigation.jsx';
 import { platformTitle, resolvePlatformRoute } from '../platform/routes.js';
 import Assessment from './Assessment.jsx';
@@ -45,9 +46,10 @@ export default function App({ catalog }) {
   const [route, setRoute] = useState(() => resolveAppRoute(routeHash.current));
   const platform = usePlatform(catalog);
   const learnerPlatform = { ...platform, guestPreferences: readGuestPreferences(), reviewImport: requestGuestImport };
-  const { learning, view, accountId } = platform;
+  const { learning, view, accountId, sessionUnavailable } = platform;
   const { progress, records } = view;
   const canSave = Boolean(learning && view.sync !== 'loading');
+  const personalPageReady = Boolean(learning || platform.sessionReady && !sessionUnavailable);
   const needsSignIn = platform.configuration?.guestAccess === false && !platform.profile;
   const signingIn = needsSignIn || route.page === 'sign-in';
   const administrator = route.page.startsWith('admin-') && platform.profile?.roles.includes('admin');
@@ -59,7 +61,7 @@ export default function App({ catalog }) {
   const Sources = course?.Sources;
   const [menu, setMenu] = useState(false);
   const [compact, setCompact] = useState(() => window.matchMedia(compactLayout).matches);
-  const drawerOpen = compact && menu && !signingIn;
+  const drawerOpen = compact && menu && !needsSignIn;
   const { theme, setThemePreference } = useFieldbookTheme();
   const menuButton = useRef(null);
   const closeButton = useRef(null);
@@ -181,9 +183,9 @@ export default function App({ catalog }) {
       >
         Skip to content
       </a>
-      <div className={'layout' + (drawerOpen ? ' menu-open' : '') + (signingIn ? ' platform-auth' : '')}>
+      <div className={'layout' + (drawerOpen ? ' menu-open' : '') + (needsSignIn ? ' platform-auth' : '')}>
         <div className="workspace-bar" inert={drawerOpen}>
-          {!signingIn && <button
+          {!needsSignIn && <button
             type="button"
             className="menu-toggle"
             ref={menuButton}
@@ -211,7 +213,7 @@ export default function App({ catalog }) {
           </div>
         </div>
         <div className="sidebar-backdrop" aria-hidden="true" onClick={dismissMenu} />
-        {!signingIn && <div className="sidebar-drawer" ref={drawer}
+        {!needsSignIn && <div className="sidebar-drawer" ref={drawer}
           role={drawerOpen ? 'dialog' : undefined} aria-modal={drawerOpen || undefined}
           aria-label={drawerOpen ? (course ? 'Course navigation' : administrator ? 'Administration navigation' : 'Domain navigation') : undefined}
           inert={compact && !drawerOpen}>
@@ -230,13 +232,18 @@ export default function App({ catalog }) {
             : administrator ? <AdminSidebar route={route} onSelect={closeMenuOnSelect} />
               : <DomainSidebar domains={domains} activeDomain={domain} progress={progress} onSelect={closeMenuOnSelect}
                 primaryNav={<PrimaryNav platform={platform} route={route} onSelect={closeMenuOnSelect} />}
-                footer={<GuestNote platform={platform} hash={routeHash.current} onSelect={closeMenuOnSelect} />} />}
+                footer={<GuestNote platform={platform} hash={signingIn ? route.query.get('return') : routeHash.current}
+                  onSelect={closeMenuOnSelect} />} />}
         </div>}
         <main id="main-content" className="main" tabIndex={-1} inert={drawerOpen}>
+          {sessionUnavailable && <Banner title="Couldn’t verify your session" tone="warning"
+            actions={<button className="button" type="button" onClick={platform.retry}>Retry</button>}>
+            Your saved progress will be available when your session can be verified.
+          </Banner>}
           {signingIn ? <SignInPage platform={platform} returnHash={route.page === 'sign-in' ? route.query.get('return') : routeHash.current} />
-            : <LearnerSession key={accountId ?? 'guest'} accountId={accountId}>
-            {route.page === 'account' && <AccountPage platform={platform} catalog={catalog} />}
-            {(route.page === 'learning' || route.page === 'learning-history') &&
+            : <LearnerSession key={accountId ?? (learning ? 'guest' : 'unverified')} privateStorage={accountId || !learning}>
+            {route.page === 'account' && personalPageReady && <AccountPage platform={platform} catalog={catalog} />}
+            {(route.page === 'learning' || route.page === 'learning-history') && personalPageReady &&
               <LearningPage key={routeHash.current} platform={learnerPlatform} catalog={catalog} historyOnly={route.page === 'learning-history'} />}
             {route.page === 'paths' && <PathsPage key={routeHash.current} platform={learnerPlatform} catalog={catalog} />}
             {route.page === 'path' && <PathPage key={route.slug} platform={learnerPlatform} catalog={catalog} slug={route.slug} />}
@@ -244,7 +251,9 @@ export default function App({ catalog }) {
             {route.page.startsWith('admin-') && <AdminPage platform={platform} catalog={catalog} route={route}
               renderPathPreview={path => <PathDetail platform={learnerPlatform} catalog={catalog} path={path} preview={{ banner: false }} />} />}
             {route.page === 'catalog' && <Home domains={domains} courses={courses} progress={progress} records={records}
-              paths={paths} snapshot={view.snapshot} />}
+              snapshot={view.snapshot}>
+              {paths.length > 0 && <FeaturedPaths platform={learnerPlatform} catalog={catalog} paths={paths} />}
+            </Home>}
             {route.page === 'domain' && <DomainPage key={domain.id} domain={domain} progress={progress} records={records} />}
             {route.page === 'overview' && <CourseOverview key={course.id} course={course} domain={domain} coursesById={coursesById}
               completed={completed} record={record} accountId={accountId} reset={canSave ? learning.reset : undefined}

@@ -1,7 +1,8 @@
 import React, { useId, useLayoutEffect, useRef, useState } from 'react';
 import { Archive, ArrowLeft, Check, CircleAlert, Copy, Download, Eye, RotateCcw } from 'lucide-react';
 import { AccessDenied, AdminError, ArchiveConfirmation, Banner, Confirmation, FieldError, Loading, Status, useAdminAction, useAdminData } from './components.jsx';
-import { CourseOrder, CoursePicker } from './Courses.jsx';
+import { CoursePicker } from '../CoursePicker.jsx';
+import { CourseOrder } from './Courses.jsx';
 import { copyEditedDraft, draftFields, editorErrors, exportPaths, pathEndpoint, pathHref, pathsApi, pathsHash, publishChecks, shortTime, slugFromName } from './data.js';
 
 function useEditorNavigation(dirty, busy) {

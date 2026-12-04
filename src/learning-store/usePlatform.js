@@ -187,14 +187,15 @@ export function usePlatform(catalog) {
   // The repository's Vite server supports standalone guest learning before
   // discovery. A configured deployment waits for the actual session identity.
   const standaloneDevelopment = import.meta.env.DEV && configuration === undefined;
-  const guestCanSave = (sessionReady || standaloneDevelopment) && configuration?.guestAccess !== false;
+  const sessionUnavailable = Boolean(fault && !profile);
+  const guestCanSave = !fault && (sessionReady || standaloneDevelopment) && configuration?.guestAccess !== false;
   const learning = profile ? accountStore : guestCanSave ? guest : null;
 
   return {
-    api, configuration, profile, accountId, sessionReady, fault, retry,
+    api, configuration, profile, accountId, sessionReady, sessionUnavailable, fault, retry,
     learning,
-    view: profile && !accountStore
-      ? { progress: {}, records: {}, sync: 'loading' }
+    view: !learning
+      ? { progress: {}, records: {}, sync: sessionUnavailable ? 'attention' : 'loading' }
       : view,
     guest, guestView, accountStore, migrationSeen, markMigrationSeen, signOut, forgetAccount,
   };

@@ -45,6 +45,7 @@
 }
 
 @media (min-width: 1101px) {
+  .suggestion-form { grid-template-rows: min-content 1fr; }
   .suggestion-form > aside {
     grid-column: 2;
     grid-row: 1 / span 2;

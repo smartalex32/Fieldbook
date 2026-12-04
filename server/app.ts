@@ -158,7 +158,7 @@ export function createApp({ config, catalog, version, database, auth, oauth, ass
   return app;
 }
 
-function databaseErrorCode(error: unknown): string {
+export function databaseErrorCode(error: unknown): string {
   let current = error;
   while (current instanceof Error) {
     const code = 'code' in current ? current.code : undefined;

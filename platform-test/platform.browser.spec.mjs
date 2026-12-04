@@ -76,6 +76,7 @@ async function signIn(page, claims, destination) {
   await page.goto(origin + '/#sign-in?return=' + encodeURIComponent(destination));
   if (fullEvidence && claims.name === 'Fixture Learner' && destination === '#learning') {
     await expect(page.getByRole('button', { name: /Fixture OIDC/ })).toBeVisible();
+    await expect(page.getByRole('navigation', { name: 'Fieldbook', exact: true })).toBeVisible();
     await capture(page, 'sign-in');
   }
   await page.getByRole('button', { name: /Fixture OIDC/ }).click();
@@ -241,6 +242,10 @@ test('guest progress follows the learner to another browser and updates a path p
     await expect(mobile.locator('.path-step').first()).toContainText(second.title);
 
     if (fullEvidence) {
+      await mobile.goto(origin + '/#courses');
+      const featured = mobile.getByRole('region', { name: 'Learning paths' });
+      await expect(featured.getByRole('button', { name: /^Save / }).first()).toBeVisible();
+      await capture(mobile, 'catalog-signed-in');
       await mobile.goto(origin + '/#paths/suggest');
       await expect(mobile.getByRole('heading', { level: 1, name: /Suggest a (?:learning )?path/i })).toBeVisible();
       await capture(mobile, 'suggest-path');
@@ -307,4 +312,29 @@ test('the path catalog shows loading and recovery when the service is unavailabl
   } finally {
     failure.resolve();
   }
+});
+
+test('a failed session check after reload does not expose or overwrite guest progress', async ({ page }) => {
+  await signIn(page, identity('Returning learner'), lessonHash(first));
+  const completion = page.getByRole('button', { name: 'Mark complete', exact: true });
+  await expect(completion).toBeEnabled();
+  const progressKey = 'fieldbook-course-progress';
+  const guestProgress = JSON.stringify({ [first.id]: [first.lessons[0].id] });
+  await page.evaluate(([key, value]) => localStorage.setItem(key, value), [progressKey, guestProgress]);
+  const sessionEndpoint = origin + '/api/me';
+  await page.route(sessionEndpoint, route => route.fulfill({
+    status: 503, json: { error: { code: 'unavailable', message: 'Service unavailable.' } },
+  }));
+  await page.reload();
+  await expect(page.getByText('Couldn’t verify your session', { exact: true })).toBeVisible();
+  await expect(completion).toBeDisabled();
+  await page.goto(origin + '/#course/' + first.id + '/overview');
+  await expect(page.getByRole('main').getByRole('progressbar', { name: first.title + ' progress', exact: true })).toHaveAttribute('value', '0');
+  expect(await page.evaluate(key => localStorage.getItem(key), progressKey)).toBe(guestProgress);
+  await capture(page, 'session-unavailable');
+
+  await page.unroute(sessionEndpoint);
+  await page.getByRole('button', { name: 'Retry', exact: true }).click();
+  await expect(page.getByRole('button', { name: /^Account:/ })).toBeVisible();
+  await expect(page.getByText('Couldn’t verify your session', { exact: true })).toHaveCount(0);
 });

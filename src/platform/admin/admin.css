@@ -54,7 +54,8 @@
   .admin-workspace .input-prefix .text-input { font-size: 16px; }
   .admin-workspace .textarea,
   .admin-workspace .picker input[type="search"] { font-size: 16px; }
-  .admin-workspace .table-actions { grid-column: 1 / -1; flex-wrap: wrap; }
+  .admin-workspace .table-action-cell { grid-column: 1 / -1; }
+  .admin-workspace .table-actions { flex-wrap: wrap; }
   .admin-workspace .admin-order-hint { display: none; }
   .admin-workspace .admin-suggestion-back { display: inline-flex; }
   .admin-suggestions[data-detail="true"] .suggestion-list,

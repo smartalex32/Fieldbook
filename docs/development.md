@@ -26,6 +26,8 @@ Register each course once. Keep cross-course links with the registry so course m
 
 Treat the curriculum as ordered Course → Group → Unit → Lesson data. Preserve published IDs, existing hash destinations and storage keys. A data change that affects persisted attempts needs an assessment revision or an explicit migration. Record what happens to existing browser data and verify it through the catalog or learner flow.
 
+The [published IDs fixture](../test/fixtures/published-catalog-ids.json) records the baseline protected by the compatibility test. Add newly published IDs to it when preparing a release. Keep existing entries unless an explicit compatibility migration replaces them.
+
 ## Coding and documentation standards
 
 - Use ES modules and explicit relative imports. Keep JSX and CSS out of the Node-importable portion of a manifest. Share behavior through the existing lesson, figure, lab and navigation modules.

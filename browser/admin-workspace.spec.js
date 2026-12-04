@@ -115,7 +115,7 @@ test('creates, reorders, previews, publishes, and restores a draft through the c
   const search = page.getByRole('searchbox', { name: 'Search courses' });
   await search.fill('database');
   await page.getByRole('button', { name: 'Add Database Engineering' }).click();
-  await expect(page.getByRole('button', { name: 'Database Engineering is in this path' })).toBeDisabled();
+  await expect(page.getByRole('button', { name: 'Database Engineering added', exact: true })).toBeDisabled();
   await search.fill('');
   await page.getByRole('button', { name: 'Add Distributed Systems' }).click();
 

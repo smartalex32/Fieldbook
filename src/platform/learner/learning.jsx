@@ -307,8 +307,6 @@ function Dashboard({ platform, catalog }) {
       ? practice.data.next ? '≥' + (practice.data.attempts.length + 1) : practice.data.attempts.length
       : attempts.length ? '≥' + attempts.length : '—'
     : attempts.length;
-  const historyLink = practice.data?.next || !practice.data && accountId
-    ? 'All attempts' : 'All ' + attemptTotal + ' attempts';
   const loading = view.sync === 'loading';
   const waiting = accountId && (practice.loading || saved.loading);
   const progressUnavailable = accountId && !view.snapshot?.etag && ['offline', 'attention'].includes(view.sync);
@@ -362,7 +360,7 @@ function Dashboard({ platform, catalog }) {
                 <div className="section-header">
                   <h2 id="latest-practice">Practice history</h2>
                   {(attempts.length > 0 || accountId) && <a className="section-link" href={historyHref}>
-                    {historyLink}<ArrowRight size={14} aria-hidden="true" />
+                    All attempts<ArrowRight size={14} aria-hidden="true" />
                   </a>}
                 </div>
                 <PracticeDescription guest={!accountId} />

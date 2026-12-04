@@ -13,10 +13,10 @@ Integration branch `fieldbook/account-backed-platform` starts at `b6a689c` on `m
 | Shared contracts and migration | Codex | Reviewed architecture and security | Validated request contracts, deterministic catalog projection and initial migrations | Type check and contract tests passed. Migration applied twice on PostgreSQL 17 |
 | Backend and identity | Codex | Reviewed architecture and security contracts | PostgreSQL migration and integration tests, Node and Worker entrypoints, Google and corporate OIDC | Real PostgreSQL identity tests passed, including signed Workspace claims. Node and local Workerd passed HTTP tests with OIDC callbacks and mounted learner routes |
 | Learning records | Codex | Database and session contracts | Consent-based guest import, account isolation, concurrent updates, offline retry, reset and assessment history | PostgreSQL transaction and sync tests passed. Chromium observed imported progress from an independent session and separate data after account switching |
-| Learner interface | Codex, reviewed by Claude | Design, learning and session contracts | Existing catalog plus sign-in, account preferences, resume, progress and history across viewports and themes | Integrated and exercised in Chromium with the real Node API. Independent visual review underway |
+| Learner interface | Codex, reviewed by Claude | Design, learning and session contracts | Existing catalog plus sign-in, account preferences, resume, progress and history across viewports and themes | Integrated and exercised in Chromium with the real Node API. Independent review findings addressed below |
 | Learning paths and curation | Codex, reviewed by Claude | Design, catalog and account contracts | Published paths, derived progress, saved paths, path editor, suggestions and deterministic recommendations | Five seeds and the complete editor integrated. PostgreSQL and Chromium verified curator publication and learner access without deployment |
 | Deployment and operations | Codex | Runtime configuration and migrations | Cloudflare and Neon configuration, rootless Podman, backup and restore, CI, local runbooks | [Manifests and runbook](platform-deployment.md) delivered. Worker dry run, both local asset policies and rootless ARM64 Podman checks passed |
-| Regression and independent review | Codex and Claude | Integrated product and deployment | End-to-end acceptance, design and security review, accessible interaction, test and deployment evidence | Automated suites passed. Independent security review addressed. Final visual and architecture reviews underway |
+| Regression and independent review | Codex and Claude | Integrated product and deployment | End-to-end acceptance, design and security review, accessible interaction, test and deployment evidence | Independent security, visual and architecture reviews completed. Resolutions and external checks below |
 
 ## Baseline
 
@@ -47,8 +47,8 @@ Prerequisite links include optional cross-references and cycles, such as Radar, 
 
 ## Integration evidence
 
-- `npm test` passed 366 tests with all PostgreSQL suites enabled on PostgreSQL 17. The static Vite and focused platform fixtures passed 259 Chromium tests. Type checking, the Vite build, the Drizzle migration check, npm dependency audit and Wrangler dry run passed. The Vite build still reports the existing dependency directive and chunk-size warnings.
-- Three production-style Chromium tests used the actual Node API, PostgreSQL and an independent loopback OIDC issuer. They covered consent-based import, synchronized progress across two browser contexts, account switching in the same browser, editor creation and reordering, publication without redeployment, derived completion on overlapping paths, and regular-user rejection by the curator API. A single intercepted endpoint exercised loading and recovery from an API error.
+- `npm test` passed 367 tests with all PostgreSQL suites enabled on PostgreSQL 17. The static Vite and focused platform fixtures passed 259 Chromium tests. Type checking, the Vite build, the Drizzle migration check, npm dependency audit and Wrangler dry run passed. The Vite build still reports the existing dependency directive and chunk-size warnings.
+- Four production-style Chromium scenarios use the actual Node API, PostgreSQL and an independent loopback OIDC issuer. They cover consent-based import, synchronized progress across two browser contexts, account switching, editor creation and reordering, publication without redeployment, derived completion on overlapping paths and rejection of learners by the curator API. Targeted 503 responses exercise loading, retry and safe recovery from a failed session check.
 - The runtime smoke suite verified the Node and private Worker signed-in flows and asset gates. The public Worker check also exercised the selective asset routing used by the production template, the static content security policy, public path browsing and the unauthenticated account API response. Wrangler used a local PostgreSQL connection, with no hosted Neon or Hyperdrive service involved.
 - Rootless Podman 6.2.1 and `podman-compose` 1.6.0 on an ARM64 Linux VM managed by Podman Machine on macOS built and ran the app with PostgreSQL. Checks covered health, nonroot UID, migrations, network access, seed idempotency, database restart, persistence and custom-format dump and restore. A separate internal profile confirmed the guest asset gate and persisted its own path data. The validation used no Docker daemon or Podman Docker socket helper.
 - The initial migration creates identity, session, role, learning, path, audit and rate-limit tables. The second migration adds receipt expiry indexing. Both run under a PostgreSQL advisory lock and are checked in with Drizzle metadata. Production deployments apply migrations separately with an authorized schema owner.
@@ -63,6 +63,22 @@ Claude reviewed the backend, shared contracts, browser learning storage and depl
 | Account activity could grow receipt and attempt storage without bound | Cap daily operations and stored attempts, keep a 30-day offline window, and delete receipts after 31 days. Verify growth limits and replay behavior in PostgreSQL |
 | Some corporate providers omit `email_verified` | Keep verified emails as the default. Allow an explicit opt-in for a configured corporate issuer with operator-controlled email. Exercise absent-claim handling with the OIDC fixture |
 | Static Worker policy, data retention and Podman defaults diverged from the runbook | Align static CSP, restrict the public Worker to guest-enabled operation, audit progress resets, schedule retention cleanup, and harden app containers. Document separate migration ownership |
+
+## Independent visual review
+
+Claude compared the shipped interface and Playwright evidence at `846bf7f` with the approved design and reviewed the tests for keyboard navigation, focus and mobile layout. The review confirmed the dashboard hierarchy, path progress sequence, mobile import sheet and curator editor. The integrated changes after review:
+
+- Inset the learner navigation, preserve the navigation shell on optional sign-in, and share the progress-aware path card between the catalog and paths index.
+- Use the same searchable course picker in the curator editor and learner suggestion form. Keep the desktop form sections together and explain the empty ordered list.
+- Preserve curator table alignment, stack banner actions on phones and keep path card metadata together. Use a stable practice history link when there are zero attempts.
+
+The curator sidebar links to Suggestions without a count. The account screen labels the active provider generically when several providers are configured. Device-local theme, button-based ordering in the learner suggestion form and the account import preview are documented in the [design handoff](platform-design/README.md). Independent visual review did not measure contrast or verify 200% zoom, populated practice history, or every conflict and sync state. Existing browser tests cover paginated practice history, suggestion review, stale edits and account interactions.
+
+Regenerate the rendered evidence with the [browser suite](../platform-test/platform.browser.spec.mjs). Build first, point `PLATFORM_BROWSER_DATABASE_URL` at a fresh test database, and run `FIELDBOOK_CAPTURE_PLATFORM=1 npm run test:browser:platform`. Captures go to `platform-test-results/evidence/` and cover 390, 820 and 1440 pixels in both themes.
+
+## Independent architecture review
+
+Claude reviewed the runtime and operating procedures at `846bf7f`. The app keeps account and guest progress private when a fresh page cannot verify the session. A recovery test confirms that a failed verification leaves guest records untouched and that retry restores the authenticated session. PostgreSQL readiness now gates Compose startup, Node runs retention cleanup on startup as well as daily, and the [deployment runbook](platform-deployment.md) gives one-shot Quadlet migration, least-privilege grants and public backup and restore procedures. A compatibility fixture protects the published curriculum IDs. Detecting a newer catalog in an already open browser tab remains a possible improvement.
 
 ## External acceptance
 

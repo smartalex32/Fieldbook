@@ -1,5 +1,5 @@
 import React, { useId } from 'react';
-import { ArrowRight, CircleCheck, Route } from 'lucide-react';
+import { ArrowRight, CircleCheck } from 'lucide-react';
 import { courseHref, courseOverviewHref, domainHref } from '../catalog.js';
 import { resumeLesson, studyTime } from '../learning.js';
 import fieldbookIcon from '../assets/fieldbook.svg';
@@ -31,7 +31,7 @@ function CourseCard({ course, completed, record, headingLevel: Heading = 'h2' })
   );
 }
 
-export function Home({ domains, courses, progress, records, paths = [], snapshot }) {
+export function Home({ domains, courses, progress, records, children, snapshot }) {
   const activity = course => Date.parse(snapshot?.courses[course.id]?.lastActivityAt ?? '') || 0;
   const inProgress = courses.filter(course => {
     const done = completedLessons(progress, course.id).length;
@@ -90,20 +90,7 @@ export function Home({ domains, courses, progress, records, paths = [], snapshot
           ))}</ul>
         ) : <p role="status">No courses are available.</p>}
       </section>
-      {paths.length > 0 && <section className="content-section" aria-labelledby="home-paths-heading">
-        <div className="section-header">
-          <h2 id="home-paths-heading">Learning paths</h2>
-          <a className="section-link" href="#paths">Browse all {paths.length} paths <ArrowRight size={14} aria-hidden="true" /></a>
-        </div>
-        <ul className="path-grid">{paths.slice(0, 2).map(path => (
-          <li key={path.id} className="path-card">
-            <Route size={18} aria-hidden="true" />
-            <h3><a href={'#path/' + path.slug}>{path.name}</a></h3>
-            <p>{path.description}</p>
-            <span className="path-meta">{count(path.courseIds.length, 'course')}</span>
-          </li>
-        ))}</ul>
-      </section>}
+      {children}
     </>
   );
 }

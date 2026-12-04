@@ -2,9 +2,9 @@ import React, { createContext, useContext, useState } from 'react';
 
 const SessionBrowser = createContext(null);
 
-export function LearnerSession({ accountId, children }) {
+export function LearnerSession({ privateStorage, children }) {
   const [browser] = useState(() => {
-    if (!accountId) return window;
+    if (!privateStorage) return window;
     const records = new Map();
     return {
       localStorage: {

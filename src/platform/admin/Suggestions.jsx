@@ -93,7 +93,7 @@ export function Suggestions({ request, catalog, route, notify }) {
               </article>
             </div>
           )
-          : <Empty title="No suggestions in this view" />}
+          : <Empty title="No suggestions in this view"><p>Suggestions with this status will appear here.</p></Empty>}
       {dismiss && (
         <Confirmation danger title={'Dismiss “' + detail.name + '”?'}
           description="The learner will see that their suggestion is closed."

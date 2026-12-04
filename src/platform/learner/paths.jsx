@@ -135,6 +135,24 @@ function PathCard({ path, catalog, state, reasons, bookmarks }) {
   </article>;
 }
 
+export function FeaturedPaths({ platform, catalog, paths }) {
+  const bookmarks = usePathBookmarks(platform);
+  const progress = courseProgressById(recommendationIndex(catalog), learningSnapshot(platform.view));
+  return <section className="content-section" aria-labelledby="home-paths-heading">
+    <div className="section-header">
+      <h2 id="home-paths-heading">Learning paths</h2>
+      <a className="section-link" href={listHref}>Browse all {paths.length} {paths.length === 1 ? 'path' : 'paths'}
+        <ArrowRight size={14} aria-hidden="true" />
+      </a>
+    </div>
+    <p className="overview-audience spaced-below">Follow an optional sequence of courses toward a goal. Your course progress counts wherever you study.</p>
+    <BookmarkFeedback bookmarks={bookmarks} />
+    <ul className="path-grid">{paths.slice(0, 2).map(path => <li key={path.id}>
+      <PathCard path={path} catalog={catalog} state={pathProgress(path, progress)} bookmarks={bookmarks} />
+    </li>)}</ul>
+  </section>;
+}
+
 function PathsCatalog({ platform, catalog }) {
   const published = usePublishedPaths(platform);
   const interests = useInterests(platform);

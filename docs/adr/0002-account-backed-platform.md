@@ -466,13 +466,13 @@ The app renders from `snapshot ⊕ outbox`, using the shared `merge.ts` rules fo
 | Limit | Free allowance | Fieldbook implication |
 | --- | --- | --- |
 | Workers requests | 100,000 per day. Static asset requests are free and unlimited. | Only `/api/*` counts. At about 15 API calls per signed-in session, that is about 6,000 sessions per day. |
-| Workers CPU | 10 ms per request. Cloudflare notes auth workloads typically use 10–20 ms. | **Primary risk.** There is no password hashing, but per-request Better Auth construction, session verification and OIDC callbacks must be measured on the real platform. Mitigations: cookie cache for session reads and lazy auth construction. The escalation is Workers Paid at USD 5 per month. |
+| Workers CPU | 10 ms per request. Cloudflare notes auth workloads typically use 10–20 ms. | **Primary risk.** Measure per-request Better Auth construction, session verification and OIDC callbacks on the real platform. Auth is constructed only on requests that need it. Session caching is disabled to preserve revocation. The escalation is Workers Paid at USD 5 per month. |
 | Worker size | 64 MiB uncompressed | The spike was about 418 KiB compressed. Not a constraint. |
 | Hyperdrive | 100,000 queries per day, about 20 origin connections | At about 3 queries per API request, this binds at about 33,000 API requests per day, before the Workers request cap. |
 | Neon compute | 100 CU-hours per project per month. Scales to zero after 5 idle minutes and cannot be disabled on Free. | At 0.25 CU that is about 400 hours a month, or about 13 awake hours a day. Constant traffic exhausts it and **suspends compute** until the next period. |
-| Neon storage and transfer | 1 GB per project and 5 GB transfer per month. Writes that grow storage fail at the cap. | About 1 KB per learner per course means roughly 10⁵ learners. Not a near-term constraint. |
+| Neon storage and transfer | 1 GB per project and 5 GB transfer per month. Writes that grow storage fail at the cap. | Course content lives outside PostgreSQL. Monitor growth from attempts, sync receipts and activity records on a representative workload. |
 
-Expected recurring cost is **USD 0**, excluding a domain. Paid infrastructure becomes necessary when any of these happens: sustained Workers CPU overruns (Workers Paid, USD 5 per month); reaching the Hyperdrive query cap, at roughly 2,200 daily signed-in sessions in the example above; or the database staying awake more than about 13 hours a day (Neon's usage-based paid plan). If the API or database is unavailable, guests and the static catalog keep working. Signed-in learners keep working from their cache and outbox and see a sync-paused state.
+Expected recurring cost is **USD 0**, excluding a domain. Paid infrastructure becomes necessary when any of these happens: sustained Workers CPU overruns (Workers Paid, USD 5 per month), reaching the Hyperdrive query cap at roughly 2,200 daily signed-in sessions in the example above, or exceeding the Neon compute allowance. During a database outage the public catalog remains accessible and verified guests can keep studying. An already verified account can keep working from its cache and outbox in the open tab. On a fresh load that cannot verify a session, Fieldbook keeps the catalog readable and pauses access to learning records and progress writes until verification succeeds.
 
 ### Internal (Podman)
 
@@ -485,7 +485,7 @@ It runs as a non-root UID, `EXPOSE 8080`, with `CMD ["node", "server/entry/node.
 
 **`compose.yaml`.** The file uses only Compose-spec features and has these services:
 - `db`: `postgres:17` with named volume `fieldbook-db` and a `pg_isready` health check.
-- `app`: `MIGRATE_ON_START=true`, `depends_on: db`. The app's startup retries the DB for 60 s, so it does not rely on provider support for `condition:`. It publishes `127.0.0.1:8080:8080`.
+- `app`: `MIGRATE_ON_START=true` for the local Compose profile. The database must pass its TCP health check before Compose starts the app. Startup migration failures log a redacted error code. The app publishes `127.0.0.1:8080:8080`.
 - `keycloak` (optional, `profiles: [idp]`): has its own database. Keycloak handles LDAP and AD federation and exposes OIDC to Fieldbook.
 
 Secrets come from `secrets:` files or `podman secret`.

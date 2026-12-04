@@ -134,17 +134,19 @@ export function PathList({ request, catalog, route, notify }) {
                       <td role="cell" className="num" data-label="Courses">{path.courseIds.length}</td>
                       <td role="cell" data-label="Updated"><time dateTime={path.updatedAt}>{shortDate(path.updatedAt)}</time></td>
                       <td role="cell" data-label="Source">{sourceLabel(path)}</td>
-                      <td role="cell" className="table-actions">
-                        <a className="icon-button" href={pathHref(path.id)} aria-label={'Edit ' + path.name}><Pencil size={16} aria-hidden="true" /></a>
-                        <button type="button" className="icon-button" disabled={action.busy} aria-label={'Duplicate ' + path.name}
-                          onClick={() => changePath(path, 'duplicate', 'Draft copy created.')}><Copy size={16} aria-hidden="true" /></button>
-                        <button type="button" className="icon-button" disabled={action.busy} aria-label={'Export ' + path.name + ' as JSON'}
-                          onClick={() => action.run(send => exportPaths(send, path))}><Download size={16} aria-hidden="true" /></button>
-                        {path.status === 'archived'
-                          ? <button type="button" className="icon-button" disabled={action.busy} aria-label={'Restore ' + path.name}
-                            onClick={() => changePath(path, 'unarchive', 'Path restored as a draft.')}><RotateCcw size={16} aria-hidden="true" /></button>
-                          : <button type="button" className="icon-button" disabled={action.busy} aria-label={'Archive ' + path.name}
-                            onClick={() => setDialog({ path })}><Archive size={16} aria-hidden="true" /></button>}
+                      <td role="cell" className="table-action-cell">
+                        <div className="table-actions">
+                          <a className="icon-button" href={pathHref(path.id)} aria-label={'Edit ' + path.name}><Pencil size={16} aria-hidden="true" /></a>
+                          <button type="button" className="icon-button" disabled={action.busy} aria-label={'Duplicate ' + path.name}
+                            onClick={() => changePath(path, 'duplicate', 'Draft copy created.')}><Copy size={16} aria-hidden="true" /></button>
+                          <button type="button" className="icon-button" disabled={action.busy} aria-label={'Export ' + path.name + ' as JSON'}
+                            onClick={() => action.run(send => exportPaths(send, path))}><Download size={16} aria-hidden="true" /></button>
+                          {path.status === 'archived'
+                            ? <button type="button" className="icon-button" disabled={action.busy} aria-label={'Restore ' + path.name}
+                              onClick={() => changePath(path, 'unarchive', 'Path restored as a draft.')}><RotateCcw size={16} aria-hidden="true" /></button>
+                            : <button type="button" className="icon-button" disabled={action.busy} aria-label={'Archive ' + path.name}
+                              onClick={() => setDialog({ path })}><Archive size={16} aria-hidden="true" /></button>}
+                        </div>
                       </td>
                     </tr>
                   );

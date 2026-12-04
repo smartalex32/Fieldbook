@@ -58,6 +58,12 @@ The [Quadlet units](../deploy/quadlet/) provide a user-managed systemd service a
 
 ```sh
 systemctl --user daemon-reload
+systemctl --user start fieldbook-db.service
+podman exec fieldbook-db pg_isready -h 127.0.0.1 -U fieldbook -d fieldbook
+podman run --rm --network fieldbook \
+  --secret fieldbook-database-url,target=database_url,uid=1001,mode=0400 \
+  -e DATABASE_URL_FILE=/run/secrets/database_url \
+  localhost/fieldbook:local node server/cli/migrate.ts
 systemctl --user start fieldbook.service
 systemctl --user status fieldbook.service
 journalctl --user -u fieldbook.service
@@ -65,7 +71,17 @@ journalctl --user -u fieldbook.service
 
 An authorized host operator can enable user lingering for startup at boot. Named database volumes work with Podman's normal labeling. For a dedicated bind mount such as an internal CA file use `:ro,Z`, and use `:ro,z` only when several containers intentionally share that mount. Check ownership from inside the rootless namespace with `podman unshare` when using a writable bind mount. [Podman Quadlet reference](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html), [Podman rootless setup](https://github.com/containers/podman/blob/main/docs/tutorials/rootless_tutorial.md).
 
-For a production deployment, run migrations separately with a schema-owning database role and give the long-running app a database role with access to the application tables and no schema ownership. Set `FIELDBOOK_MIGRATE_ON_START=false` for Compose after applying migrations. Quadlet uses the value of `MIGRATE_ON_START` in its environment file and defaults to false. The local Compose workflow enables startup migration so it works with a fresh development database. The app containers run read-only with capabilities dropped and new privileges disabled.
+For a production deployment, use a separate migration secret in the one-shot command and set the app database URL to the runtime role. Apply the initial migration using a schema-owning login. As the owner, grant the runtime role access to the application schema and grant access to future tables created by the same migration role. The example assumes login roles `fieldbook_owner` and `fieldbook_app` supplied by the database administrator.
+
+```sql
+GRANT CONNECT ON DATABASE fieldbook TO fieldbook_app;
+GRANT USAGE ON SCHEMA public TO fieldbook_app;
+GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO fieldbook_app;
+ALTER DEFAULT PRIVILEGES FOR ROLE fieldbook_owner IN SCHEMA public
+  GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO fieldbook_app;
+```
+
+Set `FIELDBOOK_MIGRATE_ON_START=false` for Compose after applying migrations. Quadlet uses the value of `MIGRATE_ON_START` in its environment file and defaults to false. The local Compose workflow runs migration after the database passes its TCP health check. The app containers run read-only with capabilities dropped and new privileges disabled.
 
 Build images on approved connected machines, using the default image tags from the manifests or the equivalent approved mirrors. Publish the selected Node and PostgreSQL images by immutable tag or digest in production. Build on a native ARM64 and AMD64 builder, or use an approved Podman multi-platform build setup. Export each image with `podman save --format oci-archive -o image.oci IMAGE` and load it on the restricted host with `podman load -i image.oci`. Mirror PostgreSQL and the chosen identity provider as well. An isolated internal deployment needs only its private PostgreSQL, OIDC issuer and proxy.
 
@@ -103,3 +119,16 @@ The public template requires guest access. Use the internal Node profile for a p
 For GitHub Actions, create a protected `fieldbook-public` environment with the variables `PUBLIC_ORIGIN`, `HYPERDRIVE_ID` and `WORKER_NAME`, and the secrets `NEON_MIGRATION_URL`, `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN`. The public workflow runs only by explicit dispatch from `main`. Set provider and session secrets separately on the selected Cloudflare Worker before enabling traffic.
 
 The initial hosting target is $0 plus optional domain registration. Workers Free accounts allow 100,000 Worker requests per day and 10 ms CPU per HTTP request. Static asset requests bypass that daily request limit when the Worker is not invoked. Hyperdrive Free and Neon Free have their own query, compute, transfer and storage quotas. The current capacity assumptions and conditions for paid infrastructure are in [ADR 0002](adr/0002-account-backed-platform.md#public). [Workers limits](https://developers.cloudflare.com/workers/platform/limits/), [Hyperdrive limits](https://developers.cloudflare.com/hyperdrive/platform/limits/), [Neon Free limits](https://neon.com/faqs/free-plan-limits-and-quotas).
+
+### Public database backup and recovery
+
+Confirm the configured instant-restore history for the Neon project. For recovery beyond that window, keep encrypted logical backups outside the database and test restores on a separate branch. Create libpq service entries `fieldbook-backup` and `fieldbook-restore` for the direct source and isolated destination endpoints. Require TLS verification and supply credentials from the approved secret store or a mode-0600 password file. Use a PostgreSQL client compatible with the source server.
+
+```sh
+umask 077
+PGSERVICE=fieldbook-backup pg_dump --format=custom --no-owner --no-acl --file=fieldbook-public.dump
+pg_restore --list fieldbook-public.dump
+PGSERVICE=fieldbook-restore pg_restore --no-owner --no-acl --exit-on-error --dbname=fieldbook_restore fieldbook-public.dump
+```
+
+Restore into an empty database as its migration owner, reapply runtime grants, and check migrations, sample path definitions and account isolation from a separately configured Worker. Before production cutover, stop writes and take a final recovery point. Provision a separate cache-disabled Hyperdrive binding to the restored Neon endpoint and update the migration secret and Worker config together. Verify readiness and the sign-in and learning flows before resuming writes. Retain the previous Worker configuration and database through the rollback window. [Neon instant restore](https://neon.com/docs/postgres/backup-restore/branch-restore), [Neon migration methods](https://neon.com/tools), [Hyperdrive cache settings](https://developers.cloudflare.com/hyperdrive/concepts/query-caching/).

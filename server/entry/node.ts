@@ -5,7 +5,7 @@ import type { Hono } from 'hono';
 import metadata from '../../package.json' with { type: 'json' };
 import catalogFile from '../../shared/generated/catalog-index.json' with { type: 'json' };
 import { catalogIndex } from '../../shared/catalog-index.ts';
-import { createApp } from '../app.ts';
+import { createApp, databaseErrorCode } from '../app.ts';
 import { cleanExpiredData } from '../auth/cleanup.ts';
 import { createAuth } from '../auth/create-auth.ts';
 import { migrateDatabase } from '../cli/migrate.ts';
@@ -30,6 +30,9 @@ export async function startNode(routers: Hono<PlatformEnv>[] = platformRoutes())
     const migration = connectDatabase(DATABASE_URL, 1, poolError, 0);
     try {
       await migrateDatabase(migration.pool);
+    } catch (error) {
+      log({ event: 'startup_migration_failed', code: databaseErrorCode(error) });
+      throw error;
     } finally {
       await migration.pool.end();
     }
@@ -47,6 +50,7 @@ export async function startNode(routers: Hono<PlatformEnv>[] = platformRoutes())
     assets: serveStatic({ root: dist }),
     routers, log,
   });
+  const cleanup = () => void cleanExpiredData(db).catch(() => log({ event: 'data_retention_failed' }));
   const server = serve({
     fetch: (request, incoming) => {
       if (!new URL(request.url).pathname.startsWith('/api/auth/')) return app.fetch(request);
@@ -59,11 +63,12 @@ export async function startNode(routers: Hono<PlatformEnv>[] = platformRoutes())
       return app.fetch(new Request(request, { headers }));
     },
     port: PORT, hostname: HOST,
-  }, () => log({ event: 'listening', profile: config.profile, host: HOST, port: String(PORT) }));
+  }, () => {
+    log({ event: 'listening', profile: config.profile, host: HOST, port: String(PORT) });
+    cleanup();
+  });
 
-  const timer = setInterval(() => {
-    void cleanExpiredData(db).catch(() => log({ event: 'data_retention_failed' }));
-  }, day).unref();
+  const timer = setInterval(cleanup, day).unref();
   server.once('error', () => {
     log({ event: 'listen_failed' });
     clearInterval(timer);

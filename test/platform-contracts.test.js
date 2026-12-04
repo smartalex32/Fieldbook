@@ -22,6 +22,16 @@ test('the generated platform index matches the published curriculum and its scor
   );
 });
 
+test('the platform preserves published course, lesson and assessment identifiers', async () => {
+  const published = JSON.parse(await readFile(new URL('./fixtures/published-catalog-ids.json', import.meta.url), 'utf8'));
+  for (const [courseId, ids] of Object.entries(published)) {
+    const course = catalog.coursesById.get(courseId);
+    assert.ok(course, 'Missing published course ' + courseId);
+    for (const lessonId of ids.lessons) assert.ok(course.lessonsById.has(lessonId), `Missing published lesson ${courseId}/${lessonId}`);
+    for (const assessmentId of ids.assessments) assert.ok(course.assessments.has(assessmentId), `Missing published assessment ${courseId}/${assessmentId}`);
+  }
+});
+
 test('learning writes require an explicit epoch and reject request-level ownership fields', () => {
   const operation = {
     type: 'lesson.set', opId: '7030dc55-e908-4cd7-8336-6adb35f33132',
