@@ -5,7 +5,7 @@ import plan from '../../../docs/data-engineering-course-plan.md?raw';
 export default function Sources() {
   return <SourceDocuments
     heading="Data Engineering sources"
-    description="Trace Data Engineering lessons to the Berkeley outcomes, the Reis–Housley textbook outline, the CMU database lectures and the technical specifications."
+    description="Trace course scope to curriculum anchors and the CMU lecture map, and check technical behaviour in the linked specifications and experiments."
     documents={[['Curriculum, source inventory and verification', plan.replace(/^# [^\n]*\n\n/, '')]]}
     richMarkdown
   />;

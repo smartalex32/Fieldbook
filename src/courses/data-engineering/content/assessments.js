@@ -148,17 +148,32 @@ export const capstone = {
   id: 'data-release-capstone',
   title: 'Publish and recover a sensor data product',
   description: 'Use the project criteria to review your release evidence. The scored questions assess specific decisions from the same monitoring case.',
-  task: `Deliver a reproducible release for the synthetic monitoring network. Use the six attempts in the Sensor pipeline lab as the source fixture and the six arrivals in the Event timeline lab as an independent timing fixture.
+  task: `Deliver a reproducible release for the synthetic monitoring network. Use the supplied inputs below.
 
 1. Record input versions, observation keys, units and interval boundaries. Keep a disposition ledger and produce station counts and means in SQL, Python or JavaScript.
 2. Build a station mart at a declared grain. Introduce a duplicate station mapping, show the inflated candidate and demonstrate that the gate stops publication.
 3. Show which old and new readers can read the added quality field. Include a release test that catches a silent change of temperature units.
 4. Trace an event on the 10 s boundary and a late reading in the timing fixture. In the separate batch fixture below, simulate a crash after publishing the correction but before recording progress. Retry the same correction and verify the visible output.
-5. Package the output manifest and versioned evidence. Describe the intended analytical or scientific consumer and defend placement and access under an hourly deadline or restricted boundary.
+5. Package the output manifest and versioned evidence. Describe the intended analytical or scientific consumer and defend placement and access under an hourly deadline or restricted boundary. Estimate bytes per day and the average link load at your assumed scale.
+
+### Input fixtures
+
+Save these six newline-delimited JSON rows as \`attempts.jsonl\` in delivery order. Use line number as the delivery identifier for the ledger and catalogue stations A and B. Preserve JSON types, including the null temperature on line 5 and the quoted sequence on line 6.
+
+\`\`\`json
+{"station":"A","sequence":1,"value":292,"unit":"K"}
+{"station":"A","sequence":2,"value":20.85,"unit":"°C"}
+{"station":"B","sequence":1,"value":296,"unit":"K"}
+{"station":"A","sequence":2,"value":20.85,"unit":"°C"}
+{"station":"B","sequence":2,"value":null,"unit":"K"}
+{"station":"A","sequence":"2","value":20.85,"unit":"°C"}
+\`\`\`
+
+The rows are already assigned to the UTC reporting interval \`[2026-12-04T00:00:00Z, 2026-12-04T01:00:00Z)\`. They have no per-record clocks. The independent timeline fixture uses event times \`[2, 10, 8, 17, 7, 19]\` in arrival order, in seconds from \`2026-12-04T00:00:00Z\`. Apply the lab’s ten-second tumbling windows and compare 5 s and 15 s watermark delays.
 
 ### Correction fixture
 
-Use the three accepted readings as revision 1 of each key for the synthetic hour [00:00, 01:00) UTC. The correction changes A/2 from 294 K to 300 K at revision 2 in the same hour. Keep the original release and replace the served aggregates for that hour using the latest revision of each key. A newer revision replaces the current value. An older revision is ignored. A repeat of the current revision and temperature is a replay. A different temperature at the current revision is a conflict and must be rejected and investigated.
+Use the three accepted readings as revision 1 of each key for the UTC reporting interval above. The correction changes A/2 from 294 K to 300 K at revision 2 in the same hour. Keep the original release and replace the served aggregates for that hour using the latest revision of each key. A newer revision replaces the current value. An older revision is ignored. A repeat of the current revision and temperature is a replay. A different temperature at the current revision is a conflict and must be rejected and investigated.
 
 | Release | Station A | Station B | All readings |
 | --- | --- | --- | --- |
@@ -217,7 +232,7 @@ assert.deepEqual(release(), corrected);
     'The model preserves one observation per key and blocks a dimension join that would produce five rows from the three facts.',
     'The compatibility evidence tests both directions and demonstrates which semantic changes still require contract tests.',
     'The timeline labels half-open windows and its watermark policy. Correction evidence identifies A/2 and its revision, reproduces both releases and shows that retry preserves three facts and the 296 K overall mean.',
-    'Versioned lineage links input, run and output. The chosen deployment has an explicit authorisation boundary, user-facing freshness or coverage indicator, and recovery procedure.',
+    'Versioned lineage links input, run and output. The deployment evidence gives the average volume and link load, an authorisation boundary, a user-facing freshness or coverage indicator, and a recovery procedure.',
   ],
   questions: [
     scored('count', 'de-transforms', 'Six input attempts include one exact replay and two quarantines. How many facts reach the quality gate?',

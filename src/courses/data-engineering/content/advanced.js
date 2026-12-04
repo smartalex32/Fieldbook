@@ -14,7 +14,7 @@ export const orchestration = lesson({
     ['Keep retries within the interval’s contract', 'A retry repeats a failed task instance. A backfill creates or reprocesses historical intervals. In Airflow 3.1, catchup handles eligible past intervals when enabled and backfill lets an operator request runs over a date range with reprocessing rules. Use the scheduled interval boundaries instead of the current clock inside transformations. A run should record input identities, code version, validations and the exact target version it publishes.'],
     ['Coordinate simultaneous runs and promotion', 'Make each task write to interval-specific staging paths. For backfill across multiple intervals, define whether readers can see partial replacement. One option is to publish a single new serving snapshot after all affected intervals validate. If two runs target the same interval, guard publication with a lock or compare-and-swap on the expected version. Dagster assets offer another orchestration model centred on produced datasets; the publication and resource promises still belong to the system design.'],
   ],
-  examples: [['Recover a corrected day', 'A correction affects 4 December [00:00, 24:00) UTC. Stage against the new approved input manifest, validate counts and keys, then replace that day under one versioned publication. A supervisor should be able to locate the parent daily run, its retry attempt, the input file identities and the downstream mart revision. An unchanged retry uses the same staged input revision.']],
+  examples: [['Recover a corrected day', 'A correction affects the UTC interval `[2026-12-04T00:00:00Z, 2026-12-05T00:00:00Z)`. Stage against the new approved input manifest, validate counts and keys, then replace that day under one versioned publication. A supervisor should be able to locate the parent daily run, its retry attempt, the input file identities and the downstream mart revision. An unchanged retry uses the same staged input revision.']],
   questions: [
     ['A team reprocesses 30 days with a query that filters for the server’s current date. What happens?', 'Each historical run risks working on the same current day. Use the run’s declared start and end timestamps as parameters and verify that adjacent half-open intervals cover each intended row once.'],
     ['A newer scheduled run publishes while an older backfill is validating. Why check the expected base version?', 'It prevents the outdated backfill from replacing the newer release without reconciliation. The backfill can rebase on current state or be retried with controlled ownership.'],
@@ -37,7 +37,10 @@ export const distributed = lesson({
     ['A shuffle routes records to new workers', 'A shuffle moves records between tasks to achieve a required distribution, such as putting equal keys together for a group or join. Spark can do partial aggregation before redistribution. A small dimension may be broadcast, meaning a copy goes to each participating worker so the fact input can stay put. Check actual size and worker memory before relying on a broadcast. If one key receives most data, one amount of work dominates the stage even when other tasks finish quickly.'],
     ['Use execution evidence to choose a remedy', 'Compare input bytes, shuffle bytes, task durations, spill and memory pressure. Skew is uneven work distribution. More partitions cannot split one group’s key by themselves. For an associative aggregation such as sums and counts, split a hot key into temporary buckets, compute partials, then combine by the original key. Spark Adaptive Query Execution can adjust some plans with runtime statistics. Evaluate the plan actually used and verify that any optimisation preserves semantics.'],
   ],
-  examples: [['Diagnose a hot partition', 'Four stage tasks receive 10, 10, 10 and 70 MB. The last has seven times the input of a smaller task. If processing rate is similar and the last task also dominates duration, it supports a skew hypothesis. Pre-aggregate station counts per input partition, or divide a hot station into reproducible buckets and sum their counts. Compare original and revised counts and stage tails.']],
+  examples: [
+    ['Diagnose a hot partition', 'Four stage tasks receive 10, 10, 10 and 70 MB. The last has seven times the input of a smaller task. If processing rate is similar and the last task also dominates duration, it supports a skew hypothesis. Pre-aggregate station counts per input partition, or divide a hot station into reproducible buckets and sum their counts. Compare original and revised counts and stage tails.'],
+    ['Read an adaptive join plan', 'Suppose a Spark 4.0.1 equijoin starts with a `SortMergeJoin`, with exchanges and sorts for both inputs. The station side filters down to 2 MB at runtime, below this job’s 10 MB adaptive broadcast threshold. With Adaptive Query Execution (AQE) enabled, an eligible join can finish as a `BroadcastHashJoin` that builds its hash table on the station side. Inspect the initial and final physical plans for the same executed query in the Spark SQL UI. Check the build side, shuffle bytes already written and output row count. The conversion can avoid sorting both sides even when some shuffle work has already happened, and size alone does not guarantee the conversion.'],
+  ],
   questions: [
     ['Why can adding a worker leave an unsplit hot group nearly unchanged?', 'All rows with the hot key still land in the same group partition. The new worker can handle other work. Split and recombine an associative operation or use an engine-supported skew strategy for the appropriate join.'],
     ['A station fact stream is large but the dimension is only 16 KB. Which join plan is worth checking?', 'Check a broadcast of the small dimension so each worker can join its local fact rows. Verify dimension-key uniqueness, memory capacity and executed plan.'],
@@ -62,7 +65,47 @@ export const quality = lesson({
     ['Place tests at the boundary that owns the decision', 'Validate source structure before transformation, reconcile dispositions at staging, then check grain and coverage of the candidate product. Quarantine invalid individual records with a reason, raw lineage and authorised access. Block a release for a systemic invariant such as a duplicated station dimension that would change the denominator. State which failures are tolerable and alert when rejection rates change.'],
     ['Use contracts and assertions together', 'A dbt model contract can enforce declared column names and types for supported materialisations and adapters. Data tests query the shaped data for failures such as null, duplicate or orphan keys. Confirm the constraints actually enforced by the chosen adapter and test a failing case. Separate source freshness, expected-input coverage and correctness of values rather than deriving all three from a green transformation status.'],
   ],
-  examples: [['Define simple dbt data tests', `A station dimension may have one row per station. This dbt model property attaches generic tests for required and unique key values:
+  examples: [['Define simple dbt data tests', `A station dimension may have one row per station. To run the example optionally, create a fresh project folder and a separate Python 3.13 virtual environment for dbt. The profile uses an in-memory DuckDB database and the model is ephemeral, so each test can run on its own.
+
+\`\`\`sh
+python3.13 -m venv .venv
+source .venv/bin/activate
+python -m pip install "dbt-core==1.12.8" "dbt-duckdb==1.11.1" "duckdb==2.0.1"
+mkdir -p models
+\`\`\`
+
+Save this as \`dbt_project.yml\` in the project folder.
+
+\`\`\`yaml
+name: fieldbook_station
+version: "1.0.0"
+config-version: 2
+profile: fieldbook_station
+model-paths: ["models"]
+\`\`\`
+
+Save the local profile as \`profiles.yml\` in the same folder.
+
+\`\`\`yaml
+fieldbook_station:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: ":memory:"
+      threads: 1
+\`\`\`
+
+Save the synthetic dimension as \`models/dim_station.sql\`.
+
+\`\`\`sql
+{{ config(materialized='ephemeral') }}
+select 'A' as station_id
+union all
+select 'B' as station_id
+\`\`\`
+
+Save the required-key and unique-key tests as \`models/schema.yml\`.
 
 \`\`\`yaml
 version: 2
@@ -75,13 +118,13 @@ models:
           - unique
 \`\`\`
 
-A fact model can additionally test that station keys exist in the dimension. Test measurements and coverage separately. If two rows share A, the key tests cannot determine which one was historically correct.`]],
+Run \`dbt test --profiles-dir . --select dim_station\` from the project folder. Both tests should pass. Replace B with a second A in the SQL file and rerun. The unique test should fail while the non-null test still passes. A fact model can additionally test that station keys exist in the dimension. Test measurements and coverage separately.`]],
   questions: [
     ['Three accepted, one replayed and two quarantined account for six attempts. A seventh raw attempt turns up in the manifest. What should the gate do?', 'Report an unreconciled attempt and investigate before claiming completeness. Verify all dispositions using the manifest and stable attempt identities rather than assuming the seventh was a replay.'],
     ['All emitted fact keys have known stations, but one scheduled station never reported. Which test detects it?', 'Compare the expected station-and-interval population to accepted facts or to an authoritative dispatch manifest. A foreign key check only inspects facts that exist.'],
   ],
-  check: ['The candidate joins duplicate dimension rows and increases the accepted fact count. Which gate fails directly?', ['Projection uses too few columns', 'Release preserves the declared grain', 'Measurement units are physically impossible'], 1, 'The dimension is not unique for the join key, so one observation appears more than once.'],
-  sourceKeys: ['dbtTests', 'dbtContract', 'slo'],
+  check: ['The candidate joins duplicate dimension rows and increases the accepted fact count. Which requirement does that candidate violate?', ['The projection includes all required columns', 'The release preserves the declared grain', 'The measurements use supported units'], 1, 'The join key matches more than one dimension row, so one observation appears more than once.'],
+  sourceKeys: ['dbtTests', 'dbtContract', 'dbtDuckdb', 'slo'],
 });
 
 export const lineage = lesson({
@@ -104,7 +147,7 @@ export const lineage = lesson({
     ['If operators need a station status count and no personal contact data, what access can their role have?', 'Grant the status mart or view containing approved aggregate fields. Keep the raw contact data restricted, audit the policy and apply the same boundary to export paths.'],
   ],
   check: ['Which entry most directly supports reproducing a particular publication?', ['A dashboard name and display timezone', 'A pipeline name and its regular cadence', 'A run identifier linked to input and output versions'], 2, 'The run and concrete data versions identify what was read and produced at the time.'],
-  sourceKeys: ['openLineage', 'prov', 'architecture'],
+  sourceKeys: ['openLineage', 'prov', 'leastPrivilege', 'architecture'],
 });
 
 export const reliability = lesson({
@@ -159,7 +202,7 @@ An as-corrected retrospective product could report 288 K for 11:50 under a separ
     ['A five-minute lookback contains no valid reading for station B. What should the serving contract say?', 'State whether the store returns missing, uses a documented fallback or declines prediction. Use the same rule in training and monitor the rate of missing inputs.'],
   ],
   check: ['Which corrected feature can reproduce a prediction made at 12:00?', ['A 12:01 observation published at 12:03', 'An 11:59 observation published at 12:02', 'An 11:58 observation published at 11:59'], 2, 'Both the observation and its usable publication precede the decision time.'],
-  sourceKeys: ['feast', 'berkeley', 'prov'],
+  sourceKeys: ['feast', 'duckdbPython', 'prov'],
 });
 
 export const scientific = lesson({
@@ -174,13 +217,50 @@ export const scientific = lesson({
     ['Support irregular time series without inventing samples', 'A time series orders measurements in time, and practical sensor series can have irregular gaps. Preserve event time, origin, precision and a quality flag. A resampled series needs an explicit window boundary, aggregation, valid count and missing-value policy. NetCDF Climate and Forecast (CF) conventions describe time with units tied to a reference instant and calendar metadata, and can describe station time series using discrete sampling geometries. Calendar assumptions matter when comparing observed and simulated series.'],
     ['Choose array and table formats by access pattern', 'A scientific grid is often queried by rectangular spatial or temporal subsets and can be stored in an array-oriented system with chunk shapes designed for those reads. A station fact table suits columnar queries over station and time. Preserve coordinate variables, grid mapping, calibration revision and missing-data flags. Publish a tiny read-back fixture including a known coordinate, an expected value and an explicitly missing value so consumers can verify axis and mask handling.'],
   ],
-  examples: [['Define three checks for a two-cell grid', 'A synthetic grid has two adjacent cells and one time slice. The first cell at its declared centre holds 292 K. The adjacent cell is masked. A reader should recover the declared reference time and calendar, locate the first cell centre in the stated CRS, and return a missing flag for the second cell. A station measurement can then be assigned to a cell using the documented boundary policy.']],
+  examples: [['Read CF metadata for a two-cell grid', `This synthetic example describes a NetCDF file in Common Data form Language (CDL). It has one latitude, two longitudes and one time slice. The geographic mapping declares the ellipsoid. The coordinate arrays give the cell centres.
+
+\`\`\`text
+netcdf station_grid {
+dimensions:
+  time = 1;
+  lat = 1;
+  lon = 2;
+variables:
+  double time(time);
+    time:standard_name = "time";
+    time:units = "seconds since 2026-12-04 00:00:00 +00:00";
+    time:calendar = "proleptic_gregorian";
+  double lat(lat);
+    lat:units = "degrees_north";
+  double lon(lon);
+    lon:units = "degrees_east";
+  int crs;
+    crs:grid_mapping_name = "latitude_longitude";
+    crs:semi_major_axis = 6378137.0;
+    crs:inverse_flattening = 298.257223563;
+    crs:longitude_of_prime_meridian = 0.0;
+  float temperature(time, lat, lon);
+    temperature:standard_name = "air_temperature";
+    temperature:units = "K";
+    temperature:grid_mapping = "crs";
+    temperature:_FillValue = -9999.0f;
+
+  :Conventions = "CF-1.12";
+data:
+  time = 3600;
+  lat = 45.0;
+  lon = -122.0, -121.5;
+  temperature = 292.0, _;
+}
+\`\`\`
+
+A reader should recover 01:00:00Z on 4 December 2026, return 292 K at (45.0° N, 122.0° W), and mask the neighbouring value at 121.5° W. The fill value encodes a missing sample. To assign a station to a cell by containment, add cell bounds and declare how points on shared edges are assigned.`]],
   questions: [
     ['A gridded field stores “days since 2000-01-01” with a 360-day model calendar. Should you parse it as an ordinary Gregorian sequence?', 'Use the declared calendar and units. A 360-day calendar uses twelve 30-day months, so the same elapsed day indexes can correspond to different calendar dates. Decide how to align a simulation with observation time.'],
     ['An hourly station mean is present, but the station sampled only once in that hour. What additional fields make the result interpretable?', 'Include the valid observation count, expected coverage or quality status, interval boundaries and applied rule. The mean and the completeness metric describe different features of the product.'],
   ],
   check: ['What allows a different reader to locate a grid sample at the intended physical position?', ['A checksum of all compressed file bytes', 'Coordinates plus their axis and reference system metadata', 'A report of how many stations were read'], 1, 'Coordinate values require axis and reference semantics before a reader can place them.'],
-  sourceKeys: ['cf', 'parquet', 'prov'],
+  sourceKeys: ['cfTime', 'cfGrid', 'cfSampling', 'cfMissing', 'parquet', 'prov'],
 });
 
 export const platforms = lesson({
@@ -195,11 +275,26 @@ export const platforms = lesson({
     ['Make trust and resource boundaries explicit', 'A restricted environment can require local processing, approved packages and a controlled release path. Plan a local raw manifest and an export limited to approved fields. An HPC allocation can suit a large bounded compute job near a scientific archive but its scheduler queue and shared filesystem change recovery and throughput assumptions. Slurm’s sbatch submits a batch job for execution after resources become available. It can be invoked from an orchestration workflow, while data validation and publication still need their own gates.'],
     ['Retain portable evidence', 'Carry versioned schema, checked representative files, an expected output fixture, and run records across environments. A service-level latency budget includes queue, transfer, execution and publication. A multi-zone deployment may reduce some failure exposure and introduce network cost or a more complex consistency model. If a managed platform cannot preserve an essential boundary, keep the stage where the contract can be implemented and measure the resulting end-to-end budget.'],
   ],
-  examples: [['Fit a restricted export and nightly scientific computation', 'Local ingestion and validation can publish a sanitised station dataset by its hourly deadline. A separate approved batch job derives a scientific archive. If its queue, staging, computation and promotion take 40, 15, 30 and 5 minutes, respectively, the archive latency is 90 minutes before additional variability. Compare that to the archive’s deadline, while the independent hourly product stays governed by its own objective.']],
+  examples: [
+    ['Size the monitoring network and its uplink', `Scale the synthetic network to 5,000 stations at one 200 B record per station each second. Use decimal prefixes here (1 MB = 10⁶ B, 1 GB = 10⁹ B) and 8 bits per byte.
+
+| Quantity | Calculation |
+| --- | --- |
+| Ingest rate | 5,000 records/s × 200 B/record = 1,000,000 B/s = 1 MB/s |
+| Raw daily volume | 1 MB/s × 86,400 s/day = 86.4 GB/day |
+| Link load | 1 MB/s × 8 bits/B = 8 Mbit/s, or 80% of a 10 Mbit/s link before overhead |
+| Seven days at three full raw copies | 86.4 GB/day × 7 days × 3 = 1,814.4 GB |
+| Compressed transfer | At a measured 4:1 raw-to-compressed ratio, 86.4 ÷ 4 = 21.6 GB/day and 8 ÷ 4 = 2 Mbit/s on average |
+
+An uncompressed feed accumulates 600 MB during a ten-minute outage. If the restored link can deliver the full 10 Mbit/s as payload, 2 Mbit/s remains for catch-up while new readings arrive. That is 0.25 MB/s, so the backlog needs 600 ÷ 0.25 = 2,400 s (40 minutes) to drain in this ideal case.
+
+With hypothetical unit charges of USD 0.02 per GB-month for retained raw storage and USD 0.05 per GB for transfer in the billed direction, steady-state storage costs about 1,814.4 × 0.02 = USD 36.29/month. A 30-day month transfers 21.6 × 30 = 648 GB and costs USD 32.40. These two items total USD 68.69/month under the assumptions. Budget separately for processing, requests and any additional copies. Measure payload goodput, bursts, protocol overhead and catch-up after an outage before making a delivery promise.`],
+    ['Fit a restricted export and nightly scientific computation', 'Local ingestion and validation can publish a sanitised station dataset by its hourly deadline. A separate approved batch job derives a scientific archive. If its queue, staging, computation and promotion take 40, 15, 30 and 5 minutes, respectively, the archive latency is 90 minutes before additional variability. Compare that to the archive’s deadline, while the independent hourly product stays governed by its own objective. The same placement reasoning applies to a synthetic hospital facilities dataset containing refrigerator temperatures. Local staff can receive a device-status alert while a central facilities team receives approved hourly counts. The example uses only fictitious device readings.'],
+  ],
   questions: [
     ['A cloud engine has a 5-minute compute benchmark but raw records cannot leave the site. Which part of the trade-off takes priority?', 'Place restricted raw processing and validation inside the approved boundary. Compare a site-native engine with an explicitly approved cloud workflow over allowed exports, including transfer and promotion.'],
     ['A 60-minute delivery window includes 35 minutes of queue, 10 of transfer and 20 of computation. Can that path meet the deadline before publication?', 'Those phases already take 65 minutes. Change placement, workload or scheduling before promising 60 minutes. Then measure representative execution and include publication time.'],
   ],
   check: ['Which comparison supports a deployment choice for an hourly product?', ['End-to-end latency, policy fit and cost using matched inputs', 'Best compute time with transfer and queue removed', 'Highest available core count from each environment'], 0, 'A comparable workload and the complete delivery path expose whether it meets the deadline and constraints.'],
-  sourceKeys: ['architecture', 'slurm', 'slo'],
+  sourceKeys: ['siPrefixes', 'cloud', 'slurm', 'slo', 'architecture'],
 });

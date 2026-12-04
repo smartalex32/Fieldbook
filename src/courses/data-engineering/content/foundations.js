@@ -19,7 +19,7 @@ export const workloads = lesson({
     ['The copy becomes unavailable for 15 minutes but live station edits succeed. Which product promise is affected first?', 'Check the analytical product’s expected delivery time and freshness. Successful edits demonstrate that the operational write path works and give no evidence that the copy is current.'],
   ],
   check: ['An analyst filters a year of readings to calculate one regional mean. Which measurement best characterises that workload?', ['Time to commit a single station edit', 'Bytes read to evaluate the annual filter', 'Time to poll an empty input queue'], 1, 'The mean scans and aggregates history. Bytes read under its actual filter characterise the storage work.'],
-  sourceKeys: ['berkeley', 'lifecycle'],
+  sourceKeys: ['cmuStorage', 'berkeley', 'lifecycle'],
 });
 
 export const records = lesson({
@@ -65,21 +65,26 @@ export const ingestion = lesson({
   outcome: 'Specify a restartable ingestion boundary and explain a choice of ETL or ELT.',
   prerequisites: ['de-records'],
   lab: 'sensor-pipeline',
-  labPrompt: 'Switch from Received observations to Validated observations. Trace A/2 and B/2 and compare how the two inputs are accounted for.',
-  labModelNote: 'The fixture is six deliveries in memory. A real ingestion job needs a durable input identity, checkpoint and replay policy.',
+  labPrompt: 'Switch from Received observations to Validated observations. Trace A/2, its exact replay, the blank B/2 and the final delivery with a text sequence.',
+  labModelNote: 'The fixture is six deliveries in memory. It omits clocks, persistence and network retries. A real ingestion job needs durable raw input, a checkpoint and a replay policy.',
   intuition: 'An upland gateway uploads a file each hour. A valley gateway sends readings continuously, including repeated deliveries after reconnecting.',
   concepts: [
     ['A bounded collection can be published as a batch', 'A batch is a finite set processed together, such as closed hourly files or a dated export from an application programming interface (API). A full snapshot captures source state as of one boundary. An incremental extraction selects changes since a recorded boundary. With an API, keep pagination tokens and handle retry limits. With files, write a completion marker or verify an expected inventory so an incomplete transfer cannot be mistaken for an empty batch.'],
     ['A stream has no natural final record', 'Streaming consumes observations as they become available. A durable broker can retain arrivals through downstream interruptions. Micro-batching processes small groups of arrivals, so streaming can internally execute batches while serving an unbounded source. Pick ingestion frequency using maximum tolerated delay, available buffer and failure recovery. A closed batch can be replayed from a manifest. A stream needs a position and enough retained history.'],
     ['Decide where transformations run', 'Extract, transform, load (ETL) performs the transformation before loading the target. Extract, load, transform (ELT) lands input first and transforms it in the target environment. The distinction is relative to the target. Redaction may have to happen before transfer even when an approved raw copy is kept locally. Loading raw data first helps reprocessing if location, retention and access permit it. Record the time interval, source object or position, and run status before advancing progress.'],
+    ['Account for every delivery', 'An observation key identifies one measurement. This fixture uses station and positive numeric integer sequence, so A/2 describes the second observation at A. A replay is a delivery of a previously seen observation. An exact replay adds no new fact. Quarantine holds invalid records with a reason and a reference to the raw attempt for authorised review. Log each delivery even when its observation key is already known or cannot be formed.'],
+    ['Stamp the ingest boundary', 'Keep the producer’s `event_time` with the observation. Set `ingested_at` when this pipeline first durably receives each delivery. Log processing timestamps separately. A replay can have the original event time, a new ingestion time and multiple processing attempts. Define which system assigns each timestamp and record it with its clock and precision in the contract.'],
   ],
-  examples: [['Keep one hour reproducible', 'Use the half-open interval [12:00, 13:00) in Coordinated Universal Time (UTC). Record the input manifest with its checksum and save the target version after a successful publication. The file at exactly 13:00 belongs to the next interval by this convention. Re-running 12:00 uses the agreed source revision even if a newer upload has appeared.']],
+  examples: [
+    ['Predict the lab reconciliation', 'Expect 6 received = 3 accepted + 1 exact replay + 2 quarantined. Attempts 1–3 become facts A/1, A/2 and B/1. Attempt 4 repeats A/2 exactly. Attempt 5 is B/2 with a missing temperature. Attempt 6 reaches the known station A with sequence `"2"` as text. It is quarantined before it can form an observation key.'],
+    ['Keep one hour reproducible', 'Select on ingestion time in the half-open Coordinated Universal Time (UTC) interval `[2026-12-04T12:00:00Z, 2026-12-04T13:00:00Z)`. A delivery stamped at 13:00:00Z belongs to the next interval. Record the input manifest with its checksum and save the target version after a successful publication. Re-running the interval uses the agreed source revision even if a newer upload has appeared.'],
+  ],
   questions: [
     ['A database export uses only updated_at > last_timestamp. Two edits share the last timestamp. How could rows be lost?', 'If a page ends between equal timestamps, the strict greater-than filter excludes the other edit. A deterministic composite boundary with a unique tie-breaker and a suitable consistency guarantee can avoid that gap. A source log position is stronger when source timestamps cannot uniquely order changes.'],
     ['Incoming records contain station contact details that may not leave the site. Where should the removal happen?', 'Filter the contact fields before transferring across the site’s trust boundary. Preserve any allowed raw copy inside that boundary according to policy and release only the authorised shape.'],
   ],
   check: ['A project loads permitted immutable JSON into its warehouse, then runs SQL there. Which workflow describes the warehouse boundary?', ['ELT, because transformation follows loading', 'ETL, because extraction happens before loading', 'Streaming, because JSON records have timestamps'], 0, 'The destination first receives permitted raw inputs and performs its transformations after loading.'],
-  sourceKeys: ['berkeley', 'ingestion', 'debezium'],
+  sourceKeys: ['beam', 'debezium', 'timestamp', 'berkeley', 'ingestion'],
 });
 
 export const platformStorage = lesson({
@@ -124,6 +129,6 @@ export const dimensional = lesson({
     ['Three observations at station A each match two dimension versions. How many joined rows result, and what key remedy preserves the grain?', 'Six rows. Match each observation to exactly one version valid at its event time and test for overlapping effective intervals. A stored surrogate version key can also preserve that relationship.'],
     ['A daily table keeps only a station mean. Can it reconstruct a network-wide per-reading mean?', 'Only with additional information about accepted observation counts or equivalent sufficient statistics. Store the count and sum for each disjoint bucket so later aggregations can reconstruct the denominator.'],
   ],
-  check: ['A daily mart stores one row per station and date. Which key matches the declared mart grain?', ['Station identifier and observation sequence', 'Site identifier and region name', 'Station identifier and calendar date'], 2, 'The pair distinguishes stations on the same day and distinct days for the same station.'],
-  sourceKeys: ['kimball', 'berkeley'],
+  check: ['A daily mart stores one row per station and UTC date. Which key matches the declared mart grain?', ['Station identifier and observation sequence', 'Site identifier and region name', 'Station identifier and UTC date'], 2, 'The pair distinguishes stations on the same day and distinct days for the same station.'],
+  sourceKeys: ['kimballGrain', 'kimballSnowflake', 'kimball', 'berkeley'],
 });

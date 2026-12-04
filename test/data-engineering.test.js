@@ -81,6 +81,14 @@ test('pipeline reconciles attempts, keeps K values and blocks a duplicate dimens
   assert.equal(duplicate.publishable, false);
 });
 
+test('the capstone input can be copied into the pipeline with its original types and order', () => {
+  const fixture = dataEngineering.capstone.task.match(/```json\n([^]+?)\n```/)?.[1];
+  assert.ok(fixture, 'copyable JSON lines fixture');
+  const attempts = fixture.split('\n').map(line => JSON.parse(line));
+  const actual = transformSensorBatch(attempts, new Set(['A', 'B']));
+  assert.deepEqual(actual, sensorPipeline(false).records);
+});
+
 test('pipeline rejects invalid physical values and distinguishes conflict from exact replay', () => {
   const baseline = { station: 'A', sequence: 1, value: 300, unit: 'K' };
   const candidates = [

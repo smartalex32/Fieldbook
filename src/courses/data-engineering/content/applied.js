@@ -16,7 +16,17 @@ export const transforms = lesson({
     ['Keep the identity and reconcile the dispositions', 'Use the station and sequence as a key when the device guarantees that the key persists across reconnects and resets. Validate that condition or add a generation identifier. Before forming a key, the lab requires the sequence to be a numeric integer from 1 through 9,007,199,254,740,991, the largest safe integer in JavaScript. It quarantines missing, null and text sequences, so the text "2" cannot match the numeric sequence 2. An exact repeated payload with a valid key is a replay. Different payloads with the same valid key require an explicit correction protocol or quarantine and investigation. Compare received count to the sum of accepted, replayed and quarantined attempts.'],
     ['Check the cardinality and publish the result', 'A left join keeps facts with unmatched dimension keys so those missing lookups can be diagnosed. Matching two dimension rows yields two output rows for one fact. Test dimension uniqueness and mandatory relationships before publishing. In a dbt model, use SQL transformations built from declared dependencies and put uniqueness and relationship checks on the relevant tables. After a correction, recompute affected aggregates from accepted facts or replace the correct interval using versioned inputs.'],
   ],
-  examples: [['Run the aggregation in SQL', `This fixture is already reconciled to three accepted observations. Run the query in DuckDB. It returns station A with count 2 and mean 293 K and B with count 1 and mean 296 K.
+  examples: [['Run the aggregation in SQL', `This fixture is already reconciled to three accepted observations. The query returns station A with count 2 and mean 293 K and B with count 1 and mean 296 K.
+
+For the optional local exercises, start in an empty folder with Python 3.13 on macOS or Linux. On Windows you can follow the same commands in WSL with Python and any required JDK installed inside WSL. Create and activate a virtual environment. Run \`source .venv/bin/activate\` again when reopening this folder in a new shell.
+
+\`\`\`sh
+python3.13 -m venv .venv
+source .venv/bin/activate
+python -m pip install "duckdb==2.0.1"
+\`\`\`
+
+Save this query as \`aggregate.sql\`.
 
 \`\`\`sql
 WITH accepted(station, sequence, temperature_k) AS (
@@ -29,13 +39,19 @@ GROUP BY station
 ORDER BY station;
 \`\`\`
 
-In a dbt project the bounded input might be a staging model referenced with \`ref('stg_readings')\`. Validate its grain before this aggregation.`]],
+Run it through the DuckDB Python package. It uses an in-memory connection.
+
+\`\`\`sh
+python -c 'from pathlib import Path; import duckdb; print(duckdb.sql(Path("aggregate.sql").read_text()).fetchall())'
+\`\`\`
+
+In a dbt (data build tool) project the bounded input might be a staging model referenced with \`ref('stg_readings')\`. Validate its grain before this aggregation. The release-gate lesson walks through the optional local dbt setup.`]],
   questions: [
     ['Convert 22.00 °C to kelvins. What provenance would let a later run check the result?', 'Add 273.15 to get 295.15 K. Preserve the original value and unit, observation key, contract or transformation version and any applied calibration reference.'],
     ['The job receives eight attempts, rejects two and detects two exact replays. What should be available to the aggregate?', 'Four accepted facts under the mutually exclusive disposition rule. Verify dimension matching and check that the joined product still represents four distinct facts.'],
   ],
   check: ['Two different temperatures arrive with the same valid observation key and no correction protocol. What should happen?', ['Quarantine the conflict with both raw payloads traceable', 'Append both payloads as independent observations', 'Average both payloads into the original observation'], 0, 'The key promises one observation. A conflict needs explicit disposition that preserves evidence.'],
-  sourceKeys: ['berkeley', 'kimball', 'dbtTests', 'si'],
+  sourceKeys: ['cmuSql', 'duckdbPython', 'kimballGrain', 'dbtTests', 'si'],
 });
 
 export const columnar = lesson({
@@ -52,7 +68,17 @@ export const columnar = lesson({
     ['Skip files, then read selected columns', 'A storage partition groups rows by a value or transform such as observation date, often into separate paths or files. Within a Parquet file a row group supplies a horizontal block of rows and contains one column chunk per column. Within a column chunk, pages store encoded data and can be compressed. Partition pruning skips files using a known partition value. Projection skips unneeded columns. A pushed-down filter can skip row groups when usable statistics prove no row can match.'],
     ['Measure bytes, requests and reader cost', 'An encoding represents values efficiently, for example using a dictionary for repeated station IDs. Compression further encodes byte sequences to reduce size, with decoding cost and codec support that depend on the reader. High-cardinality partition keys can create many tiny files and expensive listings. Compare selected file count, projected column width, usable statistics and read time on representative queries rather than optimising one compression ratio.'],
   ],
-  examples: [['Write with Arrow and check the query in DuckDB', `With PyArrow and DuckDB installed, this creates and reads a temporary Parquet file. The projection returns two rows for station A and a 293 K mean. The small fixture illustrates interchange. It gives no timing or skipping evidence.
+  examples: [
+    ['Predict partition, column and row-group pruning', `Assume folders partitioned by UTC observation date, with one Parquet file per day. A query selects \`station, temperature_k\` and filters on 4 December 2026 and \`temperature_k >= 297\`. The 4 December file has two row groups with usable temperature min/max statistics.
+
+| Step | What the reader could skip | What the reader still needs |
+| --- | --- | --- |
+| Partition pruning | The 3 December data file | Partition values and the 4 December file |
+| Projection | \`event_time\` and \`diagnostics\` column chunks | \`station\` and \`temperature_k\`, plus metadata |
+| Row-group pruning | Group 1, with range 290–295 K | Group 2, with range 294–302 K |
+
+The second range overlaps the predicate, so evaluate individual values there. For example, 294 K fails and 302 K passes. This is a layout prediction. In a real scan, check whether the reader receives the filter and has usable statistics, and use execution metrics to check what it actually read.`],
+    ['Write with Arrow and check the query in DuckDB', `In the Python 3.13 environment from the transformation lesson, run \`python -m pip install "pyarrow==26.0.1"\`. Save the code below as \`parquet_example.py\` and run \`python parquet_example.py\`. It creates and reads a temporary Parquet file. The assertions check interchange, row-group count and a query result. They provide no measurement of scan cost or pruning.
 
 \`\`\`python
 from pathlib import Path
@@ -74,13 +100,14 @@ with TemporaryDirectory() as directory:
         [str(path)]
     ).fetchone()
     assert result == (2, 293.0)
-\`\`\``]],
+\`\`\``],
+  ],
   questions: [
     ['A Parquet row group has temperature minimum 290 K and maximum 295 K. Can it contain a match for temperature ≥ 297 K?', 'No finite temperature in that recorded range meets the filter. When usable statistics cover the applicable values and the reader applies them, it can skip the group. For a filter ≥ 294 K, the range alone cannot determine how many records match.'],
     ['Why might partitioning a low-volume station dataset by station and minute reduce performance?', 'It may create many tiny files. A weekly cross-station scan pays more directory, open and metadata overhead while reading roughly the same useful rows. Test a coarser date partition and a useful within-file ordering.'],
   ],
   check: ['Which Parquet structure contains the encoded pages for one column within a particular block of rows?', ['An external date partition', 'A column chunk in a row group', 'An Arrow record-batch schema'], 1, 'A row group has one column chunk per column, and its column pages live within that chunk.'],
-  sourceKeys: ['parquet', 'avro', 'arrow', 'duckdb'],
+  sourceKeys: ['parquet', 'avro', 'arrow', 'arrowInstall', 'duckdb', 'duckdbHive'],
 });
 
 export const schema = lesson({
@@ -121,7 +148,7 @@ export const cdcLogs = lesson({
     ['Read each partition as an ordered log', 'A broker stores and delivers messages. In Apache Kafka a topic is divided into partitions, each with ordered offsets. Use a stable partitioning rule for station keys when per-station order is needed. There is no total order from comparing offsets across partitions. A consumer group typically splits partitions among its active members and saves progress as the next offset to read. Retention limits how far that consumer can replay.'],
     ['Interpret updates, deletes and replay at the sink', 'Applying a full after-image by key can replace an older state when the source version is current. An increment requires protection from repeated application. Translate a source delete to the target’s deletion semantics and keep enough metadata to prevent an older update from resurrecting the row. A connector may emit a delete event and then a tombstone, which is a keyed null used for compacted log handling. Preserve the difference between the two at the interface.'],
   ],
-  examples: [['Follow a station through a cutover', 'Snapshot state at hypothetical log position 100 contains station A at site North. The ongoing log reports a move to West at position 105 and a deletion at 121. Apply changes after the snapshot boundary in source order. The final current-state table lacks A, while an approved history can record when it moved and was deleted. Positions illustrate ordering and need not be consecutive.']],
+  examples: [['Follow a station through a cutover', 'Snapshot state at hypothetical log position 100 contains station A at site North. The ongoing log reports a move to West at position 105 and a deletion at 121. Apply changes after the snapshot boundary in source order. The final current-state table lacks A, while an approved history can record when it moved and was deleted. Positions illustrate ordering and need not be consecutive. Kafka is a read-along case here and in the delivery lesson. The browser labs run without a broker.']],
   questions: [
     ['Partition 0 has offset 50, and partition 1 has offset 9. Can you infer which event happened first?', 'No global chronology follows from partition offsets. Use the source ordering scope and event timestamps when appropriate, and document what concurrent records can prove.'],
     ['A saved restart position is older than retained log history. How do you regain a complete current-state product?', 'Take or locate an authoritative consistent snapshot, capture its transition position, rebuild from it and reconcile against the source before publishing. Missing historical intermediate changes may be unrecoverable.'],
@@ -138,32 +165,74 @@ export const eventTime = lesson({
   prerequisites: ['de-cdc-logs'],
   lab: 'event-timeline',
   labPrompt: 'Move through the fifth arrival with a 5 s delay. Increase the delay to 15 s and compare the disposition of the event at 7 s.',
-  labModelNote: 'The plot uses a deterministic rule for closing whole windows based on the previous watermark. Spark’s documented guarantee is one-sided, and its state cleanup and output depend on the query.',
+  labModelNote: 'The trace uses seconds from a common origin and a fixed arrival order. It omits ingestion and processing clocks, clock skew, time zones, idle partitions and triggers. Its whole-window closure uses the previous watermark. Spark’s state cleanup and output depend on the query.',
   intuition: 'A gateway sends a reading taken at second 7 after another station’s reading from second 17 has already been processed.',
   concepts: [
-    ['Window membership follows the measurement clock', 'Event time $t_e$ is when the observation was made. Processing time $t_p$ is the clock time of the engine while handling it. Use a common time base before subtracting these timestamps to estimate delay. Arrival order can differ from event-time order. A tumbling window groups each event into one fixed-width bucket. A sliding window can place a row in multiple overlapping buckets. Session windows group events by an inactivity gap. For ten-second tumbling windows from zero, second 10 belongs to [10, 20) because starts are inclusive and ends are exclusive.'],
+    ['Distinguish the three clocks', 'Event time $t_e$ is when the observation was made. Ingestion time $t_i$ is when a delivery reaches the declared receipt boundary. Processing time $t_p$ is the engine clock time at a defined step, such as when validation starts. With synchronised clocks, $t_i-t_e$ estimates delay to receipt and $t_p-t_i$ estimates the wait before validation. Clock skew is the difference between clocks at the same instant. A device clock ahead of the receiver can make the first difference negative, and a future-dated record can advance a max-based watermark prematurely. Keep the source stamp, flag implausible differences and track clock health before trusting those estimates.'],
+    ['Anchor civil times to unambiguous instants', 'Represent instants in Coordinated Universal Time (UTC), for example `2026-10-25T00:30:00Z`, and retain the named IANA zone when local reporting or reconstruction matters. A numeric offset identifies the instant when paired with a local timestamp. A named zone supplies changing offset rules for a place. When daylight saving time (DST) starts, some local times are skipped. When it ends, some local times occur twice. Require an offset or documented disambiguation for repeated times and reject or resolve missing times by policy. A local calendar day can span 23 or 25 hours at a one-hour change. Use two explicit UTC bounds for a local reporting day.'],
+    ['Window membership follows the measurement clock', 'A tumbling window groups each event into one fixed-width bucket. A sliding window can place a row in multiple overlapping buckets. Session windows group events by an inactivity gap. For ten-second tumbling windows from zero, second 10 belongs to [10, 20) because starts are inclusive and ends are exclusive. Arrival order can differ from event-time order without changing window membership.'],
     ['A watermark is a progress estimate', 'A watermark expresses progress in event time so the engine can decide when to emit a result or reclaim state. In the lab, $W=M-D$, where $M$ is the largest event timestamp seen in seconds and $D$ is a delay in seconds. Before the next arrival, a window is closed if its exclusive end is at or before $W$. Longer delay keeps more windows open, uses more state and may postpone final output. A policy can route rejected late rows to an auditable correction process.'],
     ['Scope Spark’s promise to the relevant operation', 'In Spark 4.0.1 Structured Streaming, a qualifying event-time aggregation with a watermark delay admits data whose event-time delay is strictly less than the configured threshold relative to the latest event time processed. Beyond that delay, it may or may not aggregate the record. Use the watermark on the same event-time column before the aggregation, and select an output mode supported for the desired operation. Append emits finalised window rows, while Update can revise previously reported values. State, micro-batch boundaries, idleness and multi-input policy affect actual observations. Watermark-bounded deduplication can limit the number of stored identities. Once identity state is evicted, that state cannot provide a permanent uniqueness guarantee.'],
   ],
-  examples: [['Separate the teaching trace from Spark configuration', `After arrival order 2, 10, 8, 17 s, the model’s maximum is 17 s. With a 5 s delay its watermark is 12 s and an event at 7 s targets the closed window [0, 10). With a 15 s delay its watermark is 2 s and the lab keeps that window open.
+  examples: [
+    ['Compare the clocks and resolve a local time', 'A station stamps 12:00:00Z, the receiver records 12:00:03Z and validation starts at 12:00:08Z. The apparent transit and pre-validation delays are 3 s and 5 s. If the station clock was 5 s fast, the true transit was 8 s, assuming an accurate receiver. For a calendar example, 02:30 in Europe/Paris on 25 October 2026 can mean 00:30Z at +02:00 or 01:30Z at +01:00. On 29 March 2026, 02:30 is skipped in the same zone.'],
+    ['Separate the teaching trace from Spark execution', `After arrival order 2, 10, 8, 17 s, the model’s maximum is 17 s. With a 5 s delay its watermark is 12 s and an event at 7 s targets the closed window [0, 10). With a 15 s delay its watermark is 2 s and the lab keeps that window open.
 
-In PySpark 4.0.1, for a streaming DataFrame named \`readings\` whose \`event_time\` column is a timestamp:
+For an optional run, use the Python 3.13 virtual environment from the transformation lesson. Install an OpenJDK 21 build for your operating system and architecture. This example was checked on OpenJDK 21.0.13.1. Set \`JAVA_HOME\` to the installed JDK directory, add \`$JAVA_HOME/bin\` to \`PATH\` and check \`java -version\` reports 21. The download and first start can take several minutes.
 
-\`\`\`python
-from pyspark.sql import functions as F
-
-counts = (readings.withWatermark("event_time", "5 seconds")
-          .groupBy("station", F.window("event_time", "10 seconds"))
-          .count())
+\`\`\`sh
+python -m pip install "pyspark==4.0.1"
 \`\`\`
 
-A runnable streaming query also needs a source, supported sink, output mode and checkpoint. A static calculation checks membership and does not exercise watermarks.`]],
+Save this as \`windows_example.py\` and run \`python windows_example.py\`. It reads one new JSON file at a time and drains the local query after each write. The temporary checkpoint and in-memory sink are sufficient to inspect append-mode results during this run.
+
+\`\`\`python
+import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+from pyspark.sql import SparkSession
+from pyspark.sql import functions as F
+
+spark = (SparkSession.builder.master("local[2]").appName("fieldbook-windows")
+         .config("spark.sql.session.timeZone", "UTC")
+         .config("spark.sql.shuffle.partitions", "2").getOrCreate())
+try:
+    with TemporaryDirectory() as directory:
+        root = Path(directory)
+        source = root / "inbox"
+        source.mkdir()
+        readings = (spark.readStream.schema("station STRING, event_time TIMESTAMP")
+                    .json(str(source)))
+        counts = (readings.withWatermark("event_time", "5 seconds")
+                  .groupBy("station", F.window("event_time", "10 seconds"))
+                  .count())
+        query = (counts.writeStream.format("memory").queryName("window_counts")
+                 .outputMode("append")
+                 .option("checkpointLocation", str(root / "checkpoint")).start())
+        try:
+            for arrival, second in enumerate([2, 10, 8, 17, 7, 19, 16, 26]):
+                packet = {"station": "A", "event_time": f"2026-12-04T00:00:{second:02d}Z"}
+                pending = root / "pending.json"
+                pending.write_text(json.dumps(packet) + "\\n", encoding="utf-8")
+                pending.rename(source / f"{arrival}.json")
+                query.processAllAvailable()
+            spark.sql("SELECT station, window.start AS start, count "
+                      "FROM window_counts ORDER BY start").show()
+        finally:
+            query.stop()
+finally:
+    spark.stop()
+\`\`\`
+
+Expect local append results of 2 for the window starting at 00:00:00Z and 4 for the one starting at 00:00:10Z. This run includes two extra arrivals at 16 and 26 s to exercise retention and advance the watermark. A production job needs a durable sink, recovery policy and tests for its own triggers and inputs.`],
+  ],
   questions: [
     ['A reading stamped 20 s arrives during processing at 37 s. Which of [10, 20) and [20, 30) owns it?', 'The event belongs to [20, 30). Processing time can affect delivery or the state available to use it. It does not select the event-time bucket.'],
     ['The lab has observed 24 s and the delay is 4 s. Is [10, 20) closed for the next arrival? What can you infer about Spark?', 'The lab closes it because W = 20 s equals its exclusive end. That equality rule defines this lab. Spark’s published guarantee covers records strictly within its delay for the relevant aggregation, and the exact trace depends on runtime behaviour.'],
   ],
   check: ['A Spark window aggregation receives a reading delayed by more than its configured watermark delay. What does the documented guarantee say?', ['It must be aggregated before the next trigger', 'It may be aggregated or dropped', 'It must be replayed automatically after the window'], 1, 'The guarantee is one-sided. Data beyond the threshold can be excluded, so plan separate correction evidence.'],
-  sourceKeys: ['sparkStream'],
+  sourceKeys: ['sparkStream', 'sparkInstall', 'beam', 'timestamp', 'tzdb'],
 });
 
 export const delivery = lesson({
@@ -181,7 +250,7 @@ export const delivery = lesson({
     ['Kafka can commit output and offsets together', 'For Kafka-to-Kafka consume–transform–produce, a Kafka producer transaction can include output records and the consumer group’s source offsets. A downstream reader using read_committed sees committed transaction output and non-transactional messages. After an abort a processor re-fetches the committed input position before reprocessing. Producer retry idempotence handles transport retries of producer requests, while repeated business events with different offsets need an application key.'],
     ['External sinks need their own durability contract', 'A Kafka transaction does not atomically commit an external database write. Use a transaction in the target that couples the result with the processed identity, or use a repeatable replacement protected against stale versions. Spark’s foreachBatch provides at-least-once writes by default. A batch ID can support an exactly-once effect only when scoped to a stable query/checkpoint and recorded atomically with its effects. The Spark Kafka sink itself is documented as at-least-once.'],
   ],
-  examples: [['Trace one Kafka input position', `For one input at offset 12, a successful Kafka-only processing transaction writes its derived output and next offset 13 together. Set the worker consumer properties \`enable.auto.commit=false\` and \`isolation.level=read_committed\`, and set \`transactional.id\` on the producer. The Java client operations have this shape:
+  examples: [['Trace one Kafka input position', `This Kafka 4.1 walkthrough is an optional read-along. Use the browser lab to compare committed visibility with a crash and replay. For one input at offset 12, a successful Kafka-only processing transaction writes its derived output and next offset 13 together. Set the worker consumer properties \`enable.auto.commit=false\` and \`isolation.level=read_committed\`, and set \`transactional.id\` on the producer. Read these Java client operations in execution order.
 
 \`\`\`text
 initTransactions()  # once per configured producer
