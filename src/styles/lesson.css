@@ -383,8 +383,9 @@
 .lesson-equation {
   display: inline-block;
   max-width: 100%;
-  overflow-x: auto;
-  padding: 0.12em 0;
+  overflow: auto hidden;
+  /* Allow room for KaTeX glyphs that extend past their advance box. */
+  padding: 0.32em 0.18em;
   vertical-align: middle;
 }
 
@@ -396,9 +397,13 @@
   display: block;
 }
 
+.lesson-markdown p:has(> .equation-display:only-child) {
+  max-width: none;
+}
+
 .equation-display .katex-display > .katex {
-  width: max-content;
-  min-width: 100%;
+  /* Let long expressions wrap at the break points emitted by KaTeX. */
+  white-space: normal;
 }
 
 /* 2. Illustrations (Static schematic + Interactive lab) */
