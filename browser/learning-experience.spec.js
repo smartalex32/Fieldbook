@@ -1,6 +1,38 @@
 import { expect, test } from '@playwright/test';
 import { examDomains } from '../src/courses/security-plus/content/exam.js';
 
+test('lesson card paragraphs use the available reading width on desktop', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+
+  async function expectParagraphToFillContainer(paragraph) {
+    await expect(paragraph).toBeVisible();
+    await page.evaluate(() => document.fonts.ready);
+    const unusedWidth = await paragraph.evaluate(element => {
+      const parent = element.parentElement;
+      const { paddingLeft, paddingRight } = getComputedStyle(parent);
+      const availableWidth = parent.clientWidth - parseFloat(paddingLeft) - parseFloat(paddingRight);
+      return Math.abs(availableWidth - element.getBoundingClientRect().width);
+    });
+    expect(unusedWidth).toBeLessThanOrEqual(1);
+  }
+
+  await page.goto('/#course/human-computer-interaction/ux-perception-gestalt-attention');
+  const grouping = page.locator('#concepts article').filter({
+    has: page.getByRole('heading', { name: 'Grouping changes what belongs together', exact: true }),
+  });
+  await expectParagraphToFillContainer(grouping.locator('p'));
+
+  const practice = page.locator('#practice .practice-question').first();
+  await practice.getByRole('button', { name: 'Reveal answer' }).click();
+  await expectParagraphToFillContainer(practice.locator('.practice-answer p').first());
+
+  await page.goto('/#course/radar/what-is-radar');
+  const radar = page.locator('#concepts article').filter({
+    has: page.getByRole('heading', { name: 'Send, receive, measure', exact: true }),
+  });
+  await expectParagraphToFillContainer(radar.locator('p').first());
+});
+
 for (const width of [320, 1280]) {
   for (const theme of ['light', 'dark']) {
     test(`shared learning pages fit at ${width}px in ${theme}`, async ({ page }) => {

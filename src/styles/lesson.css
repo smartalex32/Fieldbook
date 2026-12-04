@@ -163,10 +163,6 @@
   grid-column: 1 / -1;
 }
 
-.concept-list article:last-child:nth-child(odd) p {
-  max-width: 82ch;
-}
-
 .concept-list article:hover {
   border-color: var(--line-strong);
 }
@@ -214,6 +210,11 @@
 
 .lesson-markdown p {
   max-width: 82ch;
+}
+
+:is(.concept-list, .practice-question) .lesson-markdown p,
+.lesson-markdown p:has(> .equation-display:only-child) {
+  max-width: none;
 }
 
 .lesson-outcome {
@@ -395,10 +396,6 @@
 
 .lesson-equation.equation-display {
   display: block;
-}
-
-.lesson-markdown p:has(> .equation-display:only-child) {
-  max-width: none;
 }
 
 .equation-display .katex-display > .katex {
