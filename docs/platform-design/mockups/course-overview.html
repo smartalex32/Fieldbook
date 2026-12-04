@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Course overview progress · Fieldbook mockup</title>
+<link rel="stylesheet" href="../../../node_modules/@fontsource-variable/manrope/index.css">
+<link rel="stylesheet" href="../../../node_modules/@fontsource/ibm-plex-mono/400.css">
+<link rel="stylesheet" href="../../../src/styles.css">
+<link rel="stylesheet" href="platform.css">
+<script src="icons.js"></script>
+</head>
+<body data-domain="infrastructure">
+<main>
+  <nav class="lesson-breadcrumb" aria-label="Breadcrumb"><a href="domain.html">Infrastructure &amp; security</a><span aria-hidden="true">/</span>Course overview</nav>
+  <header class="page-heading overview-heading">
+    <h1>Containerization</h1>
+    <p>Learn how containers run, ship and scale, then choose the infrastructure to build and operate them.</p>
+  </header>
+  <dl class="overview-facts">
+    <div><dt>Level</dt><dd>Applied</dd></div>
+    <div><dt>Estimated study time</dt><dd>8 hr 30 min</dd></div>
+    <div><dt>Lessons</dt><dd>33 in 9 units</dd></div>
+    <div><dt>Interactive labs</dt><dd>12</dd></div>
+  </dl>
+  <div class="overview-layout">
+    <aside class="overview-panel" aria-label="Your progress">
+      <div class="course-progress-label"><span>Lessons completed</span><strong>14 / 33</strong></div>
+      <progress aria-label="Containerization progress" value="14" max="33"></progress>
+      <a class="button button-primary" href="#">Resume learning<i data-icon="arrow-right"></i></a>
+      <p class="overview-next"><span>Up next</span>Image layers and build caching</p>
+      <!-- NEW: assessment summary, kept separate from completion -->
+      <div class="panel-block">
+        <p class="panel-title">Practice results</p>
+        <p class="panel-text">2 of 4 assessments attempted · latest <b class="num">7 / 10</b> on the Unit 3 check</p>
+        <a class="section-link" href="my-learning.html#assessments">Attempt history<i data-icon="arrow-right" data-size="14"></i></a>
+      </div>
+      <!-- NEW: published paths containing this course -->
+      <div class="panel-block">
+        <p class="panel-title">In learning paths</p>
+        <ul class="panel-paths">
+          <li><a href="path-detail.html"><i data-icon="route"></i><span>Infrastructure and Cybersecurity<small>Step 3 of 5</small></span></a></li>
+        </ul>
+      </div>
+      <ul class="overview-links">
+        <li><a href="#"><i data-icon="list-tree"></i>Browse curriculum</a></li>
+        <li><a href="#"><i data-icon="book-open"></i>Course reference</a></li>
+        <li><a href="#"><i data-icon="library"></i>Sources</a></li>
+        <li><button type="button" class="overview-link-button" data-open-dialog="reset"><i data-icon="rotate-ccw"></i>Reset course progress…</button></li>
+      </ul>
+    </aside>
+    <div class="overview-body">
+      <section class="content-section" aria-labelledby="objectives-heading">
+        <h2 id="objectives-heading">What you’ll learn</h2>
+        <ul class="objective-list">
+          <li><i data-icon="check" data-size="15"></i>Explain how namespaces and cgroups isolate a process.</li>
+          <li><i data-icon="check" data-size="15"></i>Build small, reproducible images and reason about layer caching.</li>
+          <li><i data-icon="check" data-size="15"></i>Choose an orchestration approach for a given operating constraint.</li>
+        </ul>
+      </section>
+      <section class="content-section" aria-labelledby="curriculum-heading">
+        <h2 id="curriculum-heading">Curriculum</h2>
+        <details open class="curriculum-group"><summary><span class="curriculum-title">Foundations</span><span class="curriculum-count">8 / 8</span></summary>
+          <div class="curriculum-body"><div class="curriculum-unit"><h3>Containers from first principles</h3><ol>
+            <li><a href="#"><span class="lesson-marker" aria-hidden="true"><i data-icon="check" data-size="12"></i></span><span>What is a container?</span><span class="visually-hidden"> (completed)</span></a></li>
+            <li><a href="#"><span class="lesson-marker" aria-hidden="true"><i data-icon="check" data-size="12"></i></span><span>Namespaces and cgroups</span><span class="visually-hidden"> (completed)</span></a></li>
+          </ol>
+          <p class="assessment-link"><a href="#">Unit 1 check</a><span>Latest result: 9 / 10</span></p></div></div>
+        </details>
+        <details open class="curriculum-group"><summary><span class="curriculum-title">Images and builds</span><span class="curriculum-count">6 / 9</span></summary>
+          <div class="curriculum-body"><div class="curriculum-unit"><h3>Building images</h3><ol>
+            <li><a href="#"><span class="lesson-marker" aria-hidden="true"><i data-icon="check" data-size="12"></i></span><span>Containerfiles and build context</span><span class="visually-hidden"> (completed)</span></a></li>
+            <li><a href="#" aria-current="step"><span class="lesson-marker" aria-hidden="true"><span></span></span><span>Image layers and build caching</span></a></li>
+            <li><a href="#"><span class="lesson-marker" aria-hidden="true"><span></span></span><span>Multi-stage builds</span></a></li>
+          </ol></div></div>
+        </details>
+      </section>
+    </div>
+  </div>
+
+  <div class="dialog-backdrop" data-dialog="reset" hidden>
+    <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="reset-title" aria-describedby="reset-desc">
+      <h2 id="reset-title" tabindex="-1">Reset progress for Containerization?</h2>
+      <p id="reset-desc">This clears 14 completed lessons and your resume location for this course on every device signed in to this account. Your assessment attempt history is kept.</p>
+      <div class="banner" data-tone="neutral"><i data-icon="info"></i><p>Offline changes made before this reset on other devices won’t bring the lessons back.</p><span></span></div>
+      <div class="dialog-actions">
+        <button type="button" class="button" data-close-dialog>Cancel</button>
+        <button type="button" class="button button-danger-solid" data-close-dialog>Reset course progress</button>
+      </div>
+    </div>
+  </div>
+
+  <aside class="mock-annotation"><strong>Design notes — course overview</strong>
+    The existing overview panel keeps its order (progress → primary CTA → up next → links). Two blocks are added between “Up next” and the links:
+    <b>Practice results</b> (assessment attempts are shown as raw counts and labelled “practice”, never as a grade or credential) and <b>In learning paths</b> (only when the course is in ≥1 published path; max 3 links + “and N more”).
+    A quiet “Reset course progress…” action opens a confirmation dialog (<code>?dialog=reset</code>). Guests see the same panel; reset affects this browser only and the copy says so.
+  </aside>
+</main>
+<script src="mock.js"></script>
+</body>
+</html>

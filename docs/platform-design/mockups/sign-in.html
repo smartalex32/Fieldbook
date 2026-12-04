@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sign in · Fieldbook mockup</title>
+<link rel="stylesheet" href="../../../node_modules/@fontsource-variable/manrope/index.css">
+<link rel="stylesheet" href="../../../node_modules/@fontsource/ibm-plex-mono/400.css">
+<link rel="stylesheet" href="../../../src/styles.css">
+<link rel="stylesheet" href="platform.css">
+<script src="icons.js"></script>
+</head>
+<body data-user="guest">
+<main>
+  <div class="auth-page">
+    <section class="auth-card" aria-labelledby="auth-title">
+      <img class="home-mark auth-mark" src="../../../src/assets/fieldbook.svg" alt="" width="40" height="40">
+      <h1 id="auth-title" tabindex="-1">Sign in to Fieldbook</h1>
+      <p data-unless="gate">Keep your lesson progress, practice results and saved paths in sync across devices. You don’t need an account to browse or study.</p>
+      <p data-when="gate">This Fieldbook is available to signed-in members of your organization.</p>
+
+      <!-- Error: provider refused, cancelled, or organization restriction. Never says whether an account exists. -->
+      <div class="banner" data-tone="error" role="alert" data-when="error">
+        <i data-icon="circle-alert"></i>
+        <div><strong>We couldn’t sign you in with Google.</strong><p>This Fieldbook accepts accounts from approved organizations only. Try another account, or ask your administrator which sign-in to use.</p></div><span></span>
+      </div>
+
+      <ul class="provider-list" aria-label="Sign-in options">
+        <li><button type="button" class="provider-button"><span class="provider-mark" aria-hidden="true">G</span>Continue with Google</button></li>
+        <li><button type="button" class="provider-button"><span class="provider-mark" aria-hidden="true">GH</span>Continue with GitHub</button></li>
+        <li><button type="button" class="provider-button" aria-busy="false"><span class="provider-mark" aria-hidden="true"><i data-icon="shield" data-size="13"></i></span>Continue with Company SSO</button></li>
+      </ul>
+
+      <div data-unless="gate">
+        <div class="auth-divider">or</div>
+        <a class="button auth-guest" href="catalog.html">Continue without an account</a>
+      </div>
+
+      <p class="auth-fineprint">Fieldbook stores your account name and email, lesson completion, resume locations, practice results, saved paths and preferences. Administrators curate learning paths; they can’t view your learning records in the app. <a class="section-link" href="#">Privacy &amp; data</a></p>
+    </section>
+  </div>
+
+  <aside class="mock-annotation"><strong>Design notes — sign-in</strong>
+    Route <code>#sign-in</code> (optional <code>?return=&lt;hash&gt;</code>, validated same-origin). Buttons are rendered only for providers the deployment enables, in config order; the corporate provider’s label and mark come from config.
+    No email/password form (identity is delegated). Guest link appears only when guest access is enabled; with guests disabled the page is a gate (<code>?state=gate&amp;sidebar=none</code>).
+    Errors (<code>?state=error</code>) are generic and never reveal whether an account exists. While a provider redirect is pending, the pressed button gets <code>aria-busy="true"</code>, a spinner and the label “Opening Google…”; the others are disabled.
+  </aside>
+</main>
+<script src="mock.js"></script>
+</body>
+</html>

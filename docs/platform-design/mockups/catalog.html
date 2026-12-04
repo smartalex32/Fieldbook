@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Catalog · Fieldbook mockup</title>
+<link rel="stylesheet" href="../../../node_modules/@fontsource-variable/manrope/index.css">
+<link rel="stylesheet" href="../../../node_modules/@fontsource/ibm-plex-mono/400.css">
+<link rel="stylesheet" href="../../../src/styles.css">
+<link rel="stylesheet" href="platform.css">
+<script src="icons.js"></script>
+</head>
+<body data-nav="catalog">
+<main>
+  <header class="home-hero">
+    <img class="home-mark" src="../../../src/assets/fieldbook.svg" alt="" width="48" height="48">
+    <h1>Learn engineering by working the problem</h1>
+    <p>Illustrated lessons, interactive labs and practice, organized by domain.</p>
+    <dl class="home-stats">
+      <div><dt>Domains</dt><dd>6</dd></div>
+      <div><dt>Courses</dt><dd>34</dd></div>
+      <div><dt>Lessons</dt><dd>692</dd></div>
+    </dl>
+  </header>
+
+  <section class="content-section" aria-labelledby="continue-heading">
+    <div class="section-header">
+      <h2 id="continue-heading">Continue learning</h2>
+      <a class="section-link" href="my-learning.html">All in My learning<i data-icon="arrow-right" data-size="14"></i></a>
+    </div>
+    <ul class="resume-list">
+      <li><a class="resume-entry" href="#"><span><strong>Containerization</strong><small>Image layers and build caching</small></span>
+        <span class="compact-progress"><progress aria-label="Containerization progress" value="14" max="33"></progress><strong>14 / 33</strong></span></a></li>
+      <li><a class="resume-entry" href="#"><span><strong>Distributed Systems</strong><small>Leases, fencing and split brain</small></span>
+        <span class="compact-progress"><progress aria-label="Distributed Systems progress" value="6" max="24"></progress><strong>6 / 24</strong></span></a></li>
+      <li><a class="resume-entry" href="#"><span><strong>Radar</strong><small>Pulse radar &amp; ranging</small></span>
+        <span class="compact-progress"><progress aria-label="Radar progress" value="9" max="84"></progress><strong>9 / 84</strong></span></a></li>
+    </ul>
+  </section>
+
+  <section class="content-section" aria-labelledby="domains-heading">
+    <h2 id="domains-heading">Domains</h2>
+    <ul class="domain-grid">
+      <li><a class="domain-card" href="domain.html" aria-labelledby="d1"><span class="domain-card-icon"><i data-icon="sigma" data-size="20"></i></span>
+        <h3 id="d1">Engineering mathematics and science</h3><p>Quantities, models and statistical evidence that engineering work relies on.</p>
+        <ul class="domain-card-courses" aria-label="Courses"><li>Applied Engineering Mathematics</li><li>Coordinate Systems &amp; Transformations</li><li>Numerical Methods</li><li>Probability, Statistics &amp; Data Analysis</li></ul>
+        <span class="domain-card-footer">4 courses · 66 lessons<i data-icon="arrow-right" data-size="15"></i></span></a></li>
+      <li><a class="domain-card" href="domain.html" aria-labelledby="d2"><span class="domain-card-icon"><i data-icon="radar" data-size="20"></i></span>
+        <h3 id="d2">Sensors, aerospace and physical systems</h3><p>How physical systems sense the world, and how their signals are measured and processed.</p>
+        <ul class="domain-card-courses" aria-label="Courses"><li>Digital Signal Processing</li><li>Electro-Optical &amp; Infrared Engineering</li><li>Radar</li><li>+ 5 more</li></ul>
+        <span class="domain-card-footer">8 courses · 200 lessons<i data-icon="arrow-right" data-size="15"></i></span></a></li>
+      <li><a class="domain-card" href="domain.html" aria-labelledby="d3"><span class="domain-card-icon"><i data-icon="code-xml" data-size="20"></i></span>
+        <h3 id="d3">Software engineering and architecture</h3><p>Design, build and maintain software systems.</p>
+        <ul class="domain-card-courses" aria-label="Courses"><li>Database Engineering</li><li>Distributed Systems</li><li>Software Design Patterns</li><li>+ 6 more</li></ul>
+        <span class="domain-card-footer">9 courses · 176 lessons<i data-icon="arrow-right" data-size="15"></i></span></a></li>
+    </ul>
+  </section>
+
+  <section class="content-section" aria-labelledby="paths-heading">
+    <div class="section-header">
+      <h2 id="paths-heading">Learning paths</h2>
+      <a class="section-link" href="paths.html">Browse all 8 paths<i data-icon="arrow-right" data-size="14"></i></a>
+    </div>
+    <p class="overview-audience">Optional sequences of existing courses, curated around a goal. Every course stays available on its own, and your progress counts wherever a course appears.</p>
+    <ul class="path-grid">
+      <li><article class="path-card">
+        <div class="path-card-top"><h3><a href="path-detail.html">Infrastructure and Cybersecurity</a></h3>
+          <button type="button" class="save-toggle" aria-pressed="true" aria-label="Save Infrastructure and Cybersecurity"><i data-icon="bookmark-check" data-size="15"></i>Saved</button></div>
+        <p>From operating systems and networks to containers, delivery pipelines and Security+ preparation.</p>
+        <ol class="path-strip" aria-hidden="true"><li data-state="complete"></li><li data-state="complete"></li><li data-state="progress"></li><li></li><li></li></ol>
+        <div class="path-card-footer"><span><strong>2 of 5</strong> courses completed</span><span class="path-meta">53 hr</span></div>
+      </article></li>
+      <li><article class="path-card">
+        <div class="path-card-top"><h3><a href="path-detail.html">Software Architecture and Distributed Systems</a></h3>
+          <button type="button" class="save-toggle" aria-pressed="false" aria-label="Save Software Architecture and Distributed Systems"><i data-icon="bookmark" data-size="15"></i>Save</button></div>
+        <p>Design seams, data and concurrency, then systems that communicate, agree and recover.</p>
+        <ol class="path-strip" aria-hidden="true"><li></li><li></li><li></li><li></li><li data-state="progress"></li><li></li></ol>
+        <div class="path-card-footer"><span><strong>0 of 6</strong> courses completed · 1 started</span><span class="path-meta">45 hr</span></div>
+      </article></li>
+    </ul>
+  </section>
+
+  <aside class="mock-annotation"><strong>Design notes</strong>
+    The catalog stays the landing page and keeps its hero, domain grid and search. Changes: (1) sidebar gains a three-item primary nav above Domains;
+    (2) the account control becomes a real menu (signed in) or a “Sign in” pill (guest, <code>?user=guest</code>);
+    (3) “Continue learning” is capped at 3 rows with a link to My learning; (4) a compact Learning paths section sits <em>below</em> Domains, max 2 cards, so paths never outrank the catalog.
+    The path strip is decorative (<code>aria-hidden</code>); the footer text carries the same information.
+  </aside>
+</main>
+<script src="mock.js"></script>
+</body>
+</html>

@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>My learning · Fieldbook mockup</title>
+<link rel="stylesheet" href="../../../node_modules/@fontsource-variable/manrope/index.css">
+<link rel="stylesheet" href="../../../node_modules/@fontsource/ibm-plex-mono/400.css">
+<link rel="stylesheet" href="../../../src/styles.css">
+<link rel="stylesheet" href="platform.css">
+<script src="icons.js"></script>
+</head>
+<body data-nav="learning">
+<main>
+  <header class="page-heading"><h1>My learning</h1><p>Your progress on this account. Only you can see it.</p></header>
+
+  <!-- ───────── Empty state (new account, no records) ───────── -->
+  <div data-when="empty">
+    <div class="empty-state">
+      <i data-icon="book-marked" data-size="28"></i>
+      <h3>Nothing here yet</h3>
+      <p>Open any course and mark lessons complete as you go. Your progress, practice results and saved paths will collect here.</p>
+      <div class="button-row"><a class="button button-primary" href="catalog.html">Browse the catalog</a><a class="button" href="paths.html">Explore learning paths</a></div>
+    </div>
+    <section class="content-section" aria-labelledby="e-rec">
+      <h2 id="e-rec">Where to start</h2>
+      <div class="banner" data-tone="neutral"><i data-icon="compass"></i><div><strong>Get suggestions that fit you</strong><p>Tell us which domains interest you and your starting level. It takes a few seconds and you can change it anytime.</p></div><div class="button-row"><a class="button" href="account.html#interests">Set interests</a></div></div>
+      <ul class="path-grid spaced">
+        <li><div class="recommend-card"><span class="tag rec-tag">Foundations</span><h3><a href="course-overview.html">Applied Engineering Mathematics</a></h3><ul class="reason-list"><li><i data-icon="lightbulb" data-size="14"></i>Has no prerequisites and is recommended before 6 other courses</li></ul></div></li>
+        <li><div class="recommend-card"><span class="tag rec-tag">Foundations</span><h3><a href="course-overview.html">Linux &amp; Operating Systems</a></h3><ul class="reason-list"><li><i data-icon="lightbulb" data-size="14"></i>Starts 2 published learning paths</li></ul></div></li>
+      </ul>
+    </section>
+  </div>
+
+  <!-- ───────── Populated ───────── -->
+  <div data-unless="empty">
+    <div class="banner spaced-below" data-when="guestdata"><i data-icon="info"></i><div><strong>This browser has guest progress that isn’t in your account.</strong><p>9 lessons in 2 courses.</p></div><div class="button-row"><button class="button">Review import…</button></div></div>
+
+    <section aria-labelledby="resume-h">
+      <div class="resume-hero">
+        <div>
+          <p class="eyebrow">Continue where you left off · 2 hours ago</p>
+          <h2 id="resume-h">Containerization</h2>
+          <p>Next: <b>Image layers and build caching</b></p>
+          <span class="compact-progress"><progress aria-label="Containerization progress" value="14" max="33"></progress><strong>14 / 33</strong></span>
+        </div>
+        <a class="button button-primary" href="#">Resume lesson<i data-icon="arrow-right"></i></a>
+      </div>
+    </section>
+
+    <dl class="stats-strip spaced" aria-label="Your totals">
+      <div><dt>Lessons completed</dt><dd>58</dd></div>
+      <div><dt>Courses completed</dt><dd>2</dd></div>
+      <div><dt>Courses in progress</dt><dd>3</dd></div>
+      <div><dt>Practice attempts</dt><dd>14</dd></div>
+    </dl>
+
+    <div class="page-layout">
+      <div>
+        <section class="content-section" aria-labelledby="inprog-h">
+          <div class="section-header"><h2 id="inprog-h">In progress</h2></div>
+          <ul class="resume-list">
+            <li><a class="resume-entry" href="#"><span><strong>Containerization</strong><small>Image layers and build caching · opened 2 hours ago</small></span><span class="compact-progress"><progress aria-label="Containerization progress" value="14" max="33"></progress><strong>14 / 33</strong></span></a></li>
+            <li><a class="resume-entry" href="#"><span><strong>Distributed Systems</strong><small>Leases, fencing and split brain · opened yesterday</small></span><span class="compact-progress"><progress aria-label="Distributed Systems progress" value="6" max="24"></progress><strong>6 / 24</strong></span></a></li>
+            <li><a class="resume-entry" href="#"><span><strong>Radar</strong><small>Pulse radar &amp; ranging · opened Nov 18</small></span><span class="compact-progress"><progress aria-label="Radar progress" value="9" max="84"></progress><strong>9 / 84</strong></span></a></li>
+          </ul>
+        </section>
+
+        <section class="content-section" aria-labelledby="assess-h" id="assessments">
+          <div class="section-header"><h2 id="assess-h">Practice history</h2><a class="section-link" href="#">All 14 attempts<i data-icon="arrow-right" data-size="14"></i></a></div>
+          <p class="overview-audience">Self-checked practice results. They show what you answered on this site, not a verified credential.</p>
+          <div class="table-wrap">
+            <table class="data-table stack">
+              <thead><tr><th scope="col">Assessment</th><th scope="col">Result</th><th scope="col">Date</th></tr></thead>
+              <tbody>
+                <tr><td><a href="#">Unit 3 check</a><small>Containerization</small></td><td class="num" data-label="Result">7 / 10</td><td data-label="Date">Dec 3</td></tr>
+                <tr><td><a href="#">Unit 1 check</a><small>Containerization</small></td><td class="num" data-label="Result">9 / 10</td><td data-label="Date">Nov 29</td></tr>
+                <tr><td><a href="#">Course capstone</a><small>Computer Networking</small></td><td class="num" data-label="Result">17 / 20</td><td data-label="Date">Nov 21</td></tr>
+                <tr><td><a href="#">Course capstone</a><small>Computer Networking · earlier version of this assessment</small></td><td class="num" data-label="Result">12 / 18</td><td data-label="Date">Oct 30</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="content-section" aria-labelledby="done-h">
+          <div class="section-header"><h2 id="done-h">Completed courses</h2></div>
+          <ul class="resume-list">
+            <li><a class="resume-entry" href="#"><span><strong>Computer Networking</strong><small>Completed Nov 21 · 21 lessons</small></span><span class="status" data-state="complete"><i data-icon="circle-check"></i>Completed</span></a></li>
+            <li><a class="resume-entry" href="#"><span><strong>Linux &amp; Operating Systems</strong><small>Completed Oct 12 · 18 lessons</small></span><span class="status" data-state="complete"><i data-icon="circle-check"></i>Completed</span></a></li>
+          </ul>
+        </section>
+      </div>
+
+      <aside aria-label="Paths and suggestions">
+        <section class="surface-panel" aria-labelledby="saved-h">
+          <p class="panel-title" id="saved-h">Saved paths</p>
+          <a class="mini-path" href="path-detail.html"><strong>Infrastructure and Cybersecurity</strong>
+            <ol class="path-strip" aria-hidden="true"><li data-state="complete"></li><li data-state="complete"></li><li data-state="progress"></li><li></li><li></li></ol>
+            <small>2 of 5 courses · next: Containerization</small></a>
+          <a class="mini-path" href="path-detail.html"><strong>Radar and RF Engineering</strong>
+            <ol class="path-strip" aria-hidden="true"><li></li><li></li><li></li><li data-state="progress"></li><li></li></ol>
+            <small>0 of 5 courses · next: Applied Engineering Mathematics</small></a>
+          <a class="section-link" href="paths.html">Browse paths<i data-icon="arrow-right" data-size="14"></i></a>
+        </section>
+        <section class="surface-panel" aria-labelledby="rec-h">
+          <p class="panel-title" id="rec-h">Suggested next</p>
+          <div class="mini-rec">
+            <a href="course-overview.html"><strong>DevSecOps &amp; CI/CD</strong></a>
+            <ul class="reason-list"><li><i data-icon="lightbulb" data-size="14"></i>Next in your saved path after Containerization</li><li><i data-icon="check" data-size="14"></i>You’ve completed its recommended preparation</li></ul>
+          </div>
+          <div class="mini-rec">
+            <a href="course-overview.html"><strong>Software Architecture &amp; System Design</strong></a>
+            <ul class="reason-list"><li><i data-icon="lightbulb" data-size="14"></i>Matches your goal “Design larger software systems”</li></ul>
+          </div>
+          <a class="section-link" href="account.html#interests">Adjust interests<i data-icon="arrow-right" data-size="14"></i></a>
+        </section>
+        <section class="surface-panel" aria-labelledby="recent-h">
+          <p class="panel-title" id="recent-h">Recently opened</p>
+          <ul class="overview-links toc-links">
+            <li><a href="#"><i data-icon="clock"></i>Containerization</a></li>
+            <li><a href="#"><i data-icon="clock"></i>Distributed Systems</a></li>
+            <li><a href="#"><i data-icon="clock"></i>Security+ · reference</a></li>
+          </ul>
+        </section>
+      </aside>
+    </div>
+  </div>
+
+  <aside class="mock-annotation"><strong>Design notes — My learning</strong>
+    Route <code>#learning</code>; assessment history at <code>#learning/assessments</code>. Order: resume hero → 4 personal totals → main column (in progress, practice history, completed) and a 288px rail (saved paths, suggested next, recently opened).
+    No streaks, ranks, percentiles or comparisons. Practice results use raw counts and are labelled self-checked; attempts on an earlier assessment revision are kept and marked “earlier version”.
+    Guests see the same page from browser storage with a banner “Saved in this browser only — sign in to sync”. Empty state: <code>?state=empty</code>.
+  </aside>
+</main>
+<script src="mock.js"></script>
+</body>
+</html>

@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Manage paths · Fieldbook mockup</title>
+<link rel="stylesheet" href="../../../node_modules/@fontsource-variable/manrope/index.css">
+<link rel="stylesheet" href="../../../node_modules/@fontsource/ibm-plex-mono/400.css">
+<link rel="stylesheet" href="../../../src/styles.css">
+<link rel="stylesheet" href="platform.css">
+<script src="icons.js"></script>
+</head>
+<body data-sidebar="admin" data-nav="admin-paths" data-user="admin">
+<main>
+  <header class="page-heading section-header admin-list-heading">
+    <div><h1>Learning paths</h1><p>Create and publish paths for this Fieldbook. Changes go live without a deployment.</p></div>
+  </header>
+
+  <div class="path-toolbar">
+    <nav class="view-tabs" aria-label="Path status">
+      <a href="#" aria-current="page">Published <span class="nav-count">6</span></a>
+      <a href="#">Drafts <span class="nav-count">2</span></a>
+      <a href="#">Archived <span class="nav-count">1</span></a>
+    </nav>
+    <div class="button-row">
+      <button type="button" class="button"><i data-icon="upload"></i>Import JSON</button>
+      <a class="button button-primary" href="admin-path-editor.html"><i data-icon="plus"></i>New path</a>
+    </div>
+  </div>
+
+  <div class="banner" data-tone="warning"><i data-icon="triangle-alert"></i><div><strong>1 published path references a course that no longer exists.</strong><p>Learners don’t see the missing course. Edit the path to remove or replace it.</p></div><div class="button-row"><a class="button" href="admin-path-editor.html">Review</a></div></div>
+
+  <div class="table-wrap spaced">
+    <table class="data-table stack">
+      <caption class="visually-hidden">Published learning paths</caption>
+      <thead><tr><th scope="col">Path</th><th scope="col">Courses</th><th scope="col">Updated</th><th scope="col">Source</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
+      <tbody>
+        <tr><td><a href="admin-path-editor.html">Infrastructure and Cybersecurity</a><small>#path/infrastructure-cybersecurity</small></td><td class="num" data-label="Courses">5</td><td data-label="Updated">Dec 2</td><td data-label="Source">Seeded, edited</td>
+          <td class="table-actions"><a class="icon-button" href="admin-path-editor.html" aria-label="Edit Infrastructure and Cybersecurity"><i data-icon="pencil"></i></a><button class="icon-button" aria-label="Duplicate Infrastructure and Cybersecurity"><i data-icon="copy"></i></button><button class="icon-button" aria-label="Export Infrastructure and Cybersecurity as JSON"><i data-icon="download"></i></button><button class="icon-button" aria-label="Archive Infrastructure and Cybersecurity"><i data-icon="archive"></i></button></td></tr>
+        <tr><td><a href="admin-path-editor.html">Radar and RF Engineering</a><small>#path/radar-rf-engineering</small></td><td class="num" data-label="Courses">5</td><td data-label="Updated">Nov 20</td><td data-label="Source">Seeded</td>
+          <td class="table-actions"><a class="icon-button" href="admin-path-editor.html" aria-label="Edit Radar and RF Engineering"><i data-icon="pencil"></i></a><button class="icon-button" aria-label="Duplicate Radar and RF Engineering"><i data-icon="copy"></i></button><button class="icon-button" aria-label="Export Radar and RF Engineering as JSON"><i data-icon="download"></i></button><button class="icon-button" aria-label="Archive Radar and RF Engineering"><i data-icon="archive"></i></button></td></tr>
+        <tr><td><a href="admin-path-editor.html">Scientific Computing</a> <span class="status" data-state="warning"><i data-icon="triangle-alert"></i>1 unavailable course</span><small>#path/scientific-computing</small></td><td class="num" data-label="Courses">3</td><td data-label="Updated">Nov 14</td><td data-label="Source">Created here</td>
+          <td class="table-actions"><a class="icon-button" href="admin-path-editor.html" aria-label="Edit Scientific Computing"><i data-icon="pencil"></i></a><button class="icon-button" aria-label="Duplicate Scientific Computing"><i data-icon="copy"></i></button><button class="icon-button" aria-label="Export Scientific Computing as JSON"><i data-icon="download"></i></button><button class="icon-button" aria-label="Archive Scientific Computing"><i data-icon="archive"></i></button></td></tr>
+        <tr><td><a href="admin-path-editor.html">Modeling and Simulation</a><small>#path/modeling-simulation</small></td><td class="num" data-label="Courses">4</td><td data-label="Updated">Nov 3</td><td data-label="Source">Seeded</td>
+          <td class="table-actions"><a class="icon-button" href="admin-path-editor.html" aria-label="Edit Modeling and Simulation"><i data-icon="pencil"></i></a><button class="icon-button" aria-label="Duplicate Modeling and Simulation"><i data-icon="copy"></i></button><button class="icon-button" aria-label="Export Modeling and Simulation as JSON"><i data-icon="download"></i></button><button class="icon-button" aria-label="Archive Modeling and Simulation"><i data-icon="archive"></i></button></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <section class="content-section" aria-labelledby="transfer-h" id="transfer">
+    <h2 id="transfer-h">Import &amp; export</h2>
+    <div class="settings-rows">
+      <div class="settings-row"><div><strong>Export all paths</strong><p>Path definitions only (name, slug, description, ordered course IDs, status). No learner records or personal data.</p></div><button type="button" class="button"><i data-icon="download"></i>Export JSON</button></div>
+      <div class="settings-row"><div><strong>Import paths</strong><p>Imported paths always arrive as drafts. You’ll see which slugs already exist and which course IDs this Fieldbook doesn’t have before anything is saved.</p></div><button type="button" class="button"><i data-icon="upload"></i>Choose file…</button></div>
+    </div>
+  </section>
+
+  <aside class="mock-annotation"><strong>Design notes — path management</strong>
+    Route <code>#admin/paths</code> (tabs <code>?status=draft|archived</code>). Visible only to administrators; the server enforces access, and the UI shows a plain “You don’t have access to this page” for others.
+    Table rows stack into cards below 800px. Actions are icon buttons with explicit labels; Archive asks for confirmation and says “Learners keep all course progress.” Archived rows offer Restore (to draft) instead of Archive.
+    This is not a dashboard: no learner counts, completion rates, or usage analytics appear anywhere in administration.
+  </aside>
+</main>
+<script src="mock.js"></script>
+</body>
+</html>

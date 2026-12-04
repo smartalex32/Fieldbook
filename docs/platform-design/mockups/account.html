@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Account &amp; preferences · Fieldbook mockup</title>
+<link rel="stylesheet" href="../../../node_modules/@fontsource-variable/manrope/index.css">
+<link rel="stylesheet" href="../../../node_modules/@fontsource/ibm-plex-mono/400.css">
+<link rel="stylesheet" href="../../../src/styles.css">
+<link rel="stylesheet" href="platform.css">
+<script src="icons.js"></script>
+</head>
+<body>
+<main>
+  <nav class="lesson-breadcrumb" aria-label="Breadcrumb"><a href="my-learning.html">My learning</a><span aria-hidden="true">/</span>Account</nav>
+  <header class="page-heading"><h1>Account &amp; preferences</h1><p>Manage how Fieldbook personalizes suggestions and where your learning records live.</p></header>
+
+  <div class="page-layout">
+    <div>
+      <section class="content-section" aria-labelledby="profile-h" id="profile">
+        <h2 id="profile-h">Profile</h2>
+        <dl class="overview-facts settings-facts">
+          <div><dt>Name</dt><dd>Sam Rivera</dd></div>
+          <div><dt>Email</dt><dd>sam.rivera@example.org</dd></div>
+          <div><dt>Signed in with</dt><dd>Google</dd></div>
+        </dl>
+        <p class="field-hint">Your name and email come from your sign-in provider. Change them there.</p>
+      </section>
+
+      <section class="content-section" aria-labelledby="prefs-h" id="preferences">
+        <h2 id="prefs-h">Preferences</h2>
+        <form class="form-stack">
+          <fieldset class="field">
+            <legend>Theme</legend>
+            <div class="choice-grid">
+              <label class="choice"><input type="radio" name="theme"><span>Match system</span></label>
+              <label class="choice"><input type="radio" name="theme" checked><span>Light</span></label>
+              <label class="choice"><input type="radio" name="theme"><span>Dark</span></label>
+            </div>
+            <p class="field-hint">Saved to your account. The toolbar switch changes it too.</p>
+          </fieldset>
+        </form>
+      </section>
+
+      <section class="content-section" aria-labelledby="interests-h" id="interests">
+        <h2 id="interests-h">Learning interests</h2>
+        <p class="overview-audience">Optional. Used only to suggest courses and paths to you. Suggestions explain which of these they used.</p>
+        <form class="form-stack">
+          <fieldset class="field">
+            <legend>Domains you want to explore</legend>
+            <div class="choice-grid">
+              <label class="choice"><input type="checkbox"><span>Mathematics &amp; science</span></label>
+              <label class="choice"><input type="checkbox" checked><span>Sensors &amp; aerospace</span></label>
+              <label class="choice"><input type="checkbox"><span>Modeling &amp; data science</span></label>
+              <label class="choice"><input type="checkbox" checked><span>Software engineering</span></label>
+              <label class="choice"><input type="checkbox" checked><span>Infrastructure &amp; security</span></label>
+              <label class="choice"><input type="checkbox"><span>Engineering practice</span></label>
+            </div>
+          </fieldset>
+          <fieldset class="field">
+            <legend>Starting level</legend>
+            <div class="choice-grid">
+              <label class="choice"><input type="radio" name="lvl"><span>Foundations<small>New to most topics</small></span></label>
+              <label class="choice"><input type="radio" name="lvl" checked><span>Applied<small>Comfortable with fundamentals</small></span></label>
+              <label class="choice"><input type="radio" name="lvl"><span>Advanced<small>Looking for depth</small></span></label>
+            </div>
+          </fieldset>
+          <fieldset class="field">
+            <legend>Goals</legend>
+            <div class="choice-grid">
+              <label class="choice"><input type="checkbox" checked><span>Operate production services</span></label>
+              <label class="choice"><input type="checkbox"><span>Prepare for a certification</span></label>
+              <label class="choice"><input type="checkbox"><span>Build sensor and signal systems</span></label>
+              <label class="choice"><input type="checkbox" checked><span>Design larger software systems</span></label>
+            </div>
+          </fieldset>
+          <div class="button-row"><button type="button" class="button button-primary">Save interests</button><span class="save-state" role="status">Saved 2 min ago</span></div>
+        </form>
+      </section>
+
+      <section class="content-section" aria-labelledby="data-h" id="data">
+        <h2 id="data-h">Your learning data</h2>
+        <div class="banner" data-tone="success"><i data-icon="circle-check"></i><div><strong>All progress is saved to your account.</strong><p>Last synced today at 10:42 from this browser.</p></div><span></span></div>
+        <div class="settings-rows">
+          <div class="settings-row">
+            <div><strong>Download my data</strong><p>A JSON file with your completion, resume locations, practice attempts, saved paths, suggestions and preferences.</p></div>
+            <button type="button" class="button"><i data-icon="download"></i>Download</button>
+          </div>
+          <div class="settings-row">
+            <div><strong>Import a progress file</strong><p>Bring progress from another Fieldbook site or a guest export. You’ll review what changes before anything is saved.</p></div>
+            <button type="button" class="button"><i data-icon="upload"></i>Choose file…</button>
+          </div>
+          <div class="settings-row" data-when="guestdata">
+            <div><strong>Guest progress on this browser</strong><p>9 lessons in 2 courses haven’t been added to your account.</p></div>
+            <button type="button" class="button">Review import…</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="content-section" aria-labelledby="danger-h" id="danger">
+        <h2 id="danger-h">Reset or delete</h2>
+        <div class="settings-rows danger">
+          <div class="settings-row">
+            <div><strong>Reset all progress</strong><p>Clears lesson completion and resume locations in every course. Practice attempt history and saved paths are kept.</p></div>
+            <button type="button" class="button button-danger">Reset progress…</button>
+          </div>
+          <div class="settings-row">
+            <div><strong>Delete account</strong><p>Permanently removes your account and all learning records from this Fieldbook. Path suggestions you sent are kept without your name.</p></div>
+            <button type="button" class="button button-danger">Delete account…</button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <aside aria-label="On this page">
+      <nav class="surface-panel">
+        <p class="panel-title">On this page</p>
+        <ul class="overview-links toc-links">
+          <li><a href="#profile">Profile</a></li>
+          <li><a href="#preferences">Preferences</a></li>
+          <li><a href="#interests">Learning interests</a></li>
+          <li><a href="#data">Your learning data</a></li>
+          <li><a href="#danger">Reset or delete</a></li>
+        </ul>
+        <button type="button" class="button" data-open-dialog="signout"><i data-icon="log-out"></i>Sign out</button>
+      </nav>
+    </aside>
+  </div>
+
+  <div class="dialog-backdrop" data-dialog="signout" hidden>
+    <div class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="so-title" aria-describedby="so-desc">
+      <h2 id="so-title" tabindex="-1">2 changes haven’t synced yet</h2>
+      <p id="so-desc">You completed lessons while offline. If you sign out now they’ll be removed from this browser before they reach your account.</p>
+      <div class="dialog-actions">
+        <button type="button" class="button button-danger" data-close-dialog>Sign out anyway</button>
+        <button type="button" class="button button-primary" data-close-dialog><i data-icon="refresh-cw"></i>Sync and sign out</button>
+      </div>
+    </div>
+  </div>
+
+  <aside class="mock-annotation"><strong>Design notes — account</strong>
+    Route <code>#account</code>. One page, five sections, no nested settings app. Interests are optional and drive only the deterministic recommender.
+    Sign-out is immediate when nothing is pending; the dialog (<code>?dialog=signout</code>) appears only with unsynced changes. After sign-out the account cache is cleared from this browser and the app shows this browser’s guest record (if any).
+    Reset/delete open confirmation dialogs; delete requires typing <code>delete</code>. Guests reach a reduced version of this page (theme, interests stored locally, file export/import).
+  </aside>
+</main>
+<script src="mock.js"></script>
+</body>
+</html>
