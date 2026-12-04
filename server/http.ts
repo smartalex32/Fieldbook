@@ -44,7 +44,9 @@ export function requireAccount(context: PlatformContext): Actor {
   const actor = context.get('actor');
   if (!actor) throw new PlatformError(401, 'unauthenticated', 'Sign in to continue.');
   const method = context.req.method;
-  if (method !== 'GET' && method !== 'HEAD' && context.req.header(expectedAccountHeader) !== actor.id) {
+  const expected = context.req.header(expectedAccountHeader);
+  const mutation = method !== 'GET' && method !== 'HEAD';
+  if ((mutation || expected !== undefined) && expected !== actor.id) {
     throw new PlatformError(409, 'account_changed', 'The active account changed. Refresh and try again.');
   }
   return actor;
