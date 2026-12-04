@@ -3,6 +3,7 @@ import { flameGraphs, manual, unitManual, upstream, useMethod } from './sources.
 export const services = [
   {
     id: 'os-permissions-users-capabilities',
+    figureAfter: 'Extra entries still obey a mask',
     title: 'Service identities, permissions and capabilities',
     summary: 'Diagnose a denied file access and choose the smallest privilege set a Linux service needs.',
     minutes: 35,
@@ -22,6 +23,7 @@ export const services = [
   },
   {
     id: 'os-namespaces-cgroups',
+    figureAfter: 'Budget a group and its descendants',
     title: 'Linux namespaces and control groups',
     summary: 'Separate visibility and identity from resource accounting and ceilings on Linux.',
     minutes: 45,
@@ -41,6 +43,7 @@ export const services = [
   },
   {
     id: 'os-systemd-shell-automation',
+    figureAfter: 'Bound resource use and failure recovery',
     title: 'Supervise a Linux service and script its checks',
     summary: 'Write a resource-bounded service configuration and a shell preflight with explicit failure handling.',
     minutes: 40,
@@ -67,6 +70,7 @@ export const services = [
 export const diagnostics = [
   {
     id: 'os-diagnostics-use-method',
+    figureAfter: 'Use matching Linux observations',
     title: 'Diagnose resource pressure with the USE method',
     summary: 'Use interval observations at the correct scope to distinguish CPU, memory, storage and socket bottlenecks.',
     minutes: 45,
@@ -87,6 +91,7 @@ export const diagnostics = [
   },
   {
     id: 'os-tracing-perf-ebpf',
+    figureAfter: 'Use sampling to explain where work runs',
     title: 'Trace system calls and profile CPU or wait time',
     summary: 'Select a scoped diagnostic tool and read a flame graph without mistaking sample width for elapsed order.',
     minutes: 40,
@@ -106,6 +111,7 @@ export const diagnostics = [
   },
   {
     id: 'os-virtualization-security',
+    figureAfter: 'Layer access controls with independent jobs',
     title: 'Virtual machines and layered Linux isolation',
     summary: 'Choose a guest or shared-kernel boundary by threat and operational requirements.',
     minutes: 35,
@@ -124,6 +130,7 @@ export const diagnostics = [
   },
   {
     id: 'os-restricted-nonroot-envs',
+    figureAfter: 'Use the authorised transfer path',
     title: 'Build and run without root or public network access',
     summary: 'Stage compatible dependencies, install into a user workspace and document a restricted deployment handoff.',
     minutes: 35,

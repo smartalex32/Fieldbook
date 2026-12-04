@@ -124,7 +124,7 @@ terrainBands.colorNode = mix(vec3(0.05, 0.21, 0.13), vec3(0.57, 0.45, 0.17), t);
     ],
     lab: 'lighting',
     labOptions: { initialModel: 'blinn-phong' },
-    labPrompt: 'Move light azimuth while keeping elevation fixed. Then increase roughness and compare the highlight and the outgoing-angle slice.',
+    labPrompt: 'Move light azimuth while keeping elevation fixed and track the ideal mirror point. Then increase roughness and compare the outgoing-angle slice using its peak and half-peak sample count.',
     labModelNote: 'The roughness slider maps to a Blinn shininess exponent in this mode. It is a teaching mapping and carries no material calibration.',
     examples: [worked('Compare exponents at a normal-facing point', 'Let light incidence be 30° from N and view along N. Then R is 30° from V and H is 15° from N. At exponent 16, Phong gives about 0.100 and Blinn–Phong about 0.574 before scaling. Matching highlighted width near the peak typically needs a larger Blinn exponent. Tune width after verifying frames and directions.' + code('glsl', `// GLSL ES 3.00 helper. N, L and V are unit vectors in one frame.
 float blinnTerm(vec3 N, vec3 L, vec3 V, float exponent) {

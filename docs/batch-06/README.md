@@ -39,8 +39,8 @@ Graphics and Embedded are in Software engineering. GIS is in Sensors, aerospace 
 
 | Workstream | Implementation choices | Follow-up topics or test environments |
 | --- | --- | --- |
-| Graphics | The projection lab exposes clip-space depth and the matrices. The lighting, ray and field labs use deterministic CPU models. The ray lab uses a median-split BVH with a fixture that checks identical paths against brute force. Three.js and shader examples remain external to the app runtime. | GPU execution of the shader examples and advanced rendering topics such as production path tracing and complex isosurface processing. |
-| GIS | The detailed matrix has six units despite the summary's seven. Spherical local area scaling supplies a reproducible distortion oracle, with ellipsoidal calculations explained separately. Preserve axis order at each API boundary and treat missing data explicitly. | Real QGIS projects, CesiumJS terrain and tileset delivery, full enterprise services, advanced propagation and deep-learning Earth observation. |
+| Graphics | The projection lab exposes clip-space depth and the matrices. The lighting, ray and field labs use deterministic CPU models. The ray lab uses a BVH that chooses splits by perimeter-weighted cost on two axes with a fixture that checks identical paths against brute force. Three.js and shader examples remain external to the app runtime. | GPU execution of the shader examples and advanced rendering topics such as production path tracing and complex isosurface processing. |
+| GIS | The detailed matrix has six units despite the summary's seven. WGS84 ground-normalized local area scaling supplies a reproducible distortion oracle. The route overlays use a spherical model. Preserve axis order at each API boundary and treat missing data explicitly. | Real QGIS projects, CesiumJS terrain and tileset delivery, full enterprise services, advanced propagation and deep-learning Earth observation. |
 | Embedded | The final preflight block is split into two units. The 12-bit endpoint-scaled floor quantiser gives 2047 at half scale. A virtual period length is separated from STM32's inclusive ARR count. | Physical target timing, DMA cache behaviour, signal integrity, recovery and battery validation. Formal temporal verification and board-specific bring-up are deferred. |
 | HPC | The final block is split into measurement and production. At 16 ranks the halo ratio is 2.5× for fixed boundaries and 2× for periodic boundaries. The capstone uses a travelling-wave reference, and the Roofline is scoped to DRAM. | Accelerator hardware, multi-node scaling, parallel archive backends and cross-vendor MPI binary interchange. PETSc and advanced fabric tuning are deferred. |
 | Linux | IPC has its own unit. The EEVDF-style model is scoped to its simplifying assumptions. Restricted workflows use an unprivileged replay, a target acceptance exercise and clearly synthetic evidence where a Linux target is unavailable. | Live Linux systemd, cgroup and tracing checks, native screen-reader review, advanced placement and NUMA, filesystem and hypervisor internals. |
@@ -77,13 +77,13 @@ Graphics and Embedded are in Software engineering. GIS is in Sensors, aerospace 
 
 Codex Sol was the integration provider and led registry and shared-interface changes. Five independent Codex Sol worktrees authored separate courses. A sixth Codex Sol worktree checked Gemini's handoff against primary sources before integration. Graphics and GIS shared a technical reviewer and a separate instructional reviewer. Embedded and HPC shared another technical reviewer and separate instructional reviewer. Linux used one technical and one instructional reviewer in separate worktrees. Gemini supplied the preliminary research. Implementation, verification and reviews required no Claude or Gemini coding sessions and no provider fallback.
 
-| Workstream | Author commit | Material review resolutions |
-| --- | --- | --- |
-| Graphics | `445626a` | Fixed camera notation and clip-plane roundoff, explained the grazing-angle energy overshoot and extinction convention, added both ray-hit readouts, and gave units and capstone reproducible starting fixtures. |
-| GIS | `d8c67f9` | Classified ground drives terrain, with gaps and separate roof height. The terrain lab reports signed clearance. The COG example rebuilds averaged overviews, and interpolation, two-date classification and capstone fixtures are explicit. |
-| Embedded | `9c5cbd4` | Fixed ADC input rounding and acquisition guidance, I²C STOP setup and keyboard scrolling, PWM reload assumptions, MMIO and waiting examples, and the one-record-per-second capstone charge ledger. |
-| HPC | `a2e718f` | Repaired the OpenMP data scope and transpose validation, added a two-stage halo fixture and matched-grid evidence requirement, and improved affinity practice, equation reflow and keyboard navigation. |
-| Linux | `98f56ef` | Scoped OOM and CPU quota evidence, required wakeup before modelled self-actions, constrained offline install and shell preflight, and added a restricted deployment acceptance transcript and prerequisite explanations. |
+| Workstream | Original author commit | Integrated author commit | Material review resolutions |
+| --- | --- | --- | --- |
+| Graphics | `445626a` | `36a323f` | Fixed camera notation and clip-plane roundoff, explained the grazing-angle energy overshoot and extinction convention, added both ray-hit readouts, and gave units and capstone reproducible starting fixtures. |
+| GIS | `d8c67f9` | `a154839` | Classified ground drives terrain, with gaps and separate roof height. The terrain lab reports signed clearance. The COG example rebuilds averaged overviews, and interpolation, two-date classification and capstone fixtures are explicit. |
+| Embedded | `9c5cbd4` | `5c4a97b` | Fixed ADC input rounding and acquisition guidance, I²C STOP setup and keyboard scrolling, PWM reload assumptions, MMIO and waiting examples, and the one-record-per-second capstone charge ledger. |
+| HPC | `a2e718f` | `d67f3b1` | Repaired the OpenMP data scope and transpose validation, added a two-stage halo fixture and matched-grid evidence requirement, and improved affinity practice, equation reflow and keyboard navigation. |
+| Linux | `98f56ef` | `b3da0f4` | Scoped OOM and CPU quota evidence, required wakeup before modelled self-actions, constrained offline install and shell preflight, and added a restricted deployment acceptance transcript and prerequisite explanations. |
 
 Each plan records the review evidence and unresolved runtime or specialist checks. Reviews were author-independent AI reviews. Human subject-matter expert approval remains pending for all five courses.
 
@@ -96,6 +96,8 @@ Each plan records the review evidence and unresolved runtime or specialist check
 - Compared with the merge baseline, the production entry grew from 3,791.34 to 4,332.48 kB, or 1,272.89 to 1,469.96 kB gzip. Lessons remain eager and media are lazy. The build still reports chunk-size and dependency directive warnings.
 - In a loopback Chromium smoke measurement, the median time to a visible lesson heading rose from 213 to 236 ms on both the existing Radar and Numerical Methods routes. In-sidebar search medians were 4 to 4 ms and 13 to 10 ms respectively. Each median uses six fresh browser contexts after one discarded warmup per route. These local timings establish a comparison point for load architecture work.
 - A mechanical pass resolved 90 local documentation links and 290 relative imports. The repository issue search returned no matching Batch 6 issue. The roadmap and course plans carry the tracking record.
+
+The [maintainability and adversarial UI follow-up](maintainability-and-ui-test.md) records the later review and stress-test results.
 
 ## Retrospective and suggested Batch 7 priorities
 

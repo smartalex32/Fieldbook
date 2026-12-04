@@ -68,7 +68,7 @@ Weapons-control firmware (civilian course scope).
 
 ## Sources and technical review
 
-Sources were consulted on 2026-12-03. The in-app bibliography retains the EMB IDs and adds precise primary references for device, language and kernel claims. The independent Batch 6 verification register in commit 2d293ac3, Embedded & Real-Time Systems section, was cross-checked against the implementation.
+Sources were consulted on 2026-12-03. The in-app bibliography retains the EMB IDs and adds precise primary references for device, language and kernel claims. The implementation was cross-checked against the Embedded & Real-Time Systems section of the [independent Batch 6 source verification](batch-06/source-verification.md) in `1311471`.
 
 | ID | Citation and use | Evidence status |
 | --- | --- | --- |

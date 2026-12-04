@@ -3,6 +3,7 @@ import { chapter, manual, upstream, unitManual } from './sources.js';
 export const boundaries = [
   {
     id: 'os-abstractions-user-kernel',
+    figureAfter: 'A boundary the hardware enforces',
     title: 'What the operating system controls',
     summary: 'Explain how an operating system shares a machine and why applications request privileged operations.',
     minutes: 30,
@@ -23,6 +24,7 @@ export const boundaries = [
   },
   {
     id: 'os-syscalls-boot-init',
+    figureAfter: 'Entry and scheduling are different events',
     title: 'System calls and the Linux boot path',
     summary: 'Follow a request from a program into the kernel, and trace how a machine reaches its first user-space service.',
     minutes: 40,
@@ -46,6 +48,7 @@ export const boundaries = [
 export const execution = [
   {
     id: 'os-processes-threads-lifecycle',
+    illustration: false,
     title: 'Processes, threads and child lifetime',
     summary: 'Follow fork, exec, exit and wait, and distinguish a running orphan from an exited child awaiting collection.',
     minutes: 40,
@@ -67,6 +70,7 @@ export const execution = [
   },
   {
     id: 'os-cpu-scheduling-context-switch',
+    illustration: false,
     title: 'CPU scheduling and context switches',
     summary: 'Calculate response and turnaround, and explain where a fair scheduler trades latency against overhead.',
     minutes: 45,

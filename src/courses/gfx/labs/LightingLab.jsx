@@ -11,6 +11,10 @@ export default function LightingLab({ initialModel = 'pbr' }) {
   const light = lightDirection(state.azimuth, state.elevation);
   const slice = lobeSlice(state, light);
   const peak = Math.max(...slice.map(d => d.value));
+  const halfPeakSamples = peak > 0 ? slice.filter(({ value }) => value >= peak / 2).length : 0;
+  // With a fixed orthographic view, the mirror point has normal H = normalize(L + V).
+  const halfLength = Math.hypot(light[0], light[1], light[2] + 1);
+  const mirrorPoint = light.slice(0, 2).map(value => (value / halfLength).toFixed(2)).join(', ');
   const draw = useCallback((column, row) => {
     const x = (column - 47.5) / 43;
     const y = (47.5 - row) / 43;
@@ -39,6 +43,8 @@ export default function LightingLab({ initialModel = 'pbr' }) {
     </div>
     <Metrics items={[
       ['Peak of plotted slice', peak.toFixed(3) + (state.model === 'pbr' ? ' sr⁻¹' : ' (relative)')],
+      ['Slice samples at or above half peak', `${halfPeakSamples} of ${slice.length} (1° spacing)`],
+      ['Ideal mirror point (right, up; sphere radii)', mirrorPoint],
       ['Stored sRGB 0.5 in linear light', decodeSrgb(0.5).toFixed(6)],
       ['Black/white 50% blend, displayed sRGB', (state.encodedError ? 0.5 : encodeSrgb(0.5)).toFixed(6)],
       ['Sphere centre RGB (8-bit)', draw(47, 47).map(Math.round).join(', ')],
@@ -53,6 +59,6 @@ export default function LightingLab({ initialModel = 'pbr' }) {
       <Toggle label="Simulate encoded-space error" value={state.encodedError} onChange={update('encodedError')} />
       <Toggle label="Elevation bands" value={state.bands} onChange={update('bands')} />
     </div>
-    <p className="lab-caption">A CPU model evaluates one directional light, heuristic fill and a clamped display. The toggle treats encoded base colour as linear and skips output encoding. Its overall brightness effect depends on the light and pixel. The polar panel shows the red specular component in the incidence plane, scaled to the current peak. Compare its shape with the numeric peak to distinguish spread from intensity.</p>
+    <p className="lab-caption">A CPU model evaluates one directional light, heuristic fill and a clamped display. The toggle treats encoded base colour as linear and skips output encoding. Its overall brightness effect depends on the light and pixel. The polar panel shows the red specular component in the incidence plane, scaled to the current peak. Compare the peak and half-peak sample count for intensity and spread. The mirror point marks the ideal reflection direction on the sphere. The brightest rendered pixel can differ.</p>
   </div>;
 }

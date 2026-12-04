@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { assessmentHref, courseHref, createCatalog } from '../src/catalog.js';
 import gis from '../src/courses/gis/course.js';
 import { cityPaths, cities, geodesicDistance, indicatrix, project, rhumbDistance } from '../src/courses/gis/labs/projection-model.js';
-import { cellMetres, dem, profileToEast, size, terrainAt, visible, viewshed } from '../src/courses/gis/labs/terrain-model.js';
+import { cellMetres, dem, minimumClearance, profileToEast, size, terrainAt, visible, viewshed } from '../src/courses/gis/labs/terrain-model.js';
 import { normalisedDifference, samplePixel, sceneSize, signatures, spectralIndex } from '../src/courses/gis/labs/spectral-model.js';
 import { elevationProfile, returns, samplesPerTransect, sliceReturns, transects } from '../src/courses/gis/labs/lidar-model.js';
 
@@ -95,6 +95,11 @@ test('sightlines respond to a ridge and curvature, and the profile matches the e
   const profile = profileToEast(flat, 3, 0, 0, 1, 10000);
   near(profile.at(-1).terrain, -31.392246, .00001);
   assert.ok(profile[1].terrain > profile[1].sight);
+  const clearance = minimumClearance(profile);
+  assert.equal(clearance.distance, 10000);
+  near(clearance.value, -7.348062, .00001);
+  assert.ok(minimumClearance(profileToEast(ridge, 3, 0, 0, 40, 30)).value > 0);
+  assert.equal(minimumClearance(profileToEast(ridge, 3, 1, 0, 40, 30)), null);
 });
 
 test('raising the simulated observer retains every visible cell and reveals additional cells', () => {

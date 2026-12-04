@@ -68,7 +68,7 @@ AI/ML classification and Computer Graphics & Visualization rendering are electiv
 
 ## Sources and technical verification
 
-The [lesson source inventory](../src/courses/gis/content/sources.js) supplies direct references for each lesson and feeds the bibliography. The independent Batch 6 source-verification record at `2d293ac3:docs/batch-06/source-verification.md` informed the following choices.
+The [lesson source inventory](../src/courses/gis/content/sources.js) supplies direct references for each lesson and feeds the bibliography. The [independent Batch 6 source verification](batch-06/source-verification.md) in `1311471` informed the following choices.
 
 | Source and date | Scope and evidence |
 | --- | --- |

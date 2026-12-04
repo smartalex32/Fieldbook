@@ -34,6 +34,21 @@ test('the encoded-space error changes the displayed blend and reset restores lin
   await expect(blend).toHaveText('0.735357');
 });
 
+test('the lighting readouts distinguish azimuth, spread and peak intensity', async ({ page }) => {
+  await page.goto('/#course/gfx/gfx-lighting-phong-blinn');
+  const section = lab(page, 'Live Shader and Lighting Sandbox');
+  const mirror = metric(section, 'Ideal mirror point (right, up; sphere radii)');
+  const spread = metric(section, 'Slice samples at or above half peak');
+  const peak = metric(section, 'Peak of plotted slice');
+  await expect(mirror).toHaveText('0.00, 0.22');
+  await section.getByRole('slider', { name: 'Light azimuth (°)' }).fill('90');
+  await expect(mirror).toHaveText('0.22, 0.00');
+  await expect(spread).toHaveText('59 of 181 (1° spacing)');
+  await section.getByRole('slider', { name: 'Roughness (0–1)' }).fill('0.70');
+  await expect(spread).toHaveText('154 of 181 (1° spacing)');
+  await expect(peak).toHaveText('0.400 (relative)');
+});
+
 test('ray drag and keyboard positions update the counted traversal', async ({ page }) => {
   await page.goto('/#course/gfx/gfx-scene-graphs-bvh');
   const section = lab(page, 'Ray and BVH Tracer');

@@ -10,15 +10,30 @@ import { serialFrame } from '../src/courses/emb/labs/serial-model.js';
 import { analyseTasks, scheduleTasks, schedulerPresets } from '../src/courses/emb/labs/scheduler-model.js';
 
 const plan = readFileSync(new URL('../docs/embedded-real-time-systems-course-plan.md', import.meta.url), 'utf8');
-const preflight = readFileSync(new URL('../docs/batch-06/batch-06-preflight.md', import.meta.url), 'utf8');
 const close = (actual, expected) => assert.ok(Math.abs(actual - expected) < 1e-10);
 
 test('emb publishes the preflight syllabus in prerequisite order with complete assessment and lab routes', () => {
   const [course] = indexCatalog([emb]).courses;
-  const embOutline = preflight.split('### 6.3 Embedded')[1].split('### 6.4')[0];
-  const required = [...embOutline.matchAll(/^\| \x60(emb-[a-z0-9-]+)\x60/gm)].map(match => match[1]);
-  assert.equal(required.length, 18);
-  assert.deepEqual(course.lessons.map(lesson => lesson.id), required);
+  assert.deepEqual(course.lessons.map(lesson => lesson.id), [
+    'emb-architecture-mcu-mpu',
+    'emb-cpu-registers-mmio',
+    'emb-memory-flash-ram-nvm',
+    'emb-gpio-adc-dac',
+    'emb-timers-counters-pwm',
+    'emb-interrupts-polling-latency',
+    'emb-dma-zero-copy',
+    'emb-buses-uart-spi-i2c',
+    'emb-can-bus-sensors-actuators',
+    'emb-bare-metal-firmware-arch',
+    'emb-rtos-real-time-taxonomy',
+    'emb-scheduling-rm-edf',
+    'emb-wcet-schedulability',
+    'emb-priority-inversion-jitter',
+    'emb-watchdogs-fault-safety',
+    'emb-power-low-power-modes',
+    'emb-hil-sil-debugging',
+    'emb-embedded-linux',
+  ]);
   assert.equal(course.curriculum.length, 3);
   const units = course.curriculum.flatMap(group => group.units);
   assert.equal(units.length, 7);

@@ -1,6 +1,6 @@
 import { lesson } from './lesson.js';
 
-export const applied = [
+export const asynchronousAcquisition = [
   lesson({
     id: 'interrupts-polling-latency',
     title: 'Polling, interrupts and NVIC latency',
@@ -52,6 +52,9 @@ export const applied = [
     takeaways: 'Record which agent owns the buffer, when that ownership expires, and how memory visibility is established.',
     sources: ['stm32', 'cache', 'cps'],
   }),
+];
+
+export const busesAndFirmware = [
   lesson({
     id: 'buses-uart-spi-i2c',
     title: 'UART, SPI and I²C timing',

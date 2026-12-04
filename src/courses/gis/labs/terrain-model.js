@@ -73,3 +73,11 @@ export function profileToEast(grid, width, col, row, observerHeight, spacing) {
     sight: length ? start + (end - start) * i / length : start,
   }));
 }
+
+// The endpoints define the sightline. Only interior samples can obstruct it.
+export function minimumClearance(profile) {
+  return profile.slice(1, -1).reduce((lowest, point) => {
+    const value = point.sight - point.terrain;
+    return !lowest || value < lowest.value ? { distance: point.distance, value } : lowest;
+  }, null);
+}

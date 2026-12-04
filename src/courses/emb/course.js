@@ -1,8 +1,8 @@
 import { lazy } from 'react';
-import { foundations } from './content/foundations.js';
-import { applied } from './content/applied.js';
+import { processorsAndMemory, signalsAndTime } from './content/foundations.js';
+import { asynchronousAcquisition, busesAndFirmware } from './content/applied.js';
 import { realtime } from './content/realtime.js';
-import { deployment } from './content/deployment.js';
+import { dependabilityAndEnergy, evidenceAndDeployment } from './content/deployment.js';
 import { capstone, units } from './content/assessments.js';
 import { glossary, reference } from './content/reference.js';
 
@@ -33,8 +33,8 @@ export default {
       title: 'Foundations',
       description: 'Establish how instructions reach hardware and how devices sample and control physical signals.',
       units: [
-        unit('processors-memory', 'Processors and memory', units.processor, foundations.slice(0, 3)),
-        unit('signals-time', 'Signals and time', units.signals, foundations.slice(3)),
+        unit('processors-memory', 'Processors and memory', units.processor, processorsAndMemory),
+        unit('signals-time', 'Signals and time', units.signals, signalsAndTime),
       ],
     },
     {
@@ -42,8 +42,8 @@ export default {
       title: 'Applied firmware',
       description: 'Move asynchronous measurements through bounded interrupts, DMA buffers and serial links.',
       units: [
-        unit('asynchronous-acquisition', 'Asynchronous acquisition', units.acquisition, applied.slice(0, 2)),
-        unit('buses-firmware', 'Buses and firmware', units.buses, applied.slice(2)),
+        unit('asynchronous-acquisition', 'Asynchronous acquisition', units.acquisition, asynchronousAcquisition),
+        unit('buses-firmware', 'Buses and firmware', units.buses, busesAndFirmware),
       ],
     },
     {
@@ -52,8 +52,8 @@ export default {
       description: 'Prove deadlines in a stated model and design field recovery, power and verification around the evidence.',
       units: [
         unit('real-time-execution', 'Real-time execution', units.realtime, realtime),
-        unit('dependability-energy', 'Dependability and energy', units.dependability, deployment.slice(0, 2)),
-        unit('evidence-deployment', 'Evidence and deployment', units.deployment, deployment.slice(2)),
+        unit('dependability-energy', 'Dependability and energy', units.dependability, dependabilityAndEnergy),
+        unit('evidence-deployment', 'Evidence and deployment', units.deployment, evidenceAndDeployment),
       ],
     },
   ],

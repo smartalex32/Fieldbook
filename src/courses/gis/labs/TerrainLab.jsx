@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Axes, Colorbar, Legend, Metrics, Raster, Slider, color, interpolatePalette } from '../../../components/lab/PlotKit.jsx';
 import { GridControls, GridProbe } from './GridProbe.jsx';
-import { cellMetres, dem, profileToEast, size, terrainAt, viewshed } from './terrain-model.js';
+import { cellMetres, dem, minimumClearance, profileToEast, size, terrainAt, viewshed } from './terrain-model.js';
 
 const modes = ['Elevation', 'Slope', 'Aspect', 'Hillshade', 'Viewshed'];
 const gradient = [[39, 31, 77], [50, 110, 145], [92, 169, 154], [247, 221, 115]];
@@ -19,10 +19,7 @@ export default function TerrainLab({ initialMode = 'Elevation' }) {
   const visibility = useMemo(() => mode === 'Viewshed' ? viewshed(dem, size, size, col, row, height, cellMetres) : null,
     [mode, col, row, height]);
   const profile = profileToEast(dem, size, col, row, height, cellMetres);
-  const clearance = profile.slice(1, -1).reduce((lowest, point) => {
-    const value = point.sight - point.terrain;
-    return !lowest || value < lowest.value ? { distance: point.distance, value } : lowest;
-  }, null);
+  const clearance = minimumClearance(profile);
   const selected = traits[row * size + col];
   const profileDistance = profile.at(-1).distance;
   const profileCeiling = Math.ceil(Math.max(...profile.flatMap(point => [point.sight, point.terrain])) / 100) * 100;

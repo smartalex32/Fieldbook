@@ -1,6 +1,23 @@
 import measurements from './measurements/course.js';
 
 const longTerm = 'Konfigurationsänderungsfreigabeprotokoll';
+const calibrationCheck = {
+  id: 'reference-check',
+  title: 'Check an international calibration record',
+  questions: [{
+    id: 'traceability',
+    prompt: 'Which evidence connects the 台灣現場儀器 reading to the approved calibration?',
+    choices: [
+      longTerm,
+      'The current reading from the nearest weather station in Đà Nẵng',
+      'J',
+    ],
+    correct: 0,
+    explanation: 'The approval record connects the instrument and version to the calibration evidence.',
+    lessonId: 'reference-stress',
+  }],
+};
+
 const first = {
   id: 'reference-stress',
   title: 'Calibrating a shared instrument with Konfigurationsänderungsfreigabeprotokoll and 台灣現場儀器',
@@ -29,20 +46,27 @@ const appendix = Array.from({ length: 1000 }, (_, index) => ({
   questions: [],
 }));
 
-export const stressCourse = {
-  id: 'calibration-references',
-  title: 'International Instrumentation, Calibration, and Konfigurationsänderungsfreigabeprotokoll',
-  summary: 'Reference examples for reporting experimental and environmental measurements.',
-  Illustration: measurements.Illustration,
-  glossary: [[[longTerm], 'A documented record that identifies who approved a configuration change, which version it applies to, and the effective date. Record both the reference measurement and its settings. Describe the calibration range, uncertainty, environment, acceptance criteria, and the steps members of a distributed field team should take if any criteria are not met.']],
-  curriculum: [{
-    id: 'international-laboratory-reference-data',
-    title: 'International Science and Telemetry – Konfigurationsänderungsfreigabeprotokoll',
-    description: 'Instrument history, reference procedures, and archived measurements',
-    units: [{
-      id: 'field-reference-catalog',
-      title: 'Field instruments and Konfigurationsänderungsfreigabeprotokoll for 台灣現場儀器',
-      lessons: [first, ...appendix],
+export function makeStressCourse(withAssessment = false) {
+  const openingLesson = withAssessment ? {
+    ...first,
+    questions: [{ ...first.questions[0], prompt: longTerm + ' — ' + first.questions[0].prompt }],
+    knowledgeCheck: calibrationCheck,
+  } : first;
+  return {
+    id: 'calibration-references',
+    title: 'International Instrumentation, Calibration, and Konfigurationsänderungsfreigabeprotokoll',
+    summary: 'Reference examples for reporting experimental and environmental measurements.',
+    Illustration: measurements.Illustration,
+    glossary: [[[longTerm], 'A documented record that identifies who approved a configuration change, which version it applies to, and the effective date. Record both the reference measurement and its settings. Describe the calibration range, uncertainty, environment, acceptance criteria, and the steps members of a distributed field team should take if any criteria are not met.']],
+    curriculum: [{
+      id: 'international-laboratory-reference-data',
+      title: 'International Science and Telemetry – Konfigurationsänderungsfreigabeprotokoll',
+      description: 'Instrument history, reference procedures, and archived measurements',
+      units: [{
+        id: 'field-reference-catalog',
+        title: 'Field instruments and Konfigurationsänderungsfreigabeprotokoll for 台灣現場儀器',
+        lessons: [openingLesson, ...appendix],
+      }],
     }],
-  }],
-};
+  };
+}

@@ -1,6 +1,6 @@
 import { lesson } from './lesson.js';
 
-export const foundations = [
+export const processorsAndMemory = [
   lesson({
     id: 'architecture-mcu-mpu',
     title: 'Microcontrollers and microprocessors',
@@ -72,6 +72,9 @@ export const foundations = [
     takeaways: 'Account for memory at load, runtime and reset. Record the peak and the basis of the margin.',
     sources: ['cps', 'linker', 'arm', 'ut'],
   }),
+];
+
+export const signalsAndTime = [
   lesson({
     id: 'gpio-adc-dac',
     title: 'GPIO, digital signals and data conversion',

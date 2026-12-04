@@ -1,6 +1,6 @@
 import { lesson } from './lesson.js';
 
-export const deployment = [
+export const dependabilityAndEnergy = [
   lesson({
     id: 'watchdogs-fault-safety',
     title: 'Watchdogs, brownouts and time-bounded recovery',
@@ -49,6 +49,9 @@ export const deployment = [
     takeaways: 'Measure at a consistent electrical boundary and prove wake/restart timing alongside the charge ledger.',
     sources: ['stm32', 'arm', 'cps'],
   }),
+];
+
+export const evidenceAndDeployment = [
   lesson({
     id: 'hil-sil-debugging',
     title: 'SIL, HIL and timing instrumentation',

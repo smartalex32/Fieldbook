@@ -83,7 +83,6 @@ const formative = {
 export function attachChecks(lessons) {
   return lessons.map(lesson => ({
     ...lesson,
-    ...(lesson.lab ? { illustration: false } : { figureAfter: lesson.concepts[1].title }),
     knowledgeCheck: {
       id: `${lesson.id}-check`,
       title: 'Check your reasoning',

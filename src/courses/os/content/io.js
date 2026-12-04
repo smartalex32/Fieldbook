@@ -3,6 +3,7 @@ import { chapter, manual, upstream } from './sources.js';
 export const storage = [
   {
     id: 'os-filesystems-inodes-fds',
+    illustration: false,
     title: 'Paths, inodes and open file descriptions',
     summary: 'Follow names and open handles to file data, and predict when removing a name releases storage.',
     minutes: 45,
@@ -26,6 +27,7 @@ export const storage = [
   },
   {
     id: 'os-buffered-io-page-cache',
+    figureAfter: 'Synchronise the file and the name',
     title: 'Buffered I/O, writeback and durable publication',
     summary: 'Locate acknowledged bytes along the storage path and design a local crash-consistent replacement.',
     minutes: 35,
@@ -44,6 +46,7 @@ export const storage = [
   },
   {
     id: 'os-devices-drivers-interrupts',
+    figureAfter: 'Hardware can work while the task sleeps',
     title: 'Devices, drivers and interrupt handling',
     summary: 'Trace a device completion from hardware to a runnable task, and identify the appropriate device interface.',
     minutes: 35,
@@ -66,6 +69,7 @@ export const storage = [
 export const communication = [
   {
     id: 'os-ipc-pipes-signals-sockets',
+    figureAfter: 'Use local sockets or shared regions where the shape fits',
     title: 'Pipes, signals, local sockets and shared memory',
     summary: 'Match an interprocess communication mechanism to the data flow and close resources correctly on shutdown.',
     minutes: 40,

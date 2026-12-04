@@ -3,6 +3,7 @@ import { chapter, manual, upstream } from './sources.js';
 export default [
   {
     id: 'os-virtual-memory-paging',
+    illustration: false,
     title: 'Virtual addresses, page tables and the TLB',
     summary: 'Translate an address by hand and estimate the timing cost of a translation-cache miss.',
     minutes: 45,
@@ -25,6 +26,7 @@ export default [
   },
   {
     id: 'os-page-faults-mmap-cow',
+    illustration: false,
     title: 'Page faults, copy-on-write and mapped files',
     summary: 'Distinguish faults that need storage from faults resolved in memory, and predict which writes become visible.',
     minutes: 40,
@@ -47,6 +49,7 @@ export default [
   },
   {
     id: 'os-heap-stack-swap-oom',
+    figureAfter: 'Free and available report different quantities',
     title: 'Memory layout, pressure and out-of-memory events',
     summary: 'Separate virtual size, resident memory and reclaimable cache, then use interval evidence to diagnose pressure.',
     minutes: 40,
