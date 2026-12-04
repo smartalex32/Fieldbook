@@ -15,7 +15,7 @@ export function OhmLab() {
   return <div className="extra-lab">
     <Slider name="Source voltage" value={voltage} min={0} max={5} step={0.1} format={volts} onChange={setVoltage} />
     <Slider name="Resistance" value={resistance} min={100} max={2000} step={100} format={ohms} onChange={setResistance} />
-    <Axes compactOnMobile label="Resistor current versus voltage with the selected operating point" xLabel="Voltage (V)" yLabel="Current (mA)"
+    <Axes responsive label="Resistor current versus voltage with the selected operating point" xLabel="Voltage (V)" yLabel="Current (mA)"
       xTicks={[0, 1, 2, 3, 4, 5]} yTicks={[0, 10, 20, 30, 40, 50]} xDomain={[0, 5]} yDomain={[0, 52]}>
       {(x, y) => <>
         <path d={`M${x(0)} ${y(0)}L${x(5)} ${y(maximumCurrent)}`} stroke={color.lime} strokeWidth="3" />
@@ -37,7 +37,7 @@ export function DividerLab({ initialLoad = 10, initiallyConnected = false }) {
     <Slider name="Source voltage" value={voltage} min={0} max={5} step={0.1} format={volts} onChange={setVoltage} />
     <Slider name="Lower leg" value={lowerResistance} min={5} max={20} step={1} format={value => value + ' kΩ'} onChange={setLowerResistance} />
     <Slider name="Load resistance" value={loadResistance} min={5} max={1000} step={5} format={value => value + ' kΩ'} onChange={setLoadResistance} />
-    <label><input type="checkbox" checked={connected} onChange={event => setConnected(event.target.checked)} /> Connect load</label>
+    <label className="lab-toggle"><input type="checkbox" checked={connected} onChange={event => setConnected(event.target.checked)} /> Connect load</label>
     <StaticFigure title="Divider circuit" viewBox="0 0 440 250" caption="The load adds a branch from the output to the same 0 V return.">
       <g stroke="currentColor" strokeWidth="2.5" fill="none">
         <path d="M62 106V40H124M185 40H240V92M240 142V195H62V146M240 40H366M366 142V195H240" />

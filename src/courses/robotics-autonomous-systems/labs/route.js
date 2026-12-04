@@ -4,7 +4,7 @@ export const surveyAccelerationLimit = 0.5; // m/s²
 
 const directions = [[1, 0], [0, -1], [-1, 0], [0, 1]];
 const gridDistance = (a, b) => Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]);
-const key = ([x, y]) => `${x},${y}`;
+export const gridCellKey = ([x, y]) => `${x},${y}`;
 
 export function surveyGrid(gateClosed) {
   const width = 13;
@@ -23,7 +23,7 @@ export function blockedCells({ width, height, obstacles }, margin) {
     for (let x = 0; x < width; x++) {
       const nearEdge = Math.min(x + 1, y + 1, width - x, height - y) <= margin;
       if (nearEdge || obstacles.some(obstacle => gridDistance([x, y], obstacle) <= margin)) {
-        blocked.add(key([x, y]));
+        blocked.add(gridCellKey([x, y]));
       }
     }
   }
@@ -33,21 +33,21 @@ export function blockedCells({ width, height, obstacles }, margin) {
 // Unit-cost four-neighbour graph. A stable priority order is sufficient for this small map.
 export function findGridRoute({ width, height, start, goal }, blocked, algorithm) {
   const inside = ([x, y]) => x >= 0 && x < width && y >= 0 && y < height;
-  const canVisit = cell => inside(cell) && !blocked.has(key(cell));
+  const canVisit = cell => inside(cell) && !blocked.has(gridCellKey(cell));
   if (!canVisit(start) || !canVisit(goal)) return { status: 'blocked endpoint', path: [], expanded: [] };
 
   const estimate = cell => algorithm === 'astar' ? gridDistance(cell, goal) : 0;
-  const distances = new Map([[key(start), 0]]);
+  const distances = new Map([[gridCellKey(start), 0]]);
   const frontier = [{ cell: start, cost: 0, estimate: estimate(start), previous: null }];
   const expanded = [];
   while (frontier.length > 0) {
     frontier.sort((a, b) => (a.cost + a.estimate) - (b.cost + b.estimate) || a.estimate - b.estimate);
     const current = frontier.shift();
-    const currentKey = key(current.cell);
+    const currentKey = gridCellKey(current.cell);
     if (current.cost !== distances.get(currentKey)) continue;
 
     expanded.push(current.cell);
-    if (currentKey === key(goal)) {
+    if (currentKey === gridCellKey(goal)) {
       const path = [];
       for (let item = current; item; item = item.previous) path.push(item.cell);
       return { status: 'route found', path: path.reverse(), expanded };
@@ -57,7 +57,7 @@ export function findGridRoute({ width, height, start, goal }, blocked, algorithm
       const cell = [x + dx, y + dy];
       if (!canVisit(cell)) continue;
       const cost = current.cost + 1;
-      const cellKey = key(cell);
+      const cellKey = gridCellKey(cell);
       if (cost >= (distances.get(cellKey) ?? Infinity)) continue;
       distances.set(cellKey, cost);
       frontier.push({ cell, cost, estimate: estimate(cell), previous: current });
@@ -74,7 +74,7 @@ export function straightRuns(path) {
   for (let index = 1; index < path.length; index++) {
     const [x, y] = path[index];
     const previous = path[index - 1];
-    const direction = key([x - previous[0], y - previous[1]]);
+    const direction = gridCellKey([x - previous[0], y - previous[1]]);
     if (direction === lastDirection) {
       runs[runs.length - 1]++;
     } else {

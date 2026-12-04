@@ -53,8 +53,11 @@ function nearestRank(values, fraction) {
   return sorted[Math.ceil(sorted.length * fraction) - 1];
 }
 
-// FIFO with one server. A finishing job vacates its place before an arrival
-// at the same time. The queue limit counts waiting jobs only.
+// FIFO with one server. Arrivals are finite milliseconds in ascending order,
+// and serviceTime(index) returns a positive finite duration in milliseconds.
+// waitingSlots is a nonnegative integer for jobs that have yet to start.
+// At zero slots, arrivals while the server is busy are rejected. A completion
+// at the same time frees capacity first. Empty input has undefined percentiles.
 export function simulateQueue({ arrivals, waitingSlots, serviceTime }) {
   const finishes = [];
   const jobs = [];

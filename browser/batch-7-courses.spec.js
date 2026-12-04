@@ -66,8 +66,7 @@ for (const { courseId, labId, lessonId, role, control, key, metric, initial, cha
   });
 }
 
-test('wide lab charts keep readable axis labels at 320px', async ({ page }) => {
-  await page.setViewportSize({ width: 320, height: 760 });
+test('responsive lab charts keep both axis labels readable across widths', async ({ page }) => {
   for (const [id, labId] of [
     ['electrical-engineering-fundamentals', 'frequency-response'],
     ['software-performance-engineering', 'queue'],
@@ -75,14 +74,50 @@ test('wide lab charts keep readable axis labels at 320px', async ({ page }) => {
     const course = catalog.coursesById.get(id);
     await page.goto('/' + courseHref(course, course.lessons.find(lesson => lesson.lab === labId)));
     const lab = page.getByRole('region', { name: course.labs[labId].title, exact: true });
-    const axis = lab.locator('svg .axis-title').first();
-    await expect(axis).toBeVisible();
-    const renderedFont = await axis.evaluate(node =>
-      parseFloat(getComputedStyle(node).fontSize) * node.getScreenCTM().a,
-    );
-    expect(renderedFont).toBeGreaterThanOrEqual(11);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+    const titles = lab.locator('svg .axis-title');
+    await expect(titles).toHaveCount(2);
+    for (const width of [320, 550, 551, 1024, 1280]) {
+      await page.setViewportSize({ width, height: 760 });
+      await expect.poll(() => titles.evaluateAll(nodes => nodes.every(node => {
+        const { a, b } = node.getScreenCTM();
+        const font = parseFloat(getComputedStyle(node).fontSize) * Math.hypot(a, b);
+        const box = node.getBoundingClientRect();
+        const frame = node.ownerSVGElement.getBoundingClientRect();
+        return font >= 11 && box.left >= frame.left && box.right <= frame.right &&
+          box.top >= frame.top && box.bottom <= frame.bottom;
+      }))).toBe(true);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    }
+    if (labId === 'frequency-response') {
+      await page.setViewportSize({ width: 320, height: 760 });
+      const referenceTick = lab.locator('svg text').filter({ hasText: /^1$/ });
+      await expect(referenceTick).toBeVisible();
+      await lab.getByRole('combobox', { name: 'Filter output' }).selectOption('rlc');
+      await expect(referenceTick).toBeVisible();
+    }
   }
+});
+
+test.describe('touch targets', () => {
+  test.use({ viewport: { width: 320, height: 568 }, hasTouch: true, isMobile: true });
+
+  test('lab checkboxes can be toggled from their full labels', async ({ page }) => {
+    for (const [id, labId, name] of [
+      ['electrical-engineering-fundamentals', 'divider', 'Connect load'],
+      ['software-performance-engineering', 'queue', 'Every fifth arrival needs 15 ms of service'],
+      ['software-performance-engineering', 'cache', 'Invalidate on write'],
+    ]) {
+      const course = catalog.coursesById.get(id);
+      await page.goto('/' + courseHref(course, course.lessons.find(lesson => lesson.lab === labId)));
+      const label = page.locator('label').filter({ hasText: name });
+      const toggle = label.getByRole('checkbox', { name });
+      await expect(toggle).toBeVisible();
+      expect((await label.boundingBox()).height).toBeGreaterThanOrEqual(44);
+      const initial = await toggle.isChecked();
+      await label.tap();
+      await expect(toggle).toBeChecked({ checked: !initial });
+    }
+  });
 });
 
 test('software performance publishes both runnable capstone files', async ({ page }) => {

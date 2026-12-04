@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Axes, Legend, Metrics, Slider, color } from '../../../components/lab/PlotKit.jsx';
 import {
-  blockedCells, cellMetres, cubicRun, findGridRoute, minimumRunTime, straightRuns,
+  blockedCells, cellMetres, cubicRun, findGridRoute, gridCellKey, minimumRunTime, straightRuns,
   surveyAccelerationLimit, surveyGrid, surveySpeedLimit,
 } from './route.js';
 
@@ -9,8 +9,8 @@ const metric = (value, unit) => `${value.toFixed(2)} ${unit}`;
 
 function RouteGrid({ grid, route, blocked }) {
   const size = 22;
-  const obstacles = new Set(grid.obstacles.map(cell => cell.join(',')));
-  const expanded = new Set(route.expanded.map(cell => cell.join(',')));
+  const obstacles = new Set(grid.obstacles.map(gridCellKey));
+  const expanded = new Set(route.expanded.map(gridCellKey));
   const centre = value => size * (value + 0.5);
   const cells = Array.from({ length: grid.height * grid.width }, (_, index) => [
     index % grid.width, Math.floor(index / grid.width),
@@ -19,7 +19,7 @@ function RouteGrid({ grid, route, blocked }) {
     <svg viewBox={`-1 -1 ${grid.width * size + 2} ${grid.height * size + 2}`} role="img"
       aria-label={`Survey grid, ${route.status}, ${route.expanded.length} cells expanded. S is start, G is goal. Solid cells are obstacles.`}>
       {cells.map(([x, y]) => {
-        const id = `${x},${y}`;
+        const id = gridCellKey([x, y]);
         const wall = obstacles.has(id);
         const buffer = blocked.has(id) && !wall;
         const visited = expanded.has(id);
@@ -44,7 +44,7 @@ function RouteGrid({ grid, route, blocked }) {
 function SpeedPlot({ distance, duration }) {
   const peak = cubicRun(distance, duration, duration / 2).speed;
   const max = Math.max(1, Math.ceil(peak));
-  return <Axes compactOnMobile label="Speed versus time on the longest straight run, with a dashed speed limit"
+  return <Axes responsive label="Speed versus time on the longest straight run, with a dashed speed limit"
     xLabel="Time since run start (s)" yLabel="Speed (m/s)" xTicks={[0, duration / 2, duration]}
     yTicks={[0, 0.5, 1, ...(max > 1 ? [max] : [])]} xDomain={[0, duration]} yDomain={[0, max]}>
     {(x, y) => <>
@@ -105,12 +105,12 @@ export default function RouteLab() {
       <Metrics items={[
         [ 'Longest straight run', metric(longest, 'm') ],
         [ 'Translation limits', duration + 1e-10 >= requiredTime ? 'Within limits' : 'Limits exceeded' ],
-        [ 'Peak speed / limit', `${metric(cubicRun(longest, duration, duration / 2).speed, 'm/s')} / 0.60 m/s` ],
-        [ 'Peak acceleration / limit', `${metric(cubicRun(longest, duration, 0).acceleration, 'm/s²')} / 0.50 m/s²` ],
+        [ 'Peak speed / limit', `${metric(cubicRun(longest, duration, duration / 2).speed, 'm/s')} / ${metric(surveySpeedLimit, 'm/s')}` ],
+        [ 'Peak acceleration / limit', `${metric(cubicRun(longest, duration, 0).acceleration, 'm/s²')} / ${metric(surveyAccelerationLimit, 'm/s²')}` ],
         [ 'Minimum per run', metric(requiredTime, 's') ],
         [ 'Total translation time', metric(runs.length * duration, 's') ],
       ]} />
     </>}
-    <p className="lab-caption">Each move is 0.5 m. The grid adds a Manhattan margin to the walls and map exterior. Each straight run starts and ends at rest. Turn-in-place, slip, dynamic obstacles and braking delays are outside this model.</p>
+    <p className="lab-caption">Each move is {cellMetres} m. The grid adds a Manhattan margin to the walls and map exterior. Each straight run starts and ends at rest. Turn-in-place, slip, dynamic obstacles and braking delays are outside this model.</p>
   </>;
 }

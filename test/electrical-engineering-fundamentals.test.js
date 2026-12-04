@@ -65,7 +65,7 @@ test('series RLC classifies damping and agrees with analytic critical and underd
     const circuit = seriesRlcParameters(resistance, 10e-3, 100e-6);
     assert.equal(circuit.damping, expected);
     close(circuit.criticalResistance, 20);
-    close(circuit.naturalFrequency, 1000);
+    close(circuit.naturalAngularFrequency, 1000);
     close(seriesRlcStep(0, circuit), 0);
     close(seriesRlcStep(0.15, circuit), 1);
   }

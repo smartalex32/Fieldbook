@@ -42,7 +42,7 @@ export function TransientLab({ initialMode = 'rc' }) {
       </select>
     </label>
     <Slider name="Series resistance" value={resistance} min={5} max={50} format={value => value + ' Ω'} onChange={setResistance} />
-    <Axes compactOnMobile label="Step response as a fraction of the final state" xLabel="Time (ms)" yLabel="Fraction of final value"
+    <Axes responsive label="Step response as a fraction of the final state" xLabel="Time (ms)" yLabel="Fraction of final value"
       xTicks={ticks} yTicks={[0, 0.5, 1, 1.5, 2]} xDomain={[0, ticks.at(-1)]} yDomain={[0, 2]}>
       {(x, y) => <>
         <path d={`M${x(0)} ${y(1)}H${x(ticks.at(-1))}`} stroke={color.muted} strokeDasharray="6 4" />
@@ -69,7 +69,7 @@ export function PhasorLab({ initialLag = 30, showPower = false }) {
     <Slider name="RMS current" value={current} min={0.1} max={2} step={0.1} format={value => value.toFixed(1) + ' A'} onChange={setCurrent} />
     <Slider name="Current lag" value={lag} min={-90} max={90} step={5} format={value => value + '°'} onChange={setLag} />
     <Legend items={[[ 'Voltage reference', color.lime ], [ 'Current', color.teal ]]} />
-    <Axes compactOnMobile label="Voltage and current sinusoids normalised by their peak values"
+    <Axes responsive label="Voltage and current sinusoids normalised by their peak values"
       xLabel="Time (cycles)" yLabel="Fraction of peak" xTicks={[0, 0.25, 0.5, 0.75, 1, 1.25]}
       yTicks={[-1, -0.5, 0, 0.5, 1]} xDomain={[0, 1.25]} yDomain={[-1.1, 1.1]}>
       {(x, y) => <>
@@ -129,9 +129,10 @@ export function FrequencyLab({ initialMode = 'rc', initialRatio = 1 }) {
     </label>
     <Slider name="Frequency ratio" value={ratio} min={0.1} max={maximum} step={0.1} format={value => value.toFixed(1) + ' × reference'} onChange={setRatio} />
     {mode === 'rlc' && <Slider name="Series resistance" value={resistance} min={5} max={40} format={value => value + ' Ω'} onChange={setResistance} />}
-    <Axes compactOnMobile label="Filter voltage gain in decibels against frequency relative to cutoff or resonance"
+    <Axes responsive label="Filter voltage gain in decibels against frequency relative to cutoff or resonance"
       xLabel="Frequency / reference frequency" yLabel="Voltage gain (dB)"
       xTicks={mode === 'rc' ? [0, 1, 5, 10, 15, 20] : [0, 1, 2, 3, 4, 5]}
+      compactXTicks={mode === 'rc' ? [0, 1, 5, 10, 20] : [0, 1, 3, 5]}
       yTicks={[-50, -40, -30, -20, -10, 0]} xDomain={[0, maximum]} yDomain={[frequencyPlotFloor, 2]}>
       {(x, y) => <>
         <path d={sampledPath(x, y, maximum, value => plottedDecibels(response(value).magnitude))} fill="none" stroke={color.lime} strokeWidth="3" />

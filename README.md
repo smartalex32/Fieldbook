@@ -34,6 +34,8 @@ Use the [course agent brief](docs/course-agent-brief.md) to draft a course with 
 
 Use the [development guide](docs/development.md) to find the module that owns a change. Start course content from its manifest in [src/courses/](src/courses/) and app behavior from [src/main.jsx](src/main.jsx).
 
+Before opening a PR for an addition, complete the [maintainability and adversarial UI checks](docs/development.md#review-course-additions-before-opening-a-pull-request).
+
 [Node tests](test/) cover course data, navigation, progress and course models. [Browser tests](browser/) exercise the lesson and lab experience with Playwright.
 
 ```sh

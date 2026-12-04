@@ -16,11 +16,11 @@ export default function QueueLab({ initialSpacing = 2 }) {
     <div className="lab-controls">
       <Slider name="Arrival spacing" min={1} max={10} value={spacing} format={value => `${value} ms`} onChange={setSpacing} />
       <Slider name="Waiting slots" min={0} max={8} value={waitingSlots} onChange={setWaitingSlots} />
-      <label className="lab-control">
-        <span><input type="checkbox" checked={slow} onChange={event => setSlow(event.target.checked)} /> Every fifth arrival needs 15 ms of service</span>
+      <label className="lab-toggle">
+        <input type="checkbox" checked={slow} onChange={event => setSlow(event.target.checked)} /> Every fifth arrival needs 15 ms of service
       </label>
     </div>
-    <Axes compactOnMobile label="Response time of admitted jobs by arrival number, with rejected arrivals marked by crosses"
+    <Axes responsive label="Response time of admitted jobs by arrival number, with rejected arrivals marked by crosses"
       xLabel="Arrival number" yLabel="Response (ms)" xDomain={[1, 20]} yDomain={[0, 80]}
       xTicks={[1, 5, 10, 15, 20]} yTicks={[0, 20, 40, 60, 80]}>
       {(x, y) => result.jobs.map((job, index) => {

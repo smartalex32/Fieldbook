@@ -18,7 +18,7 @@ export default function MemoryLab() {
         </select>
       </label>
     </div>
-    <Axes compactOnMobile label="Cumulative allocated and currently reachable payload in KiB by cycle"
+    <Axes responsive label="Cumulative allocated and currently reachable payload in KiB by cycle"
       xLabel="Cycles" yLabel="Payload (KiB)" xDomain={[0, 8]} yDomain={[0, 64]}
       xTicks={[0, 2, 4, 6, 8]} yTicks={[0, 16, 32, 48, 64]}>
       {(x, y) => <>

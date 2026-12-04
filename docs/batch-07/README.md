@@ -85,6 +85,8 @@ The compatibility replay checked 34 prior course IDs, 692 lesson IDs, 1,160 book
 
 Registration uses the existing catalog and generated server index. Each course loads its media on demand and uses the existing lesson, assessment, reference and progress routes. The workspace header supplies a landmark for the navigation toggle, theme switch and account controls. Scrollable Markdown tables retain their keyboard focus and label as groups, avoiding repeated landmarks on reference pages. PlotKit has an opt-in compact axis layout for wide plots on small screens. The batch adds no application dependencies.
 
+The [maintainability and adversarial UI review](maintainability-and-ui-test.md) records the pre-PR findings, fixes, reproduction steps and validation.
+
 ## Technical review and resolutions
 
 | Scope | Verification performed | Corrections |

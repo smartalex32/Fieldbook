@@ -10,8 +10,8 @@ export default function CacheLab() {
   return <>
     <div className="lab-controls">
       <Slider name="Time to live" min={0} max={10} value={ttl} format={value => `${value} ms`} onChange={setTtl} />
-      <label className="lab-control">
-        <span><input type="checkbox" checked={invalidate} onChange={event => setInvalidate(event.target.checked)} /> Invalidate on write</span>
+      <label className="lab-toggle">
+        <input type="checkbox" checked={invalidate} onChange={event => setInvalidate(event.target.checked)} /> Invalidate on write
       </label>
     </div>
     <Metrics items={[

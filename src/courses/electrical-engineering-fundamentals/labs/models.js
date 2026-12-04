@@ -27,39 +27,40 @@ export function firstOrderStep(time, timeConstant, initial, final) {
   return initial + (final - initial) * -Math.expm1(-time / timeConstant);
 }
 
+// R in ohms, L in henries and C in farads. Angular frequency is in rad/s.
 export function seriesRlcParameters(resistance, inductance, capacitance) {
-  const naturalFrequency = 1 / Math.sqrt(inductance * capacitance);
+  const naturalAngularFrequency = 1 / Math.sqrt(inductance * capacitance);
   const decayRate = resistance / (2 * inductance);
   const criticalResistance = 2 * Math.sqrt(inductance / capacitance);
   const damping = Math.abs(resistance - criticalResistance) <= Number.EPSILON * criticalResistance * 8
     ? 'Critical'
     : resistance < criticalResistance ? 'Underdamped' : 'Overdamped';
-  return { naturalFrequency, decayRate, criticalResistance, damping };
+  return { naturalAngularFrequency, decayRate, criticalResistance, damping };
 }
 
 // Zero initial energy, nonnegative time in seconds, step of one volt.
 // Output is capacitor voltage, as a fraction of its eventual value for R > 0.
-export function seriesRlcStep(time, { naturalFrequency, decayRate, damping }) {
+export function seriesRlcStep(time, { naturalAngularFrequency, decayRate, damping }) {
   if (damping === 'Critical') {
     return 1 - Math.exp(-decayRate * time) * (1 + decayRate * time);
   }
   if (damping === 'Underdamped') {
-    const frequency = Math.sqrt((naturalFrequency - decayRate) * (naturalFrequency + decayRate));
+    const frequency = Math.sqrt((naturalAngularFrequency - decayRate) * (naturalAngularFrequency + decayRate));
     return 1 - Math.exp(-decayRate * time) * (
       Math.cos(frequency * time) + decayRate * Math.sin(frequency * time) / frequency
     );
   }
-  const root = Math.sqrt((decayRate - naturalFrequency) * (decayRate + naturalFrequency));
+  const root = Math.sqrt((decayRate - naturalAngularFrequency) * (decayRate + naturalAngularFrequency));
   // Use the product of roots to avoid subtracting nearly equal numbers at high R.
   const fast = -(decayRate + root);
-  const slow = naturalFrequency ** 2 / fast;
+  const slow = naturalAngularFrequency ** 2 / fast;
   return 1 - (fast * Math.exp(slow * time) - slow * Math.exp(fast * time)) / (fast - slow);
 }
 
 // Fraction by which the first positive-step peak exceeds steady state.
-export function seriesRlcOvershoot({ naturalFrequency, decayRate, damping }) {
+export function seriesRlcOvershoot({ naturalAngularFrequency, decayRate, damping }) {
   if (damping !== 'Underdamped') return 0;
-  const frequency = Math.sqrt((naturalFrequency - decayRate) * (naturalFrequency + decayRate));
+  const frequency = Math.sqrt((naturalAngularFrequency - decayRate) * (naturalAngularFrequency + decayRate));
   return Math.exp(-decayRate * Math.PI / frequency);
 }
 
@@ -71,18 +72,19 @@ export function sinusoidalPower(voltageRms, currentRms, lagDegrees) {
   return { apparent, active: apparent * factor, reactive: apparent * Math.sin(lag), factor };
 }
 
-export function rcLowPass(frequency, resistance, capacitance) {
-  const ratio = 2 * Math.PI * frequency * resistance * capacitance;
+// The two frequency-response functions accept hertz, with SI component values.
+export function rcLowPass(frequencyHz, resistance, capacitance) {
+  const ratio = 2 * Math.PI * frequencyHz * resistance * capacitance;
   return {
     magnitude: 1 / Math.hypot(1, ratio),
     phaseDegrees: -Math.atan(ratio) * 180 / Math.PI,
-    impedanceMagnitude: frequency === 0 ? Infinity : resistance * Math.hypot(1, 1 / ratio),
+    impedanceMagnitude: frequencyHz === 0 ? Infinity : resistance * Math.hypot(1, 1 / ratio),
   };
 }
 
-export function seriesRlcFilter(frequency, resistance, inductance, capacitance) {
-  if (frequency === 0) return { magnitude: 0, phaseDegrees: null, impedanceMagnitude: Infinity };
-  const omega = 2 * Math.PI * frequency;
+export function seriesRlcFilter(frequencyHz, resistance, inductance, capacitance) {
+  if (frequencyHz === 0) return { magnitude: 0, phaseDegrees: null, impedanceMagnitude: Infinity };
+  const omega = 2 * Math.PI * frequencyHz;
   const reactance = omega * inductance - 1 / (omega * capacitance);
   const impedanceMagnitude = Math.hypot(resistance, reactance);
   return {

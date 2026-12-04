@@ -41,31 +41,33 @@ function Legend({ items }) {
   </div>;
 }
 
-const compactPlotQuery = '(max-width: 550px)';
+const compactPlotWidth = 500;
 
-function Axes({ label, xLabel, yLabel, xTicks, yTicks, xDomain, yDomain, square = false, compactOnMobile = false, children }) {
-  const [narrow, setNarrow] = useState(() =>
-    compactOnMobile && (globalThis.matchMedia?.(compactPlotQuery)?.matches ?? false),
-  );
+function Axes({ label, xLabel, yLabel, xTicks, compactXTicks, yTicks, xDomain, yDomain, square = false, responsive = false, children }) {
+  const figure = useRef(null);
+  const adaptive = responsive && !square;
+  const [compact, setCompact] = useState(adaptive);
   useEffect(() => {
-    if (!compactOnMobile) return;
-    const query = window.matchMedia(compactPlotQuery);
-    const update = () => setNarrow(query.matches);
-    update();
-    query.addEventListener('change', update);
-    return () => query.removeEventListener('change', update);
-  }, [compactOnMobile]);
-  const compact = compactOnMobile && narrow && !square;
-  const left = 52;
-  const right = square ? 260 : compact ? 330 : 604;
+    if (!adaptive) return;
+    const observer = new ResizeObserver(([entry]) => setCompact(entry.contentRect.width < compactPlotWidth));
+    observer.observe(figure.current);
+    return () => observer.disconnect();
+  }, [adaptive]);
+  const narrow = adaptive && compact;
+  const left = adaptive ? 66 : 52;
+  const right = square ? 260 : narrow ? 330 : 604;
   const top = 22;
   const bottom = 230;
-  const horizontalTicks = compact && xTicks.length > 5
-    ? xTicks.filter((_, index) => (index % 2 === 0 && index < xTicks.length - 2) || index === xTicks.length - 1)
+  const yTitleX = adaptive ? 24 : 14;
+  const horizontalTicks = narrow
+    ? compactXTicks ?? xTicks.filter((_, index) =>
+      xTicks.length <= 5 || (index % 2 === 0 && index < xTicks.length - 2) || index === xTicks.length - 1,
+    )
     : xTicks;
   const x = value => left + (value - xDomain[0]) * (right - left) / (xDomain[1] - xDomain[0]);
   const y = value => bottom - (value - yDomain[0]) * (bottom - top) / (yDomain[1] - yDomain[0]);
-  return <figure className={'lab-figure extra-plot' + (square ? ' square-plot' : '')}>
+  const layout = square ? ' square-plot' : narrow ? ' compact-axes' : adaptive ? ' wide-axes' : '';
+  return <figure ref={figure} className={'lab-figure extra-plot' + layout}>
     <svg viewBox={`0 0 ${right + (square ? 22 : 19)} 282`} role="img" aria-label={label}>
       {yTicks.map(tick => <g key={tick}><line className="gridline" x1={left} x2={right} y1={y(tick)} y2={y(tick)} />
         <text x={left - 7} y={y(tick) + 4} textAnchor="end">{tick}</text></g>)}
@@ -73,8 +75,8 @@ function Axes({ label, xLabel, yLabel, xTicks, yTicks, xDomain, yDomain, square 
         <text x={x(tick)} y={bottom + 18} textAnchor="middle">{tick}</text></g>)}
       <path className="axisline" d={`M${left} ${top}V${bottom}H${right}`} />
       <text className="axis-title" x={(left + right) / 2} y={270} textAnchor="middle">{xLabel}</text>
-      <text className="axis-title" x={14} y={(top + bottom) / 2} textAnchor="middle"
-            transform={`rotate(-90 14 ${(top + bottom) / 2})`}>{yLabel}</text>
+      <text className="axis-title" x={yTitleX} y={(top + bottom) / 2} textAnchor="middle"
+            transform={`rotate(-90 ${yTitleX} ${(top + bottom) / 2})`}>{yLabel}</text>
       {children(x, y, top, bottom)}
     </svg>
   </figure>;
