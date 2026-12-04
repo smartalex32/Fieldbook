@@ -1,0 +1,92 @@
+import { cpSat, jobShop, orLecture } from './sources.js';
+
+const math = String.raw;
+
+export const scheduling = [
+  {
+    id: 'resource-scheduling',
+    title: 'Schedule work with precedence and shared resources',
+    summary: 'Build a workshop schedule and compare its makespan with the best available lower bound.',
+    outcome: 'Check release times, precedence, concurrent room use and makespan for a nonpreemptive schedule.',
+    prerequisites: ['constraint-programming'],
+    intuition: 'A test room must be set up before calibration. Meanwhile, a second job could take the same room or run in parallel if a second room is available.',
+    concepts: [
+      { title: 'Jobs occupy intervals', text: math`Choose a start time $s_i$ for job $i$ with duration $d_i$. Its interval is $[s_i,s_i+d_i)$, including the start and excluding the end. Each job is **nonpreemptive**, meaning it runs without interruption. Require $s_i\ge r_i$ for release time $r_i$ and $s_i+d_i\le H$ for a common deadline $H$. A precedence edge $i\to j$ imposes $s_i+d_i\le s_j$. The **makespan** $C_{\max}$ is the latest finish, measured from time zero.` },
+      { title: 'A schedule needs independent resource checks', text: 'For one room, constrain intervals to have no overlap. For several interchangeable rooms, count the number active at each time. For people with different credentials, choose an assignment per job and check each person’s availability. Every feasible schedule respects its resource limits, including concurrent jobs that have no precedence relation.' },
+      { title: 'Lower bounds make a schedule more informative', text: math`If $m$ identical rooms exist and time is an integer number of hours, then $C_{\max}\ge\lceil\sum_i d_i/m\rceil$. A chain of mandatory tasks adds its durations as another lower bound, and each $r_i+d_i$ is a lower bound. Take the maximum of these. A schedule matching it is optimal. A schedule above it may be optimal, but the lower bound has not settled the question.` },
+    ],
+    examples: [
+      { title: 'Schedule three jobs by hand', text: 'Setup A takes 3 hours, independent job B takes 2 hours, and calibration C takes 2 hours after A. With two rooms and B released at hour 0, run A and B at 0, then C at 3. The makespan is 5 hours. The A→C chain already requires 5 hours, so no two-room schedule finishes earlier. With one room the total of 7 hours gives a larger lower bound, achieved by A, B, C in that order.' },
+      {
+        title: 'Reproduce the two-room case with OR-Tools 9.12',
+        text: [
+          'Use cumulative capacity with demand one per job. The bound is read only when the result carries a feasible objective. The snippet runs with OR-Tools 9.12.4544.',
+          '```python',
+          'from ortools.sat.python import cp_model',
+          '',
+          'model = cp_model.CpModel()',
+          'durations = [3, 2, 2]',
+          'starts = [model.new_int_var(0, 7, f"s{i}") for i in range(3)]',
+          'ends = [model.new_int_var(0, 7, f"e{i}") for i in range(3)]',
+          'jobs = [model.new_interval_var(s, d, e, f"job{i}")',
+          '        for i, (s, d, e) in enumerate(zip(starts, durations, ends))]',
+          'model.add(starts[2] >= ends[0])',
+          'model.add_cumulative(jobs, [1, 1, 1], 2)',
+          'finish = model.new_int_var(0, 7, "finish")',
+          'model.add_max_equality(finish, ends)',
+          'model.minimize(finish)',
+          'solver = cp_model.CpSolver()',
+          'solver.parameters.max_time_in_seconds = 2.0',
+          'status = solver.solve(model)',
+          'print(solver.status_name(status))',
+          'if status in (cp_model.FEASIBLE, cp_model.OPTIMAL):',
+          '    print([solver.value(s) for s in starts],',
+          '          solver.value(finish), solver.best_objective_bound)',
+          '```',
+        ].join('\n'),
+      },
+    ],
+    questions: [{ prompt: 'With two rooms and B released at hour 4, what is the earliest finish? Give both a schedule and evidence.', answer: 'B cannot finish before 4 + 2 = 6. Schedule A at 0, C at 3 in the first room and B at 4 in the second. The feasible makespan is 6, matching the lower bound.' }],
+    lab: 'schedule-search',
+    labPrompt: 'Compare one and two rooms. Then delay B until hour 4, and reduce the deadline to 5. Try a smaller search budget and inspect the status.',
+    labModelNote: 'Starts occur on whole hours. Rooms are interchangeable, every job uses one room, and the enumeration counts only start tuples within release and deadline bounds.',
+    sources: [jobShop, cpSat],
+  },
+  {
+    id: 'tournament-scheduling',
+    title: 'Schedule a tournament with venue and rest constraints',
+    summary: 'Assign matches to periods and courts, then check fairness against a written rule.',
+    outcome: 'Build and verify a small round robin including a venue blackout and a rest requirement.',
+    prerequisites: ['resource-scheduling'],
+    concepts: [
+      { title: 'Separate match coverage from resource rules', text: math`A round robin requires one match per unordered team pair. For teams $i,j$, period $t$ and court $r$, let $x_{ijtr}$ equal one when that pair plays in that slot. Sum over $t,r$ to require exactly one match per pair. For each team and period sum its incident matches across courts and require at most one. For each court and period cap all matches at one. Remove variables for blackout times, or set them equal to zero.` },
+      { title: 'Encode rest in the time windows', text: 'When matches use equal-duration slots and a team needs at least one full slot off, bound its appearances in every pair of consecutive slots by one. This includes the pairs around a venue blackout. For variable durations, compare end and start times using the actual rest interval. Define whether a cancelled or moved match changes the rule.' },
+      { title: 'Optimise a measurable service goal', text: 'Stakeholders might care about the latest finish, unequal waits or total court rental. Model the non-negotiable rules first. Minimising makespan tends to cluster activity, which can conflict with broadcast spacing or venue staffing. A plan should be readable as a calendar and as per-team lists of opponents and gaps.' },
+    ],
+    examples: [{ title: 'Four teams, two courts, three rounds', text: 'Use periods 1, 3 and 5. Put AB and CD in period 1, AC and BD in period 3, and AD and BC in period 5. Any period-2 blackout is respected and each team rests in periods 2 and 4. The six matches are the six distinct pairs. Each team plays three times with a full gap between matches, so any schedule starting at period 1 or later needs period 5 or later for its third match.' }],
+    questions: [{ prompt: 'Only one court is available in period 3. Which checks fail if AC and BD both stay there?', answer: 'The court capacity fails if both use the remaining court. If one stays on the closed court, venue availability fails. Match coverage and per-team concurrency can still pass, which is why these are separate checks.' }],
+    sources: [cpSat, jobShop, orLecture('11, 14', 'indexed combinations and binary constraints')],
+  },
+  {
+    id: 'dynamic-programming',
+    title: 'Optimise storage dispatch with dynamic programming',
+    summary: 'Carry the right state forward and compute the best continuation backward.',
+    outcome: 'Use a terminal condition and the Bellman recursion to select a storage action.',
+    prerequisites: ['formulation', 'resource-scheduling'],
+    concepts: [
+      { title: 'A state retains the information needed later', text: 'In a sequential decision, the state summarises relevant history. The hour and energy stored can be enough if the only intertemporal coupling is energy balance. If the rules limit total cycles and also require reserve capacity, keep enough state to decide which future actions are permitted. A too-small state merges cases with different options.' },
+      { title: 'Work backward from the terminal condition', text: math`For stage $t$, state $s$ and allowed action $a\in A_t(s)$, let cost be $c_t(s,a)$ and the next state be $T_t(s,a)$. The optimal remaining cost satisfies
+$$
+V_t(s)=\min_{a\in A_t(s)}\{c_t(s,a)+V_{t+1}(T_t(s,a))\}.
+$$
+Set $V_{H}$ from terminal cost or required end state. Impossible terminal states have cost $+\infty$. Store minimising actions as a policy. Each action counts both its immediate cost and the best attainable continuation.` },
+      { title: 'Translate power into stored energy', text: math`For a real battery model with time step $\Delta t$ hours, charge and discharge powers $P_c,P_d$ in kW, and efficiencies $\eta_c,\eta_d>0$, the idealised change in kWh is $\Delta t(\eta_c P_c-P_d/\eta_d)$. Power limits and energy limits are separate. If simultaneous charge and discharge is disallowed, encode it in the action set. Continuous idealised dispatch can sometimes be an LP. A discrete state grid creates an approximation and grows quickly with state dimension.` },
+    ],
+    examples: [{ title: 'Carry 1 kWh into an expensive hour', text: 'An ideal 1 kWh store starts and ends empty. Two 1-hour periods cost 1 and 4 credits/kWh, and the second period has a 1 kWh load. In the final period the future cost is 4 for an empty store and 0 for a full one. The first period chooses between leaving it empty for total 4 and charging for total 1. The backward recursion values energy by what it can replace later. This toy store has unit efficiency and can exchange up to 1 kW.' }],
+    questions: [{ prompt: 'Change the terminal requirement to finish full. The grid can serve the load and charge the store in the same hour. What are the two possible first-period costs including their continuations?', answer: 'Charging early costs 1, then serving the final load from the grid costs 4, for 5 total. Waiting and buying both the final load and the charge at 4 per kWh costs 8. Discharging a full store at the final load would violate the new terminal condition.' }],
+    sources: [
+      { label: 'Bertsekas, MIT 6.231 (2015), L1–3 · finite horizon and optimality', url: 'https://ocw.mit.edu/courses/6-231-dynamic-programming-and-stochastic-control-fall-2015/pages/lecture-notes/' },
+      { label: 'Tedrake, Underactuated Robotics, ch. 7 · finite-horizon update', url: 'https://underactuated-r1.csail.mit.edu/dp.html' },
+    ],
+  },
+];

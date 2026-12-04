@@ -1,0 +1,88 @@
+import { lazy } from 'react';
+import { capstone, knowledgeChecks, unitAssessment } from './content/assessments.js';
+import { continuous } from './content/continuous.js';
+import { discreteDecisions, networks } from './content/discrete.js';
+import { decisionModels, linearOptimization } from './content/foundations.js';
+import { optimizationPractice } from './content/practice.js';
+import { glossary, reference } from './content/reference.js';
+import { scheduling } from './content/scheduling.js';
+import { tradeoffs } from './content/uncertainty.js';
+
+function unit(id, title, lessons) {
+  return {
+    id,
+    title,
+    lessons: lessons.map(lesson => ({
+      ...lesson,
+      markdown: true,
+      minutes: 12,
+      illustration: Boolean(lesson.figureAfter),
+      knowledgeCheck: knowledgeChecks[lesson.id],
+    })),
+    assessment: unitAssessment(id, title),
+  };
+}
+
+export default {
+  id: 'optimization-operations-research',
+  title: 'Optimization & Operations Research',
+  summary: 'Formulate decisions, compare feasible alternatives, and justify the solutions of engineering and operations models.',
+  overview: {
+    discipline: 'mathematics',
+    difficulty: 'Foundations',
+    minutes: 386,
+    audience: 'STEM practitioners and software engineers who need to plan resources, design trade-offs and explain solver results.',
+    prerequisites: [
+      { label: 'Algebra, vectors and matrix products, introductory derivatives, elementary probability and basic Python.' },
+    ],
+    objectives: [
+      'Formulate an optimisation model with explicit domains, units, constraints and a time of decision.',
+      'Solve linear, integer, network and scheduling examples and construct independent feasibility and optimality evidence.',
+      'Explain how convexity, derivatives, multipliers and relaxations affect the claims a solver can support.',
+      'Compare trade-offs and policies under uncertainty, including queues and finite simulation budgets.',
+      'Select a solver family and document a verified witness, a bound or limitation, and the validation needed for deployment.',
+    ],
+  },
+  curriculum: [
+    {
+      id: 'foundations',
+      title: 'Foundations',
+      description: 'State the model, check feasibility and establish what linear optimisation can prove.',
+      units: [
+        unit('decision-models', 'Decision models', decisionModels),
+        unit('linear-optimization', 'Linear optimization', linearOptimization),
+      ],
+    },
+    {
+      id: 'applied',
+      title: 'Applied',
+      description: 'Allocate indivisible resources, move goods and build schedules with auditable constraints.',
+      units: [
+        unit('discrete-decisions', 'Discrete decisions', discreteDecisions),
+        unit('networks-logistics', 'Networks and logistics', networks),
+        unit('time-scheduling', 'Scheduling over time', scheduling),
+      ],
+    },
+    {
+      id: 'advanced',
+      title: 'Advanced',
+      description: 'Evaluate nonlinear decisions, conflicting objectives, uncertainty and finite search evidence.',
+      units: [
+        unit('continuous-decisions', 'Continuous decisions', continuous),
+        unit('tradeoffs-uncertainty', 'Trade-offs and uncertainty', tradeoffs),
+        unit('optimization-practice', 'Optimization practice', optimizationPractice),
+      ],
+    },
+  ],
+  reference,
+  glossary,
+  capstone,
+  labs: {
+    'feasible-region': { title: 'Find the feasible workload mix', Component: lazy(() => import('./labs/FeasibleRegion.jsx')) },
+    'objective-search': { title: 'Search an objective surface', Component: lazy(() => import('./labs/ObjectiveSearch.jsx')) },
+    'schedule-search': { title: 'Build and bound a workshop schedule', Component: lazy(() => import('./labs/ScheduleSearch.jsx')) },
+    'pareto-front': { title: 'Explore infrastructure trade-offs', Component: lazy(() => import('./labs/ParetoFront.jsx')) },
+  },
+  Illustration: lazy(() => import('./Illustration.jsx')),
+  Sources: lazy(() => import('./Sources.jsx')),
+};
