@@ -7,7 +7,7 @@ const databaseUrl = z.url().refine(url => URL.canParse(url) && ['postgres:', 'po
 export function readNodeEnv(input: NodeJS.ProcessEnv = process.env) {
   const env = { ...input };
   const secrets = ['DATABASE_URL', 'BETTER_AUTH_SECRET', 'AUTH_GOOGLE_CLIENT_SECRET',
-    'AUTH_GITHUB_CLIENT_SECRET', 'AUTH_OIDC_CLIENT_SECRET'];
+    'AUTH_GITHUB_CLIENT_SECRET', 'AUTH_OIDC_CLIENT_SECRET', 'FEEDBACK_GITHUB_TOKEN'];
   for (const key of secrets) {
     const filename = input[`${key}_FILE`];
     if (!filename) continue;

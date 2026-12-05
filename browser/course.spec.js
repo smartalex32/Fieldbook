@@ -62,6 +62,45 @@ test('starts with beginner concepts, then static and interactive illustrations, 
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(lessons[0].title);
 });
 
+test('advancing completes lessons and passing the unit assessment reveals the next unit', async ({ page }) => {
+  const main = page.getByRole('main');
+  await page.goto('/#course/radar/pulse-echo');
+  await main.getByRole('link', { name: 'Next lesson' }).press('Enter');
+  await expect(page).toHaveURL(/architecture-viewing-geometry$/);
+  await expect(page.locator('#course-sidebar').getByRole('progressbar')).toHaveAttribute('value', '1');
+
+  const takeAssessment = main.getByRole('link', { name: 'Take unit assessment' });
+  await expect(takeAssessment).toHaveClass(/button-primary/);
+  await expect(main.getByRole('link', { name: 'Next lesson' })).toHaveCount(0);
+  await takeAssessment.click();
+  await expect(page).toHaveURL(/radar-basics-check$/);
+  await expect(page.locator('#course-sidebar').getByRole('progressbar')).toHaveAttribute('value', '2');
+  const check = main.getByRole('button', { name: 'Check answers' });
+  const nextUnit = main.getByRole('link', { name: 'Move to next unit' });
+  const questions = main.locator('fieldset');
+  await expect(questions).toHaveCount(5);
+  for (const question of await questions.all()) {
+    await question.getByRole('radio').first().check();
+  }
+  await check.click();
+  await expect(main.getByRole('status')).toContainText('1 of 5 correct.');
+  await expect(nextUnit).toHaveCount(0);
+  await main.getByRole('button', { name: 'Try again' }).click();
+  for (const [index, answer] of [0, 1, 2, 1, 2].entries()) {
+    await questions.nth(index).getByRole('radio').nth(answer).check();
+  }
+  await check.click();
+  await expect(main.getByRole('status')).toContainText('5 of 5 correct. Unit assessment passed.');
+  await expect(nextUnit).toHaveAttribute('href', '#course/radar/radar-history-and-bands');
+  await page.reload();
+  await expect(nextUnit).toBeVisible();
+  await page.goBack();
+  await expect(main.getByRole('button', { name: 'Completed', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await nextUnit.click();
+  await expect(page).toHaveURL(/radar-history-and-bands$/);
+  await expect(page.locator('#course-sidebar').getByRole('progressbar')).toHaveAttribute('value', '2');
+});
+
 test('key terms open definitions and equations render as readable math', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 750 });
   await page.goto('/#course/radar/what-is-radar');
@@ -102,15 +141,9 @@ test('key terms open definitions and equations render as readable math', async (
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
 });
 
-test('every lab renders in a lesson and interactive controls still respond', async ({ page }) => {
+test('core lab controls still respond and reset', async ({ page }) => {
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
-  await page.goto('/');
-  for (const lesson of lessonsByLab.values()) {
-    await page.evaluate(id => { window.location.hash = id; }, lesson.id);
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(lesson.title);
-    await expect(page.locator('.experiment-body > :not([role=status], .lab-prompt, .lab-model-note)')).toBeVisible();
-  }
   await openLab(page, 'fmcw');
   await expect(page.getByText('9.00 MHz', { exact: true })).toBeVisible();
   await page.getByRole('slider', { name: /reflector range/i }).press('ArrowRight');

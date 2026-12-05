@@ -7,6 +7,7 @@ import {
   AccountControl, AccountPage, GuestImport, SignInPage, readGuestPreferences, requestGuestImport, useFieldbookTheme,
 } from '../platform/account/index.jsx';
 import { AdminPage } from '../platform/admin/index.jsx';
+import FeedbackButton from '../platform/FeedbackButton.jsx';
 import { FeaturedPaths, LearningPage, PathDetail, PathPage, PathsPage, SuggestPathPage } from '../platform/learner/index.jsx';
 import { Banner } from '../platform/learner/ui.jsx';
 import { AdminSidebar, GuestNote, PrimaryNav } from '../platform/Navigation.jsx';
@@ -161,8 +162,10 @@ export default function App({ catalog }) {
     learning?.saveScore(course.id, item.id, { ...score, revision: item.revision ?? 1 }, answers);
   }
 
-  function toggleComplete() {
-    learning?.setComplete(course.id, lesson.id, !completed.includes(lesson.id));
+  function setLessonComplete(lessonId, complete) {
+    if (canSave && completed.includes(lessonId) !== complete) {
+      learning.setComplete(course.id, lessonId, complete);
+    }
   }
   function closeMenuOnSelect() {
     if (!drawerOpen) return;
@@ -251,16 +254,18 @@ export default function App({ catalog }) {
             {route.page.startsWith('admin-') && <AdminPage platform={platform} catalog={catalog} route={route}
               renderPathPreview={path => <PathDetail platform={learnerPlatform} catalog={catalog} path={path} preview={{ banner: false }} />} />}
             {route.page === 'catalog' && <Home domains={domains} courses={courses} progress={progress} records={records}
-              snapshot={view.snapshot}>
+              snapshot={view.snapshot} feedbackAction={<FeedbackButton platform={platform} />}>
               {paths.length > 0 && <FeaturedPaths platform={learnerPlatform} catalog={catalog} paths={paths} />}
             </Home>}
             {route.page === 'domain' && <DomainPage key={domain.id} domain={domain} progress={progress} records={records} />}
             {route.page === 'overview' && <CourseOverview key={course.id} course={course} domain={domain} coursesById={coursesById}
               completed={completed} record={record} accountId={accountId} reset={canSave ? learning.reset : undefined}
-              paths={paths.filter(path => path.courseIds.includes(course.id))} snapshot={view.snapshot?.courses[course.id]} />}
+              paths={paths.filter(path => path.courseIds.includes(course.id))} snapshot={view.snapshot?.courses[course.id]}
+              feedbackAction={<FeedbackButton platform={platform} course={course} />} />}
             {route.page === 'reference' && <CourseReference key={course.id} course={course} />}
             {assessment && <Assessment key={course.id + '/' + assessment.id} course={course} assessment={assessment}
-              score={record?.scores?.[assessment.id]} onScore={saveScore} canSave={canSave} />}
+              score={record?.scores?.[assessment.id]} onScore={saveScore} canSave={canSave}
+              setLessonComplete={setLessonComplete} />}
             {route.page === 'sources' && (
               <Suspense fallback={<p role="status">Loading sources…</p>}>
                 <Sources />
@@ -273,11 +278,12 @@ export default function App({ catalog }) {
                 lesson={lesson}
                 initialSection={route.section}
                 completed={completed.includes(lesson.id)}
-                toggleComplete={toggleComplete}
+                setLessonComplete={setLessonComplete}
                 theme={theme}
                 scores={record?.scores}
                 onScore={saveScore}
                 canSave={canSave}
+                feedbackAction={<FeedbackButton platform={platform} course={course} lesson={lesson} />}
               />
             )}
           </LearnerSession>}

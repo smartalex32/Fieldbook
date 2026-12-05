@@ -128,7 +128,7 @@ test('unit scores appear on the overview and link back to the relevant lesson', 
     await fieldset.getByRole('radio').first().check();
   }
   await form.getByRole('button', { name: 'Check answers' }).click();
-  await expect(form.getByRole('status')).toHaveText('1 of 3 correct.');
+  await expect(form.getByRole('status')).toHaveText('1 of 3 correct. Review the missed answers and try again to continue.');
   await expect(form.getByRole('link', { name: /Review One local stack/ })).toHaveAttribute('href', /compose-a-stack$/);
   await page.goto('/#course/containerization/overview');
   await expect(page.getByRole('main').getByText('Latest result: 1 / 3')).toBeVisible();

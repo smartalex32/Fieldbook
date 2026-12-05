@@ -1,6 +1,8 @@
 import React, { useId } from 'react';
 import StaticFigure from '../../components/StaticFigure.jsx';
 import SpecialistFigure, { hasSpecialistFigure } from './illustrations/specialist.jsx';
+import { lessonDiagrams } from './illustrations/lesson-diagrams.js';
+import { lessonTraces } from './illustrations/lesson-traces.js';
 
 const ink = 'var(--text)';
 const quiet = 'var(--muted)';
@@ -239,16 +241,6 @@ function Geometry() {
 }
 
 const diagrams = {
-  overview: {
-    title: 'A radar listens for an echo',
-    caption: 'A radar sends radio waves. Part of the signal can reflect from an object and return to the radar, where it can be measured. Follow the outgoing path, the interaction with the object, and the return path in that order. Strength and travel time describe different properties.',
-    draw: Echo,
-  },
-  pulse: {
-    title: 'The distance comes from a round trip',
-    caption: 'The pulse crosses the same gap twice. The time between sending the pulse and receiving its echo represents both legs of the trip. Read the paths in sequence starting at the transmitter. A calibration offset added before dividing by two shifts every reported range.',
-    draw: Echo,
-  },
   range: {
     title: 'Farther reflectors produce weaker echoes',
     caption: 'For the same point reflector in the ideal monostatic radar equation, doubling distance reduces received power to one-sixteenth, a drop of about 12 dB. The bars show relative power on a linear scale. This example omits blockage, attenuation, and distributed-scene effects.',
@@ -270,13 +262,6 @@ const diagrams = {
     title: 'Several elements form one beam',
     caption: 'Each array element contributes a wave. Relative phase determines which direction those waves reinforce each other. Compare the center of the brightest lobe with the smaller lobes away from the center. Steering, element spacing and taper can change the shape as well as the pointing.',
     draw: ArrayPattern,
-  },
-  chirp: {
-    title: 'A chirp sweeps through frequencies',
-    caption: 'A linear chirp raises its frequency at a steady rate. Comparing the echo with the known sweep helps locate its delay after reception. Frequency is vertical and time runs across the diagram. The delayed sweep carries the same slope, and their separation develops into a beat signal if the receiver mixes them.',
-    draw: () => <TraceChart horizontal="Time" vertical="Frequency"
-      traces={[{ d: 'M109 132L432 49' }, { d: 'M162 132L485 49', color: teal }, { d: 'M292 85V99', color: quiet, faint: true }]}
-      labels={[[412, 42, 'Transmit', orange], [475, 78, 'Echo', teal]]} />,
   },
   propagation: {
     title: 'Beam height and surface curvature',
@@ -388,7 +373,7 @@ const diagrams = {
   },
 };
 
-const lessonDiagrams = {
+const introductoryDiagrams = {
   'what-is-radar': {
     title: 'A rain cloud sends back a small part of the radio wave',
     caption: 'The radar supplies the outgoing signal. Raindrops scatter some of the radio wave in different directions, and the receiver records the small part returning to the antenna. The two colored arrows distinguish the strong outgoing transmission from the much weaker measured return. Their lengths are schematic rather than a power scale.',
@@ -401,13 +386,71 @@ const lessonDiagrams = {
   },
 };
 
+function Comparison({ rows }) {
+  const top = rows.length === 2 ? 58 : 43;
+  return rows.map(([name, input, output], index) => {
+    const y = top + index * 49;
+    return <g key={name}>
+      <rect x="27" y={y - 23} width="506" height="42" rx="7" fill="none" stroke={guide} />
+      <Label x={42} y={y + 4} anchor="start" color={ink} size={17}>{name}</Label>
+      <Label x={271} y={y + 4} size={17}>{input}</Label>
+      <Label x={515} y={y + 4} anchor="end" color={index === 0 ? orange : teal} size={17}>{output}</Label>
+    </g>;
+  });
+}
+
+function LessonDrawing({ drawing }) {
+  if (drawing === 'scan-grid') {
+    return <>
+      {[2, 4].map((count, group) => {
+        const size = 96 / count;
+        return <g key={count} transform={`translate(${120 + group * 227} 30)`}>
+          {Array.from({ length: count ** 2 }, (_, index) => <rect key={index}
+            x={index % count * size} y={Math.floor(index / count) * size}
+            width={size} height={size} fill="none" stroke={group ? teal : orange} strokeWidth="2" />)}
+          <Label x={48} y={128}>{count ** 2} pointings</Label>
+        </g>;
+      })}
+    </>;
+  }
+  if (drawing === 'coarray') {
+    return <>
+      <Label x={31} y={55} anchor="start">Contiguous</Label>
+      <Label x={31} y={118} anchor="start">With a gap</Label>
+      {Array.from({ length: 10 }, (_, index) => {
+        const x = 177 + index * 35;
+        return <g key={index}>
+          <Trace d={`M${x} 36V136`} color={guide} width={1} />
+          {index < 8 && <Point x={x} y={50} />}
+          {index !== 4 && index !== 5 && <Point x={x} y={113} color={teal} />}
+          <Label x={x} y={153} size={15}>{index / 2}</Label>
+        </g>;
+      })}
+      <Label x={492} y={176} anchor="end">Position in wavelengths</Label>
+    </>;
+  }
+  const { horizontal, vertical, points = [], ellipses = [], labels = [], paths = [] } = lessonTraces[drawing];
+  return <Chart horizontal={horizontal} vertical={vertical}>
+    {ellipses.map(([cx, cy, rx, ry]) => <ellipse key={cx} cx={cx} cy={cy} rx={rx} ry={ry}
+      stroke={teal} strokeWidth="2.5" fill="none" />)}
+    {paths.map((d, index) => <Trace key={d} d={d} color={index ? teal : orange} faint={index > 0} />)}
+    {points.map(([x, y]) => <Point key={`${x}-${y}`} x={x} y={y} />)}
+    {labels.map(([x, y, label]) => <Label key={label} x={x} y={y} size={15}>{label}</Label>)}
+  </Chart>;
+}
+
 export default function StaticIllustration({ lesson }) {
   if (hasSpecialistFigure(lesson.id)) return <SpecialistFigure lessonId={lesson.id} />;
-  const { title, caption, draw: Diagram } = lessonDiagrams[lesson.id] ?? diagrams[lesson.lab] ?? diagrams.overview;
+  const diagram = lessonDiagrams[lesson.id] ?? introductoryDiagrams[lesson.id] ?? diagrams[lesson.lab];
+  if (!diagram) return null;
+  const { title, caption, draw: Diagram, rows, stages, drawing } = diagram;
 
   return (
     <StaticFigure title={title} caption={caption}>
-      <Diagram />
+      {Diagram && <Diagram />}
+      {rows && <Comparison rows={rows} />}
+      {stages && <Flow stages={stages} />}
+      {drawing && <LessonDrawing drawing={drawing} />}
     </StaticFigure>
   );
 }

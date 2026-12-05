@@ -17,6 +17,7 @@ const foundations = [
     title: 'Pulse radar & ranging',
     summary: 'Measure distance from round-trip radio echo delay while keeping pulse width, bin spacing, accuracy, and unambiguous range distinct.',
     lab: 'pulse',
+    labPrompt: 'Use pulse width and scatterer separation to test when the two peaks merge. Then increase pulse repetition frequency at a fixed target range and look for range folding.',
     concepts: [
       {
         title: 'Round-trip time of flight',
@@ -42,7 +43,7 @@ const foundations = [
     questions: [
       {
         prompt: 'A harbor navigation radar measures a calibrated round-trip echo delay \\(\\tau = 60\\,\\mathrm{\\mu s}\\) from an offshore fairway buoy. Estimate the slant range and state two physical or timing assumptions.',
-        answer: 'Using \\(c \\approx 3.00 \\times 10 ^{8} \\,\\mathrm{m/s}\\), \\(R = \\frac{c \\tau}{2} = \\frac{3.00 \\times 10 ^{8} \\,\\mathrm{m/s} \\times 60 \\times 10 ^{-6} s}{2} = 9{,}000\\,\\mathrm{m} = 9.00\\,\\mathrm{km}\\) (exact vacuum value: 8,993.8 m). This assumes a monostatic co-located antenna, subtracted internal waveguide/receiver delays, near-vacuum tropospheric propagation speed, and that the echo belongs to the most recent transmit pulse.',
+        answer: 'Using \\(c \\approx 3.00 \\times 10 ^{8} \\,\\mathrm{m/s}\\), \\(R = \\frac{c \\tau}{2} \\approx \\frac{3.00 \\times 10 ^{8} \\,\\mathrm{m/s} \\times 60 \\times 10 ^{-6} \\,\\mathrm{s}}{2} = 9{,}000\\,\\mathrm{m} = 9.00\\,\\mathrm{km}\\). The exact vacuum wave speed gives about 8,993.8 m. This assumes a monostatic co-located antenna, subtracted internal waveguide/receiver delays, near-vacuum tropospheric propagation speed, and that the echo belongs to the most recent transmit pulse.',
       },
       {
         prompt: 'A coastal weather radar runs at \\(\\mathrm{PRF} = 1{,}250\\,\\mathrm{Hz}\\) with an uncompressed 2.0 μs pulse. Find its conventional unambiguous range \\(R_{u}\\), its width-limited range resolution \\(\\Delta R\\), and the apparent folded range of a storm cell at 150 km.',
@@ -63,7 +64,7 @@ const foundations = [
     id: 'decibels-model-ledgers',
     title: 'Decibels, power budgets & model ledgers',
     summary: 'Translate gains and losses cleanly between watts and decibels, sum independent noise in linear units, and separate code verification from physical validation.',
-    lab: 'range',
+    lab: 'decibels-model-ledgers',
     concepts: [
       {
         title: 'Power ratios versus amplitude ratios',
@@ -162,8 +163,8 @@ const foundations = [
       },
       {
         title: 'Monostatic, bistatic, and passive geometries',
-        text: 'A monostatic radar shares a co-located site so constant round-trip delay \\(R = \\frac{c \\tau}{2}\\) traces concentric spheres (circles in plan view). A bistatic system separates transmitter and receiver, so echo delay fixes the path sum \\(R_{T} + R_{R} = c \\tau\\)—tracing an ellipsoid (ellipse in 2D) with TX and RX as foci. Passive civilian research radars omit a dedicated transmitter and correlate opportunistic broadcast signals against a reference channel.' +
-          "\n\nAn equal-delay contour for separated sites is an ellipse in a horizontal slice because the sum of distances to its two foci is constant. A passive receiver often compares an echo against the directly received broadcast, which supplies the timing reference. Subtracting that reference changes the reported delay origin and leaves the ellipse geometry intact.",
+        text: 'In monostatic geometry a fixed round-trip delay \\(\\tau\\) gives range \\(R = c\\tau/2\\) and traces a sphere around the site. A bistatic system separates transmitter and receiver. If \\(\\tau\\) is measured from transmission, the echo delay fixes the path sum \\(R_{T} + R_{R} = c\\tau\\), tracing an ellipsoid with the two sites as foci. Passive civilian research radars omit a dedicated transmitter and correlate opportunistic broadcast signals against a reference channel.' +
+          "\n\nAn equal-delay contour for separated sites is an ellipse in a horizontal slice because the sum of distances to its two foci is constant. A passive receiver often compares an echo against the directly received broadcast, which supplies the timing reference. The measured excess delay is the echo travel time minus the direct-path travel time. Add the baseline travel time to recover the full echo travel time. Either delay convention gives the same ellipse for a given return.",
       },
       {
         title: 'Slant range, ground range, and angular frames',
@@ -174,11 +175,11 @@ const foundations = [
     questions: [
       {
         prompt: 'An airport approach radar observes a civil airliner at slant range \\(R = 10.0\\,\\mathrm{km}\\), elevation \\(\\mathrm{el} = + 12.0 ^{\\circ}\\) above the local horizon, and azimuth \\(\\psi = 030 ^{\\circ}\\) clockwise from true North. Compute local East, North, and Up coordinates.',
-        answer: 'Horizontal projection is \\(R_{h} = 10.0 \\cos (12.0 ^{\\circ}) \\approx 9.781\\,\\mathrm{km}\\). Then East \\(= R_{h} \\sin (30.0 ^{\\circ}) \\approx 4.89\\,\\mathrm{km}\\), North \\(= R_{h} \\cos (30.0 ^{\\circ}) \\approx 8.47\\,\\mathrm{km}\\), and Up \\(= 10.0 \\sin (12.0 ^{\\circ}) \\approx 2.08\\,\\mathrm{km}\\) relative to the radar phase center. Omitting elevation would overstate horizontal ground distance by ~219 m.',
+        answer: 'In a local flat-Earth model, the horizontal projection is \\(R_{h} = 10.0 \\cos (12.0 ^{\\circ}) \\approx 9.781\\,\\mathrm{km}\\). Then East \\(= R_{h} \\sin (30.0 ^{\\circ}) \\approx 4.89\\,\\mathrm{km}\\), North \\(= R_{h} \\cos (30.0 ^{\\circ}) \\approx 8.47\\,\\mathrm{km}\\), and Up \\(= 10.0 \\sin (12.0 ^{\\circ}) \\approx 2.08\\,\\mathrm{km}\\) relative to the radar phase center. Omitting elevation would overstate horizontal ground distance by ~219 m.',
       },
       {
-        prompt: 'In a bistatic atmospheric scatter experiment, transmitter and receiver sit 6.0 km apart and record a total echo path \\(c \\tau = 10.0\\,\\mathrm{km}\\) (after subtracting direct-path baseline timing if referenced). Why is a 5.0 km circle around the receiver incorrect?',
-        answer: 'Because \\(R_{T} + R_{R} = 10.0\\,\\mathrm{km}\\) defines an ellipse with foci at TX and RX (semi-major axis \\(a = 5.0\\,\\mathrm{km}\\), focal half-spacing \\(c_{f} = 3.0\\,\\mathrm{km}\\), semi-minor axis \\(b = 4.0\\,\\mathrm{km}\\)). Depending on arrival azimuth, true receiver distance \\(R_{R}\\) varies from 2.0 km along the baseline extension up to 8.0 km opposite the transmitter.',
+        prompt: 'In a bistatic atmospheric scatter experiment, the transmitter and receiver sit 6.0 km apart. An echo travels 10.0 km from transmitter to reflector to receiver. What path difference would the receiver measure relative to the direct signal, and why is a 5.0 km circle around the receiver incorrect?',
+        answer: 'The echo travels \\(10.0 - 6.0 = 4.0\\,\\mathrm{km}\\) farther than the direct signal. Add the 6.0 km baseline back to the excess path to recover the 10.0 km path sum. In the plane through both sites and the reflector, \\(R_{T} + R_{R} = 10.0\\,\\mathrm{km}\\) defines an ellipse with the sites as foci. Its semi-axes are \\(a = 5.0\\,\\mathrm{km}\\) and \\(b = \\sqrt{5.0^2 - 3.0^2} = 4.0\\,\\mathrm{km}\\). From the receiver, the nearest end of the ellipse is \\(5.0 - 3.0 = 2.0\\,\\mathrm{km}\\) away, looking away from the transmitter. The farthest end is \\(5.0 + 3.0 = 8.0\\,\\mathrm{km}\\) away, looking toward and beyond the transmitter.',
       },
       {
         prompt: 'During a bench diagnostic, an engineer disconnects the operator workstation from a self-contained marine radar processor while recording internal logs. Which radar functions fail and which continue?',
@@ -209,12 +210,12 @@ const foundations = [
       },
       {
         title: 'Fourth-root maximum range scaling',
-        text: 'Solving the idealized free-space point-target equation for maximum range at a required minimum \\(\\mathrm{SNR}_{\\min}\\) yields \\(R_{\\mathrm{max}} \\propto (\\frac{P_{t} G_{t} G_{r} \\lambda ^{2} \\sigma}{L \\cdot \\mathrm{SNR}_{\\mathrm{min}}}) ^{\\frac{1}{4}}\\). Doubling target distance cuts echo power by \\(2 ^{4} = 16 (- 12.04\\,\\mathrm{dB})\\), so doubling transmit power (+3 dB) extends ideal thermal-limited range by only \\(2 ^{\\frac{1}{4}} - 1 \\approx 18.9 \\%\\); reaching twice the range takes 16× the power.' +
+        text: 'Solving the idealized free-space point-target equation for single-pulse maximum range at a required minimum \\(\\mathrm{SNR}_{\\min}\\) yields \\(R_{\\mathrm{max}} = \\left(\\frac{P_t G_t G_r \\lambda^2 \\sigma}{(4\\pi)^3 L k T_{\\mathrm{sys}} B \\cdot \\mathrm{SNR}_{\\mathrm{min}}}\\right)^{1/4}\\). Doubling target distance cuts echo power by \\(2 ^{4} = 16 (- 12.04\\,\\mathrm{dB})\\), so doubling transmit power (+3 dB) extends ideal thermal-limited range by only \\(2 ^{\\frac{1}{4}} - 1 \\approx 18.9 \\%\\); reaching twice the range takes 16× the power.' +
           "\n\nTo double range with all else fixed you need sixteen times the power or an equivalent gain in the numerator. This is why antenna placement, unwanted losses, or clutter control can be better investments than asking for more transmitter power. The relation predicts sensitivity-limited range only, so still check visibility and geometry.",
       },
       {
         title: 'Fixed gain versus fixed physical aperture',
-        text: 'Seeing \\(\\lambda ^{2}\\) in the numerator of \\(P_{r}\\) tempts analysts to assume longer wavelengths always boost received power. That holds only when \\(G_{t}\\) and \\(G_{r}\\) are held constant by scaling dish size with \\(\\lambda\\). If physical aperture area \\(A_{e}\\) is fixed instead, \\(G = \\frac{4 \\pi A_{e}}{\\lambda ^{2}}\\) makes \\(G_{t} G_{r} \\lambda ^{2} \\propto \\frac{A_{e} ^{2}}{\\lambda ^{2}}\\), favoring shorter wavelengths until atmospheric loss or clutter intervenes.' +
+        text: 'Seeing \\(\\lambda ^{2}\\) in the numerator of \\(P_{r}\\) tempts analysts to assume longer wavelengths always boost received power. That holds only when \\(G_{t}\\) and \\(G_{r}\\) are held constant by scaling dish size with \\(\\lambda\\). If effective aperture area \\(A_{e}\\) is fixed instead, \\(G = \\frac{4 \\pi A_{e}}{\\lambda ^{2}}\\) makes \\(G_{t} G_{r} \\lambda ^{2} \\propto \\frac{A_{e} ^{2}}{\\lambda ^{2}}\\), favoring shorter wavelengths until atmospheric loss or clutter intervenes.' +
           "\n\nGain and effective aperture are linked by wavelength. Holding gain fixed while changing wavelength changes effective aperture. Holding physical dish area and efficiency fixed produces a different result because gain rises as wavelength decreases. Write which hardware is held constant before interpreting any frequency trade.",
       },
     ],
@@ -256,7 +257,7 @@ const foundations = [
       },
       {
         title: 'The coupled range–Doppler PRF dilemma',
-        text: 'Sampling slow-time phase once per pulse restricts unaliased Doppler to \\([-\\mathrm{PRF}/2,\\,\\mathrm{PRF}/2]\\), bounding unambiguous radial speed to \\(| v_{r} | < \\frac{\\lambda \\cdot \\mathrm{PRF}}{4}\\). Multiplying both limits reveals the monostatic product \\(R_{u} \\cdot v_{\\mathrm{max}} = \\frac{c \\lambda}{8}\\): raising PRF widens velocity coverage for fast storm winds but shrinks \\(R_{u}\\), motivating dual-PRF or staggered-PRT schemes in operational weather radars.' +
+        text: 'Sampling slow-time phase once per pulse restricts unaliased Doppler to \\([-\\mathrm{PRF}/2,\\,\\mathrm{PRF}/2)\\), bounding unambiguous radial speed to \\(v_N = \\frac{\\lambda \\cdot \\mathrm{PRF}}{4}\\) in magnitude. The positive and negative Nyquist endpoints generate the same sampled phase sequence. Multiplying both limits reveals the monostatic product \\(R_{u} \\cdot v_{\\mathrm{max}} = \\frac{c \\lambda}{8}\\): raising PRF widens velocity coverage for fast storm winds but shrinks \\(R_{u}\\), motivating dual-PRF or staggered-PRT schemes in operational weather radars.' +
           "\n\nAt a fixed wavelength, doubling PRF doubles the unambiguous speed magnitude but halves unambiguous range. A second PRF offers another folded observation whose consistent candidate may resolve the ambiguity. The two estimates still need to correspond to the same scene and enough time stability for the comparison.",
       },
     ],
@@ -267,11 +268,11 @@ const foundations = [
       },
       {
         prompt: 'A proposed X-band \\((10\\,\\mathrm{GHz} , \\lambda = 3\\,\\mathrm{cm})\\) coastal traffic sensor claims 150 km unambiguous range and ±45 m/s unambiguous radial velocity using one uniform PRF. Audit whether this is physically possible.',
-        answer: 'Unambiguous range \\(R_{u} \\ge 150\\,\\mathrm{km}\\) requires \\(\\mathrm{PRF} \\le \\frac{c}{2 R_{u}} = \\frac{3.00 \\times 10 ^{8}}{300{,}000} = 1{,}000\\,\\mathrm{Hz}\\). Unambiguous velocity \\(| v_{r} | \\le 45\\,\\mathrm{m/s}\\) requires \\(\\mathrm{PRF} \\ge \\frac{4\\lvert v_r\\rvert}{\\lambda} = \\frac{180}{0.03} = 6{,}000\\,\\mathrm{Hz}\\). Because 6,000 Hz conflicts with \\(\\le 1{,}000\\,\\mathrm{Hz}\\), a single uniform PRF cannot meet both specs; staggered PRFs or lower carrier frequency must be considered.',
+        answer: 'Unambiguous range \\(R_{u} \\ge 150\\,\\mathrm{km}\\) requires \\(\\mathrm{PRF} \\le \\frac{c}{2 R_{u}} = \\frac{3.00 \\times 10 ^{8}}{300{,}000} = 1{,}000\\,\\mathrm{Hz}\\). Distinguishing both signs at 45 m/s requires \\(\\mathrm{PRF} > \\frac{4 \\times 45}{0.03} = 6{,}000\\,\\mathrm{Hz}\\). At exactly 6,000 Hz the two endpoints alias to the same sequence. Because this lower bound conflicts with \\(\\mathrm{PRF} \\le 1{,}000\\,\\mathrm{Hz}\\), a single uniform PRF cannot meet both specs; staggered PRFs or lower carrier frequency must be considered.',
       },
       {
         prompt: 'At \\(\\lambda = 5\\,\\mathrm{cm}\\) (C-band) and uniform \\(\\mathrm{PRF} = 2{,}400\\,\\mathrm{Hz}\\), compute both \\(R_{u}\\) and the signed Nyquist velocity interval.',
-        answer: '\\(R_{u} = \\frac{3.00 \\times 10 ^{8}}{2 \\times 2{,}400} = 62{,}500\\,\\mathrm{m} = 62.5\\,\\mathrm{km}\\), and \\(| v_{u} | = \\frac{\\lambda \\cdot \\mathrm{PRF}}{4} = \\frac{0.05 \\times 2{,}400}{4} = 30.0\\,\\mathrm{m/s}\\), giving an unaliased radial velocity span of ±30.0 m/s.',
+        answer: '\\(R_{u} = \\frac{3.00 \\times 10 ^{8}}{2 \\times 2{,}400} = 62{,}500\\,\\mathrm{m} = 62.5\\,\\mathrm{km}\\), and \\(| v_{u} | = \\frac{\\lambda \\cdot \\mathrm{PRF}}{4} = \\frac{0.05 \\times 2{,}400}{4} = 30.0\\,\\mathrm{m/s}\\), giving the signed interval \\([-30.0, 30.0)\\,\\mathrm{m/s}\\) when the FFT places the Nyquist bin at the negative endpoint.',
       },
     ],
     sources: [
@@ -283,7 +284,7 @@ const foundations = [
     id: 'waves-polarization-farfield',
     title: 'Waves, polarization & far-field limits',
     summary: 'Connect transverse electromagnetic wave polarization and aperture size to power coupling, depolarization, and the Fraunhofer far-field boundary.',
-    lab: 'propagation',
+    lab: 'waves-polarization-farfield',
     concepts: [
       {
         title: 'Plane waves, wavelength, and power density',
@@ -324,7 +325,7 @@ const foundations = [
     id: 'multipath-terrain-weather',
     title: 'Multipath, terrain & atmospheric propagation',
     summary: 'Predict fades, shadows, ray bending, and rain loss by combining coherent multipath fields, terrain geometry, refractivity gradients, and two-way attenuation.',
-    lab: 'propagation',
+    lab: 'multipath-terrain-weather',
     concepts: [
       {
         title: 'Coherent multipath reinforcement and cancellation',
@@ -338,7 +339,7 @@ const foundations = [
       },
       {
         title: 'Refractivity bending and two-way weather effects',
-        text: 'Vertical gradients in atmospheric temperature, pressure, and humidity bend radio rays—causing standard refraction (often approximated by a \\(\\frac{4}{3}\\)-Earth radius model), subrefraction (upward bend), superrefraction, or coastal surface ducting. Precipitation introduces two distinct frequency-dependent mechanisms: two-way path attenuation \\(L_{\\mathrm{2way}} \\approx \\frac{2 \\alpha_{\\mathrm{dB}}}{\\,\\mathrm{km}} \\cdot R_{\\mathrm{km}}\\) that weakens distant targets, plus volumetric backscatter clutter.' +
+        text: 'Vertical gradients in atmospheric temperature, pressure, and humidity bend radio rays—causing standard refraction (often approximated by a \\(\\frac{4}{3}\\)-Earth radius model), subrefraction (upward bend), superrefraction, or coastal surface ducting. Precipitation introduces two distinct frequency-dependent mechanisms: two-way path attenuation \\(L_{\\mathrm{2way}} = 2\\alpha R\\) for a uniform rain path, with \\(\\alpha\\) in dB/km and the one-way path length \\(R\\) in km, plus volumetric backscatter clutter.' +
           "\n\nSeparate bending from loss when describing a wet or layered atmosphere. The refractive profile moves the beam footprint and changes the altitude sampled. Rain can attenuate both legs and reduce the received power from a more distant object. A range gate can still be correctly timed while its visibility estimate is wrong.",
       },
       {
@@ -384,18 +385,18 @@ const foundations = [
       },
       {
         title: 'Chirp compression and sidelobe masking',
-        text: 'Sweeping a long pulse of duration T across modulation bandwidth B (time–bandwidth product BT ≫ 1) decouples transmitted energy from range resolution \\(\\Delta R \\approx \\frac{c}{2 B}\\). However, linear-FM ambiguity surfaces exhibit range–Doppler coupling and −13.3 dB sinc-like range sidelobes that can bury a weak echo sitting beside a strong reflector unless mismatched/windowed compression is applied.' +
+        text: 'Sweeping a long pulse of duration T across modulation bandwidth B (time–bandwidth product BT ≫ 1) decouples transmitted energy from range resolution \\(\\Delta R \\approx \\frac{c}{2 B}\\). However, linear-FM ambiguity surfaces exhibit range–Doppler coupling and sinc-like range sidelobes (the first is about −13.3 dB for an unweighted, large-BT chirp) that can bury a weak echo sitting beside a strong reflector unless mismatched/windowed compression is applied.' +
           "\n\nFor equal peak power, a longer chirp carries more energy. Its useful bandwidth determines how narrowly a matched processor can concentrate a return in delay. The response also has sidelobes, which may conceal a weak neighboring echo. A window can reduce sidelobes while broadening the main peak.",
       },
     ],
     questions: [
       {
-        prompt: 'An airborne Earth-observation radar transmits an 80 μs linear FM chirp spanning \\(B = 25\\,\\mathrm{MHz}\\) and samples complex baseband at \\(f_{s} = 30\\,\\mathrm{MHz}\\). Find the uncompressed pulse length in space, time–bandwidth product BT, compressed range resolution \\(\\Delta R\\), and ADC range-sample spacing.',
-        answer: 'Uncompressed two-way pulse extent is \\(\\frac{c \\tau_{p}}{2} \\approx 12.0\\,\\mathrm{km}\\), while BT \\(= 25 \\times 10 ^{6} \\times 80 \\times 10 ^{-6} = 2{,}000\\). After matched filtering, nominal resolution sharpens to \\(\\Delta R \\approx \\frac{c}{2 B} = \\frac{3.00 \\times 10 ^{8}}{50 \\times 10 ^{6}} = 6.0\\,\\mathrm{m}\\), sampled on a \\(\\Delta R_{s} = \\frac{c}{2 f_{s}} = 5.0\\,\\mathrm{m}\\) grid.',
+        prompt: 'An airborne Earth-observation radar transmits an 80 μs linear FM chirp spanning \\(B = 25\\,\\mathrm{MHz}\\) and samples complex baseband at \\(f_{s} = 30\\,\\mathrm{MHz}\\). Find the physical pulse length and the corresponding uncompressed range extent, time–bandwidth product BT, compressed range resolution \\(\\Delta R\\), and ADC range-sample spacing.',
+        answer: 'The pulse occupies \\(c\\tau_{p} \\approx 24.0\\,\\mathrm{km}\\) along its propagation path. At the receiver it spans \\(\\frac{c\\tau_{p}}{2} \\approx 12.0\\,\\mathrm{km}\\) on the monostatic range axis, while BT \\(= 25 \\times 10 ^{6} \\times 80 \\times 10 ^{-6} = 2{,}000\\). After matched filtering, nominal resolution sharpens to \\(\\Delta R \\approx \\frac{c}{2 B} = \\frac{3.00 \\times 10 ^{8}}{50 \\times 10 ^{6}} = 6.0\\,\\mathrm{m}\\), sampled on a \\(\\Delta R_{s} = \\frac{c}{2 f_{s}} = 5.0\\,\\mathrm{m}\\) grid.',
       },
       {
         prompt: 'A small wooden boat sits 25 m in range from a massive steel bridge pier. Even with 5 m chirp resolution, why might a standard matched filter miss the boat, and what filter change helps?',
-        answer: 'The steel pier can be 30–50 dB stronger than the wooden boat, so its −13.3 dB unwindowed pulse-compression range sidelobes extend across neighboring range bins and mask the boat. Applying a sidelobe-control window (mismatched filter) suppresses range sidelobes at the cost of a slightly wider mainlobe and ~1–2 dB SNR loss.',
+        answer: 'The steel pier can be 30–50 dB stronger than the wooden boat, so its unwindowed pulse-compression sidelobes can dominate weaker echoes in nearby bins. The strongest sidelobe is about −13.3 dB below the peak for a large time–bandwidth product. The level at 25 m depends on the exact response. Applying a sidelobe-control window (mismatched filter) suppresses range sidelobes at the cost of a slightly wider mainlobe and ~1–2 dB SNR loss.',
       },
       {
         prompt: 'Why must every digitized pulse packet carry both an exact trigger timestamp and a coherent oscillator phase reference?',
@@ -457,7 +458,7 @@ const foundations = [
     id: 'transmitters-tr-isolation',
     title: 'Transmitters, power amplifiers & T/R isolation',
     summary: 'Budget peak versus average RF power, protect chirp fidelity from amplifier compression, and isolate sensitive receivers during high-power transmission.',
-    lab: 'pulse',
+    lab: 'transmitters-tr-isolation',
     concepts: [
       {
         title: 'Duty cycle, average RF power, and thermal load',
@@ -498,7 +499,7 @@ const foundations = [
     id: 'receiver-noise-calibration',
     title: 'Receiver noise figure, dynamic range & timing',
     summary: 'Cascade receiver noise figures in linear units, balance weak-signal sensitivity against front-end overload, and calibrate nanosecond timing biases.',
-    lab: 'range',
+    lab: 'receiver-noise-calibration',
     concepts: [
       {
         title: 'Thermal noise floor and linear Friis cascades',
@@ -553,7 +554,7 @@ const foundations = [
       },
       {
         title: 'Sidelobe ingress and illumination tapering',
-        text: 'Real installed patterns follow \\(\\lvert \\mathrm{AF}(\\theta) \\cdot \\mathrm{EF}(\\theta) \\rvert^2\\), where the array factor AF combines elements and EF is the individual element pattern. Real hardware changes the pattern through radomes, struts, and mutual coupling. Because sidelobes remain nonzero, an intense off-axis clutter feature or vessel 35 dB stronger than a boresight buoy can overpower the buoy through a −25 dB sidelobe (+10 dB net advantage) and report a false bearing. Tapering edge illumination lowers sidelobes at the cost of a wider mainbeam and lower aperture efficiency.' +
+        text: 'Real installed patterns follow \\(\\lvert \\mathrm{AF}(\\theta) \\cdot \\mathrm{EF}(\\theta) \\rvert^2\\), where the array factor AF combines elements and EF is the individual element pattern. Real hardware changes the pattern through radomes, struts, and mutual coupling. Because sidelobes remain nonzero, an off-axis vessel whose boresight-equivalent echo is 35 dB stronger than a buoy can overpower it if the combined transmit and receive pattern imposes only 25 dB of sidelobe attenuation (+10 dB net advantage) and report a false bearing. Tapering edge illumination lowers sidelobes at the cost of a wider mainbeam and lower aperture efficiency.' +
           "\n\nTapering means feeding or illuminating the aperture edges less strongly. This reduces the sharp discontinuity at the edge, and typically lowers angular sidelobes at the price of a wider main beam and some peak gain. Compare the loaded pattern with representative nearby strong returns rather than reading sidelobe level alone.",
       },
     ],
@@ -581,6 +582,7 @@ const foundations = [
     title: 'Phased-array steering & scan schedules',
     summary: 'Steer beams electronically with progressive element phase shifts, avoid spatial-aliasing grating lobes, and budget dwell time against volume revisit rate.',
     lab: 'array',
+    labPrompt: 'Steer the array away from broadside. Increase element spacing above half a wavelength and look for an additional strong lobe in the pattern.',
     concepts: [
       {
         title: 'Progressive phase gradient and grating lobes',
@@ -606,7 +608,7 @@ const foundations = [
     questions: [
       {
         prompt: 'A weather research linear array uses element spacing \\(d = \\frac{\\lambda}{2}\\) and steers its mainbeam to \\(\\theta _{0} = + 30 ^{\\circ}\\) from broadside. Compute the required progressive phase increment magnitude between adjacent elements, and state what happens if spacing is widened to \\(d = 0.85 \\lambda\\) at +30°.',
-        answer: 'For \\(d = \\frac{\\lambda}{2}\\) and \\(\\theta _{0} = 30 ^{\\circ}\\), \\(| \\Delta \\phi | = 2 \\pi (0.5) \\sin (30 ^{\\circ}) = \\frac{\\pi}{2}\\,\\mathrm{rad} = 90.0 ^{\\circ}\\) per element. At \\(d = 0.85 \\lambda\\), \\(\\sin \\theta - \\sin 30 ^{\\circ} = \\frac{- 1}{0.85} = - 1.176\\) has a real solution \\(\\sin \\theta \\approx - 0.676 (\\theta \\approx - 42.6 ^{\\circ})\\), creating a full-strength grating lobe inside visible space that causes severe angular ambiguity.',
+        answer: 'For \\(d = \\frac{\\lambda}{2}\\) and \\(\\theta _{0} = 30 ^{\\circ}\\), \\(| \\Delta \\phi | = 2 \\pi (0.5) \\sin (30 ^{\\circ}) = \\frac{\\pi}{2}\\,\\mathrm{rad} = 90.0 ^{\\circ}\\) per element. At \\(d = 0.85 \\lambda\\), \\(\\sin \\theta - \\sin 30 ^{\\circ} = \\frac{- 1}{0.85} = - 1.176\\) has a real solution \\(\\sin \\theta \\approx - 0.676 (\\theta \\approx - 42.6 ^{\\circ})\\), creating a grating lobe with the same array-factor peak as the main beam. The individual element pattern can change the relative heights of the two peaks.',
       },
       {
         prompt: 'A terminal weather phased array covers a sector with 120 beam positions using 12 ms coherent dwell and 3 ms switching/settling overhead per beam. Find the volume revisit time, then recompute if both azimuth and elevation beamwidths are halved at the same per-beam timing.',
@@ -655,7 +657,7 @@ const foundations = [
       },
       {
         prompt: 'If turbulent propagation randomizes echo phase from pulse to pulse across a 32-pulse dwell, what happens to a fixed coherent summer versus a noncoherent square-law integrator?',
-        answer: 'A fixed coherent phasor sum suffers destructive vector cancellation and loses its ideal \\(10 \\log _{10} (32) = 15.05\\,\\mathrm{dB}\\) target gain, whereas noncoherent power summation \\(\\sum | z_{n} | ^{2}\\) avoids phase cancellation and still reduces background variance—at the cost of lower efficiency than true coherent integration and loss of signed Doppler.',
+        answer: 'A fixed coherent phasor sum suffers destructive vector cancellation and loses its ideal \\(10 \\log _{10} (32) = 15.05\\,\\mathrm{dB}\\) target gain, whereas noncoherent power summation \\(\\sum | z_{n} | ^{2}\\) avoids phase cancellation and still reduces relative background fluctuations as more independent looks are averaged, at the cost of lower efficiency than true coherent integration and loss of signed Doppler.',
       },
     ],
     sources: [
@@ -671,7 +673,7 @@ const foundations = [
     concepts: [
       {
         title: 'Cell-averaging CFAR and CFAR loss',
-        text: 'Because real background noise and clutter vary across range and azimuth, constant false alarm rate (CFAR) detectors estimate local mean power M̂ from N reference cells surrounding the cell under test (CUT), skipping adjacent guard cells so target mainlobe/sidelobe energy does not self-null the detector. Under iid exponential noise, CA-CFAR sets \\(\\gamma = \\alpha \\hat{M}\\) with \\(\\alpha = N (P_{\\mathrm{FA}} ^{\\frac{- 1}{N}} - 1)\\), which exceeds \\(- \\ln (P_{\\mathrm{FA}})\\) because finite-window variance requires extra SNR margin.' +
+        text: 'Because real background noise and clutter vary across range and azimuth, constant false alarm rate (CFAR) detectors estimate local mean power M̂ from N reference cells surrounding the cell under test (CUT), skipping adjacent guard cells so target mainlobe/sidelobe energy does not self-null the detector. Under iid exponential noise, CA-CFAR sets \\(\\gamma = \\alpha \\hat{M}\\) with \\(\\alpha = N (P_{\\mathrm{FA}} ^{\\frac{- 1}{N}} - 1)\\), which exceeds \\(- \\ln (P_{\\mathrm{FA}})\\) because the random background estimate requires a higher multiplier to maintain the same false-alarm probability.' +
           "\n\nA constant false-alarm rate detector scales its threshold using neighboring training cells. Guard cells between the test cell and training window keep the target's own energy out of the noise estimate. The name describes a design goal under a statistical model, so measure false alarms when the neighborhood violates it.",
       },
       {
@@ -688,7 +690,7 @@ const foundations = [
     questions: [
       {
         prompt: 'Compute the CA-CFAR threshold multiplier α for \\(N = 16\\) independent exponential reference cells and target \\(P_{\\mathrm{FA}} = 10 ^{-4}\\), and compare it against the known-noise fixed multiplier \\(- \\ln (10 ^{-4})\\).',
-        answer: '\\(\\alpha = 16 \\times ((10 ^{-4}) ^{\\frac{- 1}{16}} - 1) = 16 \\times (10 ^{\\frac{4}{16}} - 1) = 16 \\times (10 ^{0.25} - 1) = 16 \\times (1.77828 - 1) \\approx 12.45 (10.95\\,\\mathrm{dB})\\), compared with \\(- \\ln (10 ^{-4}) = 9.21 (9.64\\,\\mathrm{dB})\\) for perfectly known noise—an extra ~1.31 dB CFAR estimation penalty.',
+        answer: '\\(\\alpha = 16 \\times ((10 ^{-4}) ^{\\frac{- 1}{16}} - 1) = 16 \\times (10 ^{\\frac{4}{16}} - 1) = 16 \\times (10 ^{0.25} - 1) = 16 \\times (1.77828 - 1) \\approx 12.45 (10.95\\,\\mathrm{dB})\\), compared with \\(- \\ln (10 ^{-4}) = 9.21 (9.64\\,\\mathrm{dB})\\) for perfectly known noise—a threshold about 1.31 dB higher relative to the same reference mean.',
       },
       {
         prompt: 'Two harbor ferries travel 60 m apart so Ferry B falls inside Ferry A’s 16-cell CFAR training window (outside the 2 guard cells). Compare how CA-CFAR and a 12th-rank OS-CFAR respond when testing Ferry A.',
@@ -696,7 +698,7 @@ const foundations = [
       },
       {
         prompt: 'A developer runs 50,000 independent noise-only cells, observes zero false alarms, and reports "verified \\(P_{\\mathrm{FA}} \\le 10 ^{-6}\\)." Evaluate this statistical claim.',
-        answer: 'The claim is unsupported by 30×. By the one-sided 95% rule of three, 0 events in \\(n = 50{,}000\\) independent trials only bounds \\(P_{\\mathrm{FA}} \\le \\frac{3}{50{,}000} = 6.0 \\times 10 ^{-5}\\). Demonstrating \\(P_{\\mathrm{FA}} \\le 10 ^{-6}\\) by brute-force counting requires at least ~3,000,000 independent zero-alarm opportunities.',
+        answer: 'By the one-sided 95% rule of three, 0 events in \\(n = 50{,}000\\) independent trials only bounds \\(P_{\\mathrm{FA}} \\le \\frac{3}{50{,}000} = 6.0 \\times 10 ^{-5}\\), about 60 times the claimed limit. Demonstrating \\(P_{\\mathrm{FA}} \\le 10 ^{-6}\\) by brute-force counting requires at least ~3,000,000 independent zero-alarm opportunities.',
       },
     ],
     sources: [
@@ -749,7 +751,7 @@ const foundations = [
     id: 'gating-association-lifecycle',
     title: 'Validation gating, association & track lifecycle',
     summary: 'Screen candidate detections with Mahalanobis gates, resolve multi-target crossing ambiguities, and manage tentative, confirmed, coasting, and deleted tracks honestly.',
-    lab: 'tracking',
+    lab: 'gating-association-lifecycle',
     concepts: [
       {
         title: 'Mahalanobis gating in measurement space',
@@ -834,7 +836,7 @@ const advanced = [
     id: 'clutter-statistics-attribution',
     title: 'Environmental clutter models & signature limits',
     summary: 'Capture heavy-tailed clutter distributions and spatial–Doppler correlations across real landscapes, and separate detection from leakage-free class attribution.',
-    lab: 'weather',
+    lab: 'clutter-statistics-attribution',
     concepts: [
       {
         title: 'Scene-dependent and heavy-tailed clutter laws',
@@ -916,7 +918,7 @@ const advanced = [
     id: 'mimo-virtual-apertures',
     title: 'MIMO virtual apertures & multistatic geometry',
     summary: 'Synthesize wider angular apertures from separable transmit–receive pairs while respecting coarray spacing, calibration, and multistatic timing constraints.',
-    lab: 'array',
+    lab: 'mimo-virtual-apertures',
     concepts: [
       {
         title: 'Colocated MIMO and the virtual sum coarray',
@@ -977,8 +979,8 @@ const advanced = [
     ],
     questions: [
       {
-        prompt: 'An airborne Earth-science SAR operates at X-band \\((\\lambda = 3.0\\,\\mathrm{cm})\\) with \\(B = 200\\,\\mathrm{MHz}\\) bandwidth at incidence angle \\(\\theta_{i} = 45 ^{\\circ}\\). Compute slant-range resolution \\(\\Delta R_s\\), ground-range resolution \\(\\Delta R_g\\), and the two-way phase error caused by an uncompensated 3.75 mm wind-gust trajectory offset.',
-        answer: '\\(\\Delta R_{s} \\approx \\frac{c}{2 B} = \\frac{3.00 \\times 10 ^{8}}{400 \\times 10 ^{6}} = 0.75\\,\\mathrm{m}\\), projecting to \\(\\Delta R_{g} = \\frac{0.75}{\\sin 45^\\circ} \\approx 1.06\\,\\mathrm{m}\\) on flat ground. A 3.75 mm line-of-sight path error causes \\(\\Delta \\phi = \\frac{4 \\pi (0.00375)}{0.03} = \\frac{\\pi}{2}\\,\\mathrm{rad} (90 ^{\\circ})\\)—right at the classic quadratic phase-error limit where azimuth mainlobes visibly broaden and defocus.',
+        prompt: 'An airborne Earth-science SAR operates at X-band \\((\\lambda = 3.0\\,\\mathrm{cm})\\) with \\(B = 200\\,\\mathrm{MHz}\\) bandwidth at incidence angle \\(\\theta_{i} = 45 ^{\\circ}\\). Compute slant-range resolution \\(\\Delta R_s\\), ground-range resolution \\(\\Delta R_g\\), and the two-way phase error magnitude caused by an uncompensated 3.75 mm line-of-sight trajectory offset at one aperture sample.',
+        answer: '\\(\\Delta R_{s} \\approx \\frac{c}{2 B} = \\frac{3.00 \\times 10 ^{8}}{400 \\times 10 ^{6}} = 0.75\\,\\mathrm{m}\\), projecting to \\(\\Delta R_{g} = \\frac{0.75}{\\sin 45^\\circ} \\approx 1.06\\,\\mathrm{m}\\) on flat ground. A 3.75 mm line-of-sight path error causes \\(\\Delta \\phi = \\frac{4 \\pi (0.00375)}{0.03} = \\frac{\\pi}{2}\\,\\mathrm{rad} (90 ^{\\circ})\\). If that phase offset is constant across the aperture, it rotates the complex image phase without defocusing the image. Defocus depends on how the phase error varies across the aperture.',
       },
       {
         prompt: 'A satellite SAR flood map shows bright mountain peaks displaced ahead of their bases and textured graininess across calm agricultural fields. Name both effects and explain why SAR imagery is not an optical photograph.',
@@ -998,7 +1000,7 @@ const advanced = [
     id: 'digital-beamforming-adaptive',
     title: 'Digital beamforming & adaptive sensing',
     summary: 'Combine per-element digital channels for simultaneous beams and interference nulls, and benchmark resource-constrained adaptive schedules fairly.',
-    lab: 'array',
+    lab: 'digital-beamforming-adaptive',
     concepts: [
       {
         title: 'Element-level digital beamforming flexibility',
@@ -1044,7 +1046,7 @@ const advanced = [
     id: 'rf-coexistence-assurance',
     title: 'Civilian RF coexistence, SINR & sensor assurance',
     summary: 'Diagnose unintentional radio interference from antenna to tracker, coordinate shared spectrum cleanly, and report degraded sensor state truthfully.',
-    lab: 'detection',
+    lab: 'rf-coexistence-assurance',
     concepts: [
       {
         title: 'Unintentional interference and receiver SINR',
@@ -1114,8 +1116,8 @@ const advanced = [
         answer: 'Raw rate is \\(8 \\times 25 \\times 10 ^{6} \\times 4 = 800\\,\\mathrm{MB/s}\\) (decimal megabytes/s) before framing overhead. A 600 MB/s consumer falls behind by 200 MB/s, filling a 1,600 MB buffer in 8.0 s unless backpressure shedding or hardware pre-compression is designed in.',
       },
       {
-        prompt: 'A Doppler stage collects \\(N = 64\\) pulses at \\(\\mathrm{PRF} = 2{,}000\\,\\mathrm{Hz}\\), followed by 10 ms DSP, 7 ms network queueing, and 11 ms track/UI rendering. Compute total latency from the first pulse of the CPI to screen render, and compare with data age if stamped at mid-dwell.',
-        answer: 'CPI collection takes \\(\\frac{64}{2{,}000} = 32.0\\,\\mathrm{ms}\\), giving \\(32.0 + 10 + 7 + 11 = 60.0\\,\\mathrm{ms}\\) from first pulse to pixels (28.0 ms post-dwell processing latency, or \\(16.0 + 28.0 = 44.0\\,\\mathrm{ms}\\) age relative to a mid-dwell timestamp).',
+        prompt: 'A Doppler stage collects \\(N = 64\\) pulses at \\(\\mathrm{PRF} = 2{,}000\\,\\mathrm{Hz}\\), and begins processing at the end of a full 64-PRI dwell. The remaining stages take 10 ms DSP, 7 ms network queueing, and 11 ms track/UI rendering. Compute latency from dwell start and the data age if stamped at mid-dwell.',
+        answer: 'The full dwell lasts \\(\\frac{64}{2{,}000} = 32.0\\,\\mathrm{ms}\\), giving \\(32.0 + 10 + 7 + 11 = 60.0\\,\\mathrm{ms}\\) from dwell start to pixels (28.0 ms post-dwell latency, or \\(16.0 + 28.0 = 44.0\\,\\mathrm{ms}\\) age relative to a mid-dwell timestamp).',
       },
       {
         prompt: 'Why is queue item count alone a poor real-time health metric compared with packet measurement age, and what must happen if 2 pulses drop inside a 64-pulse coherent CPI?',
@@ -1131,7 +1133,7 @@ const advanced = [
     id: 'pipeline-testing-hmi',
     title: 'Deterministic replay, testing & operator displays',
     summary: 'Catch physics and software defects with independent reference vectors and archive replay, and design operator interfaces that communicate age and uncertainty.',
-    lab: 'scopes',
+    lab: 'pipeline-testing-hmi',
     concepts: [
       {
         title: 'The radar software verification pyramid',
@@ -1172,7 +1174,7 @@ const advanced = [
     id: 'requirements-trade-budgets',
     title: 'Verifiable requirements & SWaP trade budgets',
     summary: 'Write falsifiable sensing requirements with explicit target and clutter envelopes, apply fourth-root dB scaling, and screen hard SWaP limits before ranking utility.',
-    lab: 'range',
+    lab: 'requirements-trade-budgets',
     concepts: [
       {
         title: 'Falsifiable requirements and traceability matrices',
@@ -1213,7 +1215,7 @@ const advanced = [
     id: 'interfaces-lifecycle-safety',
     title: 'System interfaces, verification & RF safety',
     summary: 'Define clean RF reference planes and hardware/software control boundaries, climb a realistic verification ladder, and govern calibration, substitutions, and RF safety.',
-    lab: 'pipeline',
+    lab: 'interfaces-lifecycle-safety',
     concepts: [
       {
         title: 'RF reference planes and separated control/timing buses',
@@ -1295,7 +1297,7 @@ const advanced = [
     id: 'uncertainty-discrepancy-hil',
     title: 'Sensitivity, model discrepancy & HIL validation',
     summary: 'Separate random noise from epistemic parameter uncertainty and structural model discrepancy, prioritize field measurements, and validate with replay and HIL.',
-    lab: 'evidence',
+    lab: 'uncertainty-discrepancy-hil',
     concepts: [
       {
         title: 'Aleatory, epistemic, and structural discrepancy budgets',
@@ -1336,7 +1338,7 @@ const advanced = [
     id: 'research-claims-reproduction',
     title: 'Radar research claims & numerical reproduction',
     summary: 'Dissect published radar papers into testable claim ledgers, distinguish theoretical from experimental evidence, and reproduce independent baselines first.',
-    lab: 'evidence',
+    lab: 'research-claims-reproduction',
     concepts: [
       {
         title: 'Auditing a research claim ledger',
@@ -1377,7 +1379,7 @@ const advanced = [
     id: 'ablations-scientific-reporting',
     title: 'Ablation studies, confidence & honest reporting',
     summary: 'Isolate algorithmic gains with paired single-factor ablations, spot leakage and class-imbalance traps, and write reviewer-ready reports with explicit bounds.',
-    lab: 'evidence',
+    lab: 'ablations-scientific-reporting',
     concepts: [
       {
         title: 'Paired scenes and single-component ablations',
@@ -1419,6 +1421,7 @@ const advanced = [
     title: 'Capstone scenario, echo engine & range–Doppler chain',
     summary: 'Lock down falsifiable civilian scenario gates up front, verify end-to-end range and Doppler invariants on noiseless fixtures, and stress-test velocity aliasing.',
     lab: 'range-doppler',
+    labPrompt: 'Use the synthetic map to predict the sign of a change in radial velocity and the effect of changing the pulse count. This map is an independent teaching model for the capstone checks.',
     concepts: [
       {
         title: 'Pre-declared scenario contracts prevent overfitting',
@@ -1447,7 +1450,7 @@ const advanced = [
       },
       {
         prompt: 'In a noiseless fixture with \\(f_{s} = 20\\,\\mathrm{MHz}\\) (7.50 m sample spacing), a point target placed at exactly 12,000.0 m peaks at bin 1,604 (12,030.0 m). Identify the likely pipeline defect.',
-        answer: 'A constant +30.0 m (+200 ns, or 4 samples at 20 MHz) offset points to an uncompensated matched-filter causal template length/group delay, unremoved simulated front-end filter delay, or \\(\\frac{0}{1}\\)-based bin-origin mismatch.',
+        answer: 'The expected zero-based bin is 1,600, so the observed peak is four samples late (+200 ns or +30.0 m). Check the matched-filter output lag, the simulated front-end group delay and the range-axis origin. A simple zero-based versus one-based indexing error moves the peak by only one bin.',
       },
     ],
     sources: [
@@ -1459,7 +1462,7 @@ const advanced = [
     id: 'capstone-acceptance-review',
     title: 'Capstone detection, tracking & design review',
     summary: 'Integrate adaptive detection, crossing-target tracking, and honest UI states into an auditable acceptance package with explicit pass/hold gates and residual risks.',
-    lab: 'pipeline',
+    lab: 'capstone-acceptance-review',
     concepts: [
       {
         title: 'End-to-end detector, tracker, and HMI integration',
