@@ -10,8 +10,8 @@ export const unitChecks = {
         ['14 kWh and 5 kW', '6 kWh and 14 kW', '14 kWh and 6 kW'], 0, 'Add the interval energies and take the largest power separately.'),
       item('loss', 'conversion-limits', 'Two consecutive stages convert 50% then 80% of their respective inputs. What is overall efficiency?',
         ['65%', '30%', '40%'], 2, 'The second stage receives only half of original input. Multiply 0.50 by 0.80.'),
-      item('metric', 'resource-performance', 'A 100 kW array delivers 240 kWh over 24 h, with equipment available all day. What is daily capacity factor?',
-        ['100%', '10%', '24%'], 1, '240 kWh divided by 100 kW × 24 h equals 0.10.'),
+      item('metric', 'resource-performance', 'A 100 kW electrical plant accepts 40 kW of fuel power for 10 h and 20 kW for 4 h, and is off for the last 10 h. Conversion efficiency is 50%. What is its capacity factor across the day?',
+        ['20%', '10%', '17%'], 1, 'Input energy is 480 kWh. Half reaches the electric meter, so capacity factor is 240 kWh divided by 100 kW × 24 h.'),
     ],
   },
   solar: {
@@ -22,16 +22,16 @@ export const unitChecks = {
         ['About 87%', '50%', '100%'], 1, 'The panel intercepts the cosine projection of the incoming beam.'),
       item('peak', 'photovoltaic-curves', 'At 30 V and 8 A, and at 36 V and 5 A, which measured point yields more power?',
         ['30 V and 8 A', '36 V and 5 A', 'Both deliver 240 W'], 0, 'The products are 240 W and 180 W. A larger voltage alone does not establish greater power.'),
-      item('meter', 'solar-systems', 'An array delivers 9 kW DC to a 95%-efficient 8 kW inverter. What is its AC output?',
-        ['9 kW', '8.55 kW', '8 kW'], 2, 'Unclipped output is 8.55 kW. The inverter limits delivery to 8 kW.'),
+      item('meter', 'solar-systems', 'Plane-of-array irradiance averages 1,000 and 500 W/m² in consecutive one-hour blocks. A 10 kW DC array scales linearly from its 1,000 W/m² reference at fixed temperature. With 96% inverter efficiency and an 8 kW AC cap, how much energy reaches the meter?',
+        ['14.4 kWh', '15.0 kWh', '12.8 kWh'], 2, 'Available DC is 10 and 5 kW. Potential AC is 9.6 and 4.8 kW. Clip the first hour to 8 kW, then add interval energies.'),
     ],
   },
   movingFluids: {
     id: 'moving-fluids-review',
     title: 'Wind and hydropower review',
     questions: [
-      item('weighted', 'wind-resource', 'The wind curve supplies 200 kW for 75% of hours and zero for the rest. What is the gross mean power?',
-        ['150 kW', '200 kW', '50 kW'], 0, 'Weight each power by its fraction of time.'),
+      item('weighted', 'wind-resource', 'The wind curve supplies 200 kW for 75% of the hours and zero otherwise. A hydro unit operates continuously at 2 m³/s, 10 m net head and 50% efficiency. For fresh water at 1000 kg/m³ and 9.81 m/s² gravity, what is their combined mean power?',
+        ['248.1 kW', '298.1 kW', '346.2 kW'], 0, 'The weighted wind mean is 150 kW. The hydro unit supplies 1000 × 9.81 × 2 × 10 × 0.5 W, or 98.1 kW.'),
       item('wake', 'wind-turbines', 'A wake reduces approach speed from 10 to 8 m/s. What fraction of incident power remains at constant density and area?',
         ['80%', '51.2%', '64%'], 1, 'Incident kinetic power scales with speed cubed. (8/10)³ = 0.512.'),
       item('head', 'hydropower', 'If head doubles and flow halves at constant efficiency, how does idealised hydro output change?',
@@ -46,8 +46,8 @@ export const unitChecks = {
         ['A strait with strong reversible currents', 'A still saltwater basin with steady uniform temperature', 'A steam well'], 0, 'A tidal-stream rotor captures kinetic energy from moving water.'),
       item('heat', 'bioenergy', 'A plant receives 400 kW fuel, exports 120 kW electricity and delivers 100 kW useful heat. What is combined utilisation?',
         ['30%', '25%', '55%'], 2, 'Count both useful outputs at the stated boundary and divide (120 + 100) by 400.'),
-      item('pack', 'battery-chemistry', 'What nominal energy is provided by two parallel strings, each with two 3 V, 100 Ah cells in series?',
-        ['0.60 kWh', '1.20 kWh', '2.40 kWh'], 1, 'Each string is 6 V, and the two strings total 200 Ah. The product is 1200 Wh.'),
+      item('pack', 'battery-chemistry', 'A marine turbine has a scheduled 15-minute generation gap at slack water. A 2 kW telemetry load is served by a full pack of two parallel strings, each with two 3 V, 100 Ah cells in series. The exercise assumes lossless delivery, no reserve floor and a converter rated for the load. How much nominal energy remains?',
+        ['0.10 kWh', '0.70 kWh', '1.20 kWh'], 1, 'Each string is 6 V, and the strings total 200 Ah. The 1.20 kWh pack supplies 2 kW × 0.25 h, leaving 0.70 kWh.'),
     ],
   },
   operations: {
@@ -56,10 +56,10 @@ export const unitChecks = {
     questions: [
       item('duration', 'battery-performance', 'A store with 10 kWh internal usable energy and 80% discharge efficiency supplies 2 kW AC. What is maximum duration?',
         ['5 h', '4 h', '6.25 h'], 1, 'Eight kWh reach the AC bus; divide by 2 kW.'),
-      item('boundary', 'long-duration-storage', 'A thermal store can supply hot water directly. What would lower its delivered energy if the service changes to electricity?',
-        ['The need for a heat engine and its temperature and conversion limits', 'The fact that kWh is an electrical unit only', 'Nothing, because thermal storage has no losses'], 0, 'The power cycle can turn only a fraction of thermal energy into electricity.'),
-      item('shift', 'forecasting-flexibility', 'Moving 2 kWh of flexible demand from evening to noon has what direct effect?',
-        ['Total demand falls by 2 kWh', 'Generation increases by 2 kWh', 'Evening demand falls by 2 kWh and noon demand rises by 2 kWh'], 2, 'The schedule changes and energy is conserved for the declared process.'),
+      item('boundary', 'long-duration-storage', 'A store holds 12 kWh of heat, recovers 75% at the outlet and converts 30% of the recovered heat to AC electricity. How much AC electricity does it deliver?',
+        ['2.7 kWh', '3.6 kWh', '9.0 kWh'], 0, 'Apply both stages to a common boundary. The recovered heat is 9 kWh, and 30% of that is 2.7 kWh AC.'),
+      item('shift', 'forecasting-flexibility', 'An evening forecast overstates generation by 1 kW for three hours. An independent schedule shift moves another 1 kWh from evening to an otherwise curtailed noon. What extra internal reserve energy covers the remaining forecast miss at 80% discharge efficiency?',
+        ['1.60 kWh', '2.00 kWh', '2.50 kWh'], 2, 'The forecast miss requires 3 kWh AC. The schedule shift removes 1 kWh of that deficit, leaving 2 kWh AC. Divide by 0.8 to budget internal energy.'),
     ],
   },
   design: {
@@ -70,8 +70,8 @@ export const unitChecks = {
         ['0 kWh', '3 kWh', '6 kWh'], 1, 'The converter supplies 2 kW, leaving 1 kW short for 3 h.'),
       item('pv', 'discounted-cost', 'At 10% discount, what is the present value of 121 credits paid at year 2?',
         ['100 credits', '110 credits', '121 credits'], 0, 'Divide by 1.1 squared.'),
-      item('intensity', 'lifecycle-impacts', 'With 2000 kg CO₂e lifetime emissions and 50 MWh delivered, what is life-cycle intensity?',
-        ['40 kg CO₂e/kWh', '0.4 kg CO₂e/kWh', '0.04 kg CO₂e/kWh'], 2, 'Divide by 50,000 kWh to put energy on the stated basis.'),
+      item('intensity', 'lifecycle-impacts', 'Over the same study horizon, a low-cost design serves 45 MWh and misses the 50 MWh requirement. Another serves all 50 MWh and has a 2,000 kg CO₂e life-cycle inventory. What comparison respects the service requirement?',
+        ['Rank both at 50 MWh and assign 0.04 kg CO₂e/kWh to the second design', 'Choose the cheaper design and use expected demand to calculate both intensities', 'Screen out the shortage case and report 0.04 kg CO₂e/kWh for the feasible design'], 2, 'The 50 MWh requirement screens the first design out. Divide the second design’s inventory by the 50,000 kWh it actually serves.'),
     ],
   },
 };
@@ -88,12 +88,12 @@ export const capstone = {
   id: 'microgrid-sizing',
   title: 'Design an islanded research station',
   description: 'The scored questions verify bounded quantitative decisions. Use the project criteria to review the design evidence you produce.',
-  task: `Design a PV–wind–battery microgrid for an isolated research station. Each row is the mean over the next ${intervalHours} hours. PV and wind fractions express equivalent AC kW per installed kW at the bus. In the stress case the wind fraction becomes zero in the last two rows.
+  task: `Design a PV–wind–battery microgrid for an isolated research station. Each row is the mean over the next ${intervalHours} hours. PV fractions express AC kW at the bus per kW of PV DC nameplate, with conversion embedded. Wind fractions express AC kW at the bus per kW of electrical nameplate. Cost and materials factors use the same rating bases. In the stress case the wind fraction becomes zero in the last two rows.
 
 ${intervalTable}
 
 1. **Audit the inputs.** Check daily energy, peak interval load and source nameplate-to-output units. Compute the no-storage residual profile with 8 kW PV and 4 kW wind.
-2. **Replay dispatch.** Use a 4 kW bidirectional converter and charge/discharge efficiencies of 0.9 each. Start empty above reserve in each scenario. Serve load from current generation first. Charge from surplus, discharge into a deficit, and prohibit import. Log both AC and storage balances. Use the Microgrid dispatch lab to compare with a spreadsheet or script.
+2. **Replay dispatch.** Use a 4 kW bidirectional converter and charge/discharge efficiencies of 0.9 each. Start empty above reserve in each scenario. Serve load from current generation first. Charge from surplus, discharge into a deficit, and prohibit import. Start your ledger with time, demand and generation (kWh), opening internal energy, AC charge/discharge, curtailment, unmet load, internal losses and closing internal energy (all kWh). For example, 9 kWh of accepted AC charge at 0.9 raises the stored inventory by 8.1 kWh. Use the Microgrid dispatch lab to compare with a spreadsheet or script.
 3. **Enumerate four candidates.** Use tuples (PV kW, wind kW, usable storage kWh): A (8, 4, 12), B (8, 4, 24), C (10, 4, 24), D (8, 6, 24). Keep the original load schedule for ranking. For both traces report unserved energy, curtailed energy, losses and terminal inventory. Require zero unserved energy in both. As a sensitivity, move 3 kWh from 18:00 to 12:00 in A's stress trace and explain the result.
 4. **Price the feasible options.** Installed cost is 1000 credits per kW PV, 1600 per kW wind, 400 per usable kWh battery, plus 2000 for the converter. Add 1000 maintenance credits at year 1 and subtract 500 recovery credits at year 2, discounted at 5%. Rank reliable candidates by present cost.
 5. **Compare environmental evidence.** For a provisional embodied inventory use 500, 700 and 90 kg CO₂e per unit of corresponding capacity plus 200 kg for the converter. Compare feasible candidates at identical served demand. Name evidence needed for a lifetime comparison, land and habitat screening, material recovery, and longer or correlated weather deficits.
@@ -113,7 +113,7 @@ For spot checks, the original trace is 69 kWh of demand. Case A in the stress tr
     item('sizing', 'microgrid-dispatch', 'Which cases serve every block of both traces without shifting load?',
       ['A and B', 'C and D', 'B and C'], 1, 'A and B fail the stress trace by 7.20 and 0.99 kWh respectively. C and D pass both traces.'),
     item('ranking', 'discounted-cost', 'Which case has the lowest present cost among the designs that pass the reliability test?',
-      ['A, at 21,200 credits installed', 'D, at 29,200 credits installed', 'C, at 28,000 credits installed'], 2,
+      ['A, at 21,698.87 present credits', 'D, at 29,698.87 present credits', 'C, at 28,498.87 present credits'], 2,
       `Common discounted maintenance and recovery add about ${commonPresentCost.toFixed(2)} credits. C is 1200 credits cheaper than D.`),
     item('functional-unit', 'lifecycle-impacts', 'Why is dividing 10,160 kg CO₂e by the test day’s 69 kWh insufficient for a lifetime intensity?',
       ['The embodied inventory and the one-day energy cover different lifetimes', 'The units of kg CO₂e and kWh cannot form an intensity', 'Wind energy does not count as delivered energy'], 0,

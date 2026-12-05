@@ -24,7 +24,7 @@ export default function DispatchLab() {
   const stored = [[0, 0], ...totals.rows.map(row => [row.hour + intervalHours, row.storedKwh])];
   return <div className="extra-lab">
     <div className="lab-controls">
-      <Slider name="PV nameplate" value={pvKw} min={0} max={12} format={rating('kW')} onChange={setPv} />
+      <Slider name="PV DC nameplate" value={pvKw} min={0} max={12} format={rating('kW')} onChange={setPv} />
       <Slider name="Wind nameplate" value={windKw} min={0} max={8} format={rating('kW')} onChange={setWind} />
       <Slider name="Usable battery energy" value={batteryKwh} min={0} max={30} format={rating('kWh')} onChange={setBattery} />
       <Slider name="Converter power" value={converterKw} min={0} max={8} format={rating('kW')} onChange={setConverter} />

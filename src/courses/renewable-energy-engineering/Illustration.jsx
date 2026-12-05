@@ -83,9 +83,9 @@ export default function Illustration({ lesson }) {
         losses={['65 kW rejected', '3.5 kW rejected']} />;
     case 'solar-systems':
       return <ConversionPath title="DC input, inverter conversion and AC limit"
-        caption="The array delivers 1536 W DC. A 96% inverter would deliver about 1475 W AC before the cap, so 1400 W is delivered. The labelled losses are differences in this power budget."
-        stages={[['Array DC', '1536 W'], ['Before limit', '≈1475 W'], ['AC meter', '1400 W']]}
-        losses={['≈61 W conversion', '≈75 W clipped']} />;
+        caption="The array has 1,536 W available DC at its maximum power point. The unconstrained AC estimate is about 1,475 W. The 1,400 W cap leaves about 75 W of AC potential uncaptured. The estimate does not prescribe the inverter’s DC operating point under clipping."
+        stages={[['Available DC', '1536 W'], ['AC potential', '≈1475 W'], ['Delivered AC', '1400 W']]}
+        losses={[null, '≈75 W foregone']} />;
     case 'hydropower':
       return <Reservoir />;
     case 'battery-chemistry':
