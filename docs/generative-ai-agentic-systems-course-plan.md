@@ -8,7 +8,7 @@ Fieldbook Batch 8 reserves `generative-ai-agentic-systems` under Modeling & data
 - Applied learners can select a runtime and data boundary, fit evidence and history within a token budget, compare retrieval methods, and return a structured, grounded answer with an abstention path.
 - Advanced learners can specify a bounded tool workflow, resume it from durable state, compare against a deterministic baseline, and justify approval, fallback and release gates with measured evidence.
 
-Optional Fieldbook preparation: AI and Machine Learning (transformers `genai-tf-arch`, RAG `genai-aa-rag`, and inference `rlprod-ops-deploy`), Probability, Statistics & Data Analysis (sampling and uncertainty), Data Engineering (versioned ingestion and lineage), Database Engineering (indexes and transactions), Software Architecture & System Design (boundaries and failures), Scientific & High-Performance Computing (memory and bandwidth), and Security+ (least privilege and audit). The integration branch owns cross-course links. Budget 656 minutes: 22 lessons at 22 minutes including practice, seven unit assessments at 6 minutes, and 130 minutes for the capstone. The single threaded project is a knowledge assistant for fictional calibration bench records and benign documentation tasks.
+Optional Fieldbook preparation: AI and Machine Learning (transformers `genai-tf-arch`, RAG `genai-aa-rag`, and inference `rlprod-ops-deploy`), Probability, Statistics & Data Analysis (sampling and uncertainty), Data Engineering (versioned ingestion and lineage), Database Engineering (indexes and transactions), Software Architecture & System Design (boundaries and failures), Scientific & High-Performance Computing (memory and bandwidth), and Security+ (least privilege and audit). The integration branch owns cross-course links. Suggested destinations are `ai-ml/genai-tf-arch`, `ai-ml/genai-aa-rag`, `ai-ml/rlprod-ops-deploy`, `probability-statistics-data-analysis/conditional-probability`, `data-engineering/de-lineage`, `database-engineering/db-indexing-strategies-selectivity`, `software-architecture-system-design/reliability-and-resilience`, `hpc/hpc-roofline-bottlenecks` and `security-plus/objective-3-2`. Budget 656 minutes: 22 lessons at 22 minutes including practice, seven unit assessments at 6 minutes, and 130 minutes for the capstone. The single threaded project is a knowledge assistant for fictional calibration bench records and benign documentation tasks.
 
 ## Source inventory
 
@@ -129,7 +129,7 @@ Hand calculations use synthetic inputs. Use a separate calculation from the impl
 | Sampling | Adjust temperature, k, cumulative p and fixed draw. Apply temperature then top-k then top-p in the toy experiment. | Logits ln(6,3,1) at temperature 1 give 0.6, 0.3, 0.1. At p of 0.8 include the first two and renormalise to 2/3 and 1/3. k of 1 gives probability 1. |
 | Inference memory | Change context, simultaneous sequences and weight bit width. Fixed 24 layers, 8 KV heads, 128 dimensions, two bytes per element. | Per token per sequence: 2 × 24 × 8 × 128 × 2 = 98,304 bytes = 98.304 kB = 96 KiB. At 4,096 tokens, 384 MiB per sequence. Two sequences give 768 MiB. 4 billion weights at 4 bits give 2 GB before metadata. |
 | Serving figure | Queue, prefill, first token and subsequent decoding | If first token is 0.18 s and four subsequent gaps are 0.05 s, last token is at 0.38 s |
-| Context budget | Change history and reserved output while preserving instructions and question. Over-commit remains visible. | 4,096 − 384 − 512 − 768 = 2,432 tokens for evidence. With history 3,584 the base exceeds the window by 384 and evidence capacity is zero. |
+| Context budget | Change history and reserved output while preserving instructions and question. Over-commit remains visible. | 4,096 − 384 − 512 − 768 = 2,432 tokens for evidence. With history 3,584 the base exceeds the window by 640 and evidence capacity is zero. |
 | Retrieval pipeline figure | Versioned records, chunks and authorised candidates | Citation includes the stable record ID and revision |
 | Retrieval and similarity | Compare lexical, cosine and fusion for fixed queries, then adjust cutoff and optional rerank. Hand vectors encode only toy features. | Exact-ID query: cosine scores 1, 0.8, 0.6 for concept D2, D1, D3. Lexical brings D1 first. Relevant IDs D1 and D3 give dense Recall@1 0, Recall@2 1/2, RR@2 1/2. Zero-length vector is undefined and excluded. |
 | Tool state and protocol figures | Trace proposal, validation, policy, bounded execution and verification. Compare MCP tools with A2A task and artifact. | Rejected proposals leave tool execution count at zero |
@@ -141,6 +141,17 @@ Hand calculations use synthetic inputs. Use a separate calculation from the impl
 Each lesson has a worked example, revealable practice and a scored decision focused on its outcome. Model behaviour checks representation and probability. Resource accounting connects sequence growth and hardware. Runtime and context connects authorisation and available prompt space. Retrieval distinguishes evidence availability from claim support. Bounded execution tests policy, attempt limits and recovery. Composed systems matches coordination to boundaries. Evaluation and release checks cost, regressions and fallback.
 
 The capstone builds a deterministic versioned-record lookup, then a grounded assistant with the same records and a fixed output schema, then an optional bounded read-only tool loop. Use a fixture adapter for repeatability. Produce a case table with exact identifiers, conceptual requests, conflicting records, missing evidence, rejected requests, and a simulated interruption. Compare the same labelled cases and denominators at each stage. Save versions, traces, run commands and costs. Submit a release or rollback decision grounded in correctness and access checks, with an explicit human decision for any proposal outside read-only scope. Spend time on representative JavaScript and Python examples, local and hosted adapters and fake protocol exchange, with the latter confined to an in-memory simulation.
+
+## Notation
+
+| Quantity | Symbols and units |
+| --- | --- |
+| Attention | Query and key vectors q and k, value v, score s, attention weight a and head output y in unitless model coordinates. Head dimension d counts scalars. |
+| Generation | Logit z, sampling probability p and temperature τ are unitless. Top-k counts candidates. |
+| Serving | N counts weights, b is bits per weight, and cache storage uses layers L, key/value heads H_KV, head dimension d, S simultaneous sequences, T live tokens per sequence and bytes per cached scalar b_KV. TTFT and decode gaps use seconds. |
+| Context | W, I, H, R and E count window, fixed input, selected history, reserved output and evidence tokens respectively. |
+| Retrieval | q and d denote query and document vectors in retrieval. F is a fusion score and c is the positive rank offset. Recall uses a relevant-item denominator and reciprocal rank uses position. |
+| Evaluation | n_in and n_out count billed tokens across attempts. r_in and r_out are rates in USD per million tokens. C is total token charges in USD. |
 
 ## Misconceptions and limits
 
@@ -155,3 +166,10 @@ Excluded topics by title: exploit reproduction, offensive cyber workflows, and g
 ## Review record
 
 2026-12-05 plan author pass. Cross-checked prerequisite ordering, schedules and manual benchmarks before course code. AI review uses local recalculation and deterministic tests. An independent reviewer and human subject-matter review remain pending with integration.
+
+## Implementation evidence
+
+- 22 lessons across seven units, eight lazy labs, five static figures, 45 glossary entries, seven equations and a project capstone. The Sources view renders the coverage map and runnable examples.
+- The independent calculation check caught a context overage subtraction error in the initial plan. The final expected overage is 640 tokens. The focused test also checks exact fit, empty tokenisation, masked attention, a one-token decode, empty cache, zero-length vectors, failed retrieval and a serialised retry checkpoint.
+- Chromium exercised temporary registration in the production bundle at 320 and 1,280 px in both themes. Checks covered lesson routes, math, glossary keyboard interaction, lab updates and reset, assessment persistence, completion persistence, Sources and the capstone route. For example, Arrow Right on Simultaneous sequences increases cache from 384 MiB to 768 MiB at 4,096 tokens. Arrow Right on the dense retrieval cutoff went from 0.0% to 50.0% recall with reciprocal rank 0.500.
+- The offline JavaScript and Python examples ran with the bundled synthetic fixtures. The live runtime adapters were checked with injected responses. Live local inference, hosted inference and actual MCP network transport remain outside this evidence. The capstone and labs use synthetic results and are not deployment benchmarks.
