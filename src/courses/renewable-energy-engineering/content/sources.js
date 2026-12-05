@@ -20,6 +20,7 @@ export const sources = {
   marine: source('U.S. DOE · Marine Energy Basics', 'https://www.energy.gov/cmei/water/marine-energy-basics'),
   geothermal: source('U.S. DOE · Geothermal Electricity Generation', 'https://www.energy.gov/hgeo/geothermal/geothermal-electricity-generation'),
   storage: source('Mongird et al. · Energy Storage Technology and Cost Characterization, PNNL (2019)', 'https://www.pnnl.gov/publications/energy-storage-technology-and-cost-characterization-report'),
+  charging: source('Texas Instruments · BQ2057 family data sheet, §10.1 and Fig. 10-3', 'https://www.ti.com/lit/ds/slus025g/slus025g.pdf#page=13'),
   batterySpec: source('IEC 61427-2:2015+AMD1:2024 · Secondary batteries for on-grid energy storage (public scope)', 'https://webstore.iec.ch/en/publication/93655'),
   hydrogen: source('U.S. DOE · Hydrogen Fuel Basics', 'https://www.energy.gov/cmei/fuels/hydrogen-fuel-basics'),
   lcoe: source('National Laboratory of the Rockies · SAM Help, real and nominal LCOE', 'https://sam.nlr.gov/images/web_page_files/sam-help-2025-4-16.pdf#page=1150'),

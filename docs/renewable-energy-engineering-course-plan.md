@@ -1,4 +1,4 @@
-# Renewable Energy Engineering course plan
+# Renewable Energy & Energy Storage course plan
 
 ## Scope and preparation
 
@@ -20,6 +20,8 @@ Inspected on 5 December 2026. The two independent curriculum anchors are the pub
 - National Laboratory of the Rockies, *System Advisor Model Help*, 2025.4.16, pp. 1149–1151, inspected the timing, rate and delivered-electricity definitions. [SAM Help](https://sam.nlr.gov/images/web_page_files/sam-help-2025-4-16.pdf#page=1150)
 - NREL, *Life Cycle Greenhouse Gas Emissions from Electricity Generation: Update*, NREL/FS-6A20-80580, 2021, inspected lifecycle stages. IEA PVPS Task 12, *Methodological Guidelines on Net Energy Analysis of Photovoltaic Electricity*, 2nd ed., inspected public description of EROI and boundaries. [LCA](https://docs.nlr.gov/docs/fy21osti/80580.pdf) · [Net energy](https://iea-pvps.org/key-topics/methodological-guidelines-on-net-energy-analysis-of-photovoltaic-electricity-2nd-edition/)
 - IEC public catalogue scope and editions inspected. IEC 61724-1:2021 describes PV monitoring. IEC 61400-12-1:2022 includes Corrigendum 1:2025 and specifies turbine power performance measurements with uncertainty. IEC 61427-2:2015+AMD1:2024 covers secondary battery properties, endurance and electrical performance tests for on-grid storage. Only public catalogue abstracts were used. [PV monitoring](https://webstore.iec.ch/en/publication/65561) · [Wind performance](https://webstore.iec.ch/en/publication/68499) · [On-grid batteries](https://webstore.iec.ch/en/publication/93655)
+
+- Texas Instruments, *BQ2057 Family Data Sheet*, §10.1 and Fig. 10-3, inspected the current-regulated stage, voltage-regulated taper and termination profile on 5 December 2026. The lab uses abstract fractions without prescribing device settings. [Charging stages](https://www.ti.com/lit/ds/slus025g/slus025g.pdf#page=13)
 
 Identified for follow-up on 5 December 2026. Full IEC clauses and conformance procedures require separate access. PNNL's *Microgrid Asset Sizing Considering Cost and Resilience* was identified from the project catalogue for a possible stochastic sizing extension. [PNNL tools](https://eset.pnnl.gov/)
 
@@ -59,7 +61,7 @@ Identified for follow-up on 5 December 2026. Full IEC clauses and conformance pr
 | Applied · Alternative renewables and batteries | `marine-geothermal` | hydropower, wind-turbines | Screen tidal, wave, ocean thermal and geothermal sites by resource and conversion. |
 | same | `bioenergy` | conversion-limits | Account for feedstock, useful heat and sustainable supply. |
 | same | `battery-chemistry` | energy-power | Trace ion and electron paths and compare chemistry choices. Battery figure. |
-| Advanced · Storage and operations | `battery-performance` | battery-chemistry | Calculate available energy and quantify losses, degradation and power limits. Dispatch lab. |
+| Advanced · Storage and operations | `battery-performance` | battery-chemistry | Calculate available energy and quantify losses, degradation and power limits. Battery charging lab. |
 | same | `long-duration-storage` | battery-performance, hydropower | Compare thermal, mechanical, flow and hydrogen chains by service. |
 | same | `forecasting-flexibility` | solar-systems, wind-turbines, battery-performance | Compute residual demand and evaluate a forecast or load shift. Dispatch lab. |
 | Advanced · Microgrid design | `microgrid-dispatch` | forecasting-flexibility, long-duration-storage | Reconcile served load, losses, curtailment and stored energy through time. Dispatch lab. |
@@ -86,6 +88,7 @@ Compare PV kW / wind kW / battery usable kWh tuples A (8,4,12), B (8,4,24), C (1
 | PV curves | Use a synthetic knee I = Isc × [1 − (V/Voc)^8], Isc = 10 A and Voc = 40 V at reference conditions. Verify zero at both power endpoints and use differentiation to find Vm = Voc × 9^(−1/8) and Im = (8/9)Isc. Draw I–V and P–V separately. Uniform dimming scales current only, temperature moves Voc, and uneven shading is discussed in text without simulating bypass switching. |
 | Wind curves | A synthetic 800 kW rotor has cut-in 3, rated 12 and cut-out 25 m/s. At 6 m/s cubic interpolation gives about 88.9 kW, at 12 m/s rated output is 800 kW, and at 25 m/s it is zero. A 50 m rotor at 12 m/s and 1.225 kg/m³ intercepts about 2.08 MW before the 16/27 limit. Model steady-state only. |
 | Hydro and storage | 2 m³/s at 30 m net head and 0.85 efficiency gives 500.31 kW using freshwater density 1000 kg/m³ and g = 9.81 m/s². A 10 kWh AC charge followed by full discharge at 0.9 each way gives 8.1 kWh AC output. |
+| Battery charging | Start at 20% with effective capacity as the C-rate denominator. A 0.50C charge reaches 80% in 1.2 h. The synthetic taper decreases exponentially in time with a 0.4 h time constant, giving 90.6% and 0.24C at 1.5 h. The 95% stop is reached at 1.2 + 0.4 ln(4) ≈ 1.75 h. In this lab, no charging is possible when the rate is zero or the start is already at the stop. |
 | Station dispatch | Independent exact-fraction recurrence before implementation. For A/B/C/D stress unmet energy is 7.2/0.99/0/0 kWh. C stress curtails 6 kWh, discharges 16.5 kWh and ends with 4.6167 kWh stored. Verify bus and storage conservation, zero storage and generation, converter limit, energy saturation, and shifted load conservation. Plot power profiles and stored energy in their respective units. |
 | Discounting | With 1000 at year 0, 110 at year 1, 100 kWh at year 1 and a 10% rate, unit cost is 12.10 credits/kWh. Check year-zero convention, discounted output, charge cost and net recovery signs. |
 

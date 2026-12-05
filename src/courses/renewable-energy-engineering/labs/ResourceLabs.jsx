@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Axes, Metrics, Slider, color, fixed } from '../../../components/lab/PlotKit.jsx';
-import { pvCurve, solarGeometry, turbine, windPower } from './models.js';
+import { chargeProfile, pvCurve, solarGeometry, turbine, windPower } from './models.js';
 
 const unit = suffix => value => `${value} ${suffix}`;
 const samples = (maximum, count) => Array.from({ length: count + 1 }, (_, index) => maximum * index / count);
@@ -13,6 +13,39 @@ function Trace({ points, x, y, tone = color.lime }) {
     strokeWidth="2.5"
     strokeLinejoin="round"
   />;
+}
+
+export function BatteryChargingLab() {
+  const [startPercent, setStartPercent] = useState(20);
+  const [rateC, setRateC] = useState(0.5);
+  const [elapsedHours, setElapsedHours] = useState(1.5);
+  const observation = chargeProfile({ startSoc: startPercent / 100, rateC, elapsedHours });
+  const curve = samples(4, 80).map(hour => [
+    hour, 100 * chargeProfile({ startSoc: startPercent / 100, rateC, elapsedHours: hour }).soc,
+  ]);
+  return <div className="extra-lab">
+    <div className="lab-controls">
+      <Slider name="Starting state of charge" value={startPercent} min={10} max={95}
+        step={5} format={value => `${value}%`} onChange={setStartPercent} />
+      <Slider name="Maximum charge rate" value={rateC} min={0} max={1}
+        step={0.05} format={value => `${fixed(value, 2)}C`} onChange={setRateC} />
+      <Slider name="Elapsed charge time" value={elapsedHours} min={0} max={4}
+        step={0.05} format={value => `${fixed(value, 2)} h`} onChange={setElapsedHours} />
+    </div>
+    <Metrics items={[
+      ['State of charge', `${fixed(100 * observation.soc)}%`],
+      ['Charge current', `${fixed(observation.currentC, 2)}C`],
+    ]} />
+    <Axes responsive label="State of charge rises at a constant slope, then tapers towards the chosen stop"
+      xLabel="Elapsed time (h)" yLabel="State of charge (%)"
+      xTicks={[0, 1, 2, 3, 4]} yTicks={[0, 20, 40, 60, 80, 100]}
+      xDomain={[0, 4]} yDomain={[0, 100]}>
+      {(x, y) => <>
+        <Trace points={curve} x={x} y={y} />
+        <circle cx={x(elapsedHours)} cy={y(100 * observation.soc)} r={5} fill={color.amber} />
+      </>}
+    </Axes>
+  </div>;
 }
 
 export function SolarGeometryLab() {

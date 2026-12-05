@@ -6,7 +6,7 @@ const sections = new Map(plan.split(/(?=^## )/m).slice(1).map(section => [sectio
 
 export default function Sources() {
   return <SourceDocuments
-    heading="Renewable Energy Engineering sources"
+    heading="Renewable Energy & Energy Storage sources"
     description="Find the curriculum scope, primary references and independent numeric checks behind the lessons."
     documents={[
       ['Coverage map', sections.get('Coverage map')],

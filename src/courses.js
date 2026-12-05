@@ -27,6 +27,7 @@ import hpc from './courses/hpc/course.js';
 import operatingSystems from './courses/os/course.js';
 import probabilityStatistics from './courses/probability-statistics-data-analysis/course.js';
 import radar from './courses/radar/course.js';
+import renewableEnergy from './courses/renewable-energy-engineering/course.js';
 import requirementsEngineering from './courses/requirements-engineering/course.js';
 import rfElectromagnetic from './courses/rf-electromagnetic-engineering/course.js';
 import roboticsAutonomousSystems from './courses/robotics-autonomous-systems/course.js';
@@ -41,6 +42,12 @@ import verificationValidationAccreditation from './courses/verification-validati
 
 // The full catalog resolves these links. Course manifests can also run in isolation.
 const preparation = {
+  'renewable-energy-engineering': [
+    { label: 'Refresh electrical energy conversion', courseId: 'electrical-engineering-fundamentals', lessonId: 'power-conversion' },
+    { label: 'Check forecast residuals and model assumptions', courseId: 'probability-statistics-data-analysis', lessonId: 'regression-diagnostics' },
+    { label: 'Turn a resource schedule into a decision model', courseId: 'optimization-operations-research', lessonId: 'formulation' },
+    { label: 'Review validation evidence and model limitations', courseId: 'modeling-simulation', lessonId: 'verification-and-validation' },
+  ],
   'electrical-engineering-fundamentals': [
     { label: 'Refresh complex numbers and sinusoidal phase', courseId: 'applied-engineering-mathematics', lessonId: 'phasors-and-phase' },
     { label: 'Refresh derivatives and exponential response in first-order models', courseId: 'applied-engineering-mathematics', lessonId: 'first-order-balances' },
@@ -289,7 +296,7 @@ export const definitions = [
   digitalEngineeringMbse, digitalSignalProcessing, distributedSimulation, distributedSystems,
   electricalEngineering, electroOpticalInfrared, guidanceNavigationControl, humanComputerInteraction, modelingSimulation,
   numericalMethods, gfx, gis, emb, hpc, operatingSystems, optimizationOperationsResearch, orbitalMechanics,
-  probabilityStatistics, radar, requirementsEngineering, rfElectromagnetic, roboticsAutonomousSystems, securityPlus, sensorFusion,
+  probabilityStatistics, radar, renewableEnergy, requirementsEngineering, rfElectromagnetic, roboticsAutonomousSystems, securityPlus, sensorFusion,
   softwareArchitecture, softwareDesignPatterns, softwarePerformance, softwareTesting, systemsEngineering, verificationValidationAccreditation,
 ].map(course => {
   const links = preparation[course.id];

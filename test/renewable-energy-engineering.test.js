@@ -3,7 +3,7 @@ import test from 'node:test';
 import { indexCatalog } from '../src/catalog/manifest.js';
 import course from '../src/courses/renewable-energy-engineering/course.js';
 import {
-  defaultDesign, intervalHours, presentValue, pvCurve, solarGeometry, stationDispatch, windPower,
+  chargeProfile, defaultDesign, intervalHours, presentValue, pvCurve, solarGeometry, stationDispatch, windPower,
 } from '../src/courses/renewable-energy-engineering/labs/models.js';
 
 function close(actual, expected, tolerance = 1e-9) {
@@ -30,6 +30,19 @@ test('renewable energy independently indexes all lessons, labs and assessments',
   }
   assert.deepEqual(usedLabs, new Set(Object.keys(course.labs)));
   assert.ok(course.capstone.task && course.capstone.criteria.length === 5);
+});
+
+test('charging matches the constant-current interval, then tapers and terminates', () => {
+  const inputs = { startSoc: 0.2, rateC: 0.5 };
+  const atOneHour = chargeProfile({ ...inputs, elapsedHours: 1 });
+  close(atOneHour.soc, 0.7);
+  close(atOneHour.currentC, 0.5);
+  const duringTaper = chargeProfile({ ...inputs, elapsedHours: 1.5 });
+  close(duringTaper.soc, 0.905526689451797);
+  close(duringTaper.currentC, 0.236183276370507);
+  assert.deepEqual(chargeProfile({ ...inputs, elapsedHours: 4 }), { soc: 0.95, currentC: 0 });
+  assert.deepEqual(chargeProfile({ ...inputs, rateC: 0, elapsedHours: 4 }), { soc: 0.2, currentC: 0 });
+  close(chargeProfile({ startSoc: 0.9, rateC: 0.5, elapsedHours: 0 }).currentC, 0.25);
 });
 
 test('solar geometry matches equinox, mirrored solstice and polar night limits', () => {

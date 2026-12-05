@@ -64,6 +64,25 @@ export function windPower(speedMps) {
   return { incidentKw, betzKw, electricalKw };
 }
 
+// Idealised charge-based state of charge, with an 80% transition and
+// a 95% stop chosen for the exercise. C-rate uses effective capacity in Ah.
+export function chargeProfile({ startSoc, rateC, elapsedHours }) {
+  const taperSoc = 0.8;
+  const stopSoc = 0.95;
+  if (rateC === 0 || startSoc >= stopSoc) {
+    return { soc: startSoc, currentC: 0 };
+  }
+  const constantCurrentHours = Math.max(0, (taperSoc - startSoc) / rateC);
+  if (elapsedHours < constantCurrentHours) {
+    return { soc: startSoc + rateC * elapsedHours, currentC: rateC };
+  }
+  const taperStart = Math.max(startSoc, taperSoc);
+  const taperHours = elapsedHours - constantCurrentHours;
+  const remaining = (1 - taperStart) * Math.exp(-rateC * taperHours / (1 - taperSoc));
+  const soc = Math.min(stopSoc, 1 - remaining);
+  return { soc, currentC: soc < stopSoc ? rateC * remaining / (1 - taperSoc) : 0 };
+}
+
 export const intervalHours = 3;
 export const station = [
   { hour: 0, loadKw: 2, pvFraction: 0, windFraction: 0.5 },

@@ -9,7 +9,7 @@ const unit = (id, title, lessons, assessment) => ({ id, title, lessons, assessme
 
 export default {
   id: 'renewable-energy-engineering',
-  title: 'Renewable Energy Engineering',
+  title: 'Renewable Energy & Energy Storage',
   summary: 'Estimate renewable production and storage performance, then size and defend an islanded research-station microgrid.',
   overview: {
     discipline: 'energy',
@@ -18,11 +18,6 @@ export default {
     audience: 'STEM professionals learning renewable resource assessment, energy storage and system design.',
     prerequisites: [
       { label: 'Algebra, basic trigonometry, DC voltage and current, and descriptive statistics.' },
-      { label: 'Electrical Engineering Fundamentals' },
-      { label: 'Probability, Statistics & Data Analysis' },
-      { label: 'Modeling & Simulation' },
-      { label: 'Optimization & Operations Research' },
-      { label: 'Power Systems Engineering (optional for network behaviour and interconnection context)' },
     ],
     objectives: [
       'Distinguish energy, peak power, efficiency, availability and resource variability.',
@@ -78,6 +73,10 @@ export default {
     'wind-curves': {
       title: 'Turbine power and the ideal extraction ceiling',
       Component: lazy(() => import('./labs/ResourceLabs.jsx').then(module => ({ default: module.WindCurvesLab }))),
+    },
+    'battery-charging': {
+      title: 'Battery charging and current taper',
+      Component: lazy(() => import('./labs/ResourceLabs.jsx').then(module => ({ default: module.BatteryChargingLab }))),
     },
     'station-dispatch': {
       title: 'Research station dispatch',

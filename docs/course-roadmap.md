@@ -103,7 +103,7 @@ This is the development tracker for the published catalog and proposed courses. 
 | ID | Course | Priority | Status | Prerequisites | Scope | Dependencies | Assigned agent | Review |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | power-systems-engineering | Power Systems Engineering | P8 | Active | Circuits and complex numbers | AC networks, power flow, grid operations, protection, stability and co-simulation | Electrical Engineering, Numerical Methods, Optimization, M&S, Distributed Simulation, HPC | Codex course worker | Pending |
-| renewable-energy-engineering | Renewable Energy & Energy Storage | P8 | Active | Energy, circuits and basic economics | Renewable conversion, storage, forecasting, dispatch, sizing and evaluation | Electrical Engineering, Power Systems, Statistics, Optimization, M&S | Codex course worker | Pending |
+| renewable-energy-engineering | [Renewable Energy & Energy Storage](renewable-energy-engineering-course-plan.md) | P8 | Registered on Batch 8 integration branch | Energy, circuits and basic economics | Renewable conversion, storage, forecasting, dispatch, sizing and evaluation | Electrical Engineering, Power Systems, Statistics, Optimization, M&S | Codex course worker | Pending |
 | environmental-modeling | Environmental Modeling | P3 | Backlog | Calculus, statistics and programming | Mass balances, transport, environmental data and uncertainty | Modeling & Simulation, GIS, probability | Unassigned | Pending |
 
 ## Phase 2 prerequisite contracts
