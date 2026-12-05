@@ -1,0 +1,91 @@
+# Renewable Energy Engineering course plan
+
+## Scope and preparation
+
+Course ID `renewable-energy-engineering`, Energy discipline. The default audience is STEM professionals, including software engineers moving into clean energy design. Assume algebra, units, basic trigonometry, DC voltage/current and descriptive statistics. Electrical Engineering Fundamentals, Probability, Statistics & Data Analysis, Modeling & Simulation, and Optimization & Operations Research are useful preparation. Power Systems Engineering is optional and owns load flow, grid stability, protection and interconnection studies. Use SI units, kWh as the practical electrical energy unit, and international English. The analysis is virtual and uses explicitly synthetic plant inputs, costs and cases. The earlier research handoff ended at ENOSPC, so this plan records a fresh source inspection.
+
+Estimate 18 lessons at 15 minutes each, six unit assessments at eight minutes each, and a 60-minute capstone, for 378 minutes. Foundations teaches measurement and timing, Applied predicts device output and stored energy, and Advanced uses those models to defend a design.
+
+## Sources and retrieval
+
+Inspected on 5 December 2026. The two independent curriculum anchors are the publisher contents and a university course syllabus.
+
+- **J**. Nick Jenkins and Janaka Ekanayake, *Renewable Energy Engineering*, 2nd ed., Cambridge University Press, 2024. Inspected the publisher's front matter, chapters 1–12 and tutorial list for topic scope. [Contents](https://assets.cambridge.org/97810092/95789/frontmatter/9781009295789_frontmatter.pdf)
+- **A**. Arizona State University, School of Electrical, Computer and Energy Engineering, *EEE 498 Renewable Energy Technology & Systems*, public syllabus, p. 5, sections 1–7. Inspected the outline, including thermal, marine and storage modules. [Syllabus](https://ecee.engineering.asu.edu/wp-content/uploads/sites/40/2024/03/EEE498-Renewable-Energy-Technology-Systems36.pdf#page=5)
+- NOAA Global Monitoring Laboratory, *General Solar Position Calculations*, p. 1, inspected solar time and zenith geometry. National Laboratory of the Rockies, *PVWatts V8 API*, inspected inputs for weather, losses, inverter ratings and hourly output. Sandia PVPMC, *Single Diode Equivalent Circuit Models*, inspected model structure and applicability. [NOAA](https://www.gml.noaa.gov/grad/solcalc/solareqns.PDF) · [PVWatts](https://developer.nlr.gov/docs/solar/pvwatts/v8/) · [PVPMC](https://pvpmc.sandia.gov/modeling-guide/2-dc-module-iv/single-diode-equivalent-circuit-models/)
+- U.S. DOE Solar Energy Technologies Office, *Solar Photovoltaic Cell Basics* and *Concentrating Solar-Thermal Power Basics*, inspected conversion and technology descriptions. [PV cell](https://www.energy.gov/cmei/systems/solar-photovoltaic-cell-basics) · [CSP](https://www.energy.gov/cmei/systems/concentrating-solar-thermal-power-basics)
+- J. Jonkman, S. Butterfield, W. Musial and G. Scott, *Definition of a 5-MW Reference Wind Turbine for Offshore System Development*, NREL/TP-500-38060, 2009. Inspected report identity and reference operating regimes. Classroom ratings are separate synthetic choices. [Report](https://docs.nlr.gov/docs/fy09osti/38060.pdf)
+- U.S. DOE, *Renewable Energy Resource Assessment Information for the United States*, 2021 reporting snapshot, §1.2 resource conversion and technical potential scope inspected. DOE topic pages support head/flow, marine technologies, geothermal cycles and electrolysis. [Resource assessment](https://www.energy.gov/sites/default/files/2022-03/Renewable%20Energy%20Resource%20Assessment%20Information%20for%20the%20United%20States.pdf#page=15) · [Hydro](https://www.energy.gov/cmei/water/how-hydropower-works) · [Marine](https://www.energy.gov/cmei/water/marine-energy-basics) · [Geothermal](https://www.energy.gov/hgeo/geothermal/geothermal-electricity-generation) · [Hydrogen](https://www.energy.gov/cmei/fuels/hydrogen-fuel-basics)
+- K. Mongird et al., *Energy Storage Technology and Cost Characterization Report*, PNNL, 2019, technology scope inspected. PNNL, *LCOS Estimates*, public methodology accompanying database v.2024, inspected discharge throughput, replacement and cost boundary. [Technologies](https://www.pnnl.gov/publications/energy-storage-technology-and-cost-characterization-report) · [LCOS](https://www.pnnl.gov/projects/esgc-cost-performance/lcos-estimates)
+- NREL, *Life Cycle Greenhouse Gas Emissions from Electricity Generation: Update*, NREL/FS-6A20-80580, 2021, inspected lifecycle stages. IEA PVPS Task 12, *Methodological Guidelines on Net Energy Analysis of Photovoltaic Electricity*, 2nd ed., inspected public description of EROI and boundaries. [LCA](https://docs.nlr.gov/docs/fy21osti/80580.pdf) · [Net energy](https://iea-pvps.org/key-topics/methodological-guidelines-on-net-energy-analysis-of-photovoltaic-electricity-2nd-edition/)
+- IEC public catalogue scope and editions inspected. IEC 61724-1:2021 describes PV monitoring. IEC 61400-12-1:2022 includes Corrigendum 1:2025 and specifies turbine power performance measurements with uncertainty. IEC 61427-2:2015+AMD1:2024 covers secondary battery properties, endurance and electrical performance tests for on-grid storage. Only public catalogue abstracts were used. [PV monitoring](https://webstore.iec.ch/en/publication/65561) · [Wind performance](https://webstore.iec.ch/en/publication/68499) · [On-grid batteries](https://webstore.iec.ch/en/publication/93655)
+
+Identified for follow-up on 5 December 2026. Full IEC clauses and conformance procedures require separate access. PNNL's *Microgrid Asset Sizing Considering Cost and Resilience* was identified from the project catalogue for a possible stochastic sizing extension. [PNNL tools](https://eset.pnnl.gov/)
+
+## Coverage map
+
+| Anchor | Topics | Destination |
+| --- | --- | --- |
+| J 1; A 1 | Energy carriers, power, efficiency and conservation, consumption, climate, capacity factor | `energy-power`, `conversion-limits`, `resource-performance`, `lifecycle-impacts`. Nuclear and transport-fuel systems deferred to broader energy studies. |
+| J 2; A 3 | Wind measurement, distributions, blades and rotors, power curve, farm effects | `wind-resource`, `wind-turbines`. Detailed aeroelastic design deferred. |
+| J 3; A 4 | Dams, run-of-river, head, turbines, pumped hydro, flows and impacts | `hydropower`, `long-duration-storage`. Civil and hydraulic transient design deferred. |
+| J 4; A 2 | Solar radiation components, variation, incidence and orientation | `solar-resource` |
+| J 5; A 2 | Cells, module types, circuits, generation and system design | `photovoltaic-curves`, `solar-systems` |
+| J 6; A 2 | Passive and active solar heat, heat pumps, CSP, steam turbines and efficiency | `conversion-limits`, `solar-systems`, `long-duration-storage`. Building envelope and heat-transfer design deferred. |
+| J 7; A 4 | Tidal stream and range, wave devices, thermal gradients | `marine-geothermal` |
+| J 8; A 5 | Biomass and algae, conversion, feedstock and sustainability | `bioenergy`, `lifecycle-impacts`. Detailed algae cultivation and fuel processing deferred. |
+| J 9; A 1, 7 | Appraisal, development, discounting, environmental and public constraints | `discounted-cost`, `lifecycle-impacts`, `microgrid-sizing`. Jurisdiction-specific policy and contracting deferred. |
+| J 10; A 7; J tutorial I | Electrical components, loads, grid integration, variable supply, EV flexibility | `energy-power`, `solar-systems`, `forecasting-flexibility`. Network analysis, protection and electrical transient behaviour belong in Power Systems Engineering. |
+| J 11; A 6 | Batteries, pumped water, thermal, compressed air, mechanical and hydrogen storage | `battery-chemistry`, `battery-performance`, `long-duration-storage` |
+| J 12; A 7 | Off-grid systems, microgrids, community use and integration | `microgrid-dispatch`, `microgrid-sizing`, capstone |
+| J tutorials II–III; A 1 | Conduction, convection, radiation, head and fluid power | `conversion-limits`, `hydropower`, `wind-turbines`. Detailed heat transfer and fluid mechanics deferred. |
+| DOE assessment supplement | Hydrothermal and enhanced geothermal | `marine-geothermal` |
+| IEA PVPS and IEC supplements | EROI, boundaries, operational measurements and uncertainty | `resource-performance`, `solar-systems`, `wind-turbines`, `battery-performance` |
+
+## Lesson outline
+
+| Group and unit | Lesson | Immediate prerequisites | Learner outcome and media |
+| --- | --- | --- | --- |
+| Foundations · Energy accounting | `energy-power` | Entry preparation | Integrate a load trace and find peak power and energy. Station interval figure. |
+| same | `conversion-limits` | energy-power | Bound useful heat-engine output and audit a multi-stage conversion. Energy-path figure. |
+| same | `resource-performance` | conversion-limits | Separate capacity factor, availability, variability, density and EROI. |
+| Foundations · Solar conversion | `solar-resource` | resource-performance | Project direct irradiance and distinguish plane-of-array irradiance from irradiation. Solar geometry lab. |
+| same | `photovoltaic-curves` | solar-resource | Locate maximum power and interpret junction, light and temperature effects. PV curves lab. |
+| same | `solar-systems` | photovoltaic-curves, conversion-limits | Estimate string and inverter output and compare PV, direct thermal and CSP. PV conversion-path figure. |
+| Applied · Moving fluids and fuels | `wind-resource` | resource-performance | Weight energy production by frequency and identify wind data limits. Wind curves lab. |
+| same | `wind-turbines` | wind-resource | Distinguish Betz, shaft and electrical power across operating regimes and assess wake effects. Wind curves lab. |
+| same | `hydropower` | conversion-limits | Compute power from head and flow and stored energy from a volume. Reservoir figure. |
+| Applied · Alternative renewables and batteries | `marine-geothermal` | hydropower, wind-turbines | Screen tidal, wave, ocean thermal and geothermal sites by resource and conversion. |
+| same | `bioenergy` | conversion-limits | Account for feedstock, useful heat and sustainable supply. |
+| same | `battery-chemistry` | energy-power | Trace ion and electron paths and compare chemistry choices. Battery figure. |
+| Advanced · Storage and operations | `battery-performance` | battery-chemistry | Calculate available energy and quantify losses, degradation and power limits. Dispatch lab. |
+| same | `long-duration-storage` | battery-performance, hydropower | Compare thermal, mechanical, flow and hydrogen chains by service. |
+| same | `forecasting-flexibility` | solar-systems, wind-turbines, battery-performance | Compute residual demand and evaluate a forecast or load shift. Dispatch lab. |
+| Advanced · Microgrid design | `microgrid-dispatch` | forecasting-flexibility, long-duration-storage | Reconcile served load, losses, curtailment and stored energy through time. Dispatch lab. |
+| same | `discounted-cost` | microgrid-dispatch | Compute and distinguish discounted LCOE and LCOS. |
+| same | `lifecycle-impacts` | bioenergy, marine-geothermal, discounted-cost | Compare land, materials, recycling and life-cycle impacts at consistent service. |
+| Capstone | `microgrid-sizing` | all six units | Optimise a discrete candidate set and defend a design against nominal and stress traces. Dispatch lab available in dispatch lesson. |
+
+`microgrid-sizing` is the capstone assessment ID. Sizing method is introduced in `microgrid-dispatch` and applied across the final unit.
+
+## Assessments and capstone
+
+Every lesson has worked and revealable practice and a scored item. Six unit assessments test transfer across lesson boundaries, and the scored capstone checks independent project calculations. Its project rubric reviews the submitted analysis separately.
+
+The isolated research station uses eight successive three-hour blocks with constant mean powers. Load in kW is [2,2,3,4,3,4,3,2], PV fractions are [0,0,.25,.75,.75,.25,0,0], and wind fractions are [.5,.5,.25,.25,.25,.25,.5,.5]. Fractions describe equivalent AC output per kW of nameplate. The stress trace removes wind in the last two blocks. Start each run with zero usable energy above reserve. Use a 4 kW bidirectional converter, separate charge and discharge efficiencies of 0.9, no imports, and greedy surplus-first dispatch. Report end energy for each run and disallow extrapolation to a cyclic or annual calculation without accounting for it. An optional flexible 3 kWh process moves from 18:00 to 12:00. Use the original load for candidate ranking.
+
+Compare PV kW / wind kW / battery usable kWh tuples A (8,4,12), B (8,4,24), C (10,4,24), D (8,6,24). Installed costs in synthetic credits are 1000 per kW PV, 1600 per kW wind and 400 per usable kWh plus a common 2000 for the converter. Include a common present-value operating and recovery scope via 1000 credits maintenance at year 1 and 500 credits recovery at year 2, at 5%. Compare provisional embodied-emissions factors 500, 700 and 90 kg CO₂e per unit of corresponding capacity plus a common 200 kg for the converter. Require zero unserved energy in both traces, then minimise present cost. On those assumptions C is the least-cost tested feasible option (28,000 installed credits) and also has lower inventory emissions than D (10,160 versus 10,560 kg CO₂e). Normalised cost or carbon against delivered energy needs a representative lifetime trace.
+
+## Media, model limits and oracles
+
+| Surface | Independent case and model limits |
+| --- | --- |
+| Energy and resource accounting | Station load is 69 kWh with a 4 kW peak. A 1 MW plant delivering 2,190 MWh over 8,760 h has 25% capacity factor. Check meter boundary and hours before interpreting downtime. Carnot at 600/300 K is 50%, an upper bound on work from supplied heat. |
+| Solar geometry | At 45° N on an ideal equinox at solar noon, elevation is 45°. An equator-facing slope of 45° intercepts all direct normal irradiance then and zero at midnight. Plot geometric elevation and horizontal and projected beam readouts. Ignore atmosphere, terrain and refraction. |
+| PV curves | Use a synthetic knee I = Isc × [1 − (V/Voc)^8], Isc = 10 A and Voc = 40 V at reference conditions. Verify zero at both power endpoints and use differentiation to find Vm = Voc × 9^(−1/8) and Im = (8/9)Isc. Draw I–V and P–V separately. Uniform dimming scales current only, temperature moves Voc, and uneven shading is discussed in text without simulating bypass switching. |
+| Wind curves | A synthetic 800 kW rotor has cut-in 3, rated 12 and cut-out 25 m/s. At 6 m/s cubic interpolation gives about 88.9 kW, at 12 m/s rated output is 800 kW, and at 25 m/s it is zero. A 50 m rotor at 12 m/s and 1.225 kg/m³ intercepts about 2.08 MW before the 16/27 limit. Model steady-state only. |
+| Hydro and storage | 2 m³/s at 30 m net head and 0.85 efficiency gives 500.31 kW using freshwater density 1000 kg/m³ and g = 9.81 m/s². A 10 kWh AC charge followed by full discharge at 0.9 each way gives 8.1 kWh AC output. |
+| Station dispatch | Independent exact-fraction recurrence before implementation. For A/B/C/D stress unmet energy is 7.2/0.99/0/0 kWh. C stress curtails 6 kWh, discharges 16.5 kWh and ends with 4.6167 kWh stored. Verify bus and storage conservation, zero storage and generation, converter limit, energy saturation, and shifted load conservation. Plot power profiles and stored energy in their respective units. |
+| Discounting | With 1000 at year 0, 110 at year 1, 100 kWh at year 1 and a 10% rate, unit cost is 12.10 credits/kWh. Check year-zero convention, discounted output, charge cost and net recovery signs. |
+
+Review misconceptions explicitly: kW and kWh are different quantities, CF is distinct from availability, mean wind speed cannot be cubed to obtain mean electrical power, the Carnot and Betz ceilings are ideal bounds, peak PV current and voltage occur at different points, C-rate is defined against charge capacity, a battery can end a day with unused energy, and low generation cost does not establish reliability. Verify all worked answers and keyed items, deterministic pure-model tests, a Vite compilation of lazy media, and an integrated keyboard path for a changed metric. Registration and shared browser verification belong to the integration lead. Site performance, field measurements and conformance remain outside this teaching verification.
