@@ -39,7 +39,7 @@ export const processingModels = {
     title: 'From neighboring detections to one plot',
     controls: [control('threshold', 'Detection threshold', 5, 2, 10, 0.5, '', 1)],
     x: axis('Range bin', 0, 10, [0, 2, 4, 6, 8, 10]),
-    y: axis('Return power (relative units)', 0, 12, [0, 3, 6, 9, 12]),
+    y: axis('Relative return power', 0, 12, [0, 3, 6, 9, 12]),
     note: 'Consolidate the contiguous above-threshold bins from a single synthetic echo. A power-weighted centroid can move when thresholding changes the bins that survive.',
     evaluate({ threshold }) {
       const samples = [1, 1, 2, 4, 10, 8, 6, 3, 2, 1, 1];
@@ -56,7 +56,7 @@ export const processingModels = {
     title: 'Clutter spikes and threshold exceedances',
     controls: [control('threshold', 'Threshold relative to mean', 6, 1, 12, 0.25, '×', 2)],
     x: axis('Threshold relative to mean', 0, 12),
-    y: axis('Exceedance probability (dB)', -55, 0, [-50, -40, -30, -20, -10, 0]),
+    y: axis('Exceedance (dB)', -55, 0, [-50, -40, -30, -20, -10, 0]),
     note: 'Compare exponential power with a synthetic mixture of two exponential populations. Both have mean power one. The rare bright population changes the tail without changing the mean.',
     evaluate({ threshold }) {
       const exponential = level => Math.exp(-level);
@@ -72,7 +72,7 @@ export const processingModels = {
     controls: [control('spacing', 'Look separation', 5, 0, 50, 1, 'MHz'),
       control('delay', 'Excess path time', 30, 10, 50, 1, 'ns')],
     x: axis('Look separation (MHz)', 0, 50, [0, 10, 20, 30, 40, 50]),
-    y: axis('Power relative to direct path', 0, 4),
+    y: axis('Power / direct power', 0, 4),
     note: 'The first frequency sits in an ideal null of two equal-amplitude paths. The second frequency changes their relative phase. This deterministic example illustrates frequency dependence, rather than estimating fade correlation.',
     evaluate({ spacing, delay }) {
       const second = mhz => 4 * Math.sin(Math.PI * mhz * delay / 1000) ** 2;
@@ -86,7 +86,7 @@ export const processingModels = {
     controls: [control('east', 'East residual', 8, 0, 20, 1, 'm'),
       control('north', 'North residual', 15, 0, 30, 1, 'm')],
     x: axis('East residual (m)', 0, 20),
-    y: axis('Squared normalized distance', 0, 35),
+    y: axis('Squared distance d²', 0, 35),
     note: 'Slice a two-dimensional gate at the selected north residual. Innovation standard deviations are 4 m east and 10 m north. Passing the 99% gate makes a plot eligible for association.',
     evaluate({ east, north }) {
       const distance = offset => (offset / 4) ** 2 + (north / 10) ** 2;
@@ -147,7 +147,7 @@ export const processingModels = {
   'rf-coexistence-assurance': {
     title: 'Receiver SINR as interference rises',
     controls: [control('interference', 'Interference relative to noise', 6, -20, 20, 1, 'dB')],
-    x: axis('Interference-to-noise ratio (dB)', -20, 20),
+    x: axis('Interference / noise (dB)', -20, 20),
     y: axis('Signal ratio (dB)', -10, 15, [-10, -5, 0, 5, 10, 15]),
     note: 'Signal and noise are fixed at 15 and 1 power units. Add interference and noise in linear units. This in-band model assumes uncorrelated sources and a linear receiver.',
     evaluate({ interference }) {

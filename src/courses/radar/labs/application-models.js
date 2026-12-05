@@ -80,7 +80,7 @@ export const applicationModels = {
     controls: [control('duty', 'Transmit duty cycle', 5, 0.1, 10, 0.1, '%', 1),
       control('dwell', 'Fraction of scan illuminating the location', 10, 1, 100, 1, '%')],
     x: axis('Transmit duty cycle (%)', 0, 10),
-    y: axis('Average relative to peak (%)', 0, 10),
+    y: axis('Average / peak (%)', 0, 10),
     note: 'This exercise averages an ideal on/off pulse train and an ideal on/off scanning beam. It models relative power with no antenna pattern, distance, exposure standard or site assessment.',
     evaluate({ duty, dwell }) {
       const scanned = fraction => fraction * dwell / 100;
@@ -107,8 +107,8 @@ export const applicationModels = {
     title: 'Why altimeters read the leading edge',
     controls: [control('delay', 'Echo midpoint relative to tracker', 0, -16, 16, 1, 'ns'),
       control('rise', 'Leading-edge spread', 8, 2, 15, 1, 'ns')],
-    x: axis('Delay relative to tracker (ns)', -50, 60, [-50, -25, 0, 25, 50]),
-    y: axis('Echo power (relative units)', 0, 1),
+    x: axis('Delay from tracker (ns)', -50, 60, [-50, -25, 0, 25, 50]),
+    y: axis('Relative echo power', 0, 1),
     note: 'An illustrative echo shape lets the midpoint and slope vary independently. A true altimeter retracker fits an instrument and surface model. The relative delay gives a range correction, which has the opposite sign from the sea-level correction.',
     evaluate({ delay, rise }) {
       const waveform = time => (1 / (1 + Math.exp((delay - time) / rise))) * Math.exp(-Math.max(0, time - delay - 22) / 30);

@@ -34,7 +34,7 @@ export const hardwareModels = {
     controls: [control('phase', 'Relative path phase', 180, 0, 360, 5, '°'),
       control('amplitude', 'Reflected field amplitude', 0.5, 0, 1, 0.05, '', 2)],
     x: axis('Relative phase (degrees)', 0, 360),
-    y: axis('Power relative to direct path', 0, 4),
+    y: axis('Power / direct power', 0, 4),
     note: 'Two fields at the receiver combine coherently. Move the reflected path through half a wavelength of relative path change to switch between reinforcement and cancellation.',
     evaluate({ phase, amplitude }) {
       const combined = degrees => (1 - amplitude) ** 2 + 4 * amplitude * Math.cos(radians(degrees) / 2) ** 2;
@@ -86,7 +86,7 @@ export const hardwareModels = {
   'rf-transmitter-families': {
     title: 'Coherent addition and transmitter phase drift',
     controls: [control('drift', 'Phase drift per pulse', 20, 0, 90, 1, '°')],
-    x: axis('Phase drift per pulse (degrees)', 0, 90, [0, 30, 60, 90]),
+    x: axis('Drift per pulse (°)', 0, 90, [0, 30, 60, 90]),
     y: axis('Fixed-sum power (%)', 0, 100),
     note: 'Eight equal echoes from a stationary reflector enter a fixed coherent sum. The timing is perfect. A different Doppler reference could compensate a predictable phase drift.',
     evaluate({ drift }) {

@@ -7,7 +7,7 @@ export const verificationModels = {
     controls: [control('drift', 'Holdover clock drift', 2, 0, 10, 0.25, 'ns/s', 2),
       control('elapsed', 'Time since loss of reference', 15, 0, 60, 1, 's')],
     x: axis('Time in holdover (s)', 0, 60),
-    y: axis('Clock offset magnitude (ns)', 0, 600),
+    y: axis('Clock offset (ns)', 0, 600),
     note: 'This bench scenario uses a constant worst-case drift and a 50 ns verification limit. A shared reference can affect several interfaces at once. The limit is an exercise input.',
     evaluate({ drift, elapsed }) {
       const offset = drift * elapsed;
@@ -19,7 +19,7 @@ export const verificationModels = {
   'pipeline-testing-hmi': {
     title: 'Replay a display through a measurement outage',
     controls: [control('outage', 'Time since last observation', 3, 0, 12, 0.5, 's', 1)],
-    x: axis('Time since last observation (s)', 0, 12),
+    x: axis('Observation age (s)', 0, 12),
     y: axis('Displayed age (s)', 0, 12),
     note: 'Run a deterministic outage replay. Each predicted state is drawn at the current time, but the age label should refer to the last real observation. The exercise flags coasting after one expected scan interval (2 s).',
     evaluate({ outage }) {
@@ -33,7 +33,7 @@ export const verificationModels = {
     controls: [control('delay', 'Unmodeled bench delay', 60, 0, 100, 1, 'ns'),
       control('reference', 'Injected delay', 140, 0, 200, 5, 'ns')],
     x: axis('Injected delay (ns)', 0, 200),
-    y: axis('Reported two-way delay (ns)', 0, 300),
+    y: axis('Two-way delay (ns)', 0, 300),
     note: 'The software replay implements the ideal injected delay. The bench adds a fixed instrument delay that shows up as the same residual across the sweep.',
     evaluate({ delay, reference }) {
       return { curves: [series('Bench measurement', [[0, delay], [200, 200 + delay]]),
@@ -44,7 +44,7 @@ export const verificationModels = {
   'research-claims-reproduction': {
     title: 'Percentage-point and relative detection claims',
     controls: [control('baseline', 'Baseline detection probability', 70, 20, 85, 1, '%')],
-    x: axis('Baseline detection probability (%)', 20, 85, [20, 35, 50, 65, 85]),
+    x: axis('Baseline detection (%)', 20, 85, [20, 35, 50, 65, 85]),
     y: axis('Claimed detection (%)', 20, 100),
     note: 'A paper says detection is 15% higher. Compare the two possible readings at the same operating point. A reproducible comparison also records trial counts, false-alarm rate and scene conditions.',
     evaluate({ baseline }) {
