@@ -162,8 +162,10 @@ export default function App({ catalog }) {
     learning?.saveScore(course.id, item.id, { ...score, revision: item.revision ?? 1 }, answers);
   }
 
-  function toggleComplete() {
-    learning?.setComplete(course.id, lesson.id, !completed.includes(lesson.id));
+  function setLessonComplete(lessonId, complete) {
+    if (canSave && completed.includes(lessonId) !== complete) {
+      learning.setComplete(course.id, lessonId, complete);
+    }
   }
   function closeMenuOnSelect() {
     if (!drawerOpen) return;
@@ -262,7 +264,8 @@ export default function App({ catalog }) {
               feedbackAction={<FeedbackButton platform={platform} course={course} />} />}
             {route.page === 'reference' && <CourseReference key={course.id} course={course} />}
             {assessment && <Assessment key={course.id + '/' + assessment.id} course={course} assessment={assessment}
-              score={record?.scores?.[assessment.id]} onScore={saveScore} canSave={canSave} />}
+              score={record?.scores?.[assessment.id]} onScore={saveScore} canSave={canSave}
+              setLessonComplete={setLessonComplete} />}
             {route.page === 'sources' && (
               <Suspense fallback={<p role="status">Loading sources…</p>}>
                 <Sources />
@@ -275,7 +278,7 @@ export default function App({ catalog }) {
                 lesson={lesson}
                 initialSection={route.section}
                 completed={completed.includes(lesson.id)}
-                toggleComplete={toggleComplete}
+                setLessonComplete={setLessonComplete}
                 theme={theme}
                 scores={record?.scores}
                 onScore={saveScore}

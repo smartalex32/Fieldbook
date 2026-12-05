@@ -65,7 +65,8 @@ export function createCatalog(definitions, { legacyCourseId } = {}) {
       if (id === 'sources' && legacy.Sources) return { page: 'sources', course: legacy };
       if (id === 'labs' || id.startsWith('lab/')) {
         const labId = id === 'labs' ? 'pulse' : id.slice(4);
-        const lesson = legacy.lessons.find(entry => entry.lab === labId);
+        const lesson = legacy.lessonsById.get(legacy.legacyLabLessons?.[labId])
+          ?? legacy.lessons.find(entry => entry.lab === labId);
         if (lesson) return { page: 'lesson', course: legacy, lesson, section: 'illustrations' };
       }
       const lesson = legacy.lessonsById.get(id);

@@ -2,7 +2,7 @@ import React, { Suspense, useEffect, useId, useRef, useState } from 'react';
 import { Activity, ArrowLeft, ArrowRight, ArrowUpRight, BookOpen, Check, ChevronDown, CircleHelp, Layers3 } from 'lucide-react';
 import { assessmentHref, courseHref, courseOverviewHref } from '../catalog.js';
 import { LessonText, LessonTextProvider } from '../components/lesson/LessonText.jsx';
-import { studyTime } from '../learning.js';
+import { passedUnitAssessment, studyTime } from '../learning.js';
 import { AssessmentForm } from './Assessment.jsx';
 import LabCard from './LabCard.jsx';
 import LessonProse from '../components/lesson/LessonProse.jsx';
@@ -29,7 +29,7 @@ function PracticeQuestion({ prompt, answer, markdown }) {
 }
 
 export default function Lesson({
-  course, lesson, initialSection, completed, toggleComplete, theme, scores, onScore, canSave = true, feedbackAction,
+  course, lesson, initialSection, completed, setLessonComplete, theme, scores, onScore, canSave = true, feedbackAction,
 }) {
   const { lessons } = course;
   const Illustration = lesson.illustration === false ? null : course.Illustration;
@@ -41,6 +41,9 @@ export default function Lesson({
   const allIndex = lessons.findIndex(item => item.id === lesson.id);
   const previous = lessons[allIndex - 1];
   const next = lessons[allIndex + 1];
+  const unitEnd = lesson.position === lesson.unit.lessons.length;
+  const unitAssessment = unitEnd ? lesson.unit.assessment : undefined;
+  const assessmentPassed = unitAssessment && passedUnitAssessment(unitAssessment, scores?.[unitAssessment.id]);
   const [section, setSection] = useState(initialSection ?? 'concepts');
   const tabs = useRef(null);
   const requestedSection = useRef(null);
@@ -199,18 +202,25 @@ export default function Lesson({
         <h2>References</h2>
         <ul>{lesson.sources.map(({ label, url }) => <li key={label}>{url ? <a href={url}>{label} <ArrowUpRight size={13} /></a> : label}</li>)}</ul>
       </section>}
-      {lesson.unit.assessment && lesson.position === lesson.unit.lessons.length && (
-        <p className="assessment-link"><a href={assessmentHref(course, lesson.unit.assessment)}>Take the unit assessment</a></p>
+      {assessmentPassed && (
+        <p className="assessment-link"><a href={assessmentHref(course, unitAssessment)}>Review unit assessment</a></p>
       )}
       {!next && course.capstone && (
         <p className="assessment-link"><a href={assessmentHref(course, course.capstone)}>Open the course capstone</a></p>
       )}
       <footer className="lesson-navigation">
         {previous ? <a className="button" href={courseHref(course, previous)}><ArrowLeft size={16} />Previous</a> : <span />}
-        <button type="button" className="button complete-button" aria-pressed={completed} disabled={!canSave} onClick={toggleComplete}>
+        <button type="button" className="button complete-button" aria-pressed={completed} disabled={!canSave}
+          onClick={() => setLessonComplete(lesson.id, !completed)}>
           <Check size={17} />{completed ? 'Completed' : 'Mark complete'}
         </button>
-        {next && <a className="button button-primary" href={courseHref(course, next)}>Next lesson <ArrowRight size={16} /></a>}
+        {unitAssessment && !assessmentPassed
+          ? <a className="button button-primary" href={assessmentHref(course, unitAssessment)}
+              onClick={() => setLessonComplete(lesson.id, true)}>Take unit assessment <ArrowRight size={16} /></a>
+          : next && <a className="button button-primary" href={courseHref(course, next)}
+              onClick={() => setLessonComplete(lesson.id, true)}>
+              {assessmentPassed ? 'Move to next unit' : 'Next lesson'} <ArrowRight size={16} />
+            </a>}
       </footer>
     </LessonTextProvider>
   );

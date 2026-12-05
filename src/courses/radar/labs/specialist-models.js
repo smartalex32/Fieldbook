@@ -1,13 +1,6 @@
+import { axis, control, curve, radians as degrees, read, series } from './model-plot.js';
+
 const c = 299_792_458;
-const degrees = angle => angle * Math.PI / 180;
-const linspace = (start, end, count = 81) =>
-  Array.from({ length: count }, (_, index) => start + (end - start) * index / (count - 1));
-const curve = (domain, fn) => linspace(...domain).map(x => [x, fn(x)]);
-const read = (value, unit, digits = 1) => value.toFixed(digits) + (unit ? ' ' + unit : '');
-const control = (id, name, initial, min, max, step, unit, digits = 0) =>
-  ({ id, name, initial, min, max, step, unit, digits });
-const axis = (label, min, max, ticks) => ({ label, domain: [min, max], ticks });
-const series = (label, points, wrapAt) => ({ label, points, wrapAt });
 
 export function waveguideCutoffs(widthMm, heightMm) {
   return [c / (2 * widthMm * 1e6), c / (widthMm * 1e6), c / (2 * heightMm * 1e6)];

@@ -2,8 +2,8 @@ const sar = {
   id: 'spaceborne-sar-polarimetry-products',
   title: 'Spaceborne SAR products & polarimetry',
   summary: 'Choose the right satellite product for measurements of terrain, water, or vegetation and trace what processing does to the data.',
-  lab: 'imaging',
-  labPrompt: 'Increase the synthetic aperture and compare the response along track. The lab shows a focusing principle, while product processing adds calibration, geocoding, and quality information.',
+  lab: 'spaceborne-sar-polarimetry-products',
+  labPrompt: 'Change the phase of the second pixel while holding amplitude fixed. Compare the information in the complex components and the detected intensity.',
   concepts: [
     {
       title: 'Focusing builds a complex image',
@@ -125,8 +125,8 @@ const history = {
   id: 'civil-radar-instrument-case-studies',
   title: 'Civil radar history through instrument case studies',
   summary: 'Trace how new measurements became usable civil products in weather research, ocean observation and airport safety.',
-  lab: 'overview',
-  labPrompt: 'Inspect each stage of the measurement chain. For the three cases, identify which stage changed and what independent evidence was needed.',
+  lab: 'civil-radar-instrument-case-studies',
+  labPrompt: 'Change the applied altimeter correction and compare the result with an independent height reference. Identify which instrument product this comparison can verify.',
   concepts: [
     {
       title: 'Union City and operational Doppler weather radar',

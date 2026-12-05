@@ -1,10 +1,11 @@
 import React, { useId, useRef, useState } from 'react';
+import { ArrowRight } from 'lucide-react';
 import { courseHref, courseOverviewHref } from '../catalog.js';
-import { scoreAssessment } from '../learning.js';
+import { passedUnitAssessment, scoreAssessment } from '../learning.js';
 import { LessonText, LessonTextProvider } from '../components/lesson/LessonText.jsx';
 import LessonProse from '../components/lesson/LessonProse.jsx';
 
-export function AssessmentForm({ course, assessment, score, onScore, canSave = true }) {
+export function AssessmentForm({ course, assessment, score, onScore, canSave = true, continuation }) {
   const prefix = useId();
   const [answers, setAnswers] = useState({});
   const [submitted, setSubmitted] = useState(false);
@@ -56,15 +57,32 @@ export function AssessmentForm({ course, assessment, score, onScore, canSave = t
       ))}
       <p className="assessment-status" role="status" tabIndex={-1} ref={result}>
         {submitted && <strong>{correctCount} of {questions.length} correct.</strong>}
+        {submitted && continuation && (correctCount === questions.length
+          ? ' Unit assessment passed.'
+          : ' Review the missed answers and try again to continue.')}
       </p>
       {submitted
         ? <button className="button" type="button" onClick={restart}>Try again</button>
         : <button className="button button-primary" disabled={!complete || !canSave} type="submit">Check answers</button>}
+      {continuation?.passed && <div className="assessment-continuation">
+        <a className="button button-primary" href={continuation.href} onClick={continuation.onClick}>
+          {continuation.label} <ArrowRight size={16} />
+        </a>
+      </div>}
     </form>
   );
 }
 
-export default function Assessment({ course, assessment, score, onScore, canSave }) {
+export default function Assessment({ course, assessment, score, onScore, canSave, setLessonComplete }) {
+  const unit = assessment.scope === 'Unit assessment' ? assessment.owner : undefined;
+  const lastLessonId = unit?.lessons.at(-1).id;
+  const next = unit && course.lessons[course.lessons.findIndex(lesson => lesson.id === lastLessonId) + 1];
+  const continuation = unit && {
+    passed: passedUnitAssessment(assessment, score),
+    href: next ? courseHref(course, next) : courseOverviewHref(course),
+    label: next ? 'Move to next unit' : 'Return to course overview',
+    onClick: () => setLessonComplete(lastLessonId, true),
+  };
   return (
     <LessonTextProvider glossary={course.glossary}>
       <header className="page-heading">
@@ -72,6 +90,7 @@ export default function Assessment({ course, assessment, score, onScore, canSave
         <p>{assessment.scope}{assessment.scope === 'Unit assessment' && ' · ' + assessment.owner.title}</p>
         <h1>{assessment.title}</h1>
         {assessment.description && <LessonProse text={assessment.description} />}
+        {unit && <p>Answer every question correctly to {next ? 'move to the next unit' : 'pass this unit assessment'}.</p>}
       </header>
       {assessment.task && (
         <section className="content-section">
@@ -83,7 +102,8 @@ export default function Assessment({ course, assessment, score, onScore, canSave
           <p>The score covers the questions below. Use the criteria to review your project.</p>
         </section>
       )}
-      <AssessmentForm course={course} assessment={assessment} score={score} onScore={onScore} canSave={canSave} />
+      <AssessmentForm course={course} assessment={assessment} score={score} onScore={onScore} canSave={canSave}
+        continuation={continuation} />
     </LessonTextProvider>
   );
 }

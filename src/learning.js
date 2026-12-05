@@ -40,6 +40,12 @@ export function scoreAssessment(questions, answers) {
   return questions.filter(({ id, correct }) => answers[id] === correct).length;
 }
 
+export function passedUnitAssessment(assessment, score) {
+  return score?.revision === (assessment.revision ?? 1)
+    && score.correct === assessment.questions.length
+    && score.correct === score.total;
+}
+
 export function readLearningRecords(storage, courses) {
   let saved;
   try {
