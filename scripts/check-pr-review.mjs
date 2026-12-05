@@ -10,7 +10,12 @@ for (let index = 1; index < sections.length; index += 2) {
   if (content) evidence.set(heading, content);
 }
 
-const required = ['Maintainability review', 'Adversarial UI testing'];
+const required = [
+  'Maintainability review',
+  'Desktop acceptance',
+  'Mobile acceptance',
+  'Adversarial UI testing',
+];
 const missing = required.filter(heading => !evidence.has(heading));
 if (missing.length > 0) {
   console.error('Add review evidence to these pull request sections: ' + missing.join(', '));

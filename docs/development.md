@@ -39,7 +39,7 @@ The [published IDs fixture](../test/fixtures/published-catalog-ids.json) records
 
 ## Completion checks
 
-For every addition, review the full integrated diff against its target branch. Finish both passes before requesting review or handing off the change.
+For every change, review the full integrated diff against its target branch. Finish these checks before requesting review or handing off the change.
 
 ### Maintainability review
 
@@ -47,13 +47,19 @@ For every addition, review the full integrated diff against its target branch. F
 - **Naming and code quality.** Check that files, folders, symbols, and tests describe their purpose in the project's vocabulary. Follow the control flow and data shapes for duplicated rules, hidden coupling, unhandled errors, and unnecessary abstractions. For labs, check that units, assumptions, and limiting results match the learner's instructions.
 - **Documentation and compatibility.** Follow new and changed links and verify changed commands. Update the owning guide or runbook with any new interface, configuration, or operational behavior. For courses, check the roadmap and plan against the registered curriculum, sources, assessments, and review status. Verify any affected published routes, IDs, and learning records with existing data.
 
+### Desktop and mobile acceptance
+
+- Verify each affected user-facing acceptance criterion through the normal learner or author flow on desktop and mobile. Include flows affected indirectly through shared components, data, or APIs. Reuse or extend [Playwright tests](../browser/) where they can assert the expected outcome on both.
+- On desktop, use a representative desktop viewport and exercise pointer and keyboard operation where they apply. On mobile, check a representative phone viewport and the narrow 320 px layout. Use touch emulation or a device for gestures and touch controls.
+- Record the browser, viewport or device, input method when relevant, criteria exercised, and results separately under **Desktop acceptance** and **Mobile acceptance**. If a change affects neither UI surface, explain why in both sections and report the checks at the affected interface.
+
 ### Adversarial UI testing
 
-- Run affected learner and author flows against the integrated change. Check the normal entry point first, then try realistic edge data such as unbroken or multilingual text, missing optional fields, empty and large collections, and boundary values. Reuse the [browser fixtures](../browser/fixtures/) for synthetic course data.
+- After the acceptance checks, try realistic edge data in the same flows, such as unbroken or multilingual text, missing optional fields, empty and large collections, and boundary values. Reuse the [browser fixtures](../browser/fixtures/) for synthetic course data.
 - Exercise affected screens at 320 px and desktop widths in both themes, with enlarged text, keyboard input, and touch where applicable. Check for overflow, unreachable controls, lost focus or progress, invalid readouts, and uncaught errors. For asynchronous flows, interrupt or fail requests and verify recovery.
 - For changes with no affected UI flow, state why and exercise the closest affected interface under invalid input or failure. For example, verify rejection paths in a new CI check.
 - Fix regressions introduced by the change and add coverage for failures that the existing suite would miss. Record pre-existing failures separately with a reproduction from the target branch.
 
-Run the applicable [validation commands](../README.md#develop-and-validate). Record what was checked or improved under **Maintainability review** and the flows, browsers, edge cases, outcomes, and remaining findings under **Adversarial UI testing** in the PR. Link detailed review notes when the evidence lives elsewhere. The required CI check verifies that both sections contain evidence. Reviewers verify its substance before merging.
+Run the applicable [validation commands](../README.md#develop-and-validate). Record what was checked or improved under **Maintainability review** and the flows, browsers, edge cases, outcomes, and remaining findings under **Adversarial UI testing** in the PR. Link detailed review notes when the evidence lives elsewhere. The required CI check verifies that all four review sections contain evidence. Reviewers verify its substance before merging.
 
 For architecture decisions with lasting compatibility implications, see [docs/adr/](adr/). For the distinction between completion, assessment and readiness, see the [project glossary](../GLOSSARY.md).
