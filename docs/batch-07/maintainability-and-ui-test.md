@@ -26,7 +26,7 @@ The 84 lab runs stayed within the viewport and restored the initial slider value
 
 To reproduce the text and catalog cases, run the dev server and open `/browser/fixtures/?data=adversarial#course/calibration-references`. Switch `data` to `empty`, `single`, or `worst` for the catalog cases. To reproduce the failed import, build and preview the site, intercept the chunk above in a fresh browser context, and open `/#course/electrical-engineering-fundamentals/current-resistance-power`. Remove the interception and reload to verify recovery.
 
-The [development guide](../development.md#review-course-additions-before-opening-a-pull-request) now requires a pre-PR pass for readability, code quality, file ownership, documentation, compatibility and adversarial UI behavior. The [Batch 7 browser tests](../../browser/batch-7-courses.spec.js) cover the chart and touch regressions.
+The [development guide](../development.md#completion-checks) now requires a pre-PR pass for readability, code quality, file ownership, documentation, compatibility and adversarial UI behavior. The [Batch 7 browser tests](../../browser/batch-7-courses.spec.js) cover the chart and touch regressions.
 
 ## Validation
 

@@ -38,14 +38,29 @@ The [published IDs fixture](../test/fixtures/published-catalog-ids.json) records
 - Exercise the interface that learners or authors use. Use [Node tests](../test/) for catalog behavior, numeric benchmarks and edge cases. Use [browser tests](../browser/) for routes, responsive layout, score or completion persistence, and controls. New course tests should verify the manifest, actual model outputs and the published learner flow.
 - When moving files, update imports, lazy asset paths, test fixtures and documentation links together. Validate the production build as well as the dev browser. Node tests alone do not compile lazy JSX.
 
-## Review course additions before opening a pull request
+## Completion checks
 
-Before opening a pull request for an addition, review the full integrated diff against the target branch. Apply the checks below to the surfaces the change affects.
+For every change, review the full integrated diff against its target branch. Finish these checks before requesting review or handing off the change.
 
-- **Readability and code quality.** Follow the normal entry point through the change. Check that names, control flow, data shapes, and tests make the behavior easy to trace. Look for duplicated rules, hidden coupling, unhandled errors, and unnecessary abstractions. For labs, check units, assumptions, and boundary results against the model and the learner's instructions.
-- **File and folder structure.** Check ownership, import direction, and lazy loading. Keep course-only content and models in the owning course. Reuse shared components and move behavior into a shared module when it has a common contract. Keep fixtures, debug routes, and temporary assets out of the production build.
-- **Documentation.** Follow new or changed links. Check that setup and validation commands work and that the README, roadmap, and course plan match the registered curriculum, source coverage, assessments, review status, and known limitations. Check published routes, IDs, and learning records for compatibility.
-- **Adversarial UI testing.** Use realistic edge inputs at the same boundary as ordinary data. Try long and unbroken text, multilingual content, missing optional fields, empty and single-item states, large collections, and boundary values where applicable. Run the changed flows at 320 px and desktop widths in both themes, with enlarged text, keyboard input, and touch where relevant. For async UI, interrupt or fail a request and check what stays usable and how the user recovers. Look for page overflow, clipped or unreachable controls, lost focus or progress, invalid readouts, and uncaught errors. Use the [browser fixtures](../browser/fixtures/) for synthetic course data.
-- **PR evidence.** Run the applicable commands in the README against the integrated change. Record the browsers, fixtures, reproduction steps, outcomes, and any remaining findings in the PR or its linked review record. Address issues introduced by the change and identify any failures reproduced on the baseline. Keep a regression check for a corrected failure when the existing suite would miss it.
+### Maintainability review
+
+- **Ownership and structure.** Trace each new or changed entry point to its owning module. Put course content and models in the owning course, reuse existing shared interfaces, and check import direction and lazy loading. Keep test fixtures and debug routes outside the production build.
+- **Naming and code quality.** Check that files, folders, symbols, and tests describe their purpose in the project's vocabulary. Follow the control flow and data shapes for duplicated rules, hidden coupling, unhandled errors, and unnecessary abstractions. For labs, check that units, assumptions, and limiting results match the learner's instructions.
+- **Documentation and compatibility.** Follow new and changed links and verify changed commands. Update the owning guide or runbook with any new interface, configuration, or operational behavior. For courses, check the roadmap and plan against the registered curriculum, sources, assessments, and review status. Verify any affected published routes, IDs, and learning records with existing data.
+
+### Desktop and mobile acceptance
+
+- Verify each affected user-facing acceptance criterion through the normal learner or author flow on desktop and mobile. Include flows affected indirectly through shared components, data, or APIs. Reuse or extend [Playwright tests](../browser/) where they can assert the expected outcome on both.
+- On desktop, use a representative desktop viewport and exercise pointer and keyboard operation where they apply. On mobile, check a representative phone viewport and the narrow 320 px layout. Use touch emulation or a device for gestures and touch controls.
+- Record the browser, viewport or device, input method when relevant, criteria exercised, and results separately under **Desktop acceptance** and **Mobile acceptance**. If a change affects neither UI surface, explain why in both sections and report the checks at the affected interface.
+
+### Adversarial UI testing
+
+- After the acceptance checks, try realistic edge data in the same flows, such as unbroken or multilingual text, missing optional fields, empty and large collections, and boundary values. Reuse the [browser fixtures](../browser/fixtures/) for synthetic course data.
+- Exercise affected screens at 320 px and desktop widths in both themes, with enlarged text, keyboard input, and touch where applicable. Check for overflow, unreachable controls, lost focus or progress, invalid readouts, and uncaught errors. For asynchronous flows, interrupt or fail requests and verify recovery.
+- For changes with no affected UI flow, state why and exercise the closest affected interface under invalid input or failure. For example, verify rejection paths in a new CI check.
+- Fix regressions introduced by the change and add coverage for failures that the existing suite would miss. Record pre-existing failures separately with a reproduction from the target branch.
+
+Run the applicable [validation commands](../README.md#develop-and-validate). Record what was checked or improved under **Maintainability review** and the flows, browsers, edge cases, outcomes, and remaining findings under **Adversarial UI testing** in the PR. Link detailed review notes when the evidence lives elsewhere. The required CI check verifies that all four review sections contain evidence. Reviewers verify its substance before merging.
 
 For architecture decisions with lasting compatibility implications, see [docs/adr/](adr/). For the distinction between completion, assessment and readiness, see the [project glossary](../GLOSSARY.md).
