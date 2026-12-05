@@ -1,3 +1,14 @@
+.power-one-line {
+  display: block;
+  width: min(100%, 32rem);
+  height: auto;
+  margin-inline: auto;
+  color: var(--text);
+  background: var(--plot);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+}
+
 @media (max-width: 550px) {
   .power-system-lab .square-plot text {
     font-size: 12px;

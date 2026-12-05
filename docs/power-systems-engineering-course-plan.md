@@ -64,7 +64,7 @@ MIT and IIT agree on equivalent circuits, polyphase/sequence networks, machine m
 | Foundations · Grid and sinusoidal quantities | `grid-architecture` — From generator to feeder | Algebra and basic circuits | Trace a one-line and close a real-power balance | One-line figure |
 | | `ac-waveforms` — Waveforms, RMS and phasors | grid-architecture | Convert peak and RMS and interpret a phase lag | Waveform/phasor lab |
 | | `complex-power` — Active, reactive and apparent power | ac-waveforms | Compute complex power and quantify compensation | Power triangle lab |
-| Foundations · Three-phase networks | `three-phase` — Balanced and unbalanced three-phase circuits | complex-power | Choose line/phase relationships or a phase-by-phase solution | Phase/neutral figure |
+| Foundations · Three-phase networks | `three-phase` — Balanced and unbalanced three-phase circuits | complex-power | Choose line/phase relationships or a phase-by-phase solution | Phase/neutral figure and three-phase waveform and phasor lab |
 | | `per-unit` — Per-unit bases across voltage levels | three-phase | Refer impedances to consistent common bases | Base-zone figure |
 | Foundations · Grid equipment | `electric-machines` — Synchronous and induction machines | three-phase, per-unit | Relate poles, frequency, speed and torque-transfer mechanisms | Machine concept figure |
 | | `power-transformers` — Transformer ratios, taps and loading | per-unit | Identify usable equivalent circuit elements and loading constraints | Transformer figure and loading lab |
@@ -90,11 +90,12 @@ MIT and IIT agree on equivalent circuits, polyphase/sequence networks, machine m
 | Lab ID | Controls and interpretation | Model boundary |
 | --- | --- | --- |
 | `waveforms` | Frequency and current lag. Compare time-domain traces, RMS phasor projection and duration of a cycle. | Pure sinusoids, separate voltage and current scales, no harmonic distortion. |
+| `three-phase` | Change Phase C RMS current and compare phased curves, RMS vectors, neutral current and active power. | Rigid balanced voltage source, four-wire wye, unity phase power factor and fixed RMS current in phases A and B. |
 | `power-triangle` | Active demand, inductive demand and compensation. Watch the apparent demand and leading/lagging sign as compensation crosses balance. | Constant P and Q at nominal voltage, aggregate sinusoidal power. |
 | `loading` | Line voltage and delivered active power. Compare phase current, transformer loading, copper loss and first-order regulation. | Balanced three phase, fixed lagging power factor, series R and X per phase, no charging or tap loop. A fixed nominal voltage makes results a screening estimate. |
 | `two-bus-flow` | Load multiplier and branch reactance. Compare Gauss–Seidel and Newton residuals with the analytic high-voltage branch and approximate DC angle. Observe disappearance of the real equilibrium. | Two buses, constant PQ at fixed ratio, purely inductive branch, one fixed reference, no shunts or reactive limits. Curve fold is local to this model. |
 | `frequency` | Step demand, equivalent inertia and primary gain. Observe rate of change, time constant and primary offset. | Coherent one-area model, instantaneous unsaturated droop and linear damping, no governor lag or secondary loop. |
-| `microgrid` | Utility state, local voltage/frequency reference, load and fixed inverter output. Compare import, reactive capability and island screening outcomes. | Static lossless bus with fixed reactive demand and source capability, simplified active headroom and droop. No switching waveform, battery energy or actual interconnection decision. |
+| `microgrid` | Utility state, local voltage/frequency reference, load and fixed inverter output. Follow the switched one-line and compare import, reactive capability and island screening outcomes. | Static lossless bus with fixed reactive demand and source capability, simplified active headroom and droop. No switching waveform, battery energy or actual interconnection decision. |
 
 One scored check and at least one worked practice item per lesson. Each of seven unit assessments uses new numerical or interpretive questions to connect lessons. The capstone uses a baseline, a higher-load case and a synthetic utility interruption at Cedar. It asks learners to submit a dated one-line, basis, model inputs, residuals, electrical limits, a controller/interface trace and the evidence needed before any decision. The scored portion checks selected interpretations. The project is self-reviewed against explicit evidence criteria.
 
@@ -105,6 +106,7 @@ Independent expected values come from hand identities, a closed-form solution se
 | Case | Independent expected result |
 | --- | --- |
 | 60 Hz with 30° lag, 120 V and 10 A RMS | Period 16.667 ms, lag 1.389 ms, voltage peak 169.706 V and current peak 14.142 A. One-cycle sampled RMS should recover the inputs. |
+| Four-wire wye, 120 V phase RMS and unity PF, phases A and B each at 10 A RMS | With phase C at 10 A, neutral current is zero and total power is 3.60 kW. At 0 A the neutral magnitude is 10 A and total power is 2.40 kW. At 15 A the neutral magnitude is 5 A. The line-to-line magnitude stays 207.846 V. |
 | 80 kW, 60 kvar with 30 kvar local compensation | 100 kVA and 0.80 initially. Final Q = +30 kvar and apparent power ≈85.44 kVA. At 60 kvar net Q is zero and at 80 kvar leading. |
 | 0.9 MW at 0.9 PF and 10 kV line-line | 1 MVA, 57.735 A, 3 kW copper loss at 0.30 Ω per phase. Double voltage and current halves, with 0.75 kW loss and unchanged MVA at a fixed apparent-power rating. |
 | Lossless two-bus branch, sending voltage 1 p.u., x = 0.5 p.u., P = 0.6 and Q = 0.2 p.u. demand | For u = Vr², u² − 0.8u + 0.10 = 0. Upper root ≈0.644949 and Vr ≈0.803087 p.u. Both iterations must agree and close residuals. DC angle is −0.30 rad. At P = 0.8 and Q = 0.4 the discriminant is negative. |

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Axes, Legend, Metrics, Slider, color } from '../../../components/lab/PlotKit.jsx';
-import { compensatedPower, feeder, feederLoading, frequencyStep, microgridCase, station, waveformCase } from './steady-state.js';
+import { compensatedPower, feeder, feederLoading, frequencyStep, microgridCase, station, threePhaseCase, waveformCase } from './steady-state.js';
 import { residualTolerancePu, twoBusFlow, voltageRoots } from './power-flow.js';
 import './power-labs.css';
 
@@ -46,6 +46,45 @@ export function WaveformsLab() {
       ['Current phasor angle', -lag + '°'],
     ]} />
     <p className="lab-caption">Sinusoids at one frequency with 120 V and 10 A RMS. Negative lag indicates current leads voltage. The angle view normalises each RMS magnitude to one.</p>
+  </div>;
+}
+
+const phaseStyles = [
+  { tone: color.lime, dash: undefined, label: 'A (solid)' },
+  { tone: color.teal, dash: '7 4', label: 'B (long dash)' },
+  { tone: color.amber, dash: '2 4', label: 'C (short dash)' },
+];
+
+export function ThreePhaseLab() {
+  const [phaseCAmps, setPhaseCAmps] = useState(10);
+  const study = threePhaseCase(phaseCAmps);
+  return <div className="extra-lab power-system-lab">
+    <Slider name="Phase C current" value={phaseCAmps} min={0} max={15}
+      format={value => value + ' A RMS'} onChange={setPhaseCAmps} />
+    <Legend items={phaseStyles.map(({ label, tone }) => [label, tone])} />
+    <Axes responsive label="Phase A, B and C instantaneous currents with 120 degree phase separation"
+      xLabel="Time (ms)" yLabel="Current (A)" xTicks={[0, 4, 8, 12, 16]} yTicks={[-20, -10, 0, 10, 20]}
+      xDomain={[0, study.periodMs]} yDomain={[-23, 23]}>
+      {(x, y) => study.phases.map((phase, index) => (
+        <path key={phase.name} d={trace(x, y, 0, study.periodMs, time => study.sampleAmps(phase, time))}
+          fill="none" stroke={phaseStyles[index].tone} strokeDasharray={phaseStyles[index].dash} strokeWidth="3" />
+      ))}
+    </Axes>
+    <Axes square label="Three RMS current phasors at zero, minus 120 and plus 120 degrees"
+      xLabel="Real (A RMS)" yLabel="Imaginary (A RMS)"
+      xTicks={[-15, -10, -5, 0, 5, 10, 15]} yTicks={[-15, -10, -5, 0, 5, 10, 15]}
+      xDomain={[-16, 16]} yDomain={[-16, 16]}>
+      {(x, y) => study.phases.map((phase, index) => (
+        <line key={phase.name} x1={x(0)} y1={y(0)} x2={x(phase.realAmps)} y2={y(phase.imaginaryAmps)}
+          stroke={phaseStyles[index].tone} strokeDasharray={phaseStyles[index].dash} strokeWidth="4" />
+      ))}
+    </Axes>
+    <Metrics items={[
+      ['Neutral current', study.neutralAmps.toFixed(2) + ' A RMS'],
+      ['Total active power', study.totalKw.toFixed(2) + ' kW'],
+      ['Line-to-line voltage', study.lineVolts.toFixed(2) + ' V RMS'],
+    ]} />
+    <p className="lab-caption">Four-wire wye at 60 Hz. The source holds each phase at 120 V RMS and all loads have unity power factor. Phases A and B each draw 10 A RMS. The neutral carries the phasor sum of the three line currents back to the source. A floating neutral requires a different voltage model.</p>
   </div>;
 }
 
@@ -178,6 +217,32 @@ export function FrequencyLab() {
   </div>;
 }
 
+function MicrogridDiagram({ connected, localReference }) {
+  const connection = connected ? 'utility switch closed' : 'utility switch open';
+  const reference = localReference ? 'local reference available' : 'local reference unavailable';
+  return <svg className="power-one-line" viewBox="0 0 288 155" role="img"
+    aria-label={`Station one-line with ${connection} and ${reference}.`}>
+    <g fill="none" stroke="currentColor" strokeWidth="2">
+      <path d="M27 52h42m32 0h47m-64 67h64m0-86v101m0-53h68" />
+      <path d={connected ? 'M69 52h32' : 'M69 52l26-15'} />
+      <circle cx="69" cy="52" r="2.5" fill="var(--plot)" />
+      <circle cx="101" cy="52" r="2.5" fill="var(--plot)" />
+      <circle cx="21" cy="52" r="6" />
+      <rect x="216" y="69" width="32" height="24" rx="3" />
+      <path d="M148 104h66" strokeDasharray={localReference ? undefined : '4 5'} />
+      <circle cx="221" cy="104" r="7" strokeDasharray={localReference ? undefined : '2 3'} />
+    </g>
+    <g fill="currentColor" fontSize="13">
+      <text x="10" y="25">Utility</text>
+      <text x="68" y="73">{connected ? 'Closed' : 'Open'}</text>
+      <text x="131" y="25">Bus</text>
+      <text x="207" y="61">Load</text>
+      <text x="11" y="123">Inverter</text>
+      <text x="184" y="135">Local reference</text>
+    </g>
+  </svg>;
+}
+
 export function MicrogridLab() {
   const [connected, setConnected] = useState(true);
   const [localReference, setLocalReference] = useState(true);
@@ -194,6 +259,7 @@ export function MicrogridLab() {
       <input type="checkbox" checked={localReference} onChange={event => setLocalReference(event.target.checked)} />
       Local voltage reference available
     </label>
+    <MicrogridDiagram connected={connected} localReference={localReference} />
     <Slider name="Active load" value={loadKw} min={20} max={150} format={value => value + ' kW'} onChange={setLoadKw} />
     <Slider name="Inverter output" value={inverterKw} min={0} max={station.inverterKva} format={value => value + ' kW'} onChange={setInverterKw} />
     <Metrics items={[

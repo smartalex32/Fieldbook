@@ -69,6 +69,7 @@ export default {
   Sources: lazy(() => import('./Sources.jsx')),
   labs: {
     waveforms: lab('Waveforms and RMS phasors', 'WaveformsLab'),
+    'three-phase': lab('Compare three phase currents and their neutral', 'ThreePhaseLab'),
     'power-triangle': lab('Move along the power triangle', 'PowerTriangleLab'),
     loading: lab('Feeder loss and transformer loading', 'LoadingLab'),
     'two-bus-flow': lab('Two-bus power flow and voltage margin', 'FlowLab'),

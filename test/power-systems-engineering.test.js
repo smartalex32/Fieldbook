@@ -9,7 +9,7 @@ import remarkMath from 'remark-math';
 import { indexCatalog } from '../src/catalog/manifest.js';
 import definition from '../src/courses/power-systems-engineering/course.js';
 import {
-  compensatedPower, feederLoading, frequencyStep, microgridCase, waveformCase,
+  compensatedPower, feederLoading, frequencyStep, microgridCase, threePhaseCase, waveformCase,
 } from '../src/courses/power-systems-engineering/labs/steady-state.js';
 import { residualTolerancePu, twoBusFlow, voltageRoots } from '../src/courses/power-systems-engineering/labs/power-flow.js';
 
@@ -76,6 +76,21 @@ test('lesson and reference equations parse and render through the shared math fo
       katex.renderToString(display ?? inline, { displayMode: Boolean(display), throwOnError: true, strict: 'error' });
     }
   }
+});
+
+test('balanced three-phase currents cancel and unequal wye currents have a neutral return', () => {
+  const balanced = threePhaseCase(10);
+  near(balanced.neutralAmps, 0);
+  near(balanced.totalKw, 3.6);
+  near(balanced.lineVolts, 207.8460969);
+  near(balanced.sampleAmps(balanced.phases[1], balanced.periodMs / 3), 10 * Math.SQRT2);
+  for (const time of [0, 2, 6, 13]) {
+    near(balanced.phases.reduce((sum, phase) => sum + balanced.sampleAmps(phase, time), 0), 0);
+  }
+  const openPhase = threePhaseCase(0);
+  near(openPhase.neutralAmps, 10);
+  near(openPhase.totalKw, 2.4);
+  near(threePhaseCase(15).neutralAmps, 5);
 });
 
 test('compensation reduces apparent demand to active power and reverses the Q sign beyond balance', () => {

@@ -22,6 +22,33 @@ export function waveformCase(frequencyHz, lagDegrees) {
   };
 }
 
+// A rigid balanced voltage source and a four-wire wye load at unity power factor.
+export function threePhaseCase(phaseCAmps) {
+  const phaseVolts = 120;
+  const periodMs = 1000 / 60;
+  const phases = [
+    { name: 'A', angle: 0, rmsAmps: 10 },
+    { name: 'B', angle: -2 * Math.PI / 3, rmsAmps: 10 },
+    { name: 'C', angle: 2 * Math.PI / 3, rmsAmps: phaseCAmps },
+  ].map(phase => ({
+    ...phase,
+    realAmps: phase.rmsAmps * Math.cos(phase.angle),
+    imaginaryAmps: phase.rmsAmps * Math.sin(phase.angle),
+  }));
+  const realSum = phases.reduce((sum, phase) => sum + phase.realAmps, 0);
+  const imaginarySum = phases.reduce((sum, phase) => sum + phase.imaginaryAmps, 0);
+  return {
+    phases,
+    periodMs,
+    lineVolts: phaseVolts * Math.sqrt(3),
+    neutralAmps: Math.hypot(realSum, imaginarySum),
+    totalKw: phaseVolts * phases.reduce((sum, phase) => sum + phase.rmsAmps, 0) / 1000,
+    sampleAmps(phase, timeMs) {
+      return Math.SQRT2 * phase.rmsAmps * Math.cos(2 * Math.PI * timeMs / periodMs + phase.angle);
+    },
+  };
+}
+
 // Aggregate load convention at fixed nominal voltage. Compensation is a positive magnitude.
 export function compensatedPower(activeKw, inductiveKvar, compensationKvar) {
   const netKvar = inductiveKvar - compensationKvar;
