@@ -22,12 +22,29 @@ The machine ran out of disk space during the first baseline browser and Worker r
 
 Preparation is nonblocking. A fictional renewable-powered research station provides a shared setting when it helps learners connect network state, energy schedules, authenticated readings, service telemetry and AI-assisted analysis. Each course's exercises use self-contained fixtures.
 
+## Registered curriculum
+
+| Course plan | Groups | Units | Lessons | Figures | Labs | Scored assessments | Scored items |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| [Power Systems Engineering](../power-systems-engineering-course-plan.md) | 3 | 7 | 23 | 12 | 6 | 31 | 52 |
+| [Renewable Energy & Energy Storage](../renewable-energy-engineering-course-plan.md) | 3 | 6 | 18 | 5 | 5 | 25 | 40 |
+| [Applied Cryptography](../applied-cryptography-course-plan.md) | 3 | 6 | 20 | 8 | 6 | 27 | 42 |
+| [Observability & Reliability Engineering](../observability-reliability-engineering-course-plan.md) | 3 | 7 | 18 | 3 | 6 | 26 | 41 |
+| [Generative AI & Agentic Systems](../generative-ai-agentic-systems-course-plan.md) | 3 | 7 | 22 | 5 | 8 | 30 | 40 |
+| **Batch 8** | **15** | **33** | **101** | **33** | **31** | **139** | **215** |
+
+Fieldbook now has 44 registered courses and 902 lessons. Figure counts refer to static lesson illustrations. Labs are counted once per registration. Scored assessments include 101 lesson checks, 33 unit reviews and five capstones.
+
 ## Implementation and integration
 
 Course workers own manifests, content, figures, labs, plans and model tests. The integration lead owns registration, preparation links, persisted ID compatibility and browser checks. Reuse Fieldbook's lazy media, StaticFigure, PlotKit, LabCard, SourceDocuments and assessment flows. AC and frequency-response labs in Electrical Engineering, schedule and feasibility labs in Optimization, the queue and capstone fixtures in Software Performance, and data-quality and retrieval preparation in Data Engineering provide teaching patterns.
 
 Claude Sonnet 5.5 began preliminary research in two T3 worktrees. Both runs ended when the volume ran out of capacity, before either wrote a plan. The handoff included Power Systems source candidates, candidate tool versions requiring confirmation, and computing prerequisites. Codex took over independent primary-source checks and course planning before each implementation. Gemini had no assignment. An independent Codex reviewer checked public standards and version-sensitive sources in parallel with the course workers. See the [standards review](standards-review.md) and [integration verification](verification.md).
 
+
+### Power Systems Engineering
+
+The [course plan](../power-systems-engineering-course-plan.md) cross-checks MIT OpenCourseWare and IIT Kharagpur/NPTEL. The Cedar Research Station capstone connects AC loads, network solutions and control assumptions to a feeder and island study. The teaching models cover balanced phasors, a one-line, power compensation, loading, two-bus flow, frequency dynamics and island screening. The plan distinguishes model verification from measured behaviour, standards conformance and validation of a larger network.
 
 ### Renewable Energy & Energy Storage
 
@@ -46,6 +63,10 @@ The [independent renewable-energy review](reviews/renewable-energy-engineering.m
 The [course plan](../applied-cryptography-course-plan.md) maps two textbook curricula, primary specifications and standards updates to 20 lessons across three groups and six units. The registered course has eight figures, six labs, 42 scored questions across 27 assessments, and a signed-reading capstone. Verification reproduced the inverse of 7 modulo 26, the transition to a non-invertible 6, HMAC and HKDF RFC vectors, a published AES-GCM vector, and the capstone’s three Web Crypto signature outcomes.
 
 The [independent review](reviews/applied-cryptography.md) also reproduced the RFC Argon2id vector and an ML-KEM-768 encapsulation round trip, and checked course sequencing and assessment design. The integration revision distinguishes new-protocol TLS defaults from the remaining TLS/DTLS 1.2 profile, dates the NIST PQC transition, separates legacy record processing and new protection, and distinguishes algorithm validation, module validation and deployed controls. The AEAD lab verifies the same sealed record twice with different header inputs. The capstone calls for a two-hop design, a replay ledger and a concrete, testable backup and rollback plan.
+
+### Observability & Reliability Engineering
+
+The [course plan](../observability-reliability-engineering-course-plan.md) compares the Google SRE book with the Microsoft Azure Well-Architected reliability checklist. Primary documentation establishes trace propagation, sampling and histogram semantics. The capstone replays a synthetic station readings service under CPU, memory, network, database and dependency faults. In the dependency scenario p95 alone stays at 80 ms as good outcomes drop from 100/100 to 80/100. The published runner, model and oracle provide reproducible before-and-after cases.
 
 ### Generative AI & Agentic Systems
 

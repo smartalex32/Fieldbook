@@ -90,3 +90,5 @@ Batch 5 adds Concurrency & Parallel Programming, Database Engineering, Software 
 Batch 6 adds Computer Graphics & Visualization and Embedded & Real-Time Systems under Software engineering, GIS, Remote Sensing & Geospatial Engineering under Sensors & aerospace, Scientific & High-Performance Computing under Modeling & data science, and Linux & Operating Systems under Infrastructure & security. The [Batch 6 implementation record](docs/batch-06/README.md) links to course plans, review findings and validation.
 
 Batch 7 adds Electrical Engineering Fundamentals, Robotics & Autonomous Systems, Software Performance Engineering, Optimization & Operations Research, and Data Engineering. Find their curriculum plans, verification evidence and cross-course preparation in the [Batch 7 integration record](docs/batch-07/README.md).
+
+Batch 8 adds Power Systems Engineering, Renewable Energy & Energy Storage, Applied Cryptography, Observability & Reliability Engineering, and Generative AI & Agentic Systems. The [Batch 8 integration record](docs/batch-08/README.md) links their curriculum plans, lab evidence, review findings and validation.

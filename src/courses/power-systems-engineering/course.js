@@ -51,9 +51,7 @@ export default {
     ), 45),
     audience: 'STEM professionals learning to analyse AC networks and interpret electrical studies for grid operation and planning.',
     prerequisites: [
-      { label: 'Circuit laws, Thévenin equivalents, AC phasors and ideal transformers (Electrical Engineering Fundamentals).' },
-      { label: 'Complex arithmetic, algebra and basic derivatives. Numerical Methods and Optimization & Operations Research are optional preparation.' },
-      { label: 'Modeling & Simulation, Distributed Simulation and Scientific & High-Performance Computing are optional preparation for the co-simulation lesson.' },
+      { label: 'Circuit laws, Thévenin equivalents, AC phasors, ideal transformers, complex arithmetic, algebra and basic derivatives.' },
     ],
     objectives: [
       'Read a one-line and compute sinusoidal power, three-phase quantities, losses and per-unit values.',

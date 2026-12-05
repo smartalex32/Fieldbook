@@ -22,7 +22,7 @@ export const sources = {
   interconnection: { label: 'U.S. DOE · Distributed Energy Resource Interconnection Roadmap', url: 'https://www.energy.gov/cmei/i2x/doe-distributed-energy-resource-interconnection-roadmap' },
   microgrids: { label: 'U.S. DOE · Energy Additions and the Unique Role of Microgrids', url: 'https://www.energy.gov/oe/articles/energy-additions-and-unique-role-microgrids' },
   ieee1547: { label: 'IEEE SA · IEEE 1547-2018 and IEEE 1547a-2020, public scope and amendment summary', url: 'https://standards.ieee.org/ieee/1547a/7696/' },
-  ieee2800: { label: 'IEEE SA · IEEE 2800-2022, public scope', url: 'https://standards.ieee.org/ieee/7003/10453/' },
+  ieee2800: { label: 'IEEE SA · IEEE 2800-2022, public scope', url: 'https://standards.ieee.org/ieee/2800/10453/' },
   nerc: { label: 'NERC · Reliability Standards index', url: 'https://www.nerc.com/standards/reliability-standards' },
   balancing: { label: 'NERC BAL-003-2 · Frequency Response and Frequency Bias Setting, Purpose', url: 'https://www.nerc.com/standards/reliability-standards/bal/bal-003-2' },
   stability: { label: 'Hatziargyriou et al. (2021) · Definition and Classification of Power System Stability, §IV', url: 'https://pure.manchester.ac.uk/ws/files/232486440/Definition_and_Classification_of_Power_System_Stability_Revisited_Extended_.pdf' },

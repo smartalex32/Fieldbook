@@ -20,6 +20,7 @@ import guidanceNavigationControl from './courses/guidance-navigation-control/cou
 import humanComputerInteraction from './courses/human-computer-interaction/course.js';
 import modelingSimulation from './courses/modeling-simulation/course.js';
 import numericalMethods from './courses/numerical-methods/course.js';
+import observabilityReliability from './courses/observability-reliability-engineering/course.js';
 import optimizationOperationsResearch from './courses/optimization-operations-research/course.js';
 import orbitalMechanics from './courses/orbital-mechanics-space-systems/course.js';
 import gfx from './courses/gfx/course.js';
@@ -27,6 +28,7 @@ import gis from './courses/gis/course.js';
 import emb from './courses/emb/course.js';
 import hpc from './courses/hpc/course.js';
 import operatingSystems from './courses/os/course.js';
+import powerSystems from './courses/power-systems-engineering/course.js';
 import probabilityStatistics from './courses/probability-statistics-data-analysis/course.js';
 import radar from './courses/radar/course.js';
 import renewableEnergy from './courses/renewable-energy-engineering/course.js';
@@ -44,8 +46,17 @@ import verificationValidationAccreditation from './courses/verification-validati
 
 // The full catalog resolves these links. Course manifests can also run in isolation.
 const preparation = {
+  'power-systems-engineering': [
+    { label: 'Refresh sinusoidal phasors and RMS values', courseId: 'electrical-engineering-fundamentals', lessonId: 'ac-phasors' },
+    { label: 'Review Newton iteration and its convergence limits', courseId: 'numerical-methods', lessonId: 'open-root-solvers' },
+    { label: 'Formulate decision variables and constraints', courseId: 'optimization-operations-research', lessonId: 'formulation' },
+    { label: 'Define a simulation model’s intended use', courseId: 'modeling-simulation', lessonId: 'intended-use' },
+    { label: 'Follow simulation time grants in HELICS', courseId: 'distributed-simulation', lessonId: 'helics-time-grants' },
+    { label: 'Distinguish strong and weak scaling', courseId: 'hpc', lessonId: 'hpc-strong-weak-scaling' },
+  ],
   'renewable-energy-engineering': [
     { label: 'Refresh electrical energy conversion', courseId: 'electrical-engineering-fundamentals', lessonId: 'power-conversion' },
+    { label: 'Optional study in grid and feeder behaviour', courseId: 'power-systems-engineering', lessonId: 'grid-architecture' },
     { label: 'Check forecast residuals and model assumptions', courseId: 'probability-statistics-data-analysis', lessonId: 'regression-diagnostics' },
     { label: 'Turn a resource schedule into a decision model', courseId: 'optimization-operations-research', lessonId: 'formulation' },
     { label: 'Review validation evidence and model limitations', courseId: 'modeling-simulation', lessonId: 'verification-and-validation' },
@@ -56,6 +67,16 @@ const preparation = {
     { label: 'Refresh units and orders of magnitude for security estimates', courseId: 'applied-engineering-mathematics', lessonId: 'units-and-scaling' },
     { label: 'Review state and concurrency across services', courseId: 'distributed-systems', lessonId: 'distributed-state' },
     { label: 'Connect signatures to artifact provenance', courseId: 'devsecops-ci-cd', lessonId: 'signing-and-provenance' },
+  ],
+  'observability-reliability-engineering': [
+    { label: 'Review Linux tracing tools', courseId: 'os', lessonId: 'os-tracing-perf-ebpf' },
+    { label: 'Distinguish latency, throughput and utilisation', courseId: 'software-performance-engineering', lessonId: 'latency-throughput-utilisation' },
+    { label: 'Review how traces cross service boundaries', courseId: 'distributed-systems', lessonId: 'distributed-tracing' },
+    { label: 'Trace the evidence for a network-path failure', courseId: 'computer-networking', lessonId: 'diagnosing-a-path' },
+    { label: 'Review data freshness and pipeline recovery', courseId: 'data-engineering', lessonId: 'de-reliability' },
+    { label: 'Distinguish readiness and liveness probes', courseId: 'containerization', lessonId: 'pods-and-probes' },
+    { label: 'Review workload evidence from query plans', courseId: 'database-engineering', lessonId: 'db-query-planning-explain' },
+    { label: 'Review what release telemetry should measure', courseId: 'devsecops-ci-cd', lessonId: 'release-observability' },
   ],
   'generative-ai-agentic-systems': [
     { label: 'Review transformer architecture and attention', courseId: 'ai-ml', lessonId: 'genai-tf-arch' },
@@ -314,8 +335,8 @@ export const definitions = [
   coordinateSystemsTransformations, dataEngineering, databaseEngineering, devsecopsCiCd,
   digitalEngineeringMbse, digitalSignalProcessing, distributedSimulation, distributedSystems,
   electricalEngineering, electroOpticalInfrared, generativeAI, guidanceNavigationControl, humanComputerInteraction, modelingSimulation,
-  numericalMethods, gfx, gis, emb, hpc, operatingSystems, optimizationOperationsResearch, orbitalMechanics,
-  probabilityStatistics, radar, renewableEnergy, requirementsEngineering, rfElectromagnetic, roboticsAutonomousSystems, securityPlus, sensorFusion,
+  numericalMethods, gfx, gis, emb, hpc, observabilityReliability, operatingSystems, optimizationOperationsResearch, orbitalMechanics,
+  powerSystems, probabilityStatistics, radar, renewableEnergy, requirementsEngineering, rfElectromagnetic, roboticsAutonomousSystems, securityPlus, sensorFusion,
   softwareArchitecture, softwareDesignPatterns, softwarePerformance, softwareTesting, systemsEngineering, verificationValidationAccreditation,
 ].map(course => {
   const links = preparation[course.id];

@@ -44,7 +44,7 @@ test('domains group courses by discipline and resolve their own routes', () => {
   const energy = catalog.resolveRoute('#domain/energy');
   assert.equal(energy.page, 'domain');
   assert.deepEqual(energy.domain.courses.map(course => course.id), [
-    'renewable-energy-engineering',
+    'power-systems-engineering', 'renewable-energy-engineering',
   ]);
   assert.equal(createCatalog([]).resolveRoute('#domain/energy').page, 'catalog');
   assert.equal(catalog.resolveRoute('#domain/').page, 'catalog');
