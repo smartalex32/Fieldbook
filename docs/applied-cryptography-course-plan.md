@@ -4,9 +4,9 @@
 
 Fieldbook ID `applied-cryptography`, Infrastructure & security, Foundations entry with applied and advanced units. The default audience is STEM practitioners who can read bytes, hex and small JavaScript examples and manipulate elementary algebra. Use international English and SI units where applicable. Count storage and wire sizes in bytes and cryptographic widths in bits. Follow the brief's default uninterrupted authoring process with a committed planning checkpoint. No sources were supplied by the commissioning brief. Educational arithmetic uses small public operands. Runnable protection uses platform cryptography on fixed synthetic inputs. Excluded by title: exploit construction, vulnerability replication, offensive automation.
 
-Preparation: Security+ `objective-1-3` introduces control boundaries and key custody. Computer Networking `http-and-tls` provides transport and service identity context. Applied Engineering Mathematics refreshes functions and powers. Distributed Systems provides retry, durable state and ownership context. DevSecOps & CI/CD `release-artifacts` provides digest-addressed release context. These are useful preparation, with modular arithmetic and cryptographic terminology introduced in the course.
+Preparation: Security+ `objective-1-3` introduces control boundaries and key custody. Computer Networking `http-and-tls` provides transport and service identity context. Applied Engineering Mathematics `exponentials-and-logarithms` refreshes powers. Distributed Systems `delivery-and-idempotency` provides retry and durable state context. DevSecOps & CI/CD `release-artifacts` provides digest-addressed release context. These are useful preparation, with modular arithmetic and cryptographic terminology introduced in the course.
 
-Learners will compute small congruences, inverses and toy shared values, choose primitives from a protection contract, distinguish byte-level authenticity from trust and freshness, trace verification in TLS and signed releases, and defend an operational key and migration plan. Estimate 375 minutes: 18 lessons at 15 minutes, six reviews at 10 minutes and a 45-minute capstone.
+Learners will compute small congruences, inverses and toy shared values, choose primitives from a protection contract, distinguish byte-level authenticity from trust and freshness, trace verification in TLS and signed releases, and defend an operational key and migration plan. Estimate 405 minutes: 20 lessons at 15 minutes, six reviews at 10 minutes and a 45-minute capstone.
 
 ## Curricular coverage
 
@@ -47,7 +47,7 @@ Independently inspected on 2026-12-05 at chapter level: [Dan Boneh and Victor Sh
 | 1 Overview and historical context | `protection-properties`, `classical-ciphers` |
 | 2 Mathematics | `modular-arithmetic`, `finite-fields-and-hardness`, `randomness-and-entropy` |
 | 3 Number-theoretic problems | `finite-fields-and-hardness`; computational techniques deferred |
-| 4 Prime generation | `finite-fields-and-hardness`, primality versus factoring; generation delegated to libraries |
+| 4 Public-key parameters and prime generation | `finite-fields-and-hardness`, primality versus factoring; generation delegated to libraries |
 | 5 Pseudorandom bits | `randomness-and-entropy`; historical generators deferred |
 | 6 Stream ciphers | `block-and-stream-ciphers` |
 | 7 Block ciphers | `block-and-stream-ciphers`, `modes-and-nonces`; legacy ciphers deferred |
@@ -59,6 +59,7 @@ Independently inspected on 2026-12-05 at chapter level: [Dan Boneh and Victor Sh
 | 13 Key management | `certificate-validation`, `key-management`, `envelope-and-boundaries` |
 | 14 Efficient implementation | `modular-arithmetic`, `implementation-assurance`; multiprecision optimisation deferred |
 | 15 Patents and standards | Sources status register and `post-quantum-migration`; patents deferred |
+| Appendix and back matter | The Handbook’s references and selected conference bibliography support the course source inventory; a historical bibliography is deferred. |
 
 ## Sequence and evidence
 
@@ -66,7 +67,7 @@ Independently inspected on 2026-12-05 at chapter level: [Dan Boneh and Victor Sh
 | --- | --- | --- | --- |
 | Foundations / Security contracts | `protection-properties` map confidentiality, integrity, origin and freshness to a station reading | Bytes | Trust boundary figure |
 | Same | `modular-arithmetic` find residues, Bézout coefficients, inverses and powers | Elementary algebra | Modular arithmetic lab |
-| Same | `finite-fields-and-hardness` distinguish prime fields, binary extension fields and assumed hard problems | Modular arithmetic | Field illustration optional in text |
+| Same | `finite-fields-and-hardness` distinguish prime fields, binary extension fields and assumed hard problems | Modular arithmetic | Worked byte multiplication |
 | Same | `classical-ciphers` reverse a historical shift and bound its key space | Modular arithmetic | Caesar shift lab |
 | Same | `randomness-and-entropy` distinguish source entropy from deterministic expansion and nonce uniqueness | Protection properties | Generator flow figure |
 | Foundations / Symmetric primitives | `block-and-stream-ciphers` compare AES block and ChaCha20 keystream interfaces | Finite fields, randomness | Block and stream figure |
@@ -85,7 +86,7 @@ Independently inspected on 2026-12-05 at chapter level: [Dan Boneh and Victor Sh
 | Advanced / Assurance and transition | `implementation-assurance` design interoperability, negative and leakage-resistance evidence | AEAD, key management | Review ledger example |
 | Same | `post-quantum-migration` prioritise long-lived data, select roles and plan staged rollout | Key agreement, assurance | Size budget example |
 
-Total 20 lessons. Estimate adjusted to **405 minutes** (300 lesson + 60 unit + 45 capstone). Each lesson has a scored checkpoint and revealable practice. Six unit reviews use small explainable closure questions, and the capstone combines a scored decision set with a self-reviewed artefact. The capstone signs one exact UTF-8 synthetic station record, verifies against a provisioned key, rejects a changed payload and wrong key, and documents freshness, key rotation, boundary and transition decisions. Its score measures the closed decisions only.
+The estimate allocates 300 minutes for lessons, 60 for unit reviews and 45 for the capstone. Each lesson has a scored checkpoint and revealable practice. Six unit reviews use small explainable closure questions, and the capstone combines a scored decision set with a self-reviewed artefact. The capstone signs one exact UTF-8 synthetic station record, verifies against a provisioned key, rejects a changed payload and wrong key, and documents freshness, key rotation, boundary and transition decisions. Its score measures the closed decisions only.
 
 ## Primary source inspection register
 
@@ -96,6 +97,7 @@ Inspected 2026-12-05. Sections identify the scope used. Primary standards are ju
 | [NIST FIPS 197-upd1, Advanced Encryption Standard, 2023 editorial update, final](https://csrc.nist.gov/pubs/fips/197/final) | §§4–5 and Table 3, byte field, 128-bit blocks and 128/192/256-bit keys. |
 | [NIST SP 800-38A, Block Cipher Modes, 2001 final](https://csrc.nist.gov/pubs/sp/800/38/a/final) | §§5.3, 6 and Appendix B, ECB, CBC, CFB, OFB, CTR and differing IV rules. |
 | [NIST SP 800-38D, GCM and GMAC, 2007 final](https://csrc.nist.gov/pubs/sp/800/38/d/final) and [Rev. 1 second preliminary draft, June 2026](https://csrc.nist.gov/pubs/sp/800/38/d/r1/2prd) | Final §§5.2, 7–8, Appendix B, AAD, failure, IV uniqueness and usage bounds. Revision work is preliminary. |
+| [NIST GCM-AES examples](https://csrc.nist.gov/CSRC/media/Projects/Cryptographic-Standards-and-Guidelines/documents/examples/AES_GCM.pdf) | GCM-AES128 Example 1, empty plaintext and AAD vector. |
 | [NIST FIPS 180-4, Secure Hash Standard, August 2015 final](https://csrc.nist.gov/pubs/fips/180-4/upd1/final) | §§5.1.1, 6.2, SHA-256 bytes, padding and digest. NIST announced revision. |
 | [NIST FIPS 198-1, HMAC, 2008 final](https://csrc.nist.gov/pubs/fips/198-1/final) and [SP 800-224 initial public draft, 2024](https://csrc.nist.gov/pubs/sp/800/224/ipd) | FIPS §4 construction; CSRC records describe proposed withdrawal and draft successor. |
 | [NIST SP 800-90A Rev. 1, Random Number Generation Using DRBGs, 2015 final](https://csrc.nist.gov/pubs/sp/800/90/a/r1/final) | §§8–9, entropy input and deterministic state, instantiation, reseeding and generation. |
@@ -112,25 +114,26 @@ Inspected 2026-12-05. Sections identify the scope used. Primary standards are ju
 | [RFC 8017, PKCS #1 v2.2, 2016 Informational](https://www.rfc-editor.org/rfc/rfc8017.html) | §§3, 5, 7.1, 8.1, RSA primitives, OAEP and PSS. |
 | [RFC 5280, X.509 PKI Certificate and CRL Profile, 2008 Standards Track, since updated](https://www.rfc-editor.org/rfc/rfc5280.html) | §§4.1.2.5, 4.2, 5–6, paths, validity, constraints and revocation. |
 | [RFC 9525, Service Identity in TLS, 2023 Standards Track](https://www.rfc-editor.org/rfc/rfc9525.html) | §§4, 6, SAN identity and matching; obsoletes RFC 6125. |
-| [RFC 9846, TLS 1.3, July 2026 Standards Track](https://www.rfc-editor.org/rfc/rfc9846.html) | §§2, 4.4, 5.2–5.3, 7.1, 8 and Appendix E.1, handshake, authentication, traffic keys and early-data limits. Obsoletes RFC 8446. |
-| [W3C Web Cryptography API, January 2017 Recommendation](https://www.w3.org/TR/2017/REC-WebCryptoAPI-20170126/) | §§10, 18 and 27, runtime random bytes, ECDSA and AES-GCM operations. |
+| [RFC 9846, TLS 1.3, July 2026 Standards Track](https://www.rfc-editor.org/rfc/rfc9846.html) | §§2, 4.5, 5.2–5.3, 7, 8 and Appendix F, handshake, authentication, traffic keys and early-data limits. Obsoletes RFC 8446. |
+| [W3C Web Cryptography API, January 2017 Recommendation](https://www.w3.org/TR/2017/REC-WebCryptoAPI-20170126/) | §§10, 23, 27 and 30, random bytes, ECDSA, AES-GCM and SHA-256. |
 | [NIST FIPS 203, ML-KEM, August 2024 final](https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.203.pdf) | §§3 and 8, Table 3, KEM roles and byte sizes. |
-| [NIST FIPS 204, ML-DSA, August 2024 final](https://csrc.nist.gov/pubs/fips/204/final) and [FIPS 205, SLH-DSA, August 2024 final](https://csrc.nist.gov/pubs/fips/205/final) | Public interfaces and distinct lattice/hash-based signature roles. |
-| [NIST IR 8547, Transition to Post-Quantum Cryptography Standards, October 2026 final](https://csrc.nist.gov/pubs/ir/8547/final) | §§3–4 and Tables 2–3, quantum risk and staged transition. Final supersedes the 2024 draft. |
-| [NIST CSWP 39-upd1, Considerations for Achieving Crypto Agility, June 2026 final update](https://csrc.nist.gov/pubs/cswp/39/upd1/considerations-for-achieving-crypto-agility/final) | Lifecycle planning, inventory, interoperability, policy and rollback considerations. |
+| [NIST FIPS 204, ML-DSA, August 2024 final](https://csrc.nist.gov/pubs/fips/204/final) and [FIPS 205, SLH-DSA, August 2024 final](https://csrc.nist.gov/pubs/fips/205/final) | FIPS 204 §5 and FIPS 205 §§9–10, public interfaces and distinct lattice/hash-based signature roles. |
+| [NIST IR 8547, Transition to Post-Quantum Cryptography Standards, October 2026 final](https://csrc.nist.gov/pubs/ir/8547/final) | §§2–4 and Tables 2–3, quantum risk and staged transition. Final supersedes the 2024 draft. |
+| [Lov K. Grover, A fast quantum mechanical algorithm for database search, STOC 1996](https://arxiv.org/abs/quant-ph/9605043) | Abstract, square-root scaling in the ideal search model. |
+| [NIST CSWP 39-upd1, Considerations for Achieving Crypto Agility, June 2026 final update](https://csrc.nist.gov/pubs/cswp/39/upd1/considerations-for-achieving-crypto-agility/final) | §§3.2, 4–5, lifecycle planning, inventory, interoperability, policy and rollback considerations. |
 
 Identified for future reading only on 2026-12-05: [NIST SP 800-227, Recommendations for Key-Encapsulation Mechanisms](https://csrc.nist.gov/pubs/sp/800/227/final), specialist integration guidance. No normative claim in this course depends on that record.
 
 ## Worked references and verification register
 
-| Case | Expected evidence and assumptions | Verification planned |
+| Case | Expected evidence and assumptions | Verification method |
 | --- | --- | --- |
-| Modular arithmetic | For 7 mod 26, 15×7 − 4×26 = 1, inverse 15. For 6 mod 26 GCD is 2 and no inverse exists. For 7⁵ mod 26, residues 7² = 23, 7⁴ = 9 and result 11. | Step trace and boundary tests |
+| Modular arithmetic | For 7 mod 26, −11×7 + 3×26 = 1, inverse 15. For 6 mod 26 GCD is 2 and no inverse exists. For 7⁵ mod 26, residues 7² = 23, 7⁴ = 9 and result 11. | Step trace and boundary tests |
 | Historical shift | ASCII uppercase SENSOR with shift 3 gives VHQVRU, then decodes to SENSOR. A 26-letter shift has 26 settings including identity. | Fixture and round-trip tests |
 | Uniform entropy | 256 equiprobable outcomes give 8 bits. A most likely outcome with probability 1/2 gives 1 bit of min-entropy. | Hand calculation |
 | Hash | UTF-8 `abc` has SHA-256 digest `ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad`. One hex character encodes four bits. | Runtime digest test |
 | HMAC and HKDF | RFC 4231 §4.2 HMAC-SHA-256 case 1 and RFC 5869 Appendix A.1 42-byte output. HKDF output length bound is 255 digest widths per expand. | Independent platform vector checks |
-| AEAD | AES-GCM uses a fresh 128-bit key, 96-bit IV and 128-bit tag for each lab run. In the lab 16 bytes of tag follow the ciphertext. Reject a mismatched station ID as AAD. For RFC 8439 ChaCha20-Poly1305, 32-bit block counter starting at 1 gives a message limit of 274,877,906,880 bytes. Treat GCM total-use bounds separately from single-call limits. | Platform round trip, rejection and length |
+| AEAD | AES-GCM uses a fresh 128-bit key, 96-bit IV and 128-bit tag for each lab run. In the lab 16 bytes of tag follow the ciphertext. Reject a mismatched station ID as AAD. For RFC 8439 ChaCha20-Poly1305, 32-bit block counter starting at 1 gives a message limit of 274,877,906,880 bytes. Treat GCM total-use bounds separately from single-call limits. | Platform round trip, rejection and length; NIST example tag `3247184b3c4f69a44dbcd22887bbb418` |
 | Toy DH | p=23, g=5, a=6, b=15 produce A=8, B=19 and both shared residues 2. Educational only, using public small operands and no raw-secret use. | Fixed vector and bounded model agreement |
 | Synthetic certificate | Independently vary path trust, validity, intended DNS SAN and status; reject on any applicable failed gate. These are asserted synthetic inputs, no X.509 parsing or trust-store access. | Case matrix and inclusive time boundary |
 | Station signature | Fixed UTF-8 record, locally generated ECDSA P-256/SHA-256 keys. Expected accept for same record/key, reject for changed record or other key. No trust distribution from the fixture. | Execute published standalone example in Node |
@@ -141,3 +144,11 @@ Review misconceptions: AES key length versus block width; IV uniqueness versus s
 ### Depth calibration
 
 Radar's introduction has three concepts and two questions, names radio waves and echoes, and steps along the send–reflect–receive path. The echo-ranging lesson has three concepts and two questions, defines a pulse and round-trip time, and compares 30 km with 80 km. Pulse echo has four concepts and three questions, distinguishes resolution, bins and accuracy, and varies width, separation and repetition to see merging and folding. I/Q has three concepts and three questions, covers complex baseband, aliasing and observation windows and uses a worked comparison of FFT padding and resolution.
+
+## Implementation verification
+
+The authored course has 20 lessons, eight contextual figures, six interactive labs, 20 lesson checks, six unit assessments and a capstone with four scored decisions. Course definition tests resolve routes in a local catalog containing the existing prerequisites, verify prerequisite order and check the lesson to lab and assessment references. The pure tests cover every bounded toy DH exponent pairing, modular arithmetic across the slider domains, the full shift range and synthetic certificate outcomes including time boundaries.
+
+Web Crypto checks reproduce SHA-256 and the NIST AES-GCM known answer, and a matched header releases 5 bytes while a mismatched header releases zero. Independent Node HMAC and HKDF checks reproduce the cited RFC fixtures. The published signature program runs directly and confirms the expected valid, changed-payload and wrong-key verdicts. On the modular lab’s Dividend control, Left Arrow from the initial 7 changes the expected GCD from 1 to 2 and the inverse from 15 to None.
+
+The repository Node suite, typecheck and production build ran locally. A separate Vite compilation exercised the course and every lazy chunk before registry integration. Three PostgreSQL-dependent suites were skipped because dedicated test databases were not configured. Browser route, responsive, keyboard and reset execution are integration checks owned by the lead. The certificate lab consumes invented verifier facts, and the arithmetic labs expose small public values. Real certificate parsing, live TLS, distributed nonce persistence and production key provisioning are outside these models.
