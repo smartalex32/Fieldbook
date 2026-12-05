@@ -80,7 +80,7 @@ This is the development tracker for the published catalog and proposed courses. 
 | applied-cryptography | [Applied Cryptography](applied-cryptography-course-plan.md) | P8 | Registered on Batch 8 integration branch | Algebra and programming | Primitives, protocols, key lifecycle and maintained-library implementation | Security+, Networking, Applied Mathematics, Distributed Systems, DevSecOps | Codex course worker | Independent AI review addressed. Human SME pending. |
 | secure-software-engineering | Secure Software Engineering | P3 | Backlog | Software development | Defensive design, threat modeling, review and secure lifecycle | Security+, testing | Unassigned | Pending |
 | infrastructure-cloud-architecture | Infrastructure & Cloud Architecture | P3 | Backlog | Networking, OS and software design | Resource models, deployment patterns and operational trade-offs | Architecture, networking, Containerization | Unassigned | Pending |
-| observability-reliability-engineering | [Observability & Reliability Engineering](observability-reliability-engineering-course-plan.md) | P8 | Registered on Batch 8 integration branch | Service operations and basic statistics | Instrumentation, telemetry, diagnosis, SLOs and practical reliability | Linux, Software Performance, Distributed Systems, Networking, Data Engineering, Containerization | Codex course worker | Pending |
+| observability-reliability-engineering | [Observability & Reliability Engineering](observability-reliability-engineering-course-plan.md) | P8 | Registered on Batch 8 integration branch | Service operations and basic statistics | Instrumentation, telemetry, diagnosis, SLOs and practical reliability | Linux, Software Performance, Distributed Systems, Networking, Data Engineering, Containerization | Codex course worker | Independent AI review addressed. Human SME pending. |
 
 ## Engineering management and professional development
 
@@ -102,7 +102,7 @@ This is the development tracker for the published catalog and proposed courses. 
 
 | ID | Course | Priority | Status | Prerequisites | Scope | Dependencies | Assigned agent | Review |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| power-systems-engineering | [Power Systems Engineering](power-systems-engineering-course-plan.md) | P8 | Registered on Batch 8 integration branch | Circuits and complex numbers | AC networks, power flow, grid operations, protection, stability and co-simulation | Electrical Engineering, Numerical Methods, Optimization, M&S, Distributed Simulation, HPC | Codex course worker | Pending |
+| power-systems-engineering | [Power Systems Engineering](power-systems-engineering-course-plan.md) | P8 | Registered on Batch 8 integration branch | Circuits and complex numbers | AC networks, power flow, grid operations, protection, stability and co-simulation | Electrical Engineering, Numerical Methods, Optimization, M&S, Distributed Simulation, HPC | Codex course worker | Independent AI review addressed. Human SME pending. |
 | renewable-energy-engineering | [Renewable Energy & Energy Storage](renewable-energy-engineering-course-plan.md) | P8 | Registered on Batch 8 integration branch | Energy, circuits and basic economics | Renewable conversion, storage, forecasting, dispatch, sizing and evaluation | Electrical Engineering, Power Systems, Statistics, Optimization, M&S | Codex course worker | Independent AI review addressed. Human SME pending. |
 | environmental-modeling | Environmental Modeling | P3 | Backlog | Calculus, statistics and programming | Mass balances, transport, environmental data and uncertainty | Modeling & Simulation, GIS, probability | Unassigned | Pending |
 
@@ -310,4 +310,4 @@ All 418 PostgreSQL-backed Node tests and 307 Chromium tests passed. WebKit passe
 
 ## Batch 8 expansion
 
-The integration branch registers five courses with 101 lessons, 33 figures, 31 labs and five capstones. The [Batch 8 integration record](batch-08/README.md) links the plans, prerequisite agreements, independent reviews and release evidence.
+The Batch 8 integration branch registers five courses with 101 lessons, 33 figures, 32 labs and five capstones. The catalog contains 44 courses and 902 lessons. Independent AI technical and instructional reviews are complete and findings are addressed. Human subject-matter expert approval is pending. The [Batch 8 completion report](batch-08/README.md) records the coverage maps, technical verification, browser and runtime checks, and suggested Batch 9 priorities.
