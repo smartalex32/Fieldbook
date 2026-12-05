@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Axes, Legend, Metrics, Slider, color } from '../../../components/lab/PlotKit.jsx';
 import { compensatedPower, feeder, feederLoading, frequencyStep, microgridCase, station, waveformCase } from './steady-state.js';
 import { residualTolerancePu, twoBusFlow, voltageRoots } from './power-flow.js';
+import './power-labs.css';
 
 function trace(projectX, projectY, start, end, sample) {
   return Array.from({ length: 101 }, (_, index) => {
@@ -17,7 +18,7 @@ export function WaveformsLab() {
   const currentX = Math.cos(wave.lagRadians);
   const currentY = -Math.sin(wave.lagRadians);
 
-  return <div className="extra-lab">
+  return <div className="extra-lab power-system-lab">
     <Slider name="Frequency" value={frequency} min={40} max={70} format={value => value + ' Hz'} onChange={setFrequency} />
     <Slider name="Current lag" value={lag} min={-75} max={75} step={5} format={value => value + '°'} onChange={setLag} />
     <Legend items={[[ 'Voltage (solid)', color.lime ], [ 'Current (dashed)', color.teal ]]} />
@@ -53,7 +54,7 @@ export function PowerTriangleLab() {
   const [inductive, setInductive] = useState(60);
   const [compensation, setCompensation] = useState(30);
   const power = compensatedPower(active, inductive, compensation);
-  return <div className="extra-lab">
+  return <div className="extra-lab power-system-lab">
     <Slider name="Active demand" value={active} min={0} max={120} step={5} format={value => value + ' kW'} onChange={setActive} />
     <Slider name="Inductive demand" value={inductive} min={0} max={100} step={5} format={value => value + ' kvar'} onChange={setInductive} />
     <Slider name="Compensation" value={compensation} min={0} max={100} step={5} format={value => value + ' kvar'} onChange={setCompensation} />

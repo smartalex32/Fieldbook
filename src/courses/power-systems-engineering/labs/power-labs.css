@@ -1,0 +1,5 @@
+@media (max-width: 550px) {
+  .power-system-lab .square-plot text {
+    font-size: 12px;
+  }
+}
