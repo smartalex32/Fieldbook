@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { createCatalog } from '../src/catalog.js';
 import course from '../src/courses/observability-reliability-engineering/course.js';
-import { replay, replayRequest } from '../src/courses/observability-reliability-engineering/capstone/station-model.mjs';
+import { meetsStationObjective, replay, replayRequest, sampleStationResources } from '../src/courses/observability-reliability-engineering/capstone/station-model.mjs';
 import {
   cascade, cycleAvailability, fastBurn, histogram, serviceLevel,
 } from '../src/courses/observability-reliability-engineering/labs/models.js';
@@ -126,4 +126,25 @@ test('parallel trace spans and structured logs expose distinct fault discriminat
   }
   assert.equal(replayRequest('dependency', 0).status, 503);
   assert.equal(replayRequest('dependency', 0, true).event.eventName, 'overlay_unavailable');
+});
+
+
+test('station quality requires the expected fresh reading and an inclusive deadline', () => {
+  const nominal = replayRequest('baseline', 0);
+  const onTime = { ...nominal, elapsedMs: 250, reading: { ...nominal.reading, ageSeconds: 60 } };
+  assert.equal(meetsStationObjective(onTime, 'north'), true);
+  assert.equal(meetsStationObjective({ ...onTime, elapsedMs: 251 }, 'north'), false);
+  assert.equal(meetsStationObjective({ ...onTime, reading: { ...onTime.reading, ageSeconds: 61 } }, 'north'), false);
+  assert.equal(meetsStationObjective({ ...onTime, reading: { ...onTime.reading, temperatureC: 999 } }, 'north'), false);
+  assert.equal(meetsStationObjective(onTime, 'south'), false);
+});
+
+test('separate memory samples retain the affected and unaffected resource evidence', () => {
+  const [affected, control] = sampleStationResources('memory');
+  assert.equal(affected.resources['readings-api'].residentMiB, 480);
+  assert.equal(control.resources['readings-api'].residentMiB, 96);
+  assert.equal(sampleStationResources('memory', true)[0].resources['readings-api'].residentMiB, 96);
+  const request = replayRequest('memory', 0);
+  assert.ok(request.event.timestampMs >= affected.windowStartMs && request.event.timestampMs < affected.windowEndMs);
+  assert.equal(Object.hasOwn(affected, 'traceId'), false);
 });

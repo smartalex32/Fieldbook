@@ -19,5 +19,78 @@
     "network":    { "eligible": 100, "good": 100, "errors": 0, "late": 0, "degraded": 0, "p95Ms": 80 },
     "database":   { "eligible": 100, "good": 100, "errors": 0, "late": 0, "degraded": 0, "p95Ms": 80 },
     "dependency": { "eligible": 100, "good": 100, "errors": 0, "late": 0, "degraded": 20, "p95Ms": 80 }
+  },
+  "normal": {
+    "elapsedMs": 80,
+    "status": 200,
+    "degraded": false,
+    "event": "reading_returned",
+    "eventSpan": "api",
+    "evidence": {
+      "cpuMs": 10,
+      "pauseMs": 0,
+      "residentMiB": 96,
+      "rowsExamined": 1,
+      "databaseMs": 40,
+      "transportMs": 20,
+      "handlerMs": 40
+    }
+  },
+  "affectedBefore": {
+    "cpu": {
+      "elapsedMs": 280,
+      "event": "encoding_work_high",
+      "eventSpan": "prepare",
+      "evidence": {
+        "cpuMs": 210
+      }
+    },
+    "memory": {
+      "elapsedMs": 300,
+      "event": "memory_pause",
+      "eventSpan": "prepare",
+      "evidence": {
+        "pauseMs": 220,
+        "residentMiB": 480
+      }
+    },
+    "network": {
+      "elapsedMs": 280,
+      "event": "metadata_transport_wait",
+      "eventSpan": "metadata",
+      "evidence": {
+        "transportMs": 220
+      }
+    },
+    "database": {
+      "elapsedMs": 280,
+      "event": "database_scan",
+      "eventSpan": "database",
+      "evidence": {
+        "rowsExamined": 5000,
+        "databaseMs": 260
+      }
+    },
+    "dependency": {
+      "elapsedMs": 60,
+      "status": 503,
+      "event": "metadata_failed",
+      "eventSpan": "handler",
+      "evidence": {
+        "transportMs": 10,
+        "handlerMs": 10
+      }
+    }
+  },
+  "affectedAfter": {
+    "dependency": {
+      "elapsedMs": 60,
+      "degraded": true,
+      "event": "overlay_unavailable",
+      "evidence": {
+        "transportMs": 10,
+        "handlerMs": 10
+      }
+    }
   }
 }

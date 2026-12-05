@@ -14,6 +14,8 @@ const readings = {
 };
 
 export const deadlineMs = 250;
+export const freshnessSeconds = 60;
+const slotDurationMs = 400;
 const faultEvents = {
   cpu: 'encoding_work_high',
   memory: 'memory_pause',
@@ -27,11 +29,47 @@ export function nearestRank(values, fraction) {
   return [...values].sort((a, b) => a - b)[Math.ceil(values.length * fraction) - 1];
 }
 
+function faultAtSlot(scenario, slot, mitigated) {
+  return !mitigated && slot % 5 === 0 ? scenario : 'baseline';
+}
+
+// This simulated sampler uses fixed-duration resource windows and no trace IDs.
+// Join it to the request stream by resource identity and logical time.
+export function sampleStationResources(scenario, mitigated = false) {
+  return Array.from({ length: 100 }, (_, slot) => {
+    const fault = faultAtSlot(scenario, slot, mitigated);
+    const windowStartMs = slot * slotDurationMs;
+    return {
+      windowStartMs,
+      windowEndMs: windowStartMs + slotDurationMs,
+      resources: {
+        'readings-api': {
+          cpuTimeMs: fault === 'cpu' ? 210 : 10,
+          gcPauseMs: fault === 'memory' ? 220 : 0,
+          residentMiB: fault === 'memory' ? 480 : 96,
+        },
+        'readings-db': { rowsExamined: fault === 'database' ? 5000 : 1 },
+        'metadata-client': { transportWaitMs: scenario === 'dependency' && slot % 5 === 0 ? 10 : fault === 'network' ? 220 : 20 },
+        'station-metadata': { failedCalls: fault === 'dependency' ? 1 : 0 },
+      },
+    };
+  });
+}
+
+export function meetsStationObjective(request, expectedStation) {
+  const expected = readings[expectedStation];
+  const reading = request.reading;
+  return request.status === 200 && request.elapsedMs >= 0 && request.elapsedMs <= deadlineMs &&
+    Boolean(expected && reading && reading.station === expectedStation &&
+      reading.temperatureC === expected.temperatureC && Number.isFinite(reading.ageSeconds) &&
+      reading.ageSeconds >= 0 && reading.ageSeconds <= freshnessSeconds);
+}
+
 export function replayRequest(scenario, requestIndex, mitigated = false) {
   const station = requestIndex % 2 === 0 ? 'north' : 'south';
   const traceId = (requestIndex + 1).toString(16).padStart(32, '0');
   const affected = scenario !== 'baseline' && requestIndex % 5 === 0;
-  const active = affected && !mitigated ? scenario : 'baseline';
+  const active = faultAtSlot(scenario, requestIndex, mitigated);
   const overlayUnavailable = affected && scenario === 'dependency';
   const dependencyFailed = active === 'dependency';
   const cpuMs = active === 'cpu' ? 210 : 10;
@@ -59,7 +97,7 @@ export function replayRequest(scenario, requestIndex, mitigated = false) {
   const status = dependencyFailed ? 503 : 200;
   const reading = dependencyFailed ? null : readings[station];
   return {
-    traceId, station, elapsedMs, status, reading, spans,
+    traceId, station, startMs: requestIndex * slotDurationMs, elapsedMs, status, reading, spans,
     degraded: overlayUnavailable && mitigated,
     criticalPath: ['prepare', branch, 'finish'],
     evidence: { cpuMs, pauseMs, residentMiB, rowsExamined, databaseMs, transportMs, handlerMs },
@@ -67,14 +105,14 @@ export function replayRequest(scenario, requestIndex, mitigated = false) {
       traceId, spanId: span.spanId, eventName,
       service: span.key === 'handler' ? 'station-metadata' : 'readings-api',
       severity: dependencyFailed ? 'ERROR' : eventName === 'reading_returned' ? 'INFO' : 'WARN',
-      timestampMs: requestIndex * 400 + span.start + span.duration,
+      timestampMs: requestIndex * slotDurationMs + span.start + span.duration,
     },
   };
 }
 
 export function replay(scenario, mitigated = false) {
   const requests = Array.from({ length: 100 }, (_, index) => replayRequest(scenario, index, mitigated));
-  const good = requests.filter(request => request.reading && request.elapsedMs <= deadlineMs).length;
+  const good = requests.filter((request, index) => meetsStationObjective(request, index % 2 === 0 ? 'north' : 'south')).length;
   return {
     eligible: requests.length,
     good,

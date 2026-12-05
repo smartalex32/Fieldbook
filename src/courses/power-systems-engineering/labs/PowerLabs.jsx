@@ -104,7 +104,7 @@ export function LoadingLab() {
 }
 
 function iterationSummary(result) {
-  if (!result) return 'Outside real AC solution range';
+  if (!result) return 'Skipped: no real AC equilibrium';
   const iterations = result.iterations + (result.iterations === 1 ? ' step' : ' steps');
   if (!result.converged) return 'Tolerance unmet after ' + iterations;
   return result.voltagePu.toFixed(4) + ' p.u. · ' + iterations;
@@ -200,10 +200,15 @@ export function MicrogridLab() {
       ['Utility active import', result.importKw + ' kW'],
       ['Utility reactive import', result.importKvar.toFixed(1) + ' kvar'],
       ['Required island active pickup', result.pickupKw + ' kW'],
+      ['Modelled island pickup supplied', result.islandDeliveredKw === null ? 'Unavailable' : result.islandDeliveredKw + ' kW'],
       ['Inverter reactive ceiling', result.availableKvar.toFixed(1) + ' kvar'],
-      ['Steady frequency', result.steadyHz === null ? 'Island screen failed' : result.steadyHz.toFixed(2) + ' Hz'],
+      ['Scheduled inverter reactive output', result.inverterKvar.toFixed(1) + ' kvar'],
+      ['Remaining inverter reactive margin', result.inverterMarginKvar.toFixed(1) + ' kvar'],
+      ['Unserved reactive demand in balance screen', result.unservedKvar.toFixed(1) + ' kvar'],
+      ['Steady frequency', result.steadyHz === null ? 'Unavailable' : result.steadyHz.toFixed(2) + (connected ? ' Hz prescribed' : ' Hz predicted')],
+      ['Fictional island frequency band', result.frequencyPass === null ? 'Not evaluated' : result.frequencyPass ? 'Pass' : 'Fail'],
     ]} />
     {result.problems.length > 0 && <ul className="lab-caption">{result.problems.map(problem => <li key={problem}>{problem}</li>)}</ul>}
-    <p className="lab-caption">Single lossless bus with {station.loadKvar} kvar fixed demand and a {station.inverterKva} kVA inverter. Positive utility import supplies the station. The local reference models up to {station.localPickupLimitKw} kW of positive pickup, {station.localDroopKwPerHz} kW/Hz droop and zero reactive support. Energy endurance, switching transients and secondary restoration require separate studies.</p>
+    <p className="lab-caption">Single lossless bus with {station.loadKvar} kvar fixed demand and a {station.inverterKva} kVA inverter. At nominal voltage the inverter is scheduled to supply reactive demand up to its capability circle. Positive utility import supplies the remaining demand. The local reference models up to {station.localPickupLimitKw} kW of positive pickup, {station.localDroopKwPerHz} kW/Hz droop and zero reactive support. When the island balance and reference checks pass, compare primary equilibrium with the fictional {station.islandMinHz}–{station.islandMaxHz} Hz band. Energy endurance, switching transients and secondary restoration require separate studies.</p>
   </div>;
 }

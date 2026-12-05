@@ -77,6 +77,8 @@ export const station = {
   localPickupLimitKw: 100,
   localDroopKwPerHz: 100,
   nominalHz: 60,
+  islandMinHz: 59.5,
+  islandMaxHz: 60.5,
 };
 
 // Single lossless bus. Output is constrained to the chosen inverter capability circle.
@@ -84,7 +86,8 @@ export const station = {
 export function microgridCase({ connected, localReference, loadKw, inverterKw }) {
   const pickupKw = loadKw - inverterKw;
   const availableKvar = Math.sqrt(Math.max(0, station.inverterKva ** 2 - inverterKw ** 2));
-  const reactiveShortfallKvar = Math.max(0, station.loadKvar - availableKvar);
+  const inverterKvar = Math.min(station.loadKvar, availableKvar);
+  const reactiveShortfallKvar = station.loadKvar - inverterKvar;
   const problems = [];
   if (!connected) {
     if (!localReference) problems.push('No local voltage/frequency reference');
@@ -92,16 +95,23 @@ export function microgridCase({ connected, localReference, loadKw, inverterKw })
     if (pickupKw > station.localPickupLimitKw) problems.push('Active pickup exceeds local limit');
     if (reactiveShortfallKvar > 0) problems.push('Local reactive capability is insufficient');
   }
+  const islandPowerFeasible = !connected && problems.length === 0;
+  const steadyHz = connected ? station.nominalHz
+    : islandPowerFeasible ? station.nominalHz - pickupKw / station.localDroopKwPerHz
+      : null;
   return {
     importKw: connected ? pickupKw : 0,
     importKvar: connected ? reactiveShortfallKvar : 0,
     pickupKw,
     availableKvar,
+    inverterKvar,
+    inverterMarginKvar: availableKvar - inverterKvar,
     reactiveShortfallKvar,
+    unservedKvar: connected ? 0 : reactiveShortfallKvar,
+    islandDeliveredKw: islandPowerFeasible ? pickupKw : null,
     headroomKw: station.localPickupLimitKw - pickupKw,
     problems,
-    steadyHz: connected ? station.nominalHz
-      : problems.length ? null
-      : station.nominalHz - pickupKw / station.localDroopKwPerHz,
+    steadyHz,
+    frequencyPass: islandPowerFeasible ? steadyHz >= station.islandMinHz && steadyHz <= station.islandMaxHz : null,
   };
 }
