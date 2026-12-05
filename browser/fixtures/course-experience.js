@@ -135,10 +135,14 @@ export function checkCourseExperience(courseId, { checkConsole = false } = {}) {
                 await expect(figure.getByRole('img').first()).toBeVisible();
                 if (!checkedFigureZoom) {
                   const expand = figure.getByRole('button', { name: 'Expand diagram' });
+                  const dialog = figure.getByRole('dialog');
+                  const expandedDiagram = figure.getByRole('region', { name: 'Expanded diagram', includeHidden: true });
                   await expand.press('Enter');
-                  await expect(figure.getByRole('dialog')).toBeVisible();
+                  await expect(dialog).toBeVisible();
+                  await expect(expandedDiagram).toBeVisible();
                   await page.keyboard.press('Escape');
-                  await expect(figure.getByRole('dialog')).not.toBeVisible();
+                  await expect(dialog).not.toBeVisible();
+                  await expect(expandedDiagram).toHaveCount(0);
                   await expect(expand).toBeFocused();
                   checkedFigureZoom = true;
                 }
@@ -152,8 +156,8 @@ export function checkCourseExperience(courseId, { checkConsole = false } = {}) {
                 const select = lab.getByRole('combobox').first();
                 if (await slider.count()) {
                   const initial = await slider.inputValue();
-                  await slider.press('End');
-                  if (await slider.inputValue() === initial) await slider.press('Home');
+                  const maximum = Number(await slider.getAttribute('max') ?? 100);
+                  await slider.press(Number(initial) < maximum ? 'End' : 'Home');
                   await expect(slider).not.toHaveValue(initial);
                   await fits();
                   await reset.press('Enter');

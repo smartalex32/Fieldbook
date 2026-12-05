@@ -66,7 +66,7 @@ Add `import waveBasics from './courses/wave-basics/course.js';` to `src/courses.
 
 Use the [development guide](development.md#keep-course-changes-local) for folder ownership, imports and test placement. Keep the course manifest small enough to show the curriculum, lab IDs and media entry points together. Consult the [course agent brief](course-agent-brief.md) for coverage, assessment and review criteria.
 
-Before opening a pull request, run the [course maintainability pass](development.md#review-course-additions-before-opening-a-pull-request).
+Before opening a pull request, run the [course maintainability pass](development.md#completion-checks).
 
 ### Data structure and IDs
 

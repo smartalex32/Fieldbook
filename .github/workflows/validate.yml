@@ -2,33 +2,138 @@ name: Validate Fieldbook
 
 on:
   pull_request:
-  push:
-    branches: [main]
+    types: [opened, reopened, synchronize, edited]
+  workflow_call:
+    inputs:
+      publish_build:
+        description: Retain the platform-tested build for deployment
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
+defaults:
+  run:
+    shell: bash
+
+concurrency:
+  group: fieldbook-validation-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
-  static:
+  review:
     runs-on: ubuntu-24.04
+    timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Check pull request review evidence
+        if: github.event_name == 'pull_request' && github.event.pull_request.user.login != 'dependabot[bot]'
+        run: node scripts/check-pr-review.mjs
+
+  checks:
+    needs: review
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
           cache: npm
+      - name: Lint GitHub Actions workflows
+        run: |
+          curl --fail --silent --show-error --location --retry 3 \
+            https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_linux_amd64.tar.gz \
+            --output "$RUNNER_TEMP/actionlint.tar.gz"
+          echo "8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8  $RUNNER_TEMP/actionlint.tar.gz" | sha256sum --check
+          tar -xzf "$RUNNER_TEMP/actionlint.tar.gz" -C "$RUNNER_TEMP" actionlint
+          "$RUNNER_TEMP/actionlint" -color
+      - name: Scan Git history for secrets
+        run: |
+          curl --fail --silent --show-error --location --retry 3 \
+            https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz \
+            --output "$RUNNER_TEMP/gitleaks.tar.gz"
+          echo "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  $RUNNER_TEMP/gitleaks.tar.gz" | sha256sum --check
+          tar -xzf "$RUNNER_TEMP/gitleaks.tar.gz" -C "$RUNNER_TEMP" gitleaks
+          "$RUNNER_TEMP/gitleaks" git --redact=100 --verbose --no-banner --log-opts="--full-history -m HEAD" .
+      - name: Audit locked npm dependencies
+        run: npm audit --audit-level=high
       - run: npm ci
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+
+  browser:
+    needs: review
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    outputs:
+      shard_1: ${{ matrix.shard == 1 && steps.browser_tests.outcome || '' }}
+      shard_2: ${{ matrix.shard == 2 && steps.browser_tests.outcome || '' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
       - run: npx playwright install chromium --only-shell --with-deps
-      - run: npm run test:browser
+      - name: Run Chromium test shard
+        id: browser_tests
+        env:
+          SHARD: ${{ matrix.shard }}
+        run: npm run test:browser -- --fully-parallel --shard="$SHARD/2"
+
+  static:
+    needs: [review, checks, browser, codeql]
+    if: ${{ always() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Require successful validation
+        # Require each matrix leg's outcome so an unstarted leg cannot satisfy the check.
+        env:
+          REVIEW_RESULT: ${{ needs.review.result }}
+          CHECKS_RESULT: ${{ needs.checks.result }}
+          BROWSER_RESULT: ${{ needs.browser.result }}
+          BROWSER_SHARD_1: ${{ needs.browser.outputs.shard_1 }}
+          BROWSER_SHARD_2: ${{ needs.browser.outputs.shard_2 }}
+          CODEQL_RESULT: ${{ needs.codeql.result }}
+          CODEQL_JAVASCRIPT: ${{ needs.codeql.outputs.javascript_typescript }}
+          CODEQL_ACTIONS: ${{ needs.codeql.outputs.actions }}
+        run: |
+          printf 'Review: %s\nChecks: %s\nBrowser: %s (shards: %s, %s)\nCodeQL: %s (JS/TS: %s, Actions: %s)\n' \
+            "$REVIEW_RESULT" "$CHECKS_RESULT" "$BROWSER_RESULT" "$BROWSER_SHARD_1" "$BROWSER_SHARD_2" \
+            "$CODEQL_RESULT" "$CODEQL_JAVASCRIPT" "$CODEQL_ACTIONS"
+          [[ "$REVIEW_RESULT" == success && "$CHECKS_RESULT" == success &&
+            "$BROWSER_RESULT" == success && "$BROWSER_SHARD_1" == success && "$BROWSER_SHARD_2" == success &&
+            "$CODEQL_RESULT" == success && "$CODEQL_JAVASCRIPT" == success && "$CODEQL_ACTIONS" == success ]]
 
   postgres:
+    needs: review
     runs-on: ubuntu-24.04
+    timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
           cache: npm
@@ -49,12 +154,15 @@ jobs:
               fieldbook_test_url="postgresql://fieldbook:$fieldbook_test_password@127.0.0.1:55431/fieldbook"
               podman exec fieldbook-test-db createdb -U fieldbook fieldbook_identity
               podman exec fieldbook-test-db createdb -U fieldbook fieldbook_browser
-              printf 'FIELDBOOK_B3_TEST_DATABASE_URL=%s\n' "$fieldbook_test_url" >> "$GITHUB_ENV"
-              printf 'FIELDBOOK_PATHS_TEST_DATABASE_URL=%s\n' "$fieldbook_test_url" >> "$GITHUB_ENV"
-              printf 'PLATFORM_TEST_DATABASE_URL=%s_identity\n' "$fieldbook_test_url" >> "$GITHUB_ENV"
-              printf 'PLATFORM_BROWSER_DATABASE_URL=%s_browser\n' "$fieldbook_test_url" >> "$GITHUB_ENV"
+              {
+                printf 'FIELDBOOK_B3_TEST_DATABASE_URL=%s\n' "$fieldbook_test_url"
+                printf 'FIELDBOOK_PATHS_TEST_DATABASE_URL=%s\n' "$fieldbook_test_url"
+                printf 'PLATFORM_TEST_DATABASE_URL=%s_identity\n' "$fieldbook_test_url"
+                printf 'PLATFORM_BROWSER_DATABASE_URL=%s_browser\n' "$fieldbook_test_url"
+              } >> "$GITHUB_ENV"
               exit 0
             fi
+            echo "Waiting for PostgreSQL (attempt $attempt of 30)."
             sleep 1
           done
           podman logs fieldbook-test-db
@@ -64,6 +172,43 @@ jobs:
       - run: npm run test:platform:runtimes
       - run: npx playwright install chromium --only-shell --with-deps
       - run: npm run test:browser:platform
+      - name: Retain the tested build
+        if: inputs.publish_build
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: fieldbook-build
+          path: |
+            dist/
+            shared/generated/catalog-index.json
+          if-no-files-found: error
+          retention-days: 7
+          overwrite: true
       - name: Remove test database container
         if: always()
         run: podman rm --force --volumes fieldbook-test-db || true
+
+  codeql:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    outputs:
+      javascript_typescript: ${{ matrix.language == 'javascript-typescript' && steps.analyze.outcome || '' }}
+      actions: ${{ matrix.language == 'actions' && steps.analyze.outcome || '' }}
+    permissions:
+      contents: read
+      security-events: write
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [javascript-typescript, actions]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: none
+      - uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        id: analyze
+        with:
+          category: /language:${{ matrix.language }}
