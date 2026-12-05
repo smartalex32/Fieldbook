@@ -15,6 +15,7 @@ export const configuration = z.strictObject({
     kind: z.enum(['google', 'github', 'oidc']),
   })),
   catalogVersion: z.string(),
+  feedbackEnabled: z.boolean().optional(),
 });
 
 export const account = z.strictObject({

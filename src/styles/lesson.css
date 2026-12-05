@@ -58,6 +58,10 @@
   overflow-wrap: anywhere;
 }
 
+.page-heading > .button[aria-haspopup="dialog"] {
+  margin-top: 14px;
+}
+
 .lesson-tabs {
   position: sticky;
   top: var(--workspace-bar-height, 0px);

@@ -28,7 +28,9 @@ function PracticeQuestion({ prompt, answer, markdown }) {
   );
 }
 
-export default function Lesson({ course, lesson, initialSection, completed, toggleComplete, theme, scores, onScore, canSave = true }) {
+export default function Lesson({
+  course, lesson, initialSection, completed, toggleComplete, theme, scores, onScore, canSave = true, feedbackAction,
+}) {
   const { lessons } = course;
   const Illustration = lesson.illustration === false ? null : course.Illustration;
   const lab = lesson.lab && course.labs && Object.hasOwn(course.labs, lesson.lab)
@@ -127,6 +129,7 @@ export default function Lesson({ course, lesson, initialSection, completed, togg
           })}</p>
         )}
         {lesson.relevance && <LessonProse text={lesson.relevance} markdown={lesson.markdown} />}
+        {feedbackAction}
       </header>
       <nav className="lesson-tabs" aria-label="Lesson sections" ref={tabs}>
         {sections.map(({ id, name, icon: Icon }) => (
