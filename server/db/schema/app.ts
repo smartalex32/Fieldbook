@@ -70,6 +70,17 @@ export const learningOperationReceipt = pgTable('learning_operation_receipt', {
   index('learning_operation_receipt_retention').on(table.receivedAt),
 ]);
 
+export const feedbackReceipt = pgTable('feedback_receipt', {
+  repository: text('repository').notNull(),
+  feedbackKey: text('feedback_key').notNull(),
+  issueNumber: integer('issue_number').notNull(),
+  commentHash: text('comment_hash').notNull(),
+  receivedAt: timestamp('received_at', { withTimezone: true }).notNull().defaultNow(),
+}, table => [
+  primaryKey({ columns: [table.repository, table.feedbackKey, table.issueNumber, table.commentHash] }),
+  index('feedback_receipt_retention').on(table.receivedAt),
+]);
+
 export const userPreference = pgTable('user_preference', {
   userId: text('user_id').primaryKey().references(() => user.id, { onDelete: 'cascade' }),
   interests: text('interests').array().notNull().default(sql`'{}'`),

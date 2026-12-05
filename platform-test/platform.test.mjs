@@ -47,13 +47,13 @@ test('validates the deployment environment without exposing credentials', () => 
   assert.throws(() => readConfig({ ...internal, AUTH_GOOGLE_ALLOWED_HD: '*' }), /AUTH_GOOGLE_ALLOWED_HD/);
 });
 
-function appFor(input, db, routers = []) {
+function appFor(input, db, routers = [], appCatalog = catalog) {
   const config = readConfig(input);
   const authOptions = { clientIpHeader: 'x-fixture-ip' };
   let auth;
   let oauth;
   return createApp({
-    config, database: () => db, catalog, version: 'test', routers,
+    config, database: () => db, catalog: appCatalog, version: 'test', routers,
     auth: () => auth ??= createAuth(config, db, { ...authOptions, loadProviders: false }),
     oauth: () => oauth ??= createAuth(config, db, authOptions),
     assets: context => context.text('course asset'),
@@ -253,6 +253,122 @@ test('platform foundation and auth with PostgreSQL', { skip: !databaseUrl }, asy
     assert.equal(collision.headers.get('Location'), '/#sign-in?error=1');
     assert.equal((await db.select().from(account)).length, 2);
     fixture.setClaims({});
+  });
+
+  await t.test('publishes signed-in feedback once and attaches new details to matching GitHub issues', async t => {
+    const token = 'fixture-feedback-credential';
+    const feedbackApp = appFor({ ...oidc, FEEDBACK_GITHUB_TOKEN: token, FEEDBACK_GITHUB_REPOSITORY: 'fixture/fieldbook' },
+      db, [], { ...catalog, courses: [{ id: 'radar', lessonIds: ['range'] }] });
+    const configResponse = await feedbackApp.request(origin + '/api/config');
+    const configText = await configResponse.text();
+    assert.equal(JSON.parse(configText).feedbackEnabled, true);
+    assert.ok(!configText.includes(token));
+
+    const getAccount = async cookie => (await (await feedbackApp.request(
+      origin + '/api/me', { headers: { Cookie: cookie } },
+    )).json()).user.id;
+    const otherId = await getAccount(other.cookie);
+    const post = (body, cookie, expected) => feedbackApp.request(origin + '/api/me/feedback', {
+      method: 'POST', headers: {
+        Origin: origin, 'Content-Type': 'application/json',
+        ...(cookie && { Cookie: cookie, 'X-Fieldbook-Account': expected }),
+      }, body: JSON.stringify(body),
+    });
+    const request = { kind: 'course-request', summary: 'Signal processing', comment: 'More examples, please.' };
+    const topic = { kind: 'course-topic', courseId: 'radar',
+      summary: 'Range equation units', comment: 'Cover units in the second equation.\n@maintainer' };
+
+    const issues = [{ number: 17, title: 'Course request: Signal processing', body: null, comments: 0, state: 'open' }];
+    const pullRequest = { ...issues[0], number: 18, pull_request: {} };
+    const unrelatedTopic = {
+      number: 16, title: 'Course topic: Range equation units', comments: 0, state: 'open',
+      body: 'Course: <https://fieldbook.example.test/#course/other-course/overview>',
+    };
+    const comments = [];
+    const arrived = Promise.withResolvers();
+    const resume = Promise.withResolvers();
+    let failLookup = false;
+    const github = t.mock.method(globalThis, 'fetch', async (url, options) => {
+      const { pathname, searchParams } = new URL(url);
+      if (!options.method && pathname.endsWith('/issues')) {
+        if (failLookup) return new Response(null, { status: 429 });
+        if (searchParams.get('page') === '1') {
+          arrived.resolve();
+          await resume.promise;
+          return Response.json([pullRequest, unrelatedTopic], {
+            headers: { Link: '<https://api.github.com/?page=2>; rel="next"' },
+          });
+        }
+        return Response.json(issues);
+      }
+      if (options.method === 'POST' && pathname.endsWith('/issues')) {
+        const created = { ...JSON.parse(options.body), number: 19, comments: 0, state: 'open' };
+        issues.push(created);
+        return Response.json(created, { status: 201 });
+      }
+      if (!options.method && pathname.endsWith('/17/comments')) return Response.json(comments);
+      if (options.method === 'POST' && pathname.endsWith('/17/comments')) {
+        const created = { ...JSON.parse(options.body), id: 1 };
+        comments.push(created);
+        issues[0].comments = comments.length;
+        return Response.json(created, { status: 201 });
+      }
+      throw new Error('Unexpected GitHub request');
+    });
+
+    assert.equal((await post(request)).status, 401);
+    assert.equal((await post(request, learner.cookie, otherId)).status, 409);
+    const missingCourse = await post({ ...topic, courseId: 'missing' }, other.cookie, otherId);
+    assert.equal(missingCourse.status, 404);
+    assert.equal((await missingCourse.json()).error.code, 'unknown_course');
+    assert.equal((await post({ ...topic, kind: 'lesson-error', lessonId: 'missing' }, other.cookie, otherId)).status, 404);
+    assert.equal(github.mock.callCount(), 0);
+
+    const first = post(topic, learner.cookie, id);
+    await Promise.race([arrived.promise, first]);
+    try {
+      const simultaneous = await post(topic, other.cookie, otherId);
+      assert.equal(simultaneous.status, 409);
+      assert.equal((await simultaneous.json()).error.code, 'feedback_pending');
+    } finally {
+      resume.resolve();
+    }
+    const created = await first;
+    assert.equal(created.status, 201);
+    assert.deepEqual(await created.json(), {
+      number: 19, url: 'https://github.com/fixture/fieldbook/issues/19', status: 'created',
+    });
+    assert.equal(issues[1].title, 'Course topic: Range equation units');
+    assert.ok(issues[1].body.includes(origin + '/#course/radar/overview'));
+    assert.ok(issues[1].body.includes('    Cover units in the second equation.\n    @maintainer'));
+    for (const privateValue of [id, 'user@example.test', token]) assert.ok(!issues[1].body.includes(privateValue));
+    issues[1].title = 'Renamed by a maintainer';
+    const requestsBeforeRetry = github.mock.callCount();
+    const repeated = await post({ ...topic, summary: 'Range  EQUATION units' }, learner.cookie, id);
+    assert.equal((await repeated.json()).status, 'duplicate');
+    assert.equal(github.mock.callCount(), requestsBeforeRetry);
+
+    const commented = await post(request, learner.cookie, id);
+    assert.equal(commented.status, 200);
+    assert.deepEqual(await commented.json(), {
+      number: 17, url: 'https://github.com/fixture/fieldbook/issues/17', status: 'commented',
+    });
+    const sameComment = await post(request, learner.cookie, id);
+    assert.equal((await sameComment.json()).status, 'duplicate');
+    assert.equal(comments.length, 1);
+    assert.ok(comments[0].body.includes(request.comment));
+    assert.equal((await post(request, learner.cookie, id)).status, 429);
+
+    failLookup = true;
+    const unavailable = await post({ ...request, summary: 'Unmatched topic' }, other.cookie, otherId);
+    assert.equal(unavailable.status, 503);
+    assert.equal((await unavailable.json()).error.code, 'feedback_unavailable');
+    assert.equal(issues.length, 2);
+    assert.equal(comments.length, 1);
+    for (const { arguments: [url, options] } of github.mock.calls) {
+      assert.ok(url.startsWith('https://api.github.com/repos/fixture/fieldbook/issues'));
+      assert.equal(options.headers.Authorization, 'Bearer ' + token);
+    }
   });
 
   await t.test('operator CLI confirms the target, records changes and revokes sessions', async () => {

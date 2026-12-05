@@ -37,6 +37,9 @@ const schema = z.object({
   AUTH_OIDC_TRUST_EMAIL_CLAIM: z.enum(['true', 'false']).default('false'),
   COOKIE_PREFIX: z.string().regex(/^[a-z0-9][a-z0-9-]{0,63}$/).optional(),
   TRUST_PROXY_HEADER: z.string().regex(/^x-[a-z0-9][a-z0-9-]*$/).optional(),
+  FEEDBACK_GITHUB_REPOSITORY: z.string().regex(/^[a-z\d][a-z\d-]*\/[a-z\d][a-z\d_.-]*$/i)
+    .default('smartalex32/Fieldbook'),
+  FEEDBACK_GITHUB_TOKEN: credential.optional(),
 }).superRefine((env, ctx) => {
   function invalid(key: keyof typeof env) {
     ctx.addIssue({ code: 'custom', path: [key], message: 'Missing or invalid for the deployment profile' });
@@ -113,6 +116,10 @@ export function readConfig(input: Record<string, unknown>) {
     providers,
     cookiePrefix: env.COOKIE_PREFIX ?? `fieldbook-${env.FIELDBOOK_PROFILE}`,
     proxyHeader: env.TRUST_PROXY_HEADER,
+    feedback: env.FEEDBACK_GITHUB_TOKEN ? {
+      repository: env.FEEDBACK_GITHUB_REPOSITORY,
+      token: env.FEEDBACK_GITHUB_TOKEN,
+    } : undefined,
   };
 }
 
