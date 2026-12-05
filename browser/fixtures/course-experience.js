@@ -10,7 +10,9 @@ async function answerAssessment(form, assessment) {
   }
   await submit.press('Enter');
   const result = `${assessment.questions.length} of ${assessment.questions.length} correct.`;
-  await expect(form.getByRole('status')).toHaveText(result);
+  await expect(form.getByRole('status')).toHaveText(
+    assessment.scope === 'Unit assessment' ? result + ' Unit assessment passed.' : result,
+  );
   await expect(form.getByRole('status')).toBeFocused();
   return result;
 }

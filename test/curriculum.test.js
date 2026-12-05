@@ -78,6 +78,17 @@ test('Course links keep lesson navigation and legacy Radar bookmarks working', (
   assert.deepEqual(resolveRoute(courseHref(radar, lesson)), resolveRoute('#pulse-echo'));
   assert.deepEqual(resolveRoute('#course/radar/sources'), resolveRoute('#sources'));
   assert.equal(resolveRoute('#lab/geometry').section, 'illustrations');
+  for (const [labId, lessonId] of [
+    ['range', 'radar-history-and-bands'],
+    ['propagation', 'waves-polarization-farfield'],
+    ['weather', 'clutter-statistics-attribution'],
+    ['detection', 'frequency-diversity'],
+    ['pipeline', 'interfaces-lifecycle-safety'],
+  ]) {
+    const route = resolveRoute('#lab/' + labId);
+    assert.equal(route.lesson.id, lessonId);
+    assert.equal(route.section, 'illustrations');
+  }
 });
 
 test('Existing Radar progress is restored and newer course progress takes precedence', () => {

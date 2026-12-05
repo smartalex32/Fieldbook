@@ -59,7 +59,7 @@ export const applications = [
           "Optical wavelengths are strongly scattered and absorbed by cloud and rain, so lidar cannot see into or through storms. Microwave radar penetrates many kilometres of precipitation while still getting a measurable echo from it.",
       },
     ],
-    lab: "overview",
+    lab: "civil-radar-landscape",
     sources: [
       { label: "radartutorial.eu: Classification of radar systems by use", url: "https://www.radartutorial.eu/02.basics/en/rp30.en.html" },
       { label: "radartutorial.eu: Radar vs sonar vs lidar", url: "https://www.radartutorial.eu/18.explanations/en/ex07.en.html" },
@@ -107,12 +107,12 @@ export const applications = [
     questions: [
       {
         prompt: "A resolution volume has \\(Z = 1000\\,\\mathrm{mm^6/m^3}\\). What is its reflectivity in dBZ, and what kind of rain does that suggest?",
-        answer: "\\(10 \\cdot \\log _{10} (1000) = 30\\,\\mathrm{dBZ}\\), typical of light-to-moderate rain.",
+        answer: "\\(10 \\cdot \\log _{10} (1000) = 30\\,\\mathrm{dBZ}\\), With the illustrative \\(Z = 200R^{1.6}\\) relation, this gives \\(R = (1000/200)^{1/1.6} \\approx 2.7\\,\\mathrm{mm/h}\\). Actual rain rate depends on the drop-size distribution.",
       },
       {
         prompt: "An S-band radar \\((\\lambda = 10.7\\,\\mathrm{cm})\\) runs at \\(\\mathrm{PRF} = 1000\\,\\mathrm{Hz}\\). Find its Nyquist velocity and maximum unambiguous range.",
         answer:
-          "\\(v_{\\mathrm{max}} = \\frac{0.107 \\times 1000}{4} \\approx 26.8\\,\\mathrm{m/s}\\). \\(R_{\\mathrm{max}} = \\frac{3 \\times 10 ^{8}}{2 \\times 1000} = 150\\,\\mathrm{km}\\). A storm with 35 m/s winds will alias at this PRF.",
+          "\\(v_{\\mathrm{max}} = \\frac{0.107 \\times 1000}{4} \\approx 26.8\\,\\mathrm{m/s}\\). \\(R_{\\mathrm{max}} = \\frac{3 \\times 10 ^{8}}{2 \\times 1000} = 150\\,\\mathrm{km}\\). A 35 m/s radial wind component lies outside the signed Nyquist interval and aliases at this PRF.",
       },
       {
         prompt: "Inside a tornado's circulation the reflectivity is high but ρ_HV falls to about 0.7. What is the most likely explanation?",
@@ -184,7 +184,7 @@ export const applications = [
           "\\(\\sigma ^{0}\\) depends on both wind speed and the angle between the wind and the look direction. A single look cannot separate them, and several looks are needed to resolve direction ambiguities.",
       },
     ],
-    lab: "doppler",
+    lab: "wind-profilers-scatterometers",
     sources: [
       { label: "NOAA PSL: Wind profiling instruments", url: "https://psl.noaa.gov/data/obs/instruments/WindProfilerDescription.html" },
       { label: "radartutorial.eu: Wind profiler", url: "https://www.radartutorial.eu/15.weather/en/wr09.en.html" },
@@ -250,7 +250,7 @@ export const applications = [
           "Open water reflects specularly away from a side-looking radar, so little energy returns. Under trees, the water surface and trunks form a dihedral 'double-bounce' corner that returns strongly.",
       },
     ],
-    lab: "imaging",
+    lab: "sar-earth-observation",
     sources: [
       { label: "NASA Earthdata: Synthetic Aperture Radar", url: "https://www.earthdata.nasa.gov/learn/earth-observation-data-basics/sar" },
       { label: "NASA SAR Handbook, Chapter 2", url: "https://earthdata.nasa.gov/s3fs-public/2025-04/SARHB_CH2_Content.pdf" },
@@ -308,7 +308,7 @@ export const applications = [
         answer: "The slower rise indicates larger significant wave height (a rougher sea). Range is unchanged.",
       },
     ],
-    lab: "pulse",
+    lab: "radar-altimetry",
     sources: [
       { label: "NASA Sea Level Change: Jason-3", url: "https://sealevel.nasa.gov/missions/jason-3" },
       { label: "radartutorial.eu: Satellite altimetry", url: "https://www.radartutorial.eu/20.airborne/en/ab12.en.html" },
@@ -428,7 +428,7 @@ export const applications = [
           "PSR is independent and non-cooperative. It sees aircraft whose transponder has failed or is absent, and it gives an independent check of reported positions.",
       },
     ],
-    lab: "tracking",
+    lab: "air-traffic-surveillance",
     sources: [
       { label: "radartutorial.eu: PSR vs SSR", url: "https://www.radartutorial.eu/02.basics/en/rp05.en.html" },
       { label: "radartutorial.eu: ATC radars", url: "https://www.radartutorial.eu/02.basics/en/rp31.en.html" },
@@ -492,7 +492,7 @@ export const applications = [
           "A risk of collision: the target is on a collision course (CPA near zero). Take early, substantial avoiding action according to the collision regulations.",
       },
     ],
-    lab: "propagation",
+    lab: "marine-navigation-radar",
     sources: [
       { label: "radartutorial.eu: Navigation radar", url: "https://www.radartutorial.eu/02.basics/en/rp62.en.html" },
       { label: "radartutorial.eu: Radar line of sight", url: "https://www.radartutorial.eu/07.waves/en/wa16.en.html" },
@@ -545,7 +545,7 @@ export const applications = [
         answer: "\\(B = \\frac{c}{2 \\Delta R} = \\frac{3 \\times 10 ^{8}}{0.2} = 1.5\\,\\mathrm{GHz}\\).",
       },
       {
-        prompt: "A chirp has slope 30 MHz/µs. What beat frequency does a car at 50 m produce?",
+        prompt: "A chirp has slope 30 MHz/µs. What range beat frequency does a stationary car at 50 m produce?",
         answer: "\\(f_{b} = \\frac{2 \\times 50 \\times 30 \\times 10^{12}}{3 \\times 10^8} = 10\\,\\mathrm{MHz}\\).",
       },
       {
@@ -554,6 +554,7 @@ export const applications = [
       },
     ],
     lab: "fmcw",
+    labPrompt: 'Treat the reflector as a tank surface. Change its distance from a roof-mounted sensor and compare the beat frequency at a fixed slope.',
     sources: [
       { label: "radartutorial.eu: FMCW radar", url: "https://www.radartutorial.eu/02.basics/en/rp08.en.html" },
       { label: "radartutorial.eu: Automotive radars", url: "https://www.radartutorial.eu/02.basics/en/rp40.en.html" },
@@ -610,7 +611,7 @@ export const applications = [
           "It stops using that channel, moves to another, and avoids returning for a defined period. This protects the radar's sensitivity.",
       },
     ],
-    lab: "detection",
+    lab: "coexistence-safety",
     sources: [
       { label: "radartutorial.eu: Wind turbines and radar", url: "https://www.radartutorial.eu/18.explanations/en/ex56.en.html" },
       { label: "radartutorial.eu: Radiation caused by radar", url: "https://www.radartutorial.eu/07.waves/en/wa50.en.html" },

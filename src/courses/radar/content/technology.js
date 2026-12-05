@@ -5,7 +5,7 @@ export const technology = [
     id: 'radar-history-and-bands',
     title: 'Radar history & frequency bands',
     summary: 'Follow the shift from detecting a reflected radio wave to measuring phase, motion, and the shape of Earth’s surface.',
-    lab: 'range',
+    lab: 'radar-history-and-bands',
     concepts: [
       { title: 'From reflection to ranging', text: 'Early radio-reflection experiments helped establish that objects could be detected at a distance. Hülsmeyer demonstrated an early ship-detection device in 1904. Timed pulses later made round-trip delay a direct range measurement.' +
           "\n\nAn early detector could signal that an object crossed a radio link without estimating a distance. A repeatable time marker on a transmitted pulse made distance measurable. Directional antennas and recorders later made it possible to inspect where echoes appeared across a full scan." },
@@ -21,7 +21,7 @@ export const technology = [
     id: 'civilian-antenna-families',
     title: 'Antenna families & angle estimation',
     summary: 'Compare physical aperture designs and see how an antenna pattern shapes measurements.',
-    lab: 'array',
+    lab: 'civilian-antenna-families',
     concepts: [
       { title: 'Reference, wire, and broadband antennas', text: 'An isotropic radiator is a mathematical gain reference. A half-wave dipole is directional in three dimensions. A Yagi forms a directional beam with parasitic elements. A log-periodic design uses scaled elements so different parts of the structure dominate at different frequencies.' +
           "\n\nA reference antenna may be chosen for a well-characterized pattern rather than maximum gain. A dipole has a direction into which it radiates very little, and a perpendicular linearly polarized receiver couples poorly. Specify both wanted direction and polarization when comparing candidate antennas." },
@@ -39,7 +39,7 @@ export const technology = [
     id: 'rf-transmitter-families',
     title: 'Transmitters, coherence & RF routing',
     summary: 'Connect familiar transmitter and antenna components to the pulse timing and phase you see in a radar trace.',
-    lab: 'pulse',
+    lab: 'rf-transmitter-families',
     concepts: [
       { title: 'A waveform starts with a timing reference', text: 'A synthesizer or waveform generator sets the phase, modulation, and timing. A power amplifier raises the RF output. A legacy pulsed modulator supplies a timed high-voltage pulse, and a thyratron was historically used as its controlled switch.' +
           "\n\nDraw the reference clock, pulse trigger, and modulation on one time axis. A frequency sweep can be accurate yet misregistered with receive samples if its trigger has an offset. Both the frequency reference and the event timing matter to repeatable range measurement." },
@@ -57,7 +57,7 @@ export const technology = [
     id: 'receiver-architectures',
     title: 'Mixing, dynamic range & gain control',
     summary: 'Trace a weak received signal through frequency translation, gain, filtering, and digitization.',
-    lab: 'iq',
+    lab: 'receiver-architectures',
     concepts: [
       { title: 'Superheterodyne and image frequency', text: 'A mixer translates an RF signal to an intermediate frequency (IF). Two RF frequencies on opposite sides of the local oscillator can produce the same IF. Front-end filtering rejects the unwanted image. Double conversion uses two intermediate frequencies so the stages can trade image rejection against channel selectivity.' +
           "\n\nA 100 MHz local oscillator translates inputs at 90 and 110 MHz to the same magnitude 10 MHz IF. An RF preselector or image-reject architecture separates them before their outputs become indistinguishable. Mark which side of the oscillator the wanted signal occupies before identifying the image." },
@@ -73,7 +73,7 @@ export const technology = [
     id: 'radar-plot-processing',
     title: 'Coherent processing & plot extraction',
     summary: 'Distinguish radio samples, detections, consolidated plots, and tracks.',
-    lab: 'doppler',
+    lab: 'radar-plot-processing',
     concepts: [
       { title: 'Phase, frequency, and pulse-pair estimates', text: 'I/Q demodulation preserves signed phase rotation. Pulse-pair processing estimates mean Doppler from the phase of successive-sample correlation. An FFT shows energy across Doppler bins. Magnitude-only detection discards the phase reference. Blind speeds arise when a sampled periodic phase increment wraps to the same value as a stationary echo.' +
           "\n\nPulse-pair processing averages products of successive samples and takes their argument to estimate the average phase increment. Convert the phase to a frequency with the known pulse interval. If the correlation is weak or the phase wrapped, report the confidence and ambiguity limits before interpreting it as wind speed." },
@@ -90,6 +90,7 @@ export const technology = [
     title: 'Radar scopes & display geometry',
     summary: 'Inspect the same three-dimensional returns as a range trace, plan view, or vertical slice.',
     lab: 'scopes',
+    labPrompt: 'Switch between A-scope, plan view and RHI. Compare which coordinates describe a reflector in each display.',
     concepts: [
       { title: 'A- and B-scopes', text: 'An A-scope plots amplitude against delay or range along the current look direction. A B-scope uses a rectangular frame with bearing and range as its coordinates. Both need an explicit axis definition and scale.' +
           "\n\nAn A-scope represents strength along a range axis for a single look. A B-scope uses a second axis for direction, often azimuth. A strong stationary echo can be inspected on the A-scope while its spread across looks is clearer on the B-scope. Check the axes before comparing widths." },
@@ -105,7 +106,7 @@ export const technology = [
     id: 'frequency-diversity',
     title: 'Frequency diversity & fading',
     summary: 'Use independent looks to understand why an echo can fade even when the observed surface has changed very little.',
-    lab: 'detection',
+    lab: 'frequency-diversity',
     concepts: [
       { title: 'Coherent cancellation', text: 'Two scattering paths add as fields. A change in frequency changes their phase difference, so an echo can be strong at one frequency and weak at another. This sensitivity is one reason a single amplitude reading is hard to interpret.' +
           "\n\nSuppose a direct reflection and a ground-bounce reflection arrive with similar strength and opposite phases. Changing frequency changes the phase corresponding to their path difference and may move the null. This can complement repeated looks at one frequency when the scene remains essentially fixed." },
@@ -137,7 +138,7 @@ export const technology = [
     id: 'rf-subassemblies',
     title: 'RF subassemblies & semiconductor devices',
     summary: 'Read a radar hardware block diagram and identify which parts route, sample, filter, or convert a signal.',
-    lab: 'overview',
+    lab: 'rf-subassemblies',
     concepts: [
       { title: 'Routing and signal sampling', text: 'A circulator routes energy successively among ports. An isolator absorbs reflected power through a terminated port. A directional coupler samples a fraction of forward or reverse power. Hybrid couplers split or recombine signals with specified phase relationships.' +
           "\n\nA directional coupler samples a known fraction of a wave traveling in one direction, which supports separate estimates of forward and reflected power. A circulator instead routes energy between ports. Both introduce loss and have limited isolation. Read the specifications at the intended frequency and temperature." },
@@ -155,7 +156,7 @@ export const technology = [
     id: 'radar-bench-measurement',
     title: 'Radar measurement & calibration',
     summary: 'Choose a test instrument based on the physical quantity and uncertainty you need to report.',
-    lab: 'matching',
+    lab: 'radar-bench-measurement',
     concepts: [
       { title: 'Oscilloscope, spectrum analyzer, and network analyzer', text: 'An oscilloscope records voltage versus time. A spectrum analyzer measures level versus frequency within a stated resolution bandwidth. A network analyzer applies a known stimulus and measures complex reflection or transmission. A calibrated power sensor measures RF power at its reference plane.' +
           "\n\nUse the scope for timing, the spectrum analyzer for power versus frequency, and the vector network analyzer for complex transmission and reflection at defined ports. A reading in dB can describe a ratio or have a named absolute reference. Record the measurement quantity with the number." },
@@ -171,7 +172,7 @@ export const technology = [
     id: 'radar-principle-families',
     title: 'Radar modes, geometries & waveform families',
     summary: 'Compare what a waveform and a sensor geometry make observable.',
-    lab: 'geometry',
+    lab: 'radar-principle-families',
     concepts: [
       { title: 'CW, pulsed, FMCW, and impulse radar', text: 'Unmodulated CW measures radial motion by Doppler but has no timing marker for absolute distance. Pulsed radar measures echo delay directly. FMCW encodes delay in the beat frequency. Ultra-wideband impulse systems use short time structure to separate closely spaced delays.' +
           "\n\nAn unmodulated continuous tone reveals radial motion through phase evolution but has no unique transmit-time feature to measure range. A pulse provides an obvious time origin. A linear frequency sweep encodes delay as the frequency difference between the current waveform and its delayed copy." },
@@ -187,7 +188,7 @@ export const technology = [
     id: 'pulsed-coverage-and-revisit',
     title: 'Pulsed coverage, blanking & revisit',
     summary: 'Relate the time available for a scan to usable range, velocity, and coverage.',
-    lab: 'range-doppler',
+    lab: 'pulsed-coverage-and-revisit',
     concepts: [
       { title: 'Blanking and second-trip echoes', text: 'A shared-antenna pulsed receiver often cannot hear during transmit and recovery. A first approximation to minimum measurable range is \\(\\frac{c(\\tau+t_r)}{2}\\), using the speed of light \\(c\\), pulse duration \\(\\tau\\), and recovery time \\(t_r\\). A late echo from an earlier pulse can be reported at an apparently short range if the processor assigns it to the next pulse.' +
           "\n\nBlanking creates an interval during which receive data are invalid. A first pulse may have finished transmitting but still be too recent for a stable echo measurement. A second-trip echo has the opposite problem: it arrives very late and can be assigned to the wrong pulse, so the reported range appears too short." },
@@ -206,6 +207,7 @@ export const technology = [
     title: 'Detection statistics & clutter boundaries',
     summary: 'See where a threshold model breaks when its training cells come from different environments.',
     lab: 'cfar',
+    labPrompt: 'Compare the threshold behavior on the two sides of the clutter boundary. Change the size of the training window and inspect where estimates mix the two backgrounds.',
     concepts: [
       { title: 'Decision criterion and ROC curves', text: 'The Neyman–Pearson criterion maximizes detection probability subject to a false alarm constraint, under specified signal and noise models. A curve of detection probability against false alarm probability describes the tradeoff across thresholds. Coherent integration, magnitude detection, and amplitude fluctuation change the curves.' +
           "\n\nA decision threshold is chosen under a specific constraint or cost model. For a fixed false-alarm budget, compare how many true returns different statistics detect on held-out scenes. Report both rates and the conditions because a stronger detection curve in one clutter regime may reverse in another." },
@@ -222,7 +224,7 @@ export const technology = [
     id: 'estimation-accuracy-and-models',
     title: 'Estimation bounds & nonlinear tracking',
     summary: 'Separate the ability to resolve two echoes from the uncertainty of estimating one return.',
-    lab: 'tracking',
+    lab: 'estimation-accuracy-and-models',
     concepts: [
       { title: 'Resolution versus accuracy', text: 'Resolution describes how close two returns can be before they blend. Accuracy compares an estimate to a reference. Under an identifiable signal model, the Cramér–Rao bound gives a lower variance bound for unbiased estimators from Fisher information. A wider effective bandwidth or higher SNR can improve delay information.' +
           "\n\nA broad response can be centered precisely at high signal-to-noise ratio even when two nearby objects would merge. A Cramér–Rao bound limits variance under a specified model and estimator assumptions. It is a useful reference for expected scaling, while calibration, multipath and model error may set larger practical limits." },

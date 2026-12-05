@@ -1,6 +1,7 @@
 import React, { useId, useState } from 'react';
 import { Axes, Legend, Metrics, Slider, color } from '../../../components/lab/PlotKit.jsx';
 import { specialistModels } from './specialist-models.js';
+import './extra.css';
 
 const tones = [color.lime, color.teal, color.blue];
 
@@ -11,8 +12,8 @@ function tracePath(points, x, y, wrapAt) {
   }).join('');
 }
 
-export default function SpecialistLab({ model }) {
-  const { controls, x, y, evaluate, note } = specialistModels[model];
+export default function SpecialistLab({ model, definition = specialistModels[model] }) {
+  const { controls, x, y, evaluate, note } = definition;
   const [values, setValues] = useState(() => Object.fromEntries(controls.map(({ id, initial }) => [id, initial])));
   const { curves, marker, metrics } = evaluate(values);
   const clipId = useId();
@@ -20,7 +21,7 @@ export default function SpecialistLab({ model }) {
   return (
     <div className="extra-lab">
       <Axes label={y.label + ' versus ' + x.label} xLabel={x.label} yLabel={y.label}
-        xDomain={x.domain} xTicks={x.ticks} yDomain={y.domain} yTicks={y.ticks}>
+        xDomain={x.domain} xTicks={x.ticks} yDomain={y.domain} yTicks={y.ticks} responsive>
         {(sx, sy, top, bottom) => (
           <>
             <defs>

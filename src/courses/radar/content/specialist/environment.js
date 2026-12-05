@@ -65,8 +65,8 @@ const atmosphere = {
   id: 'atmospheric-research-radars',
   title: 'Wind profilers, RASS & cloud research radar',
   summary: 'Compare three atmospheric observables and learn how colocated instruments constrain the interpretation.',
-  lab: 'scopes',
-  labPrompt: 'Select RHI to compare height and ground range. Imagine holding the beam vertically for a sequence of height profiles rather than scanning across the horizon.',
+  lab: 'atmospheric-research-radars',
+  labPrompt: 'Change the vertical wind and compare the indicated temperature with the fixed reference. Explain why the acoustic pattern speed alone is insufficient.',
   concepts: [
     {
       title: 'MST radar is a clear-air observer',
@@ -97,8 +97,8 @@ const planetary = {
   id: 'planetary-delay-doppler-radar',
   title: 'Planetary radar & delay–Doppler images',
   summary: 'Read astronomical radar data as delay and line-of-sight motion, then understand how observation models yield shape.',
-  lab: 'range-doppler',
-  labPrompt: 'Compare what a shift along each axis represents. The lab uses separate synthetic points, while an asteroid’s rotating surface can place many points in one cell.',
+  lab: 'planetary-delay-doppler-radar',
+  labPrompt: 'Separate the two reflectors by changing their latitude. Both still occupy the same delay–Doppler cell in an equator-on view.',
   concepts: [
     {
       title: 'Radar provides a different observation from optical astrometry',
