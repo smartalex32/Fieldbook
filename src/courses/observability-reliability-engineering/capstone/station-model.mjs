@@ -1,0 +1,87 @@
+// All intervals use a logical clock in milliseconds. The replay performs no I/O.
+export const scenarios = {
+  baseline: 'Baseline',
+  cpu: 'CPU work',
+  memory: 'Memory pressure',
+  network: 'Network delay',
+  database: 'Database scan',
+  dependency: 'Dependency error',
+};
+
+const readings = {
+  north: { station: 'north', temperatureC: 18.4, ageSeconds: 30 },
+  south: { station: 'south', temperatureC: 21.1, ageSeconds: 42 },
+};
+
+export const deadlineMs = 250;
+const faultEvents = {
+  cpu: 'encoding_work_high',
+  memory: 'memory_pause',
+  network: 'metadata_transport_wait',
+  database: 'database_scan',
+  dependency: 'metadata_failed',
+};
+
+export function nearestRank(values, fraction) {
+  if (values.length === 0) return null;
+  return [...values].sort((a, b) => a - b)[Math.ceil(values.length * fraction) - 1];
+}
+
+export function replayRequest(scenario, requestIndex, mitigated = false) {
+  const station = requestIndex % 2 === 0 ? 'north' : 'south';
+  const traceId = (requestIndex + 1).toString(16).padStart(32, '0');
+  const affected = scenario !== 'baseline' && requestIndex % 5 === 0;
+  const active = affected && !mitigated ? scenario : 'baseline';
+  const overlayUnavailable = affected && scenario === 'dependency';
+  const dependencyFailed = active === 'dependency';
+  const cpuMs = active === 'cpu' ? 210 : 10;
+  const pauseMs = active === 'memory' ? 220 : 0;
+  const residentMiB = active === 'memory' ? 480 : 96;
+  const prepMs = cpuMs + pauseMs;
+  const databaseMs = active === 'database' ? 260 : 40;
+  const rowsExamined = active === 'database' ? 5000 : 1;
+  const handlerMs = overlayUnavailable ? 10 : 40;
+  const transportMs = overlayUnavailable ? 10 : active === 'network' ? 220 : 20;
+  const metadataMs = handlerMs + transportMs;
+  const branch = databaseMs > metadataMs ? 'database' : 'metadata';
+  const elapsedMs = prepMs + Math.max(databaseMs, metadataMs) + 10;
+  const spans = [
+    { key: 'api', label: 'Reading API', parent: null, start: 0, duration: elapsedMs },
+    { key: 'prepare', label: 'Prepare reading', parent: 'api', start: 0, duration: prepMs },
+    { key: 'database', label: 'Database read', parent: 'api', start: prepMs, duration: databaseMs },
+    { key: 'metadata', label: 'Metadata client', parent: 'api', start: prepMs, duration: metadataMs },
+    { key: 'handler', label: 'Metadata handler', parent: 'metadata', start: prepMs + transportMs / 2, duration: handlerMs },
+    { key: 'finish', label: 'Return reading', parent: 'api', start: elapsedMs - 10, duration: 10 },
+  ].map((span, index) => ({ ...span, spanId: (index + 1).toString(16).padStart(16, '0') }));
+  const eventName = overlayUnavailable && mitigated ? 'overlay_unavailable' : faultEvents[active] ?? 'reading_returned';
+  const eventSpan = { cpu: 'prepare', memory: 'prepare', network: 'metadata', database: 'database', dependency: 'handler' }[active] ?? 'api';
+  const span = spans.find(candidate => candidate.key === eventSpan);
+  const status = dependencyFailed ? 503 : 200;
+  const reading = dependencyFailed ? null : readings[station];
+  return {
+    traceId, station, elapsedMs, status, reading, spans,
+    degraded: overlayUnavailable && mitigated,
+    criticalPath: ['prepare', branch, 'finish'],
+    evidence: { cpuMs, pauseMs, residentMiB, rowsExamined, databaseMs, transportMs, handlerMs },
+    event: {
+      traceId, spanId: span.spanId, eventName,
+      service: span.key === 'handler' ? 'station-metadata' : 'readings-api',
+      severity: dependencyFailed ? 'ERROR' : eventName === 'reading_returned' ? 'INFO' : 'WARN',
+      timestampMs: requestIndex * 400 + span.start + span.duration,
+    },
+  };
+}
+
+export function replay(scenario, mitigated = false) {
+  const requests = Array.from({ length: 100 }, (_, index) => replayRequest(scenario, index, mitigated));
+  const good = requests.filter(request => request.reading && request.elapsedMs <= deadlineMs).length;
+  return {
+    eligible: requests.length,
+    good,
+    errors: requests.filter(request => request.status >= 500).length,
+    late: requests.filter(request => request.elapsedMs > deadlineMs).length,
+    degraded: requests.filter(request => request.degraded).length,
+    p95Ms: nearestRank(requests.map(request => request.elapsedMs), 0.95),
+    requests,
+  };
+}

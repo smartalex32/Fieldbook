@@ -1,0 +1,97 @@
+import { lesson } from './lesson.js';
+import { sources as s } from './sources.js';
+
+export const signals = [
+  lesson({
+    id: 'observe-a-service',
+    title: 'What can you observe?',
+    summary: 'Choose measurements that expose a user problem and guide an investigation.',
+    outcome: 'Identify a user-visible symptom, a measurement boundary and one question for each telemetry signal.',
+    minutes: 12,
+    intuition: 'A dashboard says every station-reading request succeeded. On a phone, the spinner stays visible for seconds and the reading that eventually appears is from yesterday. Both reports can be true.',
+    figureAfter: 'Begin at the user boundary',
+    concepts: [
+      { title: 'Begin at the user boundary', text: 'Monitoring checks selected behaviour repeatedly and compares it with an expectation. Observability is the ability to investigate what is happening inside a system using the evidence it exposes. Both rely on **telemetry**, the measurements and events that leave the system. Set the measurement boundary first. An external check observes the behaviour a user can reach. Internal measurements expose implementation details, such as how long the service waited for a database connection.' },
+      { title: 'Three views of one request', text: 'A **metric** is a numerical measurement aggregated or recorded over time. Use it to ask how often a deadline is missed. A **log record** describes an event. Use it to recover the reason the application recorded for a particular failure. A **trace** follows one operation across components through timed operations called spans. Use it to see which calls preceded the late response. These views answer complementary questions and may have different coverage.' },
+      { title: 'Compare service demand with resource pressure', text: 'The Rate, Errors and Duration (RED) method asks how much work a service sees, how much fails and how long it takes. The Utilisation, Saturation and Errors (USE) method starts with each resource. **Utilisation** is how much of the resource is in use over a window. **Saturation** is pressure from work the resource cannot immediately serve, such as waiting in a queue. A database can have a long connection queue while a web server is mostly idle. Google’s four golden signals extend the service view with saturation alongside latency, traffic and errors.' },
+    ],
+    examples: [{ title: 'Measure the entire reading journey', text: 'If 2,000 reading attempts reach the edge and 120 deliver stale readings, the edge records a 6% freshness failure rate even if its status-code success rate is 100%. Add an internal freshness rejection event and a reading-fetch trace to investigate the cause.' }],
+    questions: [{ prompt: 'The application counter shows 600 successes, but a browser check fails to render its reading. What do you measure next?', answer: 'Keep the application counter and add journey completion at the browser boundary. Check rendering and downstream fetch events. Six hundred application successes say what the application counted, and the browser check describes a different stage.' }],
+    check: ['boundary', 'Which measurement directly tests the goal “a fresh reading appears on screen”?', ['API process uptime', 'Browser rendering and reading age', 'Database connection pool occupancy'], 1, 'The journey succeeds when the browser shows a reading within the expected freshness bound.'],
+    sources: [s.monitoring, s.red, s.use],
+  }),
+  lesson({
+    id: 'time-series-and-instruments',
+    title: 'Time series, instruments and cardinality',
+    summary: 'Choose instruments and predict the series a metric design can create.',
+    outcome: 'Match measurements to instruments, estimate a label-space bound and handle a reset or an absent series.',
+    minutes: 15,
+    prerequisites: ['observe-a-service'],
+    concepts: [
+      { title: 'Choose the instrument by the question', text: 'A **time series** is a sequence of samples identified by a metric name and its label values. Record completed attempts with a monotonic **counter**, which accumulates increments and may reset if a process restarts. Record current memory with a **gauge**, a point-in-time measurement that can rise or fall. An OpenTelemetry **UpDownCounter** accumulates signed changes, for example +1 on acquisition and −1 on release. Use a **histogram** to preserve the population distribution through counts of values in ranges.' },
+      { title: 'Turn cumulative counts into rates', text: 'A process counter that goes from 400 to 520 over 60 s increased by 120 events, averaging 2 events/s. Across a restart use a reset-aware increase or rate, and calculate it for each source series before summing across instances. A **delta** point already represents an interval contribution. A **cumulative** point reports accumulation since its series start. Use the source temporality as declared. A missing sample could be a failed collection or an absent label combination. Track scrape health and present missing data explicitly.' },
+      { title: 'Every label combination has a cost', text: 'Label **cardinality** is the number of distinct values or value combinations. Four route templates, three outcomes and five instances permit up to $4 \\times 3 \\times 5 = 60$ series for one simple metric when all combinations exist. Actual series counts depend on observed combinations. Classic histogram buckets and extra instrument outputs multiply the count, and instance churn can leave old series in storage. Keep route templates such as `/stations/{id}/latest`. Put a permitted trace identifier on the trace or a correlated event. An **exemplar** can attach trace context to a representative histogram observation.' },
+    ],
+    questions: [{ prompt: 'How many possible series does adding a label with 200 station values create from the 60-series design?', answer: 'The full Cartesian bound becomes $60 \\times 200 = 12{,}000$ series for one simple metric. Some combinations may never appear. Use the 60-series design for service monitoring and recover station detail only in an approved event or trace query.' }],
+    check: ['instrument', 'Which pair measures completed requests per second and current resident memory?', ['Gauge and counter', 'Histogram and histogram', 'Counter rate and gauge'], 2, 'Apply a reset-aware rate to the request counter, and report current memory as an instantaneous level.'],
+    sources: [s.metricApi, s.metricModel, s.instrumentation],
+  }),
+  lesson({
+    id: 'structured-logs-and-context',
+    title: 'Structured logs and request context',
+    summary: 'Specify log fields and join an event to one operation across service boundaries.',
+    outcome: 'Write a bounded event schema and describe how a trace identifier reaches a downstream log record.',
+    minutes: 14,
+    prerequisites: ['observe-a-service'],
+    concepts: [
+      { title: 'Make events queryable', text: 'A **structured log** stores separate typed fields so queries can select an event or compare a number without parsing prose. For a failed station lookup, use an event name, severity, service identity, route template, error category, and timestamps. The event timestamp describes when it happened. An observed timestamp describes when the collecting system first saw it. Keep both when ingestion can lag. Agree on units and field names so a deployment can be compared with its baseline.' },
+      { title: 'Pass the operation identity', text: 'Trace **context propagation** transfers operation identity across a transport boundary. The World Wide Web Consortium (W3C) Trace Context Level 1 specification defines the `traceparent` header with version, trace identifier, parent identifier and flags. The optional `tracestate` header carries tracing-system state. The sampled flag communicates a recording decision. It cannot establish that a complete trace reached storage. The caller injects its current context. A receiver extracts it, creates a span under it when appropriate, and injects its own current span context into the next call. The log bridge records the active trace and span identifiers. In queued work, explicitly carry permitted context in message metadata and use span links where a consumer represents a batch or multiple causal inputs.' },
+      { title: 'Correlate with limits', text: 'Join by the trace identifier across a request and by span identifier for the operation. Treat incoming fields as untrusted metadata at a boundary. Use allowlisted attributes, exclude secrets and personal payloads at emission, and avoid copying unrestricted baggage, which is propagated key-value metadata. Some spans are missing owing to sampling, lost export or absent propagation. Clock drift and log buffering can reorder observed events. Use parent relationships and local elapsed times to test a sequence.' },
+    ],
+    examples: [{ title: 'Record a dependency timeout', text: 'An event can carry `event.name=metadata_timeout`, `severity=WARN`, `service=readings-api`, `elapsed_ms=200`, and the current trace and span identifiers. The route template stays bounded and the log omits station credentials and the raw request.' }],
+    questions: [{ prompt: 'The worker logs the same fabricated request label as the API, but starts an unrelated trace. How would you restore causal evidence?', answer: 'Inject context when producing the message and extract it when starting worker instrumentation. Use a child span for a single appropriate parent or links for multiple inputs. Verify the identifiers in one test operation, and keep the log schema independent of the request payload.' }],
+    check: ['join', 'A trace covers two database calls. Which field identifies the specific call that produced a correlated log?', ['Span identifier', 'Deployment name', 'Route template'], 0, 'The trace identifies the whole operation. The span identifier selects a particular timed operation within it.'],
+    sources: [s.context, s.logs, s.privacy],
+  }),
+];
+
+export const pathsAndDistributions = [
+  lesson({
+    id: 'latency-distributions',
+    title: 'Latency distributions and histograms',
+    summary: 'Read percentile ranks, merge compatible histograms and calculate a deadline share.',
+    outcome: 'Explain the precision of a percentile estimate and get an exact threshold share when the threshold is a bucket bound.',
+    minutes: 17,
+    prerequisites: ['time-series-and-instruments'],
+    lab: 'histograms',
+    labPrompt: 'Set Slow observations to 5 and then 6. Switch to coarse bucket bounds and check which conclusions survive.',
+    labModelNote: 'The lab has the original samples available for comparison. In a production query you may have only bucket counts.',
+    concepts: [
+      { title: 'Give the tail a population', text: 'Out of 100 requests, 94 take 90 ms and six take 350 ms. The mean is 105.6 ms. The 95th **percentile** by nearest rank is the value at rank $\\lceil 0.95 \\times 100\\rceil=95$, or 350 ms. State whether the population includes failures and timeouts, give the time window and count, and report good outcomes separately. A fast failure can lower a latency percentile while service quality worsens.' },
+      { title: 'Preserve bucket counts across instances', text: 'A histogram groups measurements by value. A Prometheus classic histogram exports cumulative counts by inclusive upper bound, for example 94 at or below 100 ms, 94 at or below 250 ms and 100 at or below 500 ms. Subtract adjacent totals to recover disjoint bucket counts. Sum corresponding bucket increments across instances with identical bounds and units. Per-instance percentile values have lost the distribution and cannot be averaged into a population percentile. A native histogram uses a composite sample representation with different query details.' },
+      { title: 'Match precision to the decision', text: 'The rank lies in (250, 500] ms. Any estimate within the range depends on an interpolation model. If 250 ms is the contract, the exact fraction at or below the bound is $94/100=94\\%$. A coarse bucket spanning both 250 and 350 ms hides this count. Align boundaries with service thresholds, and check successful and unsuccessful response distributions separately.' },
+    ],
+    questions: [{ prompt: 'Two instances record 90 of 100 and 4 of 10 requests at or below 250 ms. What is the combined share?', answer: 'Pool the eligible populations and the counts that meet the bound. The share is $(90+4)/(100+10)=94/110$, or about 85.5%.' }],
+    check: ['merge', 'Which input can be summed directly to recover a pooled classic histogram?', ['Per-replica p95 latency values', 'Bucket increments with matching bounds and units', 'Replica means weighted by CPU utilisation'], 1, 'Adding corresponding bucket counts preserves the combined distribution at those bucket boundaries.'],
+    sources: [s.histograms, s.metricModel, s.monitoring],
+  }),
+  lesson({
+    id: 'traces-and-dependencies',
+    title: 'Trace a request and its dependencies',
+    summary: 'Use a waterfall and dependency graph to isolate required waits on a request path.',
+    outcome: 'Separate elapsed time from summed work and identify what determines the finish time of a parallel request.',
+    minutes: 16,
+    prerequisites: ['structured-logs-and-context', 'latency-distributions'],
+    lab: 'traces',
+    labPrompt: 'Start at Baseline and select the database span. Compare the dependency graph and waterfall after choosing Database scan.',
+    labModelNote: 'The branches overlap and the model uses one logical clock. Real critical-path analysis needs causal ordering and checks for missing spans.',
+    concepts: [
+      { title: 'Follow parentage and elapsed time', text: 'A **span** represents a timed operation with a name, start and end, identifiers, attributes and optionally recorded events or status. A span can be a child of another span. A **waterfall** shows the intervals in a single request so you can see nested work, gaps and overlap. A dependency graph summarises which services or components call others. Treat a graph inferred from sampled traces as partial evidence. Sampling, missing instrumentation and context loss can hide edges.' },
+      { title: 'Look for the branch that must finish last', text: 'The application programming interface (API) spends 10 ms preparing a request, starts a 40 ms database read and a 60 ms metadata fetch in parallel, and then finishes in 10 ms after both return. The elapsed duration is $10+\\max(40,60)+10=80$ ms. The two branch durations sum to 100 ms because they overlap. The **critical path** contains the required work and waits that determine the earliest finish. Speeding up only the database to 20 ms leaves the result at 80 ms.' },
+      { title: 'Separate wait from work', text: 'A 150 ms downstream call span can include local queueing, connection setup, network transfer and remote processing. Compare a client span with its corresponding server span and the local transport measurements before you attribute the difference. Spans can omit time before instrumentation starts. Host-clock skew can even make an event appear outside its parent. Treat ordering as a hypothesis when the diagram contradicts the protocol.' },
+    ],
+    questions: [{ prompt: 'Database time becomes 100 ms while metadata stays at 60 ms. What is the elapsed request time with both 10 ms API stages?', answer: 'The request waits for the database branch. Add 10 ms before and after the 100 ms parallel stage for 120 ms elapsed.' }],
+    check: ['critical', 'Which change reduces the baseline request from 80 ms to 60 ms?', ['Reduce only the database branch from 40 ms to 20 ms', 'Reduce only the metadata branch from 60 ms to 50 ms', 'Reduce only the metadata branch from 60 ms to 30 ms'], 2, 'The database now controls the join at 40 ms, yielding 10 + 40 + 10 = 60 ms.'],
+    sources: [s.context, s.sampling, s.diagnosis],
+  }),
+];

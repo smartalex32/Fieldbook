@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "readings": {
+    "north": { "station": "north", "temperatureC": 18.4, "ageSeconds": 30 },
+    "south": { "station": "south", "temperatureC": 21.1, "ageSeconds": 42 }
+  },
+  "before": {
+    "baseline":   { "eligible": 100, "good": 100, "errors": 0, "late": 0, "degraded": 0, "p95Ms": 80 },
+    "cpu":        { "eligible": 100, "good": 80, "errors": 0, "late": 20, "degraded": 0, "p95Ms": 280 },
+    "memory":     { "eligible": 100, "good": 80, "errors": 0, "late": 20, "degraded": 0, "p95Ms": 300 },
+    "network":    { "eligible": 100, "good": 80, "errors": 0, "late": 20, "degraded": 0, "p95Ms": 280 },
+    "database":   { "eligible": 100, "good": 80, "errors": 0, "late": 20, "degraded": 0, "p95Ms": 280 },
+    "dependency": { "eligible": 100, "good": 80, "errors": 20, "late": 0, "degraded": 0, "p95Ms": 80 }
+  },
+  "after": {
+    "baseline":   { "eligible": 100, "good": 100, "errors": 0, "late": 0, "degraded": 0, "p95Ms": 80 },
+    "cpu":        { "eligible": 100, "good": 100, "errors": 0, "late": 0, "degraded": 0, "p95Ms": 80 },
+    "memory":     { "eligible": 100, "good": 100, "errors": 0, "late": 0, "degraded": 0, "p95Ms": 80 },
+    "network":    { "eligible": 100, "good": 100, "errors": 0, "late": 0, "degraded": 0, "p95Ms": 80 },
+    "database":   { "eligible": 100, "good": 100, "errors": 0, "late": 0, "degraded": 0, "p95Ms": 80 },
+    "dependency": { "eligible": 100, "good": 100, "errors": 0, "late": 0, "degraded": 20, "p95Ms": 80 }
+  }
+}
