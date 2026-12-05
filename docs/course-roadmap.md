@@ -6,7 +6,7 @@ This is the development tracker for the published catalog and proposed courses. 
 
 - **P0** covers the four published courses and the shared course standard.
 - **P1** covers the five authorized workstreams after the Phase 1 checkpoint.
-- **P2** covers the five Batch 2 workstreams. **P3** covers Batch 3 and the remaining backlog. **P4** covers Batch 4. **P5** covers Batch 5. **P6** covers Batch 6. **P7** covers Batch 7. Active workstreams are identified by status.
+- **P2** covers the five Batch 2 workstreams. **P3** covers Batch 3 and the remaining backlog. **P4** covers Batch 4. **P5** covers Batch 5. **P6** covers Batch 6. **P7** covers Batch 7. **P8** covers Batch 8. Active workstreams are identified by status.
 - Prerequisites describe suggested entry knowledge. Dependencies name courses whose content sets a scope boundary or supplies a reusable reference. All recommendations are nonblocking.
 - Course reviews track technical and instructional findings independently. Record AI review and human subject-matter expert approval as distinct statuses.
 
@@ -48,7 +48,7 @@ This is the development tracker for the published catalog and proposed courses. 
 | hpc | [Scientific & High-Performance Computing](scientific-high-performance-computing-course-plan.md) | P6 | Registered on the Batch 6 branch | Programming and numerical methods | Reproducible numerical kernels, parallel execution, scaling and scientific I/O | Numerical Methods, Mathematics, M&S, Distributed Simulation, Concurrency | Codex hpc worker | AI technical and instructional reviews complete, human SME pending |
 | data-engineering | [Data Engineering](data-engineering-course-plan.md) | P7 | Registered on the Batch 7 branch | Programming and SQL | Data contracts, analytics pipelines, quality and batch/stream processing | Database Engineering, Distributed Systems, Networking, DevSecOps, AI/ML, HPC | Codex course worker | AI technical and instructional reviews complete. Human SME pending. |
 | data-visualization-analysis | Data Visualization & Analysis | P3 | Backlog | Statistics and data literacy | Visual encoding, exploration, uncertainty and analytical communication | Probability, technical writing | Unassigned | Pending |
-| generative-ai-agentic-systems | Generative AI & Agentic Systems | P3 | Backlog | ML basics and programming | Applications, orchestration, evaluation, reliability and oversight | AI/ML, software architecture | Unassigned | Pending |
+| generative-ai-agentic-systems | Generative AI & Agentic Systems | P8 | Active | ML basics and programming | Inference, retrieval, agent architectures, AI evaluation and deployment | AI/ML, Statistics, Data Engineering, Database Engineering, Software Architecture, HPC, Security+ | Codex course worker | Pending |
 
 ## Software engineering and architecture
 
@@ -77,10 +77,10 @@ This is the development tracker for the published catalog and proposed courses. 
 | computer-networking | [Computer Networking](computer-networking-course-plan.md) | P3 | Registered on the Batch 3 integration branch | General computing literacy | Layers, addressing, routing and protocol diagnosis | Security+, Containerization, Software Architecture | Codex course worker | AI reviews complete, human SME pending |
 | kubernetes-orchestration | Kubernetes & Orchestration | P3 | Backlog | Containers and networking | Cluster configuration, operations, workload reliability and diagnostics | Containerization, networking | Unassigned | Pending |
 | devsecops-ci-cd | [DevSecOps & CI/CD](devsecops-ci-cd-course-plan.md) | P3 | Registered on the Batch 3 integration branch | Source control and basic delivery | Repeatable builds, testing, provenance and delivery controls | Security+, Containerization, Networking, Software Architecture | Codex course worker | AI reviews complete, human SME pending |
-| applied-cryptography | Applied Cryptography | P3 | Backlog | Algebra and programming | Cryptographic concepts, key management and safe library usage | Security+, probability | Unassigned | Pending |
+| applied-cryptography | Applied Cryptography | P8 | Active | Algebra and programming | Primitives, protocols, key lifecycle and maintained-library implementation | Security+, Networking, Applied Mathematics, Distributed Systems, DevSecOps | Codex course worker | Pending |
 | secure-software-engineering | Secure Software Engineering | P3 | Backlog | Software development | Defensive design, threat modeling, review and secure lifecycle | Security+, testing | Unassigned | Pending |
 | infrastructure-cloud-architecture | Infrastructure & Cloud Architecture | P3 | Backlog | Networking, OS and software design | Resource models, deployment patterns and operational trade-offs | Architecture, networking, Containerization | Unassigned | Pending |
-| observability-reliability-engineering | Observability & Reliability Engineering | P3 | Backlog | Service operations and basic statistics | Telemetry, service levels, incident response and capacity | Containerization, statistics, testing | Unassigned | Pending |
+| observability-reliability-engineering | Observability & Reliability Engineering | P8 | Active | Service operations and basic statistics | Instrumentation, telemetry, diagnosis, SLOs and practical reliability | Linux, Software Performance, Distributed Systems, Networking, Data Engineering, Containerization | Codex course worker | Pending |
 
 ## Engineering management and professional development
 
@@ -102,8 +102,8 @@ This is the development tracker for the published catalog and proposed courses. 
 
 | ID | Course | Priority | Status | Prerequisites | Scope | Dependencies | Assigned agent | Review |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| power-systems-engineering | Power Systems Engineering | P3 | Backlog | Circuits and complex numbers | AC systems, network models, reliability and protection concepts | Electrical fundamentals, math | Unassigned | Pending |
-| renewable-energy-engineering | Renewable Energy Engineering | P3 | Backlog | Energy, circuits and basic economics | Resource behavior, conversion, storage and integration | Power systems, engineering economics | Unassigned | Pending |
+| power-systems-engineering | Power Systems Engineering | P8 | Active | Circuits and complex numbers | AC networks, power flow, grid operations, protection, stability and co-simulation | Electrical Engineering, Numerical Methods, Optimization, M&S, Distributed Simulation, HPC | Codex course worker | Pending |
+| renewable-energy-engineering | Renewable Energy & Energy Storage | P8 | Active | Energy, circuits and basic economics | Renewable conversion, storage, forecasting, dispatch, sizing and evaluation | Electrical Engineering, Power Systems, Statistics, Optimization, M&S | Codex course worker | Pending |
 | environmental-modeling | Environmental Modeling | P3 | Backlog | Calculus, statistics and programming | Mass balances, transport, environmental data and uncertainty | Modeling & Simulation, GIS, probability | Unassigned | Pending |
 
 ## Phase 2 prerequisite contracts
@@ -307,3 +307,7 @@ All 326 Node tests, 238 Chromium tests, 238 WebKit tests, 49 Batch 6 Chromium pr
 The Batch 7 branch integrates five courses with 109 lessons, 40 figures, 21 labs and five capstones. Fieldbook now has 39 registered courses and 801 lessons. Independent AI technical and instructional reviews are complete, and the findings are addressed. Human subject-matter expert approval remains pending.
 
 All 418 PostgreSQL-backed Node tests and 307 Chromium tests passed. WebKit passed 301 tests and reproduced six pre-existing account and curator failures. The [Batch 7 completion report](batch-07/README.md) records the course plans, prerequisite agreements, review dispositions, browser and runtime validation, and recommended Batch 8 priorities.
+
+## Batch 8 expansion
+
+The [Batch 8 integration record](batch-08/README.md) tracks the five active workstreams, prerequisite agreements and release evidence.

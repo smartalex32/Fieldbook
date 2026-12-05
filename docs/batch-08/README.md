@@ -1,0 +1,25 @@
+# Batch 8 course expansion
+
+## Repository preflight
+
+Batch 8 uses the separate integration worktree `Fieldbook-batch-8` and branch `fieldbook/course-expansion-batch-8`, based on `origin/main` at `8c87b56`. The existing Radar branch was at `75cc012`, 14 commits behind its own remote, with tracked and untracked feedback and platform changes. The integration worktree started clean. The baseline includes the five [Batch 7 courses](../batch-07/README.md#registered-courses), giving Fieldbook 39 courses and 801 lessons before Batch 8 registration.
+
+The [Batch 5 handoff](../batch-05/README.md), [Batch 6 retrospective](../batch-06/README.md#retrospective-and-suggested-batch-7-priorities) and [Batch 7 report](../batch-07/README.md) informed the preflight. Baseline regression runs use the README commands. Mathematical checks, software runs and physical evidence each support different verification claims.
+
+## Course boundaries and prerequisites
+
+| Course and reserved ID | Owns | Preparation and reuse |
+| --- | --- | --- |
+| Power Systems Engineering · `power-systems-engineering` | Electrical network representations, AC system behaviour, grid operations, protection and stability | Electrical Engineering for phasors and transformers, Numerical Methods for nonlinear solvers, Optimization for constrained decisions, M&S for model credibility, Distributed Simulation for time coordination, HPC for computational scale |
+| Renewable Energy & Energy Storage · `renewable-energy-engineering` | Renewable generation, storage technology, energy balances, dispatch and sizing | Electrical Engineering for conversion, Statistics for forecasts, Optimization for dispatch constraints, M&S for reproducible studies. Power Systems is optional study for network limits and islanding. |
+| Applied Cryptography · `applied-cryptography` | Primitives, trust, keys and safe cryptographic implementation | Applied Mathematics for discrete arithmetic, Security+ for controls, Networking for transport, Distributed Systems for service trust, DevSecOps for artifact provenance |
+| Observability & Reliability Engineering · `observability-reliability-engineering` | Telemetry, production diagnosis, reliability targets, mitigation and recovery | Linux for resource behaviour, Software Performance for profiling, Distributed Systems and Networking for dependencies, Data Engineering for pipeline health, Containerization for deployment. Database Engineering and DevSecOps provide additional context. |
+| Generative AI & Agentic Systems · `generative-ai-agentic-systems` | Inference and serving, prompt and context engineering, retrieval, agent architecture and AI-specific evaluation | AI/ML for model foundations, Statistics for evaluation evidence, Data Engineering and Database Engineering for retrieval inputs, Software Architecture for interfaces, HPC for execution resources, Security+ for permission boundaries |
+
+Preparation is nonblocking. A fictional renewable-powered research station provides a shared setting when it helps learners connect network state, energy schedules, authenticated readings, service telemetry and AI-assisted analysis. Each course's exercises use self-contained fixtures.
+
+## Implementation and integration
+
+Course workers own manifests, content, figures, labs, plans and model tests. The integration lead owns registration, preparation links, persisted ID compatibility and browser checks. Reuse Fieldbook's lazy media, StaticFigure, PlotKit, LabCard, SourceDocuments and assessment flows. AC and frequency-response labs in Electrical Engineering, schedule and feasibility labs in Optimization, the queue and capstone fixtures in Software Performance, and data-quality and retrieval preparation in Data Engineering provide teaching patterns.
+
+Claude Sonnet 5.5 began preliminary research in two T3 worktrees. Both runs ended when the volume ran out of capacity, before either wrote a plan. The handoff included Power Systems source candidates, candidate tool versions requiring confirmation, and computing prerequisites. Codex took over independent primary-source checks and course planning before each implementation. Gemini had no assignment.
