@@ -14,30 +14,48 @@ on:
 permissions:
   contents: read
 
+defaults:
+  run:
+    shell: bash
+
+# Serialize validation and deployment together so an older build cannot displace
+# a newer build waiting for the production environment.
+concurrency:
+  group: ${{ github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.deploy) && 'fieldbook-public' || github.run_id }}
+  cancel-in-progress: false
+
 jobs:
   validate:
     if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.deploy)
+    permissions:
+      contents: read
+      security-events: write
     uses: ./.github/workflows/validate.yml
+    with:
+      publish_build: true
 
   deploy:
     needs: validate
     runs-on: ubuntu-24.04
     environment: fieldbook-public
-    concurrency:
-      group: fieldbook-public
-      cancel-in-progress: false
+    timeout-minutes: 15
     env:
       PUBLIC_ORIGIN: ${{ vars.PUBLIC_ORIGIN }}
       HYPERDRIVE_ID: ${{ vars.HYPERDRIVE_ID }}
       WORKER_NAME: ${{ vars.WORKER_NAME }}
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: npm run build
+      - name: Download the tested build
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: fieldbook-build
       - name: Write the approved Worker configuration
         run: |
           node --input-type=module <<'NODE'
@@ -100,4 +118,9 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       - name: Verify public readiness
         if: steps.revision.outputs.current == 'true'
-        run: curl --fail --silent --show-error --max-time 15 --retry 5 --retry-all-errors "$PUBLIC_ORIGIN/healthz"
+        run: |
+          curl --fail --silent --show-error --max-time 15 --retry 5 --retry-all-errors "$PUBLIC_ORIGIN/healthz" \
+            | jq --exit-status '.status == "ok" and .db == "ok"'
+          curl --fail --silent --show-error --max-time 15 --retry 5 --retry-all-errors "$PUBLIC_ORIGIN/" \
+            --output "$RUNNER_TEMP/fieldbook-index.html"
+          grep -Fq 'id="root"' "$RUNNER_TEMP/fieldbook-index.html"
