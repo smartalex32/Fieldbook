@@ -35,6 +35,13 @@ export default {
     ],
   },
   capstone: radarCapstone,
+  legacyLabLessons: {
+    range: 'radar-history-and-bands',
+    propagation: 'waves-polarization-farfield',
+    weather: 'clutter-statistics-attribution',
+    detection: 'frequency-diversity',
+    pipeline: 'interfaces-lifecycle-safety',
+  },
   curriculum,
   glossary: radarGlossary,
   labs,

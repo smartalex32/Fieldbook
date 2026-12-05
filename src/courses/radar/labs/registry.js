@@ -1,4 +1,7 @@
-import { lazy } from 'react';
+import { createElement, lazy } from 'react';
+import { lessonModels } from './lesson-models.js';
+
+const ModelLab = lazy(() => import('./SpecialistLab.jsx'));
 
 function lazyView(loadModule, select) {
   return lazy(async () => ({ default: select(await loadModule()) }));
@@ -59,6 +62,10 @@ export const labs = {
   },
   'specialist-model': {
     title: 'Explore the measurement model',
-    Component: lazy(() => import('./SpecialistLab.jsx')),
+    Component: ModelLab,
   },
+  ...Object.fromEntries(Object.entries(lessonModels).map(([id, definition]) => [id, {
+    title: definition.title,
+    Component: () => createElement(ModelLab, { definition }),
+  }])),
 };

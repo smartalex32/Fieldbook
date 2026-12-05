@@ -45,3 +45,4 @@
 .assessment-choice > span { min-inline-size: 0; }
 .assessment-feedback { margin-top: .75rem; border-top: 1px solid var(--line); padding-top: .75rem; }
 .assessment-status:empty { margin: 0; }
+.assessment-continuation { margin-top: 1rem; }

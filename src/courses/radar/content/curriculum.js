@@ -144,8 +144,8 @@ const militaryContextLessons = [
     id: 'radar-in-military-history',
     title: 'Radar in military history',
     summary: 'Read World War II radar as a history of instruments, operators, and the movement of ideas into peacetime research.',
-    lab: 'overview',
-    labPrompt: 'Follow the generic measurement chain and identify which stages a museum display or an archived report could document.',
+    lab: 'radar-in-military-history',
+    labPrompt: 'Move between the fictional log entries. Identify the observation you can cite at each time and what the gap leaves unknown.',
     concepts: [
       {
         title: 'An early-warning record',
@@ -185,7 +185,7 @@ const militaryContextLessons = [
     title: 'Military weather support & public forecasts',
     summary: 'See how the U.S. Air Force Reserve’s Hurricane Hunters and civilian forecasters combine observations of tropical storms.',
     lab: 'weather',
-    labPrompt: 'Switch between the reflectivity and radial-velocity displays. Identify which quantity each view represents before comparing the colors.',
+    labPrompt: 'Use the reflectivity view to locate a storm feature. Identify which questions would still require a direct airborne measurement at a known position and time.',
     concepts: [
       {
         title: 'Military support for a public service',
