@@ -17,13 +17,15 @@ const snapshot = {
   courses: { radar: { epoch: 3, completed: [{ lessonId: 'first', at }], latest: {} } },
 };
 
-async function api(page, { guest = false, guestAccess = true } = {}) {
+async function api(page, { guest = false, guestAccess = true, feedbackEnabled } = {}) {
   const state = { profile: guest ? null : profile, snapshot, preferences, opsFail: true };
   await page.route('**/api/**', async route => {
     const request = route.request();
     const pathname = new URL(request.url()).pathname;
     const json = (body, status = 200) => route.fulfill({ json: body, status });
-    if (pathname === '/api/config') return json({ profile: 'development', guestAccess, providers, catalogVersion: 'test' });
+    if (pathname === '/api/config') return json({
+      profile: 'development', guestAccess, providers, catalogVersion: 'test', feedbackEnabled,
+    });
     if (pathname === '/api/me' && request.method() === 'GET') {
       return state.profile ? json(state.profile) : json({ error: { code: 'unauthenticated' } }, 401);
     }
@@ -50,6 +52,93 @@ async function api(page, { guest = false, guestAccess = true } = {}) {
   });
   return state;
 }
+
+test('signed-in learners can request courses, suggest topics and report lesson errors', async ({ page }) => {
+  await api(page, { feedbackEnabled: true });
+  await page.setViewportSize({ width: 320, height: 720 });
+  await page.emulateMedia({ colorScheme: 'dark' });
+  const submissions = [];
+  await page.route('**/api/me/feedback', async route => {
+    expect(route.request().headers()['x-fieldbook-account']).toBe(profile.user.id);
+    submissions.push(route.request().postDataJSON());
+    if (submissions.length === 1) {
+      return route.fulfill({ status: 503, json: { error: { message: 'Couldn’t send your feedback. Try again shortly.' } } });
+    }
+    return route.fulfill({ json: {
+      status: submissions.length === 2 ? 'created' : 'commented',
+      number: 17, url: 'https://github.com/smartalex32/Fieldbook/issues/17',
+    } });
+  });
+
+  await page.goto('/#courses');
+  const request = page.getByRole('button', { name: 'Request a course' });
+  await request.click();
+  const requestDialog = page.getByRole('dialog', { name: 'Request a course' });
+  await expect(requestDialog.getByRole('heading')).toBeFocused();
+  await expect(requestDialog).toBeInViewport();
+  await page.keyboard.press('Escape');
+  await expect(request).toBeFocused();
+  await page.keyboard.press('Enter');
+  await requestDialog.getByLabel('Proposed course title').fill('Optics 光学');
+  const details = requestDialog.getByLabel('Details');
+  await details.fill('Waveguides and integrated photonics.');
+  await requestDialog.getByRole('button', { name: 'Submit feedback' }).click();
+  await expect(requestDialog.getByRole('alert')).toContainText('Try again shortly');
+  await expect(details).toHaveValue('Waveguides and integrated photonics.');
+  await requestDialog.getByRole('button', { name: 'Submit feedback' }).click();
+  await expect(requestDialog.getByRole('status')).toHaveText('Your feedback was submitted.');
+  await expect(requestDialog.getByRole('link', { name: 'View issue #17' })).toHaveAttribute(
+    'href', 'https://github.com/smartalex32/Fieldbook/issues/17',
+  );
+  await requestDialog.getByRole('button', { name: 'Done' }).click();
+  await expect(request).toBeFocused();
+  expect(submissions[1]).toEqual({
+    kind: 'course-request', summary: 'Optics 光学', comment: 'Waveguides and integrated photonics.',
+  });
+
+  await page.goto('/#course/radar/overview');
+  const suggest = page.getByRole('button', { name: 'Suggest a lesson or topic' });
+  await suggest.click();
+  const suggestion = page.getByRole('dialog', { name: 'Suggest a lesson or topic' });
+  await expect(suggestion.getByText('Radar', { exact: true })).toBeVisible();
+  await suggestion.getByLabel('Proposed lesson or topic').fill('Radar dwell time');
+  await suggestion.getByLabel('Details').fill('Show how dwell time affects scan coverage.');
+  await suggestion.getByRole('button', { name: 'Submit feedback' }).click();
+  await expect(suggestion.getByRole('status')).toHaveText('Your feedback was added to an existing issue.');
+  expect(submissions[2]).toEqual({
+    kind: 'course-topic', courseId: 'radar', summary: 'Radar dwell time',
+    comment: 'Show how dwell time affects scan coverage.',
+  });
+  await suggestion.getByRole('button', { name: 'Done' }).click();
+  await expect(suggest).toBeFocused();
+
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.goto('/#course/radar/what-is-radar');
+  await page.getByRole('button', { name: 'Report an error' }).click();
+  const report = page.getByRole('dialog', { name: 'Report an error' });
+  await report.getByLabel('Error summary').fill('Units in equation');
+  await report.getByLabel('Details').fill('The second term should be in metres.');
+  await report.getByRole('button', { name: 'Submit feedback' }).click();
+  await expect(report.getByRole('status')).toHaveText('Your feedback was added to an existing issue.');
+  expect(submissions[3]).toEqual({
+    kind: 'lesson-error', courseId: 'radar', lessonId: 'what-is-radar',
+    summary: 'Units in equation', comment: 'The second term should be in metres.',
+  });
+});
+
+test('guests do not see feedback buttons on configured deployments', async ({ page }) => {
+  await api(page, { guest: true, feedbackEnabled: true });
+  await page.goto('/#courses');
+  await expect(page.getByRole('link', { name: 'Sign in', exact: true }).first()).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Request a course' })).toHaveCount(0);
+  await page.goto('/#course/radar/overview');
+  await expect(page.getByRole('heading', { name: 'Curriculum' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Suggest a lesson or topic' })).toHaveCount(0);
+  await page.goto('/#course/radar/what-is-radar');
+  await expect(page.getByRole('navigation', { name: 'Lesson sections' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Report an error' })).toHaveCount(0);
+});
 
 test('provider order, busy state and callback keep only validated internal destinations', async ({ page }) => {
   await api(page, { guest: true, guestAccess: false });

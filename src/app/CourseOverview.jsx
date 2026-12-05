@@ -61,7 +61,9 @@ function ResetCourse({ course, accountId, reset }) {
   </>;
 }
 
-export default function CourseOverview({ course, domain, coursesById, completed, record, accountId, reset, paths = [], snapshot }) {
+export default function CourseOverview({
+  course, domain, coursesById, completed, record, accountId, reset, paths = [], snapshot, feedbackAction,
+}) {
   const { overview, Readiness } = course;
   const resume = resumeLesson(course, completed, record?.lastLesson);
   const started = Boolean(record?.lastLesson || completed.length);
@@ -82,6 +84,7 @@ export default function CourseOverview({ course, domain, coursesById, completed,
       <header className="page-heading overview-heading">
         <h1>{course.title}</h1>
         <p>{course.summary}</p>
+        {feedbackAction}
       </header>
       <dl className="overview-facts">
         {overview && <div><dt>Level</dt><dd>{overview.difficulty}</dd></div>}

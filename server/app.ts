@@ -3,13 +3,15 @@ import { Hono } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
 import type { MiddlewareHandler } from 'hono';
 import type { CatalogIndex } from '../shared/catalog-index.ts';
+import { feedbackSubmission } from '../shared/contracts/feedback.ts';
 import type { Auth } from './auth/create-auth.ts';
 import { guestScript, guestScriptPath, guestShell } from './auth/guest-shell.ts';
 import { handleAuth } from './auth/routes.ts';
 import { bindSessionAuth, resolveActor } from './auth/session.ts';
 import type { AppConfig } from './config.ts';
-import { PlatformError, requireAccount, requireAdmin } from './http.ts';
+import { parseBody, PlatformError, requireAccount, requireAdmin } from './http.ts';
 import type { Database, PlatformEnv } from './http.ts';
+import { publishFeedback } from './services/feedback.ts';
 
 type AppDependencies = {
   config: AppConfig;
@@ -38,6 +40,7 @@ const minute = 60_000;
 
 function requestLimit(path: string): number {
   if (isAuth(path)) return 16 * 1024;
+  if (path === '/api/me/feedback') return 32 * 1024;
   if (path === '/api/me/learning/ops') return 64 * 1024;
   if (path === '/api/admin/paths/import') return 4 * 1024 * 1024;
   return 2 * 1024 * 1024;
@@ -105,6 +108,7 @@ export function createApp({ config, catalog, version, database, auth, oauth, ass
     guestAccess: config.guestAccess,
     providers: config.providers.map(({ id, name, kind }) => ({ id, name, kind })),
     catalogVersion: catalog.generatedFrom,
+    ...(config.feedback && { feedbackEnabled: true }),
   }));
 
   app.use('/api/*', async (context, next) => {
@@ -122,8 +126,9 @@ export function createApp({ config, catalog, version, database, auth, oauth, ass
       if (adminRoute) requireAdmin(context);
       const actor = context.get('actor');
       if (appRoute && actor && !isRead(method)) {
-        const category = adminRoute ? 'admin' : path === '/api/me/path-suggestions' ? 'suggestions' : 'learning';
-        const max = category === 'suggestions' ? 12 : 120;
+        const category = adminRoute ? 'admin' : path === '/api/me/path-suggestions' ? 'suggestions'
+          : path === '/api/me/feedback' ? 'feedback' : 'learning';
+        const max = category === 'feedback' ? 4 : category === 'suggestions' ? 12 : 120;
         await consumeWrite(db, actor.id, category, max);
       }
       if (!config.guestAccess && !actor) {
@@ -137,6 +142,19 @@ export function createApp({ config, catalog, version, database, auth, oauth, ass
   app.get('/api/me', context => {
     const { id, name, email, image, isAdmin } = requireAccount(context);
     return context.json({ user: { id, name, email, image }, roles: isAdmin ? ['admin'] : [] });
+  });
+  app.post('/api/me/feedback', async context => {
+    if (!config.feedback) throw new PlatformError(503, 'feedback_unavailable', 'Feedback is unavailable on this site.');
+    const input = await parseBody(context, feedbackSubmission);
+    if ('courseId' in input) {
+      const course = catalog.courses.find(course => course.id === input.courseId);
+      if (input.kind === 'lesson-error' && !course?.lessonIds.includes(input.lessonId)) {
+        throw new PlatformError(404, 'unknown_lesson', 'Fieldbook couldn’t find this lesson.');
+      }
+      if (!course) throw new PlatformError(404, 'unknown_course', 'Fieldbook couldn’t find this course.');
+    }
+    const result = await publishFeedback(context.get('db'), config.feedback, config.origin, input);
+    return context.json(result, result.status === 'created' ? 201 : 200);
   });
   for (const router of routers) app.route('/', router);
 
