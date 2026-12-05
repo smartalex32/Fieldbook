@@ -22,9 +22,23 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  static:
-    needs: codeql
-    if: ${{ !cancelled() }}
+  review:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Check pull request review evidence
+        if: github.event_name == 'pull_request' && github.event.pull_request.user.login != 'dependabot[bot]'
+        run: node scripts/check-pr-review.mjs
+
+  checks:
+    needs: review
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -58,18 +72,61 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+
+  browser:
+    needs: review
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    outputs:
+      shard_1: ${{ matrix.shard == 1 && steps.browser_tests.outcome || '' }}
+      shard_2: ${{ matrix.shard == 2 && steps.browser_tests.outcome || '' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
       - run: npx playwright install chromium --only-shell --with-deps
-      - run: npm run test:browser
-      - name: Check pull request review evidence
-        if: github.event_name == 'pull_request' && github.event.pull_request.user.login != 'dependabot[bot]'
-        run: node scripts/check-pr-review.mjs
-      - name: Require completed CodeQL analysis
-        if: ${{ !cancelled() && needs.codeql.result != 'success' }}
+      - name: Run Chromium test shard
+        id: browser_tests
+        env:
+          SHARD: ${{ matrix.shard }}
+        run: npm run test:browser -- --fully-parallel --shard="$SHARD/2"
+
+  static:
+    needs: [review, checks, browser, codeql]
+    if: ${{ always() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Require successful validation
+        # Require each matrix leg's outcome so an unstarted leg cannot satisfy the check.
+        env:
+          REVIEW_RESULT: ${{ needs.review.result }}
+          CHECKS_RESULT: ${{ needs.checks.result }}
+          BROWSER_RESULT: ${{ needs.browser.result }}
+          BROWSER_SHARD_1: ${{ needs.browser.outputs.shard_1 }}
+          BROWSER_SHARD_2: ${{ needs.browser.outputs.shard_2 }}
+          CODEQL_RESULT: ${{ needs.codeql.result }}
+          CODEQL_JAVASCRIPT: ${{ needs.codeql.outputs.javascript_typescript }}
+          CODEQL_ACTIONS: ${{ needs.codeql.outputs.actions }}
         run: |
-          echo "CodeQL analysis did not complete successfully."
-          exit 1
+          printf 'Review: %s\nChecks: %s\nBrowser: %s (shards: %s, %s)\nCodeQL: %s (JS/TS: %s, Actions: %s)\n' \
+            "$REVIEW_RESULT" "$CHECKS_RESULT" "$BROWSER_RESULT" "$BROWSER_SHARD_1" "$BROWSER_SHARD_2" \
+            "$CODEQL_RESULT" "$CODEQL_JAVASCRIPT" "$CODEQL_ACTIONS"
+          [[ "$REVIEW_RESULT" == success && "$CHECKS_RESULT" == success &&
+            "$BROWSER_RESULT" == success && "$BROWSER_SHARD_1" == success && "$BROWSER_SHARD_2" == success &&
+            "$CODEQL_RESULT" == success && "$CODEQL_JAVASCRIPT" == success && "$CODEQL_ACTIONS" == success ]]
 
   postgres:
+    needs: review
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -133,6 +190,9 @@ jobs:
   codeql:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
+    outputs:
+      javascript_typescript: ${{ matrix.language == 'javascript-typescript' && steps.analyze.outcome || '' }}
+      actions: ${{ matrix.language == 'actions' && steps.analyze.outcome || '' }}
     permissions:
       contents: read
       security-events: write
@@ -149,5 +209,6 @@ jobs:
           languages: ${{ matrix.language }}
           build-mode: none
       - uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        id: analyze
         with:
           category: /language:${{ matrix.language }}
