@@ -23,11 +23,6 @@ export default {
     ],
     prerequisites: [
       { label: 'Elementary algebra and familiarity with bytes, hex and short JavaScript examples.' },
-      { label: 'Security+ · Choose cryptography for the job', courseId: 'security-plus', lessonId: 'objective-1-3' },
-      { label: 'Computer Networking · HTTP requests and secure connections', courseId: 'computer-networking', lessonId: 'http-and-tls' },
-      { label: 'Applied Engineering Mathematics · functions and powers', courseId: 'applied-engineering-mathematics', lessonId: 'exponentials-and-logarithms' },
-      { label: 'Distributed Systems · retry and durable state', courseId: 'distributed-systems', lessonId: 'delivery-and-idempotency' },
-      { label: 'DevSecOps & CI/CD · Release artefacts', courseId: 'devsecops-ci-cd', lessonId: 'release-artifacts' },
     ],
   },
   curriculum: [

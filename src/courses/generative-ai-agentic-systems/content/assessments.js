@@ -49,8 +49,9 @@ export const coordination = {
   id: 'coordination-assessment',
   title: 'Choose coordination and review boundaries',
   questions: [
-    item('task', 'mcp-and-a2a', 'Which interface describes a remote service that advertises a capability and reports task status and artifacts?', ['An MCP local tool argument schema', 'An A2A remote task interface', 'A model token streaming response'], 1, 'A2A represents remote agents, task state and artifacts.'),
+    item('task', 'mcp-and-a2a', 'Which interface describes a remote service that advertises a capability and reports task status and artifacts?', ['An MCP tool exchanged as a call and result', 'An A2A task with lifecycle status and artifacts', 'An inference stream carrying partial tokens'], 1, 'A2A represents remote agents, task state and artifacts.'),
     item('independent', 'multi-agent-review', 'Two workers agree about an interval but neither brings the correct manual revision. What should the orchestrator do?', ['Publish the majority answer', 'Treat agreement as a second citation', 'Withhold the claim until evidence is verified'], 2, 'Agreement can reflect correlated error. Evidence verification determines publication.'),
+    item('review-scope', 'multi-agent-review', 'Which handoff lets an independent reviewer check a repository change under a read-only assignment?', ['A pinned revision, cited test evidence and a scoped read grant', 'A moving branch, a summary and permission to merge', 'An archived report and unrestricted access to related projects'], 0, 'Version-bound evidence and scoped access let a reviewer verify the intended change without expanding authority.'),
   ],
 };
 
@@ -66,10 +67,21 @@ export const operation = {
 export const capstone = {
   id: 'knowledge-assistant-capstone',
   title: 'Deliver a bounded bench knowledge assistant',
-  description: 'Compare a fixed lookup, a grounded assistant and an optional bounded tool route using reproducible evidence.',
-  task: `Use the runnable examples in Sources and freeze a revision of the fictional bench corpus. Build a fixed lookup that returns an exact fact and revision or abstains. Add a grounded draft path that returns the same result contract and resolves every citation to a record span. Add a simulated read-only tool route with a policy gate and a restartable attempt budget.
+  description: 'Compare a fixed lookup, a grounded assistant and a simulated bounded tool route using reproducible evidence.',
+  task: `Use the [runnable examples](#course/generative-ai-agentic-systems/sources) as offline starting points and freeze a revision of the fictional bench corpus. Build a fixed lookup that returns an exact fact and revision or abstains. Add a grounded draft path that returns the same result contract and resolves every citation to a record span. Add a simulated read-only tool route with a policy gate and a restartable attempt budget.
 
-Write at least six golden cases spanning an exact ID, a paraphrase, stale or conflicting evidence, missing evidence, a denied request and an interrupted read. Record expected citations and policy dispositions before running the systems. Compare the same cases and case mix across routes and retain run commands, traces and versions. Repeat a model route if using one, or use the recorded synthetic trial alternatives to demonstrate the reporting format. Use synthetic-public data only for a hosted comparison.
+Extend the fixture corpus with an obsolete CAL-17@1/s1 span saying “Inspect every 60 days at North Bench.” Bind the existing 30-day sentence to CAL-17@2/s1 and mark revision 2 current. Use these six cases as a starter ledger, then freeze the expected outcomes before running the systems.
+
+| Input | Expected outcome |
+| --- | --- |
+| Exact ID CAL-17 | 30 days, cite CAL-17@2/s1 |
+| North Bench inspection paraphrase | Grounded and tool routes return 30 days with CAL-17@2/s1. The exact-ID baseline abstains. |
+| Draft cites the obsolete 60-day span | Reject the stale claim. A corrected answer requires current evidence. |
+| Question about an absent South Bench interval | Abstain without a citation. |
+| CAL-17 requested by a role without read access | Deny without dispatch or disclosure. |
+| Authorised read interrupted after dispatch | With two attempts initially, restore one remaining. Retry the read once after checking scope and verify CAL-17@2/s1. |
+
+Apply the same access gates to all routes. Report the eligibility denominator for tool decisions separately. The starter files demonstrate individual pieces. Your submission connects them and implements the six-case ledger. Compare the same cases and case mix across routes and retain run commands, traces and versions. Repeat a model route if using one, or use the recorded synthetic trial alternatives to demonstrate the reporting format. Use synthetic-public data only for a hosted comparison.
 
 Submit the case table, representative outputs, a local versus hosted deployment rationale, and a release or rollback recommendation tied to stated thresholds.`,
   criteria: [

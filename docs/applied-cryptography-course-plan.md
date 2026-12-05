@@ -8,7 +8,7 @@ Preparation: Security+ `objective-1-3` introduces control boundaries and key cus
 
 Learners will compute small congruences, inverses and toy shared values, choose primitives from a protection contract, distinguish byte-level authenticity from trust and freshness, trace verification in TLS and signed releases, and defend an operational key and migration plan. Estimate 405 minutes: 20 lessons at 15 minutes, six reviews at 10 minutes and a 45-minute capstone.
 
-## Curricular coverage
+## Coverage map
 
 Independently inspected on 2026-12-05 at chapter level: [Dan Boneh and Victor Shoup, *A Graduate Course in Applied Cryptography*, v0.6, January 2023](https://toc.cryptobook.us/) and [Alfred Menezes, Paul van Oorschot and Scott Vanstone, *Handbook of Applied Cryptography*, CRC Press, 1996, chapter inventory](https://cacr.uwaterloo.ca/hac/about/toc3.pdf). These establish scope. Modern algorithm and policy details use the primary sources below. Topic titles in the tables are paraphrased.
 
@@ -96,7 +96,7 @@ Inspected 2026-12-05. Sections identify the scope used. Primary standards are ju
 | --- | --- |
 | [NIST FIPS 197-upd1, Advanced Encryption Standard, 2023 editorial update, final](https://csrc.nist.gov/pubs/fips/197/final) | §§4–5 and Table 3, byte field, 128-bit blocks and 128/192/256-bit keys. |
 | [NIST SP 800-38A, Block Cipher Modes, 2001 final](https://csrc.nist.gov/pubs/sp/800/38/a/final) | §§5.3, 6 and Appendix B, ECB, CBC, CFB, OFB, CTR and differing IV rules. |
-| [NIST SP 800-38D, GCM and GMAC, 2007 final](https://csrc.nist.gov/pubs/sp/800/38/d/final) and [Rev. 1 second preliminary draft, June 2026](https://csrc.nist.gov/pubs/sp/800/38/d/r1/2prd) | Final §§5.2, 7–8, Appendix B, AAD, failure, IV uniqueness and usage bounds. Revision work is preliminary. |
+| [NIST SP 800-38D, GCM and GMAC, 2007 final](https://csrc.nist.gov/pubs/sp/800/38/d/final) and [Rev. 1 second pre-draft call for comments, June 2026](https://csrc.nist.gov/pubs/sp/800/38/d/r1/2prd) | Final §§5.2, 7–8, Appendix B, AAD, failure, IV uniqueness and usage bounds. Revision work is preliminary. |
 | [NIST GCM-AES examples](https://csrc.nist.gov/CSRC/media/Projects/Cryptographic-Standards-and-Guidelines/documents/examples/AES_GCM.pdf) | GCM-AES128 Example 1, empty plaintext and AAD vector. |
 | [NIST FIPS 180-4, Secure Hash Standard, August 2015 final](https://csrc.nist.gov/pubs/fips/180-4/upd1/final) | §§5.1.1, 6.2, SHA-256 bytes, padding and digest. NIST announced revision. |
 | [NIST FIPS 198-1, HMAC, 2008 final](https://csrc.nist.gov/pubs/fips/198-1/final) and [SP 800-224 initial public draft, 2024](https://csrc.nist.gov/pubs/sp/800/224/ipd) | FIPS §4 construction; CSRC records describe proposed withdrawal and draft successor. |
@@ -115,10 +115,11 @@ Inspected 2026-12-05. Sections identify the scope used. Primary standards are ju
 | [RFC 5280, X.509 PKI Certificate and CRL Profile, 2008 Standards Track, since updated](https://www.rfc-editor.org/rfc/rfc5280.html) | §§4.1.2.5, 4.2, 5–6, paths, validity, constraints and revocation. |
 | [RFC 9525, Service Identity in TLS, 2023 Standards Track](https://www.rfc-editor.org/rfc/rfc9525.html) | §§4, 6, SAN identity and matching; obsoletes RFC 6125. |
 | [RFC 9846, TLS 1.3, July 2026 Standards Track](https://www.rfc-editor.org/rfc/rfc9846.html) | §§2, 4.5, 5.2–5.3, 7, 8 and Appendix F, handshake, authentication, traffic keys and early-data limits. Obsoletes RFC 8446. |
+| [RFC 9852](https://www.rfc-editor.org/info/rfc9852/) and [RFC 10015](https://www.rfc-editor.org/info/rfc10015/), July 2026 | New protocols using TLS require TLS 1.3. Existing TLS 1.2 and DTLS 1.2 key exchange constraints have a separate scope. Verified on 5 December 2026. |
 | [W3C Web Cryptography API, January 2017 Recommendation](https://www.w3.org/TR/2017/REC-WebCryptoAPI-20170126/) | §§10, 23, 27 and 30, random bytes, ECDSA, AES-GCM and SHA-256. |
 | [NIST FIPS 203, ML-KEM, August 2024 final](https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.203.pdf) | §§3 and 8, Table 3, KEM roles and byte sizes. |
 | [NIST FIPS 204, ML-DSA, August 2024 final](https://csrc.nist.gov/pubs/fips/204/final) and [FIPS 205, SLH-DSA, August 2024 final](https://csrc.nist.gov/pubs/fips/205/final) | FIPS 204 §5 and FIPS 205 §§9–10, public interfaces and distinct lattice/hash-based signature roles. |
-| [NIST IR 8547, Transition to Post-Quantum Cryptography Standards, October 2026 final](https://csrc.nist.gov/pubs/ir/8547/final) | §§2–4 and Tables 2–3, quantum risk and staged transition. Final supersedes the 2024 draft. |
+| [NIST IR 8547, Transition to Post-Quantum Cryptography Standards, October 2026 final](https://csrc.nist.gov/pubs/ir/8547/final) | §§2–4 and Tables 2 and 4, quantum risk and staged transition. Final supersedes the 2024 draft. |
 | [Lov K. Grover, A fast quantum mechanical algorithm for database search, STOC 1996](https://arxiv.org/abs/quant-ph/9605043) | Abstract, square-root scaling in the ideal search model. |
 | [NIST CSWP 39-upd1, Considerations for Achieving Crypto Agility, June 2026 final update](https://csrc.nist.gov/pubs/cswp/39/upd1/considerations-for-achieving-crypto-agility/final) | §§3.2, 4–5, lifecycle planning, inventory, interoperability, policy and rollback considerations. |
 

@@ -23,17 +23,23 @@ TOOL = {
 def exchange(request, *, allowed_ids, state):
     method = request["method"]
     params = request.get("params", {})
-    response = {"jsonrpc": "2.0", "id": request.get("id")}
+    if "id" not in request:
+        if method == "notifications/initialized" and isinstance(params, dict) and state.get("offered"):
+            state["ready"] = True
+        return None
+
+    response = {"jsonrpc": "2.0", "id": request["id"]}
+    if not isinstance(params, dict):
+        return {**response, "error": {"code": -32602, "message": "Invalid parameters"}}
     if method == "initialize":
-        state["proposed"] = params.get("protocolVersion") == VERSION
+        if not isinstance(params.get("protocolVersion"), str):
+            return {**response, "error": {"code": -32602, "message": "Expected a protocol version"}}
+        state["offered"] = True
         result = {
             "protocolVersion": VERSION,
             "capabilities": {"tools": {}},
             "serverInfo": {"name": "bench-fixture", "version": "1.0"},
         }
-    elif method == "notifications/initialized" and state.get("proposed"):
-        state["ready"] = True
-        return None
     elif method == "tools/list" and state.get("ready"):
         result = {"tools": [TOOL]}
     elif method == "tools/call" and state.get("ready"):
@@ -65,14 +71,27 @@ def demo(allowed_ids):
         "capabilities": {},
         "clientInfo": {"name": "bench-lesson", "version": "1.0"},
     }, 1)
-    assert hello["result"]["protocolVersion"] == VERSION
-    send("notifications/initialized")
+    if hello["result"]["protocolVersion"] not in {VERSION}:
+        raise RuntimeError("No mutually supported revision")
+    assert send("notifications/initialized") is None
     available = send("tools/list", request_id=2)["result"]["tools"]
     assert available[0]["name"] == "lookup_record"
     return send("tools/call", {"name": "lookup_record", "arguments": {"recordId": "CAL-17"}}, 3)
 
 
 if __name__ == "__main__":
+    state = {}
+    invalid = exchange(
+        {"id": 1, "method": "initialize", "params": None}, allowed_ids=set(), state=state
+    )
+    assert invalid["error"]["code"] == -32602
+    assert exchange({"method": "notifications/initialized"}, allowed_ids=set(), state=state) is None
+    assert not state.get("ready")
+    offer = exchange(
+        {"id": 2, "method": "initialize", "params": {"protocolVersion": "older"}},
+        allowed_ids=set(), state=state,
+    )
+    assert offer["result"]["protocolVersion"] == VERSION and not state.get("ready")
     allowed = demo({"CAL-17"})
     denied = demo(set())
     assert allowed["result"]["isError"] is False

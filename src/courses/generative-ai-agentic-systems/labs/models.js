@@ -40,7 +40,8 @@ export function sampleContinuation(temperature, topK, topP, draw) {
   for (const probability of ranked) {
     mass += probability;
     kept++;
-    if (mass >= topP) break;
+    // Allow roundoff accumulated across the three probabilities at exact cutoffs.
+    if (mass >= topP - ranked.length * Number.EPSILON) break;
   }
   const weights = candidates.map((_, index) => index < kept ? ranked[index] / mass : 0);
   let selected = kept - 1;

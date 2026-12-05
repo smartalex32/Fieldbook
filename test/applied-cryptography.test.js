@@ -2,31 +2,30 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { createHash, createHmac, hkdfSync, webcrypto } from 'node:crypto';
 import test from 'node:test';
-import { assessmentHref, courseHref, createCatalog } from '../src/catalog.js';
-import { definitions } from '../src/courses.js';
-import definition from '../src/courses/applied-cryptography/course.js';
+import { assessmentHref, courseHref } from '../src/catalog.js';
+import { catalog } from '../src/courses.js';
 import {
   bitDifferences, caesarShift, certificateCases, certificateTime,
   evaluateCertificate, expectedDnsName, modularTrace, toyAgreement,
 } from '../src/courses/applied-cryptography/labs/models.js';
-import { authenticateMessage, compareDigest, hashCases, stationAad } from '../src/courses/applied-cryptography/labs/crypto-fixtures.js';
+import { compareDigest, hashCases, sealStationMessage, stationAad } from '../src/courses/applied-cryptography/labs/crypto-fixtures.js';
+
+const course = catalog.coursesById.get('applied-cryptography');
 
 test('course progress, media, preparation and assessment routes resolve', () => {
-  const local = createCatalog([...definitions.filter(course => course.id !== definition.id), definition]);
-  const course = local.coursesById.get(definition.id);
   const path = courseHref(course);
   assert.equal(course.overview.discipline, 'infrastructure');
   assert.deepEqual(course.curriculum.map(group => group.id), ['foundations', 'applied', 'advanced']);
   assert.equal(course.lessons.length, 20);
-  assert.equal(local.resolveRoute(path).lesson.id, 'protection-properties');
+  assert.equal(catalog.resolveRoute(path).lesson.id, 'protection-properties');
   for (const page of ['overview', 'reference', 'sources']) {
-    assert.equal(local.resolveRoute(path + '/' + page).page, page);
+    assert.equal(catalog.resolveRoute(path + '/' + page).page, page);
   }
 
   const preparation = course.overview.prerequisites.filter(item => item.courseId);
   assert.equal(preparation.length, 5);
   for (const { courseId, lessonId } of preparation) {
-    const route = local.resolveRoute('#course/' + courseId + '/' + lessonId);
+    const route = catalog.resolveRoute('#course/' + courseId + '/' + lessonId);
     assert.equal(route.lesson.id, lessonId);
     assert.equal(route.course.id, courseId);
   }
@@ -34,7 +33,7 @@ test('course progress, media, preparation and assessment routes resolve', () => 
   const visited = new Set();
   const labs = new Set();
   for (const lesson of course.lessons) {
-    assert.equal(local.resolveRoute(courseHref(course, lesson)).lesson.id, lesson.id);
+    assert.equal(catalog.resolveRoute(courseHref(course, lesson)).lesson.id, lesson.id);
     for (const id of lesson.prerequisites ?? []) {
       assert.ok(visited.has(id), lesson.id + ' prerequisite ' + id);
     }
@@ -55,7 +54,7 @@ test('course progress, media, preparation and assessment routes resolve', () => 
   assert.ok(units.every(unit => unit.assessment));
   assert.equal(course.assessments.size, 27);
   for (const assessment of [...units.map(unit => unit.assessment), course.capstone]) {
-    assert.equal(local.resolveRoute(assessmentHref(course, assessment)).assessment.id, assessment.id);
+    assert.equal(catalog.resolveRoute(assessmentHref(course, assessment)).assessment.id, assessment.id);
   }
 });
 
@@ -179,18 +178,19 @@ test('Web Crypto matches NIST AES-GCM example 1', async () => {
 });
 
 test('message fixture releases plaintext only after successful authentication', async () => {
-  assert.deepEqual(await authenticateMessage(stationAad), {
+  const verify = await sealStationMessage();
+  assert.deepEqual(await verify(stationAad), {
     accepted: true, reading: '294 K', ivBytes: 12, sealedBytes: 21, releasedBytes: 5,
   });
   for (const wrongAad of [stationAad.replace('station=A', 'station=B'), stationAad + '\n', '']) {
-    assert.deepEqual(await authenticateMessage(wrongAad), {
+    assert.deepEqual(await verify(wrongAad), {
       accepted: false, reading: null, ivBytes: 12, sealedBytes: 21, releasedBytes: 0,
     });
   }
 });
 
 test('published capstone example verifies the three promised signature outcomes', () => {
-  const example = definition.capstone.task.match(/\x60{3}js\n([\s\S]+?)\n\x60{3}/)?.[1];
+  const example = course.capstone.task.match(/\x60{3}js\n([\s\S]+?)\n\x60{3}/)?.[1];
   assert.ok(example);
   const result = execFileSync(process.execPath, ['--input-type=module'], { input: example, encoding: 'utf8' });
   assert.match(result, /intact: true, altered: false, wrongKey: false/);

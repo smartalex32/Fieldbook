@@ -33,18 +33,20 @@ export async function compareDigest(input, subtle = globalThis.crypto.subtle) {
 export const messagePlaintext = '294 K';
 export const stationAad = 'reading.v1|station=A|sequence=7';
 
-export async function authenticateMessage(receivedAad, provider = globalThis.crypto) {
+export async function sealStationMessage(provider = globalThis.crypto) {
   const { subtle } = provider;
   const key = await subtle.generateKey({ name: 'AES-GCM', length: 128 }, false, ['encrypt', 'decrypt']);
   const iv = provider.getRandomValues(new Uint8Array(12));
   const params = { name: 'AES-GCM', iv, tagLength: 128 };
   const sealed = await subtle.encrypt({ ...params, additionalData: utf8.encode(stationAad) }, key, utf8.encode(messagePlaintext));
   const overhead = { ivBytes: iv.length, sealedBytes: sealed.byteLength };
-  try {
-    const opened = await subtle.decrypt({ ...params, additionalData: utf8.encode(receivedAad) }, key, sealed);
-    return { ...overhead, accepted: true, releasedBytes: opened.byteLength, reading: new TextDecoder().decode(opened) };
-  } catch (error) {
-    if (error.name !== 'OperationError') throw error;
-    return { ...overhead, accepted: false, releasedBytes: 0, reading: null };
-  }
+  return async function verify(receivedAad) {
+    try {
+      const opened = await subtle.decrypt({ ...params, additionalData: utf8.encode(receivedAad) }, key, sealed);
+      return { ...overhead, accepted: true, releasedBytes: opened.byteLength, reading: new TextDecoder().decode(opened) };
+    } catch (error) {
+      if (error.name !== 'OperationError') throw error;
+      return { ...overhead, accepted: false, releasedBytes: 0, reading: null };
+    }
+  };
 }

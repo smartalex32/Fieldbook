@@ -39,3 +39,16 @@ All eight scoped browser checks passed against the Chromium production build and
 
 
 The [independent renewable-energy review](reviews/renewable-energy-engineering.md) reproduced 27 dispatch cases and verified the original 40 assessment keys. The integration revision gives each unit a cross-lesson problem, works a reserve decision from forecast errors, and supplies a capstone ledger starter. It also corrects the clipping diagram, names the PV capacity boundary, states the flywheel energy difference in squared speeds, and aligns the cost question with its present-value comparison.
+
+
+### Applied Cryptography
+
+The [course plan](../applied-cryptography-course-plan.md) maps two textbook curricula, primary specifications and standards updates to 20 lessons across three groups and six units. The registered course has eight figures, six labs, 42 scored questions across 27 assessments, and a signed-reading capstone. Verification reproduced the inverse of 7 modulo 26, the transition to a non-invertible 6, HMAC and HKDF RFC vectors, a published AES-GCM vector, and the capstone’s three Web Crypto signature outcomes.
+
+The [independent review](reviews/applied-cryptography.md) also reproduced the RFC Argon2id vector and an ML-KEM-768 encapsulation round trip, and checked course sequencing and assessment design. The integration revision distinguishes new-protocol TLS defaults from the remaining TLS/DTLS 1.2 profile, dates the NIST PQC transition, separates legacy record processing and new protection, and distinguishes algorithm validation, module validation and deployed controls. The AEAD lab verifies the same sealed record twice with different header inputs. The capstone calls for a two-hop design, a replay ledger and a concrete, testable backup and rollback plan.
+
+### Generative AI & Agentic Systems
+
+The [course plan](../generative-ai-agentic-systems-course-plan.md) cross-checks Stanford CS336 and Berkeley's LLM Agents syllabus. The registered course has three groups, seven units, 22 lessons, five figures and eight labs. It builds on the existing AI/ML material and applies inference, retrieval and controller decisions to a fictional bench knowledge assistant. The capstone includes a starter ledger, revision-bound evidence, denial and restart cases, and a scored check of deployment decisions.
+
+The [independent review](reviews/generative-ai-agentic-systems.md) recalculated cache, ranking and evaluation cases and ran the offline fixtures. The integration revision fixes the exact top-p cutoff, normalises verified response and failure cases, rejects malformed legacy MCP parameters, and charts the in-flight record before dispatch. The lesson contrasts MCP 2026-07-28 with the older offline fixture, distinguishes A2A's 1.0 protocol from its v1.0.1 release, and cites versioned vLLM cache controls. The production Sources view exposes the offline JavaScript and Python examples as downloads. Hosted and local model adapter evidence comes from injected responses. Live inference and networked MCP/A2A execution await separate evaluation.

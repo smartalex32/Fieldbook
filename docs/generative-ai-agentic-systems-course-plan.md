@@ -39,7 +39,8 @@ Use pinned editions for protocol examples. Rolling product pages below were insp
 | Key | Maintainer reference | Inspected surface |
 | --- | --- | --- |
 | MCP | Model Context Protocol revision 2025-11-25 [Lifecycle](https://modelcontextprotocol.io/specification/2025-11-25/basic/lifecycle) and [Tools](https://modelcontextprotocol.io/specification/2025-11-25/server/tools) | Initialisation, negotiated capabilities, tools/list, tools/call and controls |
-| A2A | Agent2Agent Project [v0.3.0 specification](https://a2a-protocol.org/v0.3.0/specification/) | Agent Card, authorisation, tasks, messages and artifacts |
+| Current MCP | Model Context Protocol [2026-07-28 Versioning](https://modelcontextprotocol.io/specification/2026-07-28/basic/versioning) | Current on 5 December 2026. Version declaration per request, optional discovery by the client, and legacy compatibility. |
+| A2A | Agent2Agent Project [v1.0.1 specification](https://a2a-protocol.org/v1.0.1/specification/), released 2026-05-28, 1.0 on the wire | Agent Card, authorisation, tasks, messages and artifacts |
 | Schema | JSON Schema [Draft 2020-12](https://json-schema.org/draft/2020-12) | Document schema vocabulary and validation |
 | Local | Ollama [Generate a chat message](https://docs.ollama.com/api/chat) | Non-streaming request and message response |
 | Hosted | OpenAI [Chat API reference](https://developers.openai.com/api/reference/resources/chat) | Messages, choices and usage response |
@@ -47,6 +48,8 @@ Use pinned editions for protocol examples. Rolling product pages below were insp
 | Weights | GGML project [GGUF specification](https://github.com/ggml-org/ggml/blob/master/docs/gguf.md) | Container, metadata and tensors |
 | Skills | Agent Skills [Format specification](https://agentskills.io/specification) | Instruction files and associated resources |
 | Durability | Temporal [Workflow Execution overview](https://docs.temporal.io/workflow-execution) | Execution history and recovery |
+
+- Chen, Choi and Durrett (2021), [Can NLI Models Verify QA Systems’ Predictions?](https://arxiv.org/abs/2104.08731), evidence verification for QA. The vLLM [v0.22.0 engine arguments](https://docs.vllm.ai/en/v0.22.0/configuration/engine_args/) define cache and weight storage controls for the versioned deployment example.
 
 ## Coverage map
 

@@ -10,15 +10,23 @@ const providers = {
     endpoint: 'http://127.0.0.1:11434/api/chat',
     request: (model, messages) => ({ model, messages, stream: false }),
     text: data => data.message?.content,
+    complete: data => data.done === true && data.done_reason === 'stop',
+    refused: () => false,
     usage: data => ({ input: data.prompt_eval_count, output: data.eval_count }),
   },
   hosted: {
     endpoint: 'https://api.openai.com/v1/chat/completions',
     request: (model, messages) => ({ model, messages, stream: false }),
     text: data => data.choices?.[0]?.message?.content,
+    complete: data => data.choices?.[0]?.finish_reason === 'stop',
+    refused: data => Boolean(data.choices?.[0]?.message?.refusal) || data.choices?.[0]?.finish_reason === 'content_filter',
     usage: data => ({ input: data.usage?.prompt_tokens, output: data.usage?.completion_tokens }),
   },
 };
+
+function abstain(reason, usage) {
+  return { status: 'insufficient', reason, answer: 'The response could not be validated.', sourceIds: [], usage };
+}
 
 export async function ask(query, {
   route = 'fixture', dataScope = 'restricted', model, key, fetchImpl = fetch,
@@ -46,24 +54,43 @@ export async function ask(query, {
   ];
   const headers = { 'Content-Type': 'application/json' };
   if (route === 'hosted') headers.Authorization = 'Bearer ' + key;
-  const response = await fetchImpl(provider.endpoint, {
-    method: 'POST', headers, signal: AbortSignal.timeout(10_000),
-    body: JSON.stringify(provider.request(model, messages)),
-  });
-  if (!response.ok) throw new Error('Inference request failed with status ' + response.status);
-  const data = await response.json();
-  const usage = provider.usage(data);
+  let response;
+  try {
+    response = await fetchImpl(provider.endpoint, {
+      method: 'POST', headers, signal: AbortSignal.timeout(10_000),
+      body: JSON.stringify(provider.request(model, messages)),
+    });
+  } catch {
+    return abstain('transport');
+  }
+  if (!response.ok) return abstain('transport');
 
-  // This exact-fact demonstration uses a strict comparison with one evidence sentence.
+  let data;
+  try {
+    data = await response.json();
+  } catch {
+    return abstain('response');
+  }
+  if (!data || typeof data !== 'object' || Array.isArray(data)) return abstain('response');
+  const usage = provider.usage(data);
+  if (Object.values(usage).some(count => count !== undefined && (!Number.isSafeInteger(count) || count < 0))) {
+    return abstain('response');
+  }
+  if (provider.refused(data)) return abstain('refusal', usage);
+  if (!provider.complete(data)) return abstain('incomplete', usage);
+
+  // This fixture requires an exact quote and supports no paraphrased claims.
+  const content = provider.text(data);
+  if (typeof content !== 'string') return abstain('response', usage);
   let draft;
   try {
-    draft = JSON.parse(provider.text(data));
+    draft = JSON.parse(content);
   } catch {
-    return { status: 'insufficient', answer: 'The response could not be validated.', sourceIds: [], usage };
+    return abstain('unverified', usage);
   }
   if (draft?.answer !== record.text || !Array.isArray(draft.sourceIds) ||
       draft.sourceIds.length !== 1 || draft.sourceIds[0] !== record.sourceId) {
-    return { status: 'insufficient', answer: 'The response could not be validated.', sourceIds: [], usage };
+    return abstain('unverified', usage);
   }
   return { status: 'answered', answer: draft.answer, sourceIds: draft.sourceIds, usage };
 }

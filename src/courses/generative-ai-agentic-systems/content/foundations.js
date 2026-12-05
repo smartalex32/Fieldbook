@@ -108,12 +108,13 @@ export const cache = lesson({
     ['Count the tensors', math`For equal-length independent sequences, $M_{KV}=2L H_{KV}dSTb_{KV}$ bytes, with $L$ layers, $H_{KV}$ key/value heads, $d$ scalars per head, $S$ simultaneous sequences, $T$ live tokens per sequence, and $b_{KV}$ bytes per cached scalar. The leading 2 counts key and value. For unequal lengths use the sum of live tokens in place of $ST$. Grouped-query attention shares key/value heads among several query heads. Use the actual key/value head count.`],
     ['Fit the whole deployment', 'Add weights, cache and a headroom allowance for temporary buffers, allocator overhead and other processes. Cache blocks can round allocations up. Shared prefixes and sliding windows can change the accounting. Weight-only quantisation leaves cache bytes as shown when cache precision is unchanged.'],
   ],
+  applications: 'In vLLM v0.22.0, --kv-cache-memory-bytes sets the key/value allocation budget per GPU, --block-size counts tokens, --kv-cache-dtype selects cached values’ representation and --quantization controls weight quantisation. Check which precisions the model and backend support. Measure actual allocation, throughput and output quality on the target runtime.',
   lab: 'inference-memory',
   labPrompt: 'At 4,096 live tokens increase simultaneous sequences from 1 to 2. Compare the key/value cache with ideal weight storage.',
   worked: ['Use binary memory units', 'At 24 layers, 8 key/value heads, 128 scalars per head and 2 bytes per scalar, each live token adds 98,304 bytes or 96 KiB. At 4,096 tokens, one sequence uses 402,653,184 bytes or 384 MiB. Two use 768 MiB before allocator effects.'],
   practice: ['What is the ideal cache per sequence if the key/value head count halves?', 'All other quantities held fixed, the cache halves from 384 to 192 MiB. The query head count by itself does not determine the cache footprint.'],
   check: ['Which change doubles the ideal cache at fixed precision?', ['Doubling weight bit width', 'Doubling the number of live tokens', 'Doubling the installed disk capacity'], 1, 'There is one key/value allocation per live token under the stated model.'],
-  sourceKeys: ['attention', 'gqa', 'serving'],
+  sourceKeys: ['vllmCache', 'attention', 'gqa', 'serving'],
 });
 
 export const serving = lesson({

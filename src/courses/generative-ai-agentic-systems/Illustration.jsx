@@ -19,8 +19,8 @@ const diagrams = {
   },
   'bounded-loops': {
     title: 'Checkpoint the tool decision',
-    caption: 'Stop at the policy or approval boundary when necessary. On dispatch, record observations and consume the attempt before another decision.',
-    rows: [['Proposal', 'Validate + allow', 'Dispatch'], ['Observation', 'Record attempt', 'Verify or stop']],
+    caption: 'Before dispatch, persist the scoped proposal and consume the attempt. Persist the observation or reconcile the ambiguous outcome before deciding again.',
+    rows: [['Proposal', 'Validate + allow', 'Record attempt'], ['Dispatch', 'Record outcome', 'Verify or stop']],
   },
   'mcp-and-a2a': {
     title: 'A tool call and a delegated task',

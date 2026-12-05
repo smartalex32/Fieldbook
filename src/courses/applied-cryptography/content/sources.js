@@ -25,6 +25,9 @@ export const sources = {
   path: rfc(5280, '§§4–6', 'certificate extensions, revocation and path validation'),
   names: rfc(9525, '§§4–6', 'TLS service identity'),
   tls: rfc(9846, '§§2, 4.5, 5.2–5.3, 7–8 and Appendix F', 'TLS 1.3'),
+  tlsBcp: rfc(9325, '§§3–4', 'TLS and DTLS deployment best practices'),
+  tlsNew: rfc(9852, '§§4–5', 'TLS 1.3 requirements for new protocols'),
+  tlsLegacy: rfc(10015, '§§2–4 and 6', 'Obsolete key exchanges in TLS 1.2 and DTLS 1.2'),
   webCrypto: ['W3C Web Cryptography API §§10, 23, 27 and 30 · randomness, ECDSA, AES-GCM and SHA-256', 'https://www.w3.org/TR/2017/REC-WebCryptoAPI-20170126/'],
   lifecycle: ['NIST SP 800-57 Part 1 Rev. 5 §§5.1–5.3, 7–8 · key usage and lifecycle', 'https://doi.org/10.6028/NIST.SP.800-57pt1r5'],
   wrap: ['NIST SP 800-38F §§3, 5–6 · key wrapping', 'https://csrc.nist.gov/pubs/sp/800/38/f/final'],
@@ -33,6 +36,8 @@ export const sources = {
   latticeSignature: ['NIST FIPS 204 §5 · ML-DSA', 'https://csrc.nist.gov/pubs/fips/204/final'],
   hashSignature: ['NIST FIPS 205 §§9–10 · SLH-DSA', 'https://csrc.nist.gov/pubs/fips/205/final'],
   grover: ['Lov K. Grover, A fast quantum mechanical algorithm for database search (1996)', 'https://arxiv.org/abs/quant-ph/9605043'],
+  algorithmValidation: ['NIST CAVP · cryptographic algorithm implementation validation', 'https://csrc.nist.gov/projects/cryptographic-algorithm-validation-program'],
+  moduleRecords: ['NIST CMVP · validated cryptographic module records', 'https://csrc.nist.gov/projects/cryptographic-module-validation-program/validated-modules'],
   migration: ['NIST IR 8547 final §§2–4 · post-quantum transition', 'https://csrc.nist.gov/pubs/ir/8547/final'],
   agility: ['NIST CSWP 39-upd1 §§3.2, 4–5 · considerations for achieving crypto agility', 'https://csrc.nist.gov/pubs/cswp/39/upd1/considerations-for-achieving-crypto-agility/final'],
 };

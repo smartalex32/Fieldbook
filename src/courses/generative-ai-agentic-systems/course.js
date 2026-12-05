@@ -22,7 +22,6 @@ export default {
     ],
     prerequisites: [
       { label: 'Read short programs, interpret proportions and follow a vector dot product.' },
-      { label: 'Optional preparation in AI and Machine Learning, probability and statistics, data and database engineering, software architecture, scientific and high-performance computing, and Security+.' },
     ],
   },
   curriculum: [

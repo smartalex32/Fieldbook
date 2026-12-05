@@ -1,5 +1,6 @@
 import { createCatalog } from './catalog.js';
 import aiMl from './courses/ai-ml/course.js';
+import appliedCryptography from './courses/applied-cryptography/course.js';
 import appliedEngineeringMathematics from './courses/applied-engineering-mathematics/course.js';
 import computerNetworking from './courses/computer-networking/course.js';
 import concurrencyParallelProgramming from './courses/concurrency-parallel-programming/course.js';
@@ -14,6 +15,7 @@ import distributedSimulation from './courses/distributed-simulation/course.js';
 import distributedSystems from './courses/distributed-systems/course.js';
 import electricalEngineering from './courses/electrical-engineering-fundamentals/course.js';
 import electroOpticalInfrared from './courses/electro-optical-infrared-engineering/course.js';
+import generativeAI from './courses/generative-ai-agentic-systems/course.js';
 import guidanceNavigationControl from './courses/guidance-navigation-control/course.js';
 import humanComputerInteraction from './courses/human-computer-interaction/course.js';
 import modelingSimulation from './courses/modeling-simulation/course.js';
@@ -47,6 +49,23 @@ const preparation = {
     { label: 'Check forecast residuals and model assumptions', courseId: 'probability-statistics-data-analysis', lessonId: 'regression-diagnostics' },
     { label: 'Turn a resource schedule into a decision model', courseId: 'optimization-operations-research', lessonId: 'formulation' },
     { label: 'Review validation evidence and model limitations', courseId: 'modeling-simulation', lessonId: 'verification-and-validation' },
+  ],
+  'applied-cryptography': [
+    { label: 'Review cryptography’s place in defensive controls', courseId: 'security-plus', lessonId: 'objective-1-3' },
+    { label: 'Follow an encrypted HTTP connection', courseId: 'computer-networking', lessonId: 'http-and-tls' },
+    { label: 'Refresh units and orders of magnitude for security estimates', courseId: 'applied-engineering-mathematics', lessonId: 'units-and-scaling' },
+    { label: 'Review state and concurrency across services', courseId: 'distributed-systems', lessonId: 'distributed-state' },
+    { label: 'Connect signatures to artifact provenance', courseId: 'devsecops-ci-cd', lessonId: 'signing-and-provenance' },
+  ],
+  'generative-ai-agentic-systems': [
+    { label: 'Review transformer architecture and attention', courseId: 'ai-ml', lessonId: 'genai-tf-arch' },
+    { label: 'Practise rank fusion and retrieval ablation', courseId: 'ai-ml', lessonId: 'genai-aa-rag' },
+    { label: 'Review uncertainty when comparing evaluation results', courseId: 'probability-statistics-data-analysis', lessonId: 'confidence-intervals' },
+    { label: 'Trace the lineage of retrieval data', courseId: 'data-engineering', lessonId: 'de-lineage' },
+    { label: 'Review vector indexing and search', courseId: 'database-engineering', lessonId: 'db-vector-search-hnsw' },
+    { label: 'Specify contracts at module boundaries', courseId: 'software-architecture-system-design', lessonId: 'software-contracts' },
+    { label: 'Review memory locality in high-performance computing', courseId: 'hpc', lessonId: 'hpc-openmp-shared-memory' },
+    { label: 'Review defensive identity and access decisions', courseId: 'security-plus', lessonId: 'objective-4-5' },
   ],
   'electrical-engineering-fundamentals': [
     { label: 'Refresh complex numbers and sinusoidal phase', courseId: 'applied-engineering-mathematics', lessonId: 'phasors-and-phase' },
@@ -291,10 +310,10 @@ const preparation = {
 };
 
 export const definitions = [
-  aiMl, appliedEngineeringMathematics, computerNetworking, concurrencyParallelProgramming, containerization,
+  aiMl, appliedCryptography, appliedEngineeringMathematics, computerNetworking, concurrencyParallelProgramming, containerization,
   coordinateSystemsTransformations, dataEngineering, databaseEngineering, devsecopsCiCd,
   digitalEngineeringMbse, digitalSignalProcessing, distributedSimulation, distributedSystems,
-  electricalEngineering, electroOpticalInfrared, guidanceNavigationControl, humanComputerInteraction, modelingSimulation,
+  electricalEngineering, electroOpticalInfrared, generativeAI, guidanceNavigationControl, humanComputerInteraction, modelingSimulation,
   numericalMethods, gfx, gis, emb, hpc, operatingSystems, optimizationOperationsResearch, orbitalMechanics,
   probabilityStatistics, radar, renewableEnergy, requirementsEngineering, rfElectromagnetic, roboticsAutonomousSystems, securityPlus, sensorFusion,
   softwareArchitecture, softwareDesignPatterns, softwarePerformance, softwareTesting, systemsEngineering, verificationValidationAccreditation,

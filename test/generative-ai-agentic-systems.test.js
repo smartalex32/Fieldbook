@@ -161,7 +161,7 @@ test('fixture and mock adapters preserve source provenance and gate hosted data'
     fetchImpl: async (url, request) => {
       assert.equal(url, 'http://127.0.0.1:11434/api/chat');
       assert.equal(JSON.parse(request.body).stream, false);
-      return response({ message: { content: JSON.stringify(fixture) }, prompt_eval_count: 12, eval_count: 3 });
+      return response({ done: true, done_reason: 'stop', message: { content: JSON.stringify(fixture) }, prompt_eval_count: 12, eval_count: 3 });
     },
   });
   assert.deepEqual(local, { ...fixture, usage: { input: 12, output: 3 } });
@@ -169,8 +169,45 @@ test('fixture and mock adapters preserve source provenance and gate hosted data'
     route: 'hosted', dataScope: 'synthetic-public', model: 'fixture', key: 'fake',
     fetchImpl: async (_url, request) => {
       assert.equal(request.headers.Authorization, 'Bearer fake');
-      return response({ choices: [{ message: { content: JSON.stringify({ ...fixture, sourceIds: ['stale'] }) } }] });
+      return response({ choices: [{ finish_reason: 'stop', message: { content: JSON.stringify({ ...fixture, sourceIds: ['stale'] }) } }] });
     },
   });
   assert.equal(hosted.status, 'insufficient');
+});
+
+test('adapters distinguish unverified, refused, truncated and failed responses', async () => {
+  const query = 'What is the North Bench inspection schedule?';
+  const valid = { done: true, done_reason: 'stop', message: { content: JSON.stringify(await ask('CAL-17')) } };
+  const local = (response) => ask(query, {
+    route: 'local', model: 'fixture', fetchImpl: async () => response,
+  });
+  for (const [data, reason] of [
+    [null, 'response'],
+    [{ ...valid, message: { content: [valid.message.content] } }, 'response'],
+    [{ ...valid, done_reason: 'length' }, 'incomplete'],
+    [{ ...valid, eval_count: -1 }, 'response'],
+    [{ ...valid, message: { content: 'not valid JSON' } }, 'unverified'],
+  ]) {
+    const answer = await local({ ok: true, json: async () => data });
+    assert.equal(answer.status, 'insufficient');
+    assert.equal(answer.reason, reason);
+    assert.deepEqual(answer.sourceIds, []);
+  }
+  assert.equal((await local({ ok: false, status: 503 })).reason, 'transport');
+  assert.equal((await local({ ok: true, json: async () => { throw new SyntaxError(); } })).reason, 'response');
+  const refused = await ask(query, {
+    route: 'hosted', dataScope: 'synthetic-public', model: 'fixture', key: 'fake',
+    fetchImpl: async () => ({ ok: true, json: async () => ({
+      choices: [{ finish_reason: 'stop', message: { refusal: 'unavailable' } }],
+    }) }),
+  });
+  assert.equal(refused.reason, 'refusal');
+});
+
+test('top-p keeps the minimal prefix at the exact 0.90 cutoff', () => {
+  const atCutoff = sampleContinuation(1, 3, 0.90, 0.95);
+  close(atCutoff.weights[0], 2 / 3);
+  close(atCutoff.weights[1], 1 / 3);
+  assert.equal(atCutoff.weights[2], 0);
+  assert.ok(sampleContinuation(1, 3, 0.91, 0.95).weights[2] > 0);
 });
