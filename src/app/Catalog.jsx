@@ -31,7 +31,7 @@ function CourseCard({ course, completed, record, headingLevel: Heading = 'h2' })
   );
 }
 
-export function Home({ domains, courses, progress, records, children, snapshot }) {
+export function Home({ domains, courses, progress, records, children, snapshot, feedbackAction }) {
   const activity = course => Date.parse(snapshot?.courses[course.id]?.lastActivityAt ?? '') || 0;
   const inProgress = courses.filter(course => {
     const done = completedLessons(progress, course.id).length;
@@ -48,6 +48,7 @@ export function Home({ domains, courses, progress, records, children, snapshot }
           <div><dt>Courses</dt><dd>{courses.length}</dd></div>
           <div><dt>Lessons</dt><dd>{lessonCount(courses)}</dd></div>
         </dl>
+        {feedbackAction}
       </header>
       {inProgress.length > 0 && (
         <section className="content-section" aria-labelledby="continue-heading">

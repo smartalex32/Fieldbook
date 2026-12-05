@@ -15,6 +15,13 @@
       "when": 1796397462800,
       "tag": "0001_expire_learning_receipts",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796501089140,
+      "tag": "0002_feedback_receipts",
+      "breakpoints": true
     }
   ]
 }

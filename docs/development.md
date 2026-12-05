@@ -11,6 +11,7 @@ Use this guide to find the owner of a change and check the interface it crosses.
 | Resolve a hash route, group courses into domains or migrate lesson completion | [Catalog interface](../src/catalog.js) |
 | Interpret browser-stored scores or choose a resume lesson | [Learning records](../src/learning.js) and the call sites in [App](../src/app/App.jsx) |
 | Change account progress, portable import or offline synchronization | [Client stores](../src/learning-store/) and [learning routes](../server/routes/learning.ts) |
+| Change course requests or lesson reports | [Feedback form](../src/platform/FeedbackButton.jsx), [App API](../server/app.ts) and [GitHub publishing](../server/services/feedback.ts) |
 | Change authentication, role checks or deployment runtime | [App API](../server/app.ts), [identity](../server/auth/) and [deployment runbook](platform-deployment.md) |
 | Change learning paths, saved paths, curation or recommendations | [Path API](../server/routes/paths.ts), [shared learning logic](../shared/learning/) and [platform UI](../src/platform/) |
 | Change the landing page, domain pages, course overview, sidebars, lesson layout or assessment flow | [App views](../src/app/) and [browse styles](../src/styles/browse.css) |
