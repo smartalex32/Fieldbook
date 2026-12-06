@@ -6,6 +6,11 @@ export const lessonDiagrams = {
     caption: 'The sampled points occupy a fine range grid. A wide uncompressed echo spans several points, so closely spaced reflectors can overlap even when the display bins are small.',
     drawing: 'sample-spacing',
   },
+  'iq-phasors-spectra': {
+    title: 'Four rotating samples produce a peak at +250 Hz',
+    caption: 'Each bin is a candidate rotation. The four samples align in the +250 Hz bin and cancel in the other three bins shown. Zero-padding would insert more grid points without adding measurements.',
+    drawing: 'four-sample-spectrum',
+  },
   'sampling-pulse-compression': {
     title: 'Matched filtering trades a long pulse for a narrow delay response',
     caption: 'Before processing, the received chirp occupies a long time interval. The matched filter concentrates the response around the best alignment. The smaller peaks beside it are range sidelobes.',

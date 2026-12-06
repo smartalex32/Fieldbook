@@ -53,7 +53,7 @@ test('the source coverage, ordered outline, media and study-time estimates descr
     assert.ok(indexed.lessonsById.has(id), id);
   }
   const lessonMinutes = indexed.lessons.reduce((sum, lesson) => sum + lesson.minutes, 0);
-  assert.equal(lessonMinutes, 154);
+  assert.equal(lessonMinutes, 164);
   assert.equal(course.overview.minutes, lessonMinutes + 22 + 50);
 });
 

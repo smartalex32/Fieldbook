@@ -67,3 +67,59 @@ export const radarCapstone = {
     },
   ],
 };
+
+export const signalReadiness = {
+  id: 'radar-signals-readiness',
+  title: 'Check phase and frequency spacing',
+  questions: [
+    {
+      id: 'phase', lessonId: 'iq-phasors-spectra',
+      prompt: 'Two traces start at (1, 0). Their second samples are (0, 1) and (0, −1). Which information distinguishes the traces?',
+      choices: ['The magnitude of the second sample', 'The sign of the vertical component', 'The time interval alone'],
+      correct: 1,
+      explanation: 'Both second samples are one unit from the origin, but their vertical signs reveal opposite quarter turns.',
+    },
+    {
+      id: 'grid', lessonId: 'iq-phasors-spectra',
+      prompt: 'You append zeros to the same recorded time series. What changes?',
+      choices: ['The grid of plotted frequencies becomes finer', 'The recorded observation lasts longer', 'Closely spaced signals become physically easier to separate'],
+      correct: 0,
+      explanation: 'Zero-padding samples the spectrum on a finer grid. The observations and their duration are unchanged.',
+    },
+  ],
+};
+
+export const detectionReadiness = {
+  id: 'radar-detection-readiness',
+  title: 'Check which observations go in the denominator',
+  questions: [
+    {
+      id: 'dry-group', lessonId: 'detection-roc-fluctuation',
+      prompt: 'Six dry observations include two alerts. Four rainy observations include three alerts. What is the estimated false-alarm rate?',
+      choices: ['2/5', '2/10', '2/6'],
+      correct: 2,
+      explanation: 'The false-alarm rate asks how often the instrument alerts when it is dry. There are six dry observations and two false alerts among them.',
+    },
+  ],
+};
+
+export const trackingReadiness = {
+  id: 'radar-tracking-readiness',
+  title: 'Check the prediction and correction',
+  questions: [
+    {
+      id: 'innovation', lessonId: 'tracking-models-kalman',
+      prompt: 'A buoy track predicts 110 m at the time of a new reading of 104 m. What is the innovation?',
+      choices: ['−6 m', '+6 m', '104 m'],
+      correct: 0,
+      explanation: 'Subtract the prediction from the measurement. The reading is 6 m closer than predicted.',
+    },
+    {
+      id: 'measurement-weight', lessonId: 'tracking-models-kalman',
+      prompt: 'A second measurement has a larger error variance, with everything else held fixed. What happens to the correction from the same innovation?',
+      choices: ['It grows', 'It shrinks', 'The prediction and measurement exchange roles'],
+      correct: 1,
+      explanation: 'With less reliable measurements, the filter gives them less weight. It moves by less from the same prediction.',
+    },
+  ],
+};

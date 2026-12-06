@@ -146,13 +146,13 @@ const preparation = {
     { label: 'Review event ordering in simulation', courseId: 'modeling-simulation', lessonId: 'discrete-events' },
   ],
   'coordinate-systems-transformations': [
-    { label: 'Refresh vectors and projections', courseId: 'applied-engineering-mathematics', lessonId: 'vectors-and-projections' },
-    { label: 'Refresh matrix models', courseId: 'applied-engineering-mathematics', lessonId: 'matrix-models' },
-    { label: 'See how viewing geometry affects radar measurements', courseId: 'radar', lessonId: 'architecture-viewing-geometry' },
-    { label: 'Connect position and sampling to calibrated imagery', courseId: 'electro-optical-infrared-engineering', lessonId: 'calibrated-imagery' },
-    { label: 'See frame transforms in a sensor-fusion workflow', courseId: 'sensor-fusion-state-estimation', lessonId: 'frames-and-transforms' },
-    { label: 'Interpret a covariance ellipse', courseId: 'sensor-fusion-state-estimation', lessonId: 'covariance-and-ellipses' },
-    { label: 'Review how physical states evolve in a model', courseId: 'modeling-simulation', lessonId: 'continuous-time' },
+    { label: 'Optional refresher: vectors and projections', courseId: 'applied-engineering-mathematics', lessonId: 'vectors-and-projections' },
+    { label: 'Optional refresher: matrix models', courseId: 'applied-engineering-mathematics', lessonId: 'matrix-models' },
+    { label: 'Further study: viewing geometry in radar', courseId: 'radar', lessonId: 'architecture-viewing-geometry' },
+    { label: 'Further study: position and sampling in calibrated imagery', courseId: 'electro-optical-infrared-engineering', lessonId: 'calibrated-imagery' },
+    { label: 'Further study: frame transforms in a sensor-fusion workflow', courseId: 'sensor-fusion-state-estimation', lessonId: 'frames-and-transforms' },
+    { label: 'Further study: interpreting a covariance ellipse', courseId: 'sensor-fusion-state-estimation', lessonId: 'covariance-and-ellipses' },
+    { label: 'Further study: how physical states evolve in a model', courseId: 'modeling-simulation', lessonId: 'continuous-time' },
   ],
   'database-engineering': [
     { label: 'Review state and invariants', courseId: 'software-architecture-system-design', lessonId: 'state-and-invariants' },
@@ -180,7 +180,8 @@ const preparation = {
     { label: 'Trace verification evidence to acceptance criteria', courseId: 'verification-validation-accreditation', lessonId: 'acceptance-and-traceability' },
   ],
   'digital-signal-processing': [
-    { label: 'Refresh complex numbers', courseId: 'applied-engineering-mathematics', lessonId: 'complex-numbers' },
+    { label: 'Optional refresher before transforms: complex numbers', courseId: 'applied-engineering-mathematics', lessonId: 'complex-numbers' },
+    { label: 'Optional refresher before transforms: phasors and phase', courseId: 'applied-engineering-mathematics', lessonId: 'phasors-and-phase' },
   ],
   'distributed-simulation': [
     { label: 'Review discrete-event execution', courseId: 'modeling-simulation', lessonId: 'discrete-events' },
@@ -289,9 +290,6 @@ const preparation = {
     { label: 'Review configuration and change control', courseId: 'systems-engineering', lessonId: 'configuration-change' },
     { label: 'See discrepancy and hardware-in-the-loop evidence in radar', courseId: 'radar', lessonId: 'uncertainty-discrepancy-hil' },
     { label: 'See uncertainty checks for a state estimator', courseId: 'sensor-fusion-state-estimation', lessonId: 'estimator-consistency' },
-  ],
-  radar: [
-    { label: 'Explore sampling and aliasing in more depth', courseId: 'digital-signal-processing', lessonId: 'sampling-and-aliasing' },
   ],
   os: [
     { label: 'See how containers use kernel isolation', courseId: 'containerization', lessonId: 'kernel-isolation' },

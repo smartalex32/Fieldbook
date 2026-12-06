@@ -7,7 +7,7 @@ export const dtft = {
   title: 'Frequency response from an impulse',
   summary: 'Use the discrete-time Fourier transform to predict how a filter changes tones.',
   outcome: 'Calculate a discrete-time frequency response and interpret magnitude and phase.',
-  minutes: 16,
+  minutes: 19,
   markdown: true,
   illustration: false,
   prerequisites: ['sampling-and-aliasing', 'impulse-response-and-convolution'],
@@ -15,17 +15,23 @@ export const dtft = {
   concepts: [
     {
       title: 'Each frequency describes a rotation',
-      text: m`Use $j$ for the imaginary unit, written $i$ in Applied Engineering Mathematics. The expression $e^{j\theta}=\cos\theta+j\sin\theta$ represents a unit-length point at angle $\theta$ in radians. Its magnitude is its distance from the origin and its phase is that angle. Multiplication by a complex number scales the magnitude and adds a phase angle. For example, at $\omega=\pi/2$, the time indices 0 and 1 receive weights 1 and $-j$. Samples $[2,1]$ contribute $2(1)+1(-j)=2-j$.`,
+      text: m`A full rotation is one cycle, or $2\pi$ radians. A tone at $f=20\,\mathrm{Hz}$ on an $f_s=80\,\mathrm{Hz}$ clock turns by $f/f_s=1/4$ cycle per sample. In radians the same advance is $\omega=2\pi f/f_s=\pi/2\,\mathrm{rad/sample}$. The sample index $n$ counts how many intervals have elapsed since the first sample.
+
+To keep track of both coordinates of a rotating point, write $e^{j\theta}=\cos\theta+j\sin\theta$. Here $\theta$ is the angle in radians and $j^2=-1$. Applied Engineering Mathematics writes the imaginary unit as $i$. The **magnitude** is the distance from the origin and the **phase** is the angle measured anticlockwise from the positive real axis. Multiply by a unit-length point to add its angle without changing the distance. Add complex numbers by adding their horizontal and vertical coordinates separately.
+
+**Readiness check.** What magnitude and phase does $-j$ have? Its coordinates are $(0,-1)$, one unit below the origin, so its magnitude is $1$ and its phase is $-\pi/2$ rad. If you needed the picture, review [complex numbers in two forms](#course/applied-engineering-mathematics/complex-numbers) and [phasors and phase](#course/applied-engineering-mathematics/phasors-and-phase), then return here.`,
     },
     {
       title: 'Sum the weighted samples',
-      text: m`The **discrete-time Fourier transform (DTFT)** represents a discrete sequence using a continuous frequency coordinate:
+      text: m`Try the quarter-turn frequency on an impulse response with values $[2,1]$ and zeros elsewhere. For the transform, use a **negative** rotation so the weights turn clockwise. At $n=0$, the weight is $e^0=1$ and the contribution is $2(1)=2$. At $n=1$, the weight is $e^{-j\pi/2}=-j$ and the contribution is $1(-j)=-j$. Adding the two contributions gives $2-j$. Its magnitude is $\sqrt{2^2+(-1)^2}=\sqrt{5}$. The point is two units right and one down, so its phase is the inverse tangent of $-1/2$, about $-27^\circ$. Those are the filter gain and phase shift at 20 Hz on this clock.
+
+The **discrete-time Fourier transform (DTFT)** repeats that multiply-and-add at any frequency on a continuous axis:
 
 $$
 X(e^{j\omega})=\sum_{n=-\infty}^{\infty}x[n]e^{-j\omega n}.
 $$
 
-Here $n$ counts samples, $\omega$ is in rad/sample and $X$ has the units of $x$. The sum converges for finite or absolutely summable sequences. Adding $2\pi$ leaves every integer-index weight unchanged. This explains why adding one sample rate to a physical tone produces the same samples. For real $x$ the negative and positive frequency values are conjugates. The continuous-time Fourier transform instead integrates over time and uses a physical frequency variable. Under uniform sampling, physical frequency maps to $\omega=2\pi f/f_s$, with both $f$ and $f_s$ in hertz.`,
+Here $x[n]$ is the stored value at index $n$, $\omega$ is in rad/sample and $X$ has the units of $x$. The sum converges for finite sequences or sequences whose absolute values add to a finite total. Adding $2\pi$ rad/sample leaves every integer-index weight unchanged. This explains why adding one sample rate to a physical tone produces the same samples. For real $x$, the responses at positive and negative frequencies have the same real part and opposite imaginary parts.`,
       derivation: m`Reconstruct an absolutely summable sequence by integrating $X(e^{j\omega})e^{j\omega n}$ over one complete period and dividing by $2\pi$. For any nonzero integer $d$, $e^{j\omega d}$ integrates to zero over that period. The term with index $n$ survives because its exponential is 1 throughout.`,
     },
     {
@@ -44,6 +50,7 @@ The magnitude at zero frequency, called **direct current (DC)**, is 1. At $\omeg
   ],
   examples: [{ title: 'Predict the output for a vibration tone', text: m`At $f_s=80\,\mathrm{Hz}$ and $f=20\,\mathrm{Hz}$, $\omega=\pi/2\,\mathrm{rad/sample}$. The two-point average has gain $\cos(\pi/4)\approx0.707$ and phase $-\pi/4\,\mathrm{rad}$. A $2.0\,\mathrm{m/s^2}$ peak cosine comes out at about $1.41\,\mathrm{m/s^2}$ peak in steady state.` }],
   questions: [
+    { prompt: 'At the same quarter-turn frequency, add the contributions from [1, 2]. What are the magnitude and phase?', answer: m`The weights stay $1$ and $-j$. Then $1(1)+2(-j)=1-2j$. Its magnitude is $\sqrt{1^2+(-2)^2}=\sqrt{5}$. From the positive real axis it turns clockwise by $\arctan(2)\approx63^\circ$, so the phase is about $-63^\circ$. The magnitude matches that of $2-j$ even though the phase differs.` },
     { prompt: 'At 80 Hz, what happens to the constant part of the measurement and a 40 Hz zero-phase cosine after the same average reaches steady state?', answer: m`The constant part sees unity gain at $\omega=0$. The alternating 40 Hz samples see zero gain at $\omega=\pi\,\mathrm{rad/sample}$.` },
     { prompt: 'How does delaying an impulse response by two samples affect its gain, assuming the time axis is unchanged?', answer: m`A two-sample shift multiplies $H$ by $e^{-j2\omega}$, a factor with magnitude 1. Gain stays the same and phase changes by $-2\omega$ radians modulo $2\pi$.` },
   ],
@@ -60,7 +67,7 @@ export const zTransform = {
   title: 'The z-transform and pole stability',
   summary: 'Recognise the same rational expression on different regions and test causal stability.',
   outcome: 'Use poles and the region of convergence to connect a rational transform to an impulse response.',
-  minutes: 13,
+  minutes: 15,
   markdown: true,
   prerequisites: ['discrete-time-fourier-transform'],
   figureAfter: 'The transform includes its region of convergence',
@@ -68,15 +75,22 @@ export const zTransform = {
   concepts: [
     {
       title: 'The transform includes its region of convergence',
-      text: m`The **bilateral z-transform** weights each sample by a power of the dimensionless complex variable $z$:
+      text: m`The Fourier weights had length 1. To examine a recursive response, allow the complex point $z$ to move closer to or farther from the origin. The **bilateral z-transform** weights each sample by a power of this dimensionless point:
 
 $$
 X(z)=\sum_{n=-\infty}^{\infty}x[n]z^{-n}.
 $$
 
-The **region of convergence (ROC)** contains the $z$ values for which the sum converges absolutely. On the unit circle $z=e^{j\omega}$, the formula is the discrete-time Fourier transform (DTFT) whenever the ROC contains that circle. For a rational system response $H(z)$, its **poles** and **zeros** are the uncancelled denominator and numerator roots, respectively.
+Consider a causal smoother whose dimensionless impulse response starts $1,0.5,0.25,0.125$. After weighting, each term is $0.5/z$ times the preceding term. A sum with this repeated multiplier is a **geometric series**. Compare two points on the real axis:
 
-Consider $h[n]=a^n$ for $n\ge0$ and zero earlier, with real $a\ne 0$. Its transform sums the geometric series in $az^{-1}$, giving $H(z)=1/(1-az^{-1})$ for $|z|>|a|$. Both $a$ and $h$ are dimensionless for a unit-preserving filter. The outer ROC includes the unit circle exactly when $|a|<1$.`,
+| $z$ | Repeated multiplier | First four terms | Totals after each term |
+| --- | --- | --- | --- |
+| $1$ | $0.5$ | $1, 0.5, 0.25, 0.125$ | $1, 1.5, 1.75, 1.875$ |
+| $0.25$ | $2$ | $1, 2, 4, 8$ | $1, 3, 7, 15$ |
+
+The first row approaches $2$. In the second, the terms grow. For repeated multiplier $r$, the first $N$ terms add to $(1-r^N)/(1-r)$ for $r\ne1$. When $|r|<1$, the power $r^N$ tends to zero, so the sum approaches $1/(1-r)$. This also gives absolute convergence because the magnitudes form a series with repeated multiplier $|r|$.
+
+The **region of convergence (ROC)** contains the points $z$ where the sum converges absolutely. For $h[n]=a^n$ at $n\ge0$ and zero earlier, the sum gives $H(z)=1/(1-az^{-1})$ for $|z|>|a|$. Here $a$ is a nonzero dimensionless coefficient. **Poles** and **zeros** of a rational response are its uncancelled denominator and numerator roots, respectively. This response has a pole at $z=a$. The unit circle $z=e^{j\omega}$ gives the discrete-time Fourier transform (DTFT) when the ROC contains it. For this causal example, that happens exactly when $|a|<1$.`,
     },
     {
       title: 'Use powers to represent delay',
@@ -90,8 +104,9 @@ For a causal rational linear time-invariant (LTI) system, bounded-input bounded-
       details: 'Use initial rest when deriving the input-to-output transform from a difference equation. In a real implementation, a cancelled pole in the algebra can still matter if an internal mode is excited by an initial state or rounding.',
     },
   ],
-  examples: [{ title: 'Compare two recursive memories', text: m`If the pole is $a=0.8$, the causal response starts $1,0.8,0.64$ and the geometric absolute sum is $1/(1-0.8)=5$. With $a=1.02$ the response instead grows as $1.02^n$. Its ROC is outside radius 1.02 and excludes the unit circle.` }],
+  examples: [{ title: 'Compare two recursive memories', text: m`If the pole is $a=0.8$, the causal response starts $1,0.8,0.64$ and the geometric absolute sum is $1/(1-0.8)=5$. With $a=1.02$ the response instead grows as $1.02^n$. Its ROC is outside radius 1.02 and excludes the unit circle.` }, { title: 'Why the assumption of causality matters', text: m`For the fraction with $a=2$, the causal response is $1,2,4,\ldots$ at $n=0,1,2,\ldots$ and has ROC $|z|>2$. The left-sided response is $-1/2,-1/4,-1/8,\ldots$ at $n=-1,-2,-3,\ldots$ and has ROC $|z|<2$. Its absolute sum is $1$. It is stable, even with a pole outside radius 1, because the chosen response runs into earlier indices and its ROC includes the unit circle.` }],
   questions: [
+    { prompt: 'A causal one-pole response has a = 0.6. At z = 0.3, do the weighted terms shrink? What does this say about that point and the unit circle?', answer: m`The ratio is $0.6/0.3=2$, so the terms grow and this point is outside the ROC. The ROC is $|z|>0.6$, which includes radius 1. The frequency response therefore exists even though the series fails at $z=0.3$.` },
     { prompt: 'A causal rational filter has poles at −0.5 and 0.9. What does the pole test tell you?', answer: 'Both radii are below 1. The outer region of convergence begins beyond radius 0.9 and includes the unit circle, so the filter is stable in the stated model.' },
     { prompt: 'Give the first three values of the causal inverse of 1/(1 − 0.25 z⁻¹).', answer: m`Expand in powers of $0.25z^{-1}$ on $|z|>0.25$. The coefficients at indices 0, 1 and 2 are $1$, $0.25$ and $0.0625$.` },
   ],
@@ -137,6 +152,7 @@ Reading the same $N$ values as one period of a repeating sequence gives **discre
     },
   ],
   examples: [
+    { title: 'Sample the transform at a familiar frequency', text: m`For the zero-padded record $[2,1,0,0]$, the DFT has $N=4$. Bin $k=1$ represents $1/4$ cycle/sample, or $\pi/2$ rad/sample. Only the first two entries contribute, giving $2(1)+1(-j)=2-j$. It is the same value calculated on the continuous frequency axis in [Frequency response from an impulse](#course/digital-signal-processing/discrete-time-fourier-transform).` },
     { title: 'Locate the mirror bin', text: m`For $N=80$ at $f_s=80\,\mathrm{Hz}$ the bin spacing is $1\,\mathrm{Hz}$. A steady 5 Hz real cosine has two bins, 5 and 75. Bin 75 represents $(75-80)(1\,\mathrm{Hz})=-5\,\mathrm{Hz}$.` },
     { title: 'See a wraparound error', text: m`The linear convolution of $[1,2]$ and $[1,1]$ is $[1,3,2]$. At $N=2$ the final value 2 wraps onto index zero, making the circular result $[3,3]$. Padding each input to at least 3 entries preserves the output.` },
   ],

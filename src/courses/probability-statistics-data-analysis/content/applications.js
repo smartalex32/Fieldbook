@@ -63,24 +63,35 @@ Here $b_1$ has response units per predictor unit and $b_0$ has response units. T
     outcome: 'Explain what a coefficient holds fixed and when the data support that comparison.',
     minutes: 12,
     prerequisites: ['regression-diagnostics', 'conditional-probability'],
-    intuition: 'Two production lines appear to have different pass rates. Compare them at the same workload before deciding whether line assignment explains the difference.',
+    intuition: 'Two production lines run at different temperatures and seem to finish jobs at different speeds. What would the fitted model predict if both lines ran at the same temperature?',
     concepts: [
       {
         title: 'Additional predictors change the comparison',
-        text: String.raw`A **multiple regression** uses more than one predictor. For temperature $x$ and line indicator $g$ (1 for line B and 0 for A), $\hat y=b_0+b_1x+b_2g$. If $y$ is elapsed time, $b_1$ is time per degree at fixed line and $b_2$ is the fitted time difference at fixed temperature. If sampled temperatures barely overlap between lines, the comparison may rely heavily on the fitted model. Predictors that move together closely create **collinearity**, which makes individual slopes hard to estimate.`,
+        text: String.raw`A fitted model predicts a job’s duration from both line and temperature. Measure temperature $x$ in degrees Celsius above 20 °C and code line as $g=0$ for A or $g=1$ for B. Suppose the fitted duration in seconds is $20+0.6x-2g$. At 25 °C, $x=5$ for **both** predictions. Line A gives $20+0.6(5)-2(0)=23$ s. Line B gives $20+0.6(5)-2(1)=21$ s. At this temperature, B is predicted to finish 2 s sooner. The shared temperature contribution cancels when you subtract A from B.
+
+A **multiple regression** uses more than one predictor. In the general form $\hat y=b_0+b_1x+b_2g$, $b_0$ is the fitted time in seconds for A at the reference temperature, $b_1$ is time per degree at fixed line and $b_2$ is the fitted time difference at fixed temperature. If sampled temperatures barely overlap between lines, the comparison may rely heavily on the fitted model. Predictors that move together closely create **collinearity**, which makes individual slopes hard to estimate.`,
       },
       {
         title: 'Check whether effects depend on the setting',
-        text: String.raw`An **interaction** lets one fitted effect depend on another predictor. Adding $b_3xg$ gives an A slope $b_1$ and a B slope $b_1+b_3$, both in time per degree. The fitted line contrast at temperature $x$ is then $b_2+b_3x$ in time units. Centre the temperature on a useful reference so the intercept and line coefficient describe a meaningful condition. A pooled association can even reverse within groups, which is called **Simpson’s paradox**. A covariate can help describe the pattern. Whether adjustment identifies a causal effect depends on the study design and which variables were measured.`,
+        text: String.raw`An **interaction** lets one fitted effect depend on another predictor. Add $0.3xg$ seconds to the earlier example. At 25 °C, A still takes 23 s because $g=0$. B now takes $21+0.3(5)=22.5$ s, so its fitted advantage shrinks to 0.5 s. At the 20 °C reference, $x=0$ and B is still 2 s quicker.
+
+In general, adding $b_3xg$ gives an A slope $b_1$ and a B slope $b_1+b_3$, both in time per degree. The fitted line contrast at temperature $x$ is then $b_2+b_3x$ in time units. Centre the temperature on a useful reference so the intercept and line coefficient describe a meaningful condition. A pooled association can even reverse within groups, which is called **Simpson’s paradox**. A covariate can help describe the pattern. Whether adjustment identifies a causal effect depends on the study design and which variables were measured.`,
       },
       {
         title: 'Use a probability scale for a binary response',
-        text: String.raw`**Logistic regression** fits the log of the odds rather than the probability directly. For an event probability $0\lt p\lt1$, the **odds** are $p/(1-p)$. A linear log-odds equation $\log[p/(1-p)]=b_0+b_1x$ implies that a one-unit increase in $x$ multiplies odds by $e^{b_1}$, with predictors coded in their stated units. The natural logarithm reverses exponentiation with base e, approximately 2.718. Here exp(log 2) = 2. With a coefficient of $\log 2$, odds double. A baseline probability of 0.20 gives odds 0.25, which become 0.50 and therefore probability $0.50/(1+0.50)=1/3$. The probability change depends on the starting probability.`,
+        text: String.raw`To model a yes-or-no outcome, write the probability as **odds** first. If the chance of passing is $p=0.20$, the odds of pass to fail are $p/(1-p)=0.20/0.80=0.25$. To go back, divide the odds by one plus the odds. For example, odds of 0.25 give $0.25/(1+0.25)=0.20$. The model uses probabilities strictly between 0 and 1 so their odds are positive and finite.
+
+The **natural logarithm** $\ln(a)$ gives the power of $e\approx2.718$ that produces a positive number $a$. Exponentiation reverses the operation, so $\exp(\ln 2)=2$. **Logistic regression** models the natural logarithm of the odds. With $\ln[p/(1-p)]=b_0+b_1x$, increasing $x$ by one unit adds $b_1$ to the log-odds. Applying the exponential shows that this multiplies the odds by $e^{b_1}$. The predictors keep their stated units and the odds are dimensionless.`,
       },
     ],
-    examples: [{ title: 'One adjustment explains a reversal', text: 'On low workload, lines A and B pass 19/20 and 90/100, or 95% and 90%. On high workload they pass 70/100 and 13/20, or 70% and 65%. A is ahead within both workload levels, but overall A passes 89/120 ≈ 74.2% and B passes 103/120 ≈ 85.8%. B handled more of the easier jobs. Select an explicit workload mix when making a fair comparison.' }],
+    examples: [
+      { title: 'One adjustment explains a reversal', text: 'On low workload, lines A and B pass 19/20 and 90/100, or 95% and 90%. On high workload they pass 70/100 and 13/20, or 70% and 65%. A is ahead within both workload levels, but overall A passes 89/120 ≈ 74.2% and B passes 103/120 ≈ 85.8%. B handled more of the easier jobs. Select an explicit workload mix when making a fair comparison.' },
+      { title: 'Double the odds at two starting probabilities', text: String.raw`Suppose a one-unit setting change adds $\ln 2$ to the log-odds, so it doubles the odds. At a starting probability of 0.20, the odds are 0.25. Doubling gives 0.50, and $0.50/(1+0.50)=1/3$, an increase of about 13.3 percentage points.
+
+At a starting probability of 0.50, the odds are 1. Doubling gives 2, and $2/(1+2)=2/3$, an increase of about 16.7 percentage points. The same coefficient gives the same odds multiplier at both settings. Its effect on probability depends on the baseline.` },
+    ],
     questions: [{ prompt: 'A duration model in seconds is 20 + 0.6x − 2g + 0.3xg, where x is temperature in degrees Celsius relative to 20 °C and g is 1 for line B. What is B minus A at 30 °C?', answer: 'At 30 °C, x = 10 °C above the reference. Holding that temperature fixed, the terms shared with A cancel. The difference is −2 s + (0.3 s/°C)(10 °C) = +1 s. At 20 °C the contrast would be −2 s.' },
-      { prompt: 'A setting triples the baseline odds. At a baseline probability of 0.25, what is the new fitted probability?', answer: 'The original odds are 0.25/0.75 = 1/3. Tripling them gives odds of 1, which corresponds to probability 1/(1 + 1) = 0.50.' },
+      { prompt: 'A setting triples the baseline odds. What are the new fitted probabilities if the baselines are 0.10 and 0.25? Compare the increases in percentage points.', answer: 'At 0.10, the original odds are 0.10/0.90 = 1/9. Tripling gives odds of 1/3, or a probability of (1/3)/(1 + 1/3) = 0.25, up 15 percentage points. At 0.25, the odds are 0.25/0.75 = 1/3. Tripling gives odds of 1, or a probability of 1/(1 + 1) = 0.50, up 25 percentage points.' },
     ],
     sources: [openIntro('§§9.1, 9.3–9.5, Multiple and logistic regression', '343–352, 358–382')],
   },

@@ -54,6 +54,65 @@ function ComplexFigure() {
   </StaticFigure>;
 }
 
+function tracePath(end, x, y, value) {
+  return Array.from({ length: 81 }, (_, index) => {
+    const time = end * index / 80;
+    return (index === 0 ? 'M' : 'L') + x(time).toFixed(1) + ',' + y(value(time)).toFixed(1);
+  }).join(' ');
+}
+
+function PhaseFigure() {
+  const x = time => 42 + 77 * time;
+  const y = displacement => 100 - 46 * displacement;
+  const base = time => Math.cos(Math.PI * time / 2);
+  const advanced = time => Math.cos(Math.PI * time / 2 + Math.PI / 2);
+
+  return <StaticFigure viewBox="0 0 380 200" title="A quarter-turn phase advance moves a peak earlier"
+    caption="The solid trace is the original vibration and the dashed trace is 90° ahead. Read both at 0, 1, 2 and 3 seconds. The dashed trace peaks at 3 seconds, one second ahead of the next solid peak.">
+    <path d="M42 39 V150 M42 100 H350" stroke={axis} fill="none" />
+    <Label x={42} y={26}>Displacement (mm)</Label>
+    <Label x={32} y={59} anchor="end">1</Label>
+    <Label x={32} y={150} anchor="end">−1</Label>
+    {[0, 1, 2, 3, 4].map(time => <g key={time}>
+      <path d={`M${x(time)} 52 V154`} stroke={grid} strokeDasharray="2 5" fill="none" />
+      <Label x={x(time)} y={171} anchor="middle">{time}</Label>
+    </g>)}
+    <path d={tracePath(4, x, y, base)} stroke={primary} strokeWidth="2.5" fill="none" />
+    <path d={tracePath(4, x, y, advanced)} stroke={secondary} strokeWidth="2.5" strokeDasharray="7 4" fill="none" />
+    {[0, 1, 2, 3].map(time => <g key={time}>
+      <circle cx={x(time)} cy={y(base(time))} r="3" fill={primary} />
+      <circle cx={x(time)} cy={y(advanced(time))} r="3" fill={secondary} />
+    </g>)}
+    <Label x={196} y={194} anchor="middle">Time (s)</Label>
+  </StaticFigure>;
+}
+
+function FunctionsFigures() {
+  return <><OutletFigure /><PhaseFigure /></>;
+}
+
+function FreeResponseFigure() {
+  const naturalFrequency = Math.sqrt(40);
+  const x = time => 42 + 154 * time;
+  const y = displacement => 126 - 75 * displacement;
+  const underdamped = time => Math.exp(-2 * time) * (Math.cos(6 * time) + Math.sin(6 * time) / 3);
+  const critical = time => (1 + naturalFrequency * time) * Math.exp(-naturalFrequency * time);
+  const overdamped = time => (10 * Math.exp(-4 * time) - 4 * Math.exp(-10 * time)) / 6;
+
+  return <StaticFigure viewBox="0 0 380 233" title="Free vibration after release with three damping choices"
+    caption="All traces start at the same displacement and zero velocity. The solid underdamped trace crosses zero, the dashed critical trace returns without oscillating, and the dotted overdamped trace also returns without oscillating but decays more slowly.">
+    <path d="M42 39 V159 M42 126 H350" stroke={axis} fill="none" />
+    <Label x={42} y={26}>Fraction of starting displacement</Label>
+    <Label x={32} y={55} anchor="end">1</Label>
+    <Label x={32} y={131} anchor="end">0</Label>
+    <path d={tracePath(2, x, y, underdamped)} stroke={primary} strokeWidth="2.5" fill="none" />
+    <path d={tracePath(2, x, y, critical)} stroke={secondary} strokeWidth="2.5" strokeDasharray="7 4" fill="none" />
+    <path d={tracePath(2, x, y, overdamped)} stroke={axis} strokeWidth="2.5" strokeDasharray="2 4" fill="none" />
+    {[0, 1, 2].map(time => <Label key={time} x={x(time)} y={180} anchor="middle">{time}</Label>)}
+    <Label x={196} y={204} anchor="middle">Time since release (s)</Label>
+  </StaticFigure>;
+}
+
 function VectorFigure() {
   return <StaticFigure viewBox="0 0 380 238" title="A force points partly against the brace direction"
     caption="Positive z is up. The force projects onto the extended brace line in the direction opposite the chosen brace direction. The dashed segment is perpendicular to the brace.">
@@ -138,12 +197,13 @@ function IntegralFigure() {
 }
 
 const figures = {
-  'engineering-functions': OutletFigure,
+  'engineering-functions': FunctionsFigures,
   'complex-numbers': ComplexFigure,
   'vectors-and-projections': VectorFigure,
   'eigenvectors-and-modes': ModesFigure,
   'rates-and-derivatives': RateFigure,
   'accumulation-and-balance': IntegralFigure,
+  'second-order-response': FreeResponseFigure,
 };
 
 export default function Illustration({ lesson }) {

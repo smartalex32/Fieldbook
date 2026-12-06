@@ -2,6 +2,7 @@ import { radarBasics } from './assessments.js';
 import { applications } from './applications.js';
 import { course } from './course.js';
 import { technology } from './technology.js';
+import { unitOrientation } from './unit-orientation.js';
 import { specialistEngineering } from './specialist/engineering.js';
 import { specialistEnvironment } from './specialist/environment.js';
 import { specialistImaging } from './specialist/imaging.js';
@@ -236,10 +237,11 @@ const lessonById = new Map([
 ].map(lesson => [lesson.id, lesson]));
 
 function unit(id, title, lessonIds) {
-  const lessons = lessonIds.map(lessonId => {
+  const lessons = lessonIds.map((lessonId, index) => {
     const lesson = lessonById.get(lessonId);
     if (!lesson) throw new Error('Unknown curriculum lesson: ' + lessonId);
-    return lesson;
+    const orientation = index === 0 && unitOrientation[lessonId];
+    return orientation ? { ...orientation, ...lesson } : lesson;
   });
 
   return { id, title, lessons, ...(id === 'radar-basics' && { assessment: radarBasics }) };

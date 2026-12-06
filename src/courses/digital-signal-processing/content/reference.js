@@ -9,6 +9,7 @@ export const glossary = [
   [['Aliasing', 'aliases', 'alias'], 'Different waveforms producing identical samples. Frequencies separated by an integer multiple of the sample rate are equivalent on the sampling grid.'],
   [['Nyquist frequency'], 'Half the sample rate. For real signals sampled uniformly, it bounds the nonnegative frequency interval used to represent sampled tones.'],
   [['Anti-alias filter', 'anti-aliasing filter'], 'A filter applied before sampling or decimation to attenuate components that would otherwise fold into a band of interest.'],
+  [['Decibel', 'decibels', 'dB'], 'Logarithmic measure of a ratio. Use 20 times the base-ten logarithm of an amplitude gain or 10 times the base-ten logarithm of a power gain.'],
   [['Band-limited'], 'Having zero spectral content outside a specified finite band.'],
   [['Sinc'], 'The function sin(πu)/(πu), with value 1 at u = 0 for the normalisation used here.'],
   [['Difference equation'], 'A rule combining indexed input and possibly previous output values to determine an output sample.'],

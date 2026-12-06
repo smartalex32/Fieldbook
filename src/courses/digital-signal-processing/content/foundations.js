@@ -47,7 +47,7 @@ export const samplingAndAliasing = {
   title: 'Sampling and aliasing',
   summary: 'Predict a folded tone and choose where to limit bandwidth before sampling.',
   outcome: 'Predict an alias for a real tone, and specify a sampling rate and analogue filter with a transition band.',
-  minutes: 12,
+  minutes: 13,
   markdown: true,
   prerequisites: ['sampled-signals'],
   illustration: false,
@@ -65,11 +65,15 @@ To predict the apparent frequency of a real tone, subtract the nearest integer m
 
 At the Nyquist frequency a sine starting at zero samples to all zeros, so leave room below that boundary. Before the first digitisation, an analogue **anti-alias filter** reduces components that could fold into the band of interest. Its transition from wanted to suppressed frequencies requires headroom. Filtering the samples later treats an alias and any genuine tone at that apparent frequency together.`,
     },
+    {
+      title: 'Read attenuation as a ratio',
+      text: m`**Gain** compares output to input. A **decibel (dB)** describes that ratio on a logarithmic scale. Unity gain is $0$ dB. For amplitude gain $A$, use $20\log_{10} A$. For power gain $P$, use $10\log_{10} P$. When power is proportional to amplitude squared with the same proportionality on both sides, the two calculations agree. For example, halving the amplitude gives $20\log_{10}(0.5)\approx -6$ dB. The power becomes one quarter, which gives $10\log_{10}(0.25)\approx -6$ dB. Either result describes about 6 dB of attenuation. [Refresh logarithmic ratios](#course/applied-engineering-mathematics/exponentials-and-logarithms).`,
+    },
   ],
   lab: 'aliasing',
   labPrompt: 'Start at 25 Hz, then move the source to 55 Hz. Compare each continuous curve with the sample dots and check the apparent frequency.',
   labModelNote: 'The two curves are synthetic zero-phase cosines. The sampler captures exact amplitudes at uniform times.',
-  examples: [{ title: 'Explain a 25 Hz reading', text: m`A 55 Hz zero-phase cosine sampled at $80\,\mathrm{Hz}$ has signed representative $55-80=-25\,\mathrm{Hz}$. Its samples match those of a 25 Hz cosine. A separate acquisition with a sufficiently high sample rate and suitable analogue bandwidth can distinguish the two physical frequencies.` }, { title: 'Set a sensor filter requirement', text: m`Preserve vibration up to $30\,\mathrm{Hz}$ and sample at $100\,\mathrm{Hz}$. A known $75\,\mathrm{Hz}$ disturbance folds to $25\,\mathrm{Hz}$. To reduce a $2\,\mathrm{m/s^2}$ disturbance to $0.05\,\mathrm{m/s^2}$, require analogue gain at most $0.05/2=0.025$ at $75\,\mathrm{Hz}$, about $32\,\mathrm{dB}$ of attenuation. A conservative specification checks the stopband at and above $50\,\mathrm{Hz}$, leaving a $30$–$50\,\mathrm{Hz}$ transition from the wanted band. Verify other alias-producing frequencies for the actual sensor.` }],
+  examples: [{ title: 'Explain a 25 Hz reading', text: m`A 55 Hz zero-phase cosine sampled at $80\,\mathrm{Hz}$ has signed representative $55-80=-25\,\mathrm{Hz}$. Its samples match those of a 25 Hz cosine. A separate acquisition with a sufficiently high sample rate and suitable analogue bandwidth can distinguish the two physical frequencies.` }, { title: 'Set a sensor filter requirement', text: m`Preserve vibration up to $30\,\mathrm{Hz}$ and sample at $100\,\mathrm{Hz}$. A known $75\,\mathrm{Hz}$ disturbance folds to $25\,\mathrm{Hz}$. To reduce a $2\,\mathrm{m/s^2}$ disturbance to $0.05\,\mathrm{m/s^2}$, require analogue amplitude gain at most $0.05/2=0.025$ at $75\,\mathrm{Hz}$. The gain in decibels is $20\log_{10}(0.025)\approx -32\,\mathrm{dB}$, so specify at least $32\,\mathrm{dB}$ of attenuation there. A conservative specification checks the stopband at and above $50\,\mathrm{Hz}$, leaving a $30$–$50\,\mathrm{Hz}$ transition from the wanted band. Verify other alias-producing frequencies for the actual sensor.` }],
   applications: 'If a measurement needs content through 30 Hz, a rate of 100 Hz leaves 20 Hz between the wanted band edge and Nyquist. Specify how much out-of-band attenuation is required and check that the analogue filter achieves it.',
   questions: [
     { prompt: 'An 80 Hz sampler records a 95 Hz cosine. What apparent frequency results?', answer: m`Subtract one sample-rate multiple: $95-80=15\,\mathrm{Hz}$. The real cosine appears at 15 Hz, below the 40 Hz Nyquist frequency.` },

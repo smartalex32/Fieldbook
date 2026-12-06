@@ -4,7 +4,7 @@
 
 The course is for STEM professionals, including software engineers entering an unfamiliar engineering discipline. Entry is at secondary-school algebra and graph reading. Trigonometric conventions, calculus and linear algebra are introduced in the lessons. Depth progresses from checking an input ledger to explaining an engineering choice against explicit constraints. SI units and international English apply throughout. Examples are original, synthetic civil engineering exercises. Where a calculation is illustrative, its coefficients and limits are declared as exercise inputs.
 
-The scope follows the shared core of the UWE and UCL engineering syllabi, extended by MIT's applied matrix examples. The supplied Phase 2 starting references anchor the map below. There are no safety-specific topic exclusions for this course. The plan checkpoint was cleared at base commit `663e44a`. Study time is the sum of the lesson estimates for reading, practice and labs, plus 8 minutes per cumulative assessment and 45 minutes for the capstone, for a total of 307 minutes. The practice route is independent of lesson completion.
+The scope follows the shared core of the UWE and UCL engineering syllabi, extended by MIT's applied matrix examples. The supplied Phase 2 starting references anchor the map below. There are no safety-specific topic exclusions for this course. The plan checkpoint was cleared at base commit `663e44a`. Study time is the sum of the lesson estimates for reading, practice and labs, plus 8 minutes per cumulative assessment and 45 minutes for the capstone, for a total of 313 minutes. The practice route is independent of lesson completion.
 
 ## Sources
 

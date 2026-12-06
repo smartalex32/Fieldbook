@@ -54,7 +54,7 @@ export default {
   overview: {
     discipline: 'mathematics',
     difficulty: 'Foundations',
-    minutes: 307,
+    minutes: 313,
     audience: 'STEM professionals using mathematics to interpret measurements and screen engineering models.',
     prerequisites: [{ label: 'Secondary-school algebra and the ability to read graphs. Calculus and linear algebra are taught in the course.' }],
     objectives: [

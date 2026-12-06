@@ -12,7 +12,7 @@ export const frames = {
   concepts: [
     { title: 'A frame fixes what the numbers refer to', text: 'A reference frame supplies an origin and oriented axes. A Cartesian coordinate system assigns signed distances along perpendicular axes to a point in that frame. A local frame makes a nearby measurement convenient. A global frame provides a shared reference across a wider survey. A frame can be global for a station project even if it is local to the whole Earth.' },
     { title: 'Points and directions behave differently', text: 'A position column gives a point relative to an origin. Subtract two positions expressed in the same frame to obtain their displacement. Shifting the origin changes both positions by the same amount, so their displacement is unchanged. Rotating the axes changes the components of both positions and displacements.' },
-    { title: 'Declare handedness before taking cross products', text: math`In a right-handed frame, the positive $z$ axis is the direction of $+x$ crossed with $+y$. For this station, use $+x$ east, $+y$ north and $+z$ up at the site. Write columns, use metres, and label the frame on each point as in $p_W$ for a point in the station world frame $W$. A pixel row increasing downward belongs to a different convention.` },
+    { title: 'Declare handedness before taking cross products', text: math`At this station, use $+x$ east, $+y$ north and $+z$ up. Curl the fingers of your right hand from east toward north. Your thumb points up, which makes the three axes a right-handed frame. The cross product expresses the same rule algebraically by taking two directions and giving a perpendicular direction whose sign depends on their order. Write the coordinates down a column, use metres, and label the frame on each point as in $p_W$ for a point in the station world frame $W$. A pixel row increasing downward belongs to a different convention.` },
   ],
   markdown: true,
   examples: [{ title: 'Reference the same valve twice', text: 'A valve at (14, 2, 1) m in the site frame has coordinates (4, 2, 1) m relative to an aligned mast origin at (10, 0, 0) m. An arrow from the mast to the valve therefore has components (4, 2, 1) m in either set of parallel axes.' }],
@@ -30,7 +30,7 @@ export const polar = {
   markdown: true,
   intuition: 'A rotating water-level sensor reports how far away a return lies and where it was looking. The station map needs east and north offsets.',
   concepts: [
-    { title: 'Project the radius onto two axes', text: math`Polar coordinates give a nonnegative radius $r$ in metres and an angle $\theta$ measured counterclockwise from $+x$ towards $+y$. In the same frame, $x=r\cos\theta$ and $y=r\sin\theta$, both in metres. The formulas describe two ways to locate the same point relative to the same origin.` },
+    { title: 'Project the radius onto two axes', text: math`Polar coordinates give a nonnegative radius $r$ in metres and an angle $\theta$ measured counterclockwise from $+x$ towards $+y$. For a point in the first quadrant, draw a right triangle from the origin to the point with the radius as the hypotenuse. Cosine gives the fraction of the hypotenuse along the adjacent side, and sine gives the fraction along the opposite side. Multiplying those fractions by $r$ gives $x=r\cos\theta$ and $y=r\sin\theta$, both in metres. As the angle turns through other quadrants, the sine and cosine signs give the signed offsets. For a 0° heading, the entire radius lies along $+x$, so the offsets are $(r,0)$.` },
     { title: 'Recover the quadrant and handle the origin', text: math`Use $r=\operatorname{hypot}(x,y)$ and $\theta=\operatorname{atan2}(y,x)$, where $x,y$ are in metres. The hypot function computes the Euclidean length. The two-argument arctangent atan2 returns the horizontal angle (azimuth), keeping the quadrant. Common software returns it in radians. This course reports a signed azimuth on the branch from $-\pi$ to $+\pi$ with equivalent endpoints. When $r=0$, any angle names the origin. Carry an unknown angle in the inverse result. A single-argument arctangent of $y/x$ loses the quadrant and fails to represent the vertical axis cleanly.` },
     { title: 'Compasses measure from north', text: math`Compass bearing $\beta$ is clockwise from north, often displayed from 0° inclusive to 360° exclusive. When $x$ is east and $y$ is north, $\theta=90^\circ-\beta$ modulo 360°. Convert degrees to radians once at the trigonometry boundary. A 30° compass bearing becomes a 60° mathematical azimuth.` },
   ],
@@ -73,11 +73,13 @@ export const bases = {
   title: 'Basis changes and rotation matrices',
   summary: 'Build a rotation from basis columns and distinguish active motion from a passive coordinate change.',
   prerequisites: ['coordinates-and-frames', 'cartesian-and-polar'],
-  minutes: 16,
+  minutes: 19,
   markdown: true,
   intuition: 'Rotating a mast arrow while the map stays fixed and rotating the map axes while the arrow stays fixed both produce new numbers. Predict which way each change goes.',
   concepts: [
-    { title: 'Read each column as a basis direction', text: math`A basis is a set of independent directions whose weighted sum reconstructs a vector. Here each Cartesian basis is orthonormal: its directions have unit length and are perpendicular. The dimensionless rotation $R_{A\leftarrow B}$ has the three basis axes of frame $B$ written as columns in frame $A$. Thus $v_A=R_{A\leftarrow B}v_B$, with $v_A,v_B$ the same vector in two frames. Applying the column basis to $(1,0,0)^T$ must return the first column.` },
+    { title: 'Read each column as a basis direction', text: math`A basis gives the directions used to describe a vector. In the site's Cartesian frame, an arrow with components $(2,1,0)$ m is 2 m along the first basis direction and 1 m along the second. This basis is orthonormal because its directions have unit length and are perpendicular. Put the three basis axes of frame $B$, expressed in frame $A$, in the columns of the dimensionless matrix $R_{A\leftarrow B}$. Then $v_A=R_{A\leftarrow B}v_B$ expresses the same arrow in frame $A$. Reading the product by columns, $(1,0,0)^T$ selects the first column of the matrix.
+
+Reading a matrix–vector product by rows gives the same result. Multiply each entry of one row by the matching component of the vector, then add the products to get one output component. That sum is the dot product of the row and the vector. The superscript $T$ is the transpose. It turns the written row $(1,0,0)$ into a column and, on a matrix, turns each column into the corresponding row. For more practice, see [Matrices and coupled equations](#course/applied-engineering-mathematics/matrix-models).` },
     { title: 'Track what moves', text: math`A passive change of basis re-expresses the same vector. An active rotation moves the physical vector relative to fixed axes. If frame $B$ was made by turning $A$ by $+90^\circ$ about $z$, passive $B\to A$ multiplies by $R_z(+90^\circ)$, while passive $A\to B$ uses $R_z(-90^\circ)$. The same $R_z(+90^\circ)$ actively turns a vector by +90° in a fixed frame. About $z$, write
 
 $$
@@ -85,10 +87,28 @@ R_z(\theta)=\begin{bmatrix}\cos\theta&-\sin\theta&0\\\sin\theta&\cos\theta&0\\0&
 $$
 
 Here $\theta$ is a right-hand angle. Cyclically permute $x\to y\to z\to x$ to obtain the rotations about $x$ and $y$.` },
-    { title: 'Check orthogonality and orientation', text: math`For a proper rotation $R$, $R^TR=I$ and $\det R=+1$. The first condition preserves dot products and makes the inverse $R^T$. The second excludes a mirror reflection. A non-orthonormal basis can still change coordinates using an invertible matrix, but its inverse generally differs from its transpose.` },
+    { title: 'Check orthogonality and orientation', text: math`Suppose a software import gives you two possible maps. One is a +90° turn about $+z$. The other leaves east and north alone and reverses up, as though reflected in the ground plane. Each sends a perpendicular set of unit axes to another perpendicular set of unit axes. To check this numerically, multiply the transpose of each map by the original. In the first product, the top-left entry is $0(0)+1(1)+0(0)=1$, and the entry just to its right is $0(-1)+1(0)+0(0)=0$.
+
+$$
+R^TR=
+\begin{bmatrix}0&1&0\\-1&0&0\\0&0&1\end{bmatrix}
+\begin{bmatrix}0&-1&0\\1&0&0\\0&0&1\end{bmatrix}
+=\begin{bmatrix}1&0&0\\0&1&0\\0&0&1\end{bmatrix}=I.
+$$
+
+$$
+F^TF=
+\begin{bmatrix}1&0&0\\0&1&0\\0&0&-1\end{bmatrix}
+\begin{bmatrix}1&0&0\\0&1&0\\0&0&-1\end{bmatrix}
+=I.
+$$
+
+Here $F$ is the reflection and $I$ is the identity matrix, which leaves a vector unchanged. Both maps are orthogonal, meaning they preserve lengths and angles, and both can be undone by their transpose.
+
+Try the right-hand rule on the mapped axes. The turned $x$ and $y$ still give the turned $+z$. For the reflection, east and north still give up, but the map supplies down as its third axis. The determinant is a number that records signed volume scaling. For the turn it is $(0\cdot0-(-1)\cdot1)\cdot1=+1$. For the reflection the three diagonal entries multiply to $-1$. A proper rotation passes both checks, $R^TR=I$ and $\det R=+1$. A general invertible change of basis can also change lengths, so its inverse need not equal its transpose.` },
   ],
   figureAfter: 'Track what moves',
-  examples: [{ title: 'Read a fixed vector on a turned grid', text: 'Let B be turned +90° about z from A. A fixed arrow (2, 1, 0) m in A has B components (1, −2, 0) m. An active +90° turn of that arrow in A would instead produce (−1, 2, 0) m.' }],
+  examples: [{ title: 'Read a fixed vector on a turned grid', text: math`Let frame $B$ be turned +90° about $z$ from $A$. Its north-facing first axis and west-facing second axis both lie in the original horizontal plane. For a fixed arrow $(2,1,0)$ m in $A$, the reverse map $R^T$ takes the dot products $0(2)+1(1)+0(0)=1$ and $-1(2)+0(1)+0(0)=-2$. With the vertical component unchanged, the $B$ coordinates are $(1,-2,0)$ m. An active +90° turn in the fixed $A$ frame instead carries the original 2 m east component to north and the 1 m north component to west, giving $(-1,2,0)$ m.` }],
   questions: [{ prompt: 'The axes of B expressed in A are +y, −x, +z. Convert v_B = (3, 2, 1) m to A, then identify one test that catches using the transpose by mistake.', answer: 'The basis-column sum is 3(+y) + 2(−x) + 1(+z), or (−2, 3, 1) m. Unit +x of B must map to +y in A. The transposed rotation would send it to −y.' }],
   takeaways: 'Label source and destination, check basis vectors, and use the transpose only for an orthogonal map.',
   sources: [sources.vectors, sources.rigid],

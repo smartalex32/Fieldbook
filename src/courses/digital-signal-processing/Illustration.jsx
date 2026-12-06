@@ -75,34 +75,39 @@ function LagAlignment() {
 
 function UnitCircle() {
   return <StaticFigure title="A causal pole and the unit circle"
-    caption="For a causal response with a pole at z = 0.5 and no others, the region of convergence is outside the dashed circle. It includes the solid unit circle, so the frequency response exists."
+    caption="The dashed circle has radius 0.5. At z = 0.25 the series terms grow. At z = 1 they shrink. Every point on the solid unit circle is outside the dashed circle, so the frequency response exists."
     viewBox="0 0 500 240">
     <path d="M42 120H270 M155 14V224" stroke={muted} strokeWidth="1.5" />
     <circle cx="155" cy="120" r="86" fill="none" stroke={secondary} strokeWidth="3" />
     <circle cx="155" cy="120" r="43" fill="none" stroke={primary} strokeWidth="2" strokeDasharray="5 4" />
     <path d="M192 114L204 126 M192 126L204 114" stroke={primary} strokeWidth="3" />
+    <circle cx="176.5" cy="120" r="4" fill={primary} />
+    <circle cx="241" cy="120" r="4" fill={secondary} />
     <g fill={muted} fontSize="18">
       <text x="244" y="146">Re(z)</text><text x="161" y="24">Im(z)</text>
       <text x="295" y="82">Unit circle</text><text x="295" y="162">Pole at 0.5</text>
+      <text x="295" y="118">z = 1</text><text x="295" y="204">z = 0.25</text>
     </g>
     <path d="M231 78H284" stroke={secondary} strokeWidth="2" />
     <path d="M198 132L228 157H284" fill="none" stroke={primary} strokeWidth="2" />
+    <path d="M248 120L267 113H284" fill="none" stroke={secondary} strokeWidth="2" />
+    <path d="M176.5 127V200H284" fill="none" stroke={primary} strokeWidth="2" />
   </StaticFigure>;
 }
 
 function FirSymmetry() {
   return <StaticFigure title="A symmetric five-tap impulse response"
-    caption="Four passes of the two-point average give coefficients [1, 4, 6, 4, 1]/16. The centre and group delay are both two samples."
+    caption="The normalised Hann-windowed taps from the worked example mirror each other about index 2. The group delay is two samples."
     viewBox="0 0 500 215">
     <path d="M42 155H454" stroke={muted} strokeWidth="1.5" />
     <path d="M248 31V160" stroke={secondary} strokeDasharray="5 4" strokeWidth="2.5" />
-    {[1, 4, 6, 4, 1].map((numerator, n) => {
+    {[0, 0.1945, 0.6110, 0.1945, 0].map((tap, n) => {
       const x = 88 + 80 * n;
-      const y = 155 - 14 * numerator;
+      const y = 155 - 148 * tap;
       return <g key={n} fill={primary}>
         <path d={'M' + x + ' 155V' + y} stroke={primary} strokeWidth="3" />
         <circle cx={x} cy={y} r="5" />
-        <text x={x} y={y - 12} fontSize="18" fill="var(--text)" textAnchor="middle">{numerator}/16</text>
+        <text x={x} y={y - 12} fontSize="18" fill="var(--text)" textAnchor="middle">{tap}</text>
         <text x={x} y="180" fontSize="18" fill={muted} textAnchor="middle">{n}</text>
       </g>;
     })}

@@ -24,10 +24,10 @@ export default {
   overview: {
     discipline: 'mathematics',
     difficulty: 'Foundations',
-    minutes: 261,
+    minutes: 272,
     audience: 'STEM professionals and software engineers who work with spatial measurements, civil sensors or physical simulations.',
     prerequisites: [
-      { label: 'Basic vectors and matrices, right-triangle trigonometry and mean and variance. Lessons refresh the geometry and introduce each transform convention.' },
+      { label: 'Start by reading signed distances on a diagram and doing basic arithmetic. The course shows how to use angles and matrices before you need them, and introduces uncertainty in the advanced group. No prior course is required.' },
     ],
     objectives: [
       'Convert Cartesian, polar, cylindrical and spherical measurements with declared angle and range conventions.',
@@ -39,7 +39,7 @@ export default {
   curriculum: [
     {
       id: 'foundations', title: 'Foundations',
-      description: 'Describe a position and move consistently between rigid reference frames.',
+      description: 'Start with signed distances, convert a distance and angle into map coordinates, then use matrix rows to move between reference frames.',
       units: [
         { id: 'representations', title: 'Represent the same position', lessons: lessons(frames, polar, spatial), assessment: representationsCheck },
         { id: 'rigid-maps', title: 'Map between frames', lessons: lessons(bases, rigid), assessment: rigidCheck },
@@ -55,7 +55,7 @@ export default {
     },
     {
       id: 'advanced', title: 'Advanced',
-      description: 'Combine calibrated edges and assess whether a measured position is defensible.',
+      description: 'Combine calibrated mappings, then follow repeated measurement errors through a change of axes and a small-error approximation.',
       units: [
         { id: 'sensor-chains', title: 'Map civil sensor measurements', lessons: lessons(chains), assessment: sensorCheck },
         { id: 'measurement-evidence', title: 'Quantify and diagnose transform error', lessons: lessons(uncertainty, precision), assessment: evidenceCheck },

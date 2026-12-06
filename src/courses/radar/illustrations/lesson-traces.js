@@ -103,6 +103,12 @@ export const lessonTraces = {
     points: [[145, 142], [180, 135], [215, 118], [250, 89], [285, 60], [320, 89], [355, 118], [390, 135], [425, 142]],
     labels: [[277, 49, 'Echo width'], [427, 117, 'Sample bins']],
   },
+  'four-sample-spectrum': {
+    horizontal: 'Candidate frequency (Hz)', vertical: 'Match magnitude',
+    paths: ['M414 143V51'],
+    points: [[114, 143], [214, 143], [314, 143], [414, 51]],
+    labels: [[114, 165, '−500'], [214, 165, '−250'], [314, 165, '0'], [414, 165, '+250'], [414, 39, '4']],
+  },
   compression: {
     horizontal: 'Delay', vertical: 'Envelope comparison',
     paths: ['M74 139H121V83H421V139H508',

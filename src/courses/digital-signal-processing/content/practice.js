@@ -7,7 +7,7 @@ export const fir = {
   title: 'Design a finite impulse response filter',
   summary: 'Construct a low-pass filter with a known delay and verify it against a frequency mask.',
   outcome: 'Choose finite filter coefficients and measure passband gain, stopband attenuation and delay.',
-  minutes: 16,
+  minutes: 20,
   markdown: true,
   prerequisites: ['impulse-response-and-convolution', 'discrete-time-fourier-transform', 'windows-and-spectral-measurement'],
   figureAfter: 'Symmetry makes the delay predictable',
@@ -33,13 +33,30 @@ Evaluate the actual $|H(e^{j\omega})|$ over pass and stop frequencies. A longer 
     },
     {
       title: 'Symmetry makes the delay predictable',
-      text: m`Real taps symmetric around $D=(P-1)/2$ samples give a phase with slope $-D$ radians per rad/sample where the gain is nonzero and the phase is continuous. **Group delay** is the negative derivative of unwrapped phase with respect to digital angular frequency. Here it is constant at $D$ samples, or $D/f_s$ seconds. This **linear-phase** behaviour keeps in-band frequency components aligned in time. Symmetry still allows unequal gain across the passband.
+      text: m`When taps mirror each other about index $D$, each pair contributes the same delay factor as the centre tap. That factor is $e^{-j\omega D}$. Where gain is nonzero and phase is continuous, the phase changes by $-D$ radians for each rad/sample change in frequency. **Group delay** is the negative of this slope, so the frequency components arrive $D$ samples later, or $D/f_s$ seconds. This **linear-phase** behaviour keeps in-band frequency components aligned in time. Symmetry still allows unequal gain across the passband.
 
 Verify the starting state and the tail separately. An impulse exposes all taps and a step reveals the settling behaviour and the final DC gain.`,
     },
   ],
-  examples: [{ title: 'Cascade two short averages', text: m`Applying the two-tap average $[1,1]/2$ twice gives $[1,2,1]/4$. Its gain at angle $\omega$ is $\cos^2(\omega/2)$ and its delay is one sample. At 20 Hz with an 80 Hz clock, the gain is $\cos^2(\pi/4)=0.5$ (about −6.0 dB), and the delay is $1/(80\,\mathrm{Hz})=12.5\,\mathrm{ms}$.` }],
+  examples: [
+    { title: 'Calculate five Hann-windowed taps', text: m`A workshop logger samples at $80\,\mathrm{Hz}$. Test a low-pass candidate with $f_c=20\,\mathrm{Hz}$ and $P=5$. Its centre is at $D=2$ and its cutoff factor is $2f_c/f_s=0.5$. At the centre, the Hann weight and $\operatorname{sinc}(0)$ are both 1, so $g[2]=0.5$. At either neighbour, the Hann weight is $0.5$ and the sinc argument is $\pm0.5$. Since $\operatorname{sinc}(\pm0.5)=2/\pi$, $g[1]=g[3]=0.5(0.5)(2/\pi)\approx0.1592$. Both endpoints have zero window weight.
+
+The unnormalised taps are approximately $[0,0.1592,0.5000,0.1592,0]$. Their sum is about $0.8183$. Divide each tap by that sum using unrounded values, giving approximately $[0,0.1945,0.6110,0.1945,0]$. These taps sum to 1, so a constant input settles at its original value.` },
+    { title: 'Check the candidate against three limits', text: m`The logger needs gain at least 0.85 at 10 Hz, gain at most 0.25 at 30 Hz, and filter delay at most 25 ms. Test the gains by evaluating the taps at those frequencies. Factor out the common delay $e^{-j2\omega}$. The equal neighbours now contribute $0.1945(e^{j\omega}+e^{-j\omega})=2(0.1945)\cos\omega$. The gain is the magnitude of $0.6110+2(0.1945)\cos\omega$.
+
+| Test | Calculation | Decision |
+| --- | --- | --- |
+| 10 Hz gain | $\omega=\pi/4$, giving about $0.886$ | Pass |
+| 30 Hz gain | $\omega=3\pi/4$, giving about $0.336$ | Misses the $0.25$ maximum |
+| Filter delay | $2/(80\,\mathrm{Hz})=25\,\mathrm{ms}$ | Pass |
+
+Cross-check with separate zero-phase $1\,\mathrm{m/s^2}$ cosine inputs. At input index 8 the middle reading is $1\,\mathrm{m/s^2}$ for both frequencies. Its neighbouring readings at indices 7 and 9 are about $+0.707\,\mathrm{m/s^2}$ at 10 Hz and $-0.707\,\mathrm{m/s^2}$ at 30 Hz. The taps sum those three readings at output index 10, after the two-sample delay. This gives $0.6110+2(0.1945)(0.707)\approx0.886\,\mathrm{m/s^2}$ at 10 Hz and $0.6110+2(0.1945)(-0.707)\approx0.336\,\mathrm{m/s^2}$ at 30 Hz, matching the gains from the table.
+
+A longer design is worth comparing only if its delay fits the budget. Two tested frequencies can reject this candidate. Qualifying a redesign for continuous bands requires checking those entire bands.` },
+    { title: 'Cascade two short averages', text: m`Applying the two-tap average $[1,1]/2$ twice gives $[1,2,1]/4$. Its gain at angle $\omega$ is $\cos^2(\omega/2)$ and its delay is one sample. At 20 Hz with an 80 Hz clock, the gain is $\cos^2(\pi/4)=0.5$ (about −6.0 dB), and the delay is $1/(80\,\mathrm{Hz})=12.5\,\mathrm{ms}$.` },
+  ],
   questions: [
+    { prompt: 'Reuse the five Hann-windowed taps at 80 Hz. A different test requires gain at least 0.7 at 20 Hz, gain at most 0.25 at 40 Hz and filter delay at most 30 ms. Which requirement does this candidate miss?', answer: m`At 20 Hz, $\omega=\pi/2$ and $\cos\omega=0$. The gain is the centre coefficient, about $0.611$, which misses the $0.7$ minimum. At 40 Hz, $\omega=\pi$ and $\cos\omega=-1$, giving $|0.611-2(0.1945)|\approx0.222$, within the $0.25$ limit. Delay remains $25\,\mathrm{ms}$, within the $30\,\mathrm{ms}$ budget.` },
     { prompt: 'How much group delay does a symmetric 41-tap filter add at a 1 kHz sample rate?', answer: m`The centre is $(41-1)/2=20$ samples, so delay is $20/(1000\,\mathrm{Hz})=20\,\mathrm{ms}$ in the passband. Buffering adds separate latency.` },
     { prompt: 'At an 80 Hz sample rate, use two successive two-tap averages. Find the gain at 10 Hz and attenuation at 30 Hz.', answer: m`The cascade gain is $\cos^2(\pi f/f_s)$. It is about 0.854 at 10 Hz and 0.146 at 30 Hz. The latter corresponds to about 16.7 dB of attenuation using $-20\log_{10}(0.146)$.` },
     { prompt: 'A response has gain 1 at zero and a deep null at 120 Hz. Is that enough evidence for a stopband of 100–200 Hz?', answer: 'Check the largest gain across 100–200 Hz. A single null can occur between sidelobes with appreciable gain elsewhere in the interval.' },

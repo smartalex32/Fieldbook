@@ -11,11 +11,18 @@
 // - Low-observable / stealth RCS-reduction design (cf. Vol. II §8.1), military ISR / weapon guidance / targeting / engagement,
 //   and tactical C2 framing (cf. F12.03/F12.04 labels, pp. 53, 56) are excluded by title.
 
+import { detectionReadiness, signalReadiness, trackingReadiness } from './assessments.js';
+
 const foundations = [
   {
     id: 'pulse-echo',
     title: 'Pulse radar & ranging',
     summary: 'Measure distance from round-trip radio echo delay while keeping pulse width, bin spacing, accuracy, and unambiguous range distinct.',
+    outcome: 'Read a clocked echo, remove a known timing offset, and distinguish range, bin spacing and width-limited resolution.',
+    minutes: 16,
+    prerequisites: ['how-an-echo-measures-distance'],
+    intuition: 'Return to the reflector in the 300 m echo example. The display now gives you a sample number instead of a time. Use the clock and the trigger reference to turn that number back into a distance.',
+    figureAfter: 'Resolution, bin spacing, and accuracy',
     lab: 'pulse',
     labPrompt: 'Use pulse width and scatterer separation to test when the two peaks merge. Then increase pulse repetition frequency at a fixed target range and look for range folding.',
     concepts: [
@@ -26,8 +33,8 @@ const foundations = [
       },
       {
         title: 'From physical scene to reported marker',
-        text: 'A radar screen never displays ground truth directly; it shows the output of a measurement chain spanning electromagnetic scattering, antenna capture, analog conditioning, I/Q digitization, delay estimation, and coordinate projection. Each boundary requires explicit units, a time reference, and calibration provenance. If repeated error has variance \\(\\sigma^2\\) and a fixed bias \\(b\\), its mean squared error is \\(\\sigma^2+b^2\\). The fixed offset does not increase the scatter across repeats.' +
-          "\n\nAt each interface ask what raw quantity is stored and what transformation follows. A sample index becomes a time only after applying the clock interval and trigger offset. A fitted time becomes a range only after propagation conversion. A constant trigger offset shifts the mean, while random trigger jitter broadens repeats. Estimate and report those separately.",
+        text: 'The receiver turns the returning wave into a changing voltage. An analog-to-digital converter (ADC) records the voltage at evenly spaced instants. Each sample has a number, or index. Find the echo start on that sequence, subtract the trigger index, and multiply by the interval between samples to get an elapsed time. Calibration then subtracts any known delay inside the instrument. The corrected delay goes into the range equation before the processor puts a mark on the display.' +
+          "\n\nA fixed delay shifts all measured ranges. Random timing variation makes repeated measurements scatter. Compare with a known range to measure the first effect, and compare repeated readings to see the second.",
       },
       {
         title: 'Resolution, bin spacing, and accuracy',
@@ -40,7 +47,18 @@ const foundations = [
           "\n\nImagine labeling every pulse on a timing diagram. A return 1.25 intervals after pulse A arrives 0.25 intervals after pulse B. With identical pulses, arrival time by itself cannot identify the label. The apparent range is one quarter of the unambiguous range, even though the actual reflector is farther away.",
       },
     ],
+    examples: [
+      {
+        title: 'From the timing chart to the 300 m reflector',
+        text: 'Read the outgoing and returning pulses as in the introductory timing chart. Count the leading edge of transmission as sample 0. A 10 MHz clock takes ten samples every microsecond, so one sample step is 0.1 µs. The recorded echo begins at sample 22, which is 2.2 µs after the trigger. Calibration measured 0.2 µs of delay inside the receiver. Subtract it to get a round-trip delay of 2.0 µs, or 0.000002 s.' +
+          "\n\nAt about 300,000,000 m/s, the wave covers about 600 m in that time. Divide by two for a slant range of about 300 m. One sample step on this grid represents about 15 m of range. With the same 1 µs rectangular pulse used for the resolution comparison, the echo spans about ten sample steps and the width-limited resolution is about 150 m. The 15 m grid and 150 m separation scale describe different properties.",
+      },
+    ],
     questions: [
+      {
+        prompt: 'With the same clock and calibration, a second echo starts at index 32. What range does it imply? State what sets the bin spacing and what sets the width-limited resolution.',
+        answer: 'Index 32 gives 3.2 µs from the trigger. Subtract 0.2 µs to get 3.0 µs of travel, or 900 m round trip. Divide that distance by two for the range: \\(R=\\frac{900\\,\\mathrm{m}}{2}=450\\,\\mathrm{m}\\). The sample interval still gives 15 m per bin, and the 1 µs pulse still gives about 150 m of width-limited resolution.',
+      },
       {
         prompt: 'A harbor navigation radar measures a calibrated round-trip echo delay \\(\\tau = 60\\,\\mathrm{\\mu s}\\) from an offshore fairway buoy. Estimate the slant range and state two physical or timing assumptions.',
         answer: 'Using \\(c \\approx 3.00 \\times 10 ^{8} \\,\\mathrm{m/s}\\), \\(R = \\frac{c \\tau}{2} \\approx \\frac{3.00 \\times 10 ^{8} \\,\\mathrm{m/s} \\times 60 \\times 10 ^{-6} \\,\\mathrm{s}}{2} = 9{,}000\\,\\mathrm{m} = 9.00\\,\\mathrm{km}\\). The exact vacuum wave speed gives about 8,993.8 m. This assumes a monostatic co-located antenna, subtracted internal waveguide/receiver delays, near-vacuum tropospheric propagation speed, and that the echo belongs to the most recent transmit pulse.',
@@ -109,30 +127,52 @@ const foundations = [
   },
   {
     id: 'iq-phasors-spectra',
+    markdown: true,
     title: 'Complex I/Q signals, phase & spectra',
     summary: 'Preserve in-phase and quadrature baseband components so coherent phase rotation reveals signed Doppler, fine spectra, and array direction.',
+    minutes: 17,
+    outcome: 'Read phase and magnitude from a short I/Q sequence and explain what a frequency bin measures.',
+    prerequisites: ['waves-polarization-farfield'],
+    intuition: 'Imagine watching a turning dot through two rulers, one horizontal and one vertical. The dot can turn while its distance from the center stays constant. The two readings together let you tell which way it turns.',
+    relevance: 'Optional refreshers: [phasors and phase](#course/applied-engineering-mathematics/phasors-and-phase), [sampling and aliasing](#course/digital-signal-processing/sampling-and-aliasing), and [the DFT and its fast algorithm](#course/digital-signal-processing/dft-and-fft).',
     lab: 'iq',
+    knowledgeCheck: signalReadiness,
     concepts: [
       {
         title: 'Why coherent radar retains I + jQ',
-        text: 'Downconverting a radio echo against cosine and sine local oscillators produces complex baseband samples \\(z [n] = I [n] + j Q [n]\\). The modulus |z[n]| measures echo envelope strength while \\(\\angle z [n] = \\operatorname{atan2} (Q , I)\\) tracks carrier phase relative to the reference clock. Taking |I + jQ| too early discards pulse-to-pulse phase progression, making signed Doppler velocity, coherent integration, SAR focusing, and digital beamforming impossible.' +
-          "\n\nPicture a point rotating in a plane. In-phase is its horizontal coordinate and quadrature is its vertical coordinate. A single projection cannot distinguish the two directions of rotation. Keeping both coordinates lets software recover phase and preserve signed Doppler under the chosen mixer convention.",
+        text: 'Call the horizontal reading I (in-phase) and the vertical reading Q (quadrature). Quadrature means the two references are one quarter turn apart. For three equal time steps, readings (1, 0), (0, 1), and (−1, 0) show a point turning counterclockwise through 0°, 90°, and 180°. Each magnitude is 1. Keeping only that magnitude would conceal the motion.' +
+          "\n\nA receiver obtains I and Q by comparing the echo with two versions of an internal reference wave, a cosine and a sine. This comparison, called mixing, shifts the rapid carrier to a slower signal that is easier to sample. The pair at sample n is written $z[n] = I[n] + jQ[n]$. Its magnitude gives the envelope and its angle gives phase relative to the reference. The sign of phase rotation depends on the receiver convention.",
       },
       {
         title: 'Nyquist bounds and spectral aliasing',
-        text: 'Discrete-time sampling repeats a continuous spectrum at integer multiples of the sample rate \\(f_{s}\\). For a real-valued channel, tones above \\(f_{\\mathrm{Nyquist}} = \\frac{f_{s}}{2}\\) fold back into \\([0 , \\frac{f_{s}}{2}]\\); for calibrated complex I/Q baseband, signed frequencies span \\((\\frac{- f_{s}}{2} , \\frac{+ f_{s}}{2})\\). Analog anti-alias filtering must precede digitization because aliased energy cannot be separated once sampled.' +
+        text: 'Discrete-time sampling repeats a continuous spectrum at integer multiples of the sample rate $f_{s}$. For a real-valued channel, tones above $f_{\\mathrm{Nyquist}} = \\frac{f_{s}}{2}$ fold back into $[0 , \\frac{f_{s}}{2}]$; for calibrated complex I/Q baseband, signed frequencies span $(\\frac{- f_{s}}{2} , \\frac{+ f_{s}}{2})$. Analog anti-alias filtering must precede digitization because aliased energy cannot be separated once sampled.' +
           "\n\nSampling makes frequencies separated by an integer multiple of the sampling rate indistinguishable. For example, at 1 kHz sampling, a complex tone at +700 Hz has the same samples as one at −300 Hz. An analog anti-alias filter excludes unwanted content before it becomes indistinguishable in the digitizer.",
       },
       {
         title: 'Observation window versus FFT zero-padding',
-        text: 'Observing a coherent tone over a finite interval \\(T_{\\mathrm{obs}}\\) multiplies the infinite signal by a time window, giving a fundamental mainlobe spectral resolution of \\(\\Delta f \\approx \\frac{1}{T_{\\mathrm{obs}}}\\). Zero-padding an N-point record to a much larger FFT interpolates the curve on a finer frequency grid and helps locate an isolated peak, but only a longer physical observation \\(T_{\\mathrm{obs}}\\) separates two closely spaced spectral lines.' +
-          "\n\nAn FFT of a 10 ms observation has a natural bin spacing of 100 Hz before padding. Appending zeros can make the spectrum look smoother and help fit a peak. Two close physical tones still contribute the same observed data. To resolve them more cleanly, increase the coherent observation time or use a justified estimator.",
+        text: 'The sampled trace has time on the horizontal axis. A frequency plot has rotation rates on that axis instead. To build it, compare the samples against candidate rotations and plot how well each candidate matches. The discrete Fourier transform (DFT) does these comparisons. The FFT is a fast algorithm for computing the same result. A bin is one frequency at which the comparison is evaluated.' +
+          "\n\nA short observation gives similar scores to rotations that stay almost aligned for the whole record. Longer observations can tell them apart. For a rectangular window, the characteristic resolving scale is about $1/T$, where $T$ is the observation duration in seconds. Adding zeros gives a denser frequency grid on the plot but leaves the observed trace, and its physical resolving scale, unchanged.",
+      },
+    ],
+    examples: [
+      {
+        title: 'Follow one rotation from time samples to a frequency plot',
+        text: `A bench test records four equally spaced samples with 1 ms between them. The point makes one full turn every 4 ms. Its sampled trajectory is:
+
+| Time (ms) | I | Q |
+| ---: | ---: | ---: |
+| 0 | 1 | 0 |
+| 1 | 0 | 1 |
+| 2 | −1 | 0 |
+| 3 | 0 | −1 |
+
+At +250 Hz the candidate turns a quarter turn per sample in the same direction. Rotating each recorded pair back by its candidate angle lines all four up at (1, 0), so they add. At −250 Hz the same comparison gives (1, 0), (−1, 0), (1, 0), and (−1, 0). They cancel. On the frequency plot the +250 Hz bin is high and the −250 Hz bin is zero for this ideal trace. Keeping eight bins by appending four zeros gives 125 Hz grid spacing instead of 250 Hz. The actual samples are still at 0–3 ms. The DFT uses the original four 1 ms intervals as its 4 ms record length for estimating resolution. Padding changes the comparison grid without extending that record.`,
       },
     ],
     questions: [
       {
-        prompt: 'A real-valued intermediate-frequency digitizer runs at \\(f_{s} = 16\\,\\mathrm{kHz}\\) during an acoustic-radar bench test. What is its Nyquist frequency, and where does an unfiltered 11 kHz tone appear in the magnitude spectrum?',
-        answer: 'The real Nyquist limit is \\(\\frac{f_{s}}{2} = 8\\,\\mathrm{kHz}\\). An unattenuated 11 kHz tone folds across 8 kHz to \\(| 16 - 11 | = 5\\,\\mathrm{kHz}\\), masquerading as a 5 kHz component unless removed by an analog anti-alias filter prior to sampling.',
+        prompt: 'A real-valued intermediate-frequency digitizer runs at $f_{s} = 16\\,\\mathrm{kHz}$ during an acoustic-radar bench test. What is its Nyquist frequency, and where does an unfiltered 11 kHz tone appear in the magnitude spectrum?',
+        answer: 'The real Nyquist limit is $\\frac{f_{s}}{2} = 8\\,\\mathrm{kHz}$. An unattenuated 11 kHz tone folds across 8 kHz to $| 16 - 11 | = 5\\,\\mathrm{kHz}$, masquerading as a 5 kHz component unless removed by an analog anti-alias filter prior to sampling.',
       },
       {
         prompt: 'Two precipitation echoes have Doppler shifts of +120 Hz and −120 Hz. What happens if a receiver records only envelope magnitude |I + jQ| on each pulse instead of complex I and Q?',
@@ -140,7 +180,7 @@ const foundations = [
       },
       {
         prompt: 'A wind profiler collects 0.20 s of complex I/Q data at 2 kHz (400 samples) and zero-pads to a 4,000-point FFT. Can it resolve two atmospheric return layers separated by 1.5 Hz?',
-        answer: 'No. Zero-padding refines display bin spacing to \\(\\frac{2{,}000}{4{,}000} = 0.5\\,\\mathrm{Hz}\\), which interpolates smooth peaks, but physical Rayleigh frequency resolution is set by observation duration \\(\\Delta f \\approx \\frac{1}{T_{\\mathrm{obs}}} = \\frac{1}{0.20\\,\\mathrm{s}} = 5.0\\,\\mathrm{Hz}\\). Resolving tones 1.5 Hz apart requires roughly 0.7 s or more of coherent dwell.',
+        answer: 'No. Zero-padding refines display bin spacing to $\\frac{2{,}000}{4{,}000} = 0.5\\,\\mathrm{Hz}$, which interpolates smooth peaks, but physical Rayleigh frequency resolution is set by observation duration $\\Delta f \\approx \\frac{1}{T_{\\mathrm{obs}}} = \\frac{1}{0.20\\,\\mathrm{s}} = 5.0\\,\\mathrm{Hz}$. Resolving tones 1.5 Hz apart requires roughly 0.7 s or more of coherent dwell.',
       },
     ],
     sources: [
@@ -626,38 +666,62 @@ const foundations = [
   },
   {
     id: 'detection-roc-fluctuation',
+    markdown: true,
     title: 'Hypothesis testing, ROC & fluctuating targets',
     summary: 'Set decision thresholds from noise statistics, translate cell-level false alarm probabilities into scan alert rates, and account for fluctuating target fades.',
+    minutes: 19,
+    outcome: 'Count hits and false alarms against separate labelled populations, then interpret a threshold trade-off.',
+    prerequisites: ['frequency-diversity'],
+    intuition: 'Suppose a weather team compares radar readings against a trustworthy local rain label. Some rain readings are weak and some dry readings are noisy. Changing the alert threshold changes how many of both groups get flagged.',
+    relevance: 'Optional preparation: [conditional probability](#course/probability-statistics-data-analysis/conditional-probability) and [event counts and waiting times](#course/probability-statistics-data-analysis/rates-and-waiting).',
     lab: 'detection',
+    knowledgeCheck: detectionReadiness,
     concepts: [
       {
+        title: 'Count alerts separately in each labelled group',
+        text: `Use six synthetic observations. Each label comes from the independent reference, and each score comes from the radar. Declare an alert if the score is strictly above the chosen threshold.
+
+| Reference label | Scores | Alerts above 2 | Alerts above 5 |
+| --- | --- | ---: | ---: |
+| Rain | 9, 6, 3 | 3 | 2 |
+| Dry | 7, 4, 1 | 2 | 1 |
+
+At threshold 2 the detection rate is 3/3, since all three rainy observations alert. The false-alarm rate is 2/3, since two of the three dry observations alert. At threshold 5 the rates are 2/3 and 1/3. There were three alerts in total at the second threshold, one of them false. Dividing one by those three alerts answers a different question. Here the fractions happen to agree because there were also three dry observations. If a further dry score of 1 is added, the false-alarm rate drops to 1/4 while the fraction of false alerts remains 1/3.
+
+The receiver operating characteristic (ROC) puts false-alarm rate on the horizontal axis and detection rate on the vertical axis. These two thresholds give points (2/3, 1) and (1/3, 2/3). Raising the threshold trades fewer false alarms for a missed rainy observation. These six records illustrate the counting rule. Real estimates need more representative observations.`,
+      },
+      {
         title: 'Binary hypotheses and exponential power thresholds',
-        text: 'Each resolution cell poses a statistical test between \\(H _{0}\\) (noise/clutter only) and \\(H _{1}\\) (target plus background). For circular complex Gaussian thermal noise \\(z \\sim \\mathrm{CN} (0 , \\mu _{0})\\), a single square-law sample \\(T = | z | ^{2}\\) follows an exponential distribution under \\(H _{0}\\) with survival \\(P (T > \\gamma | H _{0}) = \\exp (\\frac{- \\gamma}{\\mu _{0}})\\), yielding analytical threshold \\(\\gamma = - \\mu _{0} \\ln (P_{\\mathrm{FA}})\\).' +
+        text: 'Each resolution cell poses a statistical test between $H _{0}$ (noise/clutter only) and $H _{1}$ (target plus background). For circular complex Gaussian thermal noise $z \\sim \\mathrm{CN} (0 , \\mu _{0})$, a single square-law sample $T = | z | ^{2}$ follows an exponential distribution under $H _{0}$ with survival $P (T > \\gamma | H _{0}) = \\exp (\\frac{- \\gamma}{\\mu _{0}})$, yielding analytical threshold $\\gamma = - \\mu _{0} \\ln (P_{\\mathrm{FA}})$.' +
           "\n\nA threshold turns a continuous statistic into a decision between noise-only and signal-present hypotheses. First derive the probability of crossing it under noise alone, then evaluate signal-present data at that same threshold. The exponential result assumes an ideal power statistic from circular complex Gaussian noise.",
       },
       {
         title: 'ROC operating points and scan-level false alarms',
-        text: 'Raising threshold \\(\\gamma\\) lowers false-alarm probability \\(P_{\\mathrm{FA}} = \\Pr(\\text{decide } H_1 \\mid H_0)\\) while simultaneously lowering detection probability \\(P_D = \\Pr(\\text{decide } H_1 \\mid H_1)\\), tracing a receiver operating characteristic (ROC) curve. Testing \\(N_{\\mathrm{cells}}\\) independent range–Doppler–angle cells per scan produces \\(N_{\\mathrm{cells}} \\cdot P_{\\mathrm{FA}}\\) expected raw false alarms per scan, and \\(P_{\\mathrm{FA}}\\) is never equal to \\(1 - \\Pr(H_1 \\mid \\text{alarm})\\), which also depends on target prior prevalence.' +
-          "\n\nA ROC plots detection probability against false-alarm probability as the threshold changes. False alarms per scan also depend on how many candidate cells are tested and how correlated they are. For rare independent events, a million tests can turn a seemingly tiny one-in-a-million cell rate into about one expected crossing.",
+        text: 'Raising threshold $\\gamma$ lowers false-alarm probability $P_{\\mathrm{FA}} = \\Pr(\\text{decide } H_1 \\mid H_0)$ while simultaneously lowering detection probability $P_D = \\Pr(\\text{decide } H_1 \\mid H_1)$, tracing a receiver operating characteristic (ROC) curve. Testing $N_{\\mathrm{cells}}$ independent range–Doppler–angle cells per scan produces $N_{\\mathrm{cells}} \\cdot P_{\\mathrm{FA}}$ expected raw false alarms per scan, and $P_{\\mathrm{FA}}$ is never equal to $1 - \\Pr(H_1 \\mid \\text{alarm})$, which also depends on target prior prevalence.' +
+          "\n\nA ROC plots detection probability against false-alarm probability as the threshold changes. The expected count depends on how many cells are tested and their per-cell false-alarm probabilities. Correlation changes how crossings cluster and how the count varies from scan to scan. For rare independent events, a million tests can turn a seemingly tiny one-in-a-million cell rate into about one expected crossing.",
       },
       {
         title: 'Target RCS fluctuation and fade penalties',
-        text: 'Real aircraft, ships, and buoys rarely return constant power; classical Swerling I (exponential RCS constant within one scan, independent scan-to-scan) and Swerling II (independent pulse-to-pulse) capture stylized decorrelation limits. At high target \\(P_{D}\\) (e.g., 0.90), deep RCS fades demand several decibels more mean SNR than a steady reflector of equal average cross section.' +
+        text: 'Real aircraft, ships, and buoys rarely return constant power; classical Swerling I (exponential RCS constant within one scan, independent scan-to-scan) and Swerling II (independent pulse-to-pulse) capture stylized decorrelation limits. At high target $P_{D}$ (e.g., 0.90), deep RCS fades demand several decibels more mean SNR than a steady reflector of equal average cross section.' +
           "\n\nA fluctuating reflector can be quite strong on average but sometimes nearly disappear. Models such as the Swerling families distinguish how quickly strength changes and how much variation occurs. Whether strength stays fixed across one dwell or refreshes pulse by pulse matters to how integration improves detection.",
       },
     ],
     questions: [
       {
-        prompt: 'A square-law detector operates on single-look complex Gaussian thermal noise with mean power \\(\\mu _{0} = 3.0\\) units and requires \\(P_{\\mathrm{FA}} = 10 ^{-5}\\) per cell. Compute threshold \\(\\gamma\\) and expected raw false alarms per scan across 500,000 independent cells.',
-        answer: '\\(\\gamma = - \\mu _{0} \\ln (P_{\\mathrm{FA}}) = - 3.0 \\times \\ln (10 ^{-5}) = 3.0 \\times 11.5129 = 34.54\\) power units (10.61 dB above mean noise). Testing 500,000 independent \\(H _{0}\\) cells yields \\(500{,}000 \\times 10 ^{-5} = 5.0\\) expected false alarms per scan prior to clustering or track confirmation.',
+        prompt: 'Use the original six weather observations and set a threshold of 6. An alert requires a score strictly above 6. What are the two rates?',
+        answer: 'The rain score of 9 and the dry score of 7 alert. The score of 6 is exactly on the threshold and does not alert. The detection rate is 1/3 and the false-alarm rate is also 1/3, each using its own reference group.',
       },
       {
-        prompt: 'At 13 dB mean single-look SNR and \\(P_{\\mathrm{FA}} = 10 ^{-6}\\), why does a fluctuating multi-scatterer vessel exhibit lower \\(P_{D}\\) than an idealized nonfluctuating sphere of identical mean RCS?',
-        answer: 'An exponential RCS distribution spends a significant fraction of scans in deep destructive-interference fades well below its ensemble mean, causing threshold misses that outweigh occasional bright glints when operating near \\(P_{D} = 0.8\\)–0.95.',
+        prompt: 'A square-law detector operates on single-look complex Gaussian thermal noise with mean power $\\mu _{0} = 3.0$ units and requires $P_{\\mathrm{FA}} = 10 ^{-5}$ per cell. Compute threshold $\\gamma$ and expected raw false alarms per scan across 500,000 independent cells.',
+        answer: '$\\gamma = - \\mu _{0} \\ln (P_{\\mathrm{FA}}) = - 3.0 \\times \\ln (10 ^{-5}) = 3.0 \\times 11.5129 = 34.54$ power units (10.61 dB above mean noise). Testing 500,000 independent $H _{0}$ cells yields $500{,}000 \\times 10 ^{-5} = 5.0$ expected false alarms per scan prior to clustering or track confirmation.',
+      },
+      {
+        prompt: 'At 13 dB mean single-look SNR and $P_{\\mathrm{FA}} = 10 ^{-6}$, why does a fluctuating multi-scatterer vessel exhibit lower $P_{D}$ than an idealized nonfluctuating sphere of identical mean RCS?',
+        answer: 'An exponential RCS distribution spends a significant fraction of scans in deep destructive-interference fades well below its ensemble mean, causing threshold misses that outweigh occasional bright glints when operating near $P_{D} = 0.8$–0.95.',
       },
       {
         prompt: 'If turbulent propagation randomizes echo phase from pulse to pulse across a 32-pulse dwell, what happens to a fixed coherent summer versus a noncoherent square-law integrator?',
-        answer: 'A fixed coherent phasor sum suffers destructive vector cancellation and loses its ideal \\(10 \\log _{10} (32) = 15.05\\,\\mathrm{dB}\\) target gain, whereas noncoherent power summation \\(\\sum | z_{n} | ^{2}\\) avoids phase cancellation and still reduces relative background fluctuations as more independent looks are averaged, at the cost of lower efficiency than true coherent integration and loss of signed Doppler.',
+        answer: 'A fixed coherent phasor sum suffers destructive vector cancellation and loses its ideal $10 \\log _{10} (32) = 15.05\\,\\mathrm{dB}$ target gain, whereas noncoherent power summation $\\sum | z_{n} | ^{2}$ avoids phase cancellation and still reduces relative background fluctuations as more independent looks are averaged, at the cost of lower efficiency than true coherent integration and loss of signed Doppler.',
       },
     ],
     sources: [
@@ -708,38 +772,49 @@ const foundations = [
   },
   {
     id: 'tracking-models-kalman',
+    markdown: true,
     title: 'State coordinates, motion models & Kalman filters',
     summary: 'Project noisy polar detections into timestamped Cartesian state vectors and fuse predictions with measurements through covariance-weighted Kalman updates.',
+    outcome: 'Explain a prediction and correction for a drifting buoy before interpreting the matrix update.',
+    minutes: 21,
+    prerequisites: ['architecture-viewing-geometry', 'detection-roc-fluctuation'],
+    intuition: 'A drifting buoy was seen at one position and has a recent speed estimate. Predict where it should be now, then compare that prediction with a noisy new radar reading.',
+    relevance: 'Optional preparation: [read a covariance and its ellipse](#course/sensor-fusion-state-estimation/covariance-and-ellipses) or [apply a frame change](#course/coordinate-systems-transformations/basis-and-rotation).',
     lab: 'tracking',
+    knowledgeCheck: trackingReadiness,
     concepts: [
       {
+        title: 'Predict first, then correct with one reading',
+        text: 'A buoy was at 100 m and moving away at 2 m/s. Three seconds later the prediction is 106 m. The receiver reports 108 m in the same direction and at the same time. The measurement is 2 m above the prediction. That difference is the innovation. If their independent errors have equal variance, each gets half the weight in this scalar update, so the corrected estimate is 107 m. A less certain reading would move the estimate by less than 1 m. A covariance records the uncertainty in each component and how errors in different components vary together. The following matrix equations extend this same predict, compare, and correct sequence to several quantities.',
+      },
+      {
         title: 'Polar measurements to Cartesian ENU state',
-        text: 'Radars naturally observe polar quantities \\(z = [R , \\mathrm{az} , \\mathrm{el} , v_{r}] ^{T}\\), whereas physical object motion is nearly linear in local East–North–Up coordinates \\(x = [E , N , U , v_{E} , v_{N} , v_{U}] ^{T}\\). Converting position via \\(E = R \\cos (\\mathrm{el}) \\sin (\\mathrm{az})\\), \\(N = R \\cos (\\mathrm{el}) \\cos (\\mathrm{az})\\), \\(U = R \\sin (\\mathrm{el})\\) requires transforming measurement uncertainty via local Jacobian \\(P_{\\mathrm{xyz}} \\approx J P_{\\mathrm{polar}} J ^{T}\\) and propagating states to exact measurement timestamps rather than packet arrival times.' +
+        text: 'Radars naturally observe polar quantities $z = [R , \\mathrm{az} , \\mathrm{el} , v_{r}] ^{T}$, whereas physical object motion is nearly linear in local East–North–Up coordinates $x = [E , N , U , v_{E} , v_{N} , v_{U}] ^{T}$. Converting position via $E = R \\cos (\\mathrm{el}) \\sin (\\mathrm{az})$, $N = R \\cos (\\mathrm{el}) \\cos (\\mathrm{az})$, $U = R \\sin (\\mathrm{el})$ requires transforming measurement uncertainty via local Jacobian $P_{\\mathrm{xyz}} \\approx J P_{\\mathrm{polar}} J ^{T}$ and propagating states to exact measurement timestamps rather than packet arrival times.' +
           "\n\nPlace the radar and the local origin explicitly. For bearing clockwise from north, the east displacement is ground range times the sine of bearing and the north displacement uses cosine. Angular uncertainty spreads sideways with distance, so its conversion to metres depends on the measurement location.",
       },
       {
         title: 'Dynamical motion models and process noise',
-        text: 'State prediction \\(x ^{-} = F x + w\\) propagates kinematics over \\(\\Delta t\\)—for instance 1D constant velocity uses \\(x = [p , v] ^{T}\\) and \\(F = \\begin{bmatrix}1 & \\Delta t \\\\ 0 & 1\\end{bmatrix}\\), sitting between constant-position (CP) and constant-acceleration (CA) models. Process noise covariance Q represents unmodeled target accelerations (wind gusts, turns), wholly distinct from sensor observation noise R; setting Q too small yields deceptively smooth tracks that lag real maneuvers.' +
+        text: 'State prediction $x ^{-} = F x + w$ propagates kinematics over $\\Delta t$—for instance 1D constant velocity uses $x = [p , v] ^{T}$ and $F = \\begin{bmatrix}1 & \\Delta t \\\\ 0 & 1\\end{bmatrix}$, sitting between constant-position (CP) and constant-acceleration (CA) models. Process noise covariance Q represents unmodeled target accelerations (wind gusts, turns), wholly distinct from sensor observation noise R; setting Q too small yields deceptively smooth tracks that lag real maneuvers.' +
           "\n\nA constant-velocity model predicts a straight-line displacement over elapsed time. Real buoy motion can change under wind and waves. Process noise represents this unmodeled change. Too little makes the filter slow to adapt, while too much makes tracks jitter when the measurements themselves are noisy.",
       },
       {
         title: 'Kalman innovation, precision gain, and Joseph update',
-        text: 'Unlike fixed-gain α–β trackers, a Kalman filter propagates \\(P ^{-} = F P F ^{T} + Q\\), computes measurement innovation \\(\\nu = z - H x ^{-}\\) and innovation covariance \\(S = H P ^{-} H ^{T} + R\\), and weights updates by \\(K = P ^{-} H ^{T} S ^{-1}\\): trusted measurements (small R) pull \\(x ^{+} = x ^{-} + K \\nu\\) strongly toward z, whereas noisy measurements receive small weight. Using Joseph form \\(P^+ = (I-KH)P^-(I-KH)^\\mathsf{T} + KRK^\\mathsf{T}\\) preserves matrix symmetry and positive definiteness in floating-point code.' +
+        text: 'Unlike fixed-gain α–β trackers, a Kalman filter propagates $P ^{-} = F P F ^{T} + Q$, computes measurement innovation $\\nu = z - H x ^{-}$ and innovation covariance $S = H P ^{-} H ^{T} + R$, and weights updates by $K = P ^{-} H ^{T} S ^{-1}$: trusted measurements (small R) pull $x ^{+} = x ^{-} + K \\nu$ strongly toward z, whereas noisy measurements receive small weight. Using Joseph form $P^+ = (I-KH)P^-(I-KH)^\\mathsf{T} + KRK^\\mathsf{T}$ preserves matrix symmetry and positive definiteness in floating-point code.' +
           "\n\nSubtract the predicted measurement from the observed one to form the innovation. Its expected covariance describes what size residual is plausible. The Kalman gain increases the contribution from measurements relative to prediction when they are informative. The Joseph covariance form helps preserve symmetry and nonnegative uncertainty in finite precision.",
       },
     ],
     questions: [
       {
-        prompt: 'A drifting oceanographic buoy has 1D state \\([p , v] ^{T} = [240\\,\\mathrm{m} , - 3.0\\,\\mathrm{m/s}] ^{T}\\) at \\(t = 10.0\\,\\mathrm{s}\\). Predict its position at \\(t = 14.0\\,\\mathrm{s}\\) under a constant-velocity model, then perform a scalar position-only update if \\(P ^{-} = 9\\,\\mathrm{m^2}\\) and a radar range plot arrives at \\(z = 220\\,\\mathrm{m}\\) with variance \\(R = 18\\,\\mathrm{m^2}\\).',
-        answer: 'Over \\(\\Delta t = 4.0\\,\\mathrm{s}\\), \\(x_{\\mathrm{pred}} = 240 + (- 3.0) (4.0) = 228.0\\,\\mathrm{m}\\). Innovation is \\(\\nu = 220 - 228 = - 8.0\\,\\mathrm{m}\\) with \\(S = 9 + 18 = 27\\,\\mathrm{m^2}\\), giving scalar Kalman gain \\(K = \\frac{9}{27} = \\frac{1}{3}\\). Updated position is \\(x ^{+} = 228.0 + (\\frac{1}{3}) (- 8.0) = 225.33\\,\\mathrm{m}\\), with posterior variance \\(P ^{+} = (1 - \\frac{1}{3}) \\times 9 = 6.0\\,\\mathrm{m^2}\\).',
+        prompt: 'A drifting oceanographic buoy has 1D state $[p , v] ^{T} = [240\\,\\mathrm{m} , - 3.0\\,\\mathrm{m/s}] ^{T}$ at $t = 10.0\\,\\mathrm{s}$. Predict its position at $t = 14.0\\,\\mathrm{s}$ under a constant-velocity model, then perform a scalar position-only update if $P ^{-} = 9\\,\\mathrm{m^2}$ and a radar range plot arrives at $z = 220\\,\\mathrm{m}$ with variance $R = 18\\,\\mathrm{m^2}$.',
+        answer: 'Over $\\Delta t = 4.0\\,\\mathrm{s}$, $x_{\\mathrm{pred}} = 240 + (- 3.0) (4.0) = 228.0\\,\\mathrm{m}$. Innovation is $\\nu = 220 - 228 = - 8.0\\,\\mathrm{m}$ with $S = 9 + 18 = 27\\,\\mathrm{m^2}$, giving scalar Kalman gain $K = \\frac{9}{27} = \\frac{1}{3}$. Updated position is $x ^{+} = 228.0 + (\\frac{1}{3}) (- 8.0) = 225.33\\,\\mathrm{m}$, with posterior variance $P ^{+} = (1 - \\frac{1}{3}) \\times 9 = 6.0\\,\\mathrm{m^2}$.',
       },
       {
         prompt: 'How do you diagnose a Kalman tracker whose reported covariance ellipses shrink to tiny circles while real maneuvering aircraft or vessels repeatedly break track?',
-        answer: 'Process noise Q is set too small for actual target accelerations (filter smugness/overconfidence): normalized innovations \\(\\nu ^{T} S ^{-1} \\nu\\) grow far larger than their theoretical chi-square dimension mean, causing legitimate maneuver detections to fall outside validation gates.',
+        answer: 'Process noise Q is set too small for actual target accelerations (filter smugness/overconfidence): normalized innovations $\\nu ^{T} S ^{-1} \\nu$ grow far larger than their theoretical chi-square dimension mean, causing legitimate maneuver detections to fall outside validation gates.',
       },
       {
-        prompt: 'Why cannot a single monostatic radar plot \\([R , \\mathrm{az} , \\mathrm{el} , v_{r}] ^{T}\\) initialize the full 3D velocity vector \\([v_{E} , v_{N} , v_{U}] ^{T}\\) without extra information?',
-        answer: 'Radial Doppler \\(v_{r}\\) constrains only one scalar projection along the line of sight, leaving two orthogonal cross-range velocity components unobserved until multiple sequential scans, bistatic angles, or prior motion constraints supply bearing-rate observability.',
+        prompt: 'Why cannot a single monostatic radar plot $[R , \\mathrm{az} , \\mathrm{el} , v_{r}] ^{T}$ initialize the full 3D velocity vector $[v_{E} , v_{N} , v_{U}] ^{T}$ without extra information?',
+        answer: 'Radial Doppler $v_{r}$ constrains only one scalar projection along the line of sight, leaving two orthogonal cross-range velocity components unobserved until multiple sequential scans, bistatic angles, or prior motion constraints supply bearing-rate observability.',
       },
     ],
     sources: [

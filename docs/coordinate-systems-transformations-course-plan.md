@@ -2,9 +2,9 @@
 
 ## Audience and scope
 
-STEM professionals, including software engineers, who need to interpret spatial measurements from civil sensors, surveys and simulations. Entry preparation is basic vectors and matrices, trigonometry, mean and variance, and programming literacy for the implementation examples. Foundations establishes position and direction conventions. Applied covers attitudes and local and global Earth frames. Advanced puts time, geometry, uncertainty and diagnostics into a synthetic municipal water and weather monitoring station.
+STEM professionals, including software engineers, who need to interpret spatial measurements from civil sensors, surveys and simulations. No prior course is required. The first lessons review vectors and matrix operations, and the uncertainty unit introduces covariance from paired measurements. Basic trigonometry, mean and variance are useful. Programming literacy helps with the optional implementation examples. Foundations establishes position and direction conventions. Applied covers attitudes and local and global Earth frames. Advanced puts time, geometry, uncertainty and diagnostics into a synthetic municipal water and weather monitoring station.
 
-The default audience and introductory scope from the course brief apply, with the requested engineering extensions in Earth frames and measurement uncertainty. No sources were supplied. Use SI units and international English. The plan-only checkpoint is off. All measurements, timelines, configurations and capstone acceptance fixtures are synthetic. The 261-minute estimate includes 215 minutes across lessons and practice, plus 46 minutes for unit checks and the capstone.
+The default audience and introductory scope from the course brief apply, with the requested engineering extensions in Earth frames and measurement uncertainty. No sources were supplied. Use SI units and international English. The plan-only checkpoint is off. All measurements, timelines, configurations and capstone acceptance fixtures are synthetic. The 272-minute estimate includes 226 minutes across lessons and practice, plus 46 minutes for unit checks and the capstone.
 
 ### Batch 3 prerequisite agreements
 
