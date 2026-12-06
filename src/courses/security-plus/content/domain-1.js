@@ -92,12 +92,26 @@ export default [
   },
   {
     id: 'objective-1-3',
+    markdown: true,
     title: 'Choose cryptography for the job',
     summary: 'Choose protections for stored data, network traffic, and proof of origin. Follow keys and certificates from creation through recovery or revocation.',
     concepts: [
       {
+        title: 'Match each goal to the evidence that supports it',
+        text: `Start with the question you need answered, then choose the mechanism and the evidence. Four goals are easy to confuse because one tool often serves more than one.
+
+| Goal | Question | Mechanism | Evidence to check | What it does not show |
+| --- | --- | --- | --- | --- |
+| Confidentiality | Can only the intended parties read it? | Encryption with a key only they hold | Algorithm and mode, who holds the key, where plaintext appears | Who sent it, or whether it changed |
+| Integrity | Did the bytes change? | A hash compared with a trusted digest, or an authenticated mode | The digest matches one received over a trusted channel | Who produced the bytes |
+| Origin | Who made or approved it? | A digital signature verified with a public key | The signature verifies over the exact bytes with the signer’s public key | Whether that signer may sign this kind of item |
+| Trust | Should we accept this signer for this purpose? | A certificate chain checked against a trust policy | A chain to a trusted root, matching name, dates, permitted use, revocation status and the organisation’s list of approved signers | Anything about the content itself |
+
+Read the table by column. A signature gives origin and integrity evidence, but trust is a separate decision made by the verifier. The sections below explain each mechanism, and the worked case after them applies the last two rows.`,
+      },
+      {
         title: 'Algorithms, keys, and security strength',
-        text: 'Encryption transforms readable plaintext into ciphertext that requires the appropriate key to read. An algorithm specifies the transformation. A mode defines how a block encryption algorithm is used over a message, including how the blocks are handled. A key is the value that selects how the algorithm transforms data. Symmetric encryption uses a shared secret key for encryption and decryption. The Advanced Encryption Standard (AES) is one example. Asymmetric cryptography uses a public key that can be shared and a mathematically related private key that the owner protects. Depending on the algorithm, a pair can support encryption, digital signatures, or agreement on shared key material.\n\nWith an ideal symmetric algorithm and a uniformly chosen key, there are \\[K = 2^n\\] possible keys, where \\(K\\) counts the possible values and \\(n\\) is key length in bits. Increasing the length from 128 to 256 bits multiplies the possibilities by \\(2^{128}\\). To compare different algorithms, use their estimated security strength, measured in bits of work against the best relevant attacks. Raw key lengths across algorithm families describe different operations.',
+        text: 'Encryption transforms readable plaintext into ciphertext that requires the appropriate key to read. An algorithm specifies the transformation. A mode defines how a block encryption algorithm is used over a message, including how the blocks are handled. A key is the value that selects how the algorithm transforms data. Symmetric encryption uses a shared secret key for encryption and decryption. The Advanced Encryption Standard (AES) is one example. Asymmetric cryptography uses a public key that can be shared and a mathematically related private key that the owner protects. Depending on the algorithm, a pair can support encryption, digital signatures, or agreement on shared key material.\n\nWith an ideal symmetric algorithm and a uniformly chosen key, there are $K = 2^n$ possible keys, where $K$ counts the possible values and $n$ is key length in bits. Increasing the length from 128 to 256 bits multiplies the possibilities by $2^{128}$. To compare different algorithms, use their estimated security strength, measured in bits of work against the best relevant attacks. Raw key lengths across algorithm families describe different operations.',
       },
       {
         title: 'Place storage encryption at the right boundary',
@@ -109,7 +123,7 @@ export default [
       },
       {
         title: 'Check certificates and their trust chain',
-        text: 'A public key infrastructure (PKI) uses rules, systems, and people to manage keys and certificates. A certificate binds a public key to a name or another identifier. A certificate authority (CA) issues a signed certificate after checks required by its policy. A root of trust, or trust anchor in this context, is the starting authority already trusted by the verifier. The verifier checks signatures along the chain, matches the service name, and checks dates and applicable certificate restrictions.\n\nA self-signed certificate is signed with its own matching private key. It can be trusted through separate configuration, as with many root CA certificates. A third-party certificate is issued by an outside organisation, and client trust still depends on the chain and validation policy. To generate a certificate signing request (CSR), prepare the public key and requested identity information and sign the request with the matching private key. Keep the private key under the requester’s control. A wildcard certificate such as one for *.example.test can cover one leftmost label, such as mail.example.test. The base name example.test and deeper names such as archive.mail.example.test need their own matching entries.',
+        text: 'A public key infrastructure (PKI) uses rules, systems, and people to manage keys and certificates. A certificate binds a public key to a name or another identifier. A certificate authority (CA) issues a signed certificate after checks required by its policy. A root of trust, or trust anchor in this context, is the starting authority already trusted by the verifier. The verifier checks signatures along the chain, matches the service name, and checks dates and applicable certificate restrictions.\n\nA self-signed certificate is signed with its own matching private key. It can be trusted through separate configuration, as with many root CA certificates. A third-party certificate is issued by an outside organisation, and client trust still depends on the chain and validation policy. To generate a certificate signing request (CSR), prepare the public key and requested identity information and sign the request with the matching private key. Keep the private key under the requester’s control. A wildcard certificate such as one for \\*.example.test can cover one leftmost label, such as mail.example.test. The base name example.test and deeper names such as archive.mail.example.test need their own matching entries.',
       },
       {
         title: 'Plan for key loss and certificate revocation',
@@ -120,12 +134,28 @@ export default [
         text: 'A cryptographic hash algorithm, such as Secure Hash Algorithm 256 (SHA-256), produces a fixed-length digest from input. A mismatch against a trusted digest reveals change. A digital signature uses a private signing key and is checked with the matching public key. It provides evidence of origin and integrity when the public key is trusted. Readable signed content remains visible unless separately encrypted.\n\nA salt is a per-password value stored with the password verifier. A suitable password hashing scheme combines the salt and password and uses a tunable work cost, so identical passwords give different stored values and guessing work cannot be reused as easily across accounts. Obfuscation makes information harder to read, such as displaying only a reference number’s last four characters. Masking the screen helps with casual exposure. Keep the underlying data protected with access controls and encryption where needed.',
       },
     ],
+    examples: [
+      {
+        title: 'A valid signature from a signer outside the policy',
+        text: `The patching team downloads \`station-agent-2.4.pkg\` and a signature file. Policy says that production packages must be signed by an identity on the approved release-signer list, which contains only \`Release Signing Service\`. Check each row in turn.
+
+| Check | Evidence | Result |
+| --- | --- | --- |
+| Integrity | The package digest equals the digest that was signed | Pass |
+| Mathematical validity | The signature verifies over the package bytes with the public key in the attached certificate | Pass |
+| Chain | The certificate chains to a root the operating system already trusts | Pass |
+| Signer policy | The certificate names \`Vendor Test Signing\`, which is not on the approved release-signer list | **Fail** |
+
+The first three rows are about the package and the key. They establish that the holder of that key signed these exact bytes. The fourth row asks a different question: is this signer allowed to approve production releases for this organisation? It is not, so the missing trust fact is authority for this purpose, not a flaw in the mathematics. Hold the package and request one signed by the approved identity. Do not add \`Vendor Test Signing\` to the allow-list just to clear the check, because that turns a test key into a production authority.`,
+      },
+    ],
     questions: [
       { prompt: 'A stolen laptop was powered off. Its disk was encrypted, but a separate report copy was stored on an unprotected share. Which protection applies to each copy?', answer: 'Full-disk encryption protects the locked laptop copy. The share needs its own controls. File-level encryption can follow the report across copies if it stays encrypted, and share permissions should limit who can retrieve it.' },
-      { prompt: 'A certificate includes only *.example.test. It works for atlas.example.test. Why would a proper client still reject an otherwise valid certificate for api.atlas.example.test?', answer: 'The wildcard matches one leftmost label. The requested name has two labels before example.test, so the certificate does not match that service identity. Give the service a certificate covering its actual name.' },
+      { prompt: 'A certificate includes only \\*.example.test. It works for atlas.example.test. Why would a proper client still reject an otherwise valid certificate for api.atlas.example.test?', answer: 'The wildcard matches one leftmost label. The requested name has two labels before example.test, so the certificate does not match that service identity. Give the service a certificate covering its actual name.' },
       { prompt: 'A service private key was exposed, and its certificate still has six months left. What changes restore trust, and how can clients receive revocation information?', answer: 'Generate a new key pair, obtain and deploy a certificate for the new public key, and request revocation of the exposed certificate. A CRL publishes a signed list, while OCSP returns signed status for an individual certificate. Client policy and freshness determine how quickly a verifier acts on that status.' },
       { prompt: 'A supplier provides a signed invoice, a plain file hash, and an encrypted copy. Which artefact addresses which question?', answer: 'The hash can reveal that bytes changed if the expected digest came from a trusted channel. The signature links the exact invoice to a signing key that the verifier must associate with the supplier. Encryption protects readability against parties without the appropriate key.' },
-      { prompt: 'A design review compares uniformly chosen 128-bit and 256-bit keys for the same symmetric algorithm. By what factor does the number of possible keys increase, and what else must the reviewer check?', answer: 'Divide the larger key space by the smaller one. \\(2^{256}/2^{128} = 2^{128}\\), so there are \\(2^{128}\\) times as many possible keys. The practical protection also depends on the algorithm, mode, implementation, and how the keys are generated and kept.' },
+      { prompt: 'A design review compares uniformly chosen 128-bit and 256-bit keys for the same symmetric algorithm. By what factor does the number of possible keys increase, and what else must the reviewer check?', answer: 'Divide the larger key space by the smaller one. $2^{256}/2^{128} = 2^{128}$, so there are $2^{128}$ times as many possible keys. The practical protection also depends on the algorithm, mode, implementation, and how the keys are generated and kept.' },
+      { prompt: 'An installer ships with a signature file and the public key to verify it in the same download folder. The signature verifies. What trust fact is still missing?', answer: 'Verification shows a match between the bytes, signature and supplied public key. The key holder could be a different party from the download publisher. Use an independent trust source, such as a verified certificate with a matching identity or a key obtained through an approved channel, and check that policy permits that signer.' },
       { prompt: 'Two accounts use the same password. Why can their stored verifiers differ, and why use a password hashing scheme with a work cost?', answer: 'Each account has a distinct salt, so the inputs to the scheme differ. The work cost makes each password guess more expensive. A general-purpose file hash is designed to run quickly and lacks that tunable defence.' },
     ],
     sources: [

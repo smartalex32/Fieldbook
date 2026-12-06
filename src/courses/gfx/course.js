@@ -19,7 +19,7 @@ export default {
     difficulty: 'Applied',
     minutes: 995,
     audience: 'STEM professionals and software developers who know basic programming, algebra, trigonometry and vector operations, and want to build or assess interactive graphics.',
-    prerequisites: [{ label: 'Read JavaScript and work with arrays, dot products, matrices and basic interpolation' }],
+    prerequisites: [{ label: 'Start with images and samples. Before the geometry unit, be ready to read coordinate arrays, take a dot product and multiply a matrix by a vector. JavaScript is useful for the code examples.' }],
     objectives: [
       'Trace and verify a graphics sample through model, view, clip, rasterisation and display.',
       'Choose a rendering and sampling strategy for a specific visibility, lighting or performance problem.',

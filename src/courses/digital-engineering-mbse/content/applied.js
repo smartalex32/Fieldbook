@@ -9,7 +9,12 @@ export const stationArchitecture = [
     minutes: 14,
     prerequisites: ['requirements-and-traceability'],
     intuition: 'Two teams draw the same controller part. One exports a SysML v1 block diagram and the other exchanges a SysML v2 model. Check what each tool says the controller is and which station role it occupies.',
+    figureAfter: 'Read the same controller across views',
     concepts: [
+      {
+        title: 'Read the same controller across views',
+        text: 'Controller is a kind of equipment. The role called controller inside the station describes the part it plays. The actual unit installed in ST-01 is an instance, identified in this sketch as CTRL-01. A cabinet layout and a maintenance list can each show CTRL-01 with a different label. Check the stable ID before deciding whether those two entries refer to the same unit. A replacement fills the same role but gets its own instance ID. [Review functional, logical and physical views](#course/systems-engineering/architecture-views) if those distinctions are new.',
+      },
       {
         title: 'A language for shared meanings',
         text: 'The Object Management Group (OMG) Systems Modeling Language (SysML) defines model elements and what their relationships mean. It supports a method chosen by the team. A diagram is a representation of some model elements. The same controller can appear in a structural diagram and in a requirement view while retaining its identity.',
@@ -197,7 +202,7 @@ export const analysisAndDecisions = [
     concepts: [
       {
         title: 'Bind one period into two analyses',
-        text: 'A constraint expresses a relation that must hold between quantities. A binding associates a model property with a constraint parameter so both refer to the same value. In the Systems Modeling Language (SysML) version 1, a parametric view shows owned constraint properties typed by constraint blocks and binding connectors to relevant properties. In version 2, constraint usages can bind parameters to context features and assert applicable relations. Writing the relation and executing a solver are separate activities.',
+        text: 'A constraint expresses a relation that must hold between quantities. A binding associates a model property with a constraint parameter so both refer to the same value. In the Systems Modeling Language (SysML) version 1, a parametric view shows owned constraint properties typed by constraint blocks and binding connectors to relevant properties. In version 2, constraint usages can bind parameters to context features and assert applicable relations. Follow the arrows in the figure from the controller property P-03 to TIME-17.period and POWER-01.period. A change to P-03 propagates to both inputs, with seconds preserved. At 30 s both receive 30 s, and a candidate with P-03 set to 15 s must feed both analyses 15 s. Writing the relation and executing a solver are separate activities.',
       },
       {
         title: 'Bound nominal latency',

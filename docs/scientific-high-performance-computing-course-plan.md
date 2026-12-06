@@ -23,7 +23,7 @@ Python arrays, basic C++ loops, command-line compilation and basic shell use are
 
 ## Sequence and workload
 
-The 16 preflight lessons retain their planned IDs. Each includes three substantial concepts, one worked example, two revealable practice questions and two scored items. The 12 static diagrams and four labs supply one visual mechanism per lesson. Seven cumulative unit assessments include an applied task and closed questions. The capstone includes five scored diagnostic items and five project review criteria. The overview estimates 1,220 minutes (20 h 20 min) from 660 minutes for lessons and worked examples, 140 minutes for unit exercises and 420 minutes for the project. Toolchain provisioning and cluster queues vary separately.
+The 16 preflight lessons retain their planned IDs. Each includes three substantial concepts, one worked example, two revealable practice questions and two scored items. The 12 static diagrams and four labs supply one visual mechanism per lesson. Seven cumulative unit assessments include an applied task and closed questions. The capstone includes five scored diagnostic items and five project review criteria. The overview estimates 1,265 minutes (21 h 5 min) from 705 minutes for lessons and worked examples, 140 minutes for unit exercises and 420 minutes for the project. Toolchain provisioning and cluster queues vary separately.
 
 | Unit | Lessons in order | Produced evidence |
 | --- | --- | --- |

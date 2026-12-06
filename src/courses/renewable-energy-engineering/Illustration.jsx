@@ -56,19 +56,38 @@ function Reservoir() {
   </StaticFigure>;
 }
 
-function Battery() {
-  return <StaticFigure title="Electron and ion pathways during discharge"
-    caption="Electrons leave the negative electrode through the load and enter the positive electrode. Inside the depicted lithium-ion cell, lithium ions travel from the negative electrode towards the positive electrode through the electrolyte and separator."
-    viewBox="0 0 420 180">
-    <path d="M78 102V47H342V102m-15-9 15 9 15-9" stroke={accent} strokeWidth="3" fill="none" />
-    <rect x="173" y="33" width="74" height="30" rx="4" fill="var(--plot)" stroke={accent} />
-    <rect x="57" y="104" width="306" height="50" rx="4" fill="none" stroke={muted} />
-    <path d="M210 104V154" stroke={muted} strokeDasharray="3 4" />
-    <path d="M102 130H317m-11-7 11 7-11 7" stroke={warm} strokeWidth="3" fill="none" />
-    <g fill={ink} fontSize="15" textAnchor="middle">
-      <text x="210" y="54">Load</text><text x="123" y="32">Electrons</text>
-      <text x="78" y="173">Negative</text><text x="210" y="119">Lithium ions</text><text x="342" y="173">Positive</text>
+function HeatLedger() {
+  return <StaticFigure title="Three energy flows across the plant boundary"
+    caption="At steady state, 100 kW enters as heat and 31.5 kW of electricity and 68.5 kW of heat leave. The 35 kW shaft transfer from engine to generator stays inside the plant boundary."
+    viewBox="0 0 420 170">
+    <rect x="139" y="42" width="138" height="84" rx="6" fill="var(--plot)" stroke={muted} />
+    <path d="M18 84H137m-8-5 8 5-8 5 M277 68H401m-8-5 8 5-8 5" stroke={accent} strokeWidth="2.5" fill="none" />
+    <path d="M277 108H401m-8-5 8 5-8 5" stroke={warm} strokeWidth="2.5" fill="none" />
+    <g fill={ink} textAnchor="middle" fontSize="15">
+      <text x="78" y="66">Heat in</text><text x="78" y="105">100 kW</text>
+      <text x="208" y="77">Engine → generator</text><text x="208" y="101">35 kW shaft</text>
+      <text x="339" y="54">31.5 kW electricity</text><text x="339" y="131">68.5 kW heat out</text>
     </g>
+  </StaticFigure>;
+}
+
+function Battery() {
+  return <StaticFigure title="Electron and lithium-ion pathways during discharge and charge"
+    caption="In discharge both arrows run from negative to positive, with electrons through the load and ions inside the cell. In charge, the charger drives both flows in the reverse direction along their respective paths."
+    viewBox="0 0 420 365">
+    {[false, true].map((charging, index) => <g key={charging ? 'charge' : 'discharge'} transform={`translate(0 ${index * 181})`}>
+      <text x="31" y="27" fill={ink} fontSize="16">{charging ? 'Charge' : 'Discharge'}</text>
+      <path d="M78 102V54H342V102" stroke={accent} strokeWidth="3" fill="none" />
+      <path d={charging ? 'M66 90l12 12 12-12' : 'M330 90l12 12 12-12'} stroke={accent} strokeWidth="3" fill="none" />
+      <rect x="173" y="39" width="74" height="30" rx="4" fill="var(--plot)" stroke={accent} />
+      <rect x="57" y="104" width="306" height="50" rx="4" fill="none" stroke={muted} />
+      <path d="M210 104V154" stroke={muted} strokeDasharray="3 4" />
+      <path d={charging ? 'M317 135H102m11-7-11 7 11 7' : 'M102 135H317m-11-7 11 7-11 7'} stroke={warm} strokeWidth="3" fill="none" />
+      <g fill={ink} fontSize="15" textAnchor="middle">
+        <text x="210" y="59">{charging ? 'Charger' : 'Load'}</text><text x="293" y="45">Electrons</text>
+        <text x="78" y="173">Negative</text><text x="210" y="121">Lithium ions</text><text x="342" y="173">Positive</text>
+      </g>
+    </g>)}
   </StaticFigure>;
 }
 
@@ -77,10 +96,7 @@ export default function Illustration({ lesson }) {
     case 'energy-power':
       return <StationProfile />;
     case 'conversion-limits':
-      return <ConversionPath title="Heat, shaft work and electrical output"
-        caption="A 100 kW heat stream yields 35 kW of shaft work. The generator delivers 31.5 kW and rejects 3.5 kW. The engine rejects the other 65 kW."
-        stages={[['Heat in', '100 kW'], ['Shaft work', '35 kW'], ['Electricity', '31.5 kW']]}
-        losses={['65 kW rejected', '3.5 kW rejected']} />;
+      return <HeatLedger />;
     case 'solar-systems':
       return <ConversionPath title="DC input, inverter conversion and AC limit"
         caption="The array has 1,536 W available DC at its maximum power point. The unconstrained AC estimate is about 1,475 W. The 1,400 W cap leaves about 75 W of AC potential uncaptured. The estimate does not prescribe the inverter’s DC operating point under clipping."

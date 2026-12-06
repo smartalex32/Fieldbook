@@ -19,7 +19,7 @@ export default {
     minutes: 390,
     audience: 'STEM professionals and software engineers supporting civilian Earth observation, meteorology or spacecraft science.',
     prerequisites: [
-      { label: 'Vectors, trigonometry, derivatives, Newtonian mechanics and basic probability. The lessons refresh gravity, frame rotations and numerical modelling as needed.' },
+      { label: 'Begin with position, velocity and gravity in the examples. Before state conversion, be able to resolve vectors with sine and cosine, multiply a matrix by a vector, and distinguish local position, velocity and acceleration.' },
     ],
     objectives: [
       'Calculate a two-body orbit from a dated state and choose coordinates that remain meaningful near singularities.',

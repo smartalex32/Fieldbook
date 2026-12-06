@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import katex from 'katex';
 import { indexCatalog } from '../src/catalog/manifest.js';
+import { catalog } from '../src/courses.js';
 import course from '../src/courses/distributed-systems/course.js';
 import { diagrams } from '../src/courses/distributed-systems/content/diagrams.js';
 import {
@@ -10,6 +11,7 @@ import {
 } from '../src/courses/distributed-systems/labs/models.js';
 
 const { courses: [indexed] } = indexCatalog([course]);
+const extended = new Map([['distributed-state', [2, 3]], ['latency-and-throughput', [1, 3]], ['raft-and-paxos', [1, 3]]]);
 const lessons = indexed.lessons;
 const units = course.curriculum.flatMap(group => group.units);
 
@@ -26,8 +28,9 @@ test('the standalone course has linked practice, assessments and media in prereq
   const seen = new Set();
   for (const lesson of lessons) {
     assert.ok(lesson.prerequisites?.every(id => seen.has(id)) ?? true, lesson.id);
-    assert.equal(lesson.questions.length, 2, lesson.id);
-    assert.equal(lesson.examples.length, 1, lesson.id);
+    const [examples, questions] = extended.get(lesson.id) ?? [1, 2];
+    assert.equal(lesson.questions.length, questions, lesson.id);
+    assert.equal(lesson.examples.length, examples, lesson.id);
     assert.ok(lesson.sources.length > 0, lesson.id);
     assert.equal(lesson.knowledgeCheck.questions[0].lessonId, lesson.id);
     if (lesson.lab) {
@@ -168,4 +171,33 @@ test('every queue window conserves work across control settings', () => {
       }
     }
   }
+});
+
+test('the early lessons teach interleaving, probability and the Raft markers before generalising', () => {
+  const byId = new Map(lessons.map(lesson => [lesson.id, lesson]));
+  const [broken, atomic] = byId.get('distributed-state').examples;
+  assert.ok(broken.text.includes('| Handler for kiosk A | Handler for kiosk B |'));
+  assert.ok(broken.text.includes('| 4 | | List was empty, so add B | A, B |'));
+  assert.ok(atomic.text.includes('Applies B: list not empty, so reject'));
+  assert.ok(byId.get('distributed-state').questions[2].answer.includes('fourth step'));
+
+  const tail = byId.get('latency-and-throughput').concepts.find(concept => concept.title === 'Tail probability grows with fan-out').text;
+  assert.ok(tail.indexOf('0.9801') < tail.indexOf('p^n'));
+  assert.ok(tail.indexOf('p^n') < tail.indexOf('same database'));
+  assert.ok(Math.abs(0.99 * 0.99 - 0.9801) < 1e-12);
+  assert.ok(Math.abs(0.95 * 0.95 - 0.9025) < 1e-12);
+
+  const raft = byId.get('raft-and-paxos');
+  const replication = raft.concepts.find(concept => concept.title === 'Raft replicates an ordered log').text;
+  const paxosIndex = raft.concepts.findIndex(concept => concept.title === 'Paxos chooses a value per instance');
+  assert.ok(raft.concepts.findIndex(concept => concept.title === 'Raft replicates an ordered log') < paxosIndex);
+  for (const marker of ['**persisted**', '**committed**', '**applied**', '| 3 | S1 returns', '**No**: the entry is from term 2']) assert.ok(replication.includes(marker), marker);
+  assert.ok(raft.examples[0].text.startsWith('Compare this with the Raft trace'));
+});
+
+test('point-of-use refreshers resolve to published lessons', () => {
+  const links = lessons.flatMap(lesson => [...JSON.stringify(lesson).matchAll(/#course\/([a-z-]+)\/([a-z0-9-]+)/g)]);
+  assert.deepEqual([...new Set(links.map(([, courseId, lessonId]) => courseId + '/' + lessonId))].sort(),
+    ['computer-networking/transport-choices', 'concurrency-parallel-programming/conc-races-deadlocks-liveness']);
+  for (const [, courseId, lessonId] of links) assert.ok(catalog.coursesById.get(courseId).lessonsById.has(lessonId));
 });

@@ -10,10 +10,16 @@ test('AI and ML renders manuscript structure, math, glossary, and practice on mo
   await page.getByRole('link', { name: 'Start course' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(lessons[0].title);
 
+  await page.goto('/#course/ai-ml');
+  const framing = page.getByRole('link', { name: 'Start with Problem Framing, Data Pipelines, and Baselines' });
+  await expect(framing).toHaveAttribute('href', '#course/ai-ml/foundations-sup-framing');
+  await framing.click();
+  await expect(page.getByRole('heading', { name: 'Evaluate one complete inspection baseline' })).toBeVisible();
   await page.goto('/#course/ai-ml/foundations-math-vectors');
   await expect(page.locator('#concepts .katex').first()).toBeVisible();
-  const term = page.locator('#concepts .definition-term').first();
-  await term.click();
+  const term = page.getByRole('button', { name: 'Automatic Differentiation', exact: true }).first();
+  await term.scrollIntoViewIfNeeded();
+  await term.press('Enter');
   await expect(page.getByRole('tooltip')).toBeVisible();
   await page.keyboard.press('Escape');
   const exercise = page.locator('.practice-question').first();

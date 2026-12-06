@@ -42,12 +42,49 @@ export const deployment = [
     title: 'Telemetry across applications and runtimes',
     summary: 'Compare evidence from browsers, application servers, Java runtimes and Kubernetes.',
     outcome: 'Choose one measurement per boundary and explain what each can establish about a slow reading.',
-    minutes: 16,
+    minutes: 24,
     prerequisites: ['probes-and-synthetic-tests', 'collect-and-sample'],
     concepts: [
       { title: 'Follow the journey across the browser boundary', text: 'Pair edge request metrics with a real-user monitoring (RUM) event for a displayed fresh reading. Largest Contentful Paint measures a loading milestone, Interaction to Next Paint estimates interaction responsiveness, and Cumulative Layout Shift describes visual instability. These Core Web Vitals support broad browser diagnosis. A station-specific event still needs its own success and freshness criteria. Compare distributions by bounded device or connection groups and control payload size, access and collection rate.' },
       { title: 'Separate Java application, runtime and host evidence', text: 'For an application on a Java virtual machine (JVM), pair request timings with allocation rate, live heap after garbage collection, pause duration and host CPU utilisation. A rising heap during a normal allocation cycle is expected. Compare equivalent post-collection points for retention. Java Flight Recorder (JFR) records runtime events subject to settings. In Java Development Kit 21, inspect a recording with `jfr summary sample.jfr` and use `jfr view` to aggregate selected evidence. Compare instrumented and reference runs to measure observer overhead.' },
       { title: 'Interpret container constraints at their boundary', text: 'In Kubernetes, separate container CPU demand and throttling, memory use and limits, pod readiness and restart events, and node pressure. A container can be throttled while the node appears underused. Joining a deployment revision and bounded workload identity with per-pod investigation helps distinguish fleet changes from individual restarts. A node-level Collector agent can receive workload telemetry and forward to an authenticated gateway. Preserve the minimum service identity needed for this join.' },
+    ],
+    examples: [
+      { title: 'Choose one platform and interpret its evidence', text: `Each of the four evidence sets below is small and timestamped (UTC, 3 December 2026). Interpret one in depth, or read all four. For Kubernetes evidence, the optional refresher [Pods, probes and readiness](#course/containerization/pods-and-probes) explains probes and restarts.` },
+      { title: 'Browser evidence: a release with an unchanged edge', text: `| Time | Source | Observation |
+| --- | --- | --- |
+| 07:55 | Real-user monitoring | Median interaction delay 180 ms |
+| 08:00 | Deploy log | Frontend release v42 |
+| 08:05 | Edge request metric | p95 still 90 ms |
+| 08:05 | Real-user monitoring | Median interaction delay 340 ms |
+
+The edge p95 stayed at 90 ms for the measured population. The browser timing rose after the frontend release. Inspect browser work such as main-thread script, then compare a matched requests cohort to check whether the edge aggregate hid a smaller group’s slowdown. Next, replay the same interaction on a controlled device and compare v41 with v42.` },
+      { title: 'Application server evidence: one slow request', text: `| Time | Event | Elapsed since the previous event |
+| --- | --- | ---: |
+| 09:10:01.200 | Request received | |
+| 09:10:01.210 | Handler starts | 10 ms |
+| 09:10:01.230 | Metadata call starts | 20 ms |
+| 09:10:01.430 | Metadata call times out | 200 ms |
+| 09:10:01.440 | Response 504 sent | 10 ms |
+
+The request took 240 ms. The handler was active for 20 ms before the metadata call, after 10 ms in the worker queue. Another 200 ms elapsed through the metadata timeout. Start with the dependency trace to investigate that interval. Use a CPU profile if the handler interval warrants it.` },
+      { title: 'Java runtime evidence: heap after collection', text: `| Time | Live heap after collection (MB) | Longest pause (ms) | Request p95 (ms) |
+| --- | ---: | ---: | ---: |
+| 10:00 | 410 | 12 | 110 |
+| 10:10 | 520 | 15 | 112 |
+| 10:20 | 640 | 40 | 150 |
+| 10:30 | 760 | 95 | 230 |
+
+The request rate was steady at 50 requests/s. The post-collection heap grows by about 110 to 120 MB every 10 min, which points to more live memory remaining after collection. Pauses lengthen and p95 rises. The observations support investigation of retention. Record a Java Flight Recorder capture and compare live objects before concluding that a leak exists.` },
+      { title: 'Kubernetes evidence: a throttled container', text: `| Time | Source | Observation |
+| --- | --- | --- |
+| 11:02:10 | Container metrics | CPU use 198 millicores against a 200 millicore limit |
+| 11:02:10 | Container metrics | 45% of scheduler periods throttled |
+| 11:02:10 | Node metrics | Node CPU 30% |
+| 11:03:00 | Pod status | Ready = false for 20 s |
+| 11:03:20 | Pod status | Restart count 0 |
+
+The container is running at its limit and is being throttled even though the node is mostly idle. The pod became briefly unready with zero recorded restarts. Check probe events to see whether responses timed out, then compare under the same load with an adjusted limit.` },
     ],
     questions: [{ prompt: 'The edge request p95 stays at 90 ms, but median browser interaction timing worsens after a frontend release. Where do you look?', answer: 'Use permitted browser measurements and a controlled interaction replay. Check main-thread work and the time to present the updated view. The edge p95 measures another population and excludes the browser work around the response.' }],
     check: ['boundary', 'Which evidence most directly tests memory retention in an otherwise comparable JVM workload?', ['Heap levels at equivalent post-collection points', 'The browser’s layout shift count', 'The mean age of successful database queries'], 0, 'Post-collection observations reduce variation from normal allocation cycles. Compare steady workload and examine live-object evidence before assigning a cause.'],

@@ -21,7 +21,9 @@ export default {
     audience: 'STEM professionals learning to design, integrate or evaluate civilian robotic systems.',
     prerequisites: [
       { label: 'Read simple pseudocode and use algebra, trigonometry and vectors.' },
-      { label: 'Refresh matrix multiplication, derivatives, introductory mechanics and probability for the applied work.' },
+      { label: 'Before the arm mathematics, be ready to multiply a matrix by a vector (or use this refresher).', courseId: 'applied-engineering-mathematics', lessonId: 'matrix-models' },
+      { label: 'Before Jacobians, be ready to read a derivative as a local rate (or use this refresher).', courseId: 'applied-engineering-mathematics', lessonId: 'rates-and-derivatives' },
+      { label: 'Refresh basic mechanics and probability as needed. Specialist companion courses are optional.' },
     ],
     objectives: [
       'Compute how frames, joint geometry and wheel motion place a tool or measurement.',

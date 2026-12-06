@@ -24,6 +24,7 @@ export const releaseMechanics = [
   },
   {
     id: 'container-pipeline',
+    minutes: 18,
     title: 'Test the container image you publish',
     summary: 'Identify container build inputs and verify the resulting image for the station target.',
     outcome: 'Specify an image pipeline whose runtime tests and deployment reference the same digest.',
@@ -35,7 +36,35 @@ export const releaseMechanics = [
       { title: 'Carry the same candidate between jobs', text: 'An authorised build job publishes a candidate to a restricted registry namespace and records its digest. Later jobs pull and evaluate that digest, including its actual startup and record path. A release publisher preserves the same image identity in the approved release registry or channel. Validate a destination copy by digest, particularly when copying between registries. A rebuild for another architecture is a separate target output with its own evidence.' },
     ],
     figureAfter: 'Use image identity and platform explicitly',
-    examples: [{ title: 'Extend the job graph for an image', text: 'Use `image_build` to consume the build output and write a one-line image digest record. In `image_test` declare `needs: [{ job: image_build, artifacts: true }]` and run the fixture against the image named by that record. In `image_publish` require both `image_build` and `image_test`, download the digest record, and publish by digest. This graph is a design worksheet. For the image anatomy and building a starter image, complete the optional Containerization build-an-image preparation link. Then revisit this example and identify which inputs and outputs each job owns. It assumes an approved builder, registry and isolated runtime. Use the earlier CSV artifact if those services are unavailable.' }],
+    examples: [
+      { title: 'Follow one commit to an image and two platform variants', text: [
+        'Start with the words, then place each one on a single build. Optional refreshers: [Build recipes, caching and stages](#course/containerization/build-an-image) shows how a build recipe and context produce an image, and [Registries, digests and platforms](#course/containerization/registry-and-platforms) shows tags, digests and platform variants.',
+        `\`\`\`text
+commit 9f3c2a1
+   |  build context: Dockerfile, src/, lockfile
+   v
+ build for two platforms
+   |--> linux/amd64 image  digest sha256:a1...
+   |--> linux/arm64 image  digest sha256:b2...
+   v
+ image index (lists both)   digest sha256:c3...
+   ^
+   | tag station:1.4.3 (a movable label)
+   |
+ artifact: image-digest.txt -> sha256:c3... + the platform digests tested
+\`\`\``,
+        `| Label | In this build | Can it move? | What identifies it |
+| --- | --- | --- | --- |
+| Source | Commit 9f3c2a1 | No | The commit ID |
+| Build context | The files sent to the build, here the recipe, \`src/\` and the lockfile | Yes, if files are added or edited | A recorded list or hash of those files, kept with the build run |
+| Platform variant | One image for amd64 and one for arm64 | No, once published | Its own digest, such as \`sha256:b2...\` |
+| Image index | A list that points to both variants | No, once published | Digest \`sha256:c3...\` |
+| Tag | \`station:1.4.3\` | Yes, a later publish can repoint it | Nothing stable, so name it only as a convenience |
+| Artifact | \`image-digest.txt\`, a job output | Expires with job retention | The digest it contains |`,
+        'The desktop test ran the amd64 variant, so its pass says nothing about \`sha256:b2...\`, the one the arm64 station will pull. A trustworthy record names the index digest for publication and the digest of each platform variant that a job actually ran. Digests above are abbreviated for readability, and real ones are 64 hexadecimal characters.',
+      ].join('\n\n') },
+      { title: 'Extend the job graph for an image', text: 'Now place the labels in the pipeline. Use `image_build` to consume the build context, which here includes the build output, and write a one-line image digest record. In `image_test` declare `needs: [{ job: image_build, artifacts: true }]` and run the fixture against the image named by that record, once for each supported platform variant when runners are available. In `image_publish` require both `image_build` and `image_test`, download the digest record, and publish by digest, not by tag. Each job reads or writes the same labels as the trace above: `image_build` produces the variants and index digest, `image_test` consumes a variant digest from the artifact, and `image_publish` points the tag at the tested index digest. This graph is a design worksheet. It assumes an approved builder, registry and isolated runtime. Use the earlier CSV artifact if those services are unavailable.' },
+    ],
     questions: [
       { prompt: 'Staging pulled a moving tag yesterday. Production will pull that tag tomorrow. What reference fixes the evidence gap?', answer: 'Record the digest staging actually pulled and promote that digest. For a multi-platform image, verify the selected manifest and tests for the target platform as well.' },
       { prompt: 'A build stage contains a compiler and a runtime library. The final stage copies only the executable, which loads that library dynamically. What evidence is missing?', answer: 'Run the exact final image on the target architecture and exercise startup and the record path. Verify that the needed runtime library is present. Tests on the compiler image do not cover the final filesystem.' },

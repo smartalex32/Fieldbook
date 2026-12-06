@@ -7,7 +7,8 @@ import { mockQuestions } from '../src/courses/security-plus/content/mock-exam.js
 import { figures } from '../src/courses/security-plus/figures.js';
 import { assembleForm, scoreForm } from '../src/courses/security-plus/labs/exam-model.js';
 import { domainReadiness, saveExamReadiness } from '../src/courses/security-plus/labs/readiness.js';
-import { courseHref, courses, resolveRoute } from '../src/courses.js';
+import katex from 'katex';
+import { catalog, courseHref, courses, resolveRoute } from '../src/courses.js';
 
 const course = courses.find(entry => entry.id === securityPlus.id);
 const lessons = course.lessons;
@@ -89,4 +90,53 @@ test('Readiness keeps objective completion and practice evidence independent', (
   assert.equal(attempt.unanswered, 49);
   assert.equal(attempt.timed, false);
   assert.equal(domainReadiness({}, []).domains[0].practice, null);
+});
+
+test('preparation lessons use timelines, evidence tables and a trust case before practice', () => {
+  const byId = new Map(lessons.map(lesson => [lesson.id, lesson]));
+  const text = (id, title) => byId.get(id).concepts.find(concept => concept.title === title).text;
+
+  const orientation = byId.get('exam-orientation');
+  assert.equal(orientation.markdown, true);
+  const check = text('exam-orientation', 'Check your preparation before objective 1.1');
+  assert.equal([...check.matchAll(/^\d\. /gm)].length, 5);
+  assert.ok(check.includes('#course/security-plus/network-and-system-primer'));
+  assert.ok(check.includes('Networking and Linux courses are only for further study'));
+  assert.ok(catalog.coursesById.get('security-plus').lessonsById.has('network-and-system-primer'));
+  // The answer to the time-zone question: 04:58:20-05:00 is 09:58:20Z, eight seconds after 09:58:12Z.
+  assert.equal(Date.parse('2026-12-03T04:58:20-05:00') - Date.parse('2026-12-03T09:58:12Z'), 8000);
+  assert.ok(orientation.concepts.findIndex(concept => concept.title.startsWith('Check your preparation')) < 3);
+
+  const primer = byId.get('network-and-system-primer');
+  const timeline = text('network-and-system-primer', 'Follow one benign sign-in on a timeline');
+  const rows = timeline.split('\n').filter(line => /^\| 09:00:/.test(line));
+  assert.equal(rows.length, 5);
+  for (const step of ['Name lookup', 'Connection', 'Service identity', 'Request', 'Login']) assert.ok(timeline.includes('| ' + step + ' |'), step);
+  assert.ok(rows.every(row => row.split('|').length === 7));
+  assert.ok(primer.concepts.findIndex(concept => concept.title.startsWith('Follow one benign')) === 1);
+
+  const crypto = byId.get('objective-1-3');
+  const goals = text('objective-1-3', 'Match each goal to the evidence that supports it');
+  for (const goal of ['Confidentiality', 'Integrity', 'Origin', 'Trust']) assert.ok(goals.includes('| ' + goal + ' |'), goal);
+  assert.equal(crypto.concepts[0].title, 'Match each goal to the evidence that supports it');
+  const [signed] = crypto.examples;
+  for (const row of ['| Integrity |', '| Mathematical validity |', '| Chain |', '| Signer policy |']) assert.ok(signed.text.includes(row), row);
+  assert.ok(signed.text.includes('**Fail**') && signed.text.includes('not on the approved release-signer list'));
+  assert.ok(crypto.questions.length >= 7);
+  for (const entry of [crypto.concepts[1].text, ...crypto.questions.map(question => question.answer)]) {
+    for (const [, math] of entry.matchAll(/\$([^$\n]+)\$/g)) {
+      assert.doesNotThrow(() => katex.renderToString(math, { throwOnError: true, strict: 'error' }));
+    }
+    assert.doesNotMatch(entry, /\\[()[\]]/);
+  }
+
+  const casework = text('defensive-casework', 'Refresh three reading skills before the case');
+  for (const part of ['Event or alert', 'Timestamps', 'Asset and owner', '#course/security-plus/network-and-system-primer', '23 seconds']) assert.ok(casework.includes(part), part);
+  assert.equal(Date.parse('2026-12-04T02:14:30Z'), Date.parse('2026-12-03T21:14:30-05:00'));
+  assert.equal((Date.parse('2026-12-03T21:14:30-05:00') - Date.parse('2026-12-04T02:14:07Z')) / 1000, 23);
+  assert.ok(byId.get('defensive-casework').concepts[0].title.startsWith('Refresh three reading skills'));
+
+  assert.ok(securityPlus.overview.prerequisites.some(item => item.label.includes('five-question check')));
+  assert.ok(course.overview.prerequisites.every(item => !item.courseId || catalog.coursesById.has(item.courseId)));
+  assert.ok(securityPlus.reference.sheet.every(entry => byId.has(entry.lessonId)));
 });

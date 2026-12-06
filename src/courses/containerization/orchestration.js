@@ -1,15 +1,29 @@
+import { pagesPlacementAssessment } from './assessments.js';
 import { lesson, unit } from './lesson.js';
 
 const placement = unit('control-and-placement', 'Control and placement', [
   lesson('cluster-control-loop', 'How a cluster converges', 'Trace a change from the Kubernetes API through controllers to a worker.', {
     figure: true,
+    figureAfter: 'Read one submitted Pages declaration',
     concepts: [
       ['State the outcome', 'On one host you can start three copies of Pages. In a cluster, one machine can disappear and the desired number still needs to hold. **Orchestration** coordinates container execution and related resources across machines. A **declaration** records a desired result, such as three replicas. **Reconciliation** repeatedly compares desired and observed state and takes steps to close the gap.'],
       ['Change an object through the API', 'A Kubernetes **node** runs workloads. The **control plane** coordinates the cluster. The API server accepts changes, and etcd is the usual backing store for cluster state. Controllers watch objects and write changes through the API. For example, a workload controller creates Pod objects for missing copies. A **Pod** groups one or more containers scheduled together as a unit. The scheduler assigns unscheduled Pods to eligible nodes.'],
       ['Carry out the work on the node', 'The **kubelet** is a node agent that observes Pods bound to its node and works to run them. It calls a container manager over the **Container Runtime Interface** (CRI). The manager can use an OCI runtime to start the process. These steps are asynchronous. A successful API response can mean the declaration was stored even while the image is pulling or the Pod waits for capacity. Use status and events, which record observations, to tell those cases apart.'],
+      ['Read one submitted Pages declaration', `Submit a Deployment that requests one Pages replica with a readiness probe of its HTTP endpoint. Each row below records a later observation from the same rollout.
+
+| Transition | Observe | What the observation establishes |
+| --- | --- | --- |
+| API accepts the declaration | kubectl get deployment lists pages and shows 0/1 ready | The declaration exists and one replica is desired |
+| Controllers create a Pod | kubectl get pods lists pages-… with Pending status and no node assignment | The Pod exists and awaits placement |
+| Scheduler assigns a node | kubectl describe pod reports a Scheduled event naming worker-a | Placement succeeded |
+| Node starts Pages | Pod phase is Running, with 0/1 containers ready | The process started and the readiness signal is still false |
+| Readiness check succeeds | Ready=True on the Pod and the Deployment shows 1/1 ready | This replica can receive ordinary service traffic |
+
+If a Pending Pod has no assigned node and a FailedScheduling event reports insufficient CPU, investigate capacity and placement. If the same status appears with a node assignment and an image-pull event, start with image availability. Pending covers multiple stages.`],
       ['From a local cluster to production', 'kind runs Kubernetes nodes as containers, which makes disposable test clusters easy to recreate. minikube can use a container or virtual-machine driver depending on the host. Local clusters are useful for checking API objects and basic interactions. A multi-zone storage or load-balancing test needs an environment with the relevant infrastructure. A production etcd cluster needs a **quorum**, a majority of its voting members, to commit changes. Three voters need two votes and four need three, so both configurations tolerate one unavailable voter. Five can tolerate two, provided the remaining voters can communicate.'],
     ],
     practice: [
+      ['An accepted Pages Deployment shows a Pod bound to worker-b, Running with 0/1 ready. Its event reports a failed HTTP readiness probe. What happened and which evidence do you seek next?', 'The API and placement steps succeeded and the process started. Check the probe’s port and path, the app logs and a request from the probe’s network context. Wait for Ready=True before counting that replica as serving.'],
       ['After applying a request for three copies, one node fails and only two are observed. What work is still necessary?', 'Once the controllers recognise the loss, the workload controller can create a replacement Pod. The scheduler must find an eligible node, and the kubelet there must start the containers. There must be capacity and the inputs must be reachable.'],
       ['The scheduler chose a node, but the image cannot be pulled. Should you start by changing placement rules?', 'The binding already succeeded, so check image reference, registry reachability and pull credentials on the node path. Changing placement only helps if the problem is specific to that node.'],
       ['Two of five voting etcd members are unavailable. Can the remaining voters still commit a cluster state change?', 'A majority of five is three. The three remaining members can still form a quorum if they communicate. Losing one more would leave only two, below the quorum.'],
@@ -249,5 +263,5 @@ export default {
   id: 'orchestration',
   title: 'Orchestration',
   description: 'Follow desired state, placement, updates and traffic across machines.',
-  units: [placement, workloads, traffic],
+  units: [{ ...placement, assessment: pagesPlacementAssessment }, workloads, traffic],
 };

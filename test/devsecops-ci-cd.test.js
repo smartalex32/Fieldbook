@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import katex from 'katex';
-import { createCatalog } from '../src/catalog.js';
+import { catalog } from '../src/courses.js';
 import course from '../src/courses/devsecops-ci-cd/course.js';
 import { diagrams } from '../src/courses/devsecops-ci-cd/content/diagrams.js';
 import {
@@ -14,8 +14,7 @@ const lessons = units.flatMap(unit => unit.lessons);
 const plan = readFileSync(new URL('../docs/devsecops-ci-cd-course-plan.md', import.meta.url), 'utf8');
 
 test('the standalone course matches the plan and indexes prerequisites, references and assessments', () => {
-  const catalog = createCatalog([course]);
-  const [indexed] = catalog.courses;
+  const indexed = catalog.coursesById.get(course.id);
   const outline = plan.split('## Outline')[1].split('## Labs')[0];
   const ids = [...outline.matchAll(/\| `([a-z-]+)` — /g)].map(([, id]) => id);
   assert.equal(course.curriculum.length, 3);
@@ -159,4 +158,28 @@ test('incident evidence localises a fault only after the relevant boundary recor
   }
   assert.equal(inspectFailure('input', 0).observation, inspectFailure('admission', 0).observation);
   assert.equal(inspectFailure('state', 0).observation, inspectFailure('connectivity', 0).observation);
+});
+
+test('image and provenance lessons teach the labelled trace before the pipeline configuration', () => {
+  const byId = new Map(lessons.map(lesson => [lesson.id, lesson]));
+  const merge = byId.get('git-integration').examples[0].text;
+  for (const term of ['B*', 'Source branch pipeline', 'Merged results pipeline', 'Merge train']) assert.ok(merge.includes(term), term);
+  assert.ok(merge.includes('```text'));
+
+  const [trace, graph] = byId.get('container-pipeline').examples;
+  assert.ok(trace.text.indexOf('Build context') < trace.text.indexOf('| Artifact |'));
+  for (const label of ['Build context', 'Tag', 'Artifact', 'Image index', 'Platform variant']) assert.ok(trace.text.includes('| ' + label + ' |'), label);
+  assert.ok(trace.text.includes('sha256:a1') && trace.text.includes('sha256:b2'));
+  assert.match(graph.title, /job graph/);
+
+  const [record, hold] = byId.get('signing-and-provenance').examples;
+  for (const note of ['1', '2', '3', '4', '5']) assert.ok(record.text.includes('// ' + note), note);
+  assert.ok(record.text.includes('Signer') && record.text.includes('Builder ID') && record.text.includes('Subject digest'));
+  assert.ok(hold.text.includes('| 4 |') && hold.text.includes('Fail'));
+
+  const links = lessons.flatMap(lesson => [...JSON.stringify(lesson.examples).matchAll(/#course\/([a-z-]+)\/([a-z-]+)/g)]);
+  assert.ok(links.length >= 2);
+  for (const [, courseId, lessonId] of links) assert.ok(catalog.coursesById.get(courseId)?.lessonsById.has(lessonId), lessonId);
+  const refreshers = links.filter(([, courseId]) => courseId === 'containerization').map(([, , lessonId]) => lessonId);
+  assert.deepEqual(refreshers, ['build-an-image', 'registry-and-platforms']);
 });

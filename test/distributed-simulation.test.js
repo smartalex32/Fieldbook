@@ -34,7 +34,7 @@ test('the standalone distributed simulation manifest resolves lessons, labs and 
   for (const lesson of course.lessons) {
     assert.equal(catalog.resolveRoute(base + '/' + lesson.id).lesson, lesson);
     assert.ok(lesson.outcome && lesson.examples.length && lesson.concepts.length >= 3, lesson.id);
-    assert.equal(lesson.questions.length, 2);
+    assert.ok(lesson.questions.length >= 2, lesson.id);
     assert.ok(lesson.sources.length && lesson.sources.every(({ url }) => url.startsWith('https://')), lesson.id);
     assert.equal(lesson.knowledgeCheck.questions[0].lessonId, lesson.id);
     if (lesson.lab) assert.ok(lesson.labPrompt && lesson.labModelNote, lesson.id);

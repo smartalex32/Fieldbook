@@ -154,20 +154,35 @@ export const coordination = [
   }),
   lesson({
     id: 'raft-and-paxos',
-    minutes: 20,
+    minutes: 24,
     title: 'Raft logs and Paxos ballots',
     summary: 'Trace an election and current-term commit, and explain how Paxos carries a chosen value forward.',
     prerequisites: ['consensus'],
     intuition: 'The elected leader loses its link to the other branches just as the kiosk sends an update.',
     concepts: [
       ['Raft elects a leader for a term', 'A **term** is a monotonically increasing election epoch. A follower whose election timer expires can become a candidate, advance its term and request votes. Each server persists its term and at most one vote per term. A winning candidate needs a majority, and voters apply a log freshness comparison using last log term then last log index. Randomized timers help avoid repeated split votes. A server seeing a higher term updates its term and reverts to follower.'],
-      ['Raft replicates an ordered log', 'The leader sends log entries with the previous index and term so followers can check the prefix. It advances commitment by counting a majority for an entry from its current term. Earlier entries become committed through the prefix of a committed current-term entry. Uncommitted conflicting suffixes may be overwritten. Servers apply committed entries in index order. A leader’s local append is insufficient evidence for a successful response. Real implementations also need stable storage, reconfiguration, snapshot and read rules.'],
+      ['Raft replicates an ordered log', `The leader sends log entries with the previous index and term so followers can check the prefix. It advances commitment by counting a majority for an entry from its current term. Earlier entries become committed through the prefix of a committed current-term entry. Uncommitted conflicting suffixes may be overwritten. Servers apply committed entries in index order. A leader’s local append is insufficient evidence for a successful response. Real implementations also need stable storage, reconfiguration, snapshot and read rules.
+
+Keep three markers apart when you read a log. An entry is **persisted** on a server once that server has written it to stable storage. An entry is **committed** once the leader may treat it as safe, which needs a majority of copies and the current-term rule above. A committed entry is **applied** when a server runs it on its state machine. An entry can be persisted without being committed, and committed without yet being applied.
+
+Trace five servers, S1 to S5. Write each entry as index/term, so 2/3 is index 2 created in term 3. Index 1 is committed everywhere and omitted.
+
+| Step | Event | Persisted copies of the term-2 entry 2/2 | Committed? | Applied on S1? |
+| --- | --- | --- | --- | --- |
+| 1 | S1 leads term 2, stores 2/2 on S1 and S2, then crashes | 2 of 5 | No | No |
+| 2 | S5 wins term 3 with S3 and S4, stores its own entry 2/3 and crashes | 2 of 5 | No | No |
+| 3 | S1 returns and wins term 4 with S2 and S3, then copies 2/2 to S3 | 3 of 5 | **No**: the entry is from term 2 | No |
+| 4 | S1 stores a new entry 3/4 on S2 and S3 | 3 of 5; 3/4 also on 3 of 5 | Yes: index 3 is committed and index 2 with it | No |
+| 5 | S1 applies index 2, then index 3 | 3 of 5 | Yes | Yes |
+
+Step 3 shows the rule. Suppose S1 crashed right after step 3. S5’s last log term is 3, newer than the term 2 that S3 holds, so S3 and S4 would vote for S5. S5 would win and overwrite 2/2 on S1, S2 and S3. An entry held by a majority has disappeared, so counting copies of an older-term entry was never enough. After step 4, S1, S2 and S3 all hold an entry from term 4. S5’s last term is 3, so it loses the freshness comparison at each of them and cannot win. Persisted, committed and applied are three different facts. Only the leader’s majority count for a current-term entry advances commitment, and only then may servers apply the entry.`],
       ['Paxos chooses a value per instance', 'In single-decree **Paxos**, a proposer issues a prepare with a ballot number unique within that consensus instance and gathers promises from a majority of acceptors. An acceptor promises to refuse lower ballot numbers and returns its highest previously accepted proposal if any. The proposer must carry forward the value with the highest accepted ballot among the replies, or propose its own value if none exists. An acceptor rejects the phase-two acceptance request if it has already promised a higher ballot. A majority accepting the proposal chooses its value. With durable promises and accepts, later ballots preserve a chosen value. Repeated instances can order a log, as in Multi-Paxos.'],
     ],
-    examples: [['Carry a value across a new ballot', 'In ballot 5, acceptors A and B accept “hold East,” so it is chosen. In ballot 8, B and C answer prepare. B reports ballot 5 and C reports no accepted proposal. The proposer must request acceptance of “hold East” at ballot 8. If a delayed ballot-5 acceptance request reaches B after B promises ballot 8, B rejects it. Quorum overlap and the prepare rule preserve the choice.']],
+    examples: [['Carry a value across a new ballot', 'Compare this with the Raft trace. Raft protects an older entry by requiring a current-term entry on a majority. Paxos protects a chosen value by making each new proposer ask a majority first and carry forward the value with the highest accepted ballot. In ballot 5, acceptors A and B accept “hold East,” so it is chosen. In ballot 8, B and C answer prepare. B reports ballot 5 and C reports no accepted proposal. The proposer must request acceptance of “hold East” at ballot 8. If a delayed ballot-5 acceptance request reaches B after B promises ballot 8, B rejects it. Quorum overlap and the prepare rule preserve the choice.']],
     questions: [
       ['In a five-voter Raft group, the leader and one follower store a new current-term entry. May it advance commitment on this count?', 'No. Two stored copies fall short of the required majority of three.'],
       ['Why should a voter withhold a vote from a candidate with a less up-to-date log?', 'The freshness test works with quorum intersection and log matching to keep committed entries in future leaders’ logs. A timeout gives a candidate a reason to seek votes, without relaxing the vote rules.'],
+      ['In a five-server Raft group, term-6 leader S1 has entry 5/5 on S1, S2 and S3, and a new entry 6/6 only on S1. Which entries are persisted, committed and applied on S1?', 'Entry 5/5 is persisted on three servers, but it comes from term 5 and cannot be committed by counting copies alone. Entry 6/6 is persisted only on S1, one copy short of a majority. Nothing is committed or applied. When 6/6 reaches S2 and S3, both entries commit, and S1 applies 5/5 then 6/6.'],
     ],
     lab: 'election',
     labOptions: { mode: 'election' },

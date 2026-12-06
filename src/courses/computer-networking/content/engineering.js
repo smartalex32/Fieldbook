@@ -6,6 +6,7 @@ export const programmingAndTime = [
     title: 'Build a local socket exchange',
     summary: 'Run a local client and collector and observe how stream chunks become application records.',
     outcome: 'Explain how binding, connecting, framing and acknowledgement work in a loopback exchange.',
+    relevance: 'Read the annotated exchange to prepare for capacity calculations. Running the loopback program is optional.',
     minutes: 15,
     prerequisites: ['tcp-state', 'http-and-tls'],
     intuition: 'A parser that works for one local read may fail once a longer record is split across several reads.',
@@ -14,6 +15,19 @@ export const programmingAndTime = [
       ['Frame the application message', 'An **application protocol** defines message format, interpretation and response. This one sends a single JavaScript Object Notation (JSON) line, with a newline signalling the end. The collector accumulates chunks until it sees that delimiter and checks the first record. The fixture accepts one request per connection and ignores trailing data. The sender splits the write intentionally. The network stack can still coalesce those writes in one receive event. Other framing choices include a validated length prefix or a self-delimiting representation.'],
       ['Bound resources and understand acceptance', 'The example bounds the request and applies a local idle timeout. A production design also needs a whole-operation deadline, input validation, identity, and clear receipt semantics. A stream’s **backpressure** signal tells a producer to slow down when downstream buffers are full. Node.js can report this when a write returns false. Limit ongoing buffering and resume on the drain event. The example writes one small synthetic record. Its receipt confirms that the fixture was received and recognised in memory.'],
     ],
+    examples: [{
+      title: 'Read the loopback exchange on paper',
+      text: `This is one possible trace for the included Node.js program. TCP can combine the two writes into one receive chunk or split them differently.
+
+| Step | Observation | Meaning |
+| --- | --- | --- |
+| Connect | Client connects to 127.0.0.1 on the port returned by the server address API | The operating system has found the local listener and established the byte stream |
+| First chunk | Collector buffers 15 bytes, no newline yet | The application has no complete reading |
+| Second chunk | The remaining 28 bytes arrive, ending in a newline | The collector can parse and recognise the 43-byte record |
+| Receipt | Client reads **accepted** and a newline | The application explicitly confirms recognition |
+
+The record is 43 ASCII bytes including its delimiter, or 43 × 8 = 344 application bits. Packet headers would add bits on a physical link. The local program prints the receipt and uses no physical hop.`,
+    }],
     applications: 'Copy the [loopback exercise source](#course/computer-networking/sources) into `loopback.mjs`. Run `node loopback.mjs` with Node.js 20 or later. Expect one line, `accepted`, then a clean exit. The receiver uses `buffer.indexOf("\n")` to find a complete line. Change the split position in a local copy and rerun. Insert `console.log(chunk.length)` inside the server’s data handler to compare chunk sizes with the same parsed reading. Keep the example bound to loopback.',
     practice: [
       ['A receiver sees the first 15 bytes with no newline. What should it send back?', 'Nothing yet. Keep the bounded partial data and wait for the delimiter or an error or timeout.'],
@@ -33,6 +47,7 @@ export const programmingAndTime = [
     outcome: 'Calculate serialisation delay, measured rates and the data in flight needed to fill a path.',
     minutes: 14,
     prerequisites: ['socket-programming'],
+    relevance: 'Be ready to distinguish connection setup, complete request delivery and the application receipt. The preceding socket transcript supplies those events without running code. Convert bytes to bits by multiplying by 8, milliseconds to seconds by dividing by 1,000, and Mb/s to bits/s by multiplying by one million.',
     figureAfter: 'Account for each delay',
     lab: 'queue-and-service',
     labPrompt: 'Leave the offered rates at 6 Mb/s bulk plus 1 Mb/s alerts. Compare a link capacity of 8 Mb/s, which delivers 7 Mb/s, with 6 Mb/s, which delivers at most 6 Mb/s and leaves work waiting.',

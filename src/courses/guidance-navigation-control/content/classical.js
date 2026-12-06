@@ -53,6 +53,8 @@ The natural frequency $\omega_n$ is in rad/s and the damping ratio $\zeta$ is di
     outcome: 'Check continuous-time stability and detect the limitation of pole-zero cancellation.',
     minutes: 14,
     prerequisites: ['state-space', 'first-and-second-order'],
+    intuition: 'A conveyor belt and its spring-mounted sensor can return towards equilibrium at different rates. One disturbance can leave a simple decay in belt speed and a fading oscillation in the mount. Each characteristic pattern is a natural mode. An initial displacement or speed can excite it even after the external force ends.',
+    relevance: 'Before reading the pole locations, review [Complex numbers in two forms](#course/applied-engineering-mathematics/complex-numbers), [Eigenvectors and coupled modes](#course/applied-engineering-mathematics/eigenvectors-and-modes) and [Second-order vibration and damping](#course/applied-engineering-mathematics/second-order-response).',
     figureAfter: 'Poles set the natural modes',
     concepts: [
       {
@@ -82,6 +84,7 @@ The natural frequency $\omega_n$ is in rad/s and the damping ratio $\zeta$ is di
     outcome: 'Compute a frequency response point and interpret a phase margin for a stock loop.',
     minutes: 15,
     prerequisites: ['feedback-and-feedforward', 'poles-zeros-and-stability'],
+    intuition: 'A conveyor speed reference can vary slowly while articles arrive, or rapidly as the drive tries to compensate. Compare how much of each sinusoidal command reaches the belt and how late its peaks arrive.',
     concepts: [
       {
         title: 'Measure the response after transients',
@@ -182,6 +185,7 @@ Here plant time constant $\tau_p$ is in s, $s$ is in s⁻¹, $K_p$ is dimensionl
   },
   {
     id: 'sampled-control',
+    relevance: 'For the discrete stability calculation, review [The z-transform and pole stability](#course/digital-signal-processing/z-transform-and-stability).',
     title: 'Sampled control, holds and numerical steps',
     summary: 'Compute the exact held-input plant step, then interpret poles in the sampled system.',
     outcome: 'Distinguish controller sampling, physical delay and plant integration error.',

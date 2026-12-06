@@ -17,6 +17,15 @@ export const advancedLessons = [
     labModelNote: 'The lab uses constant diffusivity, fixed zero endpoint anomalies and a sine initial condition. The large-step case seeds a tiny high-frequency mode to make the instability visible. The plotted position profile is at the same final time in every run.',
     concepts: [
       { title: 'Supply a domain and the data that close the problem', text: math`A partial differential equation (PDE) relates derivatives with more than one independent variable. For heat diffusion along a rod, $u_t=\alpha u_{xx}$. Here $u$ is temperature anomaly in K, $x$ is position in m, $t$ is time in s and $\alpha>0$ has units m²/s. Specify the initial temperature and two boundary conditions, such as fixed temperatures (Dirichlet) or specified heat fluxes (Neumann). Diffusion is parabolic, steady Poisson problems are elliptic and ideal wave propagation is hyperbolic. The equation type affects the data needed and the propagation of information.` },
+      { title: 'Diffuse one step on a three-cell line', text: math`Use three equally spaced interior grid values between fixed endpoint boundaries. In order from left to right, the starting temperatures are **left boundary 0 K | 2 K | 8 K | 2 K | right boundary 0 K** of anomaly. For this step each new interior value keeps half its old value and gets one quarter of each old neighbour. This is the forward heat step with $\mu=0.25$.
+
+| Interior value | Old left, centre, right (K) | New value (K) |
+| --- | --- | ---: |
+| Left | 0, 2, 8 | $0/4+2/2+8/4=3$ |
+| Middle | 2, 8, 2 | $2/4+8/2+2/4=5$ |
+| Right | 8, 2, 0 | $8/4+2/2+0/4=3$ |
+
+The new profile is 0, 3, 5, 3, 0 K. Each calculation reads the old row of temperatures, so no cell uses a value that has already been updated. The two labelled boundary values are held fixed.` },
       { title: 'Three ways to represent space', text: 'Finite differences (FD) approximate derivatives at grid points by stencils, often convenient on regular grids. Finite elements (FEM) approximate the solution using basis functions supported on elements. Test and integrate the equations in weak form to assemble coupled equations, which makes irregular geometry and some boundary conditions easier to handle. Finite volumes (FV) integrate a balance over each cell. The same numerical face flux leaves one cell and enters its neighbour, so internal contributions cancel in the domain balance. Choice depends on geometry, conservation needs and the forms of the equation and boundary conditions.' },
       { title: 'Combine space and time carefully', text: math`Centred FD in space produces one ODE per interior node, a **method of lines** discretization. Combine it with forward Euler to give
 
@@ -30,6 +39,7 @@ For the standard one-dimensional uniform-grid heat scheme, $0\le\mu\le 1/2$ is t
       { title: 'Choose a stable step along a short rod', text: math`For an ideal 1 m rod with $\alpha=0.01\,\mathrm{m^2/s}$ and $\Delta x=0.125$ m, the standard limit is $\Delta x^2/(2\alpha)=0.78125$ s. Taking 0.5 s gives $\mu=0.32$. Keeping that 0.5 s step after halving spacing raises $\mu$ to 1.28, outside the stable range.` },
     ],
     questions: [
+      { prompt: 'Run the same stencil with fixed left and right boundaries at 2 and 0 K and interior values 0, 4 and 0 K. What is the new interior profile?', answer: 'Using only old values, the left cell rises to 2/4 + 4/4 = 1.5 K, the centre drops to 4/2 = 2 K, and the right rises to 4/4 = 1 K. The left cell receives an extra contribution from its 2 K boundary.' },
       { prompt: 'A diffusion grid point is at 8 K anomaly and its neighbours are both at 2 K. Compute its next anomaly for μ = 0.25.', answer: 'The stencil gives 8 + 0.25(2 − 16 + 2) = 5 K. The centre cools as heat diffuses to its neighbours.' },
       { prompt: 'A simulation must track pollutant mass crossing control-cell interfaces. Which representation makes the local balance explicit?', answer: 'Finite volume integrates each cell’s balance and makes flux through each face explicit. For a conservative face flux, its contributions to the two adjacent cells cancel in their combined mass.' },
     ],

@@ -19,7 +19,7 @@ export default {
     minutes: 626,
     audience: 'STEM professionals learning renewable resource assessment, energy storage and system design.',
     prerequisites: [
-      { label: 'Algebra, basic trigonometry, DC voltage and current, and descriptive statistics.' },
+      { label: 'Start with algebra, basic trigonometry and descriptive statistics. Before dispatch, be ready to convert interval-average kW to kWh and track an inventory with efficiencies. Before economics, be ready to evaluate powers and ratios. The lessons teach the dispatch and discounting procedures. Power Systems Engineering is optional background.' },
     ],
     objectives: [
       'Distinguish energy, peak power, efficiency, availability and resource variability.',

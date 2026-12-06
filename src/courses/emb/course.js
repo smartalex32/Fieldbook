@@ -15,7 +15,7 @@ export default {
   overview: {
     discipline: 'software',
     difficulty: 'Foundations',
-    minutes: 1550,
+    minutes: 1585,
     audience: 'STEM professionals who can read basic C or C++, do simple timing arithmetic and work with logic levels. Host exercises require no target board.',
     objectives: [
       'Select a processor and memory layout from an acquisition and recovery contract.',
@@ -24,7 +24,9 @@ export default {
       'Design a verifiable, low-power acquisition node with bounded recovery and a Linux gateway boundary.',
     ],
     prerequisites: [
-      { label: 'Read basic C or C++ and use bit masks, voltage, current and logic levels.' },
+      { label: 'Required preparation: read short C or C++ statements used for firmware practice. The register lesson begins with a bit-mask and pointer refresher on an 8-bit row.' },
+      { label: 'Circuit and sampling skills: the GPIO and data-conversion lesson names the current, resistance and sampling ideas it uses, works each as a short trace, and links targeted refreshers where they first matter.' },
+      { label: 'Orientation: the Advanced real-time design group shifts from device mechanics to applied timing analysis. It adds worst-case execution budgets, ceiling counts of releases and iterative response-time calculations.' },
     ],
   },
   curriculum: [
@@ -49,7 +51,7 @@ export default {
     {
       id: 'real-time-design',
       title: 'Advanced real-time design',
-      description: 'Prove deadlines in a stated model and design field recovery, power and verification around the evidence.',
+      description: 'Move from device mechanics to applied timing analysis, prove deadlines in a stated model, and design field recovery, power and verification around the evidence.',
       units: [
         unit('real-time-execution', 'Real-time execution', units.realtime, realtime),
         unit('dependability-energy', 'Dependability and energy', units.dependability, dependabilityAndEnergy),

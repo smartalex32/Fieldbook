@@ -165,6 +165,10 @@ export default {
           "markdown": true,
           "concepts": [
             {
+              "title": "From one preference to a policy change",
+              "text": "Suppose a library assistant can answer with a verified opening time or guess. A reviewer sees both and prefers the verified answer. This pair supplies a training signal even if many different wordings would be acceptable. If a reward model assigns the two answers scores 2 and 1, Bradley–Terry takes the difference, +1, and maps it through 1/(1 + exp(−1)) ≈ 0.73. It estimates a 73% chance the reviewer prefers the verified answer. A reinforcement-learning policy can sample answers, score them and use those scores to raise the probability of useful responses. Keep a reference policy and limit drift so the model keeps other capabilities. Direct preference optimization instead uses recorded pairs to update relative response probabilities. Compare the updated system on fresh library questions with missing or conflicting hours."
+            },
+            {
               "title": "Bradley–Terry Preference Model and Reward Modeling",
               "text": "Given a prompt $x$ and two candidate completions $(y_w, y_l)$ where human annotators prefer $y_w$ (\"winner\") over $y_l$ (\"loser\"), the **Bradley–Terry model** posits that preference probability follows a logistic sigmoid over latent scalar reward scores $r_{\\boldsymbol{\\phi}}(x, y) \\in \\mathbb{R}$:\n\n$$\nP(y_w \\succ y_l \\mid x) = \\sigma\\left( r_{\\boldsymbol{\\phi}}(x, y_w) - r_{\\boldsymbol{\\phi}}(x, y_l) \\right) = \\frac{1}{1 + \\exp\\left(-(r_{\\boldsymbol{\\phi}}(x, y_w) - r_{\\boldsymbol{\\phi}}(x, y_l))\\right)}\n$$\n\nWe train a **Reward Model** $r_{\\boldsymbol{\\phi}}$ (initialized from the SFT model with a scalar linear head) via maximum likelihood on preference dataset $\\mathcal{D}_{\\text{pref}}$:\n\n$$\n\\mathcal{L}_{\\text{RM}}(\\boldsymbol{\\phi}) = -\\mathbb{E}_{(x, y_w, y_l) \\sim \\mathcal{D}_{\\text{pref}}} \\left[ \\ln \\sigma\\left( r_{\\boldsymbol{\\phi}}(x, y_w) - r_{\\boldsymbol{\\phi}}(x, y_l) \\right) \\right]\n$$"
             },

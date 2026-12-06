@@ -15,7 +15,18 @@ export const experiment = [
 $$z_A(t+h)=z_A(t)-hq/A,\qquad z_B(t+h)=z_B(t)+hq/A$$
 
 Here $t$ is the current simulation time and $h$ is the communication step, both in seconds. Each tank’s update is exact for its held input over that interval. Treating the flow as constant between messages creates the error relative to continuous coupling.` },
-      { title: 'A conserved total can hide an unstable difference', text: String.raw`Subtract the two updates to get the discrete gap multiplier $1-2Kh/A$. Compare it with continuous exchange, where the difference obeys $dg/dt=-(2K/A)g$.
+      { title: 'A conserved total can hide an unstable difference', text: String.raw`Subtract the new B depth from the new A depth. The loss from A and the gain to B both shrink the gap:
+
+$$g(t+h)=(z_A-hq/A)-(z_B+hq/A)=g(t)-2hq/A=(1-2Kh/A)g(t).$$
+
+The initial gap is 2 m and the initial held flow is 0.50 m³/s. Compare the first exchange in two runs:
+
+| Exchange interval | Transferred volume | New A depth | New B depth | New gap |
+| --- | --- | --- | --- | --- |
+| 1 s | 0.50 m³ | 2.50 m | 1.50 m | 1.00 m |
+| 2 s | 1.00 m³ | 2.00 m | 2.00 m | 0.00 m |
+
+The 2 s run reaches an equal depth in one update because it holds the initial flow for the whole interval. In the continuous reference the flow falls as the gap shrinks, and the difference obeys $dg/dt=-(2K/A)g$.
 
 $$g(t)=g(0)e^{-2Kt/A}$$
 
@@ -28,6 +39,7 @@ Here $g=z_A-z_B$ is the depth gap in metres. The discrete gap decays when the mu
     labModelNote: 'The model has equal areas, linear conductance, an exact update for held flow, and no pumping, boundaries or dry-tank constraints. Coarse steps deliberately demonstrate the failure.',
     examples: [{ title: 'Advance the first interval by hand', text: 'At 0 s the gap is 2 m and flow is (0.25 m²/s)(2 m) = 0.50 m³/s. Over 1 s the transferred volume is 0.50 m³. With 1 m² cross-sections, the levels become 2.5 and 1.5 m. The gap is 1.0 m. Continuous exchange gives 2 exp(−0.5) = 1.213 m, so the absolute gap error is 0.213 m. Both models have total volume 4 m³.' }],
     questions: [
+      { prompt: 'A new test starts at 3.5 m and 0.5 m, with the same areas and conductance. Compare one 1 s exchange with one 3 s exchange using the table method. What does the sign of the second gap tell you?', answer: 'The initial gap is 3 m and flow is 0.75 m³/s. At 1 s the levels are 2.75 m and 1.25 m, giving a gap of +1.5 m. At 3 s the initial flow transfers 2.25 m³, giving 1.25 m and 2.75 m and a gap of −1.5 m. The negative gap means the held-flow update overshot equal depth.' },
       { prompt: 'Predict both depths at 4 s if the run uses one 4 s communication step. Does it converge if repeated?', answer: 'The initial 0.50 m³/s is held for 4 s, moving 2 m³ between 1 m² tanks. Depths become 1 and 3 m. The gap changes sign with each step and retains magnitude 2 m, so it does not converge.' },
       { prompt: 'At an 8 s exchange step, when does a depth first go negative, and what will the conservation check report?', answer: 'The first update transfers (0.50 m³/s)(8 s) = 4 m³. At 8 s A is −1 m and B is 5 m. The summed volume is still 4 m³, so conservation alone passes.' },
     ],

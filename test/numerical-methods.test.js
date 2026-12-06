@@ -36,7 +36,7 @@ test('the standalone catalog matches the plan, media and assessment sequence', (
   for (const lesson of course.lessons) {
     assert.equal(route('/' + lesson.id).lesson.id, lesson.id);
     assert.ok(lesson.outcome && lesson.examples.length && lesson.sources.length, lesson.id);
-    assert.equal(lesson.questions.length, 2, lesson.id);
+    assert.ok(lesson.questions.length >= 2, lesson.id);
     assert.equal(lesson.knowledgeCheck.questions.length, 1, lesson.id);
     for (const prerequisite of lesson.prerequisites ?? []) assert.ok(prior.has(prerequisite), prerequisite);
     prior.add(lesson.id);

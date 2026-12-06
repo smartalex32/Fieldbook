@@ -9,6 +9,15 @@ export const properties = lesson({
   figureAfter: 'Place the boundary where plaintext exists',
   concepts: [
     ['Describe the property first', '**Confidentiality** limits who can learn plaintext. **Integrity** gives a receiver evidence that protected bytes were unchanged. **Origin authentication** ties those bytes to possession of an approved key. **Freshness** gives evidence that an event was issued for a particular exchange or has an acceptable place in an ordered stream. Availability and the physical correctness of a measurement require separate controls.'],
+    ['Read one byte without running code', `A bit is 0 or 1 and a byte groups eight bits. Hexadecimal uses sixteen digits, 0–9 and A–F. Each hex digit represents four bits. For the byte 0100 0001, the two groups give 4 and 1, written **0x41**. The UTF-8 text encoding represents the letter A with that byte.
+
+\`\`\`js
+const message = new TextEncoder().encode('A');
+const first = message[0].toString(16).padStart(2, '0');
+console.log(message.length, first); // 1 41
+\`\`\`
+
+Read the three lines in order. Encode the letter as bytes, take the first byte and format it as two hexadecimal digits, then print the byte count and the formatted byte. You can use the shown output throughout the lesson.`],
     ['Identify the secret and the operation', 'An algorithm specifies operations over bytes. A cryptographic key selects a particular instance of that operation. A symmetric scheme uses shared secret material. A public-key scheme uses a public value that can be distributed and a matching private value that the owner protects. The exact goals depend on the scheme and on how the verifier decides which key to trust.'],
     ['Place the boundary where plaintext exists', 'An encryption operation converts readable plaintext into ciphertext for the permitted recipient or recipients. If relays terminate a protected transport, those relays can read the bytes. If the station needs the collector to verify origin after transport ends, bind integrity and origin to the object itself. State assumptions about who can read stored and transmitted data, who can submit inputs and which endpoint or keys must remain trusted.'],
     ['Write acceptance rules as well as crypto requirements', 'Define the exact covered bytes and expected identity. Check the reading’s schema, allowed station and latest accepted sequence before recording it. One signature or authentication tag can remain valid across repeated deliveries. A durable replay decision must survive process restarts and concurrent consumers.'],
@@ -39,8 +48,26 @@ export const modular = lesson({
     ['Extended Euclid also tracks coefficients', String.raw`Each remainder is an integer combination of the original inputs. Track both coefficients as you subtract a quotient times the preceding row. The last nonzero row gives Bézout’s identity $xa+ym=\gcd(a,m)$. If the GCD is 1, $x\bmod m$ is an inverse of $a$. Any inverse would imply an integer combination equal to 1, so a larger GCD rules one out.`],
     ['Build powers from squared residues', String.raw`For a nonnegative integer exponent, square the base repeatedly and reduce after each multiplication. Express the exponent as a sum of powers of two and multiply the corresponding residues. The exponent 5 is $4+1$. Exponent zero returns the residue of 1. Modular division, when defined, multiplies by the divisor’s modular inverse.`],
   ],
-  examples: [['Work both traces for 7 modulo 26', String.raw`The remainders in $26=3\cdot7+5$, $7=1\cdot5+2$, $5=2\cdot2+1$ end in 1. Substitute backwards to get $1=-11\cdot7+3\cdot26$. The inverse is $-11\bmod26=15$. For the power, $7^2\equiv23$, $7^4\equiv9$, and $7^5\equiv9\cdot7\equiv11\pmod{26}$.`]],
+  examples: [['Work both traces for 7 modulo 26', String.raw`Divide until the remainder is zero.
+
+| Dividend | Calculation | Remainder |
+| --- | --- | --- |
+| 26 | 3 × 7 + 5 | 5 |
+| 7 | 1 × 5 + 2 | 2 |
+| 5 | 2 × 2 + 1 | 1 |
+| 2 | 2 × 1 | 0 |
+
+Now express the last nonzero remainder using the original inputs.
+
+| Substitute | Result |
+| --- | --- |
+| Rearrange the row for 5 | $1=5-2\cdot2$ |
+| Replace $2$ with $7-5$ | $1=5-2(7-5)=3\cdot5-2\cdot7$ |
+| Replace $5$ with $26-3\cdot7$ | $1=3(26-3\cdot7)-2\cdot7=3\cdot26-11\cdot7$ |
+
+The coefficient $-11$ reduces to 15 modulo 26. To check, multiply and reduce once: $7\cdot15=105=4\cdot26+1$. For the power, $7^2\equiv23$, $7^4\equiv9$, and $7^5\equiv9\cdot7\equiv11\pmod{26}$.`]],
   questions: [
+    ['Use backward substitution to find the inverse of 8 modulo 13, then multiply and reduce to check it.', 'The equations are 13 = 8 + 5, 8 = 5 + 3, 5 = 3 + 2, and 3 = 2 + 1. Thus 1 = 3 − 2 = 2 × 3 − 5 = 2 × 8 − 3 × 5 = 5 × 8 − 3 × 13. The inverse is 5, and 8 × 5 = 40 = 3 × 13 + 1.'],
     ['What is the inverse of 3 modulo 7?', '5, since 3 × 5 = 15 and 15 leaves remainder 1 on division by 7.'],
     ['Why is 6 not invertible modulo 26?', 'GCD(6, 26) is 2. Every integer combination of 6 and 26 is even, so no such combination equals 1.'],
   ],
@@ -58,11 +85,19 @@ export const fields = lesson({
   intuition: 'Modulo 7, multiplying by any nonzero value permutes the residues. Modulo 8, multiplying by 2 repeats values before it visits every position.',
   concepts: [
     ['A prime makes every nonzero residue invertible', String.raw`A prime $p>1$ has positive divisors 1 and $p$ only. Each nonzero residue modulo $p$ is coprime to it. Addition, subtraction, multiplication and division by nonzero elements therefore work in the finite field $\mathbb{F}_p$. For composite $m$, the residue ring can contain nonzero factors whose product is zero, such as $2\cdot4\equiv0\pmod 8$.`],
-    ['A field can have prime-power size', 'Field elements can also be represented by polynomials with coefficients in a smaller prime field. In the AES byte field, coefficients are bits, addition uses bitwise exclusive OR (XOR), which gives a 1 where two input bits differ, and multiplication reduces a polynomial product modulo a specified irreducible degree-eight polynomial. Irreducible means that the polynomial has no nontrivial polynomial factors over that coefficient field. This yields 256 elements with inverses for every nonzero byte.'],
+    ['A field can have prime-power size', 'This optional arithmetic enrichment explains a representation used inside AES. For the maintained-library path, focus on choosing the correct primitive, configuring it safely and verifying results with known inputs and defensive rejection cases. Field elements can also be represented by polynomials with coefficients in a smaller prime field. In the AES byte field, coefficients are bits, addition uses bitwise exclusive OR (XOR), which gives a 1 where two input bits differ, and multiplication reduces a polynomial product modulo a specified irreducible degree-eight polynomial. Irreducible means that the polynomial has no nontrivial polynomial factors over that coefficient field. This yields 256 elements with inverses for every nonzero byte.'],
     ['Distinguish primality, factoring and discrete logarithms', String.raw`Primality asks whether an integer is prime. Factoring asks for nontrivial factors of a composite. A primality result gives no general efficient factoring procedure. A **discrete logarithm** asks which exponent $a$ generated $y=g^a$ in a specified finite group. Raising to a known exponent uses repeated squaring. Recovering an exponent in a suitable large group is assumed hard. The assumption depends on the chosen group and available computation.`],
     ['State the security claim at scheme level', 'Factoring an RSA modulus exposes its usual private-key structure. RSA inversion, used in analysing RSA schemes, is a different problem and has no general known equivalence to factoring. Discrete-log and Diffie–Hellman assumptions likewise have distinct formulations. Raw key lengths are incomparable across families. Use an approved parameter set and a published security-strength estimate appropriate to the scheme.'],
   ],
-  examples: [['Recognise two meanings of a byte product', 'Treat byte 0x80 as the polynomial x⁷ and 0x02 as x. Multiplication and reduction by the AES polynomial x⁸ + x⁴ + x³ + x + 1 give x⁴ + x³ + x + 1, which encodes as 0x1b. Integer multiplication modulo 256 gives zero for the same two byte values.']],
+  examples: [['Optional enrichment: recognise two meanings of a byte product', `Read each bit as the coefficient of a power of x, from x⁷ at the left through x⁰ = 1 at the right.
+
+| Hex | Bits | Polynomial |
+| --- | --- | --- |
+| 0x80 | 1000 0000 | x⁷ |
+| 0x02 | 0000 0010 | x |
+| 0x82 | 1000 0010 | x⁷ + x |
+
+For addition, 0x80 XOR 0x02 = 0x82. The one bits occur in different columns, so both coefficients remain. For multiplication, x⁷ times x gives x⁸. Reduction by the AES polynomial x⁸ + x⁴ + x³ + x + 1 gives x⁴ + x³ + x + 1, or 0x1b. Multiplying those two byte values as integers modulo 256 would give zero.`]],
   questions: [
     ['Why does a composite modulus create division problems even for some nonzero residues?', 'Those residues share a factor with the modulus. Their products cannot yield 1 modulo the modulus, so they have no inverse.'],
     ['Does computing g to an exponent demonstrate that the corresponding large-group discrete logarithm is easy?', 'The computation answers the forward question using a known exponent. The inverse question starts with the public group element and asks for the exponent.'],

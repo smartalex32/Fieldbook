@@ -23,6 +23,7 @@ export const collaboration = [
   },
   {
     id: 'git-integration',
+    minutes: 18,
     title: 'Review the code that will actually merge',
     summary: 'Follow branches, commits and competing changes to a tested integration result.',
     outcome: 'Choose the revision to review and test under concurrent changes.',
@@ -34,9 +35,27 @@ export const collaboration = [
       { title: 'Protect the shared branch', text: 'A protected branch restricts who can push or merge. Use short-lived changes, independent review for high-impact files and successful required checks before merge. A conflict-free merge can still be wrong when two edits change the meaning of a field. Prefer a test that covers the station-to-ingest contract over an inspection of changed lines alone.' },
     ],
     figureAfter: 'Review and test the integration result',
-    examples: [{ title: 'Resolve a semantic conflict', text: 'The conversion change expects centimetres at the input boundary while the target branch now publishes metres. Git reports no text conflict because the parser and conversion live in different files. Test their combined result with input 1.25 m and require 1.25 m at ingest. An output of 0.0125 m reveals that centimetre conversion still runs.' }],
+    examples: [{ title: 'Trace the snapshot each check tested', text: [
+      'Two branches start from commit A. The target branch advances to C, where the parser now publishes water level in metres. The topic branch adds B, where the converter still assumes centimetres. Git can combine them without a text conflict because the changes are in different files. Read the graph from left to right. Each letter is a commit, and a diagonal line joins a commit to its parent.',
+      `\`\`\`text
+default   A ------- C ------- M
+           \\               /
+topic       B -------------+
+
+merge     C ---- Q ---- B*
+queue
+\`\`\``,
+      'M is the commit the merge would create from C and B, so a merged results pipeline tests a temporary copy of M before it exists. In this example another change, Q, is already queued ahead of B. The merge queue (train) therefore tests B*, which is B’s change applied on top of C and then Q. Compare what each check could have verified.',
+      `| Check | Snapshot it tested | Includes C’s metres input? | Record the check verified | Result for 1.25 m |
+| --- | --- | --- | --- | --- |
+| Source branch pipeline | A with B’s changes | No | Pipeline for commit B | Passes: centimetre input converts to 1.25 m |
+| Merged results pipeline | Temporary merge of B and C | Yes | Pipeline for the temporary merge commit | Fails: 1.25 m is divided by 100 and gives 0.0125 m |
+| Merge train | C, then Q, then B | Yes, plus Q | Pipeline for the queued snapshot | Fails for the same reason, and would also expose a clash with Q |`,
+      'The first row passes because commit B has never met the metres input. Its green result is true for B and silent about C. The second row is the first record that covers the combination. The third row also covers the changes queued ahead of B. Neither merge-based result proves anything about a later commit D that lands after the check starts. Revalidate if the target moves.',
+      'Test the combined behaviour with a record that carries 1.25 m and require 1.25 m at ingest. An output of 0.0125 m reveals that centimetre conversion still runs. Fix the converter or the parser contract, then repeat the combined check.',
+    ].join('\n\n') }],
     questions: [
-      { prompt: 'A source branch passed at commit B, but the default branch moved from A to C. What evidence would support merging now?', answer: 'Run the contract checks on the combined B and C result, or rebase onto C and check the updated source revision while ensuring C stays current. The original run covered B alone.' },
+      { prompt: 'A source branch passed at commit F. The default branch has moved from D to E since F was created, and E changes the record format that F reads. What evidence would support merging now, and which commit does the existing green result describe?', answer: 'The green result describes F alone. Run the contract checks on the combined F and E result, either as a merged results pipeline or after rebasing onto E, and ensure E is still the current target when merging. Record that new snapshot as the evidence for the merge.' },
       { prompt: 'Would one year-long development branch or small reviewed branches make integration risk easier to locate?', answer: 'Small reviewed branches narrow each integration to fewer related changes. Repeated integration exposes interactions earlier, provided the checks exercise shared contracts.' },
     ],
     takeaways: 'Record the commit checked by the pipeline and the commit eventually merged. Verify the behaviour of the combined changes.',

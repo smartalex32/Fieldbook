@@ -150,7 +150,7 @@ export const instrumentation = [
       correct: 2,
       explanation: 'An analogue filter reduces the 50 Hz tone before sampling. Any residual tone still aliases to 30 Hz.',
     },
-    applications: 'In a weather radar receiver, analogue filtering and gain condition weak electrical echoes before digitisation and digital estimation. In an electro-optical/infrared (EO/IR) receiver, analogue circuitry conditions detector signals before digitisation. In either chain, clipping, noise and aliasing at the interface change the available measurement evidence.',
+    applications: 'In a weather radar receiver, analogue filtering and gain condition weak electrical echoes before digitisation and digital estimation. In an electro-optical/infrared (EO/IR) receiver, analogue circuitry conditions detector signals before digitisation. In either chain, clipping, noise and aliasing at the interface change the available measurement evidence. Further study: [Radar receivers](#course/radar/pulse-echo) and [calibrated EO/IR imagery](#course/electro-optical-infrared-engineering/calibrated-imagery).',
     takeaways: 'Sampling governs frequency ambiguity. Quantisation governs amplitude steps. The analogue front end sets the waveform that reaches the converter.',
     sources: [sources.adc, sources.sampledData],
   }),

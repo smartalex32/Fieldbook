@@ -6,6 +6,7 @@ export const dynamicsLessons = [
   {
     id: 'euler-and-runge-kutta',
     title: 'Advance an ODE with Euler and Runge–Kutta',
+    relevance: 'Read the rate as change per second before taking a step. Review [First-order balances](#course/applied-engineering-mathematics/first-order-balances) if needed.',
     summary: 'Compare a first-order time step with a multistage fourth-order step on the same initial-value problem.',
     outcome: 'Compute a time step and compare accuracy at equal final time and measured work.',
     minutes: 16,

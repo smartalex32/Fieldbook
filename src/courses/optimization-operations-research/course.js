@@ -15,7 +15,7 @@ function unit(id, title, lessons) {
     lessons: lessons.map(lesson => ({
       ...lesson,
       markdown: true,
-      minutes: 12,
+      minutes: lesson.minutes ?? 12,
       illustration: Boolean(lesson.figureAfter),
       knowledgeCheck: knowledgeChecks[lesson.id],
     })),
@@ -30,10 +30,10 @@ export default {
   overview: {
     discipline: 'mathematics',
     difficulty: 'Foundations',
-    minutes: 386,
+    minutes: 437,
     audience: 'STEM practitioners and software engineers who need to plan resources, design trade-offs and explain solver results.',
     prerequisites: [
-      { label: 'Algebra, vectors and matrix products, introductory derivatives and elementary probability.' },
+      { label: 'Algebra is enough for the early formulation path. Matrix products and transposes enter with dual bounds, derivatives with continuous optimisation, and expectation and sampling variability with uncertain decisions. Each path links the relevant refresher.' },
       { label: 'Basic Python is optional for running the solver and simulation snippets. Hand calculations and browser labs are available throughout.' },
     ],
     objectives: [

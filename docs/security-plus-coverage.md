@@ -2,6 +2,8 @@
 
 Fieldbook teaches the five domains of CompTIA Security+ V8 (SY0-801) and has a lesson for each of the 27 numbered objectives in the final version 2.0 outline. Lesson titles use original wording. The objective number and page in each lesson's references identify the corresponding CompTIA topic. [Official CompTIA SY0-801 objectives](https://assets.ctfassets.net/82ripq7fjls2/6TYWUym0Nudqa8nGEnegjG/efe4d00ab0b7980a594b83edf67db802/CompTIA_Security__SY0-801_Exam_Objectives__2.0_.pdf)
 
+Allow 690 minutes for the orientation, 27 objective lessons, defensive casework and original practice form. The study estimate includes 30 minutes for the readiness check, request trace, signer-policy example and incident evidence refresher.
+
 ## Exam and practice design
 
 | Domain | Published weight | Objectives | Practice form |

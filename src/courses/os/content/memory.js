@@ -6,7 +6,7 @@ export default [
     illustration: false,
     title: 'Virtual addresses, page tables and the TLB',
     summary: 'Translate an address by hand and estimate the timing cost of a translation-cache miss.',
-    minutes: 45,
+    minutes: 60,
     prerequisites: ['os-processes-threads-lifecycle'],
     markdown: true,
     lab: 'virtual-memory',
@@ -14,10 +14,31 @@ export default [
     labModelNote: 'The browser uses a one-level table and a 16-bit address. The timing estimate has an independent control for the number of walk levels.',
     concepts: [
       { title: 'A page number says where to look, an offset says how far in', text: 'Virtual memory lets each process use its own addresses. The memory management unit divides an address into a virtual page number (VPN) and an offset within that page. A physical frame is a page-sized region of physical memory. The page table maps virtual pages to frames and describes access permissions. With 4 KiB pages (4,096 bytes), the lower 12 bits are the offset. The same virtual address in two processes can translate to different frames.' },
+      { title: 'Derive the offset width and split an address', text: `The offset must be able to name every byte inside one page. A page of 4,096 bytes is 2 to the power 12, so 12 bits are needed for the offset and the remaining high bits name the page. This lesson’s lab uses 16-bit addresses, so the page number has 16 − 12 = 4 bits and can name 16 pages. A hexadecimal digit (0x prefix) stands for four bits, so the three low digits of an address are the offset and the top digit is the page number.
+
+Here is the address 0x23A6 with each field marked.
+
+~~~text
+bit         15 14 13 12 | 11 10  9  8  7  6  5  4  3  2  1  0
+value        0  0  1  0 |  0  0  1  1  1  0  1  0  0  1  1  0
+field        page number (VPN) = 2     |  offset = 0x3A6
+hex digit        2      |     3        |     A        |    6
+~~~
+
+Page 2 and offset 0x3A6 (934 bytes into the page). A smaller page of 1,024 bytes would need 10 offset bits, so the same 16-bit address would carry a 6-bit page number and 0x23A6 would split differently.` },
       { title: 'Sparse maps and cached translations', text: 'A multi-level page table breaks a virtual page number into indices at each level. Unmapped regions can omit entire lower-level tables. Original x86-64 uses four levels for base pages and supporting systems can use five. Arm64 configurations also vary by address width and translation granule. A translation lookaside buffer (TLB) caches recently used translations and permissions. A TLB miss calls for a lookup, while a page fault requires handling an absent or incompatible mapping. Real CPUs can cache intermediate walks or terminate a walk early for large pages.' },
+      { title: 'Compare a hit, a miss with a present page and a page fault', text: `Use the lab’s mappings: page 2 is in frame 6, page 3 is in frame 7 and page 4 is a valid anonymous page with no frame yet. Frame numbers name page-sized slots of physical memory. Trace three reads. Assume page 2 is already cached in the TLB.
+
+| Read | Page and offset | TLB | Page table | What happens | Time in the serial model |
+| --- | --- | --- | --- | --- | --- |
+| 0x23A6 | page 2, offset 0x3A6 | Hit | Not consulted | Physical address 0x63A6 | 1 + 80 = 81 ns |
+| 0x3010 | page 3, offset 0x010 | Miss | Present, frame 7 | Walk finds the frame, fills the TLB, then reads 0x7010 | 1 + 4 × 80 + 80 = 401 ns |
+| 0x4008 | page 4, offset 0x008 | Miss | Not present | Page fault: the kernel supplies a zeroed frame, updates the table, and the read retries | Excluded from this timing model |
+
+Read the second and third rows together. Both miss the TLB. Only the third needs the kernel, because the page table has no usable mapping. A TLB miss is a cache miss in a lookup structure, and a page fault is a failure to find a usable mapping. The hit and miss times are the two prices the next calculation weights.` },
       { title: 'Price the walk in a serial timing model', text: 'With a valid resident page on every access, assume the TLB lookup always takes the same time and each walk level takes one memory access. The effective memory access time (EMAT) is\n\n$$T = t_{\\mathrm{TLB}} + t_{\\mathrm{mem}} + (1-h)k t_{\\mathrm{mem}}.$$\n\nHere $T$, $t_{\\mathrm{TLB}}$ and $t_{\\mathrm{mem}}$ are times in nanoseconds, $h$ is the dimensionless hit fraction, and $k$ is the number of walk levels. The final data access occurs on both paths. This model omits overlap, data caches, page-walk caches and faults.' },
     ],
-    examples: [{ title: 'Translate with a 4 KiB page', text: 'A virtual address of 0x23A6 has virtual page 2 and offset 0x3A6. If page 2 maps to frame 7, the physical address is 0x7000 + 0x3A6 = 0x73A6. In the serial model with a 1 ns lookup, 80 ns access and four levels, a 98% hit rate gives 81 ns + 0.02 × 320 ns = 87.4 ns. At 85% it gives 81 ns + 0.15 × 320 ns = 129 ns.' }],
+    examples: [{ title: 'Translate with a 4 KiB page', text: 'A virtual address of 0x23A6 has virtual page 2 and offset 0x3A6. Page 2 maps to frame 6 in the lab, so the physical address is 0x6000 + 0x3A6 = 0x63A6. In the serial model with a 1 ns lookup, 80 ns access and four levels, a hit costs 81 ns and a miss costs 401 ns. A 98% hit rate gives 0.98 × 81 ns + 0.02 × 401 ns = 87.4 ns, the same as 81 ns + 0.02 × 320 ns. At 85% it gives 81 ns + 0.15 × 320 ns = 129 ns.' }],
     questions: [
       { prompt: 'With 1 ns lookup, 80 ns memory and no TLB hits, what is the four-level model cost?', answer: '1 ns + 4 × 80 ns for the walk + 80 ns for data = 401 ns.' },
       { prompt: 'Does the first access after evicting a valid TLB entry always fault?', answer: 'It misses in the TLB and refills from the page table when the valid resident mapping is found. A fault requires a condition the walk and access cannot satisfy directly.' },
@@ -50,9 +71,10 @@ export default [
   {
     id: 'os-heap-stack-swap-oom',
     figureAfter: 'Free and available report different quantities',
+    markdown: true,
     title: 'Memory layout, pressure and out-of-memory events',
     summary: 'Separate virtual size, resident memory and reclaimable cache, then use interval evidence to diagnose pressure.',
-    minutes: 40,
+    minutes: 50,
     prerequisites: ['os-page-faults-mmap-cow'],
     concepts: [
       { title: 'Virtual address regions have different owners', text: 'Executable code and library mappings hold program instructions and data. A thread’s stack holds active call frames, including return context and many local values. The heap is storage managed by an allocator for allocations whose lifetime need not follow a call. Linux allocators may extend a heap region or make separate anonymous mappings. Anonymous memory has no ordinary file backing. Virtual size (VSZ) counts mapped virtual space. Resident set size (RSS) counts pages resident in physical memory for the process. Proportional set size (PSS) apportions each shared resident page by its number of mappings.' },
@@ -60,7 +82,25 @@ export default [
       { title: 'When reclaim becomes work', text: 'Reclaim can discard clean file pages and write back dirty ones. With swap configured it can move some anonymous pages to swap backing. Swap usage left over from a past event alone shows little about current pressure. Repeated eviction and rereading of active pages is thrashing. Look for sustained swap-in/out, stalls and reduced useful throughput. An out-of-memory (OOM) event can occur when the kernel cannot meet an allocation within its applicable memory domain. A process termination report alone does not identify whether a host OOM, cgroup OOM or supervisor action happened.' },
     ],
     examples: [{ title: 'Compare two gateways at the same free memory', text: 'Both hosts report 96 MiB free. A reports 2.2 GiB available, zero swap traffic and stable throughput. B reports 110 MiB available, sustained swap reads and long stalls. Reclaimable cache explains the room in A. B warrants memory pressure investigation. If the daemon died on A, inspect the service’s own memory usage, ceiling and OOM event counters before drawing a host-wide conclusion.' }],
-    applications: 'On Linux, run free -h, grep -E "^(MemFree|MemAvailable|SwapFree):" /proc/meminfo and vmstat 1 3. For vmstat, compare the later interval reports. Read /proc/self/smaps_rollup with a program of your own if it is available, or use the worked sizes.',
+    applications: `On Linux, run \`free -h\`, \`grep -E "^(MemFree|MemAvailable|SwapFree):" /proc/meminfo\` and \`vmstat 1 3\`. For vmstat, compare the later interval reports. Read \`/proc/self/smaps_rollup\` with a program of your own if it is available, or use the worked sizes.
+
+Without a Linux environment, read this synthetic transcript of gateway A. Each line is explained below it. Real output varies by version and host.
+
+~~~text
+$ free -h
+               total        used        free      shared  buff/cache   available
+Mem:           3.8Gi       1.6Gi        96Mi        12Mi       2.1Gi       2.2Gi
+Swap:          2.0Gi          0B       2.0Gi
+
+$ vmstat 1 3
+procs -----------memory---------- ---swap-- -----io---- -system-- ------cpu-----
+ r  b   swpd   free   buff  cache   si   so    bi    bo   in   cs us sy id wa st
+ 1  0      0  98304  41200 2180000    0    0    12     8  210  400  4  1 95  0  0
+ 0  0      0  98100  41200 2180100    0    0     0     0  190  380  3  1 96  0  0
+ 0  0      0  97980  41200 2180200    0    0     0    16  200  390  3  1 96  0  0
+~~~
+
+In \`free\`, the \`free\` column is 96 MiB but \`available\` is 2.2 GiB because most of the 2.1 GiB \`buff/cache\` can be reclaimed. In \`vmstat\`, memory columns are in KiB, so 98,304 is 96 MiB. The first report averages since boot, so read the second and third lines. The swap-in (\`si\`) and swap-out (\`so\`) columns are 0, so there is no swap traffic.`,
     questions: [
       { prompt: 'Two workers each have 50 MiB private and share the same 100 MiB of resident pages. Compare their RSS and PSS.', answer: 'Each RSS is 50 + 100 = 150 MiB. Each PSS is 50 + 100/2 = 100 MiB. Adding PSS gives the 200 MiB of modeled physical pages.' },
       { prompt: 'Can you infer current thrashing from 1 GiB of swap in use?', answer: 'Use interval swap and stall evidence before attributing the slowdown to current reclaim. Historical swap occupancy can remain even on a healthy host.' },

@@ -7,7 +7,7 @@ export function question([id, prompt, choices, correct, explanation], lessonId) 
 }
 
 export function lesson({
-  id, title, summary, minutes, preparation = [], intuition, concepts, example,
+  id, title, summary, minutes, preparation = [], intuition, concepts, example, examples,
   practice, checks, sources, takeaways, ...media
 }) {
   const lessonId = embId(id);
@@ -16,7 +16,7 @@ export function lesson({
     prerequisites: preparation.map(embId),
     outcome: summary, intuition,
     concepts: concepts.map(([title, text]) => ({ title, text })),
-    examples: [{ title: example[0], text: example[1] }],
+    examples: (examples ?? [example]).map(([title, text]) => ({ title, text })),
     questions: practice.map(([prompt, answer]) => ({ prompt, answer })),
     knowledgeCheck: {
       id: lessonId + '-check', title: 'Check your understanding',

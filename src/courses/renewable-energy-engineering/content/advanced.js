@@ -45,6 +45,7 @@ export const operations = [
     outcome: 'Compute residual demand and evaluate a demand shift without changing total energy.',
     prerequisites: ['solar-systems', 'wind-turbines', 'battery-performance'],
     lab: 'station-dispatch',
+    relevance: 'Before dispatch, practise converting kW to kWh across an interval and applying an efficiency as a decimal. The ledger below walks through the stored-energy inventory before it introduces a sizing decision.',
     labPrompt: 'With the evening outage enabled, turn on Shift flexible load. Compare the 12:00 and 18:00 intervals and check that Total demand stays at 69 kWh.',
     labModelNote: 'The shifted 1 kW for 3 h represents a reschedulable process with no rebound beyond the declared move. The evening outage is a scenario, with no probability assigned.',
     concepts: [
@@ -76,6 +77,14 @@ export const design = [
     concepts: [
       ['Dispatch in chronological order', String.raw`A microgrid is a group of loads and distributed resources with a defined electrical boundary and coordinated control. This model is isolated with no imports. Each step uses available generation to serve load, charges from surplus, and discharges into deficit. With interval energies $C_t,D_t$ on the AC bus, stored energy updates as $S_{t+1}=S_t+\eta_c C_t-D_t/\eta_d$. Charge is limited by surplus, converter energy $P_c\Delta t$ and headroom divided by $\eta_c$. Discharge is limited by deficit, $P_d\Delta t$ and $\eta_d S_t$.`],
       ['Audit the two balances', String.raw`At the bus, available generation plus discharge equals served load plus charge plus curtailment. Demand equals served plus unserved energy. Report loss of load duration and energy separately. A single event of 1 kW for 3 h and a 3 kW shortage for 1 h both produce 3 kWh unserved. Report initial and final state and apply a cyclic endpoint or multiday carryover if evaluating repeatable operation.`],
+      ['Carry the battery state into the next interval', `Use a small version of the research station with a 6 kWh usable store, a 4 kW bidirectional converter, and 90% charge and discharge efficiencies. The first row starts empty. Each 2 h interval has an 8 kWh converter limit (4 kW × 2 h). AC flows and stored energy are measured at different boundaries.
+
+| Interval | Generation / load (kW) | Bus energy before storage | Binding storage limit | AC charge / discharge (kWh) | Conversion loss (kWh) | Stored in → out (kWh) | Unserved (kWh) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 09–11 | 6 / 3 | 6 kWh surplus | Surplus 6 kWh | 6 / 0 | 0.60 | 0 → 5.40 | 0 |
+| 11–13 | 1 / 4 | 6 kWh deficit | 90% × 5.40 kWh = 4.86 kWh AC | 0 / 4.86 | 0.54 | 5.40 → 0 | 1.14 |
+
+The first row can accept all 6 kWh AC because the store has room for 6 × 0.90 = 5.40 kWh. In the second row, emptying that inventory delivers 4.86 kWh AC and loses 0.54 kWh in conversion. The remaining gap is 6 − 4.86 = 1.14 kWh. When comparing designs, carry the end inventory forward and sum unmet energy across rows.`],
       ['Optimise design with an explicit time model', 'Enumerate feasible candidates for a small discrete problem. For larger designs a linear model can use capacity variables, interval flows, energy balance and scenario constraints. Discrete equipment and minimum on/off behaviour may need integer decisions. Inspect any relaxation for simultaneous charge and discharge, especially with incentives or constrained endpoint states. Greedy dispatch is transparent for this station; forecasts and price or reserve objectives can justify using storage differently. Electrical feasibility needs separate network and control studies.'],
     ],
     example: ['One interval from case A', 'At 09:00 generation is 8 × 0.75 + 4 × 0.25 = 7 kW, and load is 4 kW. There is 9 kWh of surplus over 3 h. The pack begins empty, charges with 9 kWh AC and reaches 8.1 kWh internal. At 12:00 another 12 kWh surplus arrives; only (12 − 8.1)/0.9 ≈ 4.33 kWh can be accepted. About 7.67 kWh is curtailed.'],
@@ -89,6 +98,7 @@ export const design = [
     summary: 'Normalise future costs by delivered energy on a consistent lifetime boundary.',
     outcome: 'Calculate discounted unit cost and choose the right denominator for generation or storage.',
     prerequisites: ['microgrid-dispatch'],
+    relevance: 'Economics uses powers and ratios. For example, (1 + 0.10)² = 1.21, so 121 credits at year two have a present value of 121 / 1.21 = 100 credits at a 10% annual rate.',
     concepts: [
       ['Discount costs and output consistently', String.raw`Present value of a year-$t$ amount uses weight $(1+r)^{-t}$ at discount rate $r$. Use real cash flows with a real rate, or nominal cash flows with a nominal rate. For simplified levelised cost of electricity (LCOE), divide discounted life-cycle net costs by discounted electricity delivered at the specified generator or system meter. Use year-zero capital, timed operations, replacements and net retirement or salvage on a common study horizon.`],
       ['Use storage discharge for LCOS', 'Levelised cost of storage (LCOS) uses discharge throughput as the denominator. Include charging purchases or the stated opportunity cost of charging energy when comparing full storage service, along with maintenance, replacements and auxiliary energy. Avoid counting charging twice in a combined system ledger. Higher throughput spreads fixed cost but accelerates ageing in some duty cycles. Declare timing, end of life and whether charging is included.'],

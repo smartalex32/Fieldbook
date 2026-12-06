@@ -4,7 +4,7 @@
 
 STEM professionals and early-career software engineers who can read a small program, use a terminal and interpret a timestamped record. Default audience, primary-source research and no review checkpoint apply. The assigned scope expands the shared university core into defensive release engineering. The synthetic municipal station reports water level in metres and weather observations to an ingest service. Every quantity, release identity, report and incident in the exercises is synthetic. Use SI units and international English.
 
-Study time is 375 min. The course starts with source history and ends with an auditable release and recovery decision. Each lesson includes two worked practice questions and a scored check. Each unit’s additional questions connect its lessons, and the capstone combines closed questions with design evidence for self-review.
+Study time is 384 min, including the staged Git, image and provenance examples. The course starts with source history and ends with an auditable release and recovery decision. Each lesson includes two worked practice questions and a scored check. Each unit’s additional questions connect its lessons, and the capstone combines closed questions with design evidence for self-review.
 
 The integration lead owns registration and optional preparation links. Suggested destinations follow the Batch 3 contract.
 
@@ -97,7 +97,7 @@ Prerequisites are the minimum earlier concepts used in each lesson. F indicates 
 | | `delivery-metrics` — Calculate delivery measures and select an improvement consistent with the evidence. | Pipeline graphs, release observability | F + L pipeline |
 | | `release-evidence` — Reconstruct a release decision and map it to a stated control. | Signing and provenance, delivery metrics | F |
 
-The course has 19 lessons for a total of **375 min**, including 285 min of lesson work, 30 min of unit checks and 60 min of capstone work. The last unit has four lessons to give compliance evidence its own worked example.
+The course has 19 lessons for a total of **384 min**, including 294 min of lesson work, 30 min of unit checks and 60 min of capstone work. The last unit has four lessons to give compliance evidence its own worked example.
 
 ## Labs
 

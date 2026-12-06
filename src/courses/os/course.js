@@ -53,7 +53,7 @@ export default {
   overview: {
     discipline: 'infrastructure',
     difficulty: 'Foundations',
-    minutes: 1320,
+    minutes: 1365,
     audience: 'STEM professionals and software engineers who want to reason about operating systems and maintain restricted Linux services.',
     objectives: [
       'Trace requests across user and kernel space, from boot through process exit.',
@@ -63,7 +63,8 @@ export default {
       'Diagnose resource incidents and reproduce deployment evidence without privileged or public-network access.',
     ],
     prerequisites: [
-      { label: 'Basic programming and comfort reading terminal commands. The Linux exercises have synthetic fallbacks.' },
+      { label: 'Required preparation: basic programming and comfort reading a terminal transcript, meaning the command, its columns and units, and whether a report is a total since boot or an interval. Lessons with Linux commands include expected-output transcripts, so a Linux environment is optional.' },
+      { label: 'Other courses are optional. Where a lesson relies on a related topic, it links a refresher at that point.' },
     ],
   },
   curriculum,

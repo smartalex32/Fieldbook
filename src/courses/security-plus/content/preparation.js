@@ -2,12 +2,25 @@ import { objectiveSource } from './exam.js';
 
 export const orientation = {
   id: 'exam-orientation',
+  markdown: true,
   title: 'Start here: the SY0-801 study plan',
   summary: 'Know the exam you are studying for, use the official objective numbers, and build an evidence-based review routine.',
   concepts: [
     {
       title: 'What the certification measures',
       text: 'Security+ V8 assesses the reasoning an entry-level security practitioner uses to choose controls, interpret evidence, and manage organizational risk. Start with what would make a business service safe enough and usable. For a customer portal, for example, the appropriate answer depends on whether the task involves proving a user’s identity, limiting their access, preserving evidence after an incident, or choosing a tolerable downtime.',
+    },
+    {
+      title: 'Check your preparation before objective 1.1',
+      text: `“Basic IT experience” is too broad to show whether you are ready, so try these five questions without notes. Each answer follows the question.
+
+1. A resolver returns 192.0.2.24 for \`portal.example.test\`. What has that proven? *Only that the name resolved to an address. It does not show a connection, a valid certificate or a login.*
+2. Which common services use TCP port 443 and TCP port 22? *HTTPS and SSH. A port is a clue, not proof of the service.*
+3. What is the difference between an event and an alert? *An event is an observation. An alert is an event or pattern flagged for review.*
+4. Log A reads 09:58:12Z and log B reads 04:58:20-05:00. Which happened first? *Convert B to UTC by adding 5 hours, which gives 09:58:20Z. Log A is 8 seconds earlier.*
+5. An alert names the address 10.20.4.17. What else do you need to name the asset and its owner? *The time of the observation and an address-assignment or inventory record for that time.*
+
+If two or more answers were unfamiliar, work [Networking and systems before security](#course/security-plus/network-and-system-primer) next. That lesson builds each skill from a worked example, and the optional Networking and Linux courses are only for further study. Exam vocabulary remains in the course glossary and reference page if you need to look up a term.`,
     },
     {
       title: 'Five exam domains',
@@ -32,12 +45,27 @@ export const orientation = {
 
 export const primer = {
   id: 'network-and-system-primer',
+  markdown: true,
   title: 'Networking and systems before security',
   summary: 'Build enough shared vocabulary to read network, identity, endpoint, and cloud scenarios without guessing.',
   concepts: [
     {
       title: 'Trace one request',
       text: 'A client asks for a service. The Domain Name System (DNS) looks up names, an Internet Protocol (IP) address identifies a network destination, and a port identifies a service endpoint for a transport such as TCP or UDP. A switch forwards local link traffic. A router forwards packets between networks. A firewall permits or denies traffic according to security policy, and a proxy receives and relays requests on behalf of one side.\n\nA successful DNS answer shows that a name resolved. It does not establish that a connection, certificate validation, or application login succeeded. Trace the request through each boundary before deciding what control failed.',
+    },
+    {
+      title: 'Follow one benign sign-in on a timeline',
+      text: `Here is one ordinary sign-in by the synthetic user \`analyst1\` to \`portal.example.test\`. Times are in UTC. Read each row as a step that a different system records.
+
+| Time | Step | Where a defender sees it | Success looks like | Failure looks like |
+| --- | --- | --- | --- | --- |
+| 09:00:00.000 | Name lookup | Resolver query log | \`portal.example.test\` answered 192.0.2.24 (NOERROR) | NXDOMAIN (no such name), SERVFAIL, or no answer |
+| 09:00:00.030 | Connection | Firewall or flow log | Allowed TCP 443 to 192.0.2.24, bytes in both directions | Denied, reset, or no reply |
+| 09:00:00.080 | Service identity | TLS or proxy log, certificate record | Certificate name matches, chain is trusted, dates are valid | Name mismatch, expired certificate, untrusted chain |
+| 09:00:00.200 | Request | Web server access log | \`GET /login\` returns 200 | 4xx or 5xx status |
+| 09:00:04.500 | Login | Application or identity log | \`login success user=analyst1\` | \`login failure user=analyst1\` with a reason, or lockout |
+
+The table follows one connection attempt. If the browser stops after a certificate failure, the site receives no login from that attempt. Start with the earliest observed failure and check whether the application had received the request. Missing entries can also mean that a system never logged or forwarded the event.`,
     },
     {
       title: 'Layer and distinguish the common protocols',
@@ -66,9 +94,27 @@ export const primer = {
 
 export const casework = {
   id: 'defensive-casework',
+  markdown: true,
   title: 'Performance practice: investigate and contain',
   summary: 'Work through a multi-step synthetic incident using identity, endpoint and network evidence. Explain both your decision and its limits.',
   concepts: [
+    {
+      title: 'Refresh three reading skills before the case',
+      text: `The case uses three skills from [Networking and systems before security](#course/security-plus/network-and-system-primer). Refresh them on one small example first.
+
+**Event or alert.** An event is an observation, such as \`02:14:07Z login failure analyst1 from 203.0.113.9\`. An alert is a rule firing on events, such as “five failures in 60 seconds”. Several events can sit behind one alert, and many events never raise one.
+
+**Timestamps.** Convert every record to one time zone before ordering them. A firewall record at \`21:14:30-05:00\` equals 02:14:30Z on the next UTC day, so it follows the login failure at 02:14:07Z by 23 seconds. If devices are not synchronised, allow for clock offset before claiming an order.
+
+**Asset and owner.** An identifier points to an asset only at a time. Match each observation to the inventory or assignment record for that moment.
+
+| Observation | Identifier | Record to consult | Asset | Owner |
+| --- | --- | --- | --- | --- |
+| Alert: five failures for \`analyst1\` at 02:14:07Z | Account \`analyst1\` | Identity directory | User account analyst1 | Finance operations |
+| Flow: 10.20.4.17 to 198.51.100.8 port 443 at 02:15:10Z | Address 10.20.4.17 at 02:15:10Z | Address-lease log for that minute | Laptop LT-0417 | Finance operations IT custodian |
+
+Only the time-matched lease record ties the flow to LT-0417. An address can be reassigned later, so a lookup without the time can name the wrong asset.`,
+    },
     {
       title: 'Make a timeline before naming the cause',
       text: 'Normalize timestamps and tie records to stable identifiers such as a device or account. Write which facts are directly observed, which are inferred, and what evidence is missing. A new sign-in location and unusual egress close in time create a reasonable investigation hypothesis. They still need to be linked by identity or endpoint evidence before claiming a common cause.',

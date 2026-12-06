@@ -6,6 +6,8 @@ export const continuous = [
   {
     id: 'convexity',
     title: 'Recognise convex structure in a nonlinear model',
+    minutes: 17,
+    relevance: 'Before continuous optimisation, be comfortable reading partial derivatives and matrix products. Start with [Sensitivity and constrained optima](#course/applied-engineering-mathematics/sensitivity-and-optima) or equivalent material.',
     summary: 'Use convex sets and curvature to establish when local reasoning can support a global claim.',
     outcome: 'Classify an engineering model as convex or identify which equation breaks the classification.',
     prerequisites: ['feasibility', 'graphical-lp'],
@@ -26,6 +28,7 @@ export const continuous = [
   {
     id: 'gradient-search',
     title: 'Explore objective surfaces and gradient search',
+    minutes: 21,
     summary: 'Compare starts, steps and budgets against a known nonconvex optimum.',
     outcome: 'Explain what a gradient trajectory establishes when multiple basins are present.',
     prerequisites: ['convexity'],
@@ -44,10 +47,13 @@ export const continuous = [
   {
     id: 'lagrange-kkt',
     title: 'Certify a constrained optimum with KKT',
+    minutes: 24,
+    figureAfter: 'Compare an interior point with a constrained boundary',
     summary: 'Use multipliers to explain why a constrained solution can have a nonzero objective gradient.',
     outcome: 'Check primal feasibility, dual feasibility, complementary slackness and stationarity.',
     prerequisites: ['convexity', 'duality', 'gradient-search'],
     concepts: [
+      { title: 'Compare an interior point with a constrained boundary', text: math`A compressor setpoint $x$ must be at least 2. Its convex effort is $f(x)=(x-1)^2$ in normalised units. The curve bottoms at 1, outside the permitted range. The feasible interior point $x=3$ has slope 4. There is room to move left and improve it. The boundary $x=2$ has slope 2, but the improving direction would violate the minimum. All points to the right cost more, because the convex curve keeps rising there. The boundary therefore gives the minimum feasible effort. With $g(x)=2-x$, the boundary slope 2 is balanced by $2g'(2)=-2$. This nonnegative multiplier balances the two slopes while the boundary is tight.` },
       { title: 'Stationarity balances objective and constraint normals', text: math`For minimisation with inequalities $g_i(x)\le0$ and equalities $h_j(x)=0$, define the Lagrangian
 $$
 L(x,\lambda,\nu)=f(x)+\sum_i\lambda_i g_i(x)+\sum_j\nu_j h_j(x).
@@ -67,6 +73,7 @@ A constraint with slack therefore has zero multiplier. A tight inequality can st
 
 Raising the threshold by $0.3$ load units predicts about $4(0.3)=1.2$ extra points. Reapplying the same conditions at 3.3 gives $(2.2,1.1)$ and cost $2.2^2+2(1.1)^2=7.26$ points, a gain of 1.26 points. The local multiplier gives a first-order prediction, and the cost curve adds 0.06 point over this change.` }],
     questions: [
+      { prompt: 'Minimise (x − 2)² with x ≥ 4. Check x = 4 and multiplier 4 for g(x) = 4 − x. What makes the check sufficient?', answer: 'The candidate is feasible and g(4) = 0. The multiplier 4 is nonnegative and the slack product is zero. The objective slope is 4, and 4 times the constraint slope is −4, so stationarity holds. The objective is convex and the constraint affine, so the conditions certify a global minimum.' },
       { prompt: 'In the same example, why does the zero-gradient point (0, 0) fail to solve the model?', answer: 'Its objective gradient vanishes but its threshold residual is 3, violating the inequality. Feasibility is required before stationarity can support the constrained claim.' },
       { prompt: 'Extra practice · Check the multiplier −4 at (2, 1) and the multiplier 4 at (3, 1). Which feasibility and slackness checks pass?', answer: 'At (2, 1) the row is tight and complementary slackness holds, but −4 violates dual feasibility. At (3, 1) the point and multiplier pass primal and dual feasibility, but 4 times the constraint residual −1 gives −4, so complementary slackness fails.' },
     ],

@@ -67,7 +67,7 @@ export const indexes = lesson({
     ['Chunk for self-contained evidence', 'A chunk is a bounded piece of a document. Preserve section headings, units and relevant table labels. Overlap near boundaries can preserve context at the cost of duplicate tokens. Assign each chunk an immutable source ID, revision and span. Use parent sections when a short matching excerpt depends on surrounding definitions.'],
     ['Index for intended queries', 'A lexical index matches terms, useful for exact part names. An embedding index stores vectors derived from chunks so conceptual queries can retrieve similar descriptions. Approximate nearest-neighbour indexes trade candidate completeness for speed. Apply tenant, revision and permissions filters at the retrieval boundary. Test filtered recall because filtering after a small candidate pool can hide eligible evidence.'],
   ],
-  worked: ['Keep the qualifier attached', 'The fictional CAL-17@2 manual says “inspect every 30 days on the North Bench”. Split at section boundaries and carry the bench scope with the interval. Record the source ID, revision, page or span, access label and index version along with the chunk.'],
+  worked: ['Keep the qualifier attached', 'The fictional CAL-17@2 manual says “inspect every 30 days on the North Bench”. Split at section boundaries and carry the bench scope with the interval. Record D1 as the current CAL-17@2 span with the scoped interval. D2 is an overview that points to a bench manual and D3 is an inspection log that also names CAL-17. For “CAL-17 interval”, D1 and D3 are labelled relevant. Keyword matching starts with the literal ID, while the vector index may find the overview by topic. Follow these same records in [Similarity, hybrid search and reranking](#course/generative-ai-agentic-systems/ranking-and-retrieval).'],
   practice: ['A chunk has “30” but its table header says “days” on another page. What changes?', 'Join the relevant header to the chunk or attach its parent section during selection. Version the transformation and retest cases that depend on units.'],
   check: ['Which chunk identity can survive a manual replacement?', ['The current search result rank alone', 'A document title with the model name', 'A stable source ID plus revision and span'], 2, 'A citation can then resolve to the exact evidence version even after re-indexing.'],
   sourceKeys: ['rag', 'context', 'risk'],
@@ -81,6 +81,15 @@ export const ranking = lesson({
   prerequisites: ['retrieval-indexes'],
   concepts: [
     ['Compare vectors and terms', math`Cosine similarity compares vector direction as $\cos(q,d)=q^\mathsf{T}d/(\|q\|_2\|d\|_2)$, where $q$ and $d$ are query and chunk vectors and the score is unitless. Exclude zero-length vectors because their direction is undefined. Lexical weighting such as Best Matching 25 (BM25) favours query terms by frequency and rarity with length normalisation. The lab uses exact identifier matches and fixed vectors to make the differences inspectable.`],
+    ['Track the same query in two lists', `For “CAL-17 interval”, the demo uses query vector (1, 0). Its first coordinate selects the first component of each chunk vector in the dot product. D1 and D3 have length 5; D2 has length 1.
+
+| Chunk | Evidence | Cosine score and dense rank | Exact ID score and lexical rank |
+| --- | --- | --- | --- |
+| D1 | North Bench manual | 4/5 = 0.8, rank 2 | 1, rank 1 |
+| D2 | Generic overview | 1/1 = 1.0, rank 1 | no match, absent |
+| D3 | Inspection log | 3/5 = 0.6, rank 3 | 1, rank 2 |
+
+A score describes the method’s comparison. A rank is its position in the sorted list, with this lexical tie ordered by ID. Fusion with c = 60 gives D1 1/62 + 1/61 ≈ 0.03252, D3 1/63 + 1/62 ≈ 0.03200, and D2 1/61 ≈ 0.01639. It ranks D1, D3, D2. See [Retrieval-Augmented Generation, Dense Embeddings, and Evaluation](#course/ai-ml/genai-aa-rag) for deeper study.`],
     ['Fuse ranks, then spend more on shortlisted pairs', math`Reciprocal rank fusion (RRF) assigns each candidate $F(d)=\sum_r (c+\operatorname{rank}_r(d))^{-1}$, summed over lists $r$ containing candidate $d$. Rank starts at one and $c>0$ is a smoothing constant. The score is unitless. A reranker scores query–candidate pairs after retrieval, potentially using a joint model. It can improve an existing candidate order and cannot restore a candidate omitted from the pool.`],
     ['Define the denominator', 'Recall at k counts distinct relevant items found in the top k divided by all labelled relevant items for that query. Hit at k indicates whether at least one relevant item was found. Reciprocal rank is the inverse rank of the first relevant item, or zero on a miss. Mean reciprocal rank averages those values. For unanswerable queries, separately report abstention and false positive rates.'],
   ],

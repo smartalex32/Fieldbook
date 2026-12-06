@@ -54,7 +54,7 @@ export const geometryLessons = [
     concepts: [
       concept('Indices address full vertices', 'A primitive is a point, line or triangle assembled for rendering. An indexed mesh stores vertex attributes such as position, normal and texture coordinates (UVs) in buffers and uses an index list to assemble primitives. A shared position at a hard edge or texture seam needs multiple vertices if its other attributes differ. Index width limits how many vertices one draw can address.'),
       concept('Winding determines the face orientation', 'The order A, B, C sets the right-handed face normal $\\mathbf n=\\operatorname{normalize}((B-A)\\times(C-A))$. The points and edge vectors are in metres, the cross product in square metres, and the normal has unit length with no unit. Reversing two indices flips the normal. A zero-area face has no normal. For a smooth mesh, add area-weighted face cross products at shared vertices before normalising.'),
-      concept('Normal vectors must stay perpendicular', 'Following non-uniform scaling, a transformed tangent $A\\mathbf t$ must still be perpendicular to the transformed normal. Use the inverse transpose $A^{-T}\\mathbf n$ of the invertible linear part of the position transform and renormalise. A reflection in the model transform flips vertex winding, so verify the front-face rule too.'),
+      concept('Normal vectors must stay perpendicular', 'A tangent along an edge and a surface normal have dot product zero. For tangent (1, 1, 0) and an unnormalised normal (1, −1, 0), the dot product is 1 − 1 = 0. Stretch X by a factor of two and the tangent becomes (2, 1, 0). Stretching the old normal the same way gives (2, −1, 0), with dot product 4 − 1 = 3. The corrected direction (0.5, −1, 0) gives 2 × 0.5 − 1 = 0. The position-transform lesson generalises that correction.'),
     ],
     examples: [worked('Build an XY tile', 'For A=(0,0,0) m, B=(2,0,0) m, C=(0,3,0) m, the cross product is (0,0,6) m². The face points along +Z. Add D=(2,3,0) m with B,D,C for consistent winding across the diagonal.' + code('js', `import { BufferGeometry, Float32BufferAttribute } from 'three';
 
@@ -80,13 +80,24 @@ tile.computeVertexNormals();`))],
     concepts: [
       concept('Name both frames before multiplying', 'In this course, use column vectors and a right-handed, Y-up world. A local point is $(x,y,z,1)$ in homogeneous form, and a direction uses $w=0$ so translation leaves it unchanged. The model matrix $M$ maps local coordinates to world coordinates in metres. The view matrix $V$ is the inverse of the rigid camera-to-world transform and expresses the world in a camera frame looking down −Z.'),
       concept('Clip coordinates keep the divisor', 'The projection matrix $P$ produces $p_c=PVMp_l$. Multiplication applies the rightmost matrix first. Before dividing, check that $-w_c\u2264x_c,y_c\u2264w_c$, and use $-w_c\u2264z_c\u2264w_c$ in WebGL or $0\u2264z_c\u2264w_c$ in WebGPU. These homogeneous inequalities are valid for the conventional clip volumes. Normalised device coordinates (NDC) are the dimensionless ratios $(x_c/w_c,y_c/w_c,z_c/w_c)$. Viewport mapping scales these ratios to the output rectangle.'),
+      concept('Transform a normal after the position transform', String.raw`If the invertible linear part of a transform is $A$, use $A^{-T}n$ for the normal and renormalise. For the earlier X stretch, the inverse divides the X component by two, restoring perpendicularity. In general $(At)^T(A^{-T}n)=t^Tn=0$. A reflection also reverses winding. Review [Translation, composition and inverse](#course/coordinate-systems-transformations/homogeneous-transforms) for frame composition.`),
       concept('Distinguish conventions from storage', 'A row-major printed matrix and a column-major packed buffer may describe the same map. Check vector orientation, multiplication order, memory order and viewport origin independently. For top-left pixel coordinates use $x_p=(x_n+1)W/2$ and $y_p=(1-y_n)H/2$, with dimensions $W,H$ in pixels and NDC ratios $x_n,y_n$. These are continuous viewport coordinates. Sample locations depend on rasterisation.'),
     ],
     lab: 'mvp',
     labPrompt: 'Move the model along X and then move camera X. Compare the world position, view position and the first vertex’s projected X. Switch the depth convention and compare the Z readout.',
     labModelNote: 'The world diagram is a plan view in metres. The camera panel shows clipped cube edges in NDC, with no face culling or depth test.',
-    examples: [worked('Follow one feature through both transforms', 'Let the local point be (1,0,0) m and the model translate by (0,0,−5) m. World coordinates are (1,0,−5) m. A camera translated by (1,0,0) m with unchanged orientation gives (0,0,−5) m in view space. For perspective $w_c=5$ and $x_c=0$, so $x_n=0$ regardless of focal scaling. It lands at the viewport’s horizontal centre.')],
-    questions: [practice('A whole scene drifts east when the camera moves east. Which sign should you check first?', 'A camera-only translation of +2 m east needs a view transform translating −2 m east in a parallel world/view basis. Apply it to one fixed point and verify the point moves left in the camera image.')],
+    examples: [worked('Follow one tower point through five spaces', `Use a square WebGL camera with 90° vertical field of view, near plane 1 m and far plane 9 m.
+
+| Space | Operation | Point |
+| --- | --- | --- |
+| Local | Begin with a point on the mesh | (1, 1, 0, 1) |
+| World | Model translates by (2, 0, −5) m | (3, 1, −5, 1) |
+| View | Camera at (1, 0, 0) m faces −Z. Subtract its position. | (2, 1, −5, 1) |
+| Clip | Projection keeps X and Y here. Z becomes −1.25 × (−5) − 2.25 and W becomes −Z of the view point | (2, 1, 4, 5) |
+| NDC | Divide each clip coordinate by 5 | (0.4, 0.2, 0.8) |
+
+The clip coordinates satisfy all three WebGL bounds. On an 800 × 800 viewport with a top-left origin this point lands at continuous pixel coordinates (560, 320).`)],
+    questions: [practice('Keep the same camera and placement but use a local point (0, 2, 0, 1). Find clip and NDC coordinates.', 'World is (2, 2, −5, 1) and view is (1, 2, −5, 1). Projection gives (1, 2, 4, 5) and the divide gives (0.2, 0.4, 0.8).'), practice('A whole scene drifts east when the camera moves east. Which sign should you check first?', 'A camera-only translation of +2 m east needs a view transform translating −2 m east in a parallel world/view basis. Apply it to one fixed point and verify the point moves left in the camera image.')],
     check: [
       ['Which product takes a local column vector to clip space?', ['MVP', 'VMP', 'PVM'], 2, 'The operations are model, view, then projection. Rightmost M acts first. The other products project or transform in the wrong frame.'],
       ['A vertex has clip position (1, 0, −1, 2). Which conventional clip volume accepts it?', ['WebGL only', 'WebGPU only', 'Both'], 0, 'WebGL permits −2 through +2 in clip Z. WebGPU requires Z ≥ 0. Division comes after the clip test.'],

@@ -38,6 +38,7 @@ export const earth = lesson({
     { title: 'Ellipsoid, frame and epoch', text: 'A reference ellipsoid gives a smooth Earth shape. The WGS84 defining semi-major axis is 6,378,137 m and inverse flattening is 298.257223563. A geodetic datum relates the mathematical surface and axes to Earth through a reference frame. NAD83 and WGS84 have similar ellipsoids but different realisations. Coordinates in a dynamic frame can depend on epoch. For precision work record the realisation and coordinate epoch, in addition to a name such as WGS84.' },
     { title: 'Three kinds of height', text: 'Ellipsoidal height $h$ is measured relative to the reference ellipsoid. Orthometric height $H$ refers to a gravity-related datum, approximately the geoid for a compatible model. Geoid undulation $N$ is signed above the ellipsoid. Use $H=h-N$ with a consistent realisation and geoid model. The equation is a useful bookkeeping model. A vertical operation can also require a regional grid or a datum-specific correction.' },
     { title: 'The coordinate contract', text: 'A CRS combines a datum with axes, units and, for a projected CRS, a projection conversion. An EPSG identifier names a definition and WKT2 carries its structured description. EPSG:4326 orders latitude then longitude. RFC 7946 GeoJSON orders longitude then latitude in decimal degrees. PostGIS geographic point constructors take X=longitude, Y=latitude. When changing libraries, verify whether the binding recognises the authority order or uses a traditional GIS X/Y order.' },
+    { title: 'Read Universal Transverse Mercator coordinates', text: 'Universal Transverse Mercator (UTM) divides most of Earth into longitudinal zones, usually 6° wide, and uses a separate Transverse Mercator grid for each zone and hemisphere. Easting is the grid X coordinate in metres. Zone 10 has central meridian 123° W, assigned a false easting of 500,000 m. Just east of that meridian the easting exceeds 500,000 m. Keep the datum, zone and hemisphere with the numbers. The same easting can occur in another grid.' },
     { title: 'Choose an operation for the area', text: 'Transformations can depend on grids, coverage and accuracy. Inspect candidate operations with an area of interest and record the operation, grids and software version. A fallback or ballpark transformation can draw smoothly while missing a survey tolerance. CRS assignment labels existing coordinates. Transformation computes new coordinates. Verify several asymmetric control coordinates and a documented vertical reference before bulk conversion.' },
   ],
   examples: [{ title: 'Inspect and transform a synthetic station', text: `In PROJ 9.8, check the EPSG:4326 axis list and select a WGS84 to UTM zone 10N operation for the site. The bounding box is always west, south, east, north in decimal degrees. Pass the station to cs2cs in the source authority order, latitude then longitude. Here the geographic point is latitude 47°, longitude −123°, on the zone's central meridian.
@@ -74,6 +75,7 @@ export const projectionsLesson = lesson({
   labPrompt: 'Compare Web Mercator and Albers at 60° N. Then change the destination from Montréal to Seattle and compare the projected chord and WGS84 geodesic.',
   labModelNote: 'The world silhouettes are schematic. Albers uses conic parameters typical of the contiguous United States on WGS84. The map plots spherical great-circle and rhumb paths for comparison, while the geodesic distance uses Vincenty on WGS84. Robinson uses linear interpolation of its published table.',
   concepts: [
+    { title: 'Compare a short walk on the zone grid', text: 'Return to the station at 47° N, 123° W in WGS 84 / UTM zone 10N. Its easting is 500,000 m. At the central meridian the nominal local scale is 0.9996, so a short 100 m walk due east changes easting by about 99.96 m. This ratio compares map length with ground length at the station. The next step records the local scales and directions together.' },
     { title: 'A circle as a local test', text: 'Project two perpendicular unit vectors in the local east and north directions. The resulting columns form a Jacobian $J$ with dimensionless scale factors when ground and map both use metres. Applied to an infinitesimal circle, $J$ produces a Tissot indicatrix. Its principal semiaxes are the largest and smallest local scales. Equal semiaxes mark local angle preservation. The local map-to-ground area ratio is $|\\det J|$. Equal-area projections keep that ratio at one, even where the axes differ.' },
     { title: 'Projection families solve different jobs', text: 'A conformal projection preserves local angles. A correctly parameterised Albers projection preserves area and limits scale error near its standard parallels. An equidistant projection preserves specified distances, such as radial distances from the centre in an azimuthal equidistant map. Robinson balances appearance across a world map. EPSG:3857 uses a spherical Mercator formula on WGS84 geodetic coordinates. It is useful for web tiles and has small departures from conformality relative to the ellipsoid.' },
     { title: 'Distance on the Earth', text: 'A geodesic solves shortest surface distance on the ellipsoid for typical pairs. A rhumb line holds a constant compass bearing and plots straight in spherical Mercator for the spherical model. A projected chord measures straight-line distance between two projected coordinates. The spherical haversine formula gives great-circle distance, useful if its approximation error fits the decision. Vincenty inverse uses WGS84 flattening and may fail near antipodes. For general-purpose pipelines use a robust ellipsoidal routine, such as the Karney algorithms in PROJ.' },
@@ -103,20 +105,45 @@ export const dataModels = lesson({
   concepts: [
     { title: 'Geometry and relationship rules', text: 'Simple Features represents points, lines and polygons and collections of them. A polygon has an exterior ring and may have interior rings for holes. A bow-tie ring self-intersects and leaves an ambiguous interior for overlay. Geometry validity applies to an individual feature. A topology rule such as adjacent parcels sharing one boundary without a gap applies across features and requires separate checks. Snapping changes coordinates, so log the tolerance and verify against survey quality.' },
     { title: 'Affine grids', text: 'GDAL names six coefficients $GT_i$. With column $c$ and row $r$ measured from the upper-left pixel corner, $X=GT_0+cGT_1+rGT_2$ and $Y=GT_3+cGT_4+rGT_5$. The first cell centre is at $(c,r)=(0.5,0.5)$. In a north-up raster, $GT_2=GT_4=0$ and $GT_5<0$. Rotation or shear calls for all four linear coefficients. The absolute determinant gives cell area in squared coordinate units for a planar metric CRS.' },
+    { title: 'Use the grid steps like map arrows', text: `Let the corner origin be (500000, 5200000) m. Increasing column by one steps 30 m east and 4 m north. Increasing row by one steps 6 m east and 28 m south. Both steps have a component on each axis.
+
+\`\`\`text
+north
+  ↑     ↗ column step (+30, +4) m
+  O──────────────────→ east
+   ↘ row step (+6, −28) m
+\`\`\`
+
+Column 2, row 1 is centred 2.5 column steps and 1.5 row steps from the origin. Easting is 500000 + 2.5 × 30 + 1.5 × 6 = 500084 m. Northing is 5200000 + 2.5 × 4 − 1.5 × 28 = 5199968 m.` },
     { title: 'Warping changes the grid', text: 'A warp maps target cell locations back to the source and resamples a value. A categorical map usually uses nearest neighbour or a documented mode when aggregating. Bilinear interpolation suits some continuous fields, subject to their support and masks. A pixel-as-point interpretation and a pixel-as-area interpretation differ. Use metadata and inspect several expected test cells rather than guessing from display alignment.' },
   ],
-  examples: [{ title: 'Keep land-cover codes intact', text: `Read the source GeoTIFF metadata first. With valid source CRS and nodata metadata, separately warp a categorical class raster to the basin UTM analysis grid. Ensure 255 is outside the valid category codes. For paired rasters also record a common explicit target extent with \`-te\` and compare resulting transforms and shapes.
+  examples: [{ title: 'Keep land-cover codes intact', text: `Use this two-by-two categorical grid on the analysis CRS to verify the command and target geometry before working with a different source CRS. Save it as \`cover.asc\`. The input has a lower-left corner, 30 m cells and codes 1, 2 and 3. Its two data lines are in north-to-south order.
+
+\`\`\`text
+ncols 2
+nrows 2
+xllcorner 500010
+yllcorner 5199960
+cellsize 30
+NODATA_value 255
+1 2
+3 1
+\`\`\`
+
+Tag this known source CRS when creating the GeoTIFF, then warp to the named target extent at the same resolution.
 
 \`\`\`sh
+gdal_translate -a_srs EPSG:32610 cover.asc cover.tif
 gdalinfo cover.tif
-gdalwarp -t_srs EPSG:32610 -tr 30 30 -tap -r near -dstnodata 255 cover.tif cover-utm.tif
+gdalwarp -t_srs EPSG:32610 -te 500010 5199960 500070 5200020 -tr 30 30 -tap -r near -dstnodata 255 cover.tif cover-utm.tif
 gdalinfo cover-utm.tif
 \`\`\`
 
-Target-aligned pixels snap output edges to multiples of resolution. Verify the actual grid origin and extent before subtracting or comparing rasters pixel by pixel.` }],
+All four requested bounds are multiples of 30, so the target-aligned grid stays two by two, has top-left corner (500010, 5200020) m, and keeps the four source codes in place. For a different valid source CRS use the same explicit target bounds and compare actual transforms and masks before combining rasters.` }],
   applications: 'Log the validity reason and review any repaired part that changes area or type. Load adjacent cell centres and corners as check points in the projected CRS. Check that nodata masks agree or combine them explicitly before overlay.',
   takeaways: 'Validate interiors and cross-feature topology separately. Distinguish assigning a CRS, changing coordinate values and sampling a new grid.',
   questions: [
+    { prompt: 'Using the rotated grid above, find the centre of column 0, row 2.', answer: 'The centre is 0.5 column steps and 2.5 row steps from the origin. Easting is 500000 + 15 + 15 = 500030 m. Northing is 5200000 + 2 − 70 = 5199932 m.' },
     { prompt: 'The north-up transform is [500000, 30, 0, 5200000, 0, −30]. Where is the centre of column 2, row 1, with zero-based indices?', answer: 'Use $c=2.5$ and $r=1.5$. The centre is $(500075,5199955)$ m.' },
     { prompt: 'Two individually valid parcels overlap by 4 m². Which validation found a problem?', answer: 'The across-feature no-overlap rule found a violation. Both parcel interiors can be valid as individual geometries.' },
   ],
@@ -136,6 +163,7 @@ export const spatialQueries = lesson({
   outcome: 'Write a spatial join with explicit boundary ownership and verify its query plan.',
   intuition: 'A gauge can lie inside a watershed’s bounding rectangle and sit on the other side of the watershed ridge. The rectangle helps find candidates quickly.',
   concepts: [
+    { title: 'Pair points and polygons before counting', text: 'A join pairs a left row with every right row satisfying its condition. In a spatial join, the condition compares positions. For gauges G1 inside North, G2 on the shared boundary and G3 outside, a covers join gives (North, G1), (North, G2) and (South, G2). A left join also retains a basin with no covered gauges. COUNT of the gauge ID ignores its null value in that unmatched row. Review [Relational operations, joins and aggregates](#course/database-engineering/db-sql-joins-aggregates) if SELECT, JOIN or GROUP BY is new.' },
     { title: 'Filter then refine', text: 'A minimum bounding rectangle (MBR) is cheap to compare. GiST can index these boxes in PostGIS. Overlapping boxes permit possible matches, then the engine applies an exact predicate. DE-9IM describes nine intersections among the interiors, boundaries and exteriors of two geometries, recording whether they are empty and their dimensions. Predicates such as intersects, covers and touches express particular patterns. Test a point strictly inside, on the boundary and outside.' },
     { title: 'Joins encode policy', text: 'Use ST_Covers when a watershed boundary should count as part of the polygon. A point on a shared edge can then contribute to both basins. Exclusive assignment requires a separately specified rule, such as authoritative basin membership or an auditable tie-break. Use a left join to keep zero-count basins. Inspect EXPLAIN on representative data to see whether the predicate is index-assisted. On small tables a sequential scan may cost less.' },
     { title: 'Geometry, geography and measurement', text: 'PostGIS geometry uses planar calculations in CRS units. Geography represents lon/lat on Earth and uses metres for common distance functions. A local projected metre CRS often suits buffers and constructive overlays. Use ST_DWithin for an index-friendly distance threshold. Use ST_Intersection to generate geometry for overlap analysis, after validating inputs. If a query transforms every indexed row on demand, use an indexed analysed representation or a matching expression index.' },

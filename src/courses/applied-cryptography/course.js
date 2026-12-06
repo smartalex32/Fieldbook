@@ -22,7 +22,7 @@ export default {
       'Defend a key lifecycle and post-quantum migration plan against recovery and interoperability needs.',
     ],
     prerequisites: [
-      { label: 'Elementary algebra and familiarity with bytes, hex and short JavaScript examples.' },
+      { label: 'Use elementary algebra and follow a few lines of JavaScript. The opening lesson shows how a byte appears in binary and hexadecimal and gives the output to read without a runtime. Computer Networking is optional preparation for the protocol unit.' },
     ],
   },
   curriculum: [

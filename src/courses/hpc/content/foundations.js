@@ -5,9 +5,9 @@ export const workflows = lesson({
   id: 'hpc-scientific-workflows-models',
   title: 'From physical model to measured kernel',
   summary: 'Turn a scientific question into a discrete calculation with a reference result and a timing budget.',
-  minutes: 35,
+  minutes: 50,
   outcome: 'Specify a discrete kernel, two correctness invariants and a timing boundary for a temperature forecast.',
-  intuition: 'A Cascade Basin team wants to see how a synthetic warm patch spreads. A fine grid can look convincing while the program silently advances the wrong boundary cells.',
+  intuition: 'A Cascade Basin team wants to see how a synthetic warm patch spreads. A fine grid can look convincing while the program silently advances the wrong boundary cells. Before the vectorised code, this lesson updates five cells by hand so each index and boundary is visible.',
   concepts: [
     ['Four contracts in one run', 'A **physical model** states which processes the equations represent. Here diffusion spreads heat through a simplified uniform medium. **Discretisation** replaces a continuous field with values at specified grid locations and times. A **solver** computes those values and uses a **kernel**, a small repeated calculation such as updating one grid step. The output contract gives arrays physical units, coordinates and timestamps so a downstream reader can interpret them.\n\nWrite these contracts separately. More cells can reduce approximation error under the chosen method. Prescribe the input, boundary and output before comparing implementations. Establish field credibility separately using observations and the intended use.'],
     ['One step as an executable specification', String.raw`On a uniform line of cells with fixed endpoints, a three-point **stencil** combines the old cell and its neighbours. One illustrative update is
@@ -17,6 +17,29 @@ u_i^{n+1}=u_i^n+r(u_{i-1}^n-2u_i^n+u_{i+1}^n),\qquad r=D\Delta t/h^2.
 $$
 
 Here $u_i^n$ is temperature in kelvins at cell index $i$ and timestep index $n$, $r$ is dimensionless, $D$ is diffusivity in m²/s, $\Delta t$ is the timestep in seconds and $h$ is cell spacing in metres. Use $r=1/8$ here, with all three weights nonnegative. A constant field must stay constant and the two prescribed endpoint values must stay fixed. Two buffers preserve the old state throughout a step. An in-place left-to-right update gives later cells neighbours from different times.`],
+    ['Update five labelled cells by hand', String.raw`Start with the continuous model the stencil approximates. The heat equation $\partial u/\partial t = D\,\partial^2 u/\partial x^2$ says a point warms in proportion to the curvature of the temperature profile, which is how much its neighbours’ average exceeds its own value. On a grid, the second difference $(u_{i-1}-2u_i+u_{i+1})/h^2$ estimates that curvature, and a forward step multiplies it by $\Delta t$. That reproduces the update above with $r=D\Delta t/h^2$. For the targeted background, see [Discretize space in a PDE](#course/numerical-methods/partial-differential-equations) and [Error sources and convergence](#course/numerical-methods/error-and-convergence).
+
+Now update five cells labelled c0 to c4 by hand. The endpoints c0 and c4 are boundaries held at 280 K. The interior indices are 1, 2 and 3. The old buffer is read only, and the new buffer receives the results. Use $r=1/8$.
+
+| Cell | Role | Old (K) | Neighbours used | Calculation | New (K) |
+| --- | --- | ---: | --- | --- | ---: |
+| c0 | boundary | 280 | none | copy the fixed value | 280 |
+| c1 | interior | 280 | c0 = 280, c2 = 288 | $280 + (280 - 560 + 288)/8$ | 281 |
+| c2 | interior | 288 | c1 = 280, c3 = 280 | $288 + (280 - 576 + 280)/8$ | 286 |
+| c3 | interior | 280 | c2 = 288, c4 = 280 | $280 + (288 - 560 + 280)/8$ | 281 |
+| c4 | boundary | 280 | none | copy the fixed value | 280 |
+
+The old values sum to 1,408 K and so do the new ones. The warm centre lost 2 K and its two neighbours gained 1 K each. The index pattern matters: a slice of an array holding these five values, written as ${'`'}u[1:-1]${'`'} in NumPy, selects exactly c1 to c3, and its neighbours are the slices ${'`'}u[:-2]${'`'} and ${'`'}u[2:]${'`'}. You will meet that notation in the example below.
+
+The time step changes stability. Take cell spacing $h=0.1$ m and diffusivity $D=0.01$ m²/s. A step of $\Delta t=0.125$ s gives $r=0.125$, as above. A step of $\Delta t=0.75$ s gives $r=0.75$, and the weight on the old cell, $1-2r$, becomes $-0.5$. Repeat the c1 to c3 update with $r=0.75$.
+
+| Step | c1 (K) | c2 (K) | c3 (K) |
+| ---: | ---: | ---: | ---: |
+| 0 | 280 | 288 | 280 |
+| 1 | 286 | 276 | 286 |
+| 2 | 274 | 291 | 274 |
+
+The centre falls below its neighbours after one step and the swings grow. With $r\le 1/2$ every weight is nonnegative and each update stays a weighted average of old values. With $r>1/2$ the explicit step can overshoot and amplify, so time-step choice and cell spacing belong to the discrete contract.`],
     ['Measure what could change the decision', 'Separate setup, stepping and output. A **profile** assigns cost to code or phases, while a benchmark times a specified workload under repeatable conditions. Start with a warm-up run, keep inputs identical, and repeat timings with a monotonic wall clock. Preserve raw samples and report a median and spread. Exclude plotting and input generation from a kernel timer and report these costs independently when judging turnaround. Check the outputs on the same case before timing. A tiny exact test often catches a one-cell offset faster than inspecting a million-point plot.'],
   ],
   figureAfter: 'Four contracts in one run',
@@ -40,7 +63,7 @@ export const floatingPoint = lesson({
   minutes: 40,
   prerequisites: [workflows.id],
   outcome: 'Explain a reduction discrepancy and choose a precision and validation strategy for a repeated scientific calculation.',
-  intuition: 'Two runs of a temperature solver agree at every plotted pixel, yet the summed diagnostic differs in its last digits after changing the thread count.',
+  intuition: 'Two runs of a temperature solver agree at every plotted pixel, yet the summed diagnostic differs in its last digits after changing the thread count. If binary rounding is new, work [Binary floating-point and precision](#course/numerical-methods/binary-floating-point) first. This lesson then applies it to parallel sums.',
   concepts: [
     ['Where the small contribution goes', 'A floating-point number stores a finite number of significant bits. For IEEE binary32, 24 significant bits including the leading bit give a spacing of 8 around $10^8$. Adding 1 to $10^8$ rounds back to $10^8$ under round-to-nearest, so $(10^8+1)-10^8$ evaluates to 0. Adding the opposite large numbers first leaves 1. An exact rearrangement of real numbers can change a finite-precision result.\n\n**Cancellation** occurs when subtracting close values. For nearby values already rounded to the available precision, the subtraction itself may be exact, yet the difference retains very few reliable digits relative to its magnitude. If two temperatures carry errors near 0.01 K, a difference of 0.002 K deserves an error bound before interpretation.'],
     ['Match the reduction strategy to the claim', 'A **reduction** combines many values into one. Thread or rank partitions create partial sums and combine them in a tree. Floating-point addition is non-associative, so a different tree can change the bits. A fixed partition and tree help repeat a run on a locked configuration. Cross-platform bitwise identity also requires controlling input conversion, instruction choices, rounding and software. A fused multiply-add rounds once, while separate multiply and add instructions round twice.\n\nCompensated summation carries an estimate of the low bits lost when each term is added. Kahan summation reduces typical accumulation error when the compiler preserves its operations and can still miss contributions on some streams. Pairwise tree summation is easy to parallelise and reduces addition depth. Validate each strategy against a more accurate independent sum.'],
@@ -91,11 +114,36 @@ export const sparse = lesson({
   id: 'hpc-sparse-matrix-formats',
   title: 'Sparse storage and matrix–vector products',
   summary: 'Read sparse index arrays, budget payload bytes and identify where indirect loads matter.',
-  minutes: 45,
+  minutes: 55,
   prerequisites: [dense.id],
   outcome: 'Encode a stencil row and choose a sparse layout for a stated operation.',
   intuition: 'A five-point stencil touches at most five entries per grid cell. A dense coefficient matrix mostly stores zeros that the solver would multiply by zero.',
   concepts: [
+    ['Encode a matrix with an empty row', String.raw`A matrix is a table of coefficients that maps an input vector to an output vector. For background, see [Matrices and coupled equations](#course/applied-engineering-mathematics/matrix-models). Take this 4 by 4 matrix with one empty row. Most entries are zero, so list only the five nonzero entries in row order.
+
+| | col 0 | col 1 | col 2 | col 3 |
+| --- | ---: | ---: | ---: | ---: |
+| row 0 | 5 | 0 | 0 | 2 |
+| row 1 | 0 | 0 | 0 | 0 |
+| row 2 | 0 | 3 | 0 | 0 |
+| row 3 | 1 | 0 | 4 | 0 |
+
+Compressed sparse row (CSR) keeps three arrays. ${'`'}values${'`'} holds the nonzero entries in row order. ${'`'}col${'`'} holds each entry’s column. ${'`'}row_ptr${'`'} holds the position in ${'`'}values${'`'} where each row starts, plus one final total.
+
+| Array | Contents | Reads as |
+| --- | --- | --- |
+| ${'`'}values${'`'} | [5, 2, 3, 1, 4] | the five nonzero entries |
+| ${'`'}col${'`'} | [0, 3, 1, 0, 2] | columns of those entries |
+| ${'`'}row_ptr${'`'} | [0, 2, 2, 3, 5] | row 0 starts at 0, row 1 at 2, row 2 at 2, row 3 at 3, end at 5 |
+
+Row 1 is empty, so its start and end are both 2 and its slice is empty. Take the input $x=[1,2,3,4]$ and find output entry $y_3$ (row 3) both ways.
+
+| Method | Calculation | Result |
+| --- | --- | ---: |
+| Dense | $1\cdot 1 + 0\cdot 2 + 4\cdot 3 + 0\cdot 4$ | 13 |
+| CSR | slice $[3,5)$ gives values 1 and 4 in columns 0 and 2, so $1\cdot x_0 + 4\cdot x_2 = 1\cdot 1 + 4\cdot 3$ | 13 |
+
+Both give 13. The empty row 1 gives 0 both ways, because CSR sums over zero entries. Row 0 gives $5\cdot 1 + 2\cdot 4 = 13$ and row 2 gives $3\cdot 2 = 6$, so $y=[13, 0, 6, 13]$. Checking a sparse result against a dense one in this way catches an off-by-one error in ${'`'}row_ptr${'`'}.`],
     ['Choose which indices to carry', 'Coordinate list (**COO**) stores one row index, column index and value per entry. It suits assembly when contributions arrive in any order. Define how duplicates combine, typically by summation during conversion. Compressed sparse row (**CSR**) stores column indices and values in row order. The row-pointer array marks where each row begins and its last entry gives the total count. An empty row repeats an offset. Compressed sparse column (**CSC**) uses the same scheme by column, which favours column operations. ELLPACK (**ELL**) pads every row to the same stored length. Regular storage supports vector lanes when row lengths are similar. One long row can force extensive padding.'],
     ['Read one row of a sparse product', 'A sparse matrix–vector product (**SpMV**) traverses only stored entries. For CSR, compute row $i$ with the half-open slice $[r_i,r_{i+1})$. The $r_i$ are dimensionless entry offsets. Each stored value multiplies the input at its column index and contributes to the row accumulator. Matrix values stream in order but visits to the input vector follow the indices. Nearby indices can reuse cached lines, while irregular indices can fetch many lines for few values. Sparse storage trades arithmetic and capacity for indexing and potentially irregular vector access.'],
     ['Budget the bytes at the right boundary', 'For binary64 values and 32-bit indices, an $N$ by $N$ matrix with $z$ nonzero entries takes $16z$ B in COO, $12z+4(N+1)$ B in CSR or CSC, and $12Nm$ B in ELL with $m$ stored slots per row. These are payload counts without allocator overhead. For a long CSR row, counting two operations per entry and streaming 12 B per entry gives a matrix-only estimate of $2/12 \\approx 0.167$ FLOP/B. Actual dynamic random-access memory (DRAM) traffic includes row pointers, vector loads and output stores. A regular stencil can generate neighbours directly as a **matrix-free** operator, saving matrix traffic when its coefficients need no explicit storage.'],
@@ -106,7 +154,7 @@ export const sparse = lesson({
   examples: [['Encode a finite patch', 'A 2 × 2 patch numbers cells row by row from 0 to 3. Let the diagonal be 4 and each existing horizontal or vertical neighbour have coefficient −1. With fixed zero exterior values the first row stores columns [0, 1, 2] with values [4, −1, −1]. Each row has three entries, so CSR offsets are [0, 3, 6, 9, 12]. For the all-ones input every output is 2, reflecting the two missing neighbours.']],
   questions: [
     ['How many payload bytes do dense, COO and CSR need for the 2 × 2 patch’s coefficient matrix?', 'The coefficient matrix is 4 × 4. Dense needs $16(8)=128$ B. COO needs $12(16)=192$ B. CSR needs $12(12)+5(4)=164$ B. This tiny matrix is dense enough that index overhead outweighs the savings.'],
-    ['A mesh has 100 rows, most with four entries, and one with 60. Which format avoids padding while keeping rows contiguous?', 'CSR stores each value once with a column index and uses 101 row offsets. ELL would reserve $100(60)=6000$ slots. Whether regular padding buys faster execution depends on the hardware and workload.'],
+    ['A mesh has 100 rows, most with four entries, and one with 60. Which format avoids padding while keeping rows contiguous?', 'CSR stores each value once with a column index and uses 101 row offsets. ELL would reserve $100(60)=6000$ slots. Whether regular padding buys faster execution depends on the hardware and workload.'],    ['A 3 × 3 matrix has values [2, 7, 1], columns [1, 0, 2] and row offsets [0, 1, 3, 3]. For input [3, 4, 5], compute output entry 1 both from CSR and from the dense row, and say what row 2 gives.', 'Row 1 uses offsets 1 to 3, so its entries are 7 in column 0 and 1 in column 2. CSR gives $7(3)+1(5)=26$. The dense row is [7, 0, 1], so $7(3)+0(4)+1(5)=26$. Row 2 starts and ends at offset 3, so it is empty and gives 0.'],
   ],
   takeaways: 'Choose a format from the operation, row-length distribution and measured memory behaviour.',
   sourceKeys: ['linear'],

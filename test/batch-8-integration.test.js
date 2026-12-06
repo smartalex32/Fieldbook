@@ -35,8 +35,10 @@ for (const [id, preparatoryCourses] of Object.entries(preparation)) {
       assert.equal(catalog.resolveRoute(base + '/' + page).page, page);
     }
     const destinations = course.overview.prerequisites.filter(link => link.courseId);
+    const lessonLinks = [...JSON.stringify(course.lessons.map(({ group, unit, ...lesson }) => lesson)).matchAll(/#course\/([a-z-]+)\/([a-z0-9-]+)/g)]
+      .map(([, courseId, lessonId]) => ({ courseId, lessonId }));
     for (const prerequisite of preparatoryCourses) {
-      assert.ok(destinations.some(link => link.courseId === prerequisite && link.lessonId), 'Preparation in ' + prerequisite);
+      assert.ok([...destinations, ...lessonLinks].some(link => link.courseId === prerequisite && link.lessonId), 'Preparation in ' + prerequisite);
     }
     for (const { courseId, lessonId, label } of destinations) {
       if (Object.hasOwn(preparation, courseId)) {

@@ -4,21 +4,44 @@ import { cambridge, sources as s } from './sources.js';
 export const models = [
   lesson({
     id: 'distributed-state',
+    minutes: 18,
     illustration: true,
     figureAfter: 'Separate nodes, separate state',
     title: 'State across a network',
     summary: 'Draw the boundary between local state and evidence received over a network.',
     outcome: 'Label state owners, messages and observable outcomes for a library reservation.',
-    intuition: 'Harbor County Library lets readers reserve a book at any branch. Two kiosks can ask for the last copy while each still displays the same catalog entry.',
+    intuition: 'Harbor County Library lets readers reserve a book at any branch. Two kiosks can ask for the last copy while each still displays the same catalog entry. This lesson teaches how to follow two overlapping operations on shared state. For a smaller local version of the same skill, see the optional refresher [Data races, deadlock and liveness](#course/concurrency-parallel-programming/conc-races-deadlocks-liveness).',
     concepts: [
       ['Separate nodes, separate state', 'A **node** runs computations and owns local state. The kiosk stores what it last displayed. The reservation service owns the copy record. A **message** carries information between nodes. The kiosk learns about a reservation only when information travels back to it.'],
       ['Name the invariant', 'An **invariant** is a property that must hold at every relevant step. Here the copy can have at most one active reservation. Execute the check and the update as one indivisible operation at the owner. Two services each checking a private copy can both find it free.'],
       ['State the model first', 'A system model says what nodes remember, how links behave and which events can overlap. Start with independent processes, no shared memory and messages that may take different amounts of time. A durable record is assumed to survive the process restart considered in the model. That assumption needs evidence about storage and recovery.'],
     ],
-    examples: [['Two kiosks, one copy', 'Kiosks A and B each display one copy at 09:00. The owner serializes their competing reservation attempts. A obtains the copy and B receives a conflict. Both kiosk screens can temporarily show old data while the owner still preserves the invariant.']],
+    examples: [
+      ['Interleaved check and write', `Two handlers at the owner serve kiosk A and kiosk B for copy 7. Each handler does two separate steps: read the copy’s reservation list, then add a reservation if the list was empty. The invariant is that the list holds at most one active reservation. Read the table row by row. Each row is one step in time.
+
+| Step | Handler for kiosk A | Handler for kiosk B | Reservation list for copy 7 |
+| --- | --- | --- | --- |
+| 1 | Read the list: empty | | empty |
+| 2 | | Read the list: empty | empty |
+| 3 | List was empty, so add A | | A |
+| 4 | | List was empty, so add B | A, B |
+
+The list first holds two reservations at step 4, so that is when the invariant breaks. The cause is earlier. A’s write at step 3 made B’s read at step 2 obsolete, and B still acted on it. Each handler followed its own steps correctly. The flaw is that checking and changing were two separate steps.`],
+      ['Make check and add one atomic operation', `Now make “if the list is empty, add me” one indivisible operation at the owner. A conditional update or a transaction can do this. The two requests may arrive almost together. The owner still applies them one after the other.
+
+| Step | Kiosk A | Kiosk B | Owner | Reservation list |
+| --- | --- | --- | --- | --- |
+| 1 | Sends reserve for copy 7 | Sends reserve for copy 7 | Both requests in flight | empty |
+| 2 | | | Applies A: list empty, so add A | A |
+| 3 | | | Applies B: list not empty, so reject | A |
+| 4 | Receives confirmed | Receives conflict | | A |
+
+The invariant holds after every step. The rule does not choose which kiosk wins, and arrival order can decide. Both kiosk screens may show “available” until their replies arrive. That is a stale display, and the owner’s record stayed correct.`],
+    ],
     questions: [
       ['A kiosk disconnects after reading “available.” Where can you prove the copy was reserved?', 'Inspect a confirmed operation result or durable reservation record at the owner. The cached read establishes only what the kiosk had previously observed.'],
       ['Why can a single service still race if it handles many requests?', 'Concurrent handlers can both read the old count before either writes. A transaction, conditional update or equivalent atomic primitive must cover the check and change together.'],
+      ['A reader may hold at most 3 books. Handler P reads Maria’s holds: 2. Handler Q reads: 2. P adds a hold, then Q adds a hold. At which step does the limit break, and which earlier step made the other read obsolete?', 'The count reaches 4 when Q adds its hold, the fourth step. P’s add, the third step, made Q’s earlier read obsolete. Fix it by making “count below 3, then add” one atomic operation at the owner, such as a conditional update.'],
     ],
     check: ['Two kiosks show the last copy. Which rule directly protects the reservation invariant?', ['Refresh both catalog screens each second', 'Check and allocate atomically at the owner', 'Include the kiosk time in each reservation'], 1, 'The owner must decide against the same current state in one atomic operation.'],
     sources: [cambridge('§§1.1–1.2, pp. 2–8'), s.linear],
@@ -28,7 +51,7 @@ export const models = [
     title: 'What a timeout tells you',
     summary: 'Distinguish link faults, process faults and the uncertainty of partial failure.',
     prerequisites: ['distributed-state'],
-    intuition: 'A kiosk reaches the catalog while its reservation call times out. The reader wants to know whether the hold exists.',
+    intuition: 'A kiosk reaches the catalog while its reservation call times out. The reader wants to know whether the hold exists. Begin with one request and one reply, and follow the clock. The optional refresher [Choose a transport](#course/computer-networking/transport-choices) explains what the network layer promises about delivery.',
     concepts: [
       ['Partial failure and ambiguous outcomes', '**Partial failure** means some components stop providing the intended service while others keep working. The reserve request may be dropped, the server may pause, or the server may commit and lose the reply. A timeout says the caller did not obtain a response before its limit. Treat the reservation as unknown until the owner confirms it.'],
       ['A fault model describes permitted faults', 'A **crash-stop** process stops taking steps permanently. A **crash-recovery** process can return with only the state durably stored before the crash. A link can omit, delay, duplicate or reorder messages. A **network partition** prevents communication between some nodes while traffic within each reachable group can continue. In real systems reachability can also be asymmetric.'],
@@ -48,6 +71,7 @@ export const models = [
   }),
   lesson({
     id: 'latency-and-throughput',
+    minutes: 17,
     title: 'Latency, throughput and the tail',
     summary: 'Calculate a response budget and explain why high throughput can coexist with slow requests.',
     prerequisites: ['partial-failure'],
@@ -55,12 +79,32 @@ export const models = [
     concepts: [
       ['Budget time on the critical path', '**Latency** is elapsed time for one operation. On a serial path, add network, waiting and service time. At a fan-out (one call launches several calls in parallel), the join waits for the slowest required branch. The **p99** is a latency threshold at or below which roughly 99% of the measured operations finish. State the measurement window and how timeouts are counted.'],
       ['Separate rate and delay', '**Throughput** is completed work per unit time. A worker taking 25 ms per request could finish 40 requests/s if continuously busy and unaffected by overhead. A pool can raise throughput through concurrency. At saturation waiting rises, and the achieved throughput remains bounded by the busiest resource. **Bandwidth** is a link’s data-carrying rate, measured here in bits per second. Multiply bytes per message by eight and by messages per second to compare a workload with that rate. A 1,000-byte payload at 250 messages/s consumes 2 Mbit/s before network overhead.'],
-      ['Tail probability grows with fan-out', String.raw`Suppose each of $n$ independent calls stays within the same threshold with probability $p$. The probability all meet it is $p^n$. Here $p$ is dimensionless and $n$ is a count. Shared dependencies make independence a modeling choice. Component percentiles cannot generally be added to obtain the end-to-end percentile.`],
+      ['Tail probability grows with fan-out', String.raw`Start with two calls. Each meets a 100 ms threshold 99% of the time, so each misses 1% of the time. If the calls are independent, one call missing has no effect on the other.
+
+| Outcome | Probability |
+| --- | ---: |
+| Both meet 100 ms | $0.99 \times 0.99 = 0.9801$ |
+| Only the first misses | $0.01 \times 0.99 = 0.0099$ |
+| Only the second misses | $0.99 \times 0.01 = 0.0099$ |
+| Both miss | $0.01 \times 0.01 = 0.0001$ |
+
+The four outcomes cover every case and add to 1. The join is fast only in the first row, so about 98.0% of fan-outs are fast and about 2.0% are slow. Two 99% calls give a 98% join. Now generalise. Suppose each of $n$ independent calls stays within the same threshold with probability $p$. The probability all meet it is $p^n$. Here $p$ is dimensionless and $n$ is a count. For $n = 2$ and $p = 0.99$ the formula gives the 0.9801 above.
+
+Independence is a modelling choice. Suppose both calls read the same database, and every slow response for each call happens while that database stalls, 1% of the time. The misses now happen together.
+
+| Outcome | Probability |
+| --- | ---: |
+| Both meet 100 ms | 0.99 |
+| Exactly one misses | 0 |
+| Both miss | 0.01 |
+
+The join is fast 99% of the time, more often than the independent product predicted, and when it fails both calls have failed together. The product rule would give the wrong answer here, so measure how often slow responses coincide in traces of the same requests. Component percentiles cannot generally be added to obtain the end-to-end percentile.`],
     ],
     examples: [['Serial path and parallel join', 'Outbound and return transit take 12 ms each. Waiting takes 16 ms and service 30 ms. Serial latency is 12 + 16 + 30 + 12 = 70 ms. Two required branches launch together and take 20 ms and 55 ms. They join after 55 ms before any extra overhead.']],
     questions: [
       ['Five independent calls each meet 100 ms 99% of the time. How often do they all meet 100 ms?', 'Under independence, multiply the five probabilities. $0.99^5 \\approx 0.951$, so about 95.1% of the fan-outs finish their calls within the threshold.'],
       ['One worker completes a request every 20 ms. What is its ideal capacity, and what happens at 60 arrivals/s?', 'One divided by 0.020 s is 50 requests/s. The deficit is 10 requests/s. With sustained arrivals and no rejects, waiting work grows.'],
+      ['Two calls each meet 200 ms 95% of the time. What fraction of joins meet it if the calls are independent? What if every slow response comes from one shared dependency stall?', 'Independent calls give $0.95 \\times 0.95 = 0.9025$, so about 90.3%. If both calls miss only during the same stall, the join meets the threshold 95% of the time. The two answers differ because independence changes how misses combine, so check whether the calls share a dependency.'],
     ],
     check: ['Parallel branches require 25 ms and 75 ms, measured from the same launch. When can their join complete?', ['After 50 ms', 'After 100 ms', 'After 75 ms'], 2, 'Both results are required, so the maximum branch duration determines the join.'],
     sources: [cambridge('§1.2, pp. 5–8'), s.tail, s.overload],

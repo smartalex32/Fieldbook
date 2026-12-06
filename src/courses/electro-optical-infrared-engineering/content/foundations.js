@@ -53,8 +53,8 @@ export const radiometricQuantities = {
       text: 'Radiance \\(L\\) is power per projected area and per solid angle (W/(m²·sr)). Projecting an area at angle \\(\\theta\\) to its normal multiplies that area by \\(\\cos\\theta\\), with \\(\\theta\\) measured in radians. A uniform narrow cone at a receiver therefore gives \\[E\\approx L\\Omega\\cos\\theta,\\qquad \\Phi\\approx EA\\] where \\(E\\) is irradiance (W/m²), \\(\\Omega\\) is cone solid angle (sr), and \\(A\\) is the actual receiving area (m²), assumed uniformly lit. For a wide cone, integrate \\(L\\cos\\theta\\) over direction. A lossless clear path in a uniform medium preserves radiance along a ray. The inverse-square law for a fixed small source follows from its shrinking angular area. An extended uniform wall that still fills the view can have unchanged measured irradiance at a fixed aperture.',
     },
     {
-      title: 'Spectral radiance and visual weighting',
-      text: 'Spectral radiance \\(L_\\lambda\\) is radiance per wavelength interval, often reported per micrometre. Integrate over matching wavelength units to recover band radiance. A sensor adds its own wavelength-dependent weighting. Photometry applies the standard photopic luminous efficiency \\(V(\\lambda_0)\\), a unitless weighting for light-adapted human vision. Luminous flux is in lumens, illuminance in lux (lm/m²), luminous intensity in candelas (lm/sr), and luminance in cd/m². Near the photopic peak at 555 nm the conversion is about 683 lm per radiant watt. There is no wavelength-independent conversion from watts to lumens for an arbitrary source.',
+      title: 'From collected watts to human-visible light',
+      text: 'Work from flux to irradiance first. If 0.002 W falls uniformly on 0.10 m², irradiance is 0.020 W/m². To predict collected flux from an extended source, start with its radiance. For a near-normal cone of 0.020 sr viewing a scene at 4.0 W/(m²·sr), irradiance is 4.0 × 0.020 = 0.080 W/m². A receiving area of 5.0 mm² = 5.0 × 10⁻⁶ m² collects 4.0 × 10⁻⁷ W. Solid angle accounts for how much of the scene reaches the receiver.\n\nSpectral radiance is radiance per wavelength interval. A detector weights it by its response across wavelengths. Photometry uses a different weighting, the light-adapted human eye’s standard sensitivity. A beam near 555 nm contributes about 683 lm per radiant watt, giving 1.37 lm for 0.002 W. Over 0.10 m² that is 13.7 lx. Infrared power contributes negligible photopic illuminance. Luminous flux uses lumens, illuminance uses lux (lm/m²), luminous intensity uses candelas (lm/sr), and luminance uses cd/m².'
     },
   ],
   examples: [{
@@ -83,6 +83,10 @@ export const thermalSpectra = {
   labModelNote: 'The shaded rectangle marks the passband. Band radiance integrates the curve over that interval, even when the peak lies outside it.',
   concepts: [
     {
+      title: 'Add power across wavelength bins',
+      text: 'A spectral density tells you how much radiance is present per unit of wavelength. For a synthetic 8–12 µm channel, approximate it by three constant bins:\n\n8–9 µm: 4 W/(m²·sr·µm) × 1 µm = 4 W/(m²·sr).\n9–10 µm: 8 W/(m²·sr·µm) × 1 µm = 8 W/(m²·sr).\n10–12 µm: 6 W/(m²·sr·µm) × 2 µm = 12 W/(m²·sr).\n\nThe wavelength units cancel in each product and the band radiance is 24 W/(m²·sr). The 9–10 µm bin has the highest density. The wider 10–12 µm bin contributes most radiance to this band. To go from radiance to received watts, multiply by the narrow cone solid angle and projected receiving area, as in the previous lesson. Finer bins approximate the integral of a curved spectrum.',
+    },
+    {
       title: 'Planck spectral radiance',
       text: 'A blackbody is an ideal absorber and thermal emitter in equilibrium. Its spectral radiance grows with absolute temperature at every wavelength. The wavelength form of Planck’s law in vacuum is \\[B_\\lambda(\\lambda_0,T)=\\frac{2hc^2}{\\lambda_0^5\\,[\\exp(hc/(\\lambda_0 kT))-1]}\\] Here \\(B_\\lambda\\) is in W/(m²·sr·m), \\(\\lambda_0\\) is in metres and temperature \\(T\\) is in kelvin. \\(h\\) is the Planck constant (J·s), \\(c\\) is vacuum light speed (m/s), and \\(k=1.380649\\times10^{-23}\\ \\mathrm{J/K}\\) is the Boltzmann constant. Multiply a value per metre by \\(10^{-6}\\) for a value per micrometre. A per-hertz spectrum uses a different density, so the maximum of its curve corresponds to a different vacuum wavelength.',
     },
@@ -100,6 +104,7 @@ export const thermalSpectra = {
     text: 'Its wavelength peak is \\((2.898\\times10^{-3}\\ \\mathrm{m\\,K})/(300\\ \\mathrm K)=9.66\\ \\mathrm{\\mu m}\\). At 10 µm, Planck’s law gives about \\(9.92\\ \\mathrm{W/(m^2\\,sr\\,\\mu m)}\\). A 0.20 µm wide rectangular band centred there sees approximately \\(9.92\\times0.20=1.98\\ \\mathrm{W/(m^2\\,sr)}\\) if the spectrum is effectively flat over the interval.',
   }],
   questions: [
+    { prompt: 'A new spectrum reports average densities of 3 and 7 W/(m²·sr·µm) over bins of width 2 and 0.5 µm, respectively. What is the band radiance, and which bin contributes more?', answer: 'The contributions are 3 × 2 = 6 and 7 × 0.5 = 3.5 W/(m²·sr). The sum is 9.5 W/(m²·sr). The first bin contributes more because it is wider.' },
     { prompt: 'An ideal plate warms from 300 K to 360 K. How do its wavelength peak and total exitance change?', answer: 'The peak shifts from 9.66 µm to \\(2898\\ \\mathrm{\\mu m\\,K}/360\\ \\mathrm K=8.05\\ \\mathrm{\\mu m}\\). Its total exitance increases by \\((360/300)^4=2.07\\). A narrow channel would have its own ratio from Planck’s law.' },
     { prompt: 'At the same temperature, two grey surfaces have emissivities 0.95 and 0.55. Compare their emitted radiances in a narrow band.', answer: 'With equal temperature and wavelength the Planck term cancels. The higher-emissivity surface emits \\(0.95/0.55=1.73\\) times as much. A camera can also see reflected surroundings.' },
   ],

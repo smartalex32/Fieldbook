@@ -82,7 +82,12 @@ The estimate $\hat{\mathbf x}$ has state units, $y-C_y\hat{\mathbf x}$ has outpu
     outcome: 'Interpret the cost weights and solve a scalar continuous-time regulation example.',
     minutes: 15,
     prerequisites: ['state-feedback'],
+    intuition: 'A conveyor runs slightly fast. A stronger braking command shrinks the speed error sooner, but the motor works harder. Price both outcomes before choosing a controller.',
     concepts: [
+      {
+        title: 'Compare two actions on one speed error',
+        text: String.raw`In a one-step toy model, the normalised conveyor speed error starts at 1 and changes by the normalised command $u$. Compare coasting ($u=0$) with braking ($u=-0.5$). Price final error squared plus $r$ times command squared. Coasting costs $1^2=1$. Braking with $r=1$ costs $0.5^2+0.5^2=0.5$ and wins this comparison. With $r=4$, braking costs $0.5^2+4(0.5^2)=1.25$ and coasting wins. A hard command bound of $|u|\le0.4$ rules out the same braking action at either weight. This comparison prices a single step. LQR prices error and effort over the whole planned response.`,
+      },
       {
         title: 'Define the objective and what is admissible',
         text: String.raw`Optimal control selects a policy or input history that minimises a stated cost subject to a model and any constraints. The continuous infinite-horizon **linear quadratic regulator (LQR)** considers a linear plant and quadratic cost
@@ -104,6 +109,7 @@ Here $\mathbf x$ and $u$ are state and command deviations, and time $t$ is in s.
     ],
     examples: [{ title: 'Price effort on a normalised speed integrator', text: String.raw`Use $\dot x=(1\,\mathrm{s^{-1}})u$ for dimensionless $x,u$. Price $4x^2+u^2$ per second in arbitrary cost units. With $A=0$, the scalar Riccati equation in compatible units is $-S_c^2+4=0$. The stabilising root is $S_c=2$ cost units and $K_f=2$. For $x=0.3$, choose $u=-0.6$. The nominal closed-loop pole is −2 s⁻¹.` }],
     questions: [
+      { prompt: 'In the one-step conveyor model, compare coast and u = −0.25 at initial error 0.6 and effort weight 2. What changes if the maximum command magnitude is 0.2?', answer: 'Coast costs 0.36. Braking leaves 0.35, costing 0.35² + 2(0.25²) = 0.2475, so braking is cheaper among these two choices. With a hard limit of 0.2, that action is infeasible even though its cost is lower.' },
       { prompt: 'In the scalar unit-rate integrator, quadruple the effort weight from 1 to 4 and keep the state weight at 4. What gain results?', answer: 'The scalar gain is the square root of the state-to-effort weight ratio, √(4/4) = 1. The nominal pole moves from −2 s⁻¹ to −1 s⁻¹.' },
       { prompt: 'At state 0.8 the gain-2 regulator requests −1.6, but the actuator is limited to magnitude 1. What policy is physically applied?', answer: 'The applied command is −1 after clipping. The original optimum assumed an unconstrained command, so the clipped policy need not be optimal for the constrained system.' },
     ],

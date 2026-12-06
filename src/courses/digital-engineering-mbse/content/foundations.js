@@ -109,10 +109,12 @@ export const designIntent = [
     summary: 'Connect stakeholder intent to a measurable requirement, its design and its evidence.',
     outcome: 'Write a measurable requirement and explain the distinct claims made by trace relationships.',
     minutes: 12,
+    relevance: 'Use this trace to check that a measurable requirement has an owner and evidence.',
     prerequisites: ['system-context'],
     intuition: 'The operator asks for a faster report. A reviewer opens a design entry and a bench result to learn which one proposes a solution and which one actually measures it.',
     figureAfter: 'Follow intent, design and evidence',
     concepts: [
+      { title: 'Prepare to read the trace', text: 'For a refresher on choosing a measurable requirement and tracing it to evidence, see [Measurable requirements and traceability](#course/systems-engineering/measurable-requirements). The station example below follows one requirement through its design and test.' },
       {
         title: 'Define the clock and the conditions',
         text: 'A requirement is a condition a subject must meet. Need N-01 asks for timely notice of a rising stream. R-17 says that under nominal connectivity ST-01 shall receive a matching durable acknowledgement within 35 s of a water-level threshold crossing that persists through the next scheduled sample. For the teaching scope, nominal conditions exclude loss, outage and queue backlog. Defining the start, stop and qualifying conditions makes 35 s testable. The field team would still need to specify the accepted network and sensor conditions.',

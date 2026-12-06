@@ -63,14 +63,14 @@ test('the polar ground-track display treats longitude as undefined without losin
   await expect(lab.locator('dl > div').filter({ hasText: 'First window' }).locator('dd')).toHaveText('0.00 s to 122.16 s');
 });
 
-test('simulation preparation opens distributed systems with independent progress', async ({ page }) => {
+test('a simulation lesson opens its causal-order refresher with independent progress', async ({ page }) => {
   await page.goto('/#course/distributed-simulation/overview');
   const main = page.getByRole('main');
   await main.getByRole('link', { name: 'Start course' }).click();
   await main.getByRole('button', { name: 'Mark complete' }).click();
 
-  await page.goto('/#course/distributed-simulation/overview');
-  await main.getByRole('link', { name: 'Review happens-before and causality' }).click();
+  await page.goto('/#course/distributed-simulation/simulation-clocks');
+  await main.getByRole('link', { name: 'Happens-before and causal paths' }).click();
   await expect(page).toHaveURL('/#course/distributed-systems/happens-before');
   await page.goto('/#course/distributed-systems/overview');
   await expect(main.getByRole('progressbar')).toHaveAttribute('value', '0');

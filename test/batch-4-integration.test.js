@@ -28,8 +28,9 @@ test('Batch 4 preparation resolves without circular dependencies among the new c
     const course = catalog.coursesById.get(courseId);
     assert.ok(course, courseId);
     const linked = course.overview.prerequisites.map(link => link.courseId).filter(Boolean);
+    const lessonLinks = [...JSON.stringify(course.lessons.map(({ group, unit, ...lesson }) => lesson)).matchAll(/#course\/([a-z-]+)\/[a-z0-9-]+/g)].map(([, courseId]) => courseId);
     for (const expected of preparationCourses[courseId]) {
-      assert.ok(linked.includes(expected), courseId + ' → ' + expected);
+      assert.ok([...linked, ...lessonLinks].includes(expected), courseId + ' → ' + expected);
     }
     for (const next of linked.filter(id => Object.hasOwn(preparationCourses, id))) {
       checkPreparation(next, [...path, courseId]);

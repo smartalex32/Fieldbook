@@ -6,7 +6,9 @@ import generativeAi from './content/generative-ai.js';
 import rlProduction from './content/rl-production.js';
 import additions from './content/additions.js';
 import glossary from './content/glossary.js';
-import { designEntryLesson, foundationsAssessment, mlCapstone } from './content/learning-design.js';
+import {
+  designEntryLesson, foundationsAssessment, mathTransition, mlCapstone, policyTransition, preferenceTransition,
+} from './content/learning-design.js';
 import labs from './labs/registry.js';
 
 const curriculum = [foundations, classicalAdvanced, deepLearning, generativeAi, rlProduction].map(group => ({
@@ -25,6 +27,9 @@ const supervised = units.get('classical-supervised');
 const [framing] = supervised.lessons.splice(0, 1);
 curriculum[0].units.unshift({ id: 'prediction-framing', title: 'Frame a learning problem', lessons: [framing] });
 supervised.assessment = foundationsAssessment;
+units.get('math-framing').assessment = mathTransition;
+units.get('adaptation-alignment').assessment = preferenceTransition;
+units.get('reinforcement-learning').assessment = policyTransition;
 for (const group of curriculum) {
   for (const unit of group.units) unit.lessons = unit.lessons.map(designEntryLesson);
 }
@@ -46,7 +51,7 @@ export default {
     ],
     prerequisites: [
       { label: 'Programming and basic data handling.' },
-      { label: 'Introductory calculus, vectors and probability. Use the two mathematics lessons for a refresher.' },
+      { label: 'Start with problem framing. For the mathematics unit, be ready to read arrays, multiply small matrices, apply the chain rule and interpret conditional probabilities.' },
     ],
   },
   reference: {

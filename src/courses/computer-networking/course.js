@@ -27,8 +27,8 @@ export default {
       'Run a bounded loopback exchange and use synthetic evidence to diagnose a client-to-service path.',
     ],
     prerequisites: [
-      { label: 'Read simple code and work with powers of two, fractions and unit conversions.' },
-      { label: 'Optional for the socket exercise: run a Node.js program from a terminal.' },
+      { label: 'Read short traces and command output, and work with powers of two, fractions and unit conversions. Networking concepts are introduced here.' },
+      { label: 'Optional hands-on work — use Node.js 20 or later and a shell to run the loopback extension. A supplied transcript teaches the delivery steps used by the capacity lesson.' },
     ],
   },
   curriculum: [
