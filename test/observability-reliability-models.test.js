@@ -148,3 +148,46 @@ test('separate memory samples retain the affected and unaffected resource eviden
   assert.ok(request.event.timestampMs >= affected.windowStartMs && request.event.timestampMs < affected.windowEndMs);
   assert.equal(Object.hasOwn(affected, 'traceId'), false);
 });
+
+test('the scaffolded telemetry lessons carry one histogram, unequal-traffic burn windows and four platform evidence sets', () => {
+  const lessons = new Map(createCatalog([course]).coursesById.get(course.id).lessons.map(lesson => [lesson.id, lesson]));
+  const concept = (id, title) => lessons.get(id).concepts.find(item => item.title === title).text;
+
+  // The histogram from the latency lesson, split across two instances.
+  const carried = histogram(6).bins;
+  assert.equal(carried[0].count + carried[1].count, 94);
+  const [a, b] = [{ good: 57, total: 60 }, { good: 37, total: 40 }];
+  assert.equal(a.good + b.good, carried[0].count + carried[1].count);
+  assert.equal(a.total + b.total, 100);
+  assert.deepEqual([a.good / a.total, b.good / b.total, (a.good + b.good) / (a.total + b.total)], [0.95, 0.925, 0.94]);
+  assert.equal(((a.good / a.total + b.good / b.total) / 2).toFixed(4), '0.9375');
+  assert.ok(Math.abs(a.good / 300 - 0.19) < 1e-12 && Math.abs(b.total / 300 - 0.1333) < 1e-4);
+  const pooled = concept('store-and-query-telemetry', 'Read one filtered series, then pool the instances');
+  for (const text of ['95.0%', '92.5%', '(57 + 37) ÷ (60 + 40) = 94 ÷ 100 = 94%', '93.75%', 'Quiet window', 'Scrape failed', 'Slow service']) assert.ok(pooled.includes(text), text);
+  const titles = lessons.get('store-and-query-telemetry').concepts.map(item => item.title);
+  assert.ok(titles.indexOf('Read one filtered series, then pool the instances') < titles.indexOf('Follow the evidence from aggregate to event'));
+
+  // Burn windows with unequal traffic against a 25,920,000-request period.
+  const period = 25_920_000;
+  const windows = [[72_000, 1_200], [7_200, 120], [600, 12]];
+  const rows = windows.map(([eligible, failures]) => ({
+    ...serviceLevel(eligible, failures, 999_000),
+    burn: failures / eligible / 0.001,
+    contribution: failures / (period * 0.001),
+  }));
+  assert.deepEqual(rows.map(row => row.allowed.toFixed(1)), ['72.0', '7.2', '0.6']);
+  assert.deepEqual(rows.map(row => row.burn.toFixed(1)), ['16.7', '16.7', '20.0']);
+  assert.deepEqual(rows.map(row => (100 * row.contribution).toFixed(2)), ['4.63', '0.46', '0.05']);
+  assert.ok(Math.abs(rows[0].burn * (72_000 / period) - rows[0].contribution) < 1e-12);
+  const burn = concept('burn-and-alerting', 'Compare windows with unequal traffic');
+  for (const text of ['1,200 ÷ 25,920 = 4.63%', '120 ÷ 25,920 = 0.46%', '12 ÷ 25,920 = 0.05%']) assert.ok(burn.includes(text), text);
+  assert.equal(fastBurn(12, 100).page, false);
+
+  // Each platform evidence set has its own timestamps.
+  const evidence = lessons.get('telemetry-for-apps-and-platforms').examples;
+  assert.equal(evidence.length, 5);
+  for (const { title, text } of evidence.slice(1)) assert.match(text, /\| (07|08|09|10|11):\d\d/, title);
+  assert.deepEqual([10, 20, 200, 10].reduce((sum, value) => sum + value, 0), 240);
+  assert.ok(evidence[0].text.includes('#course/containerization/pods-and-probes'));
+  assert.ok(course.overview.prerequisites.some(item => item.label.includes('rate') && item.label.includes('shell command')));
+});

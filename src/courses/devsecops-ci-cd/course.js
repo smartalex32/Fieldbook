@@ -15,7 +15,7 @@ function unit(id, title, lessons, assessment) {
     lessons: lessons.map(lesson => ({
       ...lesson,
       markdown: true,
-      minutes: 15,
+      minutes: lesson.minutes ?? 15,
       knowledgeCheck: {
         id: lesson.id + '-check',
         title: 'Check your understanding',
@@ -32,7 +32,7 @@ export default {
   overview: {
     discipline: 'infrastructure',
     difficulty: 'Foundations',
-    minutes: 375,
+    minutes: 384,
     audience: 'STEM professionals and software engineers learning how to deliver and operate software with evidence.',
     objectives: [
       'Design a reviewed integration and verification pipeline with explicit job prerequisites and runner boundaries.',
@@ -41,8 +41,8 @@ export default {
       'Evaluate restricted-network delivery, service outcomes and compliance evidence for a stated scope.',
     ],
     prerequisites: [
-      { label: 'Read a small program, use a terminal and interpret a timestamped record. Git and delivery terminology are introduced in the course.' },
-      { label: 'Optional refreshers include identity and access, container images and rollouts, service networking and software boundaries.' },
+      { label: 'Required preparation: read a small program, run a terminal command and interpret a timestamped record. Git, pipeline and delivery terms are introduced where they first appear.' },
+      { label: 'Optional refreshers: the image lesson links to build recipes, registries and platforms in Containerization where those ideas first matter. Identity and access, container rollouts and service networking are further study.' },
     ],
   },
   curriculum: [

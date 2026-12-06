@@ -21,7 +21,7 @@ export default {
     minutes: 255,
     audience: 'STEM professionals and software engineers learning to model and evaluate civil optical and thermal measurements.',
     prerequisites: [
-      { label: 'Algebra, scientific notation, graphs, trigonometry, exponentials and introductory probability, including mean and variance. Wavelength, optical terminology and spatial sampling are introduced in the lessons.' },
+      { label: 'Start with algebra, scientific notation and graphs. Trigonometry and exponentials appear in the optical calculations. The course teaches spectral density, noise spread and spatial sampling where first used. RF and Digital Signal Processing are optional refreshers.' },
     ],
     objectives: [
       'Trace reflected and emitted light into band radiance, sensor irradiance and digital readings.',

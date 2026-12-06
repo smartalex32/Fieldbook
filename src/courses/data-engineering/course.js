@@ -20,7 +20,9 @@ export default {
       'Reason about event time, late arrivals, consumer progress and recovery.',
       'Publish an auditable release with reliability, access and downstream use defined.',
     ],
-    prerequisites: [{ label: 'Read basic Python, work with files, and recognise a simple SQL selection and join.' }],
+    prerequisites: [
+      { label: 'Start with the sensor story. Applied SQL begins at Fact grain and dimensional models. Be ready to trace joins and grouped rows, read a named query (CTE) and follow a window function. Equivalent SQL experience is fine. Basic Python and file handling support the optional local runs.' },
+    ],
   },
   curriculum: [
     {

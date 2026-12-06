@@ -18,18 +18,25 @@ function Arrow({ from, to, stroke = primary }) {
 
 function Gravity() {
   return <StaticFigure title="Free fall in an inertial frame"
-    caption="The velocity is tangent to this circular path. Gravity bends it inward. The illustration uses separate visual scales for the vectors.">
+    caption="View along the fixed inertial +z axis towards Earth. The solid curved arrow shows Earth’s surface rotating inside the fixed x–y axes. Position is measured from the centre, velocity is tangent, and acceleration points inward. Vector lengths use separate scales.">
     <circle cx="230" cy="111" r="45" fill="var(--surface-muted)" stroke={secondary} strokeWidth="2" />
     <circle cx="230" cy="111" r="72" fill="none" stroke={muted} strokeDasharray="4 5" />
+    <path d="M230 111H375M230 111V18" stroke={muted} strokeWidth="1" />
+    <Arrow from={[230, 120]} to={[302, 120]} stroke={muted} />
     <Arrow from={[300, 111]} to={[257, 111]} stroke={secondary} />
+    <path d="M205 100a28 28 0 0 1 52 0m0-8v8l-8-4" stroke={secondary} strokeWidth="2" fill="none"
+      transform="translate(460 0) scale(-1 1)" />
     <Arrow from={[302, 111]} to={[302, 44]} />
     <circle cx="302" cy="111" r="5" fill={text} />
     <circle cx="230" cy="111" r="3" fill={secondary} />
     <g fill={text} fontSize="17">
-      <text x="209" y="139">Earth</text>
+      <text x="193" y="146">Earth</text>
+      <text x="212" y="21">+y</text>
+      <text x="380" y="116">+x</text>
+      <text x="315" y="151">Inward acceleration</text>
       <text x="315" y="52">Velocity</text>
       <text x="319" y="117">Spacecraft</text>
-      <text x="276" y="144">Inward acceleration</text>
+      <text x="314" y="134">Position from centre</text>
     </g>
   </StaticFigure>;
 }

@@ -51,12 +51,13 @@ export const lifecycleInformation = [
     intuition: 'Firmware receives a value of 15 from the model. If the importer uses milliseconds and the model uses seconds, a valid number can become a thousandfold error.',
     concepts: [
       {
-        title: 'Choose the exchange that serves the consumer',
-        text: 'A rendered report serves human review. A versioned table of selected parameters feeds a calculation or software configuration. SysML v2 references the KerML interchange format. A .kpar project package can carry model files, project metadata and dependency references. A linked service can query model data on demand. For an engineering release, pin the source revision and mapping even if live browsing normally uses the branch head. Use approved, repeatable steps to create or consume deployment configuration.',
+        title: 'Follow a period out and back',
+        text: 'Candidate B changes P-03 from 30 s to 15 s. Export the tuple (P-03, revision B, 15, s). The firmware consumes (P-03, revision B, 15000, ms). A readback converts 15000 ms back to 15 s and checks the same P-03 and revision B. The setting survives the round trip because the test compares both the converted value and its identity. A report serves human review, while a versioned parameter table can feed a build. Pin the source revision and mapping for release.',
+        details: 'SysML v2 references KerML interchange. A .kpar package can contain model files, project metadata and dependency references. A linked service can supply model data on demand. The OMG Systems Modeling API and Services v1.0 defines platform-independent services, plus REST over HTTP and OSLC models. Check which services a provider supports.',
       },
       {
         title: 'Keep version and element identity distinct',
-        text: 'The Object Management Group (OMG) Systems Modeling Application Programming Interface (API) and Services v1.0 specifies services for Kernel Modeling Language (KerML)-based models, including Systems Modeling Language (SysML) v2. It defines platform-independent services and concrete Representational State Transfer (REST) over Hypertext Transfer Protocol (HTTP) and Open Services for Lifecycle Collaboration (OSLC) models. Projects, branches and commits support versioned access. Element identity lets a client track a record across versions. Check the provider’s conformance and supported services and record project, commit, element and schema or library version.',
+        text: 'A version identifies which state of the project you used. An element ID lets a client track a record across versions. Record project, commit, element ID and units, along with any schema or library version needed to interpret the data.',
       },
       {
         title: 'Check semantics in the receiving tool',
@@ -104,7 +105,7 @@ export const evidenceAndChange = [
       },
       {
         title: 'Check the model and its adequacy',
-        text: 'Model verification checks that the representation or computation implements its specified rules. Test period and unit conversion, and compare the timing calculation with a hand result. Model validation asks whether the model adequately represents relevant reality for a stated use. Test the 5 s downstream bound against independent integrated station measurements over the intended nominal envelope. A simulator helps explore edge cases. A bench can test integrated timing and failure behaviour. Field work can expose installation and operator effects.',
+        text: 'Model verification checks that the representation or computation implements its specified rules. Test period and unit conversion, and compare the timing calculation with a hand result. Model validation asks whether the model adequately represents relevant reality for a stated use. Test the 5 s downstream bound against independent integrated station measurements over the intended nominal envelope. A simulator helps explore edge cases. A bench can test integrated timing and failure behaviour. Field work can expose installation and operator effects. When choosing observations for the independent check, consult [Compare predictions with independent observations](#course/verification-validation-accreditation/statistical-validation). Use [acceptance and traceability](#course/verification-validation-accreditation/acceptance-and-traceability) to record which requirement and review decision the observations support.',
       },
       {
         title: 'Configuration determines applicability',
@@ -136,7 +137,7 @@ export const evidenceAndChange = [
     concepts: [
       {
         title: 'Compare a proposal with an approved baseline',
-        text: 'Configuration management identifies controlled items, baselines, changes and their status. Record the approved 35 s deadline and 30 s period as baseline A. Open a proposal for 20 s and retain its rationale. Trace the effect through timing, controller, IF-02, power, verification and prior evidence. Assign each owner an update, rerun, or a supported judgment that the artifact can remain as is. Review consistency before approving and releasing candidate B.',
+        text: 'Configuration management identifies controlled items, baselines, changes and their status. Record the approved 35 s deadline and 30 s period as baseline A. Open a proposal for 20 s and retain its rationale. Follow the 30 s → 15 s change to P-03 into TIME-17 and POWER-01. With 6 J per cycle, timing improves from 35 s to 20 s, while power rises from 1.00 W to 1.20 W and exceeds the 1.15 W limit. If the P-03 → POWER-01 link is omitted, the queue misses the power owner and the review may carry the old 0.15 W margin forward. Trace the controller, IF-02, verification and prior evidence too. Assign each owner an update, rerun, or a supported judgment that the artifact can remain as is. Review consistency before approving and releasing candidate B.',
       },
       {
         title: 'Interpret what a link traversal tells you',
@@ -152,6 +153,7 @@ export const evidenceAndChange = [
       text: 'Keep baseline A in service while the team evaluates a 15 s schedule and a 3 J cycle. Have the controller owner update P-03, the network and service owners review the 5 s bound at the higher report cadence, and the hardware and test owners measure power and rerun VC-17. Record that RUN-17A is historical and require a decision with new evidence before installing B.',
     }],
     questions: [
+      { prompt: 'A station profile changes P-03 to 12 s and reduces extra energy to 3 J. Which two analyses need review, and what would their owners report with the existing 5 s downstream and 0.80 W idle assumptions?', answer: 'TIME-17 reports a 17 s bound. POWER-01 reports 0.80 W + 3 J / 12 s = 1.05 W. Trace both to P-03 and review the evidence for the new configuration even though both nominal values meet their limits.' },
       { prompt: 'Removing one dependency leaves the power model out of the review queue. Can its owner skip review?', answer: 'The formula uses P-03 directly, so the dependency exists even if the link is missing. Restore it and recompute power for the proposed interval.' },
       { prompt: 'A manager proposes measuring model-based systems engineering (MBSE) adoption by diagram count. What alternative would measure this pilot’s purpose?', answer: 'Measure time to trace a change to owners and evidence, and record dependencies missed at the first review. Those metrics tell the team whether the model improves a real release decision.' },
     ],

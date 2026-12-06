@@ -22,7 +22,7 @@ test('the standalone manifest resolves course, lesson and assessment routes', ()
 
   for (const lesson of course.lessons) {
     assert.equal(catalog.resolveRoute(base + '/' + lesson.id).lesson, lesson);
-    assert.ok(lesson.outcome && lesson.concepts.length >= 3 && lesson.examples.length && lesson.questions.length === 2, lesson.id);
+    assert.ok(lesson.outcome && lesson.concepts.length >= 3 && lesson.examples.length && lesson.questions.length >= 2, lesson.id);
     assert.ok(lesson.sources.length && lesson.sources.every(({ url }) => url.startsWith('https://')), lesson.id);
     assert.equal(lesson.knowledgeCheck.questions[0].lessonId, lesson.id);
     if (lesson.illustration) assert.ok(lesson.concepts.some(concept => concept.title === lesson.figureAfter), lesson.id);
@@ -40,7 +40,7 @@ test('the standalone manifest resolves course, lesson and assessment routes', ()
   assert.equal(capstone.questions.length, 5);
   assert.equal(capstone.criteria.length, 8);
   assert.equal(course.overview.minutes, course.lessons.reduce((sum, lesson) => sum + lesson.minutes, 0) + 75);
-  assert.equal(course.lessons.filter(({ illustration }) => illustration).length, 8);
+  assert.equal(course.lessons.filter(({ illustration }) => illustration).length, 9);
   assert.deepEqual(Object.keys(course.labs), course.lessons.flatMap(({ lab }) => lab ?? []));
 });
 

@@ -39,7 +39,7 @@ test('GNC curriculum and standalone catalog resolve every planned lesson, lab an
   for (const lesson of course.lessons) {
     assert.equal(route('/' + lesson.id).lesson.id, lesson.id);
     assert.ok(lesson.outcome && lesson.concepts.length >= 3 && lesson.examples.length === 1, lesson.id);
-    assert.equal(lesson.questions.length, 2, lesson.id);
+    assert.ok(lesson.questions.length >= 2, lesson.id);
     assert.equal(lesson.knowledgeCheck.questions.length, 1, lesson.id);
     assert.ok(lesson.sources.length);
     for (const source of lesson.sources) assert.equal(new URL(source.url).protocol, 'https:');

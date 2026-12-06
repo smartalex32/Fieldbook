@@ -85,6 +85,18 @@ $$
 Index $i$ runs over the three points. In the squared-offset case $\bar z$ is in $\mathrm{m^2}$, $S$ and $R$ in $\mathrm{m^4}$, and $C_{xz}$ in $\mathrm{m^3}$. The unscented Kalman filter (UKF) uses gain $K=C_{xz}S^{-1}$ and innovation $z-\bar z$. Its Gaussian update reduces covariance by $KSK^{\mathsf T}$, in state covariance units. For a nonlinear transition, apply a sigma transform through the transition and incorporate process covariance before constructing the measurement update.`,
     },
     {
+      title: 'Fill in the three readings before looking for ambiguity',
+      text: String.raw`For mean 1 m and variance 1 m², apply $h(p)=p^2$ to the three positions.
+
+| Position (m) | Weight | Predicted reading (m²) |
+| --- | ---: | --- |
+| $1$ | $2/3$ | $1$ |
+| $1+\sqrt3$ | $1/6$ | $4+2\sqrt3$ |
+| $1-\sqrt3$ | $1/6$ | $4-2\sqrt3$ |
+
+The predicted mean is $2/3+(4+2\sqrt3)/6+(4-2\sqrt3)/6=2$ m². For the position–reading cross-covariance, the centre contributes zero because its position deviation is zero. The other products sum to $[\sqrt3(2+2\sqrt3)-\sqrt3(2-2\sqrt3)]/6=2$ m³. This positive value gives the gain a positive sign for this example.`,
+    },
+    {
       title: 'Inspect the joint approximation',
       text: 'At a symmetric prior centred at zero, positive and negative rail offsets give identical squared readings. The signed position and squared observation then have zero cross-covariance. The Gaussian update makes no correction even if the observation reveals the offset magnitude. The unscented transform can improve predicted moments compared with a local derivative. The update still represents a dependence through covariance and a single Gaussian.',
     },

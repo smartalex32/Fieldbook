@@ -14,7 +14,7 @@ export default {
   overview: {
     discipline: 'modeling',
     difficulty: 'Applied',
-    minutes: 1220,
+    minutes: 1265,
     audience: 'STEM practitioners who know basic numerical methods and programming and want to implement, measure and verify scientific workloads.',
     objectives: [
       'Choose precision, layouts and numerical library routines using error and traffic budgets.',
@@ -23,7 +23,9 @@ export default {
       'Verify a parallel solver against an exact field and deliver a reproducible performance and output record.',
     ],
     prerequisites: [
-      { label: 'Read array-oriented Python and basic C++ loops and compile command-line programmes.' },
+      { label: 'Required preparation: follow a numerical array update, recognise approximation or rounding error, and check program output. The first lesson updates five cells by hand before any vectorised code.' },
+      { label: 'Discretisation and convergence: the recurring skills are explained in the first lesson and again in the verification lesson, with a worked five-cell update and a refinement table. For a guided local route or targeted equivalent, use Error sources and convergence, Discretize space in a PDE and Verify convergence, cost and decision margin in Numerical Methods, linked where each skill is used.' },
+      { label: 'Compiler requirement: the Python and NumPy examples need only an interpreter. The vectorisation and cache-blocking, OpenMP, MPI and GPU-offload examples need a C++ compiler, with an MPI wrapper or offload-capable compiler where the lesson says so. The cluster lesson needs a Slurm site. Every compiled lesson works its numbers by hand in the text.' },
     ],
   },
   curriculum: [

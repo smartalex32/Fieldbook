@@ -36,6 +36,25 @@ function Fields() {
   </StaticFigure>;
 }
 
+function OrientedLoop() {
+  return <StaticFigure title="An oriented loop with crossing and tangential magnetic fields"
+    viewBox="0 0 460 174" caption="Look from the positive-normal side. Curl your right hand anticlockwise along the loop and your thumb points toward you. In the left panel B points toward you and crosses the loop. In the right panel B lies in the plane and contributes zero flux.">
+    {[112, 348].map(x => <g key={x} transform={'translate(' + x + ' 84)'}>
+      <circle r="47" fill="none" stroke={muted} strokeWidth="2" />
+      <path d="M 10 -54 L -1 -47 L 10 -40" fill="none" stroke={muted} strokeWidth="2.5" />
+    </g>)}
+    <circle cx="112" cy="84" r="11" fill="none" stroke={primary} strokeWidth="2" />
+    <circle cx="112" cy="84" r="3.5" fill={primary} />
+    <Arrow x1={352} x2={382} y1={84} y2={84} />
+    <g fill="var(--text)" fontSize="17" textAnchor="middle">
+      <text x="112" y="22">Crossing field B</text>
+      <text x="348" y="22">Tangential field B</text>
+      <text x="112" y="155">Positive flux</text>
+      <text x="348" y="155">Zero flux</text>
+    </g>
+  </StaticFigure>;
+}
+
 function Wave() {
   return <StaticFigure title="Fields and propagation form a right-handed triad"
     viewBox="0 0 450 215" caption="At the illustrated point the electric field is along +x and the magnetic field along +y. Their cross product points toward +z, along the energy flow. The axes are drawn in perspective.">
@@ -111,6 +130,21 @@ function Coax() {
   </StaticFigure>;
 }
 
+function ReflectionPlanes() {
+  return <StaticFigure title="Reflection phase at two cable reference planes"
+    viewBox="0 0 460 155" caption="Plane A is at the termination and plane B is one quarter guided wavelength toward the source. Both waves cross each plane. Their relative phase at B differs from that at A by the two-way phase lag along the marked length.">
+    <path d="M42 67H414 M42 87H414 M414 62V92" stroke={muted} strokeWidth="2" fill="none" />
+    <path d="M205 42V111 M414 42V111" stroke={muted} strokeDasharray="4 3" />
+    <Arrow x1={215} x2={400} y1={58} y2={58} />
+    <Arrow x1={400} x2={215} y1={98} y2={98} tone={secondary} />
+    <g fill="var(--text)" fontSize="16" textAnchor="middle">
+      <text x="205" y="32">Plane B</text><text x="414" y="32">Plane A</text>
+      <text x="309" y="53">Incident</text><text x="309" y="119">Reflected</text>
+      <text x="309" y="144">¼ guided wavelength</text>
+    </g>
+  </StaticFigure>;
+}
+
 function Pattern() {
   const points = Array.from({ length: 181 }, (_, index) => {
     const angle = index * Math.PI / 90;
@@ -162,11 +196,13 @@ function Receiver() {
 
 const figures = {
   'electric-and-magnetic-fields': Fields,
+  'maxwell-laws': OrientedLoop,
   'waves-and-phase': Wave,
   polarisation: Polarisation,
   'reflection-and-refraction': Boundary,
   diffraction: Fresnel,
   'transmission-lines': Coax,
+  'standing-waves': ReflectionPlanes,
   'antenna-radiation': Pattern,
   'propagation-paths': Paths,
   'receivers-and-noise': Receiver,

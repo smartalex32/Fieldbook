@@ -119,3 +119,22 @@ test('All registered courses and the media fixture have renderable lesson text',
 
   assert.ok(inline > 0 && display > 0);
 });
+
+test('Course links in lesson prose resolve through the published catalog', () => {
+  const catalog = createCatalog(definitions);
+  for (const course of catalog.courses) {
+    for (const lesson of course.lessons) {
+      const prose = [
+        lesson.outcome, lesson.relevance, lesson.intuition, lesson.applications, lesson.takeaways,
+        ...lesson.concepts.flatMap(({ text, details, derivation }) => [text, details, derivation]),
+        ...(lesson.examples ?? []).map(({ text }) => text),
+        ...lesson.questions.map(({ answer }) => answer),
+      ].filter(Boolean).join('\n');
+      for (const [, destination] of prose.matchAll(/\]\((#course\/[^)]+)\)/g)) {
+        const label = course.id + '/' + lesson.id + ' links to ' + destination;
+        assert.ok(lesson.markdown, label + ' using Markdown');
+        assert.notEqual(catalog.resolveRoute(destination).page, 'catalog', label);
+      }
+    }
+  }
+});

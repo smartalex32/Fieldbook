@@ -87,7 +87,7 @@ Foundations introduces the case and connects stakeholder intent to model element
 | Working with models | `model-abstraction` | Select and bound an abstraction for a decision | Digital engineering | — |
 | Design intent | `system-context` | Set the system boundary and describe a use case | Model abstraction | Context |
 | Design intent | `requirements-and-traceability` | Build a typed trace chain with a measurable requirement | System context | Trace chain |
-| Station architecture | `sysml-versions` | Recognise v1 and v2 representations of comparable ideas | Requirements and traceability | — |
+| Station architecture | `sysml-versions` | Recognise v1 and v2 representations of comparable ideas | Requirements and traceability | Controller identity across views |
 | Station architecture | `structure-and-interfaces` | Distinguish part types, roles, connections and contract responsibilities | SysML versions and system context | Structure |
 | Station architecture | `functions-and-activities` | Decompose a service and allocate actions to elements | Structure and interfaces | Activity |
 | Station architecture | `state-machines` | Predict state and side effects for a link-loss scenario | Functions and activities | State diagram and lab |
@@ -99,7 +99,7 @@ Foundations introduces the case and connects stakeholder intent to model element
 | Evidence and change | `verification-and-validation` | Match an evidence method and configuration to a claim | Model exchange and trade studies | Evidence lab |
 | Evidence and change | `adoption-and-change` | Trace a proposed change, disposition evidence and plan a small adoption pilot | Verification and validation, digital thread and twins | Impact lab |
 
-Estimate 204 lesson minutes plus 75 minutes for six unit assessments (5 minutes each) and the capstone (45 minutes). Each lesson includes a worked example, two revealable questions and a scored check. Unit checks and the capstone's closed questions assess selected interpretations. The capstone rubric calls for a reviewable change package and gives a separate basis for self-assessment.
+Estimate 204 lesson minutes plus 75 minutes for six unit assessments (5 minutes each) and the capstone (45 minutes). Each lesson includes a worked example, at least two revealable questions and a scored check. Unit checks and the capstone's closed questions assess selected interpretations. The capstone rubric calls for a reviewable change package and gives a separate basis for self-assessment.
 
 ## Labs
 

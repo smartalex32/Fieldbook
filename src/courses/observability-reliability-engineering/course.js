@@ -19,7 +19,7 @@ export default {
   overview: {
     discipline: 'infrastructure',
     difficulty: 'Applied',
-    minutes: 385,
+    minutes: 404,
     audience: 'STEM professionals who can read application code, run a shell command and interpret basic distributions.',
     objectives: [
       'Choose telemetry signals, instruments and dimensions for a user journey.',
@@ -27,6 +27,10 @@ export default {
       'Define service-level measurements, compute error budgets and design an actionable alert.',
       'Diagnose saturation and cascading failures and verify a degraded mode or restore.',
       'Replay five plausible symptoms and justify a reliability decision with matched evidence.',
+    ],
+    prerequisites: [
+      { label: 'Required preparation: read a rate such as requests per second, read a ranked distribution such as a percentile, follow a short program and run a shell command. The first lessons work each skill with small numbers.' },
+      { label: 'Platform topics are optional just-in-time preparation. The Kubernetes evidence in the platform telemetry lesson links to a refresher on pods, probes and readiness, and other platform links appear where each topic first matters.' },
     ],
   },
   curriculum: [

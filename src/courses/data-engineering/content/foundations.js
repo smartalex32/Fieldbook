@@ -121,6 +121,19 @@ export const dimensional = lesson({
   intuition: 'The analyst reports five observations after you can account for only three accepted sensor readings. The discrepancy appeared when station metadata joined the facts.',
   concepts: [
     ['Declare the measurement before the table', 'A fact table stores observations or measures at a declared grain, which defines what one row represents. In this course the atomic grain is one accepted reading per station and sequence. A daily summary table would have one row per station and date. Keep their keys and measures at their own grains. Follow the four-step dimensional process by choosing the business process, declaring grain and then identifying the dimensions and facts.'],
+    ['Write out a join before counting it', `A join checks each reading against the lookup and emits one row per match. **Cardinality** here means how many rows match on each side. Readings are (A, 1, 292 K), (A, 2, 294 K) and (B, 1, 296 K), where each pair of station and sequence identifies a reading. The lookup contains (A, North), (A, West) and (B, South).
+
+| Output station | Sequence | Temperature | Site |
+| --- | --- | --- | --- |
+| A | 1 | 292 K | North |
+| A | 1 | 292 K | West |
+| A | 2 | 294 K | North |
+| A | 2 | 294 K | West |
+| B | 1 | 296 K | South |
+
+Joining by station alone gives 2 + 2 + 1 = 5 rows and 3 distinct observation keys. To preserve the grain, choose one valid lookup version for each reading. If A moved from North to West at noon and reading A/1 occurred at 11:55, its lookup must pick North. A/2 at 12:05 must pick West. The effective-time ranges must meet without overlap.
+
+If tracing the matches or a GROUP BY is new, work through [Relational operations, joins and aggregates](#course/database-engineering/db-sql-joins-aggregates) before continuing.`],
     ['Stars and snowflakes change the join path', 'A dimension supplies descriptive context such as station location, region or instrument family. In a star schema, dimensions connect directly to the fact and typically contain flattened attributes. A snowflake normalises parts of a dimension into linked tables, for example station → site → region. It reduces repeated hierarchies at the cost of more joins and stronger key management. If a station moves, a dimension with versioned surrogate keys can preserve the location that applied at the observation time.'],
     ['Counts and temperatures aggregate differently', 'A count of accepted events adds across disjoint buckets. An arithmetic mean across all accepted readings weights each bucket’s mean by its accepted count. If a station reports more frequently it contributes more readings. Use a different metric when the user wants each station equally weighted. Check the row count and distinct observation keys before and after every joining step that should preserve the fact grain.'],
   ],

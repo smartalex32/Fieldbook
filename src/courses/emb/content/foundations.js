@@ -29,9 +29,46 @@ export const processorsAndMemory = [
     title: 'CPU registers and memory-mapped I/O',
     summary: 'Update a hardware register field with the correct access width and side-effect semantics.',
     preparation: ['architecture-mcu-mpu'],
-    minutes: 40,
-    intuition: 'Writing a one turns on an indicator in one register and clears an alarm in another. The same CPU store instruction reaches two different hardware contracts.',
+    minutes: 50,
+    intuition: 'Writing a one turns on an indicator in one register and clears an alarm in another. The same CPU store instruction reaches two different hardware contracts. This lesson first teaches the bit-mask and pointer notation on an 8-bit row, so it also serves as the C refresher for the rest of the course.',
     concepts: [
+      ['Read an 8-bit register as a row of bits', `A register is a small named store of bits. This virtual 8-bit register starts at \`0xA5\`. Each hexadecimal digit stands for four bits, so \`A\` is 1010 and \`5\` is 0101. Bit 7 is leftmost and bit 0 is rightmost. A mask is a value with ones at the positions an operation should affect. Each row below starts from the previous result.
+
+| Step | Operator | Mask | Bits 7 to 0 after | Hex |
+| --- | --- | --- | --- | --- |
+| Start | Assign | none | 1010 0101 | 0xA5 |
+| 1. Set bit 3 | OR | 0000 1000 | 1010 1101 | 0xAD |
+| 2. Clear bit 0 | AND with the flipped mask | 1111 1110 | 1010 1100 | 0xAC |
+| 3. Toggle bit 7 | XOR | 1000 0000 | 0010 1100 | 0x2C |
+| 4. Read bit 2 | Shift right 2, then AND 1 | 0000 0100 | 0010 1100, result 1 | 0x2C |
+| 5. Write field bits 5:4 as 01 | Clear the field, then OR | clear 1100 1111, value 0001 0000 | 0001 1100 | 0x1C |
+
+Here is the same sequence in C. The comments name what each piece does.
+
+~~~c
+#include <stdint.h>
+
+/* The address is virtual. A device header supplies a real one. */
+volatile uint8_t *reg = (volatile uint8_t *)0x40000000u;
+
+*reg = 0xA5u;                  /* 0xA5 is 1010 0101 in binary */
+*reg |= (1u << 3);             /* 1u << 3 is 0000 1000, OR sets bit 3 */
+*reg &= (uint8_t)~(1u << 0);   /* ~ flips 0000 0001 to 1111 1110, AND clears bit 0 */
+*reg ^= (1u << 7);             /* XOR toggles bit 7 */
+uint8_t bit2 = (*reg >> 2) & 1u;                    /* shift bit 2 down, keep one bit */
+*reg = (*reg & (uint8_t)~(3u << 4)) | (1u << 4);    /* clear bits 5:4, then write 01 */
+~~~
+
+The pointer \`reg\` holds an address. \`*reg\` reads or writes the byte stored there, so this one name reaches the device register. A shift such as \`1u << 3\` moves a one three places left. The qualifier \`volatile\` tells the compiler that each read and write must really happen. Operations such as \`*reg |= mask\` perform three steps: read the register, combine it with the mask, and write the result back.`],
+      ['Compare an ordinary register with a write-one-to-clear register', `A status register records events. Suppose events 3 and 2 are pending, so it reads 0000 1100. You want to acknowledge only event 2. An ordinary read/write register stores exactly what software writes. A write-one-to-clear (W1C) register clears each bit position where software writes a one and leaves a position unchanged where software writes a zero.
+
+| Software writes | Ordinary register ends as | W1C register ends as |
+| --- | --- | --- |
+| 0000 0100, the mask only | 0000 0100: bit 2 is still set and bit 3 is lost | 0000 1000: only bit 2 cleared |
+| 0000 1000, read then AND with the flipped mask | 0000 1000: only bit 2 cleared | 0000 0100: bit 3 cleared and bit 2 still pending |
+| 0000 1100, read then OR with the mask | 0000 1100: unchanged | 0000 0000: both events lost |
+
+The same three writes give opposite outcomes. For an ordinary field, read, modify and write back. For a W1C flag, write only the mask of the flag to acknowledge. Read the register contract before choosing the update.`],
       ['Instructions and address decoding', 'CPU registers hold operands and execution state. For example, the program counter identifies the instruction stream and the stack pointer tracks the current stack position. A load or store names an address and a width. An interconnect decodes the address: it can route one access to static random-access memory (SRAM) and another to a peripheral register, a set of hardware state bits exposed to software. This is memory-mapped input/output (MMIO). Address, alignment, byte order, access width and clock enable are part of the device contract. Use a vendor device header or a deliberately specified virtual map.'],
       ['Read the register contract first', 'A bit mask selects positions with ones and leaves other positions as zeros. Updating an ordinary read/write field can require three operations: read, modify and write. Between the read and write, another context or hardware may change a bit. Prefer dedicated set/clear registers where the device provides them. A write-one-to-clear (W1C) flag clears when its position receives a one. A direct write of a mask clears the selected flag. An OR with the old value can clear every currently asserted W1C flag. A status register can also have read-to-clear fields, so a debugger read can change behaviour.'],
       ['Separate access, ordering and ownership', 'In C11/C17, volatile-qualified accesses are observable according to the implementation. With a supported toolchain this lets a device register read reach hardware as specified rather than reusing a prior value. Volatile alone supplies neither an atomic read-modify-write (an indivisible update), synchronization between threads, a device barrier, nor cache maintenance. For shared ordinary memory use a suitable atomic, lock or proven single-owner handoff. For MMIO ordering or completion use platform rules and documented barriers where required. Even if an interrupt flag appears to work at low optimisation, its access width, concurrency and protocol all need separate reasoning.'],
@@ -39,7 +76,7 @@ export const processorsAndMemory = [
     example: ['Clear overrun and select the output mode', 'Assume a virtual 32-bit peripheral with exclusive software ownership of MODE, an ordinary read/write field in bits 5:4, and a separate all-W1C FLAGS register. Reserved MODE bits are specified as preserve-on-write and reads have no side effects. The register pointers are supplied by the target integration.\n\n~~~c\n#include <stdint.h>\n\nvoid configure_output(volatile uint32_t *mode,\n                      volatile uint32_t *flags) {\n    const uint32_t field = UINT32_C(3) << 4;\n    const uint32_t output = UINT32_C(1) << 4;\n    const uint32_t overrun = UINT32_C(1) << 2;\n    *mode = (*mode & ~field) | output;\n    *flags = overrun;\n}\n~~~\n\nMODE 0xA0 becomes 0x90. If FLAGS was 0x0C and no flags arrive concurrently, the write leaves 0x08 pending. Check the manual for the race between a flag being set and cleared. A single status bit may coalesce repeated events.'],
     practice: [
       ['Two tasks update disjoint fields in the same MODE word, one in bits 1:0 and one in bits 5:4. Why can their updates still interfere?', 'Both use the same MODE word. An update can read the old word before the other writer finishes and then write back stale unrelated bits. Give it a single owner or serialize the accesses using a mechanism valid for every writer.'],
-      ['A device has a write-only SET register and a read-only STATE register. How do you set bit 7 and verify it?', 'Write 0x80 to SET without reading it, then read STATE using the permitted width. Check platform rules for whether a completion barrier or documented read-back is needed.'],
+      ['A device has a write-only SET register and a read-only STATE register. How do you set bit 7 and verify it?', 'Write 0x80 to SET without reading it, then read STATE using the permitted width. Check platform rules for whether a completion barrier or documented read-back is needed.'],      ['An ordinary 8-bit register reads 0x5A. Clear bits 3:1 and set bit 7. What does it hold afterwards?', '0x5A is 0101 1010. Clearing bits 3:1 uses the mask 1111 0001 and gives 0101 0000. Setting bit 7 with OR 1000 0000 gives 1101 0000, which is 0xD0.'],
     ],
     checks: [
       ['clear', 'Which write clears only bit 2 of the virtual W1C FLAGS register?', ['Write 0x04', 'Read FLAGS and OR with 0x04', 'Read FLAGS and AND with the inverse of 0x04'], 0, 'Each one issues a clear. OR can clear other asserted flags, and AND omits the very bit that needs clearing.'],
@@ -81,10 +118,56 @@ export const signalsAndTime = [
     summary: 'Condition digital inputs and convert an analogue-to-digital code into a calibrated measurement.',
     preparation: ['cpu-registers-mmio'],
     minutes: 40,
-    intuition: 'An open maintenance switch seems to change state on its own, and a river-height sensor reports the same number for slightly different inputs. The pin and the converter need different explanations.',
+    intuition: 'An open maintenance switch seems to change state on its own, and a river-height sensor reports the same number for slightly different inputs. The pin and the converter need different explanations. The pin needs current, resistance and power, and the converter needs sampling. The worked traces below carry the arithmetic, and the links in the first and third concepts offer targeted refreshers.',
     concepts: [
+      ['Follow the current for each switch state', `Three circuit facts are enough. The voltage across a resistor equals current times resistance. A resistor in series with a closed switch to ground carries current. A capacitor takes time to charge through a resistor. For targeted refreshers, see [Current, resistance and power](#course/electrical-engineering-fundamentals/current-resistance-power) and [Capacitors and inductors store energy](#course/electrical-engineering-fundamentals/capacitors-inductors).
+
+An active-low maintenance switch connects the pin to ground when pressed. A 10 kΩ pull-up resistor connects the pin to 3.3 V. The pin is a high-impedance input, so it draws almost no current.
+
+~~~text
+Released (switch open)          Pressed (switch closed)
+
+3.3 V                           3.3 V
+  |                               |
+[10 kΩ]  no current             [10 kΩ]  0.33 mA flows
+  |                               |
+  +--- pin = 3.3 V, reads 1       +--- pin = about 0 V, reads 0
+  |                               |
+(open)                          (closed)
+  |                               |
+ GND                             GND
+~~~
+
+| Switch | Current path | Voltage across the resistor | Pin voltage | Logic read |
+| --- | --- | --- | --- | --- |
+| Released | None, because the switch is open | 0 V, since the current is 0 | 3.3 V | 1 |
+| Pressed | 3.3 V, then resistor, then switch, then ground | 3.3 V, since 0.33 mA × 10 kΩ = 3.3 V | About 0 V | 0 |
+| Released with no resistor | None, and nothing sets the voltage | Not applicable | Drifts with noise | Can read 0 or 1 |
+
+While pressed, the resistor dissipates 3.3 V × 0.33 mA ≈ 1.1 mW. A larger resistor wastes less power but makes the pin slower to recover from stray capacitance.`],
       ['Establish an electrical default', 'A general-purpose input/output (GPIO) pin can usually read a logic level or drive one. A disconnected high-impedance input can float. A pull-up or pull-down resistor gives it a default while allowing a switch to override it. With an active-low input, a switch to ground reads zero when pressed. Mechanical contacts can bounce, producing several transitions. Debounce by accepting a transition after consecutive stable samples or elapsed stable time. Five consecutive samples at 1 ms intervals impose about 4–5 ms detection delay for a stable transition under ideal polling, plus scheduling delay. Treat that as part of the input response budget.'],
-      ['Sample time and code separately', 'An analogue-to-digital converter (ADC) samples an input voltage and quantises it to one of a finite number of digital codes. In the lab’s end-point convention, step size is $V_{ref}/(2^N-1)$ and $D=\\lfloor(V_{in}/V_{ref})(2^N-1)\\rfloor$ for $0\\le V_{in}\\le V_{ref}$. Here $N$ is resolution in bits, $D$ is the unsigned code, and $V_{in}$ and $V_{ref}$ are in volts. The reconstructed voltage is $\\hat V=D V_{ref}/(2^N-1)$. Real converters can specify different ideal transfer curves, offset, gain, and code-width errors. A high-impedance source may leave the ADC sample capacitor undercharged if the sampling window is too short for it to settle. The sampling window is the time connected to the input for one conversion. The interval between conversions separately sets the sample rate.'],
+      ['Walk one voltage to a code', `An analogue-to-digital converter (ADC) turns a voltage into a whole-number code. Take a 3-bit converter, which has eight codes from 0 to 7. Spread them evenly from 0 V to a 3.5 V reference. That makes seven equal steps of 0.5 V. The converter reports the highest code that does not exceed the input.
+
+| Input (V) | Input ÷ 0.5 V | Code | Voltage the code stands for (V) | Error (V) |
+| ---: | ---: | ---: | ---: | ---: |
+| 0.4 | 0.8 | 0 | 0.0 | −0.4 |
+| 1.8 | 3.6 | 3 | 1.5 | −0.3 |
+| 3.5 | 7.0 | 7 | 3.5 | 0.0 |
+
+Now scale the same walk to the lab’s 12-bit converter with a 3.3 V reference. There are 4095 steps of about 0.806 mV. An input of 1.0 V is 1.0 ÷ 3.3 × 4095 = 1240.9 steps, so the code is 1240. That code stands for 1240 × 3.3 ÷ 4095 = 0.99927 V, an error of about −0.73 mV. Each step is the same procedure with a finer ruler.`],
+      ['Sample time and code separately', 'The ADC samples an input voltage and quantises it to one of a finite number of digital codes. In the lab’s end-point convention, step size is $V_{ref}/(2^N-1)$ and $D=\\lfloor(V_{in}/V_{ref})(2^N-1)\\rfloor$ for $0\\le V_{in}\\le V_{ref}$. Here $N$ is resolution in bits, $D$ is the unsigned code, and $V_{in}$ and $V_{ref}$ are in volts. The reconstructed voltage is $\\hat V=D V_{ref}/(2^N-1)$. Real converters can specify different ideal transfer curves, offset, gain, and code-width errors. A high-impedance source may leave the ADC sample capacitor undercharged if the sampling window is too short for it to settle. The sampling window is the time connected to the input for one conversion. The interval between conversions separately sets the sample rate.'],
+      ['Watch two tones give the same samples', `Sample at 50 Hz, one sample every 20 ms. A 40 Hz cosine completes 0.8 of a cycle in 20 ms, which is 288°. A 10 Hz cosine completes 0.2 of a cycle, which is 72°. Since 288° = 360° − 72°, successive samples of the two tones agree. For more on the idea, see [Sampling and aliasing](#course/digital-signal-processing/sampling-and-aliasing).
+
+| Sample | Time (ms) | 40 Hz cosine | 10 Hz cosine |
+| ---: | ---: | ---: | ---: |
+| 0 | 0 | 1.000 | 1.000 |
+| 1 | 20 | 0.309 | 0.309 |
+| 2 | 40 | −0.809 | −0.809 |
+| 3 | 60 | −0.809 | −0.809 |
+| 4 | 80 | 0.309 | 0.309 |
+| 5 | 100 | 1.000 | 1.000 |
+
+The samples cannot tell the tones apart, so the 40 Hz tone appears at |40 − 50| = 10 Hz. Only after seeing this does the frequency rule make sense: sample fast enough, and filter before sampling, so that no unwanted tone can fold into the band you need.`],
       ['Preserve band and reconstruct output', 'Sampling at $f_s$ hertz strictly above twice the highest input frequency $f_{max}$ is the ideal band-limited reconstruction condition. Real filters need room to roll off, so set an analogue anti-alias filter before sampling and choose a higher sample rate with margin. Aliasing makes an out-of-band tone appear at another frequency in the sampled data. A digital-to-analogue converter (DAC) maps a code to a voltage or current. Check settling, load drive and update timing. A held step output can need filtering. Neither conversion removes the need for engineering-unit calibration.'],
     ],
     example: ['Calibrate a temperature channel from two references', 'A 12-bit ideal acquisition path records 620 at 0 °C and 3100 at 50 °C. Define a linear calibration over that range. Code 1860 gives (1860 − 620) × 50/(3100 − 620) = 25 °C. That calibration gives a spacing of about 0.020 °C per code. Reference drift, sensor self-heating and non-linearity can all make the error larger. Mark an out-of-range reading separately; clamping to 0 or 50 °C would hide a wiring or gain problem.'],

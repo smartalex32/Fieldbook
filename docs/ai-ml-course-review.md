@@ -60,6 +60,8 @@ These findings describe the imported manuscript before corrections. Use the stab
 
 ## 3. Sequencing and Prerequisite Assessment
 
+The current overview starts with framing and a complete small baseline. The published bare course link opens the matrix lesson and offers a direct path to framing. The mathematics, preference learning and reinforcement learning units now end with separate checks. The points below record the original manuscript review.
+
 1. **Major Prerequisite Inversion (`genai-aa-rlhf` $\to$ `rlprod-rl-mdp`, `rlprod-rl-pg`):** Lesson 19 (`genai-aa-rlhf`, Group 4) teaches RLHF with PPO, referencing policies $\pi_\theta$, reward models, value critics $V_\psi$, and linking forward to `rlprod-rl-pg` (Lesson 23, Group 5)—three lessons *before* `rlprod-rl-mdp` defines policies, rewards, or value functions.
    - *Actionable options:* (a) Keep published lesson IDs stable and insert a concise 3-sentence self-contained RL/policy orientation callout at the start of `genai-aa-rlhf` Concept 2 (explaining policy $\pi_\theta(y \mid x)$, scalar reward, and critic $V_\psi$ intuitively with a forward pointer to Unit 5.1 for derivations), **or** (b) reorder Unit 5.1 (`reinforcement-learning`) before Group 4 if route order is not yet locked. Option (a) is safest for stability.
 2. **Minor Intra-Unit Forward References in Group 1:**

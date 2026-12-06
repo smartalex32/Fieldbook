@@ -15,7 +15,7 @@ export default {
     minutes: 1440,
     audience: 'STEM professionals and software engineers building or evaluating environmental monitoring and spatial data products.',
     prerequisites: [
-      { label: 'Comfort with vectors, scalar ratios, basic descriptive statistics and reading simple SQL queries' },
+      { label: 'The early lessons teach datums, map coordinates and rasters from a station example. Vectors, scalar ratios and basic statistics support later calculations. The spatial-join lesson introduces the SQL used there.' },
     ],
     objectives: [
       'Select and verify coordinate reference systems, datum operations and raster/vector representations.',

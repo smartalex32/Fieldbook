@@ -23,7 +23,9 @@ export default {
     difficulty: 'Foundations',
     minutes: 310,
     audience: 'STEM professionals and software engineers who need to compute and verify results from equations, sampled signals and simulations.',
-    prerequisites: [{ label: 'Algebra, introductory derivatives and integrals, matrices and basic programming with functions and loops.' }],
+    prerequisites: [
+      { label: 'The worked examples and browser labs can be followed by hand. Read loops for solver pseudocode and write functions and loops for the independent implementation and capstone.' },
+    ],
     objectives: [
       'Distinguish roundoff, truncation and discretization error and predict how conditioning affects their propagation.',
       'Select a root or linear solver and relate stopping evidence to the accuracy of the solution.',

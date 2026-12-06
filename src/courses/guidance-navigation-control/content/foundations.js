@@ -150,12 +150,21 @@ Here $d_y$ is a steady additive disturbance in m/s. The first factor scales the 
     title: 'Laplace transforms and transfer functions',
     summary: 'Turn a linear differential equation into an input/output ratio while tracking the initial condition.',
     outcome: 'Derive a first-order plant transfer function and recover its steady gain.',
-    minutes: 13,
+    minutes: 16,
+    intuition: 'A loaded conveyor can start with the belt stopped or already moving. Apply the same motor force to both trials and ask which part of each speed trace came from the motor.',
     prerequisites: ['dynamic-plant-models', 'feedback-and-feedforward'],
     concepts: [
       {
         title: 'Convert derivatives into algebra',
-        text: String.raw`The one-sided **Laplace transform** of cart speed is $V(s)=\int_0^\infty v(t)e^{-st}\,dt$ where it converges. Time $t$ is in seconds, $s$ is a complex frequency in s⁻¹ and $V$ carries speed times seconds. Integration by parts sends $\dot v$ to $sV(s)-v(0^-)$. The initial speed contributes to the response even with the force set to zero.`,
+        text: String.raw`The one-sided **Laplace transform** of cart speed is $V(s)=\int_0^\infty v(t)e^{-st}\,dt$ where it converges. Time $t$ is in seconds, $s$ is a complex frequency in s⁻¹ and $V$ carries speed times seconds. Integration by parts sends $\dot v$ to $sV(s)-v(0^-)$. The initial speed contributes even with the force set to zero. Keep this small table beside the calculation.
+
+| Time-domain quantity, for $t\ge 0$ | Laplace transform |
+| --- | --- |
+| Constant $1$ | $1/s$ |
+| Decay $e^{-at}$, $a>0$ | $1/(s+a)$ |
+| Speed derivative $\dot v(t)$ | $sV(s)-v(0^-)$ |
+
+Use [First-order balances](#course/applied-engineering-mathematics/first-order-balances) to revisit the same decaying term in the time domain.`,
       },
       {
         title: 'Define the zero-state response',
@@ -170,7 +179,14 @@ The force transform $\mathcal L\{F\}$ has units N·s, $P$ has units (m/s)/N and 
       },
       {
         title: 'A step probes both gain and speed',
-        text: String.raw`A force step of amplitude $F_0$ in N has Laplace transform $F_0/s$. Its output transform is $P(s)F_0/s$. With stable decay and $b>0$, the steady speed is $P(0)F_0=F_0/b$. To recover the full waveform, invert the transformed product or solve the time equation. For nonzero initial speed add the free response of the initial state.`,
+        text: String.raw`A force step of amplitude $F_0$ in N has Laplace transform $F_0/s$. Its output transform is $P(s)F_0/s$. With stable decay and $b>0$, the steady speed is $P(0)F_0=F_0/b$. For the 10 kg conveyor with drag 4 N·s/m and an 8 N step, keep $v_0=v(0^-)$ in $10(sV-v_0)+4V=8/s$. Invert with the table:
+
+$$
+V(s)=\frac{2}{s}-\frac{2}{s+0.4}+\frac{v_0}{s+0.4},\qquad
+v(t)=2(1-e^{-0.4t})+v_0 e^{-0.4t}.
+$$
+
+Here $v$ and $v_0$ are in m/s and the coefficient 0.4 in the exponential is in s⁻¹. Starting from rest gives $v(0)=0$ and $v(2.5\,\mathrm{s})\approx1.26$ m/s. Starting at 1 m/s adds $1\times e^{-1}\approx0.37$ m/s at that time, giving 1.63 m/s. Both traces approach 2 m/s. Turning off the step leaves the free decay alone.`,
       },
       {
         title: 'Extend the conveyor loop to changing inputs',
@@ -185,6 +201,7 @@ The dimensionless factors $T$ and $S$ are complementary sensitivity and sensitiv
     ],
     examples: [{ title: 'Read the force-to-speed gain', text: 'For mass 10 kg and drag 4 N·s/m, the time constant is 2.5 s. A force step of 8 N gives final speed 8 N × 0.25 (m/s)/N = 2 m/s under the linear drag model.' }],
     questions: [
+      { prompt: 'A 5 kg conveyor with drag 5 N·s/m starts at 0.5 m/s under a 5 N force step. What are its speed at 1 s and its final speed?', answer: 'The time constant is 1 s and the final speed is 1 m/s. Combine the forced and initial terms to get 1 + (0.5 − 1)e⁻¹ ≈ 0.816 m/s after 1 s. The initial-speed contribution decays away.' },
       { prompt: 'Hold drag at 4 N·s/m and double the mass from 10 to 20 kg. How do the time constant and steady gain change?', answer: 'The time constant becomes 20 kg / (4 N·s/m) = 5 s. The steady gain stays at 0.25 (m/s)/N because it depends on drag alone.' },
       { prompt: 'The cart starts at 1 m/s with zero input force. What term must the transformed equation retain?', answer: String.raw`The derivative contributes $sV-v(0^-)$, so $(ms+b)V=m v(0^-)$. There is a decaying speed response from stored motion even at zero input.` },
     ],
@@ -195,7 +212,8 @@ The dimensionless factors $T$ and $S$ are complementary sensitivity and sensitiv
     title: 'State space and local linearisation',
     summary: 'Keep internal variables, outputs and inputs separate and build a local model.',
     outcome: 'Write a two-state plant and explain how an operating point changes a local slope.',
-    minutes: 15,
+    minutes: 17,
+    intuition: 'A cart rolls past a position marker. The camera tells you where it is, while the unreported speed determines how far it will roll by the next frame.',
     prerequisites: ['dynamic-plant-models', 'laplace-and-transfer-functions'],
     concepts: [
       {
@@ -206,7 +224,9 @@ $$
 \dot{\mathbf x}=A\mathbf x+B u,\qquad y=C_y\mathbf x+D u.
 $$
 
-The column $\mathbf x$ contains physically named state components and $u$ is an input. Matrix $A$ maps state into state derivatives, $B$ maps input into state derivatives, $C_y$ selects or combines states into output $y$, and $D$ gives direct feedthrough. Entry units follow the row and column quantities. For cart state $[p,v]^\mathsf T$ in m and m/s, $A=\bigl[\begin{smallmatrix}0&1\\0&-b/m\end{smallmatrix}\bigr]$ and $B=[0,1/m]^\mathsf T$ for force input in N. If a marker camera reports position, $C_y=[1,0]$ and $D=0$.`,
+The column $\mathbf x$ contains physically named state components and $u$ is an input. Matrix $A$ maps state into state derivatives, $B$ maps input into state derivatives, $C_y$ selects or combines states into output $y$, and $D$ gives direct feedthrough. Entry units follow the row and column quantities. For cart state $[p,v]^\mathsf T$ in m and m/s, $A=\bigl[\begin{smallmatrix}0&1\\0&-b/m\end{smallmatrix}\bigr]$ and $B=[0,1/m]^\mathsf T$ for force input in N. If a marker camera reports position, $C_y=[1,0]$ and $D=0$.
+
+Use $m=10$ kg, $b=4$ N·s/m, state $[3\,\mathrm m,2\,\mathrm{m/s}]^\mathsf T$ and force $u=4$ N. The first row gives $0(3)+1(2)+0(4)=2$ m/s. The second row gives $0(3)-0.4(2)+0.1(4)=-0.4$ m/s². Advance the current state by these slopes over 0.1 s as a single Euler approximation: position becomes $3+0.1(2)=3.2$ m and speed $2+0.1(-0.4)=1.96$ m/s. At the updated state, the camera row is $1(3.2)+0(1.96)=3.2$ m. The speed still matters to the next update. Review [Matrices and coupled equations](#course/applied-engineering-mathematics/matrix-models) if you want to practise row-by-column multiplication.`,
       },
       {
         title: 'Distinguish an initial state from an input',
@@ -214,7 +234,7 @@ The column $\mathbf x$ contains physically named state components and $u$ is an 
       },
       {
         title: 'Linearise a smooth model near a point',
-        text: String.raw`For a nonlinear derivative $\dot{\mathbf x}=f(\mathbf x,u)$, take partial derivatives with respect to state and input at the operating point. The resulting Jacobian matrices give $A$ and $B$ for small increments. For forward-only quadratic drag $c_q v^2$, with $c_q$ in N/(m/s)², the local drag slope is $2c_q v_*$ in N·s/m at the nominal speed $v_*$. Large excursions require a new local model or nonlinear simulation.`,
+        text: String.raw`At 2 m/s, the drag model $3v^2$ gives 12 N. At 2.1 m/s it gives 13.23 N, so the finite drag increase is 1.23 N. The local slope is the limiting ratio of force change to speed change and here is 12 N·s/m. Using it to predict the same finite step gives 1.2 N. The 0.03 N difference comes from curvature. For a nonlinear derivative $\dot{\mathbf x}=f(\mathbf x,u)$, take partial derivatives with respect to state and input at the operating point. The resulting Jacobian matrices give $A$ and $B$ for small increments. For forward-only quadratic drag $c_q v^2$, with $c_q$ in N/(m/s)², the local drag slope is $2c_q v_*$ in N·s/m at the nominal speed $v_*$. Large excursions require a new local model or nonlinear simulation.`,
       },
     ],
     examples: [{ title: 'Local drag grows with operating speed', text: 'For a drag coefficient of 3 N/(m/s)² and speed 2 m/s, the local slope is 12 N·s/m. A 0.1 m/s increase adds about 1.2 N of drag. The quadratic model gives 3 × (2.1² − 2.0²) N = 1.23 N.' }],

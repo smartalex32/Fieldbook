@@ -32,7 +32,9 @@ function Plates() {
       <Label x={82} y={y + 6}>+</Label><Label x={447} y={y + 6}>−</Label>
     </g>)}
     <Label x={100} y={26}>High potential</Label><Label x={430} y={26}>Low potential</Label>
-    <Label x={265} y={158}>Field points down in potential</Label>
+    <path d="M221 70v49M290 111h60" stroke={secondary} strokeWidth="5" />
+    <Label x={221} y={159}>Field crosses</Label><Label x={320} y={183}>Field runs along</Label>
+    <path d="M221 121v16M320 115v45" stroke={secondary} strokeDasharray="4 4" />
   </>;
 }
 
@@ -181,7 +183,7 @@ function ReturnPaths() {
 }
 
 const figures = {
-  'charge-field-voltage': ['Electric field between plates', 'The approximately uniform field points from the positive plate to the negative plate, away from the edges.', Plates],
+  'charge-field-voltage': ['Electric field between plates', 'The field points from higher to lower potential. It crosses the vertical patch along its normal and runs tangentially along the horizontal patch.', Plates],
   'series-parallel': ['A loaded resistor divider', 'The lower leg and the connected load share both nodes, giving two current paths to the reference.', Divider],
   kirchhoff: ['A junction and two loops', 'Current entering node X splits between the two vertical resistors. A voltage traversal through the source and either branch returns to its starting potential.', Loops],
   'nodal-mesh': ['Mesh currents and shared branch', 'Both interior arrows run clockwise. On the middle resistor their directions oppose, so the downward current is the left value minus the right.', props => <Loops {...props} mesh />],

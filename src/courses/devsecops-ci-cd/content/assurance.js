@@ -45,6 +45,7 @@ export const supplyChain = [
   },
   {
     id: 'signing-and-provenance',
+    minutes: 18,
     title: 'Verify trusted origin and build expectations',
     summary: 'Check signature validity, digest binding and release policy as separate decisions.',
     outcome: 'Explain why a signed candidate may still be inadmissible.',
@@ -56,7 +57,44 @@ export const supplyChain = [
       { title: 'Decide whether policy permits this release', text: 'Admission is the decision to accept an artifact or deployment at a trust boundary. Station policy can require a recognised release builder, protected source ref, expected configuration, current scan results and matching inventory. If required evidence is missing or unverifiable, hold and report the specific failed condition. Verified origin complements tests, inventory and policy evaluation.' },
     ],
     figureAfter: 'Verify the provenance as a consumer',
-    examples: [{ title: 'Evaluate three independent conditions', text: 'The envelope signature verifies with a known signer. Its subject is digest B and the candidate digest is B. The predicate type and content binding pass. The verified signer is trusted for municipal-release, but the statement names preview. This signer–builder pair fails the production policy. Hold B and request evidence from an eligible release build. If that build emits different bytes, treat them as a new candidate.' }],
+    examples: [
+      { title: 'Annotate one provenance record', text: [
+        'This synthetic record is a shortened view of what a verifier reads after unpacking a signed provenance envelope. Candidate digest B is `sha256:b7e1...`, and the production policy comes from the station release procedure. Match each numbered note to a line.',
+        `\`\`\`text
+{
+  "subject": [{ "digest": { "sha256": "b7e1..." } }],         // 1
+  "predicateType": "https://slsa.dev/provenance/v1",           // 2
+  "predicate": {
+    "buildDefinition": {
+      "externalParameters": { "ref": "refs/tags/v1.4.3" }       // 3
+    },
+    "runDetails": {
+      "builder": { "id": "https://builder.example/preview" }   // 4
+    }
+  }
+}
+signature verified for signer: release-bot@municipal.example   // 5
+\`\`\``,
+        `| Note | Field | What it tells the verifier | Policy question |
+| --- | --- | --- | --- |
+| 1 | Subject digest | The bytes the claim covers | Does it equal the candidate digest B? |
+| 2 | Predicate type | The kind of claim, here build provenance | Is this the type the policy expects? |
+| 3 | Build parameters | The source ref the build ran from | Is the ref protected and expected for this release? |
+| 4 | Builder ID | The system that says it produced the bytes | Is this builder allowed to produce production releases? |
+| 5 | Signer | Who authenticated the whole record | Is this signer trusted for the builder named in note 4? |`,
+      ].join('\n\n') },
+      { title: 'Work through a hold decision', text: [
+        'Check the five notes in order and stop at the first one that fails policy.',
+        `| Note | Evidence | Result |
+| --- | --- | --- |
+| 1 | \`sha256:b7e1...\` equals candidate B | Pass |
+| 2 | Provenance v1 type | Pass |
+| 3 | Protected tag \`v1.4.3\` | Pass |
+| 4 | Builder \`.../preview\`; production requires \`.../municipal-release\` | Fail |
+| 5 | The signer is trusted for \`municipal-release\`, not for \`preview\` | Fail for this pairing |`,
+        'The signature itself is valid, and the subject matches. Yet the failed check is the builder policy: this record says the engineering preview builder made B, and production accepts only the release builder. A valid signature establishes who made the claim and that it was not altered. It does not decide whether that claim is acceptable. Hold B and request evidence from an eligible release build. If that build emits different bytes, treat them as a new candidate.',
+      ].join('\n\n') },
+    ],
     questions: [
       { prompt: 'Trusted provenance names digest A, but the candidate hashes to digest B. The source commit agrees. What should admission do?', answer: 'Hold B. The statement belongs to A. Require valid, trusted provenance bound to the actual B bytes and evaluate the build expectations for B.' },
       { prompt: 'An SBOM and provenance are both signed. What separate questions can each document answer?', answer: 'The SBOM lists components within its declared scope. Provenance records how the subject was built. Verify each document’s signer, subject and policy separately and use each claim for its own purpose.' },

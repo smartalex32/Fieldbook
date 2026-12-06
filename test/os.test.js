@@ -182,3 +182,59 @@ test('independent opens get separate descriptions and symlinks can become dangli
   assert.equal(files.descriptions[3], files.names.spool);
   assert.notEqual(files.descriptions[3], files.descriptions[1]);
 });
+
+test('OS lessons derive the address split, price hit, miss and fault, and annotate wait against CPU samples', () => {
+  const course = catalog.coursesById.get('os');
+  const lesson = id => course.lessonsById.get(id);
+  const titles = id => lesson(id).concepts.map(concept => concept.title);
+  const text = (id, title) => lesson(id).concepts.find(concept => concept.title === title).text;
+
+  // 4 KiB pages need 12 offset bits, leaving 4 page bits in a 16-bit address.
+  assert.equal(Math.log2(4096), 12);
+  assert.equal(0x23A6 >> 12, 2);
+  assert.equal(0x23A6 & 0xFFF, 0x3A6);
+  assert.equal((0x23A6 & 0xFFF), 934);
+  assert.equal(0x23A6.toString(2).padStart(16, '0'), '0010001110100110');
+  const split = text('os-virtual-memory-paging', 'Derive the offset width and split an address');
+  for (const field of ['16 − 12 = 4 bits', 'offset = 0x3A6', '0  0  1  0 |  0  0  1  1  1  0  1  0  0  1  1  0']) assert.ok(split.includes(field), field);
+  const order = titles('os-virtual-memory-paging');
+  assert.ok(order.indexOf('Derive the offset width and split an address') < order.indexOf('Compare a hit, a miss with a present page and a page fault'));
+  assert.ok(order.indexOf('Compare a hit, a miss with a present page and a page fault') < order.indexOf('Price the walk in a serial timing model'));
+
+  // The three reads use the lab's mappings: a TLB hit, a miss with a resident page, and a fault.
+  let memory = accessMemory(initialMemory(), 0x23A6);
+  memory = accessMemory(memory, 0x23A6);
+  assert.equal(memory.last.hit, true);
+  const miss = accessMemory(memory, 0x3010);
+  assert.equal(miss.last.hit, false);
+  assert.equal(miss.last.fault, 'None');
+  assert.equal(miss.last.physical, 0x7010);
+  const fault = accessMemory(miss, 0x4008);
+  assert.equal(fault.last.hit, false);
+  assert.match(fault.last.fault, /demand-zero/);
+  assert.equal(fault.last.physical, 0x9008);
+  assert.equal(accessMemory(initialMemory(), 0x23A6).last.physical, 0x63A6);
+  const hitNs = 1 + 80;
+  const missNs = 1 + 4 * 80 + 80;
+  assert.deepEqual([hitNs, missNs], [81, 401]);
+  assert.ok(Math.abs(0.98 * hitNs + 0.02 * missNs - 87.4) < 1e-9);
+  assert.ok(Math.abs(effectiveAccessTime(0.98, 4, 1, 80) - 87.4) < 1e-9);
+
+  // CPU samples at 100 Hz for 10 s with one worker over 20 requests.
+  assert.equal(244 + 100 + 56, 400);
+  assert.equal(400 * 10, 4000);
+  assert.ok(Math.abs(244 / 400 - 0.61) < 1e-12);
+  assert.equal(4000 / 20, 200);
+  assert.equal(200 + 180, 380);
+  const tracing = lesson('os-tracing-perf-ebpf');
+  assert.equal(tracing.markdown, true);
+  const annotated = tracing.examples[0].text;
+  for (const part of ['<0.180000>', '400 x 10 ms = 4.0 s of CPU', '40% utilisation', '#course/os/os-diagnostics-use-method']) assert.ok(annotated.includes(part), part);
+  assert.ok(course.lessonsById.has('os-diagnostics-use-method'));
+
+  // Expected-output transcripts and the terminal-reading skill statement.
+  assert.ok(lesson('os-heap-stack-swap-oom').applications.includes('$ free -h'));
+  assert.ok(lesson('os-diagnostics-use-method').applications.includes('$ iostat -xz 1 3'));
+  assert.equal(400 * 0.038, 15.2);
+  assert.ok(os.overview.prerequisites[0].label.includes('transcript'));
+});

@@ -102,6 +102,8 @@ Each row gives the lesson ID, its main outcome, prerequisite IDs, and illustrati
 | Traffic and capacity | `ingress-and-gateway` | Match the edge routing API with its implementation | `service-discovery` | Figure |
 | Traffic and capacity | `scaling-and-capacity` | Estimate scale changes and identify which bottleneck matters | `resource-controls`, `scheduling`, `service-discovery` | — |
 
+The Control and placement unit ends with **Check Pages placement and readiness** (`pages-placement-check`). It checks feasible scheduling, readiness and CPU limits using the Pages service from the local stack.
+
 ### Delivery and operations — ship and maintain the system
 
 | Unit | Lesson | Outcome | Prerequisites | Illustration |

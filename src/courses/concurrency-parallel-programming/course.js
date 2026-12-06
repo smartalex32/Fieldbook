@@ -54,8 +54,8 @@ export default {
       'Choose a parallel decomposition and validate performance and correctness with matched baselines and reproducible schedules.',
     ],
     prerequisites: [
-      { label: 'Read functions, collections and simple programs in at least one mainstream language.' },
-      { label: 'Use ratios and elementary algebra. Process and thread concepts are introduced in the first unit.' },
+      { label: 'Follow functions, collections and changes to shared state in one language. Pseudocode and traces explain the core ideas before examples in different languages.' },
+      { label: 'Use ratios and elementary algebra. The first unit introduces process and thread concepts. Linux and Numerical Methods are optional background.' },
       { label: 'Optional for runnable examples: a terminal with Java 21, Node, Python 3.11+ or a C++20 compiler.' },
     ],
   },

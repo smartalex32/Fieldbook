@@ -73,7 +73,7 @@ export const diagnostics = [
     figureAfter: 'Use matching Linux observations',
     title: 'Diagnose resource pressure with the USE method',
     summary: 'Use interval observations at the correct scope to distinguish CPU, memory, storage and socket bottlenecks.',
-    minutes: 45,
+    minutes: 50,
     prerequisites: ['os-cpu-scheduling-context-switch', 'os-buffered-io-page-cache', 'os-namespaces-cgroups'],
     markdown: true,
     concepts: [
@@ -82,7 +82,18 @@ export const diagnostics = [
       { title: 'Choose an observation that can disprove your story', text: 'Queue growth with idle host CPUs can indicate a service CPU quota, a lock wait or downstream backpressure. Compare per-service throttling and local socket or device queues. Many visible file descriptors can be normal with many concurrent clients. A growing count under constant load, paired with file-open errors, is stronger evidence. Confirm correlation with application latency or throughput before tuning.' },
     ],
     examples: [{ title: 'Three incident snapshots', text: 'A: 80 MiB free, 1.8 GiB available, flat PSI and stable latency point toward healthy cache. B: iostat shows await rising from 2 to 38 ms and average outstanding requests rising from 0.8 to 15.2 at the same 400 operations/s. At steady load, 400 requests/s × 0.038 s gives 15.2 requests in service or waiting. Inspect writeback timing and device errors. C: transmit drops increase on the gateway interface while storage and CPU wait stay flat. Check queue and link behaviour in the affected namespace and interface before scaling compute.' }],
-    applications: 'On a Linux host where tools are installed, read vmstat 1 3, iostat -xz 1 3 and ss -s. For vmstat and iostat, use interval reports after their initial report since boot. Record unavailable tools or restricted output. Synthetic snapshots support the same reasoning.',
+    applications: `On a Linux host where tools are installed, read \`vmstat 1 3\`, \`iostat -xz 1 3\` and \`ss -s\`. For vmstat and iostat, use interval reports after their initial report since boot. Record unavailable tools or restricted output. Synthetic snapshots support the same reasoning.
+
+Without a Linux environment, read this expected output for snapshot B. Column names vary by sysstat version, and unneeded columns are trimmed.
+
+~~~text
+$ iostat -xz 1 3
+Device    r/s    w/s   await  aqu-sz  %util
+sda      40.0  360.0     2.0     0.8   55.0     <- healthy interval
+sda      38.0  362.0    38.0    15.2   99.0     <- incident B
+~~~
+
+Read it by column. \`r/s\` and \`w/s\` are reads and writes per second, here 400 per second in both lines. \`await\` is the average milliseconds a request spent queued and serviced. \`aqu-sz\` is the average number of requests outstanding. Throughput is unchanged while \`await\` rose from 2 to 38 ms, so requests are waiting. Check the arithmetic: 400 per second × 0.038 s = 15.2 outstanding.`,
     questions: [
       { prompt: 'Request time rises with a growing CPU run queue and no new I/O or swap waits. Which evidence should follow?', answer: 'Compare CPU pressure and cgroup quota counters for the affected service with host and per-core utilisation. Test whether runnable demand or local throttling coincides with latency.' },
       { prompt: 'Why is one cumulative drop count insufficient to date a network incident?', answer: 'It includes older drops. Compare the delta during the actual symptom window against a baseline.' },
@@ -92,17 +103,43 @@ export const diagnostics = [
   {
     id: 'os-tracing-perf-ebpf',
     figureAfter: 'Use sampling to explain where work runs',
+    markdown: true,
     title: 'Trace system calls and profile CPU or wait time',
     summary: 'Select a scoped diagnostic tool and read a flame graph without mistaking sample width for elapsed order.',
-    minutes: 40,
+    minutes: 55,
     prerequisites: ['os-diagnostics-use-method'],
     concepts: [
       { title: 'Trace an interface when the question is about calls', text: 'strace records system calls and signals, and can measure call durations. It can reveal unexpected short reads, failed opens or long waits. A read duration can include time off CPU and should not be read as CPU consumption. Tracing changes timing and can expose argument data. Prefer a short capture of a synthetic command you launch, and record permission failures as a constraint.' },
       { title: 'Use sampling to explain where work runs', text: 'Linux perf can count or sample events such as CPU cycles or software events. A sampled stack flame graph groups stacks. The horizontal width of a frame represents sample weight for that stack segment including descendants. Vertical height is stack depth, and horizontal position is not time. Missing symbols, inaccurate unwinding, measurement overhead and scope can bias a comparison. To explain waiting, pair CPU samples with scheduler or wait evidence. A thread asleep on a lock may contribute few on-CPU samples.' },
       { title: 'Use approved event aggregation when it answers the question', text: 'Extended Berkeley Packet Filter (eBPF) lets authorised programs run at supported kernel hooks. A verifier analyses instructions, memory accesses and possible execution paths before loading. Tracing programs can count events or accumulate latency into buckets in maps, which are kernel-managed data structures. Stable semantic events are usually easier to compare across releases than an internal function probe. Hook availability, privilege, kernel configuration and allowed collection scope vary.' },
     ],
-    examples: [{ title: 'Compare compute and lock wait', text: 'A synthetic profile has 1,000 on-CPU samples, 610 beneath decode_samples. A separate off-CPU profile records 180 ms of futex wait across several stacks. Decode dominates sampled CPU activity. The lock wait is a separate latency hypothesis. Compare a controlled run with less decoder work, then test a lock scope change while holding offered load fixed.' }],
-    applications: 'On an approved Linux lab host, try perf stat -e task-clock -- true for a child you launch. The command returns a counter. For stack reasoning, compare two synthetic 10 s windows under the same load. A has 610 of 1,000 CPU samples beneath decode_samples, with 20 ms of request-thread lock wait. B has 210 of 1,000 samples beneath decode_samples, with 180 ms of request-thread lock wait. Which bottleneck would you investigate first in each window? Test a smaller decoding workload for A and measure request latency against the lock-hold duration in B. If profiling is denied, complete the comparison using these snapshots.',
+    examples: [
+      { title: 'Annotate two observations from one interval', text: `Take one 10 s interval, 12:00:00 to 12:00:10, for a service with one worker thread that handled 20 requests. Two tools watched it. The first output is a system-call trace of the slowest request, with the duration of each call at the end of the line. The second is a CPU profile for the whole interval, sampled 100 times per second, so one sample stands for 10 ms of CPU time.
+
+~~~text
+Observation 1: system-call trace of the slow request
+12:00:03.100  read(7, ..., 4096)  = 4096                    <0.002100>
+12:00:03.103  futex(0x55d0, FUTEX_WAIT, ...) = 0            <0.180000>
+12:00:03.284  write(8, ..., 128)  = 128                     <0.000120>
+
+Observation 2: on-CPU profile, 12:00:00 to 12:00:10
+total samples          400   (400 x 10 ms = 4.0 s of CPU)
+  decode_samples       244
+  parse_header         100
+  everything else       56
+~~~
+
+| Observation | Value | What it says |
+| --- | --- | --- |
+| \`<0.002100>\` | 2.1 ms | The read took 2.1 ms from call to return. |
+| \`<0.180000>\` | 180 ms | The wait call took 180 ms. Sleeping inside the call contributes to elapsed time while the thread is off CPU. |
+| 400 CPU samples | 4.0 s of CPU | The thread was on the CPU for 4.0 s of 10 s, which is 40% utilisation. |
+| 244 of 400 samples | 61% | Decode accounts for the largest share of the CPU time that was used. |
+
+Averaged over 20 requests, the samples estimate 200 ms of CPU per request. The actual CPU time of the slow request could differ from that average. The 180 ms lock wait is directly measured for that request, so investigate it first. Use [Diagnose resource pressure with the USE method](#course/os/os-diagnostics-use-method) to look for runnable queueing and brief bursts that an interval average could hide. Decode is the largest sampled CPU cost. Check how many of the 20 requests waited for the lock before deciding which change will improve the tail.` },
+      { title: 'Compare compute and lock wait', text: 'A synthetic profile has 1,000 on-CPU samples, 610 beneath decode_samples. A separate off-CPU profile records 180 ms of futex wait across several stacks. Decode dominates sampled CPU activity. The lock wait is a separate latency hypothesis. Compare a controlled run with less decoder work, then test a lock scope change while holding offered load fixed.' },
+    ],
+    applications: 'On an approved Linux lab host, try `perf stat -e task-clock -- true` for a child you launch. The command returns a counter, like this synthetic transcript: `0.45 msec task-clock # 0.470 CPUs utilized`, where the value varies by host. For stack reasoning, compare two synthetic 10 s windows under the same load. A has 610 of 1,000 CPU samples beneath decode_samples, with 20 ms of request-thread lock wait. B has 210 of 1,000 samples beneath decode_samples, with 180 ms of request-thread lock wait. Which bottleneck would you investigate first in each window? Test a smaller decoding workload for A and measure request latency against the lock-hold duration in B. If profiling is denied, complete the comparison using these snapshots.',
     questions: [
       { prompt: 'What can you infer from a wide frame on the left of an on-CPU flame graph?', answer: 'Many samples belong to that stack segment. Its left position does not show when it ran.' },
       { prompt: 'Which evidence helps explain slow requests from a mostly sleeping daemon?', answer: 'Compare off-CPU waits, call durations and pressure or queue metrics in the same interval. A CPU profile alone underrepresents sleeping time.' },

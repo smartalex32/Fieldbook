@@ -21,8 +21,9 @@ export default {
       'Choose a delivery and recovery model with observable evidence.',
     ],
     prerequisites: [
-      { label: 'Basic command-line use and HTTP request and response concepts.' },
+      { label: 'Be ready to read a command with arguments, follow an HTTP request and response, and recognise a service port such as 8080. Linux and Computer Networking are optional background.' },
       { label: 'Optional security refresher: network and system primer', courseId: 'security-plus', lessonId: 'network-and-system-primer' },
+      { label: 'Optional execution — use a running Docker Engine and shell for the container and image commands, plus Docker Compose and curl for the local Pages stack. Applying the Kubernetes manifest requires kubectl and access to a cluster such as kind or minikube. In-page labs and supplied traces run in the browser.' },
     ],
   },
   reference: {

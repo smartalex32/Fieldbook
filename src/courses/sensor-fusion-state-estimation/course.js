@@ -25,8 +25,7 @@ export default {
     minutes: 282,
     audience: 'STEM professionals and software engineers working with civil sensor measurements and tracking data.',
     prerequisites: [
-      { label: 'Start with vectors, matrix multiplication, introductory probability and algebra.' },
-      { label: 'Refresh derivatives and Gaussian moments for nonlinear estimation. Basic array programming helps with the capstone.' },
+      { label: 'Refresh derivatives before nonlinear estimation. Basic array programming helps with the capstone.' },
       { label: 'Familiarity with sample timing and correlation helps when diagnosing measurement streams.' },
     ],
     objectives: [

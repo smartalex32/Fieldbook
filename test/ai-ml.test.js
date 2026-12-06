@@ -30,7 +30,7 @@ test('The AI and ML course registers every manuscript lesson in order with pract
     assert.ok(aiMl.labs[lesson.lab], lesson.id);
     assert.equal(resolveRoute('#course/ai-ml/' + lesson.id).lesson, lesson);
   }
-  assert.equal(present.reduce((sum, lesson) => sum + lesson.questions.length, 0), 51);
+  assert.equal(present.reduce((sum, lesson) => sum + lesson.questions.length, 0), 52);
 });
 
 test('The roofline accounts for weight precision and changes bottleneck at large batch size', () => {

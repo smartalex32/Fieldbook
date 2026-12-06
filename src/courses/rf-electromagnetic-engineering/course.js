@@ -15,7 +15,7 @@ export default {
     minutes: 285,
     audience: 'STEM professionals and software engineers working with radio systems, antenna specifications or bench measurements.',
     prerequisites: [
-      { label: 'Algebra, trigonometry, logarithms, basic complex numbers and introductory voltage, current and power. Refresh phasors with the linked mathematics lesson.' },
+      { label: 'Start with algebra, trigonometry and basic voltage, current and power. The field lessons build the radio vocabulary; the cable and matching unit adds complex impedance and phasors.' },
     ],
     objectives: [
       'Explain field sources and apply wavelength, phase and polarisation to a measured wave.',

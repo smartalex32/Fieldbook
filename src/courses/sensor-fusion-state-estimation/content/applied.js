@@ -64,8 +64,14 @@ export const kalmanFilter = {
   lab: 'cart-trajectory',
   labPrompt: 'At 12 s, read the east velocity correction from the position fix in the position-only filter. Change position sensor spread and compare that correction and the position ellipse. The correction uses joint position–velocity covariance.',
   labModelNote: 'Both filters use constant-velocity motion. The second filter has a separate velocity observation with independent errors. The synthetic turn challenges both motion models.',
-  intuition: 'The predicted position is 9 m and the camera reports 12 m. A large discrepancy can mean a bad prediction or a noisy reading. The correction should reflect both modelled uncertainties.',
+  intuition: 'Return to the 12 m marker reading from [Combine a prior and a likelihood](#course/sensor-fusion-state-estimation/bayesian-estimation). This time, start at the preceding epoch and calculate the prediction before combining the evidence.',
   concepts: [
+    {
+      title: 'Predict and correct with one position number',
+      text: String.raw`At the preceding epoch the estimate was 7 m with variance 1 m². The new odometry displacement is +2 m with independent error variance 1 m². Predict position $7+2=9$ m and add the independent variances to obtain $P^-=1+1=2$ m². The marker reading at the new epoch is 12 m with independent noise variance $R=4$ m².
+
+The **residual** before correction is measured minus predicted position, $12-9=3$ m. The **gain** is the fraction of that difference you apply: $2/(2+4)=1/3$. Correct position to $9+(1/3)3=10$ m. Here **uncertainty** is tracked as variance. The new position variance is $(1-1/3)2=4/3$ m², the same as the Gaussian precision calculation in the earlier lesson. Keep that smaller variance for the next prediction, when motion may add uncertainty again.`,
+    },
     {
       title: 'Predict the reading and its spread',
       text: String.raw`The Kalman filter (KF) recursively computes the Gaussian posterior for linear transitions and observations with a Gaussian initial state and independent zero-mean Gaussian process and observation noises. At one epoch, predict the reading and subtract it from the observation. This pre-update residual is the innovation.
@@ -102,6 +108,7 @@ Here $I$ is the identity map on state space. Both terms have paired state units.
     text: String.raw`For the 12 s prediction of 9 m with $P^-=2\,\mathrm{m^2}$, observe 12 m with $R=4\,\mathrm{m^2}$ using $H=1$. Then $\nu=3\,\mathrm m$, $S=6\,\mathrm{m^2}$ and $K=2/6=1/3$. The filtered result is $9\,\mathrm m+(1/3)(3\,\mathrm m)=10\,\mathrm m$, with $P^+=(1-1/3)2\,\mathrm{m^2}=1.33\,\mathrm{m^2}$. With the $0.50\,\mathrm{m^2/s}$ position–velocity covariance from the prediction example, the velocity correction is $(0.50\,\mathrm{m^2/s}/6\,\mathrm{m^2})(3\,\mathrm m)=0.25\,\mathrm{m/s}$.`,
   }],
   questions: [
+    { prompt: 'A museum cart starts at 4 m with variance 1 m². Odometry adds 2 m with independent variance 2 m². An independent position reading is 10 m with variance 1 m². Predict and correct the position and variance.', answer: 'Predict 6 m with variance 3 m². The residual is 4 m and its variance is 4 m². The gain is 3/4. Correct to 6 + (3/4) × 4 = 9 m with variance (1 − 3/4) × 3 = 0.75 m².' },
     { prompt: 'Keep the same predicted position and variance but raise reading variance to 16 m². How far does the estimate move?', answer: 'S is 18 m² and the scalar gain is 2/18 = 1/9. A 3 m innovation moves the estimate 0.33 m, to about 9.33 m.' },
     { prompt: 'Under the same direct position observation, what happens to the velocity mean when the position–velocity prior covariance is zero?', answer: 'The velocity row of the gain is zero, so this observation causes no immediate velocity correction. A later prediction can create cross-covariance and make subsequent position measurements informative about velocity.' },
   ],

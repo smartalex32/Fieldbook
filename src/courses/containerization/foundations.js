@@ -3,6 +3,7 @@ import { lesson, unit } from './lesson.js';
 const execution = unit('execution', 'Processes and runtimes', [
   lesson('what-is-a-container', 'What is a container?', 'Distinguish a saved application image from a running container and a virtual machine.', {
     figure: true,
+    relevance: 'For an optional kernel refresher, see [What the operating system controls](#course/os/os-abstractions-user-kernel).',
     concepts: [
       ['The same app on two computers', 'Imagine that Pages, a site that previews documents, starts on your laptop but fails on a server because the server has a different version of a library. A **library** supplies code the application uses. An **image** packages the application, its libraries, and information about how to start it into a reusable artefact. Shipping the image gives both machines the same starting files.'],
       ['An image supplies files, a container runs code', 'A **process** is a running instance of a program. A **container** gives one or more processes a controlled view of the machine and starts them using the image. Two containers can start from the same image and have different running state, settings, and files they have written. The **host** is the machine or operating environment that runs them.'],
@@ -189,11 +190,34 @@ BuildKit executes a graph of operations linked by their inputs. It can evaluate 
 const localApplications = unit('local-applications', 'Connect a local application', [
   lesson('network-traffic', 'Network boundaries and port publishing', 'Trace how two containers connect and why a host port is a separate decision.', {
     figure: true,
+    relevance: 'For an optional refresher on how HTTP travels over TCP, see [Choose a transport](#course/computer-networking/transport-choices).',
+    figureAfter: 'Follow Pages from the browser to its database',
     concepts: [
       ['Identify both ends', 'An Internet Protocol (IP) address locates a network interface. A **port** is a number used to direct a connection to a service on that address. A **bridge** joins virtual interfaces on a host. On a Docker user-defined bridge, Pages can find a database container by name through the Domain Name System (DNS), which maps the name to the database address. The database must listen on an interface reachable by its peers.'],
       ['Publish only where clients need it', 'A **published port** maps a host address and port to the container port. With Docker, `-p 127.0.0.1:8080:80` publishes container port 80 to host port 8080 on the host loopback address. Inside Pages, localhost refers to its own network namespace. Its connection to another container usually uses that container’s DNS name and listening port, even when the database has no published host port.'],
+      ['Follow Pages from the browser to its database', `Imagine a server-side Pages instance that looks up document metadata. The browser and Docker host are on the same machine. Pages and the database have separate network namespaces on one bridge.
+
+| Hop | Address | What the receiving layer does |
+| --- | --- | --- |
+| Browser → host | HTTP to 127.0.0.1:8080 | Host loopback reaches the published TCP port |
+| Host → Pages | Published mapping 127.0.0.1:8080 → Pages:80 | Host forwards to the Pages container interface. Pages listens on port 80 on that interface |
+| Pages → database | TCP to db:5432 over the project bridge | Internal DNS resolves db to the database interface. The database listens there on port 5432 |
+| Within either container | 127.0.0.1 | Loopback stays in that container. A Pages request to 127.0.0.1:5432 stays with Pages |
+
+The browser’s HTTP conversation ends at Pages, which starts a separate database connection. The database needs an internal listener and can stay off the host’s published ports. The runnable Compose exercise uses a renderer as the internal peer. Its route follows the same boundaries.`],
       ['Crossing hosts', 'A simple bridge directly connects peers on one host. An **overlay network** can carry a logical network across hosts by encapsulating its packets inside traffic the underlying network can route. This supports stable logical connectivity while adding overhead, extra packet headers and another network to troubleshoot. Some cluster networks route Pod addresses directly instead. Host networking shares the host’s network namespace on Linux and removes the separate port space.'],
-      ['Budget room for a tunnel header', 'The **maximum transmission unit** (MTU) is the largest packet a network link can carry at that layer without fragmentation. Virtual Extensible Local Area Network (VXLAN) carries an inner Ethernet frame inside an outer packet. On an IPv4 path with a 1,500-byte outer IP MTU, subtract 20 bytes for the outer IP header without options, 8 for User Datagram Protocol (UDP), 8 for VXLAN, and 14 for the inner Ethernet header without a virtual network tag. That leaves a 1,450-byte inner IP MTU. Check the path and its actual headers when small requests work but larger transfers stall.'],
+      ['Budget room for a tunnel header', `For the single-host Pages path above, start by checking the published mapping and the peer’s listener. If peers move onto separate hosts connected by a tunnel, check the outer and inner path sizes as a separate step. The maximum transmission unit (MTU) here is the largest IP packet the specified path supports without fragmentation.
+
+\`\`\`text
+Outer IPv4 packet (at most 1,500 bytes)
+  Outer IPv4 header             20 bytes
+  UDP header                      8 bytes
+  VXLAN header                    8 bytes
+  Inner Ethernet header          14 bytes
+  Inner IP packet             1,450 bytes max
+\`\`\`
+
+VXLAN (Virtual Extensible Local Area Network) carries the inner Ethernet frame inside UDP (User Datagram Protocol) and an outer IP packet. These headers occupy 50 bytes of the outer IP MTU with no IPv4 options or inner VLAN tag. Check the actual headers and path MTU when small requests work and larger transfers stall.`],
     ],
     practice: [
       ['The browser reaches Pages at localhost:8080. Pages is configured to contact localhost:5432, but the database is in a separate bridge-network container named db. What should Pages use?', 'Use db:5432 and verify that the database listens on a reachable container interface. The browser’s published port mapping is independent of the internal database connection.'],

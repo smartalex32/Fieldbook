@@ -24,6 +24,26 @@ export const pagesLocalAssessment = {
   ],
 };
 
+export const pagesPlacementAssessment = {
+  id: 'pages-placement-check',
+  title: 'Check Pages placement and readiness',
+  description: 'Use status and events to decide whether to investigate placement or the running process.',
+  questions: [
+    {
+      id: 'accepted-pending', lessonId: 'scheduling',
+      prompt: 'The Pages Deployment requests one replica. The Pod has no node assigned and reports FailedScheduling with insufficient CPU. Two eligible nodes each have 400 m free, and the Pod requests 650 m. What happened?',
+      choices: ['The API rejected the declaration', 'The declaration was accepted and neither node can fit the Pod', 'The application readiness probe failed'],
+      correct: 1, explanation: 'A Pod requires its full request on a single eligible node. The aggregate 800 m across both nodes cannot satisfy placement.',
+    },
+    {
+      id: 'started-unready', lessonId: 'pods-and-probes',
+      prompt: 'The Pages Pod is assigned to a node and is Running, but Ready is false after an HTTP readiness probe failed. Which step is still unresolved?',
+      choices: ['Making the running instance ready to receive requests', 'Finding a node for the Pod', 'Storing the Deployment declaration'],
+      correct: 0, explanation: 'The Pod has been scheduled and its process has started. The probe failure calls for checking the application and probe configuration before counting this replica as ready.',
+    },
+  ],
+};
+
 export const pagesCapstone = {
   id: 'pages-release-recovery',
   title: 'Release and recover Pages',

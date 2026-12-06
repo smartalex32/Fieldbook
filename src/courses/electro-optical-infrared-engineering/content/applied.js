@@ -48,6 +48,10 @@ export const signalAndNoise = {
   labPrompt: 'Raise exposure from 5 ms toward 50 ms. Watch the signal-to-noise ratio and full-well fraction. Then increase background rate and find the last unsaturated region.',
   concepts: [
     {
+      title: 'Measure the spread of repeated readings',
+      text: 'Suppose three equally likely charge readings are 98, 100 and 102 electrons. Their mean is (98 + 100 + 102)/3 = 100 electrons. Their deviations are −2, 0 and +2 electrons. The mean squared deviation is (4 + 0 + 4)/3 = 8/3 electrons², and the standard deviation is √(8/3) ≈ 1.63 electrons. This takes the three outcomes as the whole distribution. Estimating an unknown population variance from a small sample calls for a different denominator.',
+    },
+    {
       title: 'Variances add for independent noise',
       text: 'Shot noise comes from counting individual arrivals. For independent Poisson arrivals, the numerical variance of the count equals its mean. Signal photons, background photons and dark current, which generates charge without light, all contribute count fluctuations. Read noise represents fluctuations added during charge measurement. Removing a mean dark or background level leaves the corresponding random fluctuations. A simple photon-detector budget is \\[\\mathrm{SNR}=\\frac{S}{\\sqrt{S+B+D_e+\\sigma_r^2}}\\] where \\(\\mathrm{SNR}\\) is the dimensionless signal-to-noise ratio, \\(S\\), \\(B\\), and \\(D_e\\) are mean signal, background and dark electron counts over the same exposure, and \\(\\sigma_r\\) is the root-mean-square read noise in electrons. Use numeric counts in the Poisson variance terms. Additional independent noise variances can be added when referred to the same units.',
     },

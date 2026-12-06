@@ -51,7 +51,7 @@ export default {
     ), 45),
     audience: 'STEM professionals learning to analyse AC networks and interpret electrical studies for grid operation and planning.',
     prerequisites: [
-      { label: 'Circuit laws, Thévenin equivalents, AC phasors, ideal transformers, complex arithmetic, algebra and basic derivatives.' },
+      { label: 'The grid walkthrough is open to new learners. Before the AC-network sequence, complete Electrical Engineering Fundamentals or bring equivalent circuit and complex-arithmetic skills.' },
     ],
     objectives: [
       'Read a one-line and compute sinusoidal power, three-phase quantities, losses and per-unit values.',

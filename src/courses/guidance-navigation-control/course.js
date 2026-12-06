@@ -31,9 +31,11 @@ export default {
   overview: {
     discipline: 'sensors',
     difficulty: 'Applied',
-    minutes: 374,
+    minutes: 379,
     audience: 'STEM professionals and software engineers learning feedback and navigation for civil robots, industrial drives and civilian spacecraft attitude.',
-    prerequisites: [{ label: 'Introductory differential equations, complex numbers, matrices, mechanics, probability and basic programming.' }],
+    prerequisites: [
+      { label: 'Start with the motion story. The mathematical control sequence requires Applied Engineering Mathematics or equivalent matrix, differential equation and complex-number skills.' },
+    ],
     objectives: [
       'Distinguish guidance, navigation and control and describe a plant with consistent units, frames and timing.',
       'Predict the response and stability of a linear model using transfer functions, state space and frequency response.',

@@ -17,7 +17,7 @@ export default {
   overview: {
     discipline: 'software',
     difficulty: 'Applied',
-    minutes: 468,
+    minutes: 479,
     audience: 'Software developers and STEM professionals designing or operating services across multiple nodes.',
     objectives: [
       'Trace network exchanges and distinguish an unknown outcome from a confirmed effect.',
@@ -26,8 +26,9 @@ export default {
       'Size a service under load and defend its architecture with reproducible failure and recovery evidence.',
     ],
     prerequisites: [
-      { label: 'Familiarity with functions, state, basic networking and concurrent work. The first unit introduces the service model.' },
-      { label: 'Use arithmetic and simple probability for latency, queue and quorum examples.' },
+      { label: 'Required preparation: trace a request that times out, and follow two operations that interleave on shared state. The first unit teaches both skills with worked timelines.' },
+      { label: 'Use arithmetic and simple probability for latency, queue and quorum examples. The latency lesson works a two-call case before generalising.' },
+      { label: 'Optional refreshers: transport choices for timeouts, and data races for interleaved operations. The first lessons link them where they first matter.' },
       { label: 'Optional for the reproducible Node examples: run a script from a terminal.' },
     ],
   },

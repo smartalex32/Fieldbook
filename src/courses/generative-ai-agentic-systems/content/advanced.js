@@ -117,12 +117,22 @@ export const evaluation = lesson({
   concepts: [
     ['Define what counts as passing', 'A golden dataset is a versioned set with expected answers, source spans, allowed tool actions and abstention labels. Include exact IDs, paraphrases, conflicts, missing evidence, denied requests and recovery cases. Separate development cases from the held-out release set. Score narrow properties with deterministic checks and review judgement cases against a written rubric.'],
     ['Measure each stage', 'Report retrieval recall using relevant-evidence labels. Report claim support using checked factual claims. Count policy-compliant tool decisions over eligible decision cases and successful execution over allowed attempts. Report end-to-end task success over all eligible cases, including correct abstention when required. A deterministic lookup baseline uses the same cases and controls. Repeat nondeterministic policies on identical versions and report variation across trials.'],
+    ['Score the same four cases at each stage', `This independent teaching trace counts retrieval by distinct relevant chunks, support by factual claims, abstention by cases labelled no-answer, and task success by all cases.
+
+| Case | Relevant chunks found / labelled | Claims supported / made | Correct abstention / expected | Task success |
+| --- | --- | --- | --- | --- |
+| CAL-17 North Bench interval | 2/2 | 1/1 | — | Pass |
+| Cleaning interval with missing manual section | 0/1 | 0/1 | — | Fail |
+| Unrecorded inspection date | — | — | 1/1 | Pass |
+| Emergency contact absent from the manual | — | — | 1/1 | Pass |
+
+Pooling relevant chunks gives retrieval recall 2/3. The answers make two factual claims and support one, so support is 1/2. Both no-answer cases abstain correctly (2/2). Overall success is 3/4. A supported claim still needs to satisfy the task rubric to count as a successful case. In a four-case release comparison one result changes success by 25 percentage points. For sampling uncertainty, see [Intervals for means and proportions](#course/probability-statistics-data-analysis/confidence-intervals).`],
     ['Use comparable prices and denominators', math`The token-only cost is $C=(n_{in}r_{in}+n_{out}r_{out})/10^6$ USD. The counts $n_{in}$ and $n_{out}$ include every billed attempt. The rates $r_{in}$ and $r_{out}$ are USD per million tokens. Add tool and infrastructure charges separately. Report cost per successful task as total run cost divided by successes. If there are zero successes, the ratio is undefined.`],
   ],
   lab: 'policy-evaluation',
   labPrompt: 'Compare fixed lookup and grounded draft on the same four cases. Compare grounded draft trials 1 and 2 at the same output price. Which trial satisfies the denied-request case? Then vary output price and check success, total cost and cost per success.',
   worked: ['Cost across a four-case run', 'Three correct outcomes in four cases yield 75% success. At 2 USD per million input tokens and 8 USD per million output tokens, 1,200 input and 300 output tokens cost 0.0024 + 0.0024 = 0.0048 USD. That is 0.0016 USD per success.'],
-  practice: ['A policy abstains on every question and achieves perfect safety for a no-answer case. Is it ready?', 'Check the complete case mix and task success. Correct abstention is a success only where evidence or policy requires it. Review false abstentions, usefulness, latency, and correct handling of denied requests before release.'],
+  practice: ['Case A has two labelled relevant chunks, finds one, makes one supported claim and passes. Case B finds its only relevant chunk, makes one unsupported claim and fails. Case C requires abstention and abstains. Case D requires abstention but makes one unsupported claim. Calculate pooled recall, support, correct abstention and overall success.', 'Recall is 2/3, support is 1/3, correct abstention is 1/2 and success is 2/4. B fails after finding the evidence, and A passes despite missing a labelled chunk. The stage measures diagnose different failure modes.'],
   check: ['What should be reported for cost per success when no task succeeds?', ['The total divided by one', 'Zero dollars per success', 'Undefined, with total cost shown separately'], 2, 'The success denominator is zero. Reporting cost and failures separately preserves the evidence.'],
   sourceKeys: ['stanford', 'berkeley', 'risk', 'workflows'],
 });

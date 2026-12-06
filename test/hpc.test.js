@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createCatalog } from '../src/catalog.js';
+import { catalog as registry } from '../src/courses.js';
 import hpc from '../src/courses/hpc/course.js';
 import { cacheTrace, haloBudget, logPoint, multiplyRow, rooflinePoint,
   sparseFormats, stencilMatrix } from '../src/courses/hpc/labs/models.js';
@@ -107,4 +108,59 @@ test('Roofline fixture has exact ridge and separates the ceiling from an input t
 test('Roofline plot projects equal decades at equal intervals before and after the ridge', () => {
   const point = intensity => logPoint(intensity, Math.min(1000, intensity * 100));
   assert.deepEqual([0.01, 0.1, 1, 10, 100].map(point), [[-2, 0], [-1, 1], [0, 2], [1, 3], [2, 3]]);
+});
+
+test('the scaffolded HPC walks reproduce their stencil, sparse, Roofline and order calculations', () => {
+  const lessons = new Map(registry.coursesById.get('hpc').lessons.map(lesson => [lesson.id, lesson]));
+  const concept = (id, title) => lessons.get(id).concepts.find(item => item.title === title).text;
+  const titles = id => lessons.get(id).concepts.map(item => item.title);
+
+  // Five labelled cells with fixed boundaries, then an unstable step with r = 0.75.
+  const update = (old, r) => old.map((value, i) => i === 0 || i === old.length - 1
+    ? value : value + r * (old[i - 1] - 2 * value + old[i + 1]));
+  assert.deepEqual(update([280, 280, 288, 280, 280], 1 / 8), [280, 281, 286, 281, 280]);
+  const first = update([280, 280, 288, 280, 280], 0.75);
+  assert.deepEqual(first, [280, 286, 276, 286, 280]);
+  assert.deepEqual(update(first, 0.75), [280, 274, 291, 274, 280]);
+  const walk = concept('hpc-scientific-workflows-models', 'Update five labelled cells by hand');
+  for (const row of ['| c1 | interior | 280 |', '| c2 | interior | 288 |', '| 2 | 274 | 291 | 274 |', 'u[1:-1]']) assert.ok(walk.includes(row), row);
+  assert.ok(titles('hpc-scientific-workflows-models').indexOf('Update five labelled cells by hand')
+    > titles('hpc-scientific-workflows-models').indexOf('One step as an executable specification'));
+
+  // A 4 by 4 matrix with an empty row, in CSR, against the dense product.
+  const matrix = [[5, 0, 0, 2], [0, 0, 0, 0], [0, 3, 0, 0], [1, 0, 4, 0]];
+  const csr = sparseFormats(matrix).csr;
+  assert.deepEqual(csr, { pointers: [0, 2, 2, 3, 5], indices: [0, 3, 1, 0, 2], values: [5, 2, 3, 1, 4] });
+  const x = [1, 2, 3, 4];
+  const dense = matrix.map(row => row.reduce((sum, value, j) => sum + value * x[j], 0));
+  assert.deepEqual(dense, [13, 0, 6, 13]);
+  assert.deepEqual(matrix.map((_, row) => multiplyRow(csr, row, x).total), dense);
+  const sparseText = concept('hpc-sparse-matrix-formats', 'Encode a matrix with an empty row');
+  for (const row of ['[5, 2, 3, 1, 4]', '[0, 3, 1, 0, 2]', '[0, 2, 2, 3, 5]', '| Dense |', '| CSR |']) assert.ok(sparseText.includes(row), row);
+  assert.equal(titles('hpc-sparse-matrix-formats')[0], 'Encode a matrix with an empty row');
+  const decoded = sparseFormats([[0, 2, 0], [7, 0, 1], [0, 0, 0]]).csr;
+  assert.deepEqual(decoded.pointers, [0, 1, 3, 3]);
+  assert.equal(multiplyRow(decoded, 1, [3, 4, 5]).total, 26);
+
+  // Vector update y = a x + y on 1e7 elements, operations in FLOP, bytes in B, time in ms.
+  const point = rooflinePoint({ compute: 1000, bandwidth: 100, operations: 20e6 / 1e9, bytes: 240e6 / 1e9, milliseconds: 3 / 1e3 });
+  assert.equal(point.regime, 'Bandwidth ceiling');
+  assert.ok(Math.abs(point.intensity - 1 / 12) < 1e-12);
+  assert.ok(Math.abs(point.ceiling - 100 / 12) < 1e-9);
+  assert.ok(Math.abs(point.observed / point.ceiling - 0.8) < 1e-3);
+  const roofline = concept('hpc-roofline-bottlenecks', 'Count one kernel before using the plot');
+  for (const text of ['0.083 FLOP/B', '8.3 GFLOP/s', '6.7 GFLOP/s', '80%']) assert.ok(roofline.includes(text), text);
+  assert.equal(titles('hpc-roofline-bottlenecks')[0], 'Count one kernel before using the plot');
+
+  // Observed order from one refinement table, before the combined error discussion.
+  const orders = [[0.048, 0.0125], [0.0125, 0.0032]].map(([coarse, fine]) => Math.log2(coarse / fine));
+  assert.deepEqual(orders.map(order => order.toFixed(2)), ['1.94', '1.97']);
+  const verification = titles('hpc-verification-reproducibility-tradeoffs');
+  assert.ok(verification.indexOf('Compute observed order from one refinement table') < verification.indexOf('Isolate spatial and time errors'));
+
+  const links = registry.coursesById.get('hpc').lessons.flatMap(lesson => [...JSON.stringify(lesson).matchAll(/#course\/([a-z-]+)\/([a-z-]+)/g)]);
+  for (const wanted of ['partial-differential-equations', 'error-and-convergence', 'binary-floating-point', 'matrix-models', 'verify-a-numerical-result']) {
+    const match = links.find(link => link[2] === wanted);
+    assert.ok(match && registry.coursesById.get(match[1]).lessonsById.has(wanted), wanted);
+  }
 });

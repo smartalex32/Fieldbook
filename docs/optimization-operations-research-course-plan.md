@@ -1,6 +1,6 @@
 # Optimization & Operations Research course plan
 
-Course ID `optimization-operations-research`, Mathematics discipline, Foundations entry level. Default audience is STEM practitioners and software engineers. Assume algebra, units, matrix products, first derivatives and elementary probability. Basic Python is useful for the optional solver and simulation snippets. Setup and package pins appear where each tool is first used. Introduce everything else in sequence. Use international English and explicit units, with hours and kWh where conventional. All case numbers are synthetic and derived in the text. Public sources, ordinary civilian cases and no pre-authoring approval checkpoint are the defaults. Plan for 386 minutes including 24 lessons at 12 minutes, eight 6-minute unit checks and a 50-minute capstone.
+Course ID `optimization-operations-research`, Mathematics discipline, Foundations entry level. Default audience is STEM practitioners and software engineers. Start with algebra and units. Matrix products, first derivatives and elementary probability are introduced as preparation for the later units that use them. Basic Python is useful for the optional solver and simulation snippets. Setup and package pins appear where each tool is first used. Introduce everything else in sequence. Use international English and explicit units, with hours and kWh where conventional. All case numbers are synthetic and derived in the text. Public sources, ordinary civilian cases and no pre-authoring approval checkpoint are the defaults. Plan for 437 minutes including 339 minutes of lesson work, eight 6-minute unit checks and a 50-minute capstone.
 
 Applied Engineering Mathematics supplies notation and calculus. Numerical Methods supplies scaling, numerical gradients, stopping behaviour and iterative linear algebra. This course uses gradients to investigate a constrained decision and evaluate optimality, with only a brief update-rule refresher. Probability & Statistics supplies expectation and sampling error. Modeling & Simulation supplies replication, verification and intended-use validation. AI & ML supplies training and sequential learning context. Here the learner states the decision policy and checks operational constraints. The integration lead owns all published prerequisite links.
 
@@ -22,7 +22,7 @@ Use the early pattern for witness checks and the engineering pattern for certifi
 | Foundations / Decision models | `formulation` | audience preparation | Translate staffing decisions into domains, an objective and named constraints with units | reading |
 | | `feasibility` | formulation | Check a witness and distinguish infeasibility, unbounded objective, local and global optimality | LP region lab |
 | Foundations / Linear optimization | `graphical-lp` | feasibility | Solve a bounded LP by checking vertices and recognise optimal edges | LP region lab |
-| | `linear-solvers` | graphical-lp | Explain a simplex pivot, barrier objective and solver status | reading and SciPy |
+| | `linear-solvers` | graphical-lp | Explain a simplex pivot, barrier objective and solver status | Pivot diagram and optional SciPy |
 | | `duality` | graphical-lp | Certify an LP solution by constructing a matching upper bound | reading |
 | | `sensitivity` | duality, linear-solvers | Price a small capacity change and identify breakpoints | LP region lab |
 | Applied / Discrete decisions | `integer-models` | graphical-lp | Encode fixed-charge capacity and compare the integer optimum to a relaxation | reading |
@@ -36,7 +36,7 @@ Use the early pattern for witness checks and the engineering pattern for certifi
 | | `dynamic-programming` | formulation, resource-scheduling | Solve storage dispatch by backward induction with a sufficient state | reading |
 | Advanced / Continuous decisions | `convexity` | feasibility, graphical-lp | Identify a convex formulation and a reason for a global claim | objective surface lab |
 | | `gradient-search` | convexity | Compare starting points and step budgets on a nonconvex surface | objective surface lab |
-| | `lagrange-kkt` | convexity, duality, gradient-search | Check four KKT conditions and state when they certify a global optimum | reading |
+| | `lagrange-kkt` | convexity, duality, gradient-search | Check four KKT conditions and state when they certify a global optimum | Boundary optimum diagram |
 | Advanced / Trade-offs and uncertainty | `pareto-tradeoffs` | formulation, convexity | Check dominance and find an unsupported efficient solution with a cap | Pareto lab |
 | | `stochastic-robust` | dynamic-programming, pareto-tradeoffs | Compare expected-cost recourse and worst-case plans with an information boundary | reading |
 | | `queues-monte-carlo` | stochastic-robust | Check a mean wait target and compare a paired simulation estimate with the M/M/1 baseline | reading |

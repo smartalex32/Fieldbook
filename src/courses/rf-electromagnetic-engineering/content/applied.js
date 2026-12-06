@@ -7,18 +7,25 @@ export const lines = {
   summary: 'Calculate cable delay and distinguish a travelling-wave impedance from a terminal load.',
   outcome: 'Apply the lossless transmission-line model and recognise when cable length matters.',
   minutes: 15,
+  markdown: true,
+  relevance: 'For cable and matching work, be ready to convert a complex number between rectangular and magnitude–phase forms and read the amplitude and phase of two sinusoids at the same frequency. Refresh [Complex numbers in two forms](#course/applied-engineering-mathematics/complex-numbers), [Phasors and phase](#course/applied-engineering-mathematics/phasors-and-phase) and [Impedance and AC dividers](#course/electrical-engineering-fundamentals/impedance) as needed.',
   prerequisites: ['maxwell-laws', 'waves-and-phase', 'reflection-and-refraction'],
   figureAfter: 'Cable geometry guides fields',
   intuition: 'An oscilloscope sees a change at the far end of a long cable after the near-end change. Until information about the termination returns, the source sees the cable’s own characteristic impedance.',
   concepts: [
     concept('Cable geometry guides fields', 'A transmission line guides voltage and current waves along conductors. A coaxial cable has an inner conductor and a surrounding outer conductor. With its fundamental transverse electromagnetic (TEM) mode, the electric field is radial in the dielectric and the magnetic field circles the inner conductor. Most of the energy flows along the cable between conductors.\n\nAt high enough frequencies a line can support other field patterns called modes. A hollow metal waveguide, for example, has no ordinary two-conductor TEM mode. Each propagating mode has a cutoff, a threshold frequency below which that mode decays along the guide. The simple single-mode cable model assumes operation where higher modes are absent.'),
-    concept('Distributed storage sets speed and impedance', math`In a uniform lossless line, a short segment stores electric energy through its capacitance and magnetic energy through its inductance. Repeating those segments gives coupled voltage and current equations, called the telegrapher equations. With inductance per metre \(L'\) and capacitance per metre \(C'\), the wave speed and characteristic impedance are
-\[v=1/\sqrt{L'C'},\qquad Z_0=\sqrt{L'/C'}.\]\(v\) is in m/s, \(Z_0\) in ohms, \(L'\) in H/m and \(C'\) in F/m. Characteristic impedance is the voltage-to-current ratio of a forward travelling wave. The actual voltage-to-current ratio at a particular point can also involve a reflected wave and can differ from \(Z_0\).`),
-    concept('Compare physical and electrical length', math`Electrical length is the phase accumulated along the line at the specified frequency. For a cable of length \(\ell\) metres, the magnitude of the phase lag is \(\beta\ell\) radians with \(\beta=2\pi f/v\) in rad/m. One way delay is \(\ell/v\) seconds. For a fast step compare delay against the input rise time, the time over which the transition occurs. A cable that is electrically short at the repetition rate can still alter fast edges.
+    concept('Distributed storage sets speed and impedance', math`Imagine marking a short length Δx along the coax. The inner conductor has series inductance L′Δx along that segment and the dielectric between inner conductor and shield supplies capacitance C′Δx across the two conductors. Each length of cable contributes both quantities. They store magnetic and electric energy, respectively. The lossless model leaves out series resistance and leakage across the dielectric. Repeating those segments gives coupled voltage and current equations, called the telegrapher equations. With inductance per metre $L'$ and capacitance per metre $C'$, the wave speed and characteristic impedance are
+
+$$
+v=1/\sqrt{L'C'},\qquad Z_0=\sqrt{L'/C'}.
+$$
+
+$v$ is in m/s, $Z_0$ in ohms, $L'$ in H/m and $C'$ in F/m. Characteristic impedance is the voltage-to-current ratio of a forward travelling wave. The actual voltage-to-current ratio at a particular point can also involve a reflected wave and can differ from $Z_0$.`),
+    concept('Compare physical and electrical length', math`Electrical length is the phase accumulated along the line at the specified frequency. For a cable of length $\ell$ metres, the magnitude of the phase lag is $\beta\ell$ radians with $\beta=2\pi f/v$ in rad/m. One way delay is $\ell/v$ seconds. For a fast step compare delay against the input rise time, the time over which the transition occurs. A cable that is electrically short at the repetition rate can still alter fast edges.
 
 A real cable attenuates its waves due to conductor and dielectric losses. Microstrip, a strip over a ground plane, can have frequency-dependent phase speed and field distribution. Use measured or specified cable delay and attenuation where those details matter.`),
   ],
-  examples: [{ title: 'Delay through an instrument cable', text: 'Take a 2.0 m coaxial cable with phase speed 2.0 × 10⁸ m/s in its dielectric. The one-way delay is 10 ns. At 100 MHz the guided wavelength is 2.0 m, so the cable spans one full turn of phase. A steady tone can appear at the same phase modulo 360° while a new change still arrives 10 ns later.' }],
+  examples: [{ title: 'Delay through an instrument cable', text: 'Take a 2.0 m coaxial cable with phase speed 2.0 × 10⁸ m/s in its dielectric. An input pulse reaches the far end after 2.0 m / (2.0 × 10⁸ m/s) = 10 ns. Timing tells you the speed. Before any reflection returns, measuring 1.0 V and 20 mA for the forward pulse at the launch plane gives a different property, the travelling-wave impedance 1.0 V / 0.020 A = 50 Ω. At 100 MHz the guided wavelength is 2.0 m, so the cable spans one full turn of phase. A steady tone can appear at the same phase modulo 360° while a new change still arrives 10 ns later.' }],
   questions: [
     practice('A lossless line has 250 nH/m and 100 pF/m. Find Z₀ and v.', 'Z₀ = √[(250 × 10⁻⁹ H/m)/(100 × 10⁻¹² F/m)] = 50 Ω and v = 1/√[(250 × 10⁻⁹ H/m)(100 × 10⁻¹² F/m)] = 2.0 × 10⁸ m/s.'),
     practice('A step travels through the example cable to an unmatched load. When can the first load reflection reach the source?', 'The round trip is 4.0 m at 2.0 × 10⁸ m/s, so it reaches the source after 20 ns.'),
@@ -35,7 +42,7 @@ export const standing = {
   outcome: 'Infer what a standing-wave envelope reveals about a load and what requires phase information.',
   minutes: 15,
   prerequisites: [lines.id],
-  illustration: false,
+  figureAfter: 'Compare the waves at one plane',
   lab: 'standing-wave',
   labPrompt: 'Start with a 100 Ω load on a 50 Ω line. Set Load resistance to 25 Ω and leave reactance at zero. Compare the extrema and where they occur.',
   labModelNote: 'The incident wave is held at 1 V peak. The horizontal coordinate increases toward the source, and the plot shows the magnitude envelope rather than instantaneous voltage.',
@@ -44,6 +51,9 @@ export const standing = {
     concept('The load sets the returning wave', math`Impedance is the complex ratio of voltage phasor to current phasor. Write load impedance \(Z_L=R_L+jX_L\), with resistance \(R_L\) and reactance \(X_L\) in ohms. Resistance represents absorbed power for a passive load; reactance represents energy storage. The load voltage is the sum of incident and reflected waves. Their currents subtract because the waves travel in opposite directions relative to the chosen current axis.
 
 The voltage reflection coefficient at the load is \(\Gamma_L=(Z_L-Z_0)/(Z_L+Z_0)\), a unitless complex ratio. A matched load has \(Z_L=Z_0\) and produces zero reflection. An ideal open circuit has \(\Gamma_L=+1\); an ideal short has \(\Gamma_L=-1\). For a lossless line with real \(Z_0\), reflected power fraction is \(|\Gamma_L|^2\).`),
+    concept('Compare the waves at one plane', math`Mark plane A at the load. With the incident voltage as the phase reference at A, the 100 Ω termination on a 50 Ω line has a reflected-to-incident voltage magnitude of 1/3 and relative phase 0°. The 25 Ω termination has the same magnitude but phase 180°. Mark plane B a quarter guided wavelength toward the source. On a lossless cable the magnitudes at B stay 1/3. The round-trip phase from B to A and back is −180°, so the relative phases at B are 180° and 0°, respectively, modulo 360°.
+
+At each plane add the voltage waves only after tracking their relative phase. For a 1 V peak incident wave, in-phase gives 1 + 1/3 = 1.33 V peak. Opposite phase gives 1 − 1/3 = 0.67 V peak.`),
     concept('The sum forms an envelope', math`A standing-wave envelope is the spatial variation in peak voltage produced by interference between forward and reverse waves. In a lossless line the peak-voltage magnitude at distance \(\ell\) metres toward the source is \(|V^+|\,|1+\Gamma_L e^{-j2\beta\ell}|\), where \(|V^+|\) is the peak incident voltage in volts and \(\beta\) is in rad/m. The relative phase changes at twice the one-way rate. Adjacent maxima are half a guided wavelength apart and a neighbouring maximum and minimum are a quarter wavelength apart.
 
 The voltage standing-wave ratio (VSWR) is the maximum divided by the minimum, \((1+|\Gamma_L|)/(1-|\Gamma_L|)\). It equals one at a match and tends to infinity as the minimum tends to zero.`),
@@ -53,6 +63,7 @@ Return loss is \(-20\log_{10}|\Gamma_L|\) in decibels (dB), equivalently minus t
   ],
   examples: [{ title: 'Compare 100 Ω and 25 Ω terminations', text: 'On a 50 Ω line the 100 Ω load gives +1/3 and the 25 Ω load gives −1/3. Both reflect 1/9 of incident power, both have VSWR 2, and both have approximately 9.54 dB return loss. At the load, 100 Ω gives a voltage maximum and 25 Ω gives a minimum.' }],
   questions: [
+    practice('A bench cable has a 75 Ω load and 50 Ω characteristic impedance. What are the voltage reflection magnitude and relative phase at the load and a quarter wavelength toward the source?', 'At the load Γ = (75 − 50)/(75 + 50) = +0.20, so the magnitude is 0.20 and phase is 0°. A quarter wavelength toward the source the magnitude is unchanged and the relative phase is 180°. The reflected power fraction on the lossless cable is 0.20² = 4% at either plane.'),
     practice('What fraction of incident power reflects when an ideal bench measurement shows 20 dB return loss?', '|Γ| = 10^(−20/20) = 0.10, so reflected power is 0.10² = 0.01, or 1% of the incident power.'),
     practice('A lossless line has 0.60 m guided wavelength. An ideal short puts a voltage minimum at the load. Where is the next minimum?', 'Adjacent minima are half a guided wavelength apart. The next minimum is 0.30 m toward the source.'),
   ],

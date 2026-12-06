@@ -64,6 +64,7 @@ export const navigationLessons = [
     outcome: 'Compute a scalar prediction and fix correction and recognise when the covariance model is incomplete.',
     minutes: 15,
     prerequisites: ['dead-reckoning-and-gnss', 'reachability-and-observability'],
+    relevance: 'For the full predict-and-correct calculation and the assumptions behind it, see [Update a linear Gaussian estimate](#course/sensor-fusion-state-estimation/kalman-filter).',
     figureAfter: 'Predict on each tick and correct when a fix arrives',
     concepts: [
       {

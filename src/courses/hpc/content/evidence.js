@@ -41,11 +41,23 @@ export const roofline = lesson({
   id: 'hpc-roofline-bottlenecks',
   title: 'Roofline and measured bottlenecks',
   summary: 'Place a kernel on log–log axes using matched FLOPs, DRAM bytes and time.',
-  minutes: 45,
+  minutes: 55,
   prerequisites: [libraries.id, scaling.id],
   outcome: 'Compute a roof and ridge, classify a kernel, and propose an experiment to explain the gap.',
   intuition: 'A sparse stencil can keep a memory channel busy while using only a small fraction of available multiply units.',
   concepts: [
+    ['Count one kernel before using the plot', String.raw`Take the vector update $y \leftarrow a x + y$ on $10^7$ binary64 elements. Each element needs one multiplication and one addition, so 2 FLOP per element and $2\times10^7$ FLOP = 20 MFLOP in total. For memory traffic, read $x$ (8 B), read $y$ (8 B) and write $y$ (8 B), which is 24 B per element and $2.4\times10^8$ B = 240 MB. Take hardware with a compute ceiling of 1,000 GFLOP/s and a sustained bandwidth of 100 GB/s.
+
+| Quantity | Calculation | Value and unit |
+| --- | --- | --- |
+| Operational intensity | 20 MFLOP ÷ 240 MB | 0.083 FLOP/B |
+| Bandwidth ceiling | 0.083 FLOP/B × 100 GB/s | 8.3 GFLOP/s |
+| Compute ceiling | given | 1,000 GFLOP/s |
+| Governing ceiling | the smaller of the two | bandwidth, 8.3 GFLOP/s |
+| Measured rate at 3.0 ms | 20 MFLOP ÷ 3.0 ms | 6.7 GFLOP/s |
+| Fraction of the governing ceiling | 6.7 ÷ 8.3 | 80% |
+
+The units carry through. FLOP/B times GB/s gives GFLOP/s, so the product compares directly with the compute ceiling. The kernel does 0.083 FLOP per byte while the ridge needs 10, so the memory ceiling governs it by a factor of 120. The same measurement is 240 MB ÷ 3.0 ms = 80 GB/s, 80% of the sustained bandwidth, which agrees. The plot generalises this calculation.`],
     ['Count operations at a named memory boundary', String.raw`**Operational intensity** $I=F/Q$ counts floating-point operations $F$ divided by bytes $Q$ transferred across the chosen memory boundary. For the DRAM Roofline, use dynamic random-access memory traffic, including reads and writes. An algorithmic payload is an estimate. Counters can expose write allocation and reloads, while cache reuse can reduce DRAM refetches. State how you count fused multiply-adds (typically two FLOPs) and which precision you count. Measured performance is $P=F/T$, where $T$ is the matched kernel time in seconds and $P$ is measured in FLOP/s.`],
     ['Read the ridge and the gap', String.raw`A bandwidth ceiling constrains the rate when bytes cannot arrive quickly enough. A compute ceiling constrains it when the instruction units are saturated. Their ideal upper envelope is the smaller limit:
 
@@ -134,11 +146,20 @@ export const verification = lesson({
   id: 'hpc-verification-reproducibility-tradeoffs',
   title: 'Verify convergence and justify hardware',
   summary: 'Compare parallel output with an exact field across refinements and make a bounded hardware recommendation.',
-  minutes: 45,
+  minutes: 55,
   prerequisites: [clusters.id, floatingPoint.id],
   outcome: 'Produce implementation verification and performance evidence strong enough for a bounded hardware decision.',
   intuition: 'A parallel temperature field has much smoother contours than the reference. The apparent improvement could be a faster runtime or a missing halo update that artificially damps the field.',
   concepts: [
+    ['Compute observed order from one refinement table', String.raw`Observed order tells you how fast the error shrinks when the grid is refined. For background, see [Verify convergence, cost and decision margin](#course/numerical-methods/verify-a-numerical-result) and [Error sources and convergence](#course/numerical-methods/error-and-convergence). Suppose a verification run reports the RMS error $e_h$ in kelvins at a common physical time on three grids, each with half the spacing of the last.
+
+| Cells per side | $h$ (m) | $e_h$ (K) | Ratio $e_h/e_{h/2}$ | Order $\log_2$(ratio) |
+| ---: | ---: | ---: | ---: | ---: |
+| 16 | 0.0625 | 0.0480 | | |
+| 32 | 0.03125 | 0.0125 | 0.0480 ÷ 0.0125 = 3.84 | 1.94 |
+| 64 | 0.015625 | 0.0032 | 0.0125 ÷ 0.0032 = 3.91 | 1.97 |
+
+Each row compares one grid with the next finer one. Halving $h$ divides the error by about 4, so the error behaves like $h^2$ and the observed order is close to 2. A single table uses one error source at a time. Do not combine spatial and time errors until you have read the order from one refinement where the other contribution is held small.`],
     ['Compare like solutions at the same time', 'Code verification checks that the program solves the intended equations numerically. First check hand-computed local updates, periodic wraps and constant fields. Then compare against an exact solution of a specified test problem. The method of manufactured solutions chooses a smooth field and derives a forcing and boundary values that make it exact. The periodic travelling wave below instead solves the homogeneous equation directly. A measured error order supplies numerical verification evidence. Empirical validation compares with relevant independent real-world observations.'],
     ['Isolate spatial and time errors', String.raw`Estimate the root mean square (RMS) field error $e_h$ in kelvins at a common physical time using grids of spacing $h$ in metres. On successive factor-of-two refinements, infer the observed order $q=\log_2(e_h/e_{h/2})$. The order is dimensionless. Centred first and second differences give second-order spatial terms for smooth fields. The explicit midpoint method gives second-order time error under sufficiently small stable steps. Using $\Delta t\propto h^2$ on this example makes the time term decay faster than the dominant spatial error. Check at least three grids and record the norm, stability assumptions and any roundoff plateau. Evaluate the derivative on the initial field, then advance half a step. Refresh halos from that midpoint field and use its derivative to advance the original field a full step. [Review the Runge–Kutta construction](#course/numerical-methods/euler-and-runge-kutta).`],
     ['Choose hardware after verifying equivalent work', 'Compare the serial reference and each parallel variant at matched grid, time, tolerances and output cadence. Then compare CPU, accelerator and cloud or cluster candidates on required memory, sustained throughput, interconnect, output, and operational constraints such as queue delays and billed allocation time. Separate the evidence you measured from quantities you modelled. If only one node is available, record local results and identify what multi-node tests are needed before making a distributed efficiency claim. Preserve source revision, build flags, data identifier, raw samples and analysis scripts.'],

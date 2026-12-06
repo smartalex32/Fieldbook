@@ -20,7 +20,9 @@ for (const [id, requiredCourses] of Object.entries(preparation)) {
   test(id + ' publishes its curriculum, preparation, media and assessments', () => {
     const course = catalog.coursesById.get(id);
     assert.ok(course, 'Registered course');
-    const links = course.overview.prerequisites.filter(link => link.courseId);
+    const lessonLinks = [...JSON.stringify(course.lessons.map(({ group, unit, ...lesson }) => lesson)).matchAll(/#course\/([a-z-]+)\/([a-z0-9-]+)/g)]
+      .map(([, courseId, lessonId]) => ({ courseId, lessonId, label: 'Lesson refresher' }));
+    const links = [...course.overview.prerequisites.filter(link => link.courseId), ...lessonLinks];
     for (const required of requiredCourses) {
       assert.ok(links.some(link => link.courseId === required && link.lessonId), 'Preparation lesson in ' + required);
     }

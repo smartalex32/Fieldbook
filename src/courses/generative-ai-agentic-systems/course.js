@@ -21,7 +21,7 @@ export default {
       'Compare a generative system with a deterministic baseline and justify a release decision.',
     ],
     prerequisites: [
-      { label: 'Read short programs, interpret proportions and follow a vector dot product.' },
+      { label: 'Read short programs and interpret proportions. The attention lesson refreshes dot products and exponentiation where they first appear. AI and Machine Learning is optional deeper study.' },
     ],
   },
   curriculum: [

@@ -35,6 +35,15 @@ export const distributed = lesson({
   concepts: [
     ['Partition work at the scale where it helps', 'An execution partition is a chunk processed by a task. Its boundaries can differ from storage partitions and broker partitions. Projection and simple row filters can run independently per input partition. A single-host vectorised engine such as DuckDB can be a practical first measurement when a dataset fits its local resources. Spark adds distributed execution capacity and also introduces task scheduling, network exchange and possible spill.'],
     ['A shuffle routes records to new workers', 'A shuffle moves records between tasks to achieve a required distribution, such as putting equal keys together for a group or join. Spark can do partial aggregation before redistribution. A small dimension may be broadcast, meaning a copy goes to each participating worker so the fact input can stay put. Check actual size and worker memory before relying on a broadcast. If one key receives most data, one amount of work dominates the stage even when other tasks finish quickly.'],
+    ['Follow the rows in two physical plans', `Join four readings to two station labels. Each A reading matches North and each B reading matches South. Let worker 1 own key A and worker 2 own key B for the shuffling plan.
+
+| Stage | Worker 1 | Worker 2 |
+| --- | --- | --- |
+| Input | readings A/1, B/1 and lookup B–South | readings A/2, B/2 and lookup A–North |
+| Shuffle both inputs by station | A/1, A/2 and A–North | B/1, B/2 and B–South |
+| Broadcast only the lookup | original A/1, B/1 and both labels | original A/2, B/2 and both labels |
+
+In a **SortMergeJoin** with exchanges on both inputs, B/1 and A/2 cross workers, and both labels cross to their key owner. Each worker sorts its local inputs by key before merging. In a **BroadcastHashJoin** building on the lookup, each worker receives a full copy of the two labels and builds a lookup by key. No reading needs to move for the join. Both plans yield the same four pairings. The output order can differ.`],
     ['Use execution evidence to choose a remedy', 'Compare input bytes, shuffle bytes, task durations, spill and memory pressure. Skew is uneven work distribution. More partitions cannot split one group’s key by themselves. For an associative aggregation such as sums and counts, split a hot key into temporary buckets, compute partials, then combine by the original key. Spark Adaptive Query Execution can adjust some plans with runtime statistics. Evaluate the plan actually used and verify that any optimisation preserves semantics.'],
   ],
   examples: [
@@ -43,6 +52,7 @@ export const distributed = lesson({
   ],
   questions: [
     ['Why can adding a worker leave an unsplit hot group nearly unchanged?', 'All rows with the hot key still land in the same group partition. The new worker can handle other work. Split and recombine an associative operation or use an engine-supported skew strategy for the appropriate join.'],
+    ['Worker 1 starts with C/1 and D/1 and worker 2 starts with C/2. Worker 1 is the owner of C and worker 2 is the owner of D. Which readings cross in a shuffle? How does broadcasting a unique C and D lookup change that?', 'D/1 crosses to worker 2 and C/2 crosses to worker 1. With a broadcast, the labels reach both workers and all three readings stay where they started. Both approaches emit three matched readings.'],
     ['A station fact stream is large but the dimension is only 16 KB. Which join plan is worth checking?', 'Check a broadcast of the small dimension so each worker can join its local fact rows. Verify dimension-key uniqueness, memory capacity and executed plan.'],
   ],
   check: ['One task spends much longer than its peers and receives most of the shuffle bytes. What should you inspect next?', ['Distribution of keys routed to the slow task', 'Average executor provisioning time across all jobs', 'Number of rows ultimately written to the serving mart'], 0, 'The disproportionate received bytes and duration suggest an imbalanced key or partition assignment.'],

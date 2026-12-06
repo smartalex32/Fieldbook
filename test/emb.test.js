@@ -48,7 +48,7 @@ test('emb publishes the preflight syllabus in prerequisite order with complete a
   const labUses = {};
   for (const lesson of course.lessons) {
     assert.equal(lesson.knowledgeCheck.questions.length, 2, lesson.id);
-    assert.equal(lesson.questions.length, 2, lesson.id);
+    assert.ok(lesson.questions.length >= 2, lesson.id);
     assert.ok(lesson.examples.length && lesson.concepts.length >= 3, lesson.id);
     assert.ok(lesson.sources.every(({ url }) => url.startsWith('https://')), lesson.id);
     if (lesson.lab) {
@@ -213,4 +213,63 @@ test('LAB-EMB-04 uses inclusive completion deadlines and handles overload and pe
   assert.deepEqual(scheduleTasks(pairs, 'EDF', 3).misses, []);
   assert.equal(analyseTasks([[1, 2], [2, 3]]).edfPass, false);
   assert.equal(analyseTasks([[3, 2], [1, 3]]).responses[0].meets, false);
+});
+
+test('emb teaches register bits, circuit paths, aliasing samples and release counts before their rules', () => {
+  const [course] = indexCatalog([emb]).courses;
+  const text = id => {
+    const lesson = course.lessonsById.get(id);
+    return { lesson, concepts: lesson.concepts.map(concept => concept.text), titles: lesson.concepts.map(concept => concept.title) };
+  };
+
+  const registers = text('emb-cpu-registers-mmio');
+  assert.equal(registers.titles[0], 'Read an 8-bit register as a row of bits');
+  assert.equal(registers.titles[1], 'Compare an ordinary register with a write-one-to-clear register');
+  // The tabulated results follow the C statements in the lesson.
+  let reg = 0xA5;
+  reg |= 1 << 3; assert.equal(reg, 0xAD);
+  reg &= ~(1 << 0) & 0xFF; assert.equal(reg, 0xAC);
+  reg ^= 1 << 7; assert.equal(reg, 0x2C);
+  assert.equal((reg >> 2) & 1, 1);
+  reg = (reg & ~(3 << 4) & 0xFF) | (1 << 4); assert.equal(reg, 0x1C);
+  for (const hex of ['0xAD', '0xAC', '0x2C', '0x1C']) assert.ok(registers.concepts[0].includes(hex), hex);
+  assert.ok(registers.concepts[0].includes('volatile') && registers.concepts[0].includes('1u << 3'));
+  const pending = 0b00001100;
+  assert.equal(pending & ~(1 << 2), 0b00001000);
+  assert.equal(pending & ~pending, 0);
+  assert.ok(registers.concepts[1].includes('| 0000 1000, read then AND with the flipped mask | 0000 1000: only bit 2 cleared | 0000 0100:'));
+  assert.equal((0x5A & ~(0b111 << 1) | (1 << 7)) & 0xFF, 0xD0);
+
+  const gpio = text('emb-gpio-adc-dac');
+  assert.deepEqual(gpio.titles.slice(0, 3), [
+    'Follow the current for each switch state', 'Establish an electrical default', 'Walk one voltage to a code',
+  ]);
+  close(3.3 / 10e3, 0.33e-3);
+  assert.equal(quantize(1.65, 12).code, 2047);
+  assert.equal(Math.floor(1.0 / 3.3 * 4095), 1240);
+  assert.ok(gpio.titles.indexOf('Watch two tones give the same samples') < gpio.titles.indexOf('Preserve band and reconstruct output'));
+  for (let n = 0; n <= 5; n++) {
+    close(Math.cos(2 * Math.PI * 40 * n * 0.02), Math.cos(2 * Math.PI * 10 * n * 0.02));
+  }
+  for (const url of ['current-resistance-power', 'capacitors-inductors', 'sampling-and-aliasing']) {
+    const link = [...gpio.concepts.join('\n').matchAll(/#course\/([a-z-]+)\/([a-z-]+)/g)].find(match => match[2] === url);
+    assert.ok(link && catalog.coursesById.get(link[1])?.lessonsById.has(url), url);
+  }
+
+  const wcet = text('emb-wcet-schedulability');
+  assert.ok(wcet.concepts[0].indexOf('Worst-case execution time (WCET)') > wcet.concepts[0].indexOf('160 µs'));
+  assert.equal(wcet.lesson.examples.length, 2);
+  const released = (window, period) => Math.ceil(window / period);
+  let window = 8;
+  const iterates = [window];
+  for (;;) {
+    const next = 8 + released(window, 5) * 2 + released(window, 10) * 1;
+    if (next === window) break;
+    window = next;
+    iterates.push(window);
+  }
+  assert.deepEqual(iterates, [8, 13, 16, 18]);
+  for (const row of ['| 8 |', '| 13 |', '| 16 |', '| 18 |']) assert.ok(wcet.lesson.examples[0].text.includes(row), row);
+  assert.ok(wcet.lesson.examples[0].text.includes('4 releases x 2 ms = 8 ms'));
+  assert.ok(emb.overview.prerequisites.some(item => item.label.includes('applied timing analysis')));
 });

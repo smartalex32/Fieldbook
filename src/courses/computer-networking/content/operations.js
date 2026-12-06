@@ -39,9 +39,21 @@ export const deployment = [
     concepts: [
       ['Name the boundary before choosing the address', 'A Linux **network namespace** gives processes a separate view of interfaces, addresses, routes and sockets. A **virtual Ethernet pair** acts as a software link between two interfaces. An endpoint can attach to a software **bridge**, which forwards Ethernet frames between its ports. With the usual Docker bridge networking, inside loopback belongs to that namespace. A collector bound only to 127.0.0.1 inside its container cannot receive a connection addressed to its bridge-facing interface.'],
       ['Choose service identity independently of instance address', 'On a user-defined Docker bridge, an embedded Domain Name System (DNS) resolver can map container names or aliases for peers on that network. Docker port publishing configures access from a host address and port to a container port. Inside a Kubernetes cluster, a Service usually provides a stable name and a stable service address while forwarding to changing endpoints. A headless Service is an alternative that can give clients endpoint addresses directly. Service reachability still depends on policy, listeners and ready endpoints.'],
+      ['Follow the field sensor through the receiving host', `In [Routing and next-hop resolution](#course/computer-networking/routing-and-neighbours), the field sensor 192.0.2.77/26 reaches collector address 198.51.100.40 via next hop 192.0.2.65. Now run the collector inside a container on the receiving host. The client still dials 198.51.100.40:8443.
+
+| Layer or boundary | Address interpreted there |
+| --- | --- |
+| Sensor application | Uses the published collector address and TCP port, 198.51.100.40:8443 |
+| Physical underlay | The first Ethernet frame goes to the gateway’s link address, resolved for 192.0.2.65. Routers forward the packet toward host 198.51.100.40 |
+| Receiving host | The published port maps host 198.51.100.40:8443 to 172.18.0.5:8443 on its local bridge |
+| Container interface | A virtual link delivers the translated connection to 172.18.0.5. The collector must listen on port 8443 on that interface or all IPv4 interfaces |
+| Collector application | Reads and validates the request after its listener accepts the connection |
+
+A dashboard container on the same bridge can use **collector:8443**, resolved by the bridge’s DNS to 172.18.0.5. Loopback 127.0.0.1 points back to whichever namespace uses it, so the same string has different destinations for host and container.`],
       ['Trace overlays as two paths', 'A network **overlay** carries a logical network over an underlying network by encapsulating inner traffic in outer packets. Virtual Extensible LAN (VXLAN) is one example. The underlying path must reach the tunnel endpoints and support the larger packet, or the overlay must use an effective maximum transmission unit (MTU) that leaves room for added headers. Virtual machines can also attach virtual interfaces to a software switch or use host translation. The delivery context determines which trace to inspect.'],
     ],
     practice: [
+      ['A sensor reaches a host’s published port, and a trace shows the host sent the translated packet to the collector’s bridge address. The collector listens on 127.0.0.1:8443 inside its container. Which boundary stops the request?', 'The published mapping and bridge path reached the container’s network namespace. The process has bound only container loopback, which cannot accept a packet arriving at the bridge-facing address. Check the listener binding at the destination.'],
       ['A dashboard and a collector run in separate containers on the same user-defined bridge. Why does a dashboard connection to 127.0.0.1:8443 miss the collector?', 'The address points to the dashboard’s own namespace. Use the collector’s service name and listening container port, and ensure that the collector listens on its container-facing interface.'],
       ['A tunnel adds 50 B of overhead to each inner packet under the model’s assumptions. The underlying path carries at most 1500 B per outer packet. What is the largest inner packet that fits?', '1500 B − 50 B = 1450 B for this model. Count the actual encapsulation and link conventions before using this number in a deployment.'],
     ],

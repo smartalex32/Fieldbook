@@ -30,8 +30,8 @@ export const diagrams = {
   },
   'network-traffic': {
     title: 'Published and internal connections',
-    caption: 'A browser reaches the published host port. Inside the bridge, Pages connects to the database by its service name and port.',
-    rows: [['Host browser'], ['Published port|Host port 8080'], ['Pages port 80'], ['Bridge network'], ['db port 5432']],
+    caption: 'The host publishes loopback port 8080 to the Pages interface at port 80. Pages makes a separate connection across the bridge. Internal DNS resolves db to the database interface listening on port 5432.',
+    rows: [['Host browser'], ['Published host port|127.0.0.1:8080'], ['Pages container|Listening on port 80'], ['Project bridge|Internal DNS resolves db'], ['Database container|Listening on port 5432']],
   },
   'persistent-data': {
     title: 'Three lifetimes for working files',
@@ -47,8 +47,8 @@ export const diagrams = {
   },
   'cluster-control-loop': {
     title: 'From desired state to a worker node',
-    caption: 'Controllers create Pod declarations, the scheduler binds a node, and the kubelet and runtime start its containers. The API also records observed status.',
-    rows: [['API server|Stores desired state'], ['Controller|Creates the Pod'], ['Scheduler binds node'], ['Kubelet calls runtime'], ['Pod starts']],
+    caption: 'The API first stores the Pages declaration. Controllers create the Pod, the scheduler binds a node, and the kubelet starts and checks its containers. Ready follows a successful readiness check.',
+    rows: [['API server|Stores Pages deployment'], ['Controllers|Create the Pod'], ['Scheduler|Assigns a node'], ['Kubelet|Starts the container'], ['Readiness check|Pod can receive traffic']],
   },
   'stateful-workloads': {
     title: 'Persistent identity and storage',

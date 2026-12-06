@@ -105,6 +105,8 @@ export const covarianceAndEllipses = {
       title: 'Each covariance entry has units',
       text: String.raw`The covariance of estimation error describes how errors vary together around their mean. For error $e=x-\hat x$, where $x$ is the state and $\hat x$ is its estimate, the diagonal $P_{ii}$ is the variance of component $e_i$. An off-diagonal entry $P_{ij}$ measures joint variation of components $e_i$ and $e_j$. Its unit is the product of their units. A position–velocity entry has unit $\mathrm{m^2/s}$ and a velocity variance has unit $\mathrm{m^2/s^2}$. Standard deviation is the square root of variance. A valid covariance is symmetric and positive semidefinite, meaning every linear combination of its components has nonnegative variance.
 
+Treat four calibrated camera error vectors in metres as equally likely: $(2,1)$, $(2,-1)$, $(-2,1)$ and $(-2,-1)$. Each component averages to zero, so the centred errors equal the listed errors. Average the squared first coordinates to get $(4+4+4+4)/4=4$ m². The second-coordinate variance is 1 m². The cross entry averages $(2-2-2+2)/4=0$ m². Same-signed centred errors contribute positive products, opposite-signed centred errors contribute negative products.
+
 A fixed bias can shift all errors while leaving their covariance unchanged. Error relative to a reference also includes that bias. A small reported covariance describes modelled precision under the stated assumptions.`,
     },
     {
@@ -115,7 +117,9 @@ $$
 P_M=C_{M\leftarrow S}P_SC_{M\leftarrow S}^{\mathsf T}.
 $$
 
-The map and sensor position covariances $P_M$ and $P_S$ have entries in $\mathrm{m^2}$ and the rotation is dimensionless.`,
+The map and sensor position covariances $P_M$ and $P_S$ have entries in $\mathrm{m^2}$ and the rotation is dimensionless. With $P_S=\operatorname{diag}(4,1)$ m² and a 45° counterclockwise rotation, the east row of $CP_S$ is $[4,-1]/\sqrt2$ m². The north column of $C^{\mathsf T}$ is $[1,1]^\mathsf T/\sqrt2$. Their dot product gives the new east–north entry $(4-1)/2=1.5$ m². Keeping only the new diagonal would hide that shared variation.
+
+A local slope plays the role of a rotation row for a smooth nonlinear map near the estimate. For example, a sensor reporting a squared offset has $z=h(p)=p^2$. Near $p=2$ m a +0.1 m change gives exactly +0.41 m². The local slope $J=dh/dp=4$ m predicts +0.40 m². The same map sends a small input variance of 0.01 m² to about $J(0.01\,\mathrm{m^2})J^{\mathsf T}=0.16$ m⁴. With multiple inputs, build one row of local slopes per output. See [Linearise a nonlinear measurement](#course/sensor-fusion-state-estimation/extended-kalman-filter) for a measurement update using this slope.`,
       derivation: String.raw`More generally a differentiable transform near the estimate uses the Jacobian $J$, a matrix of local partial derivatives, in $JPJ^{\mathsf T}$. Each entry of $J$ has output units per input units. This is first-order propagation. If the pose is uncertain, include its components and correlations in the transform's input covariance.`,
     },
     {
@@ -126,7 +130,7 @@ $$
 (p-\hat p)^{\mathsf T}P^{-1}(p-\hat p)=c.
 $$
 
-Both positions are in metres, the inverse covariance is in $\mathrm{m^{-2}}$, and the contour level $c$ is dimensionless. For a Gaussian, the 95% contour is a model-based joint region.`,
+A scalar standard deviation describes spread along one axis. A joint contour also accounts for how the two errors move together. In the rotated case a step northeast follows the long direction, while a step of the same length northwest crosses the contour sooner. Both positions are in metres, the inverse covariance is in $\mathrm{m^{-2}}$, and the contour level $c$ is dimensionless. For a Gaussian, the 95% contour is a model-based joint region.`,
       derivation: String.raw`The squared distance has a chi-square distribution with two degrees of freedom, the distribution of the sum of two squared independent standard normal variables. For a desired mass of 0.95, $c=-2\ln(0.05)\approx5.991$. The semiaxes are $\sqrt{c\lambda_i}$ in metres, where each $\lambda_i$ is a covariance eigenvalue in $\mathrm{m^2}$ giving variance along its eigenvector. A two-dimensional contour at $c=1$ encloses about 39% of this Gaussian, from $1-\exp(-1/2)$. The 95% interpretation depends on the joint Gaussian model.`,
     },
   ],
@@ -135,6 +139,7 @@ Both positions are in metres, the inverse covariance is in $\mathrm{m^{-2}}$, an
     text: String.raw`Suppose the same-epoch sensor covariance is $\operatorname{diag}(4,1)\,\mathrm{m^2}$ and the sensor turns 45° counterclockwise. Then $P_M=\begin{bmatrix}2.5&1.5\\1.5&2.5\end{bmatrix}\mathrm{m^2}$. The two map marginal variances are equal, but the 1.5 $\mathrm{m^2}$ covariance tilts the ellipse. The 95% model contour still has semiaxes $\sqrt{5.991(4)}\,\mathrm m\approx4.90\,\mathrm m$ and $\sqrt{5.991(1)}\,\mathrm m\approx2.45\,\mathrm m$.`,
   }],
   questions: [
+    { prompt: 'Two equally likely centred cart errors are (−1 m, +2 m/s) and (+1 m, −2 m/s). What are the sign, value and units of their cross-covariance?', answer: 'Both products are −2 m²/s, so the cross-covariance is −2 m²/s. The position and velocity errors vary in opposite directions in this two-case model.' },
     { prompt: 'Rotate the same 4 and 1 m² sensor variances by 90°. What is the result in the east–north frame?', answer: 'East gets 1 m² and north gets 4 m². The off-diagonal entry is zero because both sensor axes align with map axes after the rotation.' },
     { prompt: 'You know the camera’s translation to the map origin only to within a random spread. Does the exact-translation covariance formula include that spread?', answer: 'It includes only sensor position spread. Add the uncertain pose to the input model. For an independent additive map translation, add its covariance in m². If pose and reading errors are dependent, carry their cross terms too.' },
   ],
@@ -146,6 +151,7 @@ Both positions are in metres, the inverse covariance is in $\mathrm{m^{-2}}$, an
 export const bayesianEstimation = {
   id: 'bayesian-estimation',
   title: 'Combine a prior and a likelihood',
+  relevance: 'Optional refreshers: [What an alert says about its cause](#course/probability-statistics-data-analysis/conditional-probability) and [Density, tails and the normal model](#course/probability-statistics-data-analysis/continuous-models).',
   summary: 'Use an observation to update plausible states and choose a point estimate for a specific loss.',
   outcome: 'Compute a two-state posterior and distinguish maximum likelihood, posterior mode and posterior mean.',
   minutes: 12,
@@ -176,6 +182,9 @@ States $x_i$ and $x_j$ are bay labels, $i$ and $j$ index the candidates, and $z$
   examples: [{
     title: 'A confidently reported label with a strong prior',
     text: 'Assume A and B are exhaustive. Priors are 0.9 for A and 0.1 for B. The reader reports B with probabilities 0.1 if at A and 0.8 if at B. The unnormalised products are 0.09 and 0.08. Dividing by 0.17 gives posterior probabilities 0.529 for A and 0.471 for B. Maximum likelihood chooses B and posterior mode chooses A. The reading makes B much more plausible than before.',
+  }, {
+    title: 'Combine a cart prediction and a tape-marker reading',
+    text: 'At the reading time, a cart position prediction is 9 m with variance 2 m². The independent marker reader observes 12 m with variance 4 m². The precision weights are 1/2 and 1/4 inverse square metres. Their total is 3/4, so the new variance is 4/3 m². The estimate is (9/2 + 12/4)/(3/4) = 10 m. The observation shifts the estimate by 1 m towards the reading. [Update a linear Gaussian estimate](#course/sensor-fusion-state-estimation/kalman-filter) starts one step earlier and shows where the 9 m and 2 m² came from.',
   }],
   questions: [
     { prompt: 'A Gaussian prior has mean 5 m and variance 1 m². An independent unbiased reading of 9 m has variance 3 m². What posterior results?', answer: 'Add precisions of 1 and 1/3 inverse square metres to get posterior variance 0.75 m². The precision-weighted mean is (5 + 9/3)/(1 + 1/3) = 6 m.' },
@@ -190,6 +199,7 @@ States $x_i$ and $x_j$ are bay labels, $i$ and $j$ index the candidates, and $z$
 export const weightedLeastSquares = {
   id: 'weighted-least-squares',
   title: 'Fit a state with weighted residuals',
+  relevance: 'For the geometry behind the fit, review [Least squares as projection](#course/applied-engineering-mathematics/least-squares-fit).',
   summary: 'Combine simultaneous readings by their noise covariance and examine when an estimate is identifiable.',
   outcome: 'Compute a scalar weighted estimate, then describe how covariance and rank govern a vector fit.',
   minutes: 14,

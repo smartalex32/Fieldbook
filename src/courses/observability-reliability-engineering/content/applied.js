@@ -26,14 +26,37 @@ export const telemetry = [
     title: 'Storage, queries and retention',
     summary: 'Connect Prometheus, dashboards, log and trace stores while bounding cost and data exposure.',
     outcome: 'Build a cross-signal investigation path and choose a retention window for each dataset.',
-    minutes: 16,
+    minutes: 22,
     prerequisites: ['collect-and-sample', 'latency-distributions'],
     concepts: [
       { title: 'Give each signal a destination', text: 'Prometheus scrapes metric endpoints, stores time series and evaluates Prometheus Query Language (PromQL) queries and rules. Its local retention and remote storage integrations solve different durability and query needs. Grafana presents queries and links across configured data sources. Loki is a log backend that indexes stream labels, with search over log content. Tempo stores distributed traces and can retrieve them by identifier. The OpenTelemetry Collector can route and transform signals. The backends set retention and provide query capability.' },
+      { title: 'Read one filtered series, then pool the instances', text: `Carry forward the histogram from the latency lesson: 100 requests in a 5 min (300 s) window, 94 at or below 250 ms and six slower. Two instances of \`readings-api\` served them. The \`le="0.25"\` bucket counts requests at or below 0.25 s, and the \`_count\` series counts all requests. Start with one filtered series per instance and take its per-second rate (increase divided by 300 s).
+
+| Series filter | Increase in 300 s | Rate (per second) |
+| --- | ---: | ---: |
+| \`_bucket{instance="a",le="0.25"}\` | 57 | 0.190 |
+| \`_count{instance="a"}\` | 60 | 0.200 |
+| \`_bucket{instance="b",le="0.25"}\` | 37 | 0.123 |
+| \`_count{instance="b"}\` | 40 | 0.133 |
+
+Instance a is at or below 250 ms for 57 ÷ 60 = 95.0% of requests and instance b for 37 ÷ 40 = 92.5%. Pool by adding numerators and denominators: (57 + 37) ÷ (60 + 40) = 94 ÷ 100 = 94%, the same share as before. Averaging the two shares gives 93.75%, which is wrong because instance a served more requests. The query \`sum(rate(..._bucket{le="0.25"}[5m])) / sum(rate(..._count[5m]))\` does the pooled calculation.
+
+Now ask what the denominator is doing. A ratio of rates can have three different non-answers, and each means something different.
+
+| Situation | Scrape success (\`up\`) | \`_count\` rate | Result for the share | Meaning |
+| --- | --- | --- | --- | --- |
+| Quiet window | 1 | 0 | 0 ÷ 0, undefined | Successful scrape with no eligible traffic, so latency is unknown |
+| Scrape failed | 0 | no samples | No result | Missing data: the question cannot be answered |
+| Slow service | 1 | 0.33 | 0.10 ÷ 0.33 = 30% | Traffic is present and few requests meet 250 ms |
+
+A zero denominator makes the ratio undefined. A missing series leaves it unobserved. Report both separately from a measured low share.` },
       { title: 'Follow the evidence from aggregate to event', text: 'Start with a service-wide rate and error panel. For a classic histogram named `reading_duration_seconds`, the expression `sum(rate(reading_duration_seconds_bucket{service="readings-api",le="0.25"}[5m])) / sum(rate(reading_duration_seconds_count{service="readings-api"}[5m]))` estimates the recent share at or below 250 ms. All in-scope sources need that exact 0.25 s bucket and aligned sample coverage. Check scrape health before interpreting an empty or zero denominator. A latency-and-correctness objective additionally needs evidence of success. For a pooled 95th percentile, query `histogram_quantile(0.95, sum by (le) (rate(reading_duration_seconds_bucket{service="readings-api"}[5m])))`. A complete classic histogram includes a +Inf bucket. Preserve the bucket-bound label `le` so the function can estimate from the combined counts. Native histogram queries aggregate composite samples without grouping by `le`. Narrow by deployment or route, then open a representative trace from an exemplar when available. Join a log using the trace identifier. Label no traffic, scrape failures and absent samples distinctly.' },
       { title: 'Size for investigations and audit deletion', text: 'Set separate retention windows for high-volume raw signals and low-cardinality aggregates. At 100 events/s and 500 B/event, a day requires 4.32 GB raw using 86,400 s, before indexing, compression or replication. Seven days require 30.24 GB raw. Choose access roles, field allowlists, deletion rules and expiry tests. Remove unnecessary fields before any copy exists. Budget ingestion, active series, storage and query work as well as application overhead.' },
     ],
-    questions: [{ prompt: 'If event size falls from 500 B to 250 B at the same rate, what is the seven-day raw volume?', answer: 'The rate remains 100 events/s. Each day needs $100 \\times 250 \\times 86{,}400=2.16$ GB. Over seven days the result is 15.12 GB raw. Measure retention overhead in the chosen backend.' }],
+    questions: [{
+      prompt: 'In one five-minute window, A is scraped and receives no eligible requests. B has no samples after a scrape failure. C has 40 eligible requests and 4 at or below 250 ms. What does each dashboard result mean?',
+      answer: 'A has a measured zero denominator, so the latency share is undefined. B has missing data, so the traffic and latency are both unknown. C has a measured share of 4/40 = 10% within 250 ms, so most observed requests exceed the target.',
+    }, { prompt: 'If event size falls from 500 B to 250 B at the same rate, what is the seven-day raw volume?', answer: 'The rate remains 100 events/s. Each day needs $100 \\times 250 \\times 86{,}400=2.16$ GB. Over seven days the result is 15.12 GB raw. Measure retention overhead in the chosen backend.' }, { prompt: 'A panel shows the 250 ms share for one station as blank for 10 minutes. The `up` series is 1 and the request count rate is 0. A second panel for another station also shows blank, but its `up` series is 0. How do the two blanks differ, and which one could hide a slow service?', answer: 'The first blank is a 0 ÷ 0 ratio with a healthy scrape: no traffic during the window. The second means scraping failed, so there is no data at all. Only the second could hide a slow service, because requests may be arriving that nobody is measuring. Alert on missing data separately from the share.' }],
     check: ['index', 'Which design lets an engineer find a request without creating a metric series for each identifier?', ['Add the request identifier to every metric label', 'Encode each request identifier as a new event name', 'Link a representative trace and query logs by its identifier'], 2, 'Keep metric dimensions bounded. An exemplar can link to a particular trace, and structured logs can carry approved correlation fields.'],
     sources: [s.storage, s.histograms, s.nativeHistograms, s.promql, s.quantile, s.grafana, s.loki, s.tempo, s.privacy],
   }),
@@ -83,17 +106,29 @@ export const serviceLevels = [
     title: 'Burn rate and actionable alerts',
     summary: 'Use paired error-rate windows to detect continuing user impact and choose who should act.',
     outcome: 'Calculate a burn rate and assign a page, ticket or investigation according to impact and urgency.',
-    minutes: 17,
+    minutes: 22,
     prerequisites: ['service-levels-and-budgets'],
     lab: 'burn',
     labPrompt: 'Start with both windows above 14.4×. Lower the short-window count to 14 bad requests (1.4%) and observe what happens to the page condition.',
     labModelNote: 'Both rates describe hypothetical nested windows. Real rules use event counts and distinguish unavailable data from a clear short window.',
     concepts: [
       { title: 'Express error rate relative to budget', text: 'A 99.9% service-level objective allows 0.1% bad events. The **burn rate** $B=(F/N)/(1-S)$ divides the measured bad fraction by the allowed fraction. With 2% errors, $B=0.02/0.001=20$. A burn of 1 spends budget at the planned proportional pace. If demand is uniform, a constant burn of 14.4 for 1 h spends $14.4/720=2\\%$ of the full 30-day budget. With uneven demand, multiply burn by the window’s fraction of eligible events to calculate its budget contribution.' },
+      { title: 'Compare windows with unequal traffic', text: `Burn multiple compares an error share with the allowance. Budget contribution asks how much of the whole period’s allowance the window actually used. Take a 99.9% objective over 30 days and a period with 25,920,000 eligible requests, an average of 10 requests/s. The period allows 0.001 × 25,920,000 = 25,920 bad requests.
+
+| Window | Eligible requests | Failures | Failure share | Allowance (0.1%) | Burn multiple | Period contribution |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Busy hour, 20 requests/s | 72,000 | 1,200 | 1.67% | 72 | 16.7× | 1,200 ÷ 25,920 = 4.63% |
+| Quiet hour, 2 requests/s | 7,200 | 120 | 1.67% | 7.2 | 16.7× | 120 ÷ 25,920 = 0.46% |
+| Latest 5 min, 2 requests/s | 600 | 12 | 2.00% | 0.6 | 20× | 12 ÷ 25,920 = 0.05% |
+
+Read across each row. Allowance is the window’s eligible requests times 0.001, and burn multiple is failures divided by that allowance. The busy and quiet hours have the same burn multiple but the busy hour spends ten times as much of the period budget, because it carried ten times as many requests. The contribution equals the burn multiple times the window’s share of the period’s requests: 16.7 × (72,000 ÷ 25,920,000) = 4.63%. The short window’s contribution is tiny. Its job is to confirm that the burn is still happening, while the long window shows how much budget has been spent.` },
       { title: 'Pair windows to check that impact persists', text: 'An illustrative fast page uses burn strictly above 14.4 in both the most recent 1 h and most recent 5 min. The long window captures substantial impact and the short window checks that it continues. A separate slower pair can detect a persistent low burn. A low-volume service can page on only a few events, so evaluate traffic volume, synthetic confirmation and the cost of delayed detection. If a window has no data, distinguish absence from low burn and notify about measurement loss as appropriate.' },
       { title: 'Assign an action to every alert', text: 'A page interrupts a responder and should name an immediate action, an owner and an impact boundary. A ticket captures slower investigation. A statistical **anomaly** is a departure from a baseline, not a severity rating. Compare seasonality, rollout and traffic mix before acting. Group duplicate alerts, route to an owner, suppress known secondary symptoms during a diagnosed outage where justified, and review precision, detection delay and reset behaviour. **Alert fatigue** is declining attention after repeated low-value notifications.' },
     ],
-    questions: [{ prompt: 'Burn is 15× over one hour and 10× over five minutes. Does the fast page fire?', answer: 'The long window crosses the 14.4× threshold. The short window does not. The fast page condition is clear. Evaluate any slower rule separately and retain evidence of the earlier impact.' }],
+    questions: [{
+      prompt: 'A 99.9% objective permits 2,000 failed requests over the full period. A recent five-minute window has 1,000 eligible requests and 20 failures. What is its burn multiple and share of the period budget?',
+      answer: 'The window allowance is 1, so its burn is 20/1 = 20×. The same 20 failures spend 20/2,000 = 1% of the period budget. A high multiple gives a rate relative to eligible traffic and does not by itself tell you the fraction of the period budget consumed.',
+    }, { prompt: 'Burn is 15× over one hour and 10× over five minutes. Does the fast page fire?', answer: 'The long window crosses the 14.4× threshold. The short window does not. The fast page condition is clear. Evaluate any slower rule separately and retain evidence of the earlier impact.' }],
     check: ['window', 'For 0.1% allowed errors, the long and short error shares are 1.5% and 2%. What does the fast pair do?', ['Pages because both burns exceed 14.4×', 'Clears because the long burn is below 20×', 'Waits because the window rates must match'], 0, 'Long burn is 15× and short burn is 20×. Both exceed the 14.4× threshold.'],
     sources: [s.burn, s.monitoring],
   }),

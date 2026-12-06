@@ -45,7 +45,45 @@ function FlowCut() {
   </StaticFigure>;
 }
 
-const figures = { 'branch-and-bound': BranchTree, 'network-flow': FlowCut };
+function SimplexPivots() {
+  return <StaticFigure title="Two pivots on the workshop feasible region" viewBox="0 0 360 240"
+    caption="From the origin, x enters and operator slack s₁ leaves at (4, 0). On the sloping edge, y enters and instrument slack s₂ leaves at (8/3, 8/3). Each move increases the score.">
+    <path d="M42 204H313M42 204V24" fill="none" stroke="var(--muted)" />
+    <path d="M42 204H202L149 97L42 44Z" fill={color.teal} fillOpacity="0.15" stroke={color.teal} />
+    <path d="M42 204H202L149 97M194 145l-18-36 2 12m-2-12 9 7M113 204h38l-10-5m10 5-10 5"
+      fill="none" stroke={color.lime} strokeWidth="2" />
+    <g fill="var(--text)" fontSize="13">
+      <text x="8" y="20">y (repair batches)</text><text x="223" y="228">x (inspection batches)</text>
+      <text x="48" y="224">(0, 0)</text><text x="185" y="224">(4, 0)</text>
+      <text x="155" y="86">(8/3, 8/3)</text>
+      <text x="67" y="184">x in, s₁ out</text><text x="196" y="133">y in, s₂ out</text>
+    </g>
+  </StaticFigure>;
+}
+
+function BoundaryOptimum() {
+  return <StaticFigure title="Effort curve and the active minimum setpoint" viewBox="0 0 360 205"
+    caption="The shaded region begins at x = 2. At x = 3, moving left is feasible and reduces effort. At x = 2, the same direction leaves the feasible region.">
+    <path d="M145 22H327V160H145Z" fill={color.teal} fillOpacity="0.15" />
+    <path d="M48 160H327M48 160V21M145 22V160" fill="none" stroke="var(--muted)" />
+    <path d="M48 144Q96.5 176 145 144Q217.75 96 290.5 0" fill="none" stroke={color.teal} strokeWidth="2" />
+    <path d="M194 96L171 113M171 113l4-9m-4 9 10-2" fill="none" stroke={color.lime} strokeWidth="2" />
+    <circle cx="145" cy="144" r="4" fill={color.lime} />
+    <circle cx="194" cy="96" r="4" fill={color.blue} />
+    <g fill="var(--text)" fontSize="13">
+      <text x="8" y="20">Effort</text><text x="251" y="189">Setpoint x</text>
+      <text x="83" y="180">1</text><text x="141" y="180">2</text><text x="190" y="180">3</text>
+      <text x="206" y="99">Interior</text><text x="151" y="153">Active boundary</text>
+    </g>
+  </StaticFigure>;
+}
+
+const figures = {
+  'branch-and-bound': BranchTree,
+  'network-flow': FlowCut,
+  'linear-solvers': SimplexPivots,
+  'lagrange-kkt': BoundaryOptimum,
+};
 
 export default function Illustration({ lesson }) {
   const Figure = figures[lesson.id];
