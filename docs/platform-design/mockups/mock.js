@@ -10,7 +10,11 @@
   const root = document.documentElement;
   const theme = params.get('theme') || 'light';
   const user = params.get('user') || body.dataset.user || 'member';
-  const sync = params.get('sync') || body.dataset.sync || 'synced';
+  const requestedSync = params.get('sync') || body.dataset.sync;
+  let sync = 'synced';
+  if (requestedSync === 'syncing') sync = 'syncing';
+  if (requestedSync === 'offline') sync = 'offline';
+  if (requestedSync === 'error') sync = 'error';
   const nav = body.dataset.nav || '';
   const sidebarKind = params.get('sidebar') || body.dataset.sidebar || 'domains';
   root.dataset.theme = theme;

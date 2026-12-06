@@ -30,7 +30,7 @@
   </div>
   <ul class="gallery" id="gallery"></ul>
 <script>
-  const theme = new URLSearchParams(location.search).get('theme') || 'light';
+  const theme = new URLSearchParams(location.search).get('theme') === 'dark' ? 'dark' : 'light';
   document.documentElement.dataset.theme = theme;
   const screens = [
     ['catalog', 'Catalog with primary navigation', 'Landing page, new nav, continue learning, paths teaser.', [['Guest', 'user=guest'], ['Account menu', 'menu=open'], ['Admin menu, offline', 'menu=open&user=admin&sync=offline']]],
