@@ -1,0 +1,98 @@
+import { lazy } from 'react';
+import { accounting, solar } from './content/foundations.js';
+import { alternative, movingFluids } from './content/applied.js';
+import { design, operations } from './content/advanced.js';
+import { alternativePathways } from './content/alternative-pathways.js';
+import { storage } from './content/storage.js';
+import { capstone, unitChecks } from './content/assessments.js';
+import { glossary, reference } from './content/reference.js';
+
+const unit = (id, title, lessons, assessment) => ({ id, title, lessons, assessment });
+
+export default {
+  id: 'renewable-energy-engineering',
+  title: 'Renewable Energy & Energy Storage',
+  summary: 'Explore renewable resources and storage technologies, then size and defend an islanded research-station microgrid.',
+  overview: {
+    discipline: 'energy',
+    difficulty: 'Foundations',
+    minutes: 626,
+    audience: 'STEM professionals learning renewable resource assessment, energy storage and system design.',
+    prerequisites: [
+      { label: 'Algebra, basic trigonometry, DC voltage and current, and descriptive statistics.' },
+    ],
+    objectives: [
+      'Distinguish energy, peak power, efficiency, availability and resource variability.',
+      'Predict wind, solar, hydro, geothermal and wave output under stated conditions and assess site trade-offs.',
+      'Compare electrochemical, mechanical, thermal and hydrogen storage for short pulses, daily cycling and multi-day shortages.',
+      'Dispatch and size a hybrid station under baseline and stressed conditions.',
+      'Compare designs using discounted costs, delivered service and life-cycle evidence.',
+    ],
+  },
+  curriculum: [
+    {
+      id: 'foundations',
+      title: 'Foundations',
+      description: 'Measure energy flows and predict how solar resources become heat or electricity.',
+      units: [
+        unit('energy-accounting', 'Energy accounting', accounting, unitChecks.accounting),
+        unit('solar-conversion', 'Solar conversion', solar, unitChecks.solar),
+      ],
+    },
+    {
+      id: 'applied',
+      title: 'Applied',
+      description: 'Model turbines and other renewable pathways, then follow charge through a battery.',
+      units: [
+        unit('moving-fluids', 'Moving fluids', movingFluids, unitChecks.movingFluids),
+        unit('alternative-renewables-cells', 'Alternative renewables and battery cells', alternative, unitChecks.alternative),
+        unit('alternative-generation-pathways', 'Alternative generation in practice', alternativePathways, unitChecks.pathways),
+      ],
+    },
+    {
+      id: 'advanced',
+      title: 'Advanced',
+      description: 'Operate storage and flexible loads, then compare time-coupled microgrid designs.',
+      units: [
+        unit('storage-operations', 'Storage and operations', operations, unitChecks.operations),
+        unit('storage-technologies-and-design', 'Energy storage technologies and design', storage, unitChecks.storage),
+        unit('microgrid-design', 'Microgrid design', design, unitChecks.design),
+      ],
+    },
+  ],
+  capstone,
+  glossary,
+  reference,
+  Illustration: lazy(() => import('./Illustration.jsx')),
+  Sources: lazy(() => import('./Sources.jsx')),
+  labs: {
+    'solar-geometry': {
+      title: 'Sun angle and incident beam',
+      Component: lazy(() => import('./labs/ResourceLabs.jsx').then(module => ({ default: module.SolarGeometryLab }))),
+    },
+    'pv-curves': {
+      title: 'Module I–V and P–V curves',
+      Component: lazy(() => import('./labs/ResourceLabs.jsx').then(module => ({ default: module.PVCurvesLab }))),
+    },
+    'wind-curves': {
+      title: 'Turbine power and the ideal extraction ceiling',
+      Component: lazy(() => import('./labs/ResourceLabs.jsx').then(module => ({ default: module.WindCurvesLab }))),
+    },
+    'battery-charging': {
+      title: 'Battery charging and current taper',
+      Component: lazy(() => import('./labs/ResourceLabs.jsx').then(module => ({ default: module.BatteryChargingLab }))),
+    },
+    'thermal-storage': {
+      title: 'Heat storage and electricity recovery',
+      Component: lazy(() => import('./labs/StorageLabs.jsx').then(module => ({ default: module.ThermalStorageLab }))),
+    },
+    'storage-duration': {
+      title: 'Storage duration and recharge',
+      Component: lazy(() => import('./labs/StorageLabs.jsx').then(module => ({ default: module.StorageDurationLab }))),
+    },
+    'station-dispatch': {
+      title: 'Research station dispatch',
+      Component: lazy(() => import('./labs/DispatchLab.jsx')),
+    },
+  },
+};

@@ -1,0 +1,14 @@
+.crypto-lab-bytes {
+  overflow-wrap: anywhere;
+}
+
+.crypto-lab-select select {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  color: var(--text);
+  font: inherit;
+  max-width: 100%;
+  min-height: 36px;
+  padding: 6px 8px;
+}

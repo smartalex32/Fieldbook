@@ -26,7 +26,8 @@ for (const { width, theme } of viewports) {
     await expect(page.getByText(/learning path/i)).toHaveCount(0);
     await openNavigation('Domain navigation');
     const domainNav = sidebar.getByRole('navigation', { name: 'Domains' });
-    await expect(domainNav.getByRole('link')).toHaveCount(6);
+    await expect(domainNav.getByRole('link')).toHaveCount(7);
+    await expect(domainNav.getByRole('link', { name: /^Energy & environment/ })).toHaveAttribute('href', '#domain/energy');
     await expect(sidebar.getByRole('link', { name: 'Radar', exact: true })).toHaveCount(0);
     await fits();
 
