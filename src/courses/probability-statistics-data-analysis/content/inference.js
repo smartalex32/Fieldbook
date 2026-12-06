@@ -48,7 +48,15 @@ Here $u_c$ is the combined standard uncertainty in the input units. Correlation 
       },
       {
         title: 'Use Student’s t when estimating spread',
-        text: String.raw`For a population mean with unknown spread, use $\bar x\pm t^*s/\sqrt n$. Here $\bar x$ and $s$ are the sample mean and standard deviation in the measurement units, $n$ is the number of observations, and $t^*$ is a positive **Student’s t** critical value. This reference distribution has heavier tails than a standard normal for small samples. Its **degrees of freedom** here are $\nu=n-1$, the number of free deviations after fitting the mean. For a two-sided 95% interval, look up the 97.5th percentile since 2.5% goes in each tail. The interval has exact model coverage for independent normal readings and can work approximately with larger independent samples without severe skew or outliers.`,
+        text: String.raw`First check what each row records. A numerical measurement, such as a width, supports estimating a mean. A yes-or-no result, such as whether a test failed, supports estimating a proportion. In both cases check that the observations are independent before using these procedures. For example, repeated readings of the same part do not count as separately sampled parts.
+
+For a population mean with unknown spread, use $\bar x\pm t^*s/\sqrt n$. Here $\bar x$ and $s$ are the sample mean and standard deviation in the measurement units, $n$ is the number of observations, and $SE=s/\sqrt n$ is the estimated standard error. The positive multiplier $t^*$ is a **Student’s t** critical value. Its reference distribution has heavier tails than a standard normal for small samples. The **degrees of freedom** are $\nu=n-1$ because the deviations from the fitted mean must sum to zero. For a two-sided 95% interval, 2.5% goes in each tail, so choose the table column for 97.5% to the left. The interval has exact model coverage for independent normal readings and can work approximately with larger independent samples without severe skew or outliers.
+
+| Degrees of freedom $\nu$ | $t^*$ for 97.5% to the left |
+| ---: | ---: |
+| 8 | 2.306 |
+| 15 | 2.131 |
+| 24 | 2.064 |`,
       },
       {
         title: 'Use a score interval for a proportion',
@@ -56,14 +64,23 @@ Here $u_c$ is the combined standard uncertainty in the input units. Correlation 
 
 $$\frac{\hat p+(z^*)^2/(2n)\ \pm\ z^*\sqrt{\hat p(1-\hat p)/n+(z^*)^2/(4n^2)}}{1+(z^*)^2/n}.$$
 
-Here $z^*$ is the standard normal critical value, about 1.960 for 95%. Everything in the formula is dimensionless. The simpler plug-in normal interval collapses when the observed rate is zero. Wilson usually gives more useful approximate coverage, including at extreme observed counts. A binomial tail can also give a conservative exact interval or a one-sided bound. For zero events, the one-sided 95% upper bound solves $(1-p)^n=0.05$, giving $p=1-0.05^{1/n}$. This is the rate at which zero events would be seen just 5% of the time.`,
+Here $z^*$ is the standard normal critical value, about 1.960 for a two-sided 95% interval. Everything in the formula is dimensionless. Start with the usual proportion standard error squared, $\hat p(1-\hat p)/n$, and add $(z^*)^2/(4n^2)$ before taking the square root. This adjusted uncertainty, the centre shift in the numerator and the common denominator are what keep the interval useful at zero observed events. A binomial tail can also give a conservative exact interval or a one-sided bound. For zero events, the one-sided 95% upper bound solves $(1-p)^n=0.05$, giving $p=1-0.05^{1/n}$. This is the rate at which zero events would be seen just 5% of the time.`,
       },
     ],
     examples: [
-      { title: 'Interval for a mean width', text: String.raw`With independent approximately normal measurements, $\bar x=10.00$ mm, $s=0.40$ mm and $n=16$. The standard error is $0.10$ mm. At 15 degrees of freedom, $t^*\approx2.131$. The margin is 0.213 mm, giving a 95% confidence interval of about [9.79, 10.21] mm for the process mean.` },
-      { title: 'Zero observed failures', text: 'With 0 events in 40 independent tests, the Wilson 95% interval is approximately [0%, 8.76%]. The exact one-sided 95% upper bound is about 7.22%. The procedures answer different questions. State whether the requirement calls for a two-sided interval or an upper bound before collecting data.' },
+      { title: 'Interval for a mean width', text: String.raw`The workshop records a width in millimetres for each of 16 independently sampled components. The readings are approximately normal, and the population standard deviation is unknown. Use the t procedure for the mean.
+
+1. The sample gives $\bar x=10.00$ mm and $s=0.40$ mm. Estimate $SE=0.40/\sqrt{16}=0.10$ mm.
+2. Find the row for $16-1=15$ degrees of freedom. The 97.5%-left column gives $t^*=2.131$. The margin is $2.131(0.10\ \mathrm{mm})=0.2131\ \mathrm{mm}$.
+3. Subtract the margin from 10.00 mm for the lower endpoint and add it for the upper endpoint. That gives roughly [9.79, 10.21] mm for the **process mean**.` },
+      { title: 'Zero observed failures', text: String.raw`Now each of 40 independent tests gives a yes-or-no result with a common failure probability. Use Wilson for a two-sided interval. The estimate is $\hat p=0/40=0$ and $z^*=1.960$. The usual plug-in variance term is zero, so the adjusted square-root term is $\sqrt{1.960^2/(4\cdot40^2)}=0.0245$. The numerator has midpoint $1.960^2/(2\cdot40)=0.04802$ and margin $1.960(0.0245)=0.04802$. Divide both endpoint numerators by $1+1.960^2/40\approx1.09604$. This gives about [0%, 8.76%] for the failure probability.
+
+The exact one-sided 95% upper bound is about 7.22%. Choose whether the requirement calls for a two-sided interval or only an upper bound before collecting data.` },
     ],
-    questions: [{ prompt: 'Nine independent, approximately normal readings have mean 52 s and sample standard deviation 6 s. Use the two-sided 95% critical value 2.306. What does the interval describe?', answer: 'The standard error is 6/√9 = 2 s. The margin is 2.306 × 2 s = 4.612 s, giving approximately [47.39, 56.61] s for the population mean. The coverage refers to repeated intervals for the mean under the same assumptions.' }],
+    questions: [
+      { prompt: 'Nine independent, approximately normal readings have mean 52 s and sample standard deviation 6 s. Use the table to calculate a two-sided 95% interval. What does it describe?', answer: 'Each outcome is a time, so estimate a mean. The standard error is 6/√9 = 2 s. At 8 degrees of freedom the 97.5%-left column gives 2.306. The margin is 2.306 × 2 s = 4.612 s. The endpoints are 52 − 4.612 and 52 + 4.612, giving approximately [47.39, 56.61] s for the population mean. The coverage refers to repeated intervals for the mean under the same assumptions.' },
+      { prompt: 'Four of 20 independent tests fail under a common failure probability. Choose an interval method, then use the lesson’s critical value to calculate both 95% endpoints.', answer: String.raw`These are binary outcomes, so use Wilson with $\hat p=0.20$ and $z^*=1.960$. The adjusted square-root term is $\sqrt{0.20(0.80)/20+1.960^2/(4\cdot20^2)}\approx0.10199$. The numerator midpoint is 0.29604 and the margin is about 0.19989. Divide each endpoint numerator, $0.29604\pm0.19989$, by $1.19208$. The interval is approximately [8.07%, 41.60%] for the common failure probability.` },
+    ],
     sources: [openIntro('§5.2 and §7.1, Confidence intervals and one-sample t', '181–188, 251–261'), nist('§7.2.4.1, Confidence intervals for a proportion', 'prc/section2/prc241.htm'), nist('§1.3.6.7.2, Student’s t table', 'eda/section3/eda3672.htm')],
   },
   {
@@ -138,11 +155,21 @@ Here $z^*$ is the standard normal critical value, about 1.960 for 95%. Everythin
     ],
     examples: [
       { title: 'Compare two independent rejection rates', text: 'Line A rejects 24/100 and B rejects 12/100. The estimated difference is +12 percentage points. Under equal rates, the pooled estimate is 36/200 = 0.18. The null standard error is √[0.18(0.82)(1/100 + 1/100)] ≈ 0.0543, so the standard score is about 2.21 and the two-sided p-value about 0.027. Estimating the two variances separately gives a standard error of about 0.0537 and a two-sided 95% interval of approximately [1.5, 22.5] percentage points.' },
-      { title: 'Check an association across 80 units', text: 'For two shifts of 40 units each, accepted/rejected counts are (30, 10) and (20, 20). Independence predicts (25, 15) in each row. The chi-square statistic is 2 × (25/25 + 25/15) ≈ 5.33. With one degree of freedom the upper tail is about 0.021. The rejection rates differ by 25 percentage points in this sample. The table describes association. Identifying its cause requires information about the design and exposures.' },
+      { title: 'Check an association across 80 units', text: String.raw`Two shifts inspect 40 independent units each. Across both shifts, 50 units are accepted and 30 rejected. Under independence, both shifts should have the same acceptance and rejection proportions. Multiply each shift total by the relevant overall proportion to get its expected count.
+
+| Cell | Observed $O$ | Expected $E$ | $(O-E)^2/E$ |
+| --- | ---: | ---: | ---: |
+| Shift A, accept | 30 | $40(50/80)=25$ | $25/25=1$ |
+| Shift A, reject | 10 | $40(30/80)=15$ | $25/15\approx1.67$ |
+| Shift B, accept | 20 | $40(50/80)=25$ | $25/25=1$ |
+| Shift B, reject | 20 | $40(30/80)=15$ | $25/15\approx1.67$ |
+
+The counts meet the approximation check. Sum the four contributions to get $\chi^2\approx5.33$. With two rows and two columns the degrees of freedom are $(2-1)(2-1)=1$. Enter 5.33 and 1 degree of freedom in a chi-square **upper-tail** lookup to get about 0.021. Large values of the statistic represent greater disagreement with independence. The rejection rates differ by 25 percentage points in this sample. Identifying the cause requires information about the design and exposures.` },
     ],
     questions: [
       { prompt: 'Line A rejects 18 of 100 units and line B rejects 12 of 100. What are the estimated difference and pooled rate for testing equal proportions?', answer: 'A minus B is 0.18 − 0.12 = 0.06, or 6 percentage points. The pooled proportion is (18 + 12)/(100 + 100) = 0.15. Under the equal-rate reference, each line would expect 15 rejects out of 100.' },
       { prompt: 'From 40 independent observations, two categories occur 24 and 16 times. A specified model assigns each probability 0.50. Find the goodness-of-fit statistic and degrees of freedom.', answer: 'Each category expects 40 × 0.50 = 20 counts. The statistic is (24 − 20)²/20 + (16 − 20)²/20 = 1.60. There is one degree of freedom since the counts add to 40 and no model probabilities were estimated.' },
+      { prompt: 'Shift A accepts 35 of 50 units and shift B accepts 25 of 50, with independent units. Find each expected count and the test statistic for independence. Which tail should you look up?', answer: String.raw`There are 60 acceptances and 40 rejections in 100 units. Each shift expects $50(60/100)=30$ accepted and $50(40/100)=20$ rejected. The acceptance contributions are $25/30$ each, and the rejection contributions are $25/20$ each. Their sum is about 4.17. Look up the upper tail for one degree of freedom because departures in either direction produce non-negative contributions and larger totals are more extreme.` },
     ],
     sources: [openIntro('§§6.2–6.4, Two proportions, goodness of fit and association', '217–248')],
   },

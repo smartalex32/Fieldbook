@@ -56,13 +56,13 @@ export const quaternions = {
   title: 'Quaternions and shortest-path interpolation',
   summary: 'Read a unit quaternion, compare equivalent signs, and interpolate two measured attitudes.',
   prerequisites: ['axis-angle', 'euler-order-and-gimbal-lock'],
-  minutes: 17,
+  minutes: 20,
   markdown: true,
   intuition: 'A weather camera logs its orientation on either side of the ±180° display boundary. Interpolating the displayed yaw numbers directly makes its reconstructed view swing around the long way.',
   concepts: [
-    { title: 'Encode half the turn in four numbers', text: math`Use a scalar-first unit Hamilton quaternion $q=(w,\mathbf{q})=(\cos(\alpha/2),\hat u\sin(\alpha/2))$. Its components are dimensionless and its four-dimensional norm is one. Write a spatial vector $v$ as the pure quaternion $(0,v)$. The active action $q(0,v)q^*$ uses Hamilton multiplication, where $q^*=(w,-\mathbf{q})$ is the conjugate and unit inverse. The vector part of the result equals the matrix rotation of $v$.`,
-      details: math`For quaternions $(a,\mathbf{m})$ and $(b,\mathbf{n})$, the Hamilton product is $(ab-\mathbf{m}\cdot\mathbf{n},\,a\mathbf{n}+b\mathbf{m}+\mathbf{m}\times\mathbf{n})$. With active column-vector rotations $q_2q_1$ applies $q_1$ first. In code check input order, reject a zero quaternion, and normalise valid nonzero orientations before use.` },
-    { title: 'A sign flip can leave orientation untouched', text: math`Both $q$ and $-q$ describe the same rotation, called the double cover. The two signs cancel in the active action. SciPy defaults to scalar-last $(x,y,z,w)$ and accepts scalar_first=True for course-format arrays. Use an angular error such as $2\arccos|q_0\cdot q_1|$ for unit quaternions, clamping the dot product for round-off. The error is in radians and sees $q$ and $-q$ as identical.` },
+    { title: 'Encode half the turn in four numbers', text: math`A quaternion stores an orientation as one scalar followed by three vector components. For a turn through angle $\alpha$ about a unit axis $\hat u$, the scalar is $\cos(\alpha/2)$ and the vector part is $\hat u\sin(\alpha/2)$. Together they give the scalar-first tuple $q=(w,\mathbf{q})$. The components are dimensionless and their squared sum is one, so this is a unit quaternion. This representation uses the Hamilton multiplication convention, with the cross product ordered as left vector times right vector. To compose active turns, put the second turn on the left. The worked example shows how to multiply them.`,
+      details: math`Write a spatial vector $v$ as the pure quaternion $(0,v)$. The active action $q(0,v)q^*$ uses Hamilton multiplication, where $q^*=(w,-\mathbf{q})$ is the conjugate and unit inverse. The vector part of that result equals the matrix rotation of $v$. In code check input order, reject a zero quaternion, and normalise valid nonzero orientations before use.` },
+    { title: 'A sign flip can leave orientation untouched', text: math`Both $q$ and $-q$ describe the same rotation, called the double cover. Either sign sends the three basis directions to the same outputs. SciPy defaults to scalar-last $(x,y,z,w)$ and accepts scalar_first=True for course-format arrays. Use an angular error such as $2\arccos|q_0\cdot q_1|$ for unit quaternions, clamping the dot product for round-off. The error is in radians and sees $q$ and $-q$ as identical.` },
     { title: 'SLERP follows the shorter arc at a steady rate', text: math`Spherical linear interpolation (SLERP) moves on the unit quaternion sphere. If $q_0\cdot q_1<0$, negate $q_1$ first. Let $\Omega=\arccos(q_0\cdot q_1)$ in radians after sign alignment and let $u\in[0,1]$ be elapsed fraction. The interpolated quaternion is
 
 $$
@@ -75,8 +75,19 @@ For a very small angle, use normalised linear blending to avoid division by smal
   lab: 'interpolation',
   labPrompt: 'Set start yaw to +170°, end yaw to −170° and fraction to 0.5. Compare the quaternion and raw-angle paths. Flip the endpoint quaternion sign and observe what stays the same.',
   labModelNote: 'This comparison holds the axis fixed at +z and uses shortest-path quaternion interpolation. It compares with arithmetic blending of the displayed yaw numbers.',
-  examples: [{ title: 'Build and compose two turns', text: 'A +90° turn about +x has scalar-first quaternion (√½, √½, 0, 0). A +90° turn about +z has (√½, 0, 0, √½). The product with the z turn on the left is (0.5, 0.5, 0.5, 0.5). For a probe along +y, the x turn first sends it to +z. The z turn leaves it there. Reversing the product first sends +y to −x, which the x turn leaves unchanged.' }, { title: 'Interpolate across the yaw branch', text: 'From +170° to −170°, the shortest physical arc is +20°. At half time the camera points at a yaw equivalent to 180°. A raw arithmetic mean gives 0°, whose +x direction is opposite that intended midpoint.' }],
-  questions: [{ prompt: 'A logged orientation switches from (1, 0, 0, 0) to (−1, 0, 0, 0). What rotation and intermediate pose does SLERP report? Why can a raw component average fail?', answer: 'Both entries represent the identity. Sign-align the second to the first and keep the identity at every fraction. A direct component average at half time gives the zero quaternion, which has no orientation.' }],
+  examples: [
+    { title: 'Build and compose two turns', text: math`Let $c=\sqrt{1/2}$, the sine and cosine of the half-angle 45°. The +90° turns about $+x$ and $+z$ are $q_x=(c,c,0,0)$ and $q_z=(c,0,0,c)$. To perform the $x$ turn first, form $q_zq_x$. Call the left scalar and vector $a,\mathbf m$ and the right scalar and vector $b,\mathbf n$.
+
+1. **Scalar.** Multiply the scalars and subtract the vector dot product. Here $ab-\mathbf m\cdot\mathbf n=c^2-0=0.5$, since the two vectors lie along perpendicular axes.
+2. **Vector.** Add $a\mathbf n$, $b\mathbf m$, and $\mathbf m\times\mathbf n$. Their values are $(0.5,0,0)$, $(0,0,0.5)$, and $(0,0.5,0)$. The cross product points along $+y$ because it runs from $+z$ to $+x$ in a right-handed frame.
+
+The scalar-first result is $(0.5,0.5,0.5,0.5)$. Check the order with a probe along $+y$. The $x$ turn sends it to $+z$, and the $z$ turn leaves it there. In the reverse order, the $z$ turn first sends the probe to $-x$ and the $x$ turn leaves it there.` },
+    { title: 'Interpolate across the yaw branch', text: 'From +170° to −170°, the shortest physical arc is +20°. At half time the camera points at a yaw equivalent to 180°. A raw arithmetic mean gives 0°, whose +x direction is opposite that intended midpoint.' },
+  ],
+  questions: [
+    { prompt: 'Reverse the two turns in the worked example by forming q_x q_z. Which component of the product changes sign?', answer: math`The scalar term and the two scaled vectors stay the same. The cross product now runs from $+x$ to $+z$ and points along $-y$. The product becomes $(0.5,0.5,-0.5,0.5)$.` },
+    { prompt: 'A logged orientation switches from (1, 0, 0, 0) to (−1, 0, 0, 0). What rotation and intermediate pose does SLERP report? Why can a raw component average fail?', answer: 'Both entries represent the identity. Sign-align the second to the first and keep the identity at every fraction. A direct component average at half time gives the zero quaternion, which has no orientation.' },
+  ],
   takeaways: 'Test quaternion order, sign equivalence and interpolation endpoints. Interpolate orientation using the path the mechanism actually needs.',
   sources: [sources.quaternion, sources.slerp],
 };

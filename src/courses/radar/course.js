@@ -19,8 +19,8 @@ export default {
       'Use synthetic observations to evaluate a measurement claim.',
     ],
     prerequisites: [
-      { label: 'Secondary-school algebra for the introductory lessons.' },
-      { label: 'Refresh logarithms, complex numbers and introductory probability before the signal processing and validation units.' },
+      { label: 'The introductory lessons use basic arithmetic, units and simple graphs. No prior radar study is required.' },
+      { label: 'Later units use logarithmic ratios, complex-number rotation and conditional probabilities. The relevant lessons include a worked bridge and optional refreshers.' },
     ],
   },
   reference: {

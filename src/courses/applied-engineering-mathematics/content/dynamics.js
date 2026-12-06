@@ -9,7 +9,7 @@ export const dynamics = [
     title: 'First-order balances',
     summary: 'Write an ordinary differential equation from a storage balance and solve it through a step change.',
     outcome: 'Calculate a basin depth trajectory from an initial condition, a constant area and a linear outlet law.',
-    minutes: 17,
+    minutes: 20,
     illustration: false,
     prerequisites: ['accumulation-and-balance', 'exponentials-and-logarithms'],
     lab: 'storage-pulse',
@@ -58,7 +58,7 @@ The time constant $\tau$ is in seconds. If the inflow changes to a new constant 
     summary: 'Connect inertia, damping and stiffness to a structure’s transient and steady vibration.',
     outcome: 'Classify a free response and estimate amplitude and phase for a harmonic load in a single-mode model.',
     minutes: 17,
-    illustration: false,
+    figureAfter: 'The roots classify free motion',
     prerequisites: ['first-order-balances', 'phasors-and-phase', 'eigenvectors-and-modes', 'rates-and-derivatives'],
     intuition: 'After a footbridge is disturbed it can ring for several cycles. A steady periodic force can make it vibrate even after the initial ringing dies out.',
     concepts: [
@@ -72,8 +72,22 @@ Displacement $u$ is in metres, time $t$ in seconds, effective mass $m>0$ in kilo
       },
       {
         title: 'The roots classify free motion',
-        text: math`Set the driving force to zero to find the **free response**. Define the undamped natural angular frequency $\omega_n=\sqrt{k_s/m}$ in rad/s and the dimensionless **damping ratio** $\zeta=c/(2\sqrt{k_s m})$. When $0<\zeta<1$, the motion oscillates at $\omega_d=\omega_n\sqrt{1-\zeta^2}$ in rad/s under an exponentially decaying envelope. With $\zeta=0$ the model oscillates indefinitely. At $\zeta=1$ it is critically damped, and for $\zeta>1$ it is overdamped. These last two cases have no oscillatory term.`,
-        derivation: math`Try $u=e^{rt}$ in the free equation, giving the characteristic polynomial $mr^2+cr+k_s=0$ for rates $r$ in inverse seconds. Distinct real roots give two decaying exponentials for $\zeta>1$. The repeated root $r=-\omega_n$ at critical damping gives $(C_1+C_2t)e^{-\omega_n t}$. For a conjugate pair $r=-\zeta\omega_n\pm i\omega_d$, Euler's formula gives $e^{-\zeta\omega_n t}(C_1\cos\omega_d t+C_2\sin\omega_d t)$. Choose the coefficients to match $u(0)$ and $u'(0)$. $C_1$ is a displacement, and $C_2$ has units of velocity in the critical case and displacement in the oscillatory case.`,
+        text: math`Set the driving force to zero to find the **free response**. Try a displacement proportional to $e^{rt}$. The first derivative multiplies it by $r$ and the second by $r^2$. Taking the common exponential out of the force balance leaves
+
+$$mr^2+cr+k_s=0.$$
+
+Each solution $r$, in inverse seconds, is a **root** of this polynomial. A negative real part describes decay. An imaginary part describes rotation, which appears as an oscillation in the real displacement.
+
+Define the undamped natural angular frequency $\omega_n=\sqrt{k_s/m}$ in rad/s and the dimensionless **damping ratio** $\zeta=c/(2\sqrt{k_s m})$. When $0<\zeta<1$, the motion oscillates at $\omega_d=\omega_n\sqrt{1-\zeta^2}$ in rad/s under an exponentially decaying envelope. With $\zeta=0$ the model oscillates indefinitely. At $\zeta=1$ it is critically damped, and for $\zeta>1$ it is overdamped. These last two cases have no oscillatory term.
+
+For the plotted bridge, all three traces start at the same displacement with zero velocity. Only the damper changes.
+
+| Damping | Roots ($\mathrm{s^{-1}}$) | What the free trace does |
+| --- | --- | --- |
+| Underdamped, $c=4000\ \mathrm{N\,s/m}$ | $-2\pm6i$ | Swings across zero while its amplitude shrinks |
+| Critical, $c=2m\omega_n$ | Repeated $-\sqrt{40}$ | Returns without oscillating |
+| Overdamped, $c=14{,}000\ \mathrm{N\,s/m}$ | $-4$ and $-10$ | Returns without oscillating. The slower decay dominates late. |`,
+        derivation: math`Distinct real roots give two decaying exponentials for $\zeta>1$. The repeated root $r=-\omega_n$ at critical damping gives $(C_1+C_2t)e^{-\omega_n t}$. For a conjugate pair $r=-\zeta\omega_n\pm i\omega_d$, Euler's formula gives $e^{-\zeta\omega_n t}(C_1\cos\omega_d t+C_2\sin\omega_d t)$. Choose the coefficients to match $u(0)$ and $u'(0)$. $C_1$ is a displacement, and $C_2$ has units of velocity in the critical case and displacement in the oscillatory case.`,
       },
       {
         title: 'A harmonic force leaves a steady response',
@@ -85,11 +99,11 @@ Here $F_p$ is a force phasor in newtons, $\omega$ is the forcing angular frequen
       },
     ],
     examples: [
-      { title: 'Compare ringing and a steady pedestrian load', text: math`With $m=1000\ \mathrm{kg}$, $k_s=40{,}000\ \mathrm{N/m}$ and $c=4000\ \mathrm{N\,s/m}$, $\omega_n=\sqrt{40}\approx6.32\ \mathrm{rad/s}$ and $\zeta\approx0.316$. Then $\omega_d=6.0\ \mathrm{rad/s}$ and the free envelope is $e^{-(2\ \mathrm{s^{-1}})t}$. A zero-phase $100\ \mathrm N$ load at $6.0\ \mathrm{rad/s}$ gives denominator $(4000+24{,}000i)\ \mathrm{N/m}$. Its magnitude is about $24{,}331\ \mathrm{N/m}$, so the steady peak is $4.11\ \mathrm{mm}$ and the phase is about $-80.5^\circ$ relative to the load. The 6.0 rad/s drive was chosen for this example. Its equality with the damped free frequency does not establish where the forced response peaks. The steadily driven amplitude is distinct from the decaying envelope after release.` },
+      { title: 'Compare ringing and a steady pedestrian load', text: math`With $m=1000\ \mathrm{kg}$, $k_s=40{,}000\ \mathrm{N/m}$ and $c=4000\ \mathrm{N\,s/m}$, $\omega_n=\sqrt{40}\approx6.32\ \mathrm{rad/s}$ and $\zeta\approx0.316$. Then $\omega_d=6.0\ \mathrm{rad/s}$ and the free envelope is $e^{-(2\ \mathrm{s^{-1}})t}$. A zero-phase $100\ \mathrm N$ load at $4.0\ \mathrm{rad/s}$ gives denominator $(24{,}000+16{,}000i)\ \mathrm{N/m}$. Its magnitude is about $28{,}844\ \mathrm{N/m}$, so the steady peak is $3.47\ \mathrm{mm}$ and the displacement lags the load by about $33.7^\circ$. Right after the force is switched on, the motion can contain both the 6.0 rad/s free component and the 4.0 rad/s driven component. Once the free component decays, only the motion at 4.0 rad/s persists.` },
     ],
     questions: [
       { prompt: 'For the example, what fraction of the free-response envelope remains after another 0.50 s?', answer: math`The envelope ratio is $e^{-(2\ \mathrm{s^{-1}})(0.50\ \mathrm s)}=e^{-1}\approx0.368$. This compares envelopes, so the instantaneous displacements can also differ because of the oscillation phase.` },
-      { prompt: 'The same damped model is driven at 4 rad/s by a 100 N zero-phase force. Estimate the displacement peak and phase.', answer: math`The complex stiffness is $(24{,}000+16{,}000i)\ \mathrm{N/m}$. Its magnitude is about $28{,}844\ \mathrm{N/m}$, so the peak is $100/28{,}844\approx3.47\ \mathrm{mm}$. A positive imaginary part puts stiffness at $\arctan(16/24)\approx33.7^\circ$, so the displacement lags the force by $33.7^\circ$.` },
+      { prompt: 'The same damped model is driven at 6 rad/s by a 100 N zero-phase force. Estimate the displacement peak and phase.', answer: math`The complex stiffness is $(4000+24{,}000i)\ \mathrm{N/m}$. Its magnitude is about $24{,}331\ \mathrm{N/m}$, so the peak is $100/24{,}331\approx4.11\ \mathrm{mm}$. The stiffness angle is $\arctan(24/4)\approx80.5^\circ$, so displacement lags the force by $80.5^\circ$. This example happens to drive at the damped free frequency. That coincidence does not locate the maximum of the forced response.` },
       { prompt: 'Under a constant 100 N load, what displacement remains after the transient dies?', answer: math`Set $u'$ and $u''$ to zero. The equilibrium is $u=100/(40{,}000)=0.0025\ \mathrm m=2.5\ \mathrm{mm}$ for the stated linear stiffness.` },
     ],
     knowledgeCheck: check('second-order-check', 'Check free and forced response',

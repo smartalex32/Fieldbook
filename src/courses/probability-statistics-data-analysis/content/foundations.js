@@ -174,7 +174,7 @@ export const models = [
     id: 'continuous-models',
     title: 'Density, tails and the normal model',
     summary: 'Read continuous probability as area and standardise a normal measurement.',
-    outcome: 'Convert a measurement threshold to a normal tail probability and explain when that model is plausible.',
+    outcome: 'Use a normal lookup to find a tail probability or measurement cutoff and explain when the model is plausible.',
     minutes: 13,
     prerequisites: ['discrete-models'],
     intuition: 'A nozzle fills around 500 mL. A quality limit at 506 mL is meaningful, even though the probability that an ideal continuous reading equals exactly 506 mL is zero.',
@@ -187,15 +187,31 @@ export const models = [
       },
       {
         title: 'Standardise before reading the normal tail',
-        text: String.raw`The **normal distribution** is symmetric with mean $\mu$ and standard deviation $\sigma\gt0$ in the same units as the observation $x$. The **standard score** $z=(x-\mu)/\sigma$ gives the signed distance from the mean in standard deviations. For a normal variable it lives on the standard normal scale, with mean 0 and standard deviation 1. The two-sided central 95% lies approximately between $z=-1.960$ and $z=1.960$. A normal table or software returns cumulative probability. Subtract it from one for the upper tail.`,
+        text: String.raw`The **normal distribution** is symmetric with mean $\mu$ and standard deviation $\sigma\gt0$ in the same units as the observation $x$. The **standard score** $z=(x-\mu)/\sigma$ gives the signed distance from the mean in standard deviations. For a normal variable it lives on the standard normal scale, with mean 0 and standard deviation 1. The two-sided central 95% lies approximately between $z=-1.960$ and $z=1.960$.
+
+This table gives the area on the **left** of each value for a standard normal variable $Z$. The **upper tail** is the area on the right, so subtract the listed probability from 1. For a percentile, start with the area you want and read the table backwards. Then solve for the measurement as $x=\mu+z\sigma$.
+
+| Standard score $z$ | Left area $P(Z\le z)$ |
+| ---: | ---: |
+| −1.282 | 0.1000 |
+| 0.000 | 0.5000 |
+| 1.282 | 0.9000 |
+| 1.645 | 0.9500 |
+| 2.000 | 0.97725 |`,
       },
       {
         title: 'Inspect the shape behind the model',
         text: 'A normal curve can approximate stable, roughly symmetric readings with thin tails. Durations may be bounded near zero and skewed. A **lognormal distribution** describes positive readings whose logarithms are normal. A heavy-tailed process can produce far more extreme readings than a normal approximation suggests. Inspect a histogram and time plot before trusting a tail calculation. Independence across observations is a separate requirement when modelling a sample.',
       },
     ],
-    examples: [{ title: 'Estimate overfill under a normal model', text: String.raw`For $\mu=500$ mL and $\sigma=3$ mL, the 506 mL limit has $z=(506-500)/3=2$. The standard normal table gives $P(Z\le2)\approx0.97725$, where $Z$ is standard normal, so about 2.28% exceed the limit under this model.` }],
-    questions: [{ prompt: 'An independent timing offset is modelled as uniform between −2 ms and 2 ms. What is the chance its magnitude exceeds 1 ms?', answer: 'Two 1 ms intervals qualify, from −2 to −1 and from 1 to 2. Their total length of 2 ms divided by the full 4 ms is 0.50. Single endpoints have zero probability under this continuous model.' }],
+    examples: [
+      { title: 'Estimate overfill under a normal model', text: String.raw`For $\mu=500$ mL and $\sigma=3$ mL, the 506 mL limit has $z=(506-500)/3=2$. The table gives 0.97725 below the limit. The shaded region in the figure is above it, so its area is $1-0.97725=0.02275$, or about 2.28%.` },
+      { title: 'Find a cutoff with 5% above it', text: String.raw`Keep the same nozzle model. If 5% is to the right of the cutoff, 95% must be on the left. Find 0.9500 in the table to get $z\approx1.645$. Convert back to the fill scale as $500\ \mathrm{mL}+1.645(3\ \mathrm{mL})\approx504.94\ \mathrm{mL}$.` },
+    ],
+    questions: [
+      { prompt: 'An independent timing offset is modelled as uniform between −2 ms and 2 ms. What is the chance its magnitude exceeds 1 ms?', answer: 'Two 1 ms intervals qualify, from −2 to −1 and from 1 to 2. Their total length of 2 ms divided by the full 4 ms is 0.50. Single endpoints have zero probability under this continuous model.' },
+      { prompt: 'A stable process produces approximately normal widths with mean 82 mm and standard deviation 4 mm. Which threshold leaves about 10% of widths above it? Choose the side of the table before converting back to millimetres.', answer: String.raw`The upper tail occupies 0.10, so look up the left area $1-0.10=0.90$. The table gives $z\approx1.282$. The threshold is $82\ \mathrm{mm}+1.282(4\ \mathrm{mm})\approx87.13\ \mathrm{mm}$. Using the row for 0.10 would leave about 90% above the threshold.` },
+    ],
     sources: [openIntro('§3.5 and §4.1, Continuous and normal distributions', '125–129, 133–143'), nist('§1.3.6.6, Gallery of distributions', 'eda/section3/eda366.htm')],
   },
   {
@@ -209,15 +225,24 @@ export const models = [
     concepts: [
       {
         title: 'Separate the rate from the window',
-        text: String.raw`In a **homogeneous Poisson process**, separate time windows have independent counts, and the rate $\lambda$ is constant. Events occur singly, with probability approximately $\lambda\,\Delta t$ over a very short interval $\Delta t$ and negligible chance of multiple arrivals to first order. Over an interval of duration $t$, the expected count is $m=\lambda t$. Then the **Poisson distribution** gives $P(X=k)=e^{-m}m^k/k!$, with random count $X$ and realised count $k\ge0$. The number $e$ is approximately 2.718. Enter $e^{-m}$ with the exp function on a calculator. The mean and the variance of the count both have numerical value $m$. Use matching time units, for example events per hour and duration in hours.`,
+        text: String.raw`In a **homogeneous Poisson process**, separate time windows have independent counts, and the rate $\lambda$ is constant. Events occur singly, with probability approximately $\lambda\,\Delta t$ over a very short interval $\Delta t$ and negligible chance of multiple arrivals to first order. Over an interval of duration $t$, the expected count is $m=\lambda t$. Use matching time units, such as events per hour and duration in hours.
+
+The **exponential function** $\exp(a)=e^a$ raises the constant $e\approx2.71828$ to the power $a$. A negative power gives the reciprocal, so $\exp(-1)=1/e\approx0.368$ and $\exp(0)=1$. Use a calculator’s exp or $e^x$ function.
+
+The **Poisson distribution** gives $P(X=k)=e^{-m}m^k/k!$, where $X$ is the random count and $k\ge0$ is the number of arrivals you are counting. The mean and the variance of the count both have numerical value $m$.`,
       },
       {
         title: 'A long wait means an empty window',
         text: String.raw`Let $T$ be the time to the next arrival. Then $P(T\gt t)=P(X=0)=e^{-\lambda t}$ for $t\ge0$, the survival probability of an **exponential distribution**. For positive $\lambda$, the mean wait is $1/\lambda$ in time units. The model is **memoryless**: after a quiet period, the probability of another quiet interval of a given length is unchanged. This follows because the next interval has independent counts. Time-varying demand, bursts and outages can break these assumptions.`,
       },
     ],
-    examples: [{ title: 'Translate 20 minutes into the rate’s units', text: String.raw`At $\lambda=3$ per hour and $t=1/3$ hour, $m=1$. The chance of no arrivals is $e^{-1}\approx0.368$. The chance of at least one is $1-e^{-1}\approx0.632$. Equivalently, about 36.8% of waits exceed 20 min.` }],
-    questions: [{ prompt: 'A service receives a stable two requests per hour under a Poisson process. What is the probability of exactly two requests in 30 minutes? What is the mean wait?', answer: String.raw`The 0.5 h window has $m=2(0.5)=1$ expected request. Exactly two has mass $e^{-1}1^2/2!\approx0.184$. The mean wait is $1/(2\,\text{h}^{-1})=0.5$ h, or 30 min.` }],
+    examples: [{ title: 'Compare two lengths of quiet window', text: String.raw`At 3 requests per hour, a 20-minute window is $1/3$ h, so $m=3(1/3)=1$. Enter $\exp(-1)$ to find the chance of no arrivals, about 0.368. Its complement, $1-0.368=0.632$, is the chance of at least one arrival.
+
+For 40 minutes, $t=2/3$ h and $m=3(2/3)=2$, so the chance of no arrivals falls to $\exp(-2)\approx0.135$. The longer window is empty only if both independent 20-minute windows are empty. Multiplying their probabilities gives the same result, approximately $0.368^2=0.135$. About 13.5% of waits exceed 40 minutes under this model.` }],
+    questions: [
+      { prompt: 'A service receives a stable two requests per hour under a Poisson process. What is the probability of exactly two requests in 30 minutes? What is the mean wait?', answer: String.raw`The 0.5 h window has $m=2(0.5)=1$ expected request. Exactly two has mass $e^{-1}1^2/2!\approx0.184$. The mean wait is $1/(2\,\text{h}^{-1})=0.5$ h, or 30 min.` },
+      { prompt: 'At the same rate, what is the probability of a wait longer than 15 minutes or longer than 45 minutes? Which is less likely?', answer: String.raw`For 15 min, $m=2(0.25)=0.5$, and the chance of a longer wait is $\exp(-0.5)\approx0.607$. For 45 min, $m=2(0.75)=1.5$, and the chance is $\exp(-1.5)\approx0.223$. A longer wait requires a longer empty window, so it is less likely.` },
+    ],
     sources: [openIntro('§4.5, Poisson distribution', '163–167'), harvard('Lectures 11, 16 and 24, Counts, exponential waiting and Poisson processes'), nist('§1.3.6.6.7, Exponential distribution', 'eda/section3/eda3667.htm')],
   },
   {

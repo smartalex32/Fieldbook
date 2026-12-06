@@ -16,12 +16,13 @@ export default {
   summary: 'Follow sampled measurements from the sample clock through convolution, Fourier analysis, filters and rate conversion.',
   overview: {
     discipline: 'sensors',
-    difficulty: 'Applied',
-    minutes: 226,
+    difficulty: 'Foundations',
+    minutes: 236,
     audience: 'STEM professionals and software engineers analysing and processing sampled measurements.',
     prerequisites: [
-      { label: 'Secondary-school algebra, sine and cosine, and basic programming with arrays.' },
-      { label: 'Basic complex-number familiarity helps with the transform unit. A short rotation refresher is included.' },
+      { label: 'Required preparation to start: read a graph and use secondary-school algebra, including sine and cosine for a repeating trace.' },
+      { label: 'Required before Transform analysis: find the magnitude and angle of a complex number, add two complex numbers and multiply by a unit rotation. Use the lesson refresher or bring equivalent skills.' },
+      { label: 'Coding: follow indexed lists of samples in the worked examples. The lessons and browser labs require no coding. For the capstone, use basic arrays in code or equivalent calculations in a spreadsheet.' },
     ],
     objectives: [
       'Predict aliases and set a sample rate and anti-alias filtering requirement.',
@@ -43,7 +44,7 @@ export default {
     {
       id: 'frequency-and-transforms',
       title: 'Frequency and transforms',
-      description: 'Predict response and interpret spectra computed from finite records.',
+      description: 'Refresh complex rotations, then use them to predict response and interpret spectra from finite records.',
       units: [
         { id: 'transform-analysis', title: 'Transform analysis', lessons: [dtft, zTransform], assessment: transformCheck },
         { id: 'finite-record-spectra', title: 'Finite-record spectra', lessons: [dft, windows], assessment: recordCheck },

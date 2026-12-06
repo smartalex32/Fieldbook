@@ -2,9 +2,9 @@
 
 ## Audience and scope
 
-Course ID `digital-signal-processing`. Uses the brief's default audience of STEM professionals, including software engineers entering a new discipline, and its default scope of shared undergraduate DSP followed by civil engineering practice. Requires algebra, basic coding and familiarity with sine and cosine. A short complex-number refresher supports frequency analysis. Applied Engineering Mathematics owns general complex algebra, Probability, Statistics & Data Analysis owns inference and noise foundations, and Radar owns radar applications. Examples use synthetic audio, temperature and vibration in SI units with international English. The checkpoint was cleared at `663e44a`.
+Course ID `digital-signal-processing`. Uses the brief's default audience of STEM professionals, including software engineers entering a new discipline, and its default scope of shared undergraduate DSP followed by civil engineering practice. Clocked measurements begin with graphs, algebra, sine and cosine. The Transform analysis unit requires basic complex arithmetic and a unit rotation, with a refresher and optional links to Applied Engineering Mathematics at the point of use. Lesson examples use readable indexed lists. The capstone can be completed with basic coding or a spreadsheet. Applied Engineering Mathematics owns general complex algebra, Probability, Statistics & Data Analysis owns inference and noise foundations, and Radar owns radar applications. Examples use synthetic audio, temperature and vibration in SI units with international English. The checkpoint was cleared at `663e44a`.
 
-Allow 226 minutes, including 154 minutes for 12 lessons with practice and lab exploration, 22 minutes for five cumulative unit checks, and 50 minutes to implement and document the capstone. The lesson estimates range from 9 to 16 minutes. The first group starts with clocked measurements and reaches system analysis, the second develops frequency and transform methods, and the third uses those methods to specify and verify filters and rate changes.
+Allow 236 minutes, including 164 minutes for 12 lessons with practice and lab exploration, 22 minutes for five cumulative unit checks, and 50 minutes to implement and document the capstone. The lesson estimates range from 9 to 20 minutes. The first group starts with clocked measurements and reaches system analysis. The second uses a quarter-turn example and a geometric series to introduce frequency and transform methods. The third uses those methods to work through a symmetric filter and its gain and delay checks before specifying rate changes.
 
 ## Sources
 
@@ -44,7 +44,7 @@ All accessed 3 December 2026. UT Austin, UToledo and MIT serve as independent cu
 
 | Unit | Lesson ID | Outcome | Prerequisites | Media |
 | --- | --- | --- | --- | --- |
-| Clocked measurements | `sampled-signals` | Convert a sample index into a time and separate timing from amplitude quantisation. | Algebra, basic coding | Figure |
+| Clocked measurements | `sampled-signals` | Convert a sample index into a time and separate timing from amplitude quantisation. | Algebra, reading graphs | Figure |
 | Clocked measurements | `sampling-and-aliasing` | Predict where a real tone folds and specify pre-sampling protection. | `sampled-signals` | Lab |
 | Discrete systems | `discrete-lti-systems` | Test linearity, time invariance, causality and bounded-input bounded-output stability. | `sampled-signals` | Figure |
 | Discrete systems | `impulse-response-and-convolution` | Predict finite output by superposing shifted impulse responses. | `discrete-lti-systems` | Lab |

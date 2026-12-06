@@ -34,18 +34,33 @@ export const uncertainty = {
   title: 'Transform covariance and account for pose error',
   summary: 'Propagate uncertainty through rigid and nonlinear maps and identify omitted dependencies.',
   prerequisites: ['sensor-body-world-chains', 'cartesian-and-polar'],
-  minutes: 18,
+  minutes: 23,
   markdown: true,
   intuition: 'A range observation is more precise along one direction than another. When the mast turns, the uncertainty changes its orientation on the site map with the measurement.',
   concepts: [
-    { title: 'Rotate the covariance with the mean', text: math`Covariance $P$ summarises the second moments of the centred error. Diagonal entries are variances, and off-diagonal entries indicate how errors vary together. For point position in metres each entry is in square metres. For a deterministic rigid map $p_W=Rp_S+t$ with $R$ dimensionless and $t$ in metres, the exact result is $P_W=RP_SR^T$. Fixed translation shifts the mean and leaves the scatter unchanged. A rotation can generate off-diagonal terms while preserving the principal variances.` },
-    { title: 'Linearise a range and bearing report', text: math`For a differentiable map $y=g(x)$, let the Jacobian $J$ contain partial derivatives of outputs with respect to inputs at the nominal input. Then $P_y\approx JP_xJ^T$ is first-order. For planar radius $r$ (m) and azimuth $\theta$ (rad), start with $x=r\cos\theta$ and $y=r\sin\theta$. Differentiate each output first with respect to $r$ holding bearing fixed, then with respect to $\theta$ holding range fixed. This gives the Cartesian Jacobian
+    { title: 'Rotate the covariance with the mean', text: math`Start with four equally weighted horizontal position errors around the same point. Each pair gives sensor $x$ and $y$ errors in metres. Their mean is $(0,0)$, so these are also their differences from the mean. Turn the sensor axes by +90° relative to the site so that the map from sensor to site sends $(x,y)$ to $(-y,x)$.
+
+| Error pair | Sensor components (m) | Site components (m) |
+| --- | --- | --- |
+| First | (−2, −1) | (1, −2) |
+| Second | (−2, 1) | (−1, −2) |
+| Third | (2, −1) | (1, 2) |
+| Fourth | (2, 1) | (−1, 2) |
+
+Variance averages the squared differences from the mean. Along the sensor $x$ axis, each squared error is 4 m², while along $y$ each is 1 m². To measure whether the two errors vary together, average their products. Here the products are $2,-2,-2,2$ m², so the cross-covariance is zero. A covariance matrix $P$ puts the two variances on its diagonal and the cross-covariance in both off-diagonal positions. Every entry is in square metres. You can read the same pattern in the site column of the table: the larger variance now lies along site north, so an ellipse showing the scatter is longer in that direction. The cross-covariance is still zero.
+
+The same arithmetic applies at an angle that mixes the two components. For a +45° turn, $x'=(x-y)/\sqrt 2$ and $y'=(x+y)/\sqrt 2$. Each product $x'y'=(x^2-y^2)/2=(4-1)/2=1.5$ m², so their average is 1.5 m². The scatter now tilts toward the northeast.
+
+The compact matrix calculation does that transformation for every entry. For an exactly known map $p_W=Rp_S+t$, it gives $P_W=RP_SR^T$. Here $p_S$ and $p_W$ are the positions in the sensor and world frames, $R$ is the rotation, and $t$ is the origin shift. An exactly known translation moves the mean along with every point, so their differences from the mean stay the same. For another interpretation of these entries, see [Move uncertainty with the estimate](#course/sensor-fusion-state-estimation/covariance-and-ellipses).` },
+    { title: 'Linearise a range and bearing report', text: math`A sensor reports radius $r$ in metres and azimuth $\theta$ in radians. The site coordinates are $x=r\cos\theta$ and $y=r\sin\theta$. Take a 50 m return pointing due east, so that $\theta=0$ and $y=0$. Hold the range fixed and change the bearing by 0.01 rad. The new north component is $50\sin(0.01)\approx 0.49999$ m. Dividing the north change by the angle change gives about 50 m/rad. As the angle change shrinks, the ratio approaches the local slope $r\cos\theta$, which is exactly 50 m/rad at this point. The east slope there is zero because the small turn mostly moves the return sideways.
+
+Repeat the same one-input change for each output and input. Each slope is a partial derivative, meaning all other inputs are held fixed. The Jacobian $J$ arranges those slopes by output row and input column.
 
 $$
 J=\begin{bmatrix}\cos\theta&-r\sin\theta\\\sin\theta&r\cos\theta\end{bmatrix}.
 $$
 
-The columns give change in Cartesian metres per metre and per radian, respectively. Larger range increases transverse uncertainty for the same angle error. The approximation assumes errors are small over a smooth local neighbourhood. Near zero range or an angular coordinate singularity, or with broad angular uncertainty, check a nonlinear propagation using representative samples.` },
+The columns give change in Cartesian metres per metre and per radian, respectively. Call the range-and-angle covariance $P_{\rm in}$ and the output covariance $P_{\rm out}$. When errors are small, the slopes act like a matrix map on those errors, giving $P_{\rm out}\approx JP_{\rm in}J^T$. A larger range increases transverse uncertainty for the same angle error. If the conversion has a singularity or the error is too large for the local slope to represent the change, compare against a nonlinear propagation using representative samples. See [Sensitivity and constrained optima](#course/applied-engineering-mathematics/sensitivity-and-optima) for more practice with local slopes.` },
     { title: 'An uncertain pose adds its own inputs', text: math`For a joint state $x$, include the position, offset and local orientation perturbation. If the orientation error is a small left perturbation $\delta\omega$ expressed in world axes, the change in the output due to it is $\delta\omega\times (Rp_S)$. Its size grows with distance from the rotation pivot. A 1° yaw perturbation for a point 50 m from the pivot produces about 0.87 m of transverse shift in this linear model. A known input covariance block for pose belongs in $P_x$, along with cross-covariances when pose and measurements share inputs. Summing separate propagated covariances assumes independence or known zero cross terms. State the perturbation frame and order before passing a pose covariance between libraries.` },
   ],
   illustration: false,
@@ -53,7 +68,10 @@ The columns give change in Cartesian metres per metre and per radian, respective
   labPrompt: 'Use 2 m and 1 m for the sensor standard deviations. Set yaw to 45° and compare the covariance entries with yaw at 0° and 90°. Then make both standard deviations equal and rotate again.',
   labModelNote: 'The lab isolates rigid rotation. The worked range-and-bearing example shows the different scaling caused by its Jacobian. The plotted contour is a level set with squared Mahalanobis distance 1 for a positive definite covariance. It is a shape guide, with no claimed confidence level.',
   examples: [{ title: 'Budget transverse error at a known bearing', text: math`For independent range and bearing errors at $r=50$ m and $\theta=0$, let $\sigma_r=0.2$ m and $\sigma_\theta=0.01$ rad. The Jacobian is diagonal with entries 1 and 50 m/rad. World-axis standard deviations in this aligned case are 0.2 m and $50(0.01)=0.5$ m. The covariance diagonal is $(0.04,0.25)$ m².` }],
-  questions: [{ prompt: 'Sensor positional covariance is diagonal with variances 9 and 1 m² along x and y. What is it after +90° yaw and an exactly known 5 m translation? What if the translation is uncertain?', answer: 'Yaw interchanges the principal axis assignments, yielding a diagonal of (1, 9) m² with zero off-diagonal terms. The fixed translation does not affect covariance. An uncertain translation contributes its own covariance and any cross terms with the rotated sensor error.' }],
+  questions: [
+    { prompt: 'Sensor positional covariance is diagonal with variances 9 and 1 m² along x and y. What is it after +90° yaw and an exactly known 5 m translation? Which way does the long axis of the ellipse point?', answer: 'Yaw sends the larger x variance to site north, yielding site east and north variances of 1 and 9 m² and zero off-diagonal terms. The ellipse is long in the north–south direction. The exact translation moves its centre and leaves the scatter unchanged. If the translation is uncertain, it contributes its own covariance and any cross terms with the rotated sensor error.' },
+    { prompt: 'Return to the four centred error pairs in the worked example. What sign and value does their cross-covariance have after a −45° turn instead of +45°?', answer: math`The new coordinates are $x'=(x+y)/\sqrt 2$ and $y'=(y-x)/\sqrt 2$. Each product is now $(y^2-x^2)/2=(1-4)/2=-1.5$ m², so the average is −1.5 m². The long axis now follows the northwest–southeast line; moving east along it means moving south.` },
+  ],
   takeaways: 'Transform the mean and uncertainty together, keep angular errors in radians, and account for correlations and pose errors.',
   sources: [sources.uncertainty, sources.ros],
 };

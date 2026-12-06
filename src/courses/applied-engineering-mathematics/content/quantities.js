@@ -60,11 +60,11 @@ For geometrically similar basins, multiplying all lengths by a factor $s$ multip
     id: 'engineering-functions',
     title: 'Functions and operating ranges',
     summary: 'Choose a function that expresses how an engineering quantity changes across its usable range.',
-    outcome: 'Read a piecewise outlet law and distinguish its mathematical domain from its operating range.',
-    minutes: 12,
+    outcome: 'Read a piecewise outlet law and predict when a phase-shifted cosine reaches its peak.',
+    minutes: 15,
     prerequisites: ['units-and-scaling'],
     intuition: 'A controller opens further as water rises and eventually runs out of travel. The outlet curve needs a rule for each operating regime.',
-    figureAfter: 'A limit can change the rule',
+    figureAfter: 'Use a repeating function for a repeating quantity',
     concepts: [
       {
         title: 'Let the operating range choose the function',
@@ -87,10 +87,24 @@ $u$ and its peak amplitude $U$ are lengths, $t$ and the period $T$ are in second
     ],
     examples: [
       { title: 'Find the change of regime', text: math`If $k_q=0.50\ \mathrm{m^2/s}$ and $Q_{\mathrm{cap}}=0.40\ \mathrm{m^3/s}$, the threshold is $0.40/0.50=0.80\ \mathrm m$. At $0.60\ \mathrm m$ the outlet gives $0.30\ \mathrm{m^3/s}$. At $1.00\ \mathrm m$ the uncapped expression gives $0.50\ \mathrm{m^3/s}$, so the controller instead gives $0.40\ \mathrm{m^3/s}$.` },
+      {
+        title: 'Read the same four times on two vibration traces',
+        text: math`A beam moves with period 4 s and amplitude 1 mm. Its unshifted cosine completes a quarter turn each second. Convert $90^\circ$ to radians by multiplying $90^\circ$ by $\pi/180^\circ$ to get $\pi/2$. For the second trace, add that quarter turn to the angle at every time.
+
+| Time (s) | Unshifted angle | Unshifted displacement (mm) | With a 90° advance (mm) |
+| ---: | ---: | ---: | ---: |
+| 0 | 0 | 1 | 0 |
+| 1 | $\pi/2$ | 0 | −1 |
+| 2 | $\pi$ | −1 | 0 |
+| 3 | $3\pi/2$ | 0 | 1 |
+
+The second curve reaches its positive peak at 3 s because its angle is $3\pi/2+\pi/2=2\pi$. The unshifted curve next peaks at 4 s. The phase advance moves the peak one second earlier without changing the period or amplitude.`,
+      },
     ],
     questions: [
       { prompt: 'A footbridge displacement repeats every 0.50 s. What frequency and angular frequency go into the cosine model?', answer: math`The frequency is $1/(0.50\ \mathrm s)=2.0\ \mathrm{Hz}$. Multiply by $2\pi$ radians per turn to obtain $4\pi\ \mathrm{rad/s}\approx12.6\ \mathrm{rad/s}$.` },
       { prompt: 'In the outlet example, can downstream flow alone distinguish depths of 0.9 m and 1.1 m?', answer: 'Both depths exceed the 0.80 m threshold and give 0.40 m³/s. The outlet reading alone cannot distinguish the two depths. A separate depth reading would resolve them.' },
+      { prompt: 'The same 4 s vibration now has a phase advance of 180°. Convert it to radians and find the first positive peak after time zero.', answer: math`The phase is $180^\circ(\pi/180^\circ)=\pi$ radians, or half a turn. The peak at 4 s moves back by half the period, to 2 s.` },
     ],
     knowledgeCheck: check('functions-check', 'Check operating regimes',
       item('choose-branch', 'An outlet has a coefficient of 0.25 m²/s and a cap of 0.30 m³/s. What is the flow at 1.6 m?',
@@ -152,7 +166,9 @@ export const complexRepresentation = [
         title: 'Coordinates, magnitude and angle',
         text: math`The **imaginary unit** $i$ satisfies $i^2=-1$. A **complex number** $z=a+ib$ has real part $a$ and imaginary part $b$, which share the units of $z$ when it represents a measurement. In the complex plane, also called an Argand diagram, the horizontal axis is real and the vertical axis is imaginary. The **magnitude** $|z|=\sqrt{a^2+b^2}$ has the same unit as $a$ and $b$. Its angle $\theta=\operatorname{atan2}(b,a)$ is measured anticlockwise from the positive real axis, in radians. For $z\ne0$, angles differing by $2\pi$ describe the same number. The **principal argument** picks one representative, here in $(-\pi,\pi]$. Zero has no direction.
 
-Euler's formula $e^{i\theta}=\cos\theta+i\sin\theta$ gives the polar form $z=|z|e^{i\theta}$. The exponential describes a unit rotation with a separate scale.`,
+Imagine a dot one unit from the origin rotating anticlockwise. Its horizontal coordinate is $\cos\theta$ and its vertical coordinate is $\sin\theta$. At angles $0$, $\pi/2$, and $\pi$, the horizontal and vertical pairs are $(1,0)$, $(0,1)$, and $(-1,0)$. The real and imaginary parts record those two projections of the same rotating dot.
+
+Euler's formula names this unit rotation $e^{i\theta}=\cos\theta+i\sin\theta$. The three points can be written $1$, $i$, and $-1$. Two successive quarter turns multiply their rotations, giving $i\cdot i=-1$. Multiplying the whole point by a magnitude gives the polar form $z=|z|e^{i\theta}$, with the rotation and scale recorded separately.`,
       },
       {
         title: 'Add components, multiply rotations',

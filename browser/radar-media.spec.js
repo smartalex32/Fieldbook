@@ -58,4 +58,31 @@ for (const { width, colorScheme } of [{ width: 320, colorScheme: 'dark' }, { wid
     }
     expect(errors).toEqual([]);
   });
+
+  test(`Radar readiness links and worked examples support the next lesson at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
+    await page.goto('/#course/radar/pulse-echo');
+    await expect(page.getByRole('heading', { name: 'From the timing chart to the 300 m reflector' })).toBeVisible();
+
+    await page.goto('/#course/radar/iq-phasors-spectra');
+    await expect(page.getByRole('table')).toContainText('Time (ms)');
+    await page.getByRole('link', { name: 'the DFT and its fast algorithm', exact: true }).click();
+    await expect(page).toHaveURL('/#course/digital-signal-processing/dft-and-fft');
+    await page.goBack();
+    await expect(page.getByRole('heading', { name: 'Check phase and frequency spacing' })).toBeVisible();
+
+    await page.goto('/#course/radar/detection-roc-fluctuation');
+    await expect(page.getByRole('table')).toContainText('Alerts above 5');
+    const readiness = page.locator('#knowledge-check');
+    await readiness.getByRole('radio', { name: '2/6', exact: true }).check();
+    await readiness.getByRole('button', { name: 'Check answers' }).press('Enter');
+    await expect(readiness.getByRole('status')).toHaveText('1 of 1 correct.');
+
+    await page.goto('/#course/radar/tracking-models-kalman');
+    await expect(page.getByRole('heading', { name: 'Predict first, then correct with one reading' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'read a covariance and its ellipse' })).toHaveAttribute(
+      'href', '#course/sensor-fusion-state-estimation/covariance-and-ellipses',
+    );
+  });
 }
