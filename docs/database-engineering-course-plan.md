@@ -2,7 +2,7 @@
 
 ## Audience and scope
 
-For STEM professionals who can read a short program and a table, including backend and data engineers. Entry lessons teach SQL and define storage and concurrency vocabulary as needed. Trees, hash tables and concurrent execution are useful preparation. The default audience and no-checkpoint workflow apply. The provided Batch 5 handoffs set scope and ID preferences. Two public academic outlines establish the core. English and SI reporting are used. Temperatures in examples are in degrees Celsius, distances in metres, and event times in whole UTC seconds unless an example explicitly uses a PostgreSQL timestamp with time zone. OpenSky refers to a fictional civil atmospheric-monitoring workspace.
+For STEM professionals who can read a short program and a table, including backend and data engineers. Entry lessons teach SQL from populated OpenSky tables and an expected-output transcript. The left join and vector lessons let learners trace an intermediate result by hand before using the browser labs or database tools. Optional refreshers for trees, hash tables and concurrent execution appear in the lessons where those ideas first matter. PostgreSQL, SQLite, and extension requirements appear with the optional engine exercises. The default audience and no-checkpoint workflow apply. The provided Batch 5 handoffs set scope and ID preferences. Two public academic outlines establish the core. English and SI reporting are used. Temperatures in examples are in degrees Celsius, distances in metres, and event times in whole UTC seconds unless an example explicitly uses a PostgreSQL timestamp with time zone. OpenSky refers to a fictional civil atmospheric-monitoring workspace.
 
 The seven units progress from building the schema to querying it, protecting writes, operating a deployment and choosing a storage system. The study estimate is the sum of lesson minutes plus 60 minutes for seven short reviews and a capstone sketch. Full engine drills and an extended capstone implementation can take longer.
 
@@ -63,9 +63,9 @@ Design an observation schema, query it and inspect the work behind the result.
 
 | Lesson ID | Title | Minutes | Earlier prerequisites | Media |
 | --- | --- | ---: | --- | --- |
-| db-relational-model-constraints | Relations, keys and constraints | 17 | — | Figure |
+| db-relational-model-constraints | Relations, keys and constraints | 20 | — | Figure |
 | db-relational-model-normalization | Normalise a telemetry export | 19 | db-relational-model-constraints | Figure |
-| db-sql-joins-aggregates | Relational operations, joins and aggregates | 20 | db-relational-model-constraints | Figure + LAB-DB-05 |
+| db-sql-joins-aggregates | Relational operations, joins and aggregates | 23 | db-relational-model-constraints | Figure + LAB-DB-05 |
 | db-modern-sql-ctes-windows | Subqueries, common table expressions and windows | 20 | db-sql-joins-aggregates | Figure |
 | db-jsonb-hybrid-modeling | Relational columns and JSONB | 14 | db-modern-sql-ctes-windows | — |
 
@@ -123,7 +123,7 @@ Reason about data placement, specialised workloads and the cost of operating mul
 | --- | --- | ---: | --- | --- |
 | db-geospatial-postgis-rtrees | Spatial filtering and distance | 16 | db-indexing-strategies-selectivity | Figure |
 | db-timeseries-storage-brin | Time-series ingestion, rollups and retention | 16 | db-modern-sql-ctes-windows, db-partitioning-sharding | Figure |
-| db-vector-search-hnsw | Vector similarity and approximate search | 18 | db-indexing-strategies-selectivity | LAB-DB-04 |
+| db-vector-search-hnsw | Vector similarity and approximate search | 21 | db-indexing-strategies-selectivity | LAB-DB-04 |
 | db-polyglot-architecture-tradeoffs | Choose a database by workload and guarantees | 20 | db-backup-restore-dr, db-pooling-security-rls, db-data-integrity-quality, db-mongodb-document-modeling, db-timeseries-storage-brin, db-vector-search-hnsw, db-geospatial-postgis-rtrees | — |
 
 ## Labs
@@ -143,7 +143,7 @@ Notation in the reference sheet uses (s=m/n), where (m) and (n) are matching and
 - Retained all 20 proposed lesson IDs and the four proposed lab IDs in lowercase. Added `db-relational-model-constraints`, `db-sql-joins-aggregates`, `db-backup-restore-dr` and `db-data-integrity-quality`, plus `LAB-DB-05` for joins. The inherited `db-migrations-backup-pitr` retains its proposed ID and teaches compatible migrations, with a separate dedicated recovery lesson. Reorganised the units around seven distinct assessment points and moved document storage before scaling.
 - Used the locally installed PostgreSQL 17 family and 8.0 MongoDB documentation. SQL:2023 identifies the standard family. Engine documentation, fixture tests and the versioned runtime observations support SQL behaviour. No PostgreSQL 19 or MongoDB 9 behaviour is inferred.
 - Used a four-row relational fixture, a deterministic 100,000-row PostgreSQL plan fixture, and smaller, independent browser models. The proposed million-row fixture was unnecessary for the query contrast. No engine timing or target recall comes from the interactive models. Index access replaces animated insert/compaction, the plan lab focuses on one scan choice, and the vector lab illustrates a single-layer search rather than simulating HNSW.
-- The course estimate is 499 minutes, including 439 lesson minutes. It covers the core route, short checks, reviews and a capstone sketch. The full deployment and benchmark work suggested by the handoff is outside that estimate.
+- The course estimate is 508 minutes, including 448 lesson minutes. It covers the core route, short checks, reviews and a capstone sketch. The full deployment and benchmark work suggested by the handoff is outside that estimate.
 - Registry and cross-course preparation, integrated browser checks, and bundle comparisons belong to the integration lead. The course assumes programming and reading tables, and teaches SQL syntax at entry. Linked preparation can support architecture, concurrency, distributed placement and networking without becoming mandatory.
 
 ## Validation and review record

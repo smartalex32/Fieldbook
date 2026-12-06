@@ -16,8 +16,11 @@ export default {
   overview: {
     discipline: 'software',
     difficulty: 'Applied',
-    minutes: 554,
-    audience: 'Engineers who can read application code, run shell commands and interpret basic statistics.',
+    minutes: 565,
+    audience: 'STEM professionals learning to diagnose and verify application performance, including engineers new to benchmarking or capacity testing.',
+    prerequisites: [
+      { label: 'Required preparation — follow a short function, convert milliseconds to seconds, compare counts per second and sort a small sample. Be ready to count offered requests separately from successful responses. The opening lessons work through these measures.' },
+    ],
     objectives: [
       'Write a workload-specific latency, throughput and correctness contract.',
       'Design a representative baseline and use paired runs to quantify a change.',

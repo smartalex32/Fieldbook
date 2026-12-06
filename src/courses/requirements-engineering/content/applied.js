@@ -9,6 +9,7 @@ export const architectureLessons = [
     outcome: 'Derive and allocate a timing budget and identify contract fields and failure behavior at a boundary.',
     minutes: 22,
     prerequisites: ['req-nonfunctional-quality-attributes'],
+    intuition: 'North 07’s update has two seconds to travel from OpenSky’s intake to the operator’s display. Ingestion, transfer and rendering have different owners. Each needs to know which part of the two seconds it can spend.',
     illustration: true,
     figureAfter: 'Break down the obligation',
     concepts: [
@@ -45,6 +46,7 @@ export const architectureLessons = [
     outcome: 'Build a typed trace view and diagnose orphan requirements and missing verification links.',
     minutes: 21,
     prerequisites: ['req-decomposition-allocation-icds', 'req-specification-structures'],
+    intuition: 'An OpenSky reviewer finds a test called T-01 for the North 07 freshness display. They need to find the approved operator need behind that test and which design records to revisit if the freshness threshold changes.',
     illustration: true,
     figureAfter: 'Follow the same relationship both ways',
     lab: 'lab-req-02',

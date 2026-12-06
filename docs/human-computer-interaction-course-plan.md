@@ -1,6 +1,6 @@
 # UX Design & Human-Computer Interaction
 
-The course starts from basic familiarity with web interfaces, software delivery and descriptive statistics. Its audience is STEM professionals, software developers and technical leads. It opens at Foundations and progresses through implementation and engineering monitoring. The estimate of 495 minutes includes 435 minutes for lessons and about 60 for unit reviews and a first capstone design pass. Building and evaluating a fully implemented capstone can take longer. Examples use international English, SI measurements and CSS pixels where web standards define them. The commissioning brief called for a complete delivery in one pass.
+The course starts from following a web form, reading labels on a simple chart and comparing small counts. Optional statistics refreshers appear at the forecast and evaluation examples. Its audience is STEM professionals, software developers and technical leads. It opens at Foundations and progresses through implementation and engineering monitoring. The estimate of 495 minutes includes 435 minutes for lessons and about 60 for unit reviews and a first capstone design pass. Building and evaluating a fully implemented capstone can take longer. Examples use international English, SI measurements and CSS pixels where web standards define them. The commissioning brief called for a complete delivery in one pass.
 
 ## OpenSky case
 
@@ -74,7 +74,7 @@ The table uses lesson IDs without their common `ux-` prefix. The Sources view an
 | `data-dense-tables-workflows` | interaction-fitts-hick-laws, accessibility-wcag-audit | 20 | dashboard-density | UX-01, UX-04, UX-06, UX-19 |
 | `scientific-viz-marks-channels` | data-dense-tables-workflows | 20 | Figure | UX-06, UX-11 |
 | `colormaps-perceptual-uniformity` | scientific-viz-marks-channels | 20 | Figure | UX-04, UX-06, UX-23 |
-| `uncertainty-visualization` | scientific-viz-marks-channels, colormaps-perceptual-uniformity | 20 | uncertainty | UX-06, UX-24 |
+| `uncertainty-visualization` | scientific-viz-marks-channels, colormaps-perceptual-uniformity | 20 | Figure, uncertainty | UX-06, UX-24 |
 | `multimonitor-operator-consoles` | data-dense-tables-workflows, uncertainty-visualization | 20 | Figure | UX-02, UX-06, UX-07 |
 | `situation-awareness-endsley` | working-memory-cognitive-load, multimonitor-operator-consoles | 20 | Figure | UX-02, UX-07 |
 | `alert-prioritization-isa182` | situation-awareness-endsley, accessibility-wcag-audit | 20 | alarm-replay | UX-02, UX-08, UX-31, UX-04 |

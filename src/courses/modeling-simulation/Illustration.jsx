@@ -6,6 +6,15 @@ const edge = 'var(--line-strong)';
 const primary = 'var(--accent)';
 const secondary = 'var(--green)';
 
+const drawdownTimes = [0, 50, 100, 150, 200];
+const drawdownX = time => 64 + 1.4 * time;
+const drawdownY = volume => 164 - 1.15 * volume;
+const drawdownVolume = time => 100 * Math.exp(-0.01 * time);
+const drawdownCurve = Array.from({ length: 41 }, (_, index) => {
+  const time = index * 5;
+  return [drawdownX(time), drawdownY(drawdownVolume(time))].join(',');
+}).join(' ');
+
 export default function Illustration({ lesson }) {
   switch (lesson.id) {
     case 'intended-use':
@@ -54,19 +63,30 @@ export default function Illustration({ lesson }) {
       );
     case 'continuous-time':
       return (
-        <StaticFigure title="A volume balance for a buffer tank"
-          caption="Inflow raises stored volume and outflow lowers it. During drawdown, inflow is shut off and the outflow depends on the current volume."
-          viewBox="0 0 365 165">
-          <path d="M119 48v86h126V48z" fill="var(--surface-muted)" stroke={edge} strokeWidth="2" />
-          <path d="M121 87h122v45H121z" fill={secondary} opacity="0.24" />
-          <path d="M119 87h126" stroke={secondary} strokeWidth="2" />
-          <path d="M28 68h88m-8-6 8 6-8 6M247 119h88m-8-6 8 6-8 6"
-            stroke={primary} strokeWidth="2" fill="none" />
-          <g fill={ink} textAnchor="middle" fontSize="13">
-            <text x="71" y="54">Inflow</text>
-            <text x="182" y="109">Stored volume</text>
-            <text x="292" y="105">Outflow</text>
-            <text x="182" y="31">Tank boundary</text>
+        <StaticFigure title="Reference tank drawdown over equal intervals"
+          caption="The solid curve starts at 100 m³ and flattens as the tank drains. Its dashed initial tangent drops from 100 to 50 m³ in the first 50 s, a starting slope of −1 m³/s."
+          viewBox="0 0 370 211">
+          <path d="M64 34v130h286" stroke={edge} fill="none" />
+          <text x="17" y="23" fill={ink} fontSize="13">Volume (m³)</text>
+          {[0, 50, 100].map(volume => (
+            <g key={volume}>
+              <path d={`M59 ${drawdownY(volume)}h5`} stroke={edge} />
+              <text x="54" y={drawdownY(volume) + 4} textAnchor="end" fill={ink} fontSize="12">{volume}</text>
+            </g>
+          ))}
+          <path d={`M64 ${drawdownY(100)}L${drawdownX(50)} ${drawdownY(50)}`}
+            stroke={secondary} strokeWidth="2" strokeDasharray="5 3" />
+          <text x="146" y="43" fill={ink} fontSize="12">Dashed line: initial slope</text>
+          <polyline points={drawdownCurve} fill="none" stroke={primary} strokeWidth="2" />
+          {drawdownTimes.map(time => (
+            <g key={time}>
+              <path d={`M${drawdownX(time)} 164v5`} stroke={edge} />
+              <circle cx={drawdownX(time)} cy={drawdownY(drawdownVolume(time))} r="3" fill={primary} />
+              <text x={drawdownX(time)} y="183" textAnchor="middle" fill={ink} fontSize="12">{time}</text>
+            </g>
+          ))}
+          <g fill={ink} fontSize="13">
+            <text x="203" y="202" textAnchor="middle">Elapsed time (s)</text>
           </g>
         </StaticFigure>
       );

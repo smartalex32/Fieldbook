@@ -61,16 +61,27 @@ export const interactiveRuntimes = [
 
 export const loadAndRelease = [
   lesson({
-    id: 'load-and-capacity', title: 'Load testing and capacity', illustration: true, minutes: 22,
+    id: 'load-and-capacity', title: 'Load testing and capacity', illustration: true, minutes: 26,
     summary: 'Match an arrival model to a workload and find its SLO-compliant capacity.',
     outcome: 'Estimate a sustainable load from a rate sweep with latency, goodput and failures.',
     prerequisites: ['batching-and-backpressure', 'database-query-plans'],
+    intuition: 'The station server looks healthy until offered lookups start to pile up. Follow arrivals, departures and waiting requests through a single worker before using a throughput figure to estimate capacity.',
     lab: 'queue', labOptions: { initialSpacing: 5 }, labPrompt: 'Start with arrivals every 5 ms. Reduce the spacing and compare admitted p95 and rejected requests.',
     labModelNote: 'A deterministic queue illustrates overload. Use a representative workload and a sustained steady window to establish real capacity.',
     concepts: [
       { title: 'Open arrivals and closed users', text: 'An **open** test schedules arrivals independently of the server’s replies. A **closed** test with a fixed client population starts the next iteration after the previous one finishes and may add think time. Closed workloads can reflect interactive usage. Using a closed driver to infer open-load tails can hide arrivals that would have happened during a stall, a form of coordinated omission.' },
+      { title: 'Trace a worker as arrivals increase', text: `One worker spends 0.30 s on each lookup, with no other work. The queue admits all arrivals, and the in-flight count includes waiting and active lookups. Start empty. In the first second, arrivals at 0 and 0.50 s finish at 0.30 and 0.80 s. That is two completions per second and 0.60 busy seconds out of 1.00 s, or 60% utilisation. Repeat once, then switch to four arrivals per second, evenly spaced.
+
+| Window (s) | Offered and admitted | Completed | In flight, start → end | Worker busy (s) |
+| --- | ---: | ---: | --- | ---: |
+| 0–1 | 2 | 2 | 0 → 0 | 0.60 |
+| 1–2 | 2 | 2 | 0 → 0 | 0.60 |
+| 2–3 | 4 | 3 | 0 → 1 | 1.00 |
+| 3–4 | 4 | 3 | 1 → 2 | 1.00 |
+
+From 2 to 3 s, the arrivals at 2.00, 2.25, 2.50 and 2.75 s produce completions at 2.30, 2.60 and 2.90 s. The fourth request is still active at 3 s. From 3 to 4 s, the completions fall at 3.20, 3.50 and 3.80 s. At 4 s, one request is active and one is waiting. The balance is prior in-flight count plus admissions minus departures. A continuously busy worker can finish about $1/0.30=3.33$ lookups/s in the long run. With four admitted each second, the queue keeps growing. Two flat completion counts describe these windows and do not establish steady state.` },
       { title: 'Find the operating point', text: 'Sweep offered rate at fixed workload mix and capacity. Record goodput, errors, utilisation, queue depth and latency distributions over sustained intervals. Check that the generator achieved its schedule. The sustainable operating point is limited by the first violated contract, and capacity planning includes headroom for bursts and failover.' },
-      { title: 'Apply Little’s law with one boundary', text: 'In stable long-run flow, $L=XW$ relates mean in-system count $L$, throughput $X$ in jobs/s and mean time $W$ in seconds. Use the same population and system boundary for all three. At 100 completed lookups/s and 0.080 s mean residence time, 8 lookups are in the system on average. Do not substitute p95 for the mean.' },
+      { title: 'Apply Little’s law with one boundary', text: 'In stable long-run flow, $L=XW$ relates mean in-system count $L$ in requests, throughput $X$ in requests/s and mean residence $W$ in seconds. [Scaling laws and work in flight](#course/concurrency-parallel-programming/conc-scaling-laws-amdahl-gustafson) calls the same throughput $\\lambda$ and uses the same $L$ and $W$. The stable worker above spends 0.30 s with each of two requests in the system every second. Mean occupancy is $2\\times 0.30=0.60$ requests, matching $XW$.\n\nHere the boundary includes the queue and worker. For a queue-only boundary, count waiting requests in $L$, count departures from the queue in $X$, and use mean queue wait in $W$. For a gate that rejects arrivals, exclude rejections from the population inside the gate. Counting only successful departures also requires occupancy and residence time for that same population. Use an arithmetic mean for $W$. During the accumulating-backlog windows the admitted and departing rates differ, so they cannot serve as interchangeable steady-state rates.' },
       { title: 'Relate visits, service demand and utilisation', text: 'In a stable observation window, the forced-flow law gives resource throughput $X_r = VX$, where $X$ is system completions/s and $V$ is mean visits per completed job. For a single resource slot, the utilisation law gives $U=X_rS=XD$, where $S$ is mean busy seconds per visit and $D=VS$ is mean busy seconds at that resource per completed job. Use matching populations and measure service separately from queue wait. These laws use mean quantities under the observed mix.' },
       { title: 'Explain the saturation curve', text: 'Near capacity there is less idle time in which a queue can drain. A burst or slow service then makes later arrivals wait. Below full average utilisation, a burst can still fill a queue and raise the tail. When offered work persistently exceeds sustainable completion rate, a backlog grows or bounded admission turns excess work into failures. Goodput can plateau or fall if contention, retries or work on timed-out requests consume capacity.' },
     ],
@@ -80,6 +91,7 @@ export const loadAndRelease = [
     ],
     applications: '**Account for missed scheduled arrivals.** Log planned and actual starts, achieved rate and missed iterations. A generator that falls behind or waits for the server changes the workload. Record failures even when throughput and tail charts omit them.',
     questions: [
+      { prompt: 'In a 1 s load window, 120 arrivals are offered, eight are rejected, 106 finish successfully and six remain in flight. Report observed rejection fraction and goodput. Which evidence is missing from a capacity claim?', answer: 'Rejections use the offered denominator, so 8/120 ≈ 6.7% of offers were rejected. Goodput is 106 successful completions per second. Report the six pending, observe their outcomes at the request deadline, and check whether the in-flight count stabilises over sustained windows before declaring this rate sustainable.' },
       { prompt: 'Under stable flow, a service completes 200 requests/s with 25 ms mean residence. What mean in-flight count follows?', answer: 'Multiply 200/s by 0.025 s to obtain a mean of five requests. The two measures must describe the same population inside the same boundary.' },
       { prompt: 'At the same visit mix, a store’s mean busy time grows from 4 to 5 ms per visit. At two visits per lookup, what happens to the single-slot bound?', answer: 'Demand rises from 8 to 10 ms per lookup, so the ideal bound falls from 125 to 100 lookups/s. Wait may breach a latency target before reaching that bound.' },
     ],

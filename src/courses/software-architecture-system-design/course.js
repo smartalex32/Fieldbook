@@ -31,8 +31,8 @@ export default {
   overview: {
     discipline: 'software',
     difficulty: 'Foundations',
-    minutes: 420,
-    audience: 'Software developers and STEM professionals with experience building and testing a small application.',
+    minutes: 424,
+    audience: 'Software developers and STEM professionals learning to make and explain software architecture decisions.',
     objectives: [
       'Translate stakeholder needs into measurable quality scenarios and trace them to evidence.',
       'Choose software boundaries, communication contracts, state ownership and deployment structure.',
@@ -40,7 +40,7 @@ export default {
       'Communicate a decision through views, an evidence-backed record and a staged modernisation plan.',
     ],
     prerequisites: [
-      { label: 'Experience testing a small application and reading a function signature, web request and database record.' },
+      { label: 'Required preparation: Follow a small request from a browser to the handler that acts on it and the record it writes.' },
     ],
   },
   curriculum: [

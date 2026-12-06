@@ -44,12 +44,12 @@ A timing layer also forwards a call, but its purpose is to compose an optional r
   {
     id: 'pat-structural-decorator-composite',
     title: 'Decorator, Composite, Bridge and Flyweight',
-    minutes: 20,
+    minutes: 22,
     prerequisites: ['pat-structural-adapter-facade-proxy'],
     summary: 'Choose between layering, recursive structure, independent variation and shared state.',
     outcome: 'Predict the effect of wrapper order and place shared versus per-instance state.',
     intuition: 'An editor needs optional drawing diagnostics, nested groups, two drawing backends and many symbols that share a glyph. Each pressure involves composition with a different ownership rule.',
-    figureAfter: 'Ordering changes what a wrapper measures',
+    figureAfter: 'Split two dimensions or share one stable part',
     concepts: [
       {
         title: 'Ordering changes what a wrapper measures',
@@ -69,6 +69,9 @@ A **Flyweight** shares common intrinsic state, such as immutable glyph geometry.
     examples: [{
       title: 'Trace timing and retry',
       text: 'Before, both retry and elapsed-time logging are copied into each reader. After, assemble Timed(Retry(reader)) for a user-visible latency metric. For an attempt taking 5 ms followed by a successful 8 ms attempt with no delay and negligible wrapper overhead, the outer timer logs about 13 ms. Retry(Timed(reader)) records two samples instead. Both assume timing is recorded in a finally block.',
+    }, {
+      title: 'Select one of two placements of a shared shape',
+      text: 'Placements A and B refer to the same immutable triangle path. A starts at x = 10 and B at x = 50 editor units. Both have selected = false. Selecting A sets only A’s flag to true and draws a selection outline for A. Moving A to x = 20 changes only A’s position. B keeps x = 50 and selected = false, and both placements still draw from the same path.',
     }],
     questions: [{
       prompt: 'Two editor symbols share one immutable path. Selecting the first selects both after a refactor. What belongs in each placement?',

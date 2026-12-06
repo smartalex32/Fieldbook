@@ -56,7 +56,10 @@ export default {
     minutes: curriculum.flatMap(group => group.units).flatMap(unit => unit.lessons)
       .reduce((total, lesson) => total + lesson.minutes, 60),
     audience: 'STEM professionals and software engineers studying practical data modelling, query execution and database operations.',
-    prerequisites: [{ label: 'Basic programming and experience reading tables. Trees, hash tables and concurrency are useful preparation.' }],
+    prerequisites: [
+      { label: 'Required preparation — read a small table and follow conditions in a short program. The first lesson teaches SQL from a populated fixture.' },
+      { label: 'Optional refresher — trees and hash tables in the storage unit, and overlapping reads and writes in the transactions unit. Each lesson introduces the ideas where they first matter.' },
+    ],
     objectives: [
       'Model measurement identity, integrity and relationships, then write SQL that preserves the intended result grain.',
       'Select an access path and diagnose estimates, work and plan changes.',

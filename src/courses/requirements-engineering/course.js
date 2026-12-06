@@ -17,7 +17,7 @@ export default {
     difficulty: 'Foundations',
     minutes: 505,
     audience: 'Systems and software engineers, technical leads and other STEM professionals responsible for specifying, reviewing or accepting systems.',
-    prerequisites: [{ label: 'Basic familiarity with software delivery or the systems engineering lifecycle.' }],
+    prerequisites: [{ label: 'Required preparation: Follow a short project scenario and compare an observed result with a stated criterion. The worked examples can be read without installing tools.' }],
     objectives: [
       'Elicit and confirm a stakeholder need using evidence from intended use.',
       'Specify measurable requirements, quality scenarios, interfaces and acceptance criteria.',

@@ -19,7 +19,7 @@ export default {
     minutes: 185,
     audience: 'STEM professionals and software engineers who need to build or evaluate small engineering simulations.',
     prerequisites: [
-      { label: 'Algebra, reading graphs and basic coding with variables, branching, loops and functions.' },
+      { label: 'Required preparation: Read a graph, substitute values into a simple equation and follow a short loop that updates a variable. The core examples can be traced on paper.' },
     ],
     objectives: [
       'Translate a decision into an intended use, system boundary and conceptual model.',

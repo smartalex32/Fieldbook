@@ -16,8 +16,8 @@ export default {
     discipline: 'software',
     difficulty: 'Applied',
     minutes: 300,
-    audience: 'Technical professionals with basic software development experience who design, review or depend on quality evidence.',
-    prerequisites: [{ label: 'Functions, conditionals, simple data structures and basic software delivery.' }],
+    audience: 'Technical professionals learning to design, review or interpret software quality evidence.',
+    prerequisites: [{ label: 'Entry skills: read a short function, predict its result for one input and identify the expected and observed values in a failing assertion. You can follow the examples on paper. Each runnable exercise names its own tools.' }],
     objectives: [
       'Translate risks and quality attributes into observable test objectives.',
       'Design systematic examples, generated checks and mutation experiments with independent oracles.',

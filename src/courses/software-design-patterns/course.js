@@ -31,16 +31,17 @@ export default {
   overview: {
     discipline: 'software',
     difficulty: 'Applied',
-    minutes: 450,
+    minutes: 458,
     audience: 'Developers and technical leads who design, test and evolve application, library or frontend code.',
     objectives: [
       'Evaluate a seam by what it hides, which changes it absorbs and which behavioural promises it preserves.',
       'Choose among the Gang of Four patterns and simpler alternatives using the constraint that actually varies.',
-      'Construct testable object, persistence and frontend boundaries in Java and TypeScript.',
+      'Construct testable object, persistence and frontend boundaries using Java or TypeScript.',
       'Refactor incrementally, test observable behaviour and record the evidence for adopting or omitting a pattern.',
     ],
     prerequisites: [
-      { label: 'Read basic Java or TypeScript, including interfaces, functions, inheritance and simple unit tests.' },
+      { label: 'Required preparation: In Java, follow a constructor, a field, an interface method and a test assertion. In TypeScript, follow a typed function, an object field, a method call and a test assertion. Either language is sufficient for core exercises.' },
+      { label: 'The worked traces and rendered lab outcomes support either language. To run the optional code examples, use the corresponding Java or TypeScript setup in Sources.' },
     ],
   },
   curriculum: [

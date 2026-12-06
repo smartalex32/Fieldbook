@@ -4,11 +4,11 @@ export const boundaries = [
   {
     id: 'pat-functional-alternatives-adts',
     title: 'Functions, closed variants and Visitor',
-    minutes: 18,
-    prerequisites: ['pat-behavioral-observer-state', 'pat-creational-patterns-modern'],
+    minutes: 20,
+    prerequisites: ['pat-composition-over-inheritance', 'pat-behavioral-observer-state', 'pat-creational-patterns-modern'],
     summary: 'Choose where to place variant-specific operations in Java and TypeScript.',
     outcome: 'Compare a Visitor with an exhaustive function by which extension will happen most often.',
-    intuition: 'The editor has rectangle and label nodes. Exporting to a vector format and counting entities are two operations over the same node kinds. Adding every operation to each node mixes unrelated concerns.',
+    intuition: 'In Composition, inheritance and delegation, dragging a note from x = 4 to a proposed x = 13 placed it at x = 10 under a grid rule. Now the editor stores notes and rectangles as values. Where does the move operation go when it needs to preserve a note’s text or a rectangle’s width?',
     concepts: [
       {
         title: 'Put operations outside the node',
@@ -26,51 +26,70 @@ A TypeScript **discriminated union** uses a common literal field such as kind to
       },
     ],
     examples: [{
-      title: 'Replace node methods with a TypeScript operation',
-      text: `Before, each node class grows a label method and an export method. After, one operation consumes a union. Java uses a sealed Node interface and Rectangle and Label records implementing it. The runnable PatternExamples.java uses an exhaustive pattern switch.
+      title: 'Keep the same drag behaviour with closed variants',
+      text: `Both node kinds need an x coordinate. A note also holds text, and a rectangle holds a width. The document owns the node and installs the result of a move. The operation delegates the calculation to the same \`Snap\` function type from the composition lesson.
+
+In TypeScript, \`|\` means either alternative is allowed. Each \`kind\` has a fixed string value that tells the switch which fields exist. The \`...node\` expression copies the node’s fields before the new \`x\` replaces its former value. The \`never\` assignment type-checks only when the switch already handles every known variant.
 
 \`\`\`ts
-type EditorNode = { kind: "rect"; width: number } | { kind: "label"; text: string }
+type Snap = (x: number) => number;
+type EditorNode =
+  | { kind: "note"; x: number; text: string }
+  | { kind: "rect"; x: number; width: number };
 
-function describe(node: EditorNode): string {
+function move(node: EditorNode, proposedX: number, snap: Snap): EditorNode {
+  const x = snap(proposedX);
   switch (node.kind) {
-    case "rect": return "width " + node.width
-    case "label": return node.text
+    case "note": return { ...node, x };
+    case "rect": return { ...node, x };
     default: {
-      const exhaustive: never = node
-      throw new Error("Unknown node: " + exhaustive)
+      const exhaustive: never = node;
+      throw new Error("Unknown node: " + exhaustive);
     }
   }
 }
+
+let node: EditorNode = { kind: "note", x: 4, text: "Entrance" };
+node = move(node, 13, x => Math.round(x / 10) * 10);
 \`\`\`
 
-A Visitor in Java can produce the same strings. Place the following declarations alongside each other in a scratch Java file.
+The note is now at x = 10 with the same text. Free movement would return x = 13. With identical update rules for both variants, the function could simply return a copy with the new x. The explicit cases show where variant-specific behaviour would go if it became necessary.
+
+Java can express the same operation with a Visitor. A \`sealed interface\` lists its allowed implementations after \`permits\`. A \`record Note(int x, String text)\` declares a value with accessors \`x()\` and \`text()\`. The \`visit\` methods share a name and Java selects the overload by the argument type. Each node hands its concrete type to the operation through \`accept\`.
 
 \`\`\`java
-sealed interface Visitable permits Rectangle, Label {
-    String accept(Description visitor);
+sealed interface EditorNode permits Note, Rectangle {
+    EditorNode accept(NodeOperation visitor);
 }
-record Rectangle(int width) implements Visitable {
-    public String accept(Description visitor) { return visitor.visit(this); }
+record Note(int x, String text) implements EditorNode {
+    public EditorNode accept(NodeOperation visitor) { return visitor.visit(this); }
 }
-record Label(String text) implements Visitable {
-    public String accept(Description visitor) { return visitor.visit(this); }
+record Rectangle(int x, int width) implements EditorNode {
+    public EditorNode accept(NodeOperation visitor) { return visitor.visit(this); }
 }
-interface Description {
-    String visit(Rectangle node);
-    String visit(Label node);
+interface NodeOperation {
+    EditorNode visit(Note node);
+    EditorNode visit(Rectangle node);
 }
-class TextDescription implements Description {
-    public String visit(Rectangle node) { return "width " + node.width(); }
-    public String visit(Label node) { return node.text(); }
+interface SnapRule { int snap(int x); }
+record Move(int proposedX, SnapRule rule) implements NodeOperation {
+    public EditorNode visit(Note node) {
+        return new Note(rule.snap(proposedX), node.text());
+    }
+    public EditorNode visit(Rectangle node) {
+        return new Rectangle(rule.snap(proposedX), node.width());
+    }
 }
 \`\`\`
 
-Calling \`new Rectangle(4).accept(new TextDescription())\` produces “width 4”, as does the TypeScript switch. The Java record selects the correct overload in its own accept method. Adding another operation means implementing Description with different results or adding an operation-specific visitor contract.
+Let \`SnapRule grid = x -> (int) Math.round(x / 10.0) * 10;\`. The arrow defines a function matching the rule’s single method, and \`(int)\` converts the rounded value to an integer. When \`new Note(4, "Entrance").accept(new Move(13, grid))\` evaluates, Note calls \`visit(Note)\`, which calls the rule and returns a Note at x = 10 with text “Entrance”. The document stores that value. An export could use its own visitor contract with a string result. The existing runnable PatternExamples.java demonstrates a sealed node type with an exhaustive switch that returns text.
 
 A plug-in that can introduce node kinds independently calls for a different extension strategy. An exhaustive switch and a conventional Visitor both assume a known set of cases.`,
     }],
     questions: [{
+      prompt: 'A rectangle at x = 4 has width 7. The drag proposes x = 13 and the caller chooses free movement. What does the switch or Visitor return, and who saves it?',
+      answer: 'Both produce a rectangle at x = 13 with width 7. Selecting a different snap rule changes the coordinate calculation. The document replaces the old rectangle value with the result.',
+    }, {
       prompt: 'You add three output operations each quarter and add a node type once a year. Which changes are local with a Visitor or exhaustive functions?',
       answer: 'Both allow you to add an operation in one place. Both make the rare node change touch every operation. The exhaustive function has less dispatch machinery if the language supports a closed set and operations can read its values. Use a Visitor where the element protocol and language justify it.',
     }, {
@@ -82,13 +101,26 @@ A plug-in that can introduce node kinds independently calls for a different exte
   {
     id: 'pat-enterprise-data-boundaries',
     title: 'Repository, Unit of Work and data boundaries',
-    minutes: 19,
+    minutes: 21,
     prerequisites: ['pat-dependency-injection-ioc', 'pat-structural-adapter-facade-proxy'],
     summary: 'Separate domain operations from row mapping and define the scope of a write.',
     outcome: 'Design a data seam with explicit absence, failure and commit semantics.',
     intuition: 'OpenSky records a validated observation and updates the station’s latest pointer. If the second write fails, operators can see a new observation in history while the latest badge still reports the old one.',
     figureAfter: 'Give a use case one commit boundary',
     concepts: [
+      {
+        title: 'Follow a temperature through one accepted observation',
+        text: `A Hill observation at second 120 arrives from an older feed. Follow its temperature from the message to the stored record. The app already holds a latest observation for Hill at second 110.
+
+| Step | Representation and decision |
+| --- | --- |
+| Receive | The message holds station \`Hill\`, observed second \`120\` and temperature \`"183"\` in tenths of a degree Celsius. |
+| Convert and validate | Decode \`"183"\` to 183 and divide by 10 to get 18.3 °C. Confirm the temperature is finite, the station identifier is well formed and the observed second is a non-negative integer before accepting the observation. |
+| Stage storage | Map the validated temperature to the numeric \`temperature_c\` column. Stage the observation insert and move Hill’s latest pointer from the record at second 110 to the record at second 120. |
+| Commit | If both writes succeed, make them durable together. If updating the pointer fails, cancel both changes so the visible history and the latest pointer still agree. |
+
+The application owns the decision about which reading is latest. The storage code owns the conversion between the validated observation and the row and carries out the write. For an optional refresher, see [Transactions and isolation anomalies](#course/database-engineering/db-acid-isolation-anomalies).`,
+      },
       {
         title: 'Use the vocabulary that the caller needs',
         text: `A **Domain Model** represents the data and behaviour of the problem. A domain observation enforces the station and timestamp rules. A **Data Transfer Object (DTO)** is an exchange shape, such as a versioned message with a timestamp string. A **Data Mapper** converts between persisted data and domain objects and keeps mapping details out of the domain. The same transport field can have a different name or representation in storage.
@@ -109,6 +141,9 @@ A **Repository** offers a collection-like interface to domain objects and encaps
       text: 'Before, AcceptObservation calls insert and updateLatest on repositories that each commit independently. After, one transaction encloses both writes. If updateLatest fails, the transaction rolls back and the next read sees neither change. In an actual database, test the rollback and the ordering rule under concurrent inserts. A fake can demonstrate the application’s call sequence but does not establish the database’s isolation semantics.',
     }],
     questions: [{
+      prompt: 'An importer receives temperature "205" in tenths of a degree from Hill at second 130. Its stored Hill pointer refers to second 120. What temperature would be stored and what should be visible if updating the pointer fails?',
+      answer: 'The importer decodes and validates 20.5 °C. The adapter stages it as a numeric column value rather than storing the wire string. The transaction must cancel the staged observation insert when the pointer change fails, leaving second 120 as the latest reading.',
+    }, {
       prompt: 'A later ingestion retry carries an older recorded timestamp than the current latest. Should the new ingest become latest simply because it committed last?',
       answer: 'Apply the contract’s recorded-time ordering and tie-break. Stage the historical observation while preserving the newer latest pointer. Check that decision atomically with the write if concurrent writers may change the pointer.',
     }],

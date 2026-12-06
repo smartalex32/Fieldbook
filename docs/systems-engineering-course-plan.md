@@ -2,7 +2,7 @@
 
 ## Audience and scope
 
-The audience default is STEM professionals, including software engineers, with general technical work experience and basic arithmetic. The scope default is the shared introductory core of two independent references, followed by application to civil public services and transfer to municipal infrastructure. The supplied Phase 2 references were checked against MIT's independently authored syllabus. The course ID is `systems-engineering`. The review checkpoint was cleared at `663e44a`. Use SI units and international English.
+The audience default is STEM professionals, including software engineers. Entry preparation is basic arithmetic, reading diagrams and reasoning through a concrete project. The scope default is the shared introductory core of two independent references, followed by application to civil public services and transfer to municipal infrastructure. The supplied Phase 2 references were checked against MIT's independently authored syllabus. The course ID is `systems-engineering`. The review checkpoint was cleared at `663e44a`. Use SI units and international English.
 
 Learners follow the fictional Alder municipal library's after-hours returns service, from the first description of a patron's problem to service withdrawal. It spans people, procedures, an intake station and a separately owned central catalogue. All costs, performance figures, run observations and candidate scores are synthetic exercise inputs. No external data are required.
 

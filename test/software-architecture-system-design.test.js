@@ -54,22 +54,26 @@ test('both independent syllabus maps have destinations from the curriculum or re
   }
 });
 
-test('the capacity and preference equations parse with Fieldbook delimiters', () => {
+test('the capacity and preference equations parse in standard and Markdown lessons', () => {
   const lessons = course.curriculum.flatMap(group => group.units.flatMap(unit => unit.lessons));
   const texts = [
-    ...lessons.flatMap(lesson => lesson.concepts.map(concept => concept.text)),
-    ...course.reference.equations.map(entry => entry.text),
+    ...lessons.flatMap(lesson => lesson.concepts.map(({ text }) => ({ text, markdown: lesson.markdown }))),
+    ...course.reference.equations,
   ];
-  const delimiters = /\\\[([\s\S]+?)\\\]|\\\(([\s\S]+?)\\\)/g;
+  const standardDelimiters = /\\\[([\s\S]+?)\\\]|\\\(([\s\S]+?)\\\)/g;
+  const markdownDelimiters = /\$\$([\s\S]+?)\$\$|\$([^$\n]+)\$/g;
   let displayCount = 0;
-  for (const entry of texts) {
-    for (const [, display, inline] of entry.matchAll(delimiters)) {
+  for (const { text, markdown } of texts) {
+    const delimiters = markdown ? markdownDelimiters : standardDelimiters;
+    for (const [, display, inline] of text.matchAll(delimiters)) {
       if (display) displayCount++;
       assert.doesNotThrow(() => katex.renderToString(display ?? inline, {
         displayMode: Boolean(display), throwOnError: true, strict: 'error',
       }));
     }
-    assert.doesNotMatch(entry.replace(delimiters, ''), /\\[()[\]]/);
+    const prose = text.replace(delimiters, '');
+    assert.doesNotMatch(prose, /\\[()[\]]/);
+    if (markdown) assert.doesNotMatch(prose, /\$/);
   }
   assert.equal(displayCount, 2 * course.reference.equations.length);
 });

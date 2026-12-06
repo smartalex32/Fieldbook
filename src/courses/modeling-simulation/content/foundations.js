@@ -151,7 +151,7 @@ export const continuousTime = {
   markdown: true,
   prerequisites: ['conceptual-models', 'discrete-events'],
   intuition: 'A depot’s washwater buffer tank drains even between sensor readings. The model needs a rule for how fast the water leaves at each moment.',
-  figureAfter: 'Balance flow across a boundary',
+  figureAfter: 'Know what the ideal tank should do',
   concepts: [
     {
       title: 'Balance flow across a boundary',
@@ -167,12 +167,25 @@ export const continuousTime = {
     },
   ],
   examples: [{
-    title: 'Check the initial slope and later volume',
-    text: 'With $V_0=100$ m³ and $k=0.01$ s⁻¹, the initial slope is −1 m³/s. After 200 s, the exponent is −(0.01 s⁻¹)(200 s) = −2, so $V(200\\,\\mathrm{s})=100\\,\\mathrm{m^3}\\cdot e^{-2}\\approx13.534$ m³. The rate slows as the tank empties.',
+    title: 'Check the reference curve before stepping',
+    text: String.raw`With $V_0=100$ m³ and $k=0.01$ s⁻¹, the reference curve starts at 100 m³. Its initial tangent drops 50 m³ in 50 s, so its starting slope is −1 m³/s, as the balance predicts. The tangent represents the starting rate held fixed. Read the curve itself at equal 50 s intervals:
+
+| Elapsed time (s) | Reference volume (m³) | Local slope $-kV$ (m³/s) |
+| ---: | ---: | ---: |
+| 0 | 100.00 | −1.000 |
+| 50 | 60.65 | −0.607 |
+| 100 | 36.79 | −0.368 |
+| 150 | 22.31 | −0.223 |
+| 200 | 13.53 | −0.135 |
+
+At 50 s the exponent is −(0.01 s⁻¹)(50 s) = −0.5, so the curve gives $100e^{-0.5}$ m³. Holding the initial rate throughout would give 50 m³ at 50 s and an empty tank at 100 s. The slowing outflow keeps the reference curve above that line. In [Check the effect of the time step](#course/modeling-simulation/step-size) you will estimate the curve by recalculating the slope from the current volume at every step.
+
+Optional refresher: [First-order balances](#course/applied-engineering-mathematics/first-order-balances).`,
   }],
   questions: [
     { prompt: 'For 30 s the inflow is 0.30 m³/s and the outflow is 0.10 m³/s. How much does the stored volume change?', answer: 'The constant net rate is 0.30 − 0.10 = 0.20 m³/s. Over 30 s the volume increases by (0.20 m³/s)(30 s) = 6.0 m³.' },
     { prompt: 'With no inflow, compare outflows at 80 m³ and 20 m³ for k = 0.01 s⁻¹. What does that tell you about the decay curve?', answer: 'Outflow is 0.80 m³/s at 80 m³ and 0.20 m³/s at 20 m³. The slope is negative in both cases. Its magnitude shrinks as volume falls.' },
+    { prompt: 'A tank starts at 80 m³ with k = 0.01 s⁻¹ and no inflow. If you hold the starting slope for 50 s, do you overestimate or underestimate the volume remaining?', answer: 'You calculate 80 m³ − (0.80 m³/s)(50 s) = 40 m³. As volume falls, the rate of loss drops below 0.80 m³/s, so the held slope removes too much water and underestimates the volume remaining.' },
   ],
   knowledgeCheck: {
     id: 'tank-balance-check',
