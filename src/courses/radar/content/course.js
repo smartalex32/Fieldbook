@@ -57,7 +57,7 @@ const foundations = [
     questions: [
       {
         prompt: 'With the same clock and calibration, a second echo starts at index 32. What range does it imply? State what sets the bin spacing and what sets the width-limited resolution.',
-        answer: 'Index 32 gives 3.2 µs from the trigger. Subtract 0.2 µs to get 3.0 µs of travel, or 900 m round trip and about 450 m of range. The sample interval still gives 15 m per bin, and the 1 µs pulse still gives about 150 m of width-limited resolution.',
+        answer: 'Index 32 gives 3.2 µs from the trigger. Subtract 0.2 µs to get 3.0 µs of travel, or 900 m round trip. Divide that distance by two for the range: \\(R=\\frac{900\\,\\mathrm{m}}{2}=450\\,\\mathrm{m}\\). The sample interval still gives 15 m per bin, and the 1 µs pulse still gives about 150 m of width-limited resolution.',
       },
       {
         prompt: 'A harbor navigation radar measures a calibrated round-trip echo delay \\(\\tau = 60\\,\\mathrm{\\mu s}\\) from an offshore fairway buoy. Estimate the slant range and state two physical or timing assumptions.',
