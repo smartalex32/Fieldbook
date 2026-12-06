@@ -14,7 +14,7 @@ export default {
     difficulty: 'Foundations',
     minutes: 172,
     audience: 'STEM professionals, including software engineers, who want to coordinate work across people, equipment, software and organisations.',
-    prerequisites: [{ label: 'General engineering or software experience and basic arithmetic.' }],
+    prerequisites: [{ label: 'Required preparation: Add and compare small quantities, read a simple diagram and reason through a concrete project example.' }],
     objectives: [
       'Define a civil system boundary and describe an operational scenario.',
       'Write measurable requirements and trace them to needs, design and evidence.',

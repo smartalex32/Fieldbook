@@ -1,5 +1,6 @@
 import React from 'react';
 import StaticFigure from '../../components/StaticFigure.jsx';
+import { forecastDeviation, forecastDots, forecastMean } from './labs/models.js';
 
 const processFigures = {
   'ux-hcd-iso9241-myths': ['An iterative design cycle',
@@ -98,6 +99,28 @@ function Colormap() {
   </StaticFigure>;
 }
 
+function Forecast() {
+  const position = value => 48 + (value - 4) * 29;
+  const threshold = 15;
+  const halfWidth = 1.645 * forecastDeviation;
+  const lower = position(forecastMean - halfWidth);
+  const upper = position(forecastMean + halfWidth);
+  return <StaticFigure title="North 07 wind forecast in two views"
+    caption="Both rows use the same wind-speed axis. The shaded interval covers the central 90%, from 7.1 to 16.9 m/s. Each of the 20 dots represents 5% of the forecast distribution. Three dots lie beyond the dashed 15 m/s threshold.">
+    <text x="48" y="32" fill="var(--text)" fontSize="17">Central 90% interval</text>
+    <rect x={lower} y="43" width={upper - lower} height="26" rx="3" fill="var(--accent)" fillOpacity=".28" />
+    <path d="M48 56 H512 M48 148 H512" stroke="var(--chart-axis)" />
+    <line x1={lower} x2={lower} y1="43" y2="69" stroke="var(--accent)" strokeWidth="2" />
+    <line x1={upper} x2={upper} y1="43" y2="69" stroke="var(--accent)" strokeWidth="2" />
+    <text x="48" y="116" fill="var(--text)" fontSize="17">20 possible readings</text>
+    {forecastDots.map((value, index) => <circle key={value} cx={position(value)} cy={index % 2 === 0 ? 139 : 151} r="4.5" fill="var(--accent)" />)}
+    <line x1={position(threshold)} x2={position(threshold)} y1="35" y2="158" stroke="var(--text)" strokeDasharray="4 4" />
+    <text x={position(threshold) + 8} y="32" fill="var(--text)" fontSize="17">15 m/s limit</text>
+    {[4, 8, 12, 16, 20].map(value => <text key={value} x={position(value)} y="177" textAnchor="middle" fill="var(--text)" fontSize="16">{value}</text>)}
+    <text x="531" y="177" fill="var(--text)" fontSize="14">m/s</text>
+  </StaticFigure>;
+}
+
 export default function Illustration({ lesson }) {
   const definition = processFigures[lesson.id];
   if (definition) return <Process definition={definition} connected={lesson.id !== 'ux-multimonitor-operator-consoles'}
@@ -107,6 +130,7 @@ export default function Illustration({ lesson }) {
     case 'ux-user-research-task-analysis': return <Tasks />;
     case 'ux-scientific-viz-marks-channels': return <Trend />;
     case 'ux-colormaps-perceptual-uniformity': return <Colormap />;
+    case 'ux-uncertainty-visualization': return <Forecast />;
     default: return null;
   }
 }

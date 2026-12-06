@@ -42,20 +42,35 @@ export const definePerformance = [
     sources: [clocks, useMethod, systems('§2.3, pp. 24–36 and Ch. 6, pp. 219–300')],
   }),
   lesson({
-    id: 'reproducible-benchmarks', title: 'Reproducible benchmarks and tail latency', minutes: 24,
+    id: 'reproducible-benchmarks', title: 'Reproducible benchmarks and tail latency', minutes: 28,
     summary: 'Design a representative benchmark and quantify variation between matched repetitions.',
     outcome: 'Compute a nearest-rank percentile and report a paired comparison with its limits.',
     prerequisites: ['latency-throughput-utilisation'],
+    intuition: 'An index might make a station lookup faster. The team measures both versions on the same inputs, then asks how much time the change actually saved across repeated comparisons.',
     concepts: [
       { title: 'Control the comparison', text: 'Write down CPU, OS, runtime, compiler flags, dataset, seed, concurrency, arrival pattern, warm-up, cache state and measurement boundary. A microbenchmark isolates a dependency. A representative benchmark also reproduces input size, skew, read/write mix, bursts and the expected data state. Alternate A/B and B/A runs to distribute drift and repeat on a fresh process when process startup is part of the target.' },
       { title: 'A tail is a rank', text: 'For $n$ sorted observations and percentile fraction $p$, **nearest rank** selects the 1-based observation at $\\lceil np\\rceil$. With 20 observations, p95 selects rank 19 and p99 selects rank 20. Quantile algorithms differ. Specify the method and sample count. Pool compatible observations or histogram counts to estimate an overall percentile. An average of per-host percentiles does not generally give the pooled value.' },
-      { title: 'Variation belongs in the result', text: 'Calculate one result per independent pair and report the median of paired differences and the range across pairs. The range describes the observed runs. For a model-based confidence interval, justify independent units and resample whole independent pairs if bootstrapping. Requests from a shared process may be correlated through warm-up, host load or queueing.' },
+      {
+        title: 'Calculate a saving within each pair',
+        text: `Each row times a batch of the same 300 lookups once on the old scan (A) and once on the new indexed path (B). Alternate the order to balance effects of running first. Use A − B so a positive difference means time saved.
+
+| Pair | Run order | A (ms) | B (ms) | A − B (ms) |
+| ---: | --- | ---: | ---: | ---: |
+| 1 | A then B | 12 | 9 | 3 |
+| 2 | B then A | 20 | 18 | 2 |
+| 3 | A then B | 22 | 19 | 3 |
+| 4 | B then A | 16 | 12 | 4 |
+
+Pair 2 saves $20-18=2$ ms. Sort the savings to get 2, 3, 3 and 4 ms. The middle two average to a 3 ms median saving, with an observed range of 2 to 4 ms. If a host background job was active through pairs 2 and 3, it could slow both variants within each pair. It could also make the two adjacent pairs dependent, and a change in host load between runs could distort a pair’s effect. Keep run order and host conditions in the record and repeat across independently scheduled sessions when estimating uncertainty. The 300 lookups inside each timed batch share process and host conditions.`,
+        details: '**Optional extension: bootstrap matched pairs.** A bootstrap makes a new sample by drawing observed units with replacement, then recomputes the statistic. If four pairs were independently collected, one draw might select pair IDs 4, 2, 4, 1. Their savings are 4, 2, 4 and 3 ms, giving a sorted sample of 2, 3, 4 and 4 ms and a median of 3.5 ms. Repeat the draw many times, keeping A and B together every time. The 2.5th and 97.5th percentiles of the resulting medians form a 95% bootstrap percentile interval. Such an interval aims to cover the underlying median saving in 95% of repeated experiments under its sampling assumptions. Four pairs illustrate the mechanics. An interval estimated from so few pairs can have poor coverage. If pairs share a session-level disturbance, sample independently collected sessions or redesign the comparison.',
+      },
     ],
     examples: [{ title: 'Compare two lookup paths', text: 'Save as bench.py and run with Python 3. Each variant must return the exact result for 300 fixed queries, including misses. Eight pairs are 16 timed variant runs. Each pair times A and B on the same 300 queries, then computes one saving. The script reports the median and range across the eight savings. The timed work includes building the index on each indexed run, as for a one-shot tool. Repeat with representative sizes and skew before using the result for a service.' + code('python', lookupPython) }],
     applications: '**Make excluded failures visible.** Report timeout and rejection rates beside the latency distribution. A system that rejects slow work can improve completed-only p95 while customers experience a worse result.',
     questions: [
       { prompt: 'Nineteen requests finish in 10 ms and one takes 200 ms. Find nearest-rank p95, p99 and the mean.', answer: 'Ranks 19 and 20 give p95 = 10 ms and p99 = 200 ms. The mean is (19 × 10 + 200) ms / 20 = 19.5 ms. Report the count of 20 alongside this coarse tail estimate.' },
       { prompt: 'Five A/B pairs each time 300 queries per variant. How many variant runs, query observations and paired effects have you collected?', answer: 'Ten variant runs and 3,000 query observations give five paired effects. Report how the pairs were collected and use the pair as the unit for between-run variation.' },
+      { prompt: 'Three independently repeated batches give A/B totals of 14/10, 15/12 and 22/20 ms. What are the median saving and observed range? If a shared CPU load persisted through the last two batches, what would you revisit?', answer: 'The savings are 4, 3 and 2 ms. The median is 3 ms, with a range of 2 to 4 ms. The observed differences remain valid summaries for those runs. Revisit whether the last two pairs are independent before estimating uncertainty. Repeat the comparison across independently scheduled sessions.' },
     ],
     check: ['pairs', 'Which uncertainty unit fits eight independently repeated A/B run pairs on one host?', ['Each request pooled across the two variants.', 'Each host-wide percentile averaged across runs.', 'Each matched before/after run pair.'], 2, 'Loads within one run can share environmental effects. A paired result preserves the comparison and is the declared independent unit.'],
     sources: [clocks, modelling, systems('§2.8, pp. 73–76 and Ch. 12, Benchmarking')],

@@ -2,7 +2,7 @@
 
 ## Audience and scope
 
-The course assumes experience with functions, conditionals, simple data structures and basic software delivery. It starts with observable quality claims and reaches release and model-use decisions. Optional preparation comes from Software Architecture, Systems Engineering, DevSecOps and VV&A. The municipal water-level monitoring station is a fictional civilian system with synthetic observations. Examples use SI units and international English. A learner can read examples in any one language. Runnable examples use JavaScript and TypeScript in Node.js, plus Java and Python, with only standard-library dependencies.
+The course assumes learners can read a short function, predict its result for one input and identify the expected and observed values in a failing assertion. It starts with observable quality claims and reaches release and model-use decisions. Optional preparation comes from Software Architecture, Systems Engineering, DevSecOps and VV&A. The municipal water-level monitoring station is a fictional civilian system with synthetic observations. Examples use SI units and international English. A learner can read examples in any one language. Runnable examples use JavaScript and TypeScript in Node.js, plus Java and Python, with only standard-library dependencies. Exercises name the required tools at the point of use.
 
 The course uses the brief's default audience of technical professionals, public primary references, common introductory scope followed by engineering applications, the requested course ID and no planning stop. The study estimate is 300 minutes. Lessons total 228 minutes, including in-lesson practice and labs. Six unit assessments allow 6 minutes each, with 36 minutes for a first capstone draft.
 

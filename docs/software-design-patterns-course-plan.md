@@ -2,11 +2,11 @@
 
 ## Audience and scope
 
-Software developers and technical leads who can read Java or TypeScript, use interfaces, functions and basic inheritance, and write a unit test. The default audience for this course is software practitioners. The shared textbook scope is GoF object design and Fowler's application patterns, supplemented by public language and framework references. OpenSky is synthetic civil atmospheric monitoring. The modular diagram editor provides a second case for object and frontend collaboration. All examples use international English and SI units where relevant. Editor positions use abstract editor units. The course brief's source defaults were replaced by the supplied preflight inventory plus the sources below. The review checkpoint is off. No subject is excluded for safety.
+Software developers and technical leads who can follow a constructor, field and interface method in Java or a typed function, object field and method call in TypeScript, and read an assertion in their chosen language. Either language is sufficient for the core exercises. Readers can use the worked traces and lab results without installing a second toolchain. The shared textbook scope is GoF object design and Fowler's application patterns, supplemented by public language and framework references. OpenSky is synthetic civil atmospheric monitoring. The modular diagram editor provides a second case for object and frontend collaboration. All examples use international English and SI units where relevant. Editor positions use abstract editor units. The course brief's source defaults were replaced by the supplied preflight inventory plus the sources below. The review checkpoint is off. No subject is excluded for safety.
 
 This course teaches object and component contracts, state ownership and variation. The architecture course owns service decomposition, deployment, process isolation and system-wide trade-offs. Students can enter any lesson using its direct route. Integration supplies optional preparation links from batch 05.
 
-The estimate is 450 minutes, comprising 290 minutes in 16 lessons, 30 minutes across six unit reviews and 130 minutes for the capstone and its diagnostic. Individual estimates cover the narrative, worked example, check and lab where present.
+The estimate is 458 minutes, comprising 298 minutes in 16 lessons, 30 minutes across six unit reviews and 130 minutes for the capstone and its diagnostic. Individual estimates cover the narrative, worked example, check and lab where present.
 
 ## Sources
 
@@ -107,15 +107,15 @@ Prerequisites below are lesson IDs with the common `pat-` prefix omitted. Empty 
 | --- | --- | --- | --- | --- |
 | Foundations · Modularity and design principles | `pat-coupling-cohesion-deep-modules` | 15 min | — | Deep module diagram |
 | | `pat-solid-principles-tradeoffs` | 17 min | coupling-cohesion-deep-modules | Contract sequence in prose |
-| | `pat-composition-over-inheritance` | 15 min | solid-principles-tradeoffs | UML generalisation and association |
+| | `pat-composition-over-inheritance` | 17 min | solid-principles-tradeoffs | Annotated note delegation and UML association |
 | Foundations · Inversion of control and construction | `pat-dependency-injection-ioc` | 15 min | composition-over-inheritance | Dependency diagram and Java example |
 | | `pat-creational-patterns-modern` | 19 min | dependency-injection-ioc | Worked product family |
 | Applied patterns · Structural and behavioural design | `pat-structural-adapter-facade-proxy` | 18 min | composition-over-inheritance | LAB-PAT-01 |
-| | `pat-structural-decorator-composite` | 20 min | structural-adapter-facade-proxy | Retry/timing object interaction |
+| | `pat-structural-decorator-composite` | 22 min | structural-adapter-facade-proxy | Retry/timing interaction and one glyph shared by two placements |
 | | `pat-behavioral-strategy-command` | 20 min | composition-over-inheritance | LAB-PAT-02 |
 | | `pat-behavioral-observer-state` | 21 min | behavioral-strategy-command | Transition and observer lifelines |
-| Applied patterns · Functional, data and presentation boundaries | `pat-functional-alternatives-adts` | 18 min | behavioral-observer-state, creational-patterns-modern | Code examples in Java and TypeScript |
-| | `pat-enterprise-data-boundaries` | 19 min | dependency-injection-ioc, structural-adapter-facade-proxy | Transaction boundary diagram |
+| Applied patterns · Functional, data and presentation boundaries | `pat-functional-alternatives-adts` | 20 min | composition-over-inheritance, behavioral-observer-state, creational-patterns-modern | Equivalent note movement through a TypeScript switch or a Java Visitor |
+| | `pat-enterprise-data-boundaries` | 21 min | dependency-injection-ioc, structural-adapter-facade-proxy | Temperature from message to committed row, with transaction diagram |
 | | `pat-frontend-component-patterns` | 19 min | composition-over-inheritance, behavioral-observer-state | Station selection lab |
 | Evolution and trade-offs · Refactoring and code smells | `pat-code-smells-antipatterns` | 15 min | enterprise-data-boundaries | Worked threshold change |
 | | `pat-refactoring-toward-patterns` | 21 min | code-smells-antipatterns, behavioral-strategy-command | LAB-PAT-03 |
@@ -136,7 +136,7 @@ Each unit has a scenario review with two scored questions. The project capstone 
 ## Handoff decisions and verification register
 
 - Preserved the course ID, all 16 proposed lesson IDs and the 3-group, 6-unit sequence. Added MVC and MVVM inside the frontend lesson and the complete GoF catalogue within the family lessons. Used the preserved LAB-PAT identifiers in the plan and kebab-case manifest keys.
-- Used a 450-minute course estimate based on lesson and project work. The suggested 18–22-hour duration and timed cumulative examination were proposals. The shorter applied diagnostic supports the implementation capstone.
+- Used a course estimate based on lesson and project work. The suggested 18–22-hour duration and timed cumulative examination were proposals. The shorter applied diagnostic supports the implementation capstone.
 - LAB-PAT-01 uses native choice controls with call-flow feedback. LAB-PAT-03 uses four real TypeScript stages and counts observable fixture matches. It describes relocated code dependencies directly. The proposed fixed estimates of cyclomatic complexity and coupling would need a separate whole-program measurement definition. The Java example checks clock injection and closed variants on the JDK.
 - VER-04. The TypeScript 6.0 release notes say strict mode is enabled by default, module defaults to esnext, and the target default floats with the supported ECMAScript version, currently es2025 for that release. The explicit verification command pins TypeScript 6.0.3, strict mode, NodeNext modules and ES2022 target. Vite compiles the lab and the Node suite uses its TypeScript transform to execute the same examples on the supported Node versions. The material does not depend on defaults or TypeScript 7.
 - Java uses JDK 21, including records that implement a sealed interface and exhaustive pattern matching for switch. Java 25-specific APIs, a dynamic loader and framework-specific DI containers are outside the executable coverage.
@@ -156,6 +156,8 @@ The Java program checks age at and beyond its 60 s limit, one future instant and
 Author validation on 3 December 2026 passed five Java fixture checks with OpenJDK 21.0.13.1, strict compilation with TypeScript 6.0.3, nine focused Node tests and all 225 Node tests on Node 20.19 and 26.14. The baseline production build passed. A separate Vite bundle using the course manifest as the entry compiled its figures, source view and all four labs before registry integration.
 
 Radar depth calibration used the introductory echo/range lessons for progressive definitions and the pulse/complex-sampling lessons for worked cases that state assumptions. The course uses point-in-time and branch traces in place of equations. Scored answers were checked against the lesson contracts and deterministic fixture expectations during author review. An independent Codex Sol technical and instructional review on 3 December 2026 verified the Java and TypeScript fixtures, including agreement across 4,404 timestamp and channel combinations, and checked the diagrams, boundary conditions and scored items. Integration removed recurring answer positions, linked the unit scenarios across lessons, corrected the plug-in validation flow, and added worked Visitor and headless picker examples. The refactoring example states its exact values and snapping rule. TypeScript mixin composition and Partial-based configuration are deferred. Human subject-matter expert approval is pending.
+
+The course expectations revision carries editor movement from delegation into a closed-variant function and Visitor, diagrams the ownership of selection state, and traces one temperature through a commit decision. The example TypeScript and Java snippets compiled and reproduced the grid and free-move outcomes. All nine focused Node checks passed. [Issue #56](https://github.com/smartalex32/Fieldbook/issues/56)
 
 ## Future candidates
 

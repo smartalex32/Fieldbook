@@ -79,7 +79,7 @@ function Injection() {
   );
 }
 
-function Decorator() {
+function WrapperOrder() {
   return (
     <StaticFigure title="One request, two attempts" caption="A timing wrapper outside retry logs once, after retry finishes. A timer placed inside retry would surround every read attempt and log twice in this trace." viewBox="0 0 380 244">
       <Box x={12} y={12} width={96} label="Timer" />
@@ -100,6 +100,28 @@ function Decorator() {
       <Label x={125} y={207}>reading</Label>
     </StaticFigure>
   );
+}
+
+function SharedGlyph() {
+  return (
+    <StaticFigure title="One triangle path, two placements" caption="Each placement draws the same immutable path at its own x coordinate. Selecting A changes A’s flag and adds its dashed selection outline. B’s position and flag stay as shown." viewBox="0 0 380 196">
+      <Box x={86} y={12} width={208} label="Shared immutable triangle path" />
+      <Arrow x1={91} y1={91} x2={137} y2={47} />
+      <Arrow x1={289} y1={91} x2={243} y2={47} />
+      <rect x="13" y="91" width="156" height="92" rx="4" fill={fill} stroke={muted} />
+      <rect x="211" y="91" width="156" height="92" rx="4" fill={fill} stroke={muted} />
+      <Label x={91} y={110}>Placement A</Label>
+      <Label x={289} y={110}>Placement B</Label>
+      <path d="M 91 118 l 15 29 h -30 z M 289 118 l 15 29 h -30 z" fill="none" stroke={ink} strokeWidth="1.6" />
+      <rect x="69" y="114" width="44" height="39" rx="2" fill="none" stroke="var(--accent)" strokeDasharray="4 3" />
+      <Label x={91} y={170}>x = 10, selected = true</Label>
+      <Label x={289} y={170}>x = 50, selected = false</Label>
+    </StaticFigure>
+  );
+}
+
+function WrapperAndPlacement() {
+  return <><WrapperOrder /><SharedGlyph /></>;
 }
 
 function Observer() {
@@ -162,7 +184,7 @@ const figures = {
   'pat-coupling-cohesion-deep-modules': Depth,
   'pat-composition-over-inheritance': Composition,
   'pat-dependency-injection-ioc': Injection,
-  'pat-structural-decorator-composite': Decorator,
+  'pat-structural-decorator-composite': WrapperAndPlacement,
   'pat-behavioral-observer-state': Observer,
   'pat-enterprise-data-boundaries': Commit,
   'pat-extensible-plugin-architectures': Plugin,

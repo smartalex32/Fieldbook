@@ -76,11 +76,23 @@ export const replication = {
   ],
   examples: [{
     title: 'Read a paired comparison',
-    text: 'Suppose four paired differences are 1, 0, 1 and 0. Their mean is 0.50, or a 50-percentage-point reduction. The four squared deviations sum to 1, so $s_D=\\sqrt{1/3}\\approx0.577$. The standard error is $0.577/\\sqrt{4}\\approx0.289$, or 28.9 percentage points. This small sample gives a rough description of sampling precision.',
+    text: String.raw`Reuse each wave’s truck durations for both options. Mark each result 1 if any truck exceeds the wait limit and 0 otherwise.
+
+| Wave | One-bay outcome | Two-bay outcome | Difference $D_j$ |
+| --- | ---: | ---: | ---: |
+| A | 1 | 0 | 1 |
+| B | 1 | 1 | 0 |
+| C | 1 | 0 | 1 |
+| D | 0 | 0 | 0 |
+
+The independent unit is one wave pair, so $n=4$ across eight simulator runs. The mean difference is $(1+0+1+0)/4=0.50$, a 50-percentage-point reduction. The deviations from 0.50 are +0.50, −0.50, +0.50 and −0.50. Each square is 0.25. Add the squares, divide by $n-1=3$ and take the square root to get $s_D=\sqrt{1/3}\approx0.577$. Dividing by $\sqrt{4}$ gives a standard error of 0.289, or 28.9 percentage points. Four pairs give a rough estimate of precision.
+
+Optional refresher: [How estimates move from sample to sample](#course/probability-statistics-data-analysis/sampling-distributions).`,
   }],
   questions: [
     { prompt: 'In 100 paired waves the difference is 1 for 32 waves and 0 otherwise. Estimate the reduction and explain its unit.', answer: 'The paired mean is 32 / 100 = 0.32, a reduction of 32 percentage points. It is an absolute difference between two probabilities. A relative percent reduction would also use the one-bay probability as the denominator.' },
     { prompt: 'How many pairs should you target to reduce a roughly 6-point standard error to 3 points, starting from 100 pairs?', answer: 'Use about 400 pairs, since the standard error scales as 1 divided by the square root of the number of approximately independent pairs if the underlying spread stays similar.' },
+    { prompt: 'Four fresh pairs all give a difference of zero. Both options exceed the limit in two of the waves. What can you say about variation and the chance of improvement?', answer: 'The two options agreed within every observed wave, even though the wave outcomes varied. The observed spread of the four differences is zero. More independent waves could reveal a difference, so the sample cannot rule out improvement in the modelled population.' },
   ],
   knowledgeCheck: {
     id: 'replication-check',

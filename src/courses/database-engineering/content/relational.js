@@ -7,15 +7,39 @@ export const modeling = [
     title: 'Relations, keys and constraints',
     summary: 'Build a station and observation schema that rejects invalid relationships and duplicate measurements.',
     outcome: 'Choose row identifiers and state at least three rules the database can enforce.',
-    minutes: 17,
-    intuition: 'OpenSky receives atmospheric measurements from stations A and B. A station may send multiple readings and joins the network before it sends its first one.',
+    minutes: 20,
+    intuition: 'OpenSky receives atmospheric measurements from stations A and B. The dashboard must also list station C, already registered and waiting to send its first reading.',
     figureAfter: 'Separate station and observation facts',
     concepts: [
-      ['Separate station and observation facts', 'A database management system stores records and mediates reads and changes. Its schema describes record structure and rules. In the relational model, a relation is a set of tuples with named attributes. A Structured Query Language (SQL) table represents a similar structure with rows and columns, with SQL-specific treatment of duplicates and missing values. A column domain describes allowed values. Store the persistent station identity in one table and measurements in another. One station can have zero, one or many observations.'],
+      ['Separate station and observation facts', `The \`station\` table records which stations exist. The \`observation\` table records what they sent. Read down the station ID columns to see how one station can have zero, one or many observations.
+
+| Station ID | Region |
+| --- | --- |
+| A | North |
+| B | Coast |
+| C | Coast |
+
+| Station ID | Observed (s) | Received (s) | Temperature (°C) |
+| --- | ---: | ---: | ---: |
+| A | 60 | 65 | 10 |
+| A | 180 | 190 | 14 |
+| A | 480 | 500 | 20 |
+| B | 180 | 184 | NULL |
+
+The database’s schema describes the structure and rules for these records. A column’s domain is the set of values it can hold. In the relational model, a relation is a set of rows (tuples) with named columns (attributes). A Structured Query Language (SQL) table represents a similar structure with its own rules for duplicate rows and missing values.`],
+      ['Read a query from its table to its result', 'SQL asks for a result by describing the rows and columns to return. Here `FROM station` names the input, `WHERE region = \'Coast\'` keeps B and C, and `SELECT station_id` keeps just the ID column. `ORDER BY` controls display order. You can trace the result on paper or compare this transcript after loading the fixture in the example below.' + code('sql', `
+SELECT station_id
+FROM station
+WHERE region = 'Coast'
+ORDER BY station_id;`) + code('text', `
+station_id
+----------
+B
+C`)],
       ['Give each row an identity', 'A candidate key is a minimal column set that identifies every row. Choose one as the primary key. A natural key has meaning in the domain, while a surrogate key is an assigned identifier. A composite key has multiple columns. In this exercise there is at most one measurement per station per whole second. If devices can emit multiple samples in a second, change the identity rule to include a stable source event identifier or a finer timestamp. Enforce any additional candidate keys with both uniqueness and required values.'],
       ['Encode relationships and admissible values', 'A foreign key requires a value to refer to an existing key. Decide how parent deletion should work. The example blocks station deletion while observations still reference it. SQL represents a missing value with NULL. Here that means the station sent an observation without a usable temperature, while a measured 0 °C is a value. NOT NULL requires a supplied value. CHECK rejects a false condition and can accept an unknown result from NULL.'],
     ],
-    example: ['Create the OpenSky fixture', 'Run the statements below once in an empty disposable PostgreSQL database. For SQLite 3.37 or later, change `temperature_c NUMERIC` to `temperature_c REAL`, add `STRICT` after the closing parenthesis of each CREATE TABLE, and first run `PRAGMA foreign_keys = ON;` on each connection. With ordinary SQLite affinity an INTEGER column can accept nonnumeric text or a fractional value, so use this strict variant for the observation exercises.' + code('sql', schema)],
+    example: ['Optional exercise: create the OpenSky fixture', 'Use the populated tables above for the paper exercises. To run the SQL, load these statements once in a disposable PostgreSQL 17 database. For SQLite 3.37 or later, change `temperature_c NUMERIC` to `temperature_c REAL`, add `STRICT` after the closing parenthesis of each CREATE TABLE, and first run `PRAGMA foreign_keys = ON;` on each connection. Ordinary SQLite affinity can accept nonnumeric text or a fractional value in an INTEGER column, so use the strict variant for this fixture.' + code('sql', schema)],
     practice: ['Would a row (C, 180, 185, NULL) be allowed? What if its station were D?', 'C exists in station, its key is new, and its received time follows its event time. NULL passes the temperature check, so the row is allowed. D has no station row. The enabled foreign key rejects that observation.'],
     check: ['Which key enforces the example’s observation identity?', ['observed_s', 'station_id', '(station_id, observed_s)'], 2, 'One station sends many observations and several stations can share a second. Only the pair identifies one observation.'],
     sources: [ref('DB-01', 'ch. 2 and 6, relational and entity–relationship models'), ref('DB-06', 'Constraints', 'ddl-constraints.html'), ref('DB-07', 'Foreign Keys', 'foreignkeys.html'), ref('DB-07', 'STRICT Tables', 'stricttables.html')],
@@ -44,7 +68,7 @@ export const modeling = [
     title: 'Relational operations, joins and aggregates',
     summary: 'Predict result grain and preserve stations with no recent samples.',
     outcome: 'Write and check a left join with grouping and missing measurements.',
-    minutes: 20,
+    minutes: 23,
     prerequisites: ['db-relational-model-constraints'],
     intuition: 'The freshness dashboard must show every registered station, including station C with no observations.',
     figureAfter: 'Relational operations compose',
@@ -52,12 +76,30 @@ export const modeling = [
     labPrompt: 'Switch from Inner to Left, then keep Left and move the cutoff to 181 s. Compare Station B and Station C in the result.',
     labModelNote: 'The browser model applies the time predicate before matching. It retains duplicate matches and counts non-null temperatures separately from observation rows.',
     concepts: [
-      ['Relational operations compose', 'Relational algebra describes a result as operations on relations. Selection filters rows (SQL WHERE), projection selects attributes (SQL SELECT), and a Cartesian product pairs every left row with every right row. An inner join is a product restricted by a matching condition. Set union and difference correspond to UNION and EXCEPT for compatible SQL results. SQL normally keeps duplicate rows, so SELECT DISTINCT is needed for set-like projection. Neither relation nor SQL query output has a reliable display order without an explicit ORDER BY.'],
-      ['Preserve the left row through an empty match', 'A left outer join pads an unmatched station with NULLs for the observation columns. Put the time predicate in ON when the station must survive with no qualifying samples. Moving it to WHERE tests the padded row, whose NULL comparison yields unknown. WHERE accepts only true. Joining independent one-to-many children can multiply rows. Aggregate each to the required grain first when combining their totals.'],
+      ['Relational operations compose', 'Start with the OpenSky station and observation tables. A filter keeps rows that satisfy a condition, and a projection chooses columns to show. A join pairs rows from two tables. An inner join keeps pairs that satisfy its matching condition. An outer join can also keep rows that lack a match. Relational algebra gives names to these operations. Its selection and projection correspond here to SQL WHERE and SELECT, and its Cartesian product pairs every left row with every right row. UNION and EXCEPT provide union and difference for compatible SQL results. SQL normally keeps duplicates, so use SELECT DISTINCT for set-like projection. An explicit ORDER BY determines display order.'],
+      ['Preserve the left row through an empty match', `Start from the three station rows. For each, look for observations with the same station ID **and** time at least 120 s. These are the two tests in \`ON\`. A at 60 s fails the time test. B’s observation matches even with a missing temperature. C has no match, so a left join supplies a placeholder row with \`NULL\` for every observation column. Here are the intermediate rows, showing just the columns used in the counts.
+
+| Station ID | Observation time (s) | Temperature (°C) |
+| --- | ---: | ---: |
+| A | 180 | 14 |
+| A | 480 | 20 |
+| B | 180 | NULL |
+| C | NULL | NULL |
+
+Now move the time test into \`WHERE\`, leaving only the ID match in \`ON\`. The join initially adds A’s 60 s row to the four rows above. The new \`WHERE\` removes it and C’s placeholder, because \`NULL >= 120\` is unknown and \`WHERE\` keeps only true. At the 120 s cutoff, B’s 180 s observation still qualifies. Raise the cutoff to 181 s and B’s 180 s observation also falls away. With the cutoff in \`ON\`, both B and C would have placeholder rows at 181 s.`],
       ['Group rows and count what matters', 'GROUP BY produces one row per distinct group. COUNT(*) counts rows including the left-join placeholder. COUNT(o.observed_s) counts observed rows because the source column is non-null. COUNT(o.temperature_c) counts reported values and makes no judgment about sensor quality. AVG ignores NULL and yields NULL when no temperatures are present. WHERE filters input rows and HAVING filters aggregate groups.'],
     ],
-    example: ['Report samples since second 120', 'Run on the OpenSky fixture. A returns (2, 2, 17 °C), B returns (1, 0, NULL), and C returns (0, 0, NULL) for samples, valid temperatures and mean. To retain only stations with any recent observations after grouping, add `HAVING COUNT(o.observed_s) > 0` before ORDER BY.' + code('sql', stationCounts)],
-    practice: ['Station A has two recent observations and three open annotations. How many rows can joining both children on station_id produce for A?', '2 × 3 = 6 rows. Counting observation keys counts each observation three times. Aggregate observations and annotations separately by station before joining their results.'],
+    example: ['Report samples since second 120', `Group the intermediate rows by station ID. A has two times and two temperatures, so its mean is (14 + 20) / 2 = 17 °C. B has one time and no temperature, and C’s placeholder has neither. The query below runs on the OpenSky fixture in PostgreSQL or SQLite.
+
+| Station | Samples | Reported temperatures | Mean (°C) |
+| --- | ---: | ---: | ---: |
+| A | 2 | 2 | 17 |
+| B | 1 | 0 | NULL |
+| C | 0 | 0 | NULL |
+
+To keep just the groups with recent observations after counting, add \`HAVING COUNT(o.observed_s) > 0\` before \`ORDER BY\`.` + code('sql', stationCounts)],
+    practice: ['At a cutoff of 480 s, which grouped rows and sample counts appear with the cutoff in ON? What changes with the cutoff in WHERE?', 'With the cutoff in ON, A’s row at 480 s matches. B and C each receive a placeholder, so A, B and C have sample counts 1, 0 and 0. With the cutoff in WHERE, B’s 180 s match fails it and C’s padded time gives unknown. Only A remains.'],
+    applications: 'Joining two independent one-to-many children can multiply counts. If A has two recent observations and three open annotations, joining on station ID makes six pairs. Aggregate each child to one row per station before joining their totals.',
     check: ['Which count distinguishes a station with zero matching samples in this left join?', ['COUNT(*)', 'COUNT(o.observed_s)', 'COUNT(s.station_id)'], 1, 'The station fields and the placeholder row still exist. The observation timestamp is NULL only on the unmatched row.'],
     sources: [ref('DB-01', 'ch. 3–4 and 27, SQL and formal query languages'), ref('DB-04', 'lectures 1–2, Relational Model & Algebra and Modern SQL'), ref('DB-07', 'SELECT processing', 'lang_select.html')],
   }),

@@ -38,7 +38,8 @@ export const applied = [
     title: 'Publish committed facts and handle repeats',
     summary: 'Follow a reservation from an atomic write through a delivery queue to a versioned projection.',
     outcome: 'Explain how an outbox, durable duplicate handling and version checks protect a consumer projection.',
-    minutes: 14,
+    minutes: 16,
+    markdown: true,
     prerequisites: ['api-communication', 'state-and-invariants'],
     lab: 'event-sequence',
     labPrompt: 'Step through Ordered delivery. Switch to Latest first and then Repeat first. Watch how the applied booking version and stale or duplicate outcomes change.',
@@ -55,15 +56,26 @@ export const applied = [
       },
       {
         title: 'Handle duplicates and ordering at the destination',
-        text: 'A consumer can make its result repeat-safe by storing a processed event identity with its projection change in one transaction. If each fact carries a complete snapshot and an increasing version per booking, the projection can ignore a lower version. A delta records a change rather than the full state. Some deltas depend on application order. Even when their order can change, missing deltas still need to be applied, replayed or recovered from a snapshot. Sending an external reminder involves a separate effect. Require a repeat-safe provider contract or expose an uncertain send for reconciliation when the provider’s outcome is ambiguous.',
+        text: 'An event ID identifies one fact and stays the same on every delivery attempt. A record version identifies the booking state described by that fact and increases as the booking changes. A consumer can make its result repeat-safe by storing a processed event ID with its projection change in one transaction. If each fact carries a complete snapshot and an increasing version per booking, the projection can ignore a lower version. A delta records a change rather than the full state. Some deltas depend on application order. Even when their order can change, missing deltas still need to be applied, replayed or recovered from a snapshot. Sending an external reminder involves a separate effect. Require a repeat-safe provider contract or expose an uncertain send for reconciliation when the provider’s outcome is ambiguous.',
       },
     ],
     examples: [{
+      title: 'Recover a published booking after a relay crash',
+      text: `Bookings commits reservation R401 at version 1 and records event E1 in the outbox in the same transaction. The relay publishes E1. In this trace reporting consumes it before the relay records broker acceptance. “Pending” means the outbox has no sent marker yet.
+
+| Step | Booking store | Relay outbox | Reporting store |
+| --- | --- | --- | --- |
+| Just before crash | R401 booked, v1 | E1 pending | R401 booked, v1. E1 processed |
+| Just after crash | R401 booked, v1 | E1 pending | R401 booked, v1. E1 processed |
+| Relay restarts | R401 booked, v1 | Retry E1, then mark sent when broker confirms | E1 already processed. Keep projection |
+
+The crash leaves those durable records intact. The relay retries the message with ID E1, and reporting skips a second application because it has the E1 marker. If the first delivery had never reached reporting, there would be no marker and reporting would apply the retry once. A later cancellation is a new fact with ID E2 and describes R401 at version 2.`,
+    }, {
       title: 'Apply a cancellation before the booking snapshot',
-      text: 'For reservation R401, version 1 of event E1 is Booked and version 2 of E2 is Cancelled. If E2 arrives first, record Cancelled and version 2. E1 arriving late has lower version, so keep version 2. When E2 is delivered again, its stored identity marks a replay. Monitor age of the oldest unsent outbox record to catch slow publication that a healthy request path might conceal.',
+      text: 'In a separate delivery order, reporting receives E2 before E1 for R401. Record Cancelled at booking version 2 and mark E2 processed. E1 arriving late describes booking version 1, so keep version 2 even though the consumer has never seen E1. When E2 is delivered again, its stored event ID marks a replay. Monitor age of the oldest unsent outbox record to catch slow publication that a healthy request path might conceal.',
     }],
     questions: [
-      { prompt: 'A relay crashes after the broker accepts E1. What should happen when it restarts?', answer: 'The committed outbox row is still available if the relay did not mark it sent. The relay retries E1. A consumer that already applied E1 recognises the same event ID and leaves its projection unchanged.' },
+      { prompt: 'R502 is cancelled at version 3. The broker accepted E7, its outbox row is still pending, and reporting has R502 at version 2 with no E7 marker. After the relay restarts, what can be retried and what should reporting record?', answer: 'Publish E7 again with the same ID and payload, then mark the outbox sent after broker confirmation. There is no need to repeat the cancellation. The first E7 delivery reporting handles updates R502 to cancelled at version 3 and records E7 as processed in the same transaction. Any repeat finds that marker and leaves the projection alone.' },
       { prompt: 'An event stream adds one booking to a count at version 1 and adds one more at version 2. Can you apply version 2 first and discard version 1?', answer: 'Apply both increments. Their order does not affect the result because addition commutes. Discarding version 1 leaves a count of 1 instead of 2. Skipping a lower version works in the lab because each event carries a complete snapshot.' },
     ],
     sources: [sources.outbox, sources.transactions],
@@ -107,6 +119,7 @@ export const applied = [
     summary: 'Estimate where a request path saturates and how quickly a burst creates queued work.',
     outcome: 'Compute the capacity of a simplified serial path and explain what a backlog estimate omits.',
     minutes: 14,
+    markdown: true,
     prerequisites: ['deployment-boundaries', 'events-and-delivery'],
     lab: 'capacity',
     labPrompt: 'At 70 requests/s add a second app replica and then a third. Compare the bottleneck and backlog. Increase arrivals above the storage limit and explain why adding a replica cannot stop the queue growing.',
@@ -115,11 +128,21 @@ export const applied = [
     concepts: [
       {
         title: 'Build a limiting-rate model',
-        text: String.raw`Throughput is completed work per unit time. Capacity is the rate a resource can sustain under stated conditions. The bottleneck is the resource limiting that rate. Assume each request consumes one unit of application work and one write, identical application replicas distribute work evenly and the store has fixed capacity. The slower stage limits completions. \[C = \min(n c_a, c_d)\] Here \(C\) is the path capacity in requests/s, \(n\) counts application replicas, \(c_a\) is requests/s per application replica and \(c_d\) is the store limit expressed in requests/s.`,
+        text: String.raw`Throughput is completed work per unit time. Capacity is the rate a resource can sustain under stated conditions. The bottleneck is the resource limiting that rate. Assume each request consumes one unit of application work and one write, identical application replicas distribute work evenly and the store has fixed capacity. The slower stage limits completions.
+
+$$C = \min(n c_a, c_d)$$
+
+Here $C$ is the path capacity in requests/s, $n$ counts application replicas, $c_a$ is requests/s per application replica and $c_d$ is the store limit expressed in requests/s.`,
       },
       {
         title: 'Count waiting work during a burst',
-        text: String.raw`The backlog is queued work that has yet to start service at the modelled rate. In a fluid model that starts empty with constant arrivals and service rates, growth is the excess arrival rate multiplied by time. \[B(T) = \max(0, \lambda - C)T\] Here \(B(T)\) is the backlog in requests, \(\lambda\) is the arrival rate in requests/s and \(T\) is elapsed time in seconds. This balance omits discrete bursts, work currently in service and retry traffic. Even when the model gives zero backlog, real arrivals can temporarily queue.`,
+        text: String.raw`The backlog counts requests waiting to start service at the modelled rate. In a fluid model that starts empty with constant arrivals and service rates, growth is the excess arrival rate multiplied by time.
+
+$$B(T) = \max(0, \lambda - C)T$$
+
+Here $B(T)$ is the backlog in requests, $\lambda$ is the offered arrival rate in requests/s and $T$ is elapsed time in seconds. This balance omits discrete bursts, work currently in service and retry traffic. Even when the model gives zero backlog, real arrivals can temporarily queue.
+
+[Load testing and capacity](#course/software-performance-engineering/load-and-capacity) calls $\lambda$ the offered rate and calls measured completions per second $X$, system throughput. In this ideal path, $C$ limits $X$ and $\lambda$ can exceed both. Its mean in-system count $L$ covers waiting and active requests when the boundary spans the whole path. $B(T)$ counts waiting requests at one instant, including during a burst when the model has no steady mean. The performance lesson's tested capacity also requires a latency and error target to hold.`,
       },
       {
         title: 'Choose the intervention with a measurement',

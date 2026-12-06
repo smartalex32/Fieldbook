@@ -99,13 +99,24 @@ export const verificationLessons = [
     labPrompt: 'Set the coarse count to five, then eight, to compare finest runs of 20 and 32 steps. Compare both errors with the 0.10 K budget. Explain why the 32-step baseline leaves more headroom.',
     labModelNote: 'The exact reference solves the same cooling equation. Every row ends at 600 s, so the comparison isolates the time discretisation under the lab assumptions.',
     concepts: [
-      ['Use an exact solution of the specified model', String.raw`The idealised model gives a cooling rate of change proportional to the current temperature excess. Forward Euler multiplies the current excess by one minus the rate times the step. The exact exponential comes from solving the same rate equation.
+      ['Use an exact solution of the specified model', String.raw`Start with 10 K above ambient and a cooling coefficient of $k=1/600$ s⁻¹. The rate of change in K/s is the current excess multiplied by $-k$. Forward Euler estimates the next state by holding this rate constant for one step and adding the resulting change.
+
+| Start time (s) | Temperature excess (K) | Rate (K/s) | Step (s) | Estimated change (K) | Next excess (K) |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 0 | 10.000 | −10/600 | 150 | −2.500 | 7.500 |
+| 150 | 7.500 | −7.5/600 | 150 | −1.875 | 5.625 |
+
+Recalculate the rate from 7.500 K at the second step. Four 150 s updates reach 600 s. Halving the step to 75 s takes eight updates to reach the same endpoint. Both runs start from the same state and use the same rate law.
+
+The update below collects the two operations into one multiplier. The exact exponential solves the same rate equation with the rate changing continuously.
 
 $$
 T_{j+1}=(1-kh)T_j,\qquad T^*=T_0\exp(-kt_f)
 $$
 
-Here $T_j$ and $T_{j+1}$ are the computed excesses in K at indices $j$ and $j+1$, $T_0$ is the initial excess in K, $T^*$ is the exact end excess in K, $k$ is the cooling rate in s⁻¹, $h$ is the time step in s, and $t_f$ is the final time in s. The index $j$ is dimensionless. The example assumes constant ambient and constant $k$. Use an integer number of equal steps so all runs reach the same $t_f$.`],
+Here $T_j$ and $T_{j+1}$ are the computed excesses in K at indices $j$ and $j+1$, $T_0$ is the initial excess in K, $T^*$ is the exact end excess in K, $k$ is the cooling coefficient in s⁻¹, $h$ is the time step in s, and $t_f$ is the final time in s. The index $j$ is dimensionless. The example assumes constant ambient and constant $k$. Use an integer number of equal steps so all runs reach the same $t_f$.
+
+Optional refresher: [Check the effect of the time step](#course/modeling-simulation/step-size).`],
       ['Measure convergence with a controlled change', String.raw`**Calculation verification** estimates numerical error in a particular solution. **Discretisation error** is the difference due to representing continuous evolution by discrete steps. Hold the equation, parameters and final time fixed. If an exact answer is available, calculate the absolute error at each step size and compare the error ratios under successive halving.
 
 $$
@@ -115,7 +126,16 @@ $$
 Here $T_j$ is the numerical excess in K at the endpoint, $e_h$ and $e_{h/2}$ are errors in K at step sizes $h$ and $h/2$, and $p$ is dimensionless. For this smooth problem, forward Euler is first order in the regime where the leading error term dominates, so $p$ should approach 1. Both errors must be positive to use this calculation.`],
       ['When the exact answer is unavailable', 'Use three equally refined resolutions and check that the differences shrink and have consistent signs. If the leading error scales as one power of the step, the ratio of successive solution differences estimates the same order as the ratio of exact errors. With halving and first-order behaviour, the last difference approximates the remaining fine-step error. Compare with tighter runs or an independent benchmark before treating that estimate as a bound.\n\nOscillation, coarse steps, a kink at a switching event, solver tolerances or round-off can defeat this estimate. A stable numerical result establishes accuracy for the stated equations and resolution. The physical assumptions still require their own evidence.'],
     ],
-    example: ['Budget 0.10 K at the endpoint', 'At 600 s, the exact end excess is 10 K × exp(−1) = 3.6788 K. With 4, 8 and 16 equal steps, the approximations are 3.1641, 3.4361 and 3.5607 K. The absolute errors are 0.5147, 0.2427 and 0.1181 K, giving orders about 1.08 and 1.04. Sixteen steps exceed the 0.10 K allowance. At 32 steps the error is about 0.0582 K, within the allowance for this case.'],
+    example: ['Budget 0.10 K at the endpoint', `At 600 s, the exact end excess is 10 K × exp(−1) = 3.6788 K. Repeat the updates above to the endpoint and subtract each result from that reference.
+
+| Updates | Step (s) | Computed excess (K) | Absolute error (K) |
+| ---: | ---: | ---: | ---: |
+| 4 | 150 | 3.1641 | 0.5147 |
+| 8 | 75 | 3.4361 | 0.2427 |
+| 16 | 37.5 | 3.5607 | 0.1181 |
+| 32 | 18.75 | 3.6206 | 0.0582 |
+
+The first halving cuts error by a factor of 0.5147 ÷ 0.2427 ≈ 2.12. The observed order is log(2.12) ÷ log(2) ≈ 1.08. The next ratio is 0.2427 ÷ 0.1181 ≈ 2.05, giving order about 1.04. That trend supports first-order behavior here. Of the tested resolutions, 32 steps is the first within the 0.10 K numerical allowance for this case.`],
     practice: [
       ['A repeat uses 60 s as the endpoint with ten times smaller steps and obtains a different temperature. Can the difference estimate discretisation error at 600 s?', 'No. The two outputs refer to different times. Keep the terminal time at 600 s and change only step size for an estimate at that endpoint.'],
       ['Three successive halving runs give end excesses 3.40, 3.55 and 3.62 K. Estimate the observed order without an exact reference under a leading-power assumption.', 'The differences are 0.15 and 0.07 K. The estimated order is log(0.15/0.07) / log(2) ≈ 1.1. Both changes have the same sign and the estimate is near first order. Independent checks are still needed before treating a fine-step error estimate as a justified bound.'],

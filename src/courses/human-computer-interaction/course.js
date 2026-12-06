@@ -17,7 +17,10 @@ export default {
     difficulty: 'Foundations',
     minutes: 495,
     audience: 'STEM professionals, software developers and technical leads building interfaces for engineering work.',
-    prerequisites: [{ label: 'Basic familiarity with web interfaces, software delivery and descriptive statistics.' }],
+    prerequisites: [
+      { label: 'Entry skills: follow a task through a web form, read labels on a simple chart, and compare small counts. The lessons teach the design and measurement methods as they arise.' },
+      { label: 'Optional refresher: descriptive statistics and intervals. The forecast and evaluation lessons link to worked examples. A prototyping tool is optional.' },
+    ],
     objectives: [
       'Use perception, attention, memory and motor behaviour to explain an interface trade-off.',
       'Trace stakeholder research and tasks to navigation, flows and observable acceptance criteria.',

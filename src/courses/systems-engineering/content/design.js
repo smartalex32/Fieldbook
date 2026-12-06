@@ -41,9 +41,20 @@ export const designLessons = [
     ],
     examples: [{
       title: 'Recover one return after a lost reply',
-      text: 'The kiosk sends event E17 for book B6. The catalogue posts it, but the reply is lost. The kiosk retains E17 as pending and resubmits E17. Within the agreed retry window the catalogue reports the existing result for E17. The kiosk can then mark E17 as posted. Capture both sides of that exchange for a recovery check.',
+      text: `Follow E17, the identifier for the return of book B6. A durable record can be recovered after a restart.
+
+| Step | Kiosk’s durable evidence | Catalogue’s durable evidence |
+| --- | --- | --- |
+| Kiosk accepts the book and sends E17 | Pending E17 in its local queue | None |
+| Catalogue receives the request | Pending E17 | None yet. Receipt alone may only put the request in memory. |
+| Catalogue records the return and E17 together, then replies | Pending E17. The reply is lost. | Posted return and recorded outcome for E17 |
+| Kiosk retries E17 within the agreed window | Pending E17 until the reply arrives | Same posted return. The catalogue reads the saved outcome and sends it again. |
+| Kiosk records the successful reply | E17 marked posted | Same posted return and outcome for E17 |
+
+Capture both records for the recovery check. The catalogue's durable record explains why the retry can return the original result.`,
     }],
     practice: [
+      ['For a new return E23, a network trace shows the catalogue received the request, but it restarted before saving anything. What can each owner establish?', 'The kiosk can establish acceptance from its durable pending record. The trace shows delivery to the catalogue, while the catalogue has no durable posting or saved outcome for E23. The kiosk can retry with E23 under the agreed contract.'],
       ['A retry sends the same book identifier with a new event identifier. What obligation has changed?', 'The catalogue now sees a different event identity. The repeat rule applies to repeated submissions of the same event identifier. Preserve the original identity across a retry and check catalogue behaviour with a lost reply.'],
       ['One team proposes a 24 h recognition window and the other proposes retrying for 48 h. What should they resolve?', 'The teams need one compatible supported recovery window or an agreed way to resolve older events without blind replay. A replay after 24 h can fall outside the catalogue’s recognition window under these proposals. Record the shared decision and exercise the boundary case.'],
     ],

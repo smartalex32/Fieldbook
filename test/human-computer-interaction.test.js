@@ -20,7 +20,7 @@ test('UX manifest validates all lessons, assessments and lab links', () => {
   assert.equal(course.id, 'human-computer-interaction');
   assert.equal(lessons[0].id, 'ux-perception-gestalt-attention');
   assert.deepEqual([groups.length, units.length, lessons.length], [3, 7, 21]);
-  assert.equal(lessons.filter(lesson => lesson.illustration).length, 10);
+  assert.equal(lessons.filter(lesson => lesson.illustration).length, 11);
   assert.deepEqual(new Set(lessons.flatMap(lesson => lesson.lab ? [lesson.lab] : [])), new Set(Object.keys(course.labs)));
   assert.ok(units.every(unit => unit.assessment?.questions.length === 2));
   assert.ok(lessons.every(lesson => lesson.outcome && lesson.questions.length && lesson.knowledgeCheck.questions.length));

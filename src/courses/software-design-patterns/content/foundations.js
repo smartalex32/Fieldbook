@@ -79,7 +79,7 @@ The archive promised an empty result for an empty station. Fix the replacement, 
   {
     id: 'pat-composition-over-inheritance',
     title: 'Composition, inheritance and delegation',
-    minutes: 15,
+    minutes: 17,
     prerequisites: ['pat-solid-principles-tradeoffs'],
     summary: 'Identify independent variation and assemble behaviour from collaborating parts.',
     outcome: 'Choose delegation or a subtype using the observable contract and axes of change.',
@@ -103,9 +103,37 @@ In Unified Modeling Language (UML) a hollow triangle points from a subtype to it
     ],
     examples: [{
       title: 'Give a node a rule',
-      text: `Before, \`GuideNode.move\` overrides an inherited method to adjust coordinates. After, the node accepts a TypeScript function \`type Snap = (x: number) => number\` and computes the new position with \`snap(proposedX)\`. The identity function preserves free movement. A 10-unit grid rule maps 13 to 10. Sharing the grid function with notes requires no change to either drawing implementation.`,
+      text: `A note starts at x = 4 editor units. Dragging proposes x = 13. A grid rule rounds to the nearest multiple of 10, so it returns 10. The note stores that result. The rule receives a number and never edits the note.
+
+In TypeScript, \`type Snap = (x: number) => number\` names a function type that takes one number and returns one number. A colon annotates the type of a parameter or field. In \`constructor(snap: Snap)\`, startup or a caller supplies the rule when creating the note. A Java equivalent uses an interface such as \`interface SnapRule { int snap(int x); }\` and gives the note a field of that interface type. Java’s \`int\` declares an integer.
+
+\`\`\`ts
+type Snap = (x: number) => number;
+
+class Note {
+  x = 4;
+  snap: Snap;
+
+  constructor(snap: Snap) {
+    this.snap = snap; // Keep the collaborator the caller chose.
+  }
+
+  move(proposedX: number) {
+    this.x = this.snap(proposedX); // Delegate the calculation, then update the note.
+  }
+}
+
+const grid: Snap = x => Math.round(x / 10) * 10;
+const note = new Note(grid);
+note.move(13); // note.x is now 10.
+\`\`\`
+
+Supply \`x => x\`, a function that returns its input unchanged, to make \`move(13)\` store 13. Both policies leave the note responsible for assigning its position. A rectangle can use the same grid rule while keeping its own drawing behaviour and position.`,
     }],
     questions: [{
+      prompt: 'A rectangle is at x = 20. You give it a rule that snaps to multiples of 5, then call move(12). What varies, and who saves the new position?',
+      answer: 'The supplied rule determines the new coordinate, 10. The rectangle stores x = 10. The rule can be shared with other shapes because it never stores any shape’s position.',
+    }, {
       prompt: 'A reference line must remain locked, but every movable object promises move(x) changes its position. Should a locked line subclass MovableShape?',
       answer: 'A locked line cannot honour that postcondition. Give both draw behaviour and give only movable objects the movement capability. Use a snap rule as a collaborator of movable objects if placement policy varies.',
     }],

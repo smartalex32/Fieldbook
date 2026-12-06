@@ -11,7 +11,7 @@ export const foundations = [
     concepts: [
       {
         title: 'Make the consequential choices visible',
-        text: 'Software architecture describes the important structures of the software, their relationships and the decisions that constrain them. For Brookfield, choosing who can confirm a reservation and where the authoritative booking is stored changes how multiple teams can work and what happens when equipment fails. A screen layout can usually change locally. A different authority for accepting bookings may alter every client, its records and the recovery procedure.',
+        text: 'Software architecture describes the important structures of the software, their relationships and the decisions that constrain them. In Brookfield, the browser sends a room and time, the request handler hands them to Bookings, and Bookings stores a reservation record. The handler can then reply with its booking ID. Choosing who can confirm that reservation and where the authoritative record is stored changes how multiple teams can work and what happens when equipment fails. A screen layout can usually change locally. A different authority for accepting bookings may alter every client, its records and the recovery procedure.',
       },
       {
         title: 'Translate a need into a quality scenario',
@@ -73,16 +73,17 @@ export const foundations = [
     summary: 'Define what callers can rely on when a request succeeds, conflicts, repeats or times out.',
     outcome: 'Write a contract specifying inputs, authoritative effects, errors and duplicate handling.',
     minutes: 14,
+    markdown: true,
     prerequisites: ['modules-and-dependencies'],
     intuition: 'A reader presses Book again after the kiosk loses its connection. The first request might already have succeeded. How can the kiosk discover what happened without making a second reservation?',
     concepts: [
       {
         title: 'Give the boundary a behavioural promise',
-        text: 'An interface contract documents the agreed behaviour of an exchange. Use the system-level contract to find both parties, what flows between them and who owns the outcome. A software contract also states preconditions, facts required before a call, and postconditions, promises after it returns. For reserve, the caller supplies a reader, a slot and an idempotency key. Bookings checks permission and slot availability at acceptance and, on success, stores a reservation before returning its identifier.',
+        text: 'An interface contract documents the agreed behaviour of an exchange. Use the system-level contract to find both parties, what flows between them and who owns the outcome. A software contract also states preconditions, facts required before a call, and postconditions, promises after it returns. For reserve, the caller supplies a reader, a slot and an idempotency key. Bookings checks permission and slot availability at acceptance and, on success, stores a reservation before returning its identifier.\n\nFor an optional refresher, [Interfaces between owners](#course/systems-engineering/interface-contracts) follows the same distinction between an accepted record and the reply in a library return.',
       },
       {
         title: 'Make ambiguity and repetition explicit',
-        text: 'A timeout is a caller giving up waiting after a stated duration. The callee may still have applied the request. Idempotency means repeating the same operation has the same intended effect as doing it once. Bookings can define an idempotency key per reader and operation, store it with the durable outcome, and make a repeat return the original outcome. Enforce one claim for each scoped key. If identical requests run concurrently, one owns the claim and commits the outcome. The other waits or retries the lookup, checks that its payload matches, and returns the committed result. Reject changed payloads under the same key. Set a retention period that covers the retry window and provide a status lookup for unresolved attempts.',
+        text: 'A timeout is a caller giving up waiting after a stated duration. The callee may still have applied the request. Idempotency means repeating the same operation has the same intended effect as doing it once. Bookings can define an idempotency key per reader and operation, store it with the durable outcome, and make a repeat return the original outcome. Enforce one claim for each scoped key. If identical requests run concurrently, one owns the claim and saves the outcome. The other waits or retries the lookup, checks that its payload matches, and returns the saved result. Reject changed payloads under the same key. Set a retention period that covers the retry window and provide a status lookup for unresolved attempts.',
       },
       {
         title: 'Test a shared meaning across changes',
@@ -125,7 +126,7 @@ export const foundations = [
     ],
     examples: [{
       title: 'Prove the dependency direction with two tests',
-      text: 'Define saveIfFree at the application boundary with an outcome of reserved or conflict. Run a policy test using a memory adapter and no database driver. Run the same contract examples on the real database adapter, adding a concurrency check in which two attempts for one slot yield exactly one reservation. Passing the memory test checks the rule and dependency separation. The real adapter test checks that its storage behaviour fulfils the contract.',
+      text: 'Define saveIfFree at the application boundary with an outcome of reserved or conflict. On startup, the application creates a database adapter and supplies it when constructing Reserve. Supplying a collaborator from outside the use case is dependency injection. A policy test supplies a memory adapter the same way. Either call to Reserve goes through the same Booking Store port. Run the same contract examples on the real database adapter, adding a concurrency check in which two attempts for one slot yield exactly one reservation. Passing the memory test checks the rule and dependency separation. The real adapter test checks that its storage behaviour fulfils the contract.',
     }],
     questions: [
       { prompt: 'A use case imports an adapter-specific database row for its return type. Which dependency rule is broken, and what replacement would you try?', answer: 'Application policy knows a persistence detail. Return a use-case-owned result such as reservation ID and status, then translate the database row in the adapter. Verify that the use case and its test load without the database package.' },
@@ -138,17 +139,19 @@ export const foundations = [
     title: 'Identify the owner of changing state',
     summary: 'Keep a booking rule true across concurrent writes and distinguish authoritative state from a read copy.',
     outcome: 'Identify an invariant, the data authority that enforces it, and the acceptable lag of a read copy.',
-    minutes: 14,
+    minutes: 16,
+    markdown: true,
     prerequisites: ['software-contracts'],
     intuition: 'Two readers see Room 2 free at 14:00. They submit within the same second. Both saw accurate information when their screens loaded. Only one can receive a confirmed slot.',
     concepts: [
       {
         title: 'Give a fact one write authority',
-        text: 'State is information that persists between operations. An invariant is a condition every committed state must satisfy, such as at most one active reservation per room and fixed slot. A write authority is the component permitted to establish and change that fact. Two copies may store it, but every accepting path has to enforce the same rule. Name the owner, which changes it accepts, and what confirms acceptance.',
+        text: 'State is information that persists between operations. To **commit** a booking means to finish the database operation successfully and make its changes final. Brookfield uses a durable commit, so the saved changes survive a restart of the database. An **acknowledgement** is the reply reporting the result to the caller. An invariant is a condition every committed state must satisfy, such as at most one active reservation per room and fixed slot. A write authority is the component permitted to establish and change that fact. Two copies may store it, but every accepting path has to enforce the same rule. Name the owner, which changes it accepts, and what confirms acceptance.',
       },
       {
         title: 'Make the decision atomic and isolate competing writes',
-        text: 'An atomic transaction applies all its changes together or none of them. Isolation describes how concurrent transactions’ intermediate work and outcomes interact. An unchecked “read free, then insert” can let two callers pass the same check. For discrete slots, Bookings can enforce a unique active claim on the room-and-slot pair at the database. Commit the claim, booking and idempotency result in one transaction. If several records determine eligibility, design transaction isolation and conflict handling around all of them. A serializable transaction gives outcomes consistent with some serial order and applications must handle serialization failures, often by retrying the entire transaction.',
+        text: 'An atomic transaction applies all its changes together or none of them. Isolation describes how concurrent transactions’ intermediate work and outcomes interact. An unchecked “read free, then insert” can let two callers pass the same check. For discrete slots, Bookings can enforce a unique active claim on the room-and-slot pair at the database. Commit the claim, booking and idempotency result in one transaction.',
+        details: 'If several records determine eligibility, design transaction isolation and conflict handling around all of them. A serializable transaction gives outcomes consistent with some serial order. Applications must handle serialization failures, often by retrying the entire transaction. See the optional refresher [Transactions and isolation anomalies](#course/database-engineering/db-acid-isolation-anomalies).',
       },
       {
         title: 'Allow delayed copies only where the promise permits it',
@@ -157,9 +160,19 @@ export const foundations = [
     ],
     examples: [{
       title: 'Two requests race for one slot',
-      text: 'At time 0 s Reader A and Reader B each observe availability. At 0.10 s each attempts the claim. The database admits one insert under the unique constraint. Assume A commits first. A receives its booking ID and B is told the slot is taken. A reporting read at 0.20 s may still show the old availability if its 30 s freshness target allows that lag. A second write must still go through Bookings.',
+      text: `Both readers are looking at Room 2 at 14:00. Bookings enforces one active claim per room and slot. In this trace A reaches the database first and B waits for the outcome of A’s claim.
+
+| Time | Reader A path | Reader B path |
+| --- | --- | --- |
+| 0.00 s | Read: slot appears free | Read: slot appears free |
+| 0.10 s | Attempted write: stage claim for R401 | Attempted write: same slot, wait on claim |
+| 0.12 s | Commit: R401 is stored | Conflict: transaction ends without a booking |
+| 0.13 s | Acknowledgement: confirmed R401 | Reply: slot already taken |
+
+Both initial reads were accurate. If the database accepted another booking for B based on that earlier read alone, the invariant would break at B’s commit, when two active reservations would exist for the same slot. A reporting copy may still show the old availability at 0.20 s if its freshness allowance permits it. Every new booking still goes through Bookings.`,
     }],
     questions: [
+      { prompt: 'Two kiosks both read Room 4 at 16:00 as free. Kiosk A commits R501. Kiosk B also commits R502 based only on its earlier read, before either reply returns. When does the rule break and what should prevent it?', answer: 'The rule breaks at B’s commit because R501 and R502 are now active for the same slot. The replies only report outcomes. Make Bookings enforce a single active room-and-slot claim as part of the write so B cannot commit another reservation.' },
       { prompt: 'What changes if booking slots become arbitrary intervals rather than fixed half-hours?', answer: 'A unique room/start pair would permit 14:00–15:00 and 14:30–15:30. Define the invariant as no overlapping active intervals for the same room, then enforce overlap with an appropriate database constraint or transaction design. Test concurrent intervals with different start times.' },
       { prompt: 'A finance export and an online confirmation both want data from the nearest replica. Which requirement should decide routing?', answer: 'For the export, specify an acceptable staleness bound and show its snapshot time. For confirmation, require a read that sees the just-committed booking, using the authority or an eligible replica coordinated to include that write. Measure lag before using the replica for either promise.' },
     ],

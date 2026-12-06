@@ -18,9 +18,7 @@ export default {
     minutes: 255,
     audience: 'STEM professionals, including software engineers, who need to justify using a model or simulation in an engineering decision.',
     prerequisites: [
-      { label: 'Basic algebra and programming, with experience reading a simple simulation.' },
-      { label: 'Introductory inference and experimental design. The applied lessons refresh the paired comparison formula and factor combinations.' },
-      { label: 'Familiarity with requirements and engineering evidence is helpful for the advanced units.' },
+      { label: 'The opening needs only a concrete decision to reason through. Later examples show how to multiply a rate by elapsed time, compare results in the same units and summarise repeated measurements.' },
     ],
     objectives: [
       'Define an intended use and challenge the assumptions that could change the decision.',

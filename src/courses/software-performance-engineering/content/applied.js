@@ -142,18 +142,33 @@ export const optimiseData = [
     sources: [caching, cacheLayers, systems('§5.2, pp. 176–181')],
   }),
   lesson({
-    id: 'database-query-plans', title: 'Database queries and access paths', illustration: true,
+    id: 'database-query-plans', title: 'Database queries and access paths', illustration: true, minutes: 23,
     summary: 'Read a query plan and validate results and trade-offs after an index change.',
     outcome: 'Interpret a full scan and an indexed range search in SQLite.',
     prerequisites: ['caches-and-invalidation', 'disk-and-network-io'],
+    intuition: 'The station dashboard needs a narrow time range for one station. Follow a few rows by hand before asking the database how it finds them.',
     concepts: [
-      { title: 'Inspect the work chosen by the database', text: 'A plan explains how the engine accesses tables and indexes and whether it builds a temporary sort. A selective predicate can benefit from an index. A plan choice does not measure latency or account for each request’s cache state. Measure response times under representative data, selectivity and concurrency.' },
-      { title: 'Match the access pattern', text: 'For an index on (station, t), equality on station narrows the lookup to that station and a range on t can then scan in time order. An index with only these keys can still require table lookups for the readings. More indexes increase storage and write maintenance.' },
+      { title: 'Follow the predicate on five readings', text: `A predicate is the condition that decides whether a row qualifies. Read \`WHERE station = 7 AND t >= 100 AND t < 110\` as three tests: station 7, time at least 100 s, and time below 110 s. A row must pass all three.
+
+| Station | t (s) | Reading | Pass? |
+| ---: | ---: | ---: | --- |
+| 8 | 103 | 111 | Different station |
+| 7 | 110 | 117 | Outside time range |
+| 7 | 102 | 109 | Yes |
+| 7 | 99 | 106 | Outside time range |
+| 7 | 100 | 107 | Yes |
+
+The matching fraction, or **selectivity** here, is 2/5 = 40%. With \`ORDER BY t\` the result is (100, 107), then (102, 109). In the larger script fixture, the same predicate selects 10 of 10,000 rows, or 0.1%. A narrow range like that gives the planner more reason to seek to it directly.` },
+      { title: 'Match the access pattern', text: 'An index provides an ordered lookup path. A composite key has more than one column. Key order `(station, t)` keeps all station 7 rows together, ordered by time. Seek to `(7, 100)`, read through `(7, 102)` and stop before `(7, 110)`. Station 8 is outside this slice. With `(t, station)`, station 8 at 103 s sits inside the time range, mixing station groups in larger data. Indexes that store only the search keys may still require table lookups for the readings. Each index costs storage and write maintenance.' },
+      { title: 'Inspect the work chosen by the database', text: 'A plan explains whether the engine scans a table, seeks through an index or builds a temporary sort. Compare the plan’s filter and ordering work with what you predicted from the key order. Measure response times separately under representative data, selectivity and concurrency. [Read a plan and compare the work](#course/database-engineering/db-query-planning-explain) offers a PostgreSQL refresher.' },
       { title: 'Reduce round trips', text: 'Even a fast query can make a slow request when the application runs one query per returned row. Compare a join or bounded bulk fetch. Preserve cardinality, order and authorisation. Broad joins can multiply rows and increase payload size.' },
     ],
-    examples: [{ title: 'Compare a scan with an indexed search', text: 'Run this Python 3 exercise with SQLite. Inspect the plan text for SCAN and SEARCH on this fixture. The plan output format can change across SQLite releases. The equality check includes ordering.' + code('python', sqliteExample) }],
+    examples: [{ title: 'Compare a scan with an indexed search', text: 'The fixture starts with a table `SCAN` and a temporary sort for `ORDER BY`. With the new index, `SEARCH … (station=? AND t>? AND t<?)` indicates a station lookup bounded by time. The index delivers the rows in time order, removing the separate sort. Both plans must deliver the same ten rows in the same order. To reproduce this comparison, run the optional script with Python 3 and its `sqlite3` module. Plan wording can vary by SQLite release.' + code('python', sqliteExample) }],
     applications: '**Test write cost too.** Compare resource use and timing for the ingest stream before approving the read optimisation. Benchmark a production-shaped read/write mix as well as a read-only probe.',
-    questions: [{ prompt: 'An index on (station, t) fixes a range query, but the endpoint still issues 100 sequential queries per request. Which evidence distinguishes query cost from round trips?', answer: 'Record query count, database execution time and client-observed round-trip spans. Many small gaps can dominate after query execution is reduced. Test a batched form with equivalent results.' }],
+    questions: [
+      { prompt: 'On the five-row fixture, change the query to all stations at times from 100 s up to 105 s. What matches, and which key order puts all matches into one time range?', answer: 'The matches are station 7 at 100 s and 102 s and station 8 at 103 s, so selectivity is 3/5 = 60%. The (t, station) index groups the matches as one time slice. A broad fraction on a tiny table may still favour a scan.' },
+      { prompt: 'An index on (station, t) fixes a range query, but the endpoint still issues 100 sequential queries per request. Which evidence distinguishes query cost from round trips?', answer: 'Record query count, database execution time and client-observed round-trip spans. Many small gaps can dominate after query execution is reduced. Test a batched form with equivalent results.' },
+    ],
     check: ['ordering', 'Why can (station, t) help a query filtering one station and sorting by time?', ['It groups that station’s index entries in time order.', 'It converts all request latencies to a mean.', 'It guarantees a covering index for every selected field.'], 0, 'The leading equality selects a contiguous range and the second key orders that range. Other selected columns may still require table access.'],
     sources: [sqlite, systems('§5.2, pp. 176–181 and §8.3, File Systems concepts')],
   }),
