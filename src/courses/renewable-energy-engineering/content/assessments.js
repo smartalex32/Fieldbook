@@ -50,6 +50,16 @@ export const unitChecks = {
         ['0.10 kWh', '0.70 kWh', '1.20 kWh'], 1, 'Each string is 6 V, and the strings total 200 Ah. The 1.20 kWh pack supplies 2 kW × 0.25 h, leaving 0.70 kWh.'),
     ],
   },
+  pathways: {
+    id: 'alternative-generation-review',
+    title: 'Alternative generation review',
+    questions: [
+      item('heat-choice', 'solar-process-heat', 'A process needs 24 kW of heat. Solar thermal delivers 14 kW at the required temperature. PV produces 3 kW and can run a heat pump at COP 3 under the stated conditions. Can the two together meet the demand?', ['Yes, by 1 kW', 'No, by 1 kW', 'No, by 7 kW'], 1, 'The heat pump provides 9 kW of heat. The common heat boundary receives 23 kW, leaving a 1 kW shortfall.'),
+      item('net-output', 'marine-site-design', 'A wave farm averages 40 kW gross with 90% independent availability. An alternative geothermal design produces 45 kW gross continuously and uses 12 kW for auxiliaries. Before wave delivery losses, which mean power is larger?', ['Geothermal by 3 kW', 'Both are equal', 'Wave by 3 kW'], 2, 'Expected wave power is 36 kW under the assumed availability. Geothermal net power is 33 kW. A real comparison also needs delivery losses, timing and site evidence.'),
+      item('wind-hydro-timing', 'hydropower-site-design', 'A site tour identifies a wind farm and a run-of-river generator. What evidence tests whether they cover a winter demand peak together?', ['Time-aligned wind and available hydro generation after operational and environmental constraints', 'Their annual capacities added without a time series', 'A summer wind peak and mean winter river flow treated as simultaneous'], 0, 'The combined output must be available when demand is high. The hydro contribution must respect flows, head and operating limits.'),
+      item('feedstock', 'bioenergy-feedstock-systems', 'A digester supplies dispatchable electricity from agricultural waste. Which evidence should enter an adequacy and greenhouse-gas comparison with a weather-driven source?', ['Seasonal feedstock and net generation, methane leakage, and the waste treatment counterfactual', 'Nameplate electricity and zero fuel impacts because the feedstock is a waste', 'Only the expected annual hours of generator maintenance'], 0, 'Supply timing and measured losses matter for service, and the actual alternative waste treatment matters for avoided emissions.'),
+    ],
+  },
   operations: {
     id: 'storage-operations-review',
     title: 'Storage and flexibility review',
@@ -60,6 +70,15 @@ export const unitChecks = {
         ['2.7 kWh', '3.6 kWh', '9.0 kWh'], 0, 'Apply both stages to a common boundary. The recovered heat is 9 kWh, and 30% of that is 2.7 kWh AC.'),
       item('shift', 'forecasting-flexibility', 'An evening forecast overstates generation by 1 kW for three hours. An independent schedule shift moves another 1 kWh from evening to an otherwise curtailed noon. What extra internal reserve energy covers the remaining forecast miss at 80% discharge efficiency?',
         ['1.60 kWh', '2.00 kWh', '2.50 kWh'], 2, 'The forecast miss requires 3 kWh AC. The schedule shift removes 1 kWh of that deficit, leaving 2 kWh AC. Divide by 0.8 to budget internal energy.'),
+    ],
+  },
+  storage: {
+    id: 'storage-technologies-review',
+    title: 'Storage technology and service review',
+    questions: [
+      item('inventory', 'flow-and-metal-air', 'A flow battery has usable inventory for 12 h at its stated stack output. After conversion and pumps it delivers 140 kW net. A critical load needs 150 kW for 8 h. Which changes deserve testing first?', ['Only a larger tank', 'Only a longer monitoring interval', 'Stack, converter and auxiliary constraints at the 150 kW service point, followed by the inventory check'], 2, 'A store with sufficient total energy may still fall short at the requested power.'),
+      item('thermal-boundary', 'thermal-storage-services', 'A tank holds 40 kWh thermal and retains 75% through the hold. A process can use all recovered heat, or a heat engine can convert 40% of the recovered heat into electricity. What two separately usable outputs should the study compare?', ['30 kWh heat or 12 kWh electricity', '40 kWh heat plus 16 kWh electricity', '30 kWh heat or 16 kWh electricity'], 0, 'Retention gives 30 kWh heat. The electricity route converts only that retained energy.'),
+      item('repeat-event', 'storage-service-design', 'An outage empties a 120 kWh internal store. The next charging window provides at most 12 kW AC for 8 h. If charge efficiency is 80%, how much internal inventory remains to be restored before another full-start event?', ['24.0 kWh', '43.2 kWh', '76.8 kWh'], 1, 'The interval restores 12 × 8 × 0.80 = 76.8 kWh internally. Subtract it from the 120 kWh target.'),
     ],
   },
   design: {

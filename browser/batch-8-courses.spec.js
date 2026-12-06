@@ -94,6 +94,29 @@ test('renewable-energy-engineering distinguishes current taper and the charging 
   await expect(current).toHaveText('0.00C');
 });
 
+test('renewable-energy-engineering compares heat delivery and recharge limits from the keyboard', async ({ page }) => {
+  const course = catalog.coursesById.get('renewable-energy-engineering');
+  const labAt = async (lessonId, labId) => {
+    await page.goto('/' + courseHref(course, course.lessonsById.get(lessonId)));
+    return page.getByRole('region', { name: course.labs[labId].title, exact: true });
+  };
+  const value = (lab, label) => lab.getByText(label, { exact: true }).locator('..').locator('dd');
+  const thermal = await labAt('thermal-storage-services', 'thermal-storage');
+  await expect(value(thermal, 'Direct heat delivered')).toHaveText('27.87 kWh');
+  const medium = thermal.getByRole('combobox', { name: 'Storage medium' });
+  await medium.selectOption('phase-change');
+  await expect(medium).toHaveValue('phase-change');
+  await expect(value(thermal, 'Electricity in place of direct heat')).toHaveText('10.00 kWh');
+
+  const duty = await labAt('storage-service-design', 'storage-duration');
+  await expect(value(duty, 'Outage shortfall')).toHaveText('0.00 kWh');
+  await duty.getByRole('slider', { name: 'Outage duration' }).press('End');
+  await expect(value(duty, 'Outage shortfall')).toHaveText('192.00 kWh');
+  await expect(value(duty, 'Internal gap to full after recharge')).toHaveText('78.00 kWh');
+  await duty.getByRole('button', { name: 'Reset lab parameters' }).press('Enter');
+  await expect(value(duty, 'Internal gap to full after recharge')).toHaveText('0.00 kWh');
+});
+
 const keyboardWitnesses = [
   {
     courseId: 'power-systems-engineering', lessonId: 'complex-power', labId: 'power-triangle',

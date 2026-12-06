@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { indexCatalog } from '../src/catalog/manifest.js';
 import course from '../src/courses/renewable-energy-engineering/course.js';
+import { storageDuty, thermalStorage } from '../src/courses/renewable-energy-engineering/labs/storage-models.js';
 import {
   chargeProfile, defaultDesign, intervalHours, presentValue, pvCurve, solarGeometry, stationDispatch, windPower,
 } from '../src/courses/renewable-energy-engineering/labs/models.js';
@@ -14,12 +15,12 @@ test('renewable energy independently indexes all lessons, labs and assessments',
   const [indexed] = indexCatalog([course]).courses;
   assert.equal(indexed.id, 'renewable-energy-engineering');
   assert.equal(indexed.overview.discipline, 'energy');
-  assert.equal(indexed.lessons.length, 18);
-  assert.equal(indexed.assessments.size, 25);
+  assert.equal(indexed.lessons.length, 31);
+  assert.equal(indexed.assessments.size, 40);
   const questions = [...indexed.assessments.values()].flatMap(assessment => assessment.questions);
-  assert.equal(questions.length, 40);
+  assert.equal(questions.length, 60);
   assert.ok(questions.every(question => indexed.lessonsById.has(question.lessonId)));
-  assert.equal(indexed.lessons.reduce((total, lesson) => total + lesson.minutes, 0), 270);
+  assert.equal(indexed.lessons.reduce((total, lesson) => total + lesson.minutes, 0), 502);
   const usedLabs = new Set();
   for (const lesson of indexed.lessons) {
     assert.ok(lesson.outcome && lesson.examples.length && lesson.questions.length && lesson.sources.length, lesson.id);
@@ -43,6 +44,32 @@ test('charging matches the constant-current interval, then tapers and terminates
   assert.deepEqual(chargeProfile({ ...inputs, elapsedHours: 4 }), { soc: 0.95, currentC: 0 });
   assert.deepEqual(chargeProfile({ ...inputs, rateC: 0, elapsedHours: 4 }), { soc: 0.2, currentC: 0 });
   close(chargeProfile({ startSoc: 0.9, rateC: 0.5, elapsedHours: 0 }).currentC, 0.25);
+});
+
+test('storage labs reconcile heat, electric delivery and a constrained recharge', () => {
+  const water = { medium: 'water', massKg: 1000, temperatureSwingK: 30, holdRetention: 0.8 };
+  const sensible = thermalStorage(water);
+  close(sensible.storedKwh, 125400 / 3600);
+  close(sensible.heatKwh, 100320 / 3600);
+  close(sensible.electricityKwh, 30096 / 3600);
+  const latent = thermalStorage({ ...water, medium: 'phase-change', temperatureSwingK: 0 });
+  close(latent.storedKwh, 150000 / 3600);
+  close(latent.electricityKwh, 10);
+  assert.deepEqual(thermalStorage({ ...water, massKg: 0 }), { storedKwh: 0, heatKwh: 0, electricityKwh: 0 });
+  assert.equal(thermalStorage({ ...water, holdRetention: 0 }).heatKwh, 0);
+
+  const design = { inventoryKwh: 150, retention: 0.8, dischargeKw: 4, outageHours: 24, rechargeHours: 8 };
+  const daily = storageDuty(design);
+  close(daily.deliveredKwh, 96);
+  close(daily.shortageKwh, 0);
+  close(daily.endingKwh, 0);
+  close(daily.refillGapKwh, 78);
+  close(storageDuty({ ...design, dischargeKw: 3 }).shortageKwh, 24);
+  close(storageDuty({ ...design, outageHours: 48 }).shortageKwh, 96);
+  close(storageDuty({ ...design, rechargeHours: 24 }).refillGapKwh, 0);
+  close(storageDuty({ ...design, rechargeHours: 0 }).refillGapKwh, 150);
+  close(storageDuty({ ...design, inventoryKwh: 0 }).shortageKwh, 96);
+  close(storageDuty({ ...design, outageHours: 0 }).shortageKwh, 0);
 });
 
 test('solar geometry matches equinox, mirrored solstice and polar night limits', () => {

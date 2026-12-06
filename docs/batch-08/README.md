@@ -35,7 +35,7 @@ Preparation is nonblocking. A fictional renewable-powered research station provi
 | [Generative AI & Agentic Systems](../generative-ai-agentic-systems-course-plan.md) | 3 | 7 | 22 | 5 | 8 | 30 | 40 |
 | **Batch 8** | **15** | **33** | **101** | **33** | **32** | **139** | **215** |
 
-Fieldbook now has 44 registered courses and 902 lessons. Figure counts refer to static lesson illustrations. Labs are counted once per registration. Scored assessments include 101 lesson checks, 33 unit reviews and five capstones.
+The original Batch 8 integration had 44 registered courses and 902 lessons. Figure counts refer to static lesson illustrations. Labs are counted once per registration. Scored assessments include 101 lesson checks, 33 unit reviews and five capstones.
 
 ## Implementation and integration
 
@@ -151,3 +151,9 @@ For a future batch, prioritise the catalog backlog in this order.
 4. **Data Visualization & Analysis** for uncertainty, engineering dashboards and the interpretation of telemetry and evaluation results.
 
 Schedule human review and maintenance of the version-sensitive examples alongside any approved expansion. Batch 9 work has not started.
+
+## Renewable energy and storage follow-up
+
+The renewable-energy course grew from 18 to 31 lessons with two new units and two interactive labs. It now includes dedicated engineering coverage of land-based and offshore wind, photovoltaics and solar process heat, conventional and engineered geothermal, wave and other marine energy, and run-of-river, reservoir and pumped hydro. The new storage unit covers lithium and sodium chemistries, lead-acid, flow and metal–air batteries, gravity, flywheels, supercapacitors, compressed and liquid air, thermal storage, hydrogen, and multi-day sizing. The course retains its existing research-station capstone and published IDs. The extended Fieldbook catalog has 44 courses and 915 lessons. [Expanded course plan](../renewable-energy-engineering-course-plan.md) · [Source notes](../renewable-storage-source-notes.md)
+
+The extension passed 478 PostgreSQL-backed Node tests, type checking and the production build. Nine course-specific production browser checks passed in each of Chromium and WebKit, covering all 31 routes at 320 and 1,280 px in both themes. Touch emulation exercised an outage control, reset and Sources on Chromium Pixel 7 and WebKit iPhone 13 in both themes. Across 44 production views, axe-core reported zero violations. All 180 lab tab stops were reachable and 88 slider endpoints and resets produced valid readouts. These checks address the follow-up, with the full repository browser results recorded above for the original integration.

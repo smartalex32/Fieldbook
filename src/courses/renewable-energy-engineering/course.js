@@ -2,6 +2,8 @@ import { lazy } from 'react';
 import { accounting, solar } from './content/foundations.js';
 import { alternative, movingFluids } from './content/applied.js';
 import { design, operations } from './content/advanced.js';
+import { alternativePathways } from './content/alternative-pathways.js';
+import { storage } from './content/storage.js';
 import { capstone, unitChecks } from './content/assessments.js';
 import { glossary, reference } from './content/reference.js';
 
@@ -10,19 +12,19 @@ const unit = (id, title, lessons, assessment) => ({ id, title, lessons, assessme
 export default {
   id: 'renewable-energy-engineering',
   title: 'Renewable Energy & Energy Storage',
-  summary: 'Estimate renewable production and storage performance, then size and defend an islanded research-station microgrid.',
+  summary: 'Explore renewable resources and storage technologies, then size and defend an islanded research-station microgrid.',
   overview: {
     discipline: 'energy',
     difficulty: 'Foundations',
-    minutes: 378,
+    minutes: 626,
     audience: 'STEM professionals learning renewable resource assessment, energy storage and system design.',
     prerequisites: [
       { label: 'Algebra, basic trigonometry, DC voltage and current, and descriptive statistics.' },
     ],
     objectives: [
       'Distinguish energy, peak power, efficiency, availability and resource variability.',
-      'Predict solar, wind and hydro output under stated conditions and assess alternate renewable pathways.',
-      'Compare storage technologies and model battery power, usable energy and losses.',
+      'Predict wind, solar, hydro, geothermal and wave output under stated conditions and assess site trade-offs.',
+      'Compare electrochemical, mechanical, thermal and hydrogen storage for short pulses, daily cycling and multi-day shortages.',
       'Dispatch and size a hybrid station under baseline and stressed conditions.',
       'Compare designs using discounted costs, delivered service and life-cycle evidence.',
     ],
@@ -44,6 +46,7 @@ export default {
       units: [
         unit('moving-fluids', 'Moving fluids', movingFluids, unitChecks.movingFluids),
         unit('alternative-renewables-cells', 'Alternative renewables and battery cells', alternative, unitChecks.alternative),
+        unit('alternative-generation-pathways', 'Alternative generation in practice', alternativePathways, unitChecks.pathways),
       ],
     },
     {
@@ -52,6 +55,7 @@ export default {
       description: 'Operate storage and flexible loads, then compare time-coupled microgrid designs.',
       units: [
         unit('storage-operations', 'Storage and operations', operations, unitChecks.operations),
+        unit('storage-technologies-and-design', 'Energy storage technologies and design', storage, unitChecks.storage),
         unit('microgrid-design', 'Microgrid design', design, unitChecks.design),
       ],
     },
@@ -77,6 +81,14 @@ export default {
     'battery-charging': {
       title: 'Battery charging and current taper',
       Component: lazy(() => import('./labs/ResourceLabs.jsx').then(module => ({ default: module.BatteryChargingLab }))),
+    },
+    'thermal-storage': {
+      title: 'Heat storage and electricity recovery',
+      Component: lazy(() => import('./labs/StorageLabs.jsx').then(module => ({ default: module.ThermalStorageLab }))),
+    },
+    'storage-duration': {
+      title: 'Storage duration and recharge',
+      Component: lazy(() => import('./labs/StorageLabs.jsx').then(module => ({ default: module.StorageDurationLab }))),
     },
     'station-dispatch': {
       title: 'Research station dispatch',
