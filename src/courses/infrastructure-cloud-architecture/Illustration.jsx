@@ -4,7 +4,7 @@ import StaticFigure from '../../components/StaticFigure.jsx';
 const diagrams = {
   'servers-and-bottlenecks': {
     title: 'Resource paths inside one server',
-    caption: 'The processor and memory exchange working data. Reads and writes to storage or the network use I/O paths with their own bandwidth and latency.',
+    caption: 'The arrows show example paths from the processor to memory and through the I/O controller. Each path has its own capacity and latency.',
     nodes: [
       ['CPU cores', 35, 22], ['RAM', 335, 22], ['I/O controller', 185, 91],
       ['Drive', 35, 162], ['Network card', 335, 162],

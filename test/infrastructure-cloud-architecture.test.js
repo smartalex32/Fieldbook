@@ -120,12 +120,12 @@ test('one-pool loss and site loss distinguish capacity, time, data age and unava
 
 test('monthly fixture preserves fixed costs, transfer sensitivity and the hybrid tie', () => {
   assert.deepEqual(estimateMonthlyCost(60, 2000), {
-    owned: 2500, cloud: 1744, hybrid: 2252, transfer: 160, burstSlotHours: 480, baselineSlotHours: 2880,
+    owned: 2500, cloud: 1744, hybrid: 2156, transfer: 160, cloudBurstSlotHours: 480, hybridBurstSlotHours: 240, baselineSlotHours: 2880,
   });
   assert.deepEqual(estimateMonthlyCost(0, 0), {
-    owned: 2500, cloud: 1392, hybrid: 1900, transfer: 0, burstSlotHours: 0, baselineSlotHours: 2880,
+    owned: 2500, cloud: 1392, hybrid: 1900, transfer: 0, cloudBurstSlotHours: 0, hybridBurstSlotHours: 0, baselineSlotHours: 2880,
   });
-  assert.equal(estimateMonthlyCost(60, 5100).hybrid, 2500);
+  assert.equal(estimateMonthlyCost(60, 6300).hybrid, 2500);
   assert.equal(estimateMonthlyCost(60, 11450).cloud, 2500);
-  assert.equal(estimateMonthlyCost(720, 20000).hybrid, 5804);
+  assert.equal(estimateMonthlyCost(720, 20000).hybrid, 4652);
 });

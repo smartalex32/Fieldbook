@@ -79,11 +79,12 @@ export function estimateRecovery(scenario, pools, backupIntervalMinutes, restore
 }
 
 export function estimateMonthlyCost(burstHours, billableGB) {
-  const burstSlotHours = 8 * burstHours;
+  const cloudBurstSlotHours = 8 * burstHours;
+  const hybridBurstSlotHours = 4 * burstHours;
   const baselineSlotHours = 4 * 720;
   const transfer = billableGB * 0.08;
   const owned = 2500;
-  const cloud = 240 + 0.40 * (baselineSlotHours + burstSlotHours) + transfer;
-  const hybrid = 1800 + 100 + 0.40 * burstSlotHours + transfer;
-  return { owned, cloud, hybrid, transfer, burstSlotHours, baselineSlotHours };
+  const cloud = 240 + 0.40 * (baselineSlotHours + cloudBurstSlotHours) + transfer;
+  const hybrid = 1800 + 100 + 0.40 * hybridBurstSlotHours + transfer;
+  return { owned, cloud, hybrid, transfer, cloudBurstSlotHours, hybridBurstSlotHours, baselineSlotHours };
 }

@@ -48,8 +48,8 @@ export const assessments = {
   'architecture-study': review('architecture-study', 'Review the Alder Basin decision',
     ['offline-peak', 'architecture-decision', 'Full peak service becomes mandatory while the WAN is down. How many of the required 12 slots can the existing local hybrid site provide?',
       ['4 slots', '8 slots', '12 slots'], 1, 'The site can sustain eight slots. WAN loss removes the cloud slots, so four peak slots are missing.'],
-    ['cost-tie', 'architecture-decision', 'At 60 h of burst, hybrid costs 2,252 cr with 2,000 GB of charged transfer. With the same 0.08 cr/GB rate, how much additional transfer ties the 2,500 cr owned candidate?',
-      ['248 GB', '5,100 GB', '3,100 GB'], 2, 'Divide the 248 cr difference by 0.08 cr/GB. Total transfer at the tie is 5,100 GB.'],
+    ['cost-tie', 'architecture-decision', 'At 60 h of burst, hybrid costs 2,156 cr with 2,000 GB of charged transfer. With the same 0.08 cr/GB rate, how much additional transfer ties the 2,500 cr owned candidate?',
+      ['2,000 GB', '6,300 GB', '4,300 GB'], 2, 'Divide the 344 cr difference by 0.08 cr/GB. Total transfer at the tie is 6,300 GB.'],
   ),
 };
 
@@ -59,7 +59,7 @@ export const capstone = {
   description: 'Compare three deployment choices against capacity, residency and recovery requirements.',
   task: `Alder Basin must process restricted raw observations locally using four continuously reserved slots. Storms add eight independent derived-tile slots for up to 60 h per 720 h study period. The main site has eight slots today. Only two approved observatory sites may process or hold raw data, including logs and backups. Ingestion must continue locally during a wide-area link outage, while tile work may wait. For a primary site loss, the ingestion recovery time objective is 90 min and the recovery point objective is 30 min.
 
-Compare an expanded 12-slot owned site, an all-public-cloud design, and an eight-slot owned site with up to eight cloud burst slots. The owned expansion costs 2,500 fictional credits per period. Assume 1,800 credits for the existing owned site in hybrid. Both local-capable designs include a separate approved recovery site with capacity for four ingestion slots and an independent copy of raw data. Cloud-only fixed services cost 240 credits and hybrid fixed cloud services cost 100 credits. Rented slots cost 0.40 credits per slot-h. Cloud-only and hybrid each assume 2,000 GB billed at 0.08 credits per GB. Treat each slot as equivalent in this fixture.
+Compare an expanded 12-slot owned site, an all-public-cloud design, and an eight-slot owned site with four rented burst slots. Hybrid puts four tile slots on premises and four in the cloud. Assume 2,500 fictional credits per period for the owned expansion and 1,800 for the hybrid's owned sites. Each includes an approved recovery site with capacity for four ingestion slots and an independent copy of raw data. Cloud-only fixed services cost 240 credits and hybrid fixed cloud services cost 100 credits. Rented slots cost 0.40 credits per slot-h. Both cloud options assume the same 2,000 GB billable shared tile bundle at 0.08 credits per GB. If a design stages smaller bundles, recalculate its billable transfer. Treat each slot as equivalent in this fixture.
 
 For the site-loss screen, restore 120 GB at 1.2 Gbit/s sustained, with 45 min fixed work including detection and verification. The copy interval is 20 min and a copy can take 5 min to become usable. Repeat the screen at 0.2 Gbit/s. Separately, assume raw input arrives at 4 MB/min during a 180 min WAN interruption. Specify the behaviour if the burst workers fail to launch or transfer cannot complete in time.
 
@@ -72,9 +72,9 @@ For the site-loss screen, restore 120 GB at 1.2 Gbit/s sustained, with 45 min fi
 Submit a labelled topology with trust and failure boundaries, the filled ledger with units and calculations, a recommendation and a rehearsal plan. State what would reverse your decision.`,
   criteria: [
     'Trace all raw data, logs and backups to approved sites. Show the permitted derived path, identities, placement and each shared dependency. Flag the all-cloud placement conflict.',
-    'Check all three candidates at 4-slot baseline and 12-slot peak. During WAN loss protect the four local ingestion slots, state the tile backlog and budget at least 720 MB for the specified raw buffer before overhead.',
+    'Check all three candidates at 4-slot baseline and 12-slot peak. During WAN loss protect the four local ingestion slots, keep four tile slots local under hybrid, and show how remaining tile work waits. Budget at least 720 MB for the specified raw buffer before overhead.',
     'Show separate time and data-age estimates. Demonstrate 58.33 min and 25 min at the default restore setting and 125 min at the slower link. Define a timed restore drill with a known correct result and a missing-link case.',
-    'Reconcile 2,500, 1,744 and 2,252 credits under the given inputs. Recommend a feasible candidate, show at least one reversal threshold, and list the quota, data movement and throughput evidence still needed.',
+    'Reconcile 2,500, 1,744 and 2,156 credits under the given inputs. Recommend a feasible candidate, show at least one reversal threshold, and list the quota, data movement and throughput evidence still needed.',
   ],
   questions: [
     question('placement', 'restricted-and-hybrid', 'Which workload may run on public cloud workers under the stated policy?',

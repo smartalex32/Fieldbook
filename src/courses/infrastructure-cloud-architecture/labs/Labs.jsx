@@ -11,7 +11,7 @@ const credit = value => fixed(value, 2) + ' cr';
 
 const topologyControls = [
   ['dns', 'Portal DNS resolves'],
-  ['route', 'Private app route exists'],
+  ['route', 'Route to the private app network'],
   ['ingress', 'Service ingress is allowed'],
   ['archiveRead', 'Workload can read the archive'],
 ];
@@ -86,7 +86,7 @@ export function CapacityLab() {
       ['Requested workers', result.requestedReplicas],
       ['Ready workers after interval', result.readyReplicas],
       ['Ready capacity', quantity(result.capacity, 'jobs/s')],
-      ['Queued jobs after interval', result.backlog],
+      ['Backlog after interval', quantity(result.backlog, 'jobs')],
       ['Time to clear after interval', result.drainSeconds === null ? 'Does not clear' : quantity(result.drainSeconds, 's')],
     ]} /></div>
     <p>The model starts with two workers and targets 35 jobs/s per worker for sizing. Ready workers serve up to 50 jobs/s each when draining the queue. Demand is constant and new workers become ready together.</p>
@@ -146,6 +146,6 @@ export function CostLab() {
       ['Hybrid', credit(result.hybrid)],
       ['Billable transfer charge', credit(result.transfer)],
     ]} /></div>
-    <p>The baseline uses {result.baselineSlotHours} slot-h and the burst uses {result.burstSlotHours} slot-h in a 720 h window. Credits are fictional. Costs compare the listed allocations with feasibility evaluated separately.</p>
+    <p>The baseline uses {result.baselineSlotHours} slot-h in a 720 h window. Cloud-only rents {result.cloudBurstSlotHours} slot-h for the burst. Hybrid rents {result.hybridBurstSlotHours} slot-h and serves the other half with spare local slots. Both rented options use the same billed transfer assumption. Credits are fictional.</p>
   </div>;
 }
