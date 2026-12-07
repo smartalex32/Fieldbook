@@ -37,6 +37,7 @@ import renewableEnergy from './courses/renewable-energy-engineering/course.js';
 import requirementsEngineering from './courses/requirements-engineering/course.js';
 import rfElectromagnetic from './courses/rf-electromagnetic-engineering/course.js';
 import roboticsAutonomousSystems from './courses/robotics-autonomous-systems/course.js';
+import secureSoftwareEngineering from './courses/secure-software-engineering/course.js';
 import securityPlus from './courses/security-plus/course.js';
 import sensorFusion from './courses/sensor-fusion-state-estimation/course.js';
 import softwareArchitecture from './courses/software-architecture-system-design/course.js';
@@ -48,6 +49,13 @@ import verificationValidationAccreditation from './courses/verification-validati
 
 // The full catalog resolves these links. Course manifests can also run in isolation.
 const preparation = {
+  'secure-software-engineering': [
+    { label: 'Security+ · Protection goals and controls', courseId: 'security-plus', lessonId: 'objective-1-1' },
+    { label: 'Applied Cryptography · TLS and channel identity', courseId: 'applied-cryptography', lessonId: 'tls-and-forward-secrecy' },
+    { label: 'Computer Networking · HTTP and TLS', courseId: 'computer-networking', lessonId: 'http-and-tls' },
+    { label: 'Software Architecture · Interface contracts', courseId: 'software-architecture-system-design', lessonId: 'software-contracts' },
+    { label: 'DevSecOps · Signing and provenance', courseId: 'devsecops-ci-cd', lessonId: 'signing-and-provenance' },
+  ],
   'infrastructure-cloud-architecture': [
     { label: 'Linux & Operating Systems · Virtualisation', courseId: 'os', lessonId: 'os-virtualization-security' },
     { label: 'Computer Networking · Routing and neighbours', courseId: 'computer-networking', lessonId: 'routing-and-neighbours' },
@@ -347,7 +355,8 @@ export const definitions = [
   electricalEngineering, electroOpticalInfrared, generativeAI, guidanceNavigationControl, humanComputerInteraction,
   infrastructureCloudArchitecture, modelingSimulation,
   numericalMethods, gfx, gis, emb, hpc, observabilityReliability, operatingSystems, optimizationOperationsResearch, orbitalMechanics,
-  physicsForEngineers, powerSystems, probabilityStatistics, radar, renewableEnergy, requirementsEngineering, rfElectromagnetic, roboticsAutonomousSystems, securityPlus, sensorFusion,
+  physicsForEngineers, powerSystems, probabilityStatistics, radar, renewableEnergy, requirementsEngineering,
+  rfElectromagnetic, roboticsAutonomousSystems, secureSoftwareEngineering, securityPlus, sensorFusion,
   softwareArchitecture, softwareDesignPatterns, softwarePerformance, softwareTesting, systemsEngineering, verificationValidationAccreditation,
 ].map(course => {
   const links = preparation[course.id];

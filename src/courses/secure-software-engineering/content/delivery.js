@@ -35,7 +35,7 @@ export const supplyChain = lesson({
   applications: 'Review [Signing and provenance](#course/devsecops-ci-cd/signing-and-provenance) for the delivery pipeline that produces and verifies an attestation.',
   practice: ['An offline mirror exposes the expected package names and versions and offers only an unverified source label. Can the release verifier infer approved provenance?', 'The names and versions provide an inventory hint. Verify integrity and origin under an approved mirror or transfer policy, verify the build attestation and bind it to the artifact digest. If evidence is missing, hold and record the owner who can supply it.'],
   check: ['What does a verified build provenance attestation directly support?', ['The absence of exploitable application weaknesses.', 'The candidate’s origin under the verifier’s source and builder policy.', 'Complete coverage of all newly disclosed dependencies.'], 1, 'Provenance ties the artifact to a stated build origin. Scans and behavioural checks cover different questions.'],
-  sources: [asvsSource('design'), ssdfSource('PS.1–PS.3, PW.4 and PW.6'), primary.provenance, primary.inventory],
+  sources: [asvsSource('design'), ssdfSource('PS.1–PS.3, PW.4 and PW.6'), primary.provenance, primary.inventory, primary.inventoryElements],
 });
 
 export const releaseEvidence = lesson({
