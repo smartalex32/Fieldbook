@@ -1,8 +1,10 @@
 name: Validate Fieldbook
 
+# PR evidence is checked by pr-evidence.yml, so editing a PR description does not
+# restart this suite. Push to the branch to rerun validation after a base change.
 on:
   pull_request:
-    types: [opened, reopened, synchronize, edited]
+    types: [opened, reopened, synchronize]
   workflow_call:
     inputs:
       publish_build:
@@ -22,23 +24,58 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  review:
+  # Decide which suites this revision needs. Pull requests skip suites their changed
+  # paths cannot affect (see scripts/ci-scope.mjs). A push to main skips the Chromium
+  # suite when it has the same tree as a merged PR head that passed `static`, since
+  # strict status checks already ran it on that exact content.
+  scope:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
+    permissions:
+      contents: read
+      checks: read
+      pull-requests: read
+    outputs:
+      code: ${{ steps.scope.outputs.code }}
+      browser: ${{ steps.scope.outputs.browser }}
+      platform: ${{ steps.scope.outputs.platform }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 24
-          package-manager-cache: false
-      - name: Check pull request review evidence
-        if: github.event_name == 'pull_request' && github.event.pull_request.user.login != 'dependabot[bot]'
-        run: node scripts/check-pr-review.mjs
+          fetch-depth: 0
+      - name: Select the suites to run
+        id: scope
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
+            git diff --name-only --no-renames "$BASE_SHA...$HEAD_SHA" | tee "$RUNNER_TEMP/changed.txt"
+            node scripts/ci-scope.mjs < "$RUNNER_TEMP/changed.txt"
+            exit 0
+          fi
+          # Fall back to the full suite whenever the lookup fails or finds no match.
+          browser=true
+          if [[ "$GITHUB_EVENT_NAME" == push ]]; then
+            tree=$(git rev-parse "$GITHUB_SHA^{tree}")
+            heads=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/pulls" \
+              --jq '.[] | select(.merged_at != null and .base.ref == "main") | .head.sha') || heads=''
+            for head in $heads; do
+              head_tree=$(gh api "repos/$GITHUB_REPOSITORY/git/commits/$head" --jq .tree.sha) || continue
+              static=$(gh api "repos/$GITHUB_REPOSITORY/commits/$head/check-runs?check_name=static&filter=latest" \
+                --jq '[.check_runs[] | select(.app.slug == "github-actions")][0].conclusion') || continue
+              echo "PR head $head: tree $head_tree, static $static"
+              if [[ "$head_tree" == "$tree" && "$static" == success ]]; then
+                echo "Tree $tree passed validation as PR head $head. Reusing its Chromium results."
+                browser=false
+              fi
+            done
+          fi
+          printf 'code=true\nbrowser=%s\nplatform=true\n' "$browser" | tee -a "$GITHUB_OUTPUT"
 
   checks:
-    needs: review
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -74,7 +111,8 @@ jobs:
       - run: npm run build
 
   browser:
-    needs: review
+    needs: scope
+    if: needs.scope.outputs.browser == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     outputs:
@@ -101,15 +139,18 @@ jobs:
         run: npm run test:browser -- --fully-parallel --shard="$SHARD/2"
 
   static:
-    needs: [review, checks, browser, codeql]
+    needs: [scope, checks, browser, codeql]
     if: ${{ always() }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
       - name: Require successful validation
         # Require each matrix leg's outcome so an unstarted leg cannot satisfy the check.
+        # A suite may be skipped only when the scope job succeeded and excluded it.
         env:
-          REVIEW_RESULT: ${{ needs.review.result }}
+          SCOPE_RESULT: ${{ needs.scope.result }}
+          NEED_BROWSER: ${{ needs.scope.outputs.browser }}
+          NEED_CODEQL: ${{ inputs.publish_build || needs.scope.outputs.code == 'true' }}
           CHECKS_RESULT: ${{ needs.checks.result }}
           BROWSER_RESULT: ${{ needs.browser.result }}
           BROWSER_SHARD_1: ${{ needs.browser.outputs.shard_1 }}
@@ -118,15 +159,24 @@ jobs:
           CODEQL_JAVASCRIPT: ${{ needs.codeql.outputs.javascript_typescript }}
           CODEQL_ACTIONS: ${{ needs.codeql.outputs.actions }}
         run: |
-          printf 'Review: %s\nChecks: %s\nBrowser: %s (shards: %s, %s)\nCodeQL: %s (JS/TS: %s, Actions: %s)\n' \
-            "$REVIEW_RESULT" "$CHECKS_RESULT" "$BROWSER_RESULT" "$BROWSER_SHARD_1" "$BROWSER_SHARD_2" \
+          printf 'Scope: %s (browser: %s, CodeQL: %s)\nChecks: %s\nBrowser: %s (shards: %s, %s)\nCodeQL: %s (JS/TS: %s, Actions: %s)\n' \
+            "$SCOPE_RESULT" "$NEED_BROWSER" "$NEED_CODEQL" "$CHECKS_RESULT" "$BROWSER_RESULT" "$BROWSER_SHARD_1" "$BROWSER_SHARD_2" \
             "$CODEQL_RESULT" "$CODEQL_JAVASCRIPT" "$CODEQL_ACTIONS"
-          [[ "$REVIEW_RESULT" == success && "$CHECKS_RESULT" == success &&
-            "$BROWSER_RESULT" == success && "$BROWSER_SHARD_1" == success && "$BROWSER_SHARD_2" == success &&
-            "$CODEQL_RESULT" == success && "$CODEQL_JAVASCRIPT" == success && "$CODEQL_ACTIONS" == success ]]
+          [[ "$SCOPE_RESULT" == success && "$CHECKS_RESULT" == success ]]
+          if [[ "$NEED_BROWSER" == true ]]; then
+            [[ "$BROWSER_RESULT" == success && "$BROWSER_SHARD_1" == success && "$BROWSER_SHARD_2" == success ]]
+          else
+            [[ "$NEED_BROWSER" == false && "$BROWSER_RESULT" == skipped ]]
+          fi
+          if [[ "$NEED_CODEQL" == true ]]; then
+            [[ "$CODEQL_RESULT" == success && "$CODEQL_JAVASCRIPT" == success && "$CODEQL_ACTIONS" == success ]]
+          else
+            [[ "$CODEQL_RESULT" == skipped ]]
+          fi
 
   postgres:
-    needs: review
+    needs: scope
+    if: inputs.publish_build || needs.scope.outputs.platform == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -188,6 +238,8 @@ jobs:
         run: podman rm --force --volumes fieldbook-test-db || true
 
   codeql:
+    needs: scope
+    if: inputs.publish_build || needs.scope.outputs.code == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     outputs:
