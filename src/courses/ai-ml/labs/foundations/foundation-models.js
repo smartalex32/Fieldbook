@@ -1,4 +1,5 @@
 import { covarianceEigenvalues, dot, gaussian, linspace, mean, random, solvePositive } from './numeric.js';
+import { quadraticDescent, quadraticLoss } from './quadratic-model.js';
 
 const side = 16;
 const normalize = values => {
@@ -171,29 +172,25 @@ export function calibration(threshold, temperature) {
 }
 
 export function optimizerTrajectories(kappa, rate, steps = 50) {
-  const names = ['Gradient descent', 'Momentum', 'Adam'];
   const curvature = [1, kappa];
-  return names.map((name, index) => {
-    let theta = [-4, 1];
-    const m = [0, 0];
-    const v = [0, 0];
-    const points = [theta];
-    for (let step = 1; step <= steps; step++) {
-      theta = theta.map((value, i) => {
-        const gradient = curvature[i] * value;
-        if (index === 0) return value - rate * gradient;
-        if (index === 1) {
-          m[i] = 0.9 * m[i] + gradient;
-          return value - rate * m[i];
-        }
-        m[i] = 0.9 * m[i] + 0.1 * gradient;
-        v[i] = 0.999 * v[i] + 0.001 * gradient * gradient;
-        return value - rate * (m[i] / (1 - 0.9 ** step)) / (Math.sqrt(v[i] / (1 - 0.999 ** step)) + 1e-8);
-      });
-      points.push(theta);
-    }
-    return { name, points, losses: points.map(([a, b]) => 0.5 * (a * a + kappa * b * b)) };
-  });
+  let theta = [-4, 1];
+  const m = [0, 0];
+  const v = [0, 0];
+  const points = [theta];
+  for (let step = 1; step <= steps; step++) {
+    theta = theta.map((value, i) => {
+      const gradient = curvature[i] * value;
+      m[i] = 0.9 * m[i] + 0.1 * gradient;
+      v[i] = 0.999 * v[i] + 0.001 * gradient * gradient;
+      return value - rate * (m[i] / (1 - 0.9 ** step)) / (Math.sqrt(v[i] / (1 - 0.999 ** step)) + 1e-8);
+    });
+    points.push(theta);
+  }
+  return [
+    { name: 'Gradient descent', ...quadraticDescent(kappa, rate, 0, steps) },
+    { name: 'Momentum', ...quadraticDescent(kappa, rate, 0.9, steps) },
+    { name: 'Adam', points, losses: points.map(point => quadraticLoss(point, kappa)) },
+  ];
 }
 
 const target = x => Math.sin(Math.PI * x);

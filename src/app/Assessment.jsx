@@ -19,7 +19,7 @@ export function AssessmentForm({ course, assessment, score, onScore, canSave = t
     event.preventDefault();
     if (!complete || submitted || !canSave) return;
     setSubmitted(true);
-    onScore(assessment, { correct: scoreAssessment(questions, answers), total: questions.length }, answers);
+    onScore?.(assessment, { correct: scoreAssessment(questions, answers), total: questions.length }, answers);
     requestAnimationFrame(() => result.current?.focus());
   }
 

@@ -14,7 +14,8 @@ Use this guide to find the owner of a change and check the interface it crosses.
 | Change course requests or lesson reports | [Feedback form](../src/platform/FeedbackButton.jsx), [App API](../server/app.ts) and [GitHub publishing](../server/services/feedback.ts) |
 | Change authentication, role checks or deployment runtime | [App API](../server/app.ts), [identity](../server/auth/) and [deployment runbook](platform-deployment.md) |
 | Change learning paths, saved paths, curation or recommendations | [Path API](../server/routes/paths.ts), [shared learning logic](../shared/learning/) and [platform UI](../src/platform/) |
-| Change the landing page, domain pages, course overview, sidebars, lesson layout or assessment flow | [App views](../src/app/) and [browse styles](../src/styles/browse.css) |
+| Change the public landing page | [Landing sections](../src/app/landing/), [landing styles](../src/styles/landing.css) and the [design spec](landing-page-spec.md) |
+| Change domain pages, course overview, sidebars, lesson layout or assessment flow | [App views](../src/app/) and [browse styles](../src/styles/browse.css) |
 | Change prose, glossary tooltips, Markdown or equations | [Shared lesson rendering](../src/components/lesson/) |
 | Change plots, lab controls, figure captions or source document presentation | [Shared components](../src/components/) and [theme styles](../src/styles/) |
 | Change a course's explanation, figures, questions or model | Start at its `src/courses/<course-id>/course.js` and follow the manifest imports. The [roadmap](course-roadmap.md) links to plans and reviews. |

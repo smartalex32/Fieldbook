@@ -345,3 +345,21 @@ test('preferences keep versions, account export is scoped and reset and deletion
   await expect(page.getByText('Your account was deleted.')).toBeVisible();
   await expect(page).toHaveURL(/#courses$/);
 });
+
+test('landing uses the signed-in dashboard and curriculum feedback controls', async ({ page }) => {
+  await api(page, { feedbackEnabled: true });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  const header = page.getByRole('banner');
+  await expect(header.getByRole('link', { name: 'My learning' })).toHaveAttribute('href', '#learning');
+  await expect(header.getByRole('link', { name: 'Start reading' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Request a course' })).toBeVisible();
+  await header.getByRole('link', { name: 'Workspace' }).click();
+  await page.getByRole('button', { name: 'Report an error' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Report an error' });
+  await expect(dialog.getByText('How an echo measures distance', { exact: true })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await header.getByRole('link', { name: 'My learning' }).click();
+  await expect(page).toHaveURL(/#learning$/);
+  await expect(page.getByRole('heading', { name: 'My learning', exact: true })).toBeVisible();
+});
