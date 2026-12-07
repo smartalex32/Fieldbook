@@ -26,6 +26,12 @@ Public material inspected 7 December 2026. NIST Special Publications 800-145 and
 | Kubernetes documentation, [Components](https://kubernetes.io/docs/concepts/overview/components/), [Services](https://kubernetes.io/docs/concepts/services-networking/service/), [Topology spread constraints](https://kubernetes.io/docs/concepts/scheduling-eviction/topology-spread-constraints/) and [Horizontal Pod Autoscaling](https://kubernetes.io/docs/concepts/workloads/autoscaling/horizontal-pod-autoscale/) | Inspected control and data planes, discovery, placement and feedback scaling. The exercise uses a simplified worker model. |
 | Podman contributors, [podman(1)](https://docs.podman.io/en/latest/markdown/podman.1.html) | Inspected rootless operation, daemonless execution and systemd integration. |
 | HashiCorp, [What is Terraform?](https://developer.hashicorp.com/terraform/intro) | Inspected desired state, plan, apply and state. |
+| Remzi H. Arpaci-Dusseau and Andrea C. Arpaci-Dusseau, [Operating Systems: Three Easy Pieces](https://pages.cs.wisc.edu/~remzi/OSTEP/), version 1.10 | Inspected the public chapter index for processor, memory and I/O coverage. |
+| NIST SP 800-34 Rev. 1, [Contingency Planning Guide for Federal Information Systems](https://csrc.nist.gov/pubs/sp/800/34/r1/upd1/final) | Inspected the public guidance for contingency planning. |
+| OpenTelemetry contributors, [Signals](https://opentelemetry.io/docs/concepts/signals/) | Inspected the taxonomy of emitted telemetry. |
+| SchedMD, [Slurm Overview](https://slurm.schedmd.com/overview.html) | Inspected the resource scheduling overview. |
+| AWS, [Regions](https://docs.aws.amazon.com/global-infrastructure/latest/regions/aws-regions.html), [IAM roles](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles.html), [EBS volume types](https://docs.aws.amazon.com/ebs/latest/userguide/ebs-volume-types.html), [S3 lifecycle](https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lifecycle-mgmt.html) | Checked supplementary placement, identity and data-lifecycle references. |
+| Microsoft, [Managed identities for Azure resources](https://learn.microsoft.com/en-us/entra/identity/managed-identities-azure-resources/overview) | Checked the workload identity boundary. |
 
 ## Coverage map
 
@@ -91,13 +97,24 @@ The capstone compares a proposed 12-slot owned expansion, a cloud-only processin
 
 ## Notation and pitfalls
 
-Use throughput (MB/s), operations per second (IOPS), request size (kB/operation), mean service time (ms/operation) and concurrency (in-flight operations). Keep a desired replica count distinct from a quota-clamped deployed target and the measured ready count. Separate demand (jobs/s), backlog (jobs) and clearance time (s). Treat recovery time objective and recovery point objective as requirements and calculate estimates separately. Place independent dependencies in the failure model explicitly. Verify application-level restoration with a known result. Separate storage interface, attachment topology and protection policy. Compare billed bytes on named paths, calendar periods and comparable service boundaries. Capacity, availability, data residency and cost claims require provider and environment evidence before use in production.
+Use throughput (MB/s), operations per second (IOPS), request size (kB/operation), mean service time (ms/operation) and concurrency (in-flight operations). The equation sheet uses B for storage byte rate, q for operation rate, b for request size, n for worker count, λ for arrival rate, ρ for target fraction, μ for service rate per worker, D for volume in GB, v for link rate and t for transfer time. In the cost ledger C is total cost, F is fixed cost, h is allocated slot-hours, r is compute price per slot-hour and p is transfer price per GB.
+
+Keep a desired replica count distinct from a quota-clamped deployed target and the measured ready count. Separate demand (jobs/s), backlog (jobs) and clearance time (s). Treat recovery time objective and recovery point objective as requirements and calculate estimates separately. Place independent dependencies in the failure model explicitly. Verify application-level restoration with a known result. Separate storage interface, attachment topology and protection policy. Compare billed bytes on named paths, calendar periods and comparable service boundaries. Capacity, availability, data residency and cost claims require provider and environment evidence before use in production.
 
 ## Verification and handoff
 
 Check manifest order, stable IDs, direct preparation links, figure/lab references, question keys and numeric boundaries. Independently work the lab benchmarks and capstone arithmetic, including offsets for detection, restore and validation. Check for unexpected throughput units, unbounded queues, missing next hops, shared dependencies and positive costs for idle reserved resources.
 
 For integrated validation, confirm direct routes and normal learner navigation, references and Sources, completion/assessment persistence, and lab reset. Exercise desktop pointer/keyboard and mobile touch, 320 px and representative desktop layouts in both themes, enlarged text and input endpoints. Check overflow, focus, status updates, unavailable results and state recovery. Run Node, type checking, production build and applicable Playwright tests. Record the integrated evidence with the publishing change.
+
+### Course implementation evidence
+
+- **Maintainability review.** Checked the course manifest against the planned order, media, prerequisite routes, source inventory and assessment keys. The pure lab calculations are separate from the lazy React controls. An exact-rational replay reproduced the storage limits, queue clearance, recovery estimates, cost tie and offline buffer. Seven focused Node tests passed, along with the PostgreSQL-backed repository suite, type checking and production compilation.
+- **Desktop acceptance.** A temporary production bundle loaded the course through the normal Fieldbook entry and domain route. Chromium at 1280 px in both themes exercised every lesson, figure and lab. Keyboard and pointer checks covered glossary and figure focus return, revealable practice, a failed and retried unit assessment, capstone scoring, completion and score persistence, a direct refresher link, Reference and Sources.
+- **Mobile acceptance.** Chromium at 320 px exercised the same learner flow in both themes. Chromium Pixel 7 and WebKit iPhone 13 emulation exercised topology and cost controls and reset by touch in both themes.
+- **Adversarial UI testing.** Across 84 lesson views, 72 keyboard boundary checks and eight touch checks, the tested layouts stayed within the viewport and generated valid readouts. Scenarios included a blocked route and denied archive access, a capped worker pool, a zero-rate restore link and maximum transfer. The labs also fit at 150% root text scale at 320 and 1280 px in both themes.
+
+The temporary bundle injected the course definition at build time. Publishing still requires normal catalog registration, generation of the site search index and the integration branch’s compatibility checks. Lab evidence comes from synthetic fixtures. Provider deployments, physical restore drills and real billing remain deployment-specific validation.
 
 ## Future candidates
 

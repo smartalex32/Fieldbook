@@ -1,0 +1,84 @@
+.infra-lab {
+  display: grid;
+  gap: 1rem;
+  min-inline-size: 0;
+}
+
+.infra-lab > p {
+  margin: 0;
+}
+
+.infra-lab-controls {
+  display: grid;
+  gap: 0.65rem;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+}
+
+.infra-lab-controls legend {
+  padding-inline: 0.3rem;
+  font-weight: 650;
+}
+
+.infra-lab-option {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+  min-block-size: 2.75rem;
+}
+
+.infra-lab-option :is(input, select) {
+  accent-color: var(--accent);
+  font: inherit;
+}
+
+.infra-lab-option select {
+  max-inline-size: 100%;
+  min-block-size: 2.75rem;
+  padding: 0.25rem 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: 0.3rem;
+  color: var(--text);
+  background: var(--panel);
+}
+
+.infra-lab .lab-metrics > div {
+  min-inline-size: 0;
+}
+
+.infra-lab .lab-metrics :is(dt, dd) {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+.infra-request-path {
+  display: grid;
+  gap: 0.4rem;
+  margin-block: 0;
+  padding-inline-start: 1.6rem;
+}
+
+.infra-request-path li {
+  padding: 0.45rem 0.65rem;
+  border: 1px solid var(--line);
+  border-inline-start: 3px solid var(--muted);
+  border-radius: 0.3rem;
+  background: var(--panel);
+}
+
+.infra-request-path [data-status='Passed'] {
+  border-inline-start-color: var(--accent);
+}
+
+.infra-request-path [data-status='Blocked'] {
+  border-inline-start-color: var(--warm);
+}
+
+.infra-request-path strong {
+  display: block;
+  font-size: 0.9em;
+}
