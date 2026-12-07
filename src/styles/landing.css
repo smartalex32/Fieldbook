@@ -5,10 +5,8 @@ html:has(.landing) {
   --border-hairline: #ddd7c9;
   --text-primary: #171a1f;
   --text-secondary: #4e5663;
-  --accent-primary: #1d4ed8;
   --accent-signal: #d97706;
   --accent-success: #0f766e;
-  --primary-ink: #fff;
   --landing-width: 1280px;
   --landing-gutter: clamp(1rem, 4.3vw, 4rem);
   --canvas: var(--bg-canvas);
@@ -18,12 +16,14 @@ html:has(.landing) {
   --text: var(--text-primary);
   --muted: var(--text-secondary);
   --quiet: var(--text-secondary);
-  --accent: var(--accent-primary);
-  --accent-ink: var(--primary-ink);
-  --accent-soft: color-mix(in srgb, var(--accent) 8%, var(--surface));
-  --accent-border: color-mix(in srgb, var(--accent) 32%, var(--line));
   --green: var(--accent-success);
   scroll-padding-block-start: var(--landing-nav-offset, 5rem);
+}
+
+html:has(.landing):not([data-theme="dark"]) {
+  --accent: #1d4ed8;
+  --accent-soft: color-mix(in srgb, var(--accent) 8%, var(--surface));
+  --accent-border: color-mix(in srgb, var(--accent) 32%, var(--line));
 }
 
 .landing {
@@ -40,10 +40,8 @@ html[data-theme="dark"]:has(.landing) {
   --border-hairline: #22324f;
   --text-primary: #e8eef7;
   --text-secondary: #94a3b8;
-  --accent-primary: #38bdf8;
   --accent-signal: #f59e0b;
   --accent-success: #34d399;
-  --primary-ink: #0b1220;
 }
 
 .landing-container {
@@ -100,7 +98,7 @@ html[data-theme="dark"]:has(.landing) {
   width: 2rem;
   height: 2rem;
   background: var(--accent);
-  color: var(--primary-ink);
+  color: var(--accent-ink);
   border-radius: 6px;
 }
 
@@ -170,7 +168,7 @@ html[data-theme="dark"]:has(.landing) {
 .landing-button-primary {
   border-color: var(--accent);
   background: var(--accent);
-  color: var(--primary-ink);
+  color: var(--accent-ink);
 }
 
 .landing-button-primary:active { opacity: .82; }
@@ -621,7 +619,7 @@ html[data-theme="dark"]:has(.landing) {
 @media (hover: hover) and (pointer: fine) {
   .landing-navbar-links a:hover, .landing-footer nav a:hover, .landing-text-link:hover, .landing-syllabus a:not(.landing-button):hover { color: var(--accent); text-decoration: underline; text-underline-offset: .22em; }
   .landing-theme:hover, .landing-button-secondary:hover, .landing-filters button:hover, .landing-icon-button:hover, .landing-monograph:hover { border-color: var(--accent-border); }
-  .landing-button-primary:hover { background: color-mix(in srgb, var(--accent) 87%, var(--primary-ink)); }
+  .landing-button-primary:hover { background: color-mix(in srgb, var(--accent) 87%, var(--accent-ink)); }
 }
 
 @media (max-width: 1100px) {

@@ -24,7 +24,7 @@ The landing page supports two first-class themes toggled from the sticky navbar:
 | `--border-hairline` | `#DDD7C9` | `#22324F` | Structural borders, gridlines |
 | `--text-primary` | `#171A1F` | `#E8EEF7` | Headings, primary copy |
 | `--text-secondary` | `#4E5663` | `#94A3B8` | Subtitles, metadata, captions |
-| `--accent-primary` | `#1D4ED8` | `#38BDF8` | Primary CTAs, active tabs, telemetry highlights |
+| `--accent` | `#1D4ED8` | `#FFAB76` (shared site accent) | Primary CTAs, active tabs, telemetry highlights |
 | `--accent-signal` | `#D97706` | `#F59E0B` | Radar/signal traces, warnings, status indicators |
 | `--accent-success` | `#0F766E` | `#34D399` | Completed checkpoints, passing states |
 

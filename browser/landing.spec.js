@@ -95,17 +95,19 @@ test('a section hash update preserves focus inside its destination', async ({ pa
   await expect(radarTab).toBeFocused();
 });
 
-test('both lab plots follow the selected theme at 320 pixels', async ({ page }) => {
+test('both lab plots and landing accents follow the selected theme at 320 pixels', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 800 });
   await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'reduce' });
   await page.goto('/#interactive-labs');
   const lab = page.locator('#interactive-labs');
   const theme = page.getByRole('switch', { name: 'Dark mode' });
+  const curriculum = page.getByRole('link', { name: 'Browse curriculum', exact: true });
   await expect(lab).toBeFocused();
 
   for (const mode of ['Radar pulse-echo', 'Gradient descent']) {
     await lab.getByRole('tab', { name: mode }).click();
     const panel = lab.getByRole('tabpanel', { name: mode });
+    const lesson = panel.getByRole('link', { name: /^Open .* lesson$/ });
     const plot = panel.locator('canvas');
     const frame = panel.locator('.landing-lab-plot');
     const brightness = () => frame.evaluate(element => {
@@ -121,12 +123,16 @@ test('both lab plots follow the selected theme at 320 pixels', async ({ page }) 
     });
 
     await expect(lab).toHaveCSS('color-scheme', 'light');
+    await expect(curriculum).toHaveCSS('background-color', 'rgb(29, 78, 216)');
+    await expect(lesson).toHaveCSS('color', 'rgb(37, 71, 208)');
     await expect.poll(brightness).toBeGreaterThan(180);
     await expect.poll(pixels).not.toBe('');
     const lightPlot = await pixels();
 
     await theme.click();
     await expect(lab).toHaveCSS('color-scheme', 'dark');
+    await expect(curriculum).toHaveCSS('background-color', 'rgb(255, 171, 118)');
+    await expect(lesson).toHaveCSS('color', 'rgb(255, 171, 118)');
     await expect.poll(brightness).toBeLessThan(100);
     await expect.poll(pixels).not.toBe(lightPlot);
     await fits(page, 320);
