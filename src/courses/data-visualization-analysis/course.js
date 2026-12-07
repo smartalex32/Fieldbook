@@ -1,0 +1,79 @@
+import { lazy } from 'react';
+import { questions, grain, quality, marks, axes, distributions, exploration, confounding } from './content/foundations.js';
+import { alignment, sampling, timeFrequency, colour, fields, maps, dimensions, uncertainty, comparison } from './content/scientific.js';
+import { linked, dashboard, streaming, evaluation, communication, publication } from './content/delivery.js';
+import {
+  questionsAssessment, encodingAssessment, associationAssessment, temporalAssessment, spatialAssessment,
+  comparisonAssessment, dashboardAssessment, publicationAssessment, capstone,
+} from './content/assessments.js';
+import { glossary, reference } from './content/reference.js';
+
+export default {
+  id: 'data-visualization-analysis',
+  title: 'Data Visualization & Analysis',
+  summary: 'Turn scientific and operational data into sound comparisons, interactive views and reproducible evidence.',
+  overview: {
+    discipline: 'modeling',
+    difficulty: 'Applied',
+    minutes: 420,
+    audience: 'STEM practitioners who need to analyse measurements, compare models or communicate evidence.',
+    objectives: [
+      'Define an answerable question, audit the observation grain and document quality and coverage.',
+      'Choose and validate visual encodings for distributions, time series, fields and multivariate data.',
+      'Compare observations and forecasts using uncertainty, residuals, paired evidence and sensitivity.',
+      'Design accessible linked views and publish a reproducible analytical claim.',
+    ],
+    prerequisites: [
+      { label: 'Probability, Statistics & Data Analysis', courseId: 'probability-statistics-data-analysis', note: 'Refresh descriptive statistics, regression and the interpretation of intervals.' },
+      { label: 'Data Engineering', courseId: 'data-engineering', note: 'Use grain, event-time contracts and revisioned releases when building an analysis input.' },
+      { label: 'UX Design & Human-Computer Interaction', courseId: 'human-computer-interaction', note: 'Extend the dashboard work into usability, accessible controls and task-based evaluation.' },
+      { label: 'Computer Graphics & Visualization', courseId: 'gfx', note: 'Extend spatial encoding into rendering, transformations and sampling.' },
+      { label: 'Scientific & High-Performance Computing', courseId: 'hpc', note: 'Extend reproducible model comparisons into data-intensive scientific workflows.' },
+    ],
+  },
+  curriculum: [
+    {
+      id: 'foundations',
+      title: 'Analysis and visual encoding',
+      description: 'Frame the analysis, check the observations and choose comparisons a reader can inspect.',
+      units: [
+        { id: 'questions-and-observations', title: 'Questions and observations', lessons: [questions, grain, quality], assessment: questionsAssessment },
+        { id: 'visual-encoding-and-exploration', title: 'Visual encoding and exploration', lessons: [marks, axes, distributions, exploration], assessment: encodingAssessment },
+        { id: 'associations', title: 'Associations', lessons: [confounding], assessment: associationAssessment },
+      ],
+    },
+    {
+      id: 'scientific-analysis',
+      title: 'Scientific analysis',
+      description: 'Make compatible comparisons of sampled signals, spatial data and uncertain predictions.',
+      units: [
+        { id: 'time-and-signals', title: 'Time and signals', lessons: [alignment, sampling, timeFrequency], assessment: temporalAssessment },
+        { id: 'spatial-and-multivariate-data', title: 'Spatial and multivariate data', lessons: [colour, fields, maps, dimensions], assessment: spatialAssessment },
+        { id: 'comparison-and-uncertainty', title: 'Comparison and uncertainty', lessons: [uncertainty, comparison], assessment: comparisonAssessment },
+      ],
+    },
+    {
+      id: 'interactive-delivery',
+      title: 'Interactive delivery and publication',
+      description: 'Build linked analytical experiences and communicate a claim that another reader can regenerate.',
+      units: [
+        { id: 'analytical-dashboards', title: 'Analytical dashboards', lessons: [linked, dashboard, streaming], assessment: dashboardAssessment },
+        { id: 'evidence-and-release', title: 'Evidence and release', lessons: [evaluation, communication, publication], assessment: publicationAssessment },
+      ],
+    },
+  ],
+  labs: {
+    'chart-axes': { title: 'Compare chart types and scaling', Component: lazy(() => import('./labs/ChartLab.jsx')) },
+    distribution: { title: 'Change bins and inspect an outlier', Component: lazy(() => import('./labs/DistributionLab.jsx')) },
+    confounding: { title: 'Compare pooled and within-terrain results', Component: lazy(() => import('./labs/ConfoundingLab.jsx')) },
+    'sampling-spectrum': { title: 'Sample a signal and find its peak', Component: lazy(() => import('./labs/SamplingLab.jsx')) },
+    'colour-encoding': { title: 'Compare signed and magnitude colour encodings', Component: lazy(() => import('./labs/ColourLab.jsx')) },
+    'model-uncertainty': { title: 'Compare predictions, residuals and intervals', Component: lazy(() => import('./labs/ModelLab.jsx')) },
+    'linked-views': { title: 'Brush linked station views', Component: lazy(() => import('./labs/LinkedLab.jsx')) },
+  },
+  Illustration: lazy(() => import('./Illustration.jsx')),
+  Sources: lazy(() => import('./Sources.jsx')),
+  glossary,
+  reference,
+  capstone,
+};

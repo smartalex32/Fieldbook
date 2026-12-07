@@ -21,6 +21,7 @@ Accessed 7 December 2026. Topic mappings below use the NIST detailed chapter out
 | National Academies of Sciences, Engineering, and Medicine, *Reproducibility and Replicability in Science*, 2019, [Chapter 3](https://www.nationalacademies.org/read/25303/chapter/6) and [Chapter 4](https://www.nationalacademies.org/read/25303/chapter/7) | Definitions, computational reproducibility and independent replication |
 | John P. Snyder, U.S. Geological Survey Professional Paper 1395, [*Map Projections: A Working Manual*](https://www.usgs.gov/publications/map-projections-a-working-manual), 1987 | Projection choices and application trade-offs |
 | World Wide Web Consortium WAI, WCAG 2.2, [Use of Color](https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html), [Non-text Contrast](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html) and [Keyboard](https://www.w3.org/WAI/WCAG22/Understanding/keyboard.html) | Redundant encodings, graphical and control contrast, and keyboard equivalents for pointer features |
+| National Research Council, *The Prevention and Treatment of Missing Data in Clinical Trials*, 2010, [Chapter 4, Missing Data Mechanisms](https://www.nationalacademies.org/read/12955/chapter/6) | Missingness assumptions and sensitivity to incomplete data |
 | pandas developers, [Working with missing data](https://pandas.pydata.org/docs/user_guide/missing_data.html) and [merge_asof](https://pandas.pydata.org/docs/reference/api/pandas.merge_asof.html) | Missing-value masks, aligned comparisons and backward joins with tolerance |
 | NumPy developers, [Discrete Fourier Transform](https://numpy.org/doc/stable/reference/routines.fft.html), and SciPy developers, [ShortTimeFFT](https://docs.scipy.org/doc/scipy/reference/generated/scipy.signal.ShortTimeFFT.html) | Frequency bins, real transforms and window/hop trade-offs |
 | Matplotlib developers, [Choosing Colormaps](https://matplotlib.org/stable/users/explain/colors/colormaps.html) and [hist](https://matplotlib.org/stable/api/_as_gen/matplotlib.pyplot.hist.html) | Quantitative palettes and density normalisation |
@@ -31,20 +32,20 @@ Accessed 7 December 2026. Topic mappings below use the NIST detailed chapter out
 
 | Topic | Reference | Destination |
 | --- | --- | --- |
-| Goals, graphics, analysis questions and case-led workflow | NIST §§1.1, 1.3.1–2, 1.4; Munzner chs. 1, 3, 15 | `questions-and-hypotheses`, `exploratory-workflow`, `publish-reproducible-evidence` |
+| Goals, graphics, analysis questions and case-led workflow | NIST §§1.1, 1.3.1–2, 1.4 and Munzner chs. 1, 3, 15 | `questions-and-hypotheses`, `exploratory-workflow`, `publish-reproducible-evidence` |
 | Grain and abstraction of items, attributes and ordered/quantitative data | Munzner ch. 2 | `observation-grain-and-scale` |
 | Four levels of validation, design rules | Munzner chs. 4, 6 | `marks-and-chart-choice`, `evaluate-a-dashboard` |
 | Assumptions, four-plot, run order and lag, location and scale shifts | NIST §§1.2, 1.3.3.1, .15, .25, .32–33, 1.3.5.12 | `exploratory-workflow`, `align-time-series`, `compare-models-and-experiments` |
 | Bihistogram, box plots, histogram families, probability/quantile plots, location, scale, shape | NIST §§1.3.3.2, .7, .14, .21–24, 1.3.5.1, .6, .11, 1.3.6.1–4, .6 | `distribution-displays`, `missing-outliers-and-normalization`. Distribution families serve as interpretation examples. The probability gallery and lookup tables are deferred to Statistics. |
 | Bootstrap, mean uncertainty and comparison of means | NIST §§1.3.3.4, .20, 1.3.5.2–3 | `show-uncertainty`, `compare-models-and-experiments`. Formal test derivations are deferred to Statistics. |
-| Block, designed-experiment and grouped diagnostics; scatter and fit summaries, spread and conditioning | NIST §§1.3.3.3, .11–13, .16–19, .26, .28, .31; 1.3.5.4–5, .18 | `regression-and-confounding`, `compare-models-and-experiments`. Formal factorial analysis and Yates algorithms are deferred. |
+| Block, designed-experiment and grouped diagnostics, scatter and fit summaries, spread and conditioning | NIST §§1.3.3.3, .11–13, .16–19, .26, .28, .31 and 1.3.5.4–5, .18 | `regression-and-confounding`, `compare-models-and-experiments`. Formal factorial analysis and Yates algorithms are deferred. |
 | Contours, spatial tables, fields, map projections and surfaces | NIST §1.3.3.10, Munzner ch. 8, Snyder | `scalar-and-vector-fields`, `maps-and-three-dimensions` |
 | Spectral plot and sinusoidal/time structure | NIST §1.3.3.27, NumPy, SciPy | `sample-and-read-spectra`, `time-frequency-views`. Complex demodulation (§1.3.3.8–9) is deferred to Digital Signal Processing. |
 | Transformation selection, distribution fitting, spread and goodness-of-fit tests, runs and formal outlier tests | NIST §§1.3.3.5–6, .30, 1.3.5.7–10, .13–17, 1.3.6.5, .7 | `missing-outliers-and-normalization`, `compare-models-and-experiments` teach diagnostic intent. Formal tests, Box–Cox selection and full parametric fitting belong in Statistics. |
-| Marks, channels, tables, chart grammar and colour | Munzner chs. 5, 7, 10; W3C; Matplotlib | `marks-and-chart-choice`, `axes-and-aggregation`, `distribution-displays`, `colour-and-accessibility` |
-| Matrix, star and other multi-attribute views | NIST §§1.3.3.26.11, .29; Munzner chs. 7, 13; scikit-learn | `high-dimensional-views`; star glyphs deferred given the course emphasis on directly comparable axes |
+| Marks, channels, tables, chart grammar and colour | Munzner chs. 5, 7, 10, W3C and Matplotlib | `marks-and-chart-choice`, `axes-and-aggregation`, `distribution-displays`, `colour-and-accessibility` |
+| Matrix, star and other multi-attribute views | NIST §§1.3.3.26.11, .29, Munzner chs. 7, 13 and scikit-learn | `high-dimensional-views`. Star glyphs are deferred given the emphasis on directly comparable axes. |
 | Networks and trees | Munzner ch. 9 | Deferred. The study uses keyed observations and fields, with no graph-structured outcome. |
-| Manipulation, multiple views, reduction, focus and context | Munzner chs. 11–14; D3, Vega-Lite, Plotly | `link-filters-and-details`, `design-responsive-dashboards`, `stream-and-reduce-data`; nonlinear distortion lenses deferred |
+| Manipulation, multiple views, reduction, focus and context | Munzner chs. 11–14 and D3, Vega-Lite, Plotly | `link-filters-and-details`, `design-responsive-dashboards`, `stream-and-reduce-data`. Nonlinear distortion lenses are deferred. |
 | Problem-category summaries and case-study evidence | NIST §§1.3.4, 1.4.1–3 | `exploratory-workflow`, `compare-models-and-experiments`, `publish-reproducible-evidence`. NIST's original domain datasets stay in the handbook. |
 | Explicit practical threshold, reporting, reproducibility | ASA and National Academies chs. 3–4 | `questions-and-hypotheses`, `show-uncertainty`, `communicate-evidence`, `publish-reproducible-evidence` |
 
@@ -99,3 +100,27 @@ Each of eight units has a scoreable interpretation and a transfer/diagnostic ite
 Use K for temperature differences and °C for absolute plotted temperatures, s for seconds, Hz for hertz, m and m/s for local position and wind. Use `y` for observed outcome, `ŷ` for predicted outcome, `e = y − ŷ` for residual, `n` for the number of valid records, `f` for frequency, `f_s` for sampling rate, `N` for sample count and `Δf` for spacing. Distinguish independent units, repeated sensor readings and model ensemble members before quantifying uncertainty. Review weightings, known-versus-estimated noise, fixed domain clipping, interpolation across gaps, and empty selections against independent witnesses.
 
 Future candidates include graph layouts, distortion lenses, formal tests, full distribution fitting and advanced signal decomposition. No topic was excluded for safety. Human subject-matter review and integrated app acceptance remain pending at the planning checkpoint.
+
+## Implementation and verification
+
+### Maintainability review
+
+The manifest contains three groups, eight units and 23 lessons with 46 revealable practice questions. Eight unit assessments and the Cedar Basin capstone provide 23 scored items. Four original figures and seven lab components load lazily. The lab models and case tables use plain JavaScript, and the rendered Sources page exposes the four CSV inputs from the same study data used by the labs. The standalone manifest routes, five direct preparation links, backward lesson prerequisites and planned coverage destinations are checked through the catalog indexer. The course is scoped for integration lead registration.
+
+The 14 focused Node tests passed. They checked clipping, empty and singleton inputs, histogram bin edges and area, the exposure-composition reversal, paired regime errors, interval limits, stable brush membership, amplitude normalisation and Nyquist limits. Independent witnesses include the known-noise prediction half-width squared of 10.8045 K², 2.5 K and 1.5 K paired mean absolute errors, −2 K within-terrain effects against a +4 K pooled contrast, and the 7 Hz cosine that produces identical 3 Hz samples at 10 Hz. All authored lesson and reference equations parsed with KaTeX. All four Python examples ran with pandas, NumPy and Matplotlib. The TypeScript example passed strict checking, the D3 brush returned the expected data-space interval, Vega-Lite compiled the linked predicate, and a Plotly test double received the expected bounded update payload.
+
+### Desktop acceptance
+
+A temporary production entry rendered Fieldbook’s existing App with a course fixture catalog. Chromium at 1,280 px in both themes loaded every lesson and exercised the seven labs, overview preparation, unit assessment scoring and reload, glossary, practice reveal, figure zoom and focus return, completion persistence, course isolation, reference and capstone Sources. Keyboard controls and the pointer brush agreed on selected records.
+
+### Mobile acceptance
+
+Chromium and WebKit loaded the full curriculum at 320 px in both themes. Pixel 7 and iPhone 13 emulation used touch to select on the plot and verified the same linked counts as keyboard range controls. The full lab interactions, practice, score and completion flows, fixture and glossary checks also passed in both emulated phone contexts and themes.
+
+### Adversarial UI testing
+
+The course acceptance runs covered 138 lesson loads and ten passes through the seven-lab interaction sequence across Chromium and WebKit. At 320 and 1,280 px, in both themes, the checks covered enlarged text, linked keyboard and pointer/touch selection, reset, active empty selection, singleton intervals, missing and clipped cells, slider endpoints, invalid plot values, page overflow and focus return. The 28 lab-scoped Chromium axe-core checks reported zero WCAG A/AA violations under the selected rules. The browser fixture bypasses platform authentication, and phone checks use emulation. Integration with the shared registry, full release search and independent human subject-matter review remain pending.
+
+### Repository validation
+
+`npm test` passed 480 tests and skipped three PostgreSQL-dependent suites whose test database URLs were absent. `npm run typecheck` and `npm run build` passed. The first `npm run test:browser` run passed 357 tests. One Radar media check timed out and seven checks failed with connection refused on the test server. All 11 Radar media and Sensors & aerospace checks passed on a fresh port with two workers, including the eight failures from the first run.
