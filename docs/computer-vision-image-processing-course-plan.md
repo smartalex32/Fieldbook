@@ -4,7 +4,7 @@ Reserved ID `computer-vision-image-processing` · Sensors · Plan prepared 7 Dec
 
 ## Scope and preparation
 
-An entry-level course for STEM practitioners building or evaluating civilian imaging systems. Start with arrays, algebra and a drainage-basin camera. Introduce vectors, matrix multiplication, probability and Python conventions as they become necessary. The 505-minute estimate covers 30 topic lessons at 14 minutes each, eight five-minute unit reviews and 45 minutes for the final capstone lesson and project. Model training, image acquisition and field work are optional extensions.
+An entry-level course for STEM practitioners building or evaluating civilian imaging systems. Start with arrays, algebra and a drainage-basin camera. Introduce vectors, matrix multiplication, probability and Python conventions as they become necessary. The study estimate includes 31 lessons at 14 minutes, eight unit reviews at five minutes and a 45-minute capstone, for 519 minutes. Model training, image acquisition and field work are optional extensions.
 
 Published refreshers are AI/ML supervised evaluation (`ai-ml/foundations-sup-eval`), DSP sampling (`digital-signal-processing/sampling-and-aliasing`), EO/IR sampling (`electro-optical-infrared-engineering/contrast-and-sampling`), Coordinate Systems homogeneous transforms (`coordinate-systems-transformations/homogeneous-transforms`), Robotics vision (`robotics-autonomous-systems/vision-and-perception`) and Graphics cameras (`gfx/gfx-cameras-projections-frustums`). They are optional. Map the optical frame to the graphics camera's up and viewing axes or to the robotics body frame, which uses x forward, y left and z up.
 
@@ -21,12 +21,13 @@ Inspection date for the entries below is **7 December 2026**. The source statuse
 | OpenCV 4.13.0, *Miscellaneous Image Transformations* and *Structural Analysis and Shape Descriptors*. [Threshold API](https://docs.opencv.org/4.13.0/d7/d1b/group__imgproc__misc.html) · [Shape API](https://docs.opencv.org/4.13.0/d3/dc0/group__imgproc__shape.html) | API inspected. Threshold relation, adaptive window, label statistics and connectivity. |
 | OpenCV 4.13.0, *Camera Calibration and 3D Reconstruction*. [API and model](https://docs.opencv.org/4.13.0/d9/d0c/group__calib3d.html) · [Calibration tutorial](https://docs.opencv.org/4.13.0/dc/dbb/tutorial_py_calibration.html) | Model and tutorial inspected. World-to-camera transform, radial and tangential distortion, robust alignment, disparity and triangulation. |
 | OpenCV 4.13.0, *Feature Matching* and *Optical Flow*. [Matching tutorial](https://docs.opencv.org/4.13.0/dc/dc3/tutorial_py_matcher.html) · [Motion tutorial](https://docs.opencv.org/4.13.0/d4/dee/tutorial_optical_flow.html) | Tutorials inspected. Norms, nearest-neighbour matching, sparse Lucas–Kanade and dense flow. |
-| NumPy, *Discrete Fourier Transform*, v2.5 manual. [FFT conventions](https://numpy.org/doc/2.5/reference/routines.fft.html) | Stable manual viewed as v2.5. Axis, coefficient ordering and scaling. |
+| NumPy, *Discrete Fourier Transform*, v2.5 manual. [FFT conventions](https://numpy.org/doc/stable/reference/routines.fft.html) | Stable manual viewed as v2.5. Axis, coefficient ordering and scaling. |
 | ITU-T Recommendation T.81, September 1992. [JPEG specification record](https://www.itu.int/rec/T-REC-T.81/en) | Recommendation record inspected. DCT-based lossy JPEG and the distinction between coding and quantisation. |
 | PyTorch, *Transfer Learning for Computer Vision Tutorial*. [Fine-tuning and fixed features](https://docs.pytorch.org/tutorials/beginner/transfer_learning_tutorial.html) | Official tutorial inspected. Classifier replacement, freezing and preprocessing. |
 | He et al., *Mask R-CNN*, ICCV 2017. [Author manuscript](https://arxiv.org/abs/1703.06870) | Abstract inspected. Per-object mask branch. |
 | Dosovitskiy et al., *An Image is Worth 16x16 Words*, ICLR 2021. [Author manuscript](https://arxiv.org/abs/2010.11929) | Abstract inspected. Patch sequence and transfer. |
 | Radford et al., *Learning Transferable Visual Models From Natural Language Supervision*, ICML 2021, pp. 8748–8763. [Conference record](https://proceedings.mlr.press/v139/radford21a.html) | Abstract inspected. Image–text matching and zero-shot transfer. |
+| MLCommons, *MLPerf Inference: Edge*. [Benchmark suite and metrics](https://mlcommons.org/benchmarks/inference-edge/) | Benchmark overview inspected. Edge scenarios and timing evidence. |
 | COCO API contributors, *COCOeval*, Python implementation. [Evaluator](https://github.com/cocodataset/cocoapi/blob/master/PythonAPI/pycocotools/cocoeval.py) | Evaluator inspected. IoU and recall grids, ignore handling and limits. Teaching AP states a smaller convention explicitly. |
 
 ## Coverage map
@@ -69,7 +70,7 @@ All labs use deterministic synthetic input, PlotKit controls and local state. Re
 | `histogram` | Gain and black-point offset on fixed 8-bit samples. Display clipping and histogram counts. | Conservation of count, exact 0/255 bins, complete saturation. |
 | `noise` | Additive amplitude and Gaussian versus impulse corruption on a constant patch. Fixed random stream. | Zero-amplitude identity, reproducibility, impulse median, bounded output. |
 | `kernels` | Asymmetric gradient, Gaussian-like smoothing, median, sharpening. Correlation or convolution and selectable border. | Impulse reversal, DC preservation, signed step and zero border. |
-| `edges-and-morphology` | Sobel threshold or opening/closing on a small grid. Edge mode is a gradient lesson; Canny is explained and demonstrated separately in Python. | Constant has zero gradient, step magnitude, 4/8 connectivity, open isolated pixel, close isolated hole. |
+| `edges-and-morphology` | Sobel threshold or opening/closing on a small grid. Edge mode isolates the gradient. A Python example runs Canny. | Constant has zero gradient, step magnitude, 4/8 connectivity, open isolated pixel, close isolated hole. |
 | `segmentation` | Global or local threshold and mask overlap with synthetic truth. | Strict equality, predicted empty, both empty, illumination ramp and exact intersection. |
 | `camera` | Depth, focal length and one radial coefficient, off-axis point. | Doubling depth halves offset in pinhole mode, zero depth invalid, centre fixed, compare OpenCV `projectPoints`. |
 | `matching` | Ratio and geometric tolerance on fixed candidate pairs, with exhaustive minimal translation hypotheses. | Tie and unavailable neighbour rejection, four coherent inliers and the planted translation. The independent random-sampling calculation at 50% inliers and 99% success gives seven trials for a one-point translation model and 72 for a four-point homography model. |
@@ -83,12 +84,43 @@ One applied scored item and one revealable exercise per lesson. Two cumulative i
 
 ## Conventions and review targets
 
-- Array indexing uses row `r`, column `c`; pixel coordinate `(u,v)` corresponds to column and row with origin at the centre of the top-left pixel. Image x points right, y down. Camera x points right, y down, z forward. World and camera positions are metres; focal length and principal point in the camera matrix are pixels.
-- `I` is intensity or a named channel, with code values or calibrated units stated; `T` is an intensity threshold. `K` is the intrinsic matrix, `R,t` map world to camera, and `X_c,Y_c,Z_c` are camera coordinates. `B` is stereo baseline in metres, `d=u_L-u_R` is disparity in pixels and `Z` is depth in metres. `Δu,Δv` are flow components in pixels per frame interval.
+- Array indexing uses row `r` and column `c`. Pixel coordinate `(u,v)` corresponds to column and row with origin at the centre of the top-left pixel. Image x points right, y down. Camera x points right, y down, z forward. World and camera positions are in metres. Focal length and principal point in the camera matrix are pixels.
+- `I` is intensity or a named channel, with code values or calibrated units stated. `T` is an intensity threshold. `K` is the intrinsic matrix, `R,t` map world to camera, and `X_c,Y_c,Z_c` are camera coordinates. `B` is stereo baseline in metres, `d=u_L-u_R` is disparity in pixels and `Z` is depth in metres. `Δu,Δv` are flow components in pixels per frame interval.
 - Inspect linear colour versus display coding, saturation and quantiser endpoints, two-axis DFT shift, integer conversions and signed derivatives, border policy and nonlinear filters, label zero and connectivity, transform direction and interpolation, planar versus general 3-D scenes, roll/rotation, near-zero disparity and aperture ambiguity. Test absent classes, empty masks, duplicate predictions, confidence ties and grouped splits. Record separate latency, coverage, error and freshness evidence.
 - Original schematic figures cover formation, sampling, Fourier orientation, projection, epipolar geometry and output labels. Place drawings beside the explanation and verify labels, axis direction, dark/light contrast and 320 px rendering.
-- Plan status: author source and coverage review completed 7 December 2026. Technical verification and instructional walkthrough follow implementation. Author-independent course review and human subject-matter approval are pending.
+- The author completed the source, technical and instructional walkthroughs on 7 December 2026. Author-independent course review and human subject-matter approval are pending.
 
 ## Deferred and excluded topics
 
-Derivations of five-point solvers, bundle-adjustment implementation, neural radiance fields, codec implementation, full model training benchmarks, and regulated clinical or operational qualification require specialist follow-up. Course examples use civilian and synthetic scenes.
+| Source topics beyond this course | Status |
+| --- | --- |
+| Five-point and bundle-adjustment solver derivations, dense stereo energy minimisation | Deferred to specialist multi-view geometry. The course uses these methods at the pipeline level. |
+| Image-based rendering, neural radiance fields and generative image synthesis | Deferred to graphics and generative AI. Coverage here concerns measurements and visual inference. |
+| Adversarial examples, large-scale distributed training and image-specific language generation | Deferred to specialist learned-vision and model-serving work. The course covers transfer and validation. |
+| Codec implementation, full training benchmarks and regulated clinical qualification | Deferred to specialist study. Practical exercises use deterministic samples, representative model calls and a synthetic monitoring replay. |
+
+## Implementation verification
+
+Verification by the Codex course author on 7 December 2026. The delivered manifest contains 3 groups, 8 units, 31 lessons, 6 figures, 10 distinct labs across 17 lesson routes, a 52-term glossary, and 40 scored assessments with 50 items.
+
+### Maintainability review
+
+- The manifest indexes by itself and alongside the published catalog. Tests check every coverage-map destination, ordered prerequisites, lab registrations, timing estimate, assessment owner and the six direct lesson links. Each direct refresher is available at the point of use. The assets and scripts load through course-local files and the shared Fieldbook components.
+- The fresh PostgreSQL-backed Node run passed all 500 tests, including 10 focused tests for this course. Type checking and the production build passed. A Vite transform inserted the course registration for an additional production build and browser checks. Integration owns the permanent registry entry and roadmap.
+- Independent arithmetic cases checked histogram conservation, derivative direction and border handling, threshold equality, morphology, connectivity, depth sensitivity, ambiguous features and ranked duplicate handling. Eleven browser-model results agreed with OpenCV 4.13.0 and NumPy 2.5.5 calculations. All five OpenCV and NumPy lesson snippets passed. The three PyTorch lesson snippets ran with PyTorch 2.15.0 and torchvision 0.29.2, including the ResNet-18 frozen backbone, replacement head and two-output forward pass. Strict KaTeX parsed 111 inline and reference expressions.
+- The Python capstone replay found 2.00 m² in normal and shadow captures after reference subtraction. The raw baseline missed all eight target pixels in shadow. Glare reached 2.50 m² and IoU 0.80, which failed the area requirement. Occlusion left 24 of 36 valid pixels and withheld full area. Varying glare from 30 to 31 codes reproduced the strict threshold boundary.
+
+### Desktop acceptance
+
+- All 24 focused checks passed on the mounted production course, 12 per engine. Desktop acceptance used Chromium 159.0.8154.6 and WebKit 27.2 at 1,280 px in both themes. Exercised catalog entry, start and resume, a direct DSP lesson refresher, concept search, worked answer reveal, glossary keyboard dismissal, figure expansion, scored feedback, completion persistence, source navigation, lab controls and reset.
+- Inspected the epipolar diagram and its axis and point labels at desktop size. The labs show distances, directions and empty results as labelled text alongside the plots.
+
+### Mobile acceptance
+
+- Exercised all 31 lesson routes, figures, labs, references and capstone at 320 px in both themes. Touch acceptance toggled optical-flow evidence, reset the lab, opened a glossary term and downloaded the basin fixture on Chromium Pixel 7 and WebKit iPhone 13 emulations.
+- Inspected the kernel plot and segmentation masks at 320 px. The rasters use nearest-neighbour display scaling. WebKit's native select ignored the minimum-height rule, so the course specifies a 44 px block size and retains native select interaction.
+
+### Adversarial UI testing
+
+- Swept keyboard endpoints and options across all 17 lab lesson routes at 320 and 1,280 px in both themes. Per engine, this covers 164 focused controls, 336 changes and 68 axe-core scans with text enlarged to 125%. The scans found zero violations in the mounted course. Lab resets, named plots and controls, layout fit and finite readouts all passed, including empty stereo results, absent match hypotheses and undefined precision.
+- The labs use teaching fixtures with explicit assumptions. The project exercises a known synthetic warp and label set. Field sensing performance, full ML training and operational hardware timing require separate evidence.
