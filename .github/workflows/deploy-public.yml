@@ -29,6 +29,8 @@ jobs:
     if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.deploy)
     permissions:
       contents: read
+      checks: read
+      pull-requests: read
       security-events: write
     uses: ./.github/workflows/validate.yml
     with:
