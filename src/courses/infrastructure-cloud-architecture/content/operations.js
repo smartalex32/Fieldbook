@@ -32,7 +32,7 @@ export const reliableOperation = [
     ],
     lab: 'recovery',
     labPrompt: 'Compare one-pool loss with site loss. During site loss change the link from 1.2 to 0.2 Gbit/s, then reduce the backup interval. Compare the two recovery objectives.',
-    labModelNote: 'The restore model uses 120 GB, 45 minutes of fixed work and worst-case copy age of backup interval plus 5 minutes of copy lag. Site recovery capacity is verified separately.',
+    labModelNote: 'The model uses 120 GB and 45 minutes for detection, setup and validation. The worst-case data age is the backup interval plus 5 minutes until a copy can be recovered. Verify serving capacity after restore separately.',
     example: ['Compute the site-loss screen', 'At 1.2 Gbit/s, 120 GB × 8 Gbit/GB ÷ 1.2 Gbit/s gives 800 s, or 13.33 min. Add 45 min of fixed work to get 58.33 min against a 90 min RTO. A periodic backup every 20 min that takes 5 min to become recoverable can be almost 25 min old, within a 30 min RPO under those assumptions.'],
     application: ['Instrument a restore drill', 'Record the disruption timestamp, timestamps of available copies, data integrity and the first successful user transaction. Use a copy from before fault injection. Report if only a subset of service has returned and repeat with a slower or unavailable link.'],
     practice: ['The site restores in 50 min, but the latest usable data are 45 min older than the disruption. Which objectives does it meet?', 'The 50 min result meets a 90 min RTO. The 45 min data age misses a 30 min RPO.'],

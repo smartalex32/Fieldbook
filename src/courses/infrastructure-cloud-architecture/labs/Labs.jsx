@@ -89,7 +89,7 @@ export function CapacityLab() {
       ['Queued jobs after interval', result.backlog],
       ['Time to clear after interval', result.drainSeconds === null ? 'Does not clear' : quantity(result.drainSeconds, 's')],
     ]} /></div>
-    <p>The model starts with two 50 jobs/s workers and targets 35 jobs/s per worker for sizing. Demand is constant and new workers become ready together. A capped pool stays at its available capacity.</p>
+    <p>The model starts with two workers and targets 35 jobs/s per worker for sizing. Ready workers serve up to 50 jobs/s each when draining the queue. Demand is constant and new workers become ready together.</p>
   </div>;
 }
 
@@ -126,7 +126,7 @@ export function RecoveryLab() {
       ['Surviving capacity', quantity(result.survivingCapacity, 'requests/s')],
       ['Capacity shortfall', quantity(result.shortfall, 'requests/s')],
     ]} /></div>
-    <p>Each pool can supply 60 requests/s. Site recovery assumes 120 GB to restore, 45 min of fixed work and 5 min of copy lag.</p>
+    <p>Each pool can supply 60 requests/s. Site recovery assumes 120 GB to restore, 45 min for detection, setup and validation, and 5 min until a copy can be recovered.</p>
   </div>;
 }
 

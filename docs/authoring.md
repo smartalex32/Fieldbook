@@ -160,7 +160,7 @@ Use the fields that help the learner. Keep the existing `concepts`, `questions`,
 - Use a concept's `derivation` text for optional mathematical detail. Use a concept's `details` for optional implementation detail. Keep definitions, assumptions and the result in the main concept.
 - Add `examples` as `{ title, text }` entries for worked examples before the lab. Keep the existing revealable practice field for exercises.
 - Add `labModelNote` to connect a prompt with observations, assumptions or limits that matter for the specific lesson.
-- Use `applications` for implementation, decision trade-offs, common mistakes or a reproducible engineering exercise.
+- Use `applications` as a prose string for implementation, decision trade-offs, common mistakes or a reproducible engineering exercise. Use Markdown within that string when the lesson enables it.
 - Use `takeaways` and `related` (lesson IDs) to aid review.
 
 ## Scored assessment formats

@@ -18,6 +18,7 @@ import electroOpticalInfrared from './courses/electro-optical-infrared-engineeri
 import generativeAI from './courses/generative-ai-agentic-systems/course.js';
 import guidanceNavigationControl from './courses/guidance-navigation-control/course.js';
 import humanComputerInteraction from './courses/human-computer-interaction/course.js';
+import infrastructureCloudArchitecture from './courses/infrastructure-cloud-architecture/course.js';
 import modelingSimulation from './courses/modeling-simulation/course.js';
 import numericalMethods from './courses/numerical-methods/course.js';
 import observabilityReliability from './courses/observability-reliability-engineering/course.js';
@@ -46,6 +47,12 @@ import verificationValidationAccreditation from './courses/verification-validati
 
 // The full catalog resolves these links. Course manifests can also run in isolation.
 const preparation = {
+  'infrastructure-cloud-architecture': [
+    { label: 'Linux & Operating Systems · Virtualisation', courseId: 'os', lessonId: 'os-virtualization-security' },
+    { label: 'Computer Networking · Routing and neighbours', courseId: 'computer-networking', lessonId: 'routing-and-neighbours' },
+    { label: 'Containerization · Pods, probes and readiness', courseId: 'containerization', lessonId: 'pods-and-probes' },
+    { label: 'Scientific & High-Performance Computing · Clusters and profiling', courseId: 'hpc', lessonId: 'hpc-clusters-slurm-profiling' },
+  ],
   'power-systems-engineering': [
     { label: 'Current balance and loop voltage', courseId: 'electrical-engineering-fundamentals', lessonId: 'kirchhoff' },
     { label: 'Superposition and source equivalents', courseId: 'electrical-engineering-fundamentals', lessonId: 'source-equivalents' },
@@ -336,7 +343,8 @@ export const definitions = [
   aiMl, appliedCryptography, appliedEngineeringMathematics, computerNetworking, concurrencyParallelProgramming, containerization,
   coordinateSystemsTransformations, dataEngineering, databaseEngineering, devsecopsCiCd,
   digitalEngineeringMbse, digitalSignalProcessing, distributedSimulation, distributedSystems,
-  electricalEngineering, electroOpticalInfrared, generativeAI, guidanceNavigationControl, humanComputerInteraction, modelingSimulation,
+  electricalEngineering, electroOpticalInfrared, generativeAI, guidanceNavigationControl, humanComputerInteraction,
+  infrastructureCloudArchitecture, modelingSimulation,
   numericalMethods, gfx, gis, emb, hpc, observabilityReliability, operatingSystems, optimizationOperationsResearch, orbitalMechanics,
   powerSystems, probabilityStatistics, radar, renewableEnergy, requirementsEngineering, rfElectromagnetic, roboticsAutonomousSystems, securityPlus, sensorFusion,
   softwareArchitecture, softwareDesignPatterns, softwarePerformance, softwareTesting, systemsEngineering, verificationValidationAccreditation,

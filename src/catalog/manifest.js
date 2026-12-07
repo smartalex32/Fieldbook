@@ -7,6 +7,7 @@ const componentTypes = new Set([
 ]);
 
 const reservedLessonIds = new Set(['sources', 'overview', 'reference']);
+const optionalLessonText = ['outcome', 'relevance', 'intuition', 'applications', 'takeaways', 'labPrompt', 'labModelNote'];
 
 export function normalizeSearch(value) {
   return value.normalize('NFKD').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
@@ -120,6 +121,11 @@ function indexCourse(course) {
           throw new TypeError('Unknown lab "' + lesson.lab + '" in ' + context + ', lesson "' + lesson.id + '"');
         }
         requireText(lesson, ['title', 'summary'], label);
+        for (const field of optionalLessonText) {
+          if (lesson[field] != null && typeof lesson[field] !== 'string') {
+            throw new TypeError(label + ' needs a string for "' + field + '".');
+          }
+        }
         if (!Array.isArray(lesson.concepts) || !Array.isArray(lesson.questions)) {
           throw new TypeError(label + ' needs concepts and questions arrays.');
         }
