@@ -7,11 +7,12 @@ import { labs } from './labs/registry.js';
 export default {
   id: 'radar',
   title: 'Radar',
+  defaultLessonId: 'what-is-radar',
   summary: 'Learn radar engineering from the first echo to signal processing, system validation, and specialist applications.',
   overview: {
     discipline: 'sensors',
     difficulty: 'Foundations',
-    minutes: 1080,
+    minutes: 1178,
     audience: 'STEM professionals learning how civil radar measures and represents the physical world.',
     objectives: [
       'Explain how echoes support estimates of range, direction and motion.',
@@ -19,8 +20,8 @@ export default {
       'Use synthetic observations to evaluate a measurement claim.',
     ],
     prerequisites: [
-      { label: 'The introductory lessons use basic arithmetic, units and simple graphs. No prior radar study is required.' },
-      { label: 'Later units use logarithmic ratios, complex-number rotation and conditional probabilities. The relevant lessons include a worked bridge and optional refreshers.' },
+      { label: 'Start with high-school arithmetic, units and simple graphs. The first unit explains radio waves and echoes.' },
+      { label: 'The signals unit introduces decibels and phase before the signal-processing calculations. The detection and tracking units build from reports and measurements to probability and uncertainty.' },
     ],
   },
   reference: {

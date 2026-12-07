@@ -16,6 +16,20 @@ function Arrow({ x1, x2, y1, y2, tone = primary }) {
   </g>;
 }
 
+function WaveViews() {
+  return <StaticFigure title="A period in time and a wavelength in space"
+    viewBox="0 0 420 255" caption="The top trace records the electric field at one place over time. The bottom trace records the same field component at one instant across distance. The gap between matching peaks has different units on the two axes.">
+    {[{ top: 45, label: 'Period', axis: 'Time' }, { top: 163, label: 'Wavelength', axis: 'Distance' }].map(({ top, label, axis }) => <g key={axis} transform={`translate(0 ${top})`}>
+      <path d="M28 30H372" stroke={muted} fill="none" />
+      <path d="M30 30Q50 2 70 2T110 30T150 58T190 30T230 2T270 30T310 58T350 30" fill="none" stroke={primary} strokeWidth="3" />
+      <path d="M70 -4V-15H230V-4" fill="none" stroke={secondary} strokeWidth="2" />
+      <g fill="var(--text)" fontSize="16" textAnchor="middle">
+        <text x="150" y="-21">{label}</text><text x="364" y="59">{axis}</text>
+      </g>
+    </g>)}
+  </StaticFigure>;
+}
+
 function Fields() {
   return <StaticFigure title="Electric field around charge and magnetic field around current"
     viewBox="0 0 460 205" caption="In this cross-section the positive charge’s electric field points outwards. Current out of the page produces an anticlockwise magnetic field around the wire.">
@@ -195,6 +209,7 @@ function Receiver() {
 }
 
 const figures = {
+  'what-is-a-radio-wave': WaveViews,
   'electric-and-magnetic-fields': Fields,
   'maxwell-laws': OrientedLoop,
   'waves-and-phase': Wave,

@@ -7,7 +7,7 @@ export const propagation = {
   summary: 'Explain a received fade using coherent path addition, and identify where a free-space model applies.',
   outcome: 'Predict the effect of a path phase change and choose a measurement that can distinguish propagation mechanisms.',
   minutes: 15,
-  prerequisites: ['diffraction', 'reflection-and-refraction', 'antenna-radiation'],
+  prerequisites: ['the-parts-of-a-radio-link', 'diffraction', 'reflection-and-refraction', 'antenna-radiation'],
   figureAfter: 'Add paths as complex amplitudes',
   intuition: 'Move a small receiver along a corridor. The reported power may fall sharply and recover a few centimetres later even though its distance from the transmitter barely changes.',
   concepts: [
@@ -37,7 +37,7 @@ export const budget = {
   illustration: false,
   lab: 'link-budget',
   labPrompt: 'At 2.4 GHz, move Distance from 1 km to 2 km. Compare received power and noise. Then halve Noise bandwidth from 1 MHz to 0.5 MHz and identify the quantity that changes.',
-  labModelNote: 'The receiver model uses 290 K source noise and fixed noise figure. The next lesson explains how bandwidth and noise figure set the displayed sensitivity.',
+  labModelNote: 'The receiver model uses 290 K source noise and fixed noise figure. The receiver unit explains how bandwidth and noise figure set the displayed sensitivity.',
   intuition: 'A water utility needs to know whether a hillside sensor can reach a rooftop gateway. The baseline ledger follows power from transmitter output to receiver input.',
   concepts: [
     concept('Spreading and capture combine', math`The Friis transmission equation for clear far-field free space and aligned polarisation combines transmit concentration with receive capture.\[P_r=P_tG_tG_r\left(\frac{\lambda}{4\pi d}\right)^2.\]\(P_t\) is accepted transmitter-antenna power in watts, \(P_r\) is available receiver-antenna power in watts for a conjugately matched load, \(G_t,G_r\) are directional gains as linear ratios, and \(d,\lambda\) are distance and wavelength in metres. Free-space path loss is \(L_{\rm fs}=20\log_{10}(4\pi d/\lambda)\) in decibels. Holding both gains fixed, doubling either distance or frequency adds about 6.02 dB. A frequency comparison with fixed physical antennas also needs their gain changes.`),
@@ -62,7 +62,7 @@ export const receivers = {
   summary: 'Estimate a thermal noise floor and explain why early losses and strong signals matter.',
   outcome: 'Predict noise-limited sensitivity from bandwidth, noise figure and required signal-to-noise ratio.',
   minutes: 16,
-  prerequisites: [budget.id],
+  prerequisites: ['what-a-radio-receiver-measures', budget.id],
   figureAfter: 'Follow the receiver chain',
   intuition: 'A telemetry receiver needs to hear a weak signal in a narrow channel. A wider filter passes more noise, while a filter ahead of the first amplifier can also protect against overload.',
   concepts: [

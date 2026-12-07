@@ -1,9 +1,12 @@
+import { motionLoop, describingFeedback, modelLanguages } from './introductions.js';
 import { cite } from './sources.js';
 
 export const motionLessons = [
+  motionLoop,
   {
     id: 'gnc-roles',
     title: 'Guidance, navigation and control roles',
+    prerequisites: ['three-questions-about-motion'],
     summary: 'Follow a reference, an estimate and an actuator command through a civil inspection cart.',
     outcome: 'Assign each signal in a motion loop to guidance, navigation or control.',
     minutes: 10,
@@ -109,13 +112,14 @@ Mass $m$ is in kg, speed $v$ in m/s, applied force $F$ and disturbance $d$ in N,
 ];
 
 export const representationLessons = [
+  describingFeedback,
   {
     id: 'feedback-and-feedforward',
     title: 'Open loop, feedback and feedforward',
     summary: 'Trace how a command follows a reference and how a disturbance enters the loop.',
     outcome: 'Compute the tracking and disturbance paths for a unity negative-feedback system.',
     minutes: 13,
-    prerequisites: ['dynamic-plant-models'],
+    prerequisites: ['inside-a-feedback-loop', 'dynamic-plant-models'],
     figureAfter: 'Close the loop with a signed error',
     concepts: [
       {
@@ -145,6 +149,7 @@ Here $d_y$ is a steady additive disturbance in m/s. The first factor scales the 
     ],
     sources: [cite('feedback', '§§2.2–2.6, pp. 2-7–2-26 and §12.1, pp. 12-1–12-5')],
   },
+  modelLanguages,
   {
     id: 'laplace-and-transfer-functions',
     title: 'Laplace transforms and transfer functions',
@@ -152,7 +157,7 @@ Here $d_y$ is a steady additive disturbance in m/s. The first factor scales the 
     outcome: 'Derive a first-order plant transfer function and recover its steady gain.',
     minutes: 16,
     intuition: 'A loaded conveyor can start with the belt stopped or already moving. Apply the same motor force to both trials and ask which part of each speed trace came from the motor.',
-    prerequisites: ['dynamic-plant-models', 'feedback-and-feedforward'],
+    prerequisites: ['two-ways-to-describe-a-plant', 'dynamic-plant-models', 'feedback-and-feedforward'],
     concepts: [
       {
         title: 'Convert derivatives into algebra',

@@ -9,7 +9,7 @@ export const frames = {
   outcome: 'Transform both position and velocity between Earth-centred frames.',
   minutes: 14,
   markdown: true,
-  prerequisites: ['state-conversions'],
+  prerequisites: ['orbit-above-a-turning-earth', 'state-conversions'],
   figureAfter: 'Two sets of axes, one spacecraft',
   concepts: [
     { title: 'Two sets of axes, one spacecraft', text: math`An Earth-centred inertial frame is suitable for the central-force equations. An Earth-fixed frame turns with Earth, making surface stations approximately stationary over an orbit. Earth-centred inertial (ECI) and Earth-centred Earth-fixed (ECEF) describe families of frames. For an exchange, identify the actual frames, such as GCRF (geocentric celestial reference frame) and a named ITRF (International Terrestrial Reference Frame) realisation. For the lab let $C_{F\leftarrow I}=R_z(-\theta)$ map inertial to fixed components, with $\theta$ the positive rotation angle of the fixed axes relative to inertial axes.` },
@@ -70,7 +70,7 @@ export const propagation = {
   outcome: 'Use step refinement and invariants to verify a numerical propagator.',
   minutes: 14,
   markdown: true,
-  prerequisites: ['orbital-time-of-flight'],
+  prerequisites: ['what-an-orbit-prediction-contains', 'orbital-time-of-flight'],
   concepts: [
     { title: 'Choose a solution method for the force model', text: 'The two-body case gives a Kepler solution from the initial elements and elapsed time, including a scalar anomaly solve. It is fast and offers a reference for tests. A numerical method integrates position and velocity directly, allowing additional accelerations and events. Specialised analytic and semi-analytic models trade force-model detail for runtime and may use model-specific mean elements.' },
     { title: 'Step the full state', text: math`Write $\dot{\mathbf x}=f(t,\mathbf x)=(\mathbf v,\mathbf a)^T$. Classical fourth-order Runge–Kutta (RK4) evaluates four slopes. With a step $\Delta t$, take $k_1=f(t,x)$, $k_2=f(t+\Delta t/2,x+\Delta t\,k_1/2)$, $k_3=f(t+\Delta t/2,x+\Delta t\,k_2/2)$ and $k_4=f(t+\Delta t,x+\Delta t\,k_3)$. Advance by $\Delta t(k_1+2k_2+2k_3+k_4)/6$. Evaluate acceleration at each intermediate state. Adaptive integrators use error estimates to adjust step size. Output cadence can be chosen separately from integration steps.` },

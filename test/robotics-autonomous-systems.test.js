@@ -234,15 +234,17 @@ test('Curriculum, coverage destinations and scored review links are internally c
   const assessments = [...units.map(unit => unit.assessment), course.capstone];
   for (const lesson of lessons) {
     assert.ok(plan.includes(`\x60${lesson.id}\x60`), lesson.id);
-    for (const id of lesson.prerequisites) assert.ok(previous.has(id), `${lesson.id}: ${id}`);
+    for (const id of lesson.prerequisites ?? []) assert.ok(previous.has(id), `${lesson.id}: ${id}`);
     previous.add(lesson.id);
     assert.ok(lesson.sources.every(source => source.url.startsWith('https://')), lesson.id);
-    assert.ok(lesson.intuition && lesson.outcome && lesson.concepts.length >= 3 && lesson.examples.length && lesson.questions.length);
+    if (!lesson.intro) {
+      assert.ok(lesson.intuition && lesson.outcome && lesson.concepts.length >= 3 && lesson.examples.length && lesson.questions.length);
+      assessments.push(lesson.knowledgeCheck);
+    }
     if (lesson.lab) {
       assert.ok(course.labs[lesson.lab] && lesson.labPrompt && lesson.labModelNote, lesson.id);
       usedLabs.add(lesson.lab);
     }
-    assessments.push(lesson.knowledgeCheck);
   }
   assert.deepEqual(usedLabs, new Set(Object.keys(course.labs)));
   assert.equal(new Set(assessments.map(assessment => assessment.id)).size, assessments.length);

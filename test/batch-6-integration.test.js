@@ -24,17 +24,18 @@ for (const [id, requiredCourses] of Object.entries(preparation)) {
       .map(([, courseId, lessonId]) => ({ courseId, lessonId, label: 'Lesson refresher' }));
     const links = [...course.overview.prerequisites.filter(link => link.courseId), ...lessonLinks];
     for (const required of requiredCourses) {
-      assert.ok(links.some(link => link.courseId === required && link.lessonId), 'Preparation lesson in ' + required);
+      assert.ok(links.some(link => link.courseId === required), 'Preparation in ' + required);
     }
     for (const link of links) {
-      const route = catalog.resolveRoute('#course/' + link.courseId + '/' + link.lessonId);
-      assert.equal(route.page, 'lesson', link.label);
+      const suffix = link.lessonId ? '/' + link.lessonId : '/overview';
+      const route = catalog.resolveRoute('#course/' + link.courseId + suffix);
+      assert.equal(route.page, link.lessonId ? 'lesson' : 'overview', link.label);
       assert.equal(route.course.id, link.courseId);
-      assert.equal(route.lesson.id, link.lessonId);
+      if (link.lessonId) assert.equal(route.lesson.id, link.lessonId);
     }
 
     const base = courseHref(course);
-    assert.equal(catalog.resolveRoute(base).lesson.id, course.lessons[0].id);
+    assert.equal(catalog.resolveRoute(base).lesson.id, course.defaultLessonId ?? course.lessons[0].id);
     assert.equal(catalog.resolveRoute(base + '/sources').page, 'sources');
     assert.equal(catalog.resolveRoute(base + '/reference').page, 'reference');
     assert.ok(course.glossary.length);
@@ -45,8 +46,10 @@ for (const [id, requiredCourses] of Object.entries(preparation)) {
     const usedLabs = new Set();
     for (const lesson of course.lessons) {
       assert.equal(catalog.resolveRoute(courseHref(course, lesson)).lesson.id, lesson.id);
-      assert.ok(lesson.knowledgeCheck, lesson.id + ' formative check');
-      assert.ok(lesson.questions.length, lesson.id + ' independent practice');
+      if (!lesson.intro) {
+        assert.ok(lesson.knowledgeCheck, lesson.id + ' formative check');
+        assert.ok(lesson.questions.length, lesson.id + ' independent practice');
+      }
       assert.ok(lesson.sources?.length, lesson.id + ' sources');
       if (lesson.lab) {
         usedLabs.add(lesson.lab);

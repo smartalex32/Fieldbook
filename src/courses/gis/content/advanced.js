@@ -7,7 +7,7 @@ export const classification = lesson({
   title: 'Image classification, segmentation and change detection',
   summary: 'Compare classification approaches and estimate map error using independent reference observations.',
   minutes: 45,
-  prerequisites: [correction.id],
+  prerequisites: ['gis-from-observations-to-labels-and-shapes', correction.id],
   outcome: 'Design a change-map validation sample and calculate class-specific and area-adjusted accuracy.',
   intuition: 'A map can be 95% correct and still miss every small riparian clearing if the unchanged landscape dominates its accuracy sample.',
   concepts: [
@@ -104,7 +104,7 @@ export const uncertainty = lesson({
   title: 'Geospatial uncertainty, data quality and MAUP',
   summary: 'Separate position, attribute and sampling error and quantify how aggregation changes a result.',
   minutes: 35,
-  prerequisites: [spatialQueries.id, classification.id],
+  prerequisites: ['gis-what-makes-a-map-reusable', spatialQueries.id, classification.id],
   outcome: 'Compute independent checkpoint RMSE and assess the effect of correlated error and reporting zones.',
   intuition: 'A recently surveyed culvert can be located to a metre on a map whose historical wetland boundary is uncertain by tens of metres. One tolerance cannot describe both.',
   concepts: [

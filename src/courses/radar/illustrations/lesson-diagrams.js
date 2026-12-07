@@ -1,6 +1,36 @@
 // Comparisons use one labeled row per case. Sequences show the order of a
 // measurement or evidence path. Both are schematic unless labeled with units.
 export const lessonDiagrams = {
+  'what-travels-in-a-radio-wave': {
+    title: 'Wavelength spans two neighbouring crests',
+    caption: 'This snapshot shows the electric field at one instant along a line. The bracket spans one full repetition in space. At a fixed point, successive crests instead mark repetitions in time.',
+    drawing: 'one-wavelength',
+  },
+  'where-an-antenna-looks': {
+    title: 'One angle covers a wider patch farther away',
+    caption: 'The two sloping lines mark the same angular width at both distances. The vertical sections show the growing width in metres. The lines mark a chosen sensitivity level within a beam whose response falls gradually.',
+    drawing: 'beam-footprints',
+  },
+  'inside-a-radar-radio': {
+    title: 'Electrical and radio signals meet at the antenna',
+    caption: 'Read each row from left to right. On the way out, an electrical signal drives the antenna. On the way back, the receiving antenna supplies a weak electrical signal to the receiver.',
+    rows: [['Outgoing', 'Transmitter', 'Antenna → wave'], ['Returning', 'Wave → antenna', 'Receiver']],
+  },
+  'what-is-a-radar-track': {
+    title: 'A track predicts between measured positions',
+    caption: 'The two early dots are observed positions at different times. Extending their motion gives the dashed prediction. A new observation at the last time falls below it. The difference provides information for the next track update.',
+    drawing: 'track-prediction',
+  },
+  'what-a-traffic-display-knows': {
+    title: 'A position mark and its label have different origins',
+    caption: 'A primary radar can estimate position from a reflected signal. A coded transponder reply can supply an identifying code. A traffic system may associate these observations on one screen.',
+    rows: [['Reflected wave', 'Echo return', 'Position'], ['Coded reply', 'Transponder', 'Reported code']],
+  },
+  'what-a-buried-boundary-returns': {
+    title: 'The same echo time can correspond to different depths',
+    caption: 'Both cases assume one uniform layer and a straight trip down to a boundary and back. In the same time, the wave moving through faster material travels farther in each direction.',
+    rows: [['Faster wave', 'Same delay', 'Deeper boundary'], ['Slower wave', 'Same delay', 'Shallower boundary']],
+  },
   'pulse-echo': {
     title: 'Sample spacing and echo width are different scales',
     caption: 'The sampled points occupy a fine range grid. A wide uncompressed echo spans several points, so closely spaced reflectors can overlap even when the display bins are small.',

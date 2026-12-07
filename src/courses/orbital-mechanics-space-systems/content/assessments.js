@@ -46,7 +46,7 @@ const checks = {
 };
 
 export function withKnowledgeChecks(...lessons) {
-  return lessons.map(lesson => ({
+  return lessons.map(lesson => lesson.intro ? lesson : ({
     ...lesson,
     illustration: Boolean(lesson.figureAfter),
     knowledgeCheck: {

@@ -29,7 +29,7 @@ test('GNC curriculum and standalone catalog resolve every planned lesson, lab an
   const [coverage, outline] = plan.split('## Coverage map')[1].split('## Outline');
   const outlineIds = [...outline.matchAll(/^\|[^|]*\| `([\w-]+)`/gm)].map(match => match[1]);
   assert.deepEqual(course.lessons.map(lesson => lesson.id), outlineIds);
-  assert.deepEqual([definition.curriculum.length, definition.curriculum.flatMap(group => group.units).length, outlineIds.length], [3, 7, 22]);
+  assert.deepEqual([definition.curriculum.length, definition.curriculum.flatMap(group => group.units).length, outlineIds.length], [3, 7, 30]);
   assert.equal(route('').lesson.id, 'gnc-roles');
   for (const page of ['overview', 'reference', 'sources']) assert.equal(route('/' + page).page, page);
   for (const [, lessonId] of coverage.matchAll(/`([\w-]+)`/g)) assert.ok(course.lessonsById.has(lessonId), lessonId);
@@ -38,9 +38,11 @@ test('GNC curriculum and standalone catalog resolve every planned lesson, lab an
   const labs = new Set();
   for (const lesson of course.lessons) {
     assert.equal(route('/' + lesson.id).lesson.id, lesson.id);
-    assert.ok(lesson.outcome && lesson.concepts.length >= 3 && lesson.examples.length === 1, lesson.id);
-    assert.ok(lesson.questions.length >= 2, lesson.id);
-    assert.equal(lesson.knowledgeCheck.questions.length, 1, lesson.id);
+    if (!lesson.intro) {
+      assert.ok(lesson.outcome && lesson.concepts.length >= 3 && lesson.examples.length === 1, lesson.id);
+      assert.ok(lesson.questions.length >= 2, lesson.id);
+      assert.equal(lesson.knowledgeCheck.questions.length, 1, lesson.id);
+    }
     assert.ok(lesson.sources.length);
     for (const source of lesson.sources) assert.equal(new URL(source.url).protocol, 'https:');
     for (const prerequisite of lesson.prerequisites ?? []) assert.ok(prior.has(prerequisite), prerequisite);
@@ -52,13 +54,13 @@ test('GNC curriculum and standalone catalog resolve every planned lesson, lab an
     if (lesson.illustration) assert.ok(lesson.concepts.some(({ title }) => title === lesson.figureAfter), lesson.id);
   }
   assert.deepEqual(labs, new Set(Object.keys(course.labs)));
-  assert.equal(course.lessons.filter(lesson => lesson.illustration).length, 6);
+  assert.equal(course.lessons.filter(lesson => lesson.illustration).length, 7);
 
   for (const group of definition.curriculum) {
     for (const unit of group.units) {
       const assessment = route('/assessment/' + unit.assessment.id).assessment;
       assert.equal(assessment.scope, 'Unit assessment');
-      assert.deepEqual(new Set(assessment.questions.map(item => item.lessonId)), new Set(unit.lessons.map(lesson => lesson.id)));
+      assert.deepEqual(new Set(assessment.questions.map(item => item.lessonId)), new Set(unit.lessons.filter(lesson => !lesson.intro).map(lesson => lesson.id)));
     }
   }
   const capstone = route('/assessment/' + definition.capstone.id).assessment;
@@ -85,7 +87,7 @@ test('GNC Markdown math and reference equations render with strict KaTeX', () =>
   const markdownPattern = /\$\$([\s\S]+?)\$\$|\$([^$\n]+?)\$/g;
   const passages = course.lessons.flatMap(lesson => [
     ...lesson.concepts.map(({ text }) => text),
-    ...lesson.examples.map(({ text }) => text),
+    ...(lesson.examples ?? []).map(({ text }) => text),
     ...lesson.questions.map(({ answer }) => answer),
     lesson.applications,
   ]);

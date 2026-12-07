@@ -1,5 +1,6 @@
 const airport = {
   id: 'airport-weather-and-surface-radar',
+  prerequisites: ['air-traffic-surveillance', 'weather-radar'],
   title: 'Airport weather, runway surveillance & bird monitoring',
   summary: 'Compare the different measurements that help a terminal manage weather hazards and runway activity.',
   lab: 'specialist-model',
@@ -33,6 +34,7 @@ const airport = {
 
 const marine = {
   id: 'marine-arpa-relative-motion',
+  prerequisites: ['marine-navigation-radar', 'tracking-models-kalman'],
   title: 'Marine ARPA, closest approach & sea clutter',
   summary: 'Use vessel-relative measurements to calculate closest approach and see how the answer depends on track quality.',
   lab: 'specialist-model',
@@ -63,6 +65,7 @@ const marine = {
 
 const automotive = {
   id: 'automotive-mimo-and-perception',
+  prerequisites: ['automotive-industrial', 'mimo-virtual-apertures'],
   title: 'Automotive FMCW MIMO, angle & sensor fusion',
   summary: 'Understand what extra antenna channels buy, where ghosts come from, and what a fused perception stack should validate.',
   lab: 'specialist-model',
@@ -96,6 +99,7 @@ const automotive = {
 
 const presence = {
   id: 'mmwave-presence-and-privacy',
+  prerequisites: ['automotive-industrial', 'iq-phasors-spectra'],
   title: 'Millimeter-wave presence, respiration & privacy',
   summary: 'See how tiny repeated movement affects phase, then specify signal quality and privacy limits for a sensing product.',
   lab: 'specialist-model',

@@ -1,3 +1,4 @@
+import { devices } from './introductions.js';
 import { lesson } from './lesson.js';
 import { mit, physics, sources } from './sources.js';
 
@@ -7,7 +8,7 @@ export const powerAndDevices = [
     title: 'AC power and three-phase loads',
     summary: 'Separate real, reactive and apparent power, then calculate the total for a balanced three-phase load.',
     minutes: 14,
-    prerequisites: ['impedance'],
+    prerequisites: ['energy-through-an-ac-cycle', 'impedance'],
     outcome: 'Calculate active power, reactive power and power factor with consistent RMS and line or phase quantities.',
     concepts: [
       ['Average power depends on phase difference', String.raw`In a single-phase sinusoidal circuit let $V$ and $I$ denote RMS voltage in volts and RMS current in amperes, and $\phi=\theta_v-\theta_i$ their phase difference. Then $P=VI\cos\phi$ watts is the average of the instantaneous product. The reactive power $Q=VI\sin\phi$ in volt-amperes reactive (var) describes reversible energy exchange, positive for an inductive load. Apparent power $|S|=VI$ in volt-amperes (VA) describes the product of the two RMS values. The complex power is $S=\underline V\,\underline I^*=P+jQ$, where the star conjugates the current phasor.`],
@@ -54,12 +55,13 @@ export const powerAndDevices = [
     takeaways: 'The square in the impedance ratio comes from changing both voltage and current.',
     sources: [physics('§13.1 Faraday’s Law and Magnetic Flux', '13-1-faradays-law'), physics('§13.2 Lenz’s Law', '13-2-lenzs-law'), physics('§15.6 Transformers', '15-6-transformers')],
   }),
+  devices,
   lesson({
     id: 'diodes-transistors',
     title: 'Diodes, transistors and operating points',
     summary: 'Use switching or small-signal models for semiconductor devices and state the assumptions that make each useful.',
     minutes: 15,
-    prerequisites: ['source-equivalents'],
+    prerequisites: ['what-a-semiconductor-controls', 'source-equivalents'],
     outcome: 'Calculate current in a diode limiter and distinguish a field-effect transistor switch model from a biased gain model.',
     concepts: [
       ['A junction favours one bias direction', 'Doping changes the carrier population of a semiconductor. N-type material has mobile electrons as majority carriers and p-type has mobile holes, which act like positive carriers. A junction develops a depletion region where carriers have moved away and left fixed charge. Forward bias, with the p-side at higher potential, reduces the barrier and permits appreciable current. Under reverse bias, current is small until breakdown. In a circuit estimate, solve with an assumed forward drop or open circuit, then check the current direction and voltage. A **load line** expresses what the rest of the circuit allows. With supply voltage V and a series resistor R, the allowable pairs satisfy current equal to (V − diode voltage)/R. The intersection with the device curve is the operating point. The constant-drop model approximates that intersection at the assumed forward voltage.'],
@@ -85,7 +87,7 @@ export const instrumentation = [
     title: 'Operational amplifiers and active filters',
     summary: 'Choose negative-feedback gain and check signal swing and bandwidth at an analogue interface.',
     minutes: 16,
-    prerequisites: ['diodes-transistors', 'resonance-frequency-response'],
+    prerequisites: ['from-sensor-to-reading', 'diodes-transistors', 'resonance-frequency-response'],
     outcome: 'Compute gain and filter attenuation, then check swing, approximate bandwidth and slew rate.',
     concepts: [
       ['Feedback sets a predictable gain', String.raw`An **operational amplifier** (op amp) amplifies the difference between its non-inverting (+) and inverting (−) inputs. Negative feedback returns part of the output to reduce that difference. For a stable linear stage with high loop gain and sufficient output range, input current is nearly zero and $v_+\approx v_-$. With feedback resistance $R_f$ and input resistance $R_i$, an inverting stage referenced to zero has voltage gain $-R_f/R_i$. With the source on the + input and $R_i$ from the − input to reference, gain is $1+R_f/R_i$. Resistances are in ohms, gains in V/V.`],

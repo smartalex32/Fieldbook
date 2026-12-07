@@ -1,5 +1,6 @@
 import { lazy } from 'react';
 import { capstone, clockCheck, filteringCheck, recordCheck, systemsCheck, transformCheck } from './content/assessments.js';
+import { filters, frequencyView, memories, record, repeatedTrace, signal, system } from './content/introductions.js';
 import { convolution, correlation, discreteSystems, sampledSignals, samplingAndAliasing } from './content/foundations.js';
 import { fir, iir, resampling } from './content/practice.js';
 import { glossary, reference } from './content/reference.js';
@@ -12,15 +13,16 @@ const lab = (title, name) => ({
 
 export default {
   id: 'digital-signal-processing',
+  defaultLessonId: 'sampled-signals',
   title: 'Digital Signal Processing',
   summary: 'Follow sampled measurements from the sample clock through convolution, Fourier analysis, filters and rate conversion.',
   overview: {
     discipline: 'sensors',
     difficulty: 'Foundations',
-    minutes: 236,
+    minutes: 265,
     audience: 'STEM professionals and software engineers analysing and processing sampled measurements.',
     prerequisites: [
-      { label: 'Required preparation to start: read a graph and use secondary-school algebra, including sine and cosine for a repeating trace.' },
+      { label: 'Start with reading a graph and secondary-school algebra. Before calculating an alias, recognise the sine or cosine graph for a repeating trace.' },
       { label: 'Required before Transform analysis: find the magnitude and angle of a complex number, add two complex numbers and multiply by a unit rotation. Use the lesson refresher or bring equivalent skills.' },
       { label: 'Coding: follow indexed lists of samples in the worked examples. The lessons and browser labs require no coding. For the capstone, use basic arrays in code or equivalent calculations in a spreadsheet.' },
     ],
@@ -37,8 +39,8 @@ export default {
       title: 'Foundations',
       description: 'Connect the sampling clock to discrete sequence operations and system output.',
       units: [
-        { id: 'clocked-measurements', title: 'Clocked measurements', lessons: [sampledSignals, samplingAndAliasing], assessment: clockCheck },
-        { id: 'discrete-systems', title: 'Discrete systems', lessons: [discreteSystems, convolution, correlation], assessment: systemsCheck },
+        { id: 'clocked-measurements', title: 'Clocked measurements', lessons: [signal, sampledSignals, repeatedTrace, samplingAndAliasing], assessment: clockCheck },
+        { id: 'discrete-systems', title: 'Discrete systems', lessons: [system, discreteSystems, convolution, correlation], assessment: systemsCheck },
       ],
     },
     {
@@ -46,8 +48,8 @@ export default {
       title: 'Frequency and transforms',
       description: 'Refresh complex rotations, then use them to predict response and interpret spectra from finite records.',
       units: [
-        { id: 'transform-analysis', title: 'Transform analysis', lessons: [dtft, zTransform], assessment: transformCheck },
-        { id: 'finite-record-spectra', title: 'Finite-record spectra', lessons: [dft, windows], assessment: recordCheck },
+        { id: 'transform-analysis', title: 'Transform analysis', lessons: [frequencyView, dtft, memories, zTransform], assessment: transformCheck },
+        { id: 'finite-record-spectra', title: 'Finite-record spectra', lessons: [record, dft, windows], assessment: recordCheck },
       ],
     },
     {
@@ -55,7 +57,7 @@ export default {
       title: 'Engineering practice',
       description: 'Specify and verify filter and sample-rate decisions for a measurement pipeline.',
       units: [
-        { id: 'filters-and-rate-conversion', title: 'Filters and rate conversion', lessons: [fir, iir, resampling], assessment: filteringCheck },
+        { id: 'filters-and-rate-conversion', title: 'Filters and rate conversion', lessons: [filters, fir, iir, resampling], assessment: filteringCheck },
       ],
     },
   ],

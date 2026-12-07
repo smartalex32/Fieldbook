@@ -1,27 +1,34 @@
 # GIS, Remote Sensing & Geospatial Engineering
 
-Course ID `gis`. The sequence is for STEM professionals and software engineers who can read basic equations and SQL. It starts with spatial representations, progresses through measurement and modelling, and ends with a reproducible environmental release. Use SI units, international English and synthetic data. The curriculum uses the default end-to-end review. Its home in the existing catalog is Sensors, aerospace and physical systems.
+Course ID `gis`. Begin with familiar maps, directions and school algebra. The technical sequence introduces the SQL used in the spatial-join lesson and uses published preparation in coordinate transformations and statistics when it reaches projections and validation. Use SI units, international English and synthetic environmental data.
 
 ## Sequence and coverage
 
-The detailed [Batch 6 preflight](batch-06/batch-06-preflight.md#62-gis-remote-sensing--geospatial-engineering-gis) is the publication baseline. It enumerates six units and 18 lessons. The executive summary gives seven units. The six-unit arrangement follows the detailed learning and assessment groupings. Each lesson includes two worked practice questions and two formative questions, one or more worked examples and a figure or lab. Six unit assessments include scenario questions and an applied task with evidence criteria. The capstone has five closed questions and a separate project rubric. Its completion estimate is 1,440 minutes, comprising 725 minutes for lessons and embedded exploration, 270 for six applied reviews, 360 for the capstone workflow and 85 for references and self-review.
+The [Batch 6 preflight](batch-06/batch-06-preflight.md#62-gis-remote-sensing--geospatial-engineering-gis) describes the original 18 applied lessons across six units. Seven introductory readings add 52 minutes. The 1,492-minute estimate includes 777 minutes for lessons and embedded exploration, 270 for six applied reviews, 360 for the capstone workflow and 85 for references and self-review. The applied lessons retain their two worked practice questions and two formative questions, and the capstone combines five closed questions with a project rubric.
 
 | Group and unit | Lesson ID | Topics and evidence | Media |
 | --- | --- | --- | --- |
+| Foundations · Spatial thinking and Earth reference | `gis-what-a-geographic-information-system-does` | A record can carry a location, A map combines layers, A location needs shared meaning | Introductory figure |
+| Foundations · Spatial thinking and Earth reference | `gis-from-globe-to-coordinate-grid` | Two angles describe a location, A model gives the angles meaning, A projection lays positions on a plane | Reading |
 | Foundations · Spatial thinking and Earth reference | `gis-fundamentals-spatial-thinking` | Layer architecture, objects, continuous fields, measurement support, provenance, representation for six environmental inputs | Layers |
 | Foundations · Spatial thinking and Earth reference | `gis-earth-models-datums-crs` | Ellipsoid, geoid, WGS84, NAD83, epoch, EPSG, WKT2, axis order, operation/grid selection, height conversion | Vertical reference surfaces |
 | Foundations · Spatial thinking and Earth reference | `gis-map-projections-geodesics` | Shape and area distortion, conformal/equal-area/equidistant/compromise, ellipsoidal inverse geodesic, rhumb, projected chord | LAB-GIS-01 |
+| Foundations · Spatial representations and queries | `gis-shapes-grids-and-spatial-questions` | Shapes represent separate objects, A grid represents values across an area, Location gives a database another way to match | Reading |
 | Foundations · Spatial representations and queries | `gis-vector-raster-topology` | Simple Features, holes, validity, topology, GDAL affine terms, aligned grids, resampling and nodata | Bow tie and affine grid |
 | Foundations · Spatial representations and queries | `gis-spatial-indexing-queries` | MBR/GiST, DE-9IM, exact joins, covers, buffering, geometry/geography and overlays | MBR vs. exact polygon |
+| Applied · Terrain and sampled surfaces | `gis-what-an-elevation-grid-represents` | A grid is a sampled surface, A height difference has a horizontal distance, The grid omits some detail | Reading |
 | Applied · Terrain and sampled surfaces | `gis-dems-terrain-analysis` | DEM/DTM/DSM, Horn slope and aspect, hillshade, D8 and accumulation, QGIS slope workflow | LAB-GIS-02 terrain layers |
 | Applied · Terrain and sampled surfaces | `gis-los-viewshed-analysis` | Sightline, raster rays, curvature, unknown coverage, civilian radio-relay validation | LAB-GIS-02 visibility |
 | Applied · Terrain and sampled surfaces | `gis-tiling-interpolation` | XYZ, overview pyramids, grid support, IDW, semivariograms, ordinary kriging, independent spatial holdouts | Quadtree and weighted samples |
+| Applied · Remote sensing and spectral products | `gis-how-we-measure-from-a-distance` | Incoming energy carries clues, An active instrument supplies its own signal, A sensor records selected bands and locations | Introductory figure |
 | Applied · Remote sensing and spectral products | `gis-remote-sensing-physics` | Passive optical/thermal, active LiDAR/SAR, spectral windows, emissivity, observation opportunity and geometry | Sensor paths through atmosphere |
 | Applied · Remote sensing and spectral products | `gis-spectral-signatures-resolution` | Multispectral/hyperspectral, spatial/spectral/temporal/radiometric resolution, mixed pixels and composites | LAB-GIS-03 composite |
 | Applied · Remote sensing and spectral products | `gis-correction-environmental-indices` | Calibration, surface reflectance, scale and offset, NDVI, McFeeters NDWI, NBR/dNBR, QA | LAB-GIS-03 indices |
+| Advanced · Classification and reconstruction | `gis-from-observations-to-labels-and-shapes` | A classification turns measurements into labels, A point cloud is a collection of positions, Overlapping images provide another route to shape | Reading |
 | Advanced · Classification and reconstruction | `gis-classification-change-detection` | Supervised/unsupervised, segmentation, change validation, class accuracy, area-adjusted estimates | Confusion matrix |
 | Advanced · Classification and reconstruction | `gis-lidar-point-clouds` | Time of flight, LAS/LAZ/COPC, return order vs. class, ground uncertainty, DSM/DTM/CHM | LAB-GIS-04 |
 | Advanced · Classification and reconstruction | `gis-photogrammetry-3d` | Epipolar rays, stereo depth, SfM, bundle adjustment, GCPs, independent checkpoints and orthomosaics | Stereo ray intersection |
+| Advanced · Quality, systems and applications | `gis-what-makes-a-map-reusable` | A map layer carries uncertainty, Metadata records the history and meaning, The viewing copy and the analysis data serve distinct needs | Reading |
 | Advanced · Quality, systems and applications | `gis-uncertainty-data-quality` | Position and attribute RMSE, covariance, error propagation and zoning/scale effects | Error ellipse and MAUP |
 | Advanced · Quality, systems and applications | `gis-databases-formats-ogc` | PostGIS vectors/rasters, GeoJSON, COG, range delivery, OGC API Features, vector tile SQL | COG requests and byte blocks |
 | Advanced · Quality, systems and applications | `gis-web-3d-architecture` | Layer access contracts, CesiumJS/3D Tiles, LOD, screen-space error, vertical placement and release provenance | 3D service architecture |
@@ -53,15 +60,16 @@ Deferred specialisations also include deep-learning Earth observation models, op
 
 ### Live preparation links for registry integration
 
-The registry's `preparation.gis` entry links these published lessons alongside the manifest's text preparation.
+The registry's `preparation.gis` entry links to the Coordinate Systems, Applied Engineering Mathematics and Probability course overviews, alongside lesson refreshers and the manifest's preparation note.
 
 | Background | Course ID | Lesson ID | Where used |
 | --- | --- | --- | --- |
-| Coordinate Systems & Transformations | `coordinate-systems-transformations` | `geodetic-and-ecef` | Earth models, datums and position |
+| Coordinate Systems & Transformations | `coordinate-systems-transformations` | Course overview | Earth models, datums and position |
+| Applied Engineering Mathematics | `applied-engineering-mathematics` | Course overview | Local rates of change and matrix operations in projection distortion |
 | Radar | `radar` | `sar-coherent-imaging` | Microwave acquisition and signal interpretation |
 | Electro-Optical & Infrared Engineering | `electro-optical-infrared-engineering` | `atmospheric-paths` | Passive sensing and atmospheric transmission |
 | Orbital Mechanics & Space Systems | `orbital-mechanics-space-systems` | `ground-tracks-and-visibility` | Swath, repeat track and usable observations |
-| Probability, Statistics & Data Analysis | `probability-statistics-data-analysis` | `sampling-designs` | Spatial holdouts, map accuracy and uncertainty |
+| Probability, Statistics & Data Analysis | `probability-statistics-data-analysis` | Course overview | Spatial holdouts, map accuracy and uncertainty |
 | Database Engineering | `database-engineering` | `db-indexing-strategies-selectivity` | Geospatial filter/refine and database plans |
 
 AI/ML classification and Computer Graphics & Visualization rendering are elective background. The necessary classifier and tile-refinement concepts are introduced in the GIS lessons, so the course can publish independently of the other Batch 6 work.

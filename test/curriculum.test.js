@@ -12,7 +12,8 @@ const lessons = units.flatMap(unit => unit.lessons);
 
 test('The curriculum starts with no prerequisites and preserves each existing lesson', () => {
   assert.equal(curriculum[0].id, 'foundations');
-  assert.equal(lessons[0].id, 'what-is-radar');
+  assert.equal(lessons[0].id, 'listening-for-an-echo');
+  assert.ok(units.every(unit => unit.lessons[0].intro));
   assert.ok(lessons.findIndex(lesson => lesson.id === 'pulse-echo') > 1);
   const ids = new Set(lessons.map(lesson => lesson.id));
   for (const lesson of [...Object.values(course).flat(), ...technology, ...applications]) {
@@ -33,13 +34,16 @@ test('Radartutorial lessons share primary units with coursebook material', () =>
   }
 });
 
-test('Every lesson has a unique route, substantive content, a lab, and a source', () => {
+test('Every Radar lesson has a unique route, substantive content and a source, with labs and practice in applied lessons', () => {
   assert.equal(new Set(lessons.map(lesson => lesson.id)).size, lessons.length);
   for (const lesson of lessons) {
     assert.match(lesson.id, /^[a-z0-9]+(?:-[a-z0-9]+)*$/);
-    assert.ok(lesson.title && lesson.summary && labs[lesson.lab], lesson.id);
+    assert.ok(lesson.title && lesson.summary, lesson.id);
     assert.ok(lesson.concepts.length > 0 && lesson.concepts.every(({ title, text }) => title && text), lesson.id);
-    assert.ok(lesson.questions.length > 0 && lesson.questions.every(({ prompt, answer }) => prompt && answer), lesson.id);
+    if (!lesson.intro) {
+      assert.ok(labs[lesson.lab], lesson.id);
+      assert.ok(lesson.questions.length > 0 && lesson.questions.every(({ prompt, answer }) => prompt && answer), lesson.id);
+    }
     assert.ok(lesson.sources.length > 0 && lesson.sources.every(({ label, url }) => label && (!url || url.startsWith('https://'))), lesson.id);
   }
 });

@@ -1,5 +1,6 @@
 const waveguide = {
   id: 'waveguide-modes-and-rf-devices',
+  prerequisites: ['transmission-lines-waveguides'],
   title: 'Waveguide modes & microwave device limits',
   summary: 'Use cutoff to identify the fields a guide supports, then connect the device and its interconnect to a measured waveform.',
   lab: 'specialist-model',
@@ -31,6 +32,7 @@ const waveguide = {
 
 const reflector = {
   id: 'reflector-shaping-and-radomes',
+  prerequisites: ['civilian-antenna-families'],
   title: 'Reflector geometry, shaped beams & radomes',
   summary: 'Follow phase across a reflector and see how fabrication and a protective cover change the installed pattern.',
   lab: 'specialist-model',
@@ -62,6 +64,7 @@ const reflector = {
 
 const bench = {
   id: 'low-power-radar-metrology-lab',
+  prerequisites: ['radar-bench-measurement', 'receiver-noise-calibration'],
   title: 'Low-power radar bench & uncertainty lab',
   summary: 'Work through a virtual 2.4 GHz training bench and follow speed, delay, and echo strength back to known references.',
   lab: 'specialist-model',
@@ -94,6 +97,7 @@ const bench = {
 
 const movingPlatform = {
   id: 'moving-platform-clutter',
+  prerequisites: ['digital-beamforming-adaptive', 'range-doppler-mti'],
   title: 'Clutter from a moving observation platform',
   summary: 'Understand why stationary ground has Doppler in an airborne mapping experiment and how paired observations can isolate change.',
   lab: 'specialist-model',
@@ -124,6 +128,7 @@ const movingPlatform = {
 
 const spectrum = {
   id: 'spectrum-coordination-and-scheduling',
+  prerequisites: ['rf-coexistence-assurance'],
   title: 'Spectrum coordination & adaptive scheduling',
   summary: 'Translate a civilian sharing agreement into observation constraints and a reproducible coexistence test.',
   lab: 'specialist-model',

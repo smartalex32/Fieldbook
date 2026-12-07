@@ -150,7 +150,25 @@ function Determination() {
   </StaticFigure>;
 }
 
+function FallingAroundEarth() {
+  return <StaticFigure title="Sideways motion in free fall"
+    caption="The two paths start at the same point with the same velocity. In the absence of gravity the object would coast straight ahead. With gravity its direction bends continuously towards Earth. The sketch shows part of a circular orbit."
+    viewBox="0 0 380 197">
+    <circle cx="90" cy="135" r="43" fill="var(--surface-muted)" stroke={secondary} strokeWidth="2" />
+    <path d="M90 52H278" stroke={muted} strokeWidth="2" strokeDasharray="6 5" />
+    <path d="M90 52A83 83 0 0 1 169 160" fill="none" stroke={primary} strokeWidth="3" />
+    <circle cx="90" cy="52" r="5" fill={text} />
+    <Arrow from={[90, 63]} to={[90, 88]} stroke={secondary} />
+    <g fill={text} fontSize="15">
+      <text x="32" y="41">Satellite</text><text x="146" y="43">Without gravity</text>
+      <text x="110" y="94">Gravity</text><text x="72" y="140">Earth</text>
+      <text x="185" y="155">With gravity</text>
+    </g>
+  </StaticFigure>;
+}
+
 const figures = {
+  'why-a-satellite-stays-up': FallingAroundEarth,
   'gravity-and-state': Gravity,
   'orbital-time-of-flight': Anomalies,
   'reference-frames': Frames,

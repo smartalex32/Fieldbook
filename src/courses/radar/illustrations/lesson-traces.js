@@ -1,5 +1,23 @@
 // Coordinates use the course figure's 560 × 190 view box. Traces are schematic.
 export const lessonTraces = {
+  'one-wavelength': {
+    horizontal: 'Position along the wave', vertical: 'Electric field',
+    paths: ['M78 95C91 73 103 51 118 51S145 73 158 95S185 139 198 139S225 117 238 95S265 51 278 51S305 73 318 95S345 139 358 139S385 117 398 95S425 51 438 51S465 73 478 95',
+      'M118 47V39H278V47'],
+    labels: [[198, 34, 'One wavelength']],
+  },
+  'beam-footprints': {
+    horizontal: 'Distance from antenna', vertical: 'Across the beam',
+    paths: ['M84 94L480 39M84 94L480 149', 'M210 76V112M453 43V145'],
+    points: [[84, 94]],
+    labels: [[211, 138, 'Near section'], [438, 33, 'Far section']],
+  },
+  'track-prediction': {
+    horizontal: 'Time', vertical: 'Position along the channel',
+    paths: ['M103 137L265 99', 'M265 99L451 55'],
+    points: [[103, 137], [265, 99], [451, 86]],
+    labels: [[388, 46, 'Prediction'], [438, 110, 'New observation']],
+  },
   reflection: {
     horizontal: 'Horizontal distance', vertical: 'Height',
     paths: ['M80 65L490 61', 'M80 65L286 147L490 61'],

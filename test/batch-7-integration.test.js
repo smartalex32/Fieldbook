@@ -29,27 +29,29 @@ for (const [id, priorCourses] of Object.entries(preparation)) {
     const course = catalog.coursesById.get(id);
     assert.ok(course, 'Course is registered');
     const base = courseHref(course);
-    assert.equal(catalog.resolveRoute(base).lesson.id, course.lessons[0].id);
+    assert.equal(catalog.resolveRoute(base).lesson.id, course.defaultLessonId ?? course.lessons[0].id);
     for (const page of ['overview', 'reference', 'sources']) {
       assert.equal(catalog.resolveRoute(base + '/' + page).page, page);
     }
     const destinations = course.overview.prerequisites.filter(item => item.courseId);
     for (const prior of priorCourses) {
-      assert.ok(destinations.some(link => link.courseId === prior && link.lessonId), 'Preparation in ' + prior);
+      assert.ok(destinations.some(link => link.courseId === prior), 'Preparation in ' + prior);
     }
     for (const { courseId, lessonId, label } of destinations) {
       assert.ok(!Object.hasOwn(preparation, courseId), label + ' must link to an earlier batch');
-      const route = catalog.resolveRoute('#course/' + courseId + '/' + lessonId);
-      assert.equal(route.page, 'lesson', label);
+      const route = catalog.resolveRoute('#course/' + courseId + (lessonId ? '/' + lessonId : '/overview'));
+      assert.equal(route.page, lessonId ? 'lesson' : 'overview', label);
       assert.equal(route.course.id, courseId);
-      assert.equal(route.lesson.id, lessonId);
+      if (lessonId) assert.equal(route.lesson.id, lessonId);
     }
 
     const usedLabs = new Set();
     for (const lesson of course.lessons) {
       assert.equal(catalog.resolveRoute(courseHref(course, lesson)).lesson.id, lesson.id);
-      assert.ok(lesson.knowledgeCheck, lesson.id + ' scored check');
-      assert.ok(lesson.questions.length, lesson.id + ' independent practice');
+      if (!lesson.intro) {
+        assert.ok(lesson.knowledgeCheck, lesson.id + ' scored check');
+        assert.ok(lesson.questions.length, lesson.id + ' independent practice');
+      }
       assert.ok(lesson.sources?.length, lesson.id + ' source references');
       for (const field of ['outcome', 'relevance', 'intuition', 'applications', 'takeaways']) {
         if (lesson[field] !== undefined) assert.equal(typeof lesson[field], 'string', lesson.id + ' ' + field);

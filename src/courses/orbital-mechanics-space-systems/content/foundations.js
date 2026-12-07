@@ -5,6 +5,7 @@ const math = String.raw;
 export const gravity = {
   id: 'gravity-and-state',
   title: 'Gravity and the orbital state',
+  prerequisites: ['why-a-satellite-stays-up'],
   summary: 'Describe an orbit with position, velocity, an epoch and an inward acceleration.',
   outcome: 'Specify an inertial state and calculate central gravitational acceleration.',
   minutes: 14,
@@ -74,7 +75,7 @@ export const elements = {
   outcome: 'Identify the six elements and select equivalent angles for circular or equatorial motion.',
   minutes: 14,
   markdown: true,
-  prerequisites: ['conic-trajectories'],
+  prerequisites: ['describing-an-orbit', 'conic-trajectories'],
   concepts: [
     { title: 'Three angles orient the orbit', text: math`In the chosen inertial frame, inclination $i$ is the angle between $\mathbf h$ and the reference pole, from 0 to 180°. The **ascending node** is the south-to-north crossing of the reference plane. Right ascension of the ascending node $\Omega$ (RAAN) runs from inertial $+x$ towards $+y$ to that node. Argument of periapsis $\omega$ runs from the ascending node to periapsis in the direction of motion. True anomaly $\nu$ then locates the spacecraft. Together with $a$ and $e$, these give six elements. Use $p$ in place of $a$ if representing the parabolic case.` },
     { title: 'Singularities remove angle references', text: math`A circular inclined orbit has a node but no unique periapsis. Use argument of latitude $u=\omega+\nu$, measured from the node. An eccentric prograde equatorial orbit has a periapsis but no ascending node. Use its longitude of periapsis $\varpi=\Omega+\omega$. A circular prograde equatorial orbit has only true longitude $\lambda=\Omega+\omega+\nu$. At $i=180^\circ$ the equatorial orbit is retrograde. Use Cartesian states or an explicitly retrograde-compatible convention rather than reusing prograde sums.` },
@@ -135,7 +136,7 @@ export const anomaly = {
   outcome: 'Solve the elliptic time equation and choose the corresponding equation for an open conic.',
   minutes: 14,
   markdown: true,
-  prerequisites: ['state-conversions'],
+  prerequisites: ['why-orbital-angle-is-not-a-clock', 'state-conversions'],
   figureAfter: 'Advance time on an ellipse',
   concepts: [
     { title: 'Advance time on an ellipse', text: math`True anomaly does not grow uniformly along an ellipse. Define mean motion $n=\sqrt{\mu/a^3}$ in rad/s and **mean anomaly** $M(t)=M_0+n\Delta t$, where $M_0$ is the initial value in radians. **Eccentric anomaly** $E$ is an angle on the circle of radius $a$ about the ellipse centre. Its horizontal component gives $x_P=a(\cos E-e)$ in the focus-centred orbit plane. Kepler’s equation relates $E$ to time through $M=E-e\sin E$.` },

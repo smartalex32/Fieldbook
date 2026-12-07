@@ -5,6 +5,12 @@ const accent = 'var(--chart-primary, var(--accent))';
 const secondary = 'var(--chart-secondary, var(--green))';
 
 const flows = {
+  'seeing-and-measuring-light': {
+    title: 'Light to picture',
+    caption: 'The instrument selects and collects light, records electrical readings as numbers and gives those numbers a visible appearance.',
+    labels: ['Scene', 'Filter and lens', 'Detector', 'Display'],
+    notes: ['Reflects or emits light', 'Selects and directs light', 'Produces a reading', 'Shows the picture'],
+  },
   'light-and-bands': {
     title: 'Scene to image',
     caption: 'A passive camera selects a band, forms an image, converts optical input into numbers and maps those numbers to a display.',
@@ -59,8 +65,26 @@ function ReceivingCone() {
   </StaticFigure>;
 }
 
+function FocusedPoints() {
+  return <StaticFigure title="A lens forms an image from scene points"
+    caption="Two bundles of rays from different scene points meet at separate image points. The dashed line marks the image plane."
+    viewBox="0 0 360 180">
+    <path d="M179 27q-39 60 0 120 39-60 0-120Z" fill={accent} fillOpacity=".15" stroke={accent} strokeWidth="2" />
+    <path d="M290 36v113" stroke="var(--muted)" strokeWidth="2" strokeDasharray="4 4" />
+    <path d="M54 55l125-12 111 79M54 55l125 62 111 5" fill="none" stroke={accent} strokeWidth="2" />
+    <path d="M54 106l125 17 111-63M54 106l125-50 111 4" fill="none" stroke={secondary} strokeWidth="2" strokeDasharray="5 3" />
+    <g fill={accent}><circle cx="54" cy="55" r="4" /><circle cx="290" cy="122" r="4" /></g>
+    <g fill={secondary}><circle cx="54" cy="106" r="4" /><circle cx="290" cy="60" r="4" /></g>
+    <g fill="var(--text)" textAnchor="middle" fontSize="14">
+      <text x="54" y="169">Scene points</text><text x="179" y="169">Lens</text><text x="290" y="169">Image plane</text>
+    </g>
+  </StaticFigure>;
+}
+
 export default function Illustration({ lesson }) {
   if (lesson.id === 'radiometric-quantities') return <ReceivingCone />;
-  const flow = flows[lesson.id];
+  if (lesson.id === 'what-a-lens-does') return <FocusedPoints />;
+  const lessonId = lesson.id === 'from-light-to-pixel-readings' ? 'focal-plane-arrays' : lesson.id;
+  const flow = flows[lessonId];
   return flow ? <Flow {...flow} /> : null;
 }

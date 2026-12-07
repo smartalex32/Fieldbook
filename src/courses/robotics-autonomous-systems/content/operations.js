@@ -1,12 +1,14 @@
+import { supervision } from './introductions.js';
 import { lesson } from './lesson.js';
 import { sources } from './sources.js';
 
 export const operations = [
+  supervision,
   lesson({
     id: 'mission-behaviour', title: 'State machines, behaviour trees and autonomy',
     summary: 'Compose mission actions with guarded transitions, explicit failure and bounded recovery.',
     outcome: 'Compare a guarded state transition with a behaviour-tree fallback and specify a cancellation outcome.',
-    prerequisites: ['obstacle-avoidance', 'manipulator-control'],
+    prerequisites: ['who-decides-what-happens-next', 'obstacle-avoidance', 'manipulator-control'],
     intuition: 'A sampling mission has to approach a station, settle, lower the probe and save an observation. If localization goes stale while the probe is down, the software must agree on which activity can continue.',
     concepts: [
       ['Make states and transitions observable', 'A finite state machine (FSM) describes a finite set of modes. An event and guard condition select a transition, with named entry and exit actions. In the rover, transition from Travel to Sample only after arrival, measured zero speed, valid pose and operator permission when required. Specify guard priority, what can cancel each action and which outputs persist on state exit.'],

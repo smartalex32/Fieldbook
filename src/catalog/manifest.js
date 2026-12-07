@@ -52,7 +52,15 @@ function indexCourse(course) {
       || !Number.isInteger(course.overview.minutes) || course.overview.minutes <= 0) {
       throw new TypeError(label + ' needs a discipline, a difficulty, and positive study minutes.');
     }
-    course.overview.prerequisites?.forEach(item => requireText(item, ['label'], label + ' prerequisite'));
+    for (const item of course.overview.prerequisites ?? []) {
+      const prerequisite = label + ' prerequisite';
+      requireText(item, ['label'], prerequisite);
+      if (item.note !== undefined) requireText(item, ['note'], prerequisite);
+      if (item.comingSoon !== undefined
+        && (item.comingSoon !== true || item.courseId !== undefined || item.lessonId !== undefined)) {
+        throw new TypeError(prerequisite + ' can mark an unpublished course as coming soon without a route.');
+      }
+    }
   }
   requireEntries(course.curriculum, 'Curriculum for ' + context);
   for (const [id, lab] of Object.entries(labs)) {
@@ -117,6 +125,10 @@ function indexCourse(course) {
         }
         lesson.concepts.forEach((concept, i) => requireText(concept, ['title', 'text'], label + ', concept ' + (i + 1)));
         lesson.questions.forEach((question, i) => requireText(question, ['prompt', 'answer'], label + ', question ' + (i + 1)));
+        if (lesson.intro && (!lesson.concepts.length || lesson.questions.length || lesson.examples?.length
+          || lesson.applications || lesson.knowledgeCheck || lesson.lab)) {
+          throw new TypeError(label + ' needs an explanation-only introduction.');
+        }
         if (lesson.knowledgeCheck) addAssessment(lesson.knowledgeCheck, 'Knowledge check', lesson);
         if (lesson.figureAfter !== undefined && (!course.Illustration || lesson.illustration === false
           || !lesson.concepts.some(concept => concept.title === lesson.figureAfter))) {

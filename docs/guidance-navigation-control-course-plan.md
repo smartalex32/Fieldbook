@@ -2,9 +2,9 @@
 
 ## Audience and scope
 
-STEM professionals, including software engineers new to control engineering. Entry preparation is algebra, matrix operations, introductory differential equations, complex numbers, mechanics, probability and basic programming. Optional preparation covers Applied Engineering Mathematics, Digital Signal Processing, Sensor Fusion & State Estimation, Coordinate Systems & Transformations and Numerical Methods. Batch 4 integration supplies the preparation links. Lessons refresh local terminology for direct arrivals.
+STEM professionals, including software engineers new to control engineering. The entry reading assumes everyday experience with motion and measurements. The calculation sequence draws on algebra, matrices, differential equations and complex numbers. Force balances require introductory mechanics, and the navigation and replay sequence introduces probability and basic programming. Applied Engineering Mathematics supports plant and response calculations, Coordinate Systems & Transformations supports kinematics, and Sensor Fusion & State Estimation supports navigation. Physics for Engineers is the planned mechanics prerequisite for force and torque balances. Numerical Methods remains an optional refresher. Lessons refresh local terminology for direct arrivals.
 
-No source set was supplied. The coverage baseline is the authors’ public *Feedback Systems* second-edition draft and the independent MIT 6.302 syllabus, supplemented by original navigation, robotics and simulation references. The checkpoint defaults to continuous delivery. Use SI units, international English, right-handed column vectors, stated frame and timestamp conventions and synthetic data. Examples concern industrial equipment, civil ground robots and civilian spacecraft attitude. The 379-minute estimate includes 311 minutes of lessons, 28 minutes of unit assessments and 40 minutes for the capstone replay and short evidence report.
+No source set was supplied. The coverage baseline is the authors’ public *Feedback Systems* second-edition draft and the independent MIT 6.302 syllabus, supplemented by original navigation, robotics and simulation references. The checkpoint defaults to continuous delivery. Use SI units, international English, right-handed column vectors, stated frame and timestamp conventions and synthetic data. Examples concern industrial equipment, civil ground robots and civilian spacecraft attitude. The 405-minute estimate includes 26 minutes of introductory reading, 311 minutes of applied lessons, 28 minutes of unit assessments and 40 minutes for the capstone replay and short evidence report.
 
 Radar calibration used “What is radar?” and “How an echo measures distance” (three concepts and two revealable questions each), “Pulse radar & ranging” (four and three) and “Complex I/Q signals, phase & spectra” (three and three). The first pair defines detection, range, echo, pulse and round trip when introduced and asks learners to trace a signal or move the range from 30 to 80 km. The specialist examples define monostatic ranging, bin spacing and unambiguous range, and complex baseband, aliasing and zero-padding in context. Both specialist lessons have labs without an explicit lesson-level prompt. Numerical Methods supplied the unit assessment, source inventory and pure-model validation patterns.
 
@@ -41,32 +41,42 @@ Opened 3 December 2026. Page ranges for Feedback Systems refer to the pagination
 | Path geometry, time schedules and mobile tracking | MR §§9.1, 13.3.1 and 13.3.4; Pure pursuit §§2 and 4 | `path-following`, `trajectory-tracking`. Global motion planning, collision avoidance and manipulation deferred. |
 | Sampled feedback, numerical and physical evidence | FBS §§3.2, 11.5, 13.1; NASA M&S §§4.2–4.3 | `sampled-control`, `simulation-and-validation` and capstone |
 
+The new introductory routes cover the physical ideas behind the existing worked lessons in `three-questions-about-motion`, `inside-a-feedback-loop`, `two-ways-to-describe-a-plant`, `what-a-response-looks-like`, `how-a-controller-builds-a-correction`, `seeing-and-changing-the-state`, `where-a-position-estimate-comes-from`, `a-path-and-a-schedule`.
+
 ## Outline
 
 **Plant and feedback foundations** describes what moves, what is known and how commands enter the plant. **Analysis and controller design** predicts response and selects a practical control law. **Navigation and integration** closes the loop on an estimated state and tests it against an explicit decision.
 
 | Unit | Lesson ID | Outcome | Earlier preparation | Media |
 | --- | --- | --- | --- | --- |
-| Motion and models | `gnc-roles` | Assign a reference, estimate and actuator action to their functions. | Entry preparation | Loop diagram |
+| Motion and models | `three-questions-about-motion` | Explain the different jobs of guidance, navigation and control. | Entry | — |
+| Motion and models | `gnc-roles` | Assign a reference, estimate and actuator action to their functions. | `three-questions-about-motion` | Loop diagram |
 | Motion and models | `rigid-body-kinematics` | Rotate a body vector and distinguish pose from allowed velocity. | `gnc-roles` | Body and world frame diagram |
 | Motion and models | `dynamic-plant-models` | Derive a rate from force or torque and identify an equilibrium. | `rigid-body-kinematics` | Worked calculation |
-| Feedback representations | `feedback-and-feedforward` | Form a negative feedback loop and predict its residual error. | `dynamic-plant-models` | Feedback diagram |
-| Feedback representations | `laplace-and-transfer-functions` | Derive a zero-state input/output model from a differential equation. | `dynamic-plant-models`, `feedback-and-feedforward` | Worked derivation |
+| Feedback representations | `inside-a-feedback-loop` | Explain how an earlier action can affect the next command. | `dynamic-plant-models` | — |
+| Feedback representations | `feedback-and-feedforward` | Form a negative feedback loop and predict its residual error. | `inside-a-feedback-loop`, `dynamic-plant-models` | Feedback diagram |
+| Feedback representations | `two-ways-to-describe-a-plant` | Distinguish an input–output relationship from a state model before reading their equations. | `feedback-and-feedforward` | — |
+| Feedback representations | `laplace-and-transfer-functions` | Derive a zero-state input/output model from a differential equation. | `two-ways-to-describe-a-plant`, `dynamic-plant-models`, `feedback-and-feedforward` | Worked derivation |
 | Feedback representations | `state-space` | Construct state and output equations and linearise about a declared point. | `dynamic-plant-models`, `laplace-and-transfer-functions` | Worked derivation |
-| Response and stability | `first-and-second-order` | Predict speed, overshoot and settling for canonical models. | `laplace-and-transfer-functions` | Step/Bode lab |
+| Response and stability | `what-a-response-looks-like` | Describe a disturbance and its aftermath using the motion visible on a graph. | `laplace-and-transfer-functions` | Figure |
+| Response and stability | `first-and-second-order` | Predict speed, overshoot and settling for canonical models. | `what-a-response-looks-like`, `laplace-and-transfer-functions` | Step/Bode lab |
 | Response and stability | `poles-zeros-and-stability` | Determine stability and distinguish an input/output zero from a hidden mode. | `state-space`, `first-and-second-order` | Pole diagram |
 | Response and stability | `bode-and-margins` | Read frequency gain and phase and interpret margins under stated assumptions. | `feedback-and-feedforward`, `poles-zeros-and-stability` | Step/Bode lab |
-| Practical feedback | `pid-control` | Explain how each controller term affects an error signal. | `first-and-second-order`, `feedback-and-feedforward` | Worked calculation |
+| Practical feedback | `how-a-controller-builds-a-correction` | Identify three pieces of an error history that a controller can use. | `first-and-second-order` | — |
+| Practical feedback | `pid-control` | Explain how each controller term affects an error signal. | `how-a-controller-builds-a-correction`, `first-and-second-order`, `feedback-and-feedforward` | Worked calculation |
 | Practical feedback | `tuning-and-saturation` | Place nominal PI poles and reason about saturation and windup. | `pid-control`, `bode-and-margins` | Tuning lab |
 | Practical feedback | `sampled-control` | Compute a held-input update and distinguish physical sampling from solver steps. | `state-space`, `tuning-and-saturation` | Tuning lab |
-| State-based design | `reachability-and-observability` | Decide which states can be moved or inferred. | `state-space`, `poles-zeros-and-stability` | Worked ranks |
+| State-based design | `seeing-and-changing-the-state` | Distinguish reachability, observability and the choice of a feedback objective. | `state-space` | — |
+| State-based design | `reachability-and-observability` | Decide which states can be moved or inferred. | `seeing-and-changing-the-state`, `state-space`, `poles-zeros-and-stability` | Worked ranks |
 | State-based design | `state-feedback` | Assign simple poles and distinguish an observer correction from a control action. | `reachability-and-observability` | Worked pole placement |
 | State-based design | `linear-quadratic-regulation` | Relate state and effort penalties to an unconstrained design trade-off. | `state-feedback` | Worked scalar solution |
 | State-based design | `model-predictive-control` | Evaluate an example constrained horizon and choose the first action. | `linear-quadratic-regulation`, `sampled-control` | Worked horizon |
-| Navigation | `motion-sensors-and-errors` | Distinguish measured quantities, deterministic errors and noise. | `rigid-body-kinematics`, `state-space` | Worked sensor check |
+| Navigation | `where-a-position-estimate-comes-from` | Explain how navigation can continue between observations and why its uncertainty can grow. | `rigid-body-kinematics` | — |
+| Navigation | `motion-sensors-and-errors` | Distinguish measured quantities, deterministic errors and noise. | `where-a-position-estimate-comes-from`, `rigid-body-kinematics`, `state-space` | Worked sensor check |
 | Navigation | `dead-reckoning-and-gnss` | Predict bias accumulation and explain what an absolute fix observes. | `motion-sensors-and-errors` | Worked inertial and wheel propagation |
 | Navigation | `navigation-fusion` | Predict uncertainty growth and correct a position estimate with a valid fix. | `dead-reckoning-and-gnss`, `reachability-and-observability` | Prediction/correction diagram and uncertainty lab |
-| Civil mobile robotics | `path-following` | Convert a geometric path error into a bounded turning command. | `rigid-body-kinematics`, `navigation-fusion` | Lookahead geometry diagram |
+| Civil mobile robotics | `a-path-and-a-schedule` | Explain why arriving late can be a tracking error on a perfectly followed path. | `navigation-fusion` | — |
+| Civil mobile robotics | `path-following` | Convert a geometric path error into a bounded turning command. | `a-path-and-a-schedule`, `rigid-body-kinematics`, `navigation-fusion` | Lookahead geometry diagram |
 | Civil mobile robotics | `trajectory-tracking` | Calculate a time-indexed tracking correction and bound wheel commands. | `path-following`, `sampled-control` | Worked wheel conversion |
 | Civil mobile robotics | `simulation-and-validation` | Replay a bounded controller and distinguish numerical evidence from physical evidence. | `trajectory-tracking`, `navigation-fusion` | Runnable civil cart replay |
 
@@ -103,3 +113,7 @@ An independent Codex instructional reviewer checked the lesson sequence, scored 
 3 December 2026, Codex author validation. The standalone catalog and six focused Node tests exercise route IDs, backward prerequisites, assessment references, lab declarations, strict equation rendering and numerical benchmarks. The lab checks cover the 120° nominal phase margin, nominal sampled stability versus clipping, anti-windup recovery and scalar variance reduction. The inspection replay gives final true position errors of 0.08213 m with fixes and 0.46377 m with odometry only. Four and eight Euler substeps give 0.08188 m and 0.08200 m, respectively, while 0.10 m/s odometry bias gives 0.24365 m. The fused baseline and both refinements pass the 0.10 m final error and 0.75 m/s applied command criteria. The odometry-only and increased-bias runs exceed the position tolerance.
 
 The full Node suite passed all 173 tests. The production build and a temporary in-memory catalog registration both compiled successfully. The registration compiled all three lazy labs, the figures and the course source view. The gzip entry bundle grew from 936.54 to 972.57 kB with this course added locally. The course is registered with its optional preparation links on the Batch 4 integration branch.
+
+### Introductory sequence review · 7 December 2026
+
+Seven units now introduce their main idea before the first exercise. Between closing the feedback loop and taking a Laplace transform, a separate reading explains state memory and the input–output view. A position trace makes a decaying response visible before quantitative response measures. The replay, design problems and scores retain their published IDs.

@@ -7,7 +7,7 @@ export const energyStorage = [
     title: 'Capacitors and inductors store energy',
     summary: 'Connect terminal quantities to fields and identify the electrical quantities that survive a switching instant.',
     minutes: 14,
-    prerequisites: ['kirchhoff'],
+    prerequisites: ['why-a-circuit-remembers', 'kirchhoff'],
     outcome: 'Calculate stored energy and identify the continuous state at an ordinary switching event.',
     relevance: 'Before the switching sequence, review how to read slopes and exponential responses in [First-order balances](#course/applied-engineering-mathematics/first-order-balances).',
     concepts: [
@@ -70,7 +70,7 @@ Here $t$ and the time constant $\tau$ are in seconds. The state $x$ is voltage i
       ['Two elements exchange stored energy', 'In a lossless inductor–capacitor (LC) loop, current transfers energy from the capacitor’s electric field to the inductor’s magnetic field and back. With both elements present, an initial capacitor voltage and initial inductor current are required. Resistance removes energy from the exchange, causing free oscillations to decay.'],
       ['The loop sets the damping threshold', String.raw`For a series resistor–inductor–capacitor (RLC) driven by voltage $v_s$, choose loop current $i$ entering each element’s positive terminal, as in the charge-ramp example. The loop voltage law is $v_s=Ri+L\,di/dt+v_C$. Substitute $i=C\,dv_C/dt$ into the resistance term and differentiate it to get $di/dt=C\,d^2v_C/dt^2$ in the inductor term. That gives
 $$LC\,v_C''+RC\,v_C'+v_C=v_s.$$
-Primes denote time derivatives of capacitor voltage in V/s and V/s². Initial capacitor voltage fixes $v_C(0^+)$ and initial inductor current fixes the starting slope $v_C'(0^+)=i_L(0^-)/C$. A positive initial current raises the capacitor voltage first even if the final source voltage is lower. $R$, $L$ and $C$ are in Ω, H and F. The unforced response has natural angular frequency $\omega_0=1/\sqrt{LC}$ and decay parameter $\alpha=R/(2L)$, both in inverse seconds. Comparing them is equivalent to comparing $R$ with $R_{\rm crit}=2\sqrt{L/C}$ in ohms for this series topology.`],
+A single prime means the local slope of the voltage trace in V/s. A double prime means the rate at which that slope itself changes, in V/s². A rising trace that bends towards the horizontal has a positive slope and a negative second derivative. Initial capacitor voltage fixes $v_C(0^+)$ and initial inductor current fixes the starting slope $v_C'(0^+)=i_L(0^-)/C$. A positive initial current raises the capacitor voltage first even if the final source voltage is lower. $R$, $L$ and $C$ are in Ω, H and F. The unforced response has natural angular frequency $\omega_0=1/\sqrt{LC}$ and decay parameter $\alpha=R/(2L)$, both in inverse seconds. Comparing them is equivalent to comparing $R$ with $R_{\rm crit}=2\sqrt{L/C}$ in ohms for this series topology.`],
       ['Three responses to a step', 'Below critical resistance, the step response from zero state overshoots and rings at an angular frequency below the undamped natural frequency. At critical damping it approaches the final value without oscillation and as quickly as a non-oscillatory response in this ideal family. Above critical resistance it approaches without oscillation, with an increasingly slow mode at very large resistance. A trace that overshoots might also be driven by a different topology, so establish the circuit before inferring resistance.'],
     ],
     example: ['A switched resonant network', 'With $L=10$ mH and $C=100$ µF, $R_{\\rm crit}=2\\sqrt{0.010/0.000100}\\,\\Omega=20\\,\\Omega$ and $\\omega_0=1000$ rad/s. A series 10 Ω gives $\\alpha=500$ s⁻¹ and an oscillatory response. Increasing total R to 30 Ω makes it overdamped.'],
@@ -97,7 +97,7 @@ export const sinusoidal = [
     title: 'Sinusoids, RMS and phasors',
     summary: 'Convert a time-domain sinusoid into a complex amplitude with a declared reference.',
     minutes: 14,
-    prerequisites: ['current-resistance-power'],
+    prerequisites: ['a-cycle-of-alternating-voltage', 'current-resistance-power'],
     outcome: 'Convert between peak and root mean square amplitudes and read the current angle relative to voltage.',
     relevance: 'Review [Phasors and phase](#course/applied-engineering-mathematics/phasors-and-phase) or bring equivalent complex-amplitude skills before the AC calculations.',
     intuition: 'On a two-channel meter, voltage reaches 10 V at 0 ms and again at 20 ms. Current reaches 2 A at 5 ms and again at 25 ms. With the voltage peak as the reference, current is one quarter cycle late. A phasor records that lag in its angle.',

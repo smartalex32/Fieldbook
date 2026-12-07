@@ -1,0 +1,91 @@
+import { expect, test } from '@playwright/test';
+import { courseHref, courseOverviewHref } from '../src/catalog.js';
+import { courses } from '../src/courses.js';
+
+const sensors = courses.filter(course => course.overview.discipline === 'sensors');
+
+for (const { width, height, colorScheme, hasTouch } of [
+  { width: 1440, height: 900, colorScheme: 'light', hasTouch: false },
+  { width: 390, height: 844, colorScheme: 'dark', hasTouch: true },
+  { width: 320, height: 760, colorScheme: 'light', hasTouch: true },
+]) {
+  test.describe(`Sensors & aerospace learner flow at ${width}px`, () => {
+    test.use({ viewport: { width, height }, hasTouch, colorScheme, reducedMotion: 'reduce' });
+
+    test('start at the introduction and move into practice in each course', async ({ page }) => {
+      const main = page.getByRole('main');
+      const heading = main.getByRole('heading', { level: 1 });
+      const activate = control => hasTouch ? control.tap() : control.press('Enter');
+      const errors = [];
+      page.on('pageerror', error => errors.push(error.message));
+
+      for (const course of sensors) {
+        await page.goto('/' + courseOverviewHref(course));
+        await expect(main.getByRole('progressbar')).toHaveAttribute('value', '0');
+        const preparation = main.getByRole('region', { name: 'Before you start' });
+        for (const item of course.overview.prerequisites.filter(item => item.note)) {
+          if (item.comingSoon) {
+            const row = preparation.getByRole('listitem').filter({ hasText: item.label });
+            await expect(row).toContainText('Coming soon');
+            await expect(row.getByRole('link')).toHaveCount(0);
+          } else {
+            const dest = '#course/' + item.courseId + '/' + (item.lessonId ?? 'overview');
+            await expect(preparation.getByRole('link', { name: item.label, exact: true })).toHaveAttribute('href', dest);
+          }
+          await expect(preparation.getByText(item.note, { exact: true })).toBeVisible();
+        }
+        await activate(main.getByRole('link', { name: 'Start course' }));
+        let count = 0;
+        for (const lesson of course.lessons) {
+          await expect(page).toHaveURL('/' + courseHref(course, lesson));
+          await expect(heading).toHaveText(lesson.title);
+          if (!lesson.intro) {
+            await expect(main.getByRole('heading', { name: 'Practice', exact: true })).toBeVisible();
+            break;
+          }
+          await expect(main.locator('#practice, #knowledge-check, .experiment')).toHaveCount(0);
+          if (lesson.figureAfter) await expect(main.getByRole('button', { name: 'Expand diagram' })).toBeVisible();
+          await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+          await activate(main.getByRole('link', { name: 'Next lesson' }));
+          count++;
+        }
+        await page.goto('/' + courseOverviewHref(course));
+        await page.reload();
+        await expect(main.getByRole('progressbar')).toHaveAttribute('value', String(count));
+        await expect(main.getByRole('link', { name: 'Resume learning' })).toHaveAttribute('href', courseHref(course, course.lessons[count]));
+        await page.goto('/' + courseHref(course));
+        await expect(heading).toHaveText(course.lessonsById.get(course.defaultLessonId).title);
+      }
+      expect(errors).toEqual([]);
+    });
+  });
+}
+
+for (const width of [320, 1440]) {
+  for (const colorScheme of ['light', 'dark']) {
+    test(`planned preparation wraps at ${width}px in ${colorScheme} with enlarged text`, async ({ browser, baseURL }) => {
+      const hasTouch = width <= 390;
+      const page = await browser.newPage({
+        baseURL, viewport: { width, height: 800 }, colorScheme, hasTouch, reducedMotion: 'reduce',
+      });
+      try {
+        await page.goto('/browser/fixtures/?data=worst#course/calibration-references/overview');
+        await page.addStyleTag({ content: '.preparation-list li, .preparation-note { font-size: 22px }' });
+        const main = page.getByRole('main');
+        const preparation = main.getByRole('region', { name: 'Before you start' });
+        await expect(preparation.getByText('Coming soon', { exact: true })).toBeVisible();
+        await expect(preparation.getByRole('link')).toHaveCount(0);
+        await expect(preparation.getByRole('listitem')).toHaveCount(2);
+        await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+        const secondLesson = main.getByRole('link', { name: 'Field telemetry calibration reference 1', exact: true });
+        if (hasTouch) await secondLesson.tap();
+        else await secondLesson.press('Enter');
+        await expect(main.getByRole('heading', { level: 1 })).toHaveText('Field telemetry calibration reference 1');
+        await expect(main.getByRole('button', { name: 'Mark complete' })).toBeVisible();
+        await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+      } finally {
+        await page.close();
+      }
+    });
+  }
+}

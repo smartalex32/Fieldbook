@@ -31,15 +31,23 @@ for (const { width, colorScheme } of [{ width: 320, colorScheme: 'dark' }, { wid
       await page.evaluate(id => { window.location.hash = 'course/radar/' + id; }, lesson.id);
       await expect(page.getByRole('heading', { level: 1 })).toHaveText(lesson.title);
       const figure = page.locator('.static-illustration > svg');
-      await expect(figure, lesson.id).toBeVisible();
-      const title = await figure.locator('title').textContent();
-      expect(figures.get(title), `${lesson.id} reuses the illustration "${title}"`).toBeUndefined();
-      figures.set(title, lesson.id);
-      if (lessonDiagrams[lesson.id]) {
-        await expect.poll(() => clippedLabels(figure), { message: lesson.id }).toEqual([]);
+      if (lesson.illustration !== false) {
+        await expect(figure, lesson.id).toBeVisible();
+        const title = await figure.locator('title').textContent();
+        expect(figures.get(title), `${lesson.id} reuses the illustration "${title}"`).toBeUndefined();
+        figures.set(title, lesson.id);
+        if (lessonDiagrams[lesson.id]) {
+          await expect.poll(() => clippedLabels(figure), { message: lesson.id }).toEqual([]);
+        }
       }
 
       const lab = page.locator('.experiment');
+      if (lesson.intro) {
+        await expect(lab).toHaveCount(0);
+        await expect(page.locator('#practice, #knowledge-check')).toHaveCount(0);
+        await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth), { message: lesson.id }).toBe(width);
+        continue;
+      }
       await expect(lab.locator('.experiment-body > .lab-loading')).toHaveCount(0);
       await expect(lab.locator('.experiment-body > :not([role=status], .lab-prompt, .lab-model-note)')).toBeVisible();
       const model = lessonModels[lesson.id];

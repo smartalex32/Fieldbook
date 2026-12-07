@@ -6,7 +6,7 @@ export const terrain = lesson({
   title: 'Digital elevation models and terrain analysis',
   summary: 'Derive slope, aspect, hillshade and drainage directions from a sampled elevation surface.',
   minutes: 40,
-  prerequisites: [dataModels.id],
+  prerequisites: ['gis-what-an-elevation-grid-represents', dataModels.id],
   outcome: 'Compute a Horn derivative, choose an elevation product and test derived drainage topology.',
   intuition: 'A water drop responds to nearby elevation differences. A shaded-relief map uses those same differences to estimate illumination, and the two products can tell different stories about a slope.',
   lab: 'lab-gis-02',
@@ -97,7 +97,7 @@ export const physics = lesson({
   title: 'Remote sensing physics and acquisition',
   summary: 'Connect the detected signal, its source and the atmosphere to what a mapped product can show.',
   minutes: 35,
-  prerequisites: [dataModels.id],
+  prerequisites: ['gis-how-we-measure-from-a-distance', dataModels.id],
   outcome: 'Choose a complementary optical, thermal or active acquisition for a civilian mapping objective.',
   intuition: 'A dark spot on an image can be water, shadow, a surface with low reflectance or a gap in acquisition. Its interpretation starts with how the sensor captured the signal.',
   concepts: [

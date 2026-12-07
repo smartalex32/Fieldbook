@@ -1,3 +1,6 @@
+import { foundationsIntroductions } from './introductions/foundations.js';
+import { engineeringIntroductions } from './introductions/engineering.js';
+import { applicationIntroductions } from './introductions/applications.js';
 import { radarBasics } from './assessments.js';
 import { applications } from './applications.js';
 import { course } from './course.js';
@@ -99,6 +102,7 @@ const introductoryLessons = [
   },
   {
     id: 'from-echo-to-display',
+    prerequisites: ['how-an-echo-measures-distance'],
     title: 'From an echo to a display',
     summary: 'Read a radar mark as a measurement of distance and direction. Learn what it can tell you about the observed scene.',
     lab: 'scopes',
@@ -183,6 +187,7 @@ const militaryContextLessons = [
   },
   {
     id: 'military-weather-and-flight-safety',
+    prerequisites: ['weather-radar', 'radar-in-military-history'],
     title: 'Military weather support & public forecasts',
     summary: 'See how the U.S. Air Force Reserve’s Hurricane Hunters and civilian forecasters combine observations of tropical storms.',
     lab: 'weather',
@@ -224,6 +229,9 @@ const militaryContextLessons = [
 ];
 
 const lessonById = new Map([
+  ...foundationsIntroductions,
+  ...engineeringIntroductions,
+  ...applicationIntroductions,
   ...introductoryLessons,
   ...course.foundations,
   ...course.advanced,
@@ -237,10 +245,10 @@ const lessonById = new Map([
 ].map(lesson => [lesson.id, lesson]));
 
 function unit(id, title, lessonIds) {
-  const lessons = lessonIds.map((lessonId, index) => {
+  const lessons = lessonIds.map(lessonId => {
     const lesson = lessonById.get(lessonId);
     if (!lesson) throw new Error('Unknown curriculum lesson: ' + lessonId);
-    const orientation = index === 0 && unitOrientation[lessonId];
+    const orientation = unitOrientation[lessonId];
     return orientation ? { ...orientation, ...lesson } : lesson;
   });
 
@@ -254,6 +262,7 @@ export const curriculum = [
     description: 'From the first echo to the radar receiver',
     units: [
       unit('radar-basics', 'How radar works', [
+        'listening-for-an-echo',
         'what-is-radar',
         'how-an-echo-measures-distance',
         'from-echo-to-display',
@@ -261,24 +270,29 @@ export const curriculum = [
         'architecture-viewing-geometry',
       ]),
       unit('waves-and-propagation', 'Radio waves & propagation', [
+        'what-travels-in-a-radio-wave',
         'radar-history-and-bands',
         'waves-polarization-farfield',
         'multipath-terrain-weather',
         'horizons-and-medium-effects',
       ]),
       unit('signals-and-measurements', 'Signals, range & motion', [
+        'how-echo-strength-is-described',
         'decibels-model-ledgers',
         'radar-range-equation',
+        'phase-as-a-place-in-a-cycle',
         'iq-phasors-spectra',
         'doppler-prf-tradeoff',
       ]),
       unit('antennas-and-beams', 'Antennas & beams', [
+        'where-an-antenna-looks',
         'antenna-aperture-patterns',
         'civilian-antenna-families',
         'phased-arrays-scanning',
         'reflector-shaping-and-radomes',
       ]),
       unit('radar-hardware', 'Transmitters & receivers', [
+        'inside-a-radar-radio',
         'transmitters-tr-isolation',
         'rf-transmitter-families',
         'transmission-lines-waveguides',
@@ -297,7 +311,9 @@ export const curriculum = [
     description: 'Waveform processing, detection, imaging, and verification',
     units: [
       unit('waveforms-and-processing', 'Waveforms & processing', [
+        'what-a-waveform-tells-the-receiver',
         'radar-principle-families',
+        'two-time-scales-in-an-echo-record',
         'sampling-pulse-compression',
         'ambiguity-and-stretch',
         'range-doppler-mti',
@@ -306,6 +322,7 @@ export const curriculum = [
         'fmcw-chirp-sequence',
       ]),
       unit('echoes-and-detection', 'Echo signatures & detection', [
+        'what-counts-as-an-echo',
         'rcs-micro-doppler',
         'clutter-statistics-attribution',
         'frequency-diversity',
@@ -314,18 +331,21 @@ export const curriculum = [
         'detection-models-and-clutter-edges',
       ]),
       unit('tracking-and-displays', 'Tracking & displays', [
+        'what-is-a-radar-track',
         'tracking-models-kalman',
         'gating-association-lifecycle',
         'estimation-accuracy-and-models',
         'radar-display-formats',
       ]),
       unit('arrays-and-imaging', 'Digital arrays & imaging', [
+        'how-several-antennas-listen-together',
         'digital-beamforming-adaptive',
         'moving-platform-clutter',
         'mimo-virtual-apertures',
         'sar-coherent-imaging',
       ]),
       unit('systems-engineering', 'Radar systems engineering', [
+        'what-makes-the-instrument-a-system',
         'rf-coexistence-assurance',
         'spectrum-coordination-and-scheduling',
         'requirements-trade-budgets',
@@ -334,12 +354,14 @@ export const curriculum = [
         'pipeline-testing-hmi',
       ]),
       unit('validation-and-evidence', 'Validation & evidence', [
+        'what-evidence-can-a-model-give',
         'echo-synthesis-monte-carlo',
         'uncertainty-discrepancy-hil',
         'research-claims-reproduction',
         'ablations-scientific-reporting',
       ]),
       unit('radar-capstone', 'Engineering capstone', [
+        'what-an-acceptance-review-decides',
         'capstone-echo-chain',
         'capstone-acceptance-review',
       ]),
@@ -351,6 +373,7 @@ export const curriculum = [
     description: 'Weather, transportation, Earth science, and instrument case studies',
     units: [
       unit('weather-and-environment', 'Weather & oceans', [
+        'what-is-inside-a-weather-echo',
         'civil-radar-landscape',
         'weather-radar',
         'wind-profilers-scatterometers',
@@ -359,6 +382,7 @@ export const curriculum = [
         'atmospheric-research-radars',
       ]),
       unit('traffic-and-navigation', 'Transportation & navigation', [
+        'what-a-traffic-display-knows',
         'air-traffic-surveillance',
         'marine-navigation-radar',
         'automotive-industrial',
@@ -369,8 +393,10 @@ export const curriculum = [
         'mmwave-presence-and-privacy',
       ]),
       unit('earth-observation', 'Earth, subsurface & planetary sensing', [
+        'how-a-surface-becomes-a-radar-image',
         'sar-earth-observation',
         'radar-altimetry',
+        'what-a-buried-boundary-returns',
         'ground-penetrating-radar',
         'spaceborne-sar-polarimetry-products',
         'insar-phase-and-deformation',
@@ -379,6 +405,7 @@ export const curriculum = [
         'planetary-delay-doppler-radar',
       ]),
       unit('military-history-and-public-service', 'Radar history & public service', [
+        'how-a-radar-observation-becomes-a-public-record',
         'radar-in-military-history',
         'military-weather-and-flight-safety',
         'civil-radar-instrument-case-studies',

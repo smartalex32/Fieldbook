@@ -111,7 +111,23 @@ function Lookahead() {
   </StaticFigure>;
 }
 
+function RingDown() {
+  return <StaticFigure title="Position after a push"
+    caption="The horizontal line marks the resting position. After the push, the mass crosses it several times. The shrinking peaks show a damped oscillation."
+    viewBox="0 0 390 169">
+    <path d="M47 20V132H365" fill="none" stroke={muted} strokeWidth="1.5" />
+    <path d="M47 81H360" fill="none" stroke={muted} strokeWidth="2" strokeDasharray="5 4" />
+    <path d="M47 81C60 45 66 25 81 32S102 119 125 113S150 53 172 61S198 99 218 94S242 69 261 74S285 88 303 85S327 78 350 81"
+      fill="none" stroke={primary} strokeWidth="3" />
+    <g fill={ink} fontSize="15">
+      <text x="10" y="16">Position</text><text x="251" y="63">Rest position</text>
+      <text x="101" y="152">Time since the push</text>
+    </g>
+  </StaticFigure>;
+}
+
 const figures = {
+  'what-a-response-looks-like': RingDown,
   'gnc-roles': Roles,
   'rigid-body-kinematics': Frames,
   'feedback-and-feedforward': Feedback,

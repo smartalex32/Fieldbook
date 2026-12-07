@@ -13,20 +13,23 @@ import {
 import {
   estimatorConsistency, extendedKalmanFilter, particleFilter, unscentedKalmanFilter,
 } from './content/advanced.js';
+import {
+  believableUncertainty, framesAndSpread, nonlinearShapes, observationsAndEstimates, predictAndCorrect, sameTimeEvidence, streamsAndOrigins,
+} from './content/introductions.js';
 import { glossary, reference } from './content/reference.js';
 
 export default {
   id: 'sensor-fusion-state-estimation',
   title: 'Sensor Fusion & State Estimation',
+  defaultLessonId: 'state-and-measurements',
   summary: 'Learn to combine noisy observations into timed estimates of motion and test what their reported uncertainty describes.',
   overview: {
     discipline: 'sensors',
-    difficulty: 'Foundations',
-    minutes: 282,
-    audience: 'STEM professionals and software engineers working with civil sensor measurements and tracking data.',
+    difficulty: 'Advanced',
+    minutes: 326,
+    audience: 'Learners with engineering maths and probability who want to combine civil sensor measurements and evaluate estimated motion.',
     prerequisites: [
-      { label: 'Refresh derivatives before nonlinear estimation. Basic array programming helps with the capstone.' },
-      { label: 'Familiarity with sample timing and correlation helps when diagnosing measurement streams.' },
+      { label: 'Begin with the measurement story and school algebra. The numerical lessons build on the preparation below. The capstone uses basic array calculations.' },
     ],
     objectives: [
       'Specify state, coordinate frame, acquisition epoch and measurement covariance at a sensor boundary.',
@@ -41,8 +44,8 @@ export default {
       title: 'Foundations',
       description: 'Describe observations in space and time and combine same-epoch evidence.',
       units: [
-        { id: 'states-frames-uncertainty', title: 'States, frames and uncertainty', assessment: stateAssessment, lessons: [stateAndMeasurements, framesAndTransforms, covarianceAndEllipses] },
-        { id: 'same-epoch-estimation', title: 'Same-epoch estimation', assessment: staticAssessment, lessons: [bayesianEstimation, weightedLeastSquares] },
+        { id: 'states-frames-uncertainty', title: 'States, frames and uncertainty', assessment: stateAssessment, lessons: [observationsAndEstimates, framesAndSpread, stateAndMeasurements, framesAndTransforms, covarianceAndEllipses] },
+        { id: 'same-epoch-estimation', title: 'Same-epoch estimation', assessment: staticAssessment, lessons: [sameTimeEvidence, bayesianEstimation, weightedLeastSquares] },
       ],
     },
     {
@@ -50,8 +53,8 @@ export default {
       title: 'Applied',
       description: 'Estimate a moving state and manage measurements across sensor streams.',
       units: [
-        { id: 'moving-state', title: 'Filtering a moving state', assessment: filteringAssessment, lessons: [recursiveEstimation, kalmanFilter, measurementTiming] },
-        { id: 'measurement-streams', title: 'Combining measurement streams', assessment: streamsAssessment, lessons: [fusionArchitectures, measurementAssociation] },
+        { id: 'moving-state', title: 'Filtering a moving state', assessment: filteringAssessment, lessons: [predictAndCorrect, recursiveEstimation, kalmanFilter, measurementTiming] },
+        { id: 'measurement-streams', title: 'Combining measurement streams', assessment: streamsAssessment, lessons: [streamsAndOrigins, fusionArchitectures, measurementAssociation] },
       ],
     },
     {
@@ -59,8 +62,8 @@ export default {
       title: 'Advanced',
       description: 'Compare nonlinear approximations and assess estimator consistency.',
       units: [
-        { id: 'nonlinear-estimation', title: 'Nonlinear filters', assessment: nonlinearAssessment, lessons: [extendedKalmanFilter, unscentedKalmanFilter, particleFilter] },
-        { id: 'estimator-evidence', title: 'Estimator evidence', assessment: evidenceAssessment, lessons: [estimatorConsistency] },
+        { id: 'nonlinear-estimation', title: 'Nonlinear filters', assessment: nonlinearAssessment, lessons: [nonlinearShapes, extendedKalmanFilter, unscentedKalmanFilter, particleFilter] },
+        { id: 'estimator-evidence', title: 'Estimator evidence', assessment: evidenceAssessment, lessons: [believableUncertainty, estimatorConsistency] },
       ],
     },
   ],

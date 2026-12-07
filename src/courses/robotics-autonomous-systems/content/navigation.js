@@ -1,12 +1,14 @@
+import { clearRoute } from './introductions.js';
 import { lesson } from './lesson.js';
 import { sources } from './sources.js';
 
 export const navigation = [
+  clearRoute,
   lesson({
     id: 'slam', title: 'Simultaneous localization and mapping',
     summary: 'Estimate a map and the robot trajectory together, then evaluate loop-closure evidence.',
     outcome: 'Read a small pose graph and explain the effect and risk of adding a loop-closure edge.',
-    prerequisites: ['occupancy-mapping', 'localization'],
+    prerequisites: ['what-makes-a-route-passable', 'occupancy-mapping', 'localization'],
     intuition: 'The rover returns to the station where it began. Its wheel estimate places the start marker off to one side. The marker can constrain the trajectory that produced both estimates.',
     concepts: [
       ['Joint estimation connects the unknowns', 'Simultaneous localization and mapping (SLAM) estimates robot poses and environmental structure when neither is fully known. Pose estimates tell the system where to place observations. Previously observed structure can in turn constrain a new pose. Pure occupancy mapping with known poses and localization against a fixed map each hold one side of that problem fixed.'],

@@ -9,7 +9,7 @@ export const fir = {
   outcome: 'Choose finite filter coefficients and measure passband gain, stopband attenuation and delay.',
   minutes: 20,
   markdown: true,
-  prerequisites: ['impulse-response-and-convolution', 'discrete-time-fourier-transform', 'windows-and-spectral-measurement'],
+  prerequisites: ['what-a-digital-filter-keeps', 'impulse-response-and-convolution', 'discrete-time-fourier-transform', 'windows-and-spectral-measurement'],
   figureAfter: 'Symmetry makes the delay predictable',
   intuition: 'A vibration logger should retain slow motion and suppress faster vibration. An average may be enough, provided its response meets measurable limits.',
   concepts: [

@@ -5,21 +5,26 @@ import {
 } from './content/assessments.js';
 import { determination, orekit, validation } from './content/evidence.js';
 import { anomaly, conics, conversions, elements, energy, gravity } from './content/foundations.js';
+import {
+  freeFall, geometry, observingAnOrbit, observingEarth, orbitalClock, orbitChoices, predictingMotion,
+  spacecraftServices,
+} from './content/introductions.js';
 import { environment, manoeuvres, regimes, subsystems, tle } from './content/missions.js';
 import { frames, nonGravity, oblateness, propagation, time, visibility } from './content/prediction.js';
 import { glossary, reference } from './content/reference.js';
 
 export default {
   id: 'orbital-mechanics-space-systems',
+  defaultLessonId: 'gravity-and-state',
   title: 'Orbital Mechanics & Space Systems',
   summary: 'Predict orbits, relate them to Earth and ground stations, and assess the models and spacecraft needed for civil science missions.',
   overview: {
     discipline: 'sensors',
-    difficulty: 'Foundations',
-    minutes: 390,
+    difficulty: 'Applied',
+    minutes: 415,
     audience: 'STEM professionals and software engineers supporting civilian Earth observation, meteorology or spacecraft science.',
     prerequisites: [
-      { label: 'Begin with position, velocity and gravity in the examples. Before state conversion, be able to resolve vectors with sine and cosine, multiply a matrix by a vector, and distinguish local position, velocity and acceleration.' },
+      { label: 'Begin with sideways motion and gravity. Before the force and orbit calculations, review vector direction, speed and acceleration.' },
     ],
     objectives: [
       'Calculate a two-body orbit from a dated state and choose coordinates that remain meaningful near singularities.',
@@ -35,8 +40,8 @@ export default {
       title: 'Foundations of orbital motion',
       description: 'Follow a spacecraft from its inertial state to a conic and then to a time-tagged position.',
       units: [
-        { id: 'central-force', title: 'Motion under gravity', lessons: withKnowledgeChecks(gravity, energy, conics), assessment: gravityAssessment },
-        { id: 'orbit-geometry', title: 'Shape, orientation and time', lessons: withKnowledgeChecks(elements, conversions, anomaly), assessment: elementsAssessment },
+        { id: 'central-force', title: 'Motion under gravity', lessons: withKnowledgeChecks(freeFall, gravity, energy, conics), assessment: gravityAssessment },
+        { id: 'orbit-geometry', title: 'Shape, orientation and time', lessons: withKnowledgeChecks(geometry, elements, conversions, orbitalClock, anomaly), assessment: elementsAssessment },
       ],
     },
     {
@@ -44,8 +49,8 @@ export default {
       title: 'Predict an orbit and its ground geometry',
       description: 'Tie predictions to Earth and separate numerical and physical sources of error.',
       units: [
-        { id: 'earth-geometry', title: 'Earth and observations', lessons: withKnowledgeChecks(frames, time, visibility), assessment: earthAssessment },
-        { id: 'perturbed-dynamics', title: 'Dynamics beyond a conic', lessons: withKnowledgeChecks(propagation, oblateness, nonGravity), assessment: dynamicsAssessment },
+        { id: 'earth-geometry', title: 'Earth and observations', lessons: withKnowledgeChecks(observingEarth, frames, time, visibility), assessment: earthAssessment },
+        { id: 'perturbed-dynamics', title: 'Dynamics beyond a conic', lessons: withKnowledgeChecks(predictingMotion, propagation, oblateness, nonGravity), assessment: dynamicsAssessment },
       ],
     },
     {
@@ -53,9 +58,9 @@ export default {
       title: 'Civil spacecraft missions',
       description: 'Choose an orbit, plan operations and verify a prediction for a science objective.',
       units: [
-        { id: 'orbit-design', title: 'Orbit design', lessons: withKnowledgeChecks(manoeuvres, regimes), assessment: designAssessment },
-        { id: 'spacecraft-operations', title: 'Spacecraft and operations', lessons: withKnowledgeChecks(tle, subsystems, environment), assessment: operationsAssessment },
-        { id: 'orbit-evidence', title: 'Orbit evidence', lessons: withKnowledgeChecks(determination, validation, orekit), assessment: evidenceAssessment },
+        { id: 'orbit-design', title: 'Orbit design', lessons: withKnowledgeChecks(orbitChoices, manoeuvres, regimes), assessment: designAssessment },
+        { id: 'spacecraft-operations', title: 'Spacecraft and operations', lessons: withKnowledgeChecks(spacecraftServices, tle, subsystems, environment), assessment: operationsAssessment },
+        { id: 'orbit-evidence', title: 'Orbit evidence', lessons: withKnowledgeChecks(observingAnOrbit, determination, validation, orekit), assessment: evidenceAssessment },
       ],
     },
   ],

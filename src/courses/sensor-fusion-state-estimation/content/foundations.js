@@ -3,6 +3,7 @@ import { frames, mobileFrames, textbook } from './sources.js';
 
 export const stateAndMeasurements = {
   id: 'state-and-measurements',
+  prerequisites: ['frames-time-and-spread'],
   title: 'Specify a state and its measurements',
   summary: 'Tell a hidden state apart from the readings that constrain it. Specify what a sensor reports, when and in which frame.',
   outcome: 'Write a measurement contract for a survey cart and identify a state component a single reading cannot determine.',
@@ -156,7 +157,7 @@ export const bayesianEstimation = {
   outcome: 'Compute a two-state posterior and distinguish maximum likelihood, posterior mode and posterior mean.',
   minutes: 12,
   markdown: true,
-  prerequisites: ['covariance-and-ellipses'],
+  prerequisites: ['how-readings-change-an-estimate', 'covariance-and-ellipses'],
   illustration: false,
   intuition: 'A cart is usually parked at bay A, but can also park at bay B. A marker reader sometimes mistakes one bay for the other. A single indication of B is evidence whose impact depends on how the reader behaves in both bays.',
   concepts: [

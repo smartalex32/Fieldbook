@@ -2,9 +2,9 @@
 
 ## Audience and scope
 
-The entry audience is STEM professionals who can read pseudocode and use algebra, trigonometry and vectors. Later lessons assume introductory matrix multiplication, derivatives, Newtonian mechanics and probability. Refresh those where used. Use SI units, right-handed coordinates and international English. Teach transferable principles on a synthetic differential-drive environmental survey rover with a planar sampling arm. The rover moves among permitted coastal monitoring stations, records a sample with its location and uncertainty, and yields when a path or observation becomes unreliable. Industry, warehouse operations, agriculture and conservation supply comparison cases. This is a standalone, full authoring pass with the default audience and breadth appropriate to a first robotics course aimed at engineering practice. Assume no robot, ROS installation or external dataset. The lead supplies optional links to Coordinate Systems, Guidance, Navigation & Control, Sensor Fusion, Embedded Systems, Modelling & Simulation and Graphics.
+The entry reading introduces robot bodies and their parts. The geometry calculations use algebra, trigonometry and matrices. Local velocity needs derivatives, joint torques need elementary mechanics, and perception needs probability. Simple pseudocode enters with algorithmic work. Use SI units, right-handed coordinates and international English. Teach transferable principles on a synthetic differential-drive environmental survey rover with a planar sampling arm. The rover moves among permitted coastal monitoring stations, records a sample with its location and uncertainty, and yields when a path or observation becomes unreliable. Industry, warehouse operations, agriculture and conservation supply comparison cases. This is a standalone, full authoring pass with the default audience and breadth appropriate to a first robotics course aimed at engineering practice. Assume no robot, ROS installation or external dataset. The registry links Applied Engineering Mathematics and Coordinate Systems & Transformations for arm calculations, Sensor Fusion & State Estimation for localisation, and Guidance, Navigation & Control for feedback. Physics for Engineers is the planned mechanics prerequisite for joint dynamics. Embedded Systems, Modelling & Simulation and Graphics supply refreshers.
 
-Outcomes are to compute a sensor or tool pose, diagnose joint motion and actuator limits, distinguish odometry, localization and mapping evidence, demonstrate a constrained route and response to a blocked route, and provide reproducible verification evidence for a supervised civil mission. Budget 421 minutes for 27 lessons at approximately 10–17 minutes, six short unit checks and a 40-minute capstone. Lesson entries specify prerequisites by ID. Unit reviews connect earlier ideas using separate scored cases.
+Outcomes are to compute a sensor or tool pose, diagnose joint motion and actuator limits, distinguish odometry, localization and mapping evidence, demonstrate a constrained route and response to a blocked route, and provide reproducible verification evidence for a supervised civil mission. Budget 444 minutes for seven short introductory readings, 27 practice lessons, six unit checks and a 40-minute capstone. Lesson entries specify prerequisites by ID. Unit reviews connect earlier ideas using separate scored cases.
 
 ## Sources and provenance
 
@@ -61,6 +61,8 @@ All sources below were inspected on 4 December 2026. Textbook and course figures
 | Message and frame contracts, simulator version | REP 103/105/2000 and ROS 2 Jazzy | `frames-and-transforms`, `wheel-odometry`, `ros-interfaces`, `robot-simulation` |
 | Human interaction and risk evidence | ISO public scopes, OSHA task-based assessment and NIST exact binomial limit | `shared-space-safety`, `verification-and-validation` |
 
+The new introductory routes cover the physical ideas behind the existing worked lessons in `what-makes-a-robot`, `a-robot-arm-as-a-chain`, `from-joint-motion-to-tool-motion`, `what-it-takes-to-move-a-robot`, `what-a-robot-knows-about-place`, `what-makes-a-route-passable`, `who-decides-what-happens-next`.
+
 ## Outline
 
 ### Foundations
@@ -69,15 +71,18 @@ Describe the survey robot and compute the joint and frame geometry behind its me
 | Unit and lesson ID | Outcome | Prerequisites | Planned figure or lab |
 | --- | --- | --- | --- |
 | **Robot bodies and measurements** | | | |
-| `robot-architecture` | Trace a measurement and motion request through hardware, estimator, planner, controller and supervisor. | General background | Architecture signal-flow figure |
+| `what-makes-a-robot` | Describe how a command can cause a physical change that the robot can sense. | Entry | — |
+| `robot-architecture` | Trace a measurement and motion request through hardware, estimator, planner, controller and supervisor. | `what-makes-a-robot` | Architecture signal-flow figure |
 | `degrees-of-freedom` | Count independent coordinates, distinguish joint, task and instantaneous motion dimensions. | robot-architecture | Arm workspace lab, joint mode |
 | `frames-and-transforms` | Compose and invert a sensor-to-base-to-map transform. | degrees-of-freedom | Frame lab |
 | `actuators-and-sensors` | Select a sensor and actuator chain and specify timing and saturation limits. | robot-architecture, frames-and-transforms | No figure |
 | **Manipulator geometry** | | | |
-| `forward-kinematics` | Compute a planar arm tool pose by composing joint motions. | frames-and-transforms, degrees-of-freedom | Arm workspace lab, joint mode |
+| `a-robot-arm-as-a-chain` | Explain how joint settings determine the location and orientation of the tool. | `degrees-of-freedom` | Figure |
+| `forward-kinematics` | Compute a planar arm tool pose by composing joint motions. | `a-robot-arm-as-a-chain`, `degrees-of-freedom`, `frames-and-transforms` | Arm workspace lab, joint mode |
 | `denavit-hartenberg` | Read a standard Denavit–Hartenberg chain and identify the variable in a revolute or prismatic row. | forward-kinematics | No figure, use arm geometry and the inline parameter table |
 | `inverse-kinematics` | Find the two nominal planar branches or explain why a target is unreachable. | forward-kinematics | Arm workspace lab, target mode |
-| `jacobians-and-singularities` | Predict local tip velocity and rank, explain damping, and compute the torque contribution of a tip load. | inverse-kinematics | Arm workspace lab, joint mode |
+| `from-joint-motion-to-tool-motion` | Explain what the columns of an arm Jacobian describe. | `inverse-kinematics` | — |
+| `jacobians-and-singularities` | Predict local tip velocity and rank, explain damping, and compute the torque contribution of a tip load. | `from-joint-motion-to-tool-motion`, `inverse-kinematics` | Arm workspace lab, joint mode |
 
 ### Applied
 Move and sample with a dynamic robot, then quantify what the robot has learned about its environment.
@@ -85,12 +90,14 @@ Move and sample with a dynamic robot, then quantify what the robot has learned a
 | Unit and lesson ID | Outcome | Prerequisites | Planned figure or lab |
 | --- | --- | --- | --- |
 | **Motion and feedback** | | | |
-| `robot-dynamics` | Account for inertial, gravity and contact torque in a small arm case. | jacobians-and-singularities, actuators-and-sensors | No figure |
+| `what-it-takes-to-move-a-robot` | Distinguish a description of geometry from one that accounts for mass, forces and timing. | `actuators-and-sensors`, `jacobians-and-singularities` | — |
+| `robot-dynamics` | Account for inertial, gravity and contact torque in a small arm case. | `what-it-takes-to-move-a-robot`, `jacobians-and-singularities`, `actuators-and-sensors` | No figure |
 | `manipulator-control` | Separate feedforward, feedback, limits and contact compliance in a joint loop. | robot-dynamics | No figure |
 | `locomotion` | Convert wheel rates to body speed and yaw rate and compare locomotion architectures. | degrees-of-freedom, frames-and-transforms | Differential-drive figure |
 | `wheel-odometry` | Integrate a wheel increment in SE(2) and diagnose dead-reckoning drift. | locomotion | Differential-drive figure |
 | **Perception, estimation and maps** | | | |
-| `vision-and-perception` | Turn a calibrated image/depth reading into a spatial observation and flag ambiguous geometry. | frames-and-transforms, actuators-and-sensors | No figure |
+| `what-a-robot-knows-about-place` | Explain how the same observation can carry information about both the robot and its surroundings. | `frames-and-transforms`, `wheel-odometry` | — |
+| `vision-and-perception` | Turn a calibrated image/depth reading into a spatial observation and flag ambiguous geometry. | `what-a-robot-knows-about-place`, `frames-and-transforms`, `actuators-and-sensors` | No figure |
 | `localization` | Update competing pose hypotheses against a known map and distinguish ambiguity from precision. | wheel-odometry, vision-and-perception | Evidence lab, localization mode |
 | `sensor-fusion` | Predict scalar state and variance, correct with an independent measurement and diagnose inconsistent evidence. | localization, vision-and-perception | Evidence lab, localization mode |
 | `occupancy-mapping` | Turn a range ray into free, occupied and unknown evidence on a grid. | sensor-fusion, localization | Evidence lab, occupancy mode |
@@ -101,20 +108,22 @@ Plan executable motion, handle exceptions and establish what a simulation or tri
 | Unit and lesson ID | Outcome | Prerequisites | Planned figure or lab |
 | --- | --- | --- | --- |
 | **Collision-aware navigation** | | | |
-| `slam` | Explain how loop closure and observation association change a joint map-and-pose estimate. | occupancy-mapping, localization | Pose-graph figure |
+| `what-makes-a-route-passable` | Distinguish free space on a map from a route the robot can actually traverse. | `occupancy-mapping` | — |
+| `slam` | Explain how loop closure and observation association change a joint map-and-pose estimate. | `what-makes-a-route-passable`, `occupancy-mapping`, `localization` | Pose-graph figure |
 | `configuration-space` | Build centre-position obstacles from a robot footprint and find false feasibility caused by discretization. | degrees-of-freedom, occupancy-mapping | Route lab |
 | `graph-search` | Compare Dijkstra and A* on identical nonnegative grid costs and detect disconnection. | configuration-space | Route lab |
 | `sampling-planners` | Distinguish growing trees from reusable roadmaps and explain finite-budget failure. | graph-search, jacobians-and-singularities | No figure |
 | `trajectory-planning` | Time a path segment to meet speed and acceleration bounds, accounting for corner stops. | graph-search, robot-dynamics | Route lab |
 | `obstacle-avoidance` | Compare global replanning, local tracking and an independent stop response. | trajectory-planning, localization | Route lab |
 | **Autonomy and operational evidence** | | | |
-| `mission-behaviour` | Specify a guarded state transition and a behaviour-tree fallback, including cancellation. | obstacle-avoidance, manipulator-control | Behaviour-tree figure |
+| `who-decides-what-happens-next` | Explain how a requested task, permission to act and confirmation of completion differ. | `obstacle-avoidance` | — |
+| `mission-behaviour` | Specify a guarded state transition and a behaviour-tree fallback, including cancellation. | `who-decides-what-happens-next`, `obstacle-avoidance`, `manipulator-control` | Behaviour-tree figure |
 | `ros-interfaces` | Map a sensor, diagnostic and navigation goal to ROS 2 Jazzy interfaces and identify contract failures. | mission-behaviour, wheel-odometry | No figure |
 | `robot-simulation` | Design a repeatable seeded trial and separate simulated, replayed and hardware evidence. | ros-interfaces, mission-behaviour | No figure |
 | `shared-space-safety` | Connect a task hazard to risk reduction, bounded stop and restart behaviour, and measured evidence. | mission-behaviour, obstacle-avoidance | Safety signal-flow figure |
 | `verification-and-validation` | Trace a requirement through verification and validation and interpret a zero-failure result. | shared-space-safety, robot-simulation | No figure |
 
-The outline has 27 lessons across six units. The final estimate is 421 minutes, comprising 356 minutes of lesson study and practice, 25 minutes of unit checks and 40 minutes for the capstone.
+The outline has 34 lessons across six units. The estimate is 444 minutes, comprising 23 minutes of introductory reading, 356 minutes of applied study and practice, 25 minutes of unit checks and 40 minutes for the capstone.
 
 ## Labs and independent checks
 
@@ -160,3 +169,7 @@ On 4 December 2026, the Claude instructional review of the integrated course was
 | Clarify intermediate calculations and assessment cues | Added transform inversion and branch verification, a DH table, a nonzero-heading odometry calculation, Gaussian prediction, a graph frontier trace, a sampling-probability estimate and time scaling for the actual default run. Assessment IDs are stable. The geometry and operations unit checks, shared-space check and capstone use revision 2 because their scored evidence changed. |
 
 The implementation pass passed 12 focused Node tests and nine robotics Playwright checks, including keyboard interaction and all lesson routes at 320 px and 1280 px in light and dark themes. Human subject-matter approval and field validation remain pending.
+
+### Introductory sequence review · 7 December 2026
+
+Six units now open with a description of the physical system or decision before the worked tasks. A labelled two-link arm makes the moving chain visible. A separate reading after inverse kinematics distinguishes reaching a position from the instantaneous directions available there. The published worked tasks, lab modes and scored assessments retain their IDs.

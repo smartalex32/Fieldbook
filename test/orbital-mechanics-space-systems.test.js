@@ -32,18 +32,18 @@ test('standalone orbit course resolves overview, lessons, references and scored 
   for (const page of ['overview', 'reference', 'sources']) {
     assert.equal(catalog.resolveRoute(route + '/' + page).page, page);
   }
-  assert.equal(indexed.lessons.length, 20);
+  assert.equal(indexed.lessons.length, 28);
   assert.equal(indexed.assessments.size, 28);
   const units = indexed.curriculum.flatMap(group => group.units);
   assert.equal(units.length, 7);
   for (const unit of units) {
     assert.ok(unit.assessment.questions.length >= 3);
     const visited = new Set(unit.assessment.questions.map(question => question.lessonId));
-    assert.deepEqual(visited, new Set(unit.lessons.map(lesson => lesson.id)));
+    assert.deepEqual(visited, new Set(unit.lessons.filter(lesson => !lesson.intro).map(lesson => lesson.id)));
   }
   for (const lesson of indexed.lessons) {
     assert.equal(catalog.resolveRoute(route + '/' + lesson.id).lesson.id, lesson.id);
-    assert.ok(lesson.examples.length > 0 && lesson.questions.length > 0 && lesson.knowledgeCheck.questions.length > 0);
+    if (!lesson.intro) assert.ok(lesson.examples.length > 0 && lesson.questions.length > 0 && lesson.knowledgeCheck.questions.length > 0);
     assert.ok(lesson.sources.length > 0 && lesson.sources.every(source => source.url.startsWith('https://')));
     if (lesson.lab) assert.ok(lesson.labPrompt && lesson.labModelNote);
   }
@@ -73,7 +73,7 @@ test('lesson equations survive Markdown parsing and the reference equations type
   for (const lesson of indexed.lessons) {
     const passages = [
       ...lesson.concepts.flatMap(concept => [concept.text, concept.details, concept.derivation]),
-      ...lesson.examples.map(example => example.text),
+      ...(lesson.examples ?? []).map(example => example.text),
       ...lesson.questions.map(question => question.answer),
     ].filter(Boolean);
     for (const text of passages) {

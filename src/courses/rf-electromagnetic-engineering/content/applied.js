@@ -9,7 +9,7 @@ export const lines = {
   minutes: 15,
   markdown: true,
   relevance: 'For cable and matching work, be ready to convert a complex number between rectangular and magnitude–phase forms and read the amplitude and phase of two sinusoids at the same frequency. Refresh [Complex numbers in two forms](#course/applied-engineering-mathematics/complex-numbers), [Phasors and phase](#course/applied-engineering-mathematics/phasors-and-phase) and [Impedance and AC dividers](#course/electrical-engineering-fundamentals/impedance) as needed.',
-  prerequisites: ['maxwell-laws', 'waves-and-phase', 'reflection-and-refraction'],
+  prerequisites: ['how-a-cable-guides-a-wave', 'maxwell-laws', 'waves-and-phase', 'reflection-and-refraction'],
   figureAfter: 'Cable geometry guides fields',
   intuition: 'An oscilloscope sees a change at the far end of a long cable after the near-end change. Until information about the termination returns, the source sees the cable’s own characteristic impedance.',
   concepts: [
@@ -131,7 +131,7 @@ export const radiation = {
   summary: 'Relate driven currents to radiation and interpret a dipole pattern in its far field.',
   outcome: 'Choose a suitable measurement region and read a labelled pattern cut.',
   minutes: 15,
-  prerequisites: ['polarisation', 'diffraction', lines.id],
+  prerequisites: ['what-an-antenna-does', 'polarisation', 'diffraction', lines.id],
   figureAfter: 'Read a cut through the pattern',
   intuition: 'Rotate a vertical antenna while measuring a steady received tone. The result depends on which axis you rotate around and whether the receiving probe lies near the antenna.',
   concepts: [

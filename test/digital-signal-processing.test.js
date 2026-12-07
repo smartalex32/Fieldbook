@@ -26,7 +26,7 @@ test('the standalone course catalog resolves lessons, references, sources and cu
   }
   for (const lesson of indexed.lessons) {
     assert.equal(catalog.resolveRoute(courseHref(course, lesson)).lesson, lesson);
-    assert.ok(lesson.outcome && lesson.examples.length && lesson.questions.length && lesson.knowledgeCheck, lesson.id);
+    if (!lesson.intro) assert.ok(lesson.outcome && lesson.examples.length && lesson.questions.length && lesson.knowledgeCheck, lesson.id);
     assert.ok(lesson.sources.every(source => source.url.startsWith('https://')), lesson.id);
   }
   const units = course.curriculum.flatMap(group => group.units);
@@ -53,7 +53,7 @@ test('the source coverage, ordered outline, media and study-time estimates descr
     assert.ok(indexed.lessonsById.has(id), id);
   }
   const lessonMinutes = indexed.lessons.reduce((sum, lesson) => sum + lesson.minutes, 0);
-  assert.equal(lessonMinutes, 164);
+  assert.equal(lessonMinutes, 193);
   assert.equal(course.overview.minutes, lessonMinutes + 22 + 50);
 });
 

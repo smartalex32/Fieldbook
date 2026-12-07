@@ -13,13 +13,16 @@ function close(actual, expected, tolerance = 1e-12) {
 
 test('course indexes independently with backward prerequisites and scored project questions', () => {
   const [indexed] = indexCatalog([course]).courses;
-  assert.equal(indexed.lessons.length, 20);
-  assert.equal(indexed.lessons.reduce((sum, lesson) => sum + lesson.minutes, 0), 290);
+  assert.equal(indexed.lessons.length, 27);
+  assert.equal(indexed.lessons.reduce((sum, lesson) => sum + lesson.minutes, 0), 322);
   assert.equal(indexed.assessments.size, 27);
   const usedLabs = new Set();
   for (const lesson of indexed.lessons) {
-    assert.ok(lesson.outcome && lesson.examples.length && lesson.questions.length && lesson.sources.length, lesson.id);
-    assert.ok(lesson.knowledgeCheck.questions.every(item => item.lessonId === lesson.id), lesson.id);
+    assert.ok(lesson.sources.length, lesson.id);
+    if (!lesson.intro) {
+      assert.ok(lesson.outcome && lesson.examples.length && lesson.questions.length, lesson.id);
+      assert.ok(lesson.knowledgeCheck.questions.every(item => item.lessonId === lesson.id), lesson.id);
+    }
     if (lesson.lab) {
       assert.ok(lesson.labPrompt && lesson.labModelNote, lesson.id);
       usedLabs.add(lesson.lab);

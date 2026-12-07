@@ -141,7 +141,7 @@ Add an `overview` object to each published course.
 | `minutes` | Positive integer editorial estimate for typical study, including practice. Record the planning basis in the course plan. |
 | `audience` | The intended learner and context |
 | `objectives` | List of observable course outcomes |
-| `prerequisites` | Optional list of `{ label, courseId?, lessonId? }`. Link only to published IDs. Use a text description for knowledge whose course is still planned. |
+| `prerequisites` | Optional list of `{ label, courseId?, lessonId?, note?, comingSoon? }`. Use the published course title with `courseId` to link to its overview, or include `lessonId` for a specific refresher. Use `note` to name the skills and when learners need them. Set `comingSoon: true` with no route for an unpublished prerequisite course. |
 
 Domain pages and the course sidebar title link to `#course/<id>/overview`. The bare hash and existing lesson and source bookmarks still work. Reserve `overview`, `reference`, and `sources` for page routes. A course can name an existing `defaultLessonId` to preserve a published bare-hash destination when changing its curriculum sequence.
 
@@ -153,6 +153,7 @@ The reference page at `#course/<id>/reference` reuses the glossary and searches 
 
 Use the fields that help the learner. Keep the existing `concepts`, `questions`, references and lab fields.
 
+- Set `intro: true` on an explanation-only introduction. Describe the topic in plain language, explain any new vocabulary and show how it connects to the unit. Use concepts and optional static figures. Leave `questions` empty and place worked examples, applications, interactive exercises and scored checks in later lessons.
 - Add `outcome`, `minutes`, `prerequisites` (earlier lesson IDs) and `relevance` where orientation requires them.
 - Use `intuition` for the concrete problem that makes the concept worth learning.
 - Set `figureAfter` to a concept title to place the lesson's registered figure immediately after that explanation. The `illustrations` anchor still hosts the lab if present.

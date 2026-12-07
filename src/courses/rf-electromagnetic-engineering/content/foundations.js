@@ -3,6 +3,7 @@ import { diffractionSource, mit, si, vt } from './sources.js';
 
 export const fields = {
   id: 'electric-and-magnetic-fields',
+  prerequisites: ['reading-a-field-map'],
   title: 'Electric and magnetic fields',
   summary: 'Read field direction and strength around a charge or current, and use them to predict a force.',
   outcome: 'Predict how changing charge sign, motion or material changes a field measurement.',
@@ -16,9 +17,8 @@ Voltage is electric potential difference, in joules per coulomb or volts. In a s
     concept('Charge and circulating fields', math`Electric field arrows point away from isolated positive charge and toward isolated negative charge. In a linear medium, field vectors from separate sources add at each location. This is superposition. Two equal positive charges on either side of a midpoint produce zero total field there. The cancellation only describes that location.
 
 Current is the rate of charge flow. Around a long straight wire the magnetic flux density \(\mathbf B\), measured in teslas (T), points around the wire. Point your right thumb in the conventional current direction and your fingers curl in the field direction. The space between drawn field lines is part of the field too.`),
-    concept('Magnetic force and material response', math`The Lorentz force on a charge has an electric term and a magnetic term.\[\mathbf F=q(\mathbf E+\mathbf u\times\mathbf B)\] The force \(\mathbf F\) is in newtons, charge \(q\) is in coulombs, velocity \(\mathbf u\) is in m/s and \(\mathbf u\times\mathbf B\) is the cross product. It points perpendicular to both vectors by the right-hand rule and has magnitude equal to the product of their magnitudes and the sine of their angle. The magnetic term vanishes for a stationary charge or motion parallel to the magnetic field.
-
-A dielectric is a material whose bound charges can shift under an electric field. For simple linear isotropic materials, where response is proportional to field and direction independent, \(\mathbf D=\epsilon\mathbf E\) and \(\mathbf B=\mu\mathbf H\). Electric flux density \(\mathbf D\) is in C/m², permittivity \(\epsilon\) in F/m, permeability \(\mu\) in H/m and magnetic field \(\mathbf H\) in A/m. A conductor also supports moving charge. Conductivity \(\sigma\) in S/m relates current density \(\mathbf J\) in A/m² to \(\mathbf E\) in an ohmic material through \(\mathbf J=\sigma\mathbf E\).`),
+    concept('The force on a moving charge', math`The Lorentz force on a charge has an electric term and a magnetic term.\[\mathbf F=q(\mathbf E+\mathbf u\times\mathbf B)\] The force \(\mathbf F\) is in newtons, charge \(q\) is in coulombs, velocity \(\mathbf u\) is in m/s and \(\mathbf u\times\mathbf B\) is the cross product. It points perpendicular to both vectors by the right-hand rule and has magnitude equal to the product of their magnitudes and the sine of their angle. The magnetic term vanishes for a stationary charge or motion parallel to the magnetic field.`),
+    concept('What the material contributes', math`An insulator can respond to a field even when charge cannot travel freely through it. A dielectric is a material whose bound charges can shift under an electric field. For simple linear isotropic materials, where response is proportional to field and direction independent, \(\mathbf D=\epsilon\mathbf E\) and \(\mathbf B=\mu\mathbf H\). Electric flux density \(\mathbf D\) is in C/m², permittivity \(\epsilon\) in F/m, permeability \(\mu\) in H/m and magnetic field \(\mathbf H\) in A/m. A conductor also supports moving charge. Conductivity \(\sigma\) in S/m relates current density \(\mathbf J\) in A/m² to \(\mathbf E\) in an ohmic material through \(\mathbf J=\sigma\mathbf E\).`),
   ],
   examples: [{ title: 'Field between sensor plates', text: 'Put 12 V across broad plates separated by 3.0 mm in air. The centre field is about 12 V / 0.0030 m = 4.0 kV/m, directed from the higher-potential plate to the lower-potential plate. A +2.0 nC test charge there feels (2.0 × 10⁻⁹ C)(4.0 × 10³ N/C) = 8.0 μN in the field direction.' }],
   questions: [
@@ -92,7 +92,7 @@ export const polarisation = {
   summary: 'Read an electric-field trace and estimate the power penalty of a rotated antenna.',
   outcome: 'Distinguish linear, circular and elliptical polarisation and compute linear mismatch.',
   minutes: 14,
-  prerequisites: [waves.id],
+  prerequisites: ['when-a-wave-meets-a-surface', waves.id],
   figureAfter: 'Trace the field at one point',
   intuition: 'Turn one antenna about the line of sight while leaving the other fixed. A received tone can nearly disappear even though distance and pointing stay constant.',
   concepts: [

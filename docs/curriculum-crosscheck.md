@@ -4,6 +4,20 @@
 
 ---
 
+## December 2026 instructional review
+
+The Radar course has 103 lessons in 16 units. Each unit opens with a short explanation and then moves into the existing civil observations, worked problems, labs or review questions. Three additional explanations sit inside units at the transitions to complex signal measurements, pulse sampling and ground-penetrating radar. The revised estimate is 1,178 minutes, comprising the previous 1,080 minutes plus the 98 minutes assigned to the 19 new readings.
+
+| Stage | Preparation and progression |
+| --- | --- |
+| First observations | A sound echo introduces the idea of a return. Radio echoes lead to the rain-cloud walkthrough, timed distance, display geometry and a scored harbour observation. The new course start is `listening-for-an-echo`. The existing `#course/radar` and `#lab/overview` bookmarks still open `what-is-radar`. |
+| Waves, signals and hardware | The relationship between period and wavelength precedes frequency bands. Power ratios precede decibel arithmetic. Phase as an angle precedes the two-component signal calculation. Beam width and the receive path precede antenna and radio hardware specifications. |
+| Signal processing and estimation | The shape of a transmission precedes waveform comparisons. A pulse-record diagram explains the two time axes. Separate explanations introduce a detection decision, a track and combining antenna channels before the numerical models. |
+| Engineering evidence | An interface agreement introduces systems engineering. A model implementation and a physical reference introduce verification and validation. The engineering capstone then connects a measured claim to reviewable evidence before learners read instrument case studies. |
+| Civil observations | A weather sampling volume, the origins of a traffic symbol, the brightness of a surface pixel and the records behind a public service each introduce a different kind of observation. A separate subsurface reading introduces the time-to-depth assumption before buried-layer interpretation. |
+
+Codex reviewed the sequence and direct preparation links on 7 December 2026. Eight new figures cover relationships such as wavelength, the two pulse-record time axes and a track between measurements. The other eleven readings use prose. Lesson references identify the specific lectures and publications checked during the review. Physical foundations draw on [MIT Lincoln Laboratory](https://www.ll.mit.edu/outreach/web-based-course-radar-introduction-radar-systems) and [NASA Science](https://science.nasa.gov/ems/02_anatomy/). The civil readings use sources including [NOAA Integrated Ocean Observing System](https://ioos.noaa.gov/project/hf-radar/), [FAA Airport Surveillance Radar](https://www.faa.gov/air_traffic/technology/asr-11), [NASA NISAR](https://science.nasa.gov/mission/nisar/get-to-know-sar/) and [EPA Environmental Geophysics](https://www.epa.gov/environmental-geophysics/ground-penetrating-radar-gpr). Human subject-matter review remains pending.
+
 ## 1. Comparative Baseline (Where Current Sources Are Strong vs. Thin)
 
 | Source | Primary Strengths | Structural Limitations |

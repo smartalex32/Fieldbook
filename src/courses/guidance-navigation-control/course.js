@@ -26,15 +26,16 @@ function unit(id, title, lessons, assessment) {
 
 export default {
   id: 'guidance-navigation-control',
+  defaultLessonId: 'gnc-roles',
   title: 'Guidance, Navigation & Control',
   summary: 'Model civilian motion, estimate state from sensors, and design and test feedback that follows a reference.',
   overview: {
     discipline: 'sensors',
     difficulty: 'Applied',
-    minutes: 379,
+    minutes: 405,
     audience: 'STEM professionals and software engineers learning feedback and navigation for civil robots, industrial drives and civilian spacecraft attitude.',
     prerequisites: [
-      { label: 'Start with the motion story. The mathematical control sequence requires Applied Engineering Mathematics or equivalent matrix, differential equation and complex-number skills.' },
+      { label: 'Begin with desired motion, measurements and commands. Matrix arithmetic, differential equations and complex numbers enter with the mathematical plant models.' },
     ],
     objectives: [
       'Distinguish guidance, navigation and control and describe a plant with consistent units, frames and timing.',

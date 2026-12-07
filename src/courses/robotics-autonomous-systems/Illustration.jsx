@@ -95,7 +95,27 @@ function FaultResponse() {
   </StaticFigure>;
 }
 
+function ArmLinks() {
+  return <StaticFigure title="Two links and a tool"
+    caption="The shoulder joint turns the first link relative to the base. The elbow joint turns the second link relative to the first. The tool travels with the outer end."
+    viewBox="0 0 360 181">
+    <path d="M34 155H99L90 139H43Z" fill="var(--surface-muted)" stroke={muted} strokeWidth="2" />
+    <path d="M67 138L144 54" stroke={primary} strokeWidth="9" strokeLinecap="round" />
+    <path d="M144 54L265 87" stroke={secondary} strokeWidth="9" strokeLinecap="round" />
+    <path d="m266 87 14 4m0 0 7-8 13 4m-20 4 2 10 13 4" fill="none" stroke={ink} strokeWidth="3" />
+    <g fill="var(--plot)" stroke={ink} strokeWidth="2">
+      <circle cx="67" cy="138" r="7" /><circle cx="144" cy="54" r="7" />
+    </g>
+    <g fill={ink} fontSize="15">
+      <text x="45" y="176">Base</text><text x="84" y="145">Shoulder</text>
+      <text x="105" y="37">Elbow</text><text x="24" y="93">Link 1</text>
+      <text x="189" y="56">Link 2</text><text x="299" y="83">Tool</text>
+    </g>
+  </StaticFigure>;
+}
+
 const figures = {
+  'a-robot-arm-as-a-chain': ArmLinks,
   'robot-architecture': Architecture,
   locomotion: Drive,
   'wheel-odometry': Drive,

@@ -1,13 +1,15 @@
+import { readingResponse, correction } from './introductions.js';
 import { cite } from './sources.js';
 
 export const responseLessons = [
+  readingResponse,
   {
     id: 'first-and-second-order',
     title: 'First- and second-order responses',
     summary: 'Estimate rise, overshoot and settling from standard response parameters.',
     outcome: 'Predict the response of a stable first-order system and a canonical damped second-order system.',
     minutes: 14,
-    prerequisites: ['laplace-and-transfer-functions'],
+    prerequisites: ['what-a-response-looks-like', 'laplace-and-transfer-functions'],
     intuition: 'Two conveyors can settle at the same speed while taking very different routes to get there.',
     concepts: [
       {
@@ -112,13 +114,14 @@ The natural frequency $\omega_n$ is in rad/s and the damping ratio $\zeta$ is di
 ];
 
 export const practicalControlLessons = [
+  correction,
   {
     id: 'pid-control',
     title: 'Proportional, integral and derivative control',
     summary: 'Build a controller from the present error, accumulated error and its rate of change.',
     outcome: 'Compute a proportional, integral and derivative command from compatible error quantities.',
     minutes: 13,
-    prerequisites: ['first-and-second-order', 'feedback-and-feedforward'],
+    prerequisites: ['how-a-controller-builds-a-correction', 'first-and-second-order', 'feedback-and-feedforward'],
     concepts: [
       {
         title: 'Compute the three contributions',
