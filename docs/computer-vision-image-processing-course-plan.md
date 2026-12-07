@@ -4,7 +4,7 @@ Reserved ID `computer-vision-image-processing` · Sensors · Plan prepared 7 Dec
 
 ## Scope and preparation
 
-An entry-level course for STEM practitioners building or evaluating civilian imaging systems. Start with arrays, algebra and a drainage-basin camera. Introduce vectors, matrix multiplication, probability and Python conventions as they become necessary. The study estimate includes 31 applied-reading lessons at 14 minutes, eight four-minute orientation readings, eight unit reviews at five minutes and a 45-minute capstone, for 551 minutes. Model training, image acquisition and field work are optional extensions.
+An entry-level course for STEM practitioners building or evaluating civilian imaging systems. Start with arrays, algebra and a drainage-basin camera. Introduce vectors, matrix multiplication, probability and Python conventions as they become necessary. The study estimate includes 31 lessons with worked examples at 14 minutes, eight four-minute orientation readings, eight unit reviews at five minutes and a 45-minute capstone, for 551 minutes. Model training, image acquisition and field work are optional extensions.
 
 Published refreshers are AI/ML supervised evaluation (`ai-ml/foundations-sup-eval`), DSP sampling (`digital-signal-processing/sampling-and-aliasing`), EO/IR sampling (`electro-optical-infrared-engineering/contrast-and-sampling`), Coordinate Systems homogeneous transforms (`coordinate-systems-transformations/homogeneous-transforms`), Robotics vision (`robotics-autonomous-systems/vision-and-perception`) and Graphics cameras (`gfx/gfx-cameras-projections-frustums`). They are optional. Map the optical frame to the graphics camera's up and viewing axes or to the robotics body frame, which uses x forward, y left and z up.
 

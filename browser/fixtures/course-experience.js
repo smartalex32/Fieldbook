@@ -89,7 +89,10 @@ export function checkCourseExperience(courseId, { checkConsole = false } = {}) {
       await expect(progress).toHaveAttribute('value', '0');
 
       await page.goto('/' + courseHref(course, first));
-      await main.getByRole('button', { name: 'Mark complete' }).press('Enter');
+      const markComplete = main.getByRole('button', { name: 'Mark complete' });
+      await expect(markComplete).toBeEnabled();
+      await markComplete.press('Enter');
+      await expect(main.getByRole('button', { name: 'Completed', exact: true })).toHaveAttribute('aria-pressed', 'true');
       await main.getByRole('link', { name: 'Next lesson' }).click();
       await expect(page).toHaveURL('/' + courseHref(course, next));
       await page.goto('/' + base + '/overview');

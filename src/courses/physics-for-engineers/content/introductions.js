@@ -47,7 +47,7 @@ export default {
   'wave-physics': {
     title: 'How a disturbance travels',
     summary: 'Follow a pulse across water and a sound down a duct before comparing frequency and phase.',
-    preparation: 'Recall the repeating motion in Rotation and vibration. Review sinusoids or graph shifts before adding waves at different phases.',
+    preparation: 'Recall the repeating motion in Rotation and vibration. Review sinusoids or graph shifts before adding waves at different phases. After studying electromagnetic waves, continue to [charge, field and voltage](#course/electrical-engineering-fundamentals/charge-field-voltage) for the electrical engineering treatment.',
     concepts: [
       ['A change moves across the medium', 'A float can rise and fall as a wave passes while remaining near the same place. The disturbance moves across the surface while the local water moves around its resting position. Frequency describes how often the motion repeats and wavelength describes the spacing between repeats.'],
       ['Two disturbances can meet', 'Two small waves can add at the same location. Their relative phase describes how the peaks and dips line up. A wave reflecting in a duct can create places that move little and other places that move more. The unit takes that reasoning into sound and light.'],
@@ -56,7 +56,7 @@ export default {
   'engineering-evidence': {
     title: 'What would support a design claim?',
     summary: 'Separate a balance calculation, a simulation check and a physical measurement.',
-    preparation: 'Bring at least one balance from the mechanics or transport units. The simulation lesson links refreshers for step size, convergence and verification.',
+    preparation: 'Bring at least one balance from the mechanics or transport units. Before the simulation exercise, review [error and convergence](#course/numerical-methods/error-and-convergence) and try the [time-step experiment](#course/modeling-simulation/step-size) if those ideas are new.',
     concepts: [
       ['Account for what crosses the boundary', 'A station tank gains water when inflow exceeds outflow. That accounting can apply to many tank designs. A separate relationship predicts how much flow a particular opening allows. The balance and that relationship use different evidence.'],
       ['Compare against an independent observation', 'A simulation can settle on nearly the same value when you make its time steps smaller and still miss the rig reading. Check the calculation first, then compare the prediction with measured data and its uncertainty. Use the resulting range when the design sits near a limit.'],

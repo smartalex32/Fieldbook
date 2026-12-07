@@ -22,6 +22,7 @@ const models = `Cedar Research Station, its design limits, lab controls and all 
 
 const furtherStudy = `- Work through the [second-order response model](#course/applied-engineering-mathematics/second-order-response) to analyse damping and natural frequency.
 - Compare [Euler stability](#course/numerical-methods/stiffness-and-stability) and the [time-step experiment](#course/modeling-simulation/step-size) when checking the cooling solution.
+- Continue to [charge, field and voltage](#course/electrical-engineering-fundamentals/charge-field-voltage) for the electrical engineering treatment.
 - Follow [rays and focus](#course/electro-optical-infrared-engineering/rays-and-focus) and [optical diffraction](#course/electro-optical-infrared-engineering/optical-diffraction) into instrument optics.`;
 
 export default function Sources() {

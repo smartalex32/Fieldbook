@@ -110,7 +110,7 @@ export const waves = [
     ],
     examples: [{ title: 'Look through an inspection window', text: 'A ray at 45° to the normal in air, with n ≈ 1, enters glass with n = 1.50. Its angle inside is arcsin(sin(45°)/1.50) ≈ 28.1°. At a parallel glass-to-air surface it exits at 45° with a lateral shift. A glass wedge can also change the exit direction.' }],
     questions: [{ prompt: 'A thin slit 20 μm wide passes 500 nm light. Estimate the far-field first minimum using the slit model.', answer: 'The first minimum satisfies sin θ = (0.50 μm)/(20 μm) = 0.025, so θ ≈ 1.43° from the centre. A ray model alone does not supply that spread.' }],
-    applications: 'See the optional further-study link in the course overview for a full lesson on charge, field and voltage in Electrical Engineering Fundamentals.',
+    applications: 'Electrical Engineering Fundamentals extends this model to charges, fields and voltage. EO/IR Engineering develops the ray and diffraction models into instrument designs. Open Further study on the course Sources page for direct links.',
     sources: [physics(2, 16, 'Electromagnetic waves'), physics(3, 1, 'Refraction and polarisation'), physics(3, 2, 'Geometric optics and thin lenses'), physics(3, 4, 'Optical diffraction'), si],
   },
   {

@@ -10,7 +10,7 @@ This uses the [same lesson flow as the original Sensors & Aerospace courses](../
 
 ### Foundations · Measurement and motion
 
-**Preparation.** Follow a water-level reading from the river to a decision about the Cedar Research Station intake.
+**Preparation.** Start with an everyday reading from an instrument. School algebra, scientific notation and graphs become useful for units and motion, with trigonometry introduced before vector components.
 
 - Start → **From a reading to a physical model** · **Introduction** · What the instrument sees · Where the model applies · What counts as evidence
 - ↓ **SI units, scale and dimensions** · Measure in a consistent system · Check dimensions before calculating · Carry resolution and the sign
@@ -71,7 +71,7 @@ This uses the [same lesson flow as the original Sensors & Aerospace courses](../
 
 ### Waves and evidence · Wave physics
 
-**Preparation.** Recall the repeating motion in Rotation and vibration. Review sinusoids or graph shifts before adding waves at different phases.
+**Preparation.** Recall the repeating motion in Rotation and vibration. Review sinusoids or graph shifts before adding waves at different phases. After electromagnetic waves, use Electrical Engineering for charges, fields and voltage.
 
 - ↓ **How a disturbance travels** · **Introduction** · A change moves across the medium · Two disturbances can meet
 - ↓ **Travelling waves and phase** · A disturbance carries a pattern · A travelling pattern needs two scales · Follow one phase
@@ -83,7 +83,7 @@ This uses the [same lesson flow as the original Sensors & Aerospace courses](../
 
 ### Waves and evidence · Engineering evidence
 
-**Preparation.** Bring at least one balance from the mechanics or transport units. The simulation lesson links refreshers for step size, convergence and verification.
+**Preparation.** Bring at least one balance from the mechanics or transport units. Before the simulation exercise, review error and convergence or try the time-step experiment if those ideas are new.
 
 - ↓ **What would support a design claim?** · **Introduction** · Account for what crosses the boundary · Compare against an independent observation
 - ↓ **Conservation, constitutive laws and closure** · Draw the accounting boundary · Material response closes a balance · Choose boundary and initial conditions

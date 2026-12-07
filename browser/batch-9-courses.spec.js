@@ -24,6 +24,24 @@ async function assertViewport(page, width) {
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
 }
 
+async function assertValidationFieldFocus(page, lab) {
+  const count = lab.getByRole('spinbutton', { name: 'Number of samples' });
+  const size = lab.getByRole('spinbutton', { name: 'Measured size (bytes)' });
+  await page.evaluate(() => document.fonts.ready);
+  await count.evaluate(input => input.focus({ preventScroll: true }));
+  await size.evaluate(input => {
+    const tabs = document.querySelector('.lesson-tabs');
+    const obscuredTop = tabs.getBoundingClientRect().bottom - input.offsetHeight;
+    window.scrollBy(0, input.getBoundingClientRect().top - obscuredTop);
+  });
+  await page.keyboard.press('Tab');
+  await expect(size).toBeFocused();
+  await expect.poll(() => size.evaluate(input => {
+    const tabsBottom = document.querySelector('.lesson-tabs').getBoundingClientRect().bottom;
+    return input.getBoundingClientRect().top >= tabsBottom;
+  })).toBe(true);
+}
+
 for (const id of courseIds) {
   checkCourseExperience(id, { checkConsole: true });
 
@@ -40,6 +58,9 @@ for (const id of courseIds) {
           const reset = lab.getByRole('button', { name: 'Reset lab parameters' });
           await expect(reset).toBeVisible();
           await expect(lab.getByText('Loading lab…')).toHaveCount(0);
+          if (width === 320 && lesson.lab === 'reading-validation') {
+            await assertValidationFieldFocus(page, lab);
+          }
           await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
 
           for (const role of widgetRoles) {

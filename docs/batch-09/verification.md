@@ -35,3 +35,7 @@ These checks use arithmetic or a short Python calculation outside the React and 
 Independent executable checks passed with Python 3.12.15, OpenCV 4.13.0, NumPy 2.5.5, pandas 3.1.2 and PyTorch 2.15.0. An asymmetric kernel against a unit impulse flipped sign when switched from correlation to convolution. OpenCV projected a known off-axis point to `(400.25, 199.875) px` with a single radial coefficient. NumPy found the 3 Hz alias. A backward as-of join with a one-second tolerance left a two-second-old prediction unmatched. A two-class PyTorch mask example had a finite loss and the expected batch, class and spatial axes.
 
 OpenJDK 21.0.13.1 independently verified capacity arithmetic for the defensive parsing fixture. The bounds admit 1 and 32 readings at 4 and 128 bytes, and reject zero, 33 and the maximum integer before allocating an input buffer.
+
+## Link verification
+
+The course-plan crawl returned 200 for 103 of 125 unique external URLs. The command-line crawler received access denials for 20, timed out on one and found an obsolete ASVS release URL. The official OWASP downloads page now replaces that release link. Official browser-accessible OpenCV, MLCommons, Australian Signals Directorate and National Academies pages independently confirmed the corresponding content even where the command-line crawler could not reach them. A responding URL establishes availability. The source inventories and review notes identify which chapters and claims were actually inspected.

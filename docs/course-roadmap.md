@@ -317,4 +317,4 @@ The Batch 8 integration branch registers five courses with 101 lessons, 33 figur
 
 ## Batch 9 expansion
 
-Five active workstreams cover physical science, image analysis, secure application design, infrastructure architecture and analytical communication. The [Batch 9 coordination brief](batch-09/preflight.md) records preparation, course boundaries and acceptance evidence.
+The Batch 9 integration branch registers five courses with 157 lessons, 33 figures, 35 labs and five capstones. The catalog contains 49 courses and 1,156 lessons. Each new unit follows the [Sensors and Aerospace lesson flow](batch-09/lesson-flow.md) with a reading before practice and preparation at the point of use. The [Batch 9 completion report](batch-09/README.md) records technical verification, independent AI review, compatibility, browser evidence and recommended Batch 10 priorities. Human subject-matter approval is pending.

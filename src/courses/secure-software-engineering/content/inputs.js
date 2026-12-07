@@ -40,7 +40,7 @@ export const inputContracts = lesson({
   }],
   lab: 'reading-validation',
   labPrompt: 'Keep the sample count at 8 and change the measured size from 32 to 33 bytes. Then try 32 samples at 128 bytes and 33 samples at 128 bytes.',
-  labModelNote: 'The model compares integers and a known sensor set. It treats the byte count as already measured, and leaves authorisation and full parsing to separate checks.',
+  labModelNote: 'The model uses the measured byte count and compares whole numbers for known sensors. Other checks decode the input and determine whether the caller may act.',
   practice: ['A batch declares 12 samples and arrives with 48 bytes. The sensor belongs to South Station and the caller is scoped to North Station. What can the service conclude?', 'The shape and size relation hold because 12 × 4 bytes is 48 bytes. The tenant authorisation decision denies processing. Authorisation is a separate gate.'],
   check: ['Which design handles input used as a database sort choice?', ['Bind a request-supplied SQL fragment as the column name.', 'Concatenate the request field after a generic length check.', 'Select a fixed column expression from an application-owned map.'], 2, 'Column identifiers are query structure. Parameter binding is for values, and a fixed map keeps the structure under code control.'],
   sources: [asvsSource('encoding'), asvsSource('validation'), asvsSource('api'), primary.jdbc, ssdfSource('PW.5')],

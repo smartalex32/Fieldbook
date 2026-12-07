@@ -95,6 +95,22 @@ test('Batch 9 concept maps match lesson order and distinguish introductions from
   }
 });
 
+test('no new course belongs to a course overview prerequisite cycle', () => {
+  for (const id of Object.keys(preparation)) {
+    const visited = new Set();
+    function visit(course) {
+      for (const link of course.overview.prerequisites ?? []) {
+        if (!link.courseId) continue;
+        assert.notEqual(link.courseId, id, course.id + ' points back to ' + id);
+        if (visited.has(link.courseId)) continue;
+        visited.add(link.courseId);
+        visit(catalog.coursesById.get(link.courseId));
+      }
+    }
+    visit(catalog.coursesById.get(id));
+  }
+});
+
 test('mechanics preparation for orbital dynamics, control and robotics resolves to Physics for Engineers', () => {
   for (const [id, lessonId] of [
     ['orbital-mechanics-space-systems', 'angular-momentum-and-gravity'],
