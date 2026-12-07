@@ -24,11 +24,11 @@ export default {
       'Design accessible linked views and publish a reproducible analytical claim.',
     ],
     prerequisites: [
-      { label: 'Probability, Statistics & Data Analysis', courseId: 'probability-statistics-data-analysis', note: 'Refresh descriptive statistics, regression and the interpretation of intervals.' },
-      { label: 'Data Engineering', courseId: 'data-engineering', note: 'Use grain, event-time contracts and revisioned releases when building an analysis input.' },
-      { label: 'UX Design & Human-Computer Interaction', courseId: 'human-computer-interaction', note: 'Extend the dashboard work into usability, accessible controls and task-based evaluation.' },
-      { label: 'Computer Graphics & Visualization', courseId: 'gfx', note: 'Extend spatial encoding into rendering, transformations and sampling.' },
-      { label: 'Scientific & High-Performance Computing', courseId: 'hpc', note: 'Extend reproducible model comparisons into data-intensive scientific workflows.' },
+      { label: 'Probability, Statistics & Data Analysis', courseId: 'probability-statistics-data-analysis', lessonId: 'confidence-intervals', note: 'Refresh confidence intervals before comparing estimates and predictions.' },
+      { label: 'Data Engineering', courseId: 'data-engineering', lessonId: 'de-event-time', note: 'Review event-time contracts before aligning observations and model outputs.' },
+      { label: 'UX Design & Human-Computer Interaction', courseId: 'human-computer-interaction', lessonId: 'ux-usability-testing-metrics', note: 'Extend the dashboard work into usability and task-based evaluation.' },
+      { label: 'Computer Graphics & Visualization', courseId: 'gfx', lessonId: 'gfx-cameras-projections-frustums', note: 'Review how projection changes what a spatial view preserves.' },
+      { label: 'Scientific & High-Performance Computing', courseId: 'hpc', lessonId: 'hpc-verification-reproducibility-tradeoffs', note: 'Extend reproducible model comparisons into data-intensive scientific workflows.' },
     ],
   },
   curriculum: [

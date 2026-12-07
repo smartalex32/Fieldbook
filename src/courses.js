@@ -7,6 +7,7 @@ import concurrencyParallelProgramming from './courses/concurrency-parallel-progr
 import containerization from './courses/containerization/course.js';
 import coordinateSystemsTransformations from './courses/coordinate-systems-transformations/course.js';
 import dataEngineering from './courses/data-engineering/course.js';
+import dataVisualizationAnalysis from './courses/data-visualization-analysis/course.js';
 import databaseEngineering from './courses/database-engineering/course.js';
 import devsecopsCiCd from './courses/devsecops-ci-cd/course.js';
 import digitalEngineeringMbse from './courses/digital-engineering-mbse/course.js';
@@ -350,7 +351,7 @@ const preparation = {
 
 export const definitions = [
   aiMl, appliedCryptography, appliedEngineeringMathematics, computerNetworking, concurrencyParallelProgramming, containerization,
-  coordinateSystemsTransformations, dataEngineering, databaseEngineering, devsecopsCiCd,
+  coordinateSystemsTransformations, dataEngineering, dataVisualizationAnalysis, databaseEngineering, devsecopsCiCd,
   digitalEngineeringMbse, digitalSignalProcessing, distributedSimulation, distributedSystems,
   electricalEngineering, electroOpticalInfrared, generativeAI, guidanceNavigationControl, humanComputerInteraction,
   infrastructureCloudArchitecture, modelingSimulation,
