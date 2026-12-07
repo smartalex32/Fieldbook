@@ -11,7 +11,8 @@ function openLab(page, id) {
 test('starts with beginner concepts, then static and interactive illustrations, then practice', async ({ page }) => {
   await page.goto('/');
   await expect(page).toHaveTitle('Fieldbook');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Learn engineering by working the problem');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Learn engineering by working the problem.');
+  await page.getByRole('link', { name: 'Browse by domain' }).click();
   const sidebar = page.locator('#course-sidebar');
   await sidebar.getByRole('link', { name: /^Sensors & aerospace/ }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Sensors, aerospace and physical systems');
@@ -166,6 +167,7 @@ test('sidebar search finds an integrated lesson and Sources works on mobile', as
   await page.setViewportSize({ width: 360, height: 800 });
   await page.goto('/');
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  await page.getByRole('link', { name: 'Browse by domain' }).click();
   await page.getByRole('button', { name: 'Open navigation' }).click();
   await page.locator('#course-sidebar').getByRole('link', { name: /^Sensors & aerospace/ }).click();
   await page.getByRole('button', { name: 'Open navigation' }).click();

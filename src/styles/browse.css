@@ -502,7 +502,7 @@
   text-underline-offset: 3px;
 }
 
-#curriculum:focus-visible {
+.overview-body > #curriculum:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 6px;
   border-radius: 4px;

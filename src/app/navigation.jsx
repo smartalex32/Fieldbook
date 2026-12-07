@@ -40,7 +40,7 @@ export function CourseProgress({ course, completed, context }) {
 
 export function SidebarBrand({ onSelect }) {
   return (
-    <a className="brand" href="#courses" onClick={onSelect}>
+    <a className="brand" href="#" onClick={onSelect}>
       <img className="brand-icon" src={fieldbookIcon} alt="" width="30" height="30" />
       <span>Fieldbook</span>
     </a>

@@ -44,6 +44,7 @@ for (const width of [320, 1280]) {
       const fits = () => expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
       await page.goto('/');
       await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+      await main.getByRole('link', { name: 'Browse by domain' }).press('Enter');
       await expect(main.getByRole('heading', { name: 'Infrastructure and cybersecurity' })).toBeVisible();
       await expect(page.getByText(/learning path/i)).toHaveCount(0);
       await fits();
@@ -57,6 +58,7 @@ for (const width of [320, 1280]) {
         await expect(main.getByText('Estimated study time')).toBeVisible();
         await main.getByRole('link', { name: 'Browse curriculum' }).press('Enter');
         await expect(main.locator('#curriculum')).toBeFocused();
+        await expect(main.locator('#curriculum')).toHaveCSS('outline-style', 'solid');
         await fits();
       }
 

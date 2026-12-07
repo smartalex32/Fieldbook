@@ -13,7 +13,9 @@ import { Banner } from '../platform/learner/ui.jsx';
 import { AdminSidebar, GuestNote, PrimaryNav } from '../platform/Navigation.jsx';
 import { platformTitle, resolvePlatformRoute } from '../platform/routes.js';
 import Assessment from './Assessment.jsx';
-import { DomainPage, DomainSidebar, Home } from './Catalog.jsx';
+import { DomainIndex, DomainPage, DomainSidebar } from './Catalog.jsx';
+import Landing from './landing/Landing.jsx';
+import { landingSection } from './landing/sections.js';
 import CourseOverview from './CourseOverview.jsx';
 import CourseReference from './CourseReference.jsx';
 import CourseSidebar from './CourseSidebar.jsx';
@@ -40,7 +42,7 @@ function useCatalogPaths(platform, active) {
   return allowed ? paths : [];
 }
 
-export default function App({ catalog }) {
+export default function App({ catalog, upcoming = [] }) {
   const { courses, coursesById, domains, domainOf, resolveRoute } = catalog;
   const resolveAppRoute = useCallback(hash => resolvePlatformRoute(hash) ?? resolveRoute(hash), [resolveRoute]);
   const routeHash = useRef(window.location.hash);
@@ -53,6 +55,7 @@ export default function App({ catalog }) {
   const personalPageReady = Boolean(learning || platform.sessionReady && !sessionUnavailable);
   const needsSignIn = platform.configuration?.guestAccess === false && !platform.profile;
   const signingIn = needsSignIn || route.page === 'sign-in';
+  const landing = !signingIn && route.page === 'catalog' && routeHash.current !== '#courses';
   const administrator = route.page.startsWith('admin-') && platform.profile?.roles.includes('admin');
   const paths = useCatalogPaths(platform, route.page === 'catalog' || route.page === 'overview');
   const { course, lesson, assessment } = route;
@@ -141,6 +144,7 @@ export default function App({ catalog }) {
       routeHash.current = hash;
       setRoute(resolveAppRoute(hash));
       setMenu(false);
+      if (landingSection(hash)) return;
       window.scrollTo({ top: 0, behavior: 'instant' });
       focusMain();
     }
@@ -149,6 +153,18 @@ export default function App({ catalog }) {
     navigate();
     return () => window.removeEventListener('hashchange', navigate);
   }, [resolveAppRoute]);
+  useLayoutEffect(() => {
+    const color = getComputedStyle(document.documentElement).getPropertyValue('--canvas').trim();
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', color);
+  }, [landing, theme]);
+  useLayoutEffect(() => {
+    const id = landingSection(routeHash.current);
+    if (!landing || !id) return;
+    const section = document.getElementById(id);
+    if (!section || section.contains(document.activeElement)) return;
+    section.focus({ preventScroll: true });
+    section.scrollIntoView();
+  }, [landing, route]);
   useEffect(() => {
     if (lesson && canSave) learning.visit(course.id, lesson.id);
   }, [course, lesson, learning, canSave]);
@@ -186,7 +202,9 @@ export default function App({ catalog }) {
       >
         Skip to content
       </a>
-      <div className={'layout' + (drawerOpen ? ' menu-open' : '') + (needsSignIn ? ' platform-auth' : '')}>
+      {landing ? <Landing {...{ catalog, upcoming, platform, theme, setThemePreference }} hash={routeHash.current}>
+        {paths.length > 0 && <FeaturedPaths platform={learnerPlatform} catalog={catalog} paths={paths} />}
+      </Landing> : <div className={'layout' + (drawerOpen ? ' menu-open' : '') + (needsSignIn ? ' platform-auth' : '')}>
         <header className="workspace-bar" inert={drawerOpen}>
           {!needsSignIn && <button
             type="button"
@@ -253,10 +271,10 @@ export default function App({ catalog }) {
             {route.page === 'suggest-path' && <SuggestPathPage platform={learnerPlatform} catalog={catalog} />}
             {route.page.startsWith('admin-') && <AdminPage platform={platform} catalog={catalog} route={route}
               renderPathPreview={path => <PathDetail platform={learnerPlatform} catalog={catalog} path={path} preview={{ banner: false }} />} />}
-            {route.page === 'catalog' && <Home domains={domains} courses={courses} progress={progress} records={records}
+            {route.page === 'catalog' && <DomainIndex domains={domains} courses={courses} progress={progress} records={records}
               snapshot={view.snapshot} feedbackAction={<FeedbackButton platform={platform} />}>
               {paths.length > 0 && <FeaturedPaths platform={learnerPlatform} catalog={catalog} paths={paths} />}
-            </Home>}
+            </DomainIndex>}
             {route.page === 'domain' && <DomainPage key={domain.id} domain={domain} progress={progress} records={records} />}
             {route.page === 'overview' && <CourseOverview key={course.id} course={course} domain={domain} coursesById={coursesById}
               completed={completed} record={record} accountId={accountId} reset={canSave ? learning.reset : undefined}
@@ -288,7 +306,7 @@ export default function App({ catalog }) {
             )}
           </LearnerSession>}
         </main>
-      </div>
+      </div>}
       <GuestImport platform={platform} />
     </>
   );

@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { C0 } from './physics.js';
+import { C0, pulseTiming } from './physics.js';
 import { COLOR } from './palette.js';
 import { toDb, sig, fix, lenParts, timeParts } from './numeric.js';
 import { fmtTick, curve } from './plot-math.js';
@@ -7,12 +7,10 @@ import { Slider, Metric, Figure, LabFrame } from './controls.jsx';
 import { Tag, Plot } from './Plot.jsx';
 
 export function pulseModel({ tauUs, prf, rangeKm, sepM, peakKw }) {
-  const tau = tauUs * 1e-6;
+  const { durationSeconds: tau, delaySeconds: td, rangeResolutionMeters: L } = pulseTiming(tauUs, rangeKm);
   const pri = 1 / prf;
-  const td = (2 * rangeKm * 1e3) / C0;
   const trips = Math.floor(td / pri + 1e-12);
   const tApp = td - trips * pri;
-  const L = (C0 * tau) / 2; // range resolution = half the pulse length
   const tri = (x) => Math.max(0, 1 - Math.abs(x) / L);
   const power = (x) => tri(x) ** 2 + tri(x - sepM) ** 2;
   const p0 = power(0);

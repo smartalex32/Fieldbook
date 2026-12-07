@@ -4,6 +4,7 @@ const fixture = '/browser/fixtures/index.html';
 
 test('a second course uses the shared UI, media, and scoped progress', async ({ page }) => {
   await page.goto(fixture);
+  await page.getByRole('link', { name: 'Browse by domain' }).click();
   const domains = page.locator('.domain-grid > li > a');
   await expect(domains).toHaveCount(2);
   await expect(domains.nth(0)).toHaveAccessibleName('Sensors, aerospace and physical systems');

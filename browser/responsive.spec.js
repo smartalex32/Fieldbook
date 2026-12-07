@@ -172,7 +172,7 @@ test('empty and single-course catalogs stay legible on mobile and desktop', asyn
   for (const width of [320, 1440]) {
     await page.setViewportSize({ width, height: 650 });
     await page.goto('/browser/fixtures/?data=empty');
-    await expect(page.getByRole('main').getByRole('status')).toHaveText('No courses are available.');
+    await expect(page.getByRole('region', { name: 'Monograph catalog' }).getByRole('status')).toHaveText('No courses are available.');
     await fitsViewport(page);
     await page.goto('/browser/fixtures/?data=single#domain/other');
     await expect(page.getByRole('main').getByRole('link', { name: 'Measurement basics', exact: true })).toHaveCount(1);

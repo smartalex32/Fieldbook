@@ -1,9 +1,10 @@
 import React, { useId } from 'react';
 import { ArrowRight, CircleCheck } from 'lucide-react';
-import { courseHref, courseOverviewHref, domainHref } from '../catalog.js';
-import { resumeLesson, studyTime } from '../learning.js';
+import { courseOverviewHref, domainHref } from '../catalog.js';
+import { studyTime } from '../learning.js';
 import fieldbookIcon from '../assets/fieldbook.svg';
 import { completedLessons, CourseProgress, DomainIcon, SidebarBrand } from './navigation.jsx';
+import ResumeCourses from './ResumeCourses.jsx';
 
 const count = (value, noun) => value + ' ' + noun + (value === 1 ? '' : 's');
 const lessonCount = courses => courses.reduce((total, course) => total + course.lessons.length, 0);
@@ -31,12 +32,7 @@ function CourseCard({ course, completed, record, headingLevel: Heading = 'h2' })
   );
 }
 
-export function Home({ domains, courses, progress, records, children, snapshot, feedbackAction }) {
-  const activity = course => Date.parse(snapshot?.courses[course.id]?.lastActivityAt ?? '') || 0;
-  const inProgress = courses.filter(course => {
-    const done = completedLessons(progress, course.id).length;
-    return done < course.lessons.length && (done || records[course.id]?.lastLesson);
-  }).sort((a, b) => activity(b) - activity(a)).slice(0, 3);
+export function DomainIndex({ domains, courses, progress, records, children, snapshot, feedbackAction }) {
   return (
     <>
       <header className="home-hero">
@@ -50,26 +46,7 @@ export function Home({ domains, courses, progress, records, children, snapshot, 
         </dl>
         {feedbackAction}
       </header>
-      {inProgress.length > 0 && (
-        <section className="content-section" aria-labelledby="continue-heading">
-          <div className="section-header">
-            <h2 id="continue-heading">Continue learning</h2>
-            <a className="section-link" href="#learning">All in My learning <ArrowRight size={14} aria-hidden="true" /></a>
-          </div>
-          <ul className="resume-list">{inProgress.map(course => {
-            const completed = completedLessons(progress, course.id);
-            const next = resumeLesson(course, completed, records[course.id]?.lastLesson);
-            return (
-              <li key={course.id}>
-                <a className="resume-entry" href={courseHref(course, next)}>
-                  <span><strong>{course.title}</strong><small>{next.title}</small></span>
-                  <CourseProgress course={course} completed={completed} context="compact" />
-                </a>
-              </li>
-            );
-          })}</ul>
-        </section>
-      )}
+      <ResumeCourses {...{ courses, progress, records, snapshot }} />
       <section className="content-section" aria-labelledby="domains-heading">
         <h2 id="domains-heading">Domains</h2>
         {domains.length ? (

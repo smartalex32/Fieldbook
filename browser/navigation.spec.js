@@ -21,7 +21,9 @@ for (const { width, theme } of viewports) {
 
     await page.goto('/');
     await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
-    await expect(heading).toHaveText('Learn engineering by working the problem');
+    await expect(heading).toHaveText('Learn engineering by working the problem.');
+    await main.getByRole('link', { name: 'Browse by domain' }).click();
+    await expect(page).toHaveURL(/#courses$/);
     await expect(main.getByRole('heading', { name: 'Sensors, aerospace and physical systems' })).toBeVisible();
     await expect(page.getByText(/learning path/i)).toHaveCount(0);
     await openNavigation('Domain navigation');
@@ -80,7 +82,8 @@ for (const { width, theme } of viewports) {
     await sidebar.getByRole('link', { name: 'Sensors & aerospace' }).click();
     await expect(heading).toHaveText('Sensors, aerospace and physical systems');
     await expect(main.getByRole('link', { name: 'Radar', exact: true })).toContainText('Continue');
-    await page.goto('/');
+    await openNavigation('Domain navigation');
+    await sidebar.getByRole('link', { name: 'Fieldbook', exact: true }).click();
     await expect(main.getByRole('heading', { name: 'Continue learning' })).toBeVisible();
     await expect(main.getByRole('link', { name: /Radar/ }).first()).toHaveAttribute('href', '#course/radar/listening-for-an-echo');
     await fits();
@@ -98,7 +101,7 @@ test('legacy hashes keep their destinations', async ({ page }) => {
   await page.goto('/#pulse-echo');
   await expect(heading).toHaveText('Pulse radar & ranging');
   await page.goto('/#domain/not-a-domain');
-  await expect(heading).toHaveText('Learn engineering by working the problem');
+  await expect(heading).toHaveText('Learn engineering by working the problem.');
 });
 
 test('startup follows a bookmark change from the bare course route', async ({ page }) => {
