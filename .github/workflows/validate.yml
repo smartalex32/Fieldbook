@@ -132,11 +132,14 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install chromium --only-shell --with-deps
+      # The suite mostly waits on the browser, so 4 workers keep a 4-vCPU runner busy.
+      # Measured on CI: 2 workers took 438s and 544s per shard, 4 took 341s and 366s,
+      # and 6 overloaded the runner and timed out tests.
       - name: Run Chromium test shard
         id: browser_tests
         env:
           SHARD: ${{ matrix.shard }}
-        run: npm run test:browser -- --fully-parallel --shard="$SHARD/2"
+        run: npm run test:browser -- --fully-parallel --shard="$SHARD/2" --workers=4
 
   static:
     needs: [scope, checks, browser, codeql]
