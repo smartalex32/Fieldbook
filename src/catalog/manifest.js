@@ -134,12 +134,15 @@ function indexCourse(course) {
           || !lesson.concepts.some(concept => concept.title === lesson.figureAfter))) {
           throw new TypeError(label + ' references an unknown concept for its figure.');
         }
+        let searchText;
         return {
           ...lesson, group, unit, position: index + 1,
-          searchText: normalizeSearch([
-            lesson.title, lesson.summary, lesson.intuition, lesson.applications, lesson.takeaways,
-            ...lesson.concepts.flatMap(({ title, text, derivation, details }) => [title, text, derivation, details]),
-          ].join(' ')),
+          get searchText() {
+            return searchText ??= normalizeSearch([
+              lesson.title, lesson.summary, lesson.intuition, lesson.applications, lesson.takeaways,
+              ...lesson.concepts.flatMap(({ title, text, derivation, details }) => [title, text, derivation, details]),
+            ].join(' '));
+          },
         };
       });
     });
