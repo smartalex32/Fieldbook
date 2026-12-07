@@ -816,7 +816,7 @@ fieldset.field legend { margin-bottom: 6px; padding: 0; }
   gap: 10px 16px;
   margin: 0 calc(-1 * clamp(22px, 4.2vw, 60px)) 20px;
   padding: 12px clamp(22px, 4.2vw, 60px);
-  padding-inline-end: calc(clamp(22px, 4.2vw, 60px) + 112px);
+  padding-inline-end: calc(clamp(22px, 4.2vw, 60px) + var(--workspace-control-clearance, 0px));
   border-bottom: 1px solid var(--line);
   background: var(--canvas);
 }
@@ -911,7 +911,7 @@ fieldset.field legend { margin-bottom: 6px; padding: 0; }
   gap: 10px 16px;
   margin: -24px calc(-1 * clamp(22px, 4.2vw, 60px)) 20px;
   padding: 10px clamp(22px, 4.2vw, 60px);
-  padding-inline-end: calc(clamp(22px, 4.2vw, 60px) + 112px);
+  padding-inline-end: calc(clamp(22px, 4.2vw, 60px) + var(--workspace-control-clearance, 0px));
   border-bottom: 1px solid var(--warm-border);
   background: var(--warm-soft);
   font-size: 13.5px;
@@ -929,7 +929,10 @@ fieldset.field legend { margin-bottom: 6px; padding: 0; }
 }
 
 @media (max-width: 920px) {
-  .admin-header, .preview-banner { margin-inline: -22px; padding-inline: 22px 134px; }
+  .admin-header, .preview-banner {
+    margin-inline: -22px;
+    padding-inline: 22px calc(22px + var(--workspace-control-clearance, 0px));
+  }
 }
 
 @media (max-width: 800px) {

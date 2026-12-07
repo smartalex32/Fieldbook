@@ -1,7 +1,8 @@
 import React, { useLayoutEffect, useRef } from 'react';
-import { Activity, ArrowDownRight, ArrowRight, BookOpen, Boxes, CircleDot, Compass, FlaskConical, GitBranch, Moon, Sigma, Sun } from 'lucide-react';
+import { Activity, ArrowDownRight, ArrowRight, BookOpen, Boxes, CircleDot, Compass, FlaskConical, GitBranch, Sigma } from 'lucide-react';
 import { courseHref } from '../../catalog.js';
 import FieldbookMark from '../../components/FieldbookMark.jsx';
+import ThemeButton from '../../components/ThemeButton.jsx';
 import { resumeLesson } from '../../learning.js';
 import { AccountControl } from '../../platform/account/index.jsx';
 import FeedbackButton from '../../platform/FeedbackButton.jsx';
@@ -34,7 +35,6 @@ function LandingBrand() {
 }
 
 function LandingNavigation({ platform, hash, theme, setThemePreference, readingHref }) {
-  const dark = theme === 'dark';
   const header = useRef(null);
   useLayoutEffect(() => {
     const root = document.documentElement;
@@ -55,11 +55,7 @@ function LandingNavigation({ platform, hash, theme, setThemePreference, readingH
       <div className="landing-container landing-navbar-inner">
         <LandingBrand />
         <div className="landing-navbar-actions">
-          <button type="button" className="landing-theme" role="switch" aria-label="Dark mode"
-            aria-checked={dark} onClick={() => setThemePreference(dark ? 'light' : 'dark')}>
-            {dark ? <Moon size={16} aria-hidden="true" /> : <Sun size={16} aria-hidden="true" />}
-            <span aria-hidden="true">{dark ? 'Blueprint Dark' : 'Field Paper'}</span>
-          </button>
+          <ThemeButton {...{ theme, setThemePreference }} />
           <AccountControl platform={platform} hash={hash} />
           <a className="button button-primary button-large landing-navbar-cta" href={platform.profile ? '#learning' : readingHref}>
             {platform.profile ? 'My learning' : 'Start reading'} <ArrowRight size={15} aria-hidden="true" />

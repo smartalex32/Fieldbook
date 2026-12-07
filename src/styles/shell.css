@@ -2,7 +2,7 @@
 
 .workspace-bar {
   position: absolute;
-  top: 17px;
+  top: 10px;
   inset-inline-end: clamp(14px, 3vw, 36px);
   z-index: 4;
 }
@@ -14,7 +14,6 @@
   gap: 10px;
 }
 
-.theme-toggle,
 .account-button {
   display: inline-flex;
   align-items: center;
@@ -24,40 +23,6 @@
   border-radius: 999px;
   background: transparent;
   color: var(--muted);
-}
-
-.theme-track {
-  display: flex;
-  align-items: center;
-  width: 52px;
-  height: var(--toolbar-control-height);
-  padding: 3px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: var(--surface);
-  transition: border-color 0.12s ease, background-color 0.12s ease, color 0.12s ease;
-}
-
-.theme-toggle[aria-checked="true"] .theme-track {
-  background: var(--accent-soft);
-  border-color: var(--accent-border);
-  color: var(--accent);
-}
-
-.theme-thumb {
-  display: grid;
-  place-items: center;
-  width: 24px;
-  height: 24px;
-  border: 1px solid var(--line);
-  border-radius: 50%;
-  background: var(--surface-muted);
-}
-
-.theme-toggle[aria-checked="true"] .theme-thumb {
-  margin-inline-start: auto;
-  border-color: var(--accent-border);
-  background: var(--surface);
 }
 
 .account-button {
@@ -126,6 +91,7 @@
 /* ─────────────────────────── Shell & Sidebar ─────────────────────────── */
 
 .layout {
+  --workspace-control-clearance: 15rem;
   position: relative;
   display: grid;
   grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
@@ -636,10 +602,6 @@ progress::-moz-progress-bar {
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .theme-toggle:hover .theme-track {
-    border-color: var(--accent-border);
-  }
-
   .sidebar-sources:hover {
     color: var(--accent);
     background: var(--surface);

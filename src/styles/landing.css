@@ -94,23 +94,6 @@ html:has(.landing) {
   justify-content: end;
 }
 
-.landing-theme {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: .55rem;
-  min-width: 2.55rem;
-  min-height: var(--control-height-large);
-  padding: .6rem;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--surface);
-  color: var(--muted);
-  font: .71rem var(--mono);
-}
-
-.landing-theme:active { background: var(--accent-soft); }
-
 .landing-hero {
   border-bottom: 1px solid var(--line);
   background-image: var(--drafting-grid);
@@ -553,7 +536,7 @@ html:has(.landing) {
 
 @media (hover: hover) and (pointer: fine) {
   .landing-navbar-links a:hover, .landing-footer nav a:hover, .landing-text-link:hover, .landing-syllabus a:not(.button):hover { color: var(--accent); text-decoration: underline; text-underline-offset: .22em; }
-  .landing-theme:hover, .landing-filters button:hover, .landing-icon-button:hover, .landing-monograph:hover { border-color: var(--accent-border); }
+  .landing-filters button:hover, .landing-icon-button:hover, .landing-monograph:hover { border-color: var(--accent-border); }
 }
 
 @media (max-width: 1100px) {
@@ -569,7 +552,7 @@ html:has(.landing) {
 
 @media (max-width: 620px) {
   .landing-navbar-inner { grid-template-columns: minmax(0, 1fr) minmax(0, auto); column-gap: .5rem; }
-  .landing-navbar .landing-domain, .landing-theme > span { display: none; }
+  .landing-navbar .landing-domain, .landing-navbar .theme-button-label { display: none; }
   .landing-navbar-cta { min-height: 2.5rem; font-size: .75rem; padding-inline: .55rem; }
   .landing-navbar-cta svg { display: none; }
   .landing-navbar-links { justify-content: space-between; gap: 0 .45rem; }

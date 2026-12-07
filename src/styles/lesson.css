@@ -9,7 +9,7 @@
 
 .main > .lesson-breadcrumb,
 .main > .page-heading:first-child {
-  padding-inline-end: 112px;
+  padding-inline-end: var(--workspace-control-clearance, 0px);
 }
 
 .lesson-breadcrumb {

@@ -103,6 +103,7 @@ test('the landing and reading workspace use the same theme and primary controls'
   const theme = page.getByRole('switch', { name: 'Dark mode' });
   const landingAction = page.getByRole('link', { name: 'Browse curriculum', exact: true });
   const radius = await landingAction.evaluate(link => getComputedStyle(link).borderRadius);
+  await expect(theme.getByText('Field Paper', { exact: true })).toBeVisible();
   await expect(body).toHaveCSS('background-color', 'rgb(247, 245, 240)');
   await expect(landingAction).toHaveCSS('background-color', 'rgb(29, 78, 216)');
   await theme.click();
@@ -112,10 +113,13 @@ test('the landing and reading workspace use the same theme and primary controls'
   await page.goto('/#course/radar/overview');
   const courseAction = page.getByRole('link', { name: 'Start course' });
   await expect(theme).toBeChecked();
+  await expect(theme.getByText('Blueprint Dark', { exact: true })).toBeVisible();
+  await expect(theme).toHaveCSS('border-radius', radius);
   await expect(body).toHaveCSS('background-color', 'rgb(11, 18, 32)');
   await expect(courseAction).toHaveCSS('background-color', 'rgb(255, 171, 118)');
   await expect(courseAction).toHaveCSS('border-radius', radius);
-  await theme.click();
+  await theme.press('Space');
+  await expect(theme.getByText('Field Paper', { exact: true })).toBeVisible();
   await expect(body).toHaveCSS('background-color', 'rgb(247, 245, 240)');
   await expect(courseAction).toHaveCSS('background-color', 'rgb(29, 78, 216)');
   await courseAction.click();
