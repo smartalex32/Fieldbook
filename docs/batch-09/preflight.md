@@ -16,6 +16,16 @@ The [Batch 5 handoff](../batch-05/README.md), [Batch 6 retrospective](../batch-0
 
 Preparation is optional just in time through direct lesson links. The five courses can use a fictional environmental station to connect physical conditions, imagery, controlled readings, infrastructure and analytical evidence. Each case is self-contained. Engineering examples use SI quantities, explicit assumptions and synthetic or openly licensed inputs.
 
+## Reusable lessons and components
+
+- **Physics.** Applied Engineering Mathematics supplies vectors, moments and local rates. The Modeling & Simulation `step-size` lab supplies an existing comparison between an integration step and a reference response.
+- **Computer Vision.** DSP's sampling and convolution labs supply one-dimensional intuition. EO/IR's `contrast-and-sampling` imaging lab illustrates a scene, a sensor and the sampled output. Coordinate Systems supplies the transform convention.
+- **Secure Software.** Applied Cryptography's TLS lesson supplies transport authenticity. Software Architecture's deployment drawings and the DevSecOps provenance lesson supply the application boundary and artifact lineage vocabulary.
+- **Infrastructure.** HPC's roofline lab illustrates resource ceilings. Observability's recovery lesson supplies restore verification and the operations course supplies telemetry. This batch uses those techniques to compare placements and scope a trade study.
+- **Data Visualization.** Statistics supplies confidence intervals and regression diagnostics. Graphics supplies camera projection and colour transformations. UX/HCI supplies the perceptual colormap lab and design evaluation vocabulary.
+
+The [shared figure wrapper](../../src/components/StaticFigure.jsx), [PlotKit](../../src/components/lab/PlotKit.jsx), [lab card](../../src/app/LabCard.jsx) and [source renderer](../../src/components/SourceDocuments.jsx) already provide zoom, named controls, local reset and expandable references. Course-owned models and figures keep the cases specific to each discipline. [Playwright's shared course fixture](../../browser/fixtures/course-experience.js) covers normal learner navigation and rendering.
+
 ## Review corrections from prior batches
 
 - Freeze the actual catalog and rerun the current test baseline. Replay completion, assessment revisions and old routes after registration.
