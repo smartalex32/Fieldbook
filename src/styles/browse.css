@@ -577,6 +577,7 @@
 
 .curriculum-unit h3 {
   margin: 14px 0 4px;
+  overflow-wrap: anywhere;
 }
 
 .curriculum-unit ol {

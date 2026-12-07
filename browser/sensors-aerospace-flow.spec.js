@@ -70,7 +70,10 @@ for (const width of [320, 1440]) {
       });
       try {
         await page.goto('/browser/fixtures/?data=worst#course/calibration-references/overview');
-        await page.addStyleTag({ content: '.preparation-list li, .preparation-note { font-size: 22px }' });
+        await page.addStyleTag({ content: `
+          .preparation-list li, .preparation-note { font-size: 22px }
+          .curriculum-unit h3 { font-size: 14px }
+        ` });
         const main = page.getByRole('main');
         const preparation = main.getByRole('region', { name: 'Before you start' });
         await expect(preparation.getByText('Coming soon', { exact: true })).toBeVisible();
