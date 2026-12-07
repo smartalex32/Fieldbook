@@ -29,6 +29,7 @@ import gis from './courses/gis/course.js';
 import emb from './courses/emb/course.js';
 import hpc from './courses/hpc/course.js';
 import operatingSystems from './courses/os/course.js';
+import physicsForEngineers from './courses/physics-for-engineers/course.js';
 import powerSystems from './courses/power-systems-engineering/course.js';
 import probabilityStatistics from './courses/probability-statistics-data-analysis/course.js';
 import radar from './courses/radar/course.js';
@@ -102,7 +103,7 @@ const preparation = {
   'robotics-autonomous-systems': [
     { label: 'Applied Engineering Mathematics', courseId: 'applied-engineering-mathematics', note: 'Before arm geometry, multiply a matrix by a vector. Before Jacobians, read a derivative as a local rate of change.' },
     { label: 'Coordinate Systems & Transformations', courseId: 'coordinate-systems-transformations', note: 'Before arm geometry, use coordinate frames and compose homogeneous transforms.' },
-    { label: 'Physics for Engineers', comingSoon: true, note: 'Engineering mechanics preparation for robot dynamics covers force, moment arms, torque and rotational inertia.' },
+    { label: 'Physics for Engineers', courseId: 'physics-for-engineers', lessonId: 'rigid-body-rotation', note: 'Engineering mechanics preparation for robot dynamics covers force, moment arms, torque and rotational inertia.' },
     { label: 'Guidance, Navigation & Control', courseId: 'guidance-navigation-control', note: 'Before tracking and recovery, review feedback, feedforward and actuator limits.' },
     { label: 'Sensor Fusion & State Estimation', courseId: 'sensor-fusion-state-estimation', note: 'Before localisation, understand prediction and correction, covariance and the effects of shared evidence.' },
     { label: 'Optional refresher · Review embedded sensing and actuation interfaces', courseId: 'emb', lessonId: 'emb-can-bus-sensors-actuators' },
@@ -206,7 +207,7 @@ const preparation = {
     { label: 'Optional refresher · Compare another sensor measurement chain', courseId: 'radar', lessonId: 'what-is-radar' },
   ],
   'guidance-navigation-control': [
-    { label: 'Physics for Engineers', comingSoon: true, note: 'Before dynamic plant models, use the engineering mechanics material on net force and torque, inertia and equilibrium.' },
+    { label: 'Physics for Engineers', courseId: 'physics-for-engineers', lessonId: 'rigid-body-rotation', note: 'Before dynamic plant models, use the engineering mechanics material on net force and torque, inertia and equilibrium.' },
     { label: 'Applied Engineering Mathematics', courseId: 'applied-engineering-mathematics', note: 'Before quantitative control, read coupled matrix equations, first- and second-order differential equations and complex numbers.' },
     { label: 'Coordinate Systems & Transformations', courseId: 'coordinate-systems-transformations', note: 'Before rigid-body kinematics and navigation, be able to express a motion or sensor reading in body and world frames.' },
     { label: 'Sensor Fusion & State Estimation', courseId: 'sensor-fusion-state-estimation', note: 'Before navigation fusion, understand prediction, measurement correction and covariance.' },
@@ -232,7 +233,7 @@ const preparation = {
     { label: 'Optional refresher · Place convergence evidence in a verification plan', courseId: 'verification-validation-accreditation', lessonId: 'numerical-verification' },
   ],
   'orbital-mechanics-space-systems': [
-    { label: 'Physics for Engineers', comingSoon: true, note: 'Before quantitative orbit dynamics, use the engineering mechanics material on Newton’s laws, central forces, energy and angular momentum.' },
+    { label: 'Physics for Engineers', courseId: 'physics-for-engineers', lessonId: 'angular-momentum-and-gravity', note: 'Before quantitative orbit dynamics, use the engineering mechanics material on Newton’s laws, central forces, energy and angular momentum.' },
     { label: 'Applied Engineering Mathematics', courseId: 'applied-engineering-mathematics', note: 'Before orbit calculations, use vector components, dot and cross products, trigonometry and rates of change.' },
     { label: 'Coordinate Systems & Transformations', courseId: 'coordinate-systems-transformations', note: 'Before orbit state conversion and Earth geometry, use basis changes and rotation matrices and distinguish inertial and Earth-fixed frames.' },
     { label: 'Optional refresher · Review Earth rotation and epochs', courseId: 'coordinate-systems-transformations', lessonId: 'earth-rotation-and-epochs' },
@@ -346,7 +347,7 @@ export const definitions = [
   electricalEngineering, electroOpticalInfrared, generativeAI, guidanceNavigationControl, humanComputerInteraction,
   infrastructureCloudArchitecture, modelingSimulation,
   numericalMethods, gfx, gis, emb, hpc, observabilityReliability, operatingSystems, optimizationOperationsResearch, orbitalMechanics,
-  powerSystems, probabilityStatistics, radar, renewableEnergy, requirementsEngineering, rfElectromagnetic, roboticsAutonomousSystems, securityPlus, sensorFusion,
+  physicsForEngineers, powerSystems, probabilityStatistics, radar, renewableEnergy, requirementsEngineering, rfElectromagnetic, roboticsAutonomousSystems, securityPlus, sensorFusion,
   softwareArchitecture, softwareDesignPatterns, softwarePerformance, softwareTesting, systemsEngineering, verificationValidationAccreditation,
 ].map(course => {
   const links = preparation[course.id];

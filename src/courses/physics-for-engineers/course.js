@@ -32,8 +32,8 @@ export default {
     audience: 'STEM professionals who want to use physical models to make and test engineering decisions.',
     prerequisites: [
       { label: 'Secondary-school algebra, scientific notation, graphs and right-triangle trigonometry.' },
-      { label: 'Applied Engineering Mathematics', courseId: 'applied-engineering-mathematics', lessonId: 'vectors-and-projections', note: 'Optional preparation for resolving forces and velocities into components.' },
-      { label: 'Applied Engineering Mathematics', courseId: 'applied-engineering-mathematics', lessonId: 'rates-and-derivatives', note: 'Optional refresher on slopes and rates of change before motion and transients.' },
+      { label: 'Applied Engineering Mathematics · Vectors and projections', courseId: 'applied-engineering-mathematics', lessonId: 'vectors-and-projections', note: 'Optional preparation for resolving forces and velocities into components.' },
+      { label: 'Applied Engineering Mathematics · Rates and derivatives', courseId: 'applied-engineering-mathematics', lessonId: 'rates-and-derivatives', note: 'Optional refresher on slopes and rates of change before motion and transients.' },
       { label: 'Numerical Methods', courseId: 'numerical-methods', lessonId: 'error-and-convergence', note: 'Optional refresher before the simulation evidence lessons.' },
       { label: 'Modeling & Simulation', courseId: 'modeling-simulation', lessonId: 'verification-and-validation', note: 'Optional reading on acceptable evidence for an intended model use.' },
       { label: 'Electrical Engineering Fundamentals', courseId: 'electrical-engineering-fundamentals', lessonId: 'charge-field-voltage', note: 'Optional further study on charge, field and voltage after the fields lesson.' },
