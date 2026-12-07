@@ -7,7 +7,7 @@ This is the development tracker for the published catalog and proposed courses. 
 - **P0** covers the four published courses and the shared course standard.
 - **P1** covers the five authorized workstreams after the Phase 1 checkpoint.
 - **P2** covers the five Batch 2 workstreams. **P3** covers Batch 3 and the remaining backlog. **P4** covers Batch 4. **P5** covers Batch 5. **P6** covers Batch 6. **P7** covers Batch 7. **P8** covers Batch 8. **P9** covers Batch 9. See the [Batch 9 report](batch-09/README.md) for the latest integration evidence.
-- Prerequisites describe suggested entry knowledge. Dependencies name courses whose content sets a scope boundary or supplies a reusable reference. All recommendations are nonblocking.
+- Prerequisites describe suggested entry knowledge. Dependencies name courses whose content sets a scope boundary or supplies a reusable reference. All recommendations are nonblocking. Use the [course planning standard](course-agent-brief.md#3-design-the-sequence) to map when learners need each skill and how each unit moves from orientation to practice.
 - Course reviews track technical and instructional findings independently. Record AI review and human subject-matter expert approval as distinct statuses.
 
 ## Engineering mathematics and science

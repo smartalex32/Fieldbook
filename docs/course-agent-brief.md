@@ -41,6 +41,7 @@ Work through the steps in order. Each step ends on its **Done when** criterion. 
 
 Read `AGENTS.md`, `docs/authoring.md`, and `src/courses/radar/course.js`. Then read these Radar lessons closely, because they set the depth targets in the rubric.
 
+- Read the [Sensors & Aerospace lesson concept maps](sensors-aerospace-lesson-flow.md) for the sequence standard. Compare the separate orientation, maths bridges and practice in Digital Signal Processing with a field such as Robotics. The [Batch 9 maps](batch-09/lesson-flow.md) show how the same sequence applies to other domains.
 - `what-is-radar` and `how-an-echo-measures-distance` show entry-level depth. They use everyday analogies, one equation with every symbol named, and short practice with numbers.
 - `pulse-echo` and `iq-phasors-spectra` show engineering depth. They have three or four dense concepts, explicit formulas, worked numeric answers with units and stated assumptions, and a question that corrects a common misconception.
 - Pick one Radar lab and its lesson's `labPrompt`. See how the prompt gives a concrete action and tells the learner what to observe.
@@ -61,29 +62,32 @@ Build the **coverage map** from the tables of contents of at least two independe
 
 Verify every number, constant, and named result you plan to teach against a source on the list. Write all lesson text in your own words, and keep any quotation short and attributed.
 
-**Done when** every topic in the reference tables of contents has a row with a destination, and every source in the plan has a full citation and an `https://` URL where one exists.
+While mapping coverage, record what the intended audience can already do on entry and what they will need at later stages. Name concrete skills, such as reading a graph, multiplying a matrix by a vector, or tracing an HTTP request. For each later skill, identify its first use and whether the course will teach it, refresh it in a short reading, or link to a specific published lesson. Check the roadmap and existing course content before assigning a refresher.
+
+**Done when** every topic in the reference tables of contents has a destination, every source in the plan has a full citation and an `https://` URL where one exists, and later preparation is mapped to its first use and a teaching or refresher destination.
 
 ### 3. Design the sequence
 
 Work **prerequisite-first**. For each planned lesson, list the ideas and terms it relies on. Each one must be taught in an earlier lesson or in the same lesson before its first use. The first lesson assumes only the audience's background.
 
-Shape the outline the way Radar does.
+Map the reading order from foundations through applied work to advanced decisions, using group names appropriate to the subject.
 
-- Groups follow the learner's progression, such as Foundations, then Advanced topics, then Applications.
-- Group related lessons into units. Use multiple lessons per unit where the subject has distinct steps.
-- Give each lesson one clear learning outcome. Use roughly ten to fifteen minutes as a planning guide.
+- Open every unit with a short, explanation-only reading. Start with a concrete problem, name the new ideas in everyday language, and show how they lead to the unit's practice.
+- Add a separate bridge where a new mathematical, programming, or domain concept would otherwise arrive with the first demanding calculation or implementation. Introduce the idea before the learner has to apply it.
+- Follow the reading with technical lessons that build from intuition and definitions to a worked example, a figure or lab where useful, and independent practice. Close the unit with a cumulative review and show how the course builds toward its capstone.
+- Give each lesson one clear outcome. Estimate study time according to its depth and activities. A short reading can be briefer than a lesson with worked examples or a lab.
 
 Let the subject set the size. Count the distinct prerequisite chains and the applications worth teaching, then size the course to cover them. For calibration, Radar is a full engineering discipline drawn from two coursebooks and a reference website, and it spans the published Foundations, Advanced Techniques and Applications sequence. A narrow practical topic may fill two groups with a handful of units. Plan illustrations at this stage too. Give each lesson a static figure, a lab, both, or neither, using the guidance in the rubric. Several lessons can share one lab through different lab options.
 
 Write the course plan to `docs/<course-id>-course-plan.md` using the template below.
 
-**Done when** the plan is written, every lesson's prerequisites point only backward, every coverage-map lesson ID appears in the outline, and every planned lab serves at least one lesson. With `Review checkpoint` set to `yes`, stop here and present the plan.
+**Done when** every unit in the plan opens with an explanation-only reading, each bridge and refresher comes before first use, and the first practice lesson names its introduction as preparation. Check that lesson prerequisites point only backward, any proposed course overview links avoid cycles, every coverage-map lesson ID appears in the outline, and every planned lab serves at least one lesson. With `Review checkpoint` set to `yes`, stop here and present the plan.
 
 ### 4. Author the lessons
 
-Write each lesson following the lesson template and the rubric. Author lessons in sequence order, because each lesson's text may rely only on what came before it. Keep the glossary open as you write. Add each new term as you define it, so the glossary grows in step with the course.
+Write lessons in the planned order, using the [manifest lesson sequence](authoring.md#implement-the-lesson-sequence). Put the agreed entry skills in the overview and the later preparation where learners first need it. Add glossary entries as you define new terms. Give direct arrivals a brief reminder or a lesson link where needed.
 
-**Done when** every lesson in the outline exists in the course content and passes every rubric item that applies to it.
+**Done when** every lesson in the outline exists in course order, every introduction and bridge is implemented, the first practice lesson in each unit links back to its introduction, and every lesson passes the applicable rubric items.
 
 ### 5. Build illustrations and labs
 
@@ -102,6 +106,7 @@ Export the course module from `src/courses/<course-id>/course.js` as `docs/autho
 Run `npm test`, `npm run build`, and `npm run test:browser`. Make sure the shared course-data tests cover your course. Add focused course tests where the shared checks leave a coverage gap.
 
 - For courses with a defined syllabus or source inventory, verify the mapping from topics to lessons. Radar tests this for its numbered coursebook sections.
+- Verify that every unit opens with an introduction and that the implemented order and prerequisite links match the outline. Use the shared catalog tests and add focused checks where needed. [Sensors & Aerospace sequence tests](../test/sensors-aerospace-flow.test.js) · [Batch 9 integration tests](../test/batch-9-integration.test.js)
 - Lab model tests with known values and limiting cases
 - Add a targeted Playwright check for course-specific interactions the shared browser suite does not cover.
 
@@ -109,7 +114,7 @@ Run `npm test`, `npm run build`, and `npm run test:browser`. Make sure the share
 
 ### 8. Verify in the app
 
-Run the app and inspect it at 320 px and at desktop width, in light and dark themes. Visit the first lesson, the last lesson, every lesson with a lab, and one lesson per unit.
+Run the app and inspect it at 320 px and at desktop width, in light and dark themes. Visit the first lesson, the last lesson, and every lesson with a lab. For each unit, follow its introduction into practice and open the first practice lesson directly to check that the preparation link is useful.
 
 **Done when** every item under "App checks" in the rubric holds on each page you visited.
 
@@ -127,7 +132,12 @@ Copy this into `docs/<course-id>-course-plan.md` and fill every section.
 # <Course title> course plan
 
 ## Audience and scope
-Who the course is for, the background it assumes, the depth it reaches, and each Input default applied.
+Who the course is for, the concrete skills expected on entry, the depth it reaches, and each Input default applied.
+
+## Preparation by stage
+| Skill or concept | First lesson that uses it | Earlier lesson, introductory bridge, or linked refresher |
+| --- | --- | --- |
+| <what the learner should be able to do> | <lesson ID> | <how and where the learner prepares> |
 
 ## Sources
 One entry per source with a full citation, URL, access date, and the topics it supports.
@@ -138,8 +148,8 @@ One entry per source with a full citation, URL, access date, and the topics it s
 | <topic> | <source, section> | <lesson-id>, or excluded or deferred with the reason |
 
 ## Outline
-For each group, its title and one-line description. For each unit, its title and lessons.
-For each lesson, its ID, title, prerequisites, and planned illustration (figure, lab with options, both, or none).
+For each group, give its title and one-line description. For each unit, list lessons in reading order, starting with its introduction and ending with the topic of its cumulative assessment.
+For each lesson, give its ID, title, concepts in teaching order, prerequisites, and planned figure or lab. Mark explanation-only introductions and bridges. Name the introduction in the first practice lesson's prerequisites.
 
 ## Labs
 For each lab, its title, the relationship it shows, its controls, the lessons that use it, and its model assumptions and limits.
@@ -173,7 +183,7 @@ Apply every item to every lesson it touches.
 
 - Each lesson uses only ideas taught earlier or within itself. A reader who follows the course in order meets no undefined idea.
 - Concepts move from the concrete case to the general rule. An everyday example or a small worked number comes before abstraction.
-- Each unit's lessons build on one another, and the unit ends at a point a learner could summarise in a sentence.
+- Each unit introduces its problem and vocabulary in plain language before practice. Check readiness at each jump in depth and follow the unit through its cumulative assessment.
 
 ### Terms and glossary
 
