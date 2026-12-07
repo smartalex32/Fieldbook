@@ -24,7 +24,7 @@ Checked 7 December 2026. Lesson citations pin standard versions where relevant. 
 | [Souppaya, Scarfone and Dodson, NIST SP 800-218, SSDF 1.1, February 2022](https://csrc.nist.gov/pubs/sp/800/218/final) · public final. [NIST publication list](https://csrc.nist.gov/projects/ssdf/publications) lists Rev. 1, SSDF 1.2, as draft, published 17 December 2025. | Application of PO, PS, PW and RV practice groups throughout the lifecycle |
 | [University of Arizona, SFWE 401 Software Assurance and Security, schedule pp. 5–6](https://ecse.engineering.arizona.edu/sites/ece.engineering.arizona.edu/files/SFWE-401-Syllabus.pdf) · public syllabus. D2L materials are course-restricted and were unnecessary. | Independent syllabus map A |
 | [Carnegie Mellon University ECE, 18-335 Secure Software Systems, course description](https://courses.apps.ece.cmu.edu/18335) · public outline. | Independent syllabus map B |
-| [Saltzer and Schroeder, The Protection of Information in Computer Systems, §I.A.3, 1975](https://www.cs.virginia.edu/~evans/cs551/saltzer/) · public author text hosted by UVA. [Microsoft Learn, data-flow modelling](https://learn.microsoft.com/en-us/training/modules/tm-create-a-threat-model-using-foundational-data-flow-diagram-elements/) · public. [Schneier, Attack Trees, 1999](https://www.schneier.com/academic/archives/1999/12/attack_trees.html) · public. | Protection principles, DFD notation, STRIDE, AND/OR trees |
+| [Saltzer and Schroeder, The Protection of Information in Computer Systems, §I.A.3, 1975](https://www.cs.virginia.edu/~evans/cs551/saltzer/) · public author text hosted by UVA. [Microsoft Learn, data-flow modelling](https://learn.microsoft.com/en-us/training/modules/tm-create-a-threat-model-using-foundational-data-flow-diagram-elements/) and [Microsoft Cloud Security Benchmark, STRIDE](https://learn.microsoft.com/en-us/security/benchmark/azure/mcsb-v2-devops-security#ds-11-implement-stride-based-threat-modeling) · public. [Schneier, Attack Trees, 1999](https://www.schneier.com/academic/archives/1999/12/attack_trees.html) · public. | Protection principles, DFD notation, STRIDE, AND/OR trees |
 | [Rose et al., NIST SP 800-207, Zero Trust Architecture, §2](https://csrc.nist.gov/pubs/sp/800/207/final) and [Hu et al., SP 800-162, ABAC, §2](https://csrc.nist.gov/pubs/sp/800/162/upd2/final) · public final. | Resource access and subject, object, operation and environment attributes |
 | [NIST SP 800-63B-4, Authentication and Authenticator Management, §§2, 3.1.1, 4 and 5](https://pages.nist.gov/800-63-4/sp800-63b.html) · public final. | Factors, passwords, account recovery and session lifecycle |
 | [IETF RFC 9700, OAuth 2.0 Security Best Current Practice, §2](https://www.rfc-editor.org/rfc/rfc9700.html#section-2), [OpenID Foundation, OpenID Connect Core 1.0 errata set 2, §§2–3](https://openid.net/specs/openid-connect-core-1_0.html) and [IETF RFC 8725, JWT Best Current Practices, §3](https://www.rfc-editor.org/rfc/rfc8725.html#section-3) · public published specifications. | Delegated access, authentication assertions, validation and distinct token contexts |
@@ -34,23 +34,23 @@ Checked 7 December 2026. Lesson citations pin standard versions where relevant. 
 | [MITRE CWE programme overview](https://cwe.mitre.org/about/index.html), [CVE Program terminology](https://www.cve.org/Resources/Media/Archives/OldWebsite/about/terminology.html), [FIRST CVSS v4.0 specification](https://www.first.org/cvss/v4.0/specification-document) and [CISA KEV catalogue](https://www.cisa.gov/known-exploited-vulnerabilities-catalog) · public. CVE's current overview needed JavaScript in the direct fetch. The programme's public terminology archive was readable. | Weakness classes, disclosed vulnerability IDs, severity and exploitation evidence |
 | [Householder et al., CERT/CC Guide to Coordinated Vulnerability Disclosure](https://certcc.github.io/CERT-Guide-to-CVD/) · public. | Intake, coordination and disclosure |
 
-## Requirements and specification coverage
+## Coverage map
 
-This is a selected teaching map. ASVS chapter mappings name relevant requirement groups. SSDF practice mappings name lifecycle work. Neither framework is used as a certification rubric for Cedar Watch.
+This is a selected teaching map. ASVS chapter mappings name relevant requirement groups, and pinned item IDs identify representative requirements exercised by the course. SSDF practice mappings name lifecycle work. Neither framework is used as a certification rubric for Cedar Watch.
 
 | Topic or reference coverage | Lesson IDs |
 | --- | --- |
 | ASVS scope and evidence, confidentiality/integrity/availability, testable security requirements, SSDF PO.1–PO.4 | `security-requirements` |
 | Trust boundaries, attack surface, data-flow diagrams, ASVS V15.1, SSDF PW.1–PW.2 | `data-flow-boundaries` |
 | STRIDE, attack trees, defence in depth, least privilege, default-deny, separation of duties, fail-safe behaviour, zero trust, ASVS V15.1–V15.3, NIST SP 800-207 | `threats-and-design` |
-| Input and business rules, SQL and other interpreter separation, ASVS V1/V2/V4, SSDF PW.5 | `input-contracts` |
+| Input and business rules, SQL and other interpreter separation, ASVS V1/V2/V4, including `v5.0.0-1.2.4` (bound queries), `v5.0.0-2.2.1` (expected shape and limits) and `v5.0.0-2.2.2` (trusted validation), SSDF PW.5 | `input-contracts` |
 | Cross-site scripting and cross-site request forgery prevention, ASVS V1–V3 | `browser-boundaries` |
-| SSRF, path traversal and file handling, ASVS V1.3.6, V5.3–V5.4 and V13.2.4–V13.2.5, SSDF PW.5 | `files-and-egress` |
+| SSRF, path traversal and file handling, ASVS V1.3.6, V5.3–V5.4 and V13.2.4–V13.2.5 (sanitisation, file paths and allowed destinations), SSDF PW.5 | `files-and-egress` |
 | Bounds, memory and integer safety, unsafe deserialisation, ASVS V1.4–V1.5, V2 and V15, SSDF PW.5–PW.6 | `safe-parsing` |
-| Races, atomic invariants and duplicate delivery, ASVS V2/V15.4, PW.5 | `atomic-state` |
-| Data exposure, cryptographic protection boundaries, errors and logging, ASVS V11/V12/V14/V16 | `private-data` |
+| Races, atomic invariants and duplicate delivery, ASVS V2/V15.4, including `v5.0.0-15.4.2` (atomic check and write), SSDF PW.5 | `atomic-state` |
+| Data exposure, cryptographic protection boundaries, errors and logging, ASVS V11/V12/V14/V16, including `v5.0.0-16.2.5` (sensitive data handling) and `v5.0.0-16.3.2` (authorisation denial records) | `private-data` |
 | Factors, password security, sessions, cookie controls and recovery, ASVS V6/V7 | `people-and-sessions` |
-| RBAC/ABAC, object and tenant authorisation, ASVS V8, NIST SP 800-162 | `object-authorisation` |
+| RBAC/ABAC, object and tenant authorisation, ASVS V8, including `v5.0.0-8.2.2` (object scope), `v5.0.0-8.3.1` (trusted enforcement) and `v5.0.0-8.4.1` (tenant isolation), NIST SP 800-162 | `object-authorisation` |
 | OAuth vs OIDC, JWT and service identity, ASVS V9/V10/V12 | `delegation-and-service-identity` |
 | Secrets, secure configuration, containers, segmentation, ASVS V12/V13, SSDF PO.5/PW.9 | `runtime-boundaries` |
 | Dependencies, scanning, software bills of materials, provenance, secure builds and restricted networks, SSDF PS.1–PS.3/PW.4/PW.6 | `build-and-supply-chain` |
@@ -72,7 +72,7 @@ This is a selected teaching map. ASVS chapter mappings name relevant requirement
 | A modules 4 and 6 | Vulnerability construction and attack exercises | Excluded for defensive scope. |
 | A modules 5–6 | Permissions, defensive coding, static tests | `threats-and-design`, `input-contracts`, `object-authorisation`, `defensive-verification` |
 | A module 7 | Coordinated disclosure | `monitor-and-respond` |
-| A modules 8–9 | Maturity models and jurisdiction/sector regulations | Deferred. The course assesses a release rather than organisation maturity or legal obligations. |
+| A modules 8–9 | Maturity models and jurisdiction/sector regulations | Deferred. Organisational maturity and legal obligations require separate assessment frameworks. |
 | B topics | Design process and language, OS, database and distributed platform choices | `threats-and-design`, `input-contracts`, `safe-parsing`, `atomic-state`, `delegation-and-service-identity`, `runtime-boundaries` |
 | B topics | Buffer safety, races, auditing and software properties | `safe-parsing`, `atomic-state`, `private-data`, `defensive-verification` |
 | B topics | Open versus closed development | `build-and-supply-chain` for auditable inputs across both source models. Licensing and comparative claims about inherent security are deferred. |
@@ -130,3 +130,27 @@ Formal verification beyond simple invariants, maturity assessment, risk-method c
 ## Excluded topics
 
 Exploit construction, vulnerability reproduction, payload recipes, live-target workflows and offensive automation are outside the defensive scope.
+
+## Implementation verification
+
+### Maintainability review
+
+The plan was committed first at `a90d936`. The manifest indexes on its own, and the five inline lesson links resolve in the published catalog. The author reviewed course-local ownership, lazy components, existing schema entry points and stable IDs. Codex checked the security and instructional scope on 7 December 2026 against the tagged ASVS requirements, SSDF practices and two independent syllabi. The author review corrected the Security+ preparation target and replaced a broken supply-chain landing page with the publisher’s report. The Java excerpts compiled with OpenJDK 25 and the size helper returned 4 and 128 bytes at the bounds while rejecting 0, 33 and the maximum integer. TypeScript strict checking and an independent run accepted counts 1 and 32 and rejected five off-contract inputs. The JSX rendering excerpt escaped ordinary angle-bracket and ampersand text as intended.
+
+The finite model tests cover the six DFD flows, 13,755 sample-policy rows and malformed numeric values, both atomic orderings and replay or version limits, 420 access-matrix cases and exact reasons for important denials, and release digest, environment, missing evidence, age and duplicate checks. The separate archive, runtime identity, authorisation, storage and monitoring claims in the verification register still require deployed evidence. Independent instructional review and human subject-matter review remain pending.
+
+### Desktop acceptance
+
+Chromium at 1,280 × 800 in light and dark themes ran against a production build with a temporary in-memory catalog entry. It opened all 18 lesson routes, checked five lab results and resets, verified glossary and diagram focus, revealed practice, checked concept search and all five preparation links, and verified knowledge, unit and capstone scoring and persistent progress.
+
+### Mobile acceptance
+
+Chromium simulated touch at 390 × 800 and 320 × 800 in both themes. All 18 lessons, lab inputs and results, reference, sources and capstone fit the viewport. Touch opened and closed the interactive diagram and reset the labs. Controls had accessible names and scoring and completion endured reload in the exercised flows.
+
+### Adversarial UI testing
+
+At 320 and 1,280 px, both themes passed a 200% root text size, an unbroken multilingual access-matrix label, and absent membership and invalid count decisions. Standard-size checks also exercised empty, fractional, oversize and mismatched batch input, stale and refreshed acknowledgement snapshots, cross-tenant permissions, and three evidence holds. A deliberately deferred lab module showed the loading state and recovered after navigating away and back. The course checks used a temporary Vite registration and headless Playwright. Registry wiring and final integrated acceptance belong to the Batch 9 integration branch.
+
+### Repository checks
+
+`npm test` passed 472 tests, including all six focused checks. Three PostgreSQL-backed tests were skipped because dedicated databases were unavailable. `npm run typecheck`, `npm run build` and the separate course-inclusive production build passed. The full Chromium run passed 362 tests and encountered three `ERR_CONNECTION_REFUSED` failures before navigating to an existing Sensors & Aerospace fixture. The complete seven-test Sensors & Aerospace spec passed on a dedicated port, including all three affected cases.

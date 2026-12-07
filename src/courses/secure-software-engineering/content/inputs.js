@@ -1,0 +1,96 @@
+import { lesson } from './lesson.js';
+import { asvsSource, primary, ssdfSource } from './sources.js';
+
+export const inputContracts = lesson({
+  id: 'input-contracts',
+  title: 'Validate input and separate it from instructions',
+  summary: 'Enforce data contracts at the receiving boundary and keep query structure under code control.',
+  prerequisites: ['threats-and-design'],
+  outcome: 'Decide whether data meets syntactic, semantic and interpreter-specific constraints.',
+  intuition: 'A station submits a batch of samples. A well-formed body can name an unknown sensor, claim the wrong byte count, or exceed the processing budget.',
+  concepts: [
+    ['Validate shape and meaning where data enters', 'Syntax specifies structure and types. Semantics specifies business meaning. Apply a size limit before unbounded buffering and parse a supported format. Then check an explicit schema, bounded counts and relationships between fields. For this local binary fixture a registered sensor supplies 1–32 samples at exactly 4 bytes per sample. A valid declared count of 8 requires 32 measured bytes. A sender’s claim of size is a hint until checked against observed input.'],
+    ['Give the interpreter fixed structure', '**Injection** occurs when data is interpreted as instructions in a different context. A parameterised query keeps user data in value positions while the program supplies the structured query. Choose dynamic identifiers such as sort columns from a fixed table of developer-defined choices. For operating-system operations prefer a library API. Where an external process is required, keep the executable and argument structure under application control and constrain any data arguments.'],
+    ['Make validation and authorisation separate decisions', 'The sensor identifier can be known and still out of scope. Once the input contract holds, compare the sensor’s server-owned tenant with the caller’s verified permissions. The write path also needs capacity and duplicate handling. Record categories of validation failures for operators without echoing raw input.'],
+  ],
+  examples: [{
+    title: 'Bind a tenant-scoped lookup in Java',
+    text: [
+      'After the server has authorised the read, it passes a verified tenant ID and a validated reading ID to the query below. The example closes Java Database Connectivity (JDBC) resources and returns a typed optional result. The database connection and least-privilege principal are supplied by the service.',
+      '',
+      '```java',
+      'static OptionalLong loadValue(Connection db, String authorisedTenant,',
+      '    String readingId) throws SQLException {',
+      '  String sql = "SELECT value FROM readings "',
+      '      + "WHERE tenant_id = ? AND reading_id = ?";',
+      '  try (var query = db.prepareStatement(sql)) {',
+      '    query.setString(1, authorisedTenant);',
+      '    query.setString(2, readingId);',
+      '    try (var rows = query.executeQuery()) {',
+      '      // The schema makes value NOT NULL and the tenant/ID pair unique.',
+      '      return rows.next() ? OptionalLong.of(rows.getLong(1))',
+      '                         : OptionalLong.empty();',
+      '    }',
+      '  }',
+      '}',
+      '```',
+      '',
+      'In a design review, flag a query builder if request text controls its structure or if the tenant value comes directly from the request. Binding addresses the former property. The policy decision and trusted input to this function address the latter.',
+    ].join('\n'),
+  }],
+  lab: 'reading-validation',
+  labPrompt: 'Keep the sample count at 8 and change the measured size from 32 to 33 bytes. Then try 32 samples at 128 bytes and 33 samples at 128 bytes.',
+  labModelNote: 'The model compares integers and a known sensor set. It treats the byte count as already measured, and leaves authorisation and full parsing to separate checks.',
+  practice: ['A batch declares 12 samples and arrives with 48 bytes. The sensor belongs to South Station and the caller is scoped to North Station. What can the service conclude?', 'The shape and size relation hold because 12 × 4 bytes is 48 bytes. The tenant authorisation decision denies processing. Authorisation is a separate gate.'],
+  check: ['Which design handles input used as a database sort choice?', ['Bind a request-supplied SQL fragment as the column name.', 'Concatenate the request field after a generic length check.', 'Select a fixed column expression from an application-owned map.'], 2, 'Column identifiers are query structure. Parameter binding is for values, and a fixed map keeps the structure under code control.'],
+  sources: [asvsSource('encoding'), asvsSource('validation'), asvsSource('api'), primary.jdbc, ssdfSource('PW.5')],
+});
+
+export const browserBoundaries = lesson({
+  id: 'browser-boundaries',
+  title: 'Keep browser data and request authority separate',
+  summary: 'Choose rendering controls for scripts and independent request checks for browser-triggered writes.',
+  prerequisites: ['input-contracts'],
+  outcome: 'Explain the separate preventive checks for an alert title and an acknowledgement request.',
+  intuition: 'The dashboard displays a title and has a button that changes state. Both features use the browser, but their authority comes from different places.',
+  concepts: [
+    ['Render untrusted text as text', '**Cross-site scripting** (XSS) results when unintended content runs as code in the application’s browser context. Use a safe text-rendering API for display strings and context-aware encoding for other output contexts. If a product genuinely needs user-authored rich HTML, use a maintained sanitiser and a narrowly reviewed rendering path. Treat URL destinations as separate data with their own allowed schemes and origins. A carefully deployed Content Security Policy can constrain script execution as an extra layer.'],
+    ['Require evidence that the write belongs to this application', '**Cross-site request forgery** (CSRF) concerns unwanted requests made with credentials a browser attaches automatically, such as cookies. A legitimate Cedar Watch state change uses a write method, carries a backend-validated anti-CSRF token bound to the session and goes through object authorisation. Use the framework’s reviewed protection and a suitable SameSite cookie mode as additional protection. Audit explicit origin checks against deployment and legitimate cross-site flows. Keep read methods free of these state changes.'],
+    ['Keep protection independent at the server', 'Cross-Origin Resource Sharing (CORS) governs when browser code can access cross-origin responses and whether certain cross-origin requests can proceed after a preflight. Some requests are sent with no preflight and their effects may occur even if browser code cannot read the response. Check request intent and object permission at the server. Script running in the trusted origin may act with the user’s browser authority, so preserve XSS defences alongside CSRF protections.'],
+  ],
+  examples: [{
+    title: 'Render a title with a text sink in TypeScript and JSX',
+    text: [
+      'This component renders a string as text. It has no raw markup, destination or script context.',
+      '',
+      '```tsx',
+      'function AlertTitle({ title }: { title: string }) {',
+      '  return <h2>{title}</h2>;',
+      '}',
+      '```',
+      '',
+      'Flag a design that treats the display title as author-supplied markup. Independently review the acknowledgement handler for session, request intent and object checks.',
+    ].join('\n'),
+  }],
+  practice: ['The browser screens a station title with safe JSX and a server endpoint uses a session cookie. Which checks should protect the acknowledgement action?', 'Verify the session and request intent, then check the actor’s current permission on the resolved alert. The title’s text rendering only covers display. Cookie settings help limit automatic credential use, and the server should apply the framework’s request protection.'],
+  check: ['What control addresses a cookie-authenticated state change specifically?', ['Verify a session-bound request token on the server.', 'Render the response title in a text node.', 'Strip private fields from the response body.'], 0, 'The request token helps verify request intent. The other choices protect independent display and disclosure boundaries.'],
+  sources: [asvsSource('encoding'), asvsSource('browser'), asvsSource('sessions'), primary.react],
+});
+
+export const filesEgress = lesson({
+  id: 'files-and-egress',
+  title: 'Constrain file access and outbound requests',
+  summary: 'Give an uploaded file and a server-request destination their own narrow authority.',
+  prerequisites: ['input-contracts', 'data-flow-boundaries'],
+  outcome: 'Design storage and outbound controls using server-owned identifiers.',
+  intuition: 'Operators attach a maintenance report and export readings to a known enterprise destination. The report processor and export worker have their own dedicated access to storage and the archive.',
+  concepts: [
+    ['Map file IDs to storage keys the server controls', '**Path traversal** is file access outside an intended location through path interpretation. Give each file an opaque ID and a server-generated storage key. Authorise each download against its metadata and serve from private storage. If local paths are necessary, review canonical containment and actual filesystem access including link handling and replacement during access. Keep writable storage separate from code and public assets.'],
+    ['Accept a file only within an upload policy', 'Bound streamed size, check allowed types against actual content, and enforce expanded size and item limits if unpacking is supported. A supplied filename or media type is only a claim. Stage files in private quarantine until required checks pass. Review the parser isolation, service permissions and download content handling, including an attachment response where appropriate. Scan files as one layer and record the result against the file’s immutable identity.'],
+    ['Resolve a destination through a controlled registry', '**Server-side request forgery** (SSRF) occurs when a service makes an unintended request using its own reach or identity. Prefer an approved destination key with server-owned configuration, restricted protocols and blocked redirects unless each hop is revalidated. Apply network egress restrictions and connect only to permitted resolved addresses. Review name resolution, redirects, service credentials, timeouts and response limits together. Use authenticated Transport Layer Security (TLS) for the approved HTTPS service. The configured destination may still fail or return untrusted data.'],
+  ],
+  examples: [{ title: 'Release an export through a single permitted route', text: 'A request references export destination Archive. The worker looks up Archive in vetted deployment configuration, checks the job tenant and approval, then sends through an egress policy that permits the configured service. If resolution or policy validation fails, keep the export queued or fail it with a recorded reason. The upload and export systems use distinct credentials.' }],
+  practice: ['A 20 KiB document passes the type check but has no completed quarantine decision. Can the application publish a download link?', 'Keep it private. Check the staged object’s content, size and required scan or review result against its immutable identity. A download still requires the caller’s object permission once the file is approved.'],
+  check: ['Which design gives an export caller the narrowest destination authority?', ['Accept an arbitrary destination when the connection uses TLS.', 'Accept a vetted destination key and enforce that route at egress.', 'Allow any server reachable from the worker’s internal network.'], 1, 'The caller selects from an approved catalogue and a separate layer limits what the worker can reach. TLS secures and authenticates a configured connection under its trust policy.'],
+  sources: [asvsSource('encoding'), asvsSource('files'), asvsSource('transport'), asvsSource('configuration'), ssdfSource('PW.5')],
+});
