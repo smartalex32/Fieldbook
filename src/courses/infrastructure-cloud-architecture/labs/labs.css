@@ -65,17 +65,12 @@
 .infra-request-path li {
   padding: 0.45rem 0.65rem;
   border: 1px solid var(--line);
-  border-inline-start: 3px solid var(--muted);
   border-radius: 0.3rem;
   background: var(--panel);
 }
 
-.infra-request-path [data-status='Passed'] {
-  border-inline-start-color: var(--accent);
-}
-
 .infra-request-path [data-status='Blocked'] {
-  border-inline-start-color: var(--warm);
+  border-color: var(--warm);
 }
 
 .infra-request-path strong {
