@@ -3,6 +3,7 @@ import aiMl from './courses/ai-ml/course.js';
 import appliedCryptography from './courses/applied-cryptography/course.js';
 import appliedEngineeringMathematics from './courses/applied-engineering-mathematics/course.js';
 import computerNetworking from './courses/computer-networking/course.js';
+import computerVisionImageProcessing from './courses/computer-vision-image-processing/course.js';
 import concurrencyParallelProgramming from './courses/concurrency-parallel-programming/course.js';
 import containerization from './courses/containerization/course.js';
 import coordinateSystemsTransformations from './courses/coordinate-systems-transformations/course.js';
@@ -50,6 +51,14 @@ import verificationValidationAccreditation from './courses/verification-validati
 
 // The full catalog resolves these links. Course manifests can also run in isolation.
 const preparation = {
+  'computer-vision-image-processing': [
+    { label: 'Digital Signal Processing · Sampling and aliasing', courseId: 'digital-signal-processing', lessonId: 'sampling-and-aliasing' },
+    { label: 'Electro-Optical & Infrared Engineering · Image detail', courseId: 'electro-optical-infrared-engineering', lessonId: 'contrast-and-sampling' },
+    { label: 'Coordinate Systems & Transformations · Homogeneous transforms', courseId: 'coordinate-systems-transformations', lessonId: 'homogeneous-transforms' },
+    { label: 'AI & Machine Learning · Supervised evaluation', courseId: 'ai-ml', lessonId: 'foundations-sup-eval' },
+    { label: 'Robotics & Autonomous Systems · Vision and perception', courseId: 'robotics-autonomous-systems', lessonId: 'vision-and-perception' },
+    { label: 'Computer Graphics & Visualization · Cameras and projection', courseId: 'gfx', lessonId: 'gfx-cameras-projections-frustums' },
+  ],
   'secure-software-engineering': [
     { label: 'Security+ · Protection goals and controls', courseId: 'security-plus', lessonId: 'objective-1-1' },
     { label: 'Applied Cryptography · TLS and channel identity', courseId: 'applied-cryptography', lessonId: 'tls-and-forward-secrecy' },
@@ -350,7 +359,8 @@ const preparation = {
 };
 
 export const definitions = [
-  aiMl, appliedCryptography, appliedEngineeringMathematics, computerNetworking, concurrencyParallelProgramming, containerization,
+  aiMl, appliedCryptography, appliedEngineeringMathematics, computerNetworking, computerVisionImageProcessing,
+  concurrencyParallelProgramming, containerization,
   coordinateSystemsTransformations, dataEngineering, dataVisualizationAnalysis, databaseEngineering, devsecopsCiCd,
   digitalEngineeringMbse, digitalSignalProcessing, distributedSimulation, distributedSystems,
   electricalEngineering, electroOpticalInfrared, generativeAI, guidanceNavigationControl, humanComputerInteraction,
