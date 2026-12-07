@@ -2,6 +2,8 @@
 
 The integration branch starts clean from `main` at `bdf1c05`. The catalog has 44 courses and 999 lessons. Earlier reports record their own historical snapshots. The 29-course progression update and the subsequent sensors and aerospace progression update are present at this baseline. Existing published identifiers are frozen for replay when the five courses are integrated.
 
+The [Batch 5 handoff](../batch-05/README.md), [Batch 6 retrospective](../batch-06/README.md#retrospective-and-suggested-batch-7-priorities), [Batch 7 report](../batch-07/README.md) and [Batch 8 report](../batch-08/README.md) inform the completion checks. The [cross-course research brief](research.md) distinguishes inspected publisher records, secondary reports and references awaiting inspection. Each author committed a plan with an independently inspected source inventory before their course implementation.
+
 ## Preparation and ownership
 
 | Course ID | Domain | Owns | Preparatory links and boundary |
@@ -24,4 +26,6 @@ Preparation is optional just in time through direct lesson links. The five cours
 
 ## Baseline validation
 
-Node 26.14.0, Playwright 1.65.2 and an isolated PostgreSQL 17 cluster. The SQL-backed Node run passed 490 tests with zero skips. Type checking and production build passed. The JavaScript entry measured 6,097.87 kB uncompressed and 2,068.27 kB gzip. The four PostgreSQL platform browser tests passed. Full Chromium and WebKit runs are in progress.
+Node 26.14.0, Playwright 1.65.2 and an isolated PostgreSQL 17.12 cluster. The SQL-backed Node run passed 490 tests with zero skips. Type checking and production build passed. The JavaScript entry measured 6,097.87 kB uncompressed and 2,068.27 kB gzip. The four PostgreSQL platform browser tests and all three runtime HTTP smoke checks passed. An archived copy of `bdf1c05` passed all 365 Chromium checks and 358 of 365 WebKit checks.
+
+The seven WebKit baseline failures cover focus after account feedback, focus after the guest-import review, focus during curator editing, and the curator suggestion form at 320, 390, 900 and 1,440 px. The prior batch recorded the same failure set. The frozen catalog replay covers 44 courses, 999 lessons, 1,649 bookmarks and 1,019 saved assessment records.
