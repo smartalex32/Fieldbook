@@ -1,4 +1,5 @@
 import { cfd, feynman, gum, si, universityPhysics as physics } from './sources.js';
+import { candidates, station } from './station.js';
 
 export const waves = [
   {
@@ -51,7 +52,7 @@ export const waves = [
     ],
     examples: [{ title: 'An intake vent tone', text: 'An ideal open–open duct of length 0.85 m in air at 340 m/s has first pressure mode at 340/(2 × 0.85) = 200 Hz and second at 400 Hz. Closing one end gives 100 Hz, then 300 Hz. A narrow measured tone may come from a mode, a rotating part, or their coupling.' }],
     questions: [{ prompt: 'Two equal 500 Hz tones arrive in phase at one microphone. At another point the path difference increases by 0.34 m in air at 340 m/s. What happens in the simple coherent model?', answer: 'The wavelength is 0.68 m, so the added path difference is half a wavelength and adds π rad. The pressure contributions cancel there if their amplitudes remain equal and reflection phases do not change.' }],
-    sources: [physics(1, 16, 'Interference and standing waves'), physics(1, 17, 'Acoustic normal modes'), physics(3, 4, 'Diffraction')],
+    sources: [physics(1, 16, 'Interference and standing waves'), physics(1, 17, '§17.4 Normal Modes of a Standing Sound Wave', '17-4-normal-modes-of-a-standing-sound-wave'), physics(3, 4, 'Diffraction')],
   },
   {
     id: 'acoustic-measurements',
@@ -61,8 +62,8 @@ export const waves = [
     minutes: 14,
     prerequisites: ['interference-and-modes', 'first-law-and-processes'],
     lab: 'acoustics',
-    labPrompt: 'Set absorption and radial source speed to zero. Double distance from 4 m to 8 m, then increase approach speed and compare the two readouts.',
-    labModelNote: 'Use the zero-absorption result to estimate the change in intensity when distance doubles. A decrease of roughly 6 dB corresponds to about one quarter of the original intensity.',
+    labPrompt: 'Set extra loss and radial source speed to zero. Double distance from 4 m to 8 m, then increase approach speed and compare the two readouts.',
+    labModelNote: 'With spreading alone, doubling distance reduces level by roughly 6 dB and intensity to one quarter. The adjustable extra loss is synthetic and illustrates an additional path effect.',
     concepts: [
       {
         title: 'Sound is a pressure disturbance',
@@ -135,7 +136,7 @@ export const waves = [
     ],
     examples: [{ title: 'Screen a 650 nm indicator for a model detector', text: 'The photon energy is (6.626 × 10⁻³⁴ J·s)(2.998 × 10⁸ m/s)/(650 × 10⁻⁹ m) ≈ 3.06 × 10⁻¹⁹ J. In electronvolts, 1 eV = 1.602176634 × 10⁻¹⁹ J, so the photon supplies about 1.91 eV. This exceeds a synthetic 1.5 eV band gap. Actual sensitivity still depends on optical losses and charge collection.' }],
     questions: [{ prompt: 'An electron has momentum 6.6 × 10⁻²⁴ kg·m/s. Estimate its matter wavelength and say whether a 0.10 nm lattice could show diffraction.', answer: 'The de Broglie wavelength is about (6.626 × 10⁻³⁴)/(6.6 × 10⁻²⁴) m = 0.10 nm. Lattice spacing is comparable, so diffraction is plausible at suitable incidence angles.' }],
-    sources: [physics(3, 5, 'Special relativity'), physics(3, 6, 'Photons and matter waves'), physics(3, 9, 'Band theory'), si],
+    sources: [physics(3, 5, 'Special relativity'), physics(3, 6, 'Photons and matter waves'), physics(3, 9, '§9.5 Band Theory of Solids', '9-5-band-theory-of-solids'), si],
   },
 ];
 
@@ -204,15 +205,15 @@ export const evidence = [
     concepts: [
       {
         title: 'Use one stated operating point',
-        text: 'For the Cedar design screen, use wind speed 20 m/s, air density 1.2 kg/m³, drag coefficient 1.2 and perpendicular moment arm 1.0 m. Candidate A exposes 0.24 m² and candidate B exposes 0.18 m². The intake sees water at 1,000 kg/m³, upstream speed 1.0 m/s and 35.0 kPa absolute pressure in a 40 mm line. Relative to this upstream point, both outlet sections are 0.50 m higher and have 3.0 kPa of estimated losses. A uses a 20 mm outlet diameter and B a 25 mm outlet diameter. The local water vapour pressure is 2.3 kPa in the scenario.',
+        text: `Use wind speed ${station.windSpeed} m/s, air density ${station.airDensity} kg/m³, drag coefficient ${station.dragCoefficient} and perpendicular moment arm ${station.armLength} m. Candidate A exposes ${candidates.A.exposureArea} m² and B exposes ${candidates.B.exposureArea} m². In the ${station.inletDiameterMm} mm intake line, water density is ${station.waterDensity} kg/m³, upstream speed is ${station.inletSpeed} m/s and absolute pressure is ${station.inletPressureKpa} kPa. Both outlets rise ${station.outletRise} m and incur ${station.intakeLossKpa} kPa of estimated losses. A uses a ${candidates.A.outletDiameterMm} mm outlet and B a ${candidates.B.outletDiameterMm} mm outlet. The local water vapour pressure is ${station.vapourPressureKpa} kPa.`,
       },
       {
         title: 'Apply a thermal and pressure screen',
-        text: 'The module and enclosed air share a temperature in this teaching model. At start they are at 30 °C and 100 kPa absolute. The shell is rigid and sealed and the outside stays at those conditions. Treat the module, wall and air as one node of 300 J/K. Both options dissipate 10 W. A has thermal resistance 2.0 K/W and B 1.2 K/W. After 20 min, compare temperature with 43 °C and absolute wall differential with 4.5 kPa. This scenario isolates module heat and omits sun, sensor self-heating, spatial gradients and uncertain material behaviour.',
+        text: `The module and enclosed air share a temperature. At start they are at ${station.ambientC} °C and ${station.ambientPressureKpa} kPa absolute. The shell is rigid and sealed and the outside stays at those conditions. Treat the module, wall and air as one node of ${station.heatCapacity} J/K. Both options dissipate ${station.heatPower} W. A has thermal resistance ${candidates.A.resistance} K/W and B ${candidates.B.resistance} K/W. After ${station.heatingMinutes} min, compare temperature with ${station.temperatureLimitC} °C and absolute wall differential with ${station.differentialLimitKpa} kPa. The model isolates module heat and omits sun, sensor self-heating, spatial gradients and uncertain material behaviour.`,
       },
       {
         title: 'Carry margins to the decision',
-        text: 'The synthetic design brief limits mast moment to 60 N·m and requires at least 20 kPa of outlet pressure above vapour pressure. Apply all four screens at the stated operating point. For the follow-up, compare a measured intake pressure drop with the model before choosing a field operating range, and measure sound levels at 4 m and 8 m rather than folding propagation effects into the source. Record where measurements are taken, what uncertainty they carry and whether it overlaps a requirement boundary.',
+        text: `The brief limits mast moment to ${station.momentLimit} N·m and requires at least ${station.vapourMarginMinimumKpa} kPa of outlet pressure above vapour pressure. Apply all four screens at the stated operating point. Compare the measured intake pressure drop with the model before choosing a field operating range. Compare measured sound levels at 4 m and 8 m to check propagation. Record the measurement locations, uncertainties and whether the uncertainty interval overlaps a requirement boundary.`,
       },
     ],
     examples: [{ title: 'Work the pressure budget for A', text: 'Continuity gives outlet speed 4.0 m/s. Dynamic pressure change drops static pressure by 7.5 kPa, the rise costs 4.9 kPa and losses cost 3.0 kPa. Outlet pressure is 19.6 kPa absolute, leaving 17.3 kPa above vapour pressure. Candidate A misses the 20 kPa target by 2.7 kPa in the calculation.' }],

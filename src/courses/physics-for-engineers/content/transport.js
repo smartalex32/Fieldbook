@@ -216,7 +216,7 @@ export const heat = [
     ],
     examples: [{ title: 'A conduction and convection wall path', text: 'For wall thickness 0.020 m, conductivity 0.040 W/(m·K) and area 0.50 m², resistance is 1.0 K/W. Exterior h = 10 W/(m²·K) adds 0.20 K/W. From the inside wall face to ambient, a 12 K difference transfers 10 W with these two series terms. The calculation omits the interior film and radiation.' }],
     questions: [{ prompt: 'A fastener adds a parallel 6 K/W path between the same nodes. At 12 K difference what total heat rate follows?', answer: 'The main path transfers 10 W and the fastener transfers 12 K / (6 K/W) = 2 W. Both are driven by the same temperature difference, for 12 W total.' }],
-    sources: [heatTransfer, physics(2, 1, 'Mechanisms of heat transfer')],
+    sources: [heatTransfer, physics(2, 1, '§1.6 Mechanisms of Heat Transfer', '1-6-mechanisms-of-heat-transfer')],
   },
   {
     id: 'thermal-transients',

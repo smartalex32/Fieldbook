@@ -69,12 +69,12 @@ export function enclosureHeating(power, resistance, capacity, seconds) {
   return { timeConstant, steadyRise, rise };
 }
 
-export function soundAt(distance, absorptionDbPerMetre, sourceSpeed) {
+export function soundAt(distance, pathLossDbPerMetre, sourceSpeed) {
   const referenceDistance = 4;
   const soundSpeed = 340;
   const emittedFrequency = 500;
   return {
-    levelChange: -20 * Math.log10(distance / referenceDistance) - absorptionDbPerMetre * (distance - referenceDistance),
+    levelChange: -20 * Math.log10(distance / referenceDistance) - pathLossDbPerMetre * (distance - referenceDistance),
     frequency: emittedFrequency * soundSpeed / (soundSpeed - sourceSpeed),
   };
 }

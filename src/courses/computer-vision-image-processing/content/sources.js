@@ -1,6 +1,6 @@
 const cv = (label, path) => ({ label: 'OpenCV 4.13.0, ' + label, url: 'https://docs.opencv.org/4.13.0/' + path });
 const sz = (chapter, pages) => ({
-  label: 'Szeliski, Computer Vision: Algorithms and Applications, 2nd ed., ' + chapter + ', pp. ' + pages,
+  label: 'Szeliski, Computer Vision: Algorithms and Applications, 2nd ed., ' + chapter + ', pp. ' + pages + ' (further reading)',
   url: 'https://link.springer.com/book/10.1007/978-3-030-34372-9',
 });
 export const source = {
@@ -17,6 +17,10 @@ export const source = {
   depth: sz('Ch. 12, Depth Estimation', '595–638'),
   reconstruction: sz('Ch. 13, 3D Reconstruction', '639–680'),
   imgproc: cv('Image Processing tutorials', 'd2/d96/tutorial_py_table_of_contents_imgproc.html'),
+  colour: cv('Color conversions, RGB to grayscale', 'de/d25/imgproc_color_conversions.html'),
+  codecs: cv('Image file reading and writing, imread colour channel order', 'd4/da8/group__imgcodecs.html'),
+  histogram: cv('Histograms, calculating and plotting counts', 'd1/db7/tutorial_py_histogram_begins.html'),
+  luminance: { label: 'W3C WCAG 2.2, relative luminance of sRGB colours', url: 'https://www.w3.org/TR/WCAG22/#dfn-relative-luminance' },
   filter: cv('Image Filtering, filter2D, GaussianBlur, medianBlur and Sobel', 'd4/d86/group__imgproc__filter.html'),
   threshold: cv('Miscellaneous Image Transformations, threshold and adaptiveThreshold', 'd7/d1b/group__imgproc__misc.html'),
   shape: cv('Structural Analysis and Shape Descriptors, connectedComponentsWithStats', 'd3/dc0/group__imgproc__shape.html'),
@@ -28,9 +32,9 @@ export const source = {
   stanford: { label: 'Stanford CS231n, Spring 2026, lectures 5, 8–9 and 16', url: 'https://cs231n.stanford.edu/schedule.html' },
   mit: { label: 'MIT CSAIL 6.S058, Spring 2026, lecture schedule and linked readings', url: 'https://introtocv.github.io/schedule.html' },
   transfer: { label: 'PyTorch, Transfer Learning for Computer Vision Tutorial', url: 'https://docs.pytorch.org/tutorials/beginner/transfer_learning_tutorial.html' },
-  mask: { label: 'He et al., Mask R-CNN, ICCV 2017, §3', url: 'https://arxiv.org/abs/1703.06870' },
-  vit: { label: 'Dosovitskiy et al., An Image is Worth 16×16 Words, ICLR 2021, §3', url: 'https://arxiv.org/abs/2010.11929' },
-  clip: { label: 'Radford et al., Learning Transferable Visual Models From Natural Language Supervision, ICML 2021, §2', url: 'https://proceedings.mlr.press/v139/radford21a.html' },
+  mask: { label: 'He et al., Mask R-CNN, ICCV 2017, §3', url: 'https://arxiv.org/pdf/1703.06870' },
+  vit: { label: 'Dosovitskiy et al., An Image is Worth 16×16 Words, ICLR 2021, §3.1', url: 'https://arxiv.org/pdf/2010.11929' },
+  clip: { label: 'Radford et al., Learning Transferable Visual Models From Natural Language Supervision, ICML 2021, §§2.2, 3.1', url: 'https://proceedings.mlr.press/v139/radford21a/radford21a.pdf' },
   edge: { label: 'MLCommons, MLPerf Inference: Edge, benchmark scenarios and metrics', url: 'https://mlcommons.org/benchmarks/inference-edge/' },
   coco: { label: 'COCO API, COCOeval.evaluateImg, accumulate and Params.setDetParams', url: 'https://github.com/cocodataset/cocoapi/blob/master/PythonAPI/pycocotools/cocoeval.py' },
 };

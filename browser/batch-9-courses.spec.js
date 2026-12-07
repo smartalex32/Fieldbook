@@ -127,7 +127,9 @@ for (const id of courseIds) {
 test('Batch 9 progress stays with the selected course across navigation and reload', async ({ page }) => {
   const [started, ...others] = courseIds.map(id => catalog.coursesById.get(id));
   await page.goto('/' + courseHref(started, started.lessons[0]));
-  await page.getByRole('button', { name: 'Mark complete' }).press('Enter');
+  const markComplete = page.getByRole('button', { name: 'Mark complete' });
+  await expect(markComplete).toBeEnabled();
+  await markComplete.press('Enter');
   await expect(page.getByRole('button', { name: 'Completed', exact: true })).toHaveAttribute('aria-pressed', 'true');
 
   const progress = page.getByRole('main').getByRole('progressbar');
@@ -138,4 +140,31 @@ test('Batch 9 progress stays with the selected course across navigation and relo
   await page.goto('/' + courseHref(started) + '/overview');
   await page.reload();
   await expect(progress).toHaveAttribute('value', '1');
+});
+
+test('Data Visualization distinguishes cleared ranges and interval targets', async ({ page }) => {
+  const course = catalog.coursesById.get('data-visualization-analysis');
+  const linkedLesson = course.lessons.find(lesson => lesson.lab === 'linked-views');
+  await page.goto('/' + courseHref(course, linkedLesson));
+  const linked = labRegion(page, course, linkedLesson);
+  const start = linked.getByRole('slider', { name: 'Brush start hour' });
+  await expect(linked.getByText('Cleared', { exact: true })).toBeVisible();
+  await expect(start).toHaveCount(0);
+  await linked.getByRole('button', { name: 'Select all hours' }).press('Enter');
+  await expect(linked.getByText('Hours 1–6', { exact: true })).toBeVisible();
+  await start.press('ArrowRight');
+  await expect(linked.getByText('Hours 2–6', { exact: true })).toBeVisible();
+  await linked.getByRole('button', { name: 'Clear brush' }).press('Enter');
+  await expect(start).toHaveCount(0);
+
+  const modelLesson = course.lessons.find(lesson => lesson.lab === 'model-uncertainty');
+  await page.goto('/' + courseHref(course, modelLesson));
+  const model = labRegion(page, course, modelLesson);
+  const interval = model.getByRole('combobox', { name: 'Interval target' });
+  await expect(interval).toHaveValue('mean');
+  const inside = model.getByText('Observed values inside prediction interval');
+  await expect(inside).toHaveCount(0);
+  await interval.selectOption('prediction');
+  await expect(inside).toBeVisible();
+  await expect(model.getByText('8 / 8', { exact: true })).toBeVisible();
 });

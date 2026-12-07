@@ -1,4 +1,6 @@
 import { lazy } from 'react';
+import { withUnitIntroductions } from '../unit-introductions.js';
+import introductions from './content/introductions.js';
 import { acquisition, fidelity } from './content/acquisition.js';
 import { checks, capstone } from './content/assessments.js';
 import { assurance } from './content/assurance.js';
@@ -35,7 +37,7 @@ export default {
   overview: {
     discipline: 'sensors',
     difficulty: 'Foundations',
-    minutes: 519,
+    minutes: 551,
     audience: 'STEM professionals who want to build or evaluate imaging and vision pipelines. Start with arrays, basic algebra and a camera. Later exercises use vectors, probability and Python.',
     objectives: [
       'Explain how sampling, noise, colour and encoding affect image measurements.',
@@ -47,7 +49,7 @@ export default {
       { label: 'Read an array and use basic algebra to start. Calibration uses vectors and matrices. The learned-vision lessons introduce probability and evaluation as needed.' },
     ],
   },
-  curriculum: [
+  curriculum: withUnitIntroductions([
     {
       id: 'foundations', title: 'Foundations',
       description: 'Trace how light becomes an image and predict where the recorded evidence degrades.',
@@ -74,7 +76,7 @@ export default {
         { id: 'vision-assurance', title: 'Evaluation and deployment', lessons: assurance, assessment: checks.assurance },
       ],
     },
-  ],
+  ], introductions),
   labs, glossary, reference, capstone,
   Illustration: lazy(() => import('./Illustration.jsx')),
   Sources: lazy(() => import('./Sources.jsx')),

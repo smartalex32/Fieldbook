@@ -41,13 +41,13 @@ export const acquisition = [
     prerequisites: ['digital-image-formation'],
     concepts: [
       ['Identify channel order and encoding', 'Red, green and blue (RGB) form a three-channel colour representation. OpenCV commonly loads colour images in blue, green, red (BGR) order. A raw colour filter array often measures only one band at each photosite. Demosaicing estimates the missing channels from neighbours. Channel order, spectral sensitivity, white balance and transfer function are separate properties.'],
-      ['Decode before mixing light', 'Standard RGB (sRGB) uses a piecewise nonlinear transfer function. Its normalized code 0.5 decodes to about 0.214 in linear light. A luminance calculation for linear sRGB uses weights 0.2126, 0.7152 and 0.0722 on R, G and B. An OpenCV grayscale conversion on encoded bytes gives a grayscale code for processing. Quantitative radiometry still needs sensor calibration.'],
+      ['Decode before mixing light', 'Standard RGB (sRGB) uses a piecewise nonlinear transfer function. Its normalized code 0.5 decodes to about 0.214 in linear light. A luminance calculation for linear sRGB uses weights 0.2126, 0.7152 and 0.0722 on R, G and B. OpenCV’s standard grayscale conversion uses 0.299, 0.587 and 0.114 on R, G and B. With encoded bytes as input it gives a grayscale code for processing. Quantitative radiometry still needs sensor calibration.'],
       ['Choose colour features with failure cases', 'Hue, saturation and value (HSV) separate an angular hue from saturation and a brightness-like value. Hue wraps across its endpoint and is unstable near gray. Record which conversion and numeric range you used. A green-looking patch can change colour under different illumination or white balance.'],
     ],
     example: ['Average a black and white sample', 'Average linear intensities 0 and 1 to obtain 0.5. Encoding 0.5 linear as sRGB gives about 0.735 or code 188 out of 255. Averaging the two encoded byte values gives about 128, which decodes to about 0.216 linear.'],
     practice: ['OpenCV loads a pure red pixel at full scale. Name its BGR tuple and the RGB tuple needed by a display API.', 'The BGR tuple is (0, 0, 255). After channel reordering, RGB is (255, 0, 0). The reorder leaves the transfer function unchanged.'],
     check: ['Which preparation makes an average represent mean linear intensity for sRGB pixels?', ['Apply the sRGB decoding function', 'Reverse the order of the pixels', 'Convert the RGB order to BGR'], 0, 'Decoding maps nonlinear code values into linear light. Channel reordering changes layout only.'],
-    sources: [s.formation, s.imgproc],
+    sources: [s.formation, s.codecs, s.colour, s.luminance],
   }),
 ];
 
@@ -58,7 +58,7 @@ export const fidelity = [
     prerequisites: ['sampling-and-quantization', 'color-and-channels'],
     concepts: [
       ['A histogram counts codes', 'A histogram groups values into bins and counts how many pixels land in each bin. Counts sum to the number of included pixels. A histogram discards spatial positions. A view with two uniform regions can have the same histogram as a checkerboard using the same counts.'],
-      ['Contrast maps available codes', m`For an 8-bit display stretch, $I'=\operatorname{clip}(\operatorname{round}(g(I-I_0)),0,255)$. Here $I$ and $I_0$ are input and black-point codes, $g$ is gain in output codes per input code and $I'$ is the display code. Histogram equalisation uses a cumulative count to spread occupied levels. Contrast-limited adaptive histogram equalisation uses local tiles and limits amplification.`],
+      ['Contrast maps available codes', m`For an 8-bit display stretch, $I'=\operatorname{clip}(\operatorname{round}(g(I-I_0)),0,255)$. Here $I$ and $I_0$ are input and black-point codes, $g$ is gain in output codes per input code and $I'$ is the display code. Histogram equalisation uses a cumulative count to spread occupied levels. Contrast-limited adaptive histogram equalisation uses local tiles and limits amplification. Use both as display transforms here. The mapping varies by image and, for the adaptive method, by location, so equal output codes can come from different raw inputs.`],
       ['Dynamic range belongs to the acquisition', 'Specify the largest usable signal and the smallest reliably measurable signal in the same linear units and under the same exposure. For a signal-to-noise scale, a full usable signal of 20,000 electrons and a 5-electron RMS read noise give a ratio of 4,000 under that noise-floor convention. Eight-bit output supplies 256 codes. Dynamic range also depends on sensor physics, noise and the chosen detectability criterion.'],
     ],
     example: ['Clipped stretch', 'At black point 40 and gain 3, input codes 20, 100 and 150 map to 0, 180 and 255. The last input would map to 330 before clipping. Store the original codes and camera metadata.'],
@@ -67,7 +67,7 @@ export const fidelity = [
     lab: 'histogram',
     labPrompt: 'Raise display gain to its maximum. Compare the output counts with the input and note which samples are clipped.',
     labModelNote: 'The input is a fixed set of synthetic byte values. A clipping count tracks values pushed past the output range before rounding.',
-    sources: [s.processing, s.imgproc],
+    sources: [s.processing, s.histogram],
   }),
   lesson({
     id: 'image-noise', title: 'Noise, bias and repeated frames',
@@ -75,7 +75,7 @@ export const fidelity = [
     prerequisites: ['digital-image-formation'],
     concepts: [
       ['Identify the noise mechanism', 'Shot noise arises from discrete photon arrivals. In a simple Poisson model of collected signal electrons with mean μ, the standard deviation is √μ electrons. Read noise is added by the electronics and is often approximated locally as zero-mean Gaussian. Impulse corruption replaces isolated values with unusually low or high codes. Fixed-pattern bias repeats across frames.'],
-      ['Averages need independent evidence', 'Averaging N registered exposures of a stable scene with independent noise reduces the standard deviation by √N. Fixed offsets survive averaging. Registration error mixes scene locations and can create blur. Estimate noise on a flat, stable region and use dark or flat reference frames to investigate structured bias.'],
+      ['Averages need independent evidence', 'Averaging N registered exposures of a stable scene with independent noise reduces the standard deviation by a factor of √N. Fixed offsets survive averaging. Registration error mixes scene locations and can create blur. Estimate noise on a flat, stable region and use dark or flat reference frames to investigate structured bias.'],
       ['Inspect the image and the residual', 'Random variation, bias and real scene detail can coexist. Report residual error against a reference or repeatable target, alongside visual quality. Near clipping, the distribution of recorded codes is asymmetric even when the pre-clipping noise was symmetric.'],
     ],
     example: ['Average four independent exposures', 'A stable patch has a standard deviation of 12 codes per exposure. An average of four aligned exposures has a predicted 12/√4 = 6 codes. A fixed +3-code offset remains +3 codes in the average.'],

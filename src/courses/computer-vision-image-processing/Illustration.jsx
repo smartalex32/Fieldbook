@@ -107,7 +107,7 @@ function Segmentation() {
 
 const figures = {
   'digital-image-formation': ['From scene to digital samples', 'The lens directs light to the sensor. Each photosite is read and rounded to a code before the image is stored.', Formation],
-  'sampling-and-quantization': ['Sampling an intensity profile', 'The dots show sample locations. Pixel pitch p is the distance between neighbouring samples along the axis.', Sampling],
+  'sampling-and-quantization': ['Sampling an intensity profile', 'The dots show sample locations. Pixel pitch p is the distance between neighbouring samples. This critical case shows two samples per cycle. At that rate the observed contrast depends on phase.', Sampling],
   'spatial-frequency': ['Vertical stripes vary horizontally', 'A sinusoidal stripe pattern yields a positive and a negative horizontal frequency. The vertical frequency is zero.', Frequency],
   'camera-projection': ['Projection by similar triangles', 'In this side view, a ray meets the virtual image plane before the scene point. Its pixel offset decreases as depth grows at fixed lateral offset.', Projection],
   'epipolar-stereo': ['The common row after rectification', 'Two camera centres and a scene point define the plane. Rectification aligns the corresponding image rows, and the column difference is disparity.', Epipolar],

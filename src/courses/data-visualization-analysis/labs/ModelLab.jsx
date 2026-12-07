@@ -27,13 +27,13 @@ export default function ModelLab() {
       ['Mean absolute error', metric(maeK)],
       ['Mean residual', metric(biasK)],
       ['95% pointwise half-width', metric(halfWidthK)],
-      ['Observed values inside', inside + ' / ' + rows.length],
+      ...(target === 'prediction' ? [['Observed values inside prediction interval', inside + ' / ' + rows.length]] : []),
     ]} /></div>
     <Axes responsive label="Observed temperatures as circles and predictions as crosses with pointwise interval whiskers"
       xLabel="Held-out case" xDomain={[0.5, 8.5]} xTicks={cases} yLabel="Temperature (°C)"
       yDomain={[9, 35]} yTicks={[10, 15, 20, 25, 30, 35]}>
-      {(x, y) => rows.map(({ id, validHour, observedC, estimateC }) => {
-        const centre = x(validHour);
+      {(x, y) => rows.map(({ id, caseNumber, observedC, estimateC }) => {
+        const centre = x(caseNumber);
         const top = y(estimateC + halfWidthK);
         const bottom = y(estimateC - halfWidthK);
         const estimate = y(estimateC);
@@ -50,14 +50,14 @@ export default function ModelLab() {
       yDomain={[-5, 5]} yTicks={[-4, -2, 0, 2, 4]}>
       {(x, y) => <>
         <line x1={x(0.5)} x2={x(8.5)} y1={y(0)} y2={y(0)} stroke={color.muted} strokeDasharray="5 4" />
-        {rows.map(({ id, validHour, residualK }) =>
-          <circle key={id} cx={x(validHour)} cy={y(residualK)} r="5" fill={color.teal} />)}
+        {rows.map(({ id, caseNumber, residualK }) =>
+          <circle key={id} cx={x(caseNumber)} cy={y(residualK)} r="5" fill={color.teal} />)}
       </>}
     </Axes>
     <details className="visualization-details">
       <summary>Read case values and residuals</summary>
       <ul>{rows.map(row => <li key={row.id}>{row.id}, {row.station} {row.regime.toLowerCase()}, observed {row.observedC} °C, predicted {row.estimateC} °C, residual {metric(row.residualK)}</li>)}</ul>
     </details>
-    <p className="lab-caption">Circles in the temperature panel are nudged sideways so predictions and interval whiskers stay visible. Both intervals use four independent Gaussian calibration errors, fixed model shape and known noise. The mean interval estimates a mean response. The prediction interval adds an independent new error. The inside count is descriptive, particularly when viewing a mean interval.</p>
+    <p className="lab-caption">Circles in the temperature panel are nudged sideways so predictions and interval whiskers stay visible. Both intervals use four independent Gaussian calibration errors, fixed model shape and known noise. The mean interval estimates a mean response. The prediction interval adds an independent new error, and its inside count describes only the displayed cases.</p>
   </div>;
 }

@@ -81,7 +81,7 @@ export const marks = lesson({
   prerequisites: ['observation-grain-and-scale'],
   lab: 'chart-axes',
   labPrompt: 'Compare the terrain bars, the ordered time series and the paired temperature–wind scatter. Identify what counts as one mark in each view.',
-  labModelNote: 'The panels use separate small summaries from the same fictional station study. A visible association in the scatter does not establish an intervention effect.',
+  labModelNote: 'The bars use illustrative category means. The line and scatter use six readings from the study fixture. A visible association in the scatter does not establish an intervention effect.',
   intuition: 'The operations lead wants to compare terrain averages, track afternoon warming and see whether the air is cooler when wind is stronger.',
   concepts: [
     ['Separate marks from visual channels', 'A mark is a geometric element, such as a point, line or area. A channel is a property such as position, length, size, hue or shape. Encoding maps data to these properties. Aligned position on a common axis normally supports more precise numeric comparisons than angle or colour. Use hue to distinguish categories and length or aligned position for quantitative comparisons when feasible.'],

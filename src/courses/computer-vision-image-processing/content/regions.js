@@ -25,10 +25,10 @@ export const regions = [
     prerequisites: ['thresholding', 'spatial-kernels'],
     concepts: [
       ['Erode or dilate a region', 'A **structuring element** gives the offsets used by a morphology operation. Binary erosion keeps a foreground pixel when every covered position is foreground. Dilation turns a pixel on when any covered position is foreground, using a centred symmetric element here. Declare what lies outside the image. Use physical scale when the structuring element can erase a target.'],
-      ['Compose operations in the correct order', 'Opening is erosion followed by dilation. It removes foreground structures too small for the element. Closing is dilation followed by erosion. It can fill small holes and join nearby structures. Both can change measured area and counts, so compare the original and transformed masks.'],
+      ['Compose operations in the correct order', 'Opening is erosion followed by dilation. It removes foreground structures too small for the element. The same element can trim a larger region near a hole or a thin connection. Closing is dilation followed by erosion. It can fill small holes and join nearby structures. Both can change measured area and counts, so compare the original and transformed masks.'],
       ['Count connected regions', 'Four-connectivity links pixels sharing an edge. Eight-connectivity also links diagonal neighbours. Connected component labelling assigns an ID to each foreground group. OpenCV connectedComponentsWithStats reserves label 0 for background and returns area in pixels, bounding box and centroid for each label.'],
     ],
-    example: ['Count a diagonal contact', m`Two foreground pixels touch only at a corner. There are two groups under 4-connectivity and one under 8-connectivity.
+    example: ['Count a diagonal contact', m`Three foreground pixels form a diagonal chain, touching only at their corners. There are three groups under 4-connectivity and one under 8-connectivity.
 
 ~~~python
 import cv2 as cv
@@ -45,7 +45,7 @@ for connectivity, expected in [(4, 3), (8, 1)]:
     practice: ['Which composition removes a lone foreground pixel in an otherwise empty interior, using a filled 3 × 3 element?', 'Opening erodes the pixel because its 3 × 3 neighbourhood is incomplete. Subsequent dilation of the empty image leaves it empty.'],
     check: ['What generally happens when closing bridges a one-pixel gap between two foreground islands?', ['The connected foreground count can fall', 'The connected foreground count must rise', 'The foreground area must fall'], 0, 'Closing can join the two groups into one. Its area and connectivity effects are separate readouts.'],
     lab: 'edges-and-morphology', labOptions: { initialMode: 'opening' },
-    labPrompt: 'Compare the unprocessed mask, opening and closing. Change connectivity and explain which pixels can count as one region.',
+    labPrompt: 'Compare the unprocessed mask, opening and closing. Inspect the area lost around the hole after opening. Change connectivity and explain which pixels can count as one region.',
     labModelNote: 'The morphology model uses a centred 3 × 3 square and zero extension for both passes. Edge-of-image pixels can behave differently under other policies.',
     sources: [s.filter, s.shape, s.imgproc],
   }),

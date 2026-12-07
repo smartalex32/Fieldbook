@@ -53,7 +53,7 @@ export const sampling = lesson({
     ['Read peaks with their acquisition context', 'A non-bin-centred tone spills energy into nearby bins, a phenomenon called spectral leakage. A taper downweights the ends of the record and changes both amplitude calibration and peak width. Zero-padding displays a finer grid but leaves the waveform duration and its resolving power unchanged. Preserve raw samples, units, window and rate. For gaps or irregular timestamps, use a justified specialised method or establish a uniform support and disclose how it was created.'],
   ],
   examples: [
-    ['Check a 7 Hz fixture', 'At 10 Hz, 20 samples cover two seconds by the DFT convention and the bins are 0.5 Hz apart. The peak appears at 3 Hz. At 20 Hz, 40 samples preserve the 0.5 Hz spacing and show 7 Hz. Changing the rate increased the accessible band because the duration was held fixed.'],
+    ['Check a 7 Hz fixture', 'At 10 Hz, 20 samples cover two seconds by the DFT convention and the bins are 0.5 Hz apart. The peak appears at 3 Hz. Sampling at 20 Hz raises Nyquist from 5 Hz to 10 Hz and reveals 7 Hz. The fixed two-second record keeps the bin spacing at 0.5 Hz.'],
     ['Compute the same one-sided amplitude in NumPy', codeBlock('python', `
 import numpy as np
 
@@ -116,7 +116,7 @@ export const colour = lesson({
     ['A map shows categories 1, 2 and 3 for instrument types. Should their colour lightness imply order?', 'Use a qualitative palette or distinct symbols. These numbers are identifiers, so ordered lightness would imply an unsupported ranking.'],
     ['How can a keyboard user read two series whose lines differ only by hue?', 'Give the lines different dash patterns or adjacent labels, and provide a keyboard-accessible view of underlying values with a chart description.'],
   ],
-  sourceKeys: ['colour', 'colormaps', 'wcagColour', 'keyboard'],
+  sourceKeys: ['colour', 'colormaps', 'wcagColour', 'wcagContrast', 'keyboard'],
 });
 
 export const fields = lesson({

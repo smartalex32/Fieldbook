@@ -1,4 +1,6 @@
 import { lazy } from 'react';
+import { withUnitIntroductions } from '../unit-introductions.js';
+import introductions from './content/introductions.js';
 import { hostAndSite, dataInfrastructure } from './content/foundations.js';
 import { serviceAndTraffic, deployAndScale } from './content/cloud.js';
 import { reliableOperation, locationAndEconomics, architectureStudy } from './content/operations.js';
@@ -20,7 +22,7 @@ export default {
   overview: {
     discipline: 'infrastructure',
     difficulty: 'Applied',
-    minutes: 360,
+    minutes: 388,
     audience: 'STEM professionals and engineers planning the infrastructure for a software or scientific workload.',
     objectives: [
       'Trace a workload through physical hosts, virtualisation, storage and cloud network boundaries.',
@@ -32,7 +34,7 @@ export default {
       { label: 'Start with rates, percentages and reading a simple system diagram. Optional refreshers appear at the relevant lessons.' },
     ],
   },
-  curriculum: [
+  curriculum: withUnitIntroductions([
     {
       id: 'foundations',
       title: 'Foundations',
@@ -61,7 +63,7 @@ export default {
         unit('architecture-study', 'Architecture study', architectureStudy),
       ],
     },
-  ],
+  ], introductions),
   labs: {
     topology: { title: 'Trace an archive request', Component: lab('TopologyLab') },
     storage: { title: 'Compare storage bottlenecks', Component: lab('StorageLab') },

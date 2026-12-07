@@ -12,7 +12,7 @@ Optional preparation, with direct lesson targets:
 - Software Architecture & System Design, `software-contracts`, for interface and failure contracts.
 - DevSecOps & CI/CD, `signing-and-provenance`, for trusted promotion.
 
-Estimate 320 minutes. The 18 lessons use 14 minutes each, including worked exercises and lab runs. Allow another 30 minutes for six unit assessments and 38 minutes for the capstone.
+Estimate 344 minutes. The 18 lessons with exercises use 14 minutes each, and each unit begins with a four-minute reading. Allow another 30 minutes for six unit assessments and 38 minutes for the capstone.
 
 ## Sources and access register
 
@@ -80,6 +80,8 @@ This is a selected teaching map. ASVS chapter mappings name relevant requirement
 | B topics | Software as a mechanism for attack | Excluded for defensive scope. |
 
 ## Outline
+
+The [lesson concept map](batch-09/lesson-flow.md#secure-software-engineering) lists the orientation readings and preparation alongside the practice lessons.
 
 | Group and unit | Lesson | Prerequisites within course | Outcome and media |
 | --- | --- | --- | --- |

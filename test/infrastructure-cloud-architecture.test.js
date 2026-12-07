@@ -19,7 +19,7 @@ test('the course plan, prerequisite order and learner routes agree', () => {
   const lessons = units.flatMap(unit => unit.lessons);
   assert.equal(definition.curriculum.length, 3);
   assert.equal(units.length, 7);
-  assert.equal(lessons.length, 21);
+  assert.equal(lessons.length, 28);
   assert.deepEqual(plannedRows.map(([, id]) => id), lessons.map(lesson => lesson.id));
   const seen = new Set();
   for (const [index, lesson] of lessons.entries()) {
@@ -32,8 +32,10 @@ test('the course plan, prerequisite order and learner routes agree', () => {
     assert.equal(catalog.resolveRoute(prefix + '/' + lesson.id).lesson.id, lesson.id);
     assert.ok(lesson.sources.length);
     for (const source of lesson.sources) assert.ok(plan.includes(source.url), source.url);
-    assert.ok(lesson.knowledgeCheck.questions.length);
-    assert.ok(lesson.questions.length);
+    if (!lesson.intro) {
+      assert.ok(lesson.knowledgeCheck.questions.length);
+      assert.ok(lesson.questions.length);
+    }
   }
   assert.deepEqual(new Set(lessons.map(lesson => lesson.lab).filter(Boolean)), new Set(Object.keys(definition.labs)));
   assert.deepEqual(['overview', 'reference', 'sources'].map(page => catalog.resolveRoute(prefix + '/' + page).page),
@@ -41,10 +43,10 @@ test('the course plan, prerequisite order and learner routes agree', () => {
   for (const assessment of [...units.map(unit => unit.assessment), definition.capstone]) {
     assert.equal(catalog.resolveRoute(prefix + '/assessment/' + assessment.id).assessment.id, assessment.id);
   }
-  const scored = [...lessons.map(lesson => lesson.knowledgeCheck), ...units.map(unit => unit.assessment), definition.capstone];
+  const scored = [...lessons.filter(lesson => !lesson.intro).map(lesson => lesson.knowledgeCheck), ...units.map(unit => unit.assessment), definition.capstone];
   assert.equal(scored.length, 29);
   assert.equal(scored.flatMap(assessment => assessment.questions).length, 38);
-  assert.equal(definition.overview.minutes, 21 * 13 + 7 * 6 + 45);
+  assert.equal(definition.overview.minutes, 28 + 21 * 13 + 7 * 6 + 45);
 });
 
 test('preparation links resolve to published lessons in all seven neighbouring courses', () => {

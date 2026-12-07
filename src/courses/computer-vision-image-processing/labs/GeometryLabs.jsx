@@ -102,6 +102,8 @@ export function FlowLab() {
   const [texture, setTexture] = useState(true);
   const constraints = flowFixture(du, dv, texture);
   const fit = solveFlow(constraints);
+  const [[horizontalGradient, , temporalGradient]] = constraints;
+  const horizontalFit = fit?.du ?? -temporalGradient / horizontalGradient;
   return <div className="extra-lab">
     <PixelSlider name="True horizontal displacement" value={du} min={-3} max={3} step={0.25} onChange={setDu} />
     <PixelSlider name="True vertical displacement" value={dv} min={-3} max={3} step={0.25} onChange={setDv} />
@@ -110,7 +112,7 @@ export function FlowLab() {
       Include a second gradient direction
     </label>
     <Metrics items={[
-      ['Fitted horizontal displacement', decimal(fit?.du ?? null, ' px')],
+      ['Fitted horizontal displacement', decimal(horizontalFit, ' px')],
       ['Fitted vertical displacement', decimal(fit?.dv ?? null, ' px')],
       ['Local model status', fit ? 'Two dimensions constrained' : 'Aperture ambiguity'],
     ]} />

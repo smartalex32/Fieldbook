@@ -55,31 +55,38 @@ Public material inspected 7 December 2026. NIST Special Publications 800-145 and
 
 ## Prerequisite-first sequence
 
-Every lesson includes a worked application, a revealable transfer exercise and a scored check. Two scored items per unit combine ideas from the unit. A three-item capstone accompanies an architecture artefact with four review criteria. Allow 13 minutes per lesson, 6 minutes per unit review and 45 minutes for the project (360 minutes total).
+After the opening reading, each lesson includes a worked application, a revealable transfer exercise and a scored check. Two scored items per unit combine ideas from the unit. A three-item capstone accompanies an architecture artefact with four review criteria. Allow four minutes for each introduction, 13 minutes per application lesson, six minutes per unit review and 45 minutes for the project (388 minutes total). See the [lesson concept map](batch-09/lesson-flow.md#infrastructure--cloud-architecture) for guidance on when each preparation skill is needed.
 
 | Group and unit | Lesson ID and outcome | Earlier lesson prerequisites | Planned media |
 | --- | --- | --- | --- |
-| Foundations · Host and site | `servers-and-bottlenecks` — locate CPU, memory, device and network limits | Entry preparation | Server path figure |
+| Foundations · Host and site | `host-and-site-introduction` — Where does a workload run? | Entry preparation | — |
+| | `servers-and-bottlenecks` — locate CPU, memory, device and network limits | `host-and-site-introduction` | Server path figure |
 | | `data-centre-dependencies` — trace shared rack, power, cooling and network dependencies | `servers-and-bottlenecks` | Site paths figure |
 | | `virtualisation-and-placement` — place virtual machines on hosts with isolation and reserve | `servers-and-bottlenecks`, `data-centre-dependencies` | Host stack figure |
-| Foundations · Data infrastructure | `storage-interfaces` — choose an interface and attachment model | `servers-and-bottlenecks` | Storage interface figure |
+| Foundations · Data infrastructure | `data-infrastructure-introduction` — Trace a reading from a write to a restore | `servers-and-bottlenecks` | — |
+| | `storage-interfaces` — choose an interface and attachment model | `servers-and-bottlenecks`, `data-infrastructure-introduction` | Storage interface figure |
 | | `storage-performance` — estimate throughput and identify a bottleneck | `storage-interfaces` | Storage trade-off lab |
 | | `durable-data-lifecycle` — retain, protect and prove a restore | `storage-interfaces`, `storage-performance` | Data protection figure |
-| Cloud & deployment · Service and traffic design | `cloud-service-models` — compare service and deployment responsibilities | `virtualisation-and-placement`, `storage-interfaces` | — |
+| Cloud & deployment · Service and traffic design | `service-and-traffic-introduction` — Who runs the service and where does traffic go? | `virtualisation-and-placement`, `storage-interfaces` | — |
+| | `cloud-service-models` — compare service and deployment responsibilities | `virtualisation-and-placement`, `storage-interfaces`, `service-and-traffic-introduction` | — |
 | | `regions-zones` — choose placement by failure and location boundaries | `cloud-service-models`, `data-centre-dependencies` | — |
 | | `cloud-network-topology` — trace reachability and delivery across network layers | `regions-zones`, `virtualisation-and-placement` | Topology lab |
 | | `delivery-and-identity` — separate application traffic, workload identity and administrative access | `cloud-network-topology` | — |
-| Cloud & deployment · Deploy and scale | `elastic-compute` — size elastic workers and decide what belongs in functions | `cloud-service-models`, `delivery-and-identity` | Capacity lab |
+| Cloud & deployment · Deploy and scale | `deploy-and-scale-introduction` — How do more workers start serving jobs? | `cloud-service-models`, `delivery-and-identity` | — |
+| | `elastic-compute` — size elastic workers and decide what belongs in functions | `cloud-service-models`, `delivery-and-identity`, `deploy-and-scale-introduction` | Capacity lab |
 | | `infrastructure-as-code` — review the lifecycle of a repeatable infrastructure change | `cloud-service-models`, `delivery-and-identity` | — |
 | | `containers-and-orchestration` — place and discover a workload using a cluster | `virtualisation-and-placement`, `elastic-compute`, `infrastructure-as-code` | Cluster paths figure |
 | | `delivery-environments` — promote an immutable artefact across isolated environments | `containers-and-orchestration`, `delivery-and-identity` | — |
-| Operational architecture · Reliable operation | `ha-and-failure-domains` — size surviving capacity and recognise common-mode dependencies | `regions-zones`, `elastic-compute` | — |
+| Operational architecture · Reliable operation | `reliable-operation-introduction` — What must still work after a failure? | `regions-zones`, `elastic-compute` | — |
+| | `ha-and-failure-domains` — size surviving capacity and recognise common-mode dependencies | `regions-zones`, `elastic-compute`, `reliable-operation-introduction` | — |
 | | `recovery-objectives` — screen recovery paths against time and data objectives | `ha-and-failure-domains`, `durable-data-lifecycle` | Recovery lab |
 | | `observe-and-size` — gather evidence for deployment capacity and failure assumptions | `elastic-compute`, `recovery-objectives` | — |
-| Operational architecture · Location and economics | `cost-and-utilisation` — compare matched monthly cost and sensitivity | `observe-and-size`, `storage-performance` | Cost lab |
+| Operational architecture · Location and economics | `location-and-economics-introduction` — What changes when a job runs somewhere else? | `observe-and-size`, `storage-performance` | — |
+| | `cost-and-utilisation` — compare matched monthly cost and sensitivity | `observe-and-size`, `storage-performance`, `location-and-economics-introduction` | Cost lab |
 | | `specialised-compute` — match local and cloud hardware to scientific jobs and AI inference | `observe-and-size`, `cost-and-utilisation` | — |
 | | `restricted-and-hybrid` — trace permitted data and disconnected dependencies | `specialised-compute`, `delivery-environments`, `recovery-objectives` | Hybrid boundaries figure |
-| Operational architecture · Architecture study | `architecture-decision` — justify an Alder Basin design against competing candidates | `restricted-and-hybrid`, `cost-and-utilisation`, `recovery-objectives` | — |
+| Operational architecture · Architecture study | `architecture-study-introduction` — How do you compare deployment alternatives? | `restricted-and-hybrid`, `cost-and-utilisation`, `recovery-objectives` | — |
+| | `architecture-decision` — justify an Alder Basin design against competing candidates | `restricted-and-hybrid`, `cost-and-utilisation`, `recovery-objectives`, `architecture-study-introduction` | — |
 
 ## Labs and independent verification
 

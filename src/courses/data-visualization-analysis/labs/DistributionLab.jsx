@@ -26,6 +26,7 @@ export default function DistributionLab() {
       ['Values plotted', result.count],
       ['Mean', result.mean.toFixed(2) + ' °C'],
       ['Median', result.median.toFixed(2) + ' °C'],
+      ['Range', (Math.max(...values) - Math.min(...values)) + ' K'],
       [density ? 'Density area' : 'Total count', density ? area.toFixed(2) : result.count],
     ]} /></div>
     <Axes responsive label={`Temperature histogram with ${binCount} bins, ${scale} height and ${result.count} plotted readings`}

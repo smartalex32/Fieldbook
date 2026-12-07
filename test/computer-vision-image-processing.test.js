@@ -28,13 +28,19 @@ test('the vision manifest indexes alongside published courses and its plan cover
   const coverage = plan.slice(plan.indexOf('## Coverage map'), plan.indexOf('## Outline'));
   assert.equal(course.overview.discipline, 'sensors');
   assert.deepEqual(course.curriculum.map(group => group.title), ['Foundations', 'Applied', 'Advanced']);
-  assert.equal(indexed.lessons.length, 31);
+  assert.equal(indexed.lessons.length, 39);
   assert.equal(indexed.lessons.filter(lesson => lesson.illustration).length, 6);
   assert.equal(indexed.assessments.size, 40);
   assert.equal([...indexed.assessments.values()].reduce((total, assessment) => total + assessment.questions.length, 0), 50);
   assert.deepEqual(new Set(indexed.lessons.flatMap(lesson => lesson.lab ? [lesson.lab] : [])), new Set(Object.keys(course.labs)));
   assert.equal(course.overview.minutes, indexed.lessons.reduce((total, lesson) => total + lesson.minutes, 8 * 5 + 45));
+  const earlierLessons = new Set();
   for (const lesson of indexed.lessons) {
+    for (const prerequisite of lesson.prerequisites ?? []) {
+      assert.ok(earlierLessons.has(prerequisite), lesson.id + ': ' + prerequisite);
+    }
+    earlierLessons.add(lesson.id);
+    if (lesson.intro) continue;
     assert.ok(coverage.includes('`' + lesson.id + '`'), lesson.id);
     assert.equal(lesson.knowledgeCheck.questions[0].lessonId, lesson.id);
     assert.ok(lesson.questions.length && lesson.examples.length && lesson.sources.length);

@@ -1,7 +1,7 @@
-export function universityPhysics(volume, chapter, topic) {
+export function universityPhysics(volume, chapter, topic, page = chapter + '-introduction') {
   return {
     label: `OpenStax · University Physics, vol. ${volume}, ch. ${chapter} · ${topic}`,
-    url: `https://openstax.org/books/university-physics-volume-${volume}/pages/${chapter}-introduction`,
+    url: `https://openstax.org/books/university-physics-volume-${volume}/pages/${page}`,
   };
 }
 

@@ -37,7 +37,8 @@ export default function ChartLab() {
       <div aria-live="polite"><Metrics items={[
         ['Valley / Ridge values', '20 / 22 °C'],
         ['Valley / Ridge drawn spans', lengths.join(' / ') + ' K'],
-        ['Ridge to Valley bar length', ratio.toFixed(2) + '×'],
+        ['Temperature difference', '2 K'],
+        ['Ratio of drawn spans', ratio.toFixed(2) + '×'],
       ]} /></div>
     </> : <>
       <Axes responsive label={view === 'line' ? 'Valley station temperature by elapsed hour' : 'Paired wind and temperature readings at Valley station'}
@@ -55,6 +56,6 @@ export default function ChartLab() {
         <ul>{valleyReadings.map(row => <li key={row.id}>Hour {row.hour}, {row.windMs} m/s, {row.temperatureC} °C</li>)}</ul>
       </details>
     </>}
-    <p className="lab-caption">The bars illustrate category magnitudes. Their zero is a display baseline on the Celsius scale. The ordered line and scatter use the same six synthetic Valley readings. The scatter can contain overlapping observations.</p>
+    <p className="lab-caption">The bars use illustrative category values. Their length ratio depends on the display baseline, while the temperature difference stays 2 K. The line and scatter share six synthetic readings from Valley station V1. Coincident observations can overlap in the scatter.</p>
   </div>;
 }

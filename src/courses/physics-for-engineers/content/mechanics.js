@@ -98,7 +98,7 @@ export const measurement = [
       },
       {
         title: 'Check the approximation',
-        text: 'A dense marker over a short path is a better match than a light ribbon in gusting wind. Keep the level of the drawbridge deck and the river datum distinct. Video frames can test whether horizontal displacement grows at a constant rate. A persistent deviation may also come from camera angle or poor timing.',
+        text: 'A dense marker over a short path is a better match than a light ribbon in gusting wind. Keep the level of the station deck and the river datum distinct. Video frames can test whether horizontal displacement grows at a constant rate. A persistent deviation may also come from camera angle or poor timing.',
       },
     ],
     examples: [{ title: 'Horizontal toss from the deck', text: 'A 4 m/s horizontal toss from 1.225 m lands after √(2 × 1.225 m / 9.8 m/s²) = 0.50 s. It travels 2.0 m horizontally. Its falling speed at landing is (9.8 m/s²)(0.50 s) = 4.9 m/s.' }],
@@ -234,16 +234,18 @@ export const rotation = [
       },
       {
         title: 'A central force has zero central torque',
-        text: String.raw`For a spherical mass \(M\) (kg), a point outside its surface experiences inward acceleration \(g=GM/r^2\) (m/s²), where \(G\) is the gravitational constant in m³/(kg·s²) and \(r\) (m) is distance from the centre. The force line passes through the centre, so the torque about that point vanishes. This explains conserved orbital angular momentum in a two-body idealisation. Detailed orbit evolution is a further topic.`,
+        text: String.raw`For a spherical mass \(M\) (kg), a point outside its surface experiences inward acceleration \(g=GM/r^2\) (m/s²), where \(G\) is the gravitational constant in m³/(kg·s²) and \(r\) (m) is distance from the centre. A body of mass \(m\) (kg) moving in a circle at speed \(v\) (m/s) needs a net inward force \(mv^2/r\) (N). Equating that force to gravity alone gives the circular orbit speed \(v=\sqrt{GM/r}\). The force line passes through the centre, so central torque vanishes and angular momentum is conserved in the ideal two-body model.`,
       },
       {
         title: 'Pick a scale for constant gravity',
         text: String.raw`Near the surface, local altitude change \(h\) (m) is often tiny compared with Earth's radius \(R_E\) (m). The field ratio is \(g(R_E+h)/g(R_E)=(1+h/R_E)^{-2}\), approximately \(1-2h/R_E\) for small \(h/R_E\). The corresponding near-surface potential change is \(mg h\) (J) using local \(g\). Latitude and location can matter earlier than altitude across a short mast.`,
       },
     ],
-    examples: [{ title: 'A changing test rotor', text: 'A nearly torque-free rig spins at 4 rad/s with axial inertia 0.50 kg·m². Moving two contained weights inward reduces inertia to 0.40 kg·m², so the maintained 2.0 kg·m²/s gives 5 rad/s. Rotational energy rises from 4 J to 5 J. The adjustment mechanism supplies the difference.' }],
+    examples: [{ title: 'A changing test rotor', text: 'A nearly torque-free rig spins at 4 rad/s with axial inertia 0.50 kg·m². Moving two contained weights inward reduces inertia to 0.40 kg·m², so the maintained 2.0 kg·m²/s gives 5 rad/s. Rotational energy rises from 4 J to 5 J. The adjustment mechanism supplies the difference.' },
+      { title: 'A circular Earth-observation orbit', text: 'At 400 km altitude over idealised spherical Earth, the orbital radius is 6.77 × 10⁶ m. With GM ≈ 3.99 × 10¹⁴ m³/s², the circular speed is √[(3.99 × 10¹⁴ m³/s²)/(6.77 × 10⁶ m)] ≈ 7.68 km/s. This approximation omits atmospheric drag and variations of the gravity field.' },
+    ],
     questions: [{ prompt: 'For a 10 m difference in elevation and Earth radius 6.37 × 10⁶ m, estimate the fractional drop in gravity.', answer: 'The approximate drop is 2(10 m)/(6.37 × 10⁶ m) ≈ 3.1 × 10⁻⁶. A constant local g is a reasonable approximation if the allowable relative error is much larger.' }],
-    sources: [physics(1, 11, 'Angular momentum'), physics(1, 13, 'Gravitation')],
+    sources: [physics(1, 11, 'Angular momentum'), physics(1, 13, '§13.4 Satellite Orbits and Energy', '13-4-satellite-orbits-and-energy')],
   },
   {
     id: 'oscillator-response',

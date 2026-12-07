@@ -29,13 +29,13 @@ test('standalone curriculum and direct preparation links resolve through the sha
   assert.equal(catalog.domainOf(course).id, 'modeling');
   assert.equal(course.curriculum.length, 3);
   assert.equal(units.length, 8);
-  assert.equal(course.lessons.length, 23);
-  assert.equal(course.assessments.size, 9);
-  assert.equal([...course.assessments.values()].flatMap(assessment => assessment.questions).length, 23);
+  assert.equal(course.lessons.length, 31);
+  assert.equal(course.assessments.size, 12);
+  assert.equal([...course.assessments.values()].flatMap(assessment => assessment.questions).length, 26);
   assert.equal(course.lessons.filter(lesson => lesson.illustration).length, 4);
   assert.equal(Object.keys(course.labs).length, 7);
   assert.deepEqual(new Set(course.lessons.flatMap(lesson => lesson.lab ? [lesson.lab] : [])), new Set(Object.keys(course.labs)));
-  assert.equal(catalog.resolveRoute('#course/' + id).lesson.id, 'questions-and-hypotheses');
+  assert.equal(catalog.resolveRoute('#course/' + id).lesson.id, 'questions-and-observations-introduction');
   for (const page of ['overview', 'reference', 'sources']) {
     assert.equal(catalog.resolveRoute(`#course/${id}/${page}`).page, page);
   }
@@ -44,7 +44,9 @@ test('standalone curriculum and direct preparation links resolve through the sha
     assert.equal(route.course.title, link.label);
   }
   for (const assessment of course.assessments.values()) {
-    assert.equal(catalog.resolveRoute(`#course/${id}/assessment/${assessment.id}`).assessment.id, assessment.id);
+    if (assessment.scope !== 'Knowledge check') {
+      assert.equal(catalog.resolveRoute(`#course/${id}/assessment/${assessment.id}`).assessment.id, assessment.id);
+    }
     for (const question of assessment.questions) {
       assert.ok(course.lessonsById.has(question.lessonId), question.id);
       assert.ok(question.choices[question.correct] && question.explanation, question.id);
@@ -58,12 +60,14 @@ test('plan destinations and prerequisite sequence match authored lessons', () =>
   const outline = plan.split('## Prerequisite-first outline')[1].split('## Labs')[0];
   const lessons = dataVisualization.curriculum.flatMap(group => group.units.flatMap(unit => unit.lessons));
   const planned = [...outline.matchAll(/`([a-z-]+)`/g)].map(([, id]) => id);
-  assert.deepEqual(lessons.map(lesson => lesson.id), planned);
+  assert.deepEqual(lessons.filter(lesson => !lesson.intro).map(lesson => lesson.id), planned);
   for (const [, covered] of coverage.matchAll(/`([a-z-]+)`/g)) assert.ok(planned.includes(covered), covered);
   const prior = new Set();
   for (const lesson of lessons) {
-    assert.ok(lesson.outcome && lesson.intuition && lesson.concepts.length >= 3, lesson.id);
-    assert.ok(lesson.questions.length === 2 && lesson.examples.length && lesson.sources.length >= 2, lesson.id);
+    if (!lesson.intro) {
+      assert.ok(lesson.outcome && lesson.intuition && lesson.concepts.length >= 3, lesson.id);
+      assert.ok(lesson.questions.length === 2 && lesson.examples.length && lesson.sources.length >= 2, lesson.id);
+    }
     for (const id of lesson.prerequisites ?? []) assert.ok(prior.has(id), lesson.id + ' requires ' + id);
     if (lesson.figureAfter) assert.ok(lesson.concepts.some(concept => concept.title === lesson.figureAfter), lesson.id);
     if (lesson.lab) assert.ok(lesson.labPrompt && lesson.labModelNote, lesson.id);
@@ -74,7 +78,7 @@ test('plan destinations and prerequisite sequence match authored lessons', () =>
 
 test('lesson and reference mathematics parse with KaTeX', () => {
   const lessons = dataVisualization.curriculum.flatMap(group => group.units.flatMap(unit => unit.lessons));
-  const text = lessons.flatMap(lesson => [...lesson.concepts, ...lesson.examples, ...lesson.questions]
+  const text = lessons.flatMap(lesson => [...lesson.concepts, ...(lesson.examples ?? []), ...lesson.questions]
     .map(section => section.text ?? section.answer)).join('\n');
   const spans = [...text.matchAll(/\$([^$\n]+)\$/g)];
   assert.ok(spans.length >= 10);
@@ -213,7 +217,9 @@ test('the capstone source tables reconcile schedule, eligibility and separate sp
   assert.deepEqual(Object.fromEntries(['valid', 'suspect', 'blank', 'absent'].map(quality =>
     [quality, observations.filter(row => row.quality === quality).length])), { valid: 21, suspect: 1, blank: 1, absent: 1 });
   assert.equal(forecasts.length, 8);
-  assert.equal(new Set(forecasts.map(row => row.station + '/' + row.validHour)).size, 8);
+  const forecastKeys = forecasts.map(row => row.station + '/' + row.forecastValidHour);
+  assert.equal(new Set(forecastKeys).size, 8);
+  assert.ok(forecastKeys.every(key => !observations.some(row => row.id === key)));
   assert.equal(shadeGroups.reduce((count, row) => count + row.count, 0), 200);
   assert.equal(grid.length, 9);
   assert.deepEqual(grid.filter(row => row.temperatureC === null).map(row => [row.eastM, row.northM]), [[200, 200]]);

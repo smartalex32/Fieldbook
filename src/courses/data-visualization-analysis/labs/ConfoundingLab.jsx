@@ -14,8 +14,8 @@ export default function ConfoundingLab() {
   return <div className="extra-lab">
     <div className="visualization-controls">
       <Choice label="Comparison" value={view} options={[[ 'pooled', 'Pooled'], ['terrain', 'By terrain']]} onChange={setView} />
-      <Slider name="Open group’s Ridge share" value={openRidgePercent} min={0} max={100} step={5}
-        format={value => value + '%'} onChange={setOpenRidgePercent} />
+      {view === 'pooled' && <Slider name="Open group’s Ridge share" value={openRidgePercent} min={0} max={100} step={5}
+        format={value => value + '%'} onChange={setOpenRidgePercent} />}
     </div>
     <div aria-live="polite"><Metrics items={[
       ...rows.flatMap(([name, { open, shade, delta }]) => [

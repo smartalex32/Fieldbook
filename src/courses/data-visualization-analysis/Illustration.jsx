@@ -29,42 +29,44 @@ function TimeAlignment() {
 
 function TimeFrequency() {
   return <StaticFigure title="Windows spanning a change in frequency"
-    caption="The example switches from 3 Hz to 7 Hz. At an overlapping window that spans the switch, both bands can appear. The cells show a schematic presence of energy and have no calibrated amplitude."
+    caption="The signal switches from 3 Hz to 7 Hz at 1.1 s. The one-second windows centred at 1.0 and 1.5 s both span the switch. The cells indicate where energy may appear. Their brightness is illustrative."
     viewBox="0 0 560 230">
     <g fontFamily="var(--mono)" fontSize="16" textAnchor="middle" fill={ink}>
       <text x="80" y="62">7 Hz</text><text x="80" y="114">3 Hz</text>
       <path d="M112 32V138H494" fill="none" stroke={quiet} strokeWidth="2" />
       {Array.from({ length: 7 }, (_, index) => <g key={index}>
-        <rect x={120 + 52 * index} y="35" width="47" height="36" fill={blue} opacity={index >= 3 ? 0.9 : 0.12} />
+        <rect x={120 + 52 * index} y="35" width="47" height="36" fill={blue} opacity={index >= 2 ? 0.9 : 0.12} />
         <rect x={120 + 52 * index} y="87" width="47" height="36" fill={blue} opacity={index <= 3 ? 0.9 : 0.12} />
         <text x={143.5 + 52 * index} y="161">{index / 2}</text>
       </g>)}
-      <rect x="274" y="30" width="50" height="100" stroke={amber} strokeWidth="2.5" fill="none" />
+      <rect x="222" y="30" width="102" height="100" stroke={amber} strokeWidth="2.5" fill="none" />
       <text x="300" y="193">Window centre (s)</text>
-      <text x="302" y="215" fill={quiet}>Outlined window includes the switch</text>
+      <text x="302" y="215" fill={quiet}>Outlined windows span the switch</text>
     </g>
   </StaticFigure>;
 }
 
 function Fields() {
   return <StaticFigure title="Temperature contours over grid support, with wind arrows"
-    caption="The contour geometry is schematic. Views of scalar temperature and vector wind share a local coordinate frame. The unfilled corner lacks a temperature estimate, so the contour stops at its boundary."
+    caption="Each square represents a 100 m by 100 m cell. Temperature increases toward the north-east, so equal-temperature lines run north-west to south-east. The 23 °C contour stops at the missing cell and resumes where the field has support. Wind arrows use the same horizontal scale in both directions."
     viewBox="0 0 560 275">
     <g fontFamily="var(--mono)" fontSize="16" fill={ink}>
       <text x="44" y="31">North</text>
-      <path d="M109 38V228H398" fill="none" stroke={quiet} strokeWidth="2" />
+      <path d="M109 38V228H312" fill="none" stroke={quiet} strokeWidth="2" />
       {[0, 1, 2].flatMap(row => [0, 1, 2].map(col => <rect key={row + ':' + col}
-        x={110 + col * 80} y={42 + row * 60} width="80" height="60"
+        x={110 + col * 60} y={42 + row * 60} width="60" height="60"
         fill={row === 0 && col === 2 ? 'var(--plot)' : blue}
         fillOpacity={row === 0 && col === 2 ? 1 : 0.12 + (2 - row + col) * 0.12}
         stroke="var(--chart-axis)" strokeWidth="1" />))}
-      <path d="M120 127L161 84L205 42M174 222L222 176L268 125L289 102" fill="none" stroke={ink} strokeWidth="2.5" />
-      <path d="M142 189l21 -28m-10 1 10 -1 2 10M208 133l21 -28m-10 1 10 -1 2 10M277 181l21 -28m-10 1 10 -1 2 10"
+      <path d="M125 42L215 222M215 42L230 72M245 102L290 192" fill="none" stroke={ink} strokeWidth="2.5" />
+      <path d="M130 189l21 -28m-10 1 10 -1 2 10M190 133l21 -28m-10 1 10 -1 2 10M250 190l21 -28m-10 1 10 -1 2 10"
         fill="none" stroke={teal} strokeWidth="3" />
+      <text x="167" y="243">20 °C</text>
+      <text x="299" y="195">23 °C</text>
       <text x="360" y="78">Missing cell</text>
       <text x="360" y="146">Wind direction</text>
       <text x="360" y="198">Equal-level lines</text>
-      <text x="330" y="253">East</text>
+      <text x="274" y="253">East</text>
     </g>
   </StaticFigure>;
 }

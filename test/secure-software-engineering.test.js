@@ -14,13 +14,13 @@ test('secure software engineering indexes independently and resolves its curricu
   const local = createCatalog([definition]);
   const course = local.coursesById.get(definition.id);
   assert.equal(local.domainOf(course).id, 'infrastructure');
-  assert.equal(local.resolveRoute(courseHref(course)).lesson.id, 'security-requirements');
+  assert.equal(local.resolveRoute(courseHref(course)).lesson.id, 'protection-requirements-introduction');
   assert.equal(local.resolveRoute(courseHref(course) + '/sources').page, 'sources');
   assert.equal(local.resolveRoute(courseHref(course) + '/reference').page, 'reference');
   const units = course.curriculum.flatMap(group => group.units);
   assert.equal(course.curriculum.length, 3);
   assert.equal(units.length, 6);
-  assert.equal(course.lessons.length, 18);
+  assert.equal(course.lessons.length, 24);
   assert.equal(course.assessments.size, 25);
   assert.equal([...course.assessments.values()].flatMap(item => item.questions).length, 34);
   assert.deepEqual(
@@ -34,10 +34,12 @@ test('secure software engineering indexes independently and resolves its curricu
   const crossLinks = new Set();
   for (const lesson of course.lessons) {
     assert.equal(local.resolveRoute(courseHref(course, lesson)).lesson.id, lesson.id);
-    assert.ok(lesson.knowledgeCheck);
-    assert.ok(lesson.questions[0].answer);
+    if (!lesson.intro) {
+      assert.ok(lesson.knowledgeCheck);
+      assert.ok(lesson.questions[0].answer);
+      assert.ok(plan.includes('`' + lesson.id + '`'), lesson.id);
+    }
     assert.ok(lesson.sources.every(source => source.url.startsWith('https://')));
-    assert.ok(plan.includes('`' + lesson.id + '`'), lesson.id);
     for (const [route, courseId] of (lesson.applications ?? '').matchAll(/#course\/([^/]+)\/[a-z0-9-]+/g)) {
       crossLinks.add(courseId);
       assert.equal(existing.resolveRoute(route).page, 'lesson', route);

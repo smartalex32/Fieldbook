@@ -2,7 +2,7 @@
 
 Follow the arrows down each course. **Introduction** marks a reading that explains a topic before practice. Each row names the concepts taught in that lesson. Unit assessments follow their last lesson, and the next arrow continues into the next unit.
 
-The preparation under each title names the stage where prior knowledge becomes useful. Learners can open any lesson directly.
+The preparation under each title names the stage where prior knowledge becomes useful. Learners can open any lesson directly. See the [Batch 9 concept maps](batch-09/lesson-flow.md) for the five later courses that use the same sequence.
 
 - [Digital Signal Processing](#digital-signal-processing)
 - [Electrical Engineering Fundamentals](#electrical-engineering-fundamentals)

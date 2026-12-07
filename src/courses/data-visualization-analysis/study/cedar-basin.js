@@ -37,7 +37,7 @@ export const forecasts = [
   ['R1', 'Windy', 25, 21, 24],
   ['R2', 'Windy', 23, 27, 24],
 ].map(([station, regime, observedC, baselineC, candidateC], index) =>
-  ({ id: 'F' + (index + 1), station, regime, validHour: index + 1, observedC, baselineC, candidateC }),
+  ({ id: 'F' + (index + 1), caseNumber: index + 1, station, regime, forecastValidHour: 100 + index, observedC, baselineC, candidateC }),
 );
 
 // Local east/north metres at cell centres, at observation hour 3 and a common height.

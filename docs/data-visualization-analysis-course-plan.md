@@ -2,7 +2,7 @@
 
 ## Audience and scope
 
-Course ID `data-visualization-analysis`. Applied entry in Modeling & data science for STEM practitioners and engineers with algebra, descriptive statistics and basic data literacy. Optional examples assume Python or JavaScript syntax. Use SI units and international English in prose and retain the catalog title. No review checkpoint was requested. The study estimate is 420 minutes, with 23 lessons at 15 minutes each, eight unit assessments at five minutes each and 35 minutes for a first capstone pass. A publication-quality project will take longer.
+Course ID `data-visualization-analysis`. Applied entry in Modeling & data science for STEM practitioners and engineers with algebra, descriptive statistics and basic data literacy. Optional examples assume Python or JavaScript syntax. Use SI units and international English in prose and retain the catalog title. No review checkpoint was requested. The study estimate is 452 minutes, with 23 lessons at 15 minutes each, eight four-minute introductions, eight unit assessments at five minutes each and 35 minutes for a first capstone pass. A publication-quality project will take longer.
 
 The running case is a fictional Cedar Basin monitoring study. Analysts examine temperature, wind and coverage across valley and ridge stations, check whether shade is associated with a practical cooling effect, and decide whether a forecast is ready for a limited pilot. Keep separate fixtures for an observational comparison, a paired experimental/model comparison, a fast bench signal and a simulated grid. Each has its own grain and units. These fixtures teach methods and do not represent physical or field evidence.
 
@@ -50,6 +50,8 @@ Accessed 7 December 2026. Topic mappings below use the NIST detailed chapter out
 | Explicit practical threshold, reporting, reproducibility | ASA and National Academies chs. 3–4 | `questions-and-hypotheses`, `show-uncertainty`, `communicate-evidence`, `publish-reproducible-evidence` |
 
 ## Prerequisite-first outline
+
+The [lesson concept map](batch-09/lesson-flow.md#data-visualization--analysis) puts each orientation and its preparation before the practice lessons below.
 
 | Group and unit | Lesson ID | Earlier lesson preparation | Outcome and planned media |
 | --- | --- | --- | --- |
@@ -105,7 +107,7 @@ Future candidates include graph layouts, distortion lenses, formal tests, full d
 
 ### Maintainability review
 
-The manifest contains three groups, eight units and 23 lessons with 46 revealable practice questions. Eight unit assessments and the Cedar Basin capstone provide 23 scored items. Four original figures and seven lab components load lazily. The lab models and case tables use plain JavaScript, and the rendered Sources page exposes the four CSV inputs from the same study data used by the labs. The standalone manifest routes, five direct preparation links, backward lesson prerequisites and planned coverage destinations are checked through the catalog indexer. The course is scoped for integration lead registration.
+The manifest contains three groups, eight units and 31 lessons, including eight orientations and 46 revealable practice questions. Eight unit assessments, three knowledge checks and the Cedar Basin capstone provide 26 scored items. Four original figures and seven lab components load lazily. The lab models and case tables use plain JavaScript, and the rendered Sources page exposes the four CSV inputs from the same study data used by the labs. The standalone manifest routes, five direct preparation links, backward lesson prerequisites and planned coverage destinations are checked through the catalog indexer. The course is scoped for integration lead registration.
 
 The 14 focused Node tests passed. They checked clipping, empty and singleton inputs, histogram bin edges and area, the exposure-composition reversal, paired regime errors, interval limits, stable brush membership, amplitude normalisation and Nyquist limits. Independent witnesses include the known-noise prediction half-width squared of 10.8045 K², 2.5 K and 1.5 K paired mean absolute errors, −2 K within-terrain effects against a +4 K pooled contrast, and the 7 Hz cosine that produces identical 3 Hz samples at 10 Hz. All authored lesson and reference equations parsed with KaTeX. All four Python examples ran with pandas, NumPy and Matplotlib. The TypeScript example passed strict checking, the D3 brush returned the expected data-space interval, Vega-Lite compiled the linked predicate, and a Plotly test double received the expected bounded update payload.
 

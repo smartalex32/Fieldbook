@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { assessmentHref, courseHref } from '../src/catalog.js';
 import { catalog } from '../src/courses.js';
@@ -64,6 +65,12 @@ for (const [id, prerequisiteIds] of Object.entries(preparation)) {
     assert.ok(course.capstone.task && course.capstone.criteria.length);
     for (const unit of course.curriculum.flatMap(group => group.units)) {
       assert.ok(unit.assessment, unit.id + ' cumulative assessment');
+      const [intro, firstPractice] = unit.lessons;
+      assert.ok(intro.intro && intro.concepts.length >= 2 && intro.minutes > 0, intro.id);
+      assert.ok(intro.relevance || intro.outcome, intro.id + ' lesson orientation');
+      assert.equal(intro.questions.length, 0, intro.id);
+      assert.ok(!intro.lab && !intro.knowledgeCheck, intro.id);
+      assert.ok(firstPractice.prerequisites.includes(intro.id) && firstPractice.questions.length, firstPractice.id);
     }
     for (const assessment of course.assessments.values()) {
       if (assessment.scope !== 'Knowledge check') {
@@ -72,6 +79,21 @@ for (const [id, prerequisiteIds] of Object.entries(preparation)) {
     }
   });
 }
+
+test('Batch 9 concept maps match lesson order and distinguish introductions from practice', async () => {
+  const map = await readFile(new URL('../docs/batch-09/lesson-flow.md', import.meta.url), 'utf8');
+  const sections = map.split(/^## /m).slice(1);
+  assert.equal(sections.length, Object.keys(preparation).length);
+  for (const [index, id] of Object.keys(preparation).entries()) {
+    const course = catalog.coursesById.get(id);
+    const section = sections[index];
+    assert.ok(section.startsWith(course.title + '\n'));
+    const rows = [...section.matchAll(/^- (?:Start →|↓) \*\*(.+?)\*\* · (.*)$/gm)];
+    assert.deepEqual(rows.map(([, title]) => title), course.lessons.map(lesson => lesson.title));
+    assert.deepEqual(rows.map(([, , rest]) => rest.startsWith('**Introduction** · ')),
+      course.lessons.map(lesson => Boolean(lesson.intro)));
+  }
+});
 
 test('mechanics preparation for orbital dynamics, control and robotics resolves to Physics for Engineers', () => {
   for (const [id, lessonId] of [

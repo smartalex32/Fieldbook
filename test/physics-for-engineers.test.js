@@ -4,6 +4,7 @@ import katex from 'katex';
 import { createCatalog } from '../src/catalog.js';
 import { definitions } from '../src/courses.js';
 import course from '../src/courses/physics-for-engineers/course.js';
+import { candidates, station } from '../src/courses/physics-for-engineers/content/station.js';
 import {
   cartCollision,
   crateForces,
@@ -19,6 +20,37 @@ import {
 function near(actual, expected, tolerance = 1e-9) {
   assert.ok(Math.abs(actual - expected) <= tolerance, `Expected ${actual} within ${tolerance} of ${expected}`);
 }
+
+test('the published station screen agrees with independent wind, intake and thermal calculations', () => {
+  const results = Object.values(candidates).map(candidate => {
+    const drag = station.airDensity * station.windSpeed ** 2 / 2 * station.dragCoefficient * candidate.exposureArea;
+    const outletSpeed = station.inletSpeed * (station.inletDiameterMm / candidate.outletDiameterMm) ** 2;
+    const speedHeadPa = station.waterDensity * (outletSpeed ** 2 - station.inletSpeed ** 2) / 2;
+    const elevationHeadPa = station.waterDensity * station.gravity * station.outletRise;
+    const dropKpa = (speedHeadPa + elevationHeadPa) / 1000 + station.intakeLossKpa;
+    const steadyTemperatureC = station.ambientC + station.heatPower * candidate.resistance;
+    const fractionRemaining = Math.exp(-station.heatingMinutes * 60 / (candidate.resistance * station.heatCapacity));
+    const temperatureC = steadyTemperatureC - (steadyTemperatureC - station.ambientC) * fractionRemaining;
+    const pressureRatio = (temperatureC + 273.15) / (station.ambientC + 273.15);
+    return [
+      drag * station.armLength,
+      station.inletPressureKpa - dropKpa - station.vapourPressureKpa,
+      temperatureC,
+      station.ambientPressureKpa * (pressureRatio - 1),
+    ];
+  });
+  assert.deepEqual(results.map(row => row.map(value => value.toFixed(2))), [
+    ['69.12', '17.30', '47.29', '5.70'],
+    ['51.84', '22.02', '41.57', '3.82'],
+  ]);
+  for (const value of results.flat()) assert.ok(course.capstone.task.includes(value.toFixed(2)));
+
+  const upperDrop = 10.7 + 2 * Math.hypot(0.2 / Math.sqrt(3), 0.15);
+  const guardedMargin = station.inletPressureKpa - upperDrop - station.vapourPressureKpa;
+  assert.equal(guardedMargin.toFixed(2), '21.62');
+  assert.ok(guardedMargin > station.vapourMarginMinimumKpa);
+  assert.equal((station.temperatureLimitC - results[1][2]).toFixed(2), '1.43');
+});
 
 test('Physics catalog routes, preparation links and labs are complete in a local catalog', () => {
   const catalog = createCatalog([...definitions.filter(definition => definition.id !== course.id), course]);
@@ -70,7 +102,7 @@ test('lesson formulas and the equation sheet retain valid KaTeX delimiters', () 
 
   for (const lesson of lessons) {
     const count = lesson.concepts.reduce((sum, concept) => sum + verifyFormulaSpans(concept.text), 0);
-    if (!conceptualOnly.has(lesson.id)) assert.ok(count > 0, lesson.id);
+    if (!lesson.intro && !conceptualOnly.has(lesson.id)) assert.ok(count > 0, lesson.id);
   }
   for (const entry of course.reference.equations) {
     assert.ok(verifyFormulaSpans(entry.text) > 0, entry.title);

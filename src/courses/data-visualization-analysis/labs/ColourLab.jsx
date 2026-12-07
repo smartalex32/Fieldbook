@@ -19,6 +19,9 @@ export default function ColourLab() {
   const [limitK, setLimitK] = useState(6);
   const [labels, setLabels] = useState(true);
   const cells = residuals.map(value => ({ value, ...colourPosition(value, limitK, palette) }));
+  const diverging = palette === 'diverging';
+  const ticks = diverging ? [-limitK, 0, limitK] : [0, limitK];
+  const stops = (diverging ? [0, 0.5, 1] : [0, 1]).map(position => swatchColour(position, palette));
 
   return <div className="extra-lab">
     <div className="visualization-controls">
@@ -32,6 +35,10 @@ export default function ColourLab() {
       ['Clipped cells', cells.filter(cell => cell.clipped).length],
       ['Missing cells', 1],
     ]} /></div>
+    <div className="extra-scale" role="group" aria-label="Residual colour scale">
+      <span aria-hidden="true" style={{ background: 'linear-gradient(90deg, ' + stops.join(', ') + ')' }} />
+      <div>{ticks.map(value => <span key={value}>{format(value)}</span>)}</div>
+    </div>
     <ol className="visualization-swatches" aria-label="Residual cells in fixed display order">
       {cells.map(({ value, position, clipped }) => <li key={value ?? 'missing'}>
         <span aria-hidden="true" className={'swatch' + (value === null ? ' swatch-missing' : '')}

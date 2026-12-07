@@ -1,4 +1,6 @@
 import { lazy } from 'react';
+import { withUnitIntroductions } from '../unit-introductions.js';
+import introductions from './content/introductions.js';
 import { requirements, flowBoundaries, threatDesign } from './content/design.js';
 import { inputContracts, browserBoundaries, filesEgress } from './content/inputs.js';
 import { safeParsing, atomicState, privateData } from './content/processing.js';
@@ -17,7 +19,7 @@ export default {
   overview: {
     discipline: 'infrastructure',
     difficulty: 'Applied',
-    minutes: 320,
+    minutes: 344,
     audience: 'STEM practitioners and software developers who design, review or maintain connected applications.',
     objectives: [
       'Trace application trust boundaries and write security requirements with observable outcomes.',
@@ -30,7 +32,7 @@ export default {
       { label: 'Read small functions, an HTTP request and response, and a simple database query.', note: 'Examples provide the policy, inputs and expected results. Lesson links offer optional preparation in related Fieldbook courses.' },
     ],
   },
-  curriculum: [
+  curriculum: withUnitIntroductions([
     {
       id: 'design',
       title: 'Design',
@@ -58,7 +60,7 @@ export default {
         { id: 'verification-and-response', title: 'Verification and response', lessons: [verification, triage, response], assessment: operationsReview },
       ],
     },
-  ],
+  ], introductions),
   labs: {
     'flow-boundaries': { title: 'Follow Cedar Watch data flows', Component: lazy(() => import('./labs/FlowLab.jsx')) },
     'reading-validation': {

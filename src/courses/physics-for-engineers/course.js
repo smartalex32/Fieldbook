@@ -1,4 +1,6 @@
 import { lazy } from 'react';
+import { withUnitIntroductions } from '../unit-introductions.js';
+import introductions from './content/introductions.js';
 import { measurement, forces, rotation } from './content/mechanics.js';
 import { fluids, thermodynamics, heat } from './content/transport.js';
 import { waves, evidence } from './content/waves-and-evidence.js';
@@ -32,7 +34,7 @@ export default {
   overview: {
     discipline: 'mathematics',
     difficulty: 'Foundations',
-    minutes: 461,
+    minutes: 489,
     audience: 'STEM professionals who want to use physical models to make and test engineering decisions.',
     prerequisites: [
       { label: 'Secondary-school algebra, scientific notation, graphs and right-triangle trigonometry.' },
@@ -49,7 +51,7 @@ export default {
       'Combine dimensional checks, numerical convergence and experimental uncertainty in a reproducible design review.',
     ],
   },
-  curriculum: [
+  curriculum: withUnitIntroductions([
     {
       id: 'foundations',
       title: 'Foundations',
@@ -79,7 +81,7 @@ export default {
         unit('engineering-evidence', 'Engineering evidence', evidence, checks.evidence),
       ],
     },
-  ],
+  ], introductions),
   capstone,
   glossary,
   reference,

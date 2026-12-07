@@ -19,11 +19,11 @@ export const linked = lesson({
     ['Invert a D3 brush', codeBlock('js', `
 import { brushX } from "d3-brush";
 
-export function attachTimeBrush(group, x, width, height, setInterval) {
+export function attachTimeBrush(group, x, width, height, setBrushRange) {
   const brush = brushX().extent([[0, 0], [width, height]]);
   group.call(brush.on("end", ({ selection, sourceEvent }) => {
     if (!sourceEvent) return; // A programmatic redraw does not edit the range.
-    setInterval(selection ? selection.map(pixel => x.invert(pixel)) : null);
+    setBrushRange(selection ? selection.map(pixel => x.invert(pixel)) : null);
   }));
   return brush;
 }

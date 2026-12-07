@@ -101,7 +101,7 @@ export const checks = {
       item('sealed-heating', 'first-law-and-processes', 'A rigid, sealed dilute gas warms from 300 K to 330 K with heat input only. What happens?',
         ['Pressure rises by 10% and boundary work is zero.', 'Pressure is unchanged and work equals heat input.', 'Pressure rises by 30% and boundary work is negative.'], 0,
         'The pressure ratio equals 330/300 at fixed volume and gas amount. A rigid boundary does no pressure–volume work.'),
-      item('heat-pump-accounting', 'entropy-and-machines', 'A refrigerator absorbs 60 J and uses 20 J of work per cycle. What are its cooling COP and rejected heat?',
+      item('refrigerator-accounting', 'entropy-and-machines', 'A refrigerator absorbs 60 J and uses 20 J of work per cycle. What are its cooling COP and rejected heat?',
         ['COP 4 and rejected heat 60 J.', 'COP 3 and rejected heat 80 J.', 'COP 3 and rejected heat 40 J.'], 1,
         'Cooling COP is 60/20. Cyclic energy balance requires the hot side to receive both the extracted heat and input work.'),
     ],
@@ -152,13 +152,15 @@ export const capstone = {
 
 1. Compute drag force and moment, intake outlet speed and absolute pressure, vapour pressure margin, temperature after 20 minutes and housing pressure difference. Apply every stated threshold at the given operating point. Explain what you would measure before treating the calculation as a field result.
 2. Candidate B intake pressure drops measured on a comparison rig are 10.5, 10.7 and 10.9 kPa. Treat them as independent repeats. A calibration report contributes an independent standard uncertainty of 0.15 kPa to the mean. Calculate the mean, its combined standard uncertainty and the illustrative expanded interval using coverage factor 2. For this comparison treat the calculated pressure drop as a point prediction, then identify model contributions a real uncertainty budget would need.
-3. Plan an acoustic check at 4 m and 8 m for a stationary source. Predict the 8 m level relative to 4 m with absorption of 0.10 dB/m. Specify microphone placement, how to check background and reflections, and the data needed to estimate the spread of the difference. Discuss what outcome calls for another trial.
+3. Plan an acoustic check at 4 m and 8 m for a stationary source. Predict the 8 m level relative to 4 m with a synthetic extra path loss of 0.10 dB/m. Specify microphone placement, how to check background and reflections, and the data needed to estimate the spread of the difference. Discuss what outcome calls for another trial.
 
-For self-review, A gives 69.12 N·m, 17.30 kPa vapour margin, 47.29 °C and 5.70 kPa differential. B gives 51.84 N·m, 22.02 kPa vapour margin, 41.57 °C and 3.82 kPa differential. The rig comparison gives 10.7 ± 0.38 kPa, and the calculated drop of about 10.68 kPa falls within that illustrative interval. The expected acoustic change is −6.42 dB. Include the steps that produced your figures and distinguish each point prediction, uncertainty interval and requirement limit.`,
+For self-review, A gives 69.12 N·m, 17.30 kPa vapour margin, 47.29 °C and 5.70 kPa differential. B gives 51.84 N·m, 22.02 kPa vapour margin, 41.57 °C and 3.82 kPa differential. The rig comparison gives 10.7 ± 0.38 kPa, and the calculated drop of about 10.68 kPa falls within that illustrative interval.
+
+For a conservative pressure screen at the matched operating point, subtract the upper drop of 11.08 kPa from the 35 kPa inlet absolute pressure. The outlet is 23.92 kPa absolute and its 21.62 kPa vapour margin clears the 20 kPa minimum. This calculation holds inlet and vapour pressure fixed. Candidate B has only 1.43 K of thermal margin against a model that omits solar heating. Test the housing under representative solar load before using that margin for a field decision. The expected acoustic change is −6.42 dB.`,
   criteria: [
     'Report all four screens for A and B, and show signed margins with equations and units someone else can reproduce.',
     'Use absolute pressure for gas and vapour comparisons, and use the stated time and initial temperature for the pressure and thermal screen.',
-    'Include the pressure repeatability and calibration contributions plus model inputs that still need uncertainty estimates. Discuss the pressure margin at the intended operating point separately from agreement on the rig.',
+    'Include repeatability and calibration uncertainty, and use the upper pressure-drop bound to screen the minimum vapour margin. List the fixed inputs and the additional uncertainties a field comparison needs.',
     'Specify repeatable acoustic measurements at both distances, a way to handle background and reflections, and a concrete trigger for further testing.',
     'State that B passes these synthetic screening conditions and identify evidence still needed for a physical deployment.',
   ],
@@ -166,7 +168,7 @@ For self-review, A gives 69.12 N·m, 17.30 kPa vapour margin, 47.29 °C and 5.70
     item('candidate', 'station-design-review', 'Which configuration passes all four calculated limits at the stated operating point?',
       ['A only', 'B only', 'Both A and B'], 1,
       'B is below the moment, temperature and differential limits and above the minimum vapour margin. A misses each threshold.'),
-    item('pressure-reference', 'pressure-and-buoyancy', 'Which comparison estimates the pressure margin against vaporisation at the intake outlet?',
+    item('pressure-reference', 'continuity-and-bernoulli', 'Which comparison estimates the pressure margin against vaporisation at the intake outlet?',
       ['Outlet absolute pressure minus water vapour pressure.', 'Outlet gauge pressure minus water vapour pressure.', 'Intake pressure drop minus water vapour pressure.'], 0,
       'Water vapour pressure is absolute. Use the local outlet pressure with the same reference.'),
     item('comparison', 'verify-and-measure', 'What does agreement between the model and rig readings establish in this case?',

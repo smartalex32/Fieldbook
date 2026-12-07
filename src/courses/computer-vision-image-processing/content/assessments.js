@@ -19,7 +19,7 @@ export const checks = {
   ]),
   fidelity: review('image-fidelity', 'Review contrast, noise and coding', [
     item('histograms-and-contrast', 'clip-first', [
-      'Four independent exposures of a target are each clipped before saving. Which quantity remains unknown at the saturated pixels?',
+      'You average four recorded exposures. The target clipped at the same pixels in all four. Which quantity remains unknown at those pixels?',
       ['The stored maximum code', 'The number of saved frames', 'The input signal above the ceiling'],
       2, 'Averaging clipped values stabilises the recorded maximum and supplies no estimate of how far above it the signal was.',
     ]),
@@ -93,7 +93,7 @@ export const checks = {
       ['1.00 and 0.50', '0.50 and 0.50', '0.50 and 1.00'], 1,
       'One true positive, one false positive and one false negative give 1/2 precision and 1/2 recall.',
     ]),
-    item('edge-performance', 'lower-frame-rate', [
+    item('edge-performance', 'night-detection-and-timing', [
       'A reduced-size detector meets its timing deadline and misses more small targets at night. What evidence supports a release decision?',
       ['The device throughput alone', 'The mean test accuracy across all frames alone', 'Night small-target error and timing measurements against the operating limits'],
       2, 'Both conditions matter. Measure the relevant failure slice and make timing and accuracy constraints explicit.',
@@ -104,12 +104,12 @@ export const checks = {
 export const capstone = {
   id: 'basin-monitoring-project',
   title: 'Measure floating vegetation from a basin camera',
-  description: 'Deliver a reproducible estimate and an operating decision for four synthetic captures.',
+  description: 'Deliver a reproducible estimate and an operating decision for six synthetic cases.',
   task: 'Use the Python fixture from Sources. Preserve the acquisition, align each frame and validity mask to the anchor, compare the fixed and reference-based masks, and explain which holdouts support an area estimate. Submit a per-scene ledger and a deployment validation outline. After recording the frozen replay, vary glare strength and report the first setting where the fixed subtraction rule fails.',
   criteria: [
     'Record units, coordinate convention, source-to-anchor shift, preprocessing, valid coverage and original versus display lineage.',
     'Show both foreground counts, intersection and union or IoU, area in square metres, and the acceptance decision for each scene.',
-    'Reproduce the shadow miss, glare failure and occlusion abstention. Explain what evidence would be needed to detect glare without reference labels.',
+    'Explain why a matching shadow reference recovers the area and a stale one requires abstention. Reproduce the glare failure and both coverage abstentions. Identify evidence that could flag glare or stale calibration in deployment.',
     'Set a timing and freshness requirement and identify independent held-out sites, light conditions and reference measurements for operational validation.',
   ],
   questions: [

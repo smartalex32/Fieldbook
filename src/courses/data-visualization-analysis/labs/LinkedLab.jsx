@@ -9,7 +9,8 @@ const temperatureTicks = [16, 18, 20, 22, 24, 26];
 const temperatureDomain = [16, 27];
 
 function marks(rows, selectedIds, x, y, horizontal) {
-  return rows.map(row => {
+  const drawOrder = rows.toSorted((a, b) => Number(selectedIds.has(a.id)) - Number(selectedIds.has(b.id)));
+  return drawOrder.map(row => {
     const centre = x(row[horizontal]);
     const height = y(row.temperatureC);
     return selectedIds.has(row.id)
@@ -31,7 +32,7 @@ function brushHour(event, x) {
 export default function LinkedLab() {
   const [terrain, setTerrain] = useState('All');
   const [exposure, setExposure] = useState('All');
-  const [interval, setInterval] = useState(null);
+  const [interval, setBrushRange] = useState(null);
   const [draft, setDraft] = useState(null);
   const gesture = useRef(null);
   const range = draft ?? interval;
@@ -57,9 +58,13 @@ export default function LinkedLab() {
     <div className="visualization-controls">
       <Choice label="Terrain filter" value={terrain} options={['All', 'Valley', 'Ridge'].map(name => [name, name])} onChange={setTerrain} />
       <Choice label="Exposure filter" value={exposure} options={['All', 'Open', 'Shade'].map(name => [name, name])} onChange={setExposure} />
-      <Slider name="Brush start hour" value={start} min={1} max={6} onChange={value => setInterval([Math.min(value, end), end])} />
-      <Slider name="Brush end hour" value={end} min={1} max={6} onChange={value => setInterval([start, Math.max(start, value)])} />
-      <button type="button" className="button" onClick={() => setInterval(null)}>Clear brush</button>
+      <button type="button" className="button" onClick={() => setBrushRange(interval ? null : fullRange)}>
+        {interval ? 'Clear brush' : 'Select all hours'}
+      </button>
+      {range && <>
+        <Slider name="Brush start hour" value={start} min={1} max={end} onChange={value => setBrushRange([value, end])} />
+        <Slider name="Brush end hour" value={end} min={start} max={6} onChange={value => setBrushRange([start, value])} />
+      </>}
     </div>
     <div aria-live="polite"><Metrics items={[
       ['Eligible records', eligible.length],
@@ -90,7 +95,7 @@ export default function LinkedLab() {
             }}
             onPointerUp={event => {
               const next = moveBrush(event, x);
-              if (next) setInterval(next);
+              if (next) setBrushRange(next);
               cancelBrush(event);
             }}
             onPointerCancel={cancelBrush}
@@ -110,6 +115,6 @@ export default function LinkedLab() {
         {row.station} · hour {row.hour} · {row.temperatureC} °C · {row.windMs} m/s
       </li>)}</ul> : <p>{range ? 'No eligible observations in this range.' : 'Select an hour range to list its records.'}</p>}
     </details>
-    <p className="lab-caption">Drag across the upper plot or set inclusive start and end hours with the range controls. Terrain and exposure filters set the eligible paired rows. The brush highlights diamonds on both plots without changing scale or eligibility. Coincident points can overlap, so use the counts and details for exact membership.</p>
+    <p className="lab-caption">Drag across the upper plot or select all hours and adjust the inclusive range controls. Terrain and exposure filters set the eligible paired rows. The brush highlights diamonds on both plots without changing scale or eligibility. Use the counts and details for exact membership when points coincide.</p>
   </div>;
 }

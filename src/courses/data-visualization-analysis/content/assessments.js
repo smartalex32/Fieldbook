@@ -2,6 +2,29 @@ function item(id, lessonId, prompt, choices, correct, explanation) {
   return { id, lessonId, prompt, choices, correct, explanation };
 }
 
+function lessonCheck(lessonId, prompt, choices, correct, explanation) {
+  return {
+    id: lessonId + '-knowledge-check',
+    title: 'Check your understanding',
+    questions: [item('reasoning', lessonId, prompt, choices, correct, explanation)],
+  };
+}
+
+export const lessonChecks = {
+  'questions-and-hypotheses': lessonCheck('questions-and-hypotheses',
+    'Which question asks for a prediction about future readings?',
+    ['How many readings were missing yesterday?', 'How warm will the sensors be at noon tomorrow?', 'Does adding shade reduce the sensor temperature?'], 1,
+    'A prediction estimates an unknown outcome. An inventory describes observations and an intervention question asks about a causal effect.'),
+  'show-uncertainty': lessonCheck('show-uncertainty',
+    'Which interval would you use to describe the uncertainty of a single future reading under the lab assumptions?',
+    ['An interval for the mean response', 'The interval used to indicate instrument resolution', 'A prediction interval'], 2,
+    'A prediction interval includes variability for a new individual observation as well as uncertainty in its fitted mean.'),
+  'link-filters-and-details': lessonCheck('link-filters-and-details',
+    'You filter to Ridge and then brush hours 2–3. What should change when you clear just the brush?',
+    ['The Ridge filter remains and the linked highlights clear', 'All terrain returns and the current highlight remains', 'The Ridge filter and linked highlights both clear'], 0,
+    'The filter defines which rows are eligible. The cleared brush stops highlighting rows without changing eligibility.'),
+};
+
 export const questionsAssessment = {
   id: 'audit-observations',
   title: 'Audit the evidence before analysis',

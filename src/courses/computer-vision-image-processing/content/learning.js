@@ -7,7 +7,7 @@ export const learnedVision = [
     summary: 'Trace an image tensor through a convolutional classifier and distinguish image labels from locations.',
     prerequisites: ['spatial-kernels', 'color-and-channels'],
     concepts: [
-      ['Learn local filters from examples', 'A convolutional neural network (CNN) learns shared filters across the image. Deep-learning convolution layers usually implement cross-correlation. Several output channels can respond to different features. Nonlinear activation, pooling or stride combine features across larger receptive fields, the input regions that can affect a unit.'],
+      ['Learn local filters from examples', 'A convolutional neural network (CNN) learns shared filters across the image. Deep-learning convolution layers usually implement cross-correlation. Several output channels can respond to different features. Activations introduce nonlinearity. Stacked spatial filters, pooling and stride can enlarge receptive fields, the input regions that can affect a unit.'],
       ['Turn features into an image label', 'A classifier aggregates spatial features and outputs class scores called logits. For mutually exclusive classes, softmax converts logits to values that sum to one. Cross-entropy penalises low probability assigned to the correct class. A large raw score can still be poorly calibrated for a shifted camera or site.'],
       ['Read tensor shapes and preprocess consistently', 'A common PyTorch layout is [batch, channels, height, width]. Convert OpenCV’s BGR to RGB when the model expects RGB, then apply the model’s resize and normalisation. The class index must match the training label map. A class score indicates the type of image without locating the supporting pixels.'],
     ],
