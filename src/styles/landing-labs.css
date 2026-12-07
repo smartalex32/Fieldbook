@@ -1,35 +1,34 @@
 /* Benchtop instrument for the landing labs. Field Paper is the default; Blueprint Dark overrides tokens only.
    LabCanvas reads the --lab-* plot tokens, so canvas and controls switch theme together. */
 .landing-lab {
-  --lab-frame: var(--bg-surface);
-  --lab-head: #f4f2ec;
+  --lab-frame: var(--surface);
+  --lab-head: var(--sidebar);
   --lab-switch: #e9e5db;
-  --lab-switch-on: #ffffff;
-  --lab-plot: #f7f5ef;
-  --lab-plot-line: #e2ddd1;
+  --lab-switch-on: var(--surface);
+  --lab-plot: var(--plot);
+  --lab-plot-line: var(--line);
   --lab-card: #f5f3ee;
   --lab-track: #dcd7cb;
-  --lab-grid: #e6e1d5;
+  --lab-grid: var(--chart-grid);
   --lab-axis: #cfc8b8;
-  --lab-ink: var(--text-primary);
-  --lab-muted: var(--text-secondary);
-  --lab-wave: #2547d0;
+  --lab-ink: var(--text);
+  --lab-muted: var(--muted);
+  --lab-wave: var(--chart-blue);
   --lab-contour: #9aabdc;
   --lab-signal: #d97706;
   --lab-signal-ink: #b45309;
-  --lab-success: var(--accent-success);
-  --lab-success-soft: #dcefe9;
-  --lab-success-line: #9fd2c6;
-  --lab-signal-soft: #fbedd8;
-  --lab-signal-line: #ecc48a;
-  --lab-primary-soft: #e4e9fb;
-  --lab-primary-line: #b3c2f1;
+  --lab-success: var(--green);
+  --lab-success-soft: var(--green-soft);
+  --lab-success-line: var(--green-border);
+  --lab-signal-soft: var(--warm-soft);
+  --lab-signal-line: var(--warm-border);
+  --lab-primary-soft: var(--accent-soft);
+  --lab-primary-line: var(--accent-border);
   --lab-live: #34b38a;
   --lab-shadow: 0 1px 2px rgb(23 26 31 / .05), 0 8px 24px rgb(23 26 31 / .06);
-  color-scheme: light;
   display: grid;
   min-width: 0;
-  border: 1px solid var(--border-hairline);
+  border: 1px solid var(--line);
   border-radius: 14px;
   background: var(--lab-frame);
   box-shadow: var(--lab-shadow);
@@ -38,28 +37,17 @@
 }
 
 html[data-theme="dark"] .landing-lab {
-  --lab-head: #0e182b;
   --lab-switch: #0a1222;
-  --lab-switch-on: #1b2b47;
-  --lab-plot: #0c1628;
-  --lab-plot-line: #22324f;
-  --lab-card: #16233b;
+  --lab-switch-on: var(--panel);
+  --lab-card: var(--surface-muted);
   --lab-track: #2a3c5c;
-  --lab-grid: #172640;
   --lab-axis: #2b4064;
   --lab-wave: var(--accent);
   --lab-contour: var(--accent-border);
   --lab-signal: #f59e0b;
   --lab-signal-ink: #fbbf24;
-  --lab-success-soft: #0f2e2c;
-  --lab-success-line: #1e5e52;
-  --lab-signal-soft: #2c2110;
-  --lab-signal-line: #6b4a14;
-  --lab-primary-soft: var(--accent-soft);
-  --lab-primary-line: var(--accent-border);
-  --lab-live: #34d399;
+  --lab-live: var(--green);
   --lab-shadow: 0 1px 2px rgb(0 0 0 / .3), 0 10px 30px rgb(0 0 0 / .25);
-  color-scheme: dark;
 }
 
 /* Header: live status and segmented switch */
@@ -67,7 +55,7 @@ html[data-theme="dark"] .landing-lab {
   display: grid;
   gap: .7rem;
   padding: .85rem .9rem .8rem;
-  border-bottom: 1px solid var(--border-hairline);
+  border-bottom: 1px solid var(--line);
   background: var(--lab-head);
 }
 
@@ -174,7 +162,7 @@ html[data-theme="dark"] .landing-lab {
 
 .landing-lab-badge {
   min-width: 0;
-  letter-spacing: .06em;
+  letter-spacing: var(--label-tracking);
   white-space: normal;
   background: var(--lab-primary-soft);
   border-color: var(--lab-primary-line);
@@ -288,7 +276,7 @@ html[data-theme="dark"] .landing-lab {
   gap: .5rem;
   margin: .85rem 0 0;
   padding-top: .85rem;
-  border-top: 1px solid var(--border-hairline);
+  border-top: 1px solid var(--line);
 }
 
 .landing-telemetry > div {
@@ -301,7 +289,7 @@ html[data-theme="dark"] .landing-lab {
 .landing-telemetry dt {
   color: var(--lab-muted);
   font: 500 .64rem/1.35 var(--mono);
-  letter-spacing: .06em;
+  letter-spacing: var(--label-tracking);
   text-transform: uppercase;
 }
 

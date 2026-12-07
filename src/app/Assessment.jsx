@@ -86,8 +86,8 @@ export default function Assessment({ course, assessment, score, onScore, canSave
   return (
     <LessonTextProvider glossary={course.glossary}>
       <header className="page-heading">
-        <a href={courseOverviewHref(course)}>{course.title} overview</a>
-        <p>{assessment.scope}{assessment.scope === 'Unit assessment' && ' · ' + assessment.owner.title}</p>
+        <a className="page-kicker" href={courseOverviewHref(course)}>{course.title} overview</a>
+        <p className="page-kicker">{assessment.scope}{assessment.scope === 'Unit assessment' && ' · ' + assessment.owner.title}</p>
         <h1>{assessment.title}</h1>
         {assessment.description && <LessonProse text={assessment.description} />}
         {unit && <p>Answer every question correctly to {next ? 'move to the next unit' : 'pass this unit assessment'}.</p>}

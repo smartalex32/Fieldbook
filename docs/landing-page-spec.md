@@ -16,17 +16,20 @@ Fieldbook is an illustrated, interactive engineering learning platform for STEM 
 The landing page supports two first-class themes toggled from the sticky navbar: **Field Paper (Light)** and **Blueprint Dark (Dark)**.
 
 ### Color Palette
+
+The [shared theme stylesheet](../src/styles/theme.css) defines the site palette. The preview lab styles own `--lab-signal` for their threshold traces.
+
 | Token | Field Paper (Light) | Blueprint Dark (Dark) | Usage |
 |---|---|---|---|
-| `--bg-canvas` | `#F7F5F0` | `#0B1220` | Primary page background |
-| `--bg-surface` | `#FFFFFF` | `#111B2E` | Cards, modals, lab containers |
-| `--bg-subtle` | `#EFECE4` | `#16233B` | Secondary panels, code/telemetry strips |
-| `--border-hairline` | `#DDD7C9` | `#22324F` | Structural borders, gridlines |
-| `--text-primary` | `#171A1F` | `#E8EEF7` | Headings, primary copy |
-| `--text-secondary` | `#4E5663` | `#94A3B8` | Subtitles, metadata, captions |
+| `--canvas` | `#F7F5F0` | `#0B1220` | Primary page background |
+| `--surface` | `#FFFFFF` | `#111B2E` | Cards, modals, lab containers |
+| `--surface-muted` | `#EFECE4` | `#16233B` | Secondary panels, code/telemetry strips |
+| `--line` | `#DDD7C9` | `#22324F` | Structural borders, gridlines |
+| `--text` | `#171A1F` | `#E8EEF7` | Headings, primary copy |
+| `--muted` | `#4E5663` | `#94A3B8` | Subtitles, metadata, captions |
 | `--accent` | `#1D4ED8` | `#FFAB76` (shared site accent) | Primary CTAs, active tabs, telemetry highlights |
-| `--accent-signal` | `#D97706` | `#F59E0B` | Radar/signal traces, warnings, status indicators |
-| `--accent-success` | `#0F766E` | `#34D399` | Completed checkpoints, passing states |
+| `--lab-signal` | `#D97706` | `#F59E0B` | Preview lab thresholds and signal indicators |
+| `--green` | `#0F766E` | `#34D399` | Completed checkpoints, passing states |
 
 ### Typography
 - **Display / Headings:** Clean geometric or neo-grotesque sans (e.g., `Inter`, `Space Grotesk`, or existing app sans) with tight tracking (`-0.02em`).

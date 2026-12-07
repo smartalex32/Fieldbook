@@ -1,8 +1,9 @@
-/* ─────────────────────────── Landing, domains & course overview ─────────────────────────── */
+/* ─────────────────────────── Domains & course overview ─────────────────────────── */
 
 .eyebrow,
 .tag,
 .home-stats dt,
+.home-stats dd,
 .overview-facts dt,
 .overview-next span,
 .curriculum-count,
@@ -14,7 +15,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Landing hero: drafting-paper grid behind the Fieldbook mark */
+/* Catalog hero: drafting-paper grid matching the landing hero */
 
 .home-hero {
   position: relative;
@@ -22,9 +23,9 @@
   display: grid;
   justify-items: start;
   gap: 14px;
-  margin: 0 calc(-1 * clamp(22px, 4.2vw, 60px));
-  padding: 64px clamp(22px, 4.2vw, 60px) 30px;
-  margin-top: -24px;
+  margin: -24px calc(-1 * clamp(22px, 4.2vw, 60px)) 0;
+  padding: clamp(56px, 5.5vw, 68px) clamp(22px, 4.2vw, 60px) clamp(28px, 3.8vw, 40px);
+  border-bottom: 1px solid var(--line);
 }
 
 .home-hero::before {
@@ -32,48 +33,83 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  background-image:
-    linear-gradient(var(--line-subtle) 1px, transparent 1px),
-    linear-gradient(90deg, var(--line-subtle) 1px, transparent 1px);
-  background-size: 28px 28px;
-  background-position: -1px -1px;
-  mask-image: radial-gradient(ellipse 75% 100% at 80% 35%, #000 25%, transparent 80%);
+  background-image: var(--drafting-grid);
+  background-size: var(--drafting-grid-size) var(--drafting-grid-size);
+  background-position: center top;
+}
+
+@media (min-width: 1420px) {
+  .home-hero::before {
+    mask-image: linear-gradient(to right, transparent, #000 40px, #000 calc(100% - 40px), transparent);
+  }
+}
+
+.home-hero-kicker {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 12px;
+  min-width: 0;
 }
 
 .home-mark {
-  width: 48px;
-  height: 48px;
-  border-radius: 11px;
-  box-shadow: var(--shadow-accent), var(--shadow-card);
+  --brand-mark-size: 2.25rem;
+  --brand-mark-icon-size: 1.25rem;
+}
+
+.browse-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--accent);
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1.5;
+  letter-spacing: var(--label-tracking);
+  text-transform: uppercase;
+}
+
+.browse-eyebrow > span {
+  display: block;
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  border: 1px solid currentColor;
+  background: var(--accent-soft);
 }
 
 .home-hero h1 {
-  max-width: 17ch;
-  font-size: clamp(32px, 5vw, 54px);
-  font-weight: 800;
-  line-height: 1.04;
-  letter-spacing: -0.045em;
+  max-width: 16ch;
+  font-size: clamp(30px, 4.6vw, 52px);
+  font-weight: 820;
+  line-height: 1.03;
+  letter-spacing: var(--heading-tracking);
   text-wrap: balance;
+  overflow-wrap: anywhere;
 }
 
-.home-hero > p {
+.home-hero > p:not(.eyebrow) {
   max-width: 52ch;
   color: var(--muted);
-  font-size: clamp(15px, 1.6vw, 18px);
-  line-height: 1.6;
+  font-size: clamp(15px, 1.4vw, 17.5px);
+  line-height: 1.65;
 }
 
 .home-stats {
   display: flex;
   flex-wrap: wrap;
+  width: min(100%, 30rem);
   margin: 10px 0 0;
+  border-block: 1px solid var(--line);
 }
 
 .home-stats div {
+  flex: 1 1 5.2rem;
   display: flex;
   flex-direction: column-reverse;
-  gap: 2px;
-  padding: 2px 22px;
+  gap: 3px;
+  min-width: 0;
+  padding: 11px 16px;
   border-inline-start: 1px solid var(--line);
 }
 
@@ -89,19 +125,20 @@
   color: var(--quiet);
   font-size: 10.5px;
   font-weight: 500;
-  letter-spacing: 0.08em;
+  letter-spacing: var(--label-tracking);
   text-transform: uppercase;
 }
 
 .home-stats dd {
   margin: 0;
-  font-size: 24px;
-  font-weight: 800;
-  letter-spacing: -0.03em;
-  font-variant-numeric: tabular-nums;
+  font-size: clamp(22px, 2.3vw, 26px);
+  font-weight: 500;
+  line-height: 1.05;
+  letter-spacing: var(--heading-tracking);
+  color: var(--text);
 }
 
-/* Cards shared by the landing and domain pages */
+/* Cards shared by the domain index and domain pages */
 
 .domain-grid,
 .course-grid,
@@ -128,28 +165,22 @@
 .course-card {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 11px;
   min-width: 0;
   padding: 20px;
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: var(--radius);
   background: var(--surface);
-  box-shadow: var(--shadow-xs);
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
-}
-
-.domain-card:hover,
-.course-card:hover {
-  border-color: var(--accent-border);
-  box-shadow: var(--shadow-card);
+  transition: border-color 0.15s ease;
 }
 
 .domain-card h3,
 .course-card-title {
-  font-size: 18px;
+  font-size: 18.5px;
   font-weight: 780;
-  line-height: 1.25;
-  letter-spacing: -0.022em;
+  line-height: 1.24;
+  letter-spacing: -0.028em;
+  color: var(--text);
   overflow-wrap: anywhere;
 }
 
@@ -157,7 +188,7 @@
 .course-card > p {
   color: var(--muted);
   font-size: 14px;
-  line-height: 1.55;
+  line-height: 1.6;
   overflow-wrap: anywhere;
 }
 
@@ -166,10 +197,10 @@
   display: grid;
   place-items: center;
   flex: none;
-  width: 38px;
-  height: 38px;
+  width: 34px;
+  height: 34px;
   border: 1px solid var(--accent-border);
-  border-radius: 9px;
+  border-radius: var(--radius-sm);
   background: var(--accent-soft);
   color: var(--accent);
 }
@@ -185,25 +216,26 @@
 
 .domain-card-courses li,
 .tag {
-  padding: 3px 9px;
+  padding: 3px 8px;
   border: 1px solid var(--line);
-  border-radius: 999px;
+  border-radius: 4px;
   background: var(--surface-muted);
   color: var(--muted);
-  font-size: 12px;
-  font-weight: 650;
+  font-size: 11.5px;
+  font-weight: 620;
   overflow-wrap: anywhere;
 }
 
 .domain-card-footer,
 .course-card-footer {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 8px 12px;
   margin-top: auto;
   padding-top: 12px;
-  border-top: 1px solid var(--line-subtle);
+  border-top: 1px solid var(--line);
 }
 
 .domain-card-footer {
@@ -218,32 +250,29 @@
   transition: translate 0.15s ease;
 }
 
-.domain-card:hover .domain-card-footer svg,
-.course-card:hover .course-card-cta svg {
-  translate: 3px 0;
-}
-
 .course-card-meta {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  justify-content: space-between;
   gap: 8px;
   color: var(--quiet);
   font-size: 11.5px;
 }
 
 .tag {
-  padding-block: 2px;
+  padding: 2px 7px;
   border-color: var(--accent-border);
   background: var(--accent-soft);
   color: var(--accent);
   font-size: 10.5px;
-  letter-spacing: 0.06em;
+  font-weight: 500;
+  letter-spacing: var(--label-tracking);
   text-transform: uppercase;
 }
 
 .course-card-footer .compact-progress {
-  flex: 1;
+  flex: 1 1 96px;
   max-width: 150px;
 }
 
@@ -253,7 +282,7 @@
   gap: 6px;
   color: var(--accent);
   font-size: 13px;
-  font-weight: 750;
+  font-weight: 800;
 }
 
 .resume-list {
@@ -265,14 +294,11 @@
   grid-template-columns: minmax(0, 1fr) minmax(90px, 160px);
   align-items: center;
   gap: 16px;
-  padding: 12px 16px;
+  padding: 14px 16px;
   border: 1px solid var(--line);
-  border-radius: 9px;
+  border-radius: var(--radius);
   background: var(--surface);
-}
-
-.resume-entry:hover {
-  border-color: var(--accent-border);
+  transition: border-color 0.15s ease;
 }
 
 .resume-entry strong,
@@ -282,7 +308,9 @@
 }
 
 .resume-entry strong {
-  font-size: 14.5px;
+  font-size: 15px;
+  font-weight: 760;
+  letter-spacing: -0.018em;
 }
 
 .resume-entry small {
@@ -303,11 +331,17 @@
   min-width: 0;
 }
 
+.domain-heading h1,
+.overview-heading h1 {
+  font-weight: 810;
+  letter-spacing: var(--heading-tracking);
+}
+
 .domain-heading-icon {
-  width: 48px;
-  height: 48px;
+  width: 44px;
+  height: 44px;
   margin-top: 2px;
-  border-radius: 11px;
+  border-radius: var(--radius);
 }
 
 .domain-heading p {
@@ -315,11 +349,12 @@
 }
 
 .domain-summary {
-  margin: -4px 0 22px;
-  padding-block: 10px;
+  margin: -4px 0 24px;
+  padding-block: 11px;
   border-block: 1px solid var(--line);
-  color: var(--quiet);
-  font-size: 12px;
+  color: var(--muted);
+  font-size: 11.5px;
+  letter-spacing: 0.02em;
 }
 
 /* Course overview */
@@ -329,15 +364,15 @@
 }
 
 .overview-heading p {
-  font-size: clamp(16px, 1.7vw, 18.5px);
+  font-size: clamp(16px, 1.6vw, 18px);
 }
 
 .overview-facts {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px 40px;
+  gap: 14px 36px;
   margin: 0 0 30px;
-  padding-block: 14px;
+  padding-block: 15px;
   border-block: 1px solid var(--line);
 }
 
@@ -350,14 +385,16 @@
 .overview-facts dd {
   margin: 0;
   font-size: 14.5px;
-  font-weight: 750;
+  font-weight: 760;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
 }
 
 .overview-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 272px;
+  grid-template-columns: minmax(0, 1fr) 276px;
   align-items: start;
-  gap: 40px;
+  gap: 36px;
 }
 
 .overview-panel {
@@ -369,9 +406,8 @@
   gap: 12px;
   padding: 18px;
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: var(--radius);
   background: var(--surface);
-  box-shadow: var(--shadow-xs);
 }
 
 .overview-panel .course-progress-label {
@@ -393,7 +429,7 @@
   color: var(--text);
   font-size: 13.5px;
   font-weight: 650;
-  line-height: 1.4;
+  line-height: 1.45;
   overflow-wrap: anywhere;
 }
 
@@ -406,7 +442,7 @@
   display: grid;
   margin: 0;
   padding: 10px 0 0;
-  border-top: 1px solid var(--line-subtle);
+  border-top: 1px solid var(--line);
   list-style: none;
 }
 
@@ -416,15 +452,11 @@
   gap: 9px;
   min-height: 34px;
   padding: 4px 6px;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   color: var(--muted);
   font-size: 13px;
   font-weight: 700;
-}
-
-.overview-links a:hover {
-  background: var(--surface-muted);
-  color: var(--accent);
+  transition: background-color 0.12s ease, color 0.12s ease;
 }
 
 .overview-body {
@@ -496,12 +528,6 @@
   font-weight: 700;
 }
 
-.preparation-list a:hover,
-.overview-body .assessment-link a:hover {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
 .overview-body > #curriculum:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 6px;
@@ -509,11 +535,13 @@
 }
 
 .curriculum-group {
-  border-bottom: 1px solid var(--line);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
 }
 
-.curriculum-group:first-of-type {
-  border-top: 1px solid var(--line);
+.curriculum-group + .curriculum-group {
+  margin-top: 10px;
 }
 
 .curriculum-group > summary {
@@ -521,10 +549,21 @@
   grid-template-columns: minmax(0, 1fr) auto 14px;
   align-items: center;
   gap: 10px;
-  min-height: 52px;
-  padding: 10px 4px;
+  min-height: 48px;
+  padding: 11px 16px;
+  border-radius: calc(var(--radius) - 1px);
+  background: var(--surface-muted);
   cursor: pointer;
   list-style: none;
+}
+
+.curriculum-group[open] > summary {
+  border-bottom: 1px solid var(--line);
+  border-radius: calc(var(--radius) - 1px) calc(var(--radius) - 1px) 0 0;
+}
+
+.curriculum-group > summary:focus-visible {
+  outline-offset: -2px;
 }
 
 .curriculum-group > summary::-webkit-details-marker {
@@ -547,24 +586,21 @@
   rotate: 225deg;
 }
 
-.curriculum-group > summary:hover .curriculum-title {
-  color: var(--accent);
-}
-
 .curriculum-title {
-  font-size: 16px;
-  font-weight: 760;
-  letter-spacing: -0.015em;
+  font-size: 15.5px;
+  font-weight: 780;
+  letter-spacing: -0.02em;
   overflow-wrap: anywhere;
 }
 
 .curriculum-count {
   color: var(--quiet);
   font-size: 11.5px;
+  white-space: nowrap;
 }
 
 .curriculum-body {
-  padding: 0 0 16px 4px;
+  padding: 14px 16px 16px;
 }
 
 .curriculum-body > p {
@@ -575,14 +611,24 @@
   line-height: 1.55;
 }
 
+.curriculum-body > p + .curriculum-unit {
+  margin-top: 12px;
+}
+
+.curriculum-unit + .curriculum-unit {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line-subtle);
+}
+
 .curriculum-unit h3 {
-  margin: 14px 0 4px;
+  margin: 0 0 6px;
   overflow-wrap: anywhere;
 }
 
 .curriculum-unit ol {
   display: grid;
-  gap: 1px;
+  gap: 2px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -594,20 +640,19 @@
   gap: 10px;
   min-height: 34px;
   padding: 5px 8px;
-  margin-inline-start: -8px;
-  border-radius: 7px;
+  margin-inline: -8px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
   font-size: 14px;
   font-weight: 600;
   line-height: 1.4;
   overflow-wrap: anywhere;
-}
-
-.curriculum-unit li a:hover {
-  background: var(--surface-muted);
+  transition: background-color 0.12s ease, border-color 0.12s ease;
 }
 
 .curriculum-unit li a[aria-current="step"] {
   background: var(--accent-soft);
+  border-color: var(--accent-border);
 }
 
 .curriculum-unit li a:has(.lesson-marker svg) .lesson-marker {
@@ -616,13 +661,49 @@
 }
 
 .curriculum-unit .assessment-link {
-  margin: 6px 0 2px;
+  margin: 8px 0 2px;
   font-size: 13.5px;
 }
 
 .curriculum-unit .assessment-link span {
   color: var(--quiet);
   font: 500 11.5px var(--mono);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .domain-card:hover,
+  .course-card:hover,
+  .resume-entry:hover {
+    border-color: var(--accent-border);
+  }
+
+  .domain-card:hover .domain-card-footer svg,
+  .course-card:hover .course-card-cta svg {
+    translate: 3px 0;
+  }
+
+  .overview-links a:hover {
+    background: var(--surface-muted);
+    color: var(--accent);
+  }
+
+  .preparation-list a:hover,
+  .overview-body .assessment-link a:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .curriculum-group > summary:hover .curriculum-title {
+    color: var(--accent);
+  }
+
+  .curriculum-unit li a:hover {
+    background: var(--surface-muted);
+  }
+
+  .curriculum-unit li a[aria-current="step"]:hover {
+    background: var(--accent-soft);
+  }
 }
 
 @media (max-width: 1100px) {
@@ -675,11 +756,11 @@
 @media (max-width: 800px) {
   .home-hero {
     margin: -16px calc(-14px - env(safe-area-inset-right, 0px)) 0 calc(-14px - env(safe-area-inset-left, 0px));
-    padding: 32px calc(14px + env(safe-area-inset-right, 0px)) 8px calc(14px + env(safe-area-inset-left, 0px));
+    padding: 28px calc(14px + env(safe-area-inset-right, 0px)) 24px calc(14px + env(safe-area-inset-left, 0px));
   }
 
   .home-stats div {
-    padding-inline: 16px;
+    padding: 10px 12px;
   }
 
   .domain-card,
@@ -691,8 +772,12 @@
     gap: 12px 28px;
   }
 
+  .curriculum-group > summary {
+    padding: 11px 14px;
+  }
+
   .curriculum-body {
-    padding-left: 0;
+    padding: 12px 14px 14px;
   }
 
   .curriculum-unit li a,
@@ -701,7 +786,7 @@
   }
 
   .curriculum-unit li a {
-    margin-inline-start: 0;
+    margin-inline: 0;
   }
 
   .resume-entry {
