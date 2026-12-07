@@ -61,7 +61,7 @@ function RadarDemo({ active, radar }) {
   return (
     <>
       <figure className="landing-lab-figure">
-        <div className="landing-lab-plot">
+        <div className="landing-lab-plot landing-lab-radar-plot">
           <LabCanvas active={active} draw={draw} animate
             label={`Received amplitude over a 36 microsecond window: transmit pulse, then an echo after ${delay.toFixed(2)} microseconds, `
               + `with noise ${snr} decibels below the echo peak and a detection threshold ${detectionThresholdDb} decibels above the noise`} />

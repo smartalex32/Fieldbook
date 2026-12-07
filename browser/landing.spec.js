@@ -162,7 +162,9 @@ test('instrument updates both physical models and suspends animation offscreen a
     requestAnimationFrame(next);
   }));
   await expect.poll(painted).toBeGreaterThan(2);
-  await expect(radar.getByText('Echo above threshold', { exact: true })).toBeVisible();
+  const echoStatus = radar.getByText('Echo above threshold', { exact: true });
+  await expect(echoStatus).toBeVisible();
+  await expect(echoStatus).toHaveCSS('text-transform', 'uppercase');
   await radar.getByRole('slider', { name: 'Target range' }).press('End');
   await expect(radar.getByText('30.02 µs')).toBeVisible();
   await radar.getByRole('slider', { name: 'Noise floor (SNR)' }).press('Home');
@@ -211,7 +213,9 @@ test('instrument updates both physical models and suspends animation offscreen a
   const momentum = descent.getByRole('slider', { name: 'Momentum' });
   await momentum.press('End');
   for (let i = 0; i < 3; i++) await momentum.press('ArrowLeft');
-  await expect(descent.getByText('Marginal · α = 0.600', { exact: true })).toBeVisible();
+  const stabilityStatus = descent.getByText('Marginal · α = 0.600', { exact: true });
+  await expect(stabilityStatus).toBeVisible();
+  await expect(stabilityStatus).toHaveCSS('text-transform', 'none');
 });
 
 test('touch reading preview checks answers and keeps notes through a theme change and reload', async ({ browser }) => {

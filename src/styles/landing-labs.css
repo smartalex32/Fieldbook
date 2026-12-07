@@ -175,13 +175,13 @@ html[data-theme="dark"] .landing-lab {
 .landing-lab-badge {
   min-width: 0;
   letter-spacing: .06em;
-  text-transform: uppercase;
   white-space: normal;
   background: var(--lab-primary-soft);
   border-color: var(--lab-primary-line);
   color: var(--lab-wave);
 }
 
+.landing-lab-radar-plot .landing-lab-badge { text-transform: uppercase; }
 .landing-lab-badge[data-tone="success"] { background: var(--lab-success-soft); border-color: var(--lab-success-line); color: var(--lab-success); }
 .landing-lab-badge[data-tone="signal"] { background: var(--lab-signal-soft); border-color: var(--lab-signal-line); color: var(--lab-signal-ink); }
 
