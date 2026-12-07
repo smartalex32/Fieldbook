@@ -168,6 +168,11 @@ test('ranking counts duplicates once, and confidence differs from localisation I
   const { points, ap } = rankDetections(predictionBoxes, referenceBoxes, 0.5);
   assert.deepEqual(points.map(point => point.match), [0, null, 1, null]);
   close(ap, 5 / 6);
+  const detection = course.curriculum.flatMap(group => group.units)
+    .flatMap(unit => unit.lessons).find(lesson => lesson.id === 'object-detection');
+  assert.deepEqual(operatingPoint(points, 2, detection.labOptions.initialConfidence), {
+    truePositive: 1, falsePositive: 0, falseNegative: 1, precision: 1, recall: 0.5,
+  });
   assert.deepEqual(operatingPoint(points, 2, 0.85), {
     truePositive: 1, falsePositive: 1, falseNegative: 1, precision: 0.5, recall: 0.5,
   });

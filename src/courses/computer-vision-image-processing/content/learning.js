@@ -47,7 +47,7 @@ The example verifies shape and gradients on a placeholder batch. An evaluated mo
     example: ['Compute overlap between two boxes', 'Boxes [0, 0, 4, 4] and [2, 0, 6, 4] each cover 16 px². Their intersection covers 8 px² and union 24 px², so IoU is 1/3.'],
     practice: ['A 0.95-confidence box overlaps its best reference at 0.42 IoU. The evaluation cutoff is 0.50. Is it a match?', 'It fails the localisation constraint. At an operating confidence threshold below 0.95, the unmatched box is a false positive and the still-unmatched reference contributes a false negative.'],
     check: ['Two boxes cover the only reference object above the IoU cutoff. How many can count as true positives?', ['Zero', 'One', 'Two'], 1, 'The reference is assigned once. The other accepted box is a duplicate false positive.'],
-    lab: 'evaluation', labOptions: { initialConfidence: 0.85, initialIou: 0.5 },
+    lab: 'evaluation', labOptions: { initialConfidence: 0.9, initialIou: 0.5 },
     labPrompt: 'Lower the confidence threshold and observe the duplicate false positive entering before the second true positive.',
     labModelNote: 'The fixture specifies boxes and scores for one class in one frame, so the ranking can be checked by hand.',
     sources: [s.recognition, s.stanford, s.coco],
