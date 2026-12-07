@@ -132,16 +132,7 @@ export function checkCourseExperience(courseId, { checkConsole = false } = {}) {
               if (!checkedGlossary && lesson.markdown) {
                 await expect(main.locator('#concepts article .lesson-markdown').first()).toBeVisible();
               }
-              const term = main.locator('#concepts .definition-term:visible').first();
-              if (!checkedGlossary && await term.count()) {
-                await term.scrollIntoViewIfNeeded();
-                await term.press('Enter');
-                await expect(page.getByRole('tooltip')).toBeVisible();
-                await page.keyboard.press('Escape');
-                await expect(page.getByRole('tooltip')).toHaveCount(0);
-                await expect(term).toBeFocused();
-                checkedGlossary = true;
-              }
+              // Wait for the lazy figure first: it can render above the glossary term and push it out of view.
               if (course.Illustration && lesson.illustration !== false) {
                 const figure = main.locator('.static-illustration').first();
                 await expect(figure.getByRole('img').first()).toBeVisible();
@@ -158,6 +149,16 @@ export function checkCourseExperience(courseId, { checkConsole = false } = {}) {
                   await expect(expand).toBeFocused();
                   checkedFigureZoom = true;
                 }
+              }
+              const term = main.locator('#concepts .definition-term:visible').first();
+              if (!checkedGlossary && await term.count()) {
+                await term.scrollIntoViewIfNeeded();
+                await term.press('Enter');
+                await expect(page.getByRole('tooltip')).toBeVisible();
+                await page.keyboard.press('Escape');
+                await expect(page.getByRole('tooltip')).toHaveCount(0);
+                await expect(term).toBeFocused();
+                checkedGlossary = true;
               }
               if (lesson.lab) {
                 const lab = main.getByRole('region', { name: course.labs[lesson.lab].title, exact: true });
