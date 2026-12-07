@@ -95,6 +95,38 @@ test('a section hash update preserves focus inside its destination', async ({ pa
   await expect(radarTab).toBeFocused();
 });
 
+test('the landing and reading workspace use the same theme and primary controls', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'reduce' });
+  await page.goto('/');
+  const body = page.locator('body');
+  const theme = page.getByRole('switch', { name: 'Dark mode' });
+  const landingAction = page.getByRole('link', { name: 'Browse curriculum', exact: true });
+  const radius = await landingAction.evaluate(link => getComputedStyle(link).borderRadius);
+  await expect(theme.getByText('Field Paper', { exact: true })).toBeVisible();
+  await expect(body).toHaveCSS('background-color', 'rgb(247, 245, 240)');
+  await expect(landingAction).toHaveCSS('background-color', 'rgb(29, 78, 216)');
+  await theme.click();
+  await expect(body).toHaveCSS('background-color', 'rgb(11, 18, 32)');
+  await expect(landingAction).toHaveCSS('background-color', 'rgb(255, 171, 118)');
+
+  await page.goto('/#course/radar/overview');
+  const courseAction = page.getByRole('link', { name: 'Start course' });
+  await expect(theme).toBeChecked();
+  await expect(theme.getByText('Blueprint Dark', { exact: true })).toBeVisible();
+  await expect(theme).toHaveCSS('border-radius', radius);
+  await expect(body).toHaveCSS('background-color', 'rgb(11, 18, 32)');
+  await expect(courseAction).toHaveCSS('background-color', 'rgb(255, 171, 118)');
+  await expect(courseAction).toHaveCSS('border-radius', radius);
+  await theme.press('Space');
+  await expect(theme.getByText('Field Paper', { exact: true })).toBeVisible();
+  await expect(body).toHaveCSS('background-color', 'rgb(247, 245, 240)');
+  await expect(courseAction).toHaveCSS('background-color', 'rgb(29, 78, 216)');
+  await courseAction.click();
+  await expect(page.getByRole('button', { name: 'Mark complete' })).toBeVisible();
+  await expect(body).toHaveCSS('background-color', 'rgb(247, 245, 240)');
+});
+
 test('both lab plots and landing accents follow the selected theme at 320 pixels', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 800 });
   await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'reduce' });

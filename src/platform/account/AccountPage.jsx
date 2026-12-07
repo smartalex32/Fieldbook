@@ -251,7 +251,7 @@ function DangerSettings({ platform, ready }) {
             {error && <Banner tone="error">{error}</Banner>}
             {deleting && (
               <label className="field">
-                <span>Type <code>delete</code> to confirm</span>
+                <span className="field-label">Type <code>delete</code> to confirm</span>
                 <input className="text-input" value={confirm} onChange={event => setConfirm(event.target.value)}
                   autoComplete="off" autoCapitalize="none" spellCheck={false} disabled={busy} />
               </label>

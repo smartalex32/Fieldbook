@@ -23,6 +23,11 @@
   font-size: 13px;
 }
 
+.lab-control > span:first-child {
+  color: var(--text);
+  font-weight: 650;
+}
+
 .lab-controls input[type="range"] {
   width: 100%;
   margin-inline: 0;
@@ -55,7 +60,7 @@
     grid-area: 1 / 2;
     grid-template-columns: minmax(0, 1fr);
     border: 1px solid var(--line);
-    border-radius: 10px;
+    border-radius: var(--radius-lg);
     padding: 14px;
     background: var(--surface-muted);
     max-height: 540px;
