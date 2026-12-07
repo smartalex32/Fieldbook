@@ -2,6 +2,49 @@ function item(id, lessonId, prompt, choices, correct, explanation) {
   return { id, lessonId, prompt, choices, correct, explanation };
 }
 
+function lessonCheck(lessonId, prompt, choices, correct, explanation) {
+  return {
+    id: lessonId + '-knowledge-check',
+    title: 'Check your understanding',
+    questions: [item('reasoning', lessonId, prompt, choices, correct, explanation)],
+  };
+}
+
+export const lessonChecks = {
+  'units-and-dimensions': lessonCheck('units-and-dimensions',
+    'An intake length is 2.40 m and a drawing dimension is 35 cm. What is their total length?',
+    ['2.435 m', '2.75 m', '37.4 m'], 1,
+    'Convert 35 cm to 0.35 m before adding it to 2.40 m.'),
+  'forces-and-friction': lessonCheck('forces-and-friction',
+    'A crate stays still under an 18 N horizontal pull. The largest possible static friction is 30 N. What horizontal friction acts?',
+    ['30 N opposite the pull', '12 N in the direction of the pull', '18 N opposite the pull'], 2,
+    'Static friction adjusts to balance the pull up to its limit. The larger number is the limit.'),
+  'rigid-body-rotation': lessonCheck('rigid-body-rotation',
+    'A 40 N force acts at the end of a 0.5 m arm and points exactly through the pivot. What torque does it produce about the pivot?',
+    ['0 N·m', '20 N·m', '80 N·m'], 0,
+    'The perpendicular distance from the pivot to the force line of action is zero.'),
+  'pressure-and-buoyancy': lessonCheck('pressure-and-buoyancy',
+    'Two pressure sensors sit at depths of 1 m and 3 m in still water with uniform density. How do their gauge pressures relative to the surface compare?',
+    ['The deeper sensor reads three times the gauge pressure', 'The sensors read the same gauge pressure', 'The deeper sensor reads nine times the gauge pressure'], 0,
+    'Gauge pressure relative to the surface is density times gravitational acceleration times depth.'),
+  'first-law-and-processes': lessonCheck('first-law-and-processes',
+    'A closed system takes in 160 J of heat and performs 60 J of work. What is its internal energy change?',
+    ['+220 J', '−100 J', '+100 J'], 2,
+    'For heat entering and work by the system both positive, subtract work from heat.'),
+  'thermal-transients': lessonCheck('thermal-transients',
+    'The thermal resistance and power stay constant while a sensor’s lumped heat capacity doubles. What changes?',
+    ['The steady rise and time constant both double', 'The time constant doubles and the steady rise stays the same', 'The steady rise doubles and the time constant stays the same'], 1,
+    'The time constant is resistance times heat capacity. The steady rise is power times resistance.'),
+  'waves-and-phase': lessonCheck('waves-and-phase',
+    'A travelling wave advances at 4 m/s and adjacent crests are 2 m apart. What is its frequency?',
+    ['2 Hz', '0.5 Hz', '8 Hz'], 0,
+    'Two metres pass in half a second at 4 m/s, so two cycles pass each second.'),
+  'verify-and-measure': lessonCheck('verify-and-measure',
+    'A model stops changing as the step size shrinks but misses the measured temperature rise. What does that result support?',
+    ['The model is accurate because the steps converge', 'The measurement must be wrong', 'The step refinement supports numerical convergence, and the measured discrepancy still needs investigation'], 2,
+    'The step study tests the numerical solution. Comparison with an experiment tests whether the model represents the system within its intended use.'),
+};
+
 export const checks = {
   measurement: {
     id: 'measurement-and-motion-check',

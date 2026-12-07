@@ -1,5 +1,6 @@
 import React from 'react';
 import SourceDocuments from '../../components/SourceDocuments.jsx';
+import coursePlan from '../../../docs/physics-for-engineers-course-plan.md?raw';
 import { cfd, choking, fluidDynamics, gasFlow, gum, heatTransfer, si } from './content/sources.js';
 
 const curricula = `Inspected 7 December 2026.
@@ -27,6 +28,7 @@ export default function Sources() {
       ['Core physics curricula', curricula],
       ['Engineering and measurement references', supplements],
       ['Synthetic data and teaching models', models],
+      ['Curriculum and verification map', coursePlan],
     ]}
   />;
 }

@@ -2,7 +2,7 @@ import { lazy } from 'react';
 import { measurement, forces, rotation } from './content/mechanics.js';
 import { fluids, thermodynamics, heat } from './content/transport.js';
 import { waves, evidence } from './content/waves-and-evidence.js';
-import { capstone, checks } from './content/assessments.js';
+import { capstone, checks, lessonChecks } from './content/assessments.js';
 import { glossary, reference } from './content/reference.js';
 
 const figureLessons = new Set([
@@ -16,7 +16,11 @@ function unit(id, title, lessons, assessment) {
   return {
     id,
     title,
-    lessons: lessons.map(lesson => ({ ...lesson, illustration: figureLessons.has(lesson.id) })),
+    lessons: lessons.map(lesson => ({
+      ...lesson,
+      illustration: figureLessons.has(lesson.id),
+      knowledgeCheck: lessonChecks[lesson.id],
+    })),
     assessment,
   };
 }
