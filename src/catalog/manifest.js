@@ -7,6 +7,7 @@ const componentTypes = new Set([
 ]);
 
 const reservedLessonIds = new Set(['sources', 'overview', 'reference']);
+const optionalLessonText = ['outcome', 'relevance', 'intuition', 'applications', 'takeaways', 'labPrompt', 'labModelNote'];
 
 export function normalizeSearch(value) {
   return value.normalize('NFKD').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
@@ -120,6 +121,11 @@ function indexCourse(course) {
           throw new TypeError('Unknown lab "' + lesson.lab + '" in ' + context + ', lesson "' + lesson.id + '"');
         }
         requireText(lesson, ['title', 'summary'], label);
+        for (const field of optionalLessonText) {
+          if (lesson[field] != null && typeof lesson[field] !== 'string') {
+            throw new TypeError(label + ' needs a string for "' + field + '".');
+          }
+        }
         if (!Array.isArray(lesson.concepts) || !Array.isArray(lesson.questions)) {
           throw new TypeError(label + ' needs concepts and questions arrays.');
         }
@@ -134,12 +140,15 @@ function indexCourse(course) {
           || !lesson.concepts.some(concept => concept.title === lesson.figureAfter))) {
           throw new TypeError(label + ' references an unknown concept for its figure.');
         }
+        let searchText;
         return {
           ...lesson, group, unit, position: index + 1,
-          searchText: normalizeSearch([
-            lesson.title, lesson.summary, lesson.intuition, lesson.applications, lesson.takeaways,
-            ...lesson.concepts.flatMap(({ title, text, derivation, details }) => [title, text, derivation, details]),
-          ].join(' ')),
+          get searchText() {
+            return searchText ??= normalizeSearch([
+              lesson.title, lesson.summary, lesson.intuition, lesson.applications, lesson.takeaways,
+              ...lesson.concepts.flatMap(({ title, text, derivation, details }) => [title, text, derivation, details]),
+            ].join(' '));
+          },
         };
       });
     });

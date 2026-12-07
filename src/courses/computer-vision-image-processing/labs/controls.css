@@ -1,0 +1,16 @@
+.vision-lab-select select {
+  inline-size: 100%;
+  min-inline-size: 0;
+  block-size: 44px;
+  padding: 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: 7px;
+  background: var(--surface);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 1rem;
+}
+
+.vision-lab-raster canvas {
+  image-rendering: pixelated;
+}

@@ -1,0 +1,84 @@
+.visualization-controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: 0.55rem 1rem;
+  align-items: end;
+}
+
+.visualization-choice,
+.visualization-toggle {
+  color: var(--text);
+  font-size: 0.9rem;
+}
+
+.visualization-choice {
+  display: grid;
+  gap: 0.3rem;
+  min-width: 0;
+}
+
+.visualization-choice select {
+  width: 100%;
+  min-width: 0;
+  min-height: 2.75rem;
+  padding: 0.45rem;
+  color: var(--text);
+  background: var(--plot);
+  border: 1px solid var(--line);
+  border-radius: 0.4rem;
+  font: inherit;
+  font-size: max(1rem, 16px);
+}
+
+.visualization-toggle {
+  display: flex;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.visualization-toggle input {
+  inline-size: 1.1rem;
+  block-size: 1.1rem;
+}
+
+.visualization-swatches {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 4.8rem), 1fr));
+  gap: 0.6rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.visualization-swatches li {
+  display: grid;
+  gap: 0.25rem;
+  min-width: 0;
+  text-align: center;
+}
+
+.visualization-swatches .swatch {
+  display: block;
+  min-height: 2.5rem;
+  border: 1px solid var(--muted);
+  border-radius: 0.35rem;
+  background: var(--swatch);
+}
+
+.visualization-swatches .swatch-missing {
+  background: repeating-linear-gradient(135deg, var(--plot) 0 5px, var(--muted) 5px 7px);
+}
+
+.visualization-brush {
+  cursor: crosshair;
+  touch-action: pan-y;
+}
+
+.visualization-details {
+  overflow-wrap: anywhere;
+}
+
+.visualization-time-view svg {
+  touch-action: pan-y;
+}

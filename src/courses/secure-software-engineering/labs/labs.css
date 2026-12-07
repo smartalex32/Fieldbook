@@ -1,0 +1,82 @@
+.cedar-lab {
+  display: grid;
+  gap: 0.875rem;
+  min-width: 0;
+}
+
+.cedar-lab p,
+.cedar-lab dl,
+.cedar-lab ol {
+  margin: 0;
+}
+
+.cedar-controls,
+.cedar-results {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: 0.75rem;
+}
+
+.cedar-control {
+  min-width: 0;
+}
+
+.cedar-control :is(select, input) {
+  box-sizing: border-box;
+  block-size: 2.75rem;
+  min-height: 2.75rem;
+  width: 100%;
+  min-width: 0;
+  scroll-margin-block: calc(var(--workspace-bar-height, 0px) + var(--lesson-tabs-height, 44px) + 12px) 12px;
+  padding: 0.4em 0.5em;
+  border: 1px solid var(--line-strong);
+  border-radius: 0.3rem;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+}
+
+.cedar-lab .cedar-note {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.cedar-matrix {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  text-align: start;
+}
+
+.cedar-matrix caption {
+  padding-block: 0 0.5rem;
+  font-weight: 700;
+  text-align: start;
+}
+
+.cedar-matrix :is(th, td) {
+  padding: 0.35em;
+  border: 1px solid var(--line-strong);
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+
+.cedar-matrix td[data-selected='true'] {
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 2px var(--accent);
+  font-weight: 700;
+}
+
+.cedar-results div {
+  padding: 0.5rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 0.3rem;
+}
+
+.cedar-results dt {
+  color: var(--muted);
+}
+
+.cedar-results dd {
+  margin-inline-start: 0;
+}

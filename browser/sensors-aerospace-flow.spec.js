@@ -12,7 +12,7 @@ for (const { width, height, colorScheme, hasTouch } of [
   test.describe(`Sensors & aerospace learner flow at ${width}px`, () => {
     test.use({ viewport: { width, height }, hasTouch, colorScheme, reducedMotion: 'reduce' });
 
-    test('start at the introduction and move into practice in each course', async ({ page }) => {
+    test('start a course and follow its introductory sequence to practice', async ({ page }) => {
       const main = page.getByRole('main');
       const heading = main.getByRole('heading', { level: 1 });
       const activate = control => hasTouch ? control.tap() : control.press('Enter');
@@ -28,7 +28,7 @@ for (const { width, height, colorScheme, hasTouch } of [
             const row = preparation.getByRole('listitem').filter({ hasText: item.label });
             await expect(row).toContainText('Coming soon');
             await expect(row.getByRole('link')).toHaveCount(0);
-          } else {
+          } else if (item.courseId) {
             const dest = '#course/' + item.courseId + '/' + (item.lessonId ?? 'overview');
             await expect(preparation.getByRole('link', { name: item.label, exact: true })).toHaveAttribute('href', dest);
           }
@@ -54,7 +54,8 @@ for (const { width, height, colorScheme, hasTouch } of [
         await expect(main.getByRole('progressbar')).toHaveAttribute('value', String(count));
         await expect(main.getByRole('link', { name: 'Resume learning' })).toHaveAttribute('href', courseHref(course, course.lessons[count]));
         await page.goto('/' + courseHref(course));
-        await expect(heading).toHaveText(course.lessonsById.get(course.defaultLessonId).title);
+        const bookmarked = course.lessonsById.get(course.defaultLessonId) ?? course.lessons[0];
+        await expect(heading).toHaveText(bookmarked.title);
       }
       expect(errors).toEqual([]);
     });

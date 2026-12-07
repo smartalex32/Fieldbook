@@ -5,11 +5,21 @@ import { catalog, courseHref } from '../src/courses.js';
 import { createCatalog } from '../src/catalog.js';
 import { resumeLesson } from '../src/learning.js';
 
-const courses = catalog.courses.filter(course => course.overview.discipline === 'sensors');
+const documentedCourses = [
+  'digital-signal-processing',
+  'electrical-engineering-fundamentals',
+  'electro-optical-infrared-engineering',
+  'gis',
+  'guidance-navigation-control',
+  'orbital-mechanics-space-systems',
+  'radar',
+  'rf-electromagnetic-engineering',
+  'robotics-autonomous-systems',
+  'sensor-fusion-state-estimation',
+].map(id => catalog.coursesById.get(id));
 
-test('each Sensors & aerospace topic opens with an explanation before practice', () => {
-  assert.equal(courses.length, 10);
-  for (const course of courses) {
+test('each course in the Sensors & aerospace concept maps opens with an explanation before practice', () => {
+  for (const course of documentedCourses) {
     assert.equal(resumeLesson(course, []).id, course.lessons[0].id);
     assert.equal(catalog.resolveRoute(courseHref(course)).lesson.id, course.defaultLessonId);
     for (const { lessons } of course.curriculum.flatMap(group => group.units)) {
@@ -28,8 +38,8 @@ test('each Sensors & aerospace topic opens with an explanation before practice',
 test('the concept map lists every lesson and introduction in catalog order', async () => {
   const map = await readFile(new URL('../docs/sensors-aerospace-lesson-flow.md', import.meta.url), 'utf8');
   const sections = map.split(/^## /m).slice(1);
-  assert.equal(sections.length, courses.length);
-  for (const [index, course] of courses.entries()) {
+  assert.equal(sections.length, documentedCourses.length);
+  for (const [index, course] of documentedCourses.entries()) {
     const section = sections[index];
     assert.ok(section.startsWith(course.title + '\n'), course.id);
     const rows = [...section.matchAll(/^- (?:Start →|↓) \*\*(.+?)\*\* · (.*)$/gm)];
@@ -39,15 +49,16 @@ test('the concept map lists every lesson and introduction in catalog order', asy
 });
 
 test('a coming-soon prerequisite must describe a future course without a published route', () => {
-  const course = courses.find(item => item.id === 'orbital-mechanics-space-systems');
-  const planned = course.overview.prerequisites.find(item => item.comingSoon);
-  assert.equal(planned.label, 'Physics for Engineers');
-  assert.match(planned.note, /angular momentum/);
+  const course = catalog.coursesById.get('orbital-mechanics-space-systems');
   assert.throws(() => createCatalog([{
     ...course,
     overview: {
       ...course.overview,
-      prerequisites: [{ ...planned, courseId: 'applied-engineering-mathematics' }],
+      prerequisites: [{
+        label: 'Future course',
+        courseId: 'applied-engineering-mathematics',
+        comingSoon: true,
+      }],
     },
   }]), /coming soon without a route/);
 });

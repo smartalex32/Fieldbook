@@ -71,6 +71,10 @@ test('Invalid registrations identify broken navigation and lab references', () =
     /Lesson "pulse-echo" in course "measurements", concept 1 needs a nonempty "text" string/,
   );
   assert.throws(
+    () => createCatalog([withLessons({ ...lesson, applications: [{ title: 'Apply the scale', text: 'Read a value.' }] })]),
+    /Lesson "pulse-echo" in course "measurements" needs a string for "applications"/,
+  );
+  assert.throws(
     () => createCatalog([{ ...measurements, labs: { pulse: { title: 'Scale control', Component: {} } } }]),
     /Lab "pulse" in course "measurements" needs a React Component/,
   );

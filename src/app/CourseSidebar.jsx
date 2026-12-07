@@ -24,7 +24,7 @@ export default function CourseSidebar({ route, domain, activeLesson, completed, 
   const terms = term.split(' ');
   const input = useRef(null);
   const activeLink = useRef(null);
-  const matchesQuery = lesson => terms.every(word => course.lessonsById.get(lesson.id).searchText.includes(word));
+  const matchesQuery = lesson => !term || terms.every(word => course.lessonsById.get(lesson.id).searchText.includes(word));
 
   useEffect(() => {
     setOpened(previous => new Set(previous).add(current.group.id).add(current.unit.id));

@@ -3,10 +3,12 @@ import aiMl from './courses/ai-ml/course.js';
 import appliedCryptography from './courses/applied-cryptography/course.js';
 import appliedEngineeringMathematics from './courses/applied-engineering-mathematics/course.js';
 import computerNetworking from './courses/computer-networking/course.js';
+import computerVisionImageProcessing from './courses/computer-vision-image-processing/course.js';
 import concurrencyParallelProgramming from './courses/concurrency-parallel-programming/course.js';
 import containerization from './courses/containerization/course.js';
 import coordinateSystemsTransformations from './courses/coordinate-systems-transformations/course.js';
 import dataEngineering from './courses/data-engineering/course.js';
+import dataVisualizationAnalysis from './courses/data-visualization-analysis/course.js';
 import databaseEngineering from './courses/database-engineering/course.js';
 import devsecopsCiCd from './courses/devsecops-ci-cd/course.js';
 import digitalEngineeringMbse from './courses/digital-engineering-mbse/course.js';
@@ -18,6 +20,7 @@ import electroOpticalInfrared from './courses/electro-optical-infrared-engineeri
 import generativeAI from './courses/generative-ai-agentic-systems/course.js';
 import guidanceNavigationControl from './courses/guidance-navigation-control/course.js';
 import humanComputerInteraction from './courses/human-computer-interaction/course.js';
+import infrastructureCloudArchitecture from './courses/infrastructure-cloud-architecture/course.js';
 import modelingSimulation from './courses/modeling-simulation/course.js';
 import numericalMethods from './courses/numerical-methods/course.js';
 import observabilityReliability from './courses/observability-reliability-engineering/course.js';
@@ -28,6 +31,7 @@ import gis from './courses/gis/course.js';
 import emb from './courses/emb/course.js';
 import hpc from './courses/hpc/course.js';
 import operatingSystems from './courses/os/course.js';
+import physicsForEngineers from './courses/physics-for-engineers/course.js';
 import powerSystems from './courses/power-systems-engineering/course.js';
 import probabilityStatistics from './courses/probability-statistics-data-analysis/course.js';
 import radar from './courses/radar/course.js';
@@ -35,6 +39,7 @@ import renewableEnergy from './courses/renewable-energy-engineering/course.js';
 import requirementsEngineering from './courses/requirements-engineering/course.js';
 import rfElectromagnetic from './courses/rf-electromagnetic-engineering/course.js';
 import roboticsAutonomousSystems from './courses/robotics-autonomous-systems/course.js';
+import secureSoftwareEngineering from './courses/secure-software-engineering/course.js';
 import securityPlus from './courses/security-plus/course.js';
 import sensorFusion from './courses/sensor-fusion-state-estimation/course.js';
 import softwareArchitecture from './courses/software-architecture-system-design/course.js';
@@ -46,6 +51,27 @@ import verificationValidationAccreditation from './courses/verification-validati
 
 // The full catalog resolves these links. Course manifests can also run in isolation.
 const preparation = {
+  'computer-vision-image-processing': [
+    { label: 'Digital Signal Processing · Sampling and aliasing', courseId: 'digital-signal-processing', lessonId: 'sampling-and-aliasing' },
+    { label: 'Electro-Optical & Infrared Engineering · Image detail', courseId: 'electro-optical-infrared-engineering', lessonId: 'contrast-and-sampling' },
+    { label: 'Coordinate Systems & Transformations · Homogeneous transforms', courseId: 'coordinate-systems-transformations', lessonId: 'homogeneous-transforms' },
+    { label: 'AI & Machine Learning · Supervised evaluation', courseId: 'ai-ml', lessonId: 'foundations-sup-eval' },
+    { label: 'Robotics & Autonomous Systems · Vision and perception', courseId: 'robotics-autonomous-systems', lessonId: 'vision-and-perception' },
+    { label: 'Computer Graphics & Visualization · Cameras and projection', courseId: 'gfx', lessonId: 'gfx-cameras-projections-frustums' },
+  ],
+  'secure-software-engineering': [
+    { label: 'Security+ · Protection goals and controls', courseId: 'security-plus', lessonId: 'objective-1-1' },
+    { label: 'Applied Cryptography · TLS and channel identity', courseId: 'applied-cryptography', lessonId: 'tls-and-forward-secrecy' },
+    { label: 'Computer Networking · HTTP and TLS', courseId: 'computer-networking', lessonId: 'http-and-tls' },
+    { label: 'Software Architecture · Interface contracts', courseId: 'software-architecture-system-design', lessonId: 'software-contracts' },
+    { label: 'DevSecOps · Signing and provenance', courseId: 'devsecops-ci-cd', lessonId: 'signing-and-provenance' },
+  ],
+  'infrastructure-cloud-architecture': [
+    { label: 'Linux & Operating Systems · Virtualisation', courseId: 'os', lessonId: 'os-virtualization-security' },
+    { label: 'Computer Networking · Routing and neighbours', courseId: 'computer-networking', lessonId: 'routing-and-neighbours' },
+    { label: 'Containerization · Pods, probes and readiness', courseId: 'containerization', lessonId: 'pods-and-probes' },
+    { label: 'Scientific & High-Performance Computing · Clusters and profiling', courseId: 'hpc', lessonId: 'hpc-clusters-slurm-profiling' },
+  ],
   'power-systems-engineering': [
     { label: 'Current balance and loop voltage', courseId: 'electrical-engineering-fundamentals', lessonId: 'kirchhoff' },
     { label: 'Superposition and source equivalents', courseId: 'electrical-engineering-fundamentals', lessonId: 'source-equivalents' },
@@ -95,7 +121,7 @@ const preparation = {
   'robotics-autonomous-systems': [
     { label: 'Applied Engineering Mathematics', courseId: 'applied-engineering-mathematics', note: 'Before arm geometry, multiply a matrix by a vector. Before Jacobians, read a derivative as a local rate of change.' },
     { label: 'Coordinate Systems & Transformations', courseId: 'coordinate-systems-transformations', note: 'Before arm geometry, use coordinate frames and compose homogeneous transforms.' },
-    { label: 'Physics for Engineers', comingSoon: true, note: 'Engineering mechanics preparation for robot dynamics covers force, moment arms, torque and rotational inertia.' },
+    { label: 'Physics for Engineers', courseId: 'physics-for-engineers', lessonId: 'rigid-body-rotation', note: 'Engineering mechanics preparation for robot dynamics covers force, moment arms, torque and rotational inertia.' },
     { label: 'Guidance, Navigation & Control', courseId: 'guidance-navigation-control', note: 'Before tracking and recovery, review feedback, feedforward and actuator limits.' },
     { label: 'Sensor Fusion & State Estimation', courseId: 'sensor-fusion-state-estimation', note: 'Before localisation, understand prediction and correction, covariance and the effects of shared evidence.' },
     { label: 'Optional refresher · Review embedded sensing and actuation interfaces', courseId: 'emb', lessonId: 'emb-can-bus-sensors-actuators' },
@@ -199,7 +225,7 @@ const preparation = {
     { label: 'Optional refresher · Compare another sensor measurement chain', courseId: 'radar', lessonId: 'what-is-radar' },
   ],
   'guidance-navigation-control': [
-    { label: 'Physics for Engineers', comingSoon: true, note: 'Before dynamic plant models, use the engineering mechanics material on net force and torque, inertia and equilibrium.' },
+    { label: 'Physics for Engineers', courseId: 'physics-for-engineers', lessonId: 'rigid-body-rotation', note: 'Before dynamic plant models, use the engineering mechanics material on net force and torque, inertia and equilibrium.' },
     { label: 'Applied Engineering Mathematics', courseId: 'applied-engineering-mathematics', note: 'Before quantitative control, read coupled matrix equations, first- and second-order differential equations and complex numbers.' },
     { label: 'Coordinate Systems & Transformations', courseId: 'coordinate-systems-transformations', note: 'Before rigid-body kinematics and navigation, be able to express a motion or sensor reading in body and world frames.' },
     { label: 'Sensor Fusion & State Estimation', courseId: 'sensor-fusion-state-estimation', note: 'Before navigation fusion, understand prediction, measurement correction and covariance.' },
@@ -225,7 +251,7 @@ const preparation = {
     { label: 'Optional refresher · Place convergence evidence in a verification plan', courseId: 'verification-validation-accreditation', lessonId: 'numerical-verification' },
   ],
   'orbital-mechanics-space-systems': [
-    { label: 'Physics for Engineers', comingSoon: true, note: 'Before quantitative orbit dynamics, use the engineering mechanics material on Newton’s laws, central forces, energy and angular momentum.' },
+    { label: 'Physics for Engineers', courseId: 'physics-for-engineers', lessonId: 'angular-momentum-and-gravity', note: 'Before quantitative orbit dynamics, use the engineering mechanics material on Newton’s laws, central forces, energy and angular momentum.' },
     { label: 'Applied Engineering Mathematics', courseId: 'applied-engineering-mathematics', note: 'Before orbit calculations, use vector components, dot and cross products, trigonometry and rates of change.' },
     { label: 'Coordinate Systems & Transformations', courseId: 'coordinate-systems-transformations', note: 'Before orbit state conversion and Earth geometry, use basis changes and rotation matrices and distinguish inertial and Earth-fixed frames.' },
     { label: 'Optional refresher · Review Earth rotation and epochs', courseId: 'coordinate-systems-transformations', lessonId: 'earth-rotation-and-epochs' },
@@ -333,12 +359,15 @@ const preparation = {
 };
 
 export const definitions = [
-  aiMl, appliedCryptography, appliedEngineeringMathematics, computerNetworking, concurrencyParallelProgramming, containerization,
-  coordinateSystemsTransformations, dataEngineering, databaseEngineering, devsecopsCiCd,
+  aiMl, appliedCryptography, appliedEngineeringMathematics, computerNetworking, computerVisionImageProcessing,
+  concurrencyParallelProgramming, containerization,
+  coordinateSystemsTransformations, dataEngineering, dataVisualizationAnalysis, databaseEngineering, devsecopsCiCd,
   digitalEngineeringMbse, digitalSignalProcessing, distributedSimulation, distributedSystems,
-  electricalEngineering, electroOpticalInfrared, generativeAI, guidanceNavigationControl, humanComputerInteraction, modelingSimulation,
+  electricalEngineering, electroOpticalInfrared, generativeAI, guidanceNavigationControl, humanComputerInteraction,
+  infrastructureCloudArchitecture, modelingSimulation,
   numericalMethods, gfx, gis, emb, hpc, observabilityReliability, operatingSystems, optimizationOperationsResearch, orbitalMechanics,
-  powerSystems, probabilityStatistics, radar, renewableEnergy, requirementsEngineering, rfElectromagnetic, roboticsAutonomousSystems, securityPlus, sensorFusion,
+  physicsForEngineers, powerSystems, probabilityStatistics, radar, renewableEnergy, requirementsEngineering,
+  rfElectromagnetic, roboticsAutonomousSystems, secureSoftwareEngineering, securityPlus, sensorFusion,
   softwareArchitecture, softwareDesignPatterns, softwarePerformance, softwareTesting, systemsEngineering, verificationValidationAccreditation,
 ].map(course => {
   const links = preparation[course.id];

@@ -2,6 +2,8 @@
 
 ## Add a course
 
+Plan the course with the [course agent brief](course-agent-brief.md#3-design-the-sequence). Use the planned reading order and preparation map to [implement the lesson sequence](#implement-the-lesson-sequence).
+
 1. Create `src/courses/<id>/course.js`. Use the example below as a starting point.
 2. Import the course in [src/courses.js](../src/courses.js) and add it to the `definitions` array. The catalog, sidebar, search, lesson layout, and progress tracking use that registration.
 3. Open `#course/<id>` in Fieldbook and work through the checks below.
@@ -11,6 +13,11 @@
 Save this as `src/courses/wave-basics/course.js`.
 
 ```js
+const sources = [{
+  label: 'OpenStax, College Physics 2e, §16.2 Period and Frequency in Oscillations',
+  url: 'https://openstax.org/books/college-physics-2e/pages/16-2-period-and-frequency-in-oscillations',
+}];
+
 export default {
   id: 'wave-basics',
   title: 'Wave Basics',
@@ -26,9 +33,25 @@ export default {
           title: 'Cycles and timing',
           lessons: [
             {
+              id: 'what-repeats',
+              title: 'What repeats when a swing moves?',
+              summary: 'Recognise one complete repeat in a familiar motion.',
+              intro: true,
+              minutes: 4,
+              concepts: [
+                {
+                  title: 'Follow the motion back to the same point',
+                  text: 'Watch a swing pass its lowest point. It passes that point again on the way back. One complete repeat ends when it passes the same point moving in the original direction.',
+                },
+              ],
+              questions: [],
+              sources,
+            },
+            {
               id: 'period',
               title: 'Period and frequency',
               summary: 'Describe a cycle by its duration or its rate.',
+              prerequisites: ['what-repeats'],
               concepts: [
                 {
                   title: 'Frequency is the reciprocal of period',
@@ -41,12 +64,7 @@ export default {
                   answer: 'Its frequency is \\(1/2\\) hertz, or half a cycle per second.',
                 },
               ],
-              sources: [
-                {
-                  label: 'OpenStax, College Physics 2e, §16.2 Period and Frequency in Oscillations',
-                  url: 'https://openstax.org/books/college-physics-2e/pages/16-2-period-and-frequency-in-oscillations',
-                },
-              ],
+              sources,
             },
           ],
         },
@@ -126,9 +144,10 @@ Use lesson references to credit specific claims and examples. For a course-wide 
 ## Check the course
 
 1. Open the landing page, select the course's domain and then the course, and confirm the order of groups, units, and lessons. Open a lesson directly using its hash.
-2. Check a lesson at a narrow viewport. Exercise glossary triggers, equations, diagrams, labs, and practice answers where used.
-3. Mark a lesson complete, reload, then open another course and confirm it has its own progress.
-4. Run the build and tests in the [README](../README.md#develop-and-validate).
+2. Start the course and confirm it opens with the first orientation. Follow Next lesson from a unit introduction to practice, then open the practice lesson directly and check the recommended reading and refresher links.
+3. Check a lesson at a narrow viewport. Exercise glossary triggers, equations, diagrams, labs, and practice answers where used.
+4. Mark a lesson complete, reload, then open another course and confirm it has its own progress.
+5. Run the build and tests in the [README](../README.md#develop-and-validate).
 
 ## Course overview and references
 
@@ -149,18 +168,26 @@ Start and resume links, curricula and prerequisite links are available regardles
 
 The reference page at `#course/<id>/reference` reuses the glossary and searches term names, aliases and definitions. Add `reference.sheet` and `reference.equations` as optional arrays of `{ title, text, lessonId? }`. Use standard Fieldbook text and KaTeX delimiters. Include units and conditions with each formula, and link to the lesson that explains it.
 
+## Implement the lesson sequence
+
+Use the [planned sequence](course-agent-brief.md#3-design-the-sequence) to order the manifest. The [Sensors & Aerospace concept maps](sensors-aerospace-lesson-flow.md) show unit openings and additional bridges in published courses.
+
+1. State entry skills in `overview.prerequisites`. Use `note` to say when a skill becomes useful and `lessonId` to link a specific refresher. Keep later or reciprocal material in lesson-level relevance or further-study links if a course overview link would create a cycle.
+2. Start every unit with an explanation-only lesson. Use `intro: true`, `concepts`, a study time, and sources. Set `questions: []`. A static figure can help. Put worked examples, labs, applications, and scored checks in the lessons that use those ideas. Use the same structure for a bridge within a unit.
+3. Add the introduction's ID to the first practice lesson's `prerequisites`. Add a bridge's ID to the later lesson that first uses its ideas. Fieldbook displays these earlier lesson IDs as **Recommended first** links. Use `relevance` for preparation notes and `markdown: true` when including Markdown links. Direct lesson links remain available regardless of progress.
+4. Keep the unit review after its lessons. Link assessment questions back to the lessons where the learner can revisit the relevant skills. Preserve published IDs when inserting a new reading into an existing course.
+
 ## Optional lesson sections
 
 Use the fields that help the learner. Keep the existing `concepts`, `questions`, references and lab fields.
 
-- Set `intro: true` on an explanation-only introduction. Describe the topic in plain language, explain any new vocabulary and show how it connects to the unit. Use concepts and optional static figures. Leave `questions` empty and place worked examples, applications, interactive exercises and scored checks in later lessons.
 - Add `outcome`, `minutes`, `prerequisites` (earlier lesson IDs) and `relevance` where orientation requires them.
 - Use `intuition` for the concrete problem that makes the concept worth learning.
 - Set `figureAfter` to a concept title to place the lesson's registered figure immediately after that explanation. The `illustrations` anchor still hosts the lab if present.
 - Use a concept's `derivation` text for optional mathematical detail. Use a concept's `details` for optional implementation detail. Keep definitions, assumptions and the result in the main concept.
 - Add `examples` as `{ title, text }` entries for worked examples before the lab. Keep the existing revealable practice field for exercises.
 - Add `labModelNote` to connect a prompt with observations, assumptions or limits that matter for the specific lesson.
-- Use `applications` for implementation, decision trade-offs, common mistakes or a reproducible engineering exercise.
+- Use `applications` as a prose string for implementation, decision trade-offs, common mistakes or a reproducible engineering exercise. Use Markdown within that string when the lesson enables it.
 - Use `takeaways` and `related` (lesson IDs) to aid review.
 
 ## Scored assessment formats

@@ -2,7 +2,7 @@
 
 Follow the arrows down each course. **Introduction** marks a reading that explains a topic before practice. Each row names the concepts taught in that lesson. Unit assessments follow their last lesson, and the next arrow continues into the next unit.
 
-The preparation under each title names the stage where prior knowledge becomes useful. Learners can open any lesson directly.
+The preparation under each title names the stage where prior knowledge becomes useful. Learners can open any lesson directly. See the [Batch 9 concept maps](batch-09/lesson-flow.md) for the five later courses that use the same sequence.
 
 - [Digital Signal Processing](#digital-signal-processing)
 - [Electrical Engineering Fundamentals](#electrical-engineering-fundamentals)
@@ -243,7 +243,7 @@ Start with familiar maps, layers and the globe, then introduce coordinate distor
 
 Start by distinguishing where to go, where the system is and how to change its motion. Plant models add mechanics, and a separate reading explains the purpose of transfer functions before the Laplace notation. Response and stability precede feedback design, and prior estimation work supports the navigation sequence.
 
-- **Physics for Engineers · Coming soon**. Before dynamic plant models, use the engineering mechanics material on net force and torque, inertia and equilibrium.
+- **[Physics for Engineers](physics-for-engineers-course-plan.md)**. Before dynamic plant models, use the engineering mechanics material on net force and torque, inertia and equilibrium.
 - **Applied Engineering Mathematics**. Before quantitative control, read coupled matrix equations, first- and second-order differential equations and complex numbers.
 - **Coordinate Systems & Transformations**. Before rigid-body kinematics and navigation, be able to express a motion or sensor reading in body and world frames.
 - **Sensor Fusion & State Estimation**. Before navigation fusion, understand prediction, measurement correction and covariance.
@@ -313,7 +313,7 @@ Start by distinguishing where to go, where the system is and how to change its m
 
 Start from free fall and sideways motion. The first calculation uses position, velocity and acceleration. Mechanics and vector preparation support conserved quantities and orbit shapes, followed by frame conversions, time prediction and civil observation work.
 
-- **Physics for Engineers · Coming soon**. Before quantitative orbit dynamics, use the engineering mechanics material on Newton’s laws, central forces, energy and angular momentum.
+- **[Physics for Engineers](physics-for-engineers-course-plan.md)**. Before quantitative orbit dynamics, use the engineering mechanics material on Newton’s laws, central forces, energy and angular momentum.
 - **Applied Engineering Mathematics**. Before orbit calculations, use vector components, dot and cross products, trigonometry and rates of change.
 - **Coordinate Systems & Transformations**. Before orbit state conversion and Earth geometry, use basis changes and rotation matrices and distinguish inertial and Earth-fixed frames.
 
@@ -604,7 +604,7 @@ Start with sensing, decisions and action. Frames and arm geometry precede rates,
 
 - **Applied Engineering Mathematics**. Before arm geometry, multiply a matrix by a vector. Before Jacobians, read a derivative as a local rate of change.
 - **Coordinate Systems & Transformations**. Before arm geometry, use coordinate frames and compose homogeneous transforms.
-- **Physics for Engineers · Coming soon**. Engineering mechanics preparation for robot dynamics covers force, moment arms, torque and rotational inertia.
+- **[Physics for Engineers](physics-for-engineers-course-plan.md)**. Engineering mechanics preparation for robot dynamics covers force, moment arms, torque and rotational inertia.
 - **Guidance, Navigation & Control**. Before tracking and recovery, review feedback, feedforward and actuator limits.
 - **Sensor Fusion & State Estimation**. Before localisation, understand prediction and correction, covariance and the effects of shared evidence.
 
