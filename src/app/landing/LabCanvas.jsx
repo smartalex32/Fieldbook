@@ -1,6 +1,27 @@
 import React, { useLayoutEffect, useRef } from 'react';
 
+// Plot colors come from the lab's CSS tokens so both page themes stay in one stylesheet.
+const colorTokens = {
+  grid: '--lab-grid',
+  axis: '--lab-axis',
+  surface: '--lab-plot',
+  ink: '--lab-ink',
+  muted: '--lab-muted',
+  wave: '--lab-wave',
+  contour: '--lab-contour',
+  signal: '--lab-signal',
+  signalInk: '--lab-signal-ink',
+  success: '--lab-success',
+};
+
+function readColors(element) {
+  const style = getComputedStyle(element);
+  return Object.fromEntries(Object.entries(colorTokens)
+    .map(([name, token]) => [name, style.getPropertyValue(token).trim() || '#808080']));
+}
+
 // Draw on invalidation at rest. Only animate while this chart is visible.
+// `draw` receives { ctx, width, height, elapsed, reducedMotion, colors } in CSS pixels.
 export default function LabCanvas({ active, draw, animate, animateWithReducedMotion = false, label }) {
   const canvas = useRef(null);
   const callbacks = useRef(null);
@@ -16,6 +37,7 @@ export default function LabCanvas({ active, draw, animate, animateWithReducedMot
     const ctx = element.getContext('2d');
     if (!ctx) return;
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const scheme = window.matchMedia('(prefers-color-scheme: dark)');
     let width = 0;
     let height = 0;
     let visible = false;
@@ -23,6 +45,8 @@ export default function LabCanvas({ active, draw, animate, animateWithReducedMot
     let previousTime = null;
     let elapsed = 0;
     let dirty = true;
+    let colors = null;
+    let mounted = true;
 
     function paint(time) {
       frame = null;
@@ -39,9 +63,10 @@ export default function LabCanvas({ active, draw, animate, animateWithReducedMot
           element.width = pixelWidth;
           element.height = pixelHeight;
         }
+        colors ??= readColors(element);
         ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
         ctx.clearRect(0, 0, width, height);
-        options.draw(ctx, width, height, elapsed, motion.matches);
+        options.draw({ ctx, width, height, elapsed, reducedMotion: motion.matches, colors });
         dirty = false;
       }
       if (moving) frame = requestAnimationFrame(paint);
@@ -58,6 +83,11 @@ export default function LabCanvas({ active, draw, animate, animateWithReducedMot
       }
     }
 
+    function restyle() {
+      colors = null;
+      schedule();
+    }
+
     invalidate.current = schedule;
     const resize = new ResizeObserver(([{ contentRect }]) => {
       ({ width, height } = contentRect);
@@ -67,16 +97,24 @@ export default function LabCanvas({ active, draw, animate, animateWithReducedMot
       visible = entry.isIntersecting;
       schedule();
     });
+    // The theme switch writes data-theme on <html>; repaint with the new tokens.
+    const theme = new MutationObserver(restyle);
     resize.observe(element);
     intersection.observe(element);
+    theme.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'class', 'style'] });
     document.addEventListener('visibilitychange', schedule);
     motion.addEventListener('change', schedule);
+    scheme.addEventListener('change', restyle);
+    document.fonts?.ready.then(() => { if (mounted) schedule(); });
     return () => {
+      mounted = false;
       if (frame !== null) cancelAnimationFrame(frame);
       resize.disconnect();
       intersection.disconnect();
+      theme.disconnect();
       document.removeEventListener('visibilitychange', schedule);
       motion.removeEventListener('change', schedule);
+      scheme.removeEventListener('change', restyle);
       invalidate.current = null;
     };
   }, []);

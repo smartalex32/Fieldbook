@@ -161,8 +161,9 @@ export default function App({ catalog, upcoming = [] }) {
     const id = landingSection(routeHash.current);
     if (!landing || !id) return;
     const section = document.getElementById(id);
-    section?.focus({ preventScroll: true });
-    section?.scrollIntoView();
+    if (!section || section.contains(document.activeElement)) return;
+    section.focus({ preventScroll: true });
+    section.scrollIntoView();
   }, [landing, route]);
   useEffect(() => {
     if (lesson && canSave) learning.visit(course.id, lesson.id);

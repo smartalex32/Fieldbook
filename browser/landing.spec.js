@@ -18,6 +18,11 @@ test('landing filters the real catalog and opens a keyboard-accessible resume sy
   await expect(page).toHaveURL(/#curriculum$/);
   const curriculum = page.getByRole('region', { name: 'Monograph catalog' });
   await expect(curriculum).toBeFocused();
+  await expect(curriculum).toHaveCSS('outline-style', 'none');
+  const domainLink = curriculum.getByRole('link', { name: 'Browse by domain' });
+  await domainLink.focus();
+  await expect(domainLink).toBeFocused();
+  await expect(domainLink).toHaveCSS('outline-style', 'solid');
   const filter = curriculum.getByRole('button', { name: 'Sensors & aerospace', exact: true });
   await filter.press('Enter');
   await expect(filter).toHaveAttribute('aria-pressed', 'true');
@@ -73,6 +78,70 @@ test('planned scope comes from the roadmap and a landing hash supports browser h
   await expect(curriculum.getByRole('button', { name: 'Engineering practice' })).toHaveAttribute('aria-pressed', 'true');
 });
 
+test('a section hash update preserves focus inside its destination', async ({ page }) => {
+  await page.addInitScript(() => window.addEventListener('hashchange', event => {
+    if (location.hash !== '#interactive-labs' || window.deferredLabNavigation) return;
+    window.deferredLabNavigation = true;
+    event.stopImmediatePropagation();
+  }, true));
+  await page.goto('/#methodology');
+  const labsLink = page.getByRole('navigation', { name: 'Landing page' }).getByRole('link', { name: 'Interactive Labs' });
+  await labsLink.click();
+  await page.waitForFunction(() => Boolean(window.deferredLabNavigation));
+  const radarTab = page.getByRole('tab', { name: 'Radar pulse-echo' });
+  await radarTab.focus();
+  await page.evaluate(() => window.dispatchEvent(new HashChangeEvent('hashchange')));
+  await expect(labsLink).toHaveAttribute('aria-current', 'location');
+  await expect(radarTab).toBeFocused();
+});
+
+test('both lab plots follow the selected theme at 320 pixels', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'reduce' });
+  await page.goto('/#interactive-labs');
+  const lab = page.locator('#interactive-labs');
+  const theme = page.getByRole('switch', { name: 'Dark mode' });
+  await expect(lab).toBeFocused();
+
+  for (const mode of ['Radar pulse-echo', 'Gradient descent']) {
+    await lab.getByRole('tab', { name: mode }).click();
+    const panel = lab.getByRole('tabpanel', { name: mode });
+    const plot = panel.locator('canvas');
+    const frame = panel.locator('.landing-lab-plot');
+    const brightness = () => frame.evaluate(element => {
+      const sample = document.createElement('canvas').getContext('2d');
+      sample.fillStyle = getComputedStyle(element).backgroundColor;
+      sample.fillRect(0, 0, 1, 1);
+      const [r, g, b] = sample.getImageData(0, 0, 1, 1).data;
+      return (r + g + b) / 3;
+    });
+    const pixels = () => plot.evaluate(canvas => {
+      const data = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data;
+      return data.some((value, index) => index % 4 === 3 && value > 0) ? canvas.toDataURL() : '';
+    });
+
+    await expect(lab).toHaveCSS('color-scheme', 'light');
+    await expect.poll(brightness).toBeGreaterThan(180);
+    await expect.poll(pixels).not.toBe('');
+    const lightPlot = await pixels();
+
+    await theme.click();
+    await expect(lab).toHaveCSS('color-scheme', 'dark');
+    await expect.poll(brightness).toBeLessThan(100);
+    await expect.poll(pixels).not.toBe(lightPlot);
+    await fits(page, 320);
+    await theme.click();
+  }
+
+  await page.addStyleTag({ content: 'html { font-size: 150%; }' });
+  await lab.getByRole('tab', { name: 'Radar pulse-echo' }).click();
+  const badge = lab.getByText('Echo above threshold', { exact: true });
+  await expect.poll(() => badge.evaluate(element => (
+    element.scrollWidth <= element.clientWidth && element.scrollHeight <= element.clientHeight
+  ))).toBe(true);
+  await fits(page, 320);
+});
+
 test('instrument updates both physical models and suspends animation offscreen and when hidden', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 850 });
   await page.addInitScript(() => {
@@ -93,10 +162,12 @@ test('instrument updates both physical models and suspends animation offscreen a
     requestAnimationFrame(next);
   }));
   await expect.poll(painted).toBeGreaterThan(2);
+  await expect(radar.getByText('Echo above threshold', { exact: true })).toBeVisible();
   await radar.getByRole('slider', { name: 'Target range' }).press('End');
   await expect(radar.getByText('30.02 µs')).toBeVisible();
   await radar.getByRole('slider', { name: 'Noise floor (SNR)' }).press('Home');
   await expect(radar.getByText('8 dB', { exact: true }).last()).toBeVisible();
+  await expect(radar.getByText('Echo below threshold', { exact: true })).toBeVisible();
   await radar.getByRole('slider', { name: 'Pulse width' }).press('End');
   await expect(radar.getByText('510 m', { exact: true })).toBeVisible();
 
@@ -120,6 +191,7 @@ test('instrument updates both physical models and suspends animation offscreen a
   expect(await painted()).toBe(offscreenPaints);
 
   await page.getByRole('navigation', { name: 'Landing page' }).getByRole('link', { name: 'Interactive Labs' }).click();
+  await expect(lab).toBeFocused();
   await lab.getByRole('tab', { name: 'Radar pulse-echo' }).press('ArrowRight');
   await expect(lab.getByRole('tab', { name: 'Gradient descent' })).toBeFocused();
   const descent = lab.getByRole('tabpanel', { name: 'Gradient descent' });
@@ -136,6 +208,10 @@ test('instrument updates both physical models and suspends animation offscreen a
   await expect(descent.getByText('01', { exact: true })).toBeVisible();
   await descent.getByRole('button', { name: 'Reset' }).click();
   await expect(descent.getByText('00', { exact: true })).toBeVisible();
+  const momentum = descent.getByRole('slider', { name: 'Momentum' });
+  await momentum.press('End');
+  for (let i = 0; i < 3; i++) await momentum.press('ArrowLeft');
+  await expect(descent.getByText('Marginal · α = 0.600', { exact: true })).toBeVisible();
 });
 
 test('touch reading preview checks answers and keeps notes through a theme change and reload', async ({ browser }) => {
@@ -151,6 +227,9 @@ test('touch reading preview checks answers and keeps notes through a theme chang
   await lab.getByRole('button', { name: 'Step', exact: true }).tap();
   await expect(lab.getByText('01', { exact: true })).toBeVisible();
   await nav.getByRole('link', { name: 'Curriculum' }).tap();
+  const curriculum = page.getByRole('region', { name: 'Monograph catalog' });
+  await expect(curriculum).toBeFocused();
+  await expect(curriculum).toHaveCSS('outline-style', 'none');
   await page.getByRole('button', { name: 'Modeling & data science', exact: true }).tap();
   const card = page.getByRole('article').filter({ has: page.getByRole('heading', { name: 'AI and Machine Learning', exact: true }) });
   await card.getByRole('button', { name: 'Preview syllabus' }).tap();

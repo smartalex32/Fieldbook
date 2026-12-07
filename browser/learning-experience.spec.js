@@ -58,6 +58,7 @@ for (const width of [320, 1280]) {
         await expect(main.getByText('Estimated study time')).toBeVisible();
         await main.getByRole('link', { name: 'Browse curriculum' }).press('Enter');
         await expect(main.locator('#curriculum')).toBeFocused();
+        await expect(main.locator('#curriculum')).toHaveCSS('outline-style', 'solid');
         await fits();
       }
 
