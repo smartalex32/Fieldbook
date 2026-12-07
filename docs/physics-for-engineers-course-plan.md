@@ -4,7 +4,7 @@
 
 The `physics-for-engineers` course belongs to Mathematics. It starts at Foundations depth for STEM professionals, including software engineers, and reaches applied engineering through worked models and a station design review. The assumed background is secondary-school algebra, graphs, scientific notation and right-triangle trigonometry. Rates, integrals and differential equations enter through physical examples. Applied Engineering Mathematics (`vectors-and-projections`, `rates-and-derivatives`), Numerical Methods (`error-and-convergence`) and Modeling & Simulation (`verification-and-validation`) are optional refreshers. Electrical Engineering Fundamentals (`charge-field-voltage`) is further study linked from the fields lesson. The course is self-contained and imposes no course completion requirements.
 
-Use international English, SI and original synthetic fixtures. The estimate is 336 minutes for 28 lessons, plus about 84 minutes for eight unit reviews and the project, for a total of 420 minutes. The recurring case is a fictional Cedar Research Station with a river intake, exposed mast, ventilated instrument housing and near-bank sound checks. Electrical Engineering owns circuits and acquisition, RF owns antennas and transmission lines, EO/IR owns optical instruments and radiometry, Orbital Mechanics owns orbital propagation and mission design, and GNC owns attitude dynamics, estimation and control. This course gives the physical laws those topics build on.
+Use international English, SI and original synthetic fixtures. The estimate is 385 minutes for 28 lessons, plus about 76 minutes for eight unit reviews and the project, for a total of 461 minutes. The recurring case is a fictional Cedar Research Station with a river intake, exposed mast, sealed instrument housing and near-bank sound checks. Electrical Engineering owns circuits and acquisition, RF owns antennas and transmission lines, EO/IR owns optical instruments and radiometry, Orbital Mechanics owns orbital propagation and mission design, and GNC owns attitude dynamics, estimation and control. This course gives the physical laws those topics build on.
 
 ## Source inspection
 
@@ -19,6 +19,7 @@ All entries were inspected on 7 December 2026. Course prose, exercises, figures 
 | Kripa K. Varanasi, MIT OCW 2.051, *Introduction to Heat Transfer*, Fall 2015, [calendar](https://ocw.mit.edu/courses/2-051-introduction-to-heat-transfer-fall-2015/pages/calendar/) and [quiz formula sheet](https://ocw.mit.edu/courses/2-051-introduction-to-heat-transfer-fall-2015/2013cba86d06ea09582d9e4d7558f514_MIT2_051F15_EqnSheet_Q1.pdf) | Modes of heat transfer, resistance, heat equation, Biot number, lumped model and heat exchangers. |
 | BIPM, *The International System of Units (SI)*, 9th ed., [SI Brochure](https://www.bipm.org/en/publications/si-brochure) | Base and derived units and fixed defining constants. |
 | JCGM, *Evaluation of measurement data — Guide to the expression of uncertainty in measurement*, JCGM 100:2008, [GUM](https://www.bipm.org/en/doi/10.59161/jcgm100-2008e) | Statistical and other uncertainty evaluation, propagation with sensitivities and covariance. |
+| NASA Glenn, *Beginners Guide to Aeronautics*, [Density Effects](https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/density-effects/) and [Mass Flow Rate Equations](https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/mass-flow-rate-equations/) | Mach number and density variation, mass continuity with varying density, and sonic choking under fixed upstream conditions. |
 | John W. Slater, NASA Glenn/NPARC, *Tutorial on CFD Verification and Validation*, [tutorial](https://www.grc.nasa.gov/www/wind/valid/tutorial/tutorial.html) | Iterative, spatial and temporal convergence, solution consistency, and comparison with experiments for the intended use. |
 
 ## Coverage map
@@ -68,7 +69,7 @@ Each ID in the preparation column appears earlier. F marks a static figure and L
 | | `heat-exchangers` | Compute an exchanger duty and outlet temperatures within physical bounds | `heat-paths-and-resistance`, `continuity-and-bernoulli` | F exchanger |
 | Waves and evidence · Wave physics | `waves-and-phase` | Read period, wavelength, speed and phase of a travelling wave | `oscillator-response` | F wave snapshots |
 | | `interference-and-modes` | Determine reinforcement, cancellation and permitted modes from boundary conditions | `waves-and-phase` | F standing modes |
-| | `acoustic-measurements` | Distinguish frequency shift, spreading and absorption in a sound check | `interference-and-modes`, `thermal-states-and-ideal-gas` | L acoustics |
+| | `acoustic-measurements` | Distinguish frequency shift, spreading and absorption in a sound check | `interference-and-modes`, `first-law-and-processes` | L acoustics |
 | | `fields-light-and-optics` | Choose a ray or wave model and predict bending and aperture effects | `interference-and-modes` | F refraction |
 | | `modern-physics-limits` | Compare photon, matter-wave and relativity scales to a station measurement | `fields-light-and-optics` | — |
 | Waves and evidence · Engineering evidence | `balance-and-closure` | Pair conservation equations with constitutive laws and boundary conditions | `viscous-flow-and-loads`, `thermal-transients`, `impulse-and-collisions` | F control volume |
@@ -101,3 +102,25 @@ Misconceptions to test include identical dimensions proving a correct equation, 
 Course-author calibration used Radar’s `what-is-radar` and `how-an-echo-measures-distance` (three concepts and two exercises each) for term-first scaffolding, and `pulse-echo` and `iq-phasors-spectra` for model assumptions, concrete controls and error distinctions. Batch 8’s report supplies the path from local model checks to separate integration and browser evidence. Author-independent review and human subject-matter approval are separate integration activities. Completion evidence will be recorded below after implementation.
 
 Future specialist study includes solid mechanics and elasticity beyond rigid-body screening, CFD turbulence closure and mesh generation, multiphase heat transfer, field solutions and circuit theory, optical prescriptions and radiometry, orbit design, automatic control, extended quantum mechanics, nuclear physics and cosmology. The course excludes weapon design and attack applications. The examples concern environmental measurement and civilian station equipment.
+
+## Completion evidence
+
+### Maintainability review
+
+The course uses the existing manifest, StaticFigure, PlotKit, SourceDocuments and assessment interfaces. Content, figures and numerical models live under the course directory, with media loaded on demand. The local catalog check resolved all 28 lesson routes, eight unit checks, capstone, sources, reference and five linked preparation or further-study destinations. It confirmed earlier-only preparation and one lesson connection per lab. The 10 focused Node tests cover the catalog, 411 KaTeX spans in lessons and the reference, and analytic values and boundaries for all eight labs.
+
+An independent Python replay of the station example reproduced A and B mast moments of 69.12 and 51.84 N·m, vapour margins of 17.30 and 22.02 kPa, temperatures of 47.29 and 41.57 °C, and wall pressure differences of 5.70 and 3.82 kPa. It reproduced the B modelled pressure drop of 10.6768 kPa, the synthetic observation of 10.70 ± 0.38 kPa and the acoustic change of −6.42 dB. Only B cleared the four screening limits. This replay used the stated input numbers and independent calculations.
+
+The repository suites passed with 476 Node passes, three PostgreSQL-dependent skips, successful type checking and a successful build. The existing Batch 8 and shared learning Playwright specs passed all 48 checks. A separate production build used an in-memory registry insertion for browser acceptance. The integration lead owns the persistent registration and final integrated acceptance.
+
+### Desktop acceptance
+
+Chromium via Playwright 1.65.2 at 1280 px covered both themes. All 28 lesson routes showed their expected titles, equations and figures. Pointer and keyboard checks covered the Mathematics catalog and overview, the force threshold, lab control endpoints and resets, glossary and figure focus return, practice reveal, reference equations, sources, the project link, assessment scoring and persistence, and lesson completion after reload.
+
+### Mobile acceptance
+
+Chromium touch emulation at 390 px and 320 px covered the same 28 lessons through the production build. At 320 px in dark mode, tapping the native force slider crossed the threshold and updated the motion readout. The force graph and metrics remained readable in a narrow-layout inspection. Touch also exercised navigation, opening figures and practice, accessing sources and resetting labs.
+
+### Adversarial UI testing
+
+At 320 px and 1280 px, light and dark runs checked horizontal fit, with 125% root text size exercised in dark mode. In each layout, 48 slider endpoints across all eight labs produced finite readouts and the starting values returned on reset. The gas-path selector updated the metrics. The browser rendered the expected number of typeset spans on every lesson and reported no uncaught page errors. The formula coverage assertions were added after the source audit found missing delimiters in the initial content draft. The final checks used Chromium, synthetic inputs and the isolated production build. Author-independent editorial review and physical validation remain outside the evidence recorded here.
