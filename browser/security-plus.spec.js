@@ -84,9 +84,11 @@ test('timed practice scores the current form when the time ends', async ({ page 
 
 test('the official acronym glossary opens and closes within the course', async ({ page }) => {
   await page.goto('/#course/security-plus/network-and-system-primer');
-  const term = page.getByRole('button', { name: 'DNS', exact: true }).first();
+  const primer = page.locator('#concepts article').filter({ has: page.getByRole('heading', { name: 'Trace one request', exact: true }) });
+  const term = primer.locator('p').first().getByRole('button', { name: 'DNS', exact: true });
   await term.click();
   await expect(page.getByRole('tooltip')).toContainText(/domain name system/i);
   await page.keyboard.press('Escape');
   await expect(page.getByRole('tooltip')).toHaveCount(0);
+  await expect(term).toBeFocused();
 });
