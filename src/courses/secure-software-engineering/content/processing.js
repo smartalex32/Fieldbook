@@ -46,7 +46,7 @@ export const safeParsing = lesson({
   }],
   practice: ['The wire decoder reads 64-bit counts and calls the Java helper above. Where should conversion take place?', 'First compare the original wide count with the policy range 1–32. Convert only after that check. Compute the expected byte count and compare it with measured length. This prevents early narrowing from discarding information the policy needs.'],
   check: ['What design best contains decoding risk at the data boundary?', ['Pass incoming type names to a general object loader.', 'Use data-only parsing with explicit types and bounded sizes.', 'Rely on a managed runtime to bound all resource use.'], 1, 'Data-only parsing and limits constrain interpretation and resource use. A managed runtime reduces some memory hazards while still requiring limits.'],
-  sources: [asvsSource('encoding'), asvsSource('validation'), asvsSource('design'), primary.math, ssdfSource('PW.5–PW.6')],
+  sources: [asvsSource('encoding'), asvsSource('validation'), primary.math, ssdfSource('PW.5–PW.6')],
 });
 
 export const atomicState = lesson({
@@ -85,5 +85,5 @@ export const privateData = lesson({
   examples: [{ title: 'Keep one reference and two views', text: 'The client receives “Export unavailable” and reference R-17. Security operations can find R-17 with action export.create, outcome denied and reason approval_required, along with a scoped actor reference. The record excludes the report contents and raw credentials. A user’s receipt and the protected record serve separate purposes.' }],
   practice: ['Operations requests a copy of every uploaded report in the central log to debug a parser. What evidence can preserve the debugging purpose with less exposure?', 'Record the validated format name, bounded byte count, parser version, decision and correlation reference. If policy permits retaining a sample, isolate its access and expire it on schedule, independently of the central log.'],
   check: ['What belongs in a routine denial event for investigating policy behaviour?', ['The user’s current session token and the denied response.', 'The event time, action, outcome and scoped correlation reference.', 'An entire request and stack trace for every denial.'], 1, 'The selected fields permit correlation with limited disclosure. Access, retention and alerting are separate controls on the event path.'],
-  sources: [asvsSource('crypto'), asvsSource('transport'), asvsSource('data'), asvsSource('logging')],
+  sources: [asvsSource('crypto'), asvsSource('transport'), asvsSource('data'), asvsSource('design'), asvsSource('logging')],
 });

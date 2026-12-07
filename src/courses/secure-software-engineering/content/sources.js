@@ -33,7 +33,7 @@ export function ssdfSource(practices) {
 export const primary = {
   principles: { label: 'Saltzer and Schroeder, The Protection of Information in Computer Systems, §I.A.3', url: 'https://www.cs.virginia.edu/~evans/cs551/saltzer/' },
   dfd: { label: 'Microsoft Learn, Create a Threat Model Using Data-Flow Diagram Elements', url: 'https://learn.microsoft.com/en-us/training/modules/tm-create-a-threat-model-using-foundational-data-flow-diagram-elements/' },
-  stride: { label: 'Microsoft Learn, STRIDE threat modelling', url: 'https://learn.microsoft.com/en-us/security/benchmark/azure/mcsb-v2-devop-security#ds-11-implement-stride-based-threat-modeling' },
+  stride: { label: 'Microsoft Learn, STRIDE threat modelling', url: 'https://learn.microsoft.com/en-us/security/benchmark/azure/mcsb-v2-devops-security#ds-11-implement-stride-based-threat-modeling' },
   tree: { label: 'Schneier, Attack Trees, AND/OR nodes', url: 'https://www.schneier.com/academic/archives/1999/12/attack_trees.html' },
   zeroTrust: { label: 'NIST SP 800-207, Zero Trust Architecture, §2', url: 'https://csrc.nist.gov/pubs/sp/800/207/final' },
   jdbc: { label: 'Oracle Java SE 25, PreparedStatement', url: 'https://docs.oracle.com/en/java/javase/25/docs/api/java.sql/java/sql/PreparedStatement.html' },

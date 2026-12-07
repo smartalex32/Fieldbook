@@ -97,7 +97,7 @@ export const capstone = {
   title: 'Case review · Cedar Watch release R42',
   description: 'Build a traceable release decision for the two-tenant monitoring app. The scored choices check interpretation. Use the evidence ledger and criteria to review the project separately.',
   task: [
-    'You are reviewing **Cedar Watch R42** for North and South Stations. Observers view readings, operators acknowledge alerts, and a different authorised actor must approve an export. The export worker uses one approved archive. Review the release using the course’s five local labs.',
+    'You are reviewing **Cedar Watch R42** for North and South Stations. Viewers read, operators also acknowledge alerts, and an authorised approver other than the requester decides an export. The export worker uses one approved archive. Review the release using the course’s five local labs.',
     '',
     '1. Trace queue delivery and the destination flow in the DFD. Mark the zone change, trusted job facts, current authority and safe behaviour if policy is unavailable.',
     '2. Record results for 32 samples at 128 bytes and at 127 bytes. In the state lab, run Jules first with Lee using the original snapshot. Then reverse the order with the second operator using the refreshed version.',

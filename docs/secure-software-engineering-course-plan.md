@@ -41,22 +41,22 @@ This is a selected teaching map. ASVS chapter mappings name relevant requirement
 | Topic or reference coverage | Lesson IDs |
 | --- | --- |
 | ASVS scope and evidence, confidentiality/integrity/availability, testable security requirements, SSDF PO.1–PO.4 | `security-requirements` |
-| Trust boundaries, attack surface, data-flow diagrams, ASVS V15.1, SSDF PW.1–PW.2 | `data-flow-boundaries` |
-| STRIDE, attack trees, defence in depth, least privilege, default-deny, separation of duties, fail-safe behaviour, zero trust, ASVS V15.1–V15.3, NIST SP 800-207 | `threats-and-design` |
+| Trust boundaries, attack surface, data-flow diagrams, Microsoft Learn and SSDF PW.1–PW.2 | `data-flow-boundaries` |
+| STRIDE, attack trees, defence in depth, least privilege, default-deny, separation of duties, fail-safe behaviour and zero trust. Microsoft Learn, Schneier, Saltzer and Schroeder, SSDF PW.1–PW.2 and NIST SP 800-207. | `threats-and-design` |
 | Input and business rules, SQL and other interpreter separation, ASVS V1/V2/V4, including `v5.0.0-1.2.4` (bound queries), `v5.0.0-2.2.1` (expected shape and limits) and `v5.0.0-2.2.2` (trusted validation), SSDF PW.5 | `input-contracts` |
 | Cross-site scripting and cross-site request forgery prevention, ASVS V1–V3 | `browser-boundaries` |
-| SSRF, path traversal and file handling, ASVS V1.3.6, V5.3–V5.4 and V13.2.4–V13.2.5 (sanitisation, file paths and allowed destinations), SSDF PW.5 | `files-and-egress` |
-| Bounds, memory and integer safety, unsafe deserialisation, ASVS V1.4–V1.5, V2 and V15, SSDF PW.5–PW.6 | `safe-parsing` |
+| SSRF, path traversal and file handling, ASVS V1.3.6, V5.3–V5.4, V13.2.4–V13.2.5 and V15.3.2, SSDF PW.5 | `files-and-egress` |
+| Bounds, memory and integer safety, unsafe deserialisation, ASVS V1.4–V1.5 and V2, SSDF PW.5–PW.6 | `safe-parsing` |
 | Races, atomic invariants and duplicate delivery, ASVS V2/V15.4, including `v5.0.0-15.4.2` (atomic check and write), SSDF PW.5 | `atomic-state` |
-| Data exposure, cryptographic protection boundaries, errors and logging, ASVS V11/V12/V14/V16, including `v5.0.0-16.2.5` (sensitive data handling) and `v5.0.0-16.3.2` (authorisation denial records) | `private-data` |
+| Data exposure, cryptographic protection boundaries, errors and logging, ASVS V11/V12/V14, V15.3.1, and V16, including `v5.0.0-16.2.5` (sensitive data handling) and `v5.0.0-16.3.2` (authorisation denial records) | `private-data` |
 | Factors, password security, sessions, cookie controls and recovery, ASVS V6/V7 | `people-and-sessions` |
 | RBAC/ABAC, object and tenant authorisation, ASVS V8, including `v5.0.0-8.2.2` (object scope), `v5.0.0-8.3.1` (trusted enforcement) and `v5.0.0-8.4.1` (tenant isolation), NIST SP 800-162 | `object-authorisation` |
 | OAuth vs OIDC, JWT and service identity, ASVS V9/V10/V12 | `delegation-and-service-identity` |
 | Secrets, secure configuration, containers, segmentation, ASVS V12/V13, SSDF PO.5/PW.9 | `runtime-boundaries` |
-| Dependencies, scanning, software bills of materials, provenance, secure builds and restricted networks, SSDF PS.1–PS.3/PW.4/PW.6 | `build-and-supply-chain` |
+| Dependencies, scanning, software bills of materials, provenance, secure builds and restricted networks, ASVS V15.1.2 and V15.2.4, SSDF PS.1–PS.3/PW.4/PW.6 | `build-and-supply-chain` |
 | Release identity, scoped evidence and exception decisions, SSDF PO.4/PS.2–PS.3 | `release-evidence` |
 | Code review, SAST/DAST/SCA, local defensive fuzz and regression tests, SSDF PW.2/PW.7–PW.8 | `defensive-verification` |
-| CWE/CVE/CVSS, inventory match, exposure and remediation priority, SSDF RV.1–RV.2 | `vulnerability-triage` |
+| CWE/CVE/CVSS, inventory match, exposure and remediation priority, ASVS V15.1.1 and V15.2.1, SSDF RV.1–RV.2 | `vulnerability-triage` |
 | Monitoring, coordinated disclosure, fix and root cause, retention and lifecycle evidence, ASVS V16, SSDF RV.1–RV.3 | `monitor-and-respond` |
 | ASVS V17 WebRTC | Deferred. Cedar Watch uses ordinary browser requests. |
 

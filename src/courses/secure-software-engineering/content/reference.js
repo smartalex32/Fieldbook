@@ -13,7 +13,7 @@ export const glossary = [
   [['Least privilege'], 'Giving a principal only the authority required for its task.'],
   [['Default-deny'], 'A policy that requires an explicit grant before allowing an action.'],
   [['Fail-closed'], 'Holding or denying a sensitive operation when the service cannot establish that required conditions hold.'],
-  [['Defence in depth'], 'Layers of safeguards that protect a property even when an individual control fails.'],
+  [['Defence in depth'], 'Several safeguards that can each contribute when another layer fails. Evaluate any dependencies they share.'],
   [['Separation of duties'], 'Requiring distinct authorised actors or permissions for sensitive steps in a workflow.'],
   [['Zero trust'], 'A resource-focused approach that evaluates identity and other policy evidence independently of network location or asset ownership.'],
   [['Injection'], 'Unintended interpretation of data as instructions.'],

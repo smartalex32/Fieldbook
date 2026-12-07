@@ -134,6 +134,8 @@ test('access decisions match an explicit allow ledger and deny incomplete author
   }
   assert.equal(decideAccess('morgan', 'approve', 'north-14', 'active').reason, 'Approval requires a different actor');
   assert.equal(decideAccess('morgan', 'view', 'south-07', 'active').reason, 'Tenant mismatch');
+  assert.equal(decideAccess('morgan', 'view', 'south-07', 'suspended').reason, 'Membership unavailable or inactive');
+  assert.equal(decideAccess('taylor', 'approve', 'south-07', 'active').reason, 'Action is outside the role grant');
 });
 
 test('release evidence gate rejects stale, future, missing, failed and incorrectly scoped claims', () => {
