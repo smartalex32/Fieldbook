@@ -35,9 +35,9 @@ export default function CourseReference({ course }) {
   return (
     <LessonTextProvider glossary={[]}>
       <header className="page-heading">
-        <a href={courseOverviewHref(course)}>{course.title} overview</a>
+        <a className="page-kicker" href={courseOverviewHref(course)}>{course.title} overview</a>
         <h1>Course reference</h1>
-        {course.Sources && <a href={courseHref(course) + '/sources'}>Read course sources</a>}
+        {course.Sources && <a className="page-source-link" href={courseHref(course) + '/sources'}>Read course sources</a>}
       </header>
       <ReferenceEntries course={course} title="Reference sheet" entries={course.reference?.sheet} />
       <ReferenceEntries course={course} title="Equations" entries={course.reference?.equations} />

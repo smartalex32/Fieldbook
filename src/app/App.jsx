@@ -1,6 +1,7 @@
 import React, { Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { Menu, Moon, Sun, X } from 'lucide-react';
+import { Menu, X } from 'lucide-react';
 import { courseHref } from '../catalog.js';
+import ThemeButton from '../components/ThemeButton.jsx';
 import { LearnerSession } from '../learning-store/LearnerSession.jsx';
 import { usePlatform } from '../learning-store/usePlatform.js';
 import {
@@ -156,7 +157,7 @@ export default function App({ catalog, upcoming = [] }) {
   useLayoutEffect(() => {
     const color = getComputedStyle(document.documentElement).getPropertyValue('--canvas').trim();
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', color);
-  }, [landing, theme]);
+  }, [theme]);
   useLayoutEffect(() => {
     const id = landingSection(routeHash.current);
     if (!landing || !id) return;
@@ -218,18 +219,7 @@ export default function App({ catalog, upcoming = [] }) {
             <Menu size={22} aria-hidden="true" />
           </button>}
           <div className="workspace-controls">
-            <button
-              type="button"
-              className="theme-toggle"
-              role="switch"
-              aria-label="Dark mode"
-              aria-checked={theme === 'dark'}
-              onClick={() => setThemePreference(theme === 'dark' ? 'light' : 'dark')}
-            >
-              <span className="theme-track" aria-hidden="true">
-                <span className="theme-thumb">{theme === 'dark' ? <Moon size={14} /> : <Sun size={14} />}</span>
-              </span>
-            </button>
+            <ThemeButton {...{ theme, setThemePreference }} />
             {!signingIn && <AccountControl platform={platform} hash={routeHash.current} />}
           </div>
         </header>

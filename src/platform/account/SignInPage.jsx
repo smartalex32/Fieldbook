@@ -1,6 +1,6 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { RefreshCw, Shield } from 'lucide-react';
-import mark from '../../assets/fieldbook.svg';
+import FieldbookMark from '../../components/FieldbookMark.jsx';
 import { Banner } from './feedback.jsx';
 import { safeReturnHash } from './session.js';
 
@@ -53,7 +53,7 @@ export function SignInPage({ platform, returnHash }) {
   return (
     <div className="auth-page">
       <section className="auth-card" aria-labelledby="auth-title">
-        <img className="home-mark auth-mark" src={mark} alt="" width="40" height="40" />
+        <FieldbookMark className="auth-mark" />
         <h1 id="auth-title" ref={title} tabIndex={-1}>Sign in to Fieldbook</h1>
         <p>{configuration?.guestAccess === false
           ? 'This Fieldbook is available to signed-in members of your organization.'
