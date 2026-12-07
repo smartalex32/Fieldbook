@@ -4,9 +4,9 @@ Reserved ID `computer-vision-image-processing` · Sensors · Plan prepared 7 Dec
 
 ## Scope and preparation
 
-An entry-level course for STEM practitioners building or evaluating civilian imaging systems. Start with arrays, algebra and a drainage-basin camera. Introduce vectors, matrix multiplication, probability and Python conventions as they become necessary. The study estimate includes 30 lessons at 14 minutes, eight unit reviews at five minutes and a 45-minute capstone, for 505 minutes. Model training, image acquisition and field work are optional extensions.
+An entry-level course for STEM practitioners building or evaluating civilian imaging systems. Start with arrays, algebra and a drainage-basin camera. Introduce vectors, matrix multiplication, probability and Python conventions as they become necessary. The 505-minute estimate covers 30 topic lessons at 14 minutes each, eight five-minute unit reviews and 45 minutes for the final capstone lesson and project. Model training, image acquisition and field work are optional extensions.
 
-Published refreshers are AI/ML supervised evaluation (`ai-ml/foundations-sup-eval`), DSP sampling (`digital-signal-processing/sampling-and-aliasing`), EO/IR sampling (`electro-optical-infrared-engineering/contrast-and-sampling`), Coordinate Systems homogeneous transforms (`coordinate-systems-transformations/homogeneous-transforms`), Robotics vision (`robotics-autonomous-systems/vision-and-perception`) and Graphics cameras (`gfx/cameras-projections-frustums`). They are optional. Graphics uses a different camera axis convention, so learners explicitly map axes when exchanging data.
+Published refreshers are AI/ML supervised evaluation (`ai-ml/foundations-sup-eval`), DSP sampling (`digital-signal-processing/sampling-and-aliasing`), EO/IR sampling (`electro-optical-infrared-engineering/contrast-and-sampling`), Coordinate Systems homogeneous transforms (`coordinate-systems-transformations/homogeneous-transforms`), Robotics vision (`robotics-autonomous-systems/vision-and-perception`) and Graphics cameras (`gfx/gfx-cameras-projections-frustums`). They are optional. Map the optical frame to the graphics camera's up and viewing axes or to the robotics body frame, which uses x forward, y left and z up.
 
 ## Sources
 
@@ -38,7 +38,7 @@ Inspection date for the entries below is **7 December 2026**. The source statuse
 | Correlation, convolution, Gaussian, median, sharpening, Sobel and Canny | Szeliski Ch. 3 and 7, MIT filtering and edges, OpenCV filters | `spatial-kernels`, `smoothing-and-sharpening`, `sobel-and-canny` |
 | 2-D Fourier, enhancement and restoration | Szeliski Ch. 3 and 10, MIT filtering, NumPy FFT | `spatial-frequency`, `restoration-and-enhancement` |
 | Global, Otsu and adaptive thresholds, morphology, components and classical segmentation | OpenCV threshold and shape APIs, Szeliski Ch. 3 | `thresholding`, `morphology-and-components`, `classical-segmentation` |
-| Intrinsics, extrinsics, distortion, transforms, homography, registration | Szeliski Ch. 2 and 8, OpenCV calib3d | `camera-projection`, `camera-calibration`, `warps-and-registration` |
+| Intrinsics, extrinsics, distortion, transforms, homography, registration | Szeliski Chs. 2, 8 and 11, OpenCV calib3d | `camera-projection`, `camera-calibration`, `warps-and-registration` |
 | Features, descriptors, matches and RANSAC | Szeliski Ch. 4 and 7, OpenCV matching and calib3d | `feature-matching`, `robust-alignment` |
 | Epipolar geometry, stereo, disparity, flow, SfM, photogrammetry and 3-D | Szeliski Ch. 9 and 11–13, OpenCV calib3d and flow | `epipolar-stereo`, `optical-flow`, `reconstruction-and-photogrammetry` |
 | CNNs, classification, detection, semantic and instance segmentation | Szeliski Ch. 5–6, Stanford lectures 5 and 9, Mask R-CNN | `cnn-classification`, `object-detection`, `learned-segmentation` |
@@ -72,7 +72,7 @@ All labs use deterministic synthetic input, PlotKit controls and local state. Re
 | `edges-and-morphology` | Sobel threshold or opening/closing on a small grid. Edge mode is a gradient lesson; Canny is explained and demonstrated separately in Python. | Constant has zero gradient, step magnitude, 4/8 connectivity, open isolated pixel, close isolated hole. |
 | `segmentation` | Global or local threshold and mask overlap with synthetic truth. | Strict equality, predicted empty, both empty, illumination ramp and exact intersection. |
 | `camera` | Depth, focal length and one radial coefficient, off-axis point. | Doubling depth halves offset in pinhole mode, zero depth invalid, centre fixed, compare OpenCV `projectPoints`. |
-| `matching` | Ratio and geometric tolerance on fixed candidate pairs, with exhaustive minimal translation hypotheses. | Tie and unavailable neighbour rejection, four coherent inliers, known planted model, RANSAC probability check. |
+| `matching` | Ratio and geometric tolerance on fixed candidate pairs, with exhaustive minimal translation hypotheses. | Tie and unavailable neighbour rejection, four coherent inliers and the planted translation. The independent random-sampling calculation at 50% inliers and 99% success gives seven trials for a one-point translation model and 72 for a four-point homography model. |
 | `stereo` | Change disparity and baseline for rectified cameras. | Positive depth, zero or negative disparity invalid, exact one-pixel depth intervals. |
 | `flow` | Change translation and add independent gradient evidence. Local least squares under brightness constancy. | Exact 2-D solve and rank-deficient straight edge, compare direct NumPy least squares. |
 | `evaluation` | Confidence and IoU cutoff, ranked predictions and duplicate handling. | Truth assignment, tie ordering, no truths, exact AP and empty predictions. |

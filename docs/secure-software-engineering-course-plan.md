@@ -6,7 +6,7 @@ Applied entry for STEM practitioners and software developers who can read a func
 
 Optional preparation, with direct lesson targets:
 
-- Security+, `objective-1-2`, for confidentiality, integrity and availability.
+- Security+, `objective-1-1`, for confidentiality, integrity and availability.
 - Applied Cryptography, `tls-and-forward-secrecy`, for channel identity and protection.
 - Computer Networking, `http-and-tls`, for request and transport boundaries.
 - Software Architecture & System Design, `software-contracts`, for interface and failure contracts.
@@ -26,10 +26,10 @@ Checked 7 December 2026. Lesson citations pin standard versions where relevant. 
 | [Carnegie Mellon University ECE, 18-335 Secure Software Systems, course description](https://courses.apps.ece.cmu.edu/18335) · public outline. | Independent syllabus map B |
 | [Saltzer and Schroeder, The Protection of Information in Computer Systems, §I.A.3, 1975](https://www.cs.virginia.edu/~evans/cs551/saltzer/) · public author text hosted by UVA. [Microsoft Learn, data-flow modelling](https://learn.microsoft.com/en-us/training/modules/tm-create-a-threat-model-using-foundational-data-flow-diagram-elements/) · public. [Schneier, Attack Trees, 1999](https://www.schneier.com/academic/archives/1999/12/attack_trees.html) · public. | Protection principles, DFD notation, STRIDE, AND/OR trees |
 | [Rose et al., NIST SP 800-207, Zero Trust Architecture, §2](https://csrc.nist.gov/pubs/sp/800/207/final) and [Hu et al., SP 800-162, ABAC, §2](https://csrc.nist.gov/pubs/sp/800/162/upd2/final) · public final. | Resource access and subject, object, operation and environment attributes |
-| [NIST SP 800-63B-4, Authentication and Authenticator Management, §§2, 3.1.1 and 5](https://pages.nist.gov/800-63-4/sp800-63b.html) · public final. | Factors, passwords and session lifecycle |
+| [NIST SP 800-63B-4, Authentication and Authenticator Management, §§2, 3.1.1, 4 and 5](https://pages.nist.gov/800-63-4/sp800-63b.html) · public final. | Factors, passwords, account recovery and session lifecycle |
 | [IETF RFC 9700, OAuth 2.0 Security Best Current Practice, §2](https://www.rfc-editor.org/rfc/rfc9700.html#section-2), [OpenID Foundation, OpenID Connect Core 1.0 errata set 2, §§2–3](https://openid.net/specs/openid-connect-core-1_0.html) and [IETF RFC 8725, JWT Best Current Practices, §3](https://www.rfc-editor.org/rfc/rfc8725.html#section-3) · public published specifications. | Delegated access, authentication assertions, validation and distinct token contexts |
 | [Oracle Java SE 25 JDBC PreparedStatement](https://docs.oracle.com/en/java/javase/25/docs/api/java.sql/java/sql/PreparedStatement.html), [Oracle Java SE 25 Math](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Math.html) and [React DOM common components](https://react.dev/reference/react-dom/components/common#dangerously-setting-the-inner-html) · public API references. | Bound query parameters, checked arithmetic and JSX text rendering |
-| [Souppaya et al., NIST SP 800-190, Application Container Security Guide, §4](https://doi.org/10.6028/NIST.SP.800-190), [SLSA v1.2 Build Track, verifying artifacts](https://slsa.dev/spec/v1.2/verifying-artifacts), [CISA/NSA/ODNI software component and SBOM guide, 2024](https://www.cisa.gov/resources-tools/resources/securing-software-supply-chain-recommended-practices-managing-open-source-software-and-software-bill) · public. | Hardening, supply-chain provenance and component inventory |
+| [Souppaya et al., NIST SP 800-190, Application Container Security Guide, §§4–5](https://doi.org/10.6028/NIST.SP.800-190), [SLSA v1.2 Build Track, verifying artifacts](https://slsa.dev/spec/v1.2/verifying-artifacts), [NSA/CISA/ODNI open-source software and SBOM recommendations, 2023](https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/3613105/nsa-and-esf-partners-release-recommended-practices-for-managing-open-source-sof/), [2026 Minimum Elements for an SBOM](https://www.cyber.gov.au/publication/2026-minimum-elements-for-a-software-bill-of-materials-sbom) · public. | Hardening, supply-chain provenance and component inventory |
 | [LLVM project, libFuzzer introduction](https://llvm.org/docs/LibFuzzer.html#introduction) · public. | Defensive, local invariant testing concepts |
 | [MITRE CWE programme overview](https://cwe.mitre.org/about/index.html), [CVE Program terminology](https://www.cve.org/Resources/Media/Archives/OldWebsite/about/terminology.html), [FIRST CVSS v4.0 specification](https://www.first.org/cvss/v4.0/specification-document) and [CISA KEV catalogue](https://www.cisa.gov/known-exploited-vulnerabilities-catalog) · public. CVE's current overview needed JavaScript in the direct fetch. The programme's public terminology archive was readable. | Weakness classes, disclosed vulnerability IDs, severity and exploitation evidence |
 | [Householder et al., CERT/CC Guide to Coordinated Vulnerability Disclosure](https://certcc.github.io/CERT-Guide-to-CVD/) · public. | Intake, coordination and disclosure |
@@ -42,11 +42,11 @@ This is a selected teaching map. ASVS chapter mappings name relevant requirement
 | --- | --- |
 | ASVS scope and evidence, confidentiality/integrity/availability, testable security requirements, SSDF PO.1–PO.4 | `security-requirements` |
 | Trust boundaries, attack surface, data-flow diagrams, ASVS V15.1, SSDF PW.1–PW.2 | `data-flow-boundaries` |
-| STRIDE, attack trees, defence in depth, least privilege, default-deny, separation of duties, fail-safe behaviour, zero trust, ASVS V15.1/V15.4, NIST SP 800-207 | `threats-and-design` |
+| STRIDE, attack trees, defence in depth, least privilege, default-deny, separation of duties, fail-safe behaviour, zero trust, ASVS V15.1–V15.3, NIST SP 800-207 | `threats-and-design` |
 | Input and business rules, SQL and other interpreter separation, ASVS V1/V2/V4, SSDF PW.5 | `input-contracts` |
 | Cross-site scripting and cross-site request forgery prevention, ASVS V1–V3 | `browser-boundaries` |
-| SSRF, path traversal and file handling, ASVS V1.4/V1.5/V5/V12/V13, PW.5 | `files-and-egress` |
-| Bounds, memory and integer safety, unsafe deserialisation, ASVS V1.5/V2/V15, PW.5–PW.6 | `safe-parsing` |
+| SSRF, path traversal and file handling, ASVS V1.3.6, V5.3–V5.4 and V13.2.4–V13.2.5, SSDF PW.5 | `files-and-egress` |
+| Bounds, memory and integer safety, unsafe deserialisation, ASVS V1.4–V1.5, V2 and V15, SSDF PW.5–PW.6 | `safe-parsing` |
 | Races, atomic invariants and duplicate delivery, ASVS V2/V15.4, PW.5 | `atomic-state` |
 | Data exposure, cryptographic protection boundaries, errors and logging, ASVS V11/V12/V14/V16 | `private-data` |
 | Factors, password security, sessions, cookie controls and recovery, ASVS V6/V7 | `people-and-sessions` |
