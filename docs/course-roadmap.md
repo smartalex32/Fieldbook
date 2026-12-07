@@ -6,7 +6,7 @@ This is the development tracker for the published catalog and proposed courses. 
 
 - **P0** covers the four published courses and the shared course standard.
 - **P1** covers the five authorized workstreams after the Phase 1 checkpoint.
-- **P2** covers the five Batch 2 workstreams. **P3** covers Batch 3 and the remaining backlog. **P4** covers Batch 4. **P5** covers Batch 5. **P6** covers Batch 6. **P7** covers Batch 7. **P8** covers Batch 8. Active workstreams are identified by status.
+- **P2** covers the five Batch 2 workstreams. **P3** covers Batch 3 and the remaining backlog. **P4** covers Batch 4. **P5** covers Batch 5. **P6** covers Batch 6. **P7** covers Batch 7. **P8** covers Batch 8. **P9** covers Batch 9. Active workstreams are identified by status.
 - Prerequisites describe suggested entry knowledge. Dependencies name courses whose content sets a scope boundary or supplies a reusable reference. All recommendations are nonblocking.
 - Course reviews track technical and instructional findings independently. Record AI review and human subject-matter expert approval as distinct statuses.
 
@@ -19,7 +19,7 @@ This is the development tracker for the published catalog and proposed courses. 
 | numerical-methods | [Numerical Methods](numerical-methods-course-plan.md) | P3 | Registered on the Batch 3 integration branch | Calculus, matrices, programming | Error, conditioning, approximation, integration and solver convergence | Applied Engineering Mathematics, Statistics, DSP, M&S, VV&A | Codex course worker | AI reviews complete, human SME pending |
 | optimization-operations-research | [Optimization & Operations Research](optimization-operations-research-course-plan.md) | P7 | Registered on the Batch 7 branch | Linear algebra, calculus and probability | Formulation, solver selection, optimality and decisions under uncertainty | Mathematics, Statistics, Numerical Methods, AI/ML, M&S | Codex course worker | AI technical and instructional reviews complete. Human SME pending. |
 | coordinate-systems-transformations | [Coordinate Systems & Transformations](coordinate-systems-transformations-course-plan.md) | P3 | Registered on the Batch 3 integration branch | Vectors and trigonometry | Frames, rotations, homogeneous transformations and geodesy | Applied Engineering Mathematics, Radar, EO/IR, Sensor Fusion, M&S | Codex course worker | AI reviews complete, human SME pending |
-| physics-for-engineers | Physics for Engineers | P3 | Planned prerequisite, coming soon | School algebra, then rates of change | Engineering mechanics first, then energy, thermal systems, waves and fields | Applied Engineering Mathematics | Unassigned | Pending |
+| physics-for-engineers | Physics for Engineers | P9 | Active | School algebra, then vectors and rates of change | Mechanics, fluids, thermodynamics, waves and model validation | Applied Engineering Mathematics, Numerical Methods, Electrical Engineering, M&S | Codex course worker | Pending |
 
 ## Sensors, aerospace and physical systems
 
@@ -37,6 +37,7 @@ The [lesson concept maps](sensors-aerospace-lesson-flow.md) track the revised or
 | gis | [GIS, Remote Sensing & Geospatial Engineering](geospatial-engineering-course-plan.md) | P6 | Registered on the Batch 6 branch | Familiar maps, graphs and school algebra to start | CRS, projections, terrain, spatial analysis, remote sensing and geospatial services | Coordinate Systems for projections and Probability for classification and quality | Codex gis worker | AI technical and instructional reviews complete, human SME pending |
 | electrical-engineering-fundamentals | [Electrical Engineering Fundamentals](electrical-engineering-fundamentals-course-plan.md) | P7 | Registered on the Batch 7 branch | School algebra and units to start | Circuits, signals, electronics, power and measurement | Math for transients and AC circuits | Codex course worker | AI technical and instructional reviews complete. Human SME pending. |
 | robotics-autonomous-systems | [Robotics & Autonomous Systems](robotics-autonomous-systems-course-plan.md) | P7 | Registered on the Batch 7 branch | School algebra for orientation, then matrices and basic pseudocode | Kinematics, sensing, planning and safe civil autonomy | Math, Coordinate Systems, GNC and Sensor Fusion, plus Physics for Engineers (coming soon) | Codex course worker | AI technical and instructional reviews complete. Human SME pending. |
+| computer-vision-image-processing | Computer Vision & Image Processing | P9 | Active | Programming, vectors and arrays | Image processing, camera geometry, learned vision and measurement validation | AI/ML, DSP, EO/IR, Coordinate Systems, Robotics, Computer Graphics | Codex course worker | Pending |
 
 ## Modeling, simulation and data science
 
@@ -49,7 +50,7 @@ The [lesson concept maps](sensors-aerospace-lesson-flow.md) track the revised or
 | verification-validation-accreditation | [Verification, Validation & Accreditation](verification-validation-accreditation-course-plan.md) | P2 | Registered on the integration branch | Simulation and basic inference | Evidence planning, uncertainty, intended use and accreditation decisions | Modeling & Simulation, probability, systems engineering | Codex VV&A worker | AI review complete, human SME pending |
 | hpc | [Scientific & High-Performance Computing](scientific-high-performance-computing-course-plan.md) | P6 | Registered on the Batch 6 branch | Programming and numerical methods | Reproducible numerical kernels, parallel execution, scaling and scientific I/O | Numerical Methods, Mathematics, M&S, Distributed Simulation, Concurrency | Codex hpc worker | AI technical and instructional reviews complete, human SME pending |
 | data-engineering | [Data Engineering](data-engineering-course-plan.md) | P7 | Registered on the Batch 7 branch | Programming and SQL | Data contracts, analytics pipelines, quality and batch/stream processing | Database Engineering, Distributed Systems, Networking, DevSecOps, AI/ML, HPC | Codex course worker | AI technical and instructional reviews complete. Human SME pending. |
-| data-visualization-analysis | Data Visualization & Analysis | P3 | Backlog | Statistics and data literacy | Visual encoding, exploration, uncertainty and analytical communication | Probability, technical writing | Unassigned | Pending |
+| data-visualization-analysis | Data Visualization & Analysis | P9 | Active | Statistics and data literacy | Visual encoding, scientific exploration, uncertainty and analytical communication | Statistics, Data Engineering, UX/HCI, Computer Graphics, Scientific Computing | Codex course worker | Pending |
 | generative-ai-agentic-systems | [Generative AI & Agentic Systems](generative-ai-agentic-systems-course-plan.md) | P8 | Registered on Batch 8 integration branch | ML basics and programming | Inference, retrieval, agent architectures, AI evaluation and deployment | AI/ML, Statistics, Data Engineering, Database Engineering, Software Architecture, HPC, Security+ | Codex course worker | Independent AI review addressed. Human SME pending. |
 
 ## Software engineering and architecture
@@ -80,8 +81,8 @@ The [lesson concept maps](sensors-aerospace-lesson-flow.md) track the revised or
 | kubernetes-orchestration | Kubernetes & Orchestration | P3 | Backlog | Containers and networking | Cluster configuration, operations, workload reliability and diagnostics | Containerization, networking | Unassigned | Pending |
 | devsecops-ci-cd | [DevSecOps & CI/CD](devsecops-ci-cd-course-plan.md) | P3 | Registered on the Batch 3 integration branch | Source control and basic delivery | Repeatable builds, testing, provenance and delivery controls | Security+, Containerization, Networking, Software Architecture | Codex course worker | AI reviews complete, human SME pending |
 | applied-cryptography | [Applied Cryptography](applied-cryptography-course-plan.md) | P8 | Registered on Batch 8 integration branch | Algebra and programming | Primitives, protocols, key lifecycle and maintained-library implementation | Security+, Networking, Applied Mathematics, Distributed Systems, DevSecOps | Codex course worker | Independent AI review addressed. Human SME pending. |
-| secure-software-engineering | Secure Software Engineering | P3 | Backlog | Software development | Defensive design, threat modeling, review and secure lifecycle | Security+, testing | Unassigned | Pending |
-| infrastructure-cloud-architecture | Infrastructure & Cloud Architecture | P3 | Backlog | Networking, OS and software design | Resource models, deployment patterns and operational trade-offs | Architecture, networking, Containerization | Unassigned | Pending |
+| secure-software-engineering | Secure Software Engineering | P9 | Active | Software development and security fundamentals | Defensive design, application controls, identity, secure delivery and verification | Security+, Applied Cryptography, Networking, Software Architecture, DevSecOps | Codex course worker | Pending |
+| infrastructure-cloud-architecture | Infrastructure & Cloud Architecture | P9 | Active | Networking, OS and software design | Resource and storage models, deployment, availability, capacity and economics | Linux, Containerization, Networking, Distributed Systems, HPC, DevSecOps, Observability | Codex course worker | Pending |
 | observability-reliability-engineering | [Observability & Reliability Engineering](observability-reliability-engineering-course-plan.md) | P8 | Registered on Batch 8 integration branch | Service operations and basic statistics | Instrumentation, telemetry, diagnosis, SLOs and practical reliability | Linux, Software Performance, Distributed Systems, Networking, Data Engineering, Containerization | Codex course worker | Independent AI review addressed. Human SME pending. |
 
 ## Engineering management and professional development
@@ -313,3 +314,7 @@ All 418 PostgreSQL-backed Node tests and 307 Chromium tests passed. WebKit passe
 ## Batch 8 expansion
 
 The Batch 8 integration branch registers five courses with 101 lessons, 33 figures, 32 labs and five capstones. The catalog contains 44 courses and 902 lessons. Independent AI technical and instructional reviews are complete and findings are addressed. Human subject-matter expert approval is pending. The [Batch 8 completion report](batch-08/README.md) records the coverage maps, technical verification, browser and runtime checks, and suggested Batch 9 priorities.
+
+## Batch 9 expansion
+
+Five active workstreams cover physical science, image analysis, secure application design, infrastructure architecture and analytical communication. The [Batch 9 coordination brief](batch-09/preflight.md) records preparation, course boundaries and acceptance evidence.
