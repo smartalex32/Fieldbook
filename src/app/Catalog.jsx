@@ -2,7 +2,7 @@ import React, { useId } from 'react';
 import { ArrowRight, CircleCheck } from 'lucide-react';
 import { courseOverviewHref, domainHref } from '../catalog.js';
 import { studyTime } from '../learning.js';
-import fieldbookIcon from '../assets/fieldbook.svg';
+import FieldbookMark from '../components/FieldbookMark.jsx';
 import { completedLessons, CourseProgress, DomainIcon, SidebarBrand } from './navigation.jsx';
 import ResumeCourses from './ResumeCourses.jsx';
 
@@ -36,7 +36,10 @@ export function DomainIndex({ domains, courses, progress, records, children, sna
   return (
     <>
       <header className="home-hero">
-        <img className="home-mark" src={fieldbookIcon} alt="" width="48" height="48" />
+        <div className="home-hero-kicker">
+          <FieldbookMark className="home-mark" />
+          <p className="eyebrow browse-eyebrow"><span aria-hidden="true" /> Fieldbook curriculum</p>
+        </div>
         <h1>Learn engineering by working the problem</h1>
         <p>Illustrated lessons, interactive labs and practice, organized by domain.</p>
         <dl className="home-stats">
@@ -53,7 +56,7 @@ export function DomainIndex({ domains, courses, progress, records, children, sna
           <ul className="domain-grid">{domains.map(domain => (
             <li key={domain.id}>
               <a className="domain-card" href={domainHref(domain)} aria-labelledby={'domain-' + domain.id}>
-                <span className="domain-card-icon"><DomainIcon domain={domain} size={20} /></span>
+                <span className="domain-card-icon"><DomainIcon domain={domain} size={18} /></span>
                 <h3 id={'domain-' + domain.id}>{domain.title}</h3>
                 <p>{domain.summary}</p>
                 <ul className="domain-card-courses" aria-label="Courses">

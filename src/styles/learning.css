@@ -1,48 +1,177 @@
+/* ─────────────────────────── Assessments ─────────────────────────── */
+
 .assessment-link {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
   gap: .6rem 1rem;
 }
+
+.assessment-form > p:first-child {
+  color: var(--muted);
+  font: 500 11.5px/1.5 var(--mono);
+  letter-spacing: var(--label-tracking);
+  text-transform: uppercase;
+}
+
 .assessment-card {
   margin: 1rem 0;
   border: 1px solid var(--line);
-  border-radius: .75rem;
+  border-radius: var(--radius-lg);
   padding: clamp(.85rem, 2.2vw, 1.35rem);
   background: var(--surface);
   overflow-wrap: anywhere;
 }
-.reference-list dd { margin: 0; }
-.reference-list dt { font-weight: 750; }
-.lesson-disclosure summary { cursor: pointer; font-weight: 750; }
-.reference-list dt small {
-  display: block;
-  color: var(--muted);
-}
-.reference-search { max-width: 28rem; }
-.reference-list > div { padding-block: 1rem; border-bottom: 1px solid var(--line); }
-.reference-list dd p { margin-block: .35rem; }
-.lesson-disclosure { margin-top: .75rem; }
-.lesson-intuition { margin-bottom: 1rem; }
-.lesson-duration, .lesson-preparation, .lab-model-note { color: var(--muted); }
-.concept-list article:has(> .static-illustration) { grid-column: 1 / -1; }
-.concept-list article > .static-illustration { margin-top: 1rem; }
+
 .assessment-card fieldset {
   min-inline-size: 0;
   margin: 0;
   padding: 0;
   border: 0;
 }
-.assessment-card legend { max-inline-size: 100%; padding: 0; font-weight: 750; }
+
+.assessment-card legend {
+  max-inline-size: 100%;
+  margin-bottom: .55rem;
+  padding: 0;
+  color: var(--text);
+  font-size: 15.5px;
+  font-weight: 760;
+  line-height: 1.45;
+  letter-spacing: -.012em;
+}
+
+/* Choices sit on hairline rows; the selected row picks up the accent tint. */
 .assessment-choice {
   display: flex;
   align-items: flex-start;
   gap: .6rem;
-  padding: .4rem 0;
+  min-height: 44px;
+  margin-top: .4rem;
+  padding: .6rem .75rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface-raised);
+  color: var(--text);
+  line-height: 1.5;
+  cursor: pointer;
+  transition: border-color .12s ease, background-color .12s ease;
+}
+
+.assessment-choice:has(input:checked) {
+  border-color: var(--accent-border);
+  background: var(--accent-soft);
+}
+
+.assessment-choice:has(input:disabled) { cursor: default; }
+.assessment-choice:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+.assessment-choice input { flex: none; margin: .3em 0 0; accent-color: var(--accent); }
+.assessment-choice > span { min-inline-size: 0; }
+
+@media (hover: hover) and (pointer: fine) {
+  .assessment-choice:not(:has(input:disabled)):hover { border-color: var(--line-strong); }
+}
+
+.assessment-feedback {
+  margin-top: .85rem;
+  border-top: 1px solid var(--line);
+  padding-top: .85rem;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.assessment-feedback > strong {
+  color: var(--accent);
+  font: 500 11.5px/1.5 var(--mono);
+  letter-spacing: var(--label-tracking);
+  text-transform: uppercase;
+}
+
+.assessment-feedback a {
+  display: inline-block;
+  margin-top: .5rem;
+  color: var(--green);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.assessment-status { margin-block: 1rem; }
+.assessment-status:empty { margin: 0; }
+.assessment-status strong { font-family: var(--mono); font-weight: 600; font-variant-numeric: tabular-nums; }
+.assessment-continuation { margin-top: 1rem; }
+
+/* ─────────────────────────── Course Reference ─────────────────────────── */
+
+.reference-search { max-width: 28rem; }
+
+.reference-list { margin: 0; border-top: 1px solid var(--line); }
+.reference-list > div { padding-block: 1rem; border-bottom: 1px solid var(--line); }
+.reference-list dt { color: var(--text); font-weight: 780; letter-spacing: -.012em; }
+
+.reference-list dt small {
+  display: block;
+  margin-top: .2rem;
+  color: var(--muted);
+  font: 500 11.5px/1.5 var(--mono);
+  letter-spacing: .02em;
+}
+
+.reference-list dd { margin: 0; color: var(--muted); line-height: 1.6; }
+.reference-list dd p { margin-block: .35rem; }
+.reference-list dd > a { color: var(--green); font-weight: 650; text-decoration: underline; text-underline-offset: 2px; }
+
+/* ─────────────────────────── Lesson Extras ─────────────────────────── */
+
+.lesson-disclosure { margin-top: .75rem; }
+
+.lesson-disclosure summary {
+  display: flex;
+  align-items: center;
+  min-height: 36px;
+  color: var(--accent);
+  font: 500 11.5px/1.4 var(--mono);
+  letter-spacing: var(--label-tracking);
+  text-transform: uppercase;
   cursor: pointer;
 }
-.assessment-choice input { flex: none; margin: .35em 0 0; accent-color: var(--accent); }
-.assessment-choice > span { min-inline-size: 0; }
-.assessment-feedback { margin-top: .75rem; border-top: 1px solid var(--line); padding-top: .75rem; }
-.assessment-status:empty { margin: 0; }
-.assessment-continuation { margin-top: 1rem; }
+
+.lesson-disclosure summary::before {
+  content: "+";
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  margin-inline-end: 8px;
+  border: 1px solid var(--accent-border);
+  border-radius: 4px;
+  font-size: 12px;
+  line-height: 1;
+}
+
+.lesson-disclosure[open] summary::before { content: "\2212"; }
+.lesson-intuition { margin-bottom: 1rem; }
+
+.lesson-duration,
+.lesson-preparation,
+.lab-model-note { color: var(--muted); }
+
+.page-heading > .lesson-duration {
+  font: 500 11.5px/1.5 var(--mono);
+  letter-spacing: var(--label-tracking);
+  text-transform: uppercase;
+}
+
+.lesson-preparation a { color: var(--green); font-weight: 650; text-decoration: underline; text-underline-offset: 2px; }
+
+.lab-model-note {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+
+.concept-list article:has(> .static-illustration) { grid-column: 1 / -1; }
+.concept-list article > .static-illustration { margin-top: 1rem; }

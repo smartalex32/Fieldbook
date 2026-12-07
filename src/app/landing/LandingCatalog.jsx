@@ -74,8 +74,8 @@ function Syllabus({ entry, completed, record, opener, onClose }) {
         </div> : <p>The syllabus will be available when this monograph is published.</p>}
       </div>
       {course && <footer>
-        <a className="landing-button landing-button-secondary" href={courseOverviewHref(course)}>Course overview</a>
-        <a className="landing-button landing-button-primary" href={courseHref(course, next)}>
+        <a className="button button-large" href={courseOverviewHref(course)}>Course overview</a>
+        <a className="button button-primary button-large" href={courseHref(course, next)}>
           {started ? 'Resume reading' : 'Start lesson 1'} <ArrowRight size={16} aria-hidden="true" />
         </a>
       </footer>}
@@ -167,7 +167,7 @@ export default function LandingCatalog({ catalog, upcoming, progress, records })
           ))}
         </div>
         {visible.length < matches.length && <div className="landing-catalog-more">
-          <button className="landing-button landing-button-secondary" type="button" onClick={() => {
+          <button className="button button-large" type="button" onClick={() => {
             focusIndex.current = visibleCount;
             setVisibleCount(visibleCount + pageSize);
           }}>Show more monographs <ChevronDown size={17} aria-hidden="true" /></button>

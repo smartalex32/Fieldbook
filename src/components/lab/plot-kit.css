@@ -21,7 +21,7 @@
 
 .extra-plot {
   border: 1px solid var(--line);
-  border-radius: 9px;
+  border-radius: var(--radius-lg);
   overflow: hidden;
   background: var(--plot);
 }
@@ -33,7 +33,7 @@
   max-width: 480px;
   margin: auto;
   border: 1px solid var(--line-strong, var(--line));
-  border-radius: 9px;
+  border-radius: var(--radius-lg);
   overflow: hidden;
   background: var(--raster-bg, #0e1719);
 }
@@ -66,9 +66,10 @@
 
 .extra-control > span {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: baseline;
-  gap: 8px;
+  gap: 2px 8px;
   font-weight: 650;
   color: var(--text);
 }
@@ -108,32 +109,33 @@
   margin: 0;
 }
 
+/* Keep the authored case in telemetry labels with units and symbols. */
 .extra-metrics div {
   background: var(--surface-muted);
   border: 1px solid var(--line);
   padding: 10px 12px;
-  border-radius: 8px;
+  border-radius: var(--radius);
   min-width: 0;
 }
 
 .extra-metrics dt {
-  color: var(--quiet);
-  font-size: 11px;
-  font-weight: 560;
-  line-height: 1.3;
+  color: var(--muted);
+  font: 500 10.5px/1.35 var(--mono);
+  letter-spacing: var(--label-tracking);
+  overflow-wrap: anywhere;
 }
 
 .extra-metrics dd {
-  margin: 4px 0 0;
-  font: 600 15.5px var(--mono);
+  margin: 5px 0 0;
+  font: 500 15.5px/1.25 var(--mono);
   font-variant-numeric: tabular-nums;
   color: var(--text);
   overflow-wrap: anywhere;
 }
 
 .lab-caption {
-  font-size: 12.25px;
-  line-height: 1.58;
+  font-size: 12.5px;
+  line-height: 1.6;
   color: var(--muted);
 }
 

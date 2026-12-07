@@ -22,8 +22,9 @@ dialog.account-dialog::backdrop {
   padding: 6px 0;
   border: 0;
   background: transparent;
-  color: var(--text);
-  font: inherit;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 700;
   text-align: start;
 }
 
