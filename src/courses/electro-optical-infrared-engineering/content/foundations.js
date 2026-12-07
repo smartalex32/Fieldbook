@@ -2,6 +2,7 @@ import { arizona, diffraction, landsat, mit, photometry, radiometry, si, thermal
 
 export const lightAndBands = {
   id: 'light-and-bands',
+  prerequisites: ['wavelength-power-and-direction'],
   title: 'Light, bands and measurements',
   summary: 'Predict what supplies the signal in a visible, reflected infrared, or thermal image.',
   outcome: 'Convert vacuum wavelength to frequency and connect three optical bands to their measurement mechanisms.',
@@ -118,7 +119,7 @@ export const raysAndFocus = {
   summary: 'Locate the real image of a subject and explain what happens when the sensor plane stays fixed.',
   outcome: 'Use a thin-lens model to predict an image plane and signed magnification.',
   minutes: 14,
-  prerequisites: ['light-and-bands'],
+  prerequisites: ['what-a-lens-does', 'light-and-bands'],
   intuition: 'Set a greenhouse lens to focus on one bench, then move a calibration card closer. Its edges soften while the sensor stays in the same position.',
   illustration: false,
   lab: 'rays',

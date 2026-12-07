@@ -26,9 +26,12 @@ test('GIS indexes independently and all lesson and assessment routes resolve', (
   }
   for (const lesson of course.lessons) {
     assert.equal(catalog.resolveRoute(courseHref(course, lesson)).lesson.id, lesson.id);
-    assert.ok(lesson.questions.length >= 2);
-    assert.ok(lesson.knowledgeCheck.questions.length >= 2);
-    assert.ok(lesson.examples.length && lesson.sources.length);
+    assert.ok(lesson.sources.length);
+    if (!lesson.intro) {
+      assert.ok(lesson.questions.length >= 2);
+      assert.ok(lesson.knowledgeCheck.questions.length >= 2);
+      assert.ok(lesson.examples.length);
+    }
     assert.ok(lesson.concepts.length >= 3);
   }
   assert.deepEqual(new Set(course.lessons.map(lesson => lesson.lab).filter(Boolean)), new Set(Object.keys(course.labs)));

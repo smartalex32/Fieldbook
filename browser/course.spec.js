@@ -32,6 +32,8 @@ test('starts with beginner concepts, then static and interactive illustrations, 
   const progress = sidebar.getByRole('progressbar');
   expect((await sources.boundingBox()).y).toBeLessThan((await progress.boundingBox()).y);
   await expect(page.getByRole('button', { name: 'How radar works', exact: true })).toHaveAttribute('aria-expanded', 'true');
+  await sidebar.locator('a[href="#course/radar/what-is-radar"]').click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('What is radar?');
   await expect(page.locator('.main .section-anchor')).toHaveCount(3);
   expect(await page.locator('.main .section-anchor').evaluateAll(items => items.map(item => item.id)))
     .toEqual(['concepts', 'illustrations', 'practice']);
@@ -51,15 +53,15 @@ test('starts with beginner concepts, then static and interactive illustrations, 
   await page.reload();
   await expect(page.getByRole('button', { name: 'Completed', exact: true })).toHaveAttribute('aria-pressed', 'true');
   await page.getByRole('link', { name: 'Next lesson' }).click();
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText(lessons[1].title);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(lessons[2].title);
   await page.goBack();
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText(lessons[0].title);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(lessons[1].title);
   await expect(sidebar.getByRole('progressbar')).toHaveAttribute('value', '1');
   await sidebar.getByRole('link', { name: 'Sensors & aerospace' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Sensors, aerospace and physical systems');
   await expect(radarEntry.getByRole('progressbar')).toHaveAttribute('value', '1');
   await page.goBack();
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText(lessons[0].title);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(lessons[1].title);
 });
 
 test('advancing completes lessons and passing the unit assessment reveals the next unit', async ({ page }) => {
@@ -91,13 +93,13 @@ test('advancing completes lessons and passing the unit assessment reveals the ne
   }
   await check.click();
   await expect(main.getByRole('status')).toContainText('5 of 5 correct. Unit assessment passed.');
-  await expect(nextUnit).toHaveAttribute('href', '#course/radar/radar-history-and-bands');
+  await expect(nextUnit).toHaveAttribute('href', '#course/radar/what-travels-in-a-radio-wave');
   await page.reload();
   await expect(nextUnit).toBeVisible();
   await page.goBack();
   await expect(main.getByRole('button', { name: 'Completed', exact: true })).toHaveAttribute('aria-pressed', 'true');
   await nextUnit.click();
-  await expect(page).toHaveURL(/radar-history-and-bands$/);
+  await expect(page).toHaveURL(/what-travels-in-a-radio-wave$/);
   await expect(page.locator('#course-sidebar').getByRole('progressbar')).toHaveAttribute('value', '2');
 });
 

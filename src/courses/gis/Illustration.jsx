@@ -14,6 +14,23 @@ function Box({ x, y, width, children }) {
 }
 
 const figures = {
+  'gis-how-we-measure-from-a-distance': {
+    title: 'Passive and active sensing',
+    caption: 'The passive instrument receives natural light reflected from the surface. The active instrument sends a pulse and records the returned signal.',
+    body: <>
+      <Box x={27} y={16} width={146}>Sunlight source</Box>
+      <Box x={183} y={16} width={137}>Passive sensor</Box>
+      <Box x={368} y={16} width={143}>Active sensor</Box>
+      <path d="M28 177h484" stroke="var(--muted)" strokeWidth="3" />
+      <path d="M105 55l37 92m-13-11 13 11 1-17" fill="none" stroke={color.amber} strokeWidth="3" />
+      <path d="M148 146l75-89m-3 16 3-16-15 6" fill="none" stroke={color.teal} strokeWidth="3" />
+      <path d="M404 55l-27 90m-3-16 3 16 11-11" fill="none" stroke={color.blue} strokeWidth="3" />
+      <path d="M409 146l42-89m0 16v-16l-13 8" fill="none" stroke={color.teal} strokeWidth="3" strokeDasharray="6 4" />
+      <Label x={87} y={122}>Incoming</Label><Label x={222} y={122}>Reflected</Label>
+      <Label x={348} y={122}>Sent</Label><Label x={482} y={122}>Return</Label>
+      <Label x={270} y={197}>Land surface</Label>
+    </>,
+  },
   'gis-fundamentals-spatial-thinking': {
     title: 'One area, three spatial representations',
     caption: 'The point layer identifies three gauges. The boundary layer assigns area to the basin. The gridded layer represents a continuous elevation surface sampled at regular spacing.',
@@ -170,6 +187,8 @@ const figures = {
 };
 
 export default function Illustration({ lesson }) {
-  const figure = figures[lesson.id];
+  const lessonId = lesson.id === 'gis-what-a-geographic-information-system-does'
+    ? 'gis-fundamentals-spatial-thinking' : lesson.id;
+  const figure = figures[lessonId];
   return figure && <StaticFigure title={figure.title} caption={figure.caption} viewBox="0 0 560 202">{figure.body}</StaticFigure>;
 }

@@ -1,9 +1,12 @@
+import { robotBody, armShape, localMotion } from './introductions.js';
 import { lesson } from './lesson.js';
 import { sources } from './sources.js';
 
 export const bodies = [
+  robotBody,
   lesson({
     id: 'robot-architecture', title: 'Anatomy of an autonomous robot',
+    prerequisites: ['what-makes-a-robot'],
     summary: 'Follow a measurement and a motion command through a civil survey robot.',
     outcome: 'Assign sensor, estimate, plan, actuation and supervision responsibilities to the right subsystem.',
     minutes: 10,
@@ -81,11 +84,12 @@ export const bodies = [
 ];
 
 export const geometry = [
+  armShape,
   lesson({
     id: 'forward-kinematics', title: 'Forward kinematics of a robot arm',
     summary: 'Use joint values and link geometry to calculate the tool position and heading.',
     outcome: 'Calculate the pose of a planar two-link arm and explain why elbow angles are relative.',
-    prerequisites: ['degrees-of-freedom', 'frames-and-transforms'],
+    prerequisites: ['a-robot-arm-as-a-chain', 'degrees-of-freedom', 'frames-and-transforms'],
     intuition: 'An arm encoder reports 90° at the shoulder and −90° at the elbow. The second link points right because the elbow measurement is relative to the first link.',
     concepts: [
       ['Translate after each relative rotation', String.raw`**Forward kinematics** maps known joint coordinates to a tool pose. Let $q_1$ and $q_2$ be the shoulder angle and the relative elbow angle in radians. The first link points at $q_1$, and the second at $q_1+q_2$. If each joint frame starts on its rotation axis, a rotation followed by an offset along the rotated link gives the next origin. The tool heading in base axes is $q_1+q_2$ for an aligned tool.`],
@@ -152,11 +156,12 @@ Now take one row with θ = α = 90°, a = 0.6 m and d = 0.2 m. Acting on the ori
     check: ['The inverse solver returns a candidate that places the tip correctly but intersects a tray. How should the planner use that candidate?', ['Accept it after reducing speed', 'Treat the pose as geometrically reachable and reject this collision', 'Classify the pose as outside the workspace'], 1, 'Correct tip geometry can coexist with a colliding arm. Test the other branch and the full path if appropriate.'],
     sources: [sources.inverse, { label: 'Lynch & Park, Modern Robotics · Ch. 6', url: 'https://hades.mech.northwestern.edu/index.php/Modern_Robotics' }],
   }),
+  localMotion,
   lesson({
     id: 'jacobians-and-singularities', title: 'Jacobians and singularities',
     summary: 'Relate joint rates to tool velocity and recognise joint configurations that lose an instantaneous motion direction.',
     outcome: 'Use the two Jacobian columns to predict instantaneous motion, identify lost directions and compute the joint torque for a planar tip force.',
-    minutes: 16, prerequisites: ['inverse-kinematics'],
+    minutes: 16, prerequisites: ['from-joint-motion-to-tool-motion', 'inverse-kinematics'],
     intuition: 'With an elbow bent, one joint movement can pull a probe straight towards its mount. With both links straight, a small joint movement initially moves the probe sideways instead.',
     concepts: [
       ['Move only the elbow', String.raw`Take the sampling arm from the preceding lessons with 0.60 m and 0.40 m links. At shoulder 0° and elbow 90°, the tool is at $(0.60,0.40)$ m. Hold the shoulder still and add 0.010 rad to the elbow. The recomputed tool position is $(0.60-0.40\sin(0.010),\,0.40\cos(0.010))\approx(0.59600,0.39998)$ m. Subtract the original position to get a displacement of about $(−0.00400,−0.00002)$ m.

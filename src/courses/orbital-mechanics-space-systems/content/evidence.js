@@ -10,7 +10,7 @@ export const determination = {
   outcome: 'Form a weighted orbit fit and diagnose poor observation geometry.',
   minutes: 14,
   markdown: true,
-  prerequisites: ['ground-tracks-and-visibility', 'propagation-methods'],
+  prerequisites: ['how-we-know-an-orbit', 'ground-tracks-and-visibility', 'propagation-methods'],
   figureAfter: 'Make a prediction for each measurement',
   concepts: [
     { title: 'Make a prediction for each measurement', text: 'Orbit determination (OD) estimates a state from observations. A civil station may supply range, range rate or angles. An onboard navigation receiver can supply timed position observations with its own frame, biases and uncertainty. Propagate a trial initial state to each measurement epoch and transform to the observation frame. The measurement model maps that state into the observed quantity. Include light-time, clock, media and station corrections where the measurement definition and accuracy demand them.' },

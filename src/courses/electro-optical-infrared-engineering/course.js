@@ -7,6 +7,9 @@ import {
 import {
   aperturesAndField, lightAndBands, opticalDiffraction, radiometricQuantities, raysAndFocus, thermalSpectra,
 } from './content/foundations.js';
+import {
+  detailAndCounts, detectorReadings, imageFormation, measurementEvidence, opticalMeasures, sceneAndPath, seeingAndMeasuring,
+} from './content/introductions.js';
 import { glossary, reference } from './content/reference.js';
 
 const lessons = (...entries) => entries.map(lesson => ({ ...lesson, knowledgeCheck: lessonChecks[lesson.id] }));
@@ -14,14 +17,15 @@ const lessons = (...entries) => entries.map(lesson => ({ ...lesson, knowledgeChe
 export default {
   id: 'electro-optical-infrared-engineering',
   title: 'Electro-Optical & Infrared Engineering',
+  defaultLessonId: 'light-and-bands',
   summary: 'Follow visible and infrared light through optics, detectors and processing to calibrated images and engineering decisions.',
   overview: {
     discipline: 'sensors',
     difficulty: 'Foundations',
-    minutes: 255,
-    audience: 'STEM professionals and software engineers learning to model and evaluate civil optical and thermal measurements.',
+    minutes: 301,
+    audience: 'Learners starting with school maths who want to understand how civil optical and thermal instruments measure light.',
     prerequisites: [
-      { label: 'Start with algebra, scientific notation and graphs. Trigonometry and exponentials appear in the optical calculations. The course teaches spectral density, noise spread and spatial sampling where first used. RF and Digital Signal Processing are optional refreshers.' },
+      { label: 'Start with school algebra, scientific notation and graphs. The introduction explains waves, optical units and image formation. Later sections add trigonometry, exponential functions, noise and sampling.' },
     ],
     objectives: [
       'Trace reflected and emitted light into band radiance, sensor irradiance and digital readings.',
@@ -36,8 +40,8 @@ export default {
       title: 'Foundations',
       description: 'Describe the light leaving a scene and predict how an optical system forms an image.',
       units: [
-        { id: 'light-measurements', title: 'Light and measurements', lessons: lessons(lightAndBands, radiometricQuantities, thermalSpectra), assessment: measurementCheck },
-        { id: 'forming-an-image', title: 'Forming an image', lessons: lessons(raysAndFocus, aperturesAndField, opticalDiffraction), assessment: imageFormationCheck },
+        { id: 'light-measurements', title: 'Light and measurements', lessons: lessons(seeingAndMeasuring, opticalMeasures, lightAndBands, radiometricQuantities, thermalSpectra), assessment: measurementCheck },
+        { id: 'forming-an-image', title: 'Forming an image', lessons: lessons(imageFormation, raysAndFocus, aperturesAndField, opticalDiffraction), assessment: imageFormationCheck },
       ],
     },
     {
@@ -45,8 +49,8 @@ export default {
       title: 'Applied',
       description: 'Follow light through detectors and atmospheric paths to explain a thermal recording.',
       units: [
-        { id: 'detectors-and-sensitivity', title: 'Detectors and sensitivity', lessons: lessons(focalPlaneArrays, signalAndNoise), assessment: detectorCheck },
-        { id: 'scene-and-atmosphere', title: 'Scene and atmosphere', lessons: lessons(atmosphericPaths, thermalInterpretation), assessment: sceneCheck },
+        { id: 'detectors-and-sensitivity', title: 'Detectors and sensitivity', lessons: lessons(detectorReadings, focalPlaneArrays, signalAndNoise), assessment: detectorCheck },
+        { id: 'scene-and-atmosphere', title: 'Scene and atmosphere', lessons: lessons(sceneAndPath, atmosphericPaths, thermalInterpretation), assessment: sceneCheck },
       ],
     },
     {
@@ -54,8 +58,8 @@ export default {
       title: 'Advanced',
       description: 'Qualify contrast, calibration and uncertainty, then compare measurement architectures.',
       units: [
-        { id: 'from-samples-to-evidence', title: 'From samples to evidence', lessons: lessons(contrastAndSampling, calibratedImagery), assessment: imageryCheck },
-        { id: 'engineering-decisions', title: 'Engineering decisions', lessons: lessons(validatingPerformance, designTradeoffs), assessment: performanceCheck },
+        { id: 'from-samples-to-evidence', title: 'From samples to evidence', lessons: lessons(detailAndCounts, contrastAndSampling, calibratedImagery), assessment: imageryCheck },
+        { id: 'engineering-decisions', title: 'Engineering decisions', lessons: lessons(measurementEvidence, validatingPerformance, designTradeoffs), assessment: performanceCheck },
       ],
     },
   ],

@@ -2,6 +2,7 @@ import { lesson, question } from './lesson.js';
 
 export const thinking = lesson({
   id: 'gis-fundamentals-spatial-thinking',
+  prerequisites: ['gis-from-globe-to-coordinate-grid'],
   title: 'GIS architecture and spatial thinking',
   summary: 'Turn locations, observations and geographic relationships into a defensible analysis.',
   minutes: 30,
@@ -76,7 +77,7 @@ export const projectionsLesson = lesson({
   labModelNote: 'The world silhouettes are schematic. Albers uses conic parameters typical of the contiguous United States on WGS84. The map plots spherical great-circle and rhumb paths for comparison, while the geodesic distance uses Vincenty on WGS84. Robinson uses linear interpolation of its published table.',
   concepts: [
     { title: 'Compare a short walk on the zone grid', text: 'Return to the station at 47° N, 123° W in WGS 84 / UTM zone 10N. Its easting is 500,000 m. At the central meridian the nominal local scale is 0.9996, so a short 100 m walk due east changes easting by about 99.96 m. This ratio compares map length with ground length at the station. The next step records the local scales and directions together.' },
-    { title: 'A circle as a local test', text: 'Project two perpendicular unit vectors in the local east and north directions. The resulting columns form a Jacobian $J$ with dimensionless scale factors when ground and map both use metres. Applied to an infinitesimal circle, $J$ produces a Tissot indicatrix. Its principal semiaxes are the largest and smallest local scales. Equal semiaxes mark local angle preservation. The local map-to-ground area ratio is $|\\det J|$. Equal-area projections keep that ratio at one, even where the axes differ.' },
+    { title: 'A circle as a local test', text: 'Picture two short arrows drawn from the same point on the ground, one east and one north. Compare how those arrows stretch and turn on the flat map. In the small-displacement limit, the mapped arrows per metre of ground motion form the columns of a Jacobian $J$ with dimensionless scale factors when ground and map both use metres. Applied to an infinitesimal circle, $J$ produces a Tissot indicatrix. Its principal semiaxes are the largest and smallest local scales. Equal semiaxes mark local angle preservation. The local map-to-ground area ratio is $|\\det J|$. Equal-area projections keep that ratio at one, even where the axes differ.' },
     { title: 'Projection families solve different jobs', text: 'A conformal projection preserves local angles. A correctly parameterised Albers projection preserves area and limits scale error near its standard parallels. An equidistant projection preserves specified distances, such as radial distances from the centre in an azimuthal equidistant map. Robinson balances appearance across a world map. EPSG:3857 uses a spherical Mercator formula on WGS84 geodetic coordinates. It is useful for web tiles and has small departures from conformality relative to the ellipsoid.' },
     { title: 'Distance on the Earth', text: 'A geodesic solves shortest surface distance on the ellipsoid for typical pairs. A rhumb line holds a constant compass bearing and plots straight in spherical Mercator for the spherical model. A projected chord measures straight-line distance between two projected coordinates. The spherical haversine formula gives great-circle distance, useful if its approximation error fits the decision. Vincenty inverse uses WGS84 flattening and may fail near antipodes. For general-purpose pipelines use a robust ellipsoidal routine, such as the Karney algorithms in PROJ.' },
   ],
@@ -99,7 +100,7 @@ export const dataModels = lesson({
   title: 'Vector geometry, topology and raster grids',
   summary: 'Validate vector features and recover raster cell locations from the complete affine transform.',
   minutes: 40,
-  prerequisites: [projectionsLesson.id],
+  prerequisites: ['gis-shapes-grids-and-spatial-questions', projectionsLesson.id],
   outcome: 'Diagnose invalid rings and map pixel-edge and pixel-centre coordinates with a six-coefficient transform.',
   intuition: 'A field boundary and a crop raster can appear lined up at the centre while disagreeing at every edge. The raster has a cell footprint, and the polygon has rules about the interior it describes.',
   concepts: [

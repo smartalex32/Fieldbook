@@ -478,6 +478,16 @@
   padding-inline-start: 14px;
   border-inline-start: 2px solid var(--line-strong);
   font-size: 14.5px;
+  overflow-wrap: anywhere;
+}
+
+.preparation-note {
+  margin: 4px 0 0;
+  color: var(--muted);
+}
+
+.preparation-list + .preparation-note {
+  margin-top: 12px;
 }
 
 .preparation-list a,
@@ -567,6 +577,7 @@
 
 .curriculum-unit h3 {
   margin: 14px 0 4px;
+  overflow-wrap: anywhere;
 }
 
 .curriculum-unit ol {

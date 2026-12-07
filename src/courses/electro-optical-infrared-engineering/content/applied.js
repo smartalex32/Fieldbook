@@ -6,7 +6,7 @@ export const focalPlaneArrays = {
   summary: 'Choose a detector family and translate incoming light into a measured pixel value.',
   outcome: 'Explain how photon and thermal arrays convert a band-limited input and calculate electrons in a narrow-band exposure.',
   minutes: 14,
-  prerequisites: ['thermal-spectra', 'apertures-and-field'],
+  prerequisites: ['from-light-to-pixel-readings', 'thermal-spectra', 'apertures-and-field'],
   intuition: 'A visible camera monitors leaf outlines. A thermal camera monitors warm irrigation hardware. A filter can change which photons reach a detector, but the detector material and readout still set which photons yield a useful signal.',
   figureAfter: 'From focal plane to digital number',
   concepts: [
@@ -85,7 +85,7 @@ export const atmosphericPaths = {
   summary: 'Separate light lost along a path from radiance added along that path.',
   outcome: 'Use a homogeneous-path model and explain what changes with distance, humidity and wavelength.',
   minutes: 14,
-  prerequisites: ['thermal-spectra'],
+  prerequisites: ['what-reaches-an-infrared-camera', 'thermal-spectra'],
   intuition: 'A thermal instrument views the same wall up close and farther along a humid corridor. A longer path can change both the fraction of wall radiance received and the amount of air emission in the reading.',
   illustration: false,
   lab: 'thermal',

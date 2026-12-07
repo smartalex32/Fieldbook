@@ -24,6 +24,20 @@ function arrow(x, y, endX, endY, stroke = accent) {
   </>;
 }
 
+function BatteryAndLamp() {
+  return <>
+    <path d="M127 88V44H425V78 M425 126V153H127V103" />
+    <path d="M103 88H151 M114 103H140" strokeWidth="4" />
+    <circle cx="425" cy="102" r="24" />
+    <path d="M409 86L441 118 M441 86L409 118" />
+    {arrow(234, 44, 308, 44)}
+    <Label x={271} y={30}>Current</Label>
+    <Label x={68} y={102}>Battery</Label><Label x={153} y={81}>+</Label><Label x={153} y={115}>−</Label>
+    <Label x={484} y={109}>Lamp</Label>
+    <Label x={274} y={180}>Return wire</Label>
+  </>;
+}
+
 function Plates() {
   return <>
     <path d="M100 40V150M430 40V150" strokeWidth="5" />
@@ -183,6 +197,7 @@ function ReturnPaths() {
 }
 
 const figures = {
+  'what-is-a-circuit': ['A closed path through a lamp', 'The long battery mark is the positive terminal. The arrow gives the conventional current direction through the lamp and back to the battery on the return wire.', BatteryAndLamp],
   'charge-field-voltage': ['Electric field between plates', 'The field points from higher to lower potential. It crosses the vertical patch along its normal and runs tangentially along the horizontal patch.', Plates],
   'series-parallel': ['A loaded resistor divider', 'The lower leg and the connected load share both nodes, giving two current paths to the reference.', Divider],
   kirchhoff: ['A junction and two loops', 'Current entering node X splits between the two vertical resistors. A voltage traversal through the source and either branch returns to its starting potential.', Loops],

@@ -374,6 +374,32 @@ const diagrams = {
 };
 
 const introductoryDiagrams = {
+  'phase-as-a-place-in-a-cycle': {
+    title: 'A quarter turn changes the two readings',
+    caption: 'Both arrows have the same length. On the left the tip lies to the right of the centre. A quarter turn later, the tip lies above the centre. Sideways and vertical readings together retain both the length and the turn.',
+    draw: () => <>
+      {[[153, false], [406, true]].map(([x, turned]) => <g key={x}>
+        <circle cx={x} cy="84" r="54" stroke={guide} strokeWidth="2" fill="none" />
+        <Trace d={`M${x - 63} 84h126M${x} 21v126`} color={quiet} width={1.5} />
+        <Arrow x1={x} y1={84} x2={turned ? x : x + 54} y2={turned ? 30 : 84} color={turned ? teal : orange} />
+        <Label x={x} y={174}>{turned ? 'Quarter turn' : 'Starting phase'}</Label>
+      </g>)}
+    </>,
+  },
+  'two-time-scales-in-an-echo-record': {
+    title: 'A row is one pulse and a column is one delay',
+    caption: 'Read across the highlighted row to follow samples after a single transmission. Read down the outlined column to revisit the same delay after successive transmissions. Each square holds one sample.',
+    draw: () => <>
+      <Label x={324} y={24}>Later after each pulse →</Label>
+      {[0, 1, 2].map(row => <g key={row}>
+        <Label x={136} y={61 + row * 43} anchor="end">Pulse {row + 1}</Label>
+        {[0, 1, 2, 3, 4].map(col => <rect key={col} x={162 + col * 66} y={38 + row * 43}
+          width="59" height="33" rx="3" fill={row === 1 ? orange : guide} fillOpacity={row === 1 ? '.45' : '.65'}
+          stroke={col === 2 ? teal : guide} strokeWidth={col === 2 ? 3 : 1} />)}
+      </g>)}
+      <Label x={323} y={182} color={teal}>Same delay</Label>
+    </>,
+  },
   'what-is-radar': {
     title: 'A rain cloud sends back a small part of the radio wave',
     caption: 'The radar supplies the outgoing signal. Raindrops scatter some of the radio wave in different directions, and the receiver records the small part returning to the antenna. The two colored arrows distinguish the strong outgoing transmission from the much weaker measured return. Their lengths are schematic rather than a power scale.',

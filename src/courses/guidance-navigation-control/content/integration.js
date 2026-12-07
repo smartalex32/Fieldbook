@@ -1,13 +1,15 @@
+import { timedMotion } from './introductions.js';
 import { cite } from './sources.js';
 
 export const integrationLessons = [
+  timedMotion,
   {
     id: 'path-following',
     title: 'Civil path following and lookahead',
     summary: 'Turn geometric error from an aisle centreline into a feasible forward/turn-rate reference.',
     outcome: 'Compute a lookahead curvature and explain how speed and localisation bound the command.',
     minutes: 13,
-    prerequisites: ['rigid-body-kinematics', 'navigation-fusion'],
+    prerequisites: ['a-path-and-a-schedule', 'rigid-body-kinematics', 'navigation-fusion'],
     figureAfter: 'Choose a lookahead point on the path',
     concepts: [
       {

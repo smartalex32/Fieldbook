@@ -2,9 +2,9 @@
 
 ## Scope and sequence
 
-Course ID `electrical-engineering-fundamentals`, Sensors discipline. The default audience is STEM professionals comfortable with secondary-school algebra, basic mechanics and scientific notation. Trigonometry, exponential decay and complex arithmetic receive a circuit-focused refresher when encountered. SI units and international English apply. Foundations builds a physical and DC circuit model, Applied extends it to time and frequency, and Advanced uses the models to reason about power, electronics and measurement. All experiments are virtual and all design exercises use synthetic specifications. Mains work and energised power-system measurement are excluded.
+Course ID `electrical-engineering-fundamentals`, Sensors discipline. The default audience is STEM professionals comfortable with secondary-school algebra, physical units and scientific notation. Trigonometry, exponential decay and complex arithmetic receive a circuit-focused refresher when encountered. SI units and international English apply. Foundations builds a physical and DC circuit model, Applied extends it to time and frequency, and Advanced uses the models to reason about power, electronics and measurement. All experiments are virtual and all design exercises use synthetic specifications. Mains work and energised power-system measurement are excluded.
 
-Plan for 20 lessons at 12–16 min each (290 min), six unit assessments at 8 min each, and a 45 min capstone for a total of 383 min. The implementation will be packaged without registry changes for the Batch 7 lead. Preliminary Claude materials were unavailable at this checkpoint on 4 December 2026. This is the independently researched plan.
+Allow 415 minutes. The 20 calculation and practice lessons take 290 minutes, seven introductory readings take 32 minutes, the six unit assessments take 48 minutes and the capstone takes 45 minutes.
 
 ## Sources and retrieval
 
@@ -50,30 +50,37 @@ Each row names immediate prerequisites, the skill to demonstrate and planned med
 
 | Group and unit | Lesson ID | Preparation | Outcome and media |
 | --- | --- | --- | --- |
-| Foundations • Electrical quantities | `charge-field-voltage` | Entry algebra | Predict field force and convert potential difference to energy. Field plates figure. |
-| same | `current-resistance-power` | charge-field-voltage | Compute current, power and energy with signed references. Ohm lab. |
-| same | `series-parallel` | current-resistance-power | Reduce a network and compute loading. Divider lab and branch figure. |
-| Foundations • Linear networks | `kirchhoff` | series-parallel | Write signed current and voltage balances. Junction and loop figure. |
-| same | `nodal-mesh` | kirchhoff | Choose nodal or mesh variables and solve a two-loop network. Shared-branch figure. |
-| same | `source-equivalents` | nodal-mesh | Derive a terminal equivalent and compare response by superposition. Divider lab and port figure. |
-| Applied • Energy storage | `capacitors-inductors` | kirchhoff | Compute stored energy and predict continuity. Storage figure. |
-| same | `rc-rl-transients` | capacitors-inductors, source-equivalents | Compute time constants and step endpoints. Transient lab. |
-| same | `rlc-transients` | rc-rl-transients | Classify second-order damping. Transient lab with RLC preset. |
-| Applied • Sinusoidal circuits | `ac-phasors` | current-resistance-power | Convert sinusoidal amplitudes and phases to phasors and back. Phasor lab. |
-| same | `impedance` | ac-phasors, capacitors-inductors | Calculate current and phase from a complex voltage divider. Impedance/filter lab. |
-| same | `resonance-frequency-response` | impedance, rlc-transients | Calculate corner, resonance and selectivity. Impedance/filter lab with RLC preset. |
-| Advanced • Power and devices | `ac-power` | impedance | Compute single-phase power and balanced three-phase totals. Phasor lab and three-phase figure. |
-| same | `transformers` | ac-power, capacitors-inductors | Refer an ideal AC load across windings. Transformer figure. |
-| same | `diodes-transistors` | source-equivalents | Select a diode or transistor model and check validity. Diode and switch figure. |
-| Advanced • Instrumentation | `op-amps-filters` | diodes-transistors, resonance-frequency-response | Pick gain and bandwidth within headroom. Feedback figure and RC lab. |
-| same | `digital-logic` | diodes-transistors | Predict a gate output and its noise margins. Gate-state figure. |
-| same | `adc-dac` | op-amps-filters, digital-logic | Predict code width, aliasing and reconstruction limits. Acquisition-chain figure. |
-| same | `power-conversion` | transformers, diodes-transistors | Compare buck and linear power using synthetic inputs. Power flow figure. |
-| same | `measurement-emc-safety` | adc-dac, power-conversion | Bound loading and shared return error and plan virtual checks. Return-path figure and divider lab. |
+| Electrical quantities | `what-is-a-circuit` | Entry | Distinguish what flows through the lamp from what the lamp receives. Battery and lamp figure. |
+| Foundations • Electrical quantities | `charge-field-voltage` | `what-is-a-circuit` | Predict field force and convert potential difference to energy. Field plates figure. |
+| same | `current-resistance-power` | `charge-field-voltage` | Compute current, power and energy with signed references. Ohm lab. |
+| same | `series-parallel` | `current-resistance-power` | Reduce a network and compute loading. Divider lab and branch figure. |
+| Linear networks | `reading-a-circuit-network` | `series-parallel` | Describe a node, a branch and a loop in terms of what is connected. |
+| Foundations • Linear networks | `kirchhoff` | `reading-a-circuit-network`, `series-parallel` | Write signed current and voltage balances. Junction and loop figure. |
+| same | `nodal-mesh` | `kirchhoff` | Choose nodal or mesh variables and solve a two-loop network. Shared-branch figure. |
+| same | `source-equivalents` | `nodal-mesh` | Derive a terminal equivalent and compare response by superposition. Divider lab and port figure. |
+| Energy storage and switching | `why-a-circuit-remembers` | `kirchhoff` | Explain why two circuits with the same switch position can behave differently just after switching. |
+| Applied • Energy storage | `capacitors-inductors` | `why-a-circuit-remembers`, `kirchhoff` | Compute stored energy and predict continuity. Storage figure. |
+| same | `rc-rl-transients` | `capacitors-inductors`, `source-equivalents` | Compute time constants and step endpoints. Transient lab. |
+| same | `rlc-transients` | `rc-rl-transients` | Classify second-order damping. Transient lab with RLC preset. |
+| Sinusoidal circuits | `a-cycle-of-alternating-voltage` | `current-resistance-power` | Describe the size, repetition rate and relative timing of a sinusoid. |
+| Applied • Sinusoidal circuits | `ac-phasors` | `a-cycle-of-alternating-voltage`, `current-resistance-power` | Convert sinusoidal amplitudes and phases to phasors and back. Phasor lab. |
+| same | `impedance` | `ac-phasors`, `capacitors-inductors` | Calculate current and phase from a complex voltage divider. Impedance/filter lab. |
+| same | `resonance-frequency-response` | `impedance`, `rlc-transients` | Calculate corner, resonance and selectivity. Impedance/filter lab with RLC preset. |
+| AC power and devices | `energy-through-an-ac-cycle` | `impedance` | Explain why AC power depends on the timing of current relative to voltage. |
+| Advanced • Power and devices | `ac-power` | `energy-through-an-ac-cycle`, `impedance` | Compute single-phase power and balanced three-phase totals. Phasor lab and three-phase figure. |
+| same | `transformers` | `ac-power`, `capacitors-inductors` | Refer an ideal AC load across windings. Transformer figure. |
+| AC power and devices | `what-a-semiconductor-controls` | `current-resistance-power` | Describe the different roles of a diode and a transistor. |
+| same | `diodes-transistors` | `what-a-semiconductor-controls`, `source-equivalents` | Select a diode or transistor model and check validity. Diode and switch figure. |
+| Instrumentation and supplies | `from-sensor-to-reading` | `diodes-transistors`, `resonance-frequency-response` | Explain what each part of a measurement chain contributes. |
+| Advanced • Instrumentation | `op-amps-filters` | `from-sensor-to-reading`, `diodes-transistors`, `resonance-frequency-response` | Pick gain and bandwidth within headroom. Feedback figure and RC lab. |
+| same | `digital-logic` | `diodes-transistors` | Predict a gate output and its noise margins. Gate-state figure. |
+| same | `adc-dac` | `op-amps-filters`, `digital-logic` | Predict code width, aliasing and reconstruction limits. Acquisition-chain figure. |
+| same | `power-conversion` | `transformers`, `diodes-transistors` | Compare buck and linear power using synthetic inputs. Power flow figure. |
+| same | `measurement-emc-safety` | `adc-dac`, `power-conversion` | Bound loading and shared return error and plan virtual checks. Return-path figure and divider lab. |
 
 ## Assessments and capstone
 
-Every lesson gets a revealable calculation or interpretation and a scored question with feedback. Unit checks combine electrical units and loading, network methods and terminal checks, continuity and time constants, phase and frequency response, polyphase/transformer/device models, and end-to-end instrumentation decisions. The closed items report analysis skill. Project evidence is self-reviewed.
+Every practice lesson includes a revealable calculation or interpretation and a scored question with feedback. Unit checks combine electrical units and loading, network methods and terminal checks, continuity and time constants, phase and frequency response, polyphase/transformer/device models, and end-to-end instrumentation decisions. The closed items report analysis skill. Project evidence is self-reviewed.
 
 For the virtual environmental station, use a 0.10–0.30 V open-circuit sensor with 10 kΩ source resistance, a 0–3.3 V 12-bit ADC, 80 Hz sampling, a 2 Hz maximum signal frequency, 50 Hz interference, and a 5 V rail feeding a 3.3 V, 80 mA load. Design gain 10, at most 1% loading, and at least 20 dB attenuation at 50 Hz with less than 1 dB loss at 2 Hz. A 4 Hz buffered first-order low-pass is one feasible solution. Specify clip margin, ADC code width and aliased frequency, transient settling, regulator loss, verification inputs and virtual failure cases. Scored items point back to the lessons. Project criteria grade reproducible evidence and stated idealisations.
 
@@ -109,7 +116,7 @@ Follow-up prerequisites and transfer: Applied Engineering Mathematics extends co
 
 Claude Sonnet 5.5's preliminary plan became available after independent planning and core lesson authoring. It confirmed the shared sequence around terminal equivalents, stored energy, steady-state impedance, electronics and a synthetic station. Its op-amp source was checked separately and added. The back-electromotive-force suggestion prompted a short, sourced actuator example. Its test case and misconception inventory were cross-checked against the models and answer keys.
 
-The implemented release uses 20 lessons in three groups and five interactive models. The preliminary proposal used 33 lessons, four groups, 12 models, an `ee-` lesson prefix and a substantially longer solar-and-battery station project. This scope follows the assigned fundamentals coverage and preserves the independently planned short course and local lesson IDs. Formal measurement uncertainty, numeric EMC standards and compliance limits, detailed drives, boost design, battery autonomy and hardware setup are follow-up topics. The capstone concentrates on a virtual sensor's acquisition, low-voltage supply and return path. Its score measures the closed questions, and its project criteria support self-review.
+The original release used 20 lessons in three groups and five interactive models. The preliminary proposal used 33 lessons, four groups, 12 models, an `ee-` lesson prefix and a substantially longer solar-and-battery station project. This scope follows the assigned fundamentals coverage and preserves the independently planned short course and local lesson IDs. Formal measurement uncertainty, numeric EMC standards and compliance limits, detailed drives, boost design, battery autonomy and hardware setup are follow-up topics. The capstone concentrates on a virtual sensor's acquisition, low-voltage supply and return path. Its score measures the closed questions, and its project criteria support self-review.
 
 ## Implementation verification
 
@@ -120,3 +127,7 @@ The implemented release uses 20 lessons in three groups and five interactive mod
 | Local implementation | Codex author, 4 December 2026 | Eight focused Node tests passed. The repository Node suite passed 352 tests with three skips, and typecheck and production build passed. A separate Vite build included the standalone manifest and all four lazy media modules. Server-render smoke checks covered every static figure, five labs and Sources. KaTeX parsed 281 lesson and reference expressions. |
 | Independent technical review | Codex reviewer, 4 December 2026 | Recalculated 41 keyed items and the capstone. Independently integrated the RLC model at all 46 resistance settings. Clarified zero-state damping and residual aliasing in the assessment. |
 | Instructional review | Claude Sonnet and Codex integration lead, 4 December 2026 | Added the applied mathematics refresher, worked semiconductor and op-amp limits, sampling and ripple examples, glossary terms and additional practice. Clarified ADC error placement and residual amplitude. The transient lab reports exact peak overshoot and the filter lab plots voltage gain in dB. Human subject-matter review remains pending. |
+
+## December 2026 sequence review
+
+The battery-and-lamp drawing introduces a closed path, voltage across points and energy transfer. A fork-and-loop reading precedes network equations. Stored-field energy and local graph slope precede capacitor and inductor laws. A full turn and a quarter-turn precede phasors. The AC power unit has a separate semiconductor introduction at the change from transformers to devices. The measurement-chain reading establishes what a converter receives before gain and code calculations. The quantitative storage and phasor prerequisites remain stage-specific. [OpenStax on current](https://openstax.org/books/university-physics-volume-2/pages/9-1-electrical-current) · [MIT circuit lectures](https://ocw.mit.edu/courses/6-002-circuits-and-electronics-spring-2007/pages/lecture-notes/).

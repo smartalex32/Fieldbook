@@ -2,9 +2,9 @@
 
 ## Audience and scope
 
-Course ID `digital-signal-processing`. Uses the brief's default audience of STEM professionals, including software engineers entering a new discipline, and its default scope of shared undergraduate DSP followed by civil engineering practice. Clocked measurements begin with graphs, algebra, sine and cosine. The Transform analysis unit requires basic complex arithmetic and a unit rotation, with a refresher and optional links to Applied Engineering Mathematics at the point of use. Lesson examples use readable indexed lists. The capstone can be completed with basic coding or a spreadsheet. Applied Engineering Mathematics owns general complex algebra, Probability, Statistics & Data Analysis owns inference and noise foundations, and Radar owns radar applications. Examples use synthetic audio, temperature and vibration in SI units with international English. The checkpoint was cleared at `663e44a`.
+Course ID `digital-signal-processing`. Uses the brief's default audience of STEM professionals, including software engineers entering a new discipline, and its default scope of shared undergraduate DSP followed by civil engineering practice. Clocked measurements begin with graphs and algebra. The sampling calculation then uses sine and cosine for a repeating trace. The Transform analysis unit requires basic complex arithmetic and a unit rotation, with a refresher and optional links to Applied Engineering Mathematics at the point of use. Lesson examples use readable indexed lists. The capstone can be completed with basic coding or a spreadsheet. Applied Engineering Mathematics owns general complex algebra, Probability, Statistics & Data Analysis owns inference and noise foundations, and Radar owns radar applications. Examples use synthetic audio, temperature and vibration in SI units with international English. The checkpoint was cleared at `663e44a`.
 
-Allow 236 minutes, including 164 minutes for 12 lessons with practice and lab exploration, 22 minutes for five cumulative unit checks, and 50 minutes to implement and document the capstone. The lesson estimates range from 9 to 20 minutes. The first group starts with clocked measurements and reaches system analysis. The second uses a quarter-turn example and a geometric series to introduce frequency and transform methods. The third uses those methods to work through a symmetric filter and its gain and delay checks before specifying rate changes.
+Allow 265 minutes, including 29 minutes for seven introductory readings, 164 minutes for 12 practice lessons, 22 minutes for five unit checks and 50 minutes for the capstone. The first group starts with clocked measurements and reaches system analysis. The second uses a quarter-turn example and a geometric series to introduce frequency and transform methods. The third uses those methods to work through a symmetric filter and its gain and delay checks before specifying rate changes.
 
 ## Sources
 
@@ -44,16 +44,23 @@ All accessed 3 December 2026. UT Austin, UToledo and MIT serve as independent cu
 
 | Unit | Lesson ID | Outcome | Prerequisites | Media |
 | --- | --- | --- | --- | --- |
-| Clocked measurements | `sampled-signals` | Convert a sample index into a time and separate timing from amplitude quantisation. | Algebra, reading graphs | Figure |
-| Clocked measurements | `sampling-and-aliasing` | Predict where a real tone folds and specify pre-sampling protection. | `sampled-signals` | Lab |
-| Discrete systems | `discrete-lti-systems` | Test linearity, time invariance, causality and bounded-input bounded-output stability. | `sampled-signals` | Figure |
+| Clocked measurements | `what-is-a-digital-signal` | Explain what a sample records and what makes a collection of readings a signal. | Entry | — |
+| Clocked measurements | `sampled-signals` | Convert a sample index into a time and separate timing from amplitude quantisation. | `what-is-a-digital-signal` | Figure |
+| Clocked measurements | `what-the-clock-can-miss` | Explain how two different continuous rhythms can leave the same readings. | `sampled-signals` | Figure |
+| Clocked measurements | `sampling-and-aliasing` | Predict where a real tone folds and specify pre-sampling protection. | `what-the-clock-can-miss`, `sampled-signals` | Lab |
+| Discrete systems | `what-a-discrete-system-does` | Distinguish an input, an output and the memory used by a processing rule. | `sampled-signals` | — |
+| Discrete systems | `discrete-lti-systems` | Test linearity, time invariance, causality and bounded-input bounded-output stability. | `what-a-discrete-system-does`, `sampled-signals` | Figure |
 | Discrete systems | `impulse-response-and-convolution` | Predict finite output by superposing shifted impulse responses. | `discrete-lti-systems` | Lab |
 | Discrete systems | `correlation-and-lag` | Recover a signed delay between finite traces and report limitations. | `impulse-response-and-convolution` | Figure |
-| Transform analysis | `discrete-time-fourier-transform` | Predict steady-state gain and phase from an impulse response. | `sampling-and-aliasing`, `impulse-response-and-convolution` | — |
-| Transform analysis | `z-transform-and-stability` | Recover an impulse response and determine stability from the region of convergence. | `discrete-time-fourier-transform` | Figure |
-| Finite-record spectra | `dft-and-fft` | Map bins to physical frequencies and size padding for linear convolution. | `discrete-time-fourier-transform` | — |
+| Transform analysis | `what-a-frequency-view-shows` | Relate a time trace and a frequency description to the same signal. | `what-the-clock-can-miss`, `impulse-response-and-convolution` | — |
+| Transform analysis | `discrete-time-fourier-transform` | Predict steady-state gain and phase from an impulse response. | `what-a-frequency-view-shows`, `sampling-and-aliasing`, `impulse-response-and-convolution` | — |
+| Transform analysis | `how-a-recursive-memory-fades` | Connect a shrinking or growing sequence to the stability question behind the z-transform. | `discrete-time-fourier-transform` | — |
+| Transform analysis | `z-transform-and-stability` | Recover an impulse response and determine stability from the region of convergence. | `how-a-recursive-memory-fades`, `discrete-time-fourier-transform` | Figure |
+| Finite-record spectra | `a-spectrum-from-a-short-record` | Distinguish the spacing of a display’s frequency marks from its ability to separate nearby tones. | `discrete-time-fourier-transform` | — |
+| Finite-record spectra | `dft-and-fft` | Map bins to physical frequencies and size padding for linear convolution. | `a-spectrum-from-a-short-record`, `discrete-time-fourier-transform` | — |
 | Finite-record spectra | `windows-and-spectral-measurement` | Choose window, record length and padding for a spectral measurement. | `dft-and-fft` | Lab |
-| Filters and rate conversion | `fir-filter-design` | Build a low-pass FIR and check gain and latency. | `impulse-response-and-convolution`, `discrete-time-fourier-transform`, `windows-and-spectral-measurement` | Figure |
+| Filters and rate conversion | `what-a-digital-filter-keeps` | Distinguish filtering a sequence from changing the times at which it is represented. | `impulse-response-and-convolution`, `windows-and-spectral-measurement` | — |
+| Filters and rate conversion | `fir-filter-design` | Build a low-pass FIR and check gain and latency. | `what-a-digital-filter-keeps`, `impulse-response-and-convolution`, `discrete-time-fourier-transform`, `windows-and-spectral-measurement` | Figure |
 | Filters and rate conversion | `iir-filter-design` | Design and verify a one-pole smoother and interpret implementation trade-offs. | `z-transform-and-stability`, `fir-filter-design` | Lab |
 | Filters and rate conversion | `resampling` | Specify the filter, gain and operation ordering for a rational rate conversion. | `sampling-and-aliasing`, `fir-filter-design` | Lab |
 
@@ -86,3 +93,7 @@ Implementation verification, 3 December 2026: Checked the manifest and routes in
 Independent Codex technical review, 3 December 2026. Verified 28 scored answers, five figures and all lab control cases, including 37,648 spectral bins. Aligned the catalog discipline and clarified the meaning and limits of the DC and Nyquist amplitude rules. The course passed the integrated Chromium checks at 320 and 1280 px in both themes. Human subject-matter expert approval is pending.
 
 2026-12-03, independent Claude instructional review. Separated the complex rotation from the transform sum, taught the shift rule and introduced deriving a recursive transfer function. Added practical attenuation and response checks. The capstone now includes a Hann-windowed candidate for independent calculation, and the lab reports measurements for comparison. An independent finite sum gave wanted and folded amplitudes of about 0.965 and 0.217 m/s² for that candidate.
+
+## December 2026 sequence review
+
+A temperature record establishes time, value and scale. A wheel and two traces with coincident samples introduce frequency ambiguity. The discrete-system unit builds from one delayed reading to a single-sample response. The transform unit has separate readings for Fourier analysis and recursive memory. The finite-record reading separates frequency-bin spacing from tone resolution. The filtering unit describes finite and persistent effects before the design work. [MIT on sampling](https://ocw.mit.edu/courses/6-341-discrete-time-signal-processing-fall-2005/resources/lec04/) · [MIT on discrete systems and transforms](https://ocw.mit.edu/courses/res-6-008-digital-signal-processing-spring-2011/pages/study-materials/).

@@ -3,19 +3,21 @@ import { dataModels, earth, projectionsLesson, spatialQueries, thinking } from '
 import { correction, los, physics, spectral, terrain, tiling } from './content/applied.js';
 import { classification, formats, lidar, photogrammetry, synthesis, uncertainty, web } from './content/advanced.js';
 import { capstone, deliveryReview, reconstructionReview, sensingReview, spatialReference, storageReview, terrainReview } from './content/assessments.js';
+import { earthToMap, fromDistance, labelsAndShapes, mapsAndLayers, reliableProducts, shapesAndGrids, terrainGrids } from './content/introductions.js';
 import { glossary, reference } from './content/reference.js';
 
 export default {
   id: 'gis',
   title: 'GIS, Remote Sensing & Geospatial Engineering',
+  defaultLessonId: 'gis-fundamentals-spatial-thinking',
   summary: 'Turn geographic coordinates, terrain, satellite imagery and point clouds into validated spatial analysis and web products.',
   overview: {
     discipline: 'sensors',
-    difficulty: 'Applied',
-    minutes: 1440,
-    audience: 'STEM professionals and software engineers building or evaluating environmental monitoring and spatial data products.',
+    difficulty: 'Foundations',
+    minutes: 1492,
+    audience: 'Learners beginning with maps and school maths who want to build or evaluate environmental monitoring and spatial data products.',
     prerequisites: [
-      { label: 'The early lessons teach datums, map coordinates and rasters from a station example. Vectors, scalar ratios and basic statistics support later calculations. The spatial-join lesson introduces the SQL used there.' },
+      { label: 'Start with map directions, graphs and school algebra. The introductory lessons explain coordinate grids, layers and elevation. The technical sequence moves into transformations, statistics and data delivery. The spatial-join lesson explains the SQL used there.' },
     ],
     objectives: [
       'Select and verify coordinate reference systems, datum operations and raster/vector representations.',
@@ -30,8 +32,8 @@ export default {
       title: 'Foundations',
       description: 'Translate observations into geographic objects and fields, then make and test spatial comparisons.',
       units: [
-        { id: 'gis-spatial-reference', title: 'Spatial thinking and Earth reference', lessons: [thinking, earth, projectionsLesson], assessment: spatialReference },
-        { id: 'gis-spatial-data', title: 'Spatial representations and queries', lessons: [dataModels, spatialQueries], assessment: storageReview },
+        { id: 'gis-spatial-reference', title: 'Spatial thinking and Earth reference', lessons: [mapsAndLayers, earthToMap, thinking, earth, projectionsLesson], assessment: spatialReference },
+        { id: 'gis-spatial-data', title: 'Spatial representations and queries', lessons: [shapesAndGrids, dataModels, spatialQueries], assessment: storageReview },
       ],
     },
     {
@@ -39,8 +41,8 @@ export default {
       title: 'Applied',
       description: 'Derive comparable products from terrain grids and remote sensing measurements.',
       units: [
-        { id: 'gis-terrain', title: 'Terrain and sampled surfaces', lessons: [terrain, los, tiling], assessment: terrainReview },
-        { id: 'gis-remote-sensing', title: 'Remote sensing and spectral products', lessons: [physics, spectral, correction], assessment: sensingReview },
+        { id: 'gis-terrain', title: 'Terrain and sampled surfaces', lessons: [terrainGrids, terrain, los, tiling], assessment: terrainReview },
+        { id: 'gis-remote-sensing', title: 'Remote sensing and spectral products', lessons: [fromDistance, physics, spectral, correction], assessment: sensingReview },
       ],
     },
     {
@@ -48,8 +50,8 @@ export default {
       title: 'Advanced',
       description: 'Validate changes and reconstructions, then connect authoritative data to public-facing products.',
       units: [
-        { id: 'gis-reconstruction', title: 'Classification and reconstruction', lessons: [classification, lidar, photogrammetry], assessment: reconstructionReview },
-        { id: 'gis-delivery', title: 'Quality, systems and applications', lessons: [uncertainty, formats, web, synthesis], assessment: deliveryReview },
+        { id: 'gis-reconstruction', title: 'Classification and reconstruction', lessons: [labelsAndShapes, classification, lidar, photogrammetry], assessment: reconstructionReview },
+        { id: 'gis-delivery', title: 'Quality, systems and applications', lessons: [reliableProducts, uncertainty, formats, web, synthesis], assessment: deliveryReview },
       ],
     },
   ],

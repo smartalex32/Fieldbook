@@ -8,7 +8,7 @@ export const recursiveEstimation = {
   outcome: 'Predict position, velocity and their covariance to a new epoch and explain when to apply a measurement correction.',
   minutes: 14,
   markdown: true,
-  prerequisites: ['weighted-least-squares'],
+  prerequisites: ['why-a-filter-predicts-and-corrects', 'weighted-least-squares'],
   figureAfter: 'Carry the posterior forward',
   intuition: 'A cart last reported its position at 10 s. The next reading arrives for 12 s. Its 10 s position is useful only after you account for two seconds of motion and the uncertainty in that motion.',
   concepts: [
@@ -165,7 +165,7 @@ export const fusionArchitectures = {
   outcome: 'Choose a fusion boundary for a civil sensor system and document what is shared, time-aligned and correlated.',
   minutes: 13,
   markdown: true,
-  prerequisites: ['measurement-timing'],
+  prerequisites: ['what-makes-measurements-distinct', 'measurement-timing'],
   figureAfter: 'Compare what crosses the boundary',
   intuition: 'Two survey stations can send raw frames, processed marker locations, or their own local cart estimates. Every choice changes the network load and what the receiver can know about errors.',
   concepts: [

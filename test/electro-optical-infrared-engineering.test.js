@@ -23,11 +23,13 @@ test('the standalone EO/IR course resolves lesson, reference, source and assessm
     assert.equal(catalog.resolveRoute(base + '/' + page).page, page);
   }
   const units = course.curriculum.flatMap(group => group.units);
-  assert.deepEqual([course.curriculum.length, units.length, indexed.lessons.length], [3, 6, 14]);
+  assert.deepEqual([course.curriculum.length, units.length, indexed.lessons.length], [3, 6, 21]);
   for (const lesson of indexed.lessons) {
     assert.equal(catalog.resolveRoute(courseHref(course, lesson)).lesson, lesson);
-    assert.ok(lesson.outcome && lesson.examples.length && lesson.questions.length >= 2, lesson.id);
-    assert.ok(lesson.knowledgeCheck.questions.length, lesson.id);
+    if (!lesson.intro) {
+      assert.ok(lesson.outcome && lesson.examples.length && lesson.questions.length >= 2, lesson.id);
+      assert.ok(lesson.knowledgeCheck.questions.length, lesson.id);
+    }
     assert.ok(lesson.sources.length && lesson.sources.every(source => source.url.startsWith('https://')), lesson.id);
     if (lesson.lab) assert.ok(lesson.labPrompt, lesson.id);
   }
@@ -75,7 +77,7 @@ test('authored equations are valid KaTeX in lesson and reference content', () =>
   const prose = [
     ...indexed.lessons.flatMap(lesson => [
       ...lesson.concepts.flatMap(({ text, derivation }) => [text, derivation]),
-      ...lesson.examples.map(({ text }) => text),
+      ...(lesson.examples ?? []).map(({ text }) => text),
       ...lesson.questions.map(({ answer }) => answer),
     ]),
     ...course.reference.equations.map(({ text }) => text),

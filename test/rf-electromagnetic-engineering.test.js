@@ -32,8 +32,8 @@ test('RF curriculum indexes with complete assessments, documented destinations a
   const units = indexed.curriculum.flatMap(group => group.units);
   assert.equal(indexed.curriculum.length, 3);
   assert.equal(units.length, 6);
-  assert.equal(indexed.lessons.length, 16);
-  assert.equal(indexed.assessments.size, indexed.lessons.length + units.length + 1);
+  assert.equal(indexed.lessons.length, 23);
+  assert.equal(indexed.assessments.size, 16 + units.length + 1);
   const assessmentMinutes = 45;
   assert.equal(indexed.overview.minutes, indexed.lessons.reduce((sum, lesson) => sum + lesson.minutes, assessmentMinutes));
   assert.deepEqual(new Set(indexed.lessons.map(lesson => lesson.lab).filter(Boolean)), new Set(Object.keys(indexed.labs)));
@@ -43,8 +43,11 @@ test('RF curriculum indexes with complete assessments, documented destinations a
   const destinations = new Set([...coverage.matchAll(/`([a-z-]+)`/g)].map(match => match[1]));
   assert.deepEqual(destinations, new Set(indexed.lessonsById.keys()));
   for (const lesson of indexed.lessons) {
-    assert.ok(lesson.sources.length >= 2, lesson.id);
-    assert.ok(lesson.examples.length && lesson.questions.length >= 2 && lesson.knowledgeCheck, lesson.id);
+    assert.ok(lesson.sources.length >= 1, lesson.id);
+    if (!lesson.intro) {
+      assert.ok(lesson.sources.length >= 2, lesson.id);
+      assert.ok(lesson.examples.length && lesson.questions.length >= 2 && lesson.knowledgeCheck, lesson.id);
+    }
     assert.ok(lesson.sources.every(source => new URL(source.url).protocol === 'https:'), lesson.id);
   }
 });
@@ -54,7 +57,7 @@ test('RF lesson and reference equations render with KaTeX', () => {
   const passages = [
     ...indexed.lessons.flatMap(lesson => [
       ...lesson.concepts.map(concept => concept.text),
-      ...lesson.examples.map(example => example.text),
+      ...(lesson.examples ?? []).map(example => example.text),
       ...lesson.questions.map(question => question.answer),
     ]),
     ...course.reference.equations.map(entry => entry.text),

@@ -42,10 +42,19 @@ export function checkCourseExperience(courseId, { checkConsole = false } = {}) {
         await expect(main.getByRole('link', { name: label, exact: true })).toHaveAttribute('href', href);
       }
       await main.getByRole('link', { name: preparation[0].label, exact: true }).click();
-      await expect(main.getByRole('button', { name: 'Mark complete' })).toBeVisible();
+      if (preparation[0].lessonId) {
+        await expect(main.getByRole('button', { name: 'Mark complete' })).toBeVisible();
+      } else {
+        await expect(main.getByRole('link', { name: 'Start course' })).toBeVisible();
+      }
       await page.goBack();
       await main.getByRole('link', { name: 'Start course' }).click();
       await expect(page).toHaveURL('/' + courseHref(course, first));
+      if (first.intro) {
+        await expect(main.locator('.practice-question')).toHaveCount(0);
+        const firstPractice = course.lessons.find(lesson => lesson.questions.length);
+        await page.goto('/' + courseHref(course, firstPractice));
+      }
       const practice = main.locator('.practice-question').first();
       const reveal = practice.getByRole('button', { name: 'Reveal answer' });
       await expect(practice.locator('.reveal .definition-term')).toHaveCount(0);

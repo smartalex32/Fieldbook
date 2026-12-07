@@ -50,10 +50,10 @@ for (const { width, theme } of viewports) {
     await expect(heading).toHaveText('Radar');
     await expect(main.getByRole('link', { name: 'Start course' })).toBeVisible();
     await expect(main.getByRole('heading', { name: 'Curriculum' })).toBeVisible();
-    await expect(main.locator('#curriculum a[aria-current="step"]')).toHaveAttribute('href', '#course/radar/what-is-radar');
+    await expect(main.locator('#curriculum a[aria-current="step"]')).toHaveAttribute('href', '#course/radar/listening-for-an-echo');
     await fits();
     await main.getByRole('link', { name: 'Start course' }).click();
-    await expect(page).toHaveURL(/#course\/radar\/what-is-radar$/);
+    await expect(page).toHaveURL(/#course\/radar\/listening-for-an-echo$/);
 
     await openNavigation();
     await expect(sidebar.getByRole('link', { name: 'Overview', exact: true })).toHaveCount(0);
@@ -81,7 +81,7 @@ for (const { width, theme } of viewports) {
     await expect(main.getByRole('link', { name: 'Radar', exact: true })).toContainText('Continue');
     await page.goto('/');
     await expect(main.getByRole('heading', { name: 'Continue learning' })).toBeVisible();
-    await expect(main.getByRole('link', { name: /Radar/ }).first()).toHaveAttribute('href', '#course/radar/what-is-radar');
+    await expect(main.getByRole('link', { name: /Radar/ }).first()).toHaveAttribute('href', '#course/radar/listening-for-an-echo');
     await fits();
     expect(errors).toEqual([]);
   });

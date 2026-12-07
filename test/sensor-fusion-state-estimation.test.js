@@ -40,13 +40,15 @@ test('standalone fusion curriculum resolves its chapters, media and assessments'
   }
   assert.equal(indexed.curriculum.length, 3);
   assert.equal(units.length, 6);
-  assert.equal(indexed.lessons.length, 14);
+  assert.equal(indexed.lessons.length, 21);
   assert.equal(indexed.assessments.size, 21);
   const media = new Set();
   for (const lesson of indexed.lessons) {
     assert.equal(catalog.resolveRoute(courseHref(course, lesson)).lesson, lesson);
-    assert.ok(lesson.outcome && lesson.intuition && lesson.takeaways, lesson.id);
-    assert.ok(lesson.examples.length && lesson.questions.length >= 2 && lesson.knowledgeCheck, lesson.id);
+    if (!lesson.intro) {
+      assert.ok(lesson.outcome && lesson.intuition && lesson.takeaways, lesson.id);
+      assert.ok(lesson.examples.length && lesson.questions.length >= 2 && lesson.knowledgeCheck, lesson.id);
+    }
     assert.ok(lesson.sources.length && lesson.sources.every(source => source.url.startsWith('https://')), lesson.id);
     if (lesson.lab) {
       assert.ok(lesson.labPrompt && lesson.labModelNote, lesson.id);
@@ -76,7 +78,7 @@ test('source destinations, planned illustrations and time match the fusion curri
     assert.equal(Boolean(lesson.figureAfter), media.includes('Figure'), id);
   }
   const minutes = indexed.lessons.reduce((sum, lesson) => sum + lesson.minutes, 0);
-  assert.equal(minutes, 192);
+  assert.equal(minutes, 236);
   assert.equal(indexed.overview.minutes, minutes + 30 + 60);
 });
 
@@ -84,7 +86,7 @@ test('fusion equations parse as Fieldbook Markdown and KaTeX', () => {
   for (const lesson of indexed.lessons) {
     const passages = [
       ...lesson.concepts.flatMap(concept => [concept.text, concept.details, concept.derivation]),
-      ...lesson.examples.map(example => example.text),
+      ...(lesson.examples ?? []).map(example => example.text),
       ...lesson.questions.map(question => question.answer),
     ].filter(Boolean);
     for (const passage of passages) {

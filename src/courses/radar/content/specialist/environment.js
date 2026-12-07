@@ -1,5 +1,6 @@
 const hydrology = {
   id: 'weather-radar-hydrology',
+  prerequisites: ['weather-radar', 'horizons-and-medium-effects'],
   title: 'Weather scans, dealiasing & rainfall estimation',
   summary: 'Follow a volume scan from reflectivity and Doppler samples to a rainfall estimate with quality flags.',
   lab: 'specialist-model',
@@ -32,6 +33,7 @@ const hydrology = {
 
 const ocean = {
   id: 'hf-ocean-current-radar',
+  prerequisites: ['wind-profilers-scatterometers'],
   title: 'HF surface waves & ocean-current maps',
   summary: 'Separate the motion of Bragg-resonant waves from the underlying current and combine two radial looks.',
   lab: 'specialist-model',
@@ -63,6 +65,7 @@ const ocean = {
 
 const atmosphere = {
   id: 'atmospheric-research-radars',
+  prerequisites: ['wind-profilers-scatterometers'],
   title: 'Wind profilers, RASS & cloud research radar',
   summary: 'Compare three atmospheric observables and learn how colocated instruments constrain the interpretation.',
   lab: 'atmospheric-research-radars',
@@ -95,6 +98,7 @@ const atmosphere = {
 
 const planetary = {
   id: 'planetary-delay-doppler-radar',
+  prerequisites: ['range-doppler-mti', 'architecture-viewing-geometry'],
   title: 'Planetary radar & delay–Doppler images',
   summary: 'Read astronomical radar data as delay and line-of-sight motion, then understand how observation models yield shape.',
   lab: 'planetary-delay-doppler-radar',

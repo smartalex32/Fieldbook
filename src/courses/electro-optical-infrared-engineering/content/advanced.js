@@ -8,7 +8,7 @@ export const contrastAndSampling = {
   minutes: 20,
   markdown: true,
   relevance: 'The stripe example below teaches sampling locally. For a frequency-domain refresher, see [Sampling and aliasing](#course/digital-signal-processing/sampling-and-aliasing).',
-  prerequisites: ['optical-diffraction', 'focal-plane-arrays'],
+  prerequisites: ['detail-readings-and-calibration', 'optical-diffraction', 'focal-plane-arrays'],
   intuition: 'A striped calibration card looks gray when its lines are fine. A slightly finer card can appear to have broad stripes that were never printed. Blur and undersampling explain two different outcomes.',
   illustration: false,
   lab: 'imaging',
@@ -86,7 +86,7 @@ export const validatingPerformance = {
   summary: 'Use independent reference observations to qualify radiometric and spatial performance.',
   outcome: 'Specify reference measurements, bias and repeatability statistics, uncertainty contributions and acceptance criteria.',
   minutes: 20,
-  prerequisites: ['calibrated-imagery', 'signal-and-noise'],
+  prerequisites: ['how-we-know-an-image-measures', 'calibrated-imagery', 'signal-and-noise'],
   intuition: 'A thermal camera produces nearly identical readings across a stack of frames at one setting. A known reference reveals a consistent offset. Repeatability and error relative to reference answer different questions.',
   illustration: false,
   concepts: [

@@ -1,13 +1,15 @@
+import { hiddenMotion } from './introductions.js';
 import { cite } from './sources.js';
 
 export const stateDesignLessons = [
+  hiddenMotion,
   {
     id: 'reachability-and-observability',
     title: 'Controllability and observability',
     summary: 'Check whether actuator inputs can move each state and measurements can reveal each state.',
     outcome: 'Use two-state rank tests to distinguish reachability and observability.',
     minutes: 15,
-    prerequisites: ['state-space', 'poles-zeros-and-stability'],
+    prerequisites: ['seeing-and-changing-the-state', 'state-space', 'poles-zeros-and-stability'],
     concepts: [
       {
         title: 'Can the input move every state?',

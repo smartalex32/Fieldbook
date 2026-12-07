@@ -1,12 +1,14 @@
+import { movingMass, perception } from './introductions.js';
 import { lesson } from './lesson.js';
 import { sources } from './sources.js';
 
 export const motion = [
+  movingMass,
   lesson({
     id: 'robot-dynamics', title: 'Dynamics, loads and joint torque',
     summary: 'Connect joint acceleration, gravity and tool load to the torque an actuator must supply.',
     outcome: 'Estimate the torque budget for a simple arm configuration and distinguish dynamics from geometry.',
-    prerequisites: ['jacobians-and-singularities', 'actuators-and-sensors'],
+    prerequisites: ['what-it-takes-to-move-a-robot', 'jacobians-and-singularities', 'actuators-and-sensors'],
     intuition: 'Two probes reach the same location on the arm plot. The heavier probe demands more torque to hold level, and more again to start accelerating upwards.',
     concepts: [
       ['Start with one sampling joint', String.raw`Picture a park sampling arm holding a 1.0 kg sensor horizontally, 0.40 m from one pivot. The sensor’s weight is $1.0\times9.81=9.81$ N. The weight’s line of action is vertical, so the perpendicular lever arm is 0.40 m. The load turns the arm downward with $9.81\times0.40=3.92$ N·m. To hold it steady the motor supplies the same torque upward. If the arm points straight up, the weight passes through the pivot and the gravity moment is zero.
@@ -95,11 +97,12 @@ Add the position increments in metres and update heading by $\Delta\theta$. For 
 ];
 
 export const estimation = [
+  perception,
   lesson({
     id: 'vision-and-perception', title: 'From images and range to perception',
     summary: 'Use calibrated projection and depth to form a spatial observation with explicit limits.',
     outcome: 'Reconstruct a camera-frame point from pixel and depth values and identify when the observation is ambiguous.',
-    prerequisites: ['frames-and-transforms', 'actuators-and-sensors'],
+    prerequisites: ['what-a-robot-knows-about-place', 'frames-and-transforms', 'actuators-and-sensors'],
     intuition: 'A dark patch in an agricultural aisle can be a hole, a shadow or a wet leaf. Visual measurements become actionable only after geometry and uncertainty are considered.',
     concepts: [
       ['Projection and calibration', String.raw`A pinhole model projects an optical-frame point $(X,Y,Z)$ in metres with $Z>0$ to pixel coordinates $(u,v)$:

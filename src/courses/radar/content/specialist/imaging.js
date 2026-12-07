@@ -1,5 +1,6 @@
 const sar = {
   id: 'spaceborne-sar-polarimetry-products',
+  prerequisites: ['sar-earth-observation', 'waves-polarization-farfield'],
   title: 'Spaceborne SAR products & polarimetry',
   summary: 'Choose the right satellite product for measurements of terrain, water, or vegetation and trace what processing does to the data.',
   lab: 'spaceborne-sar-polarimetry-products',
@@ -31,6 +32,7 @@ const sar = {
 
 const insar = {
   id: 'insar-phase-and-deformation',
+  prerequisites: ['spaceborne-sar-polarimetry-products', 'phase-as-a-place-in-a-cycle'],
   title: 'InSAR coherence, phase unwrapping & deformation',
   summary: 'Turn repeat-pass phase into a qualified line-of-sight displacement estimate.',
   lab: 'specialist-model',
@@ -62,6 +64,7 @@ const insar = {
 
 const gpr = {
   id: 'gpr-infrastructure-survey',
+  prerequisites: ['ground-penetrating-radar', 'radar-bench-measurement'],
   title: 'Ground-penetrating radar for infrastructure surveys',
   summary: 'Plan a survey grid, calibrate wave speed, and turn a radargram into evidence with stated uncertainty.',
   lab: 'gpr',
@@ -92,6 +95,7 @@ const gpr = {
 
 const passive = {
   id: 'civilian-passive-bistatic-radar',
+  prerequisites: ['architecture-viewing-geometry', 'ambiguity-and-stretch'],
   title: 'Passive bistatic sensing with ambient broadcasts',
   summary: 'Read excess path and bistatic Doppler as geometric measurements with a reference supplied by an external transmitter.',
   lab: 'specialist-model',
@@ -123,6 +127,7 @@ const passive = {
 
 const history = {
   id: 'civil-radar-instrument-case-studies',
+  prerequisites: ['military-weather-and-flight-safety', 'research-claims-reproduction'],
   title: 'Civil radar history through instrument case studies',
   summary: 'Trace how new measurements became usable civil products in weather research, ocean observation and airport safety.',
   lab: 'civil-radar-instrument-case-studies',

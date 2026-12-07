@@ -1,4 +1,5 @@
 import { lazy } from 'react';
+import { circuit, cycles, measurement, memory, network, power } from './content/introductions.js';
 import { linearNetworks, quantities } from './content/foundations.js';
 import { energyStorage, sinusoidal } from './content/applied.js';
 import { instrumentation, powerAndDevices } from './content/advanced.js';
@@ -9,12 +10,13 @@ const unit = (id, title, lessons, assessment) => ({ id, title, lessons, assessme
 
 export default {
   id: 'electrical-engineering-fundamentals',
+  defaultLessonId: 'charge-field-voltage',
   title: 'Electrical Engineering Fundamentals',
   summary: 'Analyse circuits in time and frequency, then design and verify a virtual sensor front end from its power supply to its digitised output.',
   overview: {
     discipline: 'sensors',
     difficulty: 'Foundations',
-    minutes: 383,
+    minutes: 415,
     audience: 'STEM professionals learning circuit and electronics fundamentals for signals, sensing and power.',
     prerequisites: [
       { label: 'Secondary-school algebra, scientific notation and basic physical units.' },
@@ -33,8 +35,8 @@ export default {
       title: 'Foundations',
       description: 'Start with charge and energy, then solve direct-current resistor networks.',
       units: [
-        unit('electrical-quantities', 'Electrical quantities', quantities, unitChecks.quantities),
-        unit('linear-networks', 'Linear networks', linearNetworks, unitChecks.linearNetworks),
+        unit('electrical-quantities', 'Electrical quantities', [circuit, ...quantities], unitChecks.quantities),
+        unit('linear-networks', 'Linear networks', [network, ...linearNetworks], unitChecks.linearNetworks),
       ],
     },
     {
@@ -42,8 +44,8 @@ export default {
       title: 'Applied',
       description: 'Predict switching transients and frequency response for circuits with energy storage.',
       units: [
-        unit('energy-storage', 'Energy storage and switching', energyStorage, unitChecks.storage),
-        unit('sinusoidal-circuits', 'Sinusoidal circuits', sinusoidal, unitChecks.sinusoidal),
+        unit('energy-storage', 'Energy storage and switching', [memory, ...energyStorage], unitChecks.storage),
+        unit('sinusoidal-circuits', 'Sinusoidal circuits', [cycles, ...sinusoidal], unitChecks.sinusoidal),
       ],
     },
     {
@@ -51,8 +53,8 @@ export default {
       title: 'Advanced',
       description: 'Apply circuit models to power, devices and a complete measurement chain.',
       units: [
-        unit('power-and-devices', 'AC power and devices', powerAndDevices, unitChecks.devices),
-        unit('instrumentation', 'Instrumentation and supplies', instrumentation, unitChecks.instrumentation),
+        unit('power-and-devices', 'AC power and devices', [power, ...powerAndDevices], unitChecks.devices),
+        unit('instrumentation', 'Instrumentation and supplies', [measurement, ...instrumentation], unitChecks.instrumentation),
       ],
     },
   ],

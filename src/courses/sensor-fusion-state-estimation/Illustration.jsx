@@ -23,6 +23,17 @@ function Box({ x, y, width, label, detail }) {
 }
 
 const figures = {
+  'what-sensor-fusion-estimates': {
+    title: 'Two readings describe one cart',
+    caption: 'The camera reading tells us about position. The wheel reading tells us about speed. The state estimate brings that evidence together.',
+    drawing: <>
+      <Box x={9} y={23} width={123} label="Camera" detail="Position reading" />
+      <Box x={9} y={104} width={123} label="Wheel sensor" detail="Speed reading" />
+      <Arrow start={[135, 46]} end={[222, 77]} />
+      <Arrow start={[135, 127]} end={[222, 97]} stroke="var(--green)" />
+      <Box x={226} y={65} width={141} label="Cart estimate" detail="Position and velocity" />
+    </>,
+  },
   'state-and-measurements': {
     title: 'One cart state, two readings',
     caption: 'At a shared epoch, the camera and wheel report different components of the same rail state. Their observation models predict how each reading depends on the state.',
@@ -121,7 +132,10 @@ const figures = {
 };
 
 export default function Illustration({ lesson }) {
-  const { title, caption, drawing } = figures[lesson.id];
+  const lessonId = lesson.id === 'why-a-filter-predicts-and-corrects' ? 'recursive-estimation' : lesson.id;
+  const figure = figures[lessonId];
+  if (!figure) return null;
+  const { title, caption, drawing } = figure;
   return <StaticFigure title={title} caption={caption} viewBox="0 0 376 172">
     <g fill="var(--text)" fontFamily="inherit" fontSize="14">{drawing}</g>
   </StaticFigure>;

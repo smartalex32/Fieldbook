@@ -4,11 +4,11 @@
 
 Defaults applied. The audience is STEM professionals, including software engineers entering estimation. Scope starts with the core shared by the reference curricula, then applies it to civilian positioning and monitoring. The brief requested no supplied sources and no design checkpoint. The course ID and topic list were supplied. Examples use SI units and international English.
 
-Foundations assume algebra, vectors, matrix multiplication and introductory probability. Applied work uses these skills to build a state estimator and run it on timestamped measurements. Advanced work uses first derivatives, Gaussian moments and basic programming to compare nonlinear methods and diagnose consistency. Math owns matrix algebra and least-squares computation, Probability owns conditioning and inference, and Digital Signal Processing owns correlation and lag. This course owns frame and epoch conventions, estimation covariance and timed updates. Verification, Validation & Accreditation (VV&A) owns evidentiary uncertainty and formal acceptance decisions. The capstone produces an estimator evidence record for a specified synthetic case.
+The opening readings assume school algebra. The numerical Foundations lessons assume vectors, matrix multiplication and introductory probability, with linked preparation in Applied Engineering Mathematics, Probability, Statistics & Data Analysis, and Coordinate Systems & Transformations. Applied work uses these skills to build a state estimator and run it on timestamped measurements. Advanced work uses first derivatives, Gaussian moments and basic programming to compare nonlinear methods and diagnose consistency. Math owns matrix algebra and least-squares computation, Probability owns conditioning and inference, and Digital Signal Processing owns correlation and lag. This course owns frame and epoch conventions, estimation covariance and timed updates. Verification, Validation & Accreditation (VV&A) owns evidentiary uncertainty and formal acceptance decisions. The capstone produces an estimator evidence record for a specified synthetic case.
 
 The course overview links to Applied Engineering Mathematics’ matrix and least-squares lessons, the statistics and DSP refreshers, Radar’s Kalman example and the VV&A holdout lesson.
 
-Planning time is 192 minutes for 14 lessons with practice, 30 minutes for six unit checks, and 60 minutes for the capstone, for 282 minutes total.
+Planning time is 44 minutes for seven introductory readings, 192 minutes for 14 applied lessons with practice, 30 minutes for six unit checks, and 60 minutes for the capstone, for 326 minutes total.
 
 ### Radar calibration
 
@@ -87,20 +87,27 @@ Maps every numbered chapter and the technical appendix of SS, and the published 
 
 | Unit | Lesson ID | Outcome and prerequisites | Media |
 | --- | --- | --- | --- |
-| States, frames and uncertainty | `state-and-measurements` | Specify an observable measurement of a hidden state; entry contract | Figure |
-| States, frames and uncertainty | `frames-and-transforms` | Transform a point at a named epoch; `state-and-measurements` | Figure |
-| States, frames and uncertainty | `covariance-and-ellipses` | Transform and read position covariance; `frames-and-transforms` | Lab |
-| Same-epoch estimation | `bayesian-estimation` | Update a prior and choose a point estimate; `covariance-and-ellipses` | — |
-| Same-epoch estimation | `weighted-least-squares` | Fit a state from independent or correlated measurements; `bayesian-estimation` | — |
-| Filtering a moving state | `recursive-estimation` | Predict a state and its covariance to the next epoch; `weighted-least-squares` | Figure |
-| Filtering a moving state | `kalman-filter` | Compute a linear Gaussian measurement update; `recursive-estimation` | Lab |
-| Filtering a moving state | `measurement-timing` | Order observations and handle missing and late records; `kalman-filter` | Figure and lab |
-| Combining measurement streams | `fusion-architectures` | Choose a fusion boundary and account for shared evidence; `measurement-timing` | Figure |
-| Combining measurement streams | `measurement-association` | Gate and assign candidate measurements at a common epoch; `fusion-architectures` | Figure |
-| Nonlinear filters | `extended-kalman-filter` | Linearise a nonlinear measurement locally; `kalman-filter` | Lab |
-| Nonlinear filters | `unscented-kalman-filter` | Predict nonlinear measurement moments with sigma points; `extended-kalman-filter` | Lab |
-| Nonlinear filters | `particle-filter` | Update and interpret a weighted position distribution; `unscented-kalman-filter` | Lab |
-| Estimator evidence | `estimator-consistency` | Diagnose consistency with residual and reference evidence; `measurement-association`, `particle-filter` | Lab |
+| States, frames and uncertainty | `what-sensor-fusion-estimates` | Distinguish a system’s state, what a sensor reports and what an estimate can infer · School algebra | Figure |
+| States, frames and uncertainty | `frames-time-and-spread` | Recognise when observations refer to the same place and instant, and read the shape of their error · `what-sensor-fusion-estimates` | — |
+| States, frames and uncertainty | `state-and-measurements` | Specify an observable measurement of a hidden state · `frames-time-and-spread` | Figure |
+| States, frames and uncertainty | `frames-and-transforms` | Transform a point at a named epoch · `state-and-measurements` | Figure |
+| States, frames and uncertainty | `covariance-and-ellipses` | Transform and read position covariance · `frames-and-transforms` | Lab |
+| Same-epoch estimation | `how-readings-change-an-estimate` | Connect prior evidence, compatible readings and weighted fits at one instant · `covariance-and-ellipses` | — |
+| Same-epoch estimation | `bayesian-estimation` | Update a prior and choose a point estimate · `how-readings-change-an-estimate`, `covariance-and-ellipses` | — |
+| Same-epoch estimation | `weighted-least-squares` | Fit a state from independent or correlated measurements · `bayesian-estimation` | — |
+| Filtering a moving state | `why-a-filter-predicts-and-corrects` | Follow an estimate from one observation time to the next and see what prediction and correction each contribute · `weighted-least-squares` | Figure |
+| Filtering a moving state | `recursive-estimation` | Predict a state and its covariance to the next epoch · `why-a-filter-predicts-and-corrects`, `weighted-least-squares` | Figure |
+| Filtering a moving state | `kalman-filter` | Compute a linear Gaussian measurement update · `recursive-estimation` | Lab |
+| Filtering a moving state | `measurement-timing` | Order observations and handle missing and late records · `kalman-filter` | Figure and lab |
+| Combining measurement streams | `what-makes-measurements-distinct` | Understand why combined streams need both evidence provenance and correspondence · `measurement-timing` | — |
+| Combining measurement streams | `fusion-architectures` | Choose a fusion boundary and account for shared evidence · `what-makes-measurements-distinct`, `measurement-timing` | Figure |
+| Combining measurement streams | `measurement-association` | Gate and assign candidate measurements at a common epoch · `fusion-architectures` | Figure |
+| Nonlinear filters | `why-nonlinear-estimates-need-approximations` | See how a curved measurement relationship can stretch a cloud of possible states or leave several possibilities · `kalman-filter` | — |
+| Nonlinear filters | `extended-kalman-filter` | Linearise a nonlinear measurement locally · `why-nonlinear-estimates-need-approximations`, `kalman-filter` | Lab |
+| Nonlinear filters | `unscented-kalman-filter` | Predict nonlinear measurement moments with sigma points · `extended-kalman-filter` | Lab |
+| Nonlinear filters | `particle-filter` | Update and interpret a weighted position distribution · `unscented-kalman-filter` | Lab |
+| Estimator evidence | `what-makes-an-estimate-believable` | Separate fit to available readings, agreement with independent references and consistency of uncertainty · `measurement-association`, `particle-filter` | — |
+| Estimator evidence | `estimator-consistency` | Diagnose consistency with residual and reference evidence · `what-makes-an-estimate-believable`, `measurement-association`, `particle-filter` | Lab |
 
 ## Labs
 

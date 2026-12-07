@@ -38,7 +38,8 @@ const foundations = [
       },
       {
         title: 'Resolution, bin spacing, and accuracy',
-        text: 'An unmodulated pulse of duration \\(\\tau_p\\) spans a physical two-way range cell of \\(\\Delta R \\approx \\frac{c \\tau_{p}}{2}\\): two reflectors closer than \\(\\Delta R\\) merge into a single overlapping return. Range-bin spacing \\(\\frac{c}{2 f_{s}}\\) only sets how finely the ADC discretizes delay, whereas accuracy measures closeness to true distance including clock and cable-delay biases. Narrow bins do not guarantee meter-level accuracy.' +
+        text: 'Picture a broad bump drawn on squared paper. Finer squares give more places to put a mark along the bump. Whether two bumps can be seen separately also depends on how wide each one is. On a radar chart the squares are range bins, intervals of distance represented by the samples.' +
+          '\n\nAn unmodulated pulse of duration \\(\\tau_p\\) spans a physical two-way range cell of \\(\\Delta R \\approx \\frac{c \\tau_{p}}{2}\\): two reflectors closer than \\(\\Delta R\\) merge into a single overlapping return. Range-bin spacing \\(\\frac{c}{2 f_{s}}\\) only sets how finely the ADC discretizes delay, whereas accuracy measures closeness to true distance including clock and cable-delay biases. Narrow bins do not guarantee meter-level accuracy.' +
           "\n\nAs a concrete comparison, a 10 MHz sample clock gives 15 m bin spacing. A 1 μs rectangular pulse still has about 150 m width-limited resolution. Ten plotted bins across one return are plausible. A strong isolated return can be fitted to sub-bin precision even though two returns at that separation could not be distinguished.",
       },
       {
@@ -132,7 +133,7 @@ const foundations = [
     summary: 'Preserve in-phase and quadrature baseband components so coherent phase rotation reveals signed Doppler, fine spectra, and array direction.',
     minutes: 17,
     outcome: 'Read phase and magnitude from a short I/Q sequence and explain what a frequency bin measures.',
-    prerequisites: ['waves-polarization-farfield'],
+    prerequisites: ['waves-polarization-farfield', 'phase-as-a-place-in-a-cycle'],
     intuition: 'Imagine watching a turning dot through two rulers, one horizontal and one vertical. The dot can turn while its distance from the center stays constant. The two readings together let you tell which way it turns.',
     relevance: 'Optional refreshers: [phasors and phase](#course/applied-engineering-mathematics/phasors-and-phase), [sampling and aliasing](#course/digital-signal-processing/sampling-and-aliasing), and [the DFT and its fast algorithm](#course/digital-signal-processing/dft-and-fft).',
     lab: 'iq',
@@ -198,7 +199,7 @@ At +250 Hz the candidate turns a quarter turn per sample in the same direction. 
     concepts: [
       {
         title: 'Logical functions versus physical boxes',
-        text: 'Every active radar performs distinct logical roles: waveform timing, RF power amplification, transmit/receive isolation, antenna radiation/capture, low-noise conditioning and downconversion, digitization, range–Doppler estimation, detection, tracking, and operator presentation. Combining receiver and DSP onto one board keeps both functions intact; unplugging a display removes visualization while internal detections continue.' +
+        text: 'Follow one return through the instrument. A clock sets the instant of transmission. The transmitter shapes a signal, increases its power and feeds it to the antenna. The receiver collects a faint return, shifts it to a frequency its electronics can handle, and records a sequence of numbers. A processor estimates a distance or motion from those numbers. A display presents the result. Some systems also link detections over time to follow an object. A receiver and a digital signal processor can share one board and still perform different jobs.' +
           "\n\nUse the chain to trace an engineering fault. A known tone observed correctly at the digitizer but missing from the display points you downstream of acquisition. If the digitizer is already clipped, no later display setting can recover the original waveform. A calibration injection at a defined interface narrows the search.",
       },
       {
@@ -234,13 +235,15 @@ At +250 Hz the candidate turns a quarter turn per sample in the same direction. 
   },
   {
     id: 'radar-range-equation',
+    prerequisites: ['decibels-model-ledgers', 'waves-polarization-farfield'],
     title: 'Monostatic radar equation & sensitivity',
     summary: 'Derive inverse-fourth-power echo scaling from two-way spherical spreading and evaluate why range grows only with the fourth root of transmit power.',
     lab: 'range',
     concepts: [
       {
         title: 'Two-way spreading and the R⁻⁴ law',
-        text: 'A transmitter of power \\(P_{t}\\) and linear antenna gain \\(G_{t}\\) illuminates a far-field reflector at distance R with incident flux \\(S_{i} = \\frac{P_{t} G_{t}}{4 \\pi R ^{2}}\\). A reflector of radar cross section σ scatters an equivalent isotropic flux \\(\\frac{S_{i} \\sigma}{4 \\pi R ^{2}}\\) back toward the radar, where an effective aperture \\(A_{e} = \\frac{G_{r} \\lambda ^{2}}{4 \\pi}\\) captures \\(P_{r} = \\frac{P_{t} G_{t} G_{r} \\lambda ^{2} \\sigma}{(4 \\pi) ^{3} R ^{4} L}\\), with linear system losses \\(L \\ge 1\\).' +
+        text: 'An outgoing radio wave spreads over a larger area as it travels. At the reflector, only some of the arriving energy scatters back toward the receiver. That returning wave spreads on the way back too. Antenna gain describes how strongly the antenna favours a direction. Radar cross section describes how strong an echo the reflector sends back in the chosen geometry, expressed as an equivalent area.' +
+          '\n\nA transmitter of power \\(P_{t}\\) and linear antenna gain \\(G_{t}\\) illuminates a far-field reflector at distance R with incident flux \\(S_{i} = \\frac{P_{t} G_{t}}{4 \\pi R ^{2}}\\). A reflector of radar cross section σ scatters an equivalent isotropic flux \\(\\frac{S_{i} \\sigma}{4 \\pi R ^{2}}\\) back toward the radar, where an effective aperture \\(A_{e} = \\frac{G_{r} \\lambda ^{2}}{4 \\pi}\\) captures \\(P_{r} = \\frac{P_{t} G_{t} G_{r} \\lambda ^{2} \\sigma}{(4 \\pi) ^{3} R ^{4} L}\\), with linear system losses \\(L \\ge 1\\).' +
           "\n\nRead the equation as a chain: radiate power, spread it on the outward leg, scatter a fraction back, spread again, then collect it at the receiver. For an isolated reflector, doubling range makes both spreading factors four times worse, yielding 1/16 of the received power, about −12 dB. A beam-filling distributed scene follows a different model.",
       },
       {
@@ -281,6 +284,7 @@ At +250 Hz the candidate turns a quarter turn per sample in the same direction. 
   },
   {
     id: 'doppler-prf-tradeoff',
+    prerequisites: ['iq-phasors-spectra', 'pulse-echo'],
     title: 'Radial Doppler & the PRF ambiguity tradeoff',
     summary: 'Connect carrier wavelength and line-of-sight motion to Doppler shift, then balance unambiguous range against unambiguous radial velocity.',
     lab: 'doppler',
@@ -322,6 +326,7 @@ At +250 Hz the candidate turns a quarter turn per sample in the same direction. 
   },
   {
     id: 'waves-polarization-farfield',
+    prerequisites: ['what-travels-in-a-radio-wave'],
     title: 'Waves, polarization & far-field limits',
     summary: 'Connect transverse electromagnetic wave polarization and aperture size to power coupling, depolarization, and the Fraunhofer far-field boundary.',
     lab: 'waves-polarization-farfield',
@@ -363,6 +368,7 @@ At +250 Hz the candidate turns a quarter turn per sample in the same direction. 
   },
   {
     id: 'multipath-terrain-weather',
+    prerequisites: ['waves-polarization-farfield'],
     title: 'Multipath, terrain & atmospheric propagation',
     summary: 'Predict fades, shadows, ray bending, and rain loss by combining coherent multipath fields, terrain geometry, refractivity gradients, and two-way attenuation.',
     lab: 'multipath-terrain-weather',
@@ -409,6 +415,7 @@ At +250 Hz the candidate turns a quarter turn per sample in the same direction. 
   },
   {
     id: 'sampling-pulse-compression',
+    prerequisites: ['two-time-scales-in-an-echo-record'],
     title: 'Digital I/Q sampling & pulse compression',
     summary: 'Digitize conditioned baseband echoes cleanly and use matched-filter chirp compression to achieve fine range resolution without sacrificing pulse energy.',
     lab: 'chirp',
@@ -450,6 +457,7 @@ At +250 Hz the candidate turns a quarter turn per sample in the same direction. 
   },
   {
     id: 'range-doppler-mti',
+    prerequisites: ['two-time-scales-in-an-echo-record', 'doppler-prf-tradeoff'],
     title: 'Range–Doppler maps, MTI & windowing',
     summary: 'Transform pulse trains into two-dimensional range–velocity maps, cancel stationary clutter with delay-line filters, and manage windowing and scaling tradeoffs.',
     lab: 'range-doppler',
@@ -537,6 +545,7 @@ At +250 Hz the candidate turns a quarter turn per sample in the same direction. 
   },
   {
     id: 'receiver-noise-calibration',
+    prerequisites: ['decibels-model-ledgers', 'rf-subassemblies'],
     title: 'Receiver noise figure, dynamic range & timing',
     summary: 'Cascade receiver noise figures in linear units, balance weak-signal sensitivity against front-end overload, and calibrate nanosecond timing biases.',
     lab: 'receiver-noise-calibration',
@@ -619,6 +628,7 @@ At +250 Hz the candidate turns a quarter turn per sample in the same direction. 
   },
   {
     id: 'phased-arrays-scanning',
+    prerequisites: ['antenna-aperture-patterns', 'phase-as-a-place-in-a-cycle'],
     title: 'Phased-array steering & scan schedules',
     summary: 'Steer beams electronically with progressive element phase shifts, avoid spatial-aliasing grating lobes, and budget dwell time against volume revisit rate.',
     lab: 'array',
@@ -731,6 +741,7 @@ The receiver operating characteristic (ROC) puts false-alarm rate on the horizon
   },
   {
     id: 'cfar-detector-evaluation',
+    prerequisites: ['clutter-statistics-attribution', 'detection-roc-fluctuation'],
     title: 'CFAR adaptive thresholds & detector testing',
     summary: 'Adapt thresholds locally with guard and training windows, diagnose clutter-edge and outlier failures, and bound rare false-alarm claims with honest statistics.',
     lab: 'cfar',
@@ -777,7 +788,7 @@ The receiver operating characteristic (ROC) puts false-alarm rate on the horizon
     summary: 'Project noisy polar detections into timestamped Cartesian state vectors and fuse predictions with measurements through covariance-weighted Kalman updates.',
     outcome: 'Explain a prediction and correction for a drifting buoy before interpreting the matrix update.',
     minutes: 21,
-    prerequisites: ['architecture-viewing-geometry', 'detection-roc-fluctuation'],
+    prerequisites: ['architecture-viewing-geometry', 'detection-roc-fluctuation', 'what-is-a-radar-track'],
     intuition: 'A drifting buoy was seen at one position and has a recent speed estimate. Predict where it should be now, then compare that prediction with a noisy new radar reading.',
     relevance: 'Optional preparation: [read a covariance and its ellipse](#course/sensor-fusion-state-estimation/covariance-and-ellipses) or [apply a frame change](#course/coordinate-systems-transformations/basis-and-rotation).',
     lab: 'tracking',
@@ -824,6 +835,7 @@ The receiver operating characteristic (ROC) puts false-alarm rate on the horizon
   },
   {
     id: 'gating-association-lifecycle',
+    prerequisites: ['tracking-models-kalman'],
     title: 'Validation gating, association & track lifecycle',
     summary: 'Screen candidate detections with Mahalanobis gates, resolve multi-target crossing ambiguities, and manage tentative, confirmed, coasting, and deleted tracks honestly.',
     lab: 'gating-association-lifecycle',
@@ -909,6 +921,7 @@ const advanced = [
   },
   {
     id: 'clutter-statistics-attribution',
+    prerequisites: ['what-counts-as-an-echo', 'rcs-micro-doppler'],
     title: 'Environmental clutter models & signature limits',
     summary: 'Capture heavy-tailed clutter distributions and spatial–Doppler correlations across real landscapes, and separate detection from leakage-free class attribution.',
     lab: 'clutter-statistics-attribution',
@@ -950,6 +963,7 @@ const advanced = [
   },
   {
     id: 'fmcw-chirp-sequence',
+    prerequisites: ['radar-principle-families', 'two-time-scales-in-an-echo-record'],
     title: 'FMCW beat ranging & chirp-sequence radar',
     summary: 'Derive range from dechirped beat tones in continuous-wave linear sweeps and decouple radial velocity across fast-chirp sequences.',
     lab: 'fmcw',
@@ -991,6 +1005,7 @@ const advanced = [
   },
   {
     id: 'mimo-virtual-apertures',
+    prerequisites: ['phased-arrays-scanning', 'digital-beamforming-adaptive'],
     title: 'MIMO virtual apertures & multistatic geometry',
     summary: 'Synthesize wider angular apertures from separable transmit–receive pairs while respecting coarray spacing, calibration, and multistatic timing constraints.',
     lab: 'mimo-virtual-apertures',
@@ -1032,6 +1047,7 @@ const advanced = [
   },
   {
     id: 'sar-coherent-imaging',
+    prerequisites: ['how-several-antennas-listen-together', 'sampling-pulse-compression'],
     title: 'Synthetic aperture radar & coherent imaging',
     summary: 'Focus fine cross-range Earth-observation imagery from coherent phase histories along a moving trajectory, accounting for motion errors, geometry, and speckle.',
     lab: 'imaging',
@@ -1165,6 +1181,7 @@ const advanced = [
   },
   {
     id: 'software-contracts-realtime',
+    prerequisites: ['interfaces-lifecycle-safety'],
     title: 'Typed radar contracts & real-time latency',
     summary: 'Separate samples, detections, tracks, and truth with explicit versioned schemas while budgeting multi-hundred-MB/s throughput and p99 latency.',
     lab: 'pipeline',
@@ -1206,6 +1223,7 @@ const advanced = [
   },
   {
     id: 'pipeline-testing-hmi',
+    prerequisites: ['software-contracts-realtime', 'radar-display-formats'],
     title: 'Deterministic replay, testing & operator displays',
     summary: 'Catch physics and software defects with independent reference vectors and archive replay, and design operator interfaces that communicate age and uncertainty.',
     lab: 'pipeline-testing-hmi',
@@ -1247,6 +1265,7 @@ const advanced = [
   },
   {
     id: 'requirements-trade-budgets',
+    prerequisites: ['radar-range-equation', 'what-makes-the-instrument-a-system'],
     title: 'Verifiable requirements & SWaP trade budgets',
     summary: 'Write falsifiable sensing requirements with explicit target and clutter envelopes, apply fourth-root dB scaling, and screen hard SWaP limits before ranking utility.',
     lab: 'requirements-trade-budgets',
@@ -1288,6 +1307,7 @@ const advanced = [
   },
   {
     id: 'interfaces-lifecycle-safety',
+    prerequisites: ['requirements-trade-budgets', 'radar-bench-measurement'],
     title: 'System interfaces, verification & RF safety',
     summary: 'Define clean RF reference planes and hardware/software control boundaries, climb a realistic verification ladder, and govern calibration, substitutions, and RF safety.',
     lab: 'interfaces-lifecycle-safety',
@@ -1370,6 +1390,7 @@ const advanced = [
   },
   {
     id: 'uncertainty-discrepancy-hil',
+    prerequisites: ['echo-synthesis-monte-carlo', 'radar-bench-measurement'],
     title: 'Sensitivity, model discrepancy & HIL validation',
     summary: 'Separate random noise from epistemic parameter uncertainty and structural model discrepancy, prioritize field measurements, and validate with replay and HIL.',
     lab: 'uncertainty-discrepancy-hil',
@@ -1411,6 +1432,7 @@ const advanced = [
   },
   {
     id: 'research-claims-reproduction',
+    prerequisites: ['uncertainty-discrepancy-hil'],
     title: 'Radar research claims & numerical reproduction',
     summary: 'Dissect published radar papers into testable claim ledgers, distinguish theoretical from experimental evidence, and reproduce independent baselines first.',
     lab: 'research-claims-reproduction',
@@ -1452,6 +1474,7 @@ const advanced = [
   },
   {
     id: 'ablations-scientific-reporting',
+    prerequisites: ['research-claims-reproduction'],
     title: 'Ablation studies, confidence & honest reporting',
     summary: 'Isolate algorithmic gains with paired single-factor ablations, spot leakage and class-imbalance traps, and write reviewer-ready reports with explicit bounds.',
     lab: 'ablations-scientific-reporting',
@@ -1535,6 +1558,7 @@ const advanced = [
   },
   {
     id: 'capstone-acceptance-review',
+    prerequisites: ['capstone-echo-chain', 'uncertainty-discrepancy-hil'],
     title: 'Capstone detection, tracking & design review',
     summary: 'Integrate adaptive detection, crossing-target tracking, and honest UI states into an auditable acceptance package with explicit pass/hold gates and residual risks.',
     lab: 'capstone-acceptance-review',

@@ -10,7 +10,7 @@ export const dtft = {
   minutes: 19,
   markdown: true,
   illustration: false,
-  prerequisites: ['sampling-and-aliasing', 'impulse-response-and-convolution'],
+  prerequisites: ['what-a-frequency-view-shows', 'sampling-and-aliasing', 'impulse-response-and-convolution'],
   intuition: 'A two-point average lets a slow temperature variation through and cancels a sample-by-sample alternation. One formula predicts what happens between those extremes.',
   concepts: [
     {
@@ -69,7 +69,7 @@ export const zTransform = {
   outcome: 'Use poles and the region of convergence to connect a rational transform to an impulse response.',
   minutes: 15,
   markdown: true,
-  prerequisites: ['discrete-time-fourier-transform'],
+  prerequisites: ['how-a-recursive-memory-fades', 'discrete-time-fourier-transform'],
   figureAfter: 'The transform includes its region of convergence',
   intuition: 'A recursive smoother can have a long useful memory or an output that grows on its own. Its transform exposes the difference.',
   concepts: [
@@ -126,7 +126,7 @@ export const dft = {
   minutes: 14,
   markdown: true,
   illustration: false,
-  prerequisites: ['discrete-time-fourier-transform'],
+  prerequisites: ['a-spectrum-from-a-short-record', 'discrete-time-fourier-transform'],
   intuition: 'A library returns a complex array for a recorded audio tone. The sample clock and transform size tell you what each entry represents.',
   concepts: [
     {
@@ -138,7 +138,7 @@ X[k]=\sum_{n=0}^{N-1}x[n]e^{-j2\pi kn/N},\qquad
 x[n]=\frac{1}{N}\sum_{k=0}^{N-1}X[k]e^{j2\pi kn/N}.
 $$
 
-Indices $n,k$ run from 0 to $N-1$. The inverse divides by $N$ in this convention. Each bin samples the discrete-time Fourier transform (DTFT) of the finite record at $\omega_k=2\pi k/N$ rad/sample. Its unsigned hertz coordinate is $f_k=k f_s/N$. For a signed axis, bins strictly above $N/2$ represent $(k-N)f_s/N$. An even-size transform has a single Nyquist bin at $k=N/2$. For real input, the two sides are conjugates.
+The summation sign means to add one contribution from each index. For one frequency bin $k$, the forward sum weights every observed sample by the rotation belonging to its sample time. The inverse adds the resulting frequency contributions back together at one time index $n$. Indices $n,k$ run from 0 to $N-1$. The inverse divides by $N$ in this convention. Each bin samples the discrete-time Fourier transform (DTFT) of the finite record at $\omega_k=2\pi k/N$ rad/sample. Its unsigned hertz coordinate is $f_k=k f_s/N$. For a signed axis, bins strictly above $N/2$ represent $(k-N)f_s/N$. An even-size transform has a single Nyquist bin at $k=N/2$. For real input, the two sides are conjugates.
 
 Reading the same $N$ values as one period of a repeating sequence gives **discrete Fourier series** coefficients $X[k]/N$. The periodic interpretation matters when multiplying two DFTs.`,
     },

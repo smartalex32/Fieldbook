@@ -4,6 +4,7 @@ import { mit, physics, sources } from './sources.js';
 export const quantities = [
   lesson({
     id: 'charge-field-voltage',
+    prerequisites: ['what-is-a-circuit'],
     title: 'Charge, electric field and voltage',
     summary: 'Connect charge and electric force to the energy available between two circuit terminals.',
     minutes: 13,
@@ -97,7 +98,7 @@ export const linearNetworks = [
     title: 'Current balance and loop voltage',
     summary: 'Write signed conservation equations for circuits that need more than series and parallel reduction.',
     minutes: 13,
-    prerequisites: ['series-parallel'],
+    prerequisites: ['reading-a-circuit-network', 'series-parallel'],
     outcome: 'Write one current balance and one loop voltage balance from explicit reference arrows.',
     intuition: 'A supply current can split at a junction and recombine later. A measurement on one branch tells only part of the circuit’s story.',
     concepts: [

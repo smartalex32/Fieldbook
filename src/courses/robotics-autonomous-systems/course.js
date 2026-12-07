@@ -12,18 +12,16 @@ const labs = {
 
 export default {
   id: 'robotics-autonomous-systems',
+  defaultLessonId: 'robot-architecture',
   title: 'Robotics & Autonomous Systems',
   summary: 'Learn how civil robots move, sense, plan and respond to faults through an environmental survey mission.',
   overview: {
     discipline: 'sensors',
     difficulty: 'Foundations',
-    minutes: 421,
+    minutes: 444,
     audience: 'STEM professionals learning to design, integrate or evaluate civilian robotic systems.',
     prerequisites: [
-      { label: 'Read simple pseudocode and use algebra, trigonometry and vectors.' },
-      { label: 'Before the arm mathematics, be ready to multiply a matrix by a vector (or use this refresher).', courseId: 'applied-engineering-mathematics', lessonId: 'matrix-models' },
-      { label: 'Before Jacobians, be ready to read a derivative as a local rate (or use this refresher).', courseId: 'applied-engineering-mathematics', lessonId: 'rates-and-derivatives' },
-      { label: 'Refresh basic mechanics and probability as needed. Specialist companion courses are optional.' },
+      { label: 'Begin with robot bodies, motion and sensing. Geometry lessons use angles, lengths and directions. Later worked examples use algebra and simple pseudocode.' },
     ],
     objectives: [
       'Compute how frames, joint geometry and wheel motion place a tool or measurement.',

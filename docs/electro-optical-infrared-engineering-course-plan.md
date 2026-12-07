@@ -4,7 +4,7 @@
 
 This course is for STEM professionals, including software engineers, who need to trace optical measurements from a scene to a defensible interpretation. It assumes algebra, scientific notation, trigonometry, exponentials, basic probability and familiarity with graphs. Integrals express sums over wavelength or direction. The lessons explain their meaning and give finite-band examples. Foundations introduces optical quantities and image formation. Applied connects them to detectors and paths. Advanced develops contrast, processing, uncertainty and validation.
 
-The brief's default audience and shared introductory scope apply. No sources were supplied. The course uses public teaching and measurement references, SI units and international English. The review checkpoint is off. All teaching scenes, lab values and capstone requirements are synthetic. Examples use a greenhouse, building survey or civil instrument test. The 255-minute estimate combines 210 minutes of lesson study and practice with 45 minutes for unit checks and the capstone.
+The brief's default audience and shared introductory scope apply. No sources were supplied. The course uses public teaching and measurement references, SI units and international English. The review checkpoint is off. All teaching scenes, lab values and capstone requirements are synthetic. Examples use a greenhouse, building survey or civil instrument test. The 301-minute estimate includes 46 minutes of introductory reading, 210 minutes of applied lesson study and practice, and 45 minutes for unit checks and the capstone.
 
 RF owns general electromagnetic waves, phase and polarisation. This course refreshes the optical implications and owns radiometry, optical image formation and optical detectors. The course overview links to [Math · Units and scaling](#course/applied-engineering-mathematics/units-and-scaling), [DSP · Sampling and aliasing](#course/digital-signal-processing/sampling-and-aliasing), [Radar · What is radar?](#course/radar/what-is-radar), [RF · Waves and phase](#course/rf-electromagnetic-engineering/waves-and-phase) and [RF · Polarisation](#course/rf-electromagnetic-engineering/polarisation). Radar illustrates how a sensor infers a quantity through a calibrated measurement chain. Passive optical imaging measures band-limited irradiance across a focal plane. Wave optics and spatial sampling are refreshed within the course.
 
@@ -76,24 +76,34 @@ Numbered sessions and lectures below follow the public schedules. Administrative
 | Exams, project, recitations and elective slot | Arizona 15, 31 and pp. 2–4 | Scored checks, capstone and lab practice. Open-choice lecture deferred |
 | Calibration, temperature retrieval and correction | NISTIR 8098, USGS Level-1 and atmospheric auxiliary data | `thermal-interpretation`, `calibrated-imagery`, `validating-performance` |
 | Linear-sensor sensitivity and performance | EMVA 1288 Linear §§2, 5–8 | `signal-and-noise`, `validating-performance`, `design-tradeoffs` |
+| Light and measurement chain, wavelength, power and solid angle | NASA, OpenStax | `seeing-and-measuring-light`, `wavelength-power-and-direction` |
+| Orientation to image formation, detectors and paths | NASA, OpenStax, USGS | `what-a-lens-does`, `from-light-to-pixel-readings`, `what-reaches-an-infrared-camera` |
+| Contrast, calibration and reference evidence | NIST, NASA, USGS | `detail-readings-and-calibration`, `how-we-know-an-image-measures` |
 
 ## Outline
 
 | Group and unit | Lesson | Prerequisites | Illustration |
 | --- | --- | --- | --- |
-| Foundations · Light and measurements | light-and-bands · Light, bands and measurements | Entry algebra | Measurement-chain figure |
+| Foundations · Light and measurements | seeing-and-measuring-light · What an optical instrument measures | Entry algebra | Introductory figure |
+| Foundations · Light and measurements | wavelength-power-and-direction · Wavelength, power and direction | seeing-and-measuring-light | None |
+| Foundations · Light and measurements | light-and-bands · Light, bands and measurements | wavelength-power-and-direction | Measurement-chain figure |
 | Foundations · Light and measurements | radiometric-quantities · Radiance, irradiance and photometry | light-and-bands | Receiving-cone figure |
 | Foundations · Light and measurements | thermal-spectra · Planck spectra and thermal emission | radiometric-quantities | Spectrum lab |
-| Foundations · Forming an image | rays-and-focus · Rays, lenses and focus | light-and-bands | Ray lab |
+| Foundations · Forming an image | what-a-lens-does · What a lens does | seeing-and-measuring-light | Introductory figure |
+| Foundations · Forming an image | rays-and-focus · Rays, lenses and focus | what-a-lens-does, light-and-bands | Ray lab |
 | Foundations · Forming an image | apertures-and-field · Apertures, throughput and field of view | rays-and-focus, radiometric-quantities | Ray lab |
 | Foundations · Forming an image | optical-diffraction · Diffraction and optical resolution | apertures-and-field | Imaging lab |
-| Applied · Detectors and sensitivity | focal-plane-arrays · Visible and infrared focal planes | thermal-spectra, apertures-and-field | Detector-chain figure |
+| Applied · Detectors and sensitivity | from-light-to-pixel-readings · How light becomes a pixel reading | rays-and-focus | Introductory figure |
+| Applied · Detectors and sensitivity | focal-plane-arrays · Visible and infrared focal planes | from-light-to-pixel-readings, thermal-spectra, apertures-and-field | Detector-chain figure |
 | Applied · Detectors and sensitivity | signal-and-noise · Exposure, noise and sensitivity | focal-plane-arrays | Exposure lab |
-| Applied · Scene and atmosphere | atmospheric-paths · Transmission and path radiance | thermal-spectra | Thermal lab |
+| Applied · Scene and atmosphere | what-reaches-an-infrared-camera · What reaches an infrared camera | thermal-spectra | None |
+| Applied · Scene and atmosphere | atmospheric-paths · Transmission and path radiance | what-reaches-an-infrared-camera, thermal-spectra | Thermal lab |
 | Applied · Scene and atmosphere | thermal-interpretation · Interpreting a thermal image | atmospheric-paths, signal-and-noise | Thermal lab |
-| Advanced · From samples to evidence | contrast-and-sampling · Image contrast and spatial sampling | optical-diffraction, focal-plane-arrays | Imaging lab |
+| Advanced · From samples to evidence | detail-readings-and-calibration · Detail, pixel values and calibration | optical-diffraction, focal-plane-arrays | None |
+| Advanced · From samples to evidence | contrast-and-sampling · Image contrast and spatial sampling | detail-readings-and-calibration, optical-diffraction, focal-plane-arrays | Imaging lab |
 | Advanced · From samples to evidence | calibrated-imagery · Calibration and image processing | contrast-and-sampling, thermal-interpretation | Processing-chain figure |
-| Advanced · Engineering decisions | validating-performance · Validate a performance claim | calibrated-imagery, signal-and-noise | None |
+| Advanced · Engineering decisions | how-we-know-an-image-measures · How we know what an image measures | calibrated-imagery | None |
+| Advanced · Engineering decisions | validating-performance · Validate a performance claim | how-we-know-an-image-measures, calibrated-imagery, signal-and-noise | None |
 | Advanced · Engineering decisions | design-tradeoffs · Choose a measurement architecture | validating-performance, apertures-and-field | Imaging lab |
 
 ## Labs

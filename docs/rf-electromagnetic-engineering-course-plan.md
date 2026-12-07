@@ -2,11 +2,11 @@
 
 ## Audience and scope
 
-Course ID `rf-electromagnetic-engineering`. Default audience is STEM professionals, including software engineers, with algebra, trigonometry, and an introductory understanding of voltage, current and power. Complex numbers and vectors are refreshed where used. Default scope is the shared introductory core of MIT 6.013 and Virginia Tech's electromagnetics sequence, followed by civil wireless links and bench measurements. The default plan checkpoint is off. No source texts were supplied. Examples use international English and SI units, with decibels where RF practice uses logarithmic reference levels. Numerical scenarios and assessment inputs are synthetic.
+Course ID `rf-electromagnetic-engineering`. Default audience is STEM professionals, including software engineers, who can read graphs and compare times and distances. The quantitative field lessons use algebra, scientific notation and trigonometry. For cable calculations, learners also need to read the magnitude and phase of a voltage-to-current ratio. Default scope is the shared introductory core of MIT 6.013 and Virginia Tech's electromagnetics sequence, followed by civil wireless links and bench measurements. The default plan checkpoint is off. No source texts were supplied. Examples use international English and SI units, with decibels where RF practice uses logarithmic reference levels. Numerical scenarios and assessment inputs are synthetic.
 
-RF owns field and wave physics, phase, polarisation, and interfaces. Optical radiometry and imaging are the province of Electro-Optical & Infrared Engineering. Applied Engineering Mathematics (`phasors-and-phase`) supplies the in-depth complex-sinusoid refresher. Digital Signal Processing (`sampling-and-aliasing`) owns sample clocks and aliasing. Radar supplies echo and sensing applications. The course overview links to Math, DSP, Radar and Electro-Optical & Infrared Engineering refreshers.
+RF owns field and wave physics, phase, polarisation, and interfaces. Optical radiometry and imaging are the province of Electro-Optical & Infrared Engineering. Applied Engineering Mathematics (`phasors-and-phase`) supplies the in-depth complex-sinusoid refresher. Digital Signal Processing (`sampling-and-aliasing`) owns sample clocks and aliasing. Radar supplies echo and sensing applications. The overview links Applied Engineering Mathematics before quantitative fields and waves, and Electrical Engineering Fundamentals before guided signals and impedance matching. DSP, Radar and Electro-Optical & Infrared Engineering supply refreshers.
 
-Study time is 240 minutes, including worked examples and lesson practice. Allow about 45 additional minutes for the capstone and unit reviews.
+Allow 316 minutes, including 31 minutes for seven introductory readings, 240 minutes for 16 practice lessons, and 45 minutes for the capstone and unit reviews.
 
 ## Sources
 
@@ -67,6 +67,13 @@ All sources were accessed on 2026-12-03. MIT and Virginia Tech are independent u
 | Free-space loss, diffraction, multipath | ITU-R | `diffraction`, `propagation-paths`, `link-budgets` |
 | Reception and noise | BIPM, Steer | `receivers-and-noise` |
 | Vector and spectrum instrumentation | Keysight | `rf-measurement`, `smith-chart` |
+| What is a radio wave? | NASA Science, Anatomy of an Electromagnetic Wave, and Staelin, MIT 6.013 L3–4 and L18–19 | `what-is-a-radio-wave` |
+| Reading a field map | Staelin, MIT 6.013 (2009), L1–2, field vectors and integral laws, Ellingson, Electromagnetics Vol. I, chs. 2 and 4, field and vector descriptions | `reading-a-field-map` |
+| When a wave meets a surface | Staelin, MIT 6.013 (2009), L5–6 and L20, interfaces and diffraction, Ellingson, Electromagnetics Vol. II, ch. 5, plane-wave reflection | `when-a-wave-meets-a-surface` |
+| How a cable guides a wave | Staelin, MIT 6.013 (2009), L11–13, transmission lines, Ellingson, Electromagnetics Vol. I, ch. 3, transmission lines | `how-a-cable-guides-a-wave` |
+| What an antenna does | Staelin, MIT 6.013 (2009), L17–19, antenna power and receiving antennas, Ellingson, Electromagnetics Vol. II, chs. 9–10, radiation and antennas | `what-an-antenna-does` |
+| The parts of a radio link | ITU-R P.525-5, Annex 1 §2, Free-space attenuation, ITU-R P.1407-8, Annex 1, Multipath propagation | `the-parts-of-a-radio-link` |
+| What a radio receiver measures | Steer, Microwave and RF Design I, §3.4, Receiver and Transmitter Architectures, Keysight AN 5952-0292E, Spectrum Analysis Basics, frequency resolution and sensitivity | `what-a-radio-receiver-measures` |
 
 ## Outline
 
@@ -76,9 +83,12 @@ Explain what fields do and predict how a wave moves or changes at an interface.
 
 | Unit | Lesson and outcome | Earlier ideas | Media |
 | --- | --- | --- | --- |
+| Fields and waves | `what-is-a-radio-wave` Describe what changes in a radio wave and distinguish its period from its wavelength. | Entry | Figure |
+| Fields and waves | `reading-a-field-map` Explain what a direction and a length mean on a field map. | `what-is-a-radio-wave` | — |
 | Fields and waves | `electric-and-magnetic-fields` Interpret electric and magnetic field vectors | Entry preparation | Charge/loop figure |
 | Fields and waves | `maxwell-laws` Map observations to the four laws | Forces, flux and materials | — |
 | Fields and waves | `waves-and-phase` Convert distance, delay and phase | Coupled fields and material response | Wave-direction figure and wave lab |
+| Waves at boundaries | `when-a-wave-meets-a-surface` Identify the incident, reflected and transmitted parts of a wave at an interface. | `waves-and-phase` | — |
 | Waves at boundaries | `polarisation` Predict orientation mismatch | Transverse fields and phase | Linear/circular traces |
 | Waves at boundaries | `reflection-and-refraction` Track frequency, direction and reflected power | Wave speed, phase and polarisation | Boundary ray figure |
 | Waves at boundaries | `diffraction` Estimate the first Fresnel-zone radius | Wavelength and phase addition | Fresnel geometry |
@@ -89,10 +99,12 @@ Work with guided waves and interpret antenna specifications.
 
 | Unit | Lesson and outcome | Earlier ideas | Media |
 | --- | --- | --- | --- |
+| Guided signals | `how-a-cable-guides-a-wave` Distinguish the properties of a travelling wave from the properties of the device connected at the end. | `reflection-and-refraction` | — |
 | Guided signals | `transmission-lines` Compare cable delay and characteristic impedance | Waves, field storage and boundary reflection | Line cross-section |
 | Guided signals | `standing-waves` Infer reflection and mismatch from a voltage envelope | Guided waves and phase | Standing-wave lab |
 | Guided signals | `impedance-matching` Choose and assess a narrowband match | Line impedance and load reflection | — |
 | Guided signals | `smith-chart` Translate between impedance and reflection along a line | Matching and reference planes | Smith lab |
+| Antennas | `what-an-antenna-does` Explain the difference between a direction pattern and the physical shape of an antenna. | `polarisation`, `how-a-cable-guides-a-wave` | — |
 | Antennas | `antenna-radiation` Interpret pattern and field region | Fields, current, waves and diffraction | Dipole power-pattern cut |
 | Antennas | `antenna-gain` Calculate gain from directivity and efficiency | Power patterns and mismatch | — |
 
@@ -102,8 +114,10 @@ Separate propagation, receiver limits and instrument uncertainty in a civil link
 
 | Unit | Lesson and outcome | Earlier ideas | Media |
 | --- | --- | --- | --- |
+| Civil radio links | `the-parts-of-a-radio-link` Explain how a receiver can see a weaker signal while the wave still carries energy. | `antenna-gain`, `reflection-and-refraction` | — |
 | Civil radio links | `propagation-paths` Explain fades with path phase and loss | Diffraction, reflection and fields | Multipath geometry |
 | Civil radio links | `link-budgets` Compute input power and margin at a stated plane | Gain, free-space geometry and losses | Link budget lab |
+| Receivers and instrumentation | `what-a-radio-receiver-measures` Distinguish bandwidth, gain and noise before interpreting receiver sensitivity. | `link-budgets` | — |
 | Receivers and instrumentation | `receivers-and-noise` Estimate sensitivity and identify front-end trade-offs | Link power, log ratios and bandwidth | Receiver chain |
 | Receivers and instrumentation | `rf-measurement` Choose an instrument and a repeatable test | Line reflection, patterns and receivers | — |
 
@@ -144,3 +158,7 @@ Full static boundary-value solutions, electromechanical devices, anisotropic med
 ## Review
 
 Author verification on 2026-12-03 checked manifest structure, coverage destinations, KaTeX equations, keyed answers and representative numerical cases. The Node suite passed and an isolated Vite build compiled the course media. React static rendering exercised the default lab views, figures and source document. Independent technical review by Codex, 3 December 2026, checked the lab models, worked calculations, answer keys and capstone values. Clarified incident-power versus accepted-power gain in the antenna substitution example, aligned the Fresnel radius and roof cross-section, and corrected the one-port calibration citation and capstone item count. Registry and responsive browser checks passed in Chromium and WebKit. Independent instructional review by Claude Sonnet, 3 December 2026, recomputed lesson examples, practice and assessment keys and checked prerequisite sequencing and lab prompts. Decibels now precede return-loss examples, the Smith example shows the conjugation step, and the standing-wave lab exposes extrema and their locations numerically. Clarified the pattern question and the capstone polarisation input. Human subject-matter approval is pending.
+
+## December 2026 sequence review
+
+A time trace and a spatial snapshot now introduce period and wavelength before force laws. A second reading introduces vectors, normal components and flux in words. Boundaries, cables, antennas, propagation paths and receivers each have a physical description before the worked calculations. The cable stage uses complex impedance and the link/receiver stage uses power ratios in decibels. [NASA on wave quantities](https://science.nasa.gov/ems/02_anatomy/) · [MIT electromagnetic field and antenna lectures](https://ocw.mit.edu/courses/6-013-electromagnetics-and-applications-spring-2009/pages/lecture-notes/).

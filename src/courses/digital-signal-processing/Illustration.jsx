@@ -25,6 +25,28 @@ function SampleGrid() {
   </StaticFigure>;
 }
 
+function SharedSamples() {
+  const x = tick => 44 + tick * 85;
+  const y = (tick, turns) => 110 - 42 * Math.sin(2 * Math.PI * turns * tick);
+  const trace = turns => Array.from({ length: 201 }, (_, index) => {
+    const tick = index / 50;
+    return x(tick) + ',' + y(tick, turns);
+  }).join(' ');
+  return <StaticFigure title="Two different rhythms leave the same five readings"
+    viewBox="0 0 430 212" caption="The dashed curve makes one extra whole turn between each pair of clock ticks. The dots coincide at every tick, although the curves differ between them.">
+    <g fontSize="16" fill="var(--text)">
+      <text x="40" y="33">Height</text><text x="184" y="198">Clock tick</text>
+    </g>
+    <path d="M44 53V159 M44 110H386" stroke={muted} fill="none" />
+    <polyline points={trace(1.25)} fill="none" stroke={secondary} strokeDasharray="5 4" strokeWidth="2" />
+    <polyline points={trace(0.25)} fill="none" stroke={primary} strokeWidth="2.5" />
+    {[0, 1, 2, 3, 4].map(tick => <g key={tick}>
+      <circle cx={x(tick)} cy={y(tick, 0.25)} r="4.5" fill="var(--text)" />
+      <text x={x(tick)} y="174" textAnchor="middle" fontSize="16" fill={muted}>{tick}</text>
+    </g>)}
+  </StaticFigure>;
+}
+
 function DelayAndAdd() {
   return <StaticFigure title="Two paths through a moving average"
     caption="The upper branch uses the current reading. The lower branch holds one reading in memory. Both branches contribute half of their value."
@@ -116,6 +138,7 @@ function FirSymmetry() {
 }
 
 const figures = {
+  'what-the-clock-can-miss': SharedSamples,
   'sampled-signals': SampleGrid,
   'discrete-lti-systems': DelayAndAdd,
   'correlation-and-lag': LagAlignment,

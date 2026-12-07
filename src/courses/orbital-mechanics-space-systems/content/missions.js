@@ -9,7 +9,7 @@ export const manoeuvres = {
   outcome: 'Compute a two-impulse transfer and compare plane-change costs at different speeds.',
   minutes: 14,
   markdown: true,
-  prerequisites: ['conic-trajectories', 'orbital-time-of-flight'],
+  prerequisites: ['what-choosing-an-orbit-means', 'conic-trajectories', 'orbital-time-of-flight'],
   figureAfter: 'Connect two coplanar circles',
   concepts: [
     { title: 'Connect two coplanar circles', text: math`An impulse changes velocity at essentially fixed position. A **Hohmann transfer** uses the half ellipse tangent to the initial and final circular orbits. For radii $r_1,r_2$, use $a_t=(r_1+r_2)/2$. At each radius subtract the initial speed for that burn from the desired tangential speed. Compute circular and transfer speeds from vis-viva. An outward transfer requires two prograde burns under these assumptions. Transfer time is $\pi\sqrt{a_t^3/\mu}$.` },
@@ -48,7 +48,7 @@ export const tle = {
   outcome: 'Identify TLE metadata, pair it with the right propagator and plan reference comparisons.',
   minutes: 14,
   markdown: true,
-  prerequisites: ['time-and-earth-orientation', 'propagation-methods'],
+  prerequisites: ['spacecraft-between-ground-contacts', 'time-and-earth-orientation', 'propagation-methods'],
   concepts: [
     { title: 'Decode the epoch and units first', text: 'A **two-line element set** (TLE) has fixed-width fields. Line 1 carries identifiers, an epoch as a two-digit year and fractional day of year, and the B* (BSTAR) model term. Line 2 gives inclination, RAAN, eccentricity with an implied leading decimal, argument of periapsis, mean anomaly, and mean motion in revolutions per day. Validate field widths, matching catalogue IDs and checksums. Keep both raw lines, source, epoch and retrieval time. B* is an SGP4 parameter influenced by fit and drag modelling.' },
     { title: 'Mean elements belong to the model that fitted them', text: 'The TLE element set is adjusted for the Simplified General Perturbations model, SGP4, which selects near-Earth or deep-space behaviour as appropriate. Generic Keplerian propagation of the six fields loses model-specific mappings and perturbations. Use the associated implementation and gravity constants, commonly WGS-72 for Vallado reference comparisons. The output is Cartesian in TEME, the true equator and mean equinox frame. Transform TEME to the desired frame at the output epoch using a documented convention.' },

@@ -138,12 +138,19 @@ export default function CourseOverview({
               <h2 id="preparation-heading">Before you start</h2>
               <p className="overview-audience"><strong>Audience.</strong> {overview.audience}</p>
               {overview.prerequisites?.length ? (
-                <ul className="preparation-list">{overview.prerequisites.map(({ label, courseId, lessonId }) => {
+                <ul className="preparation-list">{overview.prerequisites.map(({ label, courseId, lessonId, comingSoon, note }) => {
                   const target = coursesById.get(courseId);
                   const href = target && (lessonId ? courseHref(target, target.lessonsById.get(lessonId)) : courseOverviewHref(target));
-                  return <li key={label}>{href ? <a href={href}>{label}</a> : label}</li>;
+                  return <li key={label}>
+                    {href ? <a href={href}>{label}</a> : label}
+                    {comingSoon && <> · <strong>Coming soon</strong></>}
+                    {note && <p className="preparation-note">{note}</p>}
+                  </li>;
                 })}</ul>
               ) : <p>No preparation needed. You can begin with the first lesson.</p>}
+              {overview.prerequisites?.some(item => item.comingSoon || item.note) && (
+                <p className="preparation-note">You can start the course or open any lesson at any time.</p>
+              )}
             </section>
           </>}
           {Readiness && <Suspense fallback={<p role="status">Loading readiness…</p>}><Readiness completed={completed} /></Suspense>}

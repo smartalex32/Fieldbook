@@ -69,6 +69,7 @@ export const applications = [
 
   {
     id: "weather-radar",
+    prerequisites: ["what-is-inside-a-weather-echo", "waves-polarization-farfield"],
     title: "Weather radar: reflectivity, velocity and dual polarization",
     summary:
       "How a Doppler weather radar turns echoes from billions of raindrops into rain-rate maps, wind fields and hydrometeor classification, and why every product carries a geometry caveat.",
@@ -139,6 +140,7 @@ export const applications = [
 
   {
     id: "wind-profilers-scatterometers",
+    prerequisites: ["weather-radar", "doppler-prf-tradeoff"],
     title: "Clear-air and ocean-wind remote sensing",
     summary:
       "Wind profilers hear echoes from turbulence in clear air, and scatterometers read wind from the roughness of the sea. Both rely on Bragg scattering, the resonance between the radar wavelength and a periodic structure in the medium.",
@@ -264,6 +266,7 @@ export const applications = [
 
   {
     id: "radar-altimetry",
+    prerequisites: ["how-an-echo-measures-distance", "architecture-viewing-geometry"],
     title: "Radar altimetry: measuring sea level and ice from orbit",
     summary:
       "A nadir-looking radar timed to picosecond precision measures global sea level to centimetres, provided the orbit, atmosphere and sea state are accounted for.",
@@ -318,6 +321,7 @@ export const applications = [
 
   {
     id: "ground-penetrating-radar",
+    prerequisites: ["what-a-buried-boundary-returns"],
     title: "Ground-penetrating radar",
     summary:
       "GPR sends short broadband pulses into soil, concrete or ice and listens for reflections from changes in dielectric properties. It is used to locate utilities, survey archaeology, inspect structures and measure glaciers.",
@@ -441,6 +445,7 @@ export const applications = [
 
   {
     id: "marine-navigation-radar",
+    prerequisites: ["what-a-traffic-display-knows", "radar-display-formats"],
     title: "Marine navigation radar and collision avoidance",
     summary:
       "Ship radars show coastlines, buoys and other vessels in fog and darkness. Using them well means understanding the radar horizon, sea and rain clutter, and relative-motion plotting.",
@@ -504,6 +509,7 @@ export const applications = [
 
   {
     id: "automotive-industrial",
+    prerequisites: ["fmcw-chirp-sequence"],
     title: "Automotive and industrial FMCW sensing",
     summary:
       "Low-cost millimetre-wave FMCW chips let cars measure distance and speed to surrounding vehicles and pedestrians, and let factories measure tank levels to millimetres. The same chirp mathematics serves both.",
@@ -566,6 +572,7 @@ export const applications = [
 
   {
     id: "coexistence-safety",
+    prerequisites: ["rf-coexistence-assurance", "automotive-industrial"],
     title: "Spectrum sharing, wind turbines and RF exposure",
     summary:
       "Civil radars share spectrum and landscapes with other users. This lesson covers how sharing rules, wind-farm siting and exposure limits keep radar useful and safe.",

@@ -19,6 +19,7 @@ export const technology = [
   },
   {
     id: 'civilian-antenna-families',
+    prerequisites: ['antenna-aperture-patterns'],
     title: 'Antenna families & angle estimation',
     summary: 'Compare physical aperture designs and see how an antenna pattern shapes measurements.',
     lab: 'civilian-antenna-families',
@@ -37,6 +38,7 @@ export const technology = [
   },
   {
     id: 'rf-transmitter-families',
+    prerequisites: ['transmitters-tr-isolation'],
     title: 'Transmitters, coherence & RF routing',
     summary: 'Connect familiar transmitter and antenna components to the pulse timing and phase you see in a radar trace.',
     lab: 'rf-transmitter-families',
@@ -55,6 +57,7 @@ export const technology = [
   },
   {
     id: 'receiver-architectures',
+    prerequisites: ['receiver-noise-calibration', 'iq-phasors-spectra'],
     title: 'Mixing, dynamic range & gain control',
     summary: 'Trace a weak received signal through frequency translation, gain, filtering, and digitization.',
     lab: 'receiver-architectures',
@@ -71,6 +74,7 @@ export const technology = [
   },
   {
     id: 'radar-plot-processing',
+    prerequisites: ['range-doppler-mti'],
     title: 'Coherent processing & plot extraction',
     summary: 'Distinguish radio samples, detections, consolidated plots, and tracks.',
     lab: 'radar-plot-processing',
@@ -87,6 +91,7 @@ export const technology = [
   },
   {
     id: 'radar-display-formats',
+    prerequisites: ['from-echo-to-display', 'tracking-models-kalman'],
     title: 'Radar scopes & display geometry',
     summary: 'Inspect the same three-dimensional returns as a range trace, plan view, or vertical slice.',
     lab: 'scopes',
@@ -104,6 +109,7 @@ export const technology = [
   },
   {
     id: 'frequency-diversity',
+    prerequisites: ['multipath-terrain-weather', 'phase-as-a-place-in-a-cycle'],
     title: 'Frequency diversity & fading',
     summary: 'Use independent looks to understand why an echo can fade even when the observed surface has changed very little.',
     lab: 'frequency-diversity',
@@ -120,6 +126,7 @@ export const technology = [
   },
   {
     id: 'transmission-lines-waveguides',
+    prerequisites: ['what-travels-in-a-radio-wave', 'inside-a-radar-radio'],
     title: 'Transmission lines, waveguides & matching',
     summary: 'Change the termination on a model RF line and see reflected power and standing waves emerge.',
     lab: 'matching',
@@ -136,6 +143,7 @@ export const technology = [
   },
   {
     id: 'rf-subassemblies',
+    prerequisites: ['transmission-lines-waveguides'],
     title: 'RF subassemblies & semiconductor devices',
     summary: 'Read a radar hardware block diagram and identify which parts route, sample, filter, or convert a signal.',
     lab: 'rf-subassemblies',
@@ -154,6 +162,7 @@ export const technology = [
   },
   {
     id: 'radar-bench-measurement',
+    prerequisites: ['receiver-architectures'],
     title: 'Radar measurement & calibration',
     summary: 'Choose a test instrument based on the physical quantity and uncertainty you need to report.',
     lab: 'radar-bench-measurement',
@@ -186,6 +195,7 @@ export const technology = [
   },
   {
     id: 'pulsed-coverage-and-revisit',
+    prerequisites: ['pulse-echo', 'doppler-prf-tradeoff'],
     title: 'Pulsed coverage, blanking & revisit',
     summary: 'Relate the time available for a scan to usable range, velocity, and coverage.',
     lab: 'pulsed-coverage-and-revisit',
@@ -204,6 +214,7 @@ export const technology = [
   },
   {
     id: 'detection-models-and-clutter-edges',
+    prerequisites: ['cfar-detector-evaluation'],
     title: 'Detection statistics & clutter boundaries',
     summary: 'See where a threshold model breaks when its training cells come from different environments.',
     lab: 'cfar',
@@ -222,6 +233,7 @@ export const technology = [
   },
   {
     id: 'estimation-accuracy-and-models',
+    prerequisites: ['tracking-models-kalman', 'antenna-aperture-patterns'],
     title: 'Estimation bounds & nonlinear tracking',
     summary: 'Separate the ability to resolve two echoes from the uncertainty of estimating one return.',
     lab: 'estimation-accuracy-and-models',
@@ -238,6 +250,7 @@ export const technology = [
   },
   {
     id: 'horizons-and-medium-effects',
+    prerequisites: ['multipath-terrain-weather', 'architecture-viewing-geometry'],
     title: 'Radar horizons & propagation regimes',
     summary: 'Connect beam height, terrain blockage, and atmospheric refraction to gaps in a radar view.',
     lab: 'propagation',
@@ -254,6 +267,7 @@ export const technology = [
   },
   {
     id: 'ambiguity-and-stretch',
+    prerequisites: ['sampling-pulse-compression', 'doppler-prf-tradeoff'],
     title: 'Ambiguity functions & stretch processing',
     summary: 'See how Doppler changes the matched-filter estimate of delay for a swept pulse.',
     lab: 'ambiguity',

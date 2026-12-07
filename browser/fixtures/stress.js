@@ -56,6 +56,17 @@ export function makeStressCourse(withAssessment = false) {
     id: 'calibration-references',
     title: 'International Instrumentation, Calibration, and Konfigurationsänderungsfreigabeprotokoll',
     summary: 'Reference examples for reporting experimental and environmental measurements.',
+    overview: {
+      discipline: 'sensors',
+      difficulty: 'Applied',
+      minutes: 15,
+      audience: 'Learners comparing calibration records.',
+      objectives: ['Identify the record that explains how an instrument was calibrated.'],
+      prerequisites: [
+        { label: '台灣現場儀器 ' + longTerm.repeat(3), comingSoon: true, note: 'Review ' + longTerm.repeat(3) + '.' },
+        { label: 'Lab records and instrument readings' },
+      ],
+    },
     Illustration: measurements.Illustration,
     glossary: [[[longTerm], 'A documented record that identifies who approved a configuration change, which version it applies to, and the effective date. Record both the reference measurement and its settings. Describe the calibration range, uncertainty, environment, acceptance criteria, and the steps members of a distributed field team should take if any criteria are not met.']],
     curriculum: [{

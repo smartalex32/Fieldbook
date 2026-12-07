@@ -1,13 +1,15 @@
+import { motionEvidence } from './introductions.js';
 import { cite } from './sources.js';
 
 export const navigationLessons = [
+  motionEvidence,
   {
     id: 'motion-sensors-and-errors',
     title: 'Motion sensors, bias and noise',
     summary: 'Choose measurements for a state and identify sensor errors that accumulate or imitate motion.',
     outcome: 'Distinguish bias, noise, scale error, misalignment and timestamp error.',
     minutes: 13,
-    prerequisites: ['rigid-body-kinematics', 'state-space'],
+    prerequisites: ['where-a-position-estimate-comes-from', 'rigid-body-kinematics', 'state-space'],
     concepts: [
       {
         title: 'Name what each instrument measures',

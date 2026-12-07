@@ -4,6 +4,7 @@ const m = String.raw;
 
 export const sampledSignals = {
   id: 'sampled-signals',
+  prerequisites: ['what-is-a-digital-signal'],
   title: 'From a measurement to a sequence',
   summary: 'Convert a sample index to time and distinguish the sample clock from amplitude rounding.',
   outcome: 'Read a sampled measurement with the correct time axis and units.',
@@ -49,13 +50,13 @@ export const samplingAndAliasing = {
   outcome: 'Predict an alias for a real tone, and specify a sampling rate and analogue filter with a transition band.',
   minutes: 13,
   markdown: true,
-  prerequisites: ['sampled-signals'],
+  prerequisites: ['what-the-clock-can-miss', 'sampled-signals'],
   illustration: false,
   intuition: 'A vibration trace from a workshop fan shows a slow oscillation. A faster vibration can leave exactly those same points on a sparse sampling grid.',
   concepts: [
     {
       title: 'Different tones can share the same samples',
-      text: m`A tone of frequency $f$ hertz advances by $\omega=2\pi f/f_s$ radians per sample. For integers $n$ and $k$, adding $k f_s$ to $f$ changes the cosine argument at sample $n$ by $2\pi kn$, a whole number of turns. A real zero-phase cosine also has the same values at $f$ and $-f$. **Aliasing** is this ambiguity between waveforms after sampling.
+      text: m`One full turn covers $2\pi$ radians, the angle unit used in sine and cosine. Dividing the tone frequency by the sample rate gives turns per clock tick. A tone of frequency $f$ hertz advances by $\omega=2\pi f/f_s$ radians per sample. For integers $n$ and $k$, adding $k f_s$ to $f$ lets the wheel slip $k$ extra turns between ticks. This changes the cosine argument at sample $n$ by $2\pi kn$, a whole number of turns. A real zero-phase cosine also has the same values at $f$ and $-f$. **Aliasing** is this ambiguity between waveforms after sampling.
 
 To predict the apparent frequency of a real tone, subtract the nearest integer multiple of $f_s$ and take the magnitude. The result lies from zero to $f_s/2$, the **Nyquist frequency**. For a tone with arbitrary phase, reflection across zero also reverses the sign of the phase in the cosine representation.`,
     },
@@ -93,7 +94,7 @@ export const discreteSystems = {
   outcome: 'Distinguish linearity, time invariance, causality and stability with concrete tests.',
   minutes: 11,
   markdown: true,
-  prerequisites: ['sampled-signals'],
+  prerequisites: ['what-a-discrete-system-does', 'sampled-signals'],
   figureAfter: 'A sum of delayed readings',
   intuition: 'A controller averages each temperature reading with its predecessor. You need to know if the same change in the input has the same effect at different times.',
   concepts: [
