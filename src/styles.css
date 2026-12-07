@@ -1,4 +1,5 @@
 /* Shared theme, layout, and course presentation in cascade order. */
+@import "./styles/theme.css";
 @import "./styles/foundation.css";
 @import "./styles/shell.css";
 @import "./styles/lesson.css";

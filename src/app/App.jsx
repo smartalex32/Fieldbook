@@ -156,7 +156,7 @@ export default function App({ catalog, upcoming = [] }) {
   useLayoutEffect(() => {
     const color = getComputedStyle(document.documentElement).getPropertyValue('--canvas').trim();
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', color);
-  }, [landing, theme]);
+  }, [theme]);
   useLayoutEffect(() => {
     const id = landingSection(routeHash.current);
     if (!landing || !id) return;

@@ -1,6 +1,6 @@
 import React from 'react';
 import { ChartSpline, CodeXml, Layers, Radar, ShieldCheck, Sigma, Workflow, Zap } from 'lucide-react';
-import fieldbookIcon from '../assets/fieldbook.svg';
+import FieldbookMark from '../components/FieldbookMark.jsx';
 
 const domainIcons = {
   mathematics: Sigma,
@@ -41,8 +41,9 @@ export function CourseProgress({ course, completed, context }) {
 export function SidebarBrand({ onSelect }) {
   return (
     <a className="brand" href="#" onClick={onSelect}>
-      <img className="brand-icon" src={fieldbookIcon} alt="" width="30" height="30" />
+      <FieldbookMark />
       <span>Fieldbook</span>
+      <span className="brand-domain" aria-hidden="true">fieldbooks.dev</span>
     </a>
   );
 }

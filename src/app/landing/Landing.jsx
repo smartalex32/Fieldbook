@@ -1,6 +1,7 @@
 import React, { useLayoutEffect, useRef } from 'react';
 import { Activity, ArrowDownRight, ArrowRight, BookOpen, Boxes, CircleDot, Compass, FlaskConical, GitBranch, Moon, Sigma, Sun } from 'lucide-react';
 import { courseHref } from '../../catalog.js';
+import FieldbookMark from '../../components/FieldbookMark.jsx';
 import { resumeLesson } from '../../learning.js';
 import { AccountControl } from '../../platform/account/index.jsx';
 import FeedbackButton from '../../platform/FeedbackButton.jsx';
@@ -25,7 +26,7 @@ const methodology = [
 function LandingBrand() {
   return (
     <a className="landing-brand" href="#">
-      <span className="landing-brand-icon"><BookOpen size={20} aria-hidden="true" /></span>
+      <FieldbookMark />
       <strong>Fieldbook</strong>
       <span className="landing-domain">fieldbooks.dev</span>
     </a>
@@ -60,7 +61,7 @@ function LandingNavigation({ platform, hash, theme, setThemePreference, readingH
             <span aria-hidden="true">{dark ? 'Blueprint Dark' : 'Field Paper'}</span>
           </button>
           <AccountControl platform={platform} hash={hash} />
-          <a className="landing-button landing-button-primary landing-navbar-cta" href={platform.profile ? '#learning' : readingHref}>
+          <a className="button button-primary button-large landing-navbar-cta" href={platform.profile ? '#learning' : readingHref}>
             {platform.profile ? 'My learning' : 'Start reading'} <ArrowRight size={15} aria-hidden="true" />
           </a>
         </div>
@@ -108,8 +109,8 @@ export default function Landing({ catalog, upcoming, platform, hash, theme, setT
               <p className="landing-intro-copy">Fieldbook gives STEM professionals a way into unfamiliar disciplines.
                 Start with the intuition, work through the math, then test it in a browser lab and an engineering case study.</p>
               <div className="landing-actions">
-                <a className="landing-button landing-button-primary" href="#curriculum">Browse curriculum <ArrowDownRight size={17} aria-hidden="true" /></a>
-                <a className="landing-button landing-button-secondary" href={sample ? courseHref(radar, sample) : readingHref}>Try a lesson <ArrowRight size={17} aria-hidden="true" /></a>
+                <a className="button button-primary button-large" href="#curriculum">Browse curriculum <ArrowDownRight size={17} aria-hidden="true" /></a>
+                <a className="button button-large" href={sample ? courseHref(radar, sample) : readingHref}>Try a lesson <ArrowRight size={17} aria-hidden="true" /></a>
               </div>
               <dl className="landing-stats">
                 {stats.map(([value, label, Icon]) => (
