@@ -20,7 +20,8 @@ export const errorLessons = [
       { title: 'A one-second increment on a large clock', text: math`Binary32 spacing on $[2^{24},2^{25})$ is $2^{24-24+1}=2$ s for a timestamp in seconds. $2^{24}+1$ s lies halfway between $2^{24}$ s and $2^{24}+2$ s and rounds to $2^{24}$ s. If an integer clock retains both timestamps, first choose the starting timestamp as origin and subtract it in the integer representation. The offsets are 0 and 1 s, which binary32 stores exactly. If both absolute times are converted first, both store as 2²⁴ s. Subtracting those rounded values gives 0 s and cannot recover the second. For a typical epoch count around 1.8 billion seconds, the exponent is 30. Binary32 spacing is 128 s, which erases millisecond detail, while binary64 spacing is about 2.38 × 10⁻⁷ s.` },
     ],
     questions: [
-      { prompt: 'In the tiny three-bit format, what happens to a clock reading of 1.125 s if you store both it and its 1.000 s origin before subtraction? What if you subtract first in exact arithmetic?', answer: 'The midpoint 1.125 s rounds to 1.00₂ = 1.000 s, so subtracting the stored timestamps returns 0 s. Subtracting first gives 0.125 s, which is an exact binary fraction at exponent −3 if the tiny format allows that exponent.' },
+      { prompt: 'In the tiny three-bit binary format, the clock reads 1.125 s and its origin is 1.000 s. What elapsed time do you get if you round both timestamps before subtracting?', answer: 'The midpoint 1.125 s rounds to 1.00₂ = 1.000 s. The difference of the stored timestamps is 0 s.' },
+      { prompt: 'In the tiny three-bit binary format, the clock reads 1.125 s and its origin is 1.000 s. What elapsed time do you get if subtraction happens exactly before rounding?', answer: 'The difference is 0.125 s, an exact binary fraction if the format supports exponent −3.' },
       { prompt: 'What is the binary32 spacing just above 1 s? Express it in seconds.', answer: math`Use $e=0$ and $p=24$, giving $2^{-23}\,\mathrm{s}\approx 1.19\times10^{-7}\,\mathrm{s}$. Moving up a power of two doubles the spacing.` },
       { prompt: 'Will binary64 represent decimal 0.1 exactly if the interface displays 0.100000?', answer: 'The binary expansion still repeats. Printed digits are a formatting decision. Binary64 stores a nearby representable value.' },
     ],
@@ -69,7 +70,8 @@ export const errorLessons = [
     ],
     questions: [
       { prompt: 'An ideal tank uses V = Ah with fixed A = 4 m². Estimate the volume change from a +0.003 m level perturbation.', answer: math`Here $\partial V/\partial h=A=4\,\mathrm{m}^2$. Multiplying by $0.003$ m gives $+0.012$ m³. The estimate is exact for this linear map.` },
-      { prompt: 'In binary64, 1 + 10⁻¹⁸ rounds to 1. Evaluate both square-root formulas conceptually.', answer: math`The direct computation returns $\sqrt{1}-1=0$. The rearranged computation uses essentially $10^{-18}/2=5\times10^{-19}$, a close approximation to the true value.` },
+      { prompt: 'In binary64, 1 + 10⁻¹⁸ rounds to 1. What does the direct expression for the change in square root return?', answer: 'It subtracts 1 from the rounded square root of 1 and returns zero.' },
+      { prompt: 'In binary64, 1 + 10⁻¹⁸ rounds to 1. What does the rearranged expression for the change in square root return?', answer: 'It divides $10^{-18}$ by a denominator essentially equal to 2 and gives about $5\\times10^{-19}$.' },
     ],
     takeaways: 'Perturb the data to assess conditioning. Compare mathematically equivalent implementations to investigate algorithmic loss.',
     sources: [dlmf(1, 'Floating-point arithmetic and error measures'), fnc('1.2', 'Conditioning', 'conditioning'), fnc('1.3', 'Stability', 'stability')],
@@ -127,7 +129,8 @@ export const rootLessons = [
     ],
     questions: [
       { prompt: 'For f(x) = x² − 2, take the first secant update with x₀ = 1 and x₁ = 2.', answer: math`Residuals are $-1$ and $2$, so the secant slope is $3/1=3$. Update from $x_1$ to $2-2/3=4/3$, or about 1.333 in normalized depth.` },
-      { prompt: 'Near a root, a flow residual is 0.002 m³/s and the local slope is 0.01 (m³/s)/m. Estimate position error and decide whether 0.01 m accuracy follows.', answer: 'Dividing by slope gives about 0.2 m if the slope stays representative over that distance. The residual alone does not support the 0.01 m claim.' },
+      { prompt: 'Near a root, a flow residual is 0.002 m³/s and the local slope is 0.01 (m³/s)/m. What position error does linearisation predict?', answer: 'Divide the residual by the slope. The estimate is 0.2 m if the slope stays representative over that distance.' },
+      { prompt: 'Does a residual of 0.002 m³/s establish 0.01 m accuracy near a root with slope 0.01 (m³/s)/m?', answer: 'No. The residual and local slope imply an approximate error of 0.2 m, too large for the stated claim.' },
     ],
     takeaways: 'Fast local progress requires a suitable start. Keep a physical bracket when the application needs a reliable position bound.',
     sources: [dlmf(8, 'Nonlinear equations, Newton and secant methods'), fnc('4.2', 'Fixed point iteration', 'fixed-point')],

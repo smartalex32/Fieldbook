@@ -15,7 +15,10 @@ export const models = lesson({
     ['Images and other modalities', 'A modality is a kind of input or output such as text, speech or imagery. A multimodal model processes more than one kind, for example by turning image patches into vectors alongside text. A diffusion model learns to reverse a noise-adding process. At generation time it starts with noise and iteratively denoises, optionally conditioned on text. An inspection image generated this way is a new sample and cannot serve as evidence of the bench condition.'],
   ],
   worked: ['Two deliverables, two checks', 'For the exact interval, return the controlled record and revision. For the explanation, generate a short draft from that record and check that the interval and units match. This keeps the part requiring exactness easy to verify.'],
-  practice: ['Choose a method for routing a question to one of four teams and explaining the route.', 'Use a rule or classifier for the fixed set of teams. If explanations vary across questions, optionally generate one from the routing evidence and check its consistency with the recorded route.'],
+  questions: [
+    ['A support question must be routed to one of four fixed teams. Which method is a suitable starting point for the routing decision?', 'Use a rule or classifier over the fixed set of destinations.'],
+    ['A support router has already selected one of four teams. How can an optional generated explanation stay consistent with that routing decision?', 'Generate from the recorded destination and its routing evidence, then check that the explanation agrees with the route.'],
+  ],
   check: ['Which component should supply an exact interval stored by record ID?', ['A lookup on the controlled record', 'A classifier trained on nearby records', 'A diffusion model conditioned on the ID'], 0, 'The stored field can be retrieved exactly and its revision can travel with it.'],
   sourceKeys: ['stanford', 'berkeley', 'diffusion'],
 });

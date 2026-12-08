@@ -26,12 +26,12 @@ export function reading({ concepts, ...fields }) {
   };
 }
 
-export function practice({ concepts, example, question, ...fields }) {
+export function practice({ concepts, example, question, questions = [question], ...fields }) {
   return {
     ...lessonFields(fields, concepts),
     minutes: 16,
     examples: [{ title: example[0], text: example[1] }],
-    questions: [{ prompt: question[0], answer: question[1] }],
+    questions: questions.map(([prompt, answer]) => ({ prompt, answer })),
   };
 }
 

@@ -1,3 +1,4 @@
+import equationNotation from './content/equation-notation.js';
 import { lazy } from 'react';
 import {
   capstone, credibilityCheck, decisionCheck, designCheck, scopeCheck, traceCheck, verificationCheck,
@@ -27,6 +28,7 @@ export default {
       'Trace and reproduce evidence, recommend a scoped decision and plan when to reopen it.',
     ],
   },
+  equationNotation,
   curriculum: [
     {
       id: 'foundations',

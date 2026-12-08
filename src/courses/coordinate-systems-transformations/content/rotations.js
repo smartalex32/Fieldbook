@@ -20,7 +20,7 @@ export const euler = {
   labPrompt: 'Compare intrinsic and extrinsic ZYX at the defaults. Then keep ZYX, set the middle angle to +90°, and increase the first and third angles by 20° each. Compare the final basis readouts.',
   labModelNote: 'The first, middle and third controls always follow the selected chronological axis order. The plots compare intrinsic and extrinsic turns for the same input angles.',
   examples: [{ title: 'Predict an order mismatch with a basis probe', text: 'For ZYX angles (90°, 90°, 0°), intrinsic ZYX sends +x to −z. Fixed-axis ZYX first sends +x to +y, and the y turn leaves +y in place. In SciPy those sequences are uppercase ZYX and lowercase zyx, respectively. Use degrees=True for these inputs.' }],
-  questions: [{ prompt: 'At intrinsic ZYX pitch +90°, yaw is 50° and roll is 20°. Give another yaw and roll pair that yields the same matrix and a test to confirm it.', answer: 'The difference is 30°. Yaw 70° with roll 40° preserves that difference. Apply both matrices to the three unit basis vectors and compare the resulting columns within the rotation tolerance.' }],
+  questions: [{ prompt: 'At intrinsic ZYX pitch +90°, yaw is 50° and roll is 20°. What different yaw–roll pair yields the same rotation?', answer: 'Yaw 70° and roll 40° preserve the yaw-minus-roll difference of 30° at this pitch.' }, { prompt: 'Two intrinsic ZYX angle triples differ in yaw and roll but both have pitch +90°. What test establishes that they give the same rotation?', answer: 'Apply both rotations to the three unit basis vectors. Matching transformed basis vectors within the rotation tolerance establishes that the matrices agree.' }],
   takeaways: 'Record sequence, angle order, active/passive sense, moving or fixed axes, and angle units. Treat Euler angles near a singularity as display values.',
   sources: [sources.rigid, sources.euler, sources.lock],
 };
@@ -46,7 +46,7 @@ The cross product points a quarter turn away in the perpendicular plane. All thr
   ],
   figureAfter: 'Rodrigues combines three geometric components',
   examples: [{ title: 'Turn an arrow about an inclined axis', text: math`Let $\hat u=(1,1,0)/\sqrt2$ and $v=(1,0,0)$ m. The projection is $(1/2,1/2,0)$ m and the cross term at +90° is $(0,0,-1/\sqrt2)$ m. Thus $v'=(1/2,1/2,-1/\sqrt2)$ m, still of length 1 m.` }],
-  questions: [{ prompt: 'Turn a vector (0, 3, 4) m by +90° about +z using the projection formula. Check its norm.', answer: 'The parallel part is (0, 0, 4) m. The cross product of +z and (0, 3, 0) m is (−3, 0, 0) m. The sum is (−3, 0, 4) m with norm 5 m, matching the input.' }],
+  questions: [{ prompt: 'Use the axis projection formula to rotate (0, 3, 4) m by +90° about +z. What vector results?', answer: 'The parallel part stays (0, 0, 4) m. At 90°, the perpendicular part maps to the cross product of +z and (0, 3, 0) m, which is (−3, 0, 0) m. The result is (−3, 0, 4) m.' }, { prompt: 'What norm check confirms that rotating (0, 3, 4) m into (−3, 0, 4) m preserves length?', answer: 'Both vectors have norm $\\sqrt{3^2+4^2}=5$ m.' }],
   takeaways: 'Normalise the axis, identify the positive direction, and compare equivalent parameters through their rotation.',
   sources: [sources.rigid],
 };
@@ -86,7 +86,9 @@ The scalar-first result is $(0.5,0.5,0.5,0.5)$. Check the order with a probe alo
   ],
   questions: [
     { prompt: 'Reverse the two turns in the worked example by forming q_x q_z. Which component of the product changes sign?', answer: math`The scalar term and the two scaled vectors stay the same. The cross product now runs from $+x$ to $+z$ and points along $-y$. The product becomes $(0.5,0.5,-0.5,0.5)$.` },
-    { prompt: 'A logged orientation switches from (1, 0, 0, 0) to (−1, 0, 0, 0). What rotation and intermediate pose does SLERP report? Why can a raw component average fail?', answer: 'Both entries represent the identity. Sign-align the second to the first and keep the identity at every fraction. A direct component average at half time gives the zero quaternion, which has no orientation.' },
+    { prompt: 'What rotation do unit quaternions (1, 0, 0, 0) and (−1, 0, 0, 0) represent?', answer: 'Both represent the identity rotation. Opposite quaternion signs describe the same spatial orientation.' },
+    { prompt: 'What intermediate orientation does shortest-path SLERP select between (1, 0, 0, 0) and (−1, 0, 0, 0)?', answer: 'Sign-align the second endpoint with the first. The endpoints now agree, so the identity remains the orientation at every fraction.' },
+    { prompt: 'Why can a raw component average fail between unit quaternions (1, 0, 0, 0) and (−1, 0, 0, 0)?', answer: 'At half time their average is the zero quaternion, which cannot be normalized to represent an orientation.' },
   ],
   takeaways: 'Test quaternion order, sign equivalence and interpolation endpoints. Interpolate orientation using the path the mechanism actually needs.',
   sources: [sources.quaternion, sources.slerp],

@@ -13,7 +13,10 @@ export const assurance = [
       ['Slice evaluation by deployment conditions', 'Domain shift changes the data distribution between development and use, for example new water colour, night lighting or compression. Report per-site and per-condition scores and counts along with aggregates. Select the operating threshold on validation data, then freeze it for the held-out test. Use representative difficult cases and declare what triggers human review or abstention.'],
     ],
     example: ['Calculate ranking AP by hand', 'For two reference objects and ranked outcomes TP, FP, TP, the precision at true-positive ranks is 1 and 2/3. Teaching AP = (1 + 2/3)/2 = 5/6. Retaining the first two detections gives operating precision 1/2 and recall 1/2.'],
-    practice: ['A detector finds 3 of 5 reference objects and adds 2 false boxes. Compute precision and recall.', 'Precision is 3/(3 + 2) = 0.60. Recall is 3/(3 + 2) = 0.60. Here the denominators happen to be equal for different reasons.'],
+    questions: [
+      ['A detector finds three of five reference objects and adds two false boxes. What is its precision?', 'Three of the five reported boxes are correct, so precision is 3/(3 + 2) = 0.60.'],
+      ['A detector finds three of five reference objects and adds two false boxes. What is its recall?', 'It detects three of the five references, so recall is 3/5 = 0.60.'],
+    ],
     check: ['Which evidence best tests whether the operating threshold transfers to a new camera site?', ['Final scores on a held-out site with the threshold frozen', 'Training scores with the threshold tuned per frame', 'A larger batch from the original training site'], 0, 'A held-out acquisition group tests the claimed transfer without reusing test outcomes for tuning.'],
     lab: 'evaluation',
     labPrompt: 'Move confidence at fixed IoU and compare precision and recall with AP. Then change IoU and observe when the ranking outcomes change.',

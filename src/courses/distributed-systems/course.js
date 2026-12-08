@@ -1,3 +1,4 @@
+import equationNotation from './content/equation-notation.js';
 import { lazy } from 'react';
 import {
   capstone, communicationReview, coordinationReview, evidenceReview, modelReview,
@@ -32,6 +33,7 @@ export default {
       { label: 'Optional for the reproducible Node examples: run a script from a terminal.' },
     ],
   },
+  equationNotation,
   curriculum: [
     {
       id: 'foundations',

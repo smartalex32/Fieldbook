@@ -1,3 +1,4 @@
+import equationNotation from './content/equation-notation.js';
 import { lazy } from 'react';
 import { capstone, lessonChecks, unitChecks } from './content/assessments.js';
 import { collaboration, pipelineEngineering } from './content/foundations.js';
@@ -45,6 +46,7 @@ export default {
       { label: 'Optional refreshers: the image lesson links to build recipes, registries and platforms in Containerization where those ideas first matter. Identity and access, container rollouts and service networking are further study.' },
     ],
   },
+  equationNotation,
   curriculum: [
     {
       id: 'foundations',

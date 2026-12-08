@@ -38,7 +38,8 @@ The **chain rule** multiplies rates when one quantity changes through another. F
     ],
     questions: [
       { prompt: 'A basin has surface area 150 m² at the current depth. Its water level is falling at 2 mm/s. What is the volume rate?', answer: math`The depth rate is $-0.002\ \mathrm{m/s}$. Multiplying by instantaneous area gives $(150\ \mathrm{m^2})(-0.002\ \mathrm{m/s})=-0.30\ \mathrm{m^3/s}$. Storage is falling at that instant.` },
-      { prompt: 'A vibration displacement is 2 cos(4t) mm, with t in seconds. What are velocity and acceleration at t = 0?', answer: math`Velocity is $-8\sin(4t)\ \mathrm{mm/s}$, hence zero at $t=0$. Acceleration is $-32\cos(4t)\ \mathrm{mm/s^2}$, hence $-32\ \mathrm{mm/s^2}$ at the positive peak.` },
+      { prompt: 'A vibration displacement is 2 cos(4t) mm, with t in seconds. What is its velocity at t = 0?', answer: math`The first derivative is $-8\sin(4t)\ \mathrm{mm/s}$, which is zero at $t=0$.` },
+      { prompt: 'A vibration displacement is 2 cos(4t) mm, with t in seconds. What is its acceleration at t = 0?', answer: math`The second derivative is $-32\cos(4t)\ \mathrm{mm/s^2}$, giving $-32\ \mathrm{mm/s^2}$ at the positive displacement peak.` },
     ],
     knowledgeCheck: check('rates-check', 'Check derivative reasoning',
       item('differentiate-volume', 'A variable-area basin is rising. Which area turns the current depth rate into the current volume rate?',
@@ -119,7 +120,8 @@ For a planar cross-section of area $S$ in $\mathrm{m^2}$, the vertical centroid 
     ],
     questions: [
       { prompt: 'A rectangular plate is 2 m wide and 1 m tall. What is its second moment of area about the horizontal base?', answer: math`At height $z$, a thin horizontal strip has $dS=(2\ \mathrm m)dz$. Integrate from zero to $1\ \mathrm m$: $(2\ \mathrm m)[z^3/3]_0^{1\,\mathrm m}=2/3\ \mathrm{m^4}$. The centroid height is halfway up by symmetry, or from the first area moment divided by area.` },
-      { prompt: 'A sine displacement has a 3 mm peak. Over an integer number of cycles, what are the mean and root mean square?', answer: math`The mean is zero because the positive and negative halves cancel. The RMS is $3/\sqrt{2}\approx2.12\ \mathrm{mm}$, since the mean squared sine is $1/2$ over complete cycles.` },
+      { prompt: 'A sine displacement has a 3 mm peak. What is its mean over an integer number of cycles?', answer: math`The positive and negative halves cancel, giving a mean of 0 mm.` },
+      { prompt: 'A sine displacement has a 3 mm peak. What is its root mean square over an integer number of cycles?', answer: math`The mean of the squared sine is $1/2$. Take the square root and multiply by the peak to get $3/\sqrt 2\approx 2.12\ \mathrm{mm}$.` },
     ],
     knowledgeCheck: check('integration-check', 'Check accumulation and sign',
       item('interval-balance', 'Net inflow falls linearly from 0.30 to −0.10 m³/s over 100 s. How does volume change?',

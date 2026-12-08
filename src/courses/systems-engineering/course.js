@@ -1,3 +1,4 @@
+import equationNotation from './content/equation-notation.js';
 import { lazy } from 'react';
 import { capstone, definitionAssessment, deliveryAssessment, designAssessment } from './content/assessments.js';
 import { definitionLessons } from './content/definition.js';
@@ -23,6 +24,7 @@ export default {
       'Define service handover, sustainment and retirement conditions.',
     ],
   },
+  equationNotation,
   curriculum: [
     {
       id: 'define-the-service',

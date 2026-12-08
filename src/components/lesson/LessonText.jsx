@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 
 const LessonEquation = lazy(() => import('./LessonEquation.jsx'));
 const GlossaryContext = createContext(null);
+export const EquationScopeContext = createContext(null);
 const mathPattern = /\\\(([\s\S]+?)\\\)|\\\[([\s\S]+?)\\\]/g;
 
 function makeGlossary(entries) {
@@ -51,7 +52,8 @@ function DefinitionTooltip({ id, active, close }) {
         Math.min(preferAbove ? above : below, viewportBottom - popup.offsetHeight - inset));
       popup.style.left = left + 'px';
       popup.style.top = top + 'px';
-      popup.style.visibility = anchor.bottom < viewportTop || anchor.top > viewportBottom ? 'hidden' : 'visible';
+      popup.style.visibility = !trigger.getClientRects().length
+        || anchor.bottom < viewportTop || anchor.top > viewportBottom ? 'hidden' : 'visible';
     }
     position();
     window.addEventListener('resize', position);
@@ -71,10 +73,17 @@ function DefinitionTooltip({ id, active, close }) {
       if (!trigger.contains(event.target) && !tooltip.current?.contains(event.target)) close();
     }
     function dismissWithKeyboard(event) {
-      if (event.key !== 'Escape') return;
-      event.preventDefault();
-      close();
-      trigger.focus({ preventScroll: true });
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        close();
+        trigger.focus({ preventScroll: true });
+      }
+      const popup = tooltip.current;
+      if (event.target !== trigger || popup.scrollHeight <= popup.clientHeight) return;
+      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+        event.preventDefault();
+        popup.scrollTop += event.key === 'ArrowDown' ? 36 : -36;
+      }
     }
     document.addEventListener('click', dismissOutside);
     document.addEventListener('keydown', dismissWithKeyboard);
@@ -87,38 +96,62 @@ function DefinitionTooltip({ id, active, close }) {
   return createPortal(
     <div ref={tooltip} id={id} role="tooltip" className="definition-tooltip">
       <strong>{entry.label}</strong>
-      <span><LessonText definitions={false}>{entry.definition}</LessonText></span>
+      {entry.content ?? <span><LessonText definitions={false}>{entry.definition}</LessonText></span>}
     </div>,
     document.body,
   );
 }
 
-export function LessonTextProvider({ glossary, children }) {
+export function EquationScope({ lesson, children }) {
+  const scope = useMemo(() => lesson && {
+    notation: lesson.equationNotation,
+    sources: [
+      lesson.summary, lesson.intuition, lesson.outcome,
+      ...lesson.concepts.flatMap(({ title, text, derivation, details }) => [title, text, derivation, details]),
+      ...(lesson.examples ?? []).map(example => example.text),
+      lesson.applications, lesson.takeaways, lesson.labModelNote,
+    ].filter(Boolean),
+  }, [lesson]);
+  return lesson ? <EquationScopeContext.Provider value={scope}>{children}</EquationScopeContext.Provider> : children;
+}
+
+export function LessonTextProvider({ glossary, notationGlossary = glossary, lesson, children }) {
   const lookup = useMemo(() => makeGlossary(glossary ?? []), [glossary]);
   const [active, setActive] = useState(null);
   const tooltipId = useId();
-  const value = { lookup, activeId: active?.id, tooltipId, setActive };
+  const value = { lookup, notationGlossary, activeId: active?.id, tooltipId, setActive };
   return (
     <GlossaryContext.Provider value={value}>
-      {children}
+      <EquationScope lesson={lesson}>{children}</EquationScope>
       {active && <DefinitionTooltip id={tooltipId} active={active} close={() => setActive(null)} />}
     </GlossaryContext.Provider>
   );
 }
 
-function DefinitionTerm({ entry, children }) {
+export function useDefinitionTrigger() {
   const id = useId();
-  const { activeId, tooltipId, setActive } = useContext(GlossaryContext);
-  const expanded = activeId === id;
-  function toggle(event) {
+  const context = useContext(GlossaryContext);
+  const expanded = context?.activeId === id;
+  function toggle(event, entry) {
     event.preventDefault();
     event.stopPropagation();
     const trigger = event.currentTarget;
-    setActive(current => current?.id === id ? null : { id, trigger, entry });
+    context.setActive(expanded ? null : { id, trigger, entry });
   }
+  return {
+    available: Boolean(context),
+    glossary: context?.notationGlossary,
+    expanded,
+    descriptionId: expanded ? context.tooltipId : undefined,
+    toggle,
+  };
+}
+
+function DefinitionTerm({ entry, children }) {
+  const { expanded, descriptionId, toggle } = useDefinitionTrigger();
   return (
     <button type="button" className="definition-term" aria-expanded={expanded}
-            aria-describedby={expanded ? tooltipId : undefined} onClick={toggle}>
+            aria-describedby={descriptionId} onClick={event => toggle(event, entry)}>
       {children}
     </button>
   );
@@ -149,12 +182,13 @@ export function LessonText({ children, definitions = true }) {
       const displayMode = match[2] !== undefined;
       result.push(
         <Suspense key={'math-' + match.index} fallback={null}>
-          <LessonEquation math={match[1] ?? match[2]} displayMode={displayMode} />
+          <LessonEquation math={match[1] ?? match[2]} displayMode={displayMode}
+            source={children} offset={match.index} interactive={definitions} />
         </Suspense>,
       );
       end = match.index + match[0].length;
     }
     addDefinitions(children.slice(end), lookup, result, end);
     return result;
-  }, [children, lookup]);
+  }, [children, definitions, lookup]);
 }

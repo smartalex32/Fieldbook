@@ -28,16 +28,44 @@ export default [
       ],
       questions: [
         {
-          prompt: 'Calculation (Dummy Baseline Metrics on Imbalanced Data) · A wind-turbine inspection validation set contains 2,000 blade inspections, of which 40 have structural cracks (2.0% positive prevalence). (a) Compute the accuracy and recall of a majority-class hard dummy classifier that always predicts no crack. (b) Compute the Binary Cross-Entropy loss (in nats, to 4 decimal places) of a constant probabilistic baseline that predicts probability 0.02 for every blade.',
-          answer: '* (a) *Majority-class hard dummy classifier ($\\hat{y}_i = 0$ for all $i$):*\n  * True negatives $= 1{,}960$, false negatives $= 40$, true positives $= 0$, false positives $= 0$.\n  * Accuracy:\n\n$$\n\\text{Accuracy} = \\frac{1{,}960}{2{,}000} = 0.9800 \\quad (98.0\\%)\n$$\n\n  * Recall:\n\n$$\n\\text{Recall} = \\frac{\\text{TP}}{\\text{TP} + \\text{FN}} = \\frac{0}{0 + 40} = 0.0\\%\n$$\n\n* (b) *Constant probabilistic baseline ($\\hat{p}_i = 0.02$ for all $i$):*\n  * With positive fraction $p = 40 / 2{,}000 = 0.02$ and negative fraction $1 - p = 0.98$:\n\n$$\n\\mathcal{L}_{\\text{dummy}} = -\\left[ 0.02 \\ln(0.02) + 0.98 \\ln(0.98) \\right]\n$$\n\n$$\n\\mathcal{L}_{\\text{dummy}} = -\\left[ 0.02(-3.91202) + 0.98(-0.02020) \\right] = 0.07824 + 0.01980 = 0.0980\\,\\text{nats}\n$$\n\n* *Interpretation:* Any candidate crack-detection model must achieve validation log-loss strictly below $0.0980\\,\\text{nats}$ and AUPRC strictly above $0.020$ to demonstrate genuine predictive skill beyond knowing the base rate.'
+          prompt: 'Optional extension · Of 2,000 inspected wind-turbine blades, 40 have structural cracks. What accuracy does a dummy classifier get if it predicts no crack for every blade?',
+          answer: 'It correctly labels the 1,960 blades without cracks. Its accuracy is 1,960/2,000 = 98.0%.'
         },
         {
-          prompt: 'Calculation (Smoothed Out-of-Fold Target Encoding) · A defect-prediction training fold has a global defect rate of 0.05 (5.0%) and uses empirical Bayes target encoding with smoothing weight m = 20. Compute the encoded value for: (a) a rare supplier code seen in only 2 samples, both defective (empirical rate 1.00), and (b) an established supplier code seen in 200 samples with 30 defects (empirical rate 0.15). Explain why smoothing protects generalization.',
-          answer: '* Using the smoothed target encoding formula $\\hat{\\mu}_c = \\frac{n_c \\bar{y}_c + m \\bar{y}_{\\text{global}}}{n_c + m}$ with $\\bar{y}_{\\text{global}} = 0.05$ and $m = 20$:\n* (a) *Rare supplier ($n_c = 2$, $\\bar{y}_c = 1.00$):*\n\n$$\n\\hat{\\mu}_{\\text{rare}} = \\frac{2(1.00) + 20(0.05)}{2 + 20} = \\frac{2.0 + 1.0}{22} = \\frac{3.0}{22} \\approx 0.1364\n$$\n\n* (b) *Established supplier ($n_c = 200$, $\\bar{y}_c = 0.15$):*\n\n$$\n\\hat{\\mu}_{\\text{est}} = \\frac{200(0.15) + 20(0.05)}{200 + 20} = \\frac{30.0 + 1.0}{220} = \\frac{31.0}{220} \\approx 0.1409\n$$\n\n* *Interpretation:* Without smoothing, the rare supplier would be encoded as $1.00$ from just two observations—causing a downstream model to wildly overreact to small-sample noise. With $m = 20$, the rare supplier shrinks strongly toward the $0.05$ prior ($0.1364$), whereas the $200$-sample supplier stays very close to its reliable empirical rate ($0.1409$ vs. $0.1500$). Computing these encodings strictly out-of-fold inside training prevents memorizing the row\'s own label.'
+          prompt: 'Optional extension · Of 2,000 inspected wind-turbine blades, 40 have structural cracks. What recall does a dummy classifier get if it predicts no crack for every blade?',
+          answer: 'It detects zero of the 40 actual cracks, so recall is 0%. Its high accuracy reflects the rarity of cracks.'
         },
         {
-          prompt: 'Diagnosis & Framing (Post-Outcome Target Leakage) · A hospital analytics team builds a model intended to run at patient discharge to predict 30-day emergency readmission. Their training table includes four features: length of stay in days, count of discharge medications, whether a follow-up clinic appointment was booked before discharge, and a text embedding of the post-discharge emergency triage note. Identify the leaking feature, explain why it breaks deployment, and propose two pipeline safeguards.',
-          answer: '* *Leaking feature:* **Text embedding of the post-discharge emergency triage note.** A post-discharge emergency triage note is created *only after* a patient returns to the emergency department—meaning it occurs after the prediction timestamp $t_{\\text{pred}}$ (discharge) and directly encodes the outcome itself.\n* *Why it breaks deployment:* Offline validation will look near-perfect because presence or content of the note trivially reveals readmission, yet at actual discharge time the field is always empty (`NULL`), causing severe training-serving skew and collapsed production performance.\n* *Pipeline safeguards:*\n  1. **Point-in-Time Feature Joins:** Enforce a strict timestamp predicate (`feature_timestamp <= prediction_timestamp`) in the data extraction query so no future records can join to a historical training row.\n  2. **Pre-Training Ablation & Schema Audit:** Run a single-feature baseline check (flagging any individual feature whose standalone Area Under the Receiver Operating Characteristic Curve, AUROC, is suspiciously high, e.g., $>0.95$, for manual provenance review) and verify in a Dataset Datasheet that every input column is populated at discharge time.'
+          prompt: 'Optional extension · Of 2,000 inspected wind-turbine blades, 40 have structural cracks. What is the binary cross-entropy loss in nats, to four decimal places, if the model assigns crack probability 0.02 to every blade?',
+          answer: 'The positive fraction is 0.02 and the negative fraction is 0.98. The average loss is $-[0.02\\ln(0.02)+0.98\\ln(0.98)] = 0.0980$ nats. A candidate\'s held-out log loss can be compared against this prevalence-only baseline.'
+        },
+        {
+          prompt: 'Optional extension · A defect-prediction training fold has a global defect rate of 0.05 and target-encoding smoothing weight m = 20. What is the smoothed encoding for a supplier seen in two samples, both defective?',
+          answer: 'The weighted average is $[2(1.00)+20(0.05)]/(2+20) \\approx 0.1364$.'
+        },
+        {
+          prompt: 'Optional extension · A defect-prediction training fold has a global defect rate of 0.05 and target-encoding smoothing weight m = 20. What is the smoothed encoding for a supplier seen in 200 samples, of which 30 are defective?',
+          answer: 'The supplier\'s empirical defect rate is 30/200 = 0.15. The weighted average is $[200(0.15)+20(0.05)]/(200+20) \\approx 0.1409$.'
+        },
+        {
+          prompt: 'Optional extension · A training fold has a global defect rate of 0.05. One supplier has two defects in two samples and another has 30 defects in 200 samples. Why does smoothing with weight m = 20 protect generalization?',
+          answer: 'The rare supplier\'s raw rate of 1.00 rests on just two observations, so the global rate pulls its encoding strongly toward 0.05. The established supplier\'s larger sample gives its observed 0.15 more weight. Compute the encodings out of fold so each training row\'s own label cannot leak into its feature.'
+        },
+        {
+          prompt: 'A model predicts 30-day emergency readmission at discharge. Its inputs include length of stay, number of discharge medications, whether a follow-up visit was booked before discharge and an embedding of the post-discharge emergency triage note. Which input leaks the outcome?',
+          answer: 'The post-discharge triage note embedding. The note exists only after the patient has returned, while the model must make its prediction at discharge.'
+        },
+        {
+          prompt: 'A readmission model looks excellent offline with a post-discharge emergency triage note embedding as a feature. Why would that apparent advantage disappear when the model runs at discharge?',
+          answer: 'The offline model can infer readmission from the presence or content of the later note. The note is unavailable at discharge, so the model loses its apparent signal when deployed.'
+        },
+        {
+          prompt: 'What feature-join condition prevents a readmission model from seeing a triage note created after the discharge prediction?',
+          answer: 'Enforce point-in-time joins. A record can contribute a feature only if its availability timestamp is on or before the discharge prediction timestamp.'
+        },
+        {
+          prompt: 'How can a pre-training audit flag a readmission feature that appears to encode the outcome by itself?',
+          answer: 'Evaluate individual features on a held-out split. An unusually high single-feature AUROC prompts a provenance check against the dataset documentation to confirm the feature was genuinely available by discharge.'
         }
       ],
       sources: [
@@ -84,16 +112,48 @@ export default [
       ],
       questions: [
         {
-          prompt: 'Calculation (McNemar Paired Model Comparison) · Two defect classifiers are evaluated on the exact same held-out test set of 500 wafers. They agree on 470 wafers (410 both correct, 60 both incorrect). On the 30 discordant wafers, Model A is correct while Model B is wrong on b = 24 wafers, and Model B is correct while Model A is wrong on c = 6 wafers. Compute the continuity-corrected McNemar statistic, compare it to the alpha = 0.05 critical value of 3.841, and state your conclusion.',
-          answer: '* Since $b + c = 24 + 6 = 30 \\ge 25$, the continuity-corrected $\\chi_1^2$ approximation applies:\n\n$$\n\\chi^2 = \\frac{(|b - c| - 1)^2}{b + c} = \\frac{(|24 - 6| - 1)^2}{24 + 6} = \\frac{(18 - 1)^2}{30} = \\frac{17^2}{30} = \\frac{289}{30} \\approx 9.6333\n$$\n\n* Comparing against the $\\alpha = 0.05$ critical threshold $3.841$: since $9.6333 > 3.841$ (corresponding to $p \\approx 0.0019$), we **reject the null hypothesis** of equal error rates.\n* *Interpretation:* Although the two models agree on $94\\%$ of wafers and differ in overall accuracy by only $(24 - 6)/500 = 3.6$ percentage points, the paired test confirms that Model A\'s advantage on the contested cases is statistically significant rather than sampling noise.'
+          prompt: 'Two classifiers on the same 500 wafers agree on 470. A alone is correct on 24 wafers and B alone on 6. What is the continuity-corrected McNemar test statistic?',
+          answer: 'The statistic uses the 30 discordant cases. $\\chi^2=(|24-6|-1)^2/(24+6)=289/30\\approx 9.6333$.'
         },
         {
-          prompt: 'Calculation (Split Conformal Prediction Interval) · A regression model predicting alloy tensile strength is calibrated on n_cal = 19 held-out calibration samples with sorted absolute residuals where s_(17) = 1.40 MPa, s_(18) = 1.85 MPa, and s_(19) = 2.60 MPa. For target coverage 90% (alpha = 0.10), compute the finite-sample quantile rank k, find the conformal radius q_hat, and write the 90% prediction interval for a new alloy predicted at 42.50 MPa.',
-          answer: '* Compute the finite-sample conformal quantile index $k$:\n\n$$\nk = \\left\\lceil (n_{\\text{cal}} + 1)(1 - \\alpha) \\right\\rceil = \\left\\lceil (19 + 1)(0.90) \\right\\rceil = \\lceil 18.0 \\rceil = 18\n$$\n\n* Select the $18$-th sorted absolute calibration residual:\n\n$$\n\\hat{q} = s_{(18)} = 1.85\\,\\text{MPa}\n$$\n\n* Form the $90\\%$ split conformal prediction interval around $\\hat{y} = 42.50\\,\\text{MPa}$:\n\n$$\n\\mathcal{C}(\\mathbf{x}_{\\text{new}}) = [42.50 - 1.85,\\; 42.50 + 1.85] = [40.65\\,\\text{MPa},\\; 44.35\\,\\text{MPa}]\n$$\n\n* *Interpretation:* Under exchangeability between calibration and future test parts, this interval is guaranteed to cover the true tensile strength with probability at least $90\\%$ regardless of whether the model residuals are Gaussian or skewed.'
+          prompt: 'A continuity-corrected McNemar test comparing two wafer classifiers gives 9.6333. The 5% critical value is 3.841, and A wins 24 discordant cases to B\'s 6. What is the statistical conclusion?',
+          answer: 'Reject the equal-error-rate null because 9.6333 exceeds 3.841. The discordant counts favor A on this paired evaluation.'
         },
         {
-          prompt: 'Diagnosis & Calculation (Subgroup Disparity Hidden by Aggregate Recall) · A clinical triage classifier is evaluated on 100 true positive cases split across two hospital cohorts: Cohort A has 90 positive cases (81 detected, 9 missed) and Cohort B has 10 positive cases (4 detected, 6 missed). Compute overall recall, recall for each cohort, and the recall gap, then recommend two concrete engineering actions before release.',
-          answer: '* *Overall recall:*\n\n$$\n\\text{Recall}_{\\text{overall}} = \\frac{81 + 4}{90 + 10} = \\frac{85}{100} = 85.0\\%\n$$\n\n* *Subgroup recalls:*\n  * Cohort A: $\\text{Recall}_A = \\frac{81}{90} = 90.0\\%$\n  * Cohort B: $\\text{Recall}_B = \\frac{4}{10} = 40.0\\%$\n* *Disparity:* The recall gap is $90.0\\% - 40.0\\% = 50.0$ percentage points—yet Cohort B represents only $10\\%$ of positives, so aggregate recall ($85.0\\%$) masks a severe $60\\%$ miss rate on Cohort B.\n* *Engineering actions:*\n  1. **Error Analysis & Data Audit:** Inspect the $6$ missed Cohort B cases to determine whether the drop stems from underrepresented training data, missing domain features, or calibration shift; collect targeted Cohort B samples (and expand Cohort B evaluation size so its recall CI is tighter).\n  2. **Thresholding / Scope Gate:** Verify subgroup calibration and worst-group recall before deployment; if Cohort B cannot meet the clinical safety floor, restrict intended use in the Model Card and route Cohort B cases to an alternative workflow rather than shipping silently degraded performance.'
+          prompt: 'A split-conformal tensile-strength model has 19 calibration residuals. What sorted residual rank gives the finite-sample radius for 90% target coverage?',
+          answer: 'The rank is $k=\\lceil(19+1)(1-0.10)\\rceil=18$.'
+        },
+        {
+          prompt: 'A split-conformal tensile-strength model needs the 18th sorted absolute residual. Positions 17, 18 and 19 are 1.40, 1.85 and 2.60 MPa respectively. What radius should it use?',
+          answer: 'The 18th residual gives a radius of 1.85 MPa.'
+        },
+        {
+          prompt: 'A tensile-strength model predicts 42.50 MPa with a 90% split-conformal radius of 1.85 MPa. What interval should it report?',
+          answer: 'Add and subtract the radius to obtain $[40.65,44.35]\\,\\mathrm{MPa}$. The 90% marginal coverage result assumes exchangeability with the calibration examples.'
+        },
+        {
+          prompt: 'A clinical triage classifier catches 81 of 90 positives in Cohort A and 4 of 10 in Cohort B. What is its pooled recall?',
+          answer: 'Across both cohorts, it catches 85 of 100 positives, giving 85% overall recall.'
+        },
+        {
+          prompt: 'A clinical triage classifier catches 81 of 90 true positives in Cohort A. What is Cohort A\'s recall?',
+          answer: 'The classifier detects $81/90=90\\%$ of Cohort A\'s positives.'
+        },
+        {
+          prompt: 'A clinical triage classifier catches 4 of 10 true positives in Cohort B. What is Cohort B\'s recall?',
+          answer: 'The classifier detects $4/10=40\\%$ of Cohort B\'s positives.'
+        },
+        {
+          prompt: 'A triage classifier has 90% recall in Cohort A and 40% in Cohort B. What is the recall gap?',
+          answer: 'The gap is 50 percentage points. A small cohort with low recall can have little influence on a pooled metric.'
+        },
+        {
+          prompt: 'A triage classifier misses 6 out of 10 positive validation cases from Cohort B. What evidence should the review gather to investigate the miss rate?',
+          answer: 'Audit the missed cases for coverage, feature and calibration differences. A larger representative Cohort B validation sample helps estimate the miss rate and its uncertainty.'
+        },
+        {
+          prompt: 'A triage classifier has 85% pooled recall but Cohort B\'s recall is below the release safety floor. What deployment boundary should the review recommend?',
+          answer: 'Keep release within the validated intended population and use the established alternate workflow for Cohort B. Record the restriction and the evidence required before extending scope.'
         }
       ],
       sources: [
@@ -148,16 +208,44 @@ export default [
       ],
       questions: [
         {
-          prompt: 'Calculation (Inverted Dropout Scaling and Variance) · During training, a hidden layer outputs activation vector h = [2.0, 4.0, 6.0, 8.0] with inverted dropout drop probability p = 0.25 (keep probability 0.75). (a) If the sampled Bernoulli mask is m = [1, 0, 1, 1], compute the scaled activation vector passed to the next layer. (b) Verify that E[h_tilde_j] = h_j and compute the variance Var(h_tilde_3) for the third unit (h_3 = 6.0).',
-          answer: '* (a) Keep probability is $1 - p = 0.75$, so the inverted dropout scale factor is $\\frac{1}{1 - p} = \\frac{1}{0.75} = \\frac{4}{3} \\approx 1.3333$. Multiplying elementwise by $\\mathbf{m} = [1, 0, 1, 1]^\\top$:\n\n$$\n\\tilde{\\mathbf{h}} = \\frac{4}{3} \\begin{bmatrix} 2.0 \\\\ 0.0 \\\\ 6.0 \\\\ 8.0 \\end{bmatrix} = \\begin{bmatrix} 2.6667 \\\\ 0.0000 \\\\ 8.0000 \\\\ 10.6667 \\end{bmatrix}\n$$\n\n* (b) *Expectation:* Each unit takes value $\\frac{h_j}{1-p}$ with probability $1-p$ and $0$ with probability $p$, so:\n\n$$\n\\mathbb{E}[\\tilde{h}_j] = (1 - p)\\frac{h_j}{1 - p} + p(0) = h_j\n$$\n\n* *Variance for $h_3 = 6.0$:* Since $\\text{Var}(m_3) = p(1 - p)$:\n\n$$\n\\text{Var}(\\tilde{h}_3) = \\left(\\frac{h_3}{1 - p}\\right)^2 p(1 - p) = h_3^2 \\frac{p}{1 - p} = 6.0^2 \\times \\frac{0.25}{0.75} = 36.0 \\times \\frac{1}{3} = 12.0\n$$\n\n* *Interpretation:* Scaling by $4/3$ during training preserves the expected activation magnitude at test time without requiring any test-time multiplication, while injecting variance $12.0$ into $h_3$ to discourage reliance on any single neuron.'
+          prompt: 'A layer emits [2.0, 4.0, 6.0, 8.0] and uses inverted dropout with keep probability 0.75. What vector is passed on for mask [1, 0, 1, 1]?',
+          answer: 'Zero the masked second activation and divide each retained activation by 0.75. The result is approximately $[2.667,0,8.000,10.667]$.'
         },
         {
-          prompt: 'Calculation (Label Smoothing Targets and Entropy Floor) · A 4-class acoustic fault classifier trains with label smoothing epsilon = 0.12. For an example whose true label is Class 1, write the smoothed target probability vector and compute its Shannon entropy in nats (to 4 decimal places). Why can the training cross-entropy loss never drop below this value?',
-          answer: '* With $K = 4$ and $\\varepsilon = 0.12$, the uniform smoothing term is $\\frac{\\varepsilon}{K} = \\frac{0.12}{4} = 0.03$.\n* True class ($k = 1$): $y_1^{\\text{LS}} = (1 - 0.12) + 0.03 = 0.88 + 0.03 = 0.91$.\n* Remaining three classes ($k \\in \\{2, 3, 4\\}$): $y_k^{\\text{LS}} = 0.03$.\n* Smoothed target vector: $\\mathbf{y}^{\\text{LS}} = [0.91, 0.03, 0.03, 0.03]^\\top$.\n* Shannon entropy $H(\\mathbf{y}^{\\text{LS}})$:\n\n$$\nH(\\mathbf{y}^{\\text{LS}}) = -\\left[ 0.91 \\ln(0.91) + 3 \\times 0.03 \\ln(0.03) \\right]\n$$\n\n$$\nH(\\mathbf{y}^{\\text{LS}}) = -\\left[ 0.91(-0.09431) + 0.09(-3.50656) \\right] = 0.08582 + 0.31559 = 0.4014\\,\\text{nats}\n$$\n\n* *Why this is the loss floor:* Cross-entropy decomposes as $H(\\mathbf{y}^{\\text{LS}}, \\hat{\\boldsymbol{\\pi}}) = H(\\mathbf{y}^{\\text{LS}}) + D_{\\text{KL}}(\\mathbf{y}^{\\text{LS}} \\,\\|\\, \\hat{\\boldsymbol{\\pi}})$. Because $D_{\\text{KL}} \\ge 0$ by Gibbs\' inequality, cross-entropy achieves its exact minimum $0.4014\\,\\text{nats}$ when $\\hat{\\boldsymbol{\\pi}} = \\mathbf{y}^{\\text{LS}}$, preventing logits from diverging to infinity.'
+          prompt: 'An activation h is retained with probability 0.75 and divided by 0.75 when retained under inverted dropout. What is the expected activation passed to the next layer?',
+          answer: 'The expected value is $0.75(h/0.75)+0.25(0)=h$. Scaling preserves the mean.'
         },
         {
-          prompt: 'Decision-Making (Selecting a Transfer Learning Strategy) · Recommend the appropriate training strategy (frozen linear probe, staged fine-tuning with discriminative learning rates, or training from scratch) and data augmentation constraints for two projects: (a) 400 labeled scanning-electron-microscope (SEM) defect micrographs using a pretrained ImageNet ResNet backbone, and (b) 200,000 labeled 6-channel Doppler radar spectrograms with strong range-velocity physical structure.',
-          answer: '* (a) *400 SEM defect micrographs:* Start with a **frozen linear probe** on the pretrained ResNet to train the new classification head without destabilizing backbone weights, then optionally **unfreeze only the top residual stage** with a $10\\times$ lower learning rate, weight decay, and early stopping on a clean validation split. Because SEM defects are typically orientation-invariant (verify with domain experts), random $90^\\circ$ rotations, flips, and mild contrast jitter are strong label-preserving augmentations.\n* (b) *200,000 6-channel Doppler radar spectrograms:* Because the dataset is large ($n = 200{,}000$) and the $6$-channel physics differs fundamentally from $3$-channel natural RGB photos, **train a domain-appropriate architecture from scratch** (or pretrain self-supervised on unlabeled radar sweeps). Avoid arbitrary vertical flips or $90^\\circ$ rotations—Doppler velocity sign and range axes carry physical meaning—and restrict augmentations to physically valid small noise perturbations or localized time-frequency masking.'
+          prompt: 'An activation of 6.0 is subject to inverted dropout with keep probability 0.75. What is the variance of the resulting output?',
+          answer: 'The output is 8 with probability 0.75 and 0 otherwise. Its second moment is $0.75(8^2)=48$ and its mean is 6, so the variance is $48-6^2=12$.'
+        },
+        {
+          prompt: 'A four-class classifier uses label smoothing epsilon 0.12, mixing a one-hot label with a uniform distribution. What is the target vector if Class 1 is correct?',
+          answer: 'The correct class retains 0.88 from the original label and every class gains $0.12/4=0.03$. The result is $[0.91,0.03,0.03,0.03]$.'
+        },
+        {
+          prompt: 'What is the Shannon entropy in nats, to four decimal places, of the smoothed target vector [0.91, 0.03, 0.03, 0.03]?',
+          answer: '$H=-[0.91\\ln(0.91)+3(0.03\\ln(0.03))]\\approx 0.4014$ nats.'
+        },
+        {
+          prompt: 'Why can training cross-entropy never be smaller than the Shannon entropy of a smoothed target vector?',
+          answer: 'Cross-entropy is target entropy plus the KL divergence from target to prediction in the objective $H(P)+D_{\\mathrm{KL}}(P\\|Q)$. The divergence is nonnegative and equals zero when the predictions equal the target.'
+        },
+        {
+          prompt: 'A project has 400 labelled scanning-electron-microscope defect images and an ImageNet-pretrained ResNet. Which strategy should the team start with?',
+          answer: 'Train a linear classification head on a frozen backbone. If validation supports adapting the representation, unfreeze only the top residual stage and use a smaller learning rate, regularization and early stopping.'
+        },
+        {
+          prompt: 'When is rotating or flipping scanning-electron-microscope defect images suitable as training augmentation?',
+          answer: 'Use only transformations whose labels remain valid. Check whether orientation affects defect identity before using rotations or flips. Mild contrast jitter can also be tested if it preserves the relevant structure.'
+        },
+        {
+          prompt: 'A project has 200,000 labelled six-channel Doppler spectrograms with range and velocity axes. Which training strategy fits this domain shift from ImageNet?',
+          answer: 'Train a domain-appropriate model from scratch, or start with self-supervised pretraining on unlabeled sweeps from this domain. The dataset\'s size and six physical channels support learning an appropriate representation.'
+        },
+        {
+          prompt: 'What data augmentation constraint matters for Doppler spectrograms whose axes encode range and signed velocity?',
+          answer: 'Use only transformations that preserve the physical interpretation and labels. Arbitrary rotations or vertical flips can swap physical directions, while controlled noise or time-frequency masking can be evaluated as candidates.'
         }
       ],
       sources: [
@@ -210,16 +298,52 @@ export default [
       ],
       questions: [
         {
-          prompt: 'Calculation (Unbiased pass@k vs. Biased Plug-In Estimate) · A code-generation model samples n = 8 candidate Python functions per problem and c = 2 pass all unit tests. (a) Compute the unbiased pass@2 and pass@4 estimates (to 4 decimal places). (b) Compare unbiased pass@2 against the biased plug-in formula 1 - (1 - c/n)^2.',
-          answer: '* (a) *Unbiased $\\widehat{\\text{pass@}2}$ ($n = 8, c = 2, n - c = 6$):*\n\n$$\n\\widehat{\\text{pass@}2} = 1 - \\frac{\\binom{6}{2}}{\\binom{8}{2}} = 1 - \\frac{15}{28} = \\frac{13}{28} \\approx 0.4643 \\quad (46.43\\%)\n$$\n\n  * *Unbiased $\\widehat{\\text{pass@}4}$:*\n\n$$\n\\widehat{\\text{pass@}4} = 1 - \\frac{\\binom{6}{4}}{\\binom{8}{4}} = 1 - \\frac{15}{70} = \\frac{55}{70} = \\frac{11}{14} \\approx 0.7857 \\quad (78.57\\%)\n$$\n\n* (b) *Biased plug-in estimate for $k = 2$:* With $\\hat{p} = 2/8 = 0.25$:\n\n$$\n1 - (1 - 0.25)^2 = 1 - 0.5625 = 0.4375 \\quad (43.75\\%)\n$$\n\n* *Interpretation:* Sampling with replacement underestimates $\\text{pass@}2$ ($43.75\\%$ vs. unbiased $46.43\\%$). Using the combinatorial without-replacement estimator removes this finite-sample bias.'
+          prompt: 'A code model samples eight functions per problem and two pass all tests. What is the unbiased pass@2 estimate, to four decimal places?',
+          answer: 'The chance that a two-sample subset contains no pass is $\\binom{6}{2}/\\binom{8}{2}=15/28$. The complement is $13/28\\approx 0.4643$.'
         },
         {
-          prompt: 'Calculation (Calibrating an LLM Judge via Cohen Kappa and Rogan-Gladen Correction) · On a human-audited set of 200 RAG answers, an automated LLM judge produces 110 true passes (both Pass), 50 true fails (both Fail), 30 false passes (Judge Pass, Human Fail), and 10 false fails (Judge Fail, Human Pass). (a) Compute observed agreement p_o, expected chance agreement p_e, and Cohen kappa. (b) Compute judge sensitivity q_1 and specificity q_0. (c) On a new 5,000-query deployment batch, the judge reports a raw pass rate of 0.72; compute the bias-corrected true pass rate.',
-          answer: '* Contingency totals: Human Pass $= 110 + 10 = 120$ ($60\\%$); Human Fail $= 50 + 30 = 80$ ($40\\%$); Judge Pass $= 110 + 30 = 140$ ($70\\%$); Judge Fail $= 50 + 10 = 60$ ($30\\%$).\n* (a) *Observed and chance agreement, Cohen\'s $\\kappa$:*\n\n$$\np_o = \\frac{110 + 50}{200} = 0.8000\n$$\n\n$$\np_e = (0.70)(0.60) + (0.30)(0.40) = 0.42 + 0.12 = 0.5400\n$$\n\n$$\n\\kappa = \\frac{p_o - p_e}{1 - p_e} = \\frac{0.8000 - 0.5400}{1 - 0.5400} = \\frac{0.2600}{0.4600} \\approx 0.5652\n$$\n\n* (b) *Sensitivity and specificity:*\n\n$$\nq_1 = \\frac{110}{120} \\approx 0.9167, \\qquad q_0 = \\frac{50}{80} = 0.6250\n$$\n\n* (c) *Bias-corrected pass rate for $\\hat{p}_{\\text{judge}} = 0.72$:*\n\n$$\n\\hat{\\theta} = \\frac{0.72 + 0.6250 - 1}{0.9167 + 0.6250 - 1} = \\frac{0.3450}{0.5417} \\approx 0.6369 \\quad (63.7\\%)\n$$\n\n* *Interpretation:* Despite $80\\%$ raw agreement, moderate $\\kappa = 0.565$ and weak specificity ($q_0 = 62.5\\%$) mean the judge misses $37.5\\%$ of human-identified failures. The raw $72.0\\%$ pass rate overstates true quality by $8.3$ percentage points; the calibrated estimate is $63.7\\%$.'
+          prompt: 'A code model samples eight functions per problem and two pass all tests. What is the unbiased pass@4 estimate, to four decimal places?',
+          answer: 'The estimate is $1-\\binom{6}{4}/\\binom{8}{4}=1-15/70=11/14\\approx 0.7857$.'
         },
         {
-          prompt: 'Experimental Design (Fixing a Biased LLM Evaluation) · An engineering team evaluates Candidate Model X against Production Model Y on 300 internal support prompts. They use Model X itself as the pairwise judge, always place Model X response first in the prompt, and judge responses without providing ground-truth reference documentation. Identify three distinct methodological flaws and design a rigorous replacement protocol.',
-          answer: '* *Flaw 1 (Self-Enhancement Bias):* Using Candidate Model X to judge its own outputs biases preferences toward Model X\'s style and phrasing. *Fix:* Use an independent, stronger judge model (or a panel of distinct judge families) decoupled from both candidates.\n* *Flaw 2 (Position Bias):* Always placing Model X first systematically inflates its win rate. *Fix:* Run every comparison twice—once as `(X, Y)` and once as `(Y, X)`—and count flipped preferences as ties (or randomize order and track flip rate as a diagnostic).\n* *Flaw 3 (Reference-Free Confabulation Blindness):* Without ground-truth support documentation, an LLM judge rewards fluent, verbose fabrications over concise, accurate answers. *Fix:* Supply the verified source document and an explicit atomic rubric (checking factual groundedness, completeness, and safety), then audit at least $100$ stratified items with domain experts to compute Cohen\'s $\\kappa$ and verify judge reliability before shipping.'
+          prompt: 'With two successes in eight code samples, how does the plug-in formula \\(1-(1-c/n)^2\\) compare with the unbiased pass@2 estimate of 0.4643?',
+          answer: 'The plug-in estimate is $1-(1-2/8)^2=0.4375$, smaller than 0.4643. The unbiased estimator accounts for drawing a pair without replacement.'
+        },
+        {
+          prompt: 'On 200 human-audited answers, a judge produces 110 true passes, 50 true fails, 30 false passes and 10 false fails. What is the observed agreement?',
+          answer: 'There are $110+50=160$ agreements, so observed agreement is $160/200=0.8000$.'
+        },
+        {
+          prompt: 'For 200 audited answers, an LLM judge marks 140 as passes and the humans mark 120 as passes. What chance agreement does Cohen\'s kappa use?',
+          answer: 'Multiply the two pass proportions and add the product of the two fail proportions: $0.70(0.60)+0.30(0.40)=0.5400$.'
+        },
+        {
+          prompt: 'An LLM judge\'s observed agreement with humans is 0.8000 and estimated chance agreement is 0.5400. What is Cohen\'s kappa?',
+          answer: '$\\kappa=(0.8000-0.5400)/(1-0.5400)\\approx 0.5652$.'
+        },
+        {
+          prompt: 'Among 120 human-identified passes, a judge marks 110 as passes. What is its sensitivity?',
+          answer: 'Sensitivity is $110/120\\approx 0.9167$.'
+        },
+        {
+          prompt: 'Among 80 human-identified fails, a judge marks 50 as fails. What is its specificity?',
+          answer: 'Specificity is $50/80=0.6250$. The judge misses 37.5% of the human-identified failures.'
+        },
+        {
+          prompt: 'An LLM judge reports a raw pass rate of 0.72 on 5,000 new queries. A representative audit estimated sensitivity as 110/120 and specificity as 50/80. What true pass rate does the Rogan–Gladen correction estimate?',
+          answer: 'The correction is $(0.72+0.625-1)/(110/120+0.625-1)\\approx 0.6369$, about 63.7%. This assumes judge error rates transfer from the audit to the deployment sample.'
+        },
+        {
+          prompt: 'A team compares candidate model X against production model Y using X as the judge of its own answers. What single change helps control self-preference bias?',
+          answer: 'Use a judge independent of both systems, or a panel from distinct model families. Calibrate it against human judgements on a representative sample.'
+        },
+        {
+          prompt: 'A team always presents model X\'s answer before model Y\'s answer to a pairwise evaluator. How can the evaluation control position bias?',
+          answer: 'Compare each pair in both orders and track preference flips, or randomize the order across the evaluation. Treat order-dependent choices according to a rule fixed before scoring.'
+        },
+        {
+          prompt: 'A team asks an LLM judge to score engineering answers without providing source documentation. What evidence should the evaluation add to detect fluent fabrications?',
+          answer: 'Give the judge the verified reference material and an explicit rubric for factual grounding. Audit a stratified sample with domain experts to verify that the reference-based ratings agree with human judgments.'
         }
       ],
       sources: [
@@ -274,16 +398,48 @@ export default [
       ],
       questions: [
         {
-          prompt: 'Calculation (End-to-End Expected Operational Cost) · Using the capstone cost matrix (C_FP = 400 USD, C_FN = 9,600 USD, net incremental C_TP = C_TN = 0 USD), compare two calibrated models evaluated on 1,000 held-out pump windows containing 25 true failures: the Logistic Baseline yields TP = 18, FN = 7, FP = 65; the Tuned GBDT yields TP = 22, FN = 3, FP = 45. Compute precision, recall, and total expected cost for each model, plus the net cost savings per 1,000 windows.',
-          answer: '* *Logistic Baseline ($\\text{TP} = 18, \\text{FN} = 7, \\text{FP} = 65$):*\n  * Precision $= \\frac{18}{18 + 65} = \\frac{18}{83} \\approx 21.7\\%$; Recall $= \\frac{18}{25} = 72.0\\%$.\n  * Total operational cost:\n\n$$\n\\text{Cost}_{\\text{Log}} = (7 \\times 9{,}600) + (65 \\times 400) = 67{,}200 + 26{,}000 = 93{,}200\\,\\text{USD}\n$$\n\n* *Tuned GBDT ($\\text{TP} = 22, \\text{FN} = 3, \\text{FP} = 45$):*\n  * Precision $= \\frac{22}{22 + 45} = \\frac{22}{67} \\approx 32.8\\%$; Recall $= \\frac{22}{25} = 88.0\\%$.\n  * Total operational cost:\n\n$$\n\\text{Cost}_{\\text{GBDT}} = (3 \\times 9{,}600) + (45 \\times 400) = 28{,}800 + 18{,}000 = 46{,}800\\,\\text{USD}\n$$\n\n* *Net savings:*\n\n$$\n93{,}200 - 46{,}800 = 46{,}400\\,\\text{USD per } 1{,}000 \\text{ windows}\n$$\n\n* *Interpretation:* Moving from the logistic baseline to the calibrated GBDT cuts operational failure-and-inspection cost almost in half ($49.8\\%$ reduction) by catching $4$ additional costly outages while simultaneously eliminating $20$ false alarms.'
+          prompt: 'On 1,000 held-out pump windows, a logistic baseline has 18 true alerts and 65 false alerts. A tuned GBDT has 22 true alerts and 45 false alerts. How does alert precision change?',
+          answer: 'Precision rises from $18/(18+65)\\approx 21.7\\%$ to $22/(22+45)\\approx 32.8\\%$.'
         },
         {
-          prompt: 'Calculation (Online A/B Test Sample Size and Duration) · A team wants to run an online A/B test on a recommendation ranker with baseline click-through conversion rate p_0 = 0.10 and wants 80% power at two-sided alpha = 0.05 to detect a minimum absolute lift of delta = 0.005 (+0.5 percentage points). Using n_per_variant = 16 * p_0 * (1 - p_0) / delta^2, compute the required samples per variant and the minimum experiment duration in days if the service receives 24,000 eligible sessions per day split 50/50.',
-          answer: '* Compute required sample size per variant:\n\n$$\nn_{\\text{per variant}} \\approx \\frac{16 \\times 0.10 \\times (1 - 0.10)}{(0.005)^2} = \\frac{16 \\times 0.09}{0.000025} = \\frac{1.44}{0.000025} = 57{,}600 \\text{ sessions per variant}\n$$\n\n* Total sessions across both control and treatment arms:\n\n$$\nN_{\\text{total}} = 2 \\times 57{,}600 = 115{,}200 \\text{ sessions}\n$$\n\n* Minimum duration at $24{,}000$ eligible sessions/day:\n\n$$\n\\text{Duration} = \\frac{115{,}200}{24{,}000} = 4.80 \\text{ days}\n$$\n\n* *Interpretation:* Plan to run the experiment for at least $7$ full days (a full weekly cycle to avoid weekday-vs-weekend seasonality bias) rather than stopping early before $115{,}200$ sessions accumulate.'
+          prompt: 'Of 25 actual pump failures in a holdout, a logistic baseline catches 18 and a tuned GBDT catches 22. How does recall change?',
+          answer: 'Recall rises from $18/25=72.0\\%$ to $22/25=88.0\\%$.'
         },
         {
-          prompt: 'System Design (Staged Release Gate and Rollback Plan) · A payments engineering team observes a +1.8% offline AUPRC gain from a new fraud-scoring GBDT evaluated on a random 80/20 row split and proposes deploying it directly to 100% of live checkout traffic tonight. Outline a four-stage release gate covering pre-release validation, shadow testing, canary rollout with rollback triggers, and post-launch monitoring.',
-          answer: '* *Stage 1 — Pre-Release Validation & Documentation Gate (MAP/MEASURE):* Reject the random row split and re-evaluate on a **strict temporal + user-grouped split** (e.g., training on months $1\\text{--}6$, testing on month $7$) with bootstrap CIs, calibration (ECE), and disaggregated metrics across merchant tiers and card regions. Publish a versioned **Model Card**, **Datasheet**, and reproducible training commit/data hash.\n* *Stage 2 — Shadow Deployment (Infrastructure Gate):* Mirror $100\\%$ of live checkout requests to the new model for $48\\text{--}72\\,\\text{hours}$ without blocking transactions. Verify zero feature-parity discrepancies against offline logs, confirm p99 latency stays below SLA, and check that score quantiles match offline test expectations.\n* *Stage 3 — Canary Ramp & Automated Rollback (MANAGE):* Ramp live traffic $1\\% \\to 5\\% \\to 25\\% \\to 100\\%$ (or run a properly powered A/B test), with automated rollback circuit breakers triggered if p99 latency exceeds SLA, false-decline rate rises above guardrail thresholds, or error rates spike.\n* *Stage 4 — Post-Launch Drift & Governance Monitoring:* Track daily feature and score **PSI** (alerting at $\\ge 0.10$, escalating at $\\ge 0.25$), monitor delayed chargeback ground-truth labels for concept drift, and schedule periodic recalibration and NIST AI RMF review.'
+          prompt: 'In 1,000 held-out pump windows, a logistic baseline makes 7 false negatives and 65 false positives. False negatives cost 9,600 USD each and false positives cost 400 USD each, with correct decisions adding zero cost. What is the baseline cost?',
+          answer: '$7(9{,}600)+65(400)=93{,}200$ USD per 1,000 windows.'
+        },
+        {
+          prompt: 'In 1,000 held-out pump windows, a tuned GBDT makes 3 false negatives and 45 false positives. False negatives cost 9,600 USD each and false positives cost 400 USD each, with correct decisions adding zero cost. What is the GBDT cost?',
+          answer: '$3(9{,}600)+45(400)=46{,}800$ USD per 1,000 windows.'
+        },
+        {
+          prompt: 'A logistic baseline costs 93,200 USD per 1,000 pump windows and the tuned GBDT costs 46,800 USD on the same basis. What is the estimated saving?',
+          answer: '$93{,}200-46{,}800=46{,}400$ USD per 1,000 windows, about 49.8% of the baseline cost.'
+        },
+        {
+          prompt: 'An online A/B test has baseline click rate 0.10 and must detect an absolute lift of 0.005 with 80% power at two-sided alpha 0.05. Under the lesson\'s \\(16p_0(1-p_0)/\\delta^2\\) approximation, how many sessions does each variant need?',
+          answer: '$16(0.10)(0.90)/(0.005)^2=57{,}600$ sessions per variant.'
+        },
+        {
+          prompt: 'An experiment needs 57,600 sessions per variant. The service gets 24,000 eligible sessions a day and splits them evenly. What is the mathematical minimum duration?',
+          answer: 'Each variant gets 12,000 sessions per day, so it takes $57{,}600/12{,}000=4.8$ days. A longer plan can cover a full weekly traffic cycle.'
+        },
+        {
+          prompt: 'A payments team reports a 1.8% offline AUPRC gain from a fraud-scoring model on a random 80/20 row split. What evidence should its pre-release gate require?',
+          answer: 'Repeat on a held-out later period with user grouping appropriate to deployment. Report uncertainty, calibration and subgroup results, and preserve versioned model, data and training provenance.'
+        },
+        {
+          prompt: 'A new fraud-scoring model has passed its offline review. What should shadow deployment establish before affecting checkout decisions?',
+          answer: 'Mirror production requests without changing transaction outcomes. Verify feature parity, tail latency against the service objective and score distributions against offline expectations.'
+        },
+        {
+          prompt: 'A fraud-scoring model has passed shadow testing. What rollout plan limits exposure if a live guardrail fails?',
+          answer: 'Start with a small canary and expand at predefined gates. Roll back automatically when latency, false declines or system errors cross the agreed thresholds.'
+        },
+        {
+          prompt: 'Which post-launch monitoring plan can detect that a fraud-scoring model\'s validation results no longer reflect live behavior?',
+          answer: 'Track input and score distributions with predefined drift thresholds. Use delayed chargeback outcomes to reassess error, calibration and affected groups, and schedule governance review as evidence accumulates.'
         }
       ],
       sources: [

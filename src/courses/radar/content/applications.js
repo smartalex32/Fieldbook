@@ -107,13 +107,20 @@ export const applications = [
     ],
     questions: [
       {
-        prompt: "A resolution volume has \\(Z = 1000\\,\\mathrm{mm^6/m^3}\\). What is its reflectivity in dBZ, and what kind of rain does that suggest?",
-        answer: "\\(10 \\cdot \\log _{10} (1000) = 30\\,\\mathrm{dBZ}\\), With the illustrative \\(Z = 200R^{1.6}\\) relation, this gives \\(R = (1000/200)^{1/1.6} \\approx 2.7\\,\\mathrm{mm/h}\\). Actual rain rate depends on the drop-size distribution.",
+        prompt: 'A weather radar measures reflectivity factor \\(Z=1{,}000\\,\\mathrm{mm^6/m^3}\\). What is its logarithmic reflectivity?',
+        answer: '\\(10\\log_{10}(1{,}000)=30\\,\\mathrm{dBZ}\\).',
       },
       {
-        prompt: "An S-band radar \\((\\lambda = 10.7\\,\\mathrm{cm})\\) runs at \\(\\mathrm{PRF} = 1000\\,\\mathrm{Hz}\\). Find its Nyquist velocity and maximum unambiguous range.",
-        answer:
-          "\\(v_{\\mathrm{max}} = \\frac{0.107 \\times 1000}{4} \\approx 26.8\\,\\mathrm{m/s}\\). \\(R_{\\mathrm{max}} = \\frac{3 \\times 10 ^{8}}{2 \\times 1000} = 150\\,\\mathrm{km}\\). A 35 m/s radial wind component lies outside the signed Nyquist interval and aliases at this PRF.",
+        prompt: 'Using the illustrative \\(Z=200R^{1.6}\\) relation, what rain rate does \\(Z=1{,}000\\,\\mathrm{mm^6/m^3}\\) imply?',
+        answer: '\\(R=(1{,}000/200)^{1/1.6}\\approx2.7\\,\\mathrm{mm/h}\\). The rate estimate depends on how reflective the drop-size distribution is.',
+      },
+      {
+        prompt: 'An S-band radar uses a 10.7 cm wavelength and transmits at 1,000 Hz PRF. What is its Nyquist velocity magnitude?',
+        answer: '\\(v_{\\mathrm{max}}=\\lambda\\,\\mathrm{PRF}/4=(0.107)(1{,}000)/4\\approx26.8\\,\\mathrm{m/s}\\). A radial wind of 35 m/s lies outside this interval.',
+      },
+      {
+        prompt: 'An S-band radar uses a 10.7 cm wavelength and transmits at 1,000 Hz PRF. What is the maximum unambiguous range?',
+        answer: '\\(R_u=c/(2\\,\\mathrm{PRF})=(3.00\\times10^8)/(2\\times1{,}000)=150\\,\\mathrm{km}\\).',
       },
       {
         prompt: "Inside a tornado's circulation the reflectivity is high but ρ_HV falls to about 0.7. What is the most likely explanation?",
@@ -235,12 +242,20 @@ export const applications = [
     ],
     questions: [
       {
-        prompt: "A SAR has 100 MHz bandwidth and views the ground at 35° incidence. What are its slant- and ground-range resolutions?",
-        answer: "Slant: \\(\\frac{3 \\times 10 ^{8}}{2 \\times 10 ^{8}} = 1.5\\,\\mathrm{m}\\). Ground: \\(\\frac{1.5}{\\sin 35^\\circ} \\approx 2.6\\,\\mathrm{m}\\).",
+        prompt: 'A synthetic aperture radar has 100 MHz bandwidth and views flat ground at 35° incidence. What is its nominal slant-range resolution?',
+        answer: '\\(\\Delta R_s\\approx c/(2B)=(3.00\\times10^8)/(2\\times10^8)=1.5\\,\\mathrm{m}\\).',
       },
       {
-        prompt: "A strip-map SAR antenna is 10 m long. Estimate the best azimuth resolution and say how it depends on orbit height.",
-        answer: "About \\(\\frac{L}{2} = 5\\,\\mathrm{m}\\). To first order it does not depend on range or orbit height.",
+        prompt: 'A synthetic aperture radar has 100 MHz bandwidth and views flat ground at 35° incidence. What is its nominal ground-range resolution?',
+        answer: 'Project the 1.5 m slant-range resolution to flat ground, giving \\(1.5/\\sin35^\\circ\\approx2.6\\,\\mathrm{m}\\).',
+      },
+      {
+        prompt: 'What is the nominal best azimuth resolution for a strip-map SAR with a 10 m antenna?',
+        answer: 'In the ideal strip-map model it is about half the physical antenna length, \\(L/2=5\\,\\mathrm{m}\\).',
+      },
+      {
+        prompt: 'How does orbit height affect ideal strip-map SAR azimuth resolution to first order?',
+        answer: 'A higher orbit increases range but also increases the illuminated along-track distance over which the antenna synthesizes an aperture. In the ideal model these effects cancel, leaving the first-order resolution \\(L/2\\).',
       },
       {
         prompt: "A C-band interferogram \\((\\lambda = 5.6\\,\\mathrm{cm})\\) shows three fringes across a subsiding area. How much line-of-sight motion is that?",
@@ -423,8 +438,12 @@ export const applications = [
         answer: "\\(R = \\frac{3 \\times 10 ^{8} \\times 400 \\times 10 ^{-6}}{2} = 60\\,\\mathrm{km}\\).",
       },
       {
-        prompt: "If range doubles, by what factor does the received power drop for PSR, and for each SSR link?",
-        answer: "PSR (two-way, \\(\\frac{1}{R ^{4}}\\)): \\(16 \\times (- 12\\,\\mathrm{dB})\\). SSR uplink or downlink (one-way, \\(\\frac{1}{R ^{2}}\\)): \\(4 \\times (- 6\\,\\mathrm{dB})\\).",
+        prompt: 'By what factor does echo power fall when an aircraft doubles its range from a primary surveillance radar, with other conditions held fixed?',
+        answer: 'The primary echo travels a two-way path, giving the \\(1/R^4\\) relationship. Doubling range gives \\(1/16\\) of the original power, about −12 dB.',
+      },
+      {
+        prompt: 'By what factor does power in one secondary surveillance radar link fall when the aircraft doubles its range, with other conditions held fixed?',
+        answer: 'Each link is one-way, giving the \\(1/R^2\\) relationship. Doubling range gives \\(1/4\\) of the original power, about −6 dB.',
       },
       {
         prompt: "Why keep primary radar when most aircraft broadcast ADS-B?",
@@ -604,8 +623,12 @@ export const applications = [
     ],
     questions: [
       {
-        prompt: "A radar has 1 MW peak power, 1 µs pulses and PRF 1000 Hz. What are the duty cycle and the average power?",
-        answer: "Duty \\(= 1 \\times 10 ^{-6} \\times 1000 = 0.001\\), so average power \\(= 1\\,\\mathrm{kW}\\).",
+        prompt: 'A radar has 1 MW peak power, 1 µs pulses and a pulse repetition frequency of 1,000 Hz. What is its duty cycle?',
+        answer: 'The active fraction is \\(1\\times10^{-6}\\,\\mathrm{s}\\times1{,}000\\,\\mathrm{Hz}=0.001\\), or 0.1%.',
+      },
+      {
+        prompt: 'A radar has 1 MW peak power, 1 µs pulses and a pulse repetition frequency of 1,000 Hz. What is its average transmitted power?',
+        answer: 'The 0.001 duty cycle gives \\(1\\,\\mathrm{MW}\\times0.001=1\\,\\mathrm{kW}\\).',
       },
       {
         prompt: "Why can MTI filtering fail to remove echoes from a wind farm?",

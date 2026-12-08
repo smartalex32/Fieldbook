@@ -58,7 +58,8 @@ A longer design is worth comparing only if its delay fits the budget. Two tested
   questions: [
     { prompt: 'Reuse the five Hann-windowed taps at 80 Hz. A different test requires gain at least 0.7 at 20 Hz, gain at most 0.25 at 40 Hz and filter delay at most 30 ms. Which requirement does this candidate miss?', answer: m`At 20 Hz, $\omega=\pi/2$ and $\cos\omega=0$. The gain is the centre coefficient, about $0.611$, which misses the $0.7$ minimum. At 40 Hz, $\omega=\pi$ and $\cos\omega=-1$, giving $|0.611-2(0.1945)|\approx0.222$, within the $0.25$ limit. Delay remains $25\,\mathrm{ms}$, within the $30\,\mathrm{ms}$ budget.` },
     { prompt: 'How much group delay does a symmetric 41-tap filter add at a 1 kHz sample rate?', answer: m`The centre is $(41-1)/2=20$ samples, so delay is $20/(1000\,\mathrm{Hz})=20\,\mathrm{ms}$ in the passband. Buffering adds separate latency.` },
-    { prompt: 'At an 80 Hz sample rate, use two successive two-tap averages. Find the gain at 10 Hz and attenuation at 30 Hz.', answer: m`The cascade gain is $\cos^2(\pi f/f_s)$. It is about 0.854 at 10 Hz and 0.146 at 30 Hz. The latter corresponds to about 16.7 dB of attenuation using $-20\log_{10}(0.146)$.` },
+    { prompt: 'At an 80 Hz sample rate, two successive two-tap averages filter a 10 Hz sinusoid. What is the amplitude gain?', answer: m`The cascade gain is $\cos^2(\pi f/f_s)$. At 10 Hz with $f_s=80$ Hz, it is about 0.854.` },
+    { prompt: 'At an 80 Hz sample rate, two successive two-tap averages filter a 30 Hz sinusoid. What attenuation in decibels results?', answer: m`The cascade gain is $\cos^2(\pi(30/80))\approx0.146$. The attenuation is $-20\log_{10}(0.146)\approx16.7$ dB.` },
     { prompt: 'A response has gain 1 at zero and a deep null at 120 Hz. Is that enough evidence for a stopband of 100–200 Hz?', answer: 'Check the largest gain across 100–200 Hz. A single null can occur between sidelobes with appreciable gain elsewhere in the interval.' },
   ],
   knowledgeCheck: check('fir-filter-design', 'Budget FIR delay', {
@@ -156,7 +157,9 @@ The index $k$ counts input samples, $m$ counts output samples and coefficient in
   labPrompt: 'Compare no filter, two averaging passes and four passes. Check the amplitude at 15 Hz after decimation and compare it with the retained 5 Hz amplitude and the delay.',
   labModelNote: 'The two tones are coherent in the observation interval. The gain targets apply to the specified tones. A production anti-alias design also tests the bands between them.',
   questions: [
-    { prompt: 'Convert 80 Hz to 120 Hz using integer expansion and decimation. State the intermediate rate and the ideal cutoff.', answer: m`Use $L/M=3/2$. The intermediate rate is $240\,\mathrm{Hz}$. The ideal cutoff is $40\,\mathrm{Hz}=\pi/3\,\mathrm{rad/sample}$ at the intermediate clock, with a DC gain of 3.` },
+    { prompt: 'What reduced integer expansion-to-decimation ratio converts an 80 Hz input to a 120 Hz output?', answer: m`The ratio is $L/M=120/80=3/2$. Expand by three before filtering and decimate by two after filtering.` },
+    { prompt: 'The input rate is 80 Hz and the rational converter inserts zeros by a factor of three. What is the intermediate processing rate?', answer: m`The expanded grid runs at $3(80)=240$ Hz.` },
+    { prompt: 'A rational converter runs its filter at 240 Hz while converting an 80 Hz input to a 120 Hz output. What ideal baseband cutoff protects both sampling rates?', answer: m`Use half the smaller end rate, $\min(80,120)/2=40$ Hz. At the 240 Hz processing rate this is $\pi/3$ rad/sample. The expansion by three uses filter DC gain 3.` },
     { prompt: 'After reducing 100 Hz to 25 Hz without a filter, where does a 21 Hz tone appear?', answer: m`The retained sequence uses a $25\,\mathrm{Hz}$ grid. Subtract $25\,\mathrm{Hz}$ and reflect $-4\,\mathrm{Hz}$ to obtain $4\,\mathrm{Hz}$. To protect a wanted 4 Hz tone, attenuate 21 Hz before dropping the samples.` },
   ],
   knowledgeCheck: check('resampling', 'Place the resampling filter', {

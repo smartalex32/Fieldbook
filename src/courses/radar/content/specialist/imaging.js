@@ -84,7 +84,8 @@ const gpr = {
     },
   ],
   questions: [
-    { prompt: 'A reflection occurs 6 ns after the calibrated zero. Estimate depth for relative permittivities 4 and 9.', answer: 'At permittivity 4, speed is 0.15 m/ns and depth is 0.45 m. At 9, speed is 0.10 m/ns and depth is 0.30 m. Material assumptions dominate this 15 cm difference even though the timing is the same.' },
+    { prompt: 'A ground-penetrating radar reflection arrives 6 ns after calibrated zero. What depth does this imply if relative permittivity is 4?', answer: 'The wave speed is \\(c/\\sqrt{4}=0.15\\,\\mathrm{m/ns}\\). Halve the round-trip distance to get \\((0.15)(6)/2=0.45\\,\\mathrm{m}\\).' },
+    { prompt: 'A ground-penetrating radar reflection arrives 6 ns after calibrated zero. What depth does this imply if relative permittivity is 9?', answer: 'The wave speed is \\(c/\\sqrt{9}=0.10\\,\\mathrm{m/ns}\\). Halve the round-trip distance to get \\((0.10)(6)/2=0.30\\,\\mathrm{m}\\). This is 15 cm shallower than the estimate with permittivity 4.' },
     { prompt: 'A series of high-amplitude arcs disappears beneath a reinforcing mesh. Is the absence evidence that the features end there?', answer: 'Not by itself. Metallic screening and loss may remove usable returns. Confirm coverage conditions and compare an independent survey or verified drawing before inferring that the features stop.' },
   ],
   sources: [
@@ -147,7 +148,8 @@ const history = {
     },
   ],
   questions: [
-    { prompt: 'Which Seasat instruments would you consult for near-surface winds versus sea-surface height?', answer: 'The scatterometer for wind inference and the radar altimeter for height. The imaging SAR provides related scene context but measures phase histories for a different product.' },
+    { prompt: 'Which Seasat instrument provides measurements used to infer near-surface ocean winds?', answer: 'The scatterometer measures ocean-surface backscatter used to infer wind.' },
+    { prompt: 'Which Seasat instrument measures sea-surface height?', answer: 'The radar altimeter measures sea-surface height. The imaging SAR provides related scene context.' },
     { prompt: 'Why were field observations useful alongside the Union City radar records?', answer: 'They supplied time-matched independent evidence of what happened in the scene, helping researchers test the interpretation of a radar velocity signature.' },
   ],
   sources: [

@@ -40,7 +40,10 @@ C`)],
       ['Encode relationships and admissible values', 'A foreign key requires a value to refer to an existing key. Decide how parent deletion should work. The example blocks station deletion while observations still reference it. SQL represents a missing value with NULL. Here that means the station sent an observation without a usable temperature, while a measured 0 °C is a value. NOT NULL requires a supplied value. CHECK rejects a false condition and can accept an unknown result from NULL.'],
     ],
     example: ['Optional exercise: create the OpenSky fixture', 'Use the populated tables above for the paper exercises. To run the SQL, load these statements once in a disposable PostgreSQL 17 database. For SQLite 3.37 or later, change `temperature_c NUMERIC` to `temperature_c REAL`, add `STRICT` after the closing parenthesis of each CREATE TABLE, and first run `PRAGMA foreign_keys = ON;` on each connection. Ordinary SQLite affinity can accept nonnumeric text or a fractional value in an INTEGER column, so use the strict variant for this fixture.' + code('sql', schema)],
-    practice: ['Would a row (C, 180, 185, NULL) be allowed? What if its station were D?', 'C exists in station, its key is new, and its received time follows its event time. NULL passes the temperature check, so the row is allowed. D has no station row. The enabled foreign key rejects that observation.'],
+    questions: [
+      ['Station C exists. The observation (C, 180, 185, NULL) uses a new key and reaches the collector after its event time. Is NULL temperature allowed by the example\'s constraints?', 'Yes. The temperature check allows the unknown result from NULL, and the other constraints hold.'],
+      ['A new observation (D, 180, 185, NULL) names station D, which has no row in station. What does the example\'s enabled foreign key do?', 'It rejects the observation because D has no referenced station row.'],
+    ],
     check: ['Which key enforces the example’s observation identity?', ['observed_s', 'station_id', '(station_id, observed_s)'], 2, 'One station sends many observations and several stations can share a second. Only the pair identifies one observation.'],
     sources: [ref('DB-01', 'ch. 2 and 6, relational and entity–relationship models'), ref('DB-06', 'Constraints', 'ddl-constraints.html'), ref('DB-07', 'Foreign Keys', 'foreignkeys.html'), ref('DB-07', 'STRICT Tables', 'stricttables.html')],
   }),
@@ -98,7 +101,10 @@ Now move the time test into \`WHERE\`, leaving only the ID match in \`ON\`. The 
 | C | 0 | 0 | NULL |
 
 To keep just the groups with recent observations after counting, add \`HAVING COUNT(o.observed_s) > 0\` before \`ORDER BY\`.` + code('sql', stationCounts)],
-    practice: ['At a cutoff of 480 s, which grouped rows and sample counts appear with the cutoff in ON? What changes with the cutoff in WHERE?', 'With the cutoff in ON, A’s row at 480 s matches. B and C each receive a placeholder, so A, B and C have sample counts 1, 0 and 0. With the cutoff in WHERE, B’s 180 s match fails it and C’s padded time gives unknown. Only A remains.'],
+    questions: [
+      ['In the lesson\'s station-to-reading left join, put the 480 s cutoff in ON. What grouped count result follows?', 'A\'s reading at 480 s matches. B and C get placeholders, leaving sample counts A: 1, B: 0 and C: 0.'],
+      ['In the same station-to-reading left join, put the 480 s cutoff in WHERE. Which station groups remain?', 'Only A remains, with one reading at 480 s. B\'s reading at 180 s is excluded and C\'s placeholder has an unknown reading time.'],
+    ],
     applications: 'Joining two independent one-to-many children can multiply counts. If A has two recent observations and three open annotations, joining on station ID makes six pairs. Aggregate each child to one row per station before joining their totals.',
     check: ['Which count distinguishes a station with zero matching samples in this left join?', ['COUNT(*)', 'COUNT(o.observed_s)', 'COUNT(s.station_id)'], 1, 'The station fields and the placeholder row still exist. The observation timestamp is NULL only on the unmatched row.'],
     sources: [ref('DB-01', 'ch. 3–4 and 27, SQL and formal query languages'), ref('DB-04', 'lectures 1–2, Relational Model & Algebra and Modern SQL'), ref('DB-07', 'SELECT processing', 'lang_select.html')],

@@ -1,3 +1,4 @@
+import equationNotation from './content/equation-notation.js';
 import { lazy } from 'react';
 import { attachChecks, capstone, unitChecks } from './content/assessments.js';
 import { boundaries, execution } from './content/foundations.js';
@@ -67,6 +68,7 @@ export default {
       { label: 'Other courses are optional. Where a lesson relies on a related topic, it links a refresher at that point.' },
     ],
   },
+  equationNotation,
   curriculum,
   glossary,
   reference,

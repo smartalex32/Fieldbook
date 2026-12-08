@@ -123,7 +123,8 @@ export const decomposition = [
     labOptions: { kind: 'span' },
     labPrompt: 'Compare the work/span lower bound at one, two and four cores. Identify where the span becomes the active constraint.',
     labModelNote: 'The fixed four-node graph uses identical workers and no scheduling costs. The output is a lower bound, even when a particular graph can attain it.',
-    questions: [['Three phase tasks take 2, 4 and 8 ms. If all depend on one 1 ms input and a 1 ms merge waits for all three, find W and span.', 'Work is 1 + 2 + 4 + 8 + 1 = 16 ms. Span is 1 + 8 + 1 = 10 ms. At two cores the lower bound is max(16/2, 10) = 10 ms.']],
+    questions: [['Three phase tasks take 2, 4 and 8 ms. A 1 ms input must finish first, and a 1 ms merge follows all three. What is the total work W?', 'Add the time of each task: 1 + 2 + 4 + 8 + 1 = 16 ms of work.'],
+    ['Three parallel phase tasks take 2, 4 and 8 ms after a 1 ms input. A 1 ms merge waits for all three. What is the span?', 'The longest dependency path goes through the 8 ms phase task. Its length is 1 + 8 + 1 = 10 ms. With two cores, the lower bound is max(16/2, 10) = 10 ms.']],
     takeaways: ['Draw the critical path before adding workers.', 'Preserve numerical semantics when merging partial results.'],
     checks: [
       ['Two chunks have 2 samples at mean 280 K and 6 at mean 300 K. What is the combined mean?', ['290 K', '295 K', '300 K'], 1, 'The combined sum is 2 × 280 + 6 × 300 = 2360 K across eight samples.'],

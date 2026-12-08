@@ -90,7 +90,7 @@ Before opening a pull request, run the [course maintainability pass](development
 
 - A course has one or more groups in `curriculum`. Each group has one or more `units`, and each unit has one or more `lessons`. The array order determines lesson order and which lesson opens first. The catalog sorts courses by title.
 - Use lowercase hyphen-separated IDs, such as `wave-basics`. Course IDs are unique across the catalog. Group and unit IDs share a namespace within a course. Lesson IDs are unique within their course and `sources` is reserved. Keep published course and lesson IDs stable because bookmarks and local completion records use them.
-- A lesson stores explanations in `concepts` and revealable exercise text in `questions`. Use a blank line (`\n\n` in JavaScript) to separate paragraphs in a concept or answer. An optional `sources` array holds references as `{ label, url? }`.
+- A lesson stores explanations in `concepts` and revealable exercises in `questions`. Give each practice item one question with one independently revealable answer. Repeat the givens when splitting a scenario into several items, and keep intermediate calculation steps in the answer to the quantity they support. Use a blank line (`\n\n` in JavaScript) to separate paragraphs in a concept or answer. An optional `sources` array holds references as `{ label, url? }`.
 - Keep the manifest importable by Node for catalog validation. Load JSX and Vite asset imports from lazy React components.
 - [Radar](../src/courses/radar/course.js) shows how to keep larger curricula, glossary data, and visuals in separate files imported by the course manifest.
 
@@ -100,7 +100,11 @@ Lesson text supports KaTeX. In a JavaScript string, double each backslash. Inlin
 
 The optional `glossary` lists aliases and definitions. The first alias titles the tooltip, and the remaining aliases let learners click other spellings or abbreviations in lesson text.
 
+Learners can select rendered math to open its term definitions. Define symbols beside the formula in prose and include units where applicable. Use the optional lesson-level `equationNotation` object to supply precise definitions for shorthand, subscripts, and symbols that the tooltip cannot resolve from lesson prose or glossary aliases. Keys use TeX or Unicode notation without math delimiters. For example, `equationNotation: { R: 'Slant range in metres.', '\\tau': 'Round-trip delay in seconds.' }`. Open each new formula's tooltip during author review and verify its terms in context.
+
 For long-form lessons, set `markdown: true` on the lesson. Concept bodies and worked answers then support Markdown lists, tables, code fences, and dollar-delimited LaTeX. The optional `outcome` uses the same format. Keep titles, summaries, and question prompts in the regular Fieldbook text format so they work in headings, navigation, and search.
+
+Courses that keep notation in a separate file can provide a manifest-level `equationNotation` object keyed by lesson ID, with the same symbol-to-definition object for each lesson.
 
 ## Add visuals and course sources
 

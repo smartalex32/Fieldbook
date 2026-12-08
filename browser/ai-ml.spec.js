@@ -40,8 +40,16 @@ test('AI and ML renders manuscript structure, math, glossary, and practice on mo
   await expect(page.getByRole('button', { name: 'Completed', exact: true })).toBeVisible();
 
   await page.goto('/#course/ai-ml/sources');
+  await page.getByText('Audience, outcomes, outline and coverage', { exact: true }).click();
+  const outline = page.locator('.source-document[open]').filter({ hasText: 'Audience, outcomes, outline and coverage' });
   await page.getByText('Glossary and notation', { exact: true }).click();
   await expect(page.locator('.source-document[open] .lesson-table').first()).toBeVisible();
+  await outline.locator('.equation-trigger').first().click();
+  await expect(page.getByRole('tooltip')).toBeVisible();
+  const notation = page.locator('.source-document[open]').filter({ hasText: 'Glossary and notation' });
+  await notation.locator('.equation-trigger').first().click();
+  await expect(page.getByRole('tooltip')).toHaveCount(1);
+  await page.keyboard.press('Escape');
   await page.getByText('Curriculum review and additions', { exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Manuscript Findings and Corrections' })).toBeVisible();
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);

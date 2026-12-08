@@ -12,9 +12,11 @@ import {
 import { environment, manoeuvres, regimes, subsystems, tle } from './content/missions.js';
 import { frames, nonGravity, oblateness, propagation, time, visibility } from './content/prediction.js';
 import { glossary, reference } from './content/reference.js';
+import equationNotation from './content/equation-notation.js';
 
 export default {
   id: 'orbital-mechanics-space-systems',
+  equationNotation,
   defaultLessonId: 'gravity-and-state',
   title: 'Orbital Mechanics & Space Systems',
   summary: 'Predict orbits, relate them to Earth and ground stations, and assess the models and spacecraft needed for civil science missions.',

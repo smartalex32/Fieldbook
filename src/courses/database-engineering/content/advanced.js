@@ -35,7 +35,10 @@ export const scale = [
       ['Account for cross-shard coordination', 'When one request needs multiple shards it requires fan-out and result combination. Joins and multi-shard transactions can cost network rounds and add failure cases. Co-locate records that share a critical invariant and require an explicit plan for cross-shard updates and resharding. Measure skew rather than inferring balance from uniform key syntax.'],
     ],
     example: ['Use monthly range partitions in PostgreSQL', 'Create a scratch table with monthly UTC bounds. To add another month, make a sibling with the adjacent half-open range. The plan for December can scan that partition alone. Add partitions before data arrives and route errors without silently dropping events.' + code('sql', partitionFixture)],
-    practice: ['Which design helps retention when all observations expire at month boundaries, and which helps distribute simultaneous inserts?', 'Time-range partitions make expired months removable as units. Hash-based placement by station can spread inserts across independent shards when station load is sufficiently distributed. Combining the two introduces routing and operational complexity.'],
+    questions: [
+      ['All observation records expire by month. Which design makes expired records removable as units?', 'Partition observations by time range so the expired month can be removed as one partition.'],
+      ['A database needs to distribute simultaneous observation inserts across independent shards. What placement rule could spread inserts?', 'Hash by station key if the station workload is sufficiently distributed. Validate the traffic skew before relying on the distribution.'],
+    ],
     check: ['What does a time range predicate directly enable with matching range partitions?', ['Partition pruning', 'Equal write load on all shards', 'Synchronous replication'], 0, 'The planner can remove partitions whose bounds cannot contain matching rows.'],
     sources: [ref('DB-04', 'lectures 23–24, Distributed Databases'), ref('DB-06', 'Declarative Partitioning and Pruning', 'ddl-partitioning.html'), ref('DB-08', 'Choose a Shard Key', 'core/sharding-choose-a-shard-key/')],
   }),
@@ -136,7 +139,10 @@ SELECT id FROM weather_window ORDER BY signature <-> '[0,0]' LIMIT 1;
 CREATE INDEX weather_window_hnsw ON weather_window
 USING hnsw (signature vector_l2_ops);`)],
     applications: '**Optional extension: use direction when magnitude matters less.** Cosine distance measures the difference in direction. Signatures (2, 0) and (7, 0) point the same way, so their cosine distance is zero even though their Euclidean distance is five. Cosine distance needs nonzero vectors. Choose and document a metric before generating the exact baseline or building its index.',
-    practice: ['For query (0, 2), rank A = (0, 1) and B = (2, 1). What is recall at 1 if an approximate search returns B?', 'A is one unit away. B is $\\sqrt{2^2+(-1)^2}=\\sqrt{5}$ units away. The exact top result is A and the approximate top result is B, giving zero overlap and recall at 1 of 0/1 = 0%. If there are fewer than k eligible items in a benchmark, report those queries separately or specify that recall divides by the number actually eligible.'],
+    questions: [
+      ['For query (0, 2), candidates are A = (0, 1) and B = (2, 1). Which is the exact nearest neighbour under Euclidean distance?', 'A is one unit away. B is $\\sqrt{2^2+(-1)^2}=\\sqrt 5$ units away, so A is nearer.'],
+      ['An exact search ranks A first. An approximate search returns B first. What is recall at 1?', 'The approximate first result misses the one exact target, giving recall at 1 of 0/1 = 0%. A benchmark should define how to count queries with fewer than the requested number of eligible results.'],
+    ],
     check: ['What makes a valid ground-truth set for an ANN query?', ['The same query, filters and metric with exact ranking', 'Another approximate result with a larger index', 'The first k items in arrival order'], 0, 'Recall measures overlap with exact eligible neighbours for the same query conditions.'],
     sources: [ref('DB-11', 'Indexing, HNSW, IVFFlat and filtering'), { label: 'DB-08 · MongoDB Vector Search overview', url: 'https://www.mongodb.com/docs/atlas/atlas-vector-search/vector-search-overview/' }],
   }),

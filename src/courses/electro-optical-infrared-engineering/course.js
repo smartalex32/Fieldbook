@@ -1,3 +1,4 @@
+import equationNotation from './content/equation-notation.js';
 import { lazy } from 'react';
 import { calibratedImagery, contrastAndSampling, designTradeoffs, validatingPerformance } from './content/advanced.js';
 import { atmosphericPaths, focalPlaneArrays, signalAndNoise, thermalInterpretation } from './content/applied.js';
@@ -16,6 +17,7 @@ const lessons = (...entries) => entries.map(lesson => ({ ...lesson, knowledgeChe
 
 export default {
   id: 'electro-optical-infrared-engineering',
+  equationNotation,
   title: 'Electro-Optical & Infrared Engineering',
   defaultLessonId: 'light-and-bands',
   summary: 'Follow visible and infrared light through optics, detectors and processing to calibrated images and engineering decisions.',

@@ -1,3 +1,4 @@
+import equationNotation from './content/equation-notation.js';
 import { lazy } from 'react';
 import { withUnitIntroductions } from '../unit-introductions.js';
 import introductions from './content/introductions.js';
@@ -32,6 +33,7 @@ const labs = {
 
 export default {
   id: 'computer-vision-image-processing',
+  equationNotation,
   title: 'Computer Vision & Image Processing',
   summary: 'Build and validate image measurements, calibrated 3-D estimates and learned recognition for civilian vision systems.',
   overview: {

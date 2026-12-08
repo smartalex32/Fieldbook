@@ -37,7 +37,8 @@ export const stationArchitecture = [
       text: 'In v1, a Controller block types the part property controller inside Station. The v2 fragment below defines that kind and uses it in Station. The role describes a part of Station. Assigning a serial number to an installed controller is a separate modelling decision.\n\n```text\npart def Controller;\npart def Station {\n    part controller : Controller;\n}\n```',
     }],
     questions: [
-      { prompt: 'Add a Modem definition and a part named radio to Station in the v2 fragment. What type should radio use?', answer: 'Write `part def Modem;` alongside Controller and `part radio : Modem;` inside the Station definition. The declaration names the station role and uses the Modem definition as its type.' },
+      { prompt: 'How do you declare the reusable Modem part definition in the example SysML v2 fragment?', answer: 'Write `part def Modem;` alongside the existing part definitions.' },
+      { prompt: 'A SysML v2 fragment already defines the Modem type. What declaration gives Station a part named radio of that type?', answer: 'Write `part radio : Modem;` within the Station definition.' },
       { prompt: 'An imported model still displays the controller box but its requirement relationship is missing. What did migration preserve?', answer: 'The visible controller representation survived. The satisfaction claim is missing and must be restored or explicitly recorded as a migration gap before the imported model is used for review.' },
     ],
     takeaways: 'State the language version in reviews and verify meaning across version changes.',
@@ -148,7 +149,8 @@ export const stationArchitecture = [
     }],
     questions: [
       { prompt: 'What happens if acknowledgement M-2 arrives while the controller awaits M-1?', answer: 'The match guard fails, so M-1 remains pending and the model stays in Awaiting receipt. The out-of-scope acknowledgement can be logged for investigation.' },
-      { prompt: 'Which representation answers whether acquire happens before send, and which handles a restore event?', answer: 'The activity describes ordering and data prerequisites. The state machine selects behaviour based on the current state and event.' },
+      { prompt: 'Which SysML behavior representation answers whether acquire precedes send?', answer: 'An activity describes ordering and data prerequisites, so use it to trace the dependency from acquire to send.' },
+      { prompt: 'Which SysML behavior representation shows how a controller responds to a restore event in its current state?', answer: 'A state machine selects behavior based on the current state and event.' },
     ],
     takeaways: 'Test both the transitions that should fire and the guards that should prevent an effect.',
     sources: [sysml1('Clause 13, State Machines'), sysml2('§7.18, States')],
@@ -182,7 +184,8 @@ export const stationArchitecture = [
     }],
     questions: [
       { prompt: 'Does a single nominal sequence prove recovery after a dropped receipt?', answer: 'The nominal sequence shows one ordering. Add a recovery sequence and check it against the state machine and contract for retry and duplicate acknowledgement.' },
-      { prompt: 'Give a viewpoint and a corresponding view for the field maintenance team.', answer: 'A maintenance viewpoint can require replaceable parts, owners and disconnect boundaries. A station maintenance view applies those conventions to the level sensor, controller, modem and their field connections.' },
+      { prompt: 'What should a maintenance viewpoint require a station view to show?', answer: 'Require replaceable parts, their owners and disconnect boundaries relevant to the field maintenance task.' },
+      { prompt: 'A maintenance viewpoint requires replaceable parts, owners and disconnect boundaries. What would a station maintenance view show under that viewpoint?', answer: 'Apply the requirements to the station\'s level sensor, controller, modem and field connections so the maintenance team can identify each role and boundary.' },
     ],
     takeaways: 'Use a viewpoint to choose what to show and shared identities to keep views consistent.',
     sources: [iso, sysml1('Clause 12, Interactions'), sysml2('§§7.16–7.17 and 7.26, flows and messages, actions, views and viewpoints')],
@@ -230,7 +233,8 @@ Average draw $P$, idle draw $P_0$ and budget $P_{\max}$ are in watts. Extra ener
       text: 'With a 30 s period and 5 s downstream allowance, the latency bound is 35 s, exactly the deadline. With idle draw 0.80 W and 6 J per 30 s cycle, average power is 0.80 W + 0.20 W = 1.00 W. That leaves 0.15 W of margin against 1.15 W. The two margins apply to the simplified model.',
     }],
     questions: [
-      { prompt: 'What are the timing and power values at a 15 s sample period with 6 J per cycle?', answer: 'The timing bound is 15 s + 5 s = 20 s. Average draw is 0.80 W + 6 J / 15 s = 1.20 W. The timing satisfies a 20 s deadline while the power exceeds 1.15 W.' },
+      { prompt: 'The station samples every 15 s and downstream handling takes another 5 s. What is the worst-case time bound to acknowledgement?', answer: 'The timing bound is 15 s + 5 s = 20 s, which meets the 20 s deadline.' },
+      { prompt: 'The station draws 0.80 W at idle and spends an extra 6 J per 15 s cycle. What average power does the budget give?', answer: 'Average draw is 0.80 W + 6 J / 15 s = 1.20 W. This exceeds the 1.15 W budget.' },
       { prompt: 'An external team provides 6000 mJ per cycle. What value should reach the binding in joules?', answer: 'Convert 6000 mJ to 6 J. Supplying 6000 as a number in a joule-typed parameter would inflate the incremental power by a factor of 1000.' },
     ],
     takeaways: 'Keep units, assumptions and the single source of a shared value visible when solving a constraint.',

@@ -125,7 +125,8 @@ The /26 wins. Its six unbolded bits may vary and cover 192.0.2.64 through 192.0.
       { title: 'Allocate two IPv6 subnets inside a /48', text: 'Keep the first three 16-bit groups of 2001:db8:12::/48 fixed. Use the fourth group to distinguish the field link 2001:db8:12:1::/64 and operations link 2001:db8:12:2::/64. Later groups name interfaces within each link. These are documentation prefixes.' },
     ],
     practice: [
-      ['For 192.0.2.104, compare 192.0.2.64/26 via a field gateway and 192.0.2.96/27 via a lab gateway. Which route wins and which address is used for local link delivery?', 'The last octet 104 is 01101000. Both prefixes match its leading bits, 01 for /26 and 011 for /27. The lab route wins, and the sender uses the lab gateway’s local link address while keeping 192.0.2.104 as the packet destination.'],
+      ['Which route wins for 192.0.2.104, 192.0.2.64/26 via the field gateway or 192.0.2.96/27 via the lab gateway?', 'Both routes match. The /27 lab route has the longer prefix and wins.'],
+      ['A packet for 192.0.2.104 is routed through the lab gateway on the sender\'s local Ethernet link. Which address is used for local link delivery?', 'Use the lab gateway\'s Ethernet address in the frame. The forwarded packet keeps 192.0.2.104 as its IP destination.'],
       ['Northbank needs 25 ordinary IPv4 interface addresses including the gateway. What is the longest conventional prefix that fits?', 'A /28 gives 16 total and 14 interior addresses. A /27 gives 32 total and 30 interior addresses, enough for 25.'],
       ['Are 2001:db8:12:4::77 and 2001:db8:12:5::77 in the same /64?', 'No. A /64 fixes the first four 16-bit groups. The fourth group is 4 in one address and 5 in the other.'],
     ],

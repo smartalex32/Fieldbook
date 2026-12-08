@@ -30,7 +30,8 @@ export const advanced = [
     }],
     questions: [
       { prompt: 'Reports need daily booking counts by branch. Which identity and fields should the report reader receive?', answer: 'Use a read-only identity for its projection and supply branch ID, reporting date and count. Reader contact data and write access are unnecessary for that operation. Confirm that changing the report cannot change the booking record.' },
-      { prompt: 'The policy service is temporarily unreachable. Name a write and a read that can have different legitimate outcomes.', answer: 'Deny a privileged cancellation if its permission cannot be established. A public count of free rooms can remain readable from a suitably fresh projection under its own independently enforceable policy. Test both behaviours and audit the denial.' },
+      { prompt: 'The policy service is unreachable and a privileged cancellation arrives. What should the application do?', answer: 'Deny the cancellation when it cannot establish the required permission and audit the denial.' },
+      { prompt: 'The policy service is unreachable but a sufficiently fresh projection of public room counts is available. Can that projection remain readable?', answer: 'Yes, if the count remains public under its own independently enforceable policy.' },
     ],
     sources: [sources.trust, sources.monitoring],
   },
@@ -64,7 +65,8 @@ export const advanced = [
       text: 'Both options budget 2 booking processes with 12 connections each. The joint release adds one worker with 8 connections, totalling 32. The independent service runs two 8-connection instances, totalling 40. The joint release scores 3 for isolation and 5 for simplicity. The independent service scores 5 and 2. At a ceiling of 48 both are eligible. At weight 50%, the scores are 4.0 and 3.5. At 60%, both score 3.8. At 80%, the scores are 3.4 and 4.4 and the independent service leads. At a ceiling of 39 only the joint release is eligible. Measure peak connection counts and test reminder and shared-store failures before adopting the result.',
     }],
     questions: [
-      { prompt: 'At 39 available connections and 80% isolation weight, which design proceeds and what evidence is still needed?', answer: 'The joint release is provisionally eligible at an estimate of 32 connections. The independent service, estimated at 40, fails the mandatory screen. Run the stated fault and highest expected load with measured pool use and booking success, and keep the design provisional until the results meet both requirements.' },
+      { prompt: 'A design review sets an upper limit of 39 connections and gives isolation an 80% weight. Which of its candidates passes the initial screen if joint release estimates 32 connections and independent service estimates 40?', answer: 'The joint release is provisionally eligible at 32. Independent deployment fails the mandatory connection screen regardless of preference weight.' },
+      { prompt: 'What evidence should the provisionally eligible joint release gather before design acceptance?', answer: 'Exercise the specified fault and highest expected load. Measure pool use and booking success against their requirements.' },
       { prompt: 'The independent service’s simplicity score improves from 2 to 3 and both designs are eligible. Recalculate their scores at 50% isolation weight.', answer: 'The joint release scores 0.5 × 3 + 0.5 × 5 = 4.0. The independent service scores 0.5 × 5 + 0.5 × 3 = 4.0. The original lead vanishes. Ask what operational change justifies the new rating and whether it is observable.' },
     ],
     sources: [sources.evaluation, sources.quality],

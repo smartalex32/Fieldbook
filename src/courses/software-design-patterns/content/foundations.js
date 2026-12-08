@@ -70,10 +70,16 @@ The archive promised an empty result for an empty station. Fix the replacement, 
       title: 'Test both archives with the same sequence',
       text: 'Before, the exporter catches the replacement’s vendor-specific missing-station exception. After, both archives run a contract test: read a new station, append a record, then read again. Expect empty, then the exact record. Map only a confirmed absence to empty. Preserve a distinct storage failure so a broken export does not look like a quiet station.',
     }],
-    questions: [{
-      prompt: 'An archive accepting any valid station ID is replaced by one requiring callers to preload the station list. What changed and where could you repair it?',
-      answer: 'The replacement strengthened the precondition. Give it responsibility for loading the list, or introduce an explicitly narrower contract for clients that initialise it. A catch-all returning empty would conceal failures and can violate the result contract.',
-    }],
+    questions: [
+      {
+      prompt: 'An archive formerly accepted any valid station ID. Its replacement requires callers to preload the station list. What changed in the contract?',
+      answer: 'The implementation strengthened the precondition. Existing callers could previously use the archive without a preload.',
+    },
+      {
+      prompt: 'How can you make a replacement archive compatible with callers that do not preload stations?',
+      answer: 'Have the replacement own list loading, or expose a separate, explicitly narrower contract for clients ready to initialise it. A generic empty result would conceal failures.',
+    },
+    ],
     sources: [solid, substitution, gof('Ch. 1, interfaces and implementation inheritance'), depth],
   },
   {
@@ -130,13 +136,19 @@ note.move(13); // note.x is now 10.
 
 Supply \`x => x\`, a function that returns its input unchanged, to make \`move(13)\` store 13. Both policies leave the note responsible for assigning its position. A rectangle can use the same grid rule while keeping its own drawing behaviour and position.`,
     }],
-    questions: [{
-      prompt: 'A rectangle is at x = 20. You give it a rule that snaps to multiples of 5, then call move(12). What varies, and who saves the new position?',
-      answer: 'The supplied rule determines the new coordinate, 10. The rectangle stores x = 10. The rule can be shared with other shapes because it never stores any shape’s position.',
+    questions: [
+      {
+      prompt: 'A rectangle at x = 20 uses a rule that snaps to multiples of five and receives move(12). What coordinate does the supplied rule choose?',
+      answer: 'It selects x = 10. The same rectangle can accept a different movement rule without changing how it owns state.',
+    },
+      {
+      prompt: 'A rectangle delegates snapping calculations to a reusable rule. Who writes the resulting position?',
+      answer: 'The rectangle owns its position and stores the returned x coordinate. The reusable rule stores no rectangle position.',
     }, {
       prompt: 'A reference line must remain locked, but every movable object promises move(x) changes its position. Should a locked line subclass MovableShape?',
       answer: 'A locked line cannot honour that postcondition. Give both draw behaviour and give only movable objects the movement capability. Use a snap rule as a collaborator of movable objects if placement policy varies.',
-    }],
+    },
+    ],
     sources: [gof('Ch. 1, inheritance versus object composition'), java('Item 18'), ts.compatibility, uml],
   },
 ];
@@ -184,10 +196,16 @@ Freshness atLimit = status.classify(now.minusSeconds(60));
 
 The collaborator supplies the time and the service owns the comparison. Instantiate a second service with a different clock to test another scenario without altering the first service.`,
     }],
-    questions: [{
-      prompt: 'Which object should close a shared station client injected into two jobs, and when?',
-      answer: 'The owner that constructed it should close it at application shutdown, after the jobs stop using it. A job that borrows the client should not close it while the other job still depends on it.',
-    }],
+    questions: [
+      {
+      prompt: 'Two jobs share an injected station client. Who should close it?',
+      answer: 'The owner that constructed the client. A job borrowing the client should leave it open for other users.',
+    },
+      {
+      prompt: 'When may the owner close a station client shared by multiple jobs?',
+      answer: 'At application shutdown, after all jobs have stopped using it.',
+    },
+    ],
     sources: [injection, gof('Ch. 1, designing for change')],
   },
   {
@@ -220,13 +238,23 @@ A **Prototype** creates from a configured exemplar. Clone a template note with i
       title: 'Keep format pairs together',
       text: 'Before, a reader switch selects format B while a separate writer switch falls back to A. After, choose a B kit once, then call its createReader and createWriter. Run a round-trip fixture using both. If the only extension is reading, keep a decoder factory and omit the writer abstraction until there is a demonstrated family.',
     }],
-    questions: [{
-      prompt: 'Two duplicated notes have separate IDs, but changing one colour changes both. Which construction promise failed and what should a test observe?',
-      answer: 'The prototype copy shared mutable style. Copy that state or make style immutable and replace it on edit. Test that the new note starts with the same style, then edit only the copy and verify the original retains its colour.',
+    questions: [
+      {
+      prompt: 'Duplicated notes have separate IDs but editing a copy\'s colour changes the original. Which copying contract failed?',
+      answer: 'The copy shares mutable style state. Copy the mutable style or make it immutable and replace it on edit.',
+    },
+      {
+      prompt: 'What test assertion would catch style aliasing between duplicated notes?',
+      answer: 'Verify the copy starts with the same style, then edit only the copy and assert that the original retains its colour.',
     }, {
-      prompt: 'The exporter has optional compression and password settings with one invalid combination. Separately, two input formats reuse one import sequence but construct different readers. Which construction seams would you propose?',
-      answer: 'Validate the option combination in one options function if settings are supplied together. A Builder is justified when settings are assembled in steps and only build should publish a valid value. A Factory Method lets each importer subclass supply the reader while retaining the base sequence. If reader construction is its sole variation, inject a function and omit the importer hierarchy.',
-    }],
+      prompt: 'An exporter has optional compression and password settings with an invalid combination. What construction seam enforces that constraint?',
+      answer: 'Validate the combination in one options function when options arrive together. A Builder can defer publishing a valid value until build when the options are assembled in steps.',
+    },
+      {
+      prompt: 'Two import formats share one processing sequence but need different readers. What construction seam exposes just that variation?',
+      answer: 'A Factory Method lets subclasses provide the reader. If constructing the reader is the only variation, inject a factory function and omit the subclass hierarchy.',
+    },
+    ],
     sources: [gof('Ch. 3, Abstract Factory, Builder, Factory Method, Prototype and Singleton'), java('Items 1–2 and 3')],
   },
 ];

@@ -1,3 +1,4 @@
+import equationNotation from './content/equation-notation.js';
 import { lazy } from 'react';
 import { definePerformance, diagnoseProfiles } from './content/foundations.js';
 import { manageConcurrency, optimiseData, reduceWork } from './content/applied.js';
@@ -29,6 +30,7 @@ export default {
       'Evaluate capacity and regressions and document a reproducible release decision.',
     ],
   },
+  equationNotation,
   curriculum: [
     {
       id: 'foundations', title: 'Foundations',

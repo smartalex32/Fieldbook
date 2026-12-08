@@ -9,6 +9,7 @@ import {
   knowledgeChecks, linearAssessment, rootAssessment, timeAssessment,
 } from './content/assessments.js';
 import { glossary, reference } from './content/reference.js';
+import equationNotation from './content/equation-notation.js';
 
 function readingLessons(lessons) {
   return lessons.map(lesson => ({ ...lesson, illustration: Boolean(lesson.figureAfter), markdown: true, knowledgeCheck: knowledgeChecks[lesson.id] }));
@@ -16,6 +17,7 @@ function readingLessons(lessons) {
 
 export default {
   id: 'numerical-methods',
+  equationNotation,
   title: 'Numerical Methods',
   summary: 'Choose numerical methods for engineering calculations and use error, stability and convergence evidence to judge the results.',
   overview: {

@@ -18,7 +18,10 @@ export const operations = [
       ['Measure the whole cycle and protect the pack', 'Round-trip efficiency divides energy returned by energy supplied over matched start/end state. Include inverter, cooling, controls and idle consumption if their meter crosses the selected boundary. Calendar ageing proceeds over time, and cycle ageing depends on throughput, DOD, temperature and rate. A battery management system (BMS) monitors cells, estimates state, balances cells and enforces protective boundaries. Current integration drifts with sensor bias and can be corrected with state estimation and validated references. IEC 61427-2 scopes on-grid secondary battery tests; a site AC meter includes additional interfaces.'],
     ],
     example: ['Usable window of an ageing pack', 'A 20 kWh pack retains 90% energy capacity and operates between 20% and 90% energy SOC. The window is 20 × 0.90 × 0.70 = 12.6 kWh internal. At 90% discharge efficiency it delivers 11.34 kWh AC over that window. At 4 kW AC that is about 2.84 h if voltage, temperature and power limits permit.'],
-    practice: [['What is 0.5C for a 120 Ah cell? What does a nominal 1 h at that current remove?', '0.5 × 120 = 60 A, so one hour removes 60 Ah if it sustains that current. Energy needs the voltage along the discharge.']],
+    practice: [
+      ['What discharge current is 0.5C for a 120 Ah cell?', '0.5 × 120 A = 60 A.'],
+      ['How much charge leaves a 120 Ah cell that sustains a 0.5C discharge for one hour?', 'At 60 A for one hour, the cell supplies 60 Ah. Delivered energy also depends on the voltage over that hour.'],
+    ],
     check: ['A pack returns 8.1 kWh AC from 10 kWh AC with matched endpoint state. What is AC round-trip efficiency?', ['90%', '81%', '19%'], 1, 'Divide the energy delivered at the AC boundary by the energy supplied at that boundary.'],
     sources: [chapter(11, 'battery storage'), sources.storage, sources.batterySpec, sources.charging],
   }),
@@ -58,7 +61,10 @@ export const operations = [
       { title: 'Convert an evening deficit into a daytime load', text: 'If noon has 2 kW of surplus and evening has a 1.5 kW deficit, shifting a 1 kW process for three hours leaves 1 kW noon surplus and 0.5 kW evening deficit. Demand still totals the same kWh. The needed storage change depends on what would have happened to the original surplus.' },
     ],
     applications: 'At 18:00 in the station fixture, 0 kW PV and 2 kW nominal wind meet part of a 3 kW load. The residual jumps from 1 to 3 kW if wind is unavailable. Moving a 1 kW flexible process to noon reduces that stress residual to 2 kW and raises the noon demand by 1 kW.',
-    practice: [['A forecast gives PV 6 kW, wind 1 kW and load 5 kW. What is net load, and what response is available if a battery is full?', 'Net load is −2 kW. Without export, use more flexible demand if available or curtail what remains.']],
+    practice: [
+      ['A forecast gives PV generation of 6 kW, wind generation of 1 kW, and load of 5 kW. What is forecast net load?', 'Subtract generation from load, 5 − 6 − 1 = −2 kW. The negative value denotes surplus generation.'],
+      ['A forecast gives PV generation of 6 kW, wind generation of 1 kW, and load of 5 kW. What can the operator do about the forecast surplus if the battery is full and export is unavailable?', 'Shift flexible demand into the surplus interval if possible. Curtail any surplus the site cannot use.'],
+    ],
     check: ['Which evidence is especially relevant to planning reserve for tomorrow evening?', ['Annual mean solar yield alone', 'Nameplate sum alone', 'Time-aligned forecast error during similar evening hours'], 2, 'Decision-time forecast errors near the evening ramp help identify reserve and energy needs.'],
     sources: [chapter(12, 'off-grid and microgrids'), sources.integration, sources.pvwatts],
   }),

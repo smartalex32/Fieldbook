@@ -81,7 +81,9 @@ export const interfaces = [
     examples: [{ title: 'Late stop with and without a restore point', text: 'A point moves one cell each tick. The stop takes effect at the start of tick 3. Use the same one-way delay for command delivery and snapshot transit in this example. Authority stays at cell 2. With delay 5 the local timeline predicts through tick 8 and has a 6-tick restore window, so tick 2 is still available. Replay ticks 3 through 8, finish at 2, cancel six speculative moves and count one stop effect with deduplication enabled. Delay 6 means arrival at tick 9, beyond the window for tick 2. Restore the complete authoritative tick 9 state in the lab’s fallback. Verify both cases at tick 12.' }],
     questions: [
       exercise('With no missed messages, can machines still drift under lockstep?', 'Yes. They must also start from the same state and use deterministic update ordering and numerical behaviour. Differences in math libraries, solver order or hidden random reads can cause drift.'),
-      exercise('At arrival tick 7, how many ticks are replayed from the state after tick 2, and which two readouts test recovery?', 'Replay 3, 4, 5, 6 and 7, for five ticks. After correction, compare position and motion state with authority, and confirm the stop effect fires once.'),
+      exercise('A correction arrives at tick 7 and restores the state just after tick 2. How many ticks does the replay execute?', 'It replays ticks 3, 4, 5, 6 and 7, for five ticks.'),
+      exercise('After a tick-7 correction and replay, what comparison checks motion-state recovery?', 'Compare the resulting position and motion state with the authoritative state at the same tick.'),
+      exercise('After a correction and replay crosses an earlier stop event, what observable result checks for duplicate effects?', 'The stop effect should fire exactly once across the original execution and replay.'),
     ],
     sources: [authority, lockstep, ggpo, snapshots],
   }),

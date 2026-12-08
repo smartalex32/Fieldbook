@@ -336,8 +336,12 @@ export default [
         answer: 'Use a scoped, authorised mirrored capture and packet analyser. Flow records identify conversations and volumes. Packet captures expose individual packets where the monitoring point and encryption permit.',
       },
       {
-        prompt: 'A test identifies 12 relevant events. The rule flags nine of them and six benign events. What are its precision and recall?',
-        answer: 'Precision is \\(9/(9+6)=0.60\\). Recall is \\(9/12=0.75\\). Review the six noisy alerts and the three missed cases before adjusting thresholds, since reducing one type of error can increase the other.',
+        prompt: 'A test identifies 12 relevant events. A rule flags nine of them and six benign events. What is the rule\'s precision?',
+        answer: 'Of 15 flagged events, nine are relevant. Precision is \\(9/(9+6)=0.60\\).',
+      },
+      {
+        prompt: 'A test identifies 12 relevant events. A rule flags nine of them and six benign events. What is the rule\'s recall?',
+        answer: 'The rule finds nine of 12 relevant events. Recall is \\(9/12=0.75\\). Review the three misses alongside false alerts before changing the rule.',
       },
       {
         prompt: 'A scanner shows a benchmark failure while antivirus shows no detections. What should the operator conclude?',

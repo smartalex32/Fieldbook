@@ -10,7 +10,7 @@ const calibrationCheck = {
     choices: [
       longTerm,
       'The current reading from the nearest weather station in Đà Nẵng',
-      'J',
+      'The reading \\(x_1\\) by itself',
     ],
     correct: 0,
     explanation: 'The approval record connects the instrument and version to the calibration evidence.',
@@ -22,6 +22,11 @@ const first = {
   id: 'reference-stress',
   title: 'Calibrating a shared instrument with Konfigurationsänderungsfreigabeprotokoll and 台灣現場儀器',
   summary: 'Compare a long, unbroken measurement identifier with an equation, a multilingual title, and a reference URL that must stay readable.',
+  equationNotation: {
+    x: longTerm + ' accompanies this instrument reading in the 台灣現場儀器 calibration record.',
+    x_1: 'First instrument reading in the calibration record.',
+    σ: 'Standard deviation of the corresponding reading, in its measurement units.',
+  },
   concepts: [
     {
       title: 'Recognizing ' + longTerm,

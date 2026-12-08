@@ -2,6 +2,7 @@ import { lazy } from 'react';
 import { capstone } from './content/assessments.js';
 import { curriculum } from './content/curriculum.js';
 import { glossary, reference } from './content/reference.js';
+import equationNotation from './content/equation-notation.js';
 
 const labs = {
   'frame-transform': { title: 'Transform a sensor observation', Component: lazy(() => import('./labs/FrameLab.jsx')) },
@@ -12,6 +13,7 @@ const labs = {
 
 export default {
   id: 'robotics-autonomous-systems',
+  equationNotation,
   defaultLessonId: 'robot-architecture',
   title: 'Robotics & Autonomous Systems',
   summary: 'Learn how civil robots move, sense, plan and respond to faults through an environmental survey mission.',

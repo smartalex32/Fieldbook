@@ -26,7 +26,8 @@ export const performance = [
     ],
     examples: [{ title: 'Read one slow sample alongside steady samples', text: 'At 60 Hz the budget is about 16.67 ms. Four samples at 12, 12, 12 and 24 ms average 15 ms, yet one sample exceeds the budget. Log the long sample with stage times and input context. A warmed median headless tick of 0.3 ms cannot explain where that 24 ms display frame went.' }],
     questions: [
-      exercise('A CPU stage takes 9 ms and GPU execution takes 7 ms. What are the serial work time and ideal overlapping period?', 'The serial total is 16 ms and the ideal period is 9 ms. The pipeline needs separate work for successive frames and ignores contention, idle gaps and presentation.'),
+      exercise('A CPU stage takes 9 ms and GPU execution takes 7 ms. How much serial stage work is required per frame?', 'The sequential total is 9 + 7 = 16 ms per frame.'),
+      exercise('A 9 ms CPU stage and 7 ms GPU stage can overlap ideally across successive frames. What steady-state frame period does that model predict?', 'The slower stage sets the ideal period at 9 ms. This assumes separate work for successive frames and ignores contention and presentation delays.'),
       exercise('Two measurements use different draw resolutions. Can you attribute a faster frame to a change in entity–component–system (ECS) storage?', 'Keep resolution and other settings fixed or isolate the ECS scope. These measurements alone mix the layout change with altered pixel work.'),
     ],
     sources: [gregory('§§2.3, 10.1, 10.8'), renderGraph, stopwatch],
@@ -129,7 +130,8 @@ export const delivery = [
     ],
     examples: [{ title: 'Write the outcome as a reproducible record', text: 'Report the seed and exact queued command, the first changed tile, accepted event ID and resource totals. Report whether the canonical final states match and the result of the altered command. Add the rollback fixture from tick 3 with 5- and 6-tick delays and the count of one confirmed effect. Record a timed run separately so another device can repeat the workload with its own results.' }],
     questions: [
-      exercise('A measured mean is 0.4 ms per headless tick, and a synthetic frame budget estimates a 17 ms GPU stage. Did you meet both budgets?', 'The measured mean meets the illustrative 1 ms headless target for that run. The estimated GPU stage exceeds the roughly 16.67 ms frame period at 60 Hz. Validate the GPU estimate with device measurements before drawing a deployment conclusion.'),
+      exercise('A headless run averages 0.4 ms per tick. Does it meet the illustrative 1 ms headless budget?', 'Yes, the mean is below 1 ms for the measured run.'),
+      exercise('A synthetic frame budget estimates a 17 ms GPU stage. Does it fit a 60 Hz frame period?', 'No. A 60 Hz period is about 16.67 ms. Check the estimate with device measurements before making a release decision.'),
       exercise('A spectator turns off the world projection. What should its engine comparison report?', 'Given the same seed and commands, authoritative state after each tick and the ordered events should agree. It can omit view-specific traces and rendering cost from the headless comparison.'),
     ],
     sources: [gregory('§§8.2, 10.8, 15.3, 16.8'), memorial('Final Game Project'), stopwatch],

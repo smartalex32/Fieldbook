@@ -1,3 +1,4 @@
+import equationNotation from './content/equation-notation.js';
 import { lazy } from 'react';
 import { withUnitIntroductions } from '../unit-introductions.js';
 import introductions from './content/introductions.js';
@@ -34,6 +35,7 @@ export default {
       { label: 'Start with rates, percentages and reading a simple system diagram. Optional refreshers appear at the relevant lessons.' },
     ],
   },
+  equationNotation,
   curriculum: withUnitIntroductions([
     {
       id: 'foundations',

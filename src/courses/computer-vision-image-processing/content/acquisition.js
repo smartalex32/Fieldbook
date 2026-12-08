@@ -45,7 +45,10 @@ export const acquisition = [
       ['Choose colour features with failure cases', 'Hue, saturation and value (HSV) separate an angular hue from saturation and a brightness-like value. Hue wraps across its endpoint and is unstable near gray. Record which conversion and numeric range you used. A green-looking patch can change colour under different illumination or white balance.'],
     ],
     example: ['Average a black and white sample', 'Average linear intensities 0 and 1 to obtain 0.5. Encoding 0.5 linear as sRGB gives about 0.735 or code 188 out of 255. Averaging the two encoded byte values gives about 128, which decodes to about 0.216 linear.'],
-    practice: ['OpenCV loads a pure red pixel at full scale. Name its BGR tuple and the RGB tuple needed by a display API.', 'The BGR tuple is (0, 0, 255). After channel reordering, RGB is (255, 0, 0). The reorder leaves the transfer function unchanged.'],
+    questions: [
+      ['What BGR tuple does OpenCV use for a pure red 8-bit pixel at full scale?', 'In blue, green, red order, the tuple is (0, 0, 255).'],
+      ['What RGB tuple should a display API get for an OpenCV BGR pixel (0, 0, 255)?', 'In red, green, blue order, the tuple is (255, 0, 0). Channel reordering leaves the transfer function unchanged.'],
+    ],
     check: ['Which preparation makes an average represent mean linear intensity for sRGB pixels?', ['Apply the sRGB decoding function', 'Reverse the order of the pixels', 'Convert the RGB order to BGR'], 0, 'Decoding maps nonlinear code values into linear light. Channel reordering changes layout only.'],
     sources: [s.formation, s.codecs, s.colour, s.luminance],
   }),
@@ -62,7 +65,10 @@ export const fidelity = [
       ['Dynamic range belongs to the acquisition', 'Specify the largest usable signal and the smallest reliably measurable signal in the same linear units and under the same exposure. For a signal-to-noise scale, a full usable signal of 20,000 electrons and a 5-electron RMS read noise give a ratio of 4,000 under that noise-floor convention. Eight-bit output supplies 256 codes. Dynamic range also depends on sensor physics, noise and the chosen detectability criterion.'],
     ],
     example: ['Clipped stretch', 'At black point 40 and gain 3, input codes 20, 100 and 150 map to 0, 180 and 255. The last input would map to 330 before clipping. Store the original codes and camera metadata.'],
-    practice: ['In a 40-pixel region, 12 values fall into one bin. What proportion is this, and can it tell whether the pixels touch?', '12/40 = 0.30. The histogram contains no location information, so adjacency cannot be inferred.'],
+    questions: [
+      ['A histogram bin counts 12 pixels in a 40-pixel region. What proportion belongs to that bin?', 'The proportion is 12/40 = 0.30.'],
+      ['Can a histogram that counts 12 pixels in one bin establish whether those pixels touch?', 'No. It stores counts and discards pixel locations, which are necessary to check adjacency.'],
+    ],
     check: ['Two separate raw intensities map to 255 after stretching. Which record can still distinguish them?', ['The stretched display histogram', 'The saved unsaturated raw image', 'The average of the stretched values'], 1, 'Clipping merges different input codes. The preserved acquisition can retain their ordering.'],
     lab: 'histogram',
     labPrompt: 'Raise display gain to its maximum. Compare the output counts with the input and note which samples are clipped.',

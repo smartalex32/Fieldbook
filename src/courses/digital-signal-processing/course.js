@@ -1,3 +1,4 @@
+import equationNotation from './content/equation-notation.js';
 import { lazy } from 'react';
 import { capstone, clockCheck, filteringCheck, recordCheck, systemsCheck, transformCheck } from './content/assessments.js';
 import { filters, frequencyView, memories, record, repeatedTrace, signal, system } from './content/introductions.js';
@@ -13,6 +14,7 @@ const lab = (title, name) => ({
 
 export default {
   id: 'digital-signal-processing',
+  equationNotation,
   defaultLessonId: 'sampled-signals',
   title: 'Digital Signal Processing',
   summary: 'Follow sampled measurements from the sample clock through convolution, Fourier analysis, filters and rate conversion.',

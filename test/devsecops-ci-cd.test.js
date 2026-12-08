@@ -29,7 +29,7 @@ test('the standalone course matches the plan and indexes prerequisites, referenc
     assert.ok(lesson.prerequisites?.every(id => earlier.has(id)) ?? true, lesson.id);
     earlier.add(lesson.id);
     assert.equal(lesson.knowledgeCheck.questions[0].lessonId, lesson.id);
-    assert.equal(lesson.questions.length, 2);
+    assert.ok(lesson.questions.length >= 2, lesson.id);
     assert.ok(lesson.concepts.some(concept => concept.title === lesson.figureAfter), lesson.id);
     assert.ok(lesson.sources.every(({ url }) => new URL(url).protocol === 'https:'));
     if (lesson.lab) assert.ok(lesson.labPrompt && lesson.labModelNote, lesson.id);

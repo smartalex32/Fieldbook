@@ -139,7 +139,8 @@ If tracing the matches or a GROUP BY is new, work through [Relational operations
   ],
   examples: [['Three readings and two station groups', 'Station A reports 292 K and 294 K. Station B reports 296 K once. The per-reading mean is (292 + 294 + 296) / 3 = 294 K. Averaging station means gives (293 + 296) / 2 = 294.5 K. If A matches two station records, the naïve join returns five rows and the per-row mean becomes (292 + 294 + 292 + 294 + 296) / 5 = 293.6 K.']],
   questions: [
-    ['Three observations at station A each match two dimension versions. How many joined rows result, and what key remedy preserves the grain?', 'Six rows. Match each observation to exactly one version valid at its event time and test for overlapping effective intervals. A stored surrogate version key can also preserve that relationship.'],
+    ['Three observations at station A each match two dimension versions during a join. How many rows result?', 'Each observation appears twice, so the join produces six rows.'],
+    ['A dimension join duplicates each station reading when two versions match. What join contract preserves one row per observed event?', 'Match each observation to exactly one version valid at its event time, and test for overlapping validity intervals. An unambiguous stored version key can preserve the same relationship.'],
     ['A daily table keeps only a station mean. Can it reconstruct a network-wide per-reading mean?', 'Only with additional information about accepted observation counts or equivalent sufficient statistics. Store the count and sum for each disjoint bucket so later aggregations can reconstruct the denominator.'],
   ],
   check: ['A daily mart stores one row per station and UTC date. Which key matches the declared mart grain?', ['Station identifier and observation sequence', 'Site identifier and region name', 'Station identifier and UTC date'], 2, 'The pair distinguishes stations on the same day and distinct days for the same station.'],

@@ -1,3 +1,4 @@
+import equationNotation from './content/equation-notation.js';
 import { lazy } from 'react';
 import { processorsAndMemory, signalsAndTime } from './content/foundations.js';
 import { asynchronousAcquisition, busesAndFirmware } from './content/applied.js';
@@ -29,6 +30,7 @@ export default {
       { label: 'Orientation: the Advanced real-time design group shifts from device mechanics to applied timing analysis. It adds worst-case execution budgets, ceiling counts of releases and iterative response-time calculations.' },
     ],
   },
+  equationNotation,
   curriculum: [
     {
       id: 'hardware-foundations',

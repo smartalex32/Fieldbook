@@ -35,6 +35,12 @@ function requireText(entry, fields, label) {
   }
 }
 
+function requireNotationObject(notation, label) {
+  if (notation !== undefined && (!notation || Object.getPrototypeOf(notation) !== Object.prototype)) {
+    throw new TypeError(label + ' needs an object for "equationNotation".');
+  }
+}
+
 function indexCourse(course) {
   const navigationIds = new Set();
   const lessonIds = new Set();
@@ -42,6 +48,8 @@ function indexCourse(course) {
   const assessments = new Map();
   const context = 'course "' + course.id + '"';
   const labs = course.labs ?? {};
+  requireNotationObject(course.equationNotation, context);
+  const notationByLesson = course.equationNotation ?? {};
   requireText(course, ['title', 'summary'], 'Course "' + course.id + '"');
   if (course.overview) {
     const label = 'Overview for ' + context;
@@ -121,6 +129,16 @@ function indexCourse(course) {
           throw new TypeError('Unknown lab "' + lesson.lab + '" in ' + context + ', lesson "' + lesson.id + '"');
         }
         requireText(lesson, ['title', 'summary'], label);
+        const courseNotation = notationByLesson[lesson.id];
+        for (const notation of [courseNotation, lesson.equationNotation]) {
+          requireNotationObject(notation, label);
+          for (const [symbol, definition] of Object.entries(notation ?? {})) {
+            requireText({ symbol, definition }, ['symbol', 'definition'], label + ' equation notation');
+          }
+        }
+        const equationNotation = courseNotation && lesson.equationNotation
+          ? { ...courseNotation, ...lesson.equationNotation }
+          : lesson.equationNotation ?? courseNotation;
         for (const field of optionalLessonText) {
           if (lesson[field] != null && typeof lesson[field] !== 'string') {
             throw new TypeError(label + ' needs a string for "' + field + '".');
@@ -142,7 +160,7 @@ function indexCourse(course) {
         }
         let searchText;
         return {
-          ...lesson, group, unit, position: index + 1,
+          ...lesson, equationNotation, group, unit, position: index + 1,
           get searchText() {
             return searchText ??= normalizeSearch([
               lesson.title, lesson.summary, lesson.intuition, lesson.applications, lesson.takeaways,
@@ -153,6 +171,9 @@ function indexCourse(course) {
       });
     });
   });
+  for (const lessonId of Object.keys(notationByLesson)) {
+    if (!lessonIds.has(lessonId)) throw new TypeError('Unknown equation notation lesson "' + lessonId + '" in ' + context);
+  }
   if (course.capstone) addAssessment(course.capstone, 'Capstone', course);
   const lessonsById = new Map(lessons.map(lesson => [lesson.id, lesson]));
   const earlier = new Set();

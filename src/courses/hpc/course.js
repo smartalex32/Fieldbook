@@ -6,9 +6,11 @@ import { scaling, roofline, io, clusters, verification } from './content/evidenc
 import { modelReview, storageReview, kernelReview, parallelReview, decompositionReview,
   measurementReview, campaignReview, capstone } from './content/assessments.js';
 import { glossary, reference } from './content/reference.js';
+import equationNotation from './content/equation-notation.js';
 
 export default {
   id: 'hpc',
+  equationNotation,
   title: 'Scientific & High-Performance Computing',
   summary: 'Implement scientific kernels on CPUs and accelerators, then verify their numerical results, scaling and data products.',
   overview: {

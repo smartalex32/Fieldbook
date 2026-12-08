@@ -51,7 +51,10 @@ export const indexes = [
       ['Merge groups by representative', 'A **disjoint-set union (DSU)** uses a forest of parent pointers. Find follows parents to a representative. Union combines two groups by attaching the smaller tree’s root to the larger. **Path compression** rewires visited nodes toward their root. Together, union by size and path compression give inverse-Ackermann amortised work per operation (a very slowly growing bound). Removing an arbitrary relationship is outside this structure’s interface.'],
     ],
     example: ['Inspect three output contracts', 'A heap containing `[2, 6, 4, 8]` removes 2 and moves 8 down past 4, yielding `[4, 6, 8]`. A trie for `air` and `airport` reports both completions from `air`. A disjoint set with groups {A,B} and {C,D} answers connected(A,D) after union(B,C) by checking representatives.'],
-    question: ['Which structure supports the next larger key and why is a heap insufficient?', 'A binary search tree supports ordered successor queries. A min-heap orders parents relative to children and guarantees the minimum, but it does not give a key-by-key ordering across subtrees.'],
+    questions: [
+      ['Which ordered data structure supports searching for the next larger key after an arbitrary query value?', 'A binary search tree supports successor queries. As you search, keep the smallest larger key encountered as a candidate.'],
+      ['Why does a min-heap give no efficient key-by-key successor search for an arbitrary key?', 'A min-heap orders each parent relative to its children and makes the minimum available. It gives no relative ordering across sibling subtrees to direct a successor search.'],
+    ],
   }),
   reading({
     id: 'prefix-and-intervals',

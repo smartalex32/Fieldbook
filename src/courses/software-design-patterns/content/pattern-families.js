@@ -32,13 +32,19 @@ A timing layer also forwards a call, but its purpose is to compose an optional r
       title: 'Keep wire units at the adapter',
       text: `Before, both the chart and alarm code use \`sdk.readDeciC(id) / 10\`. After, the adapter implements \`readC(id)\` and does the conversion once. Convert only numeric results and map the SDK’s documented missing response separately. If a second feed already supplies the required interface and units, use it directly.`,
     }],
-    questions: [{
-      prompt: 'A client still calls readC(id) while the wrapper opens a connection on the first request and reuses it. Which intent dominates? What should the test prove?',
-      answer: 'Proxy fits lazy access. Verify no connection before the first request, exactly one after two successful sequential requests, and document how connection failures surface. A concurrent client needs an additional concurrency contract.',
+    questions: [
+      {
+      prompt: 'A wrapper still exposes readC(id), but opens its connection on the first request and reuses it. What design intent dominates?',
+      answer: 'Proxy fits the lazy access behavior behind the original interface.',
+    },
+      {
+      prompt: 'What sequential test verifies that a connection proxy both opens lazily and reuses its connection?',
+      answer: 'Assert there is no open connection before the first request and exactly one after two successful sequential requests. Document failure behavior and define a separate concurrency contract if needed.',
     }, {
       prompt: 'Three hosts can already translate sensor units, but each must call decode, validate and save in the same order. Where can the workflow live?',
       answer: 'A Facade can expose importPacket and sequence all three calls. An Adapter can still translate the supplier contract inside decode. If the subsystem already exposes the same useful operation, call it directly.',
-    }],
+    },
+    ],
     sources: [gof('Ch. 4, Adapter, Facade and Proxy')],
   },
   {
@@ -73,13 +79,19 @@ A **Flyweight** shares common intrinsic state, such as immutable glyph geometry.
       title: 'Select one of two placements of a shared shape',
       text: 'Placements A and B refer to the same immutable triangle path. A starts at x = 10 and B at x = 50 editor units. Both have selected = false. Selecting A sets only A’s flag to true and draws a selection outline for A. Moving A to x = 20 changes only A’s position. B keeps x = 50 and selected = false, and both placements still draw from the same path.',
     }],
-    questions: [{
+    questions: [
+      {
       prompt: 'Two editor symbols share one immutable path. Selecting the first selects both after a refactor. What belongs in each placement?',
       answer: 'Selection and position belong to each placement. Keep only the common immutable path in the shared flyweight. Verify separate selection state while both placements continue to use the same geometry.',
     }, {
-      prompt: 'The editor adds nested groups and a second rendering backend. A group currently loops over its immediate shapes, and each shape calls the canvas API directly. Which seams change?',
-      answer: 'Use Composite for the hierarchy so draw visits each child using the same operation and groups recurse. Use Bridge if the independent rendering implementations need a common renderer contract. Test a nested group on both backends. If documents remain flat and the renderer is fixed, a plain list and direct drawing may suffice.',
-    }],
+      prompt: 'An editor adds nested shape groups. What structure lets a group draw nested and leaf shapes with the same operation?',
+      answer: 'Use Composite. Every element supports draw, so a group invokes it on immediate children and nested groups recurse.',
+    },
+      {
+      prompt: 'Shapes call a specific canvas API, but the editor needs a second rendering backend. What seam could decouple them?',
+      answer: 'Use a shared renderer contract if shape types and backends need to vary independently. Exercise drawing a nested group on both implementations.',
+    },
+    ],
     sources: [gof('Ch. 4, Decorator, Composite, Bridge and Flyweight'), uml],
   },
   {
@@ -113,13 +125,19 @@ A **Memento** captures restorable state while hiding its representation from the
       title: 'Undo the value rather than recomputing the move',
       text: 'Before, undo subtracts the requested displacement. Starting at x=4 editor units, a +9 request targets 13. Snapping rounds to the nearest multiple of the grid spacing from zero, so a 10-unit grid stores 10. Subtracting 9 gives 1. After, history captures x=4 before the edit and x=10 after it. Undo restores 4, redo restores 10, and a successful new edit from 4 discards that redo branch.',
     }],
-    questions: [{
+    questions: [
+      {
       prompt: 'The grid spacing changes from 10 to 5 after undo. What should redo do under an exact restoration contract?',
       answer: 'Restore the recorded after-state, x=10 in the worked example. Replaying the request against the new grid would produce x=15 and violate exact restoration. If replay is the intended contract, specify which policy version runs.',
     }, {
-      prompt: 'The editor adds guide snapping to every movable object. A drag on a resize handle must bypass the selected shape and canvas. Where does each choice belong?',
-      answer: 'A snap Strategy can be a function supplied to all movable objects. A Chain of Responsibility can give the handle, shape and canvas first refusal in that order. When one hit-test result identifies a sole recipient without fallback, direct dispatch can replace the chain.',
-    }],
+      prompt: 'An editor adds guide snapping to every movable object. Where can the snapping choice live?',
+      answer: 'A snap Strategy can be a function supplied to all movable objects.',
+    },
+      {
+      prompt: 'An editor drag on a resize handle must bypass the selected shape and canvas. How can event routing enforce that order?',
+      answer: 'A Chain of Responsibility gives the handle first refusal, followed by the shape and canvas. A sole recipient from one hit test can use direct dispatch instead.',
+    },
+    ],
     sources: [gof('Ch. 5, Strategy, Command, Memento and Chain of Responsibility'), java('Items 42–44')],
   },
   {
@@ -157,16 +175,26 @@ The interaction figure shows **lifelines**, the participating instances. Horizon
       title: 'Audit a cancelled connection',
       text: 'Before, the badge and chart each interpret connected and reconnecting flags. After, one owner transitions idle → connecting on open, then connecting → idle on cancel. Both panels get the idle event after the owner updates. A late completion from the cancelled attempt is ignored by matching an attempt ID. Test the cancel and late completion in that order.',
     }],
-    questions: [{
+    questions: [
+      {
       prompt: 'A synchronous listener queries its subject while processing the notification and sees the previous mode. Which sequence should change?',
       answer: 'Commit the transition before dispatching the event so repeated reads agree with the event. Keep the notification outside any internal lock if callbacks may call back into the subject, and define a policy for such re-entry.',
     }, {
-      prompt: 'An importer has to traverse a hidden tree in depth-first order and always run validate and publish after reading. Only the read implementation differs by input. How can you express these two requirements?',
-      answer: 'An Iterator gives the client the documented traversal without exposing the tree. A Template Method can fix the import sequence and call a read hook. With one varying step, injecting a read function can preserve the same order with less subclass dependency.',
+      prompt: 'An importer needs depth-first traversal without exposing the tree representation. Which interface can give it that sequence?',
+      answer: 'An Iterator can yield nodes in documented depth-first order and keep the tree structure private.',
+    },
+      {
+      prompt: 'An importer always runs read, validate and publish in that order, but the read step varies with input. How can it express that invariant order?',
+      answer: 'A Template Method fixes the sequence while calling a read hook. Injecting one read function also preserves the sequence without subclass dependencies.',
     }, {
-      prompt: 'With five connection modes, reconnect and send each repeat a mode switch. The toolbar also sends updates directly to the canvas and inspector. Which changes solve these two problems?',
-      answer: 'State objects can own each mode’s behaviour, or a reducer can own the whole closed transition table. A Mediator can coordinate the widgets through one selection contract. Keep connection transitions with the connection and presentation coordination with the widgets’ owner.',
-    }],
+      prompt: 'Reconnect and send both switch among five connection modes. Where should that repeated mode behavior live?',
+      answer: 'State objects can own mode-dependent operations. For a closed state model, one reducer can own the complete transition table.',
+    },
+      {
+      prompt: 'A toolbar sends editor selection changes directly to the canvas and inspector. What seam can decouple those widgets?',
+      answer: 'A Mediator can coordinate them through a shared selection contract. Keep presentation coordination with the widgets\' owner.',
+    },
+    ],
     sources: [gof('Ch. 5, Observer, State, Mediator, Template Method and Iterator'), uml],
   },
 ];

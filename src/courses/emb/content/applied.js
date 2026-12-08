@@ -69,7 +69,8 @@ export const busesAndFirmware = [
     ],
     example: ['Decode a temperature register selection', 'An I²C logic trace first shows START, then bits 10010000 and an ACK. That first byte is 0x90, which is 7-bit target address 0x48 plus a zero write bit. Do not pass 0x90 to a driver expecting the unshifted address. If the next byte is 0x96 and is acknowledged, the transaction used 18 clock pulses. At 100 kHz, 180 µs is the nominal clock portion alone. START, STOP, bus-idle and stretch time add to it. On an SPI capture for the same byte, bits in the lab are 10010110, and they must be sampled on the configured edge. UART sends 01101001 after its start bit.'],
     practice: [
-      ['Estimate the I²C 30–70% rise time with 4.7 kΩ and 200 pF. Is this compatible with a 300 ns maximum rise time?', '0.8473 × 4700 × 200 × 10⁻¹² s ≈ 797 ns, so it fails that limit. Reducing resistance to about 1.77 kΩ gives the nominal upper bound; check sink current, tolerance and capacitance before choosing a value.'],
+      ['For a 4.7 kΩ pull-up and 200 pF bus capacitance, what I²C 30–70% rise time does the RC estimate give?', '$0.8473\\times4700\\times200\\times10^{-12}$ s is approximately 797 ns.'],
+      ['An I²C bus has a predicted 30–70% rise time of 797 ns. Does this satisfy a 300 ns maximum?', 'No. The nominal resistance ceiling at the same 200 pF capacitance is about 1.77 kΩ. Check sink current, tolerance and capacitance before choosing a resistor.'],
       ['The second byte of a UART packet starts 100 µs after the first at 115,200 baud. What extra idle time appears between them for 8N1?', 'About 100 − 86.8 = 13.2 µs after the first frame. Packet throughput must account for this gap even though the baud settings agree.'],
     ],
     checks: [

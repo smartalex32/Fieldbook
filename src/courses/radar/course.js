@@ -1,6 +1,7 @@
 import { lazy } from 'react';
 import { curriculum } from './content/curriculum.js';
 import { radarGlossary } from './content/glossary.js';
+import { radarEquationNotation } from './content/equation-notation.js';
 import { radarCapstone } from './content/assessments.js';
 import { labs } from './labs/registry.js';
 
@@ -45,6 +46,7 @@ export default {
   },
   curriculum,
   glossary: radarGlossary,
+  equationNotation: radarEquationNotation,
   labs,
   Illustration: lazy(() => import('./StaticIllustration.jsx')),
   Sources: lazy(() => import('./Sources.jsx')),

@@ -39,7 +39,8 @@ export const storage = [
     ],
     examples: [{ title: 'Publish a 40 KiB gateway checkpoint', text: 'A naive implementation truncates the current file before writing, so a system crash can leave an empty or partial record. Write a sibling temporary file and validate its contents, fsync it, then rename it into place and fsync the directory. Readers that open around the rename see one complete version. Test crash recovery on disposable storage or reason through recorded crash points without modifying a live filesystem.' }],
     questions: [
-      { prompt: 'After a successful rename and before the directory sync, what can a reader and a crash-recovery test each establish?', answer: 'A normal new reader can see the replacement. The exercise’s durability claim requires the directory sync to succeed, plus the stated storage assumptions.' },
+      { prompt: 'A file has been successfully renamed over its previous location, but the parent directory has yet to be synced. What can a normal new reader see?', answer: 'The reader can see the replacement through the renamed path after rename succeeds.' },
+      { prompt: 'A file has been successfully renamed over its previous location, but the parent directory has yet to be synced. What evidence remains for the durability claim?', answer: 'The exercise requires a successful directory sync and its stated storage assumptions for the replacement to be durable through a crash.' },
       { prompt: 'A library flush succeeded. What additional evidence is needed before reporting a durable commit?', answer: 'Check the file synchronisation result and, when publishing a new name, the containing directory synchronisation result. Capture failure and recovery behaviour.' },
     ],
     sources: [chapter('Crash Consistency', 'file-journaling'), manual('fflush', 3), manual('fsync', 2), manual('open', 2), manual('rename', 2)],

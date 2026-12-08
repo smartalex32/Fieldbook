@@ -1,3 +1,4 @@
+import equationNotation from './content/equation-notation.js';
 import { lazy } from 'react';
 import { designIntent, workingWithModels } from './content/foundations.js';
 import { analysisAndDecisions, stationArchitecture } from './content/applied.js';
@@ -40,6 +41,7 @@ export default {
       'Evaluate evidence for a baseline, specify a software exchange and review change impacts.',
     ],
   },
+  equationNotation,
   curriculum: [
     {
       id: 'foundations',

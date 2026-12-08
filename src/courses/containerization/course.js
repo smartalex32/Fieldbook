@@ -4,6 +4,7 @@ import orchestration from './orchestration.js';
 import operations from './operations.js';
 import platforms from './platforms.js';
 import { pagesLocalAssessment, pagesCapstone } from './assessments.js';
+import equationNotation from './equation-notation.js';
 import { glossary } from './glossary.js';
 
 export default {
@@ -33,6 +34,7 @@ export default {
     ],
   },
   capstone: pagesCapstone,
+  equationNotation,
   curriculum: [
     { ...foundations, units: foundations.units.map(unit =>
       unit.id === 'local-applications' ? { ...unit, assessment: pagesLocalAssessment } : unit) },

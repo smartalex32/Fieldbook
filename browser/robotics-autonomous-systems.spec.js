@@ -25,7 +25,8 @@ test('arm lab distinguishes both velocity columns and exposes rank and component
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
 
   const practice = page.locator('.practice-question');
-  await expect(practice).toHaveCount(3);
+  await expect(practice.filter({ hasText: 'What tool displacement does the Jacobian predict?' })).toHaveCount(1);
+  await expect(practice.filter({ hasText: 'What horizontal shift does the full geometry predict?' })).toHaveCount(1);
   const balance = practice.filter({ hasText: 'What actuator torques balance just that external load?' });
   await balance.getByRole('button', { name: 'Reveal answer' }).press('Enter');
   await expect(balance.getByText('to balance it.', { exact: false })).toBeVisible();

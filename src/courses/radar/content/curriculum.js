@@ -43,8 +43,12 @@ const introductoryLessons = [
         answer: 'The radar supplied its own outgoing radio signal. Some of that signal was scattered back by precipitation, and the radar turned the received echoes into a map. It did not need sunlight to see the rain.',
       },
       {
-        prompt: 'The receiver records part of the signal returning. Which question does detection answer, and which question does range answer?',
-        answer: 'Detection asks whether there is evidence of something producing the return. Range asks how far it is from the radar.',
+        prompt: 'A weather radar receives an echo. What question does detection answer?',
+        answer: 'Detection asks whether the return gives evidence of something producing it.',
+      },
+      {
+        prompt: 'A weather radar receives an echo. What question does range answer?',
+        answer: 'Range asks how far away the reflector is from the radar.',
       },
     ],
     sources: [
@@ -211,8 +215,12 @@ const militaryContextLessons = [
     ],
     questions: [
       {
-        prompt: 'A forecaster wants to see where the strongest precipitation echoes are and know the air pressure at a measured point. Which observations answer those questions?',
-        answer: 'A reflectivity display shows where stronger precipitation echoes were measured. A direct pressure sensor such as one on a dropsonde supplies air pressure at the point and time it passed through.',
+        prompt: 'What radar product shows a forecaster where the strongest precipitation echoes were measured?',
+        answer: 'A reflectivity display locates the strongest precipitation backscatter.',
+      },
+      {
+        prompt: 'What instrument can give a forecaster the air pressure at a specific point sampled by a dropsonde?',
+        answer: 'The dropsonde\'s direct pressure sensor gives air pressure at the point and time the sonde passed through.',
       },
     ],
     sources: [

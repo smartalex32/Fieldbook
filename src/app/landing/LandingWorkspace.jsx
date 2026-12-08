@@ -1,7 +1,7 @@
 import React, { useId, useState } from 'react';
 import { ArrowRight, BookOpen, CircleHelp, HardDrive, NotebookPen } from 'lucide-react';
 import { courseHref } from '../../catalog.js';
-import { LessonText } from '../../components/lesson/LessonText.jsx';
+import { LessonText, LessonTextProvider } from '../../components/lesson/LessonText.jsx';
 import FeedbackButton from '../../platform/FeedbackButton.jsx';
 import { AssessmentForm } from '../Assessment.jsx';
 
@@ -73,7 +73,9 @@ export default function LandingWorkspace({ course, lesson, platform }) {
               </p>
               <h3>{lesson.title}</h3>
             </>}
-            <p><LessonText>{String.raw`A pulse travels to a reflector and back. If the transmitter and receiver share a location, the one-way range is \(R = c\tau / 2\), where \(c\) is the speed of the wave and \(\tau\) is the round-trip delay.`}</LessonText></p>
+            <LessonTextProvider lesson={lesson}>
+              <p><LessonText>{String.raw`A pulse travels to a reflector and back. If the transmitter and receiver share a location, \(R = c\tau / 2\). Here \(R\) is the one-way range, \(c\) is the speed of the wave and \(\tau\) is the round-trip delay.`}</LessonText></p>
+            </LessonTextProvider>
             <div className="landing-checkpoint">
               <h4><CircleHelp size={17} aria-hidden="true" /> Checkpoint quiz</h4>
               <AssessmentForm course={course} assessment={checkpoint} />

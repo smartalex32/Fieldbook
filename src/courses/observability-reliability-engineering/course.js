@@ -1,3 +1,4 @@
+import equationNotation from './content/equation-notation.js';
 import { lazy } from 'react';
 import { pathsAndDistributions, signals } from './content/foundations.js';
 import { operations, serviceLevels, telemetry } from './content/applied.js';
@@ -33,6 +34,7 @@ export default {
       { label: 'Platform topics are optional just-in-time preparation. The Kubernetes evidence in the platform telemetry lesson links to a refresher on pods, probes and readiness, and other platform links appear where each topic first matters.' },
     ],
   },
+  equationNotation,
   curriculum: [
     {
       id: 'foundations',

@@ -1,3 +1,4 @@
+import equationNotation from './content/equation-notation.js';
 import { lazy } from 'react';
 import {
   applicationCheck, capstone, deploymentCheck, localCheck, operationsCheck,
@@ -31,6 +32,7 @@ export default {
       { label: 'Optional hands-on work — use Node.js 20 or later and a shell to run the loopback extension. A supplied transcript teaches the delivery steps used by the capacity lesson.' },
     ],
   },
+  equationNotation,
   curriculum: [
     {
       id: 'foundations',

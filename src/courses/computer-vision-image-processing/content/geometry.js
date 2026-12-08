@@ -59,7 +59,10 @@ np.testing.assert_allclose(uv[0, 0], [473.6, 316.8])
       ['Resample and preserve a validity mask', 'For each destination pixel, inverse mapping finds the source position. Use an intensity interpolation suited to the data and nearest neighbour for categorical masks. Exclude out-of-bounds results and compare check points that were excluded from fitting. OpenCV warpPerspective normally accepts a source-to-destination H and inverts it for sampling unless the inverse-map flag is set.'],
     ],
     example: ['Label registration direction', 'A landmark at (10, 20) in the moving image is at (13, 18) in the anchor image. The translation from moving to anchor is (+3, −2) px. For destination (13, 18), inverse mapping samples moving (10, 20).'],
-    practice: ['A projected homogeneous point is (12, 18, 3). Find its pixel coordinates and describe the case where the third coordinate is zero.', 'Divide by 3 to obtain (4, 6) px. A zero third coordinate does not yield a finite image pixel. The warp should mark the sample invalid.'],
+    questions: [
+      ['A projected homogeneous point is (12, 18, 3). What finite pixel coordinates does it represent?', 'Divide the first two coordinates by 3 to get (4, 6) px.'],
+      ['A projected homogeneous point has final coordinate zero. What should a warp report for its pixel location?', 'Report the sample as invalid for finite pixel coordinates. The homogeneous division requires a nonzero denominator.'],
+    ],
     check: ['When a basin plane aligns but nearby posts double after a camera translates, which explanation fits?', ['The posts have a different colour encoding', 'The camera must have identical image histograms', 'The posts have parallax outside the fitted plane'], 2, 'The plane can satisfy a homography while foreground objects have a different depth-dependent displacement.'],
     applications: 'Basin project, registration milestone. Mark an anchor and record the directed transform from the moving frame. Warp a validity mask with the same transform before measuring area.',
     sources: [s.alignment, s.processing, s.calib],

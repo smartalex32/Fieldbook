@@ -1,3 +1,4 @@
+import equationNotation from './content/equation-notation.js';
 import { lazy } from 'react';
 import { capstone, reviews } from './content/assessments.js';
 import { largeData, limits } from './content/advanced.js';
@@ -35,6 +36,7 @@ export default {
       'Design a deterministic engineering pipeline and substantiate its correctness and resource bounds.',
     ],
   },
+  equationNotation,
   curriculum: [
     {
       id: 'foundations', title: 'Foundations', description: 'Specify results, count work and choose representations for common operations.',

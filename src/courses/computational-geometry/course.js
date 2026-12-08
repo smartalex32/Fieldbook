@@ -1,3 +1,4 @@
+import equationNotation from './content/equation-notation.js';
 import { lazy } from 'react';
 import { reviews, capstone } from './content/assessments.js';
 import { applications } from './content/applications.js';
@@ -46,6 +47,7 @@ const lessonMinutes = units.flatMap(item => item.lessons).reduce((sum, lesson) =
 
 export default {
   id: 'computational-geometry',
+  equationNotation,
   title: 'Computational Geometry',
   summary: 'Build reliable spatial decisions from vector primitives through polygon algorithms, indexes, meshes and engineering applications.',
   overview: {

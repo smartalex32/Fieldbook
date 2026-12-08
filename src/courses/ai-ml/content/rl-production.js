@@ -39,8 +39,12 @@ export default {
           "labPrompt": "Train a tabular Q-Learning agent on a \\(4 \\times 4\\) GridWorld with a step penalty (\\(-0.04\\)), a hazard pit (\\(-1.0\\), terminal), and a goal (\\(+1.0\\), terminal). Adjust the discount factor \\(\\gamma\\) and exploration rate \\(\\epsilon\\) to observe how optimal value contours \\(V^*(s) = \\max_a Q^*(s, a)\\) propagate backward from the goal and how high \\(\\epsilon\\) degrades online episode return near the hazard pit.",
           "questions": [
             {
-              "prompt": "Calculation (Discounted Return & Bellman Consistency) · An industrial battery controller operates with discount factor \\(\\gamma = 0.90\\). From state \\(s_A\\), taking action \\(a_1\\) deterministically yields an immediate reward of \\(r = +2.0\\) and transitions to state \\(s_B\\), whose optimal state-value is \\(V^*(s_B) = 15.0\\). Compute \\(Q^*(s_A, a_1)\\). If another action \\(a_2\\) from \\(s_A\\) yields immediate reward \\(r = +5.0\\) and transitions to state \\(s_C\\) with \\(V^*(s_C) = 11.0\\), which action is optimal at \\(s_A\\)?",
-              "answer": "* For action $a_1$:\n\n  $$\n  Q^*(s_A, a_1) = 2.0 + 0.90(15.0) = 2.0 + 13.5 = 15.5\n  $$\n\n* For action $a_2$:\n\n  $$\n  Q^*(s_A, a_2) = 5.0 + 0.90(11.0) = 5.0 + 9.9 = 14.9\n  $$\n\n* *Decision:* Action **$a_1$** is optimal ($V^*(s_A) = \\max(15.5, 14.9) = 15.5$); even though $a_2$ yields $+3.0$ more immediate reward, $a_1$ leads to a higher-value long-term state."
+              "prompt": "A battery controller uses discount 0.90. Action A yields immediate reward 2.0 and leads to a state of optimal value 15.0. What is Action A's optimal Q-value?",
+              "answer": "The Bellman expression gives $2.0+0.90(15.0)=15.5$."
+            },
+            {
+              "prompt": "A battery controller discounts future value by 0.90. Action A gives reward 2.0 then value 15.0, and B gives reward 5.0 then value 11.0. Which action is optimal?",
+              "answer": "A gives $2.0+0.90(15.0)=15.5$ and B gives $5.0+0.90(11.0)=14.9$. Choose A because its total discounted value is higher."
             },
             {
               "prompt": "Calculation (Single Q-Learning Step) · In an episodic navigation task (\\(\\gamma = 0.95\\), learning rate \\(\\alpha = 0.25\\)), an agent transitions from state \\(s_3\\) via action \\(a_{\\text{north}}\\) into a terminal goal state \\(s_{\\text{goal}}\\) (where future value is identically \\(0\\)). If the current estimate is \\(Q(s_3, a_{\\text{north}}) = 0.40\\) and the goal reward upon entering \\(s_{\\text{goal}}\\) is \\(r = +1.0\\), compute the updated Q-value \\(Q_{\\text{new}}(s_3, a_{\\text{north}})\\).",
@@ -143,12 +147,24 @@ export default {
           "labPrompt": "Configure model parameter count \\(N\\), quantization bit-width (FP16 (16-bit), INT8 (8-bit), INT4 (4-bit)), and serving batch size \\(B \\in [1, 256]\\) on an H100-class GPU (\\(989\\,\\text{TFLOP/s}\\), \\(3.35\\,\\text{TB/s}\\) HBM bandwidth). Observe the arithmetic intensity transition from memory-bound to compute-bound and calculate theoretical minimum time-per-output-token (TPOT) latency and total system throughput (tokens/sec).",
           "questions": [
             {
-              "prompt": "Calculation (Asymmetric UINT8 Quantization Parameters) · A neural activation tensor has observed range \\(x_{\\min} = -1.20\\) and \\(x_{\\max} = +3.90\\). Compute the exact asymmetric UINT8 (\\([0, 255]\\)) scale factor \\(s\\), integer zero-point \\(z = \\operatorname{round}(-x_{\\min} / s)\\), and the quantized integer representation \\(q\\) of the floating-point value \\(x = +1.50\\).",
-              "answer": "* *Scale factor $s$:*\n\n  $$\n  s = \\frac{x_{\\max} - x_{\\min}}{255} = \\frac{3.90 - (-1.20)}{255} = \\frac{5.10}{255} = 0.0200\n  $$\n\n* *Zero-point $z$:*\n\n  $$\n  z = \\operatorname{round}\\left( \\frac{-(-1.20)}{0.0200} \\right) = \\operatorname{round}(60.0) = 60\n  $$\n\n* *Quantize $x = +1.50$:*\n\n  $$\n  q = \\operatorname{clamp}\\left(\\operatorname{round}\\left(\\frac{1.50}{0.0200}\\right) + 60,\\; 0,\\; 255\\right) = \\operatorname{round}(75.0) + 60 = 135\n  $$\n\n* *Verification:* Dequantizing gives $\\hat{x} = s(q - z) = 0.0200(135 - 60) = 0.0200(75) = 1.5000$ (zero error!)."
+              "prompt": "An activation tensor spans −1.20 to +3.90. What scale should an affine UINT8 quantizer use for the integer range 0 to 255?",
+              "answer": "The real range has width 5.10, so the scale is $5.10/255=0.0200$."
             },
             {
-              "prompt": "Calculation (Bandwidth-Bound Decode Latency Estimation) · A \\(13\\text{B}\\)-parameter model quantized to INT4 (\\(0.5\\,\\text{bytes/param}\\)) is deployed on a workstation GPU with \\(960\\,\\text{GB/s}\\) (\\(0.96 \\times 10^{12}\\,\\text{bytes/s}\\)) memory bandwidth. Ignoring KV cache reads, calculate the hardware lower-bound latency per generated token (\\(\\text{ms/token}\\)) and maximum generation speed (\\(\\text{tokens/sec}\\)) at batch size \\(B = 1\\).",
-              "answer": "* *Total weight bytes transferred per token:*\n\n  $$\n  \\text{Bytes} = 13 \\times 10^9 \\times 0.5\\,\\text{bytes} = 6.5 \\times 10^9\\,\\text{bytes} \\quad (6.5\\,\\text{GB})\n  $$\n\n* *Minimum transfer time per token:*\n\n  $$\n  t_{\\text{token}} = \\frac{6.5 \\times 10^9\\,\\text{bytes}}{0.96 \\times 10^{12}\\,\\text{bytes/s}} \\approx 0.006771\\,\\text{s} = 6.77\\,\\text{ms/token}\n  $$\n\n* *Maximum throughput:*\n\n  $$\n  \\text{Throughput} = \\frac{1}{0.006771\\,\\text{s}} \\approx 147.7\\,\\text{tokens/sec}\n  $$\n\n* *Interpretation:* Even with infinitely fast arithmetic cores, physics limits batch-1 generation on this GPU to $\\le 147.7\\,\\text{tokens/sec}$ due to HBM bandwidth."
+              "prompt": "An affine UINT8 quantizer has a minimum of −1.20 and a scale of 0.0200. What integer zero-point does it use?",
+              "answer": "$z=\\operatorname{round}(-(-1.20)/0.0200)=60$."
+            },
+            {
+              "prompt": "An affine UINT8 quantizer has scale 0.0200 and zero-point 60. What integer represents the real value +1.50?",
+              "answer": "Compute $\\operatorname{round}(1.50/0.0200)+60=135$. It lies in the UINT8 range, so no clipping is needed."
+            },
+            {
+              "prompt": "A 13-billion-parameter model stores 0.5 bytes per parameter and reads all weights per token at 960 GB/s. What is the batch-one transfer time lower bound per token, ignoring cache reads?",
+              "answer": "The weights occupy 6.5 GB. Reading them takes at least $6.5/960$ seconds, or about 6.77 ms per token."
+            },
+            {
+              "prompt": "A batch-one decoder has a memory-transfer lower bound of 6.77 ms per token. What maximum token rate follows from this bound?",
+              "answer": "The reciprocal is approximately $1000/6.77=147.7$ tokens per second. Other overhead can reduce the observed rate."
             }
           ],
           "sources": [
@@ -193,12 +209,28 @@ export default {
           "labPrompt": "Shift the production mean or change its scale relative to the training baseline. Compare the decile histograms, PSI heuristic bands, and modeled accuracy.",
           "questions": [
             {
-              "prompt": "Calculation (Population Stability Index) · A monitoring pipeline tracks a sensor feature divided into \\(B = 3\\) baseline bins with training proportions \\(p = [0.20, 0.50, 0.30]\\). Over the last 24 hours, production proportions shifted to \\(q = [0.10, 0.45, 0.45]\\). Calculate the exact PSI (to 4 decimal places) and classify the drift severity using standard operational thresholds (\\(< 0.10\\) stable, \\(0.10\\text{--}0.25\\) moderate, \\(\\ge 0.25\\) severe).",
-              "answer": "* *Bin 1:* $(0.10 - 0.20)\\ln(0.10 / 0.20) = (-0.10)\\ln(0.50) = (-0.10)(-0.69315) = +0.06931$\n* *Bin 2:* $(0.45 - 0.50)\\ln(0.45 / 0.50) = (-0.05)\\ln(0.90) = (-0.05)(-0.10536) = +0.00527$\n* *Bin 3:* $(0.45 - 0.30)\\ln(0.45 / 0.30) = (+0.15)\\ln(1.50) = (+0.15)(+0.40547) = +0.06082$\n* *Total PSI:*\n\n  $$\n  \\text{PSI} = 0.06931 + 0.00527 + 0.06082 = 0.1354\n  $$\n\n* *Classification:* Since $0.10 \\le 0.1354 < 0.25$, this indicates **moderate shift**—trigger an engineering warning to inspect upstream sensor calibration and verify model confidence scores."
+              "prompt": "A sensor feature has baseline bin proportions [0.20, 0.50, 0.30] and production proportions [0.10, 0.45, 0.45]. What is the population stability index to four decimal places?",
+              "answer": "Add the terms $(q_i-p_i)\\ln(q_i/p_i)$. The three contributions are about 0.06931, 0.00527 and 0.06082, giving 0.1354."
             },
             {
-              "prompt": "Governance & Diagnosis (Applying NIST AI RMF 1.0) · In a hypothetical case, a hospital deploys an emergency-room sepsis early-warning model that was trained on adult patients aged \\(18\\text{--}85\\) at an urban hospital. Six months later, the hospital opens a new pediatric wing, and clinicians notice excessive false alarms on pediatric patients whose resting heart rates are naturally higher than adults'. Explain what shift the evidence supports, what remains unknown, and map concrete remediation actions to MAP, MEASURE, and MANAGE under NIST AI RMF 1.0.",
-              "answer": "* **Diagnose the change.** The model is encountering a population outside its training scope. A change in the input distribution is plausible. The case gives no evidence that the input–outcome relationship transfers, so pure covariate shift has not been established.\n* **MAP.** Document the validated adult population, the changed deployment setting, and who is accountable for evaluating any proposed extension.\n* **MEASURE.** With appropriate oversight, collect representative outcomes and compare error rates, calibration, sample sizes, and uncertainty for the intended groups. Alert counts alone do not measure clinical accuracy.\n* **MANAGE.** Route the issue to the accountable clinical and governance teams. Keep use within the validated scope and use the established review and care workflows while any extension is independently assessed."
+              "prompt": "A monitoring pipeline uses population stability index bands below 0.10 for stable, 0.10 to below 0.25 for moderate and 0.25 or above for severe. What level does a score of 0.1354 indicate?",
+              "answer": "The score is in the moderate band. It can trigger an inspection of upstream sensor calibration or model behavior."
+            },
+            {
+              "prompt": "A hypothetical emergency-room model was validated on adults. A new pediatric wing observes frequent alerts, and typical heart rates differ by age. What distribution change does the scenario support?",
+              "answer": "The deployment population differs from the validated population, making an input distribution change plausible. Alert counts alone cannot establish that the relationship between inputs and outcomes stays the same."
+            },
+            {
+              "prompt": "A hypothetical adult-validated early-warning model is being considered for a new pediatric setting. What should the team capture in the NIST AI RMF MAP activity?",
+              "answer": "Document the original scope, the changed population and setting, and who is accountable for evaluating the proposed extension."
+            },
+            {
+              "prompt": "A hypothetical adult-validated early-warning model shows frequent pediatric alerts. What evidence fits the NIST AI RMF MEASURE activity?",
+              "answer": "With appropriate oversight, collect representative outcomes and examine subgroup error, calibration, sample sizes and uncertainty. Alert counts alone lack the observed outcomes needed to measure accuracy."
+            },
+            {
+              "prompt": "A hypothetical hospital considers applying an adult-validated early-warning model in a pediatric unit. What response fits the NIST AI RMF MANAGE activity while evidence is gathered?",
+              "answer": "Refer the issue to the accountable clinical and governance teams and keep model use within validated scope. Continue established review and care workflows while the proposed extension is assessed."
             }
           ],
           "sources": [

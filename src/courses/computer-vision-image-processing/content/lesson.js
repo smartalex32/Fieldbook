@@ -6,14 +6,14 @@ export function item(lessonId, id, [prompt, choices, correct, explanation]) {
 
 export function lesson({
   id, title, summary, intuition, relevance, prerequisites = [], concepts,
-  example: [exampleTitle, exampleText], practice: [prompt, answer], check, sources,
+  example: [exampleTitle, exampleText], practice, questions = [practice], check, sources,
   figureAfter, lab, labOptions, labPrompt, labModelNote, applications,
 }) {
   return {
     id, title, summary, minutes: 14, intuition, relevance, prerequisites, markdown: true,
     concepts: concepts.map(([heading, text]) => ({ title: heading, text })),
     examples: [{ title: exampleTitle, text: exampleText }],
-    questions: [{ prompt, answer }],
+    questions: questions.map(([prompt, answer]) => ({ prompt, answer })),
     knowledgeCheck: {
       id: id + '-check',
       title: 'Check your understanding',

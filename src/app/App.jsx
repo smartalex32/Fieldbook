@@ -2,6 +2,7 @@ import React, { Suspense, useCallback, useEffect, useLayoutEffect, useRef, useSt
 import { Menu, X } from 'lucide-react';
 import { courseHref } from '../catalog.js';
 import ThemeButton from '../components/ThemeButton.jsx';
+import { LessonTextProvider } from '../components/lesson/LessonText.jsx';
 import { LearnerSession } from '../learning-store/LearnerSession.jsx';
 import { usePlatform } from '../learning-store/usePlatform.js';
 import {
@@ -275,9 +276,11 @@ export default function App({ catalog, upcoming = [] }) {
               score={record?.scores?.[assessment.id]} onScore={saveScore} canSave={canSave}
               setLessonComplete={setLessonComplete} />}
             {route.page === 'sources' && (
-              <Suspense fallback={<p role="status">Loading sources…</p>}>
-                <Sources />
-              </Suspense>
+              <LessonTextProvider key={course.id} notationGlossary={course.glossary}>
+                <Suspense fallback={<p role="status">Loading sources…</p>}>
+                  <Sources />
+                </Suspense>
+              </LessonTextProvider>
             )}
             {lesson && (
               <Lesson

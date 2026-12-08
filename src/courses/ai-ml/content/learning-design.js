@@ -180,10 +180,10 @@ The rule chooses A and B. One of two inspections finds a fault and one of the tw
       text: 'On one synthetic evaluation shift, a vibration rule puts two machines that eventually fail in its ten inspection slots. The new model puts three in its ten slots. Precision among the ten flagged machines is 2/10 versus 3/10. Repeat across held-out shifts before deciding whether the difference is reliable.',
     }],
     questions: [
-      { prompt: 'Two inspection slots are available. The baseline uses readings A = 7, B = 10, C = 5 and D = 2, and machines B and D later fail. Which two does it choose, and what are precision and recall?', answer: 'It chooses B and A. Only B is a fault, so precision is 1/2. B is one of two failures, so recall is 1/2. The outcome labels are used only to evaluate the decision.' },
-      ...lesson.questions.map((question, index) => index < 2
-        ? { ...question, prompt: 'Optional extension · ' + question.prompt }
-        : question),
+      { prompt: 'The inspection baseline fills two slots using readings A = 7, B = 10, C = 5 and D = 2. Which machines does it select?', answer: 'It chooses B and A, the two highest readings. The eventual failure labels are used only to evaluate this decision.' },
+      { prompt: 'The baseline selects machines B and A for inspection. Machines B and D later fail. What is the precision of the selected list?', answer: 'Only B is a fault among the two selections, so precision is 1/2.' },
+      { prompt: 'The baseline selects machines B and A for inspection. Machines B and D later fail. What is the recall of the selected list?', answer: 'The list catches B, one of the two failures, so recall is 1/2.' },
+      ...lesson.questions,
     ],
     knowledgeCheck: entryCheck,
   };
@@ -192,14 +192,12 @@ The rule chooses A and B. One of two inspections finds a fault and one of the tw
     minutes: 28,
     ...(lesson.id === 'foundations-math-vectors' ? {
       labPrompt: 'Start with noise at zero and set rank to 1. Predict the relative error from the singular values 10 and 3 using the same discarded-length over original-length calculation as the table above. Then retain both directions and compare.',
-      questions: lesson.questions.map((question, index) => index === 2
-        ? { ...question, prompt: 'Optional extension · ' + question.prompt }
-        : question),
     } : {
       questions: [
-        { prompt: 'Two independent observations are one trip and one normal. Compare the likelihood and average log loss of trip probabilities 0.8 and 0.5. With prior weights 0.7 and 0.3, which candidate wins by MAP?', answer: 'Likelihoods are 0.8 × 0.2 = 0.16 and 0.5 × 0.5 = 0.25. Mean log losses are −ln(0.16)/2 ≈ 0.916 and −ln(0.25)/2 ≈ 0.693. The 0.5 model wins on likelihood, but MAP compares 0.7 × 0.16 = 0.112 against 0.3 × 0.25 = 0.075, so 0.8 wins by MAP.' },
-        lesson.questions[0],
-        { ...lesson.questions[1], prompt: 'Optional extension · ' + lesson.questions[1].prompt },
+        { prompt: 'Two independent observations are one trip and one normal. Which candidate trip probability, 0.8 or 0.5, gives higher likelihood?', answer: 'The likelihoods are 0.8 × 0.2 = 0.16 and 0.5 × 0.5 = 0.25. The 0.5 candidate gives higher likelihood.' },
+        { prompt: 'Two independent observations are one trip and one normal. How does average log loss compare for trip probabilities 0.8 and 0.5?', answer: 'Average log loss is −ln(0.16)/2 ≈ 0.916 for 0.8 and −ln(0.25)/2 ≈ 0.693 for 0.5. The 0.5 candidate gives lower loss.' },
+        { prompt: 'Two independent observations are one trip and one normal. The candidate trip probabilities 0.8 and 0.5 have prior weights 0.7 and 0.3 respectively. Which candidate wins by MAP?', answer: 'The prior-weighted likelihoods are 0.7 × 0.16 = 0.112 and 0.3 × 0.25 = 0.075. The 0.8 candidate wins by MAP.' },
+        ...lesson.questions,
       ],
     }),
     intuition: lesson.id === 'foundations-math-vectors'

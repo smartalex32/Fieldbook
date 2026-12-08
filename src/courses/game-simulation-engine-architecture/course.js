@@ -1,6 +1,7 @@
 import { lazy } from 'react';
 import { delivery, performance } from './content/advanced.js';
 import { capstone, checks } from './content/assessments.js';
+import equationNotation from './content/equation-notation.js';
 import { clocks, worlds } from './content/foundations.js';
 import { interfaces } from './content/interfaces.js';
 import { motion } from './content/motion.js';
@@ -80,7 +81,7 @@ export default {
       { label: 'The motion unit introduces vectors and the graph bridge introduces paths. TypeScript types and engine-specific comparisons are explained where they arise.' },
     ],
   },
-  curriculum, labs, glossary, reference, capstone,
+  curriculum, labs, glossary, reference, capstone, equationNotation,
   Illustration: lazy(() => import('./Illustration.jsx')),
   Sources: lazy(() => import('./Sources.jsx')),
 };

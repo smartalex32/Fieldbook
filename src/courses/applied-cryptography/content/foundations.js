@@ -67,7 +67,8 @@ Now express the last nonzero remainder using the original inputs.
 
 The coefficient $-11$ reduces to 15 modulo 26. To check, multiply and reduce once: $7\cdot15=105=4\cdot26+1$. For the power, $7^2\equiv23$, $7^4\equiv9$, and $7^5\equiv9\cdot7\equiv11\pmod{26}$.`]],
   questions: [
-    ['Use backward substitution to find the inverse of 8 modulo 13, then multiply and reduce to check it.', 'The equations are 13 = 8 + 5, 8 = 5 + 3, 5 = 3 + 2, and 3 = 2 + 1. Thus 1 = 3 − 2 = 2 × 3 − 5 = 2 × 8 − 3 × 5 = 5 × 8 − 3 × 13. The inverse is 5, and 8 × 5 = 40 = 3 × 13 + 1.'],
+    ['What is the inverse of 8 modulo 13, using the extended Euclidean algorithm?', 'The divisions give remainders 5, 3, 2 and 1. Substitute backwards to get 1 = 3 − 2 = 2 × 3 − 5 = 2 × 8 − 3 × 5 = 5 × 8 − 3 × 13. The coefficient of 8 gives the inverse, 5.'],
+    ['How can you verify that 5 is the multiplicative inverse of 8 modulo 13?', 'Multiply and reduce: 8 × 5 = 40 = 3 × 13 + 1, so the remainder is 1.'],
     ['What is the inverse of 3 modulo 7?', '5, since 3 × 5 = 15 and 15 leaves remainder 1 on division by 7.'],
     ['Why is 6 not invertible modulo 26?', 'GCD(6, 26) is 2. Every integer combination of 6 and 26 is even, so no such combination equals 1.'],
   ],
@@ -240,7 +241,7 @@ export const macs = lesson({
   prerequisites: ['hash-functions'],
   concepts: [
     ['A MAC uses a shared secret', 'A message authentication code (MAC) produces a tag for bytes using a symmetric key. A verifier with the key checks whether the tag matches. All holders of the tagging key can create valid tags. This gives evidence scoped to that group and leaves message content readable unless a separate protection provides confidentiality.'],
-    ['HMAC specifies inner and outer hashing', String.raw`HMAC normalises the key to the hash’s block width $K_0$, hashing a key longer than that width and zero-padding shorter material. It computes $H((K_0\oplus opad)\mathbin\Vert H((K_0\oplus ipad)\mathbin\Vert M))$ over message bytes $M$. The distinct fixed pads separate the inner and outer inputs. Use a library HMAC operation and its timing-resistant verification path. A bare hash of a secret joined to a message has a different security contract.`],
+    ['HMAC specifies inner and outer hashing', String.raw`HMAC normalises the key to $K_0$ at the hash’s block width, hashing a key longer than that width and zero-padding shorter material. It computes $H((K_0\oplus\mathrm{opad})\mathbin\Vert H((K_0\oplus\mathrm{ipad})\mathbin\Vert M))$ over message bytes $M$. The distinct fixed pads separate the inner and outer inputs. Use a library HMAC operation and its timing-resistant verification path. A bare hash of a secret joined to a message has a different security contract.`],
     ['Bind context and decide freshness', 'Authenticate version, object type, station ID, sequence and payload through an unambiguous representation, or use a standard envelope format with these fields covered. Separate credentials or derived keys by purpose. General tag guessing bounds depend on tag width and the number of attempts. Follow the profile’s tag length and usage limits. An old valid tag still verifies for the old valid bytes.'],
   ],
   examples: [['Read a published vector', 'RFC 4231 test case 1 uses key byte 0b repeated 20 times and ASCII message Hi There. Its HMAC-SHA-256 tag is b0344c61d8db38535ca8afceaf0bf12b881dc200c9833da726e9376c2e32cff7. Both values are public test inputs.']],

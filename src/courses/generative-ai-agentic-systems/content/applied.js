@@ -96,7 +96,10 @@ A score describes the method’s comparison. A rank is its position in the sorte
   lab: 'rank-evidence',
   labPrompt: 'For the exact CAL-17 query, compare dense and lexical order. Return to dense and move cutoff from 1 to 2. Read Recall@k and reciprocal rank.',
   worked: ['Several relevant records', 'CAL-17 is covered by D1 and D3. The dense order is D2, D1, D3. At cutoff two, recall is 1/2, hit is 1 and reciprocal rank is 1/2. The three measures answer different questions.'],
-  practice: ['What changes when cutoff grows from two to three in that example?', 'Recall rises to 2/2. The first relevant record remains at rank two, so reciprocal rank stays 1/2.'],
+  questions: [
+    ['In the lesson\'s ranking example, how does retrieval recall change when the cutoff grows from two to three?', 'The cutoff includes the second relevant record, raising recall from 1/2 to 2/2.'],
+    ['In the lesson\'s ranking example, the first relevant record stays at rank two when the cutoff grows from two to three. What is reciprocal rank at the new cutoff?', 'It remains 1/2. Reciprocal rank uses the first relevant result, whose position did not change.'],
+  ],
   check: ['Three records are relevant and the only relevant hit is at rank two. What is Recall@2?', ['0', '1/3', '1/2'], 1, 'One of three relevant records is found. The reciprocal rank is independently 1/2.'],
   sourceKeys: ['rag', 'rrf'],
 });
@@ -113,7 +116,10 @@ export const grounding = lesson({
     ['Locate the failure', 'First check if the gold passage appeared among candidates. Next check whether selection included it in the model input. Then check how the answer used it. Correct retrieval with an unsupported claim indicates a downstream problem. A missing passage calls for examining ingestion, access, ranking and budgeting before changing the prompt.'],
   ],
   worked: ['A plausible citation can fail', 'The selected record says “30 days at North Bench”. The answer “all benches require inspections every 30 days” cites the right record but broadens the scope. Return the scoped statement and abstain on other benches.'],
-  practice: ['Recall@k is 1 but the output says evidence is missing. Name two plausible failures.', 'The candidate may have been excluded to fit the context. The model may have overlooked the evidence or encountered a conflicting excerpt. Inspect the actual composed input before deciding which stage to change.'],
+  questions: [
+    ['A retrieval system finds the relevant item and records Recall@k of 1, but the final answer says evidence is missing. How can context composition cause this outcome?', 'The context builder may drop the relevant item to stay within its input budget. Inspect the exact composed input to see whether the model received it.'],
+    ['The final composed input of an assistant contains the relevant evidence, but the answer still says evidence is missing. What failure at generation time could explain it?', 'The model may overlook the passage or respond to a conflicting excerpt. Check how the answer uses the actual passages before treating retrieval recall as the cause.'],
+  ],
   check: ['Which answer is supported by “30 days at North Bench” alone?', ['30 days at every bench', '30 days for North Bench', '30 working days at North Bench'], 1, 'The record supports that interval for North Bench and supplies no working-day qualifier.'],
   sourceKeys: ['rag', 'verification', 'context'],
 });

@@ -5,9 +5,11 @@ import { classification, formats, lidar, photogrammetry, synthesis, uncertainty,
 import { capstone, deliveryReview, reconstructionReview, sensingReview, spatialReference, storageReview, terrainReview } from './content/assessments.js';
 import { earthToMap, fromDistance, labelsAndShapes, mapsAndLayers, reliableProducts, shapesAndGrids, terrainGrids } from './content/introductions.js';
 import { glossary, reference } from './content/reference.js';
+import equationNotation from './content/equation-notation.js';
 
 export default {
   id: 'gis',
+  equationNotation,
   title: 'GIS, Remote Sensing & Geospatial Engineering',
   defaultLessonId: 'gis-fundamentals-spatial-thinking',
   summary: 'Turn geographic coordinates, terrain, satellite imagery and point clouds into validated spatial analysis and web products.',

@@ -123,7 +123,10 @@ For a streaming rule, specify how earlier samples and state are supplied. Resett
   ],
   examples: [{ title: 'Identify the startup condition', text: 'A logger computes the two-point average with earlier temperatures defined as zero deviations from its reference temperature. A 4 K deviation on the first sample produces 2 K, and if the next deviation is 6 K it produces 5 K. A previous reading of 4 K rather than zero would change the first output to 4 K.' }],
   questions: [
-    { prompt: 'Is y[n] = x[n+2] linear, time invariant, causal and stable?', answer: 'It is linear because it selects a sample from the scaled sum. It is time invariant because selecting two samples ahead commutes with a delay. It is noncausal because it needs a future input. The same amplitude bound applies after advancing a sequence, so it is stable.' },
+    { prompt: 'Is the discrete-time advance \\(y[n]=x[n+2]\\) linear?', answer: 'Yes. Evaluating a weighted sum of inputs at $n+2$ gives the same weighted sum of their separate outputs.' },
+    { prompt: 'Is the discrete-time advance \\(y[n]=x[n+2]\\) time invariant?', answer: 'Yes. Delaying the input by an integer $k$ produces $x[n+2-k]$, the same result as delaying the original output by $k$.' },
+    { prompt: 'Is the discrete-time advance \\(y[n]=x[n+2]\\) causal?', answer: 'No. The output at $n$ depends on the input two samples in the future.' },
+    { prompt: 'Is the discrete-time advance \\(y[n]=x[n+2]\\) bounded-input bounded-output stable?', answer: 'Yes. Every output is a copy of an input sample, so any uniform bound on the input magnitude also bounds the output.' },
     { prompt: 'A 2 Hz logger averages the current and previous readings. How old is the older reading?', answer: m`The difference is one interval, $1/(2\,\mathrm{Hz})=0.50\,\mathrm{s}$.` },
   ],
   knowledgeCheck: check('discrete-lti-systems', 'Check time invariance', {
@@ -207,7 +210,8 @@ Offsets and varying amplitudes can dominate raw correlation, and periodic signal
   ],
   examples: [{ title: 'Find a delayed pair of readings', text: m`Let $s=[1,-1]$ and $x=[0,0,1,-1,0]$, both in $\mathrm{m/s^2}$. At $\ell=2$, products $1(1)+(-1)(-1)$ give $2\,\mathrm{m^2/s^4}$. At each adjacent lag the overlapping opposite-sign pair gives $-1\,\mathrm{m^2/s^4}$. With a shared $100\,\mathrm{Hz}$ clock the trace is later by $2/(100\,\mathrm{s}^{-1})=20\,\mathrm{ms}$.` }],
   questions: [
-    { prompt: 'For the worked example, which lag and time offset follow if the delayed trace is the second input?', answer: m`Swapping the inputs replaces $\ell$ with $-\ell$ for real readings. The peak is at $-2$ samples or $-20\,\mathrm{ms}$ under the stated argument order.` },
+    { prompt: 'In the worked correlation example, what sample lag contains the peak if the delayed trace is the second input?', answer: m`Swapping the arguments replaces $\ell$ with $-\ell$ for real readings. The peak is at $-2$ samples under the stated argument order.` },
+    { prompt: 'In a correlation trace sampled at 100 Hz, what time offset corresponds to lag −2 samples?', answer: m`Each sample is 10 ms apart, so the signed time offset is −20 ms under the stated argument order.` },
     { prompt: 'Two vibration traces repeatedly peak at lags separated by 40 samples at 200 Hz. What should you report?', answer: m`The peaks are $40/(200\,\mathrm{Hz})=0.20\,\mathrm{s}$ apart. Report the candidate lags and use a justified delay bound or a nonrepeating feature to identify one.` },
   ],
   knowledgeCheck: check('correlation-and-lag', 'Interpret a signed lag', {

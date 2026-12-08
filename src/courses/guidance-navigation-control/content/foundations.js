@@ -70,7 +70,8 @@ The world coordinates $p_x,p_y$ are in metres and the dot denotes differentiatio
     ],
     examples: [{ title: 'Turn north on a workshop map', text: String.raw`Let world +x point east and +y north, and $\theta=\pi/2$ rad. Body velocity $[0.8,0]^\mathsf T$ m/s rotates to world velocity $[0,0.8]^\mathsf T$ m/s. In 0.5 s at that heading and speed the cart moves 0.40 m north.` }],
     questions: [
-      { prompt: 'A cart faces world +x and turns left through π/2 rad in place. How many configuration degrees of freedom did the manoeuvre use and how many does the chassis have?', answer: 'The manoeuvre changed heading alone. The planar chassis configuration still has three degrees of freedom: two position coordinates and heading.' },
+      { prompt: 'A planar cart rotates through π/2 rad in place. How many independent configuration coordinates change?', answer: 'One. Heading changes while both planar position coordinates stay fixed.' },
+      { prompt: 'How many independent coordinates describe the configuration of a planar chassis?', answer: 'Three: two position coordinates and heading.' },
       { prompt: 'At a heading of π rad, what world velocity corresponds to 0.5 m/s forward without slip?', answer: 'Cosine of π is −1 and sine is zero. The world velocity is [−0.5, 0]ᵀ m/s.' },
     ],
     sources: [cite('robotics', '§2.1, pp. 12–17, §3.2.1, pp. 68–75, §13.3.1, pp. 521–527 and Appendix B.3, pp. 581–582')],
@@ -145,7 +146,8 @@ Here $d_y$ is a steady additive disturbance in m/s. The first factor scales the 
     examples: [{ title: 'Conveyor speed under a steady load change', text: 'With a stable linear loop whose steady loop gain is 4, a 1 m/s reference gives 4/(1+4) × 1 m/s = 0.8 m/s before an added disturbance. A steady output disturbance of −0.2 m/s contributes −0.2 m/s / 5 = −0.04 m/s. The resulting speed is 0.76 m/s.' }],
     questions: [
       { prompt: 'The same loop has a steady loop gain of 9 and an output disturbance of −0.2 m/s at zero reference. What is the output deviation?', answer: 'The sensitivity is 1/(1+9) = 0.1. The steady output deviation is −0.02 m/s, assuming the loop is stable and unsaturated.' },
-      { prompt: 'A conveyor receives a scheduled torque increase when a stack is transferred onto it. Its encoder also corrects speed deviations. Classify the two command paths.', answer: 'The scheduled torque increase is feedforward. The encoder correction is feedback because the measured output affects the command.' },
+      { prompt: 'A conveyor receives a scheduled torque increase when a stack is transferred onto it, before any speed deviation is measured. What kind of control is that?', answer: 'Feedforward. The torque command responds to the known upcoming disturbance.' },
+      { prompt: 'A conveyor uses encoder measurements to correct speed deviations. What kind of control is that?', answer: 'Feedback. The measured output affects the command.' },
     ],
     sources: [cite('feedback', '§§2.2–2.6, pp. 2-7–2-26 and §12.1, pp. 12-1–12-5')],
   },
@@ -206,8 +208,10 @@ The dimensionless factors $T$ and $S$ are complementary sensitivity and sensitiv
     ],
     examples: [{ title: 'Read the force-to-speed gain', text: 'For mass 10 kg and drag 4 N·s/m, the time constant is 2.5 s. A force step of 8 N gives final speed 8 N × 0.25 (m/s)/N = 2 m/s under the linear drag model.' }],
     questions: [
-      { prompt: 'A 5 kg conveyor with drag 5 N·s/m starts at 0.5 m/s under a 5 N force step. What are its speed at 1 s and its final speed?', answer: 'The time constant is 1 s and the final speed is 1 m/s. Combine the forced and initial terms to get 1 + (0.5 − 1)e⁻¹ ≈ 0.816 m/s after 1 s. The initial-speed contribution decays away.' },
-      { prompt: 'Hold drag at 4 N·s/m and double the mass from 10 to 20 kg. How do the time constant and steady gain change?', answer: 'The time constant becomes 20 kg / (4 N·s/m) = 5 s. The steady gain stays at 0.25 (m/s)/N because it depends on drag alone.' },
+      { prompt: 'A 5 kg conveyor with drag 5 N·s/m starts at 0.5 m/s under a 5 N force step. What is its speed after 1 s?', answer: 'The time constant is 1 s and the forced steady speed is 1 m/s. The transient gives 1 + (0.5 − 1)e⁻¹ ≈ 0.816 m/s after 1 s.' },
+      { prompt: 'A 5 kg conveyor with drag 5 N·s/m starts at 0.5 m/s under a 5 N force step. What is its final speed?', answer: 'The initial contribution decays away. At steady state the 5 N force balances drag, giving 5 N / (5 N·s/m) = 1 m/s.' },
+      { prompt: 'A conveyor\'s mass doubles from 10 kg to 20 kg while viscous drag stays at 4 N·s/m. What happens to the time constant?', answer: 'It doubles because it is mass divided by drag. The new value is 20 kg / (4 N·s/m) = 5 s.' },
+      { prompt: 'A conveyor\'s mass doubles from 10 kg to 20 kg while viscous drag stays at 4 N·s/m. What happens to the steady speed gain from applied force?', answer: 'It stays at 0.25 (m/s)/N because steady force balances drag independently of mass.' },
       { prompt: 'The cart starts at 1 m/s with zero input force. What term must the transformed equation retain?', answer: String.raw`The derivative contributes $sV-v(0^-)$, so $(ms+b)V=m v(0^-)$. There is a decaying speed response from stored motion even at zero input.` },
     ],
     sources: [cite('feedback', '§§6.1–6.3, pp. 6-1–6-27 and §§9.1–9.2, pp. 9-1–9-12')],
@@ -245,7 +249,8 @@ Use $m=10$ kg, $b=4$ N·s/m, state $[3\,\mathrm m,2\,\mathrm{m/s}]^\mathsf T$ an
     examples: [{ title: 'Local drag grows with operating speed', text: 'For a drag coefficient of 3 N/(m/s)² and speed 2 m/s, the local slope is 12 N·s/m. A 0.1 m/s increase adds about 1.2 N of drag. The quadratic model gives 3 × (2.1² − 2.0²) N = 1.23 N.' }],
     questions: [
       { prompt: 'A position-only instrument is replaced by a direct velocity sensor. What changes in the two-state cart model?', answer: String.raw`Keep $A$ and $B$ for the same plant and force input. Set $C_y=[0,1]$ and retain $D=0$ for a direct measurement of the velocity state.` },
-      { prompt: 'At 1 m/s, what local slope does the worked drag model predict, and why does it differ from the slope at 2 m/s?', answer: 'The slope is 2 × 3 N/(m/s)² × 1 m/s = 6 N·s/m. The derivative of the quadratic drag varies linearly with the operating speed.' },
+      { prompt: 'For quadratic drag with coefficient 3 N/(m/s)², what is the local force slope at 1 m/s?', answer: 'For positive speed, the slope is twice the coefficient times speed, so it is 2 × 3 N/(m/s)² × 1 m/s = 6 N·s/m.' },
+      { prompt: 'Why is the local slope for quadratic drag bigger at 2 m/s than at 1 m/s?', answer: 'The derivative of the quadratic drag force is proportional to the operating speed, so the slope doubles.' },
     ],
     sources: [cite('feedback', '§3.2, pp. 3-11–3-22, §6.4, pp. 6-28–6-32 and §9.2, pp. 9-3–9-12')],
   },

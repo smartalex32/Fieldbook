@@ -57,16 +57,44 @@ const foundations = [
     ],
     questions: [
       {
-        prompt: 'With the same clock and calibration, a second echo starts at index 32. What range does it imply? State what sets the bin spacing and what sets the width-limited resolution.',
-        answer: 'Index 32 gives 3.2 µs from the trigger. Subtract 0.2 µs to get 3.0 µs of travel, or 900 m round trip. Divide that distance by two for the range: \\(R=\\frac{900\\,\\mathrm{m}}{2}=450\\,\\mathrm{m}\\). The sample interval still gives 15 m per bin, and the 1 µs pulse still gives about 150 m of width-limited resolution.',
+        prompt: 'The radar samples at 10 MHz and has 0.2 µs of calibrated internal delay. A second echo starts at sample 32. What range does the echo imply?',
+        answer: 'Index 32 gives 3.2 µs from the trigger. Subtract 0.2 µs to get 3.0 µs of travel, or 900 m round trip. Halve that distance for the range, \\(R=\\frac{900\\,\\mathrm{m}}{2}=450\\,\\mathrm{m}\\).',
       },
       {
-        prompt: 'A harbor navigation radar measures a calibrated round-trip echo delay \\(\\tau = 60\\,\\mathrm{\\mu s}\\) from an offshore fairway buoy. Estimate the slant range and state two physical or timing assumptions.',
-        answer: 'Using \\(c \\approx 3.00 \\times 10 ^{8} \\,\\mathrm{m/s}\\), \\(R = \\frac{c \\tau}{2} \\approx \\frac{3.00 \\times 10 ^{8} \\,\\mathrm{m/s} \\times 60 \\times 10 ^{-6} \\,\\mathrm{s}}{2} = 9{,}000\\,\\mathrm{m} = 9.00\\,\\mathrm{km}\\). The exact vacuum wave speed gives about 8,993.8 m. This assumes a monostatic co-located antenna, subtracted internal waveguide/receiver delays, near-vacuum tropospheric propagation speed, and that the echo belongs to the most recent transmit pulse.',
+        prompt: 'The radar samples at 10 MHz and has 0.2 µs of calibrated internal delay. A second echo starts at sample 32. What sets the range-bin spacing?',
+        answer: 'The 0.1 µs sample interval represents \\(\\frac{c(0.1\\,\\mathrm{\\mu s})}{2}\\approx15\\,\\mathrm{m}\\) per bin.',
       },
       {
-        prompt: 'A coastal weather radar runs at \\(\\mathrm{PRF} = 1{,}250\\,\\mathrm{Hz}\\) with an uncompressed 2.0 μs pulse. Find its conventional unambiguous range \\(R_{u}\\), its width-limited range resolution \\(\\Delta R\\), and the apparent folded range of a storm cell at 150 km.',
-        answer: 'Here \\(\\mathrm{PRI} = \\frac{1}{1{,}250\\,\\mathrm{Hz}} = 800\\,\\mathrm{\\mu s}\\), so \\(R_{u} = \\frac{c}{2 \\cdot \\mathrm{PRF}} \\approx \\frac{3.00 \\times 10 ^{8}}{2{,}500} = 120\\,\\mathrm{km}\\), and uncompressed resolution is \\(\\Delta R \\approx \\frac{c \\tau_{p}}{2} = \\frac{3.00 \\times 10 ^{8} \\times 2.0 \\times 10 ^{-6}}{2} = 300\\,\\mathrm{m}\\). A storm at 150 km produces a 1,000 μs round-trip delay, arriving 200 μs after the next transmit pulse and appearing folded at \\(150 - 120 = 30\\,\\mathrm{km}\\) without multi-PRF unfolding.',
+        prompt: 'A radar sampling at 10 MHz transmits an uncompressed 1 µs rectangular pulse. What sets the width-limited range resolution?',
+        answer: 'The pulse width sets the separation scale, \\(\\Delta R\\approx\\frac{c(1\\,\\mathrm{\\mu s})}{2}=150\\,\\mathrm{m}\\).',
+      },
+      {
+        prompt: 'A harbor navigation radar measures a calibrated round-trip echo delay \\(\\tau=60\\,\\mathrm{\\mu s}\\) from an offshore fairway buoy. Estimate the slant range.',
+        answer: 'Using \\(c\\approx3.00\\times10^8\\,\\mathrm{m/s}\\), \\(R=\\frac{c\\tau}{2}\\approx9.00\\,\\mathrm{km}\\). The exact vacuum wave speed gives about 8,993.8 m.',
+      },
+      {
+        prompt: 'A harbor navigation radar measures a calibrated round-trip echo delay \\(\\tau=60\\,\\mathrm{\\mu s}\\) from an offshore fairway buoy. What antenna geometry lets you halve the round-trip path length to report range?',
+        answer: 'A monostatic radar uses co-located transmit and receive antennas, so the outgoing and returning legs each have the slant-range length.',
+      },
+      {
+        prompt: 'A harbor navigation radar measures a calibrated round-trip echo delay \\(\\tau=60\\,\\mathrm{\\mu s}\\) from an offshore fairway buoy. What timing condition lets you associate the 60 µs measurement with the buoy?',
+        answer: 'After internal delay calibration, the echo must be assigned to the correct pulse. The single-interval calculation takes it to be the most recent transmitted pulse.',
+      },
+      {
+        prompt: 'A harbor navigation radar measures a calibrated round-trip echo delay \\(\\tau=60\\,\\mathrm{\\mu s}\\) from an offshore fairway buoy. What wave speed is a reasonable approximation for this estimate?',
+        answer: 'Use the near-vacuum propagation speed in the troposphere, about \\(3.00\\times10^8\\,\\mathrm{m/s}\\).',
+      },
+      {
+        prompt: 'A coastal weather radar transmits uncompressed 2.0 µs pulses at 1,250 Hz. What is its conventional unambiguous range?',
+        answer: 'The pulse repetition interval is \\(\\mathrm{PRI}=\\frac{1}{1{,}250\\,\\mathrm{Hz}}=800\\,\\mathrm{\\mu s}\\). The unambiguous range is \\(R_u=c\\,\\mathrm{PRI}/2\\approx120\\,\\mathrm{km}\\).',
+      },
+      {
+        prompt: 'A coastal weather radar transmits uncompressed 2.0 µs pulses at 1,250 Hz. What is its width-limited range resolution?',
+        answer: 'The uncompressed pulse sets a separation scale \\(\\Delta R\\approx c\\tau_p/2=(3.00\\times10^8)(2.0\\times10^{-6})/2=300\\,\\mathrm{m}\\).',
+      },
+      {
+        prompt: 'A coastal weather radar transmits uncompressed 2.0 µs pulses at 1,250 Hz. What apparent range does a storm cell at 150 km have if the radar assigns each echo to the most recent pulse?',
+        answer: 'The cell\'s 1,000 µs round-trip delay is 200 µs later than the next pulse. It appears at \\(150-120=30\\,\\mathrm{km}\\).',
       },
       {
         prompt: 'An equipment brochure advertises 3 m range-bin spacing and concludes the sensor has 3 m range accuracy. Why is this engineering claim invalid?',
@@ -108,16 +136,36 @@ const foundations = [
     ],
     questions: [
       {
-        prompt: 'A marine transceiver outputs 25 W into a 2 dB waveguide loss followed by an antenna with 15 dBi directional gain. Express transmitter output in dBW and dBm, and find directional EIRP in dBm and watts.',
-        answer: '25 W equals \\(10 \\log _{10} (25) = 13.98\\,\\mathrm{dBW} = 43.98\\,\\mathrm{dBm}\\). Applying −2 dB feeder loss and +15 dBi gain adds +13 dB, giving \\(\\mathrm{EIRP} = 56.98\\,\\mathrm{dBm} (26.98\\,\\mathrm{dBW})\\), or \\(25\\,\\mathrm{W} \\times 10 ^{\\frac{13}{10}} \\approx 498.8\\,\\mathrm{W}\\) in linear units.',
+        prompt: 'A marine transceiver outputs 25 W through a waveguide with 2 dB loss to an antenna with 15 dBi directional gain. What is the transmitter output in dBW?',
+        answer: '\\(10\\log_{10}(25\\,\\mathrm{W}/1\\,\\mathrm{W})=13.98\\,\\mathrm{dBW}\\).',
+      },
+      {
+        prompt: 'A marine transceiver outputs 25 W through a waveguide with 2 dB loss to an antenna with 15 dBi directional gain. What is the transmitter output in dBm?',
+        answer: 'The 25 W output is 25,000 mW, so \\(10\\log_{10}(25{,}000)=43.98\\,\\mathrm{dBm}\\).',
+      },
+      {
+        prompt: 'A marine transceiver outputs 25 W through a waveguide with 2 dB loss to an antenna with 15 dBi directional gain. What is directional EIRP in dBm?',
+        answer: 'Add the net 13 dB gain (15 dBi less 2 dB) to 43.98 dBm transmitter power for 56.98 dBm EIRP.',
+      },
+      {
+        prompt: 'A marine transceiver outputs 25 W through a waveguide with 2 dB loss to an antenna with 15 dBi directional gain. What is directional EIRP in watts?',
+        answer: 'The antenna gain less feeder loss is 13 dB, so \\(\\mathrm{EIRP}=25\\,\\mathrm{W}\\times10^{13/10}\\approx498.8\\,\\mathrm{W}\\).',
       },
       {
         prompt: 'Two independent thermal and environmental noise contributions each measure −95 dBm in the same receiver passband. What is the combined noise power in dBm?',
         answer: 'Convert to linear power first: each source is \\(10 ^{- 9.5} \\,\\mathrm{mW} \\approx 3.162 \\times 10 ^{-10} \\,\\mathrm{mW}\\). Summing two equal uncorrelated powers doubles total power to \\(6.325 \\times 10 ^{-10} \\,\\mathrm{mW}\\), which is \\(- 95\\,\\mathrm{dBm} + 3.01\\,\\mathrm{dB} = - 91.99\\,\\mathrm{dBm}\\).',
       },
       {
-        prompt: 'Across 400 independent range measurements of a surveyed calibration tower at 1,500.0 m, a radar reports a mean of 1,503.0 m and a standard deviation of 4.0 m. Compute bias and RMSE, and state what a zero-noise synthetic test could and could not prove.',
-        answer: 'Bias \\(= + 3.0\\,\\mathrm{m}\\) and \\(\\mathrm{RMSE} = \\sqrt{3.0 ^{2} + 4.0 ^{2}} = 5.0\\,\\mathrm{m}\\). A zero-noise synthetic test verifies that the delay-to-range code implements \\(R = \\frac{c \\tau}{2}\\) without arithmetic bugs, but it cannot detect the +3.0 m hardware timing or atmospheric refractivity bias present in the field.',
+        prompt: 'A radar measures a surveyed tower at 1,500.0 m 400 times. It reports a mean of 1,503.0 m and a standard deviation of 4.0 m. What is the range bias?',
+        answer: 'The mean error is \\(1{,}503.0-1{,}500.0=+3.0\\,\\mathrm{m}\\).',
+      },
+      {
+        prompt: 'A radar measures a surveyed tower at 1,500.0 m 400 times. It reports a mean of 1,503.0 m and a standard deviation of 4.0 m. What is the approximate range RMSE?',
+        answer: 'The bias is +3.0 m and the standard deviation is 4.0 m, so \\(\\mathrm{RMSE}\\approx\\sqrt{3.0^2+4.0^2}=5.0\\,\\mathrm{m}\\).',
+      },
+      {
+        prompt: 'A radar measures a surveyed tower at 1,500.0 m 400 times. It reports a mean of 1,503.0 m and a standard deviation of 4.0 m. Can a zero-noise synthetic delay test diagnose the tower\'s observed 3.0 m bias?',
+        answer: 'No. The synthetic test can verify how the code converts delay to range through \\(R=c\\tau/2\\). The field bias requires separate evidence about the measurement chain, such as hardware timing or propagation conditions.',
       },
     ],
     sources: [
@@ -172,8 +220,12 @@ At +250 Hz the candidate turns a quarter turn per sample in the same direction. 
     ],
     questions: [
       {
-        prompt: 'A real-valued intermediate-frequency digitizer runs at $f_{s} = 16\\,\\mathrm{kHz}$ during an acoustic-radar bench test. What is its Nyquist frequency, and where does an unfiltered 11 kHz tone appear in the magnitude spectrum?',
-        answer: 'The real Nyquist limit is $\\frac{f_{s}}{2} = 8\\,\\mathrm{kHz}$. An unattenuated 11 kHz tone folds across 8 kHz to $| 16 - 11 | = 5\\,\\mathrm{kHz}$, masquerading as a 5 kHz component unless removed by an analog anti-alias filter prior to sampling.',
+        prompt: 'A real-valued digitizer runs at \\(f_s=16\\,\\mathrm{kHz}\\). What is its Nyquist frequency?',
+        answer: 'The real Nyquist limit is $f_s/2=8\\,\\mathrm{kHz}$.',
+      },
+      {
+        prompt: 'A real-valued digitizer runs at \\(f_s=16\\,\\mathrm{kHz}\\). Where does an unfiltered 11 kHz tone appear in its magnitude spectrum?',
+        answer: 'The tone folds across 8 kHz to $|16-11|=5\\,\\mathrm{kHz}$. An analog anti-alias filter can suppress it before sampling.',
       },
       {
         prompt: 'Two precipitation echoes have Doppler shifts of +120 Hz and −120 Hz. What happens if a receiver records only envelope magnitude |I + jQ| on each pulse instead of complex I and Q?',
@@ -215,16 +267,32 @@ At +250 Hz the candidate turns a quarter turn per sample in the same direction. 
     ],
     questions: [
       {
-        prompt: 'An airport approach radar observes a civil airliner at slant range \\(R = 10.0\\,\\mathrm{km}\\), elevation \\(\\mathrm{el} = + 12.0 ^{\\circ}\\) above the local horizon, and azimuth \\(\\psi = 030 ^{\\circ}\\) clockwise from true North. Compute local East, North, and Up coordinates.',
-        answer: 'In a local flat-Earth model, the horizontal projection is \\(R_{h} = 10.0 \\cos (12.0 ^{\\circ}) \\approx 9.781\\,\\mathrm{km}\\). Then East \\(= R_{h} \\sin (30.0 ^{\\circ}) \\approx 4.89\\,\\mathrm{km}\\), North \\(= R_{h} \\cos (30.0 ^{\\circ}) \\approx 8.47\\,\\mathrm{km}\\), and Up \\(= 10.0 \\sin (12.0 ^{\\circ}) \\approx 2.08\\,\\mathrm{km}\\) relative to the radar phase center. Omitting elevation would overstate horizontal ground distance by ~219 m.',
+        prompt: 'An airport approach radar observes a civil airliner at 10.0 km slant range, 12.0° elevation, and azimuth 030° clockwise from true North. What is its local East coordinate relative to the radar?',
+        answer: 'The horizontal projection is \\(10.0\\cos(12.0^\\circ)\\approx9.781\\,\\mathrm{km}\\). Its eastward component is \\(9.781\\sin(30.0^\\circ)\\approx4.89\\,\\mathrm{km}\\).',
       },
       {
-        prompt: 'In a bistatic atmospheric scatter experiment, the transmitter and receiver sit 6.0 km apart. An echo travels 10.0 km from transmitter to reflector to receiver. What path difference would the receiver measure relative to the direct signal, and why is a 5.0 km circle around the receiver incorrect?',
-        answer: 'The echo travels \\(10.0 - 6.0 = 4.0\\,\\mathrm{km}\\) farther than the direct signal. Add the 6.0 km baseline back to the excess path to recover the 10.0 km path sum. In the plane through both sites and the reflector, \\(R_{T} + R_{R} = 10.0\\,\\mathrm{km}\\) defines an ellipse with the sites as foci. Its semi-axes are \\(a = 5.0\\,\\mathrm{km}\\) and \\(b = \\sqrt{5.0^2 - 3.0^2} = 4.0\\,\\mathrm{km}\\). From the receiver, the nearest end of the ellipse is \\(5.0 - 3.0 = 2.0\\,\\mathrm{km}\\) away, looking away from the transmitter. The farthest end is \\(5.0 + 3.0 = 8.0\\,\\mathrm{km}\\) away, looking toward and beyond the transmitter.',
+        prompt: 'An airport approach radar observes a civil airliner at 10.0 km slant range, 12.0° elevation, and azimuth 030° clockwise from true North. What is its local North coordinate relative to the radar?',
+        answer: 'The horizontal projection is \\(10.0\\cos(12.0^\\circ)\\approx9.781\\,\\mathrm{km}\\). Its northward component is \\(9.781\\cos(30.0^\\circ)\\approx8.47\\,\\mathrm{km}\\).',
       },
       {
-        prompt: 'During a bench diagnostic, an engineer disconnects the operator workstation from a self-contained marine radar processor while recording internal logs. Which radar functions fail and which continue?',
-        answer: 'Waveform synthesis, RF transmission, antenna capture, LNA/mixer conditioning, ADC sampling, matched/Doppler filtering, thresholding, and internal track updates continue normally unless control heartbeats are coupled to the UI. Only human visualization and manual command entry are absent.',
+        prompt: 'An airport approach radar observes a civil airliner at 10.0 km slant range, 12.0° elevation, and azimuth 030° clockwise from true North. What is its local Up coordinate relative to the radar?',
+        answer: 'In a local flat-Earth model, the vertical component is \\(10.0\\sin(12.0^\\circ)\\approx2.08\\,\\mathrm{km}\\) above the radar\'s phase center.',
+      },
+      {
+        prompt: 'In a bistatic atmospheric scatter experiment, the transmitter and receiver sit 6.0 km apart. An echo travels 10.0 km from transmitter to reflector to receiver. How much longer is the echo path than the direct path?',
+        answer: 'The direct path is the 6.0 km baseline, so the echo travels \\(10.0-6.0=4.0\\,\\mathrm{km}\\) farther.',
+      },
+      {
+        prompt: 'In a bistatic atmospheric scatter experiment, the transmitter and receiver sit 6.0 km apart. An echo travels 10.0 km from transmitter to reflector to receiver. Why don\'t the possible reflector positions form a 5.0 km circle centered on the receiver?',
+        answer: 'The constant path sum \\(R_T+R_R=10.0\\,\\mathrm{km}\\) defines an ellipse in the plane through the two sites and the reflector. The sites are its foci. Its semi-axes are \\(a=5.0\\,\\mathrm{km}\\) and \\(b=\\sqrt{5.0^2-3.0^2}=4.0\\,\\mathrm{km}\\). The nearest and farthest ends are 2.0 km and 8.0 km from the receiver.',
+      },
+      {
+        prompt: 'During a bench diagnostic, an engineer disconnects the operator workstation from a self-contained marine radar processor. What does the operator lose?',
+        answer: 'The workstation can no longer visualize live returns or send manual commands.',
+      },
+      {
+        prompt: 'During a bench diagnostic, an engineer disconnects the operator workstation from a self-contained marine radar processor. What happens to internal radar processing?',
+        answer: 'Waveform synthesis, transmission, reception, digitization, detection and internal track updates continue unless a workstation heartbeat controls the processor.',
       },
     ],
     sources: [
@@ -307,16 +375,24 @@ At +250 Hz the candidate turns a quarter turn per sample in the same direction. 
     ],
     questions: [
       {
-        prompt: 'An S-band meteorological radar at \\(f_{c} = 3.0\\,\\mathrm{GHz}\\) measures a Doppler shift of −700 Hz (receding negative) in a thunderstorm outflow. Find carrier wavelength \\(\\lambda\\) and radial wind component \\(v_{r}\\).',
-        answer: 'Wavelength is \\(\\lambda = \\frac{c}{f_{c}} \\approx \\frac{3.00 \\times 10 ^{8}}{3.0 \\times 10 ^{9}} = 0.10\\,\\mathrm{m} (10\\,\\mathrm{cm})\\). Solving \\(f_{D} = \\frac{2 v_{r}}{\\lambda}\\) gives \\(v_{r} = \\frac{- 700\\,\\mathrm{Hz} \\times 0.10\\,\\mathrm{m}}{2} = - 35.0\\,\\mathrm{m/s}\\) (35 m/s receding along the beam; cross-beam wind remains unobserved).',
+        prompt: 'An S-band meteorological radar transmits at \\(3.0\\,\\mathrm{GHz}\\). What is the carrier wavelength?',
+        answer: '\\(\\lambda=c/f_c\\approx(3.00\\times10^8)/(3.0\\times10^9)=0.10\\,\\mathrm{m}\\), or 10 cm.',
+      },
+      {
+        prompt: 'An S-band weather radar transmits at 3.0 GHz and measures −700 Hz Doppler shift in a thunderstorm outflow, with recession negative. What radial wind component does it measure?',
+        answer: 'The wavelength is 0.10 m. Then \\(v_r=f_D\\lambda/2=(-700\\,\\mathrm{Hz})(0.10\\,\\mathrm{m})/2=-35.0\\,\\mathrm{m/s}\\), or 35.0 m/s away along the beam. The cross-beam component is unobserved.',
       },
       {
         prompt: 'A proposed X-band \\((10\\,\\mathrm{GHz} , \\lambda = 3\\,\\mathrm{cm})\\) coastal traffic sensor claims 150 km unambiguous range and ±45 m/s unambiguous radial velocity using one uniform PRF. Audit whether this is physically possible.',
         answer: 'Unambiguous range \\(R_{u} \\ge 150\\,\\mathrm{km}\\) requires \\(\\mathrm{PRF} \\le \\frac{c}{2 R_{u}} = \\frac{3.00 \\times 10 ^{8}}{300{,}000} = 1{,}000\\,\\mathrm{Hz}\\). Distinguishing both signs at 45 m/s requires \\(\\mathrm{PRF} > \\frac{4 \\times 45}{0.03} = 6{,}000\\,\\mathrm{Hz}\\). At exactly 6,000 Hz the two endpoints alias to the same sequence. Because this lower bound conflicts with \\(\\mathrm{PRF} \\le 1{,}000\\,\\mathrm{Hz}\\), a single uniform PRF cannot meet both specs; staggered PRFs or lower carrier frequency must be considered.',
       },
       {
-        prompt: 'At \\(\\lambda = 5\\,\\mathrm{cm}\\) (C-band) and uniform \\(\\mathrm{PRF} = 2{,}400\\,\\mathrm{Hz}\\), compute both \\(R_{u}\\) and the signed Nyquist velocity interval.',
-        answer: '\\(R_{u} = \\frac{3.00 \\times 10 ^{8}}{2 \\times 2{,}400} = 62{,}500\\,\\mathrm{m} = 62.5\\,\\mathrm{km}\\), and \\(| v_{u} | = \\frac{\\lambda \\cdot \\mathrm{PRF}}{4} = \\frac{0.05 \\times 2{,}400}{4} = 30.0\\,\\mathrm{m/s}\\), giving the signed interval \\([-30.0, 30.0)\\,\\mathrm{m/s}\\) when the FFT places the Nyquist bin at the negative endpoint.',
+        prompt: 'A C-band radar operates at 5 cm wavelength with a uniform pulse repetition frequency of 2,400 Hz. What is the unambiguous range?',
+        answer: '\\(R_u=c/(2\\,\\mathrm{PRF})=(3.00\\times10^8)/(2\\times2{,}400)=62.5\\,\\mathrm{km}\\).',
+      },
+      {
+        prompt: 'A C-band radar operates at 5 cm wavelength with a uniform pulse repetition frequency of 2,400 Hz. What is the signed Nyquist velocity interval?',
+        answer: 'The limiting magnitude is \\(\\lambda\\,\\mathrm{PRF}/4=(0.05)(2{,}400)/4=30.0\\,\\mathrm{m/s}\\), giving \\([-30.0,30.0)\\,\\mathrm{m/s}\\) when the FFT places the Nyquist bin at the negative endpoint.',
       },
     ],
     sources: [
@@ -349,16 +425,32 @@ At +250 Hz the candidate turns a quarter turn per sample in the same direction. 
     ],
     questions: [
       {
-        prompt: 'A C-band weather radar operates at 6.0 GHz with a 2.0 m parabolic dish. Compute free-space wavelength \\(\\lambda\\) and Fraunhofer far-field distance \\(R_{F}\\), and assess a roof-to-roof calibration test placed 50 m away.',
-        answer: '\\(\\lambda = \\frac{3.00 \\times 10 ^{8}}{6.0 \\times 10 ^{9}} = 0.05\\,\\mathrm{m} (5\\,\\mathrm{cm})\\), so \\(R_{F} \\approx \\frac{2 D ^{2}}{\\lambda} = \\frac{2 (2.0) ^{2}}{0.05} = 160\\,\\mathrm{m}\\). At 50 m (< 160 m), the test reflector lies deep in the radiating near field, so far-field gain and beam-pattern formulas cannot be applied without near-field phase correction.',
+        prompt: 'A C-band weather radar at 6.0 GHz uses a 2.0 m parabolic dish. What is the free-space wavelength?',
+        answer: '\\(\\lambda=c/f\\approx(3.00\\times10^8)/(6.0\\times10^9)=0.05\\,\\mathrm{m}\\), or 5 cm.',
+      },
+      {
+        prompt: 'A C-band weather radar at 6.0 GHz uses a 2.0 m parabolic dish. How far away does the Fraunhofer region begin?',
+        answer: 'With \\(D=2.0\\,\\mathrm{m}\\) and \\(\\lambda=0.05\\,\\mathrm{m}\\), \\(R_F\\approx2D^2/\\lambda=160\\,\\mathrm{m}\\).',
+      },
+      {
+        prompt: 'A C-band weather radar at 6.0 GHz uses a 2.0 m parabolic dish. Can you apply far-field beam-pattern formulas directly to a roof-to-roof calibration test at 50 m?',
+        answer: 'No. The far-field distance is about 160 m for this dish and wavelength. A reflector at 50 m is in the radiating near field, where the test needs a correction for wavefront phase.',
       },
       {
         prompt: 'An ideal linearly polarized test horn is rotated 60° relative to a linearly polarized receive feed. What is the polarization mismatch loss in dB?',
         answer: 'Power coupling is \\(\\cos^2 60^\\circ = (0.5)^2 = 0.25\\), which corresponds to \\(10 \\log _{10} (0.25) = - 6.02\\,\\mathrm{dB}\\) (a 6.02 dB polarization loss).',
       },
       {
-        prompt: 'When free-space distance from an antenna triples (R → 3R), compare the change in one-way electric field magnitude, one-way power density, and two-way monostatic point-target echo power.',
-        answer: 'One-way field magnitude |E| scales by \\(\\frac{1}{3}\\); one-way power density S scales by \\(\\frac{1}{3 ^{2}} = \\frac{1}{9} (- 9.54\\,\\mathrm{dB})\\); and two-way monostatic point-target echo power \\(P_{r}\\) scales by \\(\\frac{1}{3 ^{4}} = \\frac{1}{81} (- 19.08\\,\\mathrm{dB})\\).',
+        prompt: 'A point reflector moves to three times the original free-space distance from a monostatic radar, with other conditions held fixed. By what factor does the one-way electric field magnitude at the reflector change?',
+        answer: 'Field magnitude scales as \\(1/R\\), so it falls to \\(1/3\\) of the original magnitude.',
+      },
+      {
+        prompt: 'A point reflector moves to three times the original free-space distance from a monostatic radar, with other conditions held fixed. By what factor does the one-way power density at the reflector change?',
+        answer: 'Power density scales as \\(1/R^2\\), so it falls to \\(1/9\\) of the original value, about −9.54 dB.',
+      },
+      {
+        prompt: 'A point reflector moves to three times the original free-space distance from a monostatic radar, with other conditions held fixed. By what factor does the received echo power change?',
+        answer: 'Point-target echo power scales as \\(1/R^4\\) because the wave travels out and back. It falls to \\(1/81\\) of the original power, about −19.08 dB.',
       },
     ],
     sources: [
@@ -396,12 +488,20 @@ At +250 Hz the candidate turns a quarter turn per sample in the same direction. 
     ],
     questions: [
       {
-        prompt: 'A harbor radar illuminates a channel marker via a direct path of field amplitude \\(A = 1.0\\) and a calm-water bounce of amplitude 0.5A. Find the minimum and maximum normalized power relative to the direct path alone in linear units and dB.',
-        answer: 'Adding coherent fields gives destructive minimum \\(| 1.0 - 0.5 | ^{2} = 0.25 (- 6.02\\,\\mathrm{dB})\\) at \\(\\Delta \\phi = 180 ^{\\circ}\\) and constructive maximum \\(| 1.0 + 0.5 | ^{2} = 2.25 (+ 3.52\\,\\mathrm{dB})\\) at \\(\\Delta \\phi = 0 ^{\\circ}\\). A tiny tide or vessel heave that shifts path difference by \\(\\lambda/2\\) flips between those two extremes.',
+        prompt: 'A harbor radar receives a coherent direct field of amplitude 1.0 and a water-reflected field of amplitude 0.5 from the same channel marker. What is the minimum power relative to the direct path alone?',
+        answer: 'At a phase difference of 180°, the amplitudes subtract. The normalized power is \\(|1.0-0.5|^2=0.25\\), or −6.02 dB.',
       },
       {
-        prompt: 'An X-band marine radar looks through a 20 km uniform rainband with one-way specific attenuation \\(\\alpha = 0.15\\,\\mathrm{dB/km}\\) to observe a cargo ship at the far edge. Compute two-way rain loss and name a second way the rainstorm degrades detection.',
-        answer: 'One-way loss is \\(0.15 \\times 20 = 3.0\\,\\mathrm{dB}\\), so monostatic two-way attenuation is \\(2 \\times 3.0 = 6.0\\,\\mathrm{dB}\\) (reducing ship echo power fourfold). Simultaneously, raindrops inside the resolution volume generate distributed volumetric backscatter clutter that raises local background thresholds.',
+        prompt: 'A harbor radar receives a coherent direct field of amplitude 1.0 and a water-reflected field of amplitude 0.5 from the same channel marker. What is the maximum power relative to the direct path alone?',
+        answer: 'When the two paths are in phase, the amplitudes add. The normalized power is \\(|1.0+0.5|^2=2.25\\), or +3.52 dB. A path-length shift of half a wavelength can switch between constructive and destructive interference.',
+      },
+      {
+        prompt: 'An X-band marine radar observes a cargo ship through 20 km of uniform rain with one-way specific attenuation of 0.15 dB/km. What is the two-way attenuation?',
+        answer: 'The one-way loss is 3.0 dB. The echo travels through the same rain on its return, so the two-way loss is 6.0 dB, reducing ship echo power by about a factor of four.',
+      },
+      {
+        prompt: 'An X-band marine radar observes a cargo ship through 20 km of uniform rain with one-way specific attenuation of 0.15 dB/km. How can the rain reduce detection even apart from attenuation?',
+        answer: 'Raindrops produce distributed backscatter. That clutter can raise the local background threshold and hide the ship\'s return.',
       },
       {
         prompt: 'Why is a free-space radar equation insufficient for predicting low-elevation coastal vessel coverage on warm summer afternoons?',
@@ -438,16 +538,40 @@ At +250 Hz the candidate turns a quarter turn per sample in the same direction. 
     ],
     questions: [
       {
-        prompt: 'An airborne Earth-observation radar transmits an 80 μs linear FM chirp spanning \\(B = 25\\,\\mathrm{MHz}\\) and samples complex baseband at \\(f_{s} = 30\\,\\mathrm{MHz}\\). Find the physical pulse length and the corresponding uncompressed range extent, time–bandwidth product BT, compressed range resolution \\(\\Delta R\\), and ADC range-sample spacing.',
-        answer: 'The pulse occupies \\(c\\tau_{p} \\approx 24.0\\,\\mathrm{km}\\) along its propagation path. At the receiver it spans \\(\\frac{c\\tau_{p}}{2} \\approx 12.0\\,\\mathrm{km}\\) on the monostatic range axis, while BT \\(= 25 \\times 10 ^{6} \\times 80 \\times 10 ^{-6} = 2{,}000\\). After matched filtering, nominal resolution sharpens to \\(\\Delta R \\approx \\frac{c}{2 B} = \\frac{3.00 \\times 10 ^{8}}{50 \\times 10 ^{6}} = 6.0\\,\\mathrm{m}\\), sampled on a \\(\\Delta R_{s} = \\frac{c}{2 f_{s}} = 5.0\\,\\mathrm{m}\\) grid.',
+        prompt: 'An airborne Earth-observation radar transmits an 80 µs linear FM chirp spanning 25 MHz and samples complex baseband at 30 MHz. How long is the pulse along its propagation path?',
+        answer: 'The leading edge travels for the full pulse duration before the trailing edge leaves. The length is \\(c\\tau_p\\approx24.0\\,\\mathrm{km}\\).',
       },
       {
-        prompt: 'A small wooden boat sits 25 m in range from a massive steel bridge pier. Even with 5 m chirp resolution, why might a standard matched filter miss the boat, and what filter change helps?',
-        answer: 'The steel pier can be 30–50 dB stronger than the wooden boat, so its unwindowed pulse-compression sidelobes can dominate weaker echoes in nearby bins. The strongest sidelobe is about −13.3 dB below the peak for a large time–bandwidth product. The level at 25 m depends on the exact response. Applying a sidelobe-control window (mismatched filter) suppresses range sidelobes at the cost of a slightly wider mainlobe and ~1–2 dB SNR loss.',
+        prompt: 'An airborne Earth-observation radar transmits an 80 µs linear FM chirp spanning 25 MHz and samples complex baseband at 30 MHz. How wide does the uncompressed pulse appear along the monostatic range axis?',
+        answer: 'The range axis halves the propagation distance for a round trip, so the extent is \\(c\\tau_p/2\\approx12.0\\,\\mathrm{km}\\).',
       },
       {
-        prompt: 'Why must every digitized pulse packet carry both an exact trigger timestamp and a coherent oscillator phase reference?',
-        answer: 'Trigger-to-ADC timing establishes the absolute \\(t = 0\\) delay origin for range \\(R = \\frac{c \\tau}{2}\\), while a consistent phase reference across pulses is mandatory for slow-time Doppler FFTs, MTI clutter cancellation, and synthetic-aperture focusing.',
+        prompt: 'An airborne Earth-observation radar transmits an 80 µs linear FM chirp spanning 25 MHz and samples complex baseband at 30 MHz. What is the time–bandwidth product?',
+        answer: '\\(BT=(25\\times10^6\\,\\mathrm{Hz})(80\\times10^{-6}\\,\\mathrm{s})=2{,}000\\).',
+      },
+      {
+        prompt: 'An airborne Earth-observation radar transmits an 80 µs linear FM chirp spanning 25 MHz and samples complex baseband at 30 MHz. What is the nominal compressed range resolution?',
+        answer: 'After matched filtering, \\(\\Delta R\\approx c/(2B)=(3.00\\times10^8)/(50\\times10^6)=6.0\\,\\mathrm{m}\\).',
+      },
+      {
+        prompt: 'An airborne Earth-observation radar transmits an 80 µs linear FM chirp spanning 25 MHz and samples complex baseband at 30 MHz. What is the range spacing between ADC samples?',
+        answer: 'Each \\(1/f_s\\) of round-trip delay corresponds to \\(c/(2f_s)=5.0\\,\\mathrm{m}\\).',
+      },
+      {
+        prompt: 'A small wooden boat sits 25 m in range from a steel bridge pier. The chirp has 5 m nominal range resolution. Why might a standard matched filter miss the boat?',
+        answer: 'The pier can be 30–50 dB stronger. Unwindowed pulse compression has a first sidelobe about 13.3 dB below peak for large time–bandwidth product. Sidelobes can dominate a much weaker echo in nearby bins. The level at 25 m depends on the exact response.',
+      },
+      {
+        prompt: 'A small wooden boat sits 25 m in range from a steel bridge pier. The chirp has 5 m nominal range resolution. What filter change would help reveal the weak echo?',
+        answer: 'Apply a sidelobe-control window to the compression filter. This lowers range sidelobes with a wider mainlobe and about 1–2 dB SNR loss for the stated example.',
+      },
+      {
+        prompt: 'Why must a digitized radar pulse carry precise trigger timing?',
+        answer: 'Trigger-to-ADC timing establishes the zero-delay reference for computing range \\(R=c\\tau/2\\).',
+      },
+      {
+        prompt: 'Why must a sequence of digitized radar pulses have a coherent oscillator phase reference?',
+        answer: 'A consistent phase reference preserves pulse-to-pulse phase changes for slow-time Doppler FFTs, moving-target indicator cancellation, and synthetic-aperture focusing.',
       },
     ],
     sources: [
@@ -485,8 +609,20 @@ At +250 Hz the candidate turns a quarter turn per sample in the same direction. 
     ],
     questions: [
       {
-        prompt: 'A C-band \\((\\lambda = 0.05\\,\\mathrm{m})\\) airport weather/traffic testbed transmits \\(N = 128\\) coherent pulses at \\(\\mathrm{PRF} = 2{,}000\\,\\mathrm{Hz}\\). Compute CPI duration, Doppler bin spacing \\(\\Delta f_D\\), velocity-bin spacing \\(\\Delta v\\), and ideal coherent SNR gain.',
-        answer: '\\(T_{\\mathrm{CPI}} = \\frac{128}{2{,}000} = 0.064\\,\\mathrm{s} (64\\,\\mathrm{ms})\\); \\(\\Delta f_{D} = \\frac{2{,}000}{128} = 15.625\\,\\mathrm{Hz}\\); \\(\\Delta v = \\frac{\\lambda \\cdot \\mathrm{PRF}}{2 N} = \\frac{0.05 \\times 2{,}000}{256} \\approx 0.391\\,\\mathrm{m/s}\\) (within an unambiguous span of ±25 m/s); and ideal coherent gain in AWGN is \\(10 \\log _{10} (128) \\approx 21.07\\,\\mathrm{dB}\\).',
+        prompt: 'A C-band airport weather testbed transmits 128 coherent pulses at 2,000 Hz PRF and 5 cm wavelength. How long is the coherent processing interval?',
+        answer: '\\(T_{\\mathrm{CPI}}=128/(2{,}000\\,\\mathrm{Hz})=64.0\\,\\mathrm{ms}\\).',
+      },
+      {
+        prompt: 'A C-band airport weather testbed transmits 128 coherent pulses at 2,000 Hz PRF and 5 cm wavelength. What is the Doppler frequency-bin spacing?',
+        answer: '\\(\\Delta f_D=2{,}000\\,\\mathrm{Hz}/128=15.625\\,\\mathrm{Hz}\\).',
+      },
+      {
+        prompt: 'A C-band airport weather testbed transmits 128 coherent pulses at 2,000 Hz PRF and 5 cm wavelength. What is the radial velocity-bin spacing?',
+        answer: '\\(\\Delta v=\\lambda\\,\\mathrm{PRF}/(2N)=(0.05\\times2{,}000)/256\\approx0.391\\,\\mathrm{m/s}\\), within the unambiguous span of ±25 m/s.',
+      },
+      {
+        prompt: 'A C-band airport weather testbed transmits 128 coherent pulses at 2,000 Hz PRF and 5 cm wavelength. What is the ideal coherent integration SNR gain in additive white Gaussian noise?',
+        answer: 'The ideal gain relative to one pulse is \\(10\\log_{10}(128)\\approx21.07\\,\\mathrm{dB}\\).',
       },
       {
         prompt: 'At \\(\\lambda = 0.03\\,\\mathrm{m}\\) and \\(\\mathrm{PRF} = 1{,}000\\,\\mathrm{Hz}\\), a radar uses a two-pulse MTI canceller \\(y [p] = x [p] - x [p - 1]\\). At what nonzero radial speeds will a moving vehicle completely vanish into a filter notch?',
@@ -526,12 +662,24 @@ At +250 Hz the candidate turns a quarter turn per sample in the same direction. 
     ],
     questions: [
       {
-        prompt: 'A solid-state weather radar transmitter delivers 4 kW peak RF pulses of duration \\(\\tau_{p} = 15\\,\\mathrm{\\mu s}\\) at \\(\\mathrm{PRF} = 1{,}000\\,\\mathrm{Hz}\\) with 40% DC-to-RF power-amplifier efficiency. Compute duty cycle, average RF power, and approximate PA DC input power.',
-        answer: 'Duty cycle \\(d = 1{,}000\\,\\mathrm{Hz} \\times 15 \\times 10 ^{-6} s = 0.015 (1.5 \\%)\\). Average RF power is \\(P_{\\mathrm{avg}} = 4{,}000\\,\\mathrm{W} \\times 0.015 = 60\\,\\mathrm{W}\\), requiring roughly \\(\\frac{60\\,\\mathrm{W}}{0.40} = 150\\,\\mathrm{W}\\) of DC PA input power (leaving ~90 W of heat to dissipate).',
+        prompt: 'A solid-state weather radar delivers 4 kW peak RF pulses of duration 15 µs at 1,000 Hz with 40% DC-to-RF power-amplifier efficiency. What is the duty cycle?',
+        answer: 'The fraction of time transmitting is \\(1{,}000\\,\\mathrm{Hz}\\times15\\,\\mathrm{\\mu s}=0.015\\), or 1.5%.',
       },
       {
-        prompt: 'A 1 kW (+60 dBm) pulsed transmitter feeds an antenna through a circulator and T/R limiter providing 75 dB total isolation, with \\(\\tau_{p} = 8\\,\\mathrm{\\mu s}\\) and limiter/LNA recovery \\(\\tau_{\\mathrm{rec}} = 2\\,\\mathrm{\\mu s}\\). Find peak leakage into the LNA and the near-range clear-listening boundary.',
-        answer: 'Peak leakage is \\(+ 60\\,\\mathrm{dBm} - 75\\,\\mathrm{dB} = - 15\\,\\mathrm{dBm}\\) (which must sit below the LNA damage limit, though it may still compress gain during transmit). Full sensitivity resumes after \\(8 + 2 = 10\\,\\mathrm{\\mu s}\\), creating an eclipsed/degraded near-range zone inside \\(R_{\\mathrm{min}} \\approx \\frac{3.00 \\times 10 ^{8} \\times 10 \\times 10 ^{-6}}{2} = 1.50\\,\\mathrm{km}\\).',
+        prompt: 'A solid-state weather radar delivers 4 kW peak RF pulses of duration 15 µs at 1,000 Hz with 40% DC-to-RF power-amplifier efficiency. What is the average RF output power?',
+        answer: 'The 1.5% duty cycle gives \\(4{,}000\\,\\mathrm{W}\\times0.015=60\\,\\mathrm{W}\\).',
+      },
+      {
+        prompt: 'A solid-state weather radar delivers 4 kW peak RF pulses of duration 15 µs at 1,000 Hz with 40% DC-to-RF power-amplifier efficiency. What average DC input power does the power amplifier require in this efficiency model?',
+        answer: 'The average RF output is 60 W, so supplying it at 40% efficiency requires \\(60\\,\\mathrm{W}/0.40=150\\,\\mathrm{W}\\). The difference is 90 W of heat.',
+      },
+      {
+        prompt: 'A 1 kW (+60 dBm) pulsed transmitter has 75 dB isolation to the low-noise amplifier. What peak power leaks into the low-noise amplifier?',
+        answer: 'The peak leakage is \\(+60\\,\\mathrm{dBm}-75\\,\\mathrm{dB}=-15\\,\\mathrm{dBm}\\). Check both the damage and compression limits.',
+      },
+      {
+        prompt: 'A monostatic radar transmits an 8 µs pulse and its receiver takes 2 µs to recover. What is the nearest range with clear listening?',
+        answer: 'Full sensitivity resumes 10 µs after pulse start, so \\(R_{\\mathrm{min}}\\approx c(10\\,\\mathrm{\\mu s})/2=1.50\\,\\mathrm{km}\\).',
       },
       {
         prompt: 'Why can backing off power-amplifier drive by 3 dB improve weak-target visibility near strong clutter reflectors even though transmit energy drops?',
@@ -568,12 +716,20 @@ At +250 Hz the candidate turns a quarter turn per sample in the same direction. 
     ],
     questions: [
       {
-        prompt: 'A 290 K receiver has a 2.0 dB passive rotary-joint/cable loss ahead of an LNA \\((G_{\\mathrm{LNA}} = 20\\,\\mathrm{dB} , \\mathrm{NF}_{\\mathrm{LNA}} = 2.5\\,\\mathrm{dB})\\), followed by a mixer with \\(\\mathrm{NF}_{\\mathrm{mix}} = 9.5\\,\\mathrm{dB}\\) in an 8 MHz noise bandwidth. Compute cascaded NF at the antenna port and the input-referred noise floor.',
-        answer: 'In linear units: passive loss \\(L = 10 ^{0.2} = 1.585 (F _{1} = 1.585 , G _{1} = \\frac{1}{1.585} = 0.631)\\), \\(F _{2} = 10 ^{0.25} = 1.778\\), \\(G _{2} = 100\\), \\(F _{3} = 10 ^{0.95} = 8.913\\). Then \\(F_{\\mathrm{sys}} = 1.585 + \\frac{1.778 - 1}{0.631} + \\frac{8.913 - 1}{0.631 \\times 100} = 1.585 + 1.233 + 0.125 = 2.943\\), or \\(\\mathrm{NF}_{\\mathrm{sys}} = 10 \\log _{10} (2.943) = 4.69\\,\\mathrm{dB}\\) (2.0 dB pre-LNA loss + 2.5 dB LNA + ~0.19 dB mixer). Noise floor is \\(- 174 + 10 \\log _{10} (8 \\times 10 ^{6}) + 4.69 = - 174 + 69.03 + 4.69 = - 100.28\\,\\mathrm{dBm}\\).',
+        prompt: 'A 290 K receiver has 2.0 dB passive loss before an LNA with 20 dB gain and 2.5 dB noise figure. A mixer after the LNA has a 9.5 dB noise figure. What is the cascaded noise figure at the antenna port?',
+        answer: 'The passive loss has noise factor 1.585 and gain 0.631. The LNA has factor 1.778 and gain 100. The mixer has factor 8.913. Friis\'s formula gives \\(F_{\\mathrm{sys}}=1.585+(1.778-1)/0.631+(8.913-1)/(0.631\\times100)\\approx2.943\\), or 4.69 dB.',
       },
       {
-        prompt: 'During a bench loop-back check, an uncalibrated 40 ns trigger-to-ADC delay offset goes unnoticed, and on an X-band (10 GHz) four-channel array one cable is 5 ps longer than its neighbors. Find the monostatic range bias and the inter-channel phase offset.',
-        answer: 'A 40 ns round-trip timing bias shifts reported range by \\(\\Delta R = \\frac{c \\cdot \\Delta t}{2} \\approx \\frac{3.00 \\times 10 ^{8} \\times 40 \\times 10 ^{-9}}{2} = 6.0\\,\\mathrm{m}\\) at all distances. At 10 GHz, 5 ps of path delay shifts RF phase by \\(360 ^{\\circ} \\times 10 ^{10} \\,\\mathrm{Hz} \\times 5 \\times 10 ^{-12} s = 18.0 ^{\\circ}\\), enough to measurably squint or raise sidelobes on a precision array unless calibrated out.',
+        prompt: 'A 290 K receiver has 4.69 dB cascaded noise figure and 8 MHz noise bandwidth. What is its input-referred noise floor?',
+        answer: 'Thermal noise density is approximately −174 dBm/Hz. Add \\(10\\log_{10}(8\\times10^6)=69.03\\,\\mathrm{dB}\\) for bandwidth and 4.69 dB for the noise figure, giving approximately −100.28 dBm.',
+      },
+      {
+        prompt: 'A monostatic radar bench loopback has an uncalibrated +40 ns trigger-to-ADC delay offset. What bias appears in the reported range?',
+        answer: 'The same timing offset adds \\(c(40\\,\\mathrm{ns})/2\\approx6.0\\,\\mathrm{m}\\) to every reported range.',
+      },
+      {
+        prompt: 'In a 10 GHz four-channel array, one cable gives 5 ps extra delay relative to its neighbors. What is the inter-channel phase offset magnitude?',
+        answer: 'The extra delay equals \\(10^{10}\\,\\mathrm{Hz}\\times5\\times10^{-12}\\,\\mathrm{s}=0.05\\) cycles, or 18.0°. A precision array can squint or raise sidelobes unless corrected.',
       },
       {
         prompt: 'A marine radar shows excellent noise figure on weak offshore buoys yet distorts and misses large vessels passing within 500 m. Diagnose the likely receiver mechanism.',
@@ -609,8 +765,16 @@ At +250 Hz the candidate turns a quarter turn per sample in the same direction. 
     ],
     questions: [
       {
-        prompt: 'An X-band harbor surveillance antenna operates at \\(\\lambda = 3.0\\,\\mathrm{cm}\\) with realized gain \\(G = 33\\,\\mathrm{dBi}\\) (linear 1,995) and physical horizontal width \\(D = 1.8\\,\\mathrm{m}\\). Estimate its effective aperture \\(A_{e}\\), approximate beamwidth scale \\(\\lambda/D\\) in degrees, and cross-range beam footprint at 12 km.',
-        answer: '\\(A_{e} = \\frac{G \\lambda ^{2}}{4 \\pi} = \\frac{1{,}995 \\times (0.03) ^{2}}{4 \\pi} \\approx 0.143\\,\\mathrm{m^2}\\). Angular scale \\(\\frac{\\lambda}{D} = \\frac{0.03}{1.8} = 0.01667\\,\\mathrm{rad} \\approx 0.95 ^{\\circ}\\) (practical tapered −3 dB beamwidth ~1.0°–1.2°), projecting a cross-range cell width of roughly \\(12{,}000\\,\\mathrm{m} \\times 0.01667 \\approx 200\\,\\mathrm{m}\\) at 12 km.',
+        prompt: 'An X-band harbor radar antenna operates at 3.0 cm wavelength with realized gain 33 dBi (linear 1,995) and horizontal width 1.8 m. What is its effective aperture?',
+        answer: '\\(A_e=G\\lambda^2/(4\\pi)=1{,}995(0.03)^2/(4\\pi)\\approx0.143\\,\\mathrm{m^2}\\).',
+      },
+      {
+        prompt: 'An X-band harbor radar antenna operates at 3.0 cm wavelength with realized gain 33 dBi (linear 1,995) and horizontal width 1.8 m. What is the approximate beamwidth scale in degrees?',
+        answer: '\\(\\lambda/D=0.03/1.8=0.01667\\,\\mathrm{rad}\\approx0.95^\\circ\\). A practical tapered pattern could have a −3 dB beamwidth around 1.0° to 1.2°.',
+      },
+      {
+        prompt: 'An X-band harbor radar antenna operates at 3.0 cm wavelength with realized gain 33 dBi (linear 1,995) and horizontal width 1.8 m. What cross-range footprint does the nominal beamwidth scale give at 12 km?',
+        answer: 'Using the small-angle approximation, \\(12{,}000\\,\\mathrm{m}\\times(0.03/1.8)\\approx200\\,\\mathrm{m}\\).',
       },
       {
         prompt: 'At the same range bin, a small kayak on antenna boresight returns −75 dBm while a container ship 18° off axis produces a mainbeam-equivalent return 50 dB stronger than the kayak through a −22 dB one-way sidelobe on a shared TX/RX antenna. Compare their received powers.',
@@ -657,12 +821,20 @@ At +250 Hz the candidate turns a quarter turn per sample in the same direction. 
     ],
     questions: [
       {
-        prompt: 'A weather research linear array uses element spacing \\(d = \\frac{\\lambda}{2}\\) and steers its mainbeam to \\(\\theta _{0} = + 30 ^{\\circ}\\) from broadside. Compute the required progressive phase increment magnitude between adjacent elements, and state what happens if spacing is widened to \\(d = 0.85 \\lambda\\) at +30°.',
-        answer: 'For \\(d = \\frac{\\lambda}{2}\\) and \\(\\theta _{0} = 30 ^{\\circ}\\), \\(| \\Delta \\phi | = 2 \\pi (0.5) \\sin (30 ^{\\circ}) = \\frac{\\pi}{2}\\,\\mathrm{rad} = 90.0 ^{\\circ}\\) per element. At \\(d = 0.85 \\lambda\\), \\(\\sin \\theta - \\sin 30 ^{\\circ} = \\frac{- 1}{0.85} = - 1.176\\) has a real solution \\(\\sin \\theta \\approx - 0.676 (\\theta \\approx - 42.6 ^{\\circ})\\), creating a grating lobe with the same array-factor peak as the main beam. The individual element pattern can change the relative heights of the two peaks.',
+        prompt: 'A weather research linear array steers its mainbeam to +30° from broadside. What progressive phase-increment magnitude does it need with half-wavelength element spacing?',
+        answer: '\\(|\\Delta\\phi|=2\\pi(0.5)\\sin(30^\\circ)=\\pi/2\\,\\mathrm{rad}\\), or 90° per element.',
       },
       {
-        prompt: 'A terminal weather phased array covers a sector with 120 beam positions using 12 ms coherent dwell and 3 ms switching/settling overhead per beam. Find the volume revisit time, then recompute if both azimuth and elevation beamwidths are halved at the same per-beam timing.',
-        answer: 'Baseline revisit is \\(120 \\times (12 + 3) \\,\\mathrm{ms} = 1{,}800\\,\\mathrm{ms} = 1.80\\,\\mathrm{s}\\). Halving beamwidth in two orthogonal dimensions quadruples required pointings to ~480 beams, stretching sequential revisit to \\(480 \\times 15\\,\\mathrm{ms} = 7.20\\,\\mathrm{s}\\) unless digital multibeaming or shorter dwells compensate.',
+        prompt: 'A weather research linear array steers its mainbeam to +30° from broadside. What additional lobe can appear with 0.85-wavelength element spacing?',
+        answer: 'The first negative grating solution satisfies \\(\\sin\\theta=\\sin30^\\circ-1/0.85\\approx-0.676\\), so it gives a grating lobe at about −42.6°. Its array-factor peak equals the mainbeam peak. The element pattern can change their relative heights.',
+      },
+      {
+        prompt: 'A terminal weather phased array covers a sector with 120 beam positions using 12 ms dwell and 3 ms settling time per beam. What is the baseline volume revisit time?',
+        answer: 'The array uses \\(120\\times(12+3)\\,\\mathrm{ms}=1.80\\,\\mathrm{s}\\).',
+      },
+      {
+        prompt: 'A terminal weather phased array covers a sector with 120 beam positions using 12 ms dwell and 3 ms settling time per beam. What revisit time results if both azimuth and elevation beamwidths are halved with the same per-beam timing?',
+        answer: 'Halving both widths gives about four times as many positions, or 480 beams. Sequential coverage takes \\(480\\times15\\,\\mathrm{ms}=7.20\\,\\mathrm{s}\\).',
       },
       {
         prompt: 'During anechoic chamber verification of a 16-element array commanded to +10.0°, the measured mainbeam peaks at +11.8° with normal sidelobes. Which calibration error explains this symptom?',
@@ -718,15 +890,23 @@ The receiver operating characteristic (ROC) puts false-alarm rate on the horizon
     ],
     questions: [
       {
-        prompt: 'Use the original six weather observations and set a threshold of 6. An alert requires a score strictly above 6. What are the two rates?',
-        answer: 'The rain score of 9 and the dry score of 7 alert. The score of 6 is exactly on the threshold and does not alert. The detection rate is 1/3 and the false-alarm rate is also 1/3, each using its own reference group.',
+        prompt: 'Use the six weather observations from the lesson. Issue an alert only for scores strictly above 6. What is the detection rate?',
+        answer: 'Only the rainy observation with score 9 triggers an alert. One of the three rainy observations alerts, so the detection rate is 1/3.',
       },
       {
-        prompt: 'A square-law detector operates on single-look complex Gaussian thermal noise with mean power $\\mu _{0} = 3.0$ units and requires $P_{\\mathrm{FA}} = 10 ^{-5}$ per cell. Compute threshold $\\gamma$ and expected raw false alarms per scan across 500,000 independent cells.',
-        answer: '$\\gamma = - \\mu _{0} \\ln (P_{\\mathrm{FA}}) = - 3.0 \\times \\ln (10 ^{-5}) = 3.0 \\times 11.5129 = 34.54$ power units (10.61 dB above mean noise). Testing 500,000 independent $H _{0}$ cells yields $500{,}000 \\times 10 ^{-5} = 5.0$ expected false alarms per scan prior to clustering or track confirmation.',
+        prompt: 'Use the six weather observations from the lesson. Issue an alert only for scores strictly above 6. What is the false-alarm rate?',
+        answer: 'Only the dry observation with score 7 triggers an alert. One of the three dry observations alerts, so the false-alarm rate is 1/3.',
       },
       {
-        prompt: 'At 13 dB mean single-look SNR and $P_{\\mathrm{FA}} = 10 ^{-6}$, why does a fluctuating multi-scatterer vessel exhibit lower $P_{D}$ than an idealized nonfluctuating sphere of identical mean RCS?',
+        prompt: 'A square-law detector sees single-look complex Gaussian noise with mean power 3.0 units and targets a per-cell false-alarm probability of \\(10^{-5}\\). What power threshold does it need?',
+        answer: 'The exponential noise-power tail gives $\\gamma=-\\mu_0\\ln(P_{\\mathrm{FA}})=-3.0\\ln(10^{-5})\\approx34.54$ power units.',
+      },
+      {
+        prompt: 'A square-law detector sees single-look complex Gaussian noise with mean power 3.0 units and targets a per-cell false-alarm probability of \\(10^{-5}\\). How many raw false alarms are expected in a scan of 500,000 independent noise-only cells?',
+        answer: 'The mean count is $500{,}000\\times10^{-5}=5$ before clustering or track confirmation.',
+      },
+      {
+        prompt: 'At 13 dB mean single-look SNR and \\(P_{\\mathrm{FA}} = 10 ^{-6}\\), why does a fluctuating multi-scatterer vessel exhibit lower \\(P_{D}\\) than an idealized nonfluctuating sphere of identical mean RCS?',
         answer: 'An exponential RCS distribution spends a significant fraction of scans in deep destructive-interference fades well below its ensemble mean, causing threshold misses that outweigh occasional bright glints when operating near $P_{D} = 0.8$–0.95.',
       },
       {
@@ -764,7 +944,7 @@ The receiver operating characteristic (ROC) puts false-alarm rate on the horizon
     ],
     questions: [
       {
-        prompt: 'Compute the CA-CFAR threshold multiplier α for \\(N = 16\\) independent exponential reference cells and target \\(P_{\\mathrm{FA}} = 10 ^{-4}\\), and compare it against the known-noise fixed multiplier \\(- \\ln (10 ^{-4})\\).',
+        prompt: 'A CA-CFAR detector uses \\(N = 16\\) independent exponential reference cells for a target \\(P_{\\mathrm{FA}} = 10 ^{-4}\\). How much higher is its threshold in decibels than the threshold for perfectly known noise at the same false-alarm probability?',
         answer: '\\(\\alpha = 16 \\times ((10 ^{-4}) ^{\\frac{- 1}{16}} - 1) = 16 \\times (10 ^{\\frac{4}{16}} - 1) = 16 \\times (10 ^{0.25} - 1) = 16 \\times (1.77828 - 1) \\approx 12.45 (10.95\\,\\mathrm{dB})\\), compared with \\(- \\ln (10 ^{-4}) = 9.21 (9.64\\,\\mathrm{dB})\\) for perfectly known noise—a threshold about 1.31 dB higher relative to the same reference mean.',
       },
       {
@@ -816,15 +996,23 @@ The receiver operating characteristic (ROC) puts false-alarm rate on the horizon
     ],
     questions: [
       {
-        prompt: 'A drifting oceanographic buoy has 1D state $[p , v] ^{T} = [240\\,\\mathrm{m} , - 3.0\\,\\mathrm{m/s}] ^{T}$ at $t = 10.0\\,\\mathrm{s}$. Predict its position at $t = 14.0\\,\\mathrm{s}$ under a constant-velocity model, then perform a scalar position-only update if $P ^{-} = 9\\,\\mathrm{m^2}$ and a radar range plot arrives at $z = 220\\,\\mathrm{m}$ with variance $R = 18\\,\\mathrm{m^2}$.',
-        answer: 'Over $\\Delta t = 4.0\\,\\mathrm{s}$, $x_{\\mathrm{pred}} = 240 + (- 3.0) (4.0) = 228.0\\,\\mathrm{m}$. Innovation is $\\nu = 220 - 228 = - 8.0\\,\\mathrm{m}$ with $S = 9 + 18 = 27\\,\\mathrm{m^2}$, giving scalar Kalman gain $K = \\frac{9}{27} = \\frac{1}{3}$. Updated position is $x ^{+} = 228.0 + (\\frac{1}{3}) (- 8.0) = 225.33\\,\\mathrm{m}$, with posterior variance $P ^{+} = (1 - \\frac{1}{3}) \\times 9 = 6.0\\,\\mathrm{m^2}$.',
+        prompt: 'A buoy at 240 m is moving at −3.0 m/s at 10.0 s. Under a constant-velocity model, where is it at 14.0 s?',
+        answer: 'Over 4.0 s its position changes by $(-3.0\\,\\mathrm{m/s})(4.0\\,\\mathrm{s})=-12.0\\,\\mathrm{m}$. Its predicted position is 228.0 m.',
+      },
+      {
+        prompt: 'A buoy\'s predicted position is 228.0 m with variance \\(P^-=9\\,\\mathrm{m^2}\\). A radar measurement gives \\(z=220\\,\\mathrm{m}\\) with variance \\(R=18\\,\\mathrm{m^2}\\). What position does the scalar Kalman update produce?',
+        answer: 'The innovation is −8.0 m and the gain is $K=9/(9+18)=1/3$. The updated estimate is $228.0+(1/3)(-8.0)=225.33\\,\\mathrm{m}$.',
+      },
+      {
+        prompt: 'A buoy\'s position prediction has variance \\(P^-=9\\,\\mathrm{m^2}\\), and a position measurement has independent variance \\(R=18\\,\\mathrm{m^2}\\). What is the updated variance after the scalar Kalman update?',
+        answer: 'The gain is $K=9/(9+18)=1/3$, so $P^+=(1-K)P^-=(1-1/3)\\times9=6.0\\,\\mathrm{m^2}$.',
       },
       {
         prompt: 'How do you diagnose a Kalman tracker whose reported covariance ellipses shrink to tiny circles while real maneuvering aircraft or vessels repeatedly break track?',
         answer: 'Process noise Q is set too small for actual target accelerations (filter smugness/overconfidence): normalized innovations $\\nu ^{T} S ^{-1} \\nu$ grow far larger than their theoretical chi-square dimension mean, causing legitimate maneuver detections to fall outside validation gates.',
       },
       {
-        prompt: 'Why cannot a single monostatic radar plot $[R , \\mathrm{az} , \\mathrm{el} , v_{r}] ^{T}$ initialize the full 3D velocity vector $[v_{E} , v_{N} , v_{U}] ^{T}$ without extra information?',
+        prompt: 'Why cannot a single monostatic radar plot \\([R , \\mathrm{az} , \\mathrm{el} , v_{r}] ^{T}\\) initialize the full 3D velocity vector \\([v_{E} , v_{N} , v_{U}] ^{T}\\) without extra information?',
         answer: 'Radial Doppler $v_{r}$ constrains only one scalar projection along the line of sight, leaving two orthogonal cross-range velocity components unobserved until multiple sequential scans, bistatic angles, or prior motion constraints supply bearing-rate observability.',
       },
     ],
@@ -858,16 +1046,24 @@ The receiver operating characteristic (ROC) puts false-alarm rate on the horizon
     ],
     questions: [
       {
-        prompt: 'A 2D harbor tracker predicts a vessel at \\([E , N] = [1{,}000\\,\\mathrm{m} , 2{,}000\\,\\mathrm{m}]\\) with diagonal innovation covariance \\(S = \\operatorname{diag} (16\\,\\mathrm{m^2} , 100\\,\\mathrm{m^2})\\) and observes a detection at [1,008 m, 2,015 m]. Compute \\(d ^{2}\\) and test against a 99% 2D chi-square gate \\((\\gamma = 9.21)\\).',
-        answer: 'Residual \\(\\nu = [8\\,\\mathrm{m} , 15\\,\\mathrm{m}] ^{T}\\), so \\(d ^{2} = \\frac{8 ^{2}}{16} + \\frac{15 ^{2}}{100} = \\frac{64}{16} + \\frac{225}{100} = 4.00 + 2.25 = 6.25\\). Because \\(6.25 \\le 9.21\\), the plot passes the validation gate (whereas a naive 12 m Euclidean circle would have wrongly rejected the 17 m offset despite wide cross-range uncertainty).',
+        prompt: 'A tracker predicts a vessel at local coordinates [1,000 m, 2,000 m], with diagonal innovation covariance \\(S=\\operatorname{diag}(16\\,\\mathrm{m^2},100\\,\\mathrm{m^2})\\). The observed coordinates are [1,008 m, 2,015 m]. What is the squared Mahalanobis distance?',
+        answer: 'The residual is \\([8\\,\\mathrm{m},15\\,\\mathrm{m}]^T\\). Then \\(d^2=8^2/16+15^2/100=4.00+2.25=6.25\\).',
+      },
+      {
+        prompt: 'A 2D harbor tracker computes squared Mahalanobis distance 6.25 for a detection and uses a 99% gate threshold of 9.21. Does the detection pass the gate?',
+        answer: 'Yes. The squared distance of 6.25 is below 9.21. The covariance-aware gate allows a larger residual along the less certain direction.',
       },
       {
         prompt: 'Two tracks A and B gate two detections \\(d _{1}\\) and \\(d _{2}\\) with squared Mahalanobis costs: A\\(\\to d _{1} = 1.2\\), A\\(\\to d _{2} = 2.5\\), \\(B \\to d _{1} = 2.0\\), \\(B \\to d _{2} = 7.5\\). Compare greedy assignment (matching Track A first) with global 1-to-1 minimum-cost assignment.',
         answer: 'Greedy matching assigns A\\(\\to d _{1} (1.2)\\), forcing \\(B \\to d _{2} (7.5)\\) for a total cost of 8.7. Global 1-to-1 assignment chooses A\\(\\to d _{2} (2.5)\\) and \\(B \\to d _{1} (2.0)\\) for total cost 4.5—demonstrating how local greedy choices amplify errors when gates overlap, though crossing tracks can still swap IDs if kinematic cues match.',
       },
       {
-        prompt: 'Why is a tracker configured with 1-of-1 immediate confirmation and infinite coasting unsafe for an airport surface movement display?',
-        answer: 'Immediate 1-of-1 confirmation promotes every single-scan clutter spike or rain false alarm into a "confirmed" aircraft symbol, while never deleting missed tracks fills the display with immortal ghost targets whose true covariance has grown unbounded.',
+        prompt: 'Why is immediate 1-of-1 track confirmation risky for an airport surface movement display?',
+        answer: 'A single-scan clutter spike or rain false alarm can appear as a confirmed aircraft without supporting evidence from later scans.',
+      },
+      {
+        prompt: 'Why is infinite track coasting risky for an airport surface movement display?',
+        answer: 'Tracks with no recent observations never disappear. The display accumulates ghost tracks while their estimated position uncertainty keeps growing.',
       },
     ],
     sources: [
@@ -902,12 +1098,28 @@ const advanced = [
     ],
     questions: [
       {
-        prompt: 'Express \\(\\sigma _{1} = 0.02\\,\\mathrm{m^2}\\) (a small composite channel marker) and \\(\\sigma _{2} = 25\\,\\mathrm{m^2}\\) (a coastal ferry structure) in dBsm, then find the combined coherent RCS of two equal 1 m² scattering centers at relative phase \\(\\Delta \\phi = 120 ^{\\circ}\\) versus 180°.',
-        answer: '\\(\\sigma _{1} = 10 \\log _{10} (0.02) = - 16.99\\,\\mathrm{dBsm}\\) and \\(\\sigma _{2} = 10 \\log _{10} (25) = + 13.98\\,\\mathrm{dBsm}\\). Using \\(\\sigma_{\\mathrm{total}} = | 1 + e ^{j \\Delta \\phi} | ^{2} = 2 + 2 \\cos \\Delta \\phi\\), \\(\\Delta \\phi = 120 ^{\\circ}\\) yields \\(2 + 2 (- 0.5) = 1.0\\,\\mathrm{m^2}\\) (0 dBsm, half the 2 m² incoherent sum), while \\(\\Delta \\phi = 180 ^{\\circ}\\) yields 0 m² (ideal cancellation).',
+        prompt: 'What is the radar cross section of a 0.02 m² channel marker in dBsm?',
+        answer: '\\(10\\log_{10}(0.02\\,\\mathrm{m^2}/1\\,\\mathrm{m^2})=-16.99\\,\\mathrm{dBsm}\\).',
       },
       {
-        prompt: 'A \\(10\\,\\mathrm{GHz} (\\lambda = 0.03\\,\\mathrm{m})\\) structural monitoring radar observes a wind-turbine blade element oscillating radially at ±0.60 m/s relative to the tower. Compute its peak micro-Doppler excursion and contrast 32 ms versus 250 ms spectrogram windows.',
-        answer: 'Peak excursion is \\(\\lvert f_{\\mathrm{micro}} \\rvert = \\frac{2\\lvert v_{\\mathrm{rad}}\\rvert}{\\lambda} = \\frac{2 (0.60)}{0.03} = 40.0\\,\\mathrm{Hz}\\) around the zero-Doppler tower return. A 32 ms window localizes fast blade-tip transients in time (~31 Hz spectral width), whereas a 250 ms window resolves ~4 Hz harmonic lines at the expense of smearing rapid motion across a quarter second.',
+        prompt: 'What is the radar cross section of a 25 m² ferry structure in dBsm?',
+        answer: '\\(10\\log_{10}(25\\,\\mathrm{m^2}/1\\,\\mathrm{m^2})=+13.98\\,\\mathrm{dBsm}\\).',
+      },
+      {
+        prompt: 'Two equal 1 m² scattering centers combine coherently. What is their total RCS at 120° relative phase?',
+        answer: 'The total is \\(|1+e^{j\\Delta\\phi}|^2=2+2\\cos\\Delta\\phi\\) in m². At 120° it equals 1.0 m², or 0 dBsm, half the incoherent power sum.',
+      },
+      {
+        prompt: 'Two equal 1 m² scattering centers combine coherently. What is their total RCS at 180° relative phase?',
+        answer: 'Their opposite-phase fields cancel exactly in this ideal case, giving 0 m².',
+      },
+      {
+        prompt: 'A 10 GHz structural monitoring radar sees a wind-turbine blade element moving radially at up to ±0.60 m/s relative to its tower. What is the peak micro-Doppler excursion?',
+        answer: 'With 0.03 m wavelength, \\(|f_{\\mathrm{micro}}|=2|v_{\\mathrm{rad}}|/\\lambda=2(0.60)/0.03=40.0\\,\\mathrm{Hz}\\) around the tower\'s zero-Doppler echo.',
+      },
+      {
+        prompt: 'A 10 GHz structural monitoring radar sees a wind-turbine blade element moving radially at up to ±0.60 m/s relative to its tower. What trade-off does a 32 ms spectrogram window make compared with a 250 ms window?',
+        answer: 'The 32 ms window localizes fast changes in time but has about 31 Hz frequency spacing. The 250 ms window resolves lines about 4 Hz apart but averages rapid changes over a quarter second.',
       },
       {
         prompt: 'Why does replacing aspect-varying multi-scatterer echoes with a single constant-mean RCS value in a simulator produce overly optimistic track-continuity predictions?',
@@ -944,8 +1156,12 @@ const advanced = [
     ],
     questions: [
       {
-        prompt: 'In an estuary channel, sea-surface backscatter exceeds thermal noise by CNR \\(= 26\\,\\mathrm{dB}\\). Compute the linear clutter-to-noise power ratio and give two reasons a thermal-noise fixed threshold fails there.',
-        answer: 'Linear CNR \\(= 10 ^{\\frac{26}{10}} \\approx 398.1\\)× thermal noise power. First, total background power is ~399× higher than thermal noise alone, flooding a thermal threshold; second, spiky sea clutter often has heavy non-exponential tails and nonzero wave Doppler that raise tail exceedance rates far above a simple mean-scaled exponential curve.',
+        prompt: 'In an estuary, the sea-surface clutter-to-thermal-noise ratio is 26 dB. What is the linear clutter-to-noise ratio?',
+        answer: '\\(10^{26/10}\\approx398.1\\), so clutter power is about 398 times the thermal noise power.',
+      },
+      {
+        prompt: 'In an estuary, the sea-surface clutter-to-thermal-noise ratio is 26 dB. Why does a fixed threshold based only on thermal noise fail here?',
+        answer: 'The mean background is about 399 times the thermal noise level. Sea clutter can also have heavy tails and nonzero wave Doppler, so the tail exceedance rate can remain high even after a simple mean adjustment.',
       },
       {
         prompt: 'What measurements beyond a single-cell power histogram are needed to certify a coastal clutter simulator for CFAR and tracker testing?',
@@ -986,12 +1202,24 @@ const advanced = [
     ],
     questions: [
       {
-        prompt: 'A short-range highway traffic FMCW sensor sweeps \\(B = 300\\,\\mathrm{MHz}\\) over \\(T_{\\mathrm{sweep}} = 40\\,\\mathrm{\\mu s}\\). Find chirp slope S, nominal range resolution \\(\\Delta R\\), and stationary beat frequency \\(f_{b}\\) for a stopped vehicle at \\(R = 60\\,\\mathrm{m}\\).',
-        answer: 'Slope \\(S = \\frac{300 \\times 10^{6}\\,\\mathrm{Hz}}{40 \\times 10^{-6}\\,\\mathrm{s}} = 7.5 \\times 10^{12}\\,\\mathrm{Hz/s}\\quad (7.5\\,\\mathrm{MHz/\\mu s})\\), and \\(\\Delta R \\approx \\frac{c}{2 B} = \\frac{3.00 \\times 10 ^{8}}{600 \\times 10 ^{6}} = 0.50\\,\\mathrm{m}\\). Stationary round-trip delay \\(\\tau = \\frac{120}{3.00 \\times 10^{8}} = 0.40\\,\\mathrm{\\mu s}\\) produces \\(f_{b} = S \\tau = 7.5 \\times 10 ^{12} \\times 0.40 \\times 10 ^{-6} = 3.00\\,\\mathrm{MHz}\\).',
+        prompt: 'A short-range highway traffic FMCW sensor sweeps 300 MHz over 40 µs. What is its chirp slope?',
+        answer: '\\(S=B/T_{\\mathrm{sweep}}=300\\times10^6/(40\\times10^{-6})=7.5\\times10^{12}\\,\\mathrm{Hz/s}\\), or 7.5 MHz/µs.',
       },
       {
-        prompt: 'That sensor operates near \\(75\\,\\mathrm{GHz} (\\lambda = 4.0\\,\\mathrm{mm})\\) with \\(T_{\\mathrm{sweep}} = 40\\,\\mathrm{\\mu s}\\) followed by 10 μs synthesizer reset \\((T_{\\mathrm{rep}} = 50\\,\\mathrm{\\mu s})\\). Compute the unaliased radial velocity span and explain what goes wrong if code uses \\(T_{\\mathrm{sweep}}\\) instead of \\(T_{\\mathrm{rep}}\\) in the slow-time velocity axis.',
-        answer: 'Slow-time phase advances once per chirp start interval \\(T_{\\mathrm{rep}} = 50\\,\\mathrm{\\mu s}\\) (effective chirp rate 20 kHz), giving \\(| v_{\\mathrm{max}} | = \\frac{\\lambda}{4 T_{\\mathrm{rep}}} = \\frac{0.004}{200 \\times 10 ^{-6}} = 20.0\\,\\mathrm{m/s} (\\pm 20.0\\,\\mathrm{m/s})\\). Substituting \\(T_{\\mathrm{sweep}} = 40\\,\\mathrm{\\mu s}\\) mis-scales every velocity estimate by \\(\\frac{50}{40} = 1.25\\)× (+25% systematic speed error).',
+        prompt: 'A short-range highway traffic FMCW sensor sweeps 300 MHz over 40 µs. What is its nominal range resolution?',
+        answer: '\\(\\Delta R\\approx c/(2B)=(3.00\\times10^8)/(600\\times10^6)=0.50\\,\\mathrm{m}\\).',
+      },
+      {
+        prompt: 'A short-range highway traffic FMCW sensor sweeps 300 MHz over 40 µs. What beat frequency does it receive from a stopped vehicle at 60 m?',
+        answer: 'The round trip takes \\(120\\,\\mathrm{m}/c=0.40\\,\\mathrm{\\mu s}\\). Multiply by the 7.5 MHz/µs slope for 3.00 MHz.',
+      },
+      {
+        prompt: 'A 75 GHz sensor with 4.0 mm wavelength takes 40 µs to sweep and 10 µs to reset between chirps. What is the unaliased radial velocity span?',
+        answer: 'The starts are 50 µs apart. The Nyquist speed magnitude is \\(\\lambda/(4T_{\\mathrm{rep}})=0.004/(4\\times50\\times10^{-6})=20.0\\,\\mathrm{m/s}\\), so the span runs from −20 to +20 m/s with one endpoint excluded.',
+      },
+      {
+        prompt: 'A 75 GHz sensor with 4.0 mm wavelength takes 40 µs to sweep and 10 µs to reset between chirps. What scale error does code introduce by using 40 µs as the slow-time sample interval?',
+        answer: 'Slow time advances once every 50 µs from chirp start to chirp start. Using 40 µs makes the entire velocity axis too large by a factor of \\(50/40=1.25\\), a +25% scale error.',
       },
       {
         prompt: 'Why is maximum usable range in an FMCW radar often limited by IF receiver filter bandwidth or TX phase noise before thermal-noise link budget runs out?',
@@ -1028,12 +1256,24 @@ const advanced = [
     ],
     questions: [
       {
-        prompt: 'Compare two colocated MIMO linear arrays using 2 transmitters and 4 receivers (RX at 0, 0.5λ, 1.0λ, 1.5λ): Design A places TX at [0, 2.0λ]; Design B places TX at [0, 3.0λ]. Describe each virtual coarray and its beam-pattern consequence.',
-        answer: 'Design A yields virtual positions [0, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 3.5]\\(\\lambda\\)—a contiguous 8-element uniform \\(\\lambda\\)/2 virtual array with clean sidelobes. Design B yields [0, 0.5, 1.0, 1.5, 3.0, 3.5, 4.0, 4.5]\\(\\lambda\\), leaving a missing gap at 2.0λ and 2.5λ that elevates sidelobes and creates angular ambiguity despite having 8 channels.',
+        prompt: 'A colocated MIMO linear radar places four receivers at 0, 0.5λ, 1.0λ, and 1.5λ. What virtual coarray results from transmitters at 0 and 2.0λ?',
+        answer: 'Add each transmitter position to each receiver position. The result is [0, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 3.5]λ, an eight-element half-wavelength uniform array.',
       },
       {
-        prompt: 'In a multistatic coastal meteorology network, a transmitter and remote receiver sit on opposite sides of a bay, with \\(R_{T} = 7.20\\,\\mathrm{km}\\) and \\(R_{R} = 4.80\\,\\mathrm{km}\\) to a precipitation cell. Find propagation delay \\(\\tau\\) from transmit start and describe the constant-delay locus.',
-        answer: 'Path sum \\(R_{T} + R_{R} = 12.00\\,\\mathrm{km}\\) gives \\(\\tau = \\frac{12{,}000}{3.00 \\times 10^{8}} = 40.0\\,\\mathrm{\\mu s}\\). All scatterers sharing \\(\\tau = 40.0\\,\\mathrm{\\mu s}\\) lie on a 3D ellipsoid (2D ellipse on the bay surface) whose foci are the TX and RX antenna phase centers.',
+        prompt: 'A colocated MIMO linear radar places four receivers at 0, 0.5λ, 1.0λ, and 1.5λ. What virtual coarray results from transmitters at 0 and 3.0λ?',
+        answer: 'The pairwise sums give [0, 0.5, 1.0, 1.5, 3.0, 3.5, 4.0, 4.5]λ. Positions 2.0λ and 2.5λ are missing.',
+      },
+      {
+        prompt: 'A colocated MIMO linear radar places four receivers at 0, 0.5λ, 1.0λ, and 1.5λ. How does the gap at 2.0λ and 2.5λ change the beam pattern compared with a contiguous eight-element half-wavelength coarray?',
+        answer: 'The gap introduces stronger sidelobes and can make different angles harder to distinguish even though both coarrays have eight channels.',
+      },
+      {
+        prompt: 'In a coastal meteorology network, a precipitation cell is 7.20 km from the transmitter and 4.80 km from the remote receiver. What is the propagation delay from transmission to reception?',
+        answer: 'The 12.00 km path sum gives \\(\\tau=12{,}000\\,\\mathrm{m}/c\\approx40.0\\,\\mathrm{\\mu s}\\).',
+      },
+      {
+        prompt: 'In a coastal meteorology network, a precipitation cell is 7.20 km from the transmitter and 4.80 km from the remote receiver. What shape contains the other scatterer locations with the same propagation delay?',
+        answer: 'A constant sum of distances from the two sites defines a three-dimensional ellipsoid with the antennas at its foci. A plane through both sites intersects it in an ellipse.',
       },
       {
         prompt: 'In time-division MIMO (switching 3 transmitters sequentially across chirps), what happens when observing a fast highway vehicle if slow-time motion phase is not compensated before virtual-array beamforming?',
@@ -1070,12 +1310,28 @@ const advanced = [
     ],
     questions: [
       {
-        prompt: 'An airborne Earth-science SAR operates at X-band \\((\\lambda = 3.0\\,\\mathrm{cm})\\) with \\(B = 200\\,\\mathrm{MHz}\\) bandwidth at incidence angle \\(\\theta_{i} = 45 ^{\\circ}\\). Compute slant-range resolution \\(\\Delta R_s\\), ground-range resolution \\(\\Delta R_g\\), and the two-way phase error magnitude caused by an uncompensated 3.75 mm line-of-sight trajectory offset at one aperture sample.',
-        answer: '\\(\\Delta R_{s} \\approx \\frac{c}{2 B} = \\frac{3.00 \\times 10 ^{8}}{400 \\times 10 ^{6}} = 0.75\\,\\mathrm{m}\\), projecting to \\(\\Delta R_{g} = \\frac{0.75}{\\sin 45^\\circ} \\approx 1.06\\,\\mathrm{m}\\) on flat ground. A 3.75 mm line-of-sight path error causes \\(\\Delta \\phi = \\frac{4 \\pi (0.00375)}{0.03} = \\frac{\\pi}{2}\\,\\mathrm{rad} (90 ^{\\circ})\\). If that phase offset is constant across the aperture, it rotates the complex image phase without defocusing the image. Defocus depends on how the phase error varies across the aperture.',
+        prompt: 'An airborne Earth-science SAR uses a 200 MHz chirp bandwidth and 3.0 cm carrier wavelength at 45° incidence. What is the nominal slant-range resolution?',
+        answer: '\\(\\Delta R_s\\approx c/(2B)=(3.00\\times10^8)/(400\\times10^6)=0.75\\,\\mathrm{m}\\).',
       },
       {
-        prompt: 'A satellite SAR flood map shows bright mountain peaks displaced ahead of their bases and textured graininess across calm agricultural fields. Name both effects and explain why SAR imagery is not an optical photograph.',
-        answer: 'Peaks closer in slant range than their bases map ahead of them (layover/foreshortening), while coherent constructive/destructive summation of sub-pixel scatterers produces multiplicative speckle—both governed by microwave slant delay, wavelength roughness, and surface dielectric moisture rather than sunlight reflection.',
+        prompt: 'An airborne Earth-science SAR uses a 200 MHz chirp bandwidth and 3.0 cm carrier wavelength at 45° incidence. What is the nominal ground-range resolution on flat ground?',
+        answer: 'A 0.75 m slant-range resolution projects to \\(0.75/\\sin45^\\circ\\approx1.06\\,\\mathrm{m}\\) along the ground.',
+      },
+      {
+        prompt: 'An airborne Earth-science SAR uses a 200 MHz chirp bandwidth and 3.0 cm carrier wavelength at 45° incidence. What two-way carrier phase error magnitude does a 3.75 mm uncompensated line-of-sight trajectory error cause?',
+        answer: 'The magnitude is \\(4\\pi(0.00375)/0.03=\\pi/2\\,\\mathrm{rad}\\), or 90°. A constant phase offset rotates the complex image. Defocus depends on how the error varies across the aperture.',
+      },
+      {
+        prompt: 'In a SAR flood map, a mountain peak appears ahead of its base because the peak is closer in slant range. What is this distortion called?',
+        answer: 'Layover places the closer peak ahead of its base in the image. Foreshortening compresses a slope when the return order is preserved.',
+      },
+      {
+        prompt: 'What causes the grainy texture across calm fields in a coherent SAR image?',
+        answer: 'Speckle. Fields from small scatterers inside a cell combine coherently, and constructive and destructive interference modulate the brightness.',
+      },
+      {
+        prompt: 'What sets SAR brightness apart from the brightness in a sunlit photograph?',
+        answer: 'SAR measures coherent microwave backscatter. Viewing geometry, wavelength-scale roughness and dielectric properties such as moisture affect the return.',
       },
       {
         prompt: 'What physical distinction separates digital beamforming (DBF) on an array from synthetic aperture radar (SAR) imaging?',
@@ -1119,8 +1375,20 @@ const advanced = [
         answer: 'Evaluating only the favored cell ignores selection bias and sector starvation: extra dwell spent on one cell steals scan time from the rest of the horizon, potentially delaying detection of newly forming cells. Compare against a fixed-scan baseline across multi-cell scenarios under equal frame-time and power budgets.',
       },
       {
-        prompt: 'Give two hard operational constraints that must bound any automated waveform or dwell-adaptation controller on a civil radar.',
-        answer: 'Regulatory spectrum/bandwidth masks (allocated frequency edges and EIRP limits) and hardware thermal/duty-cycle ceilings—alongside mandatory minimum full-sector safety revisit intervals and valid calibration bounds.',
+        prompt: 'What regulatory constraint must an automated waveform controller respect on a civil radar?',
+        answer: 'It must keep the signal within the allocated spectrum mask, including frequency limits and any applicable EIRP ceiling.',
+      },
+      {
+        prompt: 'What hardware constraint can limit an automated dwell or waveform controller on a civil radar?',
+        answer: 'A thermal or duty-cycle ceiling protects the transmitter from exceeding its rated sustained operation.',
+      },
+      {
+        prompt: 'What service constraint can limit an automated dwell controller on a civil radar?',
+        answer: 'If the service specifies a minimum sector refresh rate, the scheduler must revisit the entire required sector within the maximum interval.',
+      },
+      {
+        prompt: 'What calibration constraint can limit an automated waveform controller on a civil radar?',
+        answer: 'It should use only operating modes within their verified calibration bounds.',
       },
     ],
     sources: [
@@ -1162,16 +1430,36 @@ const advanced = [
     ],
     questions: [
       {
-        prompt: 'At a highway intersection, a 77 GHz safety radar measures desired pedestrian echo power \\(P_{s} = 15\\), thermal noise \\(P_{n} = 1\\), and uncorrelated cross-traffic radar interference \\(P_{i} = 4\\) in matched linear units. Compute clean SNR and interfered SINR in dB.',
-        answer: 'Clean \\(\\mathrm{SNR} = \\frac{15}{1} = 15 (+ 11.76\\,\\mathrm{dB})\\). With uncorrelated interference, \\(\\mathrm{SINR} = \\frac{15}{1 + 4} = 3.0\\), or \\(10 \\log _{10} (3.0) = + 4.77\\,\\mathrm{dB}\\)—nearly a 7 dB loss in detection margin.',
+        prompt: 'A 77 GHz road safety radar measures pedestrian echo power 15, thermal noise power 1, and uncorrelated interference power 4 in matched linear units. What is clean SNR in dB?',
+        answer: '\\(10\\log_{10}(15/1)=11.76\\,\\mathrm{dB}\\).',
       },
       {
-        prompt: 'During nearby wireless emissions, a weather radar’s raw detection count stays high in some sectors while real rain cells vanish in adjacent range gates. Explain the CFAR mechanism and list three telemetry checks to confirm RF ingress versus a DSP bug.',
-        answer: 'Localized interference entering CA-CFAR training cells raises α M̂ above neighboring moderate rain echoes (masking), while sharp interference peaks in the CUT exceed threshold elsewhere. Check front-end LNA/ADC clipping counters, raw pre-FFT I/Q spectra during quiet listen intervals, and processing/calibration configuration hashes.',
+        prompt: 'A 77 GHz road safety radar measures pedestrian echo power 15, thermal noise power 1, and uncorrelated interference power 4 in matched linear units. What is the SINR in dB with interference present?',
+        answer: 'Sum the independent background powers. Then \\(10\\log_{10}(15/(1+4))=4.77\\,\\mathrm{dB}\\), about 7 dB below clean SNR.',
       },
       {
-        prompt: 'If severe co-channel interference invalidates 30 s of dwells during a 10-minute (600 s) harbor watch, compute valid output availability and state how existing vessel tracks must be displayed during that 30 s.',
-        answer: 'Availability \\(A = \\frac{600 - 30}{600} = \\frac{570}{600} = 95.0 \\%\\). During the 30 s invalid window, tracks must not receive fabricated hits; they must display explicit coasting/degraded badges, time elapsed since last valid observation, and growing uncertainty ellipses.',
+        prompt: 'During nearby wireless emissions, a weather radar\'s raw detection count stays high in some sectors while rain cells vanish in adjacent range gates. How can a CA-CFAR detector produce this pattern?',
+        answer: 'Interference contaminates training cells and raises the local threshold above moderate rain echoes. Individual interference peaks can exceed the threshold in other test cells.',
+      },
+      {
+        prompt: 'During nearby wireless emissions, a weather radar\'s raw detection count stays high in some sectors while rain cells vanish in adjacent range gates. Which front-end counter could flag receiver overload?',
+        answer: 'LNA or ADC clipping counters can show saturation coincident with the event.',
+      },
+      {
+        prompt: 'During nearby wireless emissions, a weather radar\'s raw detection count stays high in some sectors while rain cells vanish in adjacent range gates. Which raw measurement can show interference before the FFT stage?',
+        answer: 'Inspect the pre-FFT I/Q spectra from a quiet listening interval for interfering energy.',
+      },
+      {
+        prompt: 'During nearby wireless emissions, a weather radar\'s raw detection count stays high in some sectors while rain cells vanish in adjacent range gates. Which configuration evidence helps rule out a coincident processing change?',
+        answer: 'Compare processing and calibration configuration hashes for the affected run and a known-good baseline.',
+      },
+      {
+        prompt: 'Co-channel interference invalidates 30 s of dwells during a 600 s harbor watch. What fraction of the watch has valid output?',
+        answer: '\\(A=(600-30)/600=0.95\\), or 95.0%.',
+      },
+      {
+        prompt: 'Co-channel interference invalidates 30 s of dwells during a 600 s harbor watch. How should the display identify tracks during the invalid 30 s window?',
+        answer: 'Show existing tracks as coasting or degraded, with time since the last valid measurement and growing uncertainty. Invalid dwells supply no new hits.',
       },
     ],
     sources: [
@@ -1204,16 +1492,28 @@ const advanced = [
     ],
     questions: [
       {
-        prompt: 'An 8-channel polarimetric array digitizes complex baseband at 25 MS/s per channel using 4 bytes per complex sample (16-bit I, 16-bit Q). Compute raw byte rate and find how fast a 1.6 GB buffer overflows if downstream DSP sustains only 600 MB/s.',
-        answer: 'Raw rate is \\(8 \\times 25 \\times 10 ^{6} \\times 4 = 800\\,\\mathrm{MB/s}\\) (decimal megabytes/s) before framing overhead. A 600 MB/s consumer falls behind by 200 MB/s, filling a 1,600 MB buffer in 8.0 s unless backpressure shedding or hardware pre-compression is designed in.',
+        prompt: 'An eight-channel polarimetric array samples complex baseband at 25 MS/s per channel with four bytes per complex sample. What raw data rate does it produce?',
+        answer: '\\(8\\times25\\times10^6\\times4=800\\,\\mathrm{MB/s}\\) in decimal units, before framing overhead.',
       },
       {
-        prompt: 'A Doppler stage collects \\(N = 64\\) pulses at \\(\\mathrm{PRF} = 2{,}000\\,\\mathrm{Hz}\\), and begins processing at the end of a full 64-PRI dwell. The remaining stages take 10 ms DSP, 7 ms network queueing, and 11 ms track/UI rendering. Compute latency from dwell start and the data age if stamped at mid-dwell.',
-        answer: 'The full dwell lasts \\(\\frac{64}{2{,}000} = 32.0\\,\\mathrm{ms}\\), giving \\(32.0 + 10 + 7 + 11 = 60.0\\,\\mathrm{ms}\\) from dwell start to pixels (28.0 ms post-dwell latency, or \\(16.0 + 28.0 = 44.0\\,\\mathrm{ms}\\) age relative to a mid-dwell timestamp).',
+        prompt: 'An eight-channel polarimetric array samples complex baseband at 25 MS/s per channel with four bytes per complex sample. How long does an empty 1.6 GB buffer last if processing removes data at 600 MB/s?',
+        answer: 'The 800 MB/s producer exceeds the 600 MB/s consumer by 200 MB/s. A 1,600 MB buffer fills in \\(1{,}600/200=8.0\\,\\mathrm{s}\\) unless the design sheds or reduces data.',
       },
       {
-        prompt: 'Why is queue item count alone a poor real-time health metric compared with packet measurement age, and what must happen if 2 pulses drop inside a 64-pulse coherent CPI?',
-        answer: 'Even a 1-item queue can hold a multi-second-old packet if an upstream producer stalled or clocks drifted. Missing pulses inside a CPI break uniform FFT phase spacing and must be explicitly gap-marked (inhibiting standard coherent output or invoking a validated gap-aware estimator with lowered quality), never silently concatenated.',
+        prompt: 'A Doppler stage collects 64 coherent pulses at 2,000 Hz and waits for the full 64-PRI dwell. DSP, network queueing, and display rendering then take 10 ms, 7 ms, and 11 ms respectively. What is the elapsed time from dwell start to display?',
+        answer: 'The dwell is 32 ms and processing adds 28 ms. The elapsed time is 60 ms.',
+      },
+      {
+        prompt: 'A Doppler stage collects 64 coherent pulses at 2,000 Hz and waits for the full 64-PRI dwell. DSP, network queueing, and display rendering then take 10 ms, 7 ms, and 11 ms respectively. How old is the measurement when it appears if its timestamp is the dwell midpoint?',
+        answer: 'The midpoint is 16 ms before dwell end, and the later stages take 28 ms. The displayed data age is 44 ms.',
+      },
+      {
+        prompt: 'Why can a queue with only one radar packet still be unhealthy?',
+        answer: 'A packet can be seconds old after an upstream stall or timing fault. Queue depth gives no age, so track time since measurement directly.',
+      },
+      {
+        prompt: 'How should a coherent processor handle two missing pulses inside a 64-pulse dwell?',
+        answer: 'Explicitly mark the gaps, because the missing pulses break the uniform timing that the standard FFT assumes. Inhibit standard coherent output or use a validated gap-aware estimate with reduced quality.',
       },
     ],
     sources: [
@@ -1292,8 +1592,12 @@ const advanced = [
         answer: 'Using \\(\\frac{R_{\\mathrm{max2}}}{R_{\\mathrm{max1}}} = 10 ^{\\frac{\\Delta \\,\\mathrm{dB}}{40}} = 10 ^{\\frac{6.5}{40}} = 10 ^{0.1625} \\approx 1.454\\)× (+45.4% ideal range), valid only while propagation remains free-space thermal-limited rather than horizon- or clutter-limited.',
       },
       {
-        prompt: 'An aviation surface-radar sector contains 350 beam cells scanned sequentially with 8 ms dwell and 2 ms switching overhead per cell. Compute frame revisit time, and state one trade if engineers double dwell to 16 ms for +3 dB integration gain.',
-        answer: 'Baseline scan time is \\(350 \\times (8 + 2) \\,\\mathrm{ms} = 3{,}500\\,\\mathrm{ms} = 3.50\\,\\mathrm{s}\\). Doubling dwell to 16 ms raises scan time to \\(350 \\times 18\\,\\mathrm{ms} = 6.30\\,\\mathrm{s}\\), violating a 4.0 s runway-safety update requirement unless parallel digital receive beams or a narrower high-priority sector are used.',
+        prompt: 'An airport surface radar scans 350 beam cells sequentially with 2 ms switching overhead per cell. What revisit time results from an 8 ms dwell?',
+        answer: 'The scan takes \\(350(8+2)\\,\\mathrm{ms}=3.50\\,\\mathrm{s}\\).',
+      },
+      {
+        prompt: 'An airport surface radar scans 350 beam cells sequentially with 2 ms switching overhead per cell. What is the revisit penalty of doubling dwell from 8 ms to 16 ms for 3 dB more integration gain?',
+        answer: 'Revisit grows from 3.50 s to \\(350(16+2)\\,\\mathrm{ms}=6.30\\,\\mathrm{s}\\), which exceeds a 4.0 s runway update limit. A narrower priority sector or parallel receive beams could reduce the revisit time.',
       },
       {
         prompt: 'Why can a candidate radar design achieve the highest weighted utility score in a spreadsheet yet still be rejected immediately at Preliminary Design Review?',
@@ -1330,8 +1634,20 @@ const advanced = [
     ],
     questions: [
       {
-        prompt: 'A single master rubidium/OCXO timing module drives waveform triggers, mixers, and ADCs across an airport radar. Identify the architectural risk if it drifts or unlocks, and name two mitigations.',
-        answer: 'A shared reference clock is a single point of failure: frequency unlock corrupts slow-time Doppler coherence, biases range timing, and skews track timestamps simultaneously. Mitigate with continuous PLL lock/holdover telemetry, redundant GNSS-disciplined cross-checks, and automatic quarantine of unlocked epochs.',
+        prompt: 'An airport radar\'s single timing module drives waveform triggers, mixers and ADCs. What architectural risk does this create?',
+        answer: 'The clock is a single point of failure. Drift or loss of lock can undermine Doppler coherence, bias range timing and skew measurement timestamps across the system.',
+      },
+      {
+        prompt: 'An airport radar\'s single timing module drives waveform triggers, mixers and ADCs. What telemetry could help detect a timing failure?',
+        answer: 'Record phase-lock and holdover status continuously so that a timing unlock can be recognized and localized.',
+      },
+      {
+        prompt: 'An airport radar\'s single timing module drives waveform triggers, mixers and ADCs. How could the radar cross-check its main clock?',
+        answer: 'Compare it to an independent disciplined reference to reveal abnormal drift or loss of lock.',
+      },
+      {
+        prompt: 'An airport radar\'s single timing module drives waveform triggers, mixers and ADCs. How should processing handle measurements collected while the clock is unlocked?',
+        answer: 'Quarantine those measurement epochs so downstream consumers can exclude invalid timing data.',
       },
       {
         prompt: 'Why cannot a single clear-weather test pass against a towed metal calibration sphere verify a requirement of "\\(P_{D} \\ge 0.90\\) on small wooden boats in Sea State 3"?',
@@ -1371,12 +1687,20 @@ const advanced = [
     ],
     questions: [
       {
-        prompt: 'In an X-band \\((\\lambda = 3.0\\,\\mathrm{cm})\\) coherent simulator, a buoy sits at \\(R = 15.00000\\,\\mathrm{km}\\) and heaves radially by +7.5 mm (\\(\\lambda/4\\)) between two pulses. Compute nominal round-trip delay \\(\\tau\\) and the inter-pulse two-way carrier phase shift.',
-        answer: 'Nominal delay is \\(\\tau = \\frac{2 (15{,}000\\,\\mathrm{m})}{3.00 \\times 10 ^{8} \\,\\mathrm{m/s}} = 100.0\\,\\mathrm{\\mu s}\\). Moving +7.5 mm changes delay by only +50 ps, yet rotates two-way carrier phase by \\(\\Delta \\phi = \\frac{- 4 \\pi (0.0075\\,\\mathrm{m})}{0.03\\,\\mathrm{m}} = - \\pi \\,\\mathrm{rad} (- 180 ^{\\circ})\\)—driving full Doppler sensitivity and multi-scatterer fading.',
+        prompt: 'An X-band coherent simulator uses 3.0 cm wavelength and places a buoy at nominal range 15.00000 km. What is the nominal round-trip delay?',
+        answer: '\\(\\tau=2(15{,}000\\,\\mathrm{m})/(3.00\\times10^8\\,\\mathrm{m/s})=100.0\\,\\mathrm{\\mu s}\\).',
       },
       {
-        prompt: 'A noise-only Monte Carlo run evaluates 2,000,000 truly independent cells and records zero false alarms. What approximate one-sided 95% upper bound on \\(P_{\\mathrm{FA}}\\) does this establish, and can it certify a \\(P_{\\mathrm{FA}} \\le 10 ^{-7}\\) spec?',
-        answer: 'Using \\(p_{\\mathrm{95}} \\approx \\frac{3}{n} = \\frac{3}{2 \\times 10 ^{6}} = 1.5 \\times 10 ^{-6}\\). While consistent with a \\(\\sim 2 \\times 10 ^{-6}\\) requirement, it is 15× too coarse to certify \\(P_{\\mathrm{FA}} \\le 10 ^{-7}\\) without 30+ million independent trials or a mathematically validated rare-event tail estimator.',
+        prompt: 'An X-band coherent simulator uses 3.0 cm wavelength and places a buoy at nominal range 15.00000 km. What two-way carrier-phase change results when the buoy\'s range grows by 7.5 mm between pulses?',
+        answer: 'The delay changes by just 50 ps, but the carrier phase changes by \\(-4\\pi(0.0075)/0.03=-\\pi\\,\\mathrm{rad}\\) (−180°) in the lesson\'s convention.',
+      },
+      {
+        prompt: 'A noise-only simulation observes zero false alarms in 2,000,000 independent cells. What approximate one-sided 95% upper bound does this give for the per-cell probability?',
+        answer: 'The rule of three gives \\(p_{95}\\approx3/(2\\times10^6)=1.5\\times10^{-6}\\).',
+      },
+      {
+        prompt: 'A noise-only simulation observes zero false alarms in 2,000,000 independent cells. Can the run certify a per-cell false-alarm limit of \\(10^{-7}\\) at 95% confidence?',
+        answer: 'No. The upper bound is about \\(1.5\\times10^{-6}\\), 15 times the limit. The same zero-event method would need about 30 million independent trials, or a separately validated rare-event estimator could be used.',
       },
       {
         prompt: 'A simulator blends 950 easy short-range cargo-ship trials \\((P_{D} = 99.8 \\%)\\) with 50 low-RCS kayak trials near a clutter edge \\((P_{D} = 36.0 \\%)\\) and reports "overall \\(P_{D} = 96.6 \\% \\ge 90 \\%\\) pass." Critique this report.',
@@ -1413,12 +1737,20 @@ const advanced = [
     ],
     questions: [
       {
-        prompt: 'If a navigational reflector upgrade increases buoy RCS from 0.5 m² to \\(40.5\\,\\mathrm{m^2} (81 \\times)\\) under free-space thermal-noise-limited conditions, by what factor does ideal \\(R_{\\mathrm{max}}\\) grow—and what environmental condition could nullify that gain?',
-        answer: 'Ideal \\(R_{\\mathrm{max}}\\) scales by \\(81 ^{\\frac{1}{4}} = 3.0\\)×. However, if geometric Earth curvature/terrain masks the buoy beyond the radar horizon—or if heavy local sea clutter dominates thermal noise at the buoy’s range—raising RCS may yield far less range extension.',
+        prompt: 'An upgrade raises a navigation buoy\'s radar cross section from 0.5 m² to 40.5 m². By what factor would ideal free-space detection range grow if thermal noise sets the threshold?',
+        answer: 'RCS increases by a factor of 81. The radar equation gives a range factor of \\(81^{1/4}=3\\).',
       },
       {
-        prompt: 'A digital twin passes all noiseless unit tests to \\(10 ^{-12}\\) precision, yet a calibrated bench fiber-optic delay loop consistently measures +9.0 m beyond the injected cable delay. Diagnose the discrepancy and state what NOT to do.',
-        answer: 'The +9.0 m offset corresponds to ~60 ns of uncalibrated internal hardware/filter delay between the chosen TX/RX reference plane and ADC time-zero. Measure, document, and calibrate that delay constant across modes—never fudge truth tables or hide the offset inside ad-hoc code tweaks.',
+        prompt: 'An upgrade raises a navigation buoy\'s radar cross section from 0.5 m² to 40.5 m². What environmental condition could prevent that ideal increase in range?',
+        answer: 'The radar horizon or terrain can block the buoy even with a stronger return. Heavy sea clutter can also set the useful range regardless of thermal noise.',
+      },
+      {
+        prompt: 'A digital twin passes noiseless numerical tests, but a calibrated bench delay loop measures a repeatable +9.0 m range offset. What likely measurement-chain defect explains the offset?',
+        answer: 'A +9.0 m offset means about 60 ns of additional round-trip delay. Check for an uncalibrated hardware or filter delay between the chosen reference plane and the ADC timing origin.',
+      },
+      {
+        prompt: 'A digital twin passes noiseless numerical tests, but a calibrated bench delay loop measures a repeatable +9.0 m range offset. How should the bench timing offset be corrected?',
+        answer: 'Measure and document the hardware delay across operating modes, then correct it as a calibration parameter. Keep the independent reference values intact.',
       },
       {
         prompt: 'Why can neither pure software Monte Carlo nor recorded I/Q software replay alone validate how a newly selected LNA behaves when a tugboat passes 150 m from the antenna?',
@@ -1455,8 +1787,12 @@ const advanced = [
     ],
     questions: [
       {
-        prompt: 'A paper claims "15% higher detection probability at \\(P_{\\mathrm{FA}} = 10 ^{-5}\\)" using 25,000 simulated noise-only cells without importance sampling. Identify both the reporting ambiguity and the statistical sample-size flaw.',
-        answer: 'First, "15% higher" fails to distinguish +15 percentage points (e.g., 0.70 → 0.85) from +15% relative (0.70 → 0.805) and omits SNR/CPI parity. Second, at \\(P_{\\mathrm{FA}} = 10 ^{-5}\\), 25,000 independent \\(H _{0}\\) trials expect only 0.25 false alarms (95% zero-alarm upper bound \\(\\sim 1.2 \\times 10 ^{-4}\\)), far too few trials to calibrate a \\(10 ^{-5}\\) threshold empirically.',
+        prompt: 'A paper reports “15% higher detection probability” at a false-alarm probability of \\(10^{-5}\\), using 25,000 simulated noise-only cells. What ambiguity remains in the reported detection gain?',
+        answer: 'A 15 percentage-point gain takes detection probability 0.70 to 0.85, while 15% relative improvement takes 0.70 to 0.805. The paper should also state whether SNR and coherent dwell were comparable.',
+      },
+      {
+        prompt: 'A paper reports “15% higher detection probability” at a false-alarm probability of \\(10^{-5}\\), using 25,000 simulated noise-only cells. Why are the 25,000 noise-only cells inadequate to establish the false-alarm probability directly?',
+        answer: 'The expected false-alarm count is 0.25. Even with zero observed, the approximate 95% upper bound is \\(3/25{,}000=1.2\\times10^{-4}\\), too high to validate the claimed operating point.',
       },
       {
         prompt: 'Why can two authors implement "16-cell CA-CFAR after a 64-pulse FFT" on the same I/Q dataset and obtain noticeably different ROC curves?',
@@ -1497,16 +1833,36 @@ const advanced = [
     ],
     questions: [
       {
-        prompt: 'A proposed neural clutter filter + OS-CFAR + multi-hypothesis tracker beats a rectangular-FFT + CA-CFAR + nearest-neighbor pipeline by +9 percentage points in track continuity. Why cannot the authors attribute that +9 pp gain to the neural filter alone, and what experiment fixes it?',
-        answer: 'Three components changed simultaneously (clutter filter, CFAR variant, and tracker). Run a controlled ablation matrix on identical held-out scenes—swapping only the neural filter onto the baseline and removing only the neural filter from the full stack—while matching \\(P_{\\mathrm{FA}}\\) and reporting runtime latency.',
+        prompt: 'A new radar pipeline changes the clutter filter, CFAR scheme, and tracker at once, then improves track continuity by nine percentage points over the original. Why doesn\'t this comparison identify the neural clutter filter\'s contribution?',
+        answer: 'The three changes are confounded. The observed gain could come from any changed stage or their interaction.',
+      },
+      {
+        prompt: 'A new radar pipeline changes the clutter filter, CFAR scheme, and tracker at once, then improves track continuity by nine percentage points over the original. What experiment would isolate the neural clutter filter\'s contribution?',
+        answer: 'Swap only the neural filter into the baseline, then compare the full system with and without that filter. Use identical held-out scenes at a matched false-alarm rate and report processing latency.',
       },
       {
         prompt: 'In a harbor drone/bird monitor where 99,800 of every 100,000 range–Doppler cells contain only background clutter, an uncalibrated classifier scores 99.80% cell accuracy. What single check exposes whether it works?',
         answer: 'Inspect positive-class recall \\((P_{D})\\) and false-alarm rate per scan via the full confusion matrix: a dummy classifier that predicts "background" 100% of the time achieves 99.80% cell accuracy while missing every single target \\((P_{D} = 0 \\%)\\).',
       },
       {
-        prompt: 'List five essential items that belong in the caption and provenance note of a detector ROC figure submitted for engineering design review.',
-        answer: '1) Exact \\(P_{D}\\) and \\(P_{\\mathrm{FA}}\\) definitions (per cell vs. per scan); 2) SNR reference plane and waveform/CPI settings; 3) target RCS/fluctuation and clutter models or field dataset ID; 4) number of independent \\(H _{0}\\) and \\(H _{1}\\) trials with 95% confidence bands; and 5) matched baseline configuration and code/seed version.',
+        prompt: 'An engineering design review uses a detector ROC figure to compare two pipelines. What rate definitions belong in the ROC caption?',
+        answer: 'Define probability of detection and probability of false alarm at the reported operating point and say whether each is measured per cell or per scan.',
+      },
+      {
+        prompt: 'An engineering design review uses a detector ROC figure to compare two pipelines. What processing information belongs in the ROC caption?',
+        answer: 'State the SNR reference plane, waveform and coherent dwell settings. Report the matched configuration used to compare the pipelines and document differences.',
+      },
+      {
+        prompt: 'An engineering design review uses a detector ROC figure to compare two pipelines. What count information belongs with the ROC estimates?',
+        answer: 'Report target-present and noise-only trial counts and the populations each represents, so the false-alarm and detection rates have interpretable denominators.',
+      },
+      {
+        prompt: 'An engineering design review uses a detector ROC figure to compare two pipelines. How should uncertainty in the ROC estimates be shown?',
+        answer: 'Include the interval method and uncertainty at the reported operating points, especially for sparse false-alarm counts.',
+      },
+      {
+        prompt: 'An engineering design review uses a detector ROC figure to compare two pipelines. What provenance should accompany the ROC figure?',
+        answer: 'Identify the target cross section and fluctuation model, clutter model or field dataset. Record the baseline code version, reproducible configuration, and seed or run reference.',
       },
     ],
     sources: [
@@ -1539,12 +1895,32 @@ const advanced = [
     ],
     questions: [
       {
-        prompt: 'For the reference \\(10\\,\\mathrm{GHz} (\\lambda = 3.0\\,\\mathrm{cm})\\) civilian coastal capstone baseline using \\(B = 20\\,\\mathrm{MHz}\\) chirps, \\(\\mathrm{PRF} = 2{,}000\\,\\mathrm{Hz}\\), and \\(N = 64\\) coherent pulses, calculate \\(\\Delta R\\), \\(R_{u}\\), \\(T_{\\mathrm{CPI}}\\), unambiguous speed span \\(\\pm v_{N}\\), and Doppler velocity-bin spacing \\(\\Delta v\\).',
-        answer: '\\(\\Delta R \\approx \\frac{3.00 \\times 10 ^{8}}{40 \\times 10 ^{6}} = 7.50\\,\\mathrm{m}\\); \\(R_{u} = \\frac{3.00 \\times 10 ^{8}}{4{,}000} = 75.0\\,\\mathrm{km}\\); \\(T_{\\mathrm{CPI}} = \\frac{64}{2{,}000} = 32.0\\,\\mathrm{ms}\\); \\(\\pm v_{N} = \\frac{\\pm (0.03 \\times 2{,}000)}{4} = \\pm 15.0\\,\\mathrm{m/s}\\); and \\(\\Delta v = \\frac{0.03 \\times 2{,}000}{2 \\times 64} = 0.46875\\,\\mathrm{m/s}\\) (\\(\\approx 0.47\\,\\mathrm{m/s}\\) per bin).',
+        prompt: 'A 10 GHz civil coastal radar with 3.0 cm wavelength transmits 20 MHz chirps, a 2,000 Hz pulse repetition frequency, and a 64-pulse coherent dwell. What is the nominal compressed range resolution?',
+        answer: '\\(\\Delta R\\approx c/(2B)=(3.00\\times10^8)/(40\\times10^6)=7.50\\,\\mathrm{m}\\).',
       },
       {
-        prompt: 'In that same 10 GHz, \\(\\mathrm{PRF} = 2{,}000\\,\\mathrm{Hz}\\) capstone system (\\(f_{D} = \\frac{+ 2 v_{r}}{\\lambda}\\), approaching positive), a fast pilot launch approaches radially at +20.0 m/s. Find its true Doppler frequency and its wrapped apparent radial velocity in a single-PRF slow-time FFT.',
-        answer: 'True Doppler \\(f_{D} = \\frac{2 (+ 20.0)}{0.03} = + 1{,}333.3\\,\\mathrm{Hz}\\) exceeds the +1,000 Hz Nyquist boundary and aliases modulo 2,000 Hz to −666.7 Hz, appearing as an outbound speed of \\(\\frac{- 666.7 \\times 0.03}{2} = - 10.0\\,\\mathrm{m/s}\\) unless multi-PRF unfolding or range-rate consistency flags the wrap.',
+        prompt: 'A 10 GHz civil coastal radar with 3.0 cm wavelength transmits 20 MHz chirps, a 2,000 Hz pulse repetition frequency, and a 64-pulse coherent dwell. What is the conventional unambiguous range?',
+        answer: '\\(R_u=c/(2\\,\\mathrm{PRF})=(3.00\\times10^8)/4{,}000=75.0\\,\\mathrm{km}\\).',
+      },
+      {
+        prompt: 'A 10 GHz civil coastal radar with 3.0 cm wavelength transmits 20 MHz chirps, a 2,000 Hz pulse repetition frequency, and a 64-pulse coherent dwell. How long is the coherent processing interval?',
+        answer: '\\(T_{\\mathrm{CPI}}=N/\\mathrm{PRF}=64/(2{,}000\\,\\mathrm{Hz})=32.0\\,\\mathrm{ms}\\).',
+      },
+      {
+        prompt: 'A 10 GHz civil coastal radar with 3.0 cm wavelength transmits 20 MHz chirps, a 2,000 Hz pulse repetition frequency, and a 64-pulse coherent dwell. What is the unambiguous signed radial velocity span?',
+        answer: 'The limiting magnitude is \\(\\lambda\\,\\mathrm{PRF}/4=(0.03)(2{,}000)/4=15.0\\,\\mathrm{m/s}\\), giving a span from −15 to +15 m/s with one endpoint excluded.',
+      },
+      {
+        prompt: 'A 10 GHz civil coastal radar with 3.0 cm wavelength transmits 20 MHz chirps, a 2,000 Hz pulse repetition frequency, and a 64-pulse coherent dwell. What is the Doppler velocity-bin spacing?',
+        answer: '\\(\\Delta v=\\lambda\\,\\mathrm{PRF}/(2N)=(0.03)(2{,}000)/(2\\times64)=0.46875\\,\\mathrm{m/s}\\), about 0.47 m/s per bin.',
+      },
+      {
+        prompt: 'In a 10 GHz coastal radar with 3.0 cm wavelength and a 2,000 Hz pulse repetition frequency, a pilot launch approaches radially at +20.0 m/s. What is the true Doppler frequency?',
+        answer: '\\(f_D=2v_r/\\lambda=2(+20.0)/0.03\\approx+1{,}333.3\\,\\mathrm{Hz}\\).',
+      },
+      {
+        prompt: 'In a 10 GHz coastal radar with 3.0 cm wavelength and a 2,000 Hz pulse repetition frequency, a pilot launch approaches radially at +20.0 m/s. What apparent radial velocity results in a single-PRF slow-time FFT?',
+        answer: 'The true +1,333.3 Hz exceeds the +1,000 Hz Nyquist boundary and wraps to −666.7 Hz. The apparent velocity is \\((-666.7)(0.03)/2=-10.0\\,\\mathrm{m/s}\\), meaning outbound in this convention.',
       },
       {
         prompt: 'In a noiseless fixture with \\(f_{s} = 20\\,\\mathrm{MHz}\\) (7.50 m sample spacing), a point target placed at exactly 12,000.0 m peaks at bin 1,604 (12,030.0 m). Identify the likely pipeline defect.',
@@ -1581,7 +1957,7 @@ const advanced = [
     ],
     questions: [
       {
-        prompt: 'A capstone run meets its \\(P_{D}\\) (93.0%, lower 95% CI \\(91.2 \\% \\ge 90 \\%\\)), \\(P_{\\mathrm{FA}}\\) (\\(\\frac{2}{100{,}000}\\), upper 95% CI \\(7.2 \\times 10 ^{-5} \\le 10 ^{-4}\\)), position \\(\\mathrm{RMSE} (11.8\\,\\mathrm{m} \\le 15\\,\\mathrm{m})\\), velocity \\(\\mathrm{RMSE} (1.2\\,\\mathrm{m/s} \\le 2\\,\\mathrm{m/s})\\), and p99 UI age \\((92\\,\\mathrm{ms} \\le 100\\,\\mathrm{ms})\\) gates, but valid coastline coverage reaches 92% against a gate of \\(\\ge 95\\%\\). State and defend the review decision.',
+        prompt: 'A capstone run meets its \\(P_{D}\\) (93.0%, lower 95% CI \\(91.2 \\% \\ge 90 \\%\\)), \\(P_{\\mathrm{FA}}\\) (\\(\\frac{2}{100{,}000}\\), upper 95% CI \\(7.2 \\times 10 ^{-5} \\le 10 ^{-4}\\)), position \\(\\mathrm{RMSE} (11.8\\,\\mathrm{m} \\le 15\\,\\mathrm{m})\\), velocity \\(\\mathrm{RMSE} (1.2\\,\\mathrm{m/s} \\le 2\\,\\mathrm{m/s})\\), and p99 UI age \\((92\\,\\mathrm{ms} \\le 100\\,\\mathrm{ms})\\) gates, but valid coastline coverage reaches 92% against a gate of \\(\\ge 95\\%\\). What review decision follows from the gate results?',
         answer: 'Decision: HOLD. Hard acceptance requirements are conjunctive rather than averaged; failing the \\(\\ge 95 \\%\\) coverage gate requires documenting the coastline clutter-edge loss, assigning an owner to fix the detector/clutter handling, and re-running the full seeded verification suite.',
       },
       {
@@ -1589,8 +1965,32 @@ const advanced = [
         answer: 'System correctness spans sensor-to-human interpretation: presenting 5-second-old predictions as fresh live observations conceals growing position uncertainty and violates data-provenance integrity.',
       },
       {
-        prompt: 'Summarize the minimum evidence bundle required to defend an end-to-end civilian radar prototype at a final engineering review.',
-        answer: '1) Requirements-to-verification traceability matrix; 2) derivations and versioned config/seed manifests; 3) noiseless delay/Doppler fixture checks; 4) seeded Monte Carlo \\(P_D,\\ P_{\\mathrm{FA}}\\) bounds across clutter edges; 5) crossing-target RMSE, consistency, and ID-switch metrics; 6) p99 throughput/latency and stale-UI fault tests; and 7) an honest residual-risk and simulation-boundary register.',
+        prompt: 'The team is preparing evidence for the final review of a civil coastal radar prototype. What artifact makes every requirement auditable against a verification result?',
+        answer: 'A requirements-to-verification traceability matrix links each criterion to its procedure, run result and evidence.',
+      },
+      {
+        prompt: 'The team is preparing evidence for the final review of a civil coastal radar prototype. What evidence makes the numerical derivation independently reproducible?',
+        answer: 'Include the derivation and versioned configuration and seed manifests for the reviewed runs.',
+      },
+      {
+        prompt: 'The team is preparing evidence for the final review of a civil coastal radar prototype. What deterministic test can separate an echo-chain calculation error from a random simulation effect?',
+        answer: 'Use a noiseless fixture with analytically known round-trip delay and Doppler, then compare each result against its expected value.',
+      },
+      {
+        prompt: 'The team is preparing evidence for the final review of a civil coastal radar prototype. What statistical evidence supports a detection claim at clutter edges?',
+        answer: 'Use seeded Monte Carlo trials to estimate detection and false-alarm probabilities with uncertainty bounds across the affected scenes.',
+      },
+      {
+        prompt: 'The team is preparing evidence for the final review of a civil coastal radar prototype. What results help assess the tracker when civil traffic paths cross?',
+        answer: 'Include position and velocity RMSE, estimation consistency and ID-switch measurements for the defined crossing scenarios.',
+      },
+      {
+        prompt: 'The team is preparing evidence for the final review of a civil coastal radar prototype. What evidence tests whether an operator can rely on the display during delays?',
+        answer: 'Include measured p99 throughput and latency, plus a fault test showing how the interface displays ageing or stale tracks.',
+      },
+      {
+        prompt: 'The team is preparing evidence for the final review of a civil coastal radar prototype. What record makes the review\'s assurance limits visible?',
+        answer: 'Maintain a residual-risk and simulation-boundary register that connects each unresolved limitation to the decision it affects.',
       },
     ],
     sources: [

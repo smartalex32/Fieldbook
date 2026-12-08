@@ -1,3 +1,4 @@
+import equationNotation from './content/equation-notation.js';
 import { lazy } from 'react';
 import { execution, synchronisation } from './content/foundations.js';
 import { asynchronous, decomposition } from './content/architectures.js';
@@ -59,6 +60,7 @@ export default {
       { label: 'Optional for runnable examples: a terminal with Java 21, Node, Python 3.11+ or a C++20 compiler.' },
     ],
   },
+  equationNotation,
   curriculum,
   glossary,
   reference,

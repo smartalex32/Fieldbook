@@ -66,7 +66,8 @@ export const evidenceAndDeployment = [
     ],
     example: ['Separate entry delay from work delay', 'On a 10 MHz analyser, the external ready edge is at 0 µs, ISR-entry marker rises at 41.2 µs, marker falls at 45.8 µs, and the committed-record strobe is at 83.0 µs. A 70 µs deadline is violated by 13.0 µs. The handler marker is high for 4.6 µs, so optimising just the handler body cannot recover 13 µs. Inspect mask coverage before ISR entry and consumer priority between notification and commit. Repeat with simultaneous serial and acquisition activity and annotate probe granularity of 0.1 µs per analyser sample plus trigger and code overhead. Compare the same stream with debug halted mode disabled.'],
     practice: [
-      ['Design one SIL test and one HIL test for an I²C address NACK during recovery.', 'SIL injects a NACK event at a known state and asserts a bounded retry and valid error output. HIL captures the real ninth clock, controller STOP and next attempt with configured retries and deadline. Neither test alone characterises electrical edge quality across all cable conditions.'],
+      ['What software-in-the-loop test would verify firmware recovery from an I²C address NACK?', 'Inject a NACK at a known state and assert that the firmware performs a bounded retry and emits the expected error outcome if recovery fails.'],
+      ['What hardware-in-the-loop trace would verify recovery from an I²C address NACK?', 'Capture the NACK on the ninth clock, the controller\'s STOP and the next attempt. Check the configured retry count and deadline against the observed bus events.'],
       ['Why might a breakpoint make a missed deadline disappear?', 'It can reorder callbacks, pause timers under debug freeze, change cache state or alter scheduling. Use non-halting trace and quantify any instrumentation changes.'],
     ],
     checks: [

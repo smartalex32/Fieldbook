@@ -109,7 +109,7 @@ export default function Lesson({
     target?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
   }
   return (
-    <LessonTextProvider glossary={course.glossary}>
+    <LessonTextProvider glossary={course.glossary} lesson={lesson}>
       <div className="lesson-breadcrumb"><BookOpen size={15} /> <a href={courseOverviewHref(course)}>{course.title}</a>
         <span aria-hidden="true">/</span> {lesson.group.title}
         <span aria-hidden="true">/</span> {lesson.unit.title}

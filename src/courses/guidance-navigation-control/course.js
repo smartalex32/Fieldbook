@@ -9,6 +9,7 @@ import { integrationLessons } from './content/integration.js';
 import { navigationLessons } from './content/navigation.js';
 import { glossary, reference } from './content/reference.js';
 import { stateDesignLessons } from './content/state-design.js';
+import equationNotation from './content/equation-notation.js';
 
 function unit(id, title, lessons, assessment) {
   return {
@@ -26,6 +27,7 @@ function unit(id, title, lessons, assessment) {
 
 export default {
   id: 'guidance-navigation-control',
+  equationNotation,
   defaultLessonId: 'gnc-roles',
   title: 'Guidance, Navigation & Control',
   summary: 'Model civilian motion, estimate state from sensors, and design and test feedback that follows a reference.',

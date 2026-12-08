@@ -66,7 +66,7 @@ export const information = [
     examples: [['Two rate screens for one 12.5 kHz band', 'At 6 dB signal-to-noise ratio, γ = 10⁰·⁶ ≈ 3.981. Capacity is 12,500 Hz × log₂(1 + 3.981) ≈ 28.96 kbit/s. Four real levels in an ideal noiseless low-pass model give 2 × 12,500 Hz × 2 bit/symbol = 50 kbit/s. The four-level result does not predict 50 kbit/s of reliable information at the stated noise level.']],
     questions: [
       ['What does capacity become at 0 dB signal-to-noise ratio and 12.5 kHz?', 'At 0 dB the linear power ratio is 1. Then log₂(1 + 1) = 1 bit/s per hertz and capacity is 12.5 kbit/s.'],
-      ['At 6 dB in-band SNR, B = 12.5 kHz and $R_b$ = 25 kbit/s, find $E_b/N_0$.', 'The ratio B/$R_b$ is 0.5 with the bit count treated as a count. Multiply 3.981 by 0.5 to get 1.99, or about 3.0 dB after taking 10 log₁₀(1.99).'],
+      ['At 6 dB in-band SNR, B = 12.5 kHz and \\(R_b\\) = 25 kbit/s, find \\(E_b/N_0\\).', 'The ratio B/$R_b$ is 0.5 with the bit count treated as a count. Multiply 3.981 by 0.5 to get 1.99, or about 3.0 dB after taking 10 log₁₀(1.99).'],
     ],
     lab: 'bandwidth',
     labPrompt: 'At 12.5 kHz and 6 dB, increase the number of levels from two to four. Compare which curve moves and the two rates at the selected bandwidth.',

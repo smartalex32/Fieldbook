@@ -195,7 +195,7 @@ Apply every item to every lesson it touches.
 ### Equations
 
 - Introduce an equation after the idea it expresses, so the formula confirms what the prose already said.
-- Name every symbol in the sentence that follows the equation, with its unit.
+- Name every symbol in the sentence that follows the equation, with its unit. Verify that the formula tooltip defines the same terms and supply lesson notation entries where needed.
 - Use one symbol per quantity across the whole course, and keep a symbol list in the course plan.
 - Show numeric substitutions with units, and round results to a sensible number of significant figures.
 
@@ -216,7 +216,7 @@ Apply every item to every lesson it touches.
 
 ### Practice
 
-- Questions apply the lesson to a concrete scenario with real-world numbers. Mix calculation, interpretation, and misconception questions.
+- Questions apply the lesson to a concrete scenario with real-world numbers. Mix calculation, interpretation, and misconception questions. Ask for one answer per item, with as many items as the lesson needs to cover its concepts.
 - Worked answers show each step with units, state the assumptions used, and finish with the result in a sentence.
 - Each answer can be checked from the lesson's concepts and sources alone.
 

@@ -15,7 +15,8 @@ export const federation = [
     ],
     examples: [{ title: 'Draw the participant boundary', text: 'A field crew operates a real signal cabinet in an isolated test yard, a trainee drives a simulated tram, and software creates 30 background vehicles. Classify the cabinet exercise as live, the cab as virtual and the background traffic as constructive. Make the first two participants explicit because their inputs arrive on a human timescale. A background vehicle can be an entity in one traffic federate without running as its own process.' }],
     questions: [
-      { prompt: 'A 12-core solver advances one weather model on one host. Then 12 such solvers run separate scenarios. Which kind of concurrency is each?', answer: 'The first is parallel execution inside one run. The second is parallel replication across independent runs. Neither description requires a federation with shared simulated state.' },
+      { prompt: 'A 12-core solver advances one weather model on one host. What kind of parallel execution is this?', answer: 'It is parallel computation within a single simulation run.' },
+      { prompt: 'Twelve solvers each run a different weather scenario with no shared simulation state. What kind of parallel execution is this?', answer: 'It is replication across independent runs. A federation is unnecessary for this parallel scenario sweep.' },
       { prompt: 'A person clicks Start on a dashboard, then software makes every vehicle decision. Which role describes the traffic component?', answer: 'Constructive. Starting the run is different from continuously performing the driver role during execution.' },
     ],
     takeaways: 'Pick the boundary of a run first. Identify who owns state, how work overlaps and where human or physical equipment imposes pacing limits.',
@@ -40,7 +41,8 @@ export const federation = [
     examples: [{ title: 'Pin the meaning of a position', text: 'Publish object tram-07 with run city-a, schema v2, authoritative publisher Tram, sequence 42, track coordinate 12 m eastbound from marker M, and sample time 5 s since scenario start. A recorder can now distinguish this state from a delayed earlier sample or a message from a previous run. Require subscribers to verify the v2 schema and frame metadata before applying the update.' }],
     questions: [
       { prompt: 'Both sides decode 12 as an integer and agree it represents metres. The display still shows the tram on the wrong branch. Which test would isolate the likely disagreement?', answer: 'Inject known positions on both branches and check the branch ID, origin and axis direction. Successful decoding and matching units leave frame semantics unresolved.' },
-      { prompt: 'The recorder sees crossing C7 twice and position sequences 12, then 11. What should it do under the contract above?', answer: 'Count C7 once by event identity and keep the newer position snapshot, sequence 12. Each rule follows the application meaning of that message.' },
+      { prompt: 'The distributed simulation recorder receives crossing event C7 twice with the same event identity. What should it count?', answer: 'Count one crossing. Deduplicate the repeated event by its identity.' },
+      { prompt: 'The distributed simulation recorder receives a position snapshot numbered 12, then an older snapshot numbered 11. Which snapshot should drive the current position?', answer: 'Keep sequence 12 because it is the newer authoritative position sample.' },
     ],
     sources: [sources.fujimoto, sources.omt, sources.mqtt],
   },

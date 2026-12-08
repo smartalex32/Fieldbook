@@ -39,8 +39,16 @@ export default {
               "answer": "* *Parent impurity:* $\\hat{p}_1 = 10/20 = 0.5$, $\\hat{p}_0 = 0.5$:\n\n  $$\n  I_{\\text{Gini}}(R) = 1 - (0.5^2 + 0.5^2) = 1 - 0.50 = 0.5000\n  $$\n\n* *Left child impurity ($N_L = 12$):* $\\hat{p}_{L,1} = 9/12 = 0.75$, $\\hat{p}_{L,0} = 3/12 = 0.25$:\n\n  $$\n  I_{\\text{Gini}}(R_L) = 1 - (0.75^2 + 0.25^2) = 1 - (0.5625 + 0.0625) = 0.3750\n  $$\n\n* *Right child impurity ($N_R^{\\text{right}} = 8$):* $\\hat{p}_{R,1} = 1/8 = 0.125$, $\\hat{p}_{R,0} = 7/8 = 0.875$:\n\n  $$\n  I_{\\text{Gini}}(R_R) = 1 - (0.125^2 + 0.875^2) = 1 - (0.015625 + 0.765625) = 0.21875\n  $$\n\n* *Weighted Gini gain:*\n\n  $$\n  \\Delta I_{\\text{Gini}} = 0.5000 - \\left( \\frac{12}{20}(0.3750) + \\frac{8}{20}(0.21875) \\right) = 0.5000 - (0.2250 + 0.0875) = 0.1875\n  $$\n\n* *Interpretation:* The split reduces weighted node impurity by $0.1875$ (a $37.5\\%$ relative reduction in impurity)."
             },
             {
-              "prompt": "Comparison (Gini vs. Entropy Split Preferences) · Why do Gini impurity and Shannon entropy produce identical splits roughly \\(98\\%\\) of the time in practice, and how do they differ computationally and structurally when one class is very pure?",
-              "answer": "* *Mathematical similarity:* Plotting $I_{\\text{Gini}}(p) = 2p(1-p)$ alongside scaled entropy $\\frac{1}{2}H(p) = -\\frac{1}{2}[p\\log_2 p + (1-p)\\log_2(1-p)]$ shows both are strictly concave functions peaking at $p = 0.5$ and vanishing at $p \\in \\{0, 1\\}$.\n* *Computational difference:* Gini impurity requires only multiplications and additions, avoiding transcendental $\\log_2$ evaluations across millions of candidate thresholds.\n* *Structural difference:* Entropy penalizes impure tails slightly more strongly (infinite slope at $p \\to 0^+$), occasionally favoring balanced splits over isolating a single pure minority-class leaf."
+              "prompt": "Why do Gini impurity and Shannon entropy tend to rank binary tree splits similarly?",
+              "answer": "Both impurity functions are concave and symmetric around a class proportion of 0.5. They peak at equal class proportions and reach zero at purity, rewarding similar reductions in impurity."
+            },
+            {
+              "prompt": "Why is Gini impurity cheaper to compute than Shannon entropy for candidate binary tree splits?",
+              "answer": "Gini uses additions and multiplications of class proportions, while entropy also evaluates logarithms."
+            },
+            {
+              "prompt": "How does binary entropy respond near a pure split compared with Gini impurity?",
+              "answer": "Entropy's slope grows without bound as the minority proportion approaches zero from above. Gini's slope stays finite, so the two criteria can rank splits differently near purity."
             }
           ],
           "sources": [
@@ -77,12 +85,20 @@ export default {
           "labPrompt": "Step through boosting rounds \\(M \\in [1, 100]\\) and adjust the learning rate \\(\\eta\\) and tree max_depth on a noisy 1D step-and-sine target. Observe how successive trees incrementally carve away the residual error \\(r_{im} = y_i - F_{m-1}(x_i)\\) and how high \\(\\eta\\) or excessive depth leads to overfitting.",
           "questions": [
             {
-              "prompt": "Calculation (Ensemble Variance Reduction) · A single unpruned decision tree trained on a noisy regression task has test prediction variance \\(\\sigma^2 = 0.64\\). You build a Random Forest of \\(B = 100\\) trees where feature subsampling reduces the pairwise prediction correlation between any two trees to \\(\\rho = 0.15\\). Calculate the variance of the Random Forest ensemble prediction and determine the theoretical asymptotic variance floor as \\(B \\to \\infty\\).",
-              "answer": "* Using the correlated ensemble variance formula:\n\n  $$\n  \\text{Var}(\\bar{f}_{100}) = \\rho \\sigma^2 + \\frac{1 - \\rho}{B} \\sigma^2 = (0.15)(0.64) + \\frac{1 - 0.15}{100}(0.64)\n  $$\n\n\n  $$\n  \\text{Var}(\\bar{f}_{100}) = 0.0960 + (0.0085)(0.64) = 0.0960 + 0.00544 = 0.10144\n  $$\n\n* As $B \\to \\infty$, the second term vanishes, leaving the asymptotic floor:\n\n  $$\n  \\lim_{B \\to \\infty} \\text{Var}(\\bar{f}_B) = \\rho \\sigma^2 = 0.0960\n  $$\n\n* *Interpretation:* Using $100$ trees eliminates $84.2\\%$ of the single-tree variance ($0.64 \\to 0.10144$), and increasing $B$ beyond $100$ can at most shave off the remaining $0.00544$ unless $\\rho$ itself is lowered further by reducing `max_features` ($m$)."
+              "prompt": "A 100-tree random forest has per-tree prediction variance 0.64 and equal pairwise prediction correlation 0.15. What is the variance of the averaged prediction?",
+              "answer": "The shared contribution is $0.15(0.64)=0.0960$ and the term that averages down is $(1-0.15)(0.64)/100=0.00544$. Their sum is 0.10144."
             },
             {
-              "prompt": "Calculation (Second-Order XGBoost Split Gain) · In an XGBoost regression model (\\(\\ell(y, F) = \\frac{1}{2}(y - F)^2\\), so \\(g_i = F_{m-1}(\\mathbf{x}_i) - y_i\\) and \\(h_i = 1\\)), a parent node contains \\(4\\) samples with gradients \\(g = [-2.0, -1.0, +1.5, +1.5]\\). A proposed split places the first two samples in the left child and the last two in the right child. With \\(L_2\\) leaf penalty \\(\\lambda = 1.0\\) and split complexity cost \\(\\gamma = 0.5\\), compute the net XGBoost split gain \\(\\mathcal{G}\\) and determine whether the split should be accepted (\\(\\mathcal{G} > 0\\)).",
-              "answer": "* Define the leaf quality score $S(I) = \\frac{\\left(\\sum_{i \\in I} g_i\\right)^2}{\\sum_{i \\in I} h_i + \\lambda}$.\n* *Parent score ($N=4$):* $\\sum g_i = -2.0 - 1.0 + 1.5 + 1.5 = 0.0$, $\\sum h_i = 4$:\n\n  $$\n  S_{\\text{parent}} = \\frac{0.0^2}{4 + 1.0} = 0.0\n  $$\n\n* *Left child score ($N_L=2$):* $\\sum g_i = -3.0$, $\\sum h_i = 2$:\n\n  $$\n  S_L = \\frac{(-3.0)^2}{2 + 1.0} = \\frac{9.0}{3.0} = 3.0\n  $$\n\n* *Right child score ($N_R=2$):* $\\sum g_i = +3.0$, $\\sum h_i = 2$:\n\n  $$\n  S_R = \\frac{(+3.0)^2}{2 + 1.0} = \\frac{9.0}{3.0} = 3.0\n  $$\n\n* *Net split gain:*\n\n  $$\n  \\mathcal{G} = \\frac{1}{2}\\left( S_L + S_R - S_{\\text{parent}} \\right) - \\gamma = \\frac{1}{2}(3.0 + 3.0 - 0.0) - 0.5 = 3.0 - 0.5 = +2.5\n  $$\n\n* *Interpretation:* Since $\\mathcal{G} = +2.5 > 0$, the loss reduction outweighs the complexity penalty $\\gamma = 0.5$, so XGBoost accepts the split."
+              "prompt": "Each tree has prediction variance 0.64 and pairwise prediction correlation 0.15. What variance does their average approach as the tree count tends to infinity?",
+              "answer": "The independent contribution vanishes, leaving the shared variance floor $0.15(0.64)=0.0960$. More trees alone cannot remove this floor."
+            },
+            {
+              "prompt": "An XGBoost node has gradients [−2.0, −1.0, +1.5, +1.5] and unit Hessians. A candidate split separates the first two samples from the last two. What is the net gain with leaf penalty 1.0 and split cost 0.5?",
+              "answer": "The parent gradient sum is zero. Each child has squared gradient sum 9 and penalized Hessian sum 3, giving child scores of 3 each. The gain is $(3+3-0)/2-0.5=2.5$."
+            },
+            {
+              "prompt": "An XGBoost candidate split has net gain +2.5 after its split cost. Should the gain criterion accept it?",
+              "answer": "Yes. Its positive net gain shows that the estimated loss reduction exceeds the split cost."
             }
           ],
           "sources": [
@@ -128,8 +144,12 @@ export default {
           "labPrompt": "Adjust the soft-margin penalty \\(C\\) and RBF kernel bandwidth \\(\\gamma\\) on a 2D two-moons classification dataset. Observe how the number of support vectors changes and how extreme \\((\\gamma, C)\\) values cause underfitting or tight island overfitting around individual points.",
           "questions": [
             {
-              "prompt": "Calculation (Margin Width and Support Vector Identification) · A linear hard-margin SVM in \\(\\mathbb{R}^2\\) has weight vector \\(\\mathbf{w} = [3, -4]^\\top\\) and bias \\(b = -5\\). (a) Calculate the total geometric width of the margin street (\\(\\frac{2}{\\|\\mathbf{w}\\|_2}\\)). (b) Determine whether the positive point \\(\\mathbf{x}_1 = [4, 0.5]^\\top\\) (\\(y_1 = +1\\)) lies strictly outside the margin, directly on the margin boundary, or violates the margin.",
-              "answer": "* (a) Compute the $L_2$ norm of $\\mathbf{w}$:\n\n  $$\n  \\|\\mathbf{w}\\|_2 = \\sqrt{3^2 + (-4)^2} = \\sqrt{9 + 16} = \\sqrt{25} = 5.0\n  $$\n\n  Total margin width:\n\n  $$\n  \\text{Width} = \\frac{2}{\\|\\mathbf{w}\\|_2} = \\frac{2}{5.0} = 0.40\n  $$\n\n* (b) Evaluate the functional margin $y_1(\\mathbf{w}^\\top \\mathbf{x}_1 + b)$:\n\n  $$\n  \\mathbf{w}^\\top \\mathbf{x}_1 + b = (3)(4) + (-4)(0.5) - 5 = 12 - 2 - 5 = +5.0\n  $$\n\n\n  $$\n  y_1(\\mathbf{w}^\\top \\mathbf{x}_1 + b) = (+1)(5.0) = 5.0 > 1\n  $$\n\n* *Interpretation:* Because the functional margin is $5.0 > 1$, $\\mathbf{x}_1$ lies strictly outside the margin on the correct side (at geometric distance $5.0 / 5.0 = 1.0$ from the hyperplane, vs. margin half-width $0.20$), so its Lagrange multiplier is $\\alpha_1 = 0$ (not a support vector)."
+              "prompt": "A linear hard-margin SVM has weights (3, −4) and bias −5. What is the total distance between its canonical margin boundaries?",
+              "answer": "The weight norm is $\\sqrt{3^2+(-4)^2}=5$. The total margin width is $2/5=0.4$."
+            },
+            {
+              "prompt": "A hard-margin SVM has weights (3, −4) and bias −5. How does the positive point (4, 0.5) lie relative to its margin?",
+              "answer": "Its signed functional margin is $(+1)[3(4)-4(0.5)-5]=5$. This exceeds 1, so the point lies strictly outside the margin on the correct side."
             },
             {
               "prompt": "Calculation (RBF Kernel Evaluation) · Evaluate the RBF kernel \\(K(\\mathbf{x}, \\mathbf{z}) = \\exp(-\\gamma \\|\\mathbf{x} - \\mathbf{z}\\|_2^2)\\) with \\(\\gamma = 0.5\\) between \\(\\mathbf{x} = [1.0, 2.0, -1.0]^\\top\\) and \\(\\mathbf{z} = [3.0, 1.0, -1.0]^\\top\\).",
@@ -176,12 +196,36 @@ export default {
           "labPrompt": "Step manually through EM iterations (\\(t = 0 \\to 20\\)) on a 2D synthetic mixture of three overlapping Gaussian clusters, and toggle covariance constraints between spherical (\\(\\sigma_k^2 \\mathbf{I}\\), mimicking soft \\(k\\)-means) and full (\\(\\mathbf{\\Sigma}_k\\)). Observe log-likelihood monotonicity and BIC model selection across \\(K \\in [1, 6]\\).",
           "questions": [
             {
-              "prompt": "Calculation (\\(k\\)-Means Centroid Update and WCSS Inertia) · In 1D, four points are located at \\(x_1 = 1.0\\), \\(x_2 = 2.0\\), \\(x_3 = 8.0\\), and \\(x_4 = 10.0\\). Current centroids for \\(K = 2\\) are \\(\\mu_1^{(0)} = 3.0\\) and \\(\\mu_2^{(0)} = 7.0\\). Perform one full iteration of Lloyd's algorithm (cluster assignment, centroid update, and resulting WCSS inertia \\(J\\)).",
-              "answer": "* *Assignment Step:*\n  * $x_1 = 1.0$: $|1 - 3|^2 = 4 < |1 - 7|^2 = 36 \\implies C_1$\n  * $x_2 = 2.0$: $|2 - 3|^2 = 1 < |2 - 7|^2 = 25 \\implies C_1$\n  * $x_3 = 8.0$: $|8 - 3|^2 = 25 > |8 - 7|^2 = 1 \\implies C_2$\n  * $x_4 = 10.0$: $|10 - 3|^2 = 49 > |10 - 7|^2 = 9 \\implies C_2$\n  Thus $C_1 = \\{1.0, 2.0\\}$ and $C_2 = \\{8.0, 10.0\\}$.\n* *Update Step:*\n\n  $$\n  \\mu_1^{(1)} = \\frac{1.0 + 2.0}{2} = 1.5, \\qquad \\mu_2^{(1)} = \\frac{8.0 + 10.0}{2} = 9.0\n  $$\n\n* *WCSS Inertia $J$:*\n\n  $$\n  J = (1.0 - 1.5)^2 + (2.0 - 1.5)^2 + (8.0 - 9.0)^2 + (10.0 - 9.0)^2 = 0.25 + 0.25 + 1.00 + 1.00 = 2.50\n  $$\n\n* *Interpretation:* A subsequent assignment step leaves $C_1$ and $C_2$ unchanged, so Lloyd's algorithm has converged in 1 iteration to global minimum inertia $J = 2.50$."
+              "prompt": "A one-dimensional k-means problem has data [1, 2, 8, 10] and centroids at 3 and 7. What cluster assignment does the first Lloyd step produce?",
+              "answer": "The midpoint is 5. Points 1 and 2 are nearer 3 and points 8 and 10 are nearer 7, yielding clusters [1, 2] and [8, 10]."
             },
             {
-              "prompt": "Calculation (BIC Model Selection for GMMs) · On a dataset of \\(n = 200\\) observations in \\(d = 4\\) dimensions, a 2-component full-covariance GMM achieves log-likelihood \\(\\mathcal{L}_2 = -810.0\\), while a 3-component full-covariance GMM achieves \\(\\mathcal{L}_3 = -795.0\\). Compute the number of free parameters \\(p_K\\) and the BIC score for both models (using \\(\\ln(200) \\approx 5.2983\\)), and determine which model BIC selects.",
-              "answer": "* Each $d$-dimensional Gaussian has $d$ mean parameters and $\\frac{d(d+1)}{2}$ unique covariance parameters, plus $K - 1$ independent mixing weights:\n\n  $$\n  p_K = K \\left( d + \\frac{d(d+1)}{2} \\right) + (K - 1)\n  $$\n\n* For $d = 4$: $4 + \\frac{4(5)}{2} = 4 + 10 = 14$ parameters per component.\n* *For $K = 2$:*\n\n  $$\n  p_2 = 2(14) + 1 = 29 \\text{ free parameters}\n  $$\n\n\n  $$\n  \\text{BIC}(2) = 29 \\ln(200) - 2(-810.0) = 29(5.2983) + 1620.0 = 153.65 + 1620.0 = 1773.65\n  $$\n\n* *For $K = 3$:*\n\n  $$\n  p_3 = 3(14) + 2 = 44 \\text{ free parameters}\n  $$\n\n\n  $$\n  \\text{BIC}(3) = 44 \\ln(200) - 2(-795.0) = 44(5.2983) + 1590.0 = 233.13 + 1590.0 = 1823.13\n  $$\n\n* *Interpretation:* Because $\\text{BIC}(2) = 1773.65 < \\text{BIC}(3) = 1823.13$, BIC selects the **$K = 2$** model; the $15.0$-nat gain in log-likelihood does not justify adding $15$ extra covariance/mean parameters."
+              "prompt": "A Lloyd assignment step produces clusters [1, 2] and [8, 10]. What updated centroid vector follows?",
+              "answer": "The cluster means are $(1+2)/2=1.5$ and $(8+10)/2=9.0$, giving centroids [1.5, 9.0]."
+            },
+            {
+              "prompt": "Two one-dimensional clusters are [1, 2] around centroid 1.5 and [8, 10] around centroid 9. What is their total within-cluster sum of squares?",
+              "answer": "Sum the squared residuals: $(1-1.5)^2+(2-1.5)^2+(8-9)^2+(10-9)^2=2.5$."
+            },
+            {
+              "prompt": "How many free parameters does a two-component, full-covariance Gaussian mixture in four dimensions have?",
+              "answer": "Each component has four means and $4(4+1)/2=10$ covariance entries. One of the two weights is free, so the total is $2(14)+1=29$."
+            },
+            {
+              "prompt": "How many free parameters does a three-component, full-covariance Gaussian mixture in four dimensions have?",
+              "answer": "Each component has four means and ten covariance entries. Two weights are free because all three sum to 1, so the total is $3(14)+2=44$."
+            },
+            {
+              "prompt": "A full-covariance Gaussian mixture fits 200 observations. The two-component model has log likelihood −810 and 29 free parameters. What is its BIC?",
+              "answer": "$\\mathrm{BIC}=-2(-810)+29\\ln(200)\\approx 1773.65$."
+            },
+            {
+              "prompt": "A full-covariance Gaussian mixture fits 200 observations. The three-component model has log likelihood −795 and 44 free parameters. What is its BIC?",
+              "answer": "$\\mathrm{BIC}=-2(-795)+44\\ln(200)\\approx 1823.13$."
+            },
+            {
+              "prompt": "The two-component mixture has BIC 1773.65 and the three-component mixture has BIC 1823.13. Which does BIC select?",
+              "answer": "BIC selects the two-component mixture because its score is lower. The additional component's likelihood gain does not offset its parameter penalty."
             }
           ],
           "sources": [
@@ -217,12 +261,20 @@ export default {
           "labPrompt": "Rotate the 1D projection angle \\(\\theta \\in [0^\\circ, 180^\\circ]\\) on a correlated 2D sensor dataset and observe the projected variance \\(\\text{Var}(z)\\) and orthogonal reconstruction error \\(\\text{MSE}_{\\text{recon}}\\). Compare your manual angle against the analytical first principal component \\(\\mathbf{w}_1\\).",
           "questions": [
             {
-              "prompt": "Calculation (Explained Variance Ratio and Dimensionality Selection) · A \\(6\\)-sensor industrial telemetry array produces a covariance matrix \\(\\mathbf{S} \\in \\mathbb{R}^{6 \\times 6}\\) with eigenvalues \\(\\lambda = [14.0, 4.0, 1.2, 0.5, 0.2, 0.1]\\). What is the minimum number of principal components \\(k\\) required to retain at least \\(90\\%\\) of the total variance, and what will be the exact mean squared reconstruction error per sample when projecting onto those \\(k\\) components?",
-              "answer": "* Total variance equals the trace (sum of all eigenvalues):\n\n  $$\n  \\sum_{j=1}^6 \\lambda_j = 14.0 + 4.0 + 1.2 + 0.5 + 0.2 + 0.1 = 20.0\n  $$\n\n* Cumulative explained variance ratios:\n  * $k = 1$: $\\frac{14.0}{20.0} = 70.0\\%$\n  * $k = 2$: $\\frac{14.0 + 4.0}{20.0} = \\frac{18.0}{20.0} = 90.0\\%$\n* Thus **$k = 2$** components retain exactly $90.0\\%$ of the total variance.\n* The mean squared reconstruction error equals the sum of the discarded eigenvalues ($j = 3 \\dots 6$):\n\n  $$\n  \\text{MSE}_{\\text{recon}} = \\sum_{j=3}^6 \\lambda_j = 1.2 + 0.5 + 0.2 + 0.1 = 2.0\n  $$\n\n* *Interpretation:* Compressing from $6$ sensors to $2$ latent coordinates reduces dimensionality by $66.7\\%$ while preserving $90.0\\%$ of signal variance."
+              "prompt": "A six-sensor telemetry covariance matrix has eigenvalues [14.0, 4.0, 1.2, 0.5, 0.2, 0.1]. What is the minimum number of principal components that retain at least 90% of total variance?",
+              "answer": "The total is 20.0. The first component retains 14.0/20.0 = 70%, while the first two retain 18.0/20.0 = 90%. The minimum is two components."
             },
             {
-              "prompt": "Diagnosis (Unstandardized Features in PCA) · An environmental engineer runs PCA on a dataset containing two features: ambient temperature in Kelvin (\\(T \\in [280, 310]\\,\\text{K}\\), standard deviation \\(\\sigma_T = 8\\,\\text{K}\\)) and atmospheric pressure in Pascals (\\(P \\in [99000, 103000]\\,\\text{Pa}\\), standard deviation \\(\\sigma_P = 1100\\,\\text{Pa}\\)). They discover that \\(\\text{PC}_1\\) explains \\(99.995\\%\\) of total variance and aligns completely with Pressure (\\([0.0001, 1.0000]^\\top\\)). Explain why this happened and how to fix it.",
-              "answer": "* *Diagnosis:* PCA maximizes unnormalized Euclidean variance, which is scale-dependent. Because Pressure has variance $\\sigma_P^2 = 1.21 \\times 10^6\\,\\text{Pa}^2$ while Temperature has variance $\\sigma_T^2 = 64\\,\\text{K}^2$, Pressure accounts for $\\frac{1.21 \\times 10^6}{1.21 \\times 10^6 + 64} = 99.9947\\%$ of total variance purely due to arbitrary unit choice ($\\text{Pa}$ vs. $\\text{kPa}$ or $\\text{atm}$).\n* *Fix:* Standardize every feature to zero mean and unit variance ($z_{ij} = \\frac{x_{ij} - \\mu_j}{\\sigma_j}$) using training-set statistics prior to PCA (equivalent to performing eigendecomposition on the **correlation matrix** rather than the raw covariance matrix)."
+              "prompt": "Keeping the two largest principal components leaves discarded covariance eigenvalues [1.2, 0.5, 0.2, 0.1]. What total squared reconstruction error per sample does this omitted variance represent under the lesson's population normalization?",
+              "answer": "The reconstruction error is the sum of the discarded eigenvalues, $1.2+0.5+0.2+0.1=2.0$."
+            },
+            {
+              "prompt": "PCA on unscaled temperature and pressure features aligns its first component almost entirely with pressure. The standard deviations are 8 K and 1,100 Pa. Why?",
+              "answer": "PCA maximizes variance in the supplied coordinates. Pressure's large numeric variance in pascals dominates temperature's numeric variance in kelvin, so the leading direction is nearly the pressure axis."
+            },
+            {
+              "prompt": "A PCA analysis should give temperature and pressure comparable starting scales. What preprocessing addresses the mismatch between kelvin and pascal variability?",
+              "answer": "Centre each feature and divide it by its own standard deviation before fitting PCA. Fit these transformations on training data if the PCA will be evaluated on a holdout."
             }
           ],
           "sources": [

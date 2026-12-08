@@ -51,7 +51,10 @@ export const data = [
       },
     ],
     examples: [{ title: 'Combine unequal sampling fractions', text: 'Weekdays account for 80% of visits and weekends 20%. Take 50 observations from each stratum for coverage. If the measured delay rates are 10% and 30%, the weighted estimate is 0.80 × 0.10 + 0.20 × 0.30 = 0.14, or 14%. The raw pooled rate of 20% describes this deliberately balanced sample.' }],
-    questions: [{ prompt: 'A technician draws three stations at random and logs every attempt there. What design is this? Why might 600 attempts contain less information than 600 independently selected attempts?', answer: 'The stations are clusters. Attempts within one station share equipment, settings and local traffic, so outcomes may be related. Analyse the chosen clusters as part of the design and report the number of stations alongside the number of attempts.' }],
+    questions: [
+      { prompt: 'A technician randomly draws three stations and records every attempt at the selected stations. What sampling design is that?', answer: 'One-stage cluster sampling. The stations are sampled clusters and every attempt within them is recorded.' },
+      { prompt: 'Why might 600 attempts sampled from three stations provide less information than 600 independent attempts?', answer: 'Attempts at the same station share equipment, settings and traffic, so their outcomes may be related. The analysis must account for the station clusters.' },
+    ],
     takeaways: 'Match the frame to the target. Carry the selection design into the estimate and its uncertainty.',
     sources: [openIntro('§1.3 and §3.3, Sampling strategies and small populations', '22–31, 112–114')],
   },
@@ -79,7 +82,10 @@ export const data = [
       },
     ],
     examples: [{ title: 'Describe four timed attempts', text: String.raw`At 8, 9, 11 and 16 s, the mean is $44/4=11$ s and the median is $(9+11)/2=10$ s. Squared deviations total $9+4+0+25=38$ s², so $s=\sqrt{38/3}\approx3.56$ s. The 16 s run pulls the mean upward. If the service target is 12 s, report 1 of 4 above target as well.` }],
-    questions: [{ prompt: 'Station A has 8 late attempts out of 40. Station B has 12 out of 120. Which has the higher late rate, and which contributes more late attempts?', answer: 'A has 8/40 = 20% late and B has 12/120 = 10% late. A has the higher within-station rate. B contributes 12 of the 20 late attempts, the larger count.' }],
+    questions: [
+      { prompt: 'Station A has 8 late attempts out of 40. Station B has 12 out of 120. Which station has the higher late rate?', answer: 'Station A has 20%, compared with 10% at Station B.' },
+      { prompt: 'Station A has 8 late attempts out of 40. Station B has 12 out of 120. Which station contributes more late attempts?', answer: 'Station B contributes 12 late attempts, compared with eight from Station A.' },
+    ],
     takeaways: 'Show the distribution and denominator with the summary most directly tied to the decision.',
     sources: [openIntro('§§2.1–2.2, Numerical and categorical summaries', '41–70')],
   },
@@ -134,7 +140,10 @@ export const probability = [
       },
     ],
     examples: [{ title: 'Start with 10,000 checks', text: 'At 2% prevalence, expect 200 faulty checks. At 90% sensitivity, 180 produce alerts. Of 9,800 healthy checks, 5% or 490 trigger false alerts. The fault probability among alerts is 180/(180 + 490) ≈ 26.9%.' }],
-    questions: [{ prompt: 'A fault occurs on 10% of checks. Sensitivity is 80% and the false-positive rate is 10%. Out of 1,000 checks, how many alerts do you expect and what share indicate a fault?', answer: 'Expect 100 faults, of which 80 produce an alert. Of 900 checks without a fault, 90 produce an alert. There are 170 expected alerts and the model assigns probability 80/170 ≈ 47.1% to a fault given an alert.' }],
+    questions: [
+      { prompt: 'A fault occurs on 10% of checks. Sensitivity is 80% and the false-positive rate is 10%. How many alerts are expected over 1,000 checks?', answer: 'Of 100 faulty checks, expect 80 alerts. Of 900 nonfaulty checks, expect 90 alerts. The total is 170.' },
+      { prompt: 'A fault occurs on 10% of checks. Sensitivity is 80% and the false-positive rate is 10%. What share of alerts are expected to indicate a fault?', answer: 'There are 80 correct alerts out of an expected 170, so the probability of a fault given an alert is approximately 47.1%.' },
+    ],
     takeaways: 'Multiply along each route, add across routes, then divide by the total for the event you observed.',
     sources: [openIntro('§3.2, Conditional probability', '95–111'), harvard('Lectures 4–6, Conditioning, total probability and Bayes')],
   },
@@ -240,8 +249,10 @@ The **Poisson distribution** gives $P(X=k)=e^{-m}m^k/k!$, where $X$ is the rando
 
 For 40 minutes, $t=2/3$ h and $m=3(2/3)=2$, so the chance of no arrivals falls to $\exp(-2)\approx0.135$. The longer window is empty only if both independent 20-minute windows are empty. Multiplying their probabilities gives the same result, approximately $0.368^2=0.135$. About 13.5% of waits exceed 40 minutes under this model.` }],
     questions: [
-      { prompt: 'A service receives a stable two requests per hour under a Poisson process. What is the probability of exactly two requests in 30 minutes? What is the mean wait?', answer: String.raw`The 0.5 h window has $m=2(0.5)=1$ expected request. Exactly two has mass $e^{-1}1^2/2!\approx0.184$. The mean wait is $1/(2\,\text{h}^{-1})=0.5$ h, or 30 min.` },
-      { prompt: 'At the same rate, what is the probability of a wait longer than 15 minutes or longer than 45 minutes? Which is less likely?', answer: String.raw`For 15 min, $m=2(0.25)=0.5$, and the chance of a longer wait is $\exp(-0.5)\approx0.607$. For 45 min, $m=2(0.75)=1.5$, and the chance is $\exp(-1.5)\approx0.223$. A longer wait requires a longer empty window, so it is less likely.` },
+      { prompt: 'A service receives a steady Poisson rate of two requests per hour. What is the probability of exactly two requests in a 30-minute window?', answer: 'The window has mean count one. The probability is $e^{-1}1^2/2!\\approx0.184$.' },
+      { prompt: 'A service receives a steady Poisson rate of two requests per hour. What is the mean wait to the next request?', answer: 'Take the reciprocal of the rate, giving half an hour.' },
+      { prompt: 'A service receives a steady Poisson rate of two requests per hour. What is the probability of waiting longer than 15 minutes?', answer: 'The 0.25 h window has expected count 0.5. The wait lasts longer if the window is empty, with probability $e^{-0.5}\\approx0.607$.' },
+      { prompt: 'A service receives a steady Poisson rate of two requests per hour. What is the probability of waiting longer than 45 minutes?', answer: 'The 0.75 h window has expected count 1.5. The probability of an empty window is $e^{-1.5}\\approx0.223$. The longer wait is less likely because it requires a longer empty period.' },
     ],
     sources: [openIntro('§4.5, Poisson distribution', '163–167'), harvard('Lectures 11, 16 and 24, Counts, exponential waiting and Poisson processes'), nist('§1.3.6.6.7, Exponential distribution', 'eda/section3/eda3667.htm')],
   },

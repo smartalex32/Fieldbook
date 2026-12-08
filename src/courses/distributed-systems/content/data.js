@@ -146,7 +146,8 @@ export const coordination = [
     ],
     examples: [['Five voters through a fault', 'Five voters require three. On a 3–2 split, only the three-node side has a numerical majority. Its ability to elect and commit still depends on connectivity within that side and protocol rules. On a 2–2–1 split, every side lacks majority.']],
     questions: [
-      ['Compare four and five voters. How many unavailable voters can each tolerate while retaining a reachable majority?', 'Four needs three, so it can lose one. Five needs three, so it can lose two, assuming the remaining voters can talk to one another.'],
+      ['How many unavailable voters can a group of four tolerate while preserving a reachable majority?', 'It needs three votes, so it tolerates one unavailable voter if the other three can communicate.'],
+      ['How many unavailable voters can a group of five tolerate while preserving a reachable majority?', 'It needs three votes, so it tolerates two unavailable voters if the other three can communicate.'],
       ['A system stops deciding when two of three replicas are unreachable. Does stopping violate consensus safety?', 'Stopping can preserve safety. The system makes no conflicting decision. Liveness needs conditions that give the protocol a reachable majority.'],
     ],
     check: ['What helps a leader-driven protocol make progress even when some voters are unavailable?', ['Matching wall-clock readings across all surviving voters', 'Local timeouts that let each surviving voter act alone', 'A reachable majority and enough time to settle leadership'], 2, 'Counting replicas is only a reachability prerequisite. Timely exchanges and protocol state govern progress.'],
@@ -182,7 +183,9 @@ Step 3 shows the rule. Suppose S1 crashed right after step 3. S5’s last log te
     questions: [
       ['In a five-voter Raft group, the leader and one follower store a new current-term entry. May it advance commitment on this count?', 'No. Two stored copies fall short of the required majority of three.'],
       ['Why should a voter withhold a vote from a candidate with a less up-to-date log?', 'The freshness test works with quorum intersection and log matching to keep committed entries in future leaders’ logs. A timeout gives a candidate a reason to seek votes, without relaxing the vote rules.'],
-      ['In a five-server Raft group, term-6 leader S1 has entry 5/5 on S1, S2 and S3, and a new entry 6/6 only on S1. Which entries are persisted, committed and applied on S1?', 'Entry 5/5 is persisted on three servers, but it comes from term 5 and cannot be committed by counting copies alone. Entry 6/6 is persisted only on S1, one copy short of a majority. Nothing is committed or applied. When 6/6 reaches S2 and S3, both entries commit, and S1 applies 5/5 then 6/6.'],
+      ['In a five-server Raft group, leader S1 in term 6 has stored old entry 5/5 on S1, S2 and S3, and new entry 6/6 only on S1. Which entries are persisted on S1?', 'Both 5/5 and 6/6 are stored on S1. Only 5/5 is currently stored on a majority.'],
+      ['In a five-server Raft group, old entry 5/5 is stored on S1, S2 and S3, while term-6 leader S1 alone has current entry 6/6. Neither entry was previously committed. What can S1 commit on these counts?', 'Neither entry. The current-term entry needs two more follower copies to reach three stored copies total. The old entry cannot be committed by counting its copies alone.'],
+      ['A term-6 Raft leader has persisted 5/5 and 6/6, with neither committed yet. Which of those entries can the leader apply to its state machine?', 'Neither. Once the leader commits 6/6 on a majority, commitment covers 5/5 too, and the leader applies the entries in log order.'],
     ],
     lab: 'election',
     labOptions: { mode: 'election' },

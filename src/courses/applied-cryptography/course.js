@@ -1,3 +1,4 @@
+import equationNotation from './content/equation-notation.js';
 import { lazy } from 'react';
 import { properties, modular, fields, history, randomness, ciphers, modes, hashes, macs } from './content/foundations.js';
 import { aead, derivation, publicKey, agreement, signatures, certificates, tls } from './content/applied.js';
@@ -25,6 +26,7 @@ export default {
       { label: 'Use elementary algebra and follow a few lines of JavaScript. The opening lesson shows how a byte appears in binary and hexadecimal and gives the output to read without a runtime. Computer Networking is optional preparation for the protocol unit.' },
     ],
   },
+  equationNotation,
   curriculum: [
     {
       id: 'foundations',

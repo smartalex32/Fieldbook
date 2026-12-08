@@ -15,7 +15,10 @@ export const complexLessons = [
     lab: 'lost-update',
     labPrompt: 'Run A read → B read → A write → B write, then select atomic mode. Compare the final counter and the recorded steps.',
     labModelNote: 'Each worker contributes once and local order is fixed. Atomic mode models an indivisible increment. There are no retries, runtime timings or network delays in this counter model.',
-    questions: [worked('A service retries after an acknowledgement is lost. Write one invariant and one recovery criterion.', 'For each observation ID, at most one durable record may be created. After connectivity returns under the stated synthetic workload, an accepted retry must return within 5 s and the original observation must be queryable. Capture durable state and request history.')],
+    questions: [
+      worked('A service retries an observation after its acknowledgement is lost. What durable-state invariant must hold?', 'For each observation ID, persist at most one durable record across the original operation and retries.'),
+      worked('A service retries an observation after connectivity returns. What measurable recovery criterion could a test assert?', 'Under the stated synthetic workload, an accepted retry returns within 5 s and the original observation is queryable. Check durable state and request history.'),
+    ],
     check: scored('schedule', 'Which sequence reveals a lost update when A and B each add one to zero?', ['A reads, B reads, A writes, B writes', 'A reads, A writes, B reads, B writes', 'A reads and writes with B disabled'], 0, 'Both workers read 0 before either writes, so the final value is 1 instead of 2.'),
     sources: [{ label: 'Zhou et al., FoundationDB, SIGMOD 2021, §4', url: 'https://www.foundationdb.org/files/fdb-paper.pdf' }, sources.mit],
   }),
@@ -50,7 +53,7 @@ export const complexLessons = [
     questions: [
       worked('The benchmark is 0 m and the software reports 0.0006 m. Does it pass the worked oracle?', 'The difference is 0.0006 m. The relative allowance is 0.001 × 0.0006 m = 0.0000006 m, so the larger allowance is the 0.0005 m absolute floor. The difference exceeds that floor and the assertion fails.'),
       worked('A model agrees with an exact constant-input solution and converges under refinement. In the field it systematically underpredicts fast-rising water. What should happen next?', 'Keep the numerical evidence, then investigate discrepancy on relevant observations with measurement uncertainty and time alignment documented. Restrict intended use to the regime supported by validation evidence until further work addresses the rising-water case.'),
-      worked('Errors at step sizes 2, 1 and 0.5 s are 8, 2 and 0.5 mm. What is the observed order, and how should you interpret it?', 'Each halving reduces error by a factor of four. The observed order is 2 over this range. This is consistent with leading second-order discretisation error for this benchmark. Record the reference and repeat on other benchmark regimes before generalising.'),
+      worked('Errors at step sizes 2, 1 and 0.5 s are 8, 2 and 0.5 mm. What convergence order do these errors indicate?', 'Each halving reduces error by a factor of four. The observed order is 2 over this range. This is consistent with leading second-order discretisation error for this benchmark. Record the reference and repeat on other benchmark regimes before generalising.'),
     ],
     check: scored('near-zero', 'Why specify an absolute allowance when an expected depth is zero?', ['A nonzero result can exceed the shrinking relative allowance', 'The relative allowance stays large for very small values', 'An absolute allowance expresses uncertainty as a percentage'], 0, 'A positive absolute tolerance supplies a scale near zero in the result’s units.'),
     sources: [sources.nasa, { label: 'Python library reference, math.isclose', url: 'https://docs.python.org/3/library/math.html#math.isclose' }],
@@ -120,7 +123,10 @@ export const releaseLessons = [
       concept('Pair an outcome with a process measure', 'Track effects that matter to operators and the process that can improve them. A flaky first-attempt rate might count executions that fail then pass with no candidate change, divided by all eligible first attempts. Record which failures get a rerun to avoid a hidden selection effect. Pair the rate with feedback time and the severity of escapes. Coverage measures and mutation scores can guide investigation. Using them as the only target can reward weak assertions or meaningless tests.'),
       concept('Try an intervention and inspect recurrence', 'Use an improvement cycle. Define a problem, plan an observable change, run a bounded trial, compare results and adapt the process. If duplicate observations escape because retry behaviour was never reviewed, introduce one replay contract test and a design-review prompt. Assign an owner and review date. Track whether repeat defects fall without increasing gate delay beyond what the team agreed.'),
     ],
-    questions: [worked('The pre-release suite found 24 defects and six more were confirmed in four weeks after deployment. What is the observed pre-release detection fraction? What is its limit?', 'It is 24/(24+6) = 80% for the defined release and observation window. It says nothing about undiscovered defects, and raw comparison with a later release requires similar exposure and severity mix.')],
+    questions: [
+      worked('The pre-release suite found 24 defects and six more were confirmed in four weeks after release. What was the observed pre-release detection fraction?', '24/(24+6) = 80% for those identified defects in the defined window.'),
+      worked('Why can\'t 80% observed pre-release detection establish the fraction of all defects found?', 'The denominator contains only discovered defects. Comparing releases also requires similar observation periods, exposure and severity mix.'),
+    ],
     check: scored('metric', 'The total count of reported field defects fell while station use halved. Which interpretation is warranted?', ['Attribute the lower count to improved release quality', 'Compare usage exposure and reporting before drawing a quality conclusion', 'Attribute the lower count entirely to the decline in usage'], 1, 'A raw count is sensitive to usage and how defects are collected.'),
     sources: [ctfl('§§2.1.6, 5.3.1 and 5.5')],
   }),

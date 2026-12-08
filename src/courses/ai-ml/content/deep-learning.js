@@ -89,12 +89,20 @@ export default {
           "labPrompt": "Vary network depth, weight initialization, and residual skips. Compare activation spread and gradient magnitudes across the seeded stack.",
           "questions": [
             {
-              "prompt": "Calculation (He Initialization Standard Deviation) · You are initializing a linear layer mapping \\(n_{\\text{in}} = 512\\) input features to \\(n_{\\text{out}} = 2048\\) hidden units followed by a ReLU activation. Calculate the exact weight initialization variance \\(\\sigma_W^2\\) and standard deviation \\(\\sigma_W\\) prescribed by He (Kaiming) normal initialization.",
-              "answer": "* He initialization sets $\\sigma_W^2 = \\frac{2}{n_{\\text{in}}}$:\n\n  $$\n  \\sigma_W^2 = \\frac{2}{512} = \\frac{1}{256} \\approx 0.00390625\n  $$\n\n* Taking the square root gives the standard deviation:\n\n  $$\n  \\sigma_W = \\sqrt{\\frac{1}{256}} = \\frac{1}{16} = 0.0625\n  $$\n\n* *Interpretation:* Sampling weights from $\\mathcal{N}(0, 0.0625^2)$ helps preserve preactivation scale across layers under the initialization assumptions. For symmetric zero-mean preactivations, ReLU passes half the uncentered second moment."
+              "prompt": "A ReLU layer has 512 input features and 2,048 output units. What weight variance does He normal initialization prescribe?",
+              "answer": "The rule uses fan-in, so the variance is $2/512=1/256=0.00390625$."
             },
             {
-              "prompt": "Calculation (BatchNorm Forward & Inference Behavior) · A single feature channel in a BatchNorm layer receives mini-batch pre-activations \\(\\mathbf{z} = [1.0, 3.0, 5.0, 7.0]^\\top\\) (\\(B = 4\\)) during training, with learnable scale \\(\\gamma = 2.0\\), shift \\(\\beta = -1.0\\), and \\(\\epsilon = 0\\). Compute the normalized vector \\(\\hat{\\mathbf{z}}\\) and the BatchNorm output vector \\(\\mathbf{y}\\).",
-              "answer": "* *Mini-batch mean:*\n\n  $$\n  \\mu_{\\mathcal{B}} = \\frac{1.0 + 3.0 + 5.0 + 7.0}{4} = 4.0\n  $$\n\n* *Mini-batch variance (population variance over the batch):*\n\n  $$\n  \\sigma_{\\mathcal{B}}^2 = \\frac{(1-4)^2 + (3-4)^2 + (5-4)^2 + (7-4)^2}{4} = \\frac{9 + 1 + 1 + 9}{4} = 5.0 \\implies \\sigma_{\\mathcal{B}} = \\sqrt{5.0} \\approx 2.2361\n  $$\n\n* *Normalized activations $\\hat{\\mathbf{z}} = \\frac{\\mathbf{z} - 4.0}{\\sqrt{5.0}}$:*\n\n  $$\n  \\hat{\\mathbf{z}} = \\frac{1}{\\sqrt{5.0}} \\begin{bmatrix} -3.0 \\\\ -1.0 \\\\ +1.0 \\\\ +3.0 \\end{bmatrix} \\approx \\begin{bmatrix} -1.3416 \\\\ -0.4472 \\\\ +0.4472 \\\\ +1.3416 \\end{bmatrix}\n  $$\n\n* *Affine rescaling $\\mathbf{y} = 2.0\\,\\hat{\\mathbf{z}} - 1.0$:*\n\n  $$\n  \\mathbf{y} \\approx \\begin{bmatrix} -3.6833 \\\\ -1.8944 \\\\ -0.1056 \\\\ +1.6833 \\end{bmatrix}\n  $$\n\n* *Interpretation:* For the specified nonconstant batch and $\\epsilon=0$, the output mean is $\\beta=-1$ and the population standard deviation is $|\\gamma|=2$. With positive $\\epsilon$, that standard deviation becomes $|\\gamma|\\sqrt{\\sigma_{\\mathcal{B}}^2/(\\sigma_{\\mathcal{B}}^2+\\epsilon)}$. Inference uses stored statistics."
+              "prompt": "For a ReLU layer with 512 input features, the prescribed He weight variance is 1/256. What standard deviation should the normal sampler use?",
+              "answer": "The standard deviation is $\\sqrt{1/256}=1/16=0.0625$."
+            },
+            {
+              "prompt": "A batch-normalization channel receives training values [1, 3, 5, 7] with epsilon zero. What standardized vector results before learned scaling and shifting?",
+              "answer": "The batch mean is 4 and the batch variance is 5. Subtract the mean and divide by $\\sqrt{5}$ to obtain $[-3,-1,1,3]/\\sqrt{5}$."
+            },
+            {
+              "prompt": "A batch-normalization channel has standardized values \\([-3,-1,1,3]/\\sqrt{5}\\), scale 2 and shift −1. What output vector does the affine step produce?",
+              "answer": "Multiply each value by 2 and subtract 1. The result is $[-1-6/\\sqrt{5},-1-2/\\sqrt{5},-1+2/\\sqrt{5},-1+6/\\sqrt{5}]$."
             }
           ],
           "sources": [
@@ -142,8 +150,16 @@ export default {
           "labPrompt": "Select predefined physical image kernels (Vertical Edge, Horizontal Edge, Laplacian Sharpen, Gaussian Blur, or custom \\(3 \\times 3\\) weights) along with stride \\(s\\) and padding \\(p\\) on an \\(8 \\times 8\\) synthetic test image containing a bright square and diagonal bar. Observe the resulting feature map values and output tensor dimensions.",
           "questions": [
             {
-              "prompt": "Calculation (Output Geometry, Parameters, and FLOPs) · A Conv2d layer receives an input tensor of shape \\((C_{\\text{in}} = 64, H_{\\text{in}} = 32, W_{\\text{in}} = 32)\\) and applies \\(C_{\\text{out}} = 128\\) filters of spatial size \\(K_h = K_w = 3\\) with stride \\(s = 2\\), zero-padding \\(p = 1\\), and bias terms enabled. Calculate: (a) The spatial output dimensions \\((H_{\\text{out}}, W_{\\text{out}})\\), (b) The total number of trainable parameters, and (c) The number of multiply-accumulate operations (MACs) required for one forward pass (excluding bias additions).",
-              "answer": "* (a) Spatial output size:\n\n  $$\n  H_{\\text{out}} = W_{\\text{out}} = \\left\\lfloor \\frac{32 + 2(1) - 3}{2} \\right\\rfloor + 1 = \\left\\lfloor \\frac{31}{2} \\right\\rfloor + 1 = 15 + 1 = 16 \\implies (16, 16)\n  $$\n\n* (b) Trainable parameters:\n\n  $$\n  \\text{Params} = C_{\\text{out}} \\times (C_{\\text{in}} \\cdot K_h \\cdot K_w + 1) = 128 \\times (64 \\times 3 \\times 3 + 1) = 128 \\times (576 + 1) = 128 \\times 577 = 73,856\n  $$\n\n* (c) Multiply-accumulate operations (each of the $128 \\times 16 \\times 16$ output elements computes a $64 \\times 3 \\times 3 = 576$-element dot product):\n\n  $$\n  \\text{MACs} = (128 \\times 16 \\times 16) \\times 576 = 32,768 \\times 576 = 18,874,368 \\approx 18.87\\,\\text{MMACs}\n  $$\n\n* *Interpretation:* A single $3 \\times 3$ convolutional layer uses only $73.9\\text{k}$ parameters (compared to $(64\\cdot 32^2)(128\\cdot 16^2) \\approx 2.15 \\times 10^9$ parameters for an equivalent dense layer!)."
+              "prompt": "A Conv2d layer takes a 64 × 32 × 32 tensor and uses 128 filters of spatial size 3 × 3 with stride 2 and padding 1. What is its output spatial shape?",
+              "answer": "Each dimension is $\\lfloor(32+2(1)-3)/2\\rfloor+1=16$. The output is 16 × 16 spatially."
+            },
+            {
+              "prompt": "A Conv2d layer has 64 input channels and 128 filters of spatial size 3 × 3, with one bias per filter. How many trainable parameters does it have?",
+              "answer": "Each filter has $64(3)(3)=576$ weights and one bias. The total is $128(576+1)=73{,}856$ parameters."
+            },
+            {
+              "prompt": "A 64-input-channel Conv2d layer has 128 filters of spatial size 3 × 3 and produces a 16 × 16 output at each filter. How many multiply-accumulate operations does one forward pass use, excluding bias additions?",
+              "answer": "Each output uses $64(3)(3)=576$ MACs, so the total is $128(16)(16)(576)=18{,}874{,}368$ MACs."
             },
             {
               "prompt": "Calculation (Theoretical Receptive Field) · A CNN backbone consists of three sequential \\(3 \\times 3\\) convolutional layers: Layer 1 (\\(K_1=3, s_1=1\\)), Layer 2 (\\(K_2=3, s_2=2\\)), and Layer 3 (\\(K_3=3, s_3=1\\)). Using \\(r_l = r_{l-1} + (K_l - 1)S_{l-1}\\) with \\(r_0 = 1, S_0 = 1\\), compute the theoretical receptive field \\(r_3\\) of an activation in Layer 3.",

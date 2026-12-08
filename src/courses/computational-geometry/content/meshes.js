@@ -49,7 +49,8 @@ export const meshes = [
     ],
     example: ['Generate a 2 m by 2 m terrain tile', 'With two cells along each side, the shared grid has $(2+1)^2=9$ vertex IDs and $2×2^2=8$ triangles. The four outer sides each contain two edges, giving eight boundary edges. The projected triangles cover 4 m². Reversing each cell diagonal preserves these counts while the interior height can change.'],
     exercises: [
-      ['For a grid of three cells along each side, predict vertex and triangle counts.', 'The grid has four vertices along each side, so it has 16 unique vertices. Nine cells yield 18 triangles. Counting triangle corners as separate vertices would hide shared incidence.'],
+      ['A square grid has three cells along each side and shares vertices between adjacent cells. How many distinct vertices does it have?', 'Four vertices along each side give $4\\times4=16$ unique vertices.'],
+      ['A square grid has three cells along each side, split into two triangles per cell. How many triangles does it have?', 'Nine cells give $9\\times 2=18$ triangles.'],
       ['Two simulated meshes approximate the same part. The finer one changes the quantity of interest by 8% and your acceptance band is 2%. What can you conclude?', 'The current pair has not met the stated convergence criterion. Examine the sensitive region and refine or improve the model there before using the result as verified.'],
     ],
     sources: [refs.quadtree, refs.delaunayApi, refs.mesh3, refs.collapse],

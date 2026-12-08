@@ -1,3 +1,4 @@
+import equationNotation from './content/equation-notation.js';
 import { lazy } from 'react';
 import { clocks, federation } from './content/foundations.js';
 import { interactiveExchange, synchronization } from './content/timing.js';
@@ -43,6 +44,7 @@ export default {
       'Run and reproduce a coupled model, verify timing and numerical behaviour, and define evidence for its intended use.',
     ],
   },
+  equationNotation,
   curriculum: [
     {
       id: 'distributed-foundations',

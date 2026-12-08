@@ -4,6 +4,7 @@ import { inference } from './content/inference.js';
 import { experiments, regression } from './content/applications.js';
 import { assessments, capstone, checks } from './content/assessments.js';
 import { glossary, reference } from './content/reference.js';
+import equationNotation from './content/equation-notation.js';
 
 function unit(id, title, lessons, assessment) {
   return {
@@ -19,6 +20,7 @@ function unit(id, title, lessons, assessment) {
 
 export default {
   id: 'probability-statistics-data-analysis',
+  equationNotation,
   title: 'Probability, Statistics & Data Analysis',
   summary: 'Learn to collect defensible data, model uncertainty and make decisions from statistical evidence.',
   overview: {
