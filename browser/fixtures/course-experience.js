@@ -152,12 +152,17 @@ export function checkCourseExperience(courseId, { checkConsole = false } = {}) {
               }
               const term = main.locator('#concepts .definition-term:visible').first();
               if (!checkedGlossary && await term.count()) {
-                await term.scrollIntoViewIfNeeded();
-                await term.press('Enter');
+                // Lazy lesson content can insert another term before this trigger.
+                const trigger = await term.elementHandle();
+                await trigger.scrollIntoViewIfNeeded();
+                await trigger.press('Enter');
                 await expect(page.getByRole('tooltip')).toBeVisible();
                 await page.keyboard.press('Escape');
                 await expect(page.getByRole('tooltip')).toHaveCount(0);
-                await expect(term).toBeFocused();
+                await expect.poll(() => trigger.evaluate(button => button === button.ownerDocument.activeElement), {
+                  message: 'Escape returns focus to the glossary button that opened the tooltip',
+                }).toBe(true);
+                await trigger.dispose();
                 checkedGlossary = true;
               }
               if (lesson.lab) {
