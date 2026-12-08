@@ -6,30 +6,36 @@ export const refactoringLessons = [
     title: 'Code smells and anti-patterns',
     minutes: 15,
     prerequisites: ['pat-enterprise-data-boundaries'],
-    summary: 'Use change evidence to diagnose a design problem before refactoring.',
-    outcome: 'Prioritise an observed source of defects and name the smallest repair worth testing.',
-    intuition: 'A station freshness threshold changed. The team updated the exporter and detail pane, missed the table, and shipped three different readings of the same policy.',
+    summary: 'Use a real change to find code that is difficult to update safely.',
+    outcome: 'Explain what made a change risky and choose a small repair you can test.',
+    intuition: 'The team changed how old a reading can be before it counts as stale. They updated the exporter and the details, but missed the table. The app now gives different answers for the same reading.',
     concepts: [
       {
         title: 'Follow an actual change',
-        text: 'A code smell is a clue that warrants investigation. Shotgun Surgery means one change requires edits across many sites. Divergent Change means one module changes for several unrelated reasons. Review the last few changes and distinguish a real repeated rule from independent rules that happen to share a number. Different thresholds may serve different operator needs.',
+        text: `A **code smell** is a clue that code may be hard to change. **Shotgun Surgery** is when one change makes you edit many places. Changing the same 60-second rule in three screens is an example. **Divergent Change** is when one part changes for several unrelated reasons. One station module might need edits for a new file format, a new chart and a new retention rule.
+
+Look at a few real changes before moving code. A warning and a report might both use 60 seconds today for different reasons. They can legitimately change on different days.`,
       },
       {
         title: 'Locate ownership and dependencies',
-        text: 'A God Object concentrates many unrelated decisions, such as reading wire data, applying freshness policy, writing storage and updating views. Feature Envy describes a method that makes heavy use of another object’s data, often suggesting behaviour belongs nearer that state. A rendering routine legitimately reads model data, so moving HTML into the model can make cohesion worse.',
+        text: `A **God Object** knows or decides too many unrelated things. A single importer might read packets, decide which readings are fresh, write to storage and update the screen. Changing the chart can then mean editing the importer.
+
+**Feature Envy** is when a method works mostly with another object’s data. If three readers ask an observation for several fields and repeat the same validation, that rule may belong near the observation. A chart has a good reason to read the temperature. Keep drawing with the chart.`,
       },
       {
         title: 'Remove flexibility that no caller uses',
-        text: 'An anti-pattern is a recurring solution that tends to create problems in its context. Speculative Generality is a smell that includes unused hooks and abstract layers. A domain model can also become anemic when invariants are duplicated across services manipulating raw data. Plain data is appropriate for a transfer record or simple query. Concentrate any rules that must be enforced, then delete pass-through interfaces that contribute no contract or useful replacement point.',
+        text: `An **anti-pattern** is a common approach that tends to cause problems in a particular situation. **Speculative Generality** is a smell that shows up when code makes room for features nobody uses. For example, a renderer may offer seven ways to customise drawing when all its callers use the same flow.
+
+An **anemic domain model** stores data but leaves rules scattered across callers. If three services each decide whether an observation is valid, they can start to disagree. Put the shared rule in one place. Plain data still fits jobs such as carrying a message or returning a simple report.`,
       },
     ],
     examples: [{
       title: 'Trace the threshold before cleaning up the importer',
-      text: 'Before, three consumers repeat age <= 60 using an implicit wall clock, and the importer also has a large switch over formats. Fix the documented freshness contract first, preserving all behaviours except a separately agreed bug fix. Extract one named freshness policy with an injected clock and make the three consumers call it. Confirm the exact threshold with tests. The distinct format switch can stay while it causes little change friction.',
+      text: 'The exporter and details count a reading as fresh at 60 seconds and stale at 61. The table still uses the old limit and reports fresh at 61. First record the intended behaviour and fix the mismatch as a bug. Then put the rule in one function and give it a clock a test can control. Check both boundary ages through the callers. The importer’s format switch can stay if it rarely needs edits.',
     }],
     questions: [{
       prompt: 'A base renderer defines seven hooks and its only subclass implements six as empty methods. What evidence would justify deleting the hooks?',
-      answer: 'Check supported callers and extensions, including documented hooks and external consumers. If none use the six hooks, inline the actual renderer flow and run public rendering checks. Keep any documented extension contract until it can be migrated deliberately.',
+      answer: 'Check which hooks supported callers can use, including outside callers covered by the app’s documentation. If the six hooks are unused and outside the supported interface, remove them and test that drawing still works. Plan a migration for any promised hook you want to remove.',
     }],
     sources: [refactoring('Catalog of Refactorings'), anemicModel, depth, patterns.domain],
   },
@@ -38,33 +44,37 @@ export const refactoringLessons = [
     title: 'Refactor in behaviour-preserving steps',
     minutes: 21,
     prerequisites: ['pat-code-smells-antipatterns', 'pat-behavioral-strategy-command'],
-    summary: 'Separate policy selection from evaluation while keeping observable behaviour stable.',
-    outcome: 'Trace a refactoring through fixture results and explain which dependency moves at each step.',
-    intuition: 'An OpenSky status function branches on channel and age. A fourth channel is coming and testing requires overriding a clock hidden inside the entry point.',
+    summary: 'Move a rule in small steps and check that the same inputs still get the same results.',
+    outcome: 'Use repeatable test cases to check each step in moving the freshness rule.',
+    intuition: 'OpenSky uses three different age limits to decide whether a reading is fresh. A fourth kind of feed is coming. The function chooses the limit and reads the real clock in one place. How can you separate those jobs without changing any results?',
     lab: 'lab-pat-03',
-    labPrompt: 'Run the fixtures at stage 0, then step forward. Compare the same boundary and error cases. Replace the clock in the final stage and observe the resulting status.',
-    labModelNote: 'The displayed TypeScript stages run on the same finite fixtures. The before/after view tracks policy and clock dependencies. Passing fixtures establishes only the observable cases exercised here.',
+    labPrompt: 'Run the test cases at stage 0, then step forward. Compare the results at each stage. At the final stage, advance the clock by one second and see which answers change.',
+    labModelNote: 'The lab’s first three stages read a built-in clock fixed at 1000 seconds. Stage 3 takes a clock you can change. Matching results tell you those eight cases still work, and other inputs can still reveal differences.',
     concepts: [
       {
         title: 'Capture behaviour at the boundary',
-        text: 'A refactoring changes internal structure while preserving observable behaviour. A characterisation test records what existing code does, including exact boundaries and errors. Decide what is contractual versus accidental. Keep deliberate changes separate. Here the channel selects a freshness budget and the clock supplies the current time. Verify fresh, stale, future and unknown cases before moving either dependency.',
+        text: 'A **refactoring** changes the inside of code while keeping what callers can observe the same. A **characterisation test** records what the current code does. For example, an age of exactly 60 seconds is fresh on the surface channel, while 61 seconds is stale. Save those cases and include future timestamps, unknown channels and an input with both problems. Each fixed test input and its expected result is a **fixture**. Record any deliberate change to the rule separately.',
       },
       {
         title: 'Extract, substitute, then rewire',
-        text: 'Extract Function names age calculation and classification separately. Replace conditional selection with a table of policies when adding a channel is a recurring need. Pass the selected strategy for evaluation. Move the clock argument to the assembly seam using dependency injection. Retest after each change. Keep validation order if callers observe which error has precedence.',
+        text: `Start with **Extract Function**, which moves part of a job into a named function. The caller still calculates the age. It passes that number to \`classifyAge\`, which decides the status. Then use a lookup table to choose a rule by channel. For example, \`mast\` selects the rule with a 30-second limit. Finally, give the check its clock from outside so a test can choose the time.
+
+Rerun the same cases after each step. Keep the order of checks when callers can see which error comes back first. In this example, an unknown channel returns \`unsupported\` even when its timestamp is in the future.`,
       },
       {
         title: 'Check both cost and behaviour',
-        text: 'Tracking the dependencies of a named function can show who knows about channel names, thresholds and clock construction. A shorter dispatcher alone proves little. Branches can move into data, tests sample behaviour, and implementation size can grow. Keep the extracted functions only if they help someone change or test the next real requirement.',
+        text: `Ask what each part needs to know after the change. The lookup needs channel names. A freshness rule needs its age limit. The startup code chooses the clock. When the fourth channel arrives, you can add a limit in the lookup and leave the age calculation alone.
+
+Count the work required for the next change. A shorter function may still leave the whole program harder to follow if it adds needless steps. Passing the saved cases checks the results they cover.`,
       },
     ],
     examples: [{
       title: 'Preserve the channel boundary',
-      text: 'Before, an age of 60 s is fresh on surface, stale on mast, and fresh on archive. After, a registry supplies the selected freshness strategy with limits of 60 s, 30 s or 300 s. The injected clock returns seconds and the policy still includes the limit. The same four input classes, including future and unsupported channel, run at every step.',
+      text: `A reading is 60 seconds old. \`surface\` allows up to 60 seconds, so it returns \`fresh\`. \`mast\` allows up to 30 seconds, so it returns \`stale\`. \`archive\` allows up to 300 seconds, so it returns \`fresh\`. After the refactor, the same lookup and rule still give those answers. Advance the clock by one second and surface now returns \`stale\` because the age is 61 seconds. That change comes from the new input.`,
     }],
     questions: [{
       prompt: 'A refactor moves the future timestamp check before channel selection. An unknown channel with a future time now reports future. Is that a structure-only change?',
-      answer: 'The observable result changed. Preserve the established precedence, or agree an intentional contract change and update the tests in a separate step. Add a fixture with both conditions so later moves cannot silently change that order.',
+      answer: `That changed what callers see. Keep \`unsupported\` first if that is the existing promise. Test a reading that is both from an unknown channel and in the future. If the team wants \`future\` to come first, change the rule and the test in a separate step.`,
     }],
     sources: [refactoring('Extract Function', 'extractFunction'), refactoring('Replace Conditional with Polymorphism', 'replaceConditionalWithPolymorphism'), injection, depth],
   },
@@ -76,31 +86,37 @@ export const extension = [
     title: 'Combine plug-in seams for telemetry',
     minutes: 22,
     prerequisites: ['pat-functional-alternatives-adts', 'pat-enterprise-data-boundaries', 'pat-refactoring-toward-patterns'],
-    summary: 'Assemble a validated decoder registry and put format details behind a small runtime contract.',
-    outcome: 'Identify who registers, creates, runs and validates a decoder for a station packet.',
-    intuition: 'OpenSky receives versioned packets from three legacy feeds. An extra feed used to require edits to parsing, units and chart formatting. The chart only needs a validated observation.',
+    summary: 'Add a new packet format while keeping one place that checks readings.',
+    outcome: 'Follow a packet from format selection through decoding and validation.',
+    intuition: 'OpenSky receives the same temperature in several formats. The chart used to know how each feed wrote it. Now the chart wants one checked reading in degrees Celsius. Where can a new format be added?',
     figureAfter: 'One trip through the decoder registry',
     concepts: [
       {
         title: 'One trip through the decoder registry',
-        text: 'A plug-in is an implementation supplied through a declared extension contract. The composition root creates a registry, a lookup from supported format/version to factory. Reject duplicate keys. The factory builds the selected decoder when requested. The decoder is a Strategy for turning a payload into a candidate observation. An Adapter translates a legacy vendor result when present. One validator checks the candidate after decoding.',
+        text: `A **plug-in** is a piece of code that joins an app through an interface the app defines. Here each plug-in knows how to read one packet format. At startup, build a **registry**, a lookup from a format and version such as \`binary/v1\` to a factory that makes its decoder. Reject two entries with the same key so every packet has one meaning.
+
+For a \`binary/v1\` packet, look up its factory and get a **decoder**, which reads the packet’s temperature field. The decoder is a Strategy because other formats can supply another decoder with the same interface. A legacy decoder can use an Adapter to convert tenths to degrees. Build the proposed reading from the decoded temperature and the packet’s station and time. Then check it before accepting it.`,
       },
       {
         title: 'Make every failure and lifetime explicit',
-        text: 'Choose the format from a versioned envelope. An unknown version returns unsupported and a malformed supported payload returns invalid. Preserve station ID, timestamp and units in the documented contract. If the decoder has mutable per-packet state, create or reset it per packet. Reuse a stateless implementation when safe. Define the lifetime of a shared dependency at startup.',
+        text: `The **envelope** is the outside part of a packet. It gives the format, version, station ID (identifier) and time. The **payload** is the part the chosen decoder reads. A version with no registered decoder returns \`unsupported\`. A supported packet with a missing or unreadable field returns \`invalid\`. For example, \`binary/v2\` is unsupported if you only installed \`binary/v1\`. A one-byte \`binary/v1\` temperature is invalid when the format needs two bytes.
+
+If a decoder remembers anything from the last packet, give it a fresh instance or reset it before reuse. If it keeps no per-packet state, several calls can use the same decoder when safe. Startup decides how long shared resources live.`,
       },
       {
         title: 'Match the seam to the extension model',
-        text: 'For a small closed set of formats shipped together, one well-tested switch and three pure decoding functions can be enough. A registry pays off when independently developed decoders can be registered without editing the ingestion policy. Closed variants can still represent success and error results. In-process extension assumes trusted code. Process isolation, deployment and service ownership are architecture decisions outside this object-level seam.',
+        text: `A switch with three decoding functions may be enough if the same team ships every format together. A registry helps when another team needs to register a decoder without editing the shared rules for accepting readings. A fixed list of result kinds, such as \`accepted\`, \`unsupported\` and \`invalid\`, still helps callers handle every result.
+
+This example runs trusted plug-ins in the app’s process. Running a plug-in in a separate process is a wider architecture decision.`,
       },
     ],
     examples: [{
-      title: 'Normalize three encodings at the boundary',
-      text: 'Before, every consumer checks the format and converts temperatures. After, decode three synthetic fixtures for Hill at 100 s with 18.3 °C. A JSON fixture uses degrees Celsius, a legacy text fixture uses tenths, and a binary fixture contains a signed big-endian integer in tenths with station and timestamp in its envelope. All produce the same domain reading. Verify missing values, negative temperatures and unsupported versions separately.',
+      title: 'Get the same reading from three packets',
+      text: `All three packets identify Hill and second 100. A JavaScript Object Notation (JSON) packet supplies \`18.3\` degrees Celsius. The old text format supplies \`183\` tenths. Two bytes \`[0, 183]\` in the binary format also mean 183 tenths. In that format, the first byte carries the larger place value (big-endian order) and the number can be negative (signed). Both decoders for tenths divide by 10. All three packets produce the same accepted reading of 18.3 °C. Also test a negative value, a missing field and an unknown version.`,
     }],
     questions: [{
       prompt: 'Two teams register different decoders under binary/v1. Should the latest registration win?',
-      answer: 'Reject the duplicate at assembly time so registration order cannot change interpretation. Use an explicit version or namespace for formats with different contracts and keep an equivalent-packet fixture for each.',
+      answer: 'Reject the duplicate at startup. Then the order of registration cannot change how you read a packet. Give different formats distinct keys and test a known reading for each.',
     }],
     sources: [gof('Chs. 3–5, Factory Method, Adapter and Strategy'), injection, patterns.dto, ts.narrowing],
   },
@@ -109,30 +125,41 @@ export const extension = [
     title: 'Select a pattern by the actual constraint',
     minutes: 16,
     prerequisites: ['pat-extensible-plugin-architectures', 'pat-frontend-component-patterns'],
-    summary: 'Justify a seam using observed changes, a minimal alternative and a review trigger.',
-    outcome: 'Record a pattern decision with evidence, trade-offs and an explicit condition for revisiting it.',
-    intuition: 'The editor team proposes a Visitor, registry, event bus and repository for a fixed two-kind note format. The feature request only adds a second export operation.',
+    summary: 'Pick a design that fits the current change and write down when you would reconsider it.',
+    outcome: 'Record a design choice, the evidence behind it and a concrete reason to revisit it.',
+    intuition: 'The editor has notes and rectangles. The next feature is a second way to export them. The team proposes a Visitor and a plug-in registry. What is the smallest change that can do the job?',
     concepts: [
       {
         title: 'Name what must vary and what must hold',
-        text: 'Start with a concrete change, a failing test or a recurring source of edits. Record which client must stay stable and the invariant that matters. Compare a straight function, a small explicit seam and the full pattern. Count affected callers, contracts and test setup. Check who will own new configuration, errors and lifetimes. Future extension has value when the case is credible enough to pay for those costs.',
+        text: 'Start with one change you can point to. Here the editor needs a new export, and the two shape kinds are staying. Write down a rule that must hold, such as “the export keeps the note’s text.” Compare a function, a small place to swap the export rule, and a full pattern. Ask which callers need edits, what tests each option needs, and who will own new setup or failure handling. Count a future extension when you have a concrete reason to expect it.',
       },
       {
         title: 'Preserve the reason in a decision record',
-        text: 'An Architecture Decision Record (ADR) is a short record of context, decision, alternatives and consequences. For this course it records an object or component design decision. Include evidence and a review trigger. Operational topology and deployment are covered by the architecture course. Revisiting a decision is cheap when the invariant and contract tests are legible.',
+        text: 'An **Architecture Decision Record (ADR)** is a short note that explains a design choice. Write what changed, which option you chose, what other options you considered, and what you gain or give up. Include evidence, such as the export tests that still pass. Add a **review trigger**, a specific event that makes it worth reconsidering. For example, reopen the decision if another team needs to add shape kinds to the editor.',
       },
       {
         title: 'Keep the combination as small as the constraint',
-        text: 'Use a Command with a Memento when the editor needs a record of requests and exact restoration. Use a direct state snapshot stack when requests carry no independent meaning. A plug-in registry plus Adapter makes sense if new wire encodings vary independently of ingestion. A single format can go directly to a mapping function. A pattern name describes intent. It never substitutes for a contract or a test.',
+        text: `Combine patterns when each solves a problem you actually have. A Command can record which edit the user asked for. A Memento can save the exact state Undo should restore. If all you need is to go back to an earlier version, a list of snapshots can do that on its own.
+
+A plug-in registry helps teams add formats. An Adapter helps an existing reader fit the app’s interface. With one format and one conversion, a direct function may do the whole job. Check that the design keeps the behaviour callers rely on.`,
       },
     ],
     examples: [{
-      title: 'Record why the export stays a function',
-      text: 'Before, the plan proposes Visitor with a method for every node plus double dispatch. After, record that the variants are closed and the new export is one operation. Choose an exhaustive function, preserving the same formatting fixtures. Benefit: one operation in one module. Cost: every operation must still change if a variant is added. Revisit the decision when there is a supported third-party node extension.',
+      title: 'Write a short decision for the new export',
+      text: `**Situation.** Export must handle notes and rectangles. The app owns both kinds.
+
+**Decision.** Use one function that handles both cases. Check that the exported note keeps its text and the rectangle keeps its width.
+
+**Alternative and cost.** A Visitor could do the same work but would first add an \`accept\` method to each kind. The function keeps this export in one place. Adding another kind later would still require edits to existing exports.
+
+**Review trigger.** Revisit if outside teams must add shapes without changing or releasing the editor.`,
     }],
     questions: [{
       prompt: 'How would your recommendation change if the editor must queue, audit and undo each user edit?',
-      answer: 'Those needs give a request representation a concrete purpose. Choose Commands carrying the action plus the data needed for audit. Capture the state required for exact undo. Test undo, redo and divergence after a new edit. Keep unrelated display notifications separate.',
+      answer: 'Use a Command to record each requested edit and let the queue run it later. Capture the previous and resulting state so Undo and Redo have exact values to restore. Test what happens when a new edit follows Undo. Keep any record needed for the audit even if the editor drops an edit from its redo history.',
+    }, {
+      prompt: 'OpenSky has one file format today. Write a short decision about whether to add a decoder registry now. Include a test and a reason to revisit the choice.',
+      answer: 'Keep one decoder function while the app ships just one format. Test that it turns a known packet into the expected reading and rejects a bad packet. The trade-off is that a future format may require edits to select a decoder. Revisit when an outside team needs to add a format without changing the app.',
     }],
     sources: [gof('Ch. 6, design patterns in practice'), depth, refactoring('Catalog of Refactorings')],
   },

@@ -31,7 +31,7 @@ export default function SelectionLab() {
 
   return (
     <>
-      <p>Three stations with fixed statuses. The picker and detail panel read from the same state owner.</p>
+      <p>The stations stay fresh or stale throughout this lab. The picker and detail panel share one selection.</p>
       <Picker visible={visible} state={state} dispatch={dispatch} />
       <Detail station={visible.find(({ id }) => id === state.selectedId)} />
     </>

@@ -51,12 +51,12 @@ function Depth() {
 
 function Composition() {
   return (
-    <StaticFigure title="A subtype and its snap collaborator" caption="The hollow triangle points to the general shape type. The plain navigable association from Note to SnapRule means the note refers to a rule. Other objects can use the same rule." viewBox="0 0 380 186">
+    <StaticFigure title="A note uses a snap rule" caption="The note is a kind of shape. It calls a snap rule to find its next position. Other shapes can use the same rule." viewBox="0 0 380 186">
       <Box x={31} y={20} width={108} label="Shape" />
       <Box x={31} y={131} width={108} label="Note" />
       <Box x={242} y={131} width={108} label="SnapRule" />
       <Arrow x1={85} y1={131} x2={85} y2={55} generalization />
-      <Label x={144} y={98}>generalisation</Label>
+      <Label x={144} y={98}>inherits</Label>
       <Arrow x1={139} y1={149} x2={242} y2={149} />
       <Label x={190} y={139}>snap</Label>
     </StaticFigure>
@@ -65,7 +65,7 @@ function Composition() {
 
 function Injection() {
   return (
-    <StaticFigure title="Startup chooses the clock" caption="The composition root constructs StationStatus with a configured clock. At runtime StationStatus calls the Clock contract. Tests use the same construction with a fixed clock." viewBox="0 0 380 186">
+    <StaticFigure title="Startup chooses the clock" caption="Startup gives StationStatus a clock. When a reading arrives, StationStatus asks that clock for the time. A test can give it a fixed clock." viewBox="0 0 380 186">
       <Box x={111} y={14} width={158} label="Composition root" />
       <Box x={17} y={134} width={132} label="StationStatus" />
       <Box x={238} y={134} width={125} label="Clock" />
@@ -104,7 +104,7 @@ function WrapperOrder() {
 
 function SharedGlyph() {
   return (
-    <StaticFigure title="One triangle path, two placements" caption="Each placement draws the same immutable path at its own x coordinate. Selecting A changes A’s flag and adds its dashed selection outline. B’s position and flag stay as shown." viewBox="0 0 380 196">
+    <StaticFigure title="One triangle path, two placements" caption="Both placements draw the same read-only outline at their own positions. Selecting A adds its dashed outline. B stays where it is and stays unselected." viewBox="0 0 380 196">
       <Box x={86} y={12} width={208} label="Shared immutable triangle path" />
       <Arrow x1={91} y1={91} x2={137} y2={47} />
       <Arrow x1={289} y1={91} x2={243} y2={47} />
@@ -126,7 +126,7 @@ function WrapperAndPlacement() {
 
 function Observer() {
   return (
-    <StaticFigure title="Notify observers after committing" caption="Time runs downwards. The connection applies cancel and is idle before it tells the badge and chart. Both subscribers observe the same accepted state." viewBox="0 0 380 244">
+    <StaticFigure title="Notify observers after committing" caption="Time runs downwards. Cancel makes the connection idle. Then the connection sends the same update to the badge and chart." viewBox="0 0 380 244">
       <Box x={10} y={12} width={110} label="Connection" />
       <Box x={143} y={12} width={94} label="Badge" />
       <Box x={275} y={12} width={94} label="Chart" />
@@ -146,7 +146,7 @@ function Observer() {
 
 function Commit() {
   return (
-    <StaticFigure title="Two writes, one transaction" caption="The service asks the persistence adapter to perform both changes in one transaction. Failure in either write rolls back both." viewBox="0 0 380 185">
+    <StaticFigure title="Two writes, one transaction" caption="Save the reading and update the latest pointer in one transaction. If either write fails, both changes roll back." viewBox="0 0 380 185">
       <Box x={75} y={13} width={230} label="Accept observation" />
       <Arrow x1={190} y1={48} x2={190} y2={94} />
       <rect x={12} y={94} width={356} height={78} rx={4} fill="none" stroke={muted} strokeDasharray="4 4" />
@@ -160,7 +160,7 @@ function Commit() {
 
 function Plugin() {
   return (
-    <StaticFigure title="Dispatch, decode and validate" caption="Ingestion looks up and invokes the versioned factory. It calls the resulting decoder and applies one common validator to the returned temperature and the envelope." viewBox="0 0 380 235">
+    <StaticFigure title="Choose a decoder and check the reading" caption="The app uses the packet’s format and version to choose a decoder. It then checks the temperature, station and time together." viewBox="0 0 380 235">
       <Box x={12} y={14} width={130} label="Ingestion" />
       <Box x={240} y={14} width={128} label="Registry" />
       <Box x={240} y={100} width={128} label="Decoder" />

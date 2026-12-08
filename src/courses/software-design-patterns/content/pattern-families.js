@@ -6,43 +6,43 @@ export const patternFamilies = [
     title: 'Adapter, Facade and Proxy',
     minutes: 18,
     prerequisites: ['pat-composition-over-inheritance'],
-    summary: 'Distinguish interface translation, simplified entry and controlled access.',
-    outcome: 'Trace a wrapper call and select a pattern by its intention and promises.',
-    intuition: 'An old sensor returns a temperature in tenths of a degree Celsius. The ingestion policy expects degrees Celsius. A storage client also needs a convenient import operation, while another client needs lazy connection opening. All three fixes might look like one object wrapping another.',
+    summary: 'Tell three kinds of wrapper apart by the job each one does.',
+    outcome: 'Follow a call through a wrapper and choose the pattern that fits.',
+    intuition: 'An old sensor returns 183 for a temperature of 18.3 °C. A new app expects degrees Celsius. A small piece of code can sit between the app and the sensor. What can this kind of wrapper do?',
     lab: 'lab-pat-01',
-    labPrompt: 'Start with the legacy feed and predict the appropriate wrapper. Try Lazy connection and Timing layer. Compare the interface and the call flow after checking each choice.',
-    labModelNote: 'Each scenario has one dominant requirement. Real wrappers may perform several roles. The connection path shows the first call only.',
+    labPrompt: 'Start with Legacy sensor feed and choose the wrapper that fits. Try Lazy connection and Timing layer next. After each choice, read the steps to see what the wrapper adds.',
+    labModelNote: 'Each lab case highlights one job. A real wrapper can do more than one. The connection example shows what happens on the first call.',
     concepts: [
       {
         title: 'Translate an existing contract',
-        text: `An **Adapter** converts between an existing supplier interface and the interface callers need. It can translate method names, units, data representation and errors. The OpenSky adapter converts 183 tenths of a degree to 18.3 °C and preserves the station identifier and recorded time. Specify the handling of missing data. Use a direct mapping function if an object with a retained collaborator buys nothing.`,
+        text: `An **Adapter** makes an existing tool fit the interface a caller needs. The app calls \`readC("Hill")\`. The adapter calls the old sensor’s \`readDeciC("Hill")\`, divides 183 by 10 and returns 18.3 °C. It keeps the station and time associated with the reading and follows a clear rule for missing data. If the only job is to convert a number, a function may be enough.`,
       },
       {
         title: 'Offer a simpler front door',
-        text: 'A **Facade** gives callers a simpler entry point to a group of operations. An import facade can decode, validate and submit a reading through one method. It simplifies sequencing. It need not prevent specialist callers from using the subsystem directly. A new wrapper over one already-simple call can add a second API to maintain for little benefit.',
+        text: `A **Facade** offers one simple way to use several operations together. For example, \`importPacket(packet)\` can read a message, check the reading and save it in the right order. Each caller then makes one call. Specialist callers can still use the individual steps if the app exposes them.`,
       },
       {
         title: 'Control the use of a subject',
-        text: `A **Proxy** stands in for a subject and controls access, such as creating an expensive resource only when needed. The caller sees the subject contract. A proxy can still change costs and failure timing, so document whether the first lookup can fail opening a connection. Use direct access if callers can afford eager creation and the extra lifecycle has no payoff.
+        text: `A **Proxy** stands in for another object and controls when or how you reach it. An archive proxy accepts the same \`latestFor\` call as the archive. On the first call it opens a connection, then it reuses that connection on later calls. The first call can fail while opening it, so document that behaviour.
 
-A timing layer also forwards a call, but its purpose is to compose an optional responsibility. That is a **Decorator**, covered next. Read the caller-visible promise and the reason the wrapper exists before classifying it.`,
+A wrapper that adds timing has a different purpose. It adds a feature around the same call. The next lesson calls that a **Decorator**.`,
       },
     ],
     examples: [{
       title: 'Keep wire units at the adapter',
-      text: `Before, both the chart and alarm code use \`sdk.readDeciC(id) / 10\`. After, the adapter implements \`readC(id)\` and does the conversion once. Convert only numeric results and map the SDK’s documented missing response separately. If a second feed already supplies the required interface and units, use it directly.`,
+      text: `The chart and alarm both used to call \`readDeciC(id)\` and divide by 10. Now they both call \`readC(id)\` and the adapter converts once. If the sensor reports a missing reading, return the agreed empty result. A newer sensor that already provides \`readC\` can serve callers directly.`,
     }],
     questions: [
       {
-      prompt: 'A wrapper still exposes readC(id), but opens its connection on the first request and reuses it. What design intent dominates?',
-      answer: 'Proxy fits the lazy access behavior behind the original interface.',
+      prompt: `A wrapper still offers \`readC(id)\`. It opens a connection on the first call and reuses it. Which pattern fits?`,
+      answer: `Use a Proxy. It keeps \`readC(id)\` and controls when the connection opens.`,
     },
       {
-      prompt: 'What sequential test verifies that a connection proxy both opens lazily and reuses its connection?',
-      answer: 'Assert there is no open connection before the first request and exactly one after two successful sequential requests. Document failure behavior and define a separate concurrency contract if needed.',
+      prompt: 'How can you test that the connection opens on the first call and stays open for the next one?',
+      answer: 'Check that zero connections are open before the first call. Make two successful calls in a row and check that only one connection was opened. Decide separately how simultaneous first calls or a failed connection should work.',
     }, {
       prompt: 'Three hosts can already translate sensor units, but each must call decode, validate and save in the same order. Where can the workflow live?',
-      answer: 'A Facade can expose importPacket and sequence all three calls. An Adapter can still translate the supplier contract inside decode. If the subsystem already exposes the same useful operation, call it directly.',
+      answer: `Expose \`importPacket\` as a Facade that runs those steps in order. An Adapter can still translate the old sensor’s units during decoding. If an existing operation already does the whole job, use it.`,
     },
     ],
     sources: [gof('Ch. 4, Adapter, Facade and Proxy')],
@@ -52,44 +52,48 @@ A timing layer also forwards a call, but its purpose is to compose an optional r
     title: 'Decorator, Composite, Bridge and Flyweight',
     minutes: 22,
     prerequisites: ['pat-structural-adapter-facade-proxy'],
-    summary: 'Choose between layering, recursive structure, independent variation and shared state.',
-    outcome: 'Predict the effect of wrapper order and place shared versus per-instance state.',
-    intuition: 'An editor needs optional drawing diagnostics, nested groups, two drawing backends and many symbols that share a glyph. Each pressure involves composition with a different ownership rule.',
+    summary: 'Add features around a call, draw nested groups, mix shapes with renderers, or share repeated data.',
+    outcome: 'Follow the order of wrapped calls and decide which data each object needs to own.',
+    intuition: 'A drawing editor needs optional timing, groups within groups, and two ways to draw the same shapes. It also has hundreds of copies of one symbol. Which parts can it wrap, combine or share?',
     figureAfter: 'Split two dimensions or share one stable part',
     concepts: [
       {
         title: 'Ordering changes what a wrapper measures',
-        text: 'A **Decorator** adds a responsibility while implementing the wrapped contract, so layers can be composed. Timing outside retry logs one duration including all attempts. Timing inside retry logs each attempt. Preserve exceptions or explicitly map them per contract. Retrying mutations needs a guarantee such as an idempotency key whose repeats create no extra effect. An inline timing statement can suffice for one fixed operation.',
+        text: `A **Decorator** wraps an object, keeps the same interface and adds a job around the call. A timing wrapper can start a timer, call \`draw()\`, then record the duration. Wrappers can be stacked. A timer around a retry measures the whole wait. A timer inside a retry measures each attempt.
+
+Decide what happens when a call fails. Retrying a write is safe only if a repeat cannot create an extra effect. For example, a server can use the same request key to avoid saving the same payment twice. For one fixed call, two timing statements may be enough.`,
       },
       {
         title: 'Treat leaves and groups uniformly where it helps',
-        text: 'A **Composite** represents a whole–part tree with a common contract for leaf and group operations. A group draws by asking each child to draw. Decide whether transformations and order propagate. Reject cycles or define traversal for a graph. Keep addChild on groups so leaves need no meaningless implementation. A flat array is enough if nesting has no domain meaning.',
+        text: `A **Composite** lets one object and a group of objects answer the same call. A rectangle draws itself. A group draws by asking each child to draw. If a child is another group, it does the same for its children.
+
+Decide the drawing order and whether moving a group also moves its children. Keep jobs such as \`addChild\` on groups. For a tree, prevent a group from becoming its own descendant. A flat list works when there is no need for nested groups.`,
       },
       {
         title: 'Split two dimensions or share one stable part',
-        text: `A **Bridge** separates an abstraction from a delegated implementation so both can vary. Rectangles and labels can each target canvas or vector export through a renderer contract. Draw the cross-product and check that each shape can express its operations with the same backend contract. A renderer switch may suffice with one fixed backend.
+        text: `A **Bridge** lets two sides vary independently by having one side call the other through a shared interface. Rectangles and labels can each ask a renderer to draw. Choose a canvas renderer or a vector-file renderer without making a new shape class for every pair. Check that the shared renderer can do what each shape needs.
 
-A **Flyweight** shares common intrinsic state, such as immutable glyph geometry. Each placement supplies extrinsic state such as position, rotation and selection separately. Sharing a selected flag across placements makes unrelated edits interfere. Measure memory and lookup cost before adding an intern pool. A small document may need neither pooling nor eviction policy.`,
+A **Flyweight** saves space by sharing the part that stays the same. A hundred triangles can share one read-only outline. That outline is **intrinsic state**, the data held in common. Each placement keeps its own position and selected flag. Those values are **extrinsic state**, the data supplied for one use. Check whether the memory savings justify keeping a lookup for shared outlines.`,
       },
     ],
     examples: [{
-      title: 'Trace timing and retry',
-      text: 'Before, both retry and elapsed-time logging are copied into each reader. After, assemble Timed(Retry(reader)) for a user-visible latency metric. For an attempt taking 5 ms followed by a successful 8 ms attempt with no delay and negligible wrapper overhead, the outer timer logs about 13 ms. Retry(Timed(reader)) records two samples instead. Both assume timing is recorded in a finally block.',
+      title: 'Time the whole retry or each attempt',
+      text: `The first read fails after 5 ms and its retry succeeds in 8 ms. Assume no wait between attempts and negligible wrapper overhead. \`Timed(Retry(reader))\` logs one duration of about 13 ms. \`Retry(Timed(reader))\` logs 5 ms and 8 ms separately. To capture failed attempts, the timer records the duration in a \`finally\` block, which runs whether the call succeeds or throws.`,
     }, {
       title: 'Select one of two placements of a shared shape',
-      text: 'Placements A and B refer to the same immutable triangle path. A starts at x = 10 and B at x = 50 editor units. Both have selected = false. Selecting A sets only A’s flag to true and draws a selection outline for A. Moving A to x = 20 changes only A’s position. B keeps x = 50 and selected = false, and both placements still draw from the same path.',
+      text: 'A and B share one read-only triangle outline. A starts at x = 10 and B at x = 50 editor units. Select A and move it to x = 20. Only A gets a selection outline. B stays at x = 50 and unselected. Both still draw from the same triangle path.',
     }],
     questions: [
       {
       prompt: 'Two editor symbols share one immutable path. Selecting the first selects both after a refactor. What belongs in each placement?',
-      answer: 'Selection and position belong to each placement. Keep only the common immutable path in the shared flyweight. Verify separate selection state while both placements continue to use the same geometry.',
+      answer: 'Keep selection and position on each placement. Share only the read-only outline. Check that selecting one placement leaves the other unselected.',
     }, {
       prompt: 'An editor adds nested shape groups. What structure lets a group draw nested and leaf shapes with the same operation?',
-      answer: 'Use Composite. Every element supports draw, so a group invokes it on immediate children and nested groups recurse.',
+      answer: `Use Composite. A group calls \`draw\` on each child. A child that is itself a group repeats the same steps.`,
     },
       {
       prompt: 'Shapes call a specific canvas API, but the editor needs a second rendering backend. What seam could decouple them?',
-      answer: 'Use a shared renderer contract if shape types and backends need to vary independently. Exercise drawing a nested group on both implementations.',
+      answer: 'Give each shape the same renderer interface. If shapes and renderers change independently, that is a Bridge. Draw the same nested group with both renderers to check that the interface covers the job.',
     },
     ],
     sources: [gof('Ch. 4, Decorator, Composite, Bridge and Flyweight'), uml],
@@ -99,43 +103,45 @@ A **Flyweight** shares common intrinsic state, such as immutable glyph geometry.
     title: 'Strategy, Command, Memento and handler chains',
     minutes: 20,
     prerequisites: ['pat-composition-over-inheritance'],
-    summary: 'Separate policy selection, recorded requests, snapshot restoration and request routing.',
-    outcome: 'Choose a representation for a change and trace the resulting history.',
-    intuition: 'The editor can snap to a grid, a guide or neither. It must also undo an edit after the requested position has been transformed. Reapplying an arbitrary update does not recover the original position.',
+    summary: 'Swap a rule, save an edit for undo, or pass a request through a list of handlers.',
+    outcome: 'Choose how to run an edit and work out what undo and redo should restore.',
+    intuition: 'The editor snaps a drag to a grid. You ask to move 9 units, but the shape moves only 6. How can Undo put it back in the right place?',
     lab: 'lab-pat-02',
-    labPrompt: 'Undo twice, redo once, then move the selected shape. Compare both stacks and check which future the new edit discarded.',
-    labModelNote: 'The rectangle is the complete document state in this single-user model. History holds up to 20 successful edits, and an edit with no state change leaves history intact.',
+    labPrompt: 'Undo twice, then redo once. Move the shape and check whether you can still redo the edit you left undone.',
+    labModelNote: 'This single-user lab treats the rectangle as the whole document. It remembers up to 20 edits. An action that changes nothing leaves the history as it was.',
     concepts: [
       {
         title: 'Choose an algorithm',
-        text: 'A **Strategy** packages an interchangeable algorithm under one contract. Place a grid function or guide function behind Snap. In Java, a functional interface with one abstract method can accept a lambda. TypeScript can pass a function directly. A small branch that never changes and appears in one place may be easier to read.',
+        text: `A **Strategy** is a rule you can swap for another rule with the same interface. The editor can pass a proposed x position to a grid rule, a guide rule or a rule that returns it unchanged. Each rule accepts a position and returns a position. TypeScript can pass a function directly. In Java, a functional interface with one abstract method can accept a lambda, a short function expression. A simple \`if\` can serve when the choice is small and stays in one place.`,
       },
       {
         title: 'Record a request and restore the right data',
-        text: `A **Command** represents a request so it can be queued, logged or reversed. It can be an object or a tagged record with a handler. To undo a snapped move, record the previous position or an inverse that is valid for the state being undone.
+        text: `A **Command** stores a request as a value so you can run it later, log it or support undo. A move command can say “move shape A to x = 13.” It can keep the old position when it runs so Undo knows where to put the shape back.
 
-A **Memento** captures restorable state while hiding its representation from the history keeper. A snapshot works when an inverse is hard to reconstruct, such as after deleting a group and its children. Account for memory and exclude transient selection or external effects according to the undo contract. Use direct calls when requests run immediately and there is no queue or history. Where stable inverses are cheap, omit full snapshots.`,
+A **Memento** saves enough state to restore an object later. The object can hand history a snapshot, a saved copy. History stores it and hands it back when needed. The object knows how to read and restore it. For example, a deleted group’s snapshot could keep its shapes and their order. Save only what the undo promise requires. A move may need just two positions, while a whole snapshot can use more memory.`,
       },
       {
         title: 'Route a request to a handler',
-        text: 'A **Chain of Responsibility** passes a request through ordered handlers until one handles it or the chain ends. Offer a drag to a resize handle, then the shape, then the canvas. A function list with an explicit handled result can encode the same flow. Decide ordering and the unhandled case. Prefer a direct lookup if one key already identifies the target and there is no fallback.',
+        text: `A **Chain of Responsibility** gives handlers a chance to deal with a request in order. First offer a drag to the resize handle. If it passes, offer it to the shape, then to the canvas. Stop when one handles it, or report that nobody did. A list of functions returning \`handled\` or \`pass\` can do this. If one lookup already identifies the only handler, call it directly.`,
       },
     ],
     examples: [{
-      title: 'Undo the value rather than recomputing the move',
-      text: 'Before, undo subtracts the requested displacement. Starting at x=4 editor units, a +9 request targets 13. Snapping rounds to the nearest multiple of the grid spacing from zero, so a 10-unit grid stores 10. Subtracting 9 gives 1. After, history captures x=4 before the edit and x=10 after it. Undo restores 4, redo restores 10, and a successful new edit from 4 discards that redo branch.',
+      title: 'Restore the recorded position',
+      text: `Start at x = 4 editor units. A move of +9 proposes x = 13. A grid with lines every 10 units places the shape at x = 10, the nearest line. Subtracting 9 would give 1, so it would miss the original position.
+
+Save 4 before the move and 10 after it. Undo restores 4 and Redo restores 10. If you undo and make a new edit, the old move is no longer available to redo in this linear history.`,
     }],
     questions: [
       {
       prompt: 'The grid spacing changes from 10 to 5 after undo. What should redo do under an exact restoration contract?',
-      answer: 'Restore the recorded after-state, x=10 in the worked example. Replaying the request against the new grid would produce x=15 and violate exact restoration. If replay is the intended contract, specify which policy version runs.',
+      answer: 'Restore the saved x = 10. Running the original request on a 5-unit grid would round 13 to 15. If your editor promises to replay requests, state which version of the rule it uses.',
     }, {
       prompt: 'An editor adds guide snapping to every movable object. Where can the snapping choice live?',
-      answer: 'A snap Strategy can be a function supplied to all movable objects.',
+      answer: 'Pass a guide snap function wherever a movable shape takes a snap rule. Each shape still saves the result itself.',
     },
       {
       prompt: 'An editor drag on a resize handle must bypass the selected shape and canvas. How can event routing enforce that order?',
-      answer: 'A Chain of Responsibility gives the handle first refusal, followed by the shape and canvas. A sole recipient from one hit test can use direct dispatch instead.',
+      answer: 'Try the resize handle first. Only pass the drag to the shape and then the canvas if the earlier handlers pass. That is a Chain of Responsibility.',
     },
     ],
     sources: [gof('Ch. 5, Strategy, Command, Memento and Chain of Responsibility'), java('Items 42–44')],
@@ -145,54 +151,56 @@ A **Memento** captures restorable state while hiding its representation from the
     title: 'Observer, State and collaboration flows',
     minutes: 21,
     prerequisites: ['pat-behavioral-strategy-command'],
-    summary: 'Allocate event delivery, lifecycle behaviour and shared algorithm structure.',
-    outcome: 'Make a transition and notification policy explicit before choosing a collaboration pattern.',
-    intuition: 'A station viewer polls the same connection from three panels. When reconnect begins, one panel reports online while another still shows disconnected. Adding callback links directly between panels creates another route to inconsistent state.',
+    summary: 'Keep views in sync and organise actions that depend on the current mode.',
+    outcome: 'Decide who changes the state, who hears about it and which pattern fits the flow.',
+    intuition: 'A station viewer has three panels that check the same connection. When the app starts reconnecting, one panel says online and another says disconnected. How can all three hear about the same change?',
     figureAfter: 'Publish after the transition',
     concepts: [
       {
         title: 'Publish after the transition',
-        text: `An **Observer** subscribes to changes from a subject. After committing a transition, the connection can notify the status badge and chart with the same new state. Specify subscription cleanup, order, errors and whether calls are synchronous. A slow synchronous listener can delay the producer. Decide whether changes raised by a listener can re-enter the transition. One known recipient can use an explicit callback.
+        text: `With **Observer**, interested parts subscribe so they can hear about a change. The connection saves its new mode, then tells the status badge and chart. If either reads the connection after hearing the news, it sees the new mode.
 
-The interaction figure shows **lifelines**, the participating instances. Horizontal arrows are calls and time advances down the figure. The state update happens before either notification.`,
+Decide how a panel stops listening, what happens if a listener fails, and whether the connection waits for each listener. A slow listener can delay the connection if it runs immediately in the same call. Decide whether listeners may trigger a second change before the first notice finishes. When there is just one known recipient, a callback may be enough.
+
+In the figure, each vertical **lifeline** stands for one participant. Time moves down the page, and each horizontal arrow shows a call.`,
       },
       {
         title: 'Put lifecycle rules in one place',
-        text: 'The **State** pattern lets an object delegate behaviour to a current state object. While connecting, cancel returns to idle. While ready, cancel closes the connection and returns to idle. For a closed set of modes, a transition table or reducer can express permitted (mode, event) pairs with less dispatch code. Keep a simple conditional if there are two modes and one call site.',
+        text: `The **State** pattern gives each mode its own object to handle actions. The connection asks its current state to handle Cancel. In connecting mode, Cancel stops the attempt and returns to idle. In ready mode, it closes the connection first. For a fixed set of modes, a table or one function can list what each mode does for each event. Two simple modes may only need an \`if\`.`,
       },
       {
         title: 'Use a coordinator or a fixed sequence for the right job',
-        text: `A **Mediator** centralises how peer objects collaborate. The editor selection controller coordinates toolbar and inspector updates so the widgets do not call each other. Keep domain rules with their state owner, or the mediator can become a general-purpose coordinator with unrelated responsibilities. Two stable peers can communicate directly.
+        text: `A **Mediator** coordinates parts that would otherwise call one another. When the selected shape changes, an editor controller updates the toolbar and inspector. Each widget talks to the controller. Keep rules about shapes with the code that owns them, so the controller can focus on coordination.
 
-**Template Method** fixes an algorithm’s skeleton in a base method and allows subclasses to supply selected steps. Read, validate, and publish may be fixed while read implementation varies. Document hook order and which invariants hooks must preserve. If variation is open to callers at runtime or only one step varies, pass callbacks for the steps instead.`,
+**Template Method** fixes the steps of a job in a parent class and lets subclasses fill in selected steps. An importer always reads, validates and publishes in that order. A subclass can change how it reads. Document when that step runs and what it must return. If only the read step varies, a function passed into the importer can do the same job.`,
       },
       {
         title: 'Expose traversal without exposing storage',
-        text: 'An **Iterator** visits elements through a traversal contract while hiding the collection representation. An editor can expose depth-first traversal through the language’s iterable interface with a generator in TypeScript. Specify iteration order and mutation behaviour. An array suffices for a small immutable list whose order is already part of its contract.',
+        text: 'An **Iterator** gives callers elements one at a time while keeping the storage details private. For an editor group, it might visit a child and that child’s descendants before moving to the next sibling. That is depth-first order. Say what happens if the collection changes during the walk. A small, fixed list can often be used as an array.',
       },
     ],
     examples: [{
       title: 'Audit a cancelled connection',
-      text: 'Before, the badge and chart each interpret connected and reconnecting flags. After, one owner transitions idle → connecting on open, then connecting → idle on cancel. Both panels get the idle event after the owner updates. A late completion from the cancelled attempt is ignored by matching an attempt ID. Test the cancel and late completion in that order.',
+      text: 'Start with an idle connection. Open changes it to connecting. Cancel changes it back to idle, then tells both panels. If the old attempt later reports success, ignore it by checking its attempt ID (identifier). Test Open, Cancel and late Success in that order. Both panels should still show idle.',
     }],
     questions: [
       {
-      prompt: 'A synchronous listener queries its subject while processing the notification and sees the previous mode. Which sequence should change?',
-      answer: 'Commit the transition before dispatching the event so repeated reads agree with the event. Keep the notification outside any internal lock if callbacks may call back into the subject, and define a policy for such re-entry.',
+      prompt: 'A listener hears that the connection mode changed and immediately checks it. It still sees the old mode. What should the connection do first?',
+      answer: 'Save the new mode before telling listeners. Then a listener that reads the connection gets the same mode it heard about. If a listener can call back into the connection, release any internal lock before notifying and decide when another change can run.',
     }, {
       prompt: 'An importer needs depth-first traversal without exposing the tree representation. Which interface can give it that sequence?',
-      answer: 'An Iterator can yield nodes in documented depth-first order and keep the tree structure private.',
+      answer: 'An Iterator can visit each node in depth-first order while keeping its storage private.',
     },
       {
       prompt: 'An importer always runs read, validate and publish in that order, but the read step varies with input. How can it express that invariant order?',
-      answer: 'A Template Method fixes the sequence while calling a read hook. Injecting one read function also preserves the sequence without subclass dependencies.',
+      answer: 'Use a Template Method that calls read, validate and publish in order, with read supplied by a subclass. Passing one read function also keeps the order fixed.',
     }, {
       prompt: 'Reconnect and send both switch among five connection modes. Where should that repeated mode behavior live?',
-      answer: 'State objects can own mode-dependent operations. For a closed state model, one reducer can own the complete transition table.',
+      answer: 'Give each mode a State object, or use one function listing what every mode does for each event if the modes form a fixed set.',
     },
       {
       prompt: 'A toolbar sends editor selection changes directly to the canvas and inspector. What seam can decouple those widgets?',
-      answer: 'A Mediator can coordinate them through a shared selection contract. Keep presentation coordination with the widgets\' owner.',
+      answer: 'Let a Mediator coordinate the toolbar, canvas and inspector. Each talks to the coordinator about selection.',
     },
     ],
     sources: [gof('Ch. 5, Observer, State, Mediator, Template Method and Iterator'), uml],

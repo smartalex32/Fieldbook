@@ -27,17 +27,17 @@ function unit(id, title, lessons, assessment) {
 export default {
   id: 'software-design-patterns',
   title: 'Software Design Patterns',
-  summary: 'Design object and component seams for software that can change, using Java, TypeScript, civil telemetry and a modular editor.',
+  summary: 'Learn to choose software design patterns using small examples from a weather app and a drawing editor.',
   overview: {
     discipline: 'software',
     difficulty: 'Applied',
     minutes: 458,
     audience: 'Developers and technical leads who design, test and evolve application, library or frontend code.',
     objectives: [
-      'Evaluate a seam by what it hides, which changes it absorbs and which behavioural promises it preserves.',
-      'Choose among the Gang of Four patterns and simpler alternatives using the constraint that actually varies.',
-      'Construct testable object, persistence and frontend boundaries using Java or TypeScript.',
-      'Refactor incrementally, test observable behaviour and record the evidence for adopting or omitting a pattern.',
+      'Decide what callers need to know and what a part of the program can handle for them.',
+      'Choose a classic design pattern or a simpler option based on what needs to change.',
+      'Use Java or TypeScript to design parts you can test, from a database operation to a station picker.',
+      'Change code in small steps, check that it still works, and explain the design you chose.',
     ],
     prerequisites: [
       { label: 'Required preparation: In Java, follow a constructor, a field, an interface method and a test assertion. In TypeScript, follow a typed function, an object field, a method call and a test assertion. Either language is sufficient for core exercises.' },
@@ -48,7 +48,7 @@ export default {
     {
       id: 'foundations',
       title: 'Foundations',
-      description: 'Define local contracts, separate independent variation and make construction explicit.',
+      description: 'Give callers clear promises and decide how to create and connect the parts.',
       units: [
         unit('design-principles', 'Modularity and design principles', designPrinciples, unitReviews.designPrinciples),
         unit('construction', 'Inversion of control and construction', construction, unitReviews.construction),
@@ -57,7 +57,7 @@ export default {
     {
       id: 'applied',
       title: 'Applied patterns',
-      description: 'Trace object collaboration and choose contracts for data and component state.',
+      description: 'Follow calls between objects and decide who owns stored data and screen state.',
       units: [
         unit('collaboration', 'Structural and behavioural design', patternFamilies, unitReviews.collaboration),
         unit('application-boundaries', 'Functional, data and presentation boundaries', boundaries, unitReviews.boundaries),
@@ -66,7 +66,7 @@ export default {
     {
       id: 'advanced',
       title: 'Evolution and trade-offs',
-      description: 'Refactor with evidence, assemble extensions and justify the smallest useful design.',
+      description: 'Check behaviour as you change code, add a file format and explain when a pattern is worth using.',
       units: [
         unit('safe-refactoring', 'Refactoring and code smells', refactoringLessons, unitReviews.refactoring),
         unit('selecting-patterns', 'Extension and pattern selection', extension, unitReviews.selection),
@@ -85,16 +85,16 @@ export default {
   capstone,
   reference: {
     sheet: [
-      { title: 'Review a contract', text: 'Name valid inputs, result and failure promises, state ownership and invariants. Test every replacement through the same sequence.', lessonId: 'pat-solid-principles-tradeoffs' },
-      { title: 'Choose where construction varies', text: 'A Factory Method is an overridable creation step. An Abstract Factory supplies a product family. A Builder assembles a product. A Prototype copies an exemplar. Startup can share one injected instance with explicit lifetime.', lessonId: 'pat-creational-patterns-modern' },
-      { title: 'Read wrapper intent', text: 'Adapter translates. Facade simplifies a subsystem entry. Proxy controls access. Decorator adds a composable responsibility. Check the promises exposed to the caller.', lessonId: 'pat-structural-adapter-facade-proxy' },
-      { title: 'Compose independent dimensions', text: 'Composite gives a common operation to branches and leaves. Bridge delegates across independent abstraction and implementation choices. Flyweight shares immutable common state while placements carry context.', lessonId: 'pat-structural-decorator-composite' },
-      { title: 'Trace a request', text: 'Strategy selects an algorithm. Command records a request. Memento holds restorable state. A Chain of Responsibility offers first refusal in an explicit order.', lessonId: 'pat-behavioral-strategy-command' },
-      { title: 'Trace collaboration', text: 'Observer delivers state changes. State delegates mode behaviour. Mediator coordinates peers. Template Method fixes order with extension hooks. Iterator hides traversal representation.', lessonId: 'pat-behavioral-observer-state' },
-      { title: 'Choose by the extension axis', text: 'Visitor or an exhaustive function localises a new operation over established variants. A new variant disturbs existing operations. Interpreter is useful where a small grammar must compose or persist.', lessonId: 'pat-functional-alternatives-adts' },
-      { title: 'Define a write boundary', text: 'Repository exposes domain queries. Unit of Work tracks changes. An atomic transaction encloses the writes that must succeed or fail together.', lessonId: 'pat-enterprise-data-boundaries' },
-      { title: 'Keep one UI state owner', text: 'Use the nearest common owner and derive view data. Express dependent updates with one action. Add a provider only when the composition needs it.', lessonId: 'pat-frontend-component-patterns' },
-      { title: 'Check a refactoring', text: 'Record public outcomes, including overlapping errors. Change one seam at a time and repeat the same fixtures. Record intentional changes separately.', lessonId: 'pat-refactoring-toward-patterns' },
+      { title: 'Review a contract', text: 'Say what goes in, what comes out and what can go wrong. Run the same test against every replacement.', lessonId: 'pat-solid-principles-tradeoffs' },
+      { title: 'Choose where construction varies', text: 'A Factory Method lets a subclass choose what to create. An Abstract Factory makes matching parts. A Builder works in steps. A Prototype copies an existing object. Startup can make one object and pass it to everyone who needs it.', lessonId: 'pat-creational-patterns-modern' },
+      { title: 'Read wrapper intent', text: 'An Adapter translates a call or its result. A Facade gives several operations one entry point. A Proxy controls access. A Decorator adds a job around the same call.', lessonId: 'pat-structural-adapter-facade-proxy' },
+      { title: 'Combine or share parts', text: 'Composite lets shapes and groups answer the same call. Bridge lets shapes and renderers vary separately. Flyweight lets placements share a read-only outline and keep separate positions.', lessonId: 'pat-structural-decorator-composite' },
+      { title: 'Trace a request', text: 'A Strategy is a rule you can swap. A Command stores a request. A Memento saves state for restore. A Chain of Responsibility offers a request to handlers in order.', lessonId: 'pat-behavioral-strategy-command' },
+      { title: 'Trace collaboration', text: 'Observer lets listeners hear about changes. State gives each mode its own actions. Mediator coordinates parts. Template Method fixes the order of steps. Iterator gives you items one at a time.', lessonId: 'pat-behavioral-observer-state' },
+      { title: 'Check what will change', text: 'A Visitor or a function can handle every kind in a fixed list. A new kind means updating the existing operations. An Interpreter can evaluate a saved rule such as “fresh AND from Hill.”', lessonId: 'pat-functional-alternatives-adts' },
+      { title: 'Define a write boundary', text: 'A Repository lets the app find and save objects. A Unit of Work tracks what to write. A database transaction lets related writes succeed or fail together.', lessonId: 'pat-enterprise-data-boundaries' },
+      { title: 'Keep one owner for shared screen state', text: 'Let the closest shared parent hold the selection. Update the filter and clear a hidden selection in one action. Calculate visible rows from the filter.', lessonId: 'pat-frontend-component-patterns' },
+      { title: 'Check a refactoring', text: 'Save test inputs and their expected results. Include inputs with more than one error. Rerun the same cases after each step and record any deliberate changes separately.', lessonId: 'pat-refactoring-toward-patterns' },
     ],
   },
 };

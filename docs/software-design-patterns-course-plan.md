@@ -159,6 +159,13 @@ Radar depth calibration used the introductory echo/range lessons for progressive
 
 The course expectations revision carries editor movement from delegation into a closed-variant function and Visitor, diagrams the ownership of selection state, and traces one temperature through a commit decision. The example TypeScript and Java snippets compiled and reproduced the grid and free-move outcomes. All nine focused Node checks passed. [Issue #56](https://github.com/smartalex32/Fieldbook/issues/56)
 
+### Plain-language revision · 7 December 2026
+
+Revised all 16 lessons in order. The examples still use the weather app and drawing editor, and either Java or TypeScript is enough to follow the code. The revision explains the problem and how the pattern works before describing its trade-offs. Assessment questions still test the same outcomes and use the same answer keys.
+
+- An independent GPT-6.2 Sol technical review checked all 23 classic pattern definitions, seven figures and four lab models. Nine focused Node tests and five Java fixture checks passed. The reviewer also ran the displayed Java and TypeScript movement examples and verified the stated positions and unchanged text or width. The revision now describes exactly which function the first refactoring step extracts and how the lab clock differs from the app clock.
+- An independent GPT-6.2 Sol instructional review checked definitions, examples, order and practice across all 16 lessons. The revision labels the two Visitor lesson code examples by language, clarifies the snapping and undo questions, and adds a worked decision-record exercise to the final lesson. Human subject-matter expert approval is pending.
+
 ## Future candidates
 
 - Tactical Domain-Driven Design aggregates, Command Query Responsibility Segregation and Event Sourcing. Each requires separate study of state ownership and persistence semantics.
