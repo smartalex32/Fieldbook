@@ -64,6 +64,8 @@ The [preflight](preflight.md) records 552 passing baseline Node tests, 437 passi
 | Automated accessibility | 816 Chromium axe-core scans with zero remaining violations and 1,372 tab stops exercised in the labs. The engine's download links gained larger activation areas, and the axial coordinate lesson's inline math wraps on narrow screens. |
 | Visual and download checks | Inspected representative plots, controls and readouts at desktop and narrow mobile widths. Downloaded all four engine example files through both browsers and ran the headless program from the downloaded files. |
 
+The initial hosted Chromium run timed out in three Sensors & Aerospace tests. Each test ran the introductory flow for all 12 courses at one viewport under a single 30-second limit. The timeout occurred at different steps. The spec now runs one flow per course and viewport, with the same assertions and timeout. The 40 focused checks passed locally in both Chromium and WebKit. The full browser matrix now contains 532 tests.
+
 ### Performance and scalability
 
 Lab execution uses bounded synchronous traces and explicit keyboard or pointer updates. The 41 labs run without recurring animation loops. The widest geometry sample window is 25 × 25. The communications scatter draws a bounded subset of the 2,048 deterministic trials, and the eye computes shared pulse weights before drawing. The colony benchmark measures 240 fixed ticks per repetition and excludes drawing, scene loading and device frame pacing. Figures, course references and lab renderers retain on-demand loading.
