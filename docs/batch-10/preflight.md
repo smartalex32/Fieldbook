@@ -44,3 +44,5 @@ See the [expansion checkpoints](../course-expansion-checkpoint.md) and the [Batc
 ## Baseline validation
 
 Node 26.14.0, Playwright 1.65.2 and PostgreSQL 17.12. All **552 Node tests** passed with dedicated PostgreSQL databases. Type checking and the production build passed. All four database-backed account browser tests and the Node, private Worker and public Worker HTTP smoke checks passed. The main JavaScript entry is **6,724.59 kB**, or **2,278.60 kB gzip**. The first WebKit launch encountered Vite's same-project development lock while Chromium was using the detached checkout. Its separate server runs with the Vite command lock bypassed. All **437 baseline Chromium checks** passed with Chromium 159.0.8154.6. The second browser engine is WebKit 27.2.
+
+WebKit passed **427 of 437** baseline checks. Seven failures recur from earlier reports: feedback and guest-import focus, curator-edit focus, and the curator suggestions page at 320, 390, 900 and 1,440 px. Three additional failures exercise the signed-in landing navbar's keyboard order at 320, 390 and 1,280 px on the fetched target. This establishes the comparison set for the integrated WebKit regression.
