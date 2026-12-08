@@ -1,0 +1,87 @@
+import { designAlgorithms, introAlgorithms, practice, reading } from './lesson.js';
+
+export const strategies = [
+  reading({
+    id: 'choosing-a-strategy',
+    title: 'Decide what you can forget',
+    summary: 'Recognise when choices can be discarded, reused or postponed.',
+    prerequisites: ['flows-and-cuts'],
+    sources: [designAlgorithms('lectures 1, 10 and 12'), introAlgorithms('lectures 15–18')],
+    concepts: [
+      ['Start with two jobs that cannot both run', 'Two jobs compete for the same instrument. Accepting the one that frees the instrument sooner may leave more opportunities. If jobs have different scientific value, reserving time for the longest one may give a better total. The rule is tied to what the programme promises.'],
+      ['Look for repeated questions', 'Exploring every schedule may repeatedly ask what can be done in the same remaining time. If two partial schedules have the same future choices and scoring rules, the next answer can be reused. If a constraint depends on earlier jobs, the remembered information has to include that history.'],
+    ],
+  }),
+  practice({
+    id: 'two-pointers-and-windows',
+    title: 'Move boundaries instead of starting over',
+    summary: 'Use monotonic boundary movement for sorted pairs and contiguous windows.',
+    prerequisites: ['choosing-a-strategy', 'half-open-ranges'],
+    sources: [introAlgorithms('lectures 1 and 3, contracts, analysis and ordering'),
+      { label: 'USACO Guide · Two pointers and sliding windows', url: 'https://usaco.guide/silver/two-pointers' }],
+    concepts: [
+      ['Discard based on a monotone ordering', 'In a sorted sequence seeking two distinct positions with sum $S$, start one pointer at each end. If their sum is too small, the left key paired with any remaining right key is still too small, so advance left. If too large, the right key paired with any remaining left key is too large, so retreat right. Both pointers move at most $n$ times for $n$ records, giving linear scanning work after sorting.'],
+      ['Maintain the state of a window', 'A **sliding window** is a contiguous half-open interval whose aggregate changes as a record enters or leaves. In a fixed-width moving sum, add the newest value and subtract the expired value. In a variable-width maximum-length window with sum at most a budget, expand on the right and shrink on the left while the sum exceeds the budget. This discard argument needs nonnegative values, which make adding to the right unable to rescue an already excessive prefix.'],
+      ['Name the shape and ownership of input', 'If the input is a stream, retain enough information to remove the expired contribution. A fixed window can use a bounded deque. Timestamp windows need an explicit boundary convention and either ordered arrivals or a strategy for late data. Sorting that changes input order can destroy the semantics of a contiguous-window problem.'],
+    ],
+    example: ['Trace a telemetry window', 'For samples `[2, 1, 4, 1]` with a budget of 5, the first two total 3. Adding 4 raises the sum to 7. Remove the first 2 to restore 5. Adding the final 1 then requires removing the earlier 1, giving the window `[4, 1]` of length 2.'],
+    question: ['Why does permanently dropping a left item as soon as the sum exceeds five fail on [6, −2]?', 'The first prefix is too large, but adding the negative sample rescues it. Dropping 6 early misses a valid window of length two.'],
+  }),
+  practice({
+    id: 'greedy-and-spanning-trees',
+    title: 'Justify a local choice',
+    summary: 'Prove earliest-finish scheduling and apply the minimum-spanning-tree cut property.',
+    prerequisites: ['two-pointers-and-windows', 'heaps-tries-and-dsu', 'graph-representations'],
+    sources: [designAlgorithms('lectures 1 and 12, Interval Scheduling and Minimum Spanning Tree')],
+    concepts: [
+      ['Prove a greedy step can be kept', 'A **greedy algorithm** commits to a locally preferred choice. To maximise the number of nonoverlapping half-open jobs on one machine, start with the eligible job that finishes earliest. In an optimal schedule replace its first job with this earliest finisher. Every remaining scheduled job is still available, so an optimum contains the greedy choice. Repeat on the remaining jobs. Different rewards invalidate this argument.'],
+      ['Connect every vertex at minimum total cost', 'A minimum spanning tree (MST) connects the vertices of a connected undirected weighted graph without cycles and with minimum total edge weight. For a cut compatible with already chosen forest edges, a lightest crossing edge is safe. If a candidate optimal tree omits the safe edge, adding it makes a cycle. A crossing edge on that cycle can be removed without raising cost. This is an exchange argument.'],
+      ['Use a heap or a disjoint set', 'Prim grows one tree, picking a cheapest edge from the current vertices to the outside, using a priority queue. Kruskal processes edges by increasing weight and uses disjoint-set union to take edges only across components. Comparison sorting costs $O(E\\log E)$ for $E$ edges, with near-linear extra disjoint-set work. On disconnected input return a spanning forest or reject according to the contract.'],
+    ],
+    example: ['Inspect a triangle with unequal weights', 'Let A–B cost 2, B–C cost 3 and A–C cost 4. Kruskal takes the first two and skips the cycle. Total tree cost is 5. The shortest path from A to C instead uses the single edge of cost 4.'],
+    question: ['Give a weighted scheduling input on which earliest finish fails.', 'Jobs [0,1) and [1,2) earn one each, while [0,2) earns five. Earliest finish takes the first two for two, while the long job alone earns five.'],
+  }),
+  reading({
+    id: 'states-and-subproblems',
+    title: 'Name the question each entry answers',
+    summary: 'Define a state, base case and a dependency order before computing answers.',
+    prerequisites: ['greedy-and-spanning-trees', 'recursion-and-recurrences'],
+    sources: [introAlgorithms('lectures 15–18')],
+    concepts: [
+      ['Give the remaining problem a short name', 'Imagine choosing instruments for a flight with limited space. Knowing which instruments remain and how much capacity remains is enough if each can be chosen once and the values add. Those facts form a **state**, a description that determines the remaining question.'],
+      ['Read the dependency direction', 'A state that considers five items depends on states that consider at most four. The answer for zero items is known immediately. Even Fibonacci numbers show reuse: the same smaller index is reached by different chains of calls. A stored answer can be used again as long as each lookup describes the same question.'],
+    ],
+  }),
+  practice({
+    id: 'dynamic-programming',
+    title: 'Reuse results and recover choices',
+    summary: 'Build and interpret an exact dynamic programming table and recover a feasible witness.',
+    prerequisites: ['states-and-subproblems'],
+    lab: 'decisions',
+    labPrompt: 'Compare Tabulation and Memoisation at Capacity 5. Choose Tied optimum and advance to the final state in both methods.',
+    labModelNote: 'Items are indivisible, costs are positive integral slots and values add. On ties the model skips the latest considered item.',
+    sources: [introAlgorithms('lectures 15–18'), designAlgorithms('lecture 10, Advanced Dynamic Programming')],
+    concepts: [
+      ['Split on the last available item', 'Let $D(i,c)$ be the maximum total value using the first $i$ items within $c$ slots. Base cases $D(0,c)=0$. For item $i$ with cost $w_i$ slots and value $v_i$ points, use $D(i,c)=\\max(D(i-1,c),v_i+D(i-1,c-w_i))$ when $w_i\\le c$, otherwise copy the skip entry. The alternatives exhaust the feasible solutions because item $i$ is used zero or one time.'],
+      ['Evaluate recursively or in dependency order', 'Memoisation caches a recursive result under its state key on first evaluation. Tabulation fills states in dependency order. For $n$ items and integer capacity $C$ slots, the full table uses $O(n(C+1))$ work and space, a pseudo-polynomial bound because $C$ may need only $\\Theta(\\log(C+1))$ bits. A one-row version updates capacities descending to prevent accidentally reusing one item. Recover a witness from the full table by following selected predecessors or storing choices.'],
+      ['Change the state to fit scheduling', 'For jobs sorted by finish time, let $p(i)$ be the last earlier job compatible with job $i$. If $F(i)$ is the best value from the first $i$ jobs and $v_i$ is the reward, compute $F(i)=\\max(F(i-1),v_i+F(p(i)))$. A binary search on finish times finds each predecessor, taking $O(n\\log n)$ total work including the sort. Record choices to recover the schedule.'],
+    ],
+    example: ['Recover a budgeted loadout', 'Items A(2 slots, 3 points), B(3, 5) and C(4, 7) give eight points at capacity five by taking A and B. The last comparison is skip C with value 8 versus take C with $7+D(2,1)=7$. At capacity six, take A and C for ten.'],
+    question: ['Why does a one-row 0/1 table update capacity downward?', 'Descending iteration reads the smaller capacity from the previous item’s state. Ascending iteration may read a value already improved by the current item, effectively permitting it twice.'],
+  }),
+  practice({
+    id: 'backtracking-and-bounds',
+    title: 'Reject whole families of choices',
+    summary: 'Distinguish feasibility pruning from optimality pruning and certify an exact search result.',
+    prerequisites: ['dynamic-programming'],
+    sources: [introAlgorithms('lectures 18–19, Subset Sums and Complexity'), designAlgorithms('lectures 16–17, Complexity and Approximation'),
+      { label: 'Carnegie Mellon, Discrete Optimization · Mixed-integer programming, §2', url: 'https://kitchingroup.cheme.cmu.edu/discopt/notebooks/tutorial_milp.html#branch-and-bound-overview' }],
+    concepts: [
+      ['Build a partial solution', 'Backtracking explores a decision tree one choice at a time and restores state before trying the next branch. If a partial schedule violates a resource constraint that no later choice can repair, discard that branch. The resulting exhaustive search is correct when the branches partition the legal possibilities.'],
+      ['Prove a branch cannot improve the best answer', 'Branch and bound also tracks an **incumbent**, the value of the best known feasible solution. For maximisation, prune a branch only when an upper bound on all completions cannot improve the incumbent. Ignoring a conflict constraint can overestimate the achievable reward, which makes a safe upper bound. An estimate from a greedy feasible completion usually gives a lower bound instead. If the contract asks for all tied optima, preserve branches that can tie.'],
+      ['Distinguish a deadline from a proof', 'Variable ordering and a strong early incumbent can save search, while the worst case stays exponential in the number of binary decisions for naive enumeration. If the search stops early, report the best feasible value and the largest outstanding upper bound. The gap expresses what is still possible under the model.'],
+    ],
+    example: ['Triage one open branch', 'A scheduler has a feasible 42-point plan. At one search node it has earned 17 points and all remaining positive rewards add up to 20. Even ignoring every conflict the node can reach only 37, so discard it. A different node with an upper bound of 45 needs further evidence.'],
+    question: ['Why is a 35-point greedy completion insufficient to discard a branch when the incumbent has 42 points?', 'Thirty-five demonstrates one feasible completion. The branch may contain a better one. To prune safely, an upper bound on every completion must be at most 42 when only one optimum is required.'],
+  }),
+];

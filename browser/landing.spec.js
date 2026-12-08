@@ -26,10 +26,11 @@ test('landing filters the real catalog and opens a keyboard-accessible resume sy
   const filter = curriculum.getByRole('button', { name: 'Sensors & aerospace', exact: true });
   await filter.press('Enter');
   await expect(filter).toHaveAttribute('aria-pressed', 'true');
-  await expect(curriculum.getByRole('status')).toHaveText('Showing 6 of 11 monographs');
+  const sensorCount = catalog.resolveRoute('#domain/sensors').domain.courses.length;
+  await expect(curriculum.getByRole('status')).toHaveText(`Showing 6 of ${sensorCount} monographs`);
   const more = curriculum.getByRole('button', { name: 'Show more monographs' });
   await more.press('Enter');
-  await expect(curriculum.getByRole('status')).toHaveText('Showing 11 of 11 monographs');
+  await expect(curriculum.getByRole('status')).toHaveText(`Showing ${sensorCount} of ${sensorCount} monographs`);
   await expect(curriculum.getByRole('button', { name: 'Preview syllabus' }).nth(6)).toBeFocused();
 
   const card = curriculum.getByRole('article').filter({ has: page.getByRole('heading', { name: 'Radar', exact: true }) });

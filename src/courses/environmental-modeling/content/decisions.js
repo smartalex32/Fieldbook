@@ -1,0 +1,68 @@
+import { conservation, evaluation, lca, storm } from './sources.js';
+
+export default [
+  {
+    id: 'which-option-holds-up',
+    title: 'What should Alder Crossing build or restore?',
+    summary: 'Describe the service a project should provide and how a choice affects different parts of Willow Bend.',
+    intro: true,
+    minutes: 5,
+    prerequisites: ['verification-and-validation', 'exposure-and-remediation'],
+    concepts: [
+      { title: 'People and habitats need different services', text: 'Alder Crossing wants safer storm flows, reliable water supply and a shoreline that supports native habitat. Nearby land is available for restoration, a stormwater basin or renewable power equipment. Each use has benefits and takes space. Start with the services the community expects and a baseline describing what happens without the project.' },
+      { title: 'A decision includes a future check', text: 'The best available evidence can leave more than one feasible option. Set the constraints that must be met, then compare objectives such as cost, habitat condition and emissions. Decide what to measure after construction, and name who will act if an outcome drifts from the agreed target.' },
+    ],
+    questions: [],
+    sources: [lca, storm, conservation, evaluation],
+  },
+  {
+    id: 'compare-interventions',
+    title: 'Land use, restoration and water infrastructure',
+    summary: 'Compare interventions for stormwater, habitat, water supply and renewable power within one mapped boundary.',
+    outcome: 'Screen options using shared scenarios and identify where each shifts demand or environmental burden.',
+    minutes: 16,
+    illustration: true,
+    figureAfter: 'Use the map and the water ledger together',
+    prerequisites: ['which-option-holds-up', 'floods-and-water-operations', 'gis-and-connectivity'],
+    concepts: [
+      { title: 'Use the map and the water ledger together', text: 'Map the land that drains to each inlet, the locations electricity equipment can occupy, the conservation boundary and the wetland connections. Distributed soil and vegetation interventions can reduce runoff volume and improve habitat. A detention basin changes timing by storing and releasing inflow. Keep land use, construction disturbance, long-term maintenance and who receives each benefit visible.' },
+      { title: 'Check service under conflicting operating conditions', text: 'Wet-weather flood control may require open storage. Dry-weather supply favours retaining water. Keep the ecological release target, intake limit and storage rule together. A renewable-powered pump can shift energy use and operational emissions, while backup power or additional storage may be needed when generation and water demand occur at different times.' },
+      { title: 'Use comparable scenarios and include secondary effects', text: 'Compare the same rain inputs, initial conditions and demand across options. For restoration, test high and low establishment as well as corridor sensitivity. For a pump, record energy delivered when needed and any backup demand. A project that passes a peak screen may still increase water withdrawal, impair movement or move construction burdens elsewhere.' },
+    ],
+    examples: [{ title: 'Compare pilot storage and pump service', text: 'A covered service reservoir can deliver water while a 6 kW synthetic solar array is unavailable. If the pump requires 4 kW for three hours, the service requires 12 kWh electrical input. Four kilowatts of usable solar output for two of those hours supplies 8 kWh. A defined stored-water or electrical backup plan must cover the remaining service interval. Check the pumping schedule and storage constraints before treating panel nameplate power as firm capacity.' }],
+    questions: [{ prompt: 'A detention option lowers peak discharge but leaves total event runoff unchanged. Name a decision criterion it might pass and another it might fail.', answer: 'It can pass a maximum downstream flow rate if release is slow enough. It can still fail a total event volume or nutrient-export criterion, particularly when the same volume and concentration eventually reach the outlet.' }],
+    sources: [storm, lca, conservation],
+  },
+  {
+    id: 'life-cycle-and-trade-offs',
+    title: 'Life-cycle accounting and multiple objectives',
+    summary: 'Use equivalent services and explicit constraints to compare costs and environmental burdens.',
+    outcome: 'Compute a simple life-cycle inventory total and explain why multiple feasible options can remain.',
+    minutes: 17,
+    prerequisites: ['compare-interventions', 'calibration-and-uncertainty'],
+    concepts: [
+      { title: 'Compare the same service over a compatible period', text: 'Life-cycle assessment (LCA) estimates impacts over the stages in scope. Start with the goal and functional unit, the quantity of service used to compare systems. Include manufacture, construction, operation, upkeep and retirement under stated boundaries. The inventory records inputs and outputs. Impact assessment relates them to categories such as climate, water use or resource depletion. Interpretation checks data quality, boundaries and sensitivity.' },
+      { title: 'Use carbon equivalents with a declared factor', text: 'An activity times an emission factor gives estimated emissions. Kilograms of carbon dioxide equivalent (kg CO₂e) aggregate greenhouse gases under a defined climate metric and time horizon. Report other impact categories separately. If habitat impacts are uncertain, put the evidence and assumptions alongside the inventory instead of hiding them in an assumed composite score.' },
+      { title: 'Apply constraints, then compare feasible choices', text: 'A constraint is a requirement such as a maximum outlet discharge. An objective is a quantity to improve, such as lower cost or better connectivity. Option A dominates option B if A is at least as good on every compared objective and better on at least one. If one option costs less while the other has better habitat outcomes, document the trade-off and explain how preferences and uncertain inputs affect it.' },
+    ],
+    examples: [{ title: 'A 20-year synthetic emissions comparison', text: 'For the same service, option A builds with 20,000 kg CO₂e and uses 700 kg CO₂e per year for 20 years. Option B starts at 30,000 kg CO₂e and uses 300 kg CO₂e per year. Assuming equal retirement burdens and no changes in annual factors, totals are 34,000 and 36,000 kg CO₂e. If option B improves habitat more, the emissions result alone cannot rank all objectives.' }],
+    questions: [{ prompt: 'Option C emits less than A during operation but uses more materials and gives half the design service. What must you do before declaring it greener?', answer: 'Recompute on an equivalent functional unit using a feasible configuration and comparable lifetimes. Include construction, upkeep and retirement under the same boundaries and evaluate relevant impacts beyond operating emissions.' }],
+    sources: [lca, evaluation],
+  },
+  {
+    id: 'monitor-and-adapt',
+    title: 'Set monitoring triggers and revise decisions',
+    summary: 'Give each indicator a baseline, interval, quality check and response.',
+    outcome: 'Write an adaptive monitoring rule with comparable observations and an accountable decision.',
+    minutes: 17,
+    prerequisites: ['life-cycle-and-trade-offs', 'verification-and-validation'],
+    concepts: [
+      { title: 'Find useful changes amid normal variation', text: 'Establish a baseline before intervention. Monitor a comparable reference site when feasible, because shared drought, construction or sensor changes can move both places. Align methods and season. Indicators can include discharge peak, flow-weighted nutrient load, successful native movement, introduced species records, delivered water and maintenance energy.' },
+      { title: 'Tie a trigger to evidence and an action', text: 'Set what event or interval qualifies, the threshold, and how to check measurement quality. Give an operational owner responsibility for the response and a time window. A threshold for reviewing a model is different from an emergency action threshold. Record missing or suspect results and how that affects the decision.' },
+      { title: 'Keep previous assumptions available', text: 'Adaptive management uses observations to update decisions over repeated cycles. Keep the documented baseline, controls, model version and monitoring rationale so a later team can reproduce the original comparison. Surface a change in access, staffing, cost or location when it affects whose outcomes are visible.' },
+    ],
+    examples: [{ title: 'Write a trigger for the outlet', text: 'For the synthetic pilot, the operator reviews detention settings within five working days if two qualifying monitored events exceed 4 m³/s at the outlet. Qualifying events have both rain and discharge records and a reviewed rating. The team checks outside inflows and sensor quality before deciding whether to change settings. The trigger initiates review of this pilot.' }],
+    questions: [{ prompt: 'Native detections fall at both the restored pool and the reference pool during a dry season. How should the team interpret the change?', answer: 'Investigate shared dry conditions and the chance of detection before attributing the decline to restoration. Compare the change against each site’s seasonal baseline, inspect water levels, and repeat effort under comparable conditions.' }],
+    sources: [evaluation, conservation],
+  },
+];

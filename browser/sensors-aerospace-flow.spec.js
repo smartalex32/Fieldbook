@@ -12,14 +12,14 @@ for (const { width, height, colorScheme, hasTouch } of [
   test.describe(`Sensors & aerospace learner flow at ${width}px`, () => {
     test.use({ viewport: { width, height }, hasTouch, colorScheme, reducedMotion: 'reduce' });
 
-    test('start a course and follow its introductory sequence to practice', async ({ page }) => {
-      const main = page.getByRole('main');
-      const heading = main.getByRole('heading', { level: 1 });
-      const activate = control => hasTouch ? control.tap() : control.press('Enter');
-      const errors = [];
-      page.on('pageerror', error => errors.push(error.message));
+    for (const course of sensors) {
+      test(`start ${course.title} and follow its introductory sequence to practice`, async ({ page }) => {
+        const main = page.getByRole('main');
+        const heading = main.getByRole('heading', { level: 1 });
+        const activate = control => hasTouch ? control.tap() : control.press('Enter');
+        const errors = [];
+        page.on('pageerror', error => errors.push(error.message));
 
-      for (const course of sensors) {
         await page.goto('/' + courseOverviewHref(course));
         await expect(main.getByRole('progressbar')).toHaveAttribute('value', '0');
         const preparation = main.getByRole('region', { name: 'Before you start' });
@@ -56,9 +56,9 @@ for (const { width, height, colorScheme, hasTouch } of [
         await page.goto('/' + courseHref(course));
         const bookmarked = course.lessonsById.get(course.defaultLessonId) ?? course.lessons[0];
         await expect(heading).toHaveText(bookmarked.title);
-      }
-      expect(errors).toEqual([]);
-    });
+        expect(errors).toEqual([]);
+      });
+    }
   });
 }
 
