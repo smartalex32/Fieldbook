@@ -6,7 +6,7 @@ Fieldbook ID `game-simulation-engine-architecture`. The earlier roadmap name `ga
 
 Applied defaults from the course brief are the STEM audience, introductory core shared by two curricula followed by engineering applications, public sources, SI units, international English and no plan-only checkpoint. No supplied sources or safety exclusions. The case uses original synthetic data and illustrations. Direct entry needs no other Fieldbook course. There are no outbound prerequisite routes to other Batch 10 work, so there is no reciprocal dependency.
 
-The sequence has 35 lessons in eight units across Foundations, Applied and Advanced. Plan for about 9.5 hours, including opening and bridge readings (5–8 min), worked lessons and labs (14–22 min each), and about 45 min for the capstone. Implementation depth is a headless TypeScript/JavaScript-style runtime and its browser projection. Topics that require large production engines receive worked design examples or bounded models.
+The sequence has 35 lessons in eight units across Foundations, Applied and Advanced. The estimate is 646 minutes, including 569 lesson minutes, eight four-minute unit reviews and a 45-minute capstone. Opening and bridge readings take 6–8 minutes. Worked lessons and labs take 16–22 minutes. Implementation depth is a headless TypeScript/JavaScript-style runtime and its browser projection. Topics that require large production engines receive worked design examples or bounded models.
 
 ### Radar calibration
 
@@ -28,7 +28,8 @@ Use the precision of the timing chart and worked answers, together with Batch 9'
 | Trace stable IDs through two lists and a rule | `archetypes-and-queries` | `objects-and-components` introduces components and separate system work. |
 | Distinguish position, velocity, acceleration, mass and impulse | `motion-in-ticks` and `contact-and-control` | `vectors-for-motion` introduces components, dot product and signed normal speed. |
 | Compare intervals, Euclidean distance and a swept event | `collision-pipeline` | `vectors-for-motion` and `motion-in-ticks` prepare the geometry and units. |
-| Compose a parent and child transform and map metres to pixels | `passes-and-visibility` | `from-world-to-pixel` and `world-views` define coordinate spaces and camera scale. |
+| Explain game-wide mode transitions | `scenes-assets-and-plugins` | `what-belongs-in-a-world` traces loading, running, paused and disposal before plugin lifecycle practice. |
+| Compose a parent and child transform and map metres to pixels | `scenes-assets-and-plugins` and `world-views` | The first gives a translation-only worker/lantern example and defines origins and axes. The second links directly back and introduces camera scale. |
 | Separate neighbouring samples from neighbours in a graph | `hex-routes` | `terrain-from-rules` and `maps-as-graphs` define local rules, edges, costs and queues. |
 | Interpret tick IDs, snapshots and delayed messages | `replicas-and-latency` | `commands-and-events`, `snapshots-and-saves` and `two-copies-of-a-world`. |
 | Read a latency distribution and estimate payload memory | `measure-a-frame` and `memory-and-streaming` | `find-the-slow-stage` introduces separate timelines, frame budget and long-tail misses. |
@@ -36,10 +37,10 @@ Use the precision of the timing chart and worked answers, together with Batch 9'
 
 ## Sources
 
-Accessed 7 December 2026. The book is used through its public contents and the university through its two-page outline. Engine-specific claims use the indicated documentation versions. Sections are listed at their point of use.
+Accessed 7 December 2026. The book is used through its public contents. The university’s representative outline is live and the dated 2020 outline was inspected through indexed copies of both pages. Engine-specific claims use the indicated documentation versions. Sections are listed at their point of use.
 
 - **GEA** — Jason Gregory, *Game Engine Architecture*, 3rd ed., A K Peters/CRC Press, 2018. [Public table of contents](https://www.oreilly.com/library/view/game-engine-architecture/9781351974271/contents.xhtml), chapters 1–17. Subsystems, loop, data, animation and integration scope.
-- **MUN** — David Churchill, *Computer Science 4300: Introduction to Game Programming*, Memorial University of Newfoundland, September 2020, pp. 1–2. [Course outline](https://www.cs.mun.ca/~dchurchill/teaching/syllabus/COMP4300_Outline_2020-09.pdf). Independent coverage of C++, 2-D engine design, ECS, physics, AI and tools.
+- **MUN** — David Churchill, *Computer Science 4300: Introduction to Game Programming*, Memorial University of Newfoundland, September 2020, pp. 1–2. [Live departmental summary and representative outline](https://www.mun.ca/computerscience/undergraduates/courses/comp-4300-introduction-to-game-programming/). The cached 2020 [p. 1](https://www.cs.mun.ca/~dchurchill/teaching/syllabus/COMP4300_Outline_2020-09.pdf#page=1) and [p. 2](https://www.cs.mun.ca/~dchurchill/teaching/syllabus/COMP4300_Outline_2020-09.pdf#page=2) supply C++, ECS, physics, AI and tools detail. Both the dated 2020 URL and the candidate 2025 URL returned HTTP 404 on live recheck. The live departmental overview is the learner-facing link and independently adds Basic Networking.
 - **GODOT** — Godot Engine contributors, Godot 4.6 manual, [Physics interpolation introduction](https://docs.godotengine.org/en/4.6/tutorials/physics/interpolation/physics_interpolation_introduction.html), [CharacterBody2D](https://docs.godotengine.org/en/4.6/classes/class_characterbody2d.html) and [Using NavigationAgents](https://docs.godotengine.org/en/4.6/tutorials/navigation/navigation_using_navigationagents.html).
 - **BOX** — Erin Catto and Box2D contributors, Box2D 3.2.0 docs, [Simulation](https://box2d.org/documentation/md_simulation.html), especially world step, bodies, contact events, continuous collision and determinism. The documentation URL moves with Box2D releases, so the course states the inspected version.
 - **UNITY** — Unity Technologies, Entities 1.4.8, [Archetypes concepts](https://docs.unity3d.com/Packages/com.unity.entities@1.4/manual/concepts-archetypes.html), including chunk layout and structural changes. The package series link can move across 1.4 patches.
@@ -51,7 +52,11 @@ Accessed 7 December 2026. The book is used through its public contents and the u
 - **NET** — Glenn Fiedler, [Deterministic Lockstep](https://gafferongames.com/post/deterministic_lockstep/), 29 November 2014 and [Snapshot Interpolation](https://gafferongames.com/post/snapshot_interpolation/), 30 November 2014. Tony Cannon, [GGPO SDK overview](https://www.ggpo.net/), save, restore and re-simulate. Its latency language refers to perceived local response.
 - **GRID** — Amit Patel, Red Blob Games, [Hexagonal Grids](https://www.redblobgames.com/grids/hexagons/) (2013–2026), axial coordinates and distance, and [Introduction to A*](https://www.redblobgames.com/pathfinding/a-star/introduction.html) (2014–2023), frontiers, weights and heuristics.
 - **WFC** — Maxim Gumin, [WaveFunctionCollapse implementation and README](https://github.com/mxgmn/WaveFunctionCollapse), simple tiled model, option removal and contradictions.
-- **GOAP** — Jeff Orkin, [Applying Goal-Oriented Action Planning to Games](https://static.hlt.bme.hu/semantics/external/pages/GOAP/alumni.media.mit.edu/_jorkin/WS404OrkinJ.pdf), AIIDE workshop-era author paper (2004), action preconditions and effects.
+- **GOAP** — Jeff Orkin, [Symbolic Representation of Game World State: Toward Real-Time Planning in Games](https://static.hlt.bme.hu/semantics/external/pages/GOAP/alumni.media.mit.edu/_jorkin/WS404OrkinJ.pdf), AAAI Challenges in Game AI Workshop (2004), action preconditions and effects.
+- **TREE** — Epic Games, Unreal Engine 5.9, [Behavior Tree Node Reference: Composites](https://dev.epicgames.com/documentation/en-us/unreal-engine/unreal-engine-behavior-tree-node-reference-composites), ordered selectors and sequences.
+- **MOTION** — Glenn Fiedler, [Integration Basics](https://gafferongames.com/post/integration_basics/), 1 June 2004, explicit and semi-implicit Euler update order.
+- **INPUT** — World Wide Web Consortium, [Pointer Events Level 3](https://www.w3.org/TR/pointerevents3/), pointer capture and touch-action.
+- **TOOLS** — MDN Web Docs, [Performance.now()](https://developer.mozilla.org/en-US/docs/Web/API/Performance/now), monotonic time. Godot 4.6, [Command line tutorial](https://docs.godotengine.org/en/4.6/tutorials/editor/command_line_tutorial.html) and [Overview of renderers](https://docs.godotengine.org/en/4.6/tutorials/rendering/renderers.html), headless and capability paths.
 
 ## Coverage map
 
@@ -65,19 +70,19 @@ Destinations are stable lesson IDs. Section ranges cover the instructional conte
 | Concurrency, task ordering, locks, SIMD and GPU compute | GEA 4.1–4.11, 8.6, 16.7 | `queries-jobs-and-locality`, `measure-a-frame`. Lock-free algorithms, operating-system internals and GPU kernel programming deferred. |
 | Vectors, matrices, orientations, projectiles and random numbers | GEA 5.1–5.7, MUN p. 1 maths | `vectors-for-motion`, `motion-in-ticks`, `world-views`, `poses-and-particles`, `terrain-from-rules`. Quaternion algebra and advanced 3-D intersections deferred. |
 | Lifecycle, configuration, strings, containers and file/resource system | GEA 6.1–7.2, 16.3–16.4, MUN pp. 1–2 | `scenes-assets-and-plugins`, `snapshots-and-saves`, `memory-and-streaming`. String interning implementation and virtual file systems deferred. |
-| Game loop, abstract timelines, tick rate, render loop, time scaling | GEA 8.1–8.6, MUN p. 1, GODOT, CLOCK | `ticks-and-frames`, `clock-accumulator`, `commands-and-events` |
-| Human interface devices, input, window/menu, drag/drop, picking | GEA 9.1–9.6, 11.4, MUN p. 1 drawing/input, world view and interfaces | `world-views`, `input-and-picking`. Device driver and haptic implementation deferred. |
+| Game loop, abstract timelines, tick rate, render loop, time scaling | GEA 8.1–8.6, MUN p. 1 engine loop and game state, GODOT, CLOCK | `ticks-and-frames`, `clock-accumulator`, `commands-and-events` |
+| Human interface devices, input, window/menu, drag/drop, picking | GEA 9.1–9.6, 11.4, MUN p. 1 drawing/input, world view, interfaces and line segment/ray casting | `world-views`, `input-and-picking`. Device driver and haptic implementation deferred. |
 | Logging, traces, debug drawing, pause and step, profiling and capture | GEA 10.1–10.9 | `measure-a-frame`, `headless-evidence`, `ship-the-colony`. Console scripting, capture tools and built-in cheat tooling deferred. |
 | Rasterisation, shaders, assets, culling, instancing, level of detail and render passes | GEA 11.1–11.5, MUN p. 1 sprite, shaders and camera, UE, THREE, GLTF | `world-views`, `passes-and-visibility`, `poses-and-particles`. Advanced lighting/global illumination deferred. |
-| Skeletons, poses, clips, skinning, blending, post effects, compression, action state and constraints | GEA 12.1–12.11, MUN p. 1 animation, THREE | `poses-and-particles`, `choose-agent-actions`. Compression codecs and retargeting algorithms deferred. |
+| Skeletons, poses, clips, skinning, blending, pose post-processing, compression, action state and constraints | GEA 12.1–12.11, MUN p. 1 animation, THREE | `poses-and-particles`, `choose-agent-actions`. IK covers pose post-processing. Compression codecs and retargeting algorithms deferred. |
 | Collision, rigid bodies, middleware, responses, controllers and sync | GEA 13.1–13.6, MUN p. 1 physics, BOX, GODOT | `motion-in-ticks`, `collision-pipeline`, `contact-and-control` |
 | Audio physics, DSP, 3-D audio, audio architecture and game audio features | GEA 14.1–14.6 | Event-to-audio boundary in `commands-and-events`. Signal processing, mixing, spatialisation and full audio engine deferred. |
-| Dynamic worlds, object models, data-driven editors, references and queries | GEA 15.1–15.4, 16.1–16.6, MUN pp. 1–2 ECS, level editor | `objects-and-components`, `archetypes-and-queries`, `scenes-assets-and-plugins`, `memory-and-streaming`. Full level editor deferred. |
-| Input/replay files, events, gameplay flow, scripting and saved state | GEA 16.8–16.10, MUN pp. 1–2 | `commands-and-events`, `snapshots-and-saves`, `input-and-picking`, `ship-the-colony`. Embedded script virtual machines deferred. |
-| Inventory, interactions, dialogue, difficulty and NPC behaviour | GEA 17.1–17.2, MUN p. 2 gameplay | `choose-agent-actions`, `ship-the-colony`. Inventory, scripted dialogue and combat content systems deferred. |
+| Dynamic worlds, object models, data-driven editors, references and queries | GEA 15.1–15.4, 16.1–16.6, MUN p. 1 ECS and pooling, p. 2 level editor | `objects-and-components`, `archetypes-and-queries`, `scenes-assets-and-plugins`, `memory-and-streaming`. Full level editor deferred. |
+| Input/replay files, events, gameplay flow, scripting and saved state | GEA 16.8–16.10, MUN p. 1 input/replay, p. 2 triggers and saved state | `commands-and-events`, `snapshots-and-saves`, `input-and-picking`, `ship-the-colony`. Embedded script virtual machines deferred. |
+| Inventory, interactions, dialogue, difficulty and NPC behaviour | GEA 17.1–17.2, MUN p. 2 gameplay | `choose-agent-actions`, `ship-the-colony`. Difficulty configuration is discussed as versioned rule inputs in delivery. Inventory, dialogue and combat content authoring deferred. |
 | Procedural terrain, neighbour rules and traversal | GRID, WFC, MUN p. 2 AI | `terrain-from-rules`, `maps-as-graphs`, `hex-routes` |
 | Navigation meshes, steering, utility and planning | GODOT, GOAP, MUN p. 2 AI | `hex-routes`, `choose-agent-actions` |
-| Authority, replicas, interpolation, prediction, lockstep and rollback | UE, NET | `replicas-and-latency`, `prediction-and-rollback` |
+| Authority, replicas, interpolation, prediction, lockstep and rollback | UE, NET, MUN live departmental Basic Networking | `replicas-and-latency`, `prediction-and-rollback` |
 | Final project and synthesis | MUN p. 2 assignments and final project, GEA 17 | `ship-the-colony`, capstone. Named assignment games and their assets are outside scope. |
 
 ## Outline
@@ -94,12 +99,12 @@ Use deterministic time and a stable world model before attaching subsystems.
 | Time | `ticks-and-frames` · Ticks and frames · variable elapsed time, fixed steps, pacing | why-a-world-needs-a-clock | timing |
 | Time | `clock-accumulator` · Carry time between frames · residual, cap, interpolation, extrapolation, pause/scale | ticks-and-frames | timing |
 | Time | `commands-and-events` · Order commands and events · intent, queue, stable order, seed, notifications | clock-accumulator | — |
-| World | `what-belongs-in-a-world` · What belongs in the world? · opening, identity, state, ownership | commands-and-events | — |
+| World | `what-belongs-in-a-world` · What belongs in the world? · opening, identity, ownership and game-wide modes | commands-and-events | — |
 | World | `objects-and-components` · Objects, components and systems · object-oriented and data-oriented choices, entity ID | what-belongs-in-a-world | storage |
 | World | `archetypes-and-queries` · Store and query components · columns, sparse set, membership changes and command buffering | objects-and-components | storage and layout figure |
-| World | `scenes-assets-and-plugins` · Connect scenes, assets and plugins · parent transforms, pipeline, versioned configuration and lifecycle | archetypes-and-queries | — |
+| World | `scenes-assets-and-plugins` · Connect scenes, assets and plugins · two-node translation, pipeline, versioned configuration and lifecycle | archetypes-and-queries | — |
 
-Time review covers residual and command order. World review covers lifetime, query membership and configuration.
+A timing readiness check follows the first practice. Time review covers residual and command order. World review covers lifetime, query membership and configuration.
 
 ### Applied
 
@@ -109,11 +114,11 @@ Connect bounded motion, presentation, terrain, behaviour and external input to t
 | --- | --- | --- | --- |
 | Motion | `why-things-bump` · Why things bump · opening, move, find neighbours and respond | ticks-and-frames | — |
 | Motion | `vectors-for-motion` · Describe motion with arrows · bridge, components, dot product, signed normal | why-things-bump | — |
-| Motion | `motion-in-ticks` · Integrate motion one tick at a time · force, mass, explicit and semi-implicit Euler, stability | vectors-for-motion | collision |
+| Motion | `motion-in-ticks` · Integrate motion one tick at a time · force, mass, explicit and semi-implicit Euler, stability | why-things-bump, vectors-for-motion | collision |
 | Motion | `collision-pipeline` · Find candidates, then test contact · broad/narrow, spatial bounds, swept tests | motion-in-ticks | collision and sweep figure |
 | Motion | `contact-and-control` · Resolve contacts and control bodies · impulse, constraint, substep, controller, transform sync | collision-pipeline | collision |
 | Presentation | `from-world-to-pixel` · How a world becomes a picture · opening, camera, passes and visible detail | scenes-assets-and-plugins | — |
-| Presentation | `world-views` · Project the world through a camera · coordinate spaces, projection, shared visual state | from-world-to-pixel | camera figure |
+| Presentation | `world-views` · Project the world through a camera · coordinate spaces, projection, shared visual state | from-world-to-pixel, scenes-assets-and-plugins | camera figure |
 | Presentation | `passes-and-visibility` · Budget passes and visible work · graph dependencies, shaders, depth, culling, instancing, LOD | world-views | render graph |
 | Presentation | `poses-and-particles` · Animate rigs and effects · pose, skinning, blend, IK, particles, effects events | passes-and-visibility | — |
 | Terrain and agents | `how-a-world-grows` · How a colony map grows · opening, local rules, routes, intentions | commands-and-events | — |
@@ -124,7 +129,7 @@ Connect bounded motion, presentation, terrain, behaviour and external input to t
 | Interfaces | `two-copies-of-a-world` · What happens when copies disagree? · opening, local response, authority and delayed messages | commands-and-events | — |
 | Interfaces | `input-and-picking` · Turn input into an intention · devices, gesture ownership, accessibility, screen to world | two-copies-of-a-world, world-views | colony |
 | Interfaces | `snapshots-and-saves` · Save and replay a world · snapshots, validity/version, state comparison and replay | input-and-picking | colony |
-| Interfaces | `replicas-and-latency` · Replicate a world under delay · authority, snapshots, interpolation and packet disorder | snapshots-and-saves | network |
+| Interfaces | `replicas-and-latency` · Replicate a world under delay · authority, snapshots, interpolation and packet disorder | two-copies-of-a-world, snapshots-and-saves | network |
 | Interfaces | `prediction-and-rollback` · Respond before agreement · prediction, reconciliation, lockstep, rollback and effect IDs | replicas-and-latency | network and correction figure |
 
 Motion review tests candidates, dynamics and sync. Presentation review tests passes, culling and pose ownership. Terrain review tests a generation invariant, route cost and action choice. Interface review tests buffer, version and correction behaviour.
@@ -137,10 +142,10 @@ Measure the real bottleneck, then establish portable engine and replay evidence.
 | --- | --- | --- | --- |
 | Performance | `find-the-slow-stage` · Where did the frame time go? · opening, time budgets, long frames, measurements | passes-and-visibility | — |
 | Performance | `measure-a-frame` · Read CPU and GPU timings · pacing, parallel stage bottlenecks, tail latency and instrumentation | find-the-slow-stage | budgets |
-| Performance | `queries-jobs-and-locality` · Schedule work around data · locality, pooling, job dependencies, spatial index | measure-a-frame, archetypes-and-queries | storage and budgets |
+| Performance | `queries-jobs-and-locality` · Schedule work around data · locality, pooling, job dependencies, spatial index | measure-a-frame, archetypes-and-queries | storage |
 | Performance | `memory-and-streaming` · Stream within a memory budget · chunks, preload, lifetime, fallback and eviction | queries-jobs-and-locality | budgets |
 | Delivery | `what-would-prove-it-works` · What would prove the colony works? · opening, reproducible cases and measurement | memory-and-streaming, prediction-and-rollback | — |
-| Delivery | `headless-evidence` · Reproduce a failure without a renderer · invariant, replay fixture, first divergent tick | what-would-prove-it-works | colony |
+| Delivery | `headless-evidence` · Reproduce a failure without a renderer · invariant, replay fixture, first divergent tick | what-would-prove-it-works, snapshots-and-saves | colony |
 | Delivery | `portable-engine-boundaries` · Move an engine across platforms · adapters, capabilities, versions, lifecycles and fixtures | headless-evidence | — |
 | Delivery | `ship-the-colony` · Review the Reedbank colony · build the full tick, draw, save, replay and measure evidence chain | portable-engine-boundaries, choose-agent-actions | colony |
 
@@ -155,27 +160,36 @@ Performance review checks dominant stage, worst-case candidates and peak memory.
 | Collision | Step size, motion/integration mode, speed and discrete/swept mode. Compare final positions and hit outcomes. | A falling point and a separate point crossing a slab. No contact solver or rotational sweeps. |
 | Generation | Seed and neighbour smoothing. Compare tile count, map morphology and reachable land. | Small original axial map; bounded value noise and cellular passes. WFC uses a separate worked contradiction in prose. |
 | Route | Goal and blocking choice. Compare the path and visited cells. | Six axial neighbours and uniform costs in the lab. Weighted and navmesh cases are worked in the lesson. |
-| Network | Packet delay and render buffer. Inspect snapshot bracket, correction and remaining replay work. | Integer synthetic network ticks and a fixed trace. Local button state only; there is no remote transport. |
+| Network | Observation, packet delay and render buffer. Inspect snapshot bracket, restore availability, replay count, corrected state and confirmed effect count. | Integer synthetic network ticks and a fixed trace. Local controls replay a scripted transport without a socket. |
 | Budgets | CPU/GPU workload and world chunk count. Compare predicted frame bottleneck, misses and residency. | Synthetic stage times, with declared ideal overlap and memory assumptions. |
-| Colony | Seed, agent goal and finite step actions; capture and restore save, verify replay, measure a bounded headless run. | Small original Reedbank habitat, fixed 100 ms ticks, finite integer resources, deterministic BFS (breadth-first search), no rigid-body physics, no external libraries. Browser projection has a textual equivalent. |
+| Colony | Seed, worker, tile goal and finite step actions. Inspect named behaviour-tree selector/sequence outcomes, capture and restore save, verify replay and measure a bounded headless run. | Small original Reedbank habitat, fixed 100 ms ticks, finite integer resources, deterministic BFS (breadth-first search), no rigid-body physics, no external libraries. Browser projection has a textual equivalent. |
 
-The six planned figures are original state flow, component layout, swept collision, camera, render-pass dependency and axial route, plus a seventh for prediction/rollback. Use existing Fieldbook figure controls. Use native labelled controls, responsive readouts, explicit mode changes and text alongside charts. Work only on control changes or bounded button actions. The integration lead owns route/browser integration.
+The seven figures show state flow, component layout, swept collision, camera, render-pass dependencies, axial routes and rollback. Use existing Fieldbook figure controls. Use native labelled controls, responsive readouts, explicit mode changes and text alongside charts. Work only on control changes or bounded button actions. The integration lead owns route/browser integration.
 
 ## Capstone
 
-Reedbank is an original wetland restoration colony. Workers visit reed patches and return stock to a depot. A caretaker can order one worker to visit a selected tile. Run finite ticks, compare seed and command variants, save and restore progress, then use the same inputs to verify replay without drawing. Compare a bounded headless measurement with a stated budget and explain when it is meaningful. The assessment asks for a tick trace, a display boundary, a versioned save decision, an invariant or replay counterexample and a profile comparison.
+Reedbank is an original wetland restoration colony. Workers visit reed patches and return stock to a depot. A caretaker can order one worker to visit a selected tile. Run finite ticks, compare seed and command variants, save and restore progress, then use the same inputs to verify replay without drawing. Compare a bounded headless measurement with a stated budget and explain when it is meaningful. Use seed 7, issue a tick-1 visit to cell 25 and step to tick 6. Compare a pending save continuation and replay, then repeat with cell 23 and locate the first divergence. Include normal and capped accumulator results, both rollback recovery paths, exactly one confirmed visual effect per stop, and a measured headless comparison with a separate synthetic pipeline estimate.
 
 ## Verification register
 
 | Item | Planned evidence |
 | --- | --- |
-| Numerics and notation | Time (h) one tick in seconds or milliseconds as labelled, (r) residual in the same unit, (alpha=r/h) unitless. Position (x) in m, velocity (v) in m/s, acceleration (a) in m/s², mass (m) in kg, impulse (J) in N·s. Hex indices (q,r) in cells with (r) local to hex notation. Validate synthetic examples independently of the UI. |
-| Timing and motion | 35 ms at a 10 ms illustrative step gives three ticks, 5 ms residual and blend fraction 0.5. From rest at 2 m/s², two semi-implicit 0.5 s updates yield 1.5 m. A point can cross an entire thin slab between discrete samples. |
+| Numerics and notation | Time step `h` in seconds or milliseconds as labelled, residual `r` in the same unit and blend fraction `α = r/h` unitless. Position `x` in m, velocity `v` in m/s, acceleration `a` in m/s², mass `m` in kg, impulse `J` in N·s. Hex indices `q,r` in cells with `r` local to hex notation. Validate synthetic examples independently of the UI. |
+| Timing and motion | At 1 m/s, 35 ms at a 10 ms step gives three ticks and renders 0.025 m between 0.020 m and 0.030 m. Cap at two, discard 10 ms, leave 5 ms residual and render 0.015 m between 0.010 m and 0.020 m. Two semi-implicit 0.5 s steps at 2 m/s² reach 1.5 m versus 0.5 m explicit and 1 m exact. At 6 m/s the point crosses the slab at 2 m after 1/3 s despite both endpoint samples missing. |
 | Topology and layout | Verify six axial directions and reverse routes, blocked/unreachable cases, sparse membership and matching results across layouts. Verify seed and smoothing limits and preserve a walkable depot. |
-| Network and budget | Verify bracket vs under-run, late input vs within history, CPU/GPU bottleneck inversion and empty/adversarial counts. Distinguish estimates from stopwatch observations. |
-| Headless and save | Verify purity, stable command order, conservation, original seed variation, save version/input validation, continuation, fresh replay and rejection of stale/invalid inputs. Benchmarks report elapsed time but have no timing threshold in tests. |
+| Network and budget | Check a bracket at target tick 5 and undersupply at tick 7. Apply a stop at tick 3 with delay 5 (replay six ticks from tick 2) and delay 6 (history miss, full resynchronisation). Both converge at cell 2 and emit one stop effect. For synthetic CPU 6 ms and GPU 10 ms, verify 16 ms serial and a 10 ms ideal pipeline period. Verify bottleneck inversion and compare against measured headless means using the intended metric. |
+| Headless and save | Verify purity, stable command order, conservation, original seed variation, save version/input validation, continuation, fresh replay, named selector/sequence trace and rejection of stale/invalid inputs. Benchmarks report elapsed time but have no timing threshold in tests. |
 | Instructional and media | Inspect every keyed answer, every prerequisite, references, source versions and text alternatives. Record remaining independent human review. |
 | Integrated learner flow | Lead checks overview, direct route/preparation, unit review, quiz feedback, lab reset and keyboard/touch, desktop and narrow phone, themes, text enlargement and console/overflow. |
+
+### Local implementation evidence
+
+- **Maintainability review.** The course manifest imports in Node and indexes to 3 groups, 8 units, 35 lessons, 7 figures, 8 lab components, 19 lab routes, 74 glossary terms and 32 scored items. The 8 openings and 2 bridges are explanation-only. Reviewed worked answers, scored keys, prerequisites, source sections, bounded limits, async media ownership and save schema. Purpose-built tests exercise 11 cases, including the exact ordered selector trace, numerical limits and KaTeX.
+- **Desktop acceptance.** In a temporary production build, Chromium at 1,280 px in both themes opened all 35 lessons and lazy media. Course start, direct preparation, figure expand/keyboard focus, lab reset, tile selection, behaviour trace, save, restore, replay, network recovery, benchmark, scored unit persistence and downloadable examples passed.
+- **Mobile acceptance.** Chromium touch emulation at 390 px in Field Paper and at 320 px in both themes repeated the full lesson and interaction flows. Touch tile selection and its labelled menu returned equivalent command choices.
+- **Adversarial UI testing.** Exercised 200% text on all 19 lab routes at 320 and 1,280 px in both themes. Checked document width, non-finite readouts and uncaught page errors. An unsupported save version was rejected and the valid capture remained restorable. A late input beyond the history limit resynchronised. Unit scoring persisted after reload. The temporary Vite registration left the repository registry and browser suites with the integration lead.
+- **Headless reference result.** Seed 7 starts with 57 bundles. A tick-1 command to cell 25 produces event `1:0`, and changing the destination to cell 23 first changes Worker 0’s committed location at tick 1. Both the uninterrupted and loaded runs reach the same tick-6 JSON as the replay. The stopwatch result varies by device and was about 0.012 ms/tick on the author’s Node 26.14.0 run.
+- **Remaining review.** The integration lead owns final registry and Batch 10 browser coverage. Independent human subject-matter review and physical device or assistive-technology sessions remain pending.
 
 ## Future candidates
 

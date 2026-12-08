@@ -1,0 +1,119 @@
+// Durations are milliseconds. Discard full excess ticks and retain the fractional remainder.
+export function frameTiming({ elapsed, rate, limit, tickMs = 10, remainder = 0 }) {
+  const available = elapsed * rate + remainder;
+  const due = Math.floor(available / tickMs);
+  const ticks = Math.min(due, limit);
+  const residual = available - due * tickMs;
+  const blend = residual / tickMs;
+  // From the origin, a marker travels at a constant 1 m/s.
+  const current = ticks * tickMs / 1000;
+  const previous = Math.max(0, ticks - 1) * tickMs / 1000;
+  const rendered = previous + blend * (current - previous);
+  return { ticks, residual, discarded: (due - ticks) * tickMs, blend, previous, current, rendered };
+}
+
+// Work counts for a dense 2-component query. The illustrative sparse ID lists are sorted.
+export function queryWork(count, matchPercent, layout) {
+  const matches = Math.floor(count * matchPercent / 100);
+  return {
+    visits: layout === 'records' ? count : matches,
+    lookups: layout === 'sparse' ? matches : 0,
+    matches,
+    displacement: matches * 2,
+  };
+}
+
+// Falling point for one second from rest at +2 m/s², on an axis positive down.
+export function integrateMotion(steps, method) {
+  const duration = 1;
+  const h = duration / steps;
+  const positions = [0];
+  let velocity = 0;
+  for (let index = 0; index < steps; index += 1) {
+    const previous = velocity;
+    velocity += 2 * h;
+    positions.push(positions.at(-1) + (method === 'explicit' ? previous : velocity) * h);
+  }
+  return { positions, velocity, error: positions.at(-1) - 1 };
+}
+
+// A point starts at 0 m and moves towards the 2–2.5 m slab during one 0.5 s step.
+export function slabContact(speed, mode) {
+  const end = speed * 0.5;
+  const discrete = end >= 2 && end <= 2.5;
+  const swept = end >= 2;
+  return { end, discrete, swept, hit: mode === 'swept' ? swept : discrete, impactSeconds: swept ? 2 / speed : null };
+}
+
+// One cell per tick until a stop command applies at the start of tick 3.
+function travel(state, stop) {
+  const tick = state.tick + 1;
+  const moving = state.moving && !stop;
+  return { tick, moving, position: state.position + Number(moving) };
+}
+
+function motionTrace(from, through, stopAt) {
+  const states = [from];
+  while (states.at(-1).tick < through) {
+    const current = states.at(-1);
+    states.push(travel(current, current.tick + 1 === stopAt));
+  }
+  return states;
+}
+
+// Synthetic transport. Snapshots are sent every two ticks with equal one-way delay.
+// The delay covers the command, and the prediction uses a six-tick restore window.
+export function transportTrace(now, delay, buffer) {
+  const target = now - buffer;
+  const delivered = Array.from({ length: Math.max(0, Math.floor((now - delay) / 2) + 1) }, (_, index) => index * 2);
+  const before = delivered.findLast(tick => tick <= target) ?? null;
+  const after = delivered.find(tick => tick >= target) ?? null;
+
+  const initial = { tick: 0, position: 0, moving: true };
+  const authoritative = motionTrace(initial, now, 3);
+  const arrival = 3 + delay;
+  if (now < arrival) {
+    return { target, before, after, correction: 'pending', replayTicks: null, position: now,
+      authorityPosition: authoritative.at(-1).position, correctionDistance: null,
+      effectCount: 0, converged: null };
+  }
+
+  const speculative = motionTrace(initial, arrival, null);
+  const checkpoint = speculative.find(state => state.tick === 2);
+  const canRestore = arrival - checkpoint.tick <= 6;
+  const corrected = canRestore ? motionTrace(checkpoint, arrival, 3).at(-1) : authoritative[arrival];
+  const present = motionTrace(corrected, now, null).at(-1);
+  const confirmed = authoritative.at(-1);
+  // Deliver the same confirmation twice to exercise effect deduplication.
+  const played = new Set();
+  let effectCount = 0;
+  for (const eventId of ['stop:3', 'stop:3']) {
+    if (played.has(eventId)) continue;
+    played.add(eventId);
+    effectCount += 1;
+  }
+  return { target, before, after, correction: canRestore ? 'replayed' : 'resynchronised',
+    replayTicks: canRestore ? arrival - checkpoint.tick : null,
+    position: present.position, authorityPosition: confirmed.position,
+    correctionDistance: speculative.at(-1).position - corrected.position, effectCount,
+    converged: present.position === confirmed.position && present.moving === confirmed.moving };
+}
+
+export function frameCost(cpu, gpu) {
+  return { serial: cpu + gpu, idealPeriod: Math.max(cpu, gpu) };
+}
+
+const pairs = count => count < 2 ? 0 : count * (count - 1) / 2;
+
+// Predicted CPU/GPU work, in ms. With ideal overlap, steady throughput follows the slower stage.
+export function budgetEstimate(cpuLoad, gpuLoad, chunks) {
+  const samples = [0, 0.8, 0.3, 0.2, 1.2, 0.5, 2.4, 0.9].map((jitter, index) => {
+    const cpu = 3 + 0.12 * cpuLoad + jitter;
+    const gpu = 2 + 0.14 * gpuLoad + (index % 3) * 0.4;
+    return { cpu, gpu, frame: frameCost(cpu, gpu).idealPeriod };
+  });
+  const peak = samples.reduce((slowest, sample) => sample.frame > slowest.frame ? sample : slowest);
+  const misses = samples.filter(sample => sample.frame > 1000 / 60).length;
+  const balancedPairs = 8 * pairs(Math.floor(cpuLoad / 8)) + (cpuLoad % 8) * Math.floor(cpuLoad / 8);
+  return { samples, peak, misses, allPairs: pairs(cpuLoad), balancedPairs, memory: 16 + 6 * chunks };
+}
