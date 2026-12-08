@@ -1,0 +1,31 @@
+# Batch 10 integration verification
+
+## Primary-source spot checks
+
+The integration lead inspected the following public source sections. The course plans record their own coverage anchors and inspection status. Versions cited below identify the material inspected.
+
+| Area | Finding | Source inspected |
+| --- | --- | --- |
+| Algorithms | The Spring 2020 syllabus and lecture sequence develops correctness and representations before sorting, hashing, trees, traversal, shortest paths and dynamic programming. The independent Sedgewick and Wayne inventory adds Java implementations, graph processing, strings and context. | [MIT 6.006 lecture inventory](https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/resources/lecture-notes/), [Robert Sedgewick's Algorithms course](https://sedgewick.io/courses/algorithms/) |
+| Channel coding | The Forney course description scopes coding gains to the channel and decoder, and sequences block and finite-field codes before convolutional and trellis decoding. Release 18 of 3GPP TS 38.212 specifies polar and LDPC coding in separate subclauses. A study model needs only the explicitly selected modulation, noise and code assumptions. | [MIT 6.451 course description](https://ocw.mit.edu/courses/6-451-principles-of-digital-communication-ii-spring-2005/), [ETSI TS 138 212 V18.2.0 §5.3](https://www.etsi.org/deliver/etsi_TS/138200_138299/138212/18.02.00_60/ts_138212v180200p.pdf#page=16) |
+| Geometric robustness | CGAL distinguishes predicates from constructions and offers different exactness contracts. GEOS works on a planar Cartesian model and documents how finite coordinate precision affects a computed intersection. Shapely 2.2.0's `covers` includes the boundary in its reference examples. | [CGAL FAQ](https://www.cgal.org/FAQ.html), [GEOS spatial model and robustness](https://libgeos.org/usage/faq/#spatial-model), [Shapely covers](https://shapely.readthedocs.io/en/stable/reference/shapely.covers.html) |
+| Environmental models | EPA's SWMM overview lists modelled runoff quantity and quality, drainage routing and green infrastructure applications. The distribution on that page is 5.2.4. IPCC AR6 Working Group I assigns climate-model evaluation, detection and attribution to its Chapter 3 scope. Model evaluation against observations is separate from a demonstration of energy balance. | [EPA SWMM overview and software](https://www.epa.gov/water-research/storm-water-management-model-swmm), [IPCC AR6 WGI Chapter 3 §3.1](https://www.ipcc.ch/report/ar6/wg1/downloads/report/IPCC_AR6_WGI_Chapter_03.pdf#page=14) |
+| Simulation engines | Box2D 3.2.0 describes a world step with a timestep and a sub-step count. The Godot stable guide distinguishes per-frame idle processing from configurable fixed-rate physics processing. Fiedler's worked examples distinguish accumulator-based local interpolation from reconstruction using remote snapshots. | [Box2D simulation](https://box2d.org/documentation/md_simulation.html), [Godot idle and physics processing](https://docs.godotengine.org/en/stable/tutorials/scripting/idle_and_physics_processing.html), [Fix Your Timestep](https://gafferongames.com/post/fix_your_timestep/), [Snapshot Interpolation](https://gafferongames.com/post/snapshot_interpolation/) |
+| Accessibility | WCAG 2.2 supplies testable requirements and advisory material. Automated rule scans are one part of checking keyboard operation, reflow, meaningful readouts and accessible names. | [WCAG 2.2 December 2024 Recommendation](https://www.w3.org/TR/2024/REC-WCAG22-20241212/) |
+
+The Princeton quick-reference URL and one historical Shewchuk paper URL did not open in the integration browser. The Sedgewick syllabus and Shewchuk's Berkeley publication index were accessible. Course-level citations identify the specific verified accounts or revisions they use.
+
+## Integration reference cases
+
+These calculations ran independently in Python using integers, rational fractions and standard math functions. They provide synthetic check cases for the underlying teaching claims. The per-course automated tests and review notes establish which specific published lab paths exercise each claim.
+
+| Area | Input and assumption | Reference result |
+| --- | --- | --- |
+| Algorithms | Nonnegative edges 0→1 (2), 0→2 (5), 1→2 (1), 1→3 (7), 2→3 (1). Enumerate all source-to-target simple paths. | Possible costs are 4, 6 and 9. The minimum path is 0→1→2→3. |
+| Algorithms | Double dynamic-array capacity starting at 1, count only copying through the resize to 1,024. | The powers of two from 1 through 512 sum to 1,023 copy operations. |
+| Communications | Equiprobable input and crossover probability 0.10 for a memoryless binary symmetric channel. Separately use coherent uncoded BPSK in AWGN at 0 dB \(E_b/N_0\). | 0.5310044064 bit/use capacity for the BSC. Uncoded BPSK has BER 0.0786496035. |
+| Communications | AWGN in 3 kHz with linear SNR 7. A Hamming(7,4) word with a single bit flipped at position 1–7. | Ideal bandwidth-limited capacity 9 kbit/s. One flipped bit has the corresponding nonzero syndrome. Two flipped bits also yield a nonzero syndrome and can mimic a single error under a decoder that assumes one. |
+| Geometry | Orientation of origin, \((10^9,10^9-1)\) and \((10^9+1,10^9)\) with right-handed axes. Two separately intersecting segments from (0,0) to (4,4) and (0,4) to (4,0). | The exact determinant is +1 while a direct binary64 product difference is zero. The segment crossing parameters are both 1/2, giving (2,2). |
+| Environmental | 20 mm falling uniformly over 2 km². Darcy cross-section 200 m², conductivity \(2×10^{-5}\) m/s, positive downhill head gradient 0.03. | 40,000 m³ of precipitation volume. Darcy volumetric flow 0.00012 m³/s with direction toward lower head. |
+| Environmental | Five equal closed one-dimensional cells, unit mass at centre, explicit diffusion number 1/4, zero external flux. | Cell masses [0, 1/4, 1/2, 1/4, 0] after one step and exactly one unit of mass. |
+| Engines | Tick 10 ms, two frame partitions [9,11,4,17] and [20,20,1] ms, no cap. One-dimensional perfectly elastic collision with masses 1 and 2 kg initially at +3 and 0 m/s. | Both partitions issue four ticks and carry 1 ms. Elastic velocities −1 and +2 m/s preserve 3 kg·m/s momentum and 4.5 J energy. |

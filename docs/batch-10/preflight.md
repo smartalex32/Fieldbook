@@ -18,7 +18,7 @@ All cross-course preparation is optional. An orientation or a point-of-use refre
 
 Within the batch, optional preparation can point from Engines to Geometry and Algorithms, and from Geometry to Algorithms. Communications and Environmental Modeling have no new-course prerequisites. These links permit a path from general algorithms through spatial algorithms to real-time engines.
 
-A fictional watershed and conservation area provide the environmental case. Communications can transmit synthetic gauge records, Geometry can index synthetic terrain, and an engine can display a model snapshot. Each example supplies stand-alone inputs. The engine's colony case has its own state, replay and validation contract. Neither setting implies operational environmental prediction or a shared deployed digital twin.
+A fictional watershed and conservation area provide the environmental case. Communications can transmit synthetic gauge records, Geometry can index synthetic terrain, and an engine can display a model snapshot. Each example supplies stand-alone inputs. The engine's colony case has its own state, replay and validation contract. Both settings support instructional decisions from synthetic inputs. Operational prediction requires site observations and independent validation.
 
 ## Reusable Fieldbook patterns
 
@@ -43,4 +43,4 @@ See the [expansion checkpoints](../course-expansion-checkpoint.md) and the [Batc
 
 ## Baseline validation
 
-Node 26.14.0, Playwright 1.65.2 and PostgreSQL 17.12. All **552 Node tests** passed with dedicated PostgreSQL databases. Type checking and the production build passed. The main JavaScript entry is **6,724.59 kB**, or **2,278.60 kB gzip**. The first WebKit launch encountered Vite's same-project development lock while Chromium was using the detached checkout. Its separate server runs with the Vite command lock bypassed. Browser and platform results are recorded as the baselines finish.
+Node 26.14.0, Playwright 1.65.2 and PostgreSQL 17.12. All **552 Node tests** passed with dedicated PostgreSQL databases. Type checking and the production build passed. All four database-backed account browser tests and the Node, private Worker and public Worker HTTP smoke checks passed. The main JavaScript entry is **6,724.59 kB**, or **2,278.60 kB gzip**. The first WebKit launch encountered Vite's same-project development lock while Chromium was using the detached checkout. Its separate server runs with the Vite command lock bypassed. All **437 baseline Chromium checks** passed with Chromium 159.0.8154.6. The second browser engine is WebKit 27.2.
