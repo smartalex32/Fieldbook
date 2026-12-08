@@ -4,7 +4,7 @@ export const transport = [
   lesson({
     id: 'delivery-scope',
     title: 'One receiver, all neighbours or a group',
-    summary: 'Compare unicast, broadcast and multicast delivery across links and networks.',
+    summary: 'Choose whether to send one copy to one receiver, reach every neighbour or address a group.',
     outcome: 'Choose a delivery scope and explain where forwarding or group state is needed.',
     minutes: 10,
     prerequisites: ['routing-and-neighbours'],
@@ -25,7 +25,7 @@ export const transport = [
   lesson({
     id: 'transport-choices',
     title: 'Choose a transport',
-    summary: 'Compare UDP datagrams, TCP byte streams and QUIC streams.',
+    summary: 'Choose how to send a message by comparing datagrams and streams and the delivery promises each makes.',
     outcome: 'Match an application’s required ordering, delivery and security properties to a transport.',
     minutes: 13,
     prerequisites: ['delivery-scope'],
@@ -46,7 +46,7 @@ export const transport = [
   lesson({
     id: 'tcp-state',
     title: 'Read a TCP connection',
-    summary: 'Infer Transmission Control Protocol states from a handshake, data and a normal close.',
+    summary: 'Follow the messages that open a reliable byte stream, acknowledge data and close the connection.',
     outcome: 'Use sequence and acknowledgement numbers to explain the next expected byte and each endpoint’s state.',
     minutes: 14,
     prerequisites: ['transport-choices'],
@@ -74,7 +74,7 @@ export const applications = [
   lesson({
     id: 'dns-and-address-configuration',
     title: 'Names, addresses and leases',
-    summary: 'Trace name resolution and host configuration as separate exchanges.',
+    summary: 'Separate the exchange that gives a host its settings from the lookup that turns a name into an address.',
     outcome: 'Diagnose whether a failure belongs to a Domain Name System lookup or host configuration.',
     minutes: 13,
     prerequisites: ['routing-and-neighbours', 'transport-choices'],
@@ -97,7 +97,7 @@ export const applications = [
   lesson({
     id: 'nat-and-endpoints',
     title: 'Address translation and return traffic',
-    summary: 'Trace how a gateway can share an outward address and reverse a reply mapping.',
+    summary: 'Follow address and port changes on an outgoing packet and see how the gateway directs the reply.',
     outcome: 'Relate an outgoing translated tuple to its reverse mapping and distinguish translation from a policy decision.',
     minutes: 11,
     prerequisites: ['tcp-state', 'dns-and-address-configuration'],
@@ -118,7 +118,7 @@ export const applications = [
   lesson({
     id: 'http-and-tls',
     title: 'HTTP requests and secure connections',
-    summary: 'Trace an HTTPS exchange from protocol setup to application response.',
+    summary: 'Follow the steps a client takes to establish an encrypted connection, check the service identity and make a request.',
     outcome: 'Distinguish a transport success, verified service identity and HTTP application status.',
     minutes: 13,
     prerequisites: ['dns-and-address-configuration', 'transport-choices'],

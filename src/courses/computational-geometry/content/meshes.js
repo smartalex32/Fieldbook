@@ -16,6 +16,7 @@ export const meshes = [
   }),
   practice({
     id: 'half-edge-and-normals', title: 'Walk a surface and check its normals',
+    intuition: 'Two floor triangles share an edge. Each should list it in the opposite direction so both faces point upward.',
     summary: 'Represent directed adjacency and diagnose a broken winding or non-manifold edge.',
     outcome: 'Trace a half-edge cycle and calculate an oriented face normal.',
     minutes: 19, prerequisites: ['mesh-introduction', 'area-volume-barycentrics'],
@@ -23,7 +24,7 @@ export const meshes = [
     labPrompt: 'Select Reversed face, then Third incident face. Compare the normal sign and edge incidence counts.',
     figure: 'Two directed edges share one geometric edge',
     ideas: [
-      ['Two directed edges share one geometric edge', 'A half-edge stores an oriented edge within one face, including its origin vertex, face and next half-edge. An oppositely directed twin links across the same edge to the neighbouring face. Walking next closes one face cycle. Walking twin then next rotates around an appropriate vertex in a consistently oriented manifold mesh. An unmatched face half-edge marks a boundary; some structures add explicit boundary half-edges.'],
+      ['Two directed edges share one geometric edge', 'A **half-edge** records how one face uses a shared edge, walking from one corner to the next. It names the starting vertex, the face and the next edge in that face. An oppositely directed twin links across the same edge to the neighbouring face. Walking next closes one face cycle. Walking twin then next rotates around an appropriate vertex in a consistently oriented manifold mesh. An unmatched face half-edge marks a boundary; some structures add explicit boundary half-edges.'],
       ['Normal direction follows vertex winding', 'The face normal is the cross product $(B-A)×(C-A)$ divided by its length for vertices in m. The cross product is in m² and the unit normal is dimensionless. A zero cross product has no unit normal. Reversing two vertices negates it. Averaging compatible face normals, for example with area weights, can produce shading normals at a vertex. Keep separate normal groups at sharp features when a smooth average would erase a crease.'],
       ['Check local incidence and vertex neighbourhoods', 'In an oriented manifold surface, an interior edge has two incident faces with opposite directions; boundary edges have one. A third incident face makes the edge non-manifold. Even if edge counts look valid, a vertex can join disconnected face fans. Test that its incident faces make a single cycle at an interior vertex or a single fan at a boundary vertex.'],
     ],
@@ -36,6 +37,7 @@ export const meshes = [
   }),
   practice({
     id: 'mesh-generation-and-simplification', title: 'Resolve features and remove excess faces',
+    intuition: 'Adjacent terrain tiles need to agree along their shared side. Reuse their common corners and check that later simplification keeps important features.',
     summary: 'Generate indexed terrain triangles and choose checks for mesh refinement and simplification.',
     outcome: 'Generate a small conforming mesh and justify the checks used before coarsening it.',
     minutes: 22, prerequisites: ['half-edge-and-normals', 'delaunay-triangulations'],
@@ -57,6 +59,7 @@ export const meshes = [
   }),
   practice({
     id: 'points-to-surfaces', title: 'Reconstruct with uncertain samples',
+    intuition: 'A scanner can see the front and sides of a tank but not its back. A reconstruction can fill in the missing patch, so record what came from samples and what came from the model.',
     summary: 'Turn point measurements into an evidence-backed surface estimate.',
     outcome: 'Choose reconstruction checks for gaps, noise, density and normal orientation.',
     minutes: 17, prerequisites: ['half-edge-and-normals', 'nearest-and-range-queries'],
@@ -64,7 +67,7 @@ export const meshes = [
     ideas: [
       ['A point cloud samples positions', 'A point cloud stores measured 3D positions without face connectivity. Outliers, occlusion and varying density affect any inferred surface. An unmatched gap can be an unseen part of a solid or a real opening. Keep a coverage or uncertainty record rather than treating every reconstructed patch as measured.'],
       ['Orient neighbourhood normals', 'Estimate a local normal as the direction perpendicular to a local plane fit using nearby samples. A neighbourhood that spans a sharp edge can mix two surfaces. The plane fit gives two possible signs, so orient normals using scanner viewpoints or a consistent propagation process and record ambiguous regions.'],
-      ['An unseen patch has no direct samples', 'A scalar field assigns one number to each location. Its level surface collects the locations with the same chosen value. Poisson reconstruction uses oriented input normals to infer a field and then extract a level surface. The cited CGAL method assumes reasonably noise-free samples with consistent normals and no outliers. It can bridge gaps and smooth noise, which can help create a coherent surface but can also close real openings or smooth creases. Compare sensor-facing evidence, held-out distances, angular error and required topology before exporting to a mesh pipeline.'],
+      ['An unseen patch has no direct samples', 'A **scalar field** assigns one number to every location. Its **level surface** joins the places where that number equals a chosen value, like the surface where a calculated distance is zero. Poisson reconstruction uses oriented input normals to infer a field and then extract a level surface. The cited CGAL method assumes reasonably noise-free samples with consistent normals and no outliers. It can bridge gaps and smooth noise, which can help create a coherent surface but can also close real openings or smooth creases. Compare sensor-facing evidence, held-out distances, angular error and required topology before exporting to a mesh pipeline.'],
     ],
     example: ['A tank with an unobserved back', 'A scan covers only the accessible front and sides. A reconstructed closed back may keep the mesh usable for a volume estimate, but its geometry is inferred. Check deviations on an independent observed strip and collect coverage on the back if the resulting volume matters.'],
     exercises: [

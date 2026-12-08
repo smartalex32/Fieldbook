@@ -38,7 +38,7 @@ for (const group of curriculum) {
 export default {
   id: 'ai-ml',
   title: 'AI and Machine Learning',
-  summary: 'Study statistical learning, neural networks, generative models, and production ML through worked problems and interactive labs.',
+  summary: 'Learn how models learn from data, make predictions, generate content and run in applications. Practise with worked problems and labs.',
   defaultLessonId: 'foundations-math-vectors',
   overview: {
     discipline: 'modeling',

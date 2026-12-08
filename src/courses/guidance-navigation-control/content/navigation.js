@@ -34,7 +34,7 @@ export const navigationLessons = [
   {
     id: 'dead-reckoning-and-gnss',
     title: 'Dead reckoning, inertial drift and GNSS',
-    summary: 'Propagate motion from a known starting pose and explain what satellite measurements constrain.',
+    summary: 'Track motion from a known starting position and heading. Explain what a satellite timing measurement tells you about position.',
     outcome: 'Calculate drift from simple sensor errors and identify the information a position fix adds.',
     minutes: 14,
     prerequisites: ['motion-sensors-and-errors'],
@@ -52,7 +52,7 @@ export const navigationLessons = [
         text: 'A Global Navigation Satellite System (GNSS) receiver estimates pseudoranges from signal travel times. Pseudorange contains geometry and a receiver clock term as well as satellite clock, atmospheric, reflected-path and receiver errors. For a basic three-dimensional standalone fix, three position coordinates and one common receiver clock offset are unknown. At least four independent satellite measurements with adequate geometry are needed for that model. Obstructions can remove measurements. Reflections can bias measurements even when the receiver still reports a fix.',
       },
     ],
-    examples: [{ title: 'One bias grows twice through integration', text: 'A constant horizontal acceleration bias of 0.02 m/s² for 10 s gives a velocity error of 0.20 m/s. With correct attitude and no initial error, the position error is 0.5 × 0.02 m/s² × (10 s)² = 1.0 m. The synthetic value illustrates scaling and is specific to this error model.' }],
+    examples: [{ title: 'An acceleration bias first changes estimated speed, then estimated position', text: 'A constant horizontal acceleration bias of 0.02 m/s² for 10 s gives a velocity error of 0.20 m/s. With correct attitude and no initial error, the position error is 0.5 × 0.02 m/s² × (10 s)² = 1.0 m. The synthetic value illustrates scaling and is specific to this error model.' }],
     questions: [
       { prompt: 'If time without a fix doubles from 10 to 20 s in the constant-acceleration-bias example, how much does the position error change?', answer: 'Position error scales with time squared, so it quadruples from 1.0 m to 4.0 m under the same assumptions.' },
       { prompt: 'Why can a cart have four satellite measurements and still report weak position accuracy?', answer: 'Four measurements provide the minimum count in the basic model. Poor geometry can leave some position directions weakly constrained, and multipath and other errors can bias the measurements.' },
@@ -85,7 +85,7 @@ $$
 Gain $K_k$ is dimensionless and the quantity in parentheses in the position equation is the **innovation** in m. Large $R$ reduces the correction. The variance can shrink even when the fix equals the prediction, because an independent observation reduces uncertainty.`,
       },
       {
-        title: 'Audit the uncertainty model',
+        title: 'Check which errors the uncertainty model includes',
         text: 'An unmodelled constant bias is correlated across predictions. Independent process noise can understate the resulting position error. Include a bias state when the motion and available observations can distinguish it. Check signed innovations and their predicted spread, account for stale or duplicated fixes, and test coverage against known truth in simulation or a surveyed reference. A reported variance captures the model assumptions and available measurements.',
       },
     ],

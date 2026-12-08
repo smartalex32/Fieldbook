@@ -15,7 +15,7 @@ export default {
   id: 'gfx',
   equationNotation,
   title: 'Computer Graphics & Visualization',
-  summary: 'Build and verify rendering pipelines, from the first raster sample to interactive 3D scientific visualisation.',
+  summary: 'Follow how a computer turns shapes into pixels, then build and test interactive 3D views of scientific data.',
   overview: {
     discipline: 'software',
     difficulty: 'Applied',

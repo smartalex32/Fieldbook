@@ -5,7 +5,7 @@ export const signals = [
   lesson({
     id: 'observe-a-service',
     title: 'What can you observe?',
-    summary: 'Choose measurements that expose a user problem and guide an investigation.',
+    summary: 'Choose measurements that can show what the user experienced and where the service went wrong.',
     outcome: 'Identify a user-visible symptom, a measurement boundary and one question for each telemetry signal.',
     minutes: 12,
     intuition: 'A dashboard says every station-reading request succeeded. On a phone, the spinner stays visible for seconds and the reading that eventually appears is from yesterday. Both reports can be true.',
@@ -23,7 +23,7 @@ export const signals = [
   lesson({
     id: 'time-series-and-instruments',
     title: 'Time series, instruments and cardinality',
-    summary: 'Choose instruments and predict the series a metric design can create.',
+    summary: 'Choose what to count or measure, and see how each combination of labels creates another series.',
     outcome: 'Match measurements to instruments, estimate a label-space bound and handle a reset or an absent series.',
     minutes: 15,
     prerequisites: ['observe-a-service'],
@@ -39,7 +39,7 @@ export const signals = [
   lesson({
     id: 'structured-logs-and-context',
     title: 'Structured logs and request context',
-    summary: 'Specify log fields and join an event to one operation across service boundaries.',
+    summary: 'Choose log fields that let you find events from the same request in different services.',
     outcome: 'Write a bounded event schema and describe how a trace identifier reaches a downstream log record.',
     minutes: 14,
     prerequisites: ['observe-a-service'],
@@ -59,7 +59,7 @@ export const pathsAndDistributions = [
   lesson({
     id: 'latency-distributions',
     title: 'Latency distributions and histograms',
-    summary: 'Read percentile ranks, merge compatible histograms and calculate a deadline share.',
+    summary: 'Read the slow end of a timing sample and work out how many requests met a deadline.',
     outcome: 'Explain the precision of a percentile estimate and get an exact threshold share when the threshold is a bucket bound.',
     minutes: 17,
     prerequisites: ['time-series-and-instruments'],
@@ -86,7 +86,7 @@ export const pathsAndDistributions = [
     labPrompt: 'Start at Baseline and select the database span. Compare the dependency graph and waterfall after choosing Database scan.',
     labModelNote: 'The branches overlap and the model uses one logical clock. Real critical-path analysis needs causal ordering and checks for missing spans.',
     concepts: [
-      { title: 'Follow parentage and elapsed time', text: 'A **span** represents a timed operation with a name, start and end, identifiers, attributes and optionally recorded events or status. A span can be a child of another span. A **waterfall** shows the intervals in a single request so you can see nested work, gaps and overlap. A dependency graph summarises which services or components call others. Treat a graph inferred from sampled traces as partial evidence. Sampling, missing instrumentation and context loss can hide edges.' },
+      { title: 'Follow parentage and elapsed time', text: 'A **span** records one timed piece of work, such as a lookup. It identifies the operation and records when it started and ended. It can also hold details such as status or related events. A span can be a child of another span. A **waterfall** shows the intervals in a single request so you can see nested work, gaps and overlap. A dependency graph summarises which services or components call others. Treat a graph inferred from sampled traces as partial evidence. Sampling, missing instrumentation and context loss can hide edges.' },
       { title: 'Look for the branch that must finish last', text: 'The application programming interface (API) spends 10 ms preparing a request, starts a 40 ms database read and a 60 ms metadata fetch in parallel, and then finishes in 10 ms after both return. The elapsed duration is $10+\\max(40,60)+10=80$ ms. The two branch durations sum to 100 ms because they overlap. The **critical path** contains the required work and waits that determine the earliest finish. Speeding up only the database to 20 ms leaves the result at 80 ms.' },
       { title: 'Separate wait from work', text: 'A 150 ms downstream call span can include local queueing, connection setup, network transfer and remote processing. Compare a client span with its corresponding server span and the local transport measurements before you attribute the difference. Spans can omit time before instrumentation starts. Host-clock skew can even make an event appear outside its parent. Treat ordering as a hypothesis when the diagram contradicts the protocol.' },
     ],

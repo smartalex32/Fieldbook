@@ -4,7 +4,7 @@ export const foundations = [
   {
     id: 'architecture-drivers',
     title: 'What should drive a software architecture?',
-    summary: 'Turn a civil service need into a software design question with an observable result.',
+    summary: 'State what the service must do for its users and decide what evidence would show that it works.',
     outcome: 'Write a scenario with an operating condition, response and measurable result.',
     minutes: 14,
     intuition: 'Brookfield library wants readers to reserve study rooms. A reader gets a blank screen on submitting a booking. Meanwhile a librarian sees the room occupied. Which promise did the software make and which part of its structure can keep that promise?',
@@ -36,7 +36,7 @@ export const foundations = [
   {
     id: 'modules-and-dependencies',
     title: 'Decompose by responsibility and change',
-    summary: 'Use a change scenario to choose which decisions belong behind a module boundary.',
+    summary: 'Use a likely change to decide which rules a module should own and what other code needs to know.',
     outcome: 'Identify hidden decisions, coupling and cohesion in alternative decompositions.',
     minutes: 14,
     prerequisites: ['architecture-drivers'],
@@ -79,7 +79,7 @@ export const foundations = [
     concepts: [
       {
         title: 'Give the boundary a behavioural promise',
-        text: 'An interface contract documents the agreed behaviour of an exchange. Use the system-level contract to find both parties, what flows between them and who owns the outcome. A software contract also states preconditions, facts required before a call, and postconditions, promises after it returns. For reserve, the caller supplies a reader, a slot and an idempotency key. Bookings checks permission and slot availability at acceptance and, on success, stores a reservation before returning its identifier.\n\nFor an optional refresher, [Interfaces between owners](#course/systems-engineering/interface-contracts) follows the same distinction between an accepted record and the reply in a library return.',
+        text: 'An interface contract tells callers what they must supply and what they can expect in return. Use the system-level contract to find both parties, what flows between them and who owns the outcome. A software contract also states preconditions, facts required before a call, and postconditions, promises after it returns. For reserve, the caller supplies a reader, a slot and an idempotency key. Bookings checks permission and slot availability at acceptance and, on success, stores a reservation before returning its identifier.\n\nFor an optional refresher, [Interfaces between owners](#course/systems-engineering/interface-contracts) follows the same distinction between an accepted record and the reply in a library return.',
       },
       {
         title: 'Make ambiguity and repetition explicit',
@@ -121,7 +121,7 @@ export const foundations = [
       },
       {
         title: 'Clean Architecture adds an ordering of policy',
-        text: 'Clean Architecture separates enterprise rules, application use cases, interface adaptation and external details. Its dependency rule points source dependencies inward towards policy. An inner use case defines the output it needs and outer code supplies the implementation. The styles overlap and can coexist. Choose the separation by what needs to vary independently. A direct layered design for a small read-only reporting screen may be easier to follow. A complex core with changing delivery and persistence mechanisms benefits more from explicit ports.',
+        text: 'Clean Architecture separates enterprise rules, application use cases, interface adaptation and external details. Its dependency rule makes the code that handles outside tools depend on the application rules. The rules themselves can run without those tools. An inner use case defines the output it needs and outer code supplies the implementation. The styles overlap and can coexist. Choose the separation by what needs to vary independently. A direct layered design for a small read-only reporting screen may be easier to follow. A complex core with changing delivery and persistence mechanisms benefits more from explicit ports.',
       },
     ],
     examples: [{
@@ -138,7 +138,7 @@ export const foundations = [
   {
     id: 'state-and-invariants',
     title: 'Identify the owner of changing state',
-    summary: 'Keep a booking rule true across concurrent writes and distinguish authoritative state from a read copy.',
+    summary: 'Decide who can change a booking and how other parts can read it safely.',
     outcome: 'Identify an invariant, the data authority that enforces it, and the acceptable lag of a read copy.',
     minutes: 16,
     markdown: true,
@@ -199,7 +199,7 @@ Both initial reads were accurate. If the database accepted another booking for B
       },
       {
         title: 'Follow the failure dependencies',
-        text: 'A failure domain is a set of parts affected by a common failure. When Bookings and Reminders share a process, a fatal process failure takes both down. After splitting them, if Bookings still waits for Reminders before confirming, a reminder outage can keep readers from getting confirmation. A host, network or credential shared across processes is another common dependency. Follow the actual operation after a fault to see whether a split produces the isolation you need.',
+        text: 'A failure domain groups parts that can stop working together when one resource fails. When Bookings and Reminders share a process, a fatal process failure takes both down. After splitting them, if Bookings still waits for Reminders before confirming, a reminder outage can keep readers from getting confirmation. A host, network or credential shared across processes is another common dependency. Follow the actual operation after a fault to see whether a split produces the isolation you need.',
       },
       {
         title: 'Compare cost and benefit over a concrete scenario',

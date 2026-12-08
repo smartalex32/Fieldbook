@@ -4,12 +4,12 @@ import { asvsSource, primary, ssdfSource } from './sources.js';
 export const inputContracts = lesson({
   id: 'input-contracts',
   title: 'Validate input and separate it from instructions',
-  summary: 'Enforce data contracts at the receiving boundary and keep query structure under code control.',
+  summary: 'Check that incoming values are allowed and keep those values separate from the instructions your program runs.',
   prerequisites: ['threats-and-design'],
   outcome: 'Decide whether data meets syntactic, semantic and interpreter-specific constraints.',
   intuition: 'A station submits a batch of samples. A well-formed body can name an unknown sensor, claim the wrong byte count, or exceed the processing budget.',
   concepts: [
-    ['Validate shape and meaning where data enters', 'Syntax specifies structure and types. Semantics specifies business meaning. Apply a size limit before unbounded buffering and parse a supported format. Then check an explicit schema, bounded counts and relationships between fields. For this local binary fixture a registered sensor supplies 1–32 samples at exactly 4 bytes per sample. A valid declared count of 8 requires 32 measured bytes. A sender’s claim of size is a hint until checked against observed input.'],
+    ['Validate shape and meaning where data enters', 'Syntax says how the data must be written and which types its fields use. Semantics says what the data means and what values make sense. A sensor ID can have the right format while naming a sensor the caller cannot use. Apply a size limit before unbounded buffering and parse a supported format. Then check an explicit schema, bounded counts and relationships between fields. For this local binary fixture a registered sensor supplies 1–32 samples at exactly 4 bytes per sample. A valid declared count of 8 requires 32 measured bytes. A sender’s claim of size is a hint until checked against observed input.'],
     ['Give the interpreter fixed structure', '**Injection** occurs when data is interpreted as instructions in a different context. A parameterised query keeps user data in value positions while the program supplies the structured query. Choose dynamic identifiers such as sort columns from a fixed table of developer-defined choices. For operating-system operations prefer a library API. Where an external process is required, keep the executable and argument structure under application control and constrain any data arguments.'],
     ['Make validation and authorisation separate decisions', 'The sensor identifier can be known and still out of scope. Once the input contract holds, compare the sensor’s server-owned tenant with the caller’s verified permissions. The write path also needs capacity and duplicate handling. Record categories of validation failures for operators without echoing raw input.'],
   ],
@@ -49,7 +49,7 @@ export const inputContracts = lesson({
 export const browserBoundaries = lesson({
   id: 'browser-boundaries',
   title: 'Keep browser data and request authority separate',
-  summary: 'Choose rendering controls for scripts and independent request checks for browser-triggered writes.',
+  summary: 'Display submitted text safely and check independently whether the user may change a record.',
   prerequisites: ['input-contracts'],
   outcome: 'Explain the separate preventive checks for an alert title and an acknowledgement request.',
   intuition: 'The dashboard displays a title and has a button that changes state. Both features use the browser, but their authority comes from different places.',
@@ -80,7 +80,7 @@ export const browserBoundaries = lesson({
 export const filesEgress = lesson({
   id: 'files-and-egress',
   title: 'Constrain file access and outbound requests',
-  summary: 'Give an uploaded file and a server-request destination their own narrow authority.',
+  summary: 'Limit the files a service can read and the destinations it can send requests to.',
   prerequisites: ['input-contracts', 'data-flow-boundaries'],
   outcome: 'Design storage and outbound controls using server-owned identifiers.',
   intuition: 'Operators attach a maintenance report and export readings to a known enterprise destination. The report processor and export worker have their own dedicated access to storage and the archive.',

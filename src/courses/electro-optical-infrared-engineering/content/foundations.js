@@ -16,7 +16,7 @@ export const lightAndBands = {
     },
     {
       title: 'Energy arrives in photons',
-      text: 'A photon is one quantum of electromagnetic energy. At a given frequency each photon has the same energy, so equal optical powers at different wavelengths can deliver different numbers of photons per second. \\[Q=h\\nu=hc/\\lambda_0\\] Photon energy \\(Q\\) is in joules, and the Planck constant \\(h\\) is exactly \\(6.62607015\\times10^{-34}\\ \\mathrm{J\\,s}\\). A longer vacuum wavelength gives less energy per photon. Polarisation describes the direction and relative motion of the electric field. It can affect reflection from glass and transmission through a filter, even when the final camera reports only brightness.',
+      text: 'A photon is one packet of electromagnetic energy. At a given frequency each photon has the same energy, so equal optical powers at different wavelengths can deliver different numbers of photons per second. \\[Q=h\\nu=hc/\\lambda_0\\] Photon energy \\(Q\\) is in joules, and the Planck constant \\(h\\) is exactly \\(6.62607015\\times10^{-34}\\ \\mathrm{J\\,s}\\). A longer vacuum wavelength gives less energy per photon. Polarisation describes the direction and relative motion of the electric field. It can affect reflection from glass and transmission through a filter, even when the final camera reports only brightness.',
     },
     {
       title: 'From the scene to a claim',
@@ -39,7 +39,7 @@ export const lightAndBands = {
 export const radiometricQuantities = {
   id: 'radiometric-quantities',
   title: 'Radiance, irradiance and photometry',
-  summary: 'Select the optical quantity and units for emitted power, a directional scene, or light falling on a detector.',
+  summary: 'Choose how to describe light leaving a surface, travelling in one direction, or falling on a detector.',
   outcome: 'Convert radiance into collected power for a small uniform cone and distinguish radiometry from photometry.',
   minutes: 14,
   prerequisites: ['light-and-bands'],
@@ -52,7 +52,7 @@ export const radiometricQuantities = {
     },
     {
       title: 'From a directional scene to a receiving surface',
-      text: 'Radiance \\(L\\) is power per projected area and per solid angle (W/(m²·sr)). Projecting an area at angle \\(\\theta\\) to its normal multiplies that area by \\(\\cos\\theta\\), with \\(\\theta\\) measured in radians. A uniform narrow cone at a receiver therefore gives \\[E\\approx L\\Omega\\cos\\theta,\\qquad \\Phi\\approx EA\\] where \\(E\\) is irradiance (W/m²), \\(\\Omega\\) is cone solid angle (sr), and \\(A\\) is the actual receiving area (m²), assumed uniformly lit. For a wide cone, integrate \\(L\\cos\\theta\\) over direction. A lossless clear path in a uniform medium preserves radiance along a ray. The inverse-square law for a fixed small source follows from its shrinking angular area. An extended uniform wall that still fills the view can have unchanged measured irradiance at a fixed aperture.',
+      text: 'Radiance \\(L\\) is power per projected area and per solid angle (W/(m²·sr)). Tilting a surface makes it look smaller from the instrument. Projecting an area at angle \\(\\theta\\) to its normal multiplies that area by \\(\\cos\\theta\\), with \\(\\theta\\) measured in radians. A uniform narrow cone at a receiver therefore gives \\[E\\approx L\\Omega\\cos\\theta,\\qquad \\Phi\\approx EA\\] where \\(E\\) is irradiance (W/m²), \\(\\Omega\\) is cone solid angle (sr), and \\(A\\) is the actual receiving area (m²), assumed uniformly lit. For a wide cone, integrate \\(L\\cos\\theta\\) over direction. A lossless clear path in a uniform medium preserves radiance along a ray. The inverse-square law for a fixed small source follows from its shrinking angular area. An extended uniform wall that still fills the view can have unchanged measured irradiance at a fixed aperture.',
     },
     {
       title: 'From collected watts to human-visible light',
@@ -86,11 +86,11 @@ export const thermalSpectra = {
   concepts: [
     {
       title: 'Add power across wavelength bins',
-      text: 'A spectral density tells you how much radiance is present per unit of wavelength. For a synthetic 8–12 µm channel, approximate it by three constant bins:\n\n8–9 µm: 4 W/(m²·sr·µm) × 1 µm = 4 W/(m²·sr).\n9–10 µm: 8 W/(m²·sr·µm) × 1 µm = 8 W/(m²·sr).\n10–12 µm: 6 W/(m²·sr·µm) × 2 µm = 12 W/(m²·sr).\n\nThe wavelength units cancel in each product and the band radiance is 24 W/(m²·sr). The 9–10 µm bin has the highest density. The wider 10–12 µm bin contributes most radiance to this band. To go from radiance to received watts, multiply by the narrow cone solid angle and projected receiving area, as in the previous lesson. Finer bins approximate the integral of a curved spectrum.',
+      text: 'A spectral density here gives radiance per unit of wavelength. Multiply the density by the width of a band to get that band’s radiance when the density is roughly constant across it. For a synthetic 8–12 µm channel, approximate it by three constant bins:\n\n8–9 µm: 4 W/(m²·sr·µm) × 1 µm = 4 W/(m²·sr).\n9–10 µm: 8 W/(m²·sr·µm) × 1 µm = 8 W/(m²·sr).\n10–12 µm: 6 W/(m²·sr·µm) × 2 µm = 12 W/(m²·sr).\n\nThe wavelength units cancel in each product and the band radiance is 24 W/(m²·sr). The 9–10 µm bin has the highest density. The wider 10–12 µm bin contributes most radiance to this band. To go from radiance to received watts, multiply by the narrow cone solid angle and projected receiving area, as in the previous lesson. Finer bins approximate the integral of a curved spectrum.',
     },
     {
       title: 'Planck spectral radiance',
-      text: 'A blackbody is an ideal absorber and thermal emitter in equilibrium. Its spectral radiance grows with absolute temperature at every wavelength. The wavelength form of Planck’s law in vacuum is \\[B_\\lambda(\\lambda_0,T)=\\frac{2hc^2}{\\lambda_0^5\\,[\\exp(hc/(\\lambda_0 kT))-1]}\\] Here \\(B_\\lambda\\) is in W/(m²·sr·m), \\(\\lambda_0\\) is in metres and temperature \\(T\\) is in kelvin. \\(h\\) is the Planck constant (J·s), \\(c\\) is vacuum light speed (m/s), and \\(k=1.380649\\times10^{-23}\\ \\mathrm{J/K}\\) is the Boltzmann constant. Multiply a value per metre by \\(10^{-6}\\) for a value per micrometre. A per-hertz spectrum uses a different density, so the maximum of its curve corresponds to a different vacuum wavelength.',
+      text: 'A blackbody is an ideal surface that absorbs all light that reaches it. In thermal equilibrium its temperature determines how much light it emits at each wavelength. Its spectral radiance grows with absolute temperature at every wavelength. The wavelength form of Planck’s law in vacuum is \\[B_\\lambda(\\lambda_0,T)=\\frac{2hc^2}{\\lambda_0^5\\,[\\exp(hc/(\\lambda_0 kT))-1]}\\] Here \\(B_\\lambda\\) is in W/(m²·sr·m), \\(\\lambda_0\\) is in metres and temperature \\(T\\) is in kelvin. \\(h\\) is the Planck constant (J·s), \\(c\\) is vacuum light speed (m/s), and \\(k=1.380649\\times10^{-23}\\ \\mathrm{J/K}\\) is the Boltzmann constant. Multiply a value per metre by \\(10^{-6}\\) for a value per micrometre. A per-hertz spectrum uses a different density, so the maximum of its curve corresponds to a different vacuum wavelength.',
     },
     {
       title: 'The peak and the total answer different questions',
@@ -168,11 +168,11 @@ export const aperturesAndField = {
   concepts: [
     {
       title: 'Coverage and collection use different geometry',
-      text: 'The aperture stop limits the ray cone from an on-axis object point. Its apparent image from the object side is the entrance pupil. The exit pupil is the corresponding image from the sensor side. A field stop limits which object directions are imaged. For an ideal rectilinear lens focused at infinity, active sensor width \\(w\\) and focal length \\(f\\), both in metres, give horizontal field of view \\(\\alpha=2\\arctan(w/(2f))\\) in radians. The f-number is \\(N=f/D\\) where \\(D\\) is entrance pupil diameter in metres. Image-side numerical aperture is \\(n\\sin\\psi\\), where \\(\\psi\\) is the marginal ray half-angle in radians and \\(n\\) is the image-side refractive index. For a distant scene, small angles and air, it is about \\(1/(2N)\\).',
+      text: 'The aperture stop limits the ray cone from an on-axis object point. Look at that opening through the front of the lens. The opening as it appears from there is the entrance pupil. The opening as it appears from the sensor side is the exit pupil. A field stop limits which object directions are imaged. For an ideal rectilinear lens focused at infinity, active sensor width \\(w\\) and focal length \\(f\\), both in metres, give horizontal field of view \\(\\alpha=2\\arctan(w/(2f))\\) in radians. The f-number is \\(N=f/D\\) where \\(D\\) is entrance pupil diameter in metres. Image-side numerical aperture is \\(n\\sin\\psi\\), where \\(\\psi\\) is the marginal ray half-angle in radians and \\(n\\) is the image-side refractive index. For a distant scene, small angles and air, it is about \\(1/(2N)\\).',
     },
     {
       title: 'Throughput sets the power budget',
-      text: 'Étendue describes the joint spatial and angular spread of a bundle. For a small normal cone in a uniform medium, \\(G\\approx n^2 A\\Omega\\) in m²·sr, with collecting area \\(A\\) in m², cone \\(\\Omega\\) in sr and refractive index \\(n\\). A lossless system preserves étendue, so concentrating onto a smaller area generally needs a larger cone. In air for a distant extended scene, small angles, and a circular pupil, the projected image-side cone is approximately \\(\\pi/(4N^2)\\) sr. Thus on-axis irradiance \\(E\\approx t_o L\\pi/(4N^2)\\) in W/m² for band radiance \\(L\\) in W/(m²·sr) and unitless optical transmission \\(t_o\\). Finite conjugates, high numerical aperture, and off-axis clipping need a more detailed model.',
+      text: 'Étendue describes how much space a bundle of light occupies in both area and direction. A small area can carry a wide cone of directions. A wide area can carry a narrow cone. For a small normal cone in a uniform medium, \\(G\\approx n^2 A\\Omega\\) in m²·sr, with collecting area \\(A\\) in m², cone \\(\\Omega\\) in sr and refractive index \\(n\\). A lossless system preserves étendue, so concentrating onto a smaller area generally needs a larger cone. In air for a distant extended scene, small angles, and a circular pupil, the projected image-side cone is approximately \\(\\pi/(4N^2)\\) sr. Thus on-axis irradiance \\(E\\approx t_o L\\pi/(4N^2)\\) in W/m² for band radiance \\(L\\) in W/(m²·sr) and unitless optical transmission \\(t_o\\). Finite conjugates, high numerical aperture, and off-axis clipping need a more detailed model.',
     },
     {
       title: 'Focus tolerance and aberrations',
@@ -210,7 +210,7 @@ export const opticalDiffraction = {
     },
     {
       title: 'The Airy pattern is a point response',
-      text: 'A point spread function (PSF) describes how a point source distributes its image irradiance. For a clear circular pupil at best focus, monochromatic light gives the Airy pattern. At small angles in air its first dark ring lies at \\[\\theta_A\\approx1.22\\lambda_0/D,\\qquad r_A\\approx1.22\\lambda_0 N\\] where \\(\\theta_A\\) is angular radius in radians and \\(r_A\\) is radius in the distant-object focal plane in metres. \\(\\lambda_0\\) is vacuum wavelength (m), \\(D\\) the pupil diameter (m), and \\(N\\) the unitless f-number. The diameter of the central disc is twice this radius. At the same f-number, a longer wavelength makes a larger disc.',
+      text: 'Image a single point of light and measure how bright each part of its spot is. The resulting pattern of irradiance is the point spread function (PSF). For a clear circular pupil at best focus, monochromatic light gives the Airy pattern. At small angles in air its first dark ring lies at \\[\\theta_A\\approx1.22\\lambda_0/D,\\qquad r_A\\approx1.22\\lambda_0 N\\] where \\(\\theta_A\\) is angular radius in radians and \\(r_A\\) is radius in the distant-object focal plane in metres. \\(\\lambda_0\\) is vacuum wavelength (m), \\(D\\) the pupil diameter (m), and \\(N\\) the unitless f-number. The diameter of the central disc is twice this radius. At the same f-number, a longer wavelength makes a larger disc.',
     },
     {
       title: 'Resolution is tied to a criterion',

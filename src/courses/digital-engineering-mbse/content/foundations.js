@@ -11,7 +11,7 @@ export const workingWithModels = [
     concepts: [
       {
         title: 'Engineering information across the lifecycle',
-        text: 'Digital engineering uses maintained digital data and models to inform decisions from initial design through operation and retirement. A model is a purposeful representation of part of a system. The station team can connect the reporting deadline, the approved controller setting and the test result so a maintainer can see why the setting exists and which build was tested. An authoritative source is the record designated to govern a value. A release identifies an approved version of information or software for use.',
+        text: 'Digital engineering uses digital records and models that stay up to date throughout a system’s life. The team can follow a change from the first design through the installed equipment and its retirement. A model is a purposeful representation of part of a system. The station team can connect the reporting deadline, the approved controller setting and the test result so a maintainer can see why the setting exists and which build was tested. An authoritative source is the record designated to govern a value. A release identifies an approved version of information or software for use.',
       },
       {
         title: 'Documents and models organise work differently',
@@ -19,7 +19,7 @@ export const workingWithModels = [
       },
       {
         title: 'Where systems modelling fits',
-        text: 'Model-based systems engineering (MBSE) applies disciplined modelling to systems engineering work such as requirements, design, analysis, verification and validation. Digital engineering also covers connected engineering information beyond the system model, such as software releases, test logs and maintenance records. A station can practise MBSE before it has a live connection to an installed unit. The U.S. Department of Defense Instruction 5000.97 describes policy for its own organisations. A municipality chooses its own roles and approvals.',
+        text: 'Model-based systems engineering (MBSE) uses a maintained model to connect requirements, design, calculations and checks. A reviewer can follow a station deadline to the design that is meant to meet it and the result that tests it. Digital engineering also covers connected engineering information beyond the system model, such as software releases, test logs and maintenance records. A station can practise MBSE before it has a live connection to an installed unit. The U.S. Department of Defense Instruction 5000.97 describes policy for its own organisations. A municipality chooses its own roles and approvals.',
       },
     ],
     examples: [{
@@ -52,7 +52,7 @@ export const workingWithModels = [
       },
       {
         title: 'Increase fidelity where it can change the result',
-        text: 'Fidelity is how closely a model represents the features of interest for its use. Begin with a coarse nominal timing bound. If two candidate periods are separated by less than the likely variation in transmission time, measure that variation and refine the downstream estimate. More geometric detail would add effort while leaving that uncertainty in place. Revisit the model as the station design and the question change.',
+        text: 'Fidelity is how closely a model matches the features that matter for a question. Start with a rough upper limit on time under normal conditions. If two candidate periods are separated by less than the likely variation in transmission time, measure that variation and refine the downstream estimate. More geometric detail would add effort while leaving that uncertainty in place. Revisit the model as the station design and the question change.',
       },
     ],
     examples: [{
@@ -72,7 +72,7 @@ export const designIntent = [
   {
     id: 'system-context',
     title: 'System boundary and use cases',
-    summary: 'Frame the station as an externally visible service with explicitly assigned responsibilities.',
+    summary: 'Decide what belongs inside the station, who uses it, and what passes between them.',
     outcome: 'Draw a context boundary and describe the normal and alternative flows of a station use case.',
     minutes: 12,
     prerequisites: ['model-abstraction'],
@@ -85,7 +85,7 @@ export const designIntent = [
       },
       {
         title: 'Describe what crosses before deciding how',
-        text: 'A black-box view describes exchanges visible at the boundary. A white-box view opens the boundary to explain internal roles. In the black-box description, the station reports a qualifying change and receives confirmation that the record is durably stored. A white-box design can later allocate that work among sensors, controller and modem. Keep a required outcome separate from a chosen means, such as a specific modem or protocol.',
+        text: 'A black-box view shows what goes in and what comes out, leaving the inside closed. A white-box view shows which parts inside the station do the work. In the black-box description, the station reports a qualifying change and receives confirmation that the record is durably stored. A white-box design can later allocate that work among sensors, controller and modem. Keep a required outcome separate from a chosen means, such as a specific modem or protocol.',
       },
       {
         title: 'A use case describes a goal in context',
@@ -121,7 +121,7 @@ export const designIntent = [
       },
       {
         title: 'Follow intent, design and evidence',
-        text: 'Traceability lets reviewers follow rationale and dependencies between identified artifacts. A derivation explains how one requirement follows from another. A refinement adds precision. A satisfaction claim names the design intended to fulfil a requirement. A verification link identifies the planned check. Hierarchy organises requirements, and a general trace records an association whose meaning the team must explain.',
+        text: 'Traceability lets reviewers follow links to see why a requirement exists, which design carries it out, and which evidence checks it. A derivation explains how one requirement follows from another. A refinement adds precision. A satisfaction claim names the design intended to fulfil a requirement. A verification link identifies the planned check. Hierarchy organises requirements, and a general trace records an association whose meaning the team must explain.',
       },
       {
         title: 'A design claim and a check result have different jobs',

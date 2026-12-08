@@ -29,7 +29,7 @@ function unit(id, title, lessons, assessment) {
 export default {
   id: 'devsecops-ci-cd',
   title: 'DevSecOps & CI/CD',
-  summary: 'Take a municipal monitoring station change from review through a verified build, controlled deployment and observable recovery.',
+  summary: 'Follow a software change from review through automated checks, a safe release and recovery if something goes wrong.',
   overview: {
     discipline: 'infrastructure',
     difficulty: 'Foundations',

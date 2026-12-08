@@ -7,7 +7,7 @@ export const keyManagement = lesson({
   outcome: 'Write a key lifecycle that accounts for rotation, compromise and recovery.',
   prerequisites: ['key-derivation', 'tls-and-forward-secrecy'],
   figureAfter: 'Move keys through explicit use states',
-  intuition: 'The collector must start encrypting with a new key while staff can still recover authorised historical readings.',
+  intuition: 'The collector starts writing new exports with a new key. An authorised restore still needs the older key for earlier copies. Track which keys can write new data and which are available only to recover old data.',
   concepts: [
     ['Inventory keys by purpose, owner and authority', 'Record each key’s version, algorithm, intended operations, owner, cryptographic boundary, distribution route, usage budget and retirement conditions. Establish secure symmetric-key distribution using a maintained agreement, wrapping or provisioning mechanism. Distribute public keys through authenticated registries or certificate infrastructure. A key identifier helps routing. The trust policy decides whether the identified key is authorised for this operation.'],
     ['Move keys through explicit use states', 'Generate in the approved boundary, activate for defined operations, stop applying new protection when the key reaches its cryptoperiod or usage limit, and retain recipient use only as the recovery policy requires. Retire, revoke when appropriate and destroy key copies under accountable procedures. Rotation changes the key used for new protection. Existing data can still depend on an old key until rewrapped, re-encrypted or expired.'],
@@ -26,14 +26,14 @@ export const keyManagement = lesson({
 export const envelopes = lesson({
   id: 'envelope-and-boundaries',
   title: 'Envelope encryption, transport and release provenance',
-  summary: 'Select complementary controls for storage, channels and published artefacts.',
+  summary: 'Choose separate protections for stored readings, the connections that carry them and the firmware you distribute.',
   outcome: 'Trace where plaintext and key material exist and explain which protection survives transmission.',
   prerequisites: ['key-management', 'digital-signatures'],
   figureAfter: 'Wrap the data key separately',
   intuition: 'The project stores readings in a managed bucket, receives them over TLS, and publishes signed firmware for field stations.',
   concepts: [
     ['Place at-rest and in-transit controls', 'Disk and volume encryption protect data below the application. A service with access to the unlocked volume can still encounter plaintext. Object or record encryption can move the decrypt boundary to a controlled application principal. TLS protects a specific transport connection between endpoints. Inventory replicas, exports, search indexes, diagnostics and backups so protection follows the data lifecycle.'],
-    ['Wrap the data key separately', 'Envelope encryption uses a data encryption key (DEK) for the payload and a key encryption key (KEK) to wrap or protect the DEK. Store the wrapped DEK alongside ciphertext, key version, nonce and format metadata, with required context bound or verified per profile. An authorised reader unwraps the DEK and authenticates the ciphertext. Keep raw key access and plaintext processing within the chosen boundary.'],
+    ['Wrap the data key separately', 'Envelope encryption uses one key to encrypt the data and another key to protect that data key. These are the data encryption key (DEK) and the key encryption key (KEK). Store the wrapped DEK alongside ciphertext, key version, nonce and format metadata, with required context bound or verified per profile. An authorised reader unwraps the DEK and authenticates the ciphertext. Keep raw key access and plaintext processing within the chosen boundary.'],
     ['Rotate the part required by the event', 'Changing KEKs can allow rewrapping a DEK under new authority while preserving the existing payload ciphertext, if the DEK and payload protection remain appropriate. Changing a DEK requires new payload encryption, with the scheme’s nonce policy. Use an atomic metadata update or versioned write for transitions. Keep enough key history to restore old copies without reactivating retired keys for new writes.'],
     ['Verify the release object and its policy', 'Make a release manifest identify exact bytes with a digest and bind expected product, revision and target through a signature or established provenance format. Verify the signer and policy before applying the artefact. A valid version can still be older than the minimum authorised version. Record provenance, appropriate trust roots, the decisions used to admit releases and a policy for asynchronous mirrors.'],
   ],
@@ -49,7 +49,7 @@ export const envelopes = lesson({
 export const assurance = lesson({
   id: 'implementation-assurance',
   title: 'Implementation assurance and side-channel defence',
-  summary: 'Verify library contracts, negative cases, and sensitive data handling.',
+  summary: 'Check what the cryptographic library promises, how it rejects bad input and whether the app handles secrets safely.',
   outcome: 'Write an assurance plan linking tests to security properties and residual limits.',
   prerequisites: ['authenticated-encryption', 'key-management', 'envelope-and-boundaries'],
   intuition: 'A library passes a known-answer check. The application still has to survive a restart, keep key material out of diagnostics and apply the correct reject path.',
@@ -71,7 +71,7 @@ export const assurance = lesson({
 export const quantum = lesson({
   id: 'post-quantum-migration',
   title: 'Quantum risk and cryptographic migration',
-  summary: 'Prioritise long-lived protection and test a staged post-quantum transition.',
+  summary: 'Start with data that must stay protected longest and test what a change of cryptographic scheme would cost.',
   outcome: 'Choose post-quantum roles and write an inventory, rollout and rollback plan.',
   prerequisites: ['key-agreement', 'digital-signatures', 'implementation-assurance'],
   intuition: 'Station records may stay sensitive for decades, and firmware signatures need to remain verifiable on devices with limited memory and slow updates.',

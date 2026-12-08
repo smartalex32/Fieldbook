@@ -34,7 +34,7 @@ const insar = {
   id: 'insar-phase-and-deformation',
   prerequisites: ['spaceborne-sar-polarimetry-products', 'phase-as-a-place-in-a-cycle'],
   title: 'InSAR coherence, phase unwrapping & deformation',
-  summary: 'Turn repeat-pass phase into a qualified line-of-sight displacement estimate.',
+  summary: 'Compare two radar passes to estimate how far the surface moved along the radar’s viewing direction, and explain what can limit that estimate.',
   lab: 'specialist-model',
   labOptions: { model: 'insar' },
   labPrompt: 'Increase displacement through one full fringe. Compare the wrapped phase with the unwrapped model and the movement seen along the line of sight.',
@@ -71,7 +71,7 @@ const gpr = {
   labPrompt: 'Keep the buried reflector fixed and change relative permittivity. Compare how the observed arc changes even though the physical target did not move.',
   concepts: [
     {
-      title: 'Acquisition is a coordinate and timing problem',
+      title: 'Record where and when each trace was taken',
       text: 'A bridge-deck or pavement survey logs traces against measured distance along each line. Calibrate the distance encoder and check the time origin using a surface return or another documented reference. A ground-coupled instrument uses a different air path from an air-coupled one. Keep antenna orientation, lift-off, and survey direction in the metadata.\n\nChoose line and trace spacing against feature size and coverage. Repeat a line crossing a known feature and acquire perpendicular lines when elongated targets may be direction-sensitive. Store unprocessed traces and position records so that later gain changes do not obscure acquisition errors.',
     },
     {

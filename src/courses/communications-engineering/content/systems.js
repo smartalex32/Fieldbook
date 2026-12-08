@@ -26,7 +26,7 @@ export const systems = [
     concepts: [
       ['Separate hardware and digital stages', 'A software-defined radio (SDR) implements some radio functions in software using sampled signals. Hardware still sets the input band, analogue gain, converter range and sampling clock. A digital chain can filter, translate, reduce the sample rate after suitable filtering, synchronise and decode. Keep the capture configuration with the sample file.'],
       ['Keep bandwidth and headroom visible', 'An analogue anti-alias filter limits what reaches the sampler. Aliasing makes frequency components indistinguishable when sampled. Clipping occurs when input exceeds converter range. Receiver software can change later filtering or gain, but lost information from clipping or aliasing cannot generally be recovered from the same samples.'],
-      ['Isolate the stage before debugging decisions', 'Begin with a generated in-phase and quadrature (I/Q) stream and a documented sample rate. Plot samples against time, check a known tone, then inspect preamble scores, symbol scatter and decoded counts. Change one impairment at a time. A controlled oscillator offset is useful for testing recovery because its phase slope can be known independently.'],
+      ['Find the stage where the signal first looks wrong', 'Begin with a generated in-phase and quadrature (I/Q) stream and a documented sample rate. Plot samples against time, check a known tone, then inspect preamble scores, symbol scatter and decoded counts. Change one impairment at a time. A controlled oscillator offset is useful for testing recovery because its phase slope can be known independently.'],
     ],
     examples: [['Calculate a synthetic carrier diagnostic', 'Four complex samples [1, j, −1, −j] rotate by a quarter-turn per sample. At 4,000 sample/s the phase corresponds to +1,000 Hz in this convention. A receiver that turns the samples back by the same rotations gets four copies of 1.']],
     applications: 'MATLAB-style replay using an ideal generated tone:\n\n~~~matlab\nfs = 4000;\nn = 0:15;\nx = exp(1j*2*pi*1000*n/fs);\ncorrected = x .* exp(-1j*2*pi*1000*n/fs);\nmax(abs(corrected - 1))\n~~~\n\nA residual near machine precision verifies this fixture. A hardware acceptance test also needs a reference for oscillator error and front-end range.',
@@ -40,7 +40,7 @@ export const systems = [
   lesson({
     id: 'cellular-and-wifi',
     title: 'Compare cellular and Wi-Fi resources',
-    summary: 'Compare scheduled cellular resources with shared local wireless access using pinned examples.',
+    summary: 'Compare how cellular and Wi-Fi decide who may send and when, using specific versions of their standards.',
     minutes: 14,
     prerequisites: ['software-defined-radio', 'ofdm-guard-and-overhead'],
     intuition: 'The gateway has a cellular modem and a nearby local access point. Both share radio resources, but their allocation and congestion differ.',
@@ -66,7 +66,7 @@ export const systems = [
     concepts: [
       ['Count the path travelled by a report', 'Satellite free-space loss depends on range and carrier frequency, with extra losses for atmosphere, pointing and implementation. Propagation time is path length divided by wave speed. A relay may add an uplink and a downlink and the reverse acknowledgement repeats the path. Consult the channel and coding profile for expected tolerances.'],
       ['Separate optical carrier power from line rate', 'An optical link maps data onto a light carrier. In a simple fibre power ledger, subtract fibre attenuation, connectors and splitter loss from launched optical power. Loss from a passive splitter comes from dividing power across branches, plus excess loss. Dispersion spreads pulses in time and needs a separate check. Wavelength multiplexing can share the fibre among optical carriers.'],
-      ['Read an actual profile at the right boundary', 'The pinned ITU-T XGS-PON profile, a symmetric passive optical network, includes a nominal 9.95328 Gbit/s physical-layer line rate in each direction for the symmetric profile and specifies upstream burst overhead. Shared resources and overhead change the delivered user rate. The historical Issue 5 space telemetry profile from the Consultative Committee for Space Data Systems (CCSDS) has different framing and code options. Issue 6, published in April 2026, adds transfer-frame slicing and updates synchronisation conventions. Use the section numbers and marker definitions for the edition in the link specification. Both cases require naming where a bit or error was counted.'],
+      ['Check what the published line rate measures', 'The pinned ITU-T XGS-PON profile, a symmetric passive optical network, includes a nominal 9.95328 Gbit/s physical-layer line rate in each direction for the symmetric profile and specifies upstream burst overhead. Shared resources and overhead change the delivered user rate. The historical Issue 5 space telemetry profile from the Consultative Committee for Space Data Systems (CCSDS) has different framing and code options. Issue 6, published in April 2026, adds transfer-frame slicing and updates synchronisation conventions. Use the section numbers and marker definitions for the edition in the link specification. Both cases require naming where a bit or error was counted.'],
     ],
     examples: [['Compare propagation and an optical power ledger', 'A toy satellite relay has 2,000 km total one-way slant path. With c ≈ 3.00 × 10⁸ m/s, propagation is about 6.67 ms each way and 13.3 ms round trip before processing. Separately, a 0 dBm optical launch followed by 4 dB fibre loss, 2 dB connector loss and 7 dB splitter loss gives −13 dBm at the receiver. A −16 dBm assumption leaves 3 dB margin.']],
     questions: [
@@ -78,7 +78,7 @@ export const systems = [
   lesson({
     id: 'telemetry-and-iot',
     title: 'Budget autonomous telemetry',
-    summary: 'Calculate radio energy and delivery cost for a low-duty-cycle sensor report.',
+    summary: 'Calculate how much energy a periodic report uses and what it costs to listen for a reply or send it again.',
     minutes: 14,
     prerequisites: ['satellite-and-optical', 'interleaving-and-retries'],
     intuition: 'Battery service is a long hike. Count transmitter, listening and failed delivery costs before choosing the station’s reporting policy.',
@@ -102,7 +102,7 @@ export const systems = [
     prerequisites: ['telemetry-and-iot', 'measuring-error', 'mimo-and-adaptation'],
     intuition: 'A synthetic link passes the clear-day run. The watershed team also needs credible performance through seasonal changes.',
     concepts: [
-      ['Define success before seeing measurements', 'Separate a requirement at the reported measurement boundary from a receiver diagnostic. Goodput counts useful delivered bits over elapsed time. Outage is a period in which a stated service threshold is not met. Keep attempt count, report count, deadline, energy and omitted conditions with every result.'],
+      ['Define success before seeing measurements', 'Give the delivered report its own requirement. A link can meet a receiver-level target for bit errors while still missing the deadline for a complete report. Goodput counts useful delivered bits over elapsed time. Outage is a period in which a stated service threshold is not met. Keep attempt count, report count, deadline, energy and omitted conditions with every result.'],
       ['Check implementation and use separately', 'Verification tests the model implementation against independent quantities such as doubled free-space distance or analytic error rates. Validation asks whether the model represents the intended environment, using independent measured evidence. Use known fixtures for verification and a separate field sample for validation.'],
       ['Interpret zero observed errors', 'With n independent trials and a constant failure probability p, the probability of seeing zero failures is (1−p)ⁿ. Equating it to 0.05 gives the one-sided 95% upper confidence bound $p_\\mathrm{upper}$ = 1−0.05^(1/n). Counts and probabilities are dimensionless. Changing conditions or correlated reports undermine this simple model.'],
     ],

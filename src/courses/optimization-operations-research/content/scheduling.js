@@ -56,6 +56,7 @@ export const scheduling = [
   },
   {
     id: 'tournament-scheduling',
+    intuition: 'Four teams need to play each other once, but a court is closed for part of the day. Check that the schedule covers every pairing, uses available courts and gives teams time to rest.',
     title: 'Schedule a tournament with venue and rest constraints',
     summary: 'Assign matches to periods and courts, then check fairness against a written rule.',
     outcome: 'Build and verify a small round robin including a venue blackout and a rest requirement.',
@@ -71,12 +72,13 @@ export const scheduling = [
   },
   {
     id: 'dynamic-programming',
+    intuition: 'Energy is cheaper now than it will be later. To decide whether to charge a store now, ask what each possible charge level would let you do in the final hour.',
     title: 'Optimise storage dispatch with dynamic programming',
     summary: 'Carry the right state forward and compute the best continuation backward.',
     outcome: 'Use a terminal condition and the Bellman recursion to select a storage action.',
     prerequisites: ['formulation', 'resource-scheduling'],
     concepts: [
-      { title: 'A state retains the information needed later', text: 'In a sequential decision, the state summarises relevant history. The hour and energy stored can be enough if the only intertemporal coupling is energy balance. If the rules limit total cycles and also require reserve capacity, keep enough state to decide which future actions are permitted. A too-small state merges cases with different options.' },
+      { title: 'A state retains the information needed later', text: 'A **state** keeps just the facts from earlier decisions that affect what you can do next. The hour and energy stored can be enough if the only intertemporal coupling is energy balance. If the rules limit total cycles and also require reserve capacity, keep enough state to decide which future actions are permitted. A too-small state merges cases with different options.' },
       { title: 'Work backward from the terminal condition', text: math`For stage $t$, state $s$ and allowed action $a\in A_t(s)$, let cost be $c_t(s,a)$ and the next state be $T_t(s,a)$. The optimal remaining cost satisfies
 $$
 V_t(s)=\min_{a\in A_t(s)}\{c_t(s,a)+V_{t+1}(T_t(s,a))\}.

@@ -28,7 +28,7 @@ export default {
   id: 'optimization-operations-research',
   equationNotation,
   title: 'Optimization & Operations Research',
-  summary: 'Formulate decisions, compare feasible alternatives, and justify the solutions of engineering and operations models.',
+  summary: 'Turn a real choice into a model, find options that meet its limits and explain which one best serves the goal.',
   overview: {
     discipline: 'mathematics',
     difficulty: 'Foundations',

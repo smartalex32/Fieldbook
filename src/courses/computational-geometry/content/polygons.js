@@ -17,6 +17,7 @@ export const polygons = [
   }),
   practice({
     id: 'convex-hulls',
+    intuition: 'An elastic band around pallet markers touches the outermost ones and leaves the inside ones alone. Decide what to report when several markers lie on one straight part of the band.',
     knowledgeCheck: checkpoints.hull, title: 'Wrap a point set',
     summary: 'Trace Graham scan and monotone chain with an explicit collinearity policy.',
     outcome: 'Predict the hull of a small site set, including duplicates and collinear points.',
@@ -37,6 +38,7 @@ export const polygons = [
   }),
   practice({
     id: 'ear-triangulation', title: 'Triangulate without covering the notch',
+    intuition: 'A floor plan has a notch. Drawing every diagonal from one corner can put triangles outside the room. Remove one valid corner triangle at a time to keep the same footprint.',
     summary: 'Remove valid ears from a simple ring and check that the pieces conserve area.',
     outcome: 'Recognise an admissible ear and validate a triangulation using topology and area.',
     minutes: 20, prerequisites: ['convex-hulls', 'polygon-containment'],
@@ -56,6 +58,7 @@ export const polygons = [
   }),
   practice({
     id: 'clip-and-overlay', title: 'Clip, split and recombine regions',
+    intuition: 'Two coverage maps overlap. One task asks for their common area and another asks whether their boundaries touch. Each answer can contain a different kind of geometry.',
     summary: 'Apply convex clipping and distinguish area overlay from boundary contact.',
     outcome: 'Design a clip or Boolean output contract that preserves the required dimensions.',
     minutes: 20, prerequisites: ['ear-triangulation', 'intersection-cases'],
@@ -75,12 +78,13 @@ export const polygons = [
   }),
   practice({
     id: 'offset-and-simplify', title: 'Change clearance or detail',
+    intuition: 'A circular robot needs extra space around a block. A simplified floor plan still has to leave enough room for the robot to pass.',
     summary: 'Inflate an obstacle for a finite tool and simplify an outline under explicit constraints.',
     outcome: 'Distinguish set translation, offsets and detail removal and verify their effects.',
     minutes: 18, prerequisites: ['clip-and-overlay', 'projection-and-closest-points'],
     figure: 'Add the reflected footprint',
     ideas: [
-      ['Add the reflected footprint', 'The Minkowski sum $A⊕B$ contains all $a+b$ for $a$ in $A$ and $b$ in $B$, with both input coordinates expressed in compatible metres. A translating footprint $K$ intersects a closed obstacle $A$ at exactly the centre locations in $A⊕(-K)$, where $-K$ reflects the footprint through its centre. Summing with a radius-$r$ disk expands a planar obstacle by $r$ m in every direction. Corner appearance depends on the footprint or on the offset’s approximate join rule.'],
+      ['Add the reflected footprint', 'The **Minkowski sum** takes each point of one shape, places a copy of the other shape there, and collects every point the copies cover. For sets $A$ and $B$ measured in compatible metres, $A⊕B$ contains all sums $a+b$, with $a$ any point in $A$ and $b$ any point in $B$. A translating footprint $K$ intersects a closed obstacle $A$ at exactly the centre locations in $A⊕(-K)$, where $-K$ reflects the footprint through its centre. Summing with a radius-$r$ disk expands a planar obstacle by $r$ m in every direction. Corner appearance depends on the footprint or on the offset’s approximate join rule.'],
       ['Specify how detail is removed', 'Douglas–Peucker simplification replaces a chain by its endpoints if the farthest sample is within the stated distance from the shortcut. Otherwise it splits at that sample and recurses. This sample-to-shortcut check does not preserve parcel topology on its own. In Shapely 2.1.2, `simplify(geometry, tolerance, preserve_topology=True)` uses a topology-preserving option; independently simplified neighbours still need shared-edge checks.'],
       ['Retest topology and clearance', 'After offset or simplification, check ring validity, component and hole counts where required, displacement against the original, and any navigation bottleneck. A negative region offset can erase a small component. A short seam between independently simplified parcels can become a gap or overlap.'],
     ],
@@ -108,6 +112,7 @@ export const proximity = [
   }),
   practice({
     id: 'voronoi-cells', title: 'Partition by the closest site',
+    intuition: 'Colour each location on a town map by the nearest air-quality sensor. On a boundary, two sensors are equally close. Preserve that tie even if the map paints only one colour there.',
     summary: 'Construct clipped Euclidean Voronoi cells and report ties.',
     outcome: 'Derive one Voronoi boundary and predict ownership on either side.',
     minutes: 16, prerequisites: ['proximity-introduction', 'projection-and-closest-points'],
@@ -127,6 +132,7 @@ export const proximity = [
   }),
   practice({
     id: 'delaunay-triangulations', title: 'Connect sites across cell boundaries',
+    intuition: 'A square survey has two possible diagonals. When neither violates the empty-circle rule, choose consistently so the same survey gives the same triangles.',
     summary: 'Use the empty-circle property, edge flips and a tie rule to interpret Delaunay output.',
     outcome: 'Determine whether a local diagonal is admissible and explain the effect of constraints.',
     minutes: 21, prerequisites: ['voronoi-cells', 'robust-orientation'],
@@ -136,7 +142,7 @@ export const proximity = [
     ideas: [
       ['An open circumdisk must be empty', 'The circumcircle passes through three noncollinear sites. A planar Delaunay triangle has no site strictly inside its circumcircle. For counterclockwise vertices, the in-circle predicate returns a positive sign for a query inside, zero on the circle and negative outside. With clockwise vertices reverse the interpretation. A shared Voronoi edge gives a Delaunay edge between its sites. At a cocircular tie the selected diagonal can join two cells that meet only at a Voronoi vertex.'],
       ['Check and flip an interior edge', 'In a convex quadrilateral formed by two triangles, test the opposite vertex against one triangle’s circumcircle. If it is inside, replace the shared diagonal with the other one to repair the local Delaunay condition. Cocircular sites can permit both diagonals. Choose one deterministic diagonal for reproducibility and keep the tie visible in diagnostics. All-collinear sites have no positive-area triangles.'],
-      ['Respect required edges', 'An unconstrained point-set triangulation fills the convex hull. A constrained Delaunay triangulation must retain designated segments, such as a bank or coastline, and modifies the empty-circle rule using visibility across constraints. Mark hole faces or outer faces explicitly when extracting a domain. Delaunay connectivity alone does not ensure element quality under sparse or badly spaced inputs.'],
+      ['Respect required edges', 'An **unconstrained triangulation** splits the area inside the points’ convex hull into triangles. It can choose its own connections between points. A constrained Delaunay triangulation must retain designated segments, such as a bank or coastline, and modifies the empty-circle rule using visibility across constraints. Mark hole faces or outer faces explicitly when extracting a domain. Delaunay connectivity alone does not ensure element quality under sparse or badly spaced inputs.'],
     ],
     example: ['A square survey', 'The sites (−2, −2), (2, −2), (2, 2) and (−2, 2) m lie on a circle centred at the origin, with squared radius 8 m². Neither diagonal violates an open-disk test. Picking both diagonals would create crossed edges, so a triangulation uses exactly one of them.'],
     exercises: [

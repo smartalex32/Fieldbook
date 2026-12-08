@@ -26,7 +26,7 @@ export const modulation = [
     concepts: [
       ['A place in the cycle', 'Phase is a place within a repeat relative to a reference. A complete turn is 360 degrees, or 2π radians. A cosine starts at its positive peak. A sine starts at zero and rises. Their corresponding peaks sit a quarter-cycle apart.'],
       ['Two coordinates describe one point', 'In-phase and quadrature coordinates (I and Q) are weights on two carrier references a quarter-cycle apart. The course uses a cosine for I and a negative sine for Q. A transmitter adds both weighted references. A point in the I/Q plane represents both size and phase. Normalised coordinates express relative amplitude on a common scale.'],
-      ['Keep both measurements', 'A receiver can compare a trace with both references to recover the coordinate pair. Its complex baseband representation I + jQ groups the two slow coordinates using the imaginary unit j, whose square is −1. The passband representation includes the fast carrier oscillations. When the reference convention changes, the sign of the Q coordinate can change.'],
+      ['Use two measurements to keep both coordinates', 'A receiver can compare a trace with both references to recover the coordinate pair. Its complex baseband representation I + jQ groups the two slow coordinates using the imaginary unit j, whose square is −1. The passband representation includes the fast carrier oscillations. When the reference convention changes, the sign of the Q coordinate can change.'],
     ],
     sources: [gallager('§§6.4–6.6, pp. 180–188')],
   }),
@@ -81,10 +81,10 @@ export const modulation = [
     id: 'constellations',
     knowledgeCheck: checkpoints.symbols,
     title: 'Read BPSK, QPSK and QAM',
-    summary: 'Read symbol labels and compare decision distances at equal average symbol energy.',
+    summary: 'Compare the gaps between allowed symbols when each scheme uses the same average energy per symbol.',
     minutes: 16,
     prerequisites: ['digital-keying', 'carrier-and-iq'],
-    intuition: 'A received symbol falls between two candidate points. The spacing decides how much disturbance could have caused the wrong letter.',
+    intuition: 'A receiver compares a measured point with the allowed points. If two allowed points are close, a small amount of noise can move the reading across the boundary between them.',
     illustration: true,
     figureAfter: 'Place symbols in the plane',
     concepts: [
@@ -122,7 +122,7 @@ export const modulation = [
     summary: 'Use a pulse response and an eye diagram to identify intersymbol interference and timing margin.',
     minutes: 15,
     prerequisites: ['reading-a-sampled-pulse'],
-    intuition: 'The same nominal symbol reads high after some preceding bits and lower after others. Check what time the receiver measures it.',
+    intuition: 'The sender chooses the same symbol twice, but the receiver reads a higher value after some preceding bits and a lower one after others. Check what time the receiver measures it.',
     concepts: [
       ['Make overlap harmless at the decision time', 'Pulse shaping replaces abrupt symbol steps with weighted pulses to control spectrum. The combined transmit, channel and receive response decides what reaches the detector. Intersymbol interference (ISI) is energy from other symbols appearing at the selected decision time. A normalised Nyquist pulse equals one at its own centre and zero at all other integer symbol offsets. Pulses can overlap between decisions.'],
       ['Trade bandwidth for pulse behaviour', 'The raised-cosine response is a zero-ISI example. The roll-off α runs from 0 to 1. For complex linear modulation translated to a real carrier, its ideal positive-frequency passband span is B = (1 + α)$R_s$ Hz with $R_s$ in symbols/s. The corresponding real low-pass one-sided width is half that span. Splitting the response into matched root-raised-cosine filters at sender and receiver produces the combined response for a flat channel. A filter is matched when it correlates with the expected pulse to maximise decision SNR in white noise.'],
@@ -140,7 +140,7 @@ export const modulation = [
   lesson({
     id: 'measuring-error',
     title: 'Compare bit and symbol errors',
-    summary: 'Compute bit and symbol error ratios and compare finite trials with a coherent BPSK prediction.',
+    summary: 'Count wrong bits and wrong symbols separately. Compare those counts with a prediction for binary symbols read against a known phase reference.',
     minutes: 15,
     prerequisites: ['constellations', 'pulse-shaping-and-eyes'],
     intuition: 'Two receiver tests claim the same error ratio. Look at what each counted before accepting the comparison.',

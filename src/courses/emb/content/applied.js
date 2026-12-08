@@ -4,7 +4,7 @@ export const asynchronousAcquisition = [
   lesson({
     id: 'interrupts-polling-latency',
     title: 'Polling, interrupts and NVIC latency',
-    summary: 'Bound the delay from a peripheral request to handler service and defer slower work.',
+    summary: 'Measure the wait between a device’s request and the first useful response, and move slower work out of the interrupt handler.',
     preparation: ['timers-counters-pwm'],
     minutes: 45,
     intuition: 'A flow meter produces an 8-cycle electrical pulse. The foreground checks the pin every 32 cycles. An apparently healthy main loop can miss every pulse at a particular phase.',
@@ -31,13 +31,13 @@ export const asynchronousAcquisition = [
   lesson({
     id: 'dma-zero-copy',
     title: 'DMA and zero-copy buffer ownership',
-    summary: 'Size a ping-pong acquisition buffer and enforce ownership across CPU and DMA.',
+    summary: 'Size two alternating buffers and keep track of when the processor or the transfer hardware owns each half.',
     preparation: ['interrupts-polling-latency', 'memory-flash-ram-nvm'],
     minutes: 40,
     intuition: 'Samples come in fast enough that an interrupt per sample dominates the CPU. Moving every sample by software also makes the acquisition timing depend on instruction scheduling.',
     concepts: [
-      ['Let the trigger own sample time', 'Direct memory access (DMA) is a transfer engine that reads or writes memory or a peripheral on behalf of a programmed channel. A timer can trigger the analogue-to-digital converter (ADC) at fixed times. On supported parts, a conversion request causes DMA to copy the ADC data register to successive SRAM locations. The CPU configures source, destination, transfer direction, width, request routing and length. An end-of-block interrupt replaces a per-sample interrupt. DMA competes for shared memory and interconnect service; prove worst-case data-register servicing as well as average bandwidth.'],
-      ['Publish completed memory, then reclaim it', 'In circular mode, DMA reloads its destination and transfers again. Split the buffer into two halves. On half-transfer interrupt the CPU claims the first half as DMA begins the second. On completion the roles swap. Zero-copy means the consumer reads the original half rather than making a second data copy. Use a sequence number and an explicit producer/consumer handoff. A consumer that falls behind must report a gap and avoid passing overwritten memory downstream. When a pointer is loaned to a later task or device, ownership lasts through that consumer’s completion. To guarantee a consistent read, finish before reuse, stop/rearm at a buffer boundary, or use a descriptor pool with backpressure.'],
+      ['Let the trigger own sample time', 'Direct memory access (DMA) lets configured hardware move bytes between a device and memory while the CPU does other work. The CPU still sets up the transfer and checks which buffer it can use. A timer can trigger the analogue-to-digital converter (ADC) at fixed times. On supported parts, a conversion request causes DMA to copy the ADC data register to successive SRAM locations. The CPU configures source, destination, transfer direction, width, request routing and length. An end-of-block interrupt replaces a per-sample interrupt. DMA competes for shared memory and interconnect service; prove worst-case data-register servicing as well as average bandwidth.'],
+      ['Publish completed memory, then reclaim it', 'In circular mode, DMA starts again at the beginning of the buffer when it reaches the end. Divide the buffer into halves A and B. When an interrupt reports that DMA has finished writing A, the CPU can read A while DMA writes B. When B is complete, the CPU can read B while DMA returns to A. Zero-copy means the consumer reads the original half rather than making a second data copy. Use a sequence number and an explicit producer/consumer handoff. A consumer that falls behind must report a gap and avoid passing overwritten memory downstream. When a pointer is loaned to a later task or device, ownership lasts through that consumer’s completion. To guarantee a consistent read, finish before reuse, stop/rearm at a buffer boundary, or use a descriptor pool with backpressure.'],
       ['Observe memory through the correct interface', 'Some DMA engines cannot reach every SRAM region. With non-coherent data caches, the bus master can see stale memory while the CPU sees newer dirty cache lines, or vice versa. For transmit DMA, clean relevant cache lines before handing the buffer to DMA. For receive DMA, arrange ownership and any required pre-transfer maintenance, then invalidate appropriate lines after completion before reading. Use the vendor’s sequence and barriers and isolate whole aligned cache lines so maintenance does not discard unrelated data. An alternative is a supported non-cacheable region. Volatile accesses alone cannot make CPU caches coherent.'],
     ],
     example: ['Size a stream at 100 ksample/s', 'Use 16-bit storage per sample for one channel, so 100,000 samples/s × 2 B/sample = 200,000 B/s. A 256-sample half owns 512 B and fills in 2.56 ms. Two halves occupy 1,024 B. An observed consumer time of 2.1 ms leaves 0.46 ms for notification, scheduling and extra work under the model. At 0.6 ms wakeup delay the total is 2.7 ms and the ownership deadline fails. Increase both halves to 512 samples for a 5.12 ms window if 2,048 B and added block latency are acceptable, and still measure total worst-case time. Timestamp the first hardware trigger, then reconstruct in-block times from configured sample spacing.'],
@@ -58,7 +58,7 @@ export const busesAndFirmware = [
   lesson({
     id: 'buses-uart-spi-i2c',
     title: 'UART, SPI and I²C timing',
-    summary: 'Decode three peripheral interfaces and estimate wire time from framing and line behaviour.',
+    summary: 'Read the timing and line changes on three interfaces and estimate how long each transfer takes.',
     preparation: ['gpio-adc-dac'],
     minutes: 45,
     intuition: 'A sensor responds on the bench but fails with its cable installed. Reading the capture starts with identifying the lines, the sampling event and the difference between a logical bit and a wire voltage.',
@@ -86,7 +86,7 @@ export const busesAndFirmware = [
   lesson({
     id: 'can-bus-sensors-actuators',
     title: 'CAN arbitration and actuator interfaces',
-    summary: 'Predict Classical CAN bus ownership and budget a distributed sensor-to-actuator path.',
+    summary: 'Predict which message gets the shared cable and count the delays from reading a sensor to acting on it.',
     preparation: ['buses-uart-spi-i2c', 'timers-counters-pwm'],
     minutes: 40,
     intuition: 'A pump test bench and a river sensor share a cable. A diagnostic transfer is already on the wire when a high-urgency state report becomes ready.',
@@ -111,7 +111,7 @@ export const busesAndFirmware = [
   lesson({
     id: 'bare-metal-firmware-arch',
     title: 'Bare-metal superloops and firmware state machines',
-    summary: 'Design a bounded event loop with explicit timeouts and a hardware abstraction boundary.',
+    summary: 'Keep each turn through the firmware loop short enough to check time limits even when a device stops responding.',
     preparation: ['interrupts-polling-latency', 'buses-uart-spi-i2c'],
     minutes: 35,
     intuition: 'An irrigation-test fixture must close a small normally closed valve after its test interval, even if logging stops responding. A call that waits for I/O traps the loop before it can process the timeout.',

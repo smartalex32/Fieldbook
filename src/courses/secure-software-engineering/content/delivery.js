@@ -4,7 +4,7 @@ import { asvsSource, primary, ssdfSource } from './sources.js';
 export const runtime = lesson({
   id: 'runtime-boundaries',
   title: 'Scope configuration, secrets and runtime reach',
-  summary: 'Design deployment defaults that keep each service limited to its job.',
+  summary: 'Give each running service only the settings, credentials and connections it needs.',
   prerequisites: ['delegation-and-service-identity', 'files-and-egress'],
   outcome: 'Assign distinct runtime controls to the API and the export worker and specify their failure modes.',
   intuition: 'The API reads station alerts and a worker sends scheduled exports. A shared runtime credential would give both components the combined reach of their jobs.',
@@ -22,7 +22,7 @@ export const runtime = lesson({
 export const supplyChain = lesson({
   id: 'build-and-supply-chain',
   title: 'Build from controlled inputs and verify origin',
-  summary: 'Bind dependency inventory and build provenance to the artifact that will be promoted.',
+  summary: 'Check the source and dependencies used to build the exact package that will ship.',
   prerequisites: ['runtime-boundaries'],
   outcome: 'Specify what a release verifier checks inside a restricted delivery network.',
   intuition: 'Cedar Watch’s release environment has limited connectivity. It still needs evidence that the delivered image came from approved source and that the dependency review is current enough to make a decision.',
@@ -44,7 +44,7 @@ export const releaseEvidence = lesson({
   summary: 'Join each required check to the release identity, the evidence scope and its limitations.',
   prerequisites: ['build-and-supply-chain', 'object-authorisation'],
   outcome: 'Separate missing, stale and mismatched evidence and decide what to hold or escalate.',
-  intuition: 'The review packet contains a passed scan, a signed build statement and a deployment note. The titles sound promising. The reviewer needs to check what each record actually covers.',
+  intuition: 'The review packet says several checks passed. Before approving the release, match each result to the exact build being shipped and check what it actually covered.',
   concepts: [
     ['Name the claim and the thing it applies to', 'Count evidence for a release only when it applies to the candidate. Cedar Watch requires application policy tests over a local fixture, build provenance from a trusted builder, dependency review against a recent advisory snapshot, and runtime checks in the intended environment. Archive the approved artifact and its supporting records under integrity and retention controls. Assign an explicit decision when a requirement loses its owner or measurable check.'],
     ['Inspect each required scope and its age', 'A release evidence record should name the requirement, method, candidate, scope, result, limitations and owner. Include the environment for a deployed claim. A test of policy code on revision A cannot settle behaviour for image B unless there is trustworthy evidence linking them. When using an advisory timestamp, compare its measured age to the project’s policy using a reliable time basis.'],

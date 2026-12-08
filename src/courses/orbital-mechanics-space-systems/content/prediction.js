@@ -5,7 +5,7 @@ const math = String.raw;
 export const frames = {
   id: 'reference-frames',
   title: 'Inertial, rotating and local reference frames',
-  summary: 'Map orbital vectors to Earth and account for the motion of the destination axes.',
+  summary: 'Express the same orbit in axes that turn with Earth. See why converting velocity also requires accounting for how those axes move.',
   outcome: 'Transform both position and velocity between Earth-centred frames.',
   minutes: 14,
   markdown: true,
@@ -13,7 +13,7 @@ export const frames = {
   figureAfter: 'Two sets of axes, one spacecraft',
   concepts: [
     { title: 'Two sets of axes, one spacecraft', text: math`An Earth-centred inertial frame is suitable for the central-force equations. An Earth-fixed frame turns with Earth, making surface stations approximately stationary over an orbit. Earth-centred inertial (ECI) and Earth-centred Earth-fixed (ECEF) describe families of frames. For an exchange, identify the actual frames, such as GCRF (geocentric celestial reference frame) and a named ITRF (International Terrestrial Reference Frame) realisation. For the lab let $C_{F\leftarrow I}=R_z(-\theta)$ map inertial to fixed components, with $\theta$ the positive rotation angle of the fixed axes relative to inertial axes.` },
-    { title: 'Differentiate the directed rotation', text: math`With a shared origin, $\mathbf r_F=C\mathbf r_I$ and $\mathbf v_F=C\mathbf v_I+\dot C\mathbf r_I$. Under constant spin about the shared pole, the second term is $-\boldsymbol\omega_F\times\mathbf r_F$. A position-only rotation applied to velocity drops the motion of the axes. The full transform also matters for range rate and velocity relative to a co-rotating atmosphere.` },
+    { title: 'Include the change in the axes when converting velocity', text: math`With a shared origin, $\mathbf r_F=C\mathbf r_I$ and $\mathbf v_F=C\mathbf v_I+\dot C\mathbf r_I$. Under constant spin about the shared pole, the second term is $-\boldsymbol\omega_F\times\mathbf r_F$. A position-only rotation applied to velocity drops the motion of the axes. The full transform also matters for range rate and velocity relative to a co-rotating atmosphere.` },
     { title: 'Place an observer on Earth', text: 'Geocentric latitude is the angle of the radius above the equator. Geodetic latitude is the angle of the chosen reference ellipsoid’s normal above the equator. They coincide on a sphere. The local east, north and up frame uses that normal for up. To use a measured station, document latitude, longitude, ellipsoidal height, datum and station epoch. In particular, a height referenced to mean sea level needs a datum conversion before use as ellipsoidal height.' },
   ],
   examples: [{ title: 'A point carried along by Earth', text: math`At the equator and $r=6378.137$ km, the speed due to rotation is $\omega r\approx465.10$ m/s. At $\theta=0$, take $\mathbf v_I=(0,465.10,0)$ m/s and $\mathbf r_I=(6378137,0,0)$ m. The velocity correction cancels the inertial velocity to rounding, so the point is stationary in the fixed frame.` }],
@@ -32,7 +32,7 @@ export const time = {
   prerequisites: ['reference-frames'],
   concepts: [
     { title: 'A timestamp has a scale', text: 'Coordinated Universal Time (UTC) labels civil timestamps and includes leap seconds. International Atomic Time (TAI) is a continuous atomic time scale. TT (Terrestrial Time) runs at the same rate as TAI with a fixed offset TT = TAI + 32.184 s. Universal Time 1 (UT1) follows Earth’s measured rotation, and published UT1−UTC connects it to UTC. Use a time library and leap-second history to turn UTC inputs into elapsed SI seconds. A count of civil dates alone does not give the duration across a leap second.' },
-    { title: 'Build the full orientation chain', text: math`The International Earth Rotation and Reference Systems Service (IERS) convention maps terrestrial to celestial components with $C_{C\leftarrow T}=Q R W$. The rightmost polar-motion factor $W$ acts first, $R$ accounts for Earth rotation using UT1, and $Q$ accounts for celestial-pole motion (precession, nutation and corrections). Use the transpose for the reverse rotation at the same epoch. Earth orientation parameters (EOP) include polar motion, UT1−UTC and celestial-pole offsets. Record series, coverage, interpolation and predicted versus final values.` },
+    { title: 'Account for each motion of Earth’s axes', text: math`The International Earth Rotation and Reference Systems Service (IERS) convention maps terrestrial to celestial components with $C_{C\leftarrow T}=Q R W$. The rightmost polar-motion factor $W$ acts first, $R$ accounts for Earth rotation using UT1, and $Q$ accounts for celestial-pole motion (precession, nutation and corrections). Use the transpose for the reverse rotation at the same epoch. Earth orientation parameters (EOP) include polar motion, UT1−UTC and celestial-pole offsets. Record series, coverage, interpolation and predicted versus final values.` },
     { title: 'Separate ideal geometry from dated operations', text: 'A constant spin and arbitrary zero at elapsed time zero are sufficient to demonstrate daily rotation. A station prediction at a UTC label requires a defined orientation at that date. Check EOP coverage before converting a trajectory and compare velocity as well as position after a transform. Propagation, frame conversion, and station elevation should all use the same instant.' },
   ],
   examples: [{ title: 'A one-second spin mismatch', text: math`At the equator, a 1 s UT1 error at unchanged inertial state moves the terrestrial meridian by $\omega_E\Delta t\approx7.292\times10^{-5}$ rad (15.04 arcsec), about 465 m at the surface. This isolates rotation error. An epoch mismatch in propagation also moves the spacecraft along its trajectory.` }],
@@ -44,7 +44,7 @@ export const time = {
 export const visibility = {
   id: 'ground-tracks-and-visibility',
   title: 'Ground tracks and station visibility',
-  summary: 'Trace sub-satellite points and compute geometric access above an elevation mask.',
+  summary: 'Trace the points beneath the satellite and find when it is high enough above a station’s horizon.',
   outcome: 'Estimate a pass over a station and explain the gap between access and communications.',
   minutes: 14,
   markdown: true,
@@ -52,7 +52,7 @@ export const visibility = {
   concepts: [
     { title: 'Project a propagated position', text: math`The **ground track** connects the sub-satellite points at successive epochs. On a sphere after inertial-to-fixed rotation, $\lambda=\operatorname{atan2}(y_F,x_F)$ and $\phi=\operatorname{atan2}(z_F,\sqrt{x_F^2+y_F^2})$. Use an ellipsoid-normal projection for geodetic coordinates. Break the drawn track at the longitude seam to avoid a spurious line across the map. A near-polar track reaches high latitudes, while an equatorial track stays at the equator.` },
     { title: 'Subtract the station before measuring elevation', text: math`At a common epoch in the fixed frame, the line of sight is $\boldsymbol\rho=\mathbf r_F-\mathbf s_F$, where $\mathbf s_F$ is station position. Resolve it into local east, north and up components. Elevation is $\operatorname{atan2}(\rho_U,\sqrt{\rho_E^2+\rho_N^2})$. Geometric access satisfies $\mathrm{el}\ge\mathrm{el}_{\min}$. This mask can approximate local horizon constraints. A communications pass also needs antenna pointing, an adequate link, station availability and observation constraints.` },
-    { title: 'Bracket and refine events', text: 'A rising threshold crossing starts a geometric window and the falling crossing ends it. Sample the elevation-minus-mask function, then bracket sign changes and solve between samples. A very short pass or grazing contact may evade the samples. Use finer spacing and a maximum-elevation check where missing short passes matters.' },
+    { title: 'Find when a pass begins and ends', text: 'A rising threshold crossing starts a geometric window and the falling crossing ends it. Sample the elevation-minus-mask function, then bracket sign changes and solve between samples. A very short pass or grazing contact may evade the samples. Use finer spacing and a maximum-elevation check where missing short passes matters.' },
   ],
   examples: [{ title: 'An equatorial circuit misses its old longitude', text: math`For a circular orbit of radius 7000 km, $T\approx5828.5$ s. After one orbit the inertial position returns while Earth turns about $24.35^\circ$ east. The sub-satellite longitude at that point is about $24.35^\circ$ farther west, modulo the longitude wrap.` }],
   lab: 'ground-track',
@@ -66,7 +66,7 @@ export const visibility = {
 export const propagation = {
   id: 'propagation-methods',
   title: 'Analytical and numerical propagation',
-  summary: 'Compare a Kepler reference with time stepping and isolate numerical error.',
+  summary: 'Compare a prediction made in time steps with the two-body solution and see how the step size affects the difference.',
   outcome: 'Use step refinement and invariants to verify a numerical propagator.',
   minutes: 14,
   markdown: true,
@@ -94,7 +94,7 @@ export const oblateness = {
   markdown: true,
   prerequisites: ['propagation-methods', 'classical-elements'],
   concepts: [
-    { title: 'Earth’s equatorial bulge alters gravity', text: math`Earth’s external gravity field includes a dominant degree-two zonal term with dimensionless coefficient $J_2\approx0.00108263$. Zonal means symmetric about the reference spin axis. In aligned inertial axes, the extra acceleration is
+    { title: 'Earth’s equatorial bulge alters gravity', text: math`Earth bulges at its equator. The largest correction to the spherical gravity model accounts for that bulge. It is the degree-two zonal term, with dimensionless coefficient $J_2\approx0.00108263$. Zonal means symmetric about the reference spin axis. In aligned inertial axes, the extra acceleration is
 
 $$
 \mathbf a_{J_2} = \frac{3J_2\mu R_E^2}{2r^5}
@@ -105,7 +105,7 @@ $$
 
 Here $R_E=6378137$ m is the adopted equatorial reference radius, and $x,y,z$ are position components in m. The term can torque the orbit normal. Higher harmonics and a precise orientation model matter in higher-fidelity propagation.` },
     { title: 'Osculating and mean elements', text: 'An osculating conic is the two-body trajectory that shares the instantaneous position and velocity. In a perturbed orbit its elements change. Mean elements remove selected short-period terms according to a specified theory. Comparing differently averaged elements can create an apparent difference even when their predicted trajectories agree.' },
-    { title: 'Use a secular rate for design', text: math`The first-order averaged rate of RAAN is $\dot\Omega=-\tfrac32J_2 n (R_E/p)^2\cos i$ in rad/s. Prograde inclinations away from the equator give a westward node drift, polar inclination gives zero in this approximation, and retrograde orbits have eastward drift. Short-period variations remain in a numerical osculating RAAN. J2 also changes the orientation of periapsis, so an inertial longitude history cannot generally be inferred from the node alone.` },
+    { title: 'Use the long-term rate of drift', text: math`The first-order averaged rate of RAAN is $\dot\Omega=-\tfrac32J_2 n (R_E/p)^2\cos i$ in rad/s. Prograde inclinations away from the equator give a westward node drift, polar inclination gives zero in this approximation, and retrograde orbits have eastward drift. Short-period variations remain in a numerical osculating RAAN. J2 also changes the orientation of periapsis, so an inertial longitude history cannot generally be inferred from the node alone.` },
   ],
   examples: [{ title: 'Precession for a circular 7000 km orbit', text: math`At $i=98^\circ$, $n\approx0.001078$ rad/s and $p=7000$ km. Substitution gives $\dot\Omega\approx2.02\times10^{-7}$ rad/s, or $+1.00^\circ$/day. At $82^\circ$, the cosine changes sign and gives about $-1.00^\circ$/day.` }],
   lab: 'perturbations',

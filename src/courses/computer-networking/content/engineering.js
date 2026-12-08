@@ -4,7 +4,7 @@ export const programmingAndTime = [
   lesson({
     id: 'socket-programming',
     title: 'Build a local socket exchange',
-    summary: 'Run a local client and collector and observe how stream chunks become application records.',
+    summary: 'See why one read can contain part of a record or more than one, and keep the parser working across reads.',
     outcome: 'Explain how binding, connecting, framing and acknowledgement work in a loopback exchange.',
     relevance: 'Read the annotated exchange to prepare for capacity calculations. Running the loopback program is optional.',
     minutes: 15,
@@ -43,7 +43,7 @@ The record is 43 ASCII bytes including its delimiter, or 43 × 8 = 344 applicati
   lesson({
     id: 'latency-and-capacity',
     title: 'Delay, throughput and goodput',
-    summary: 'Build a delay budget and measure the useful work completed over a link.',
+    summary: 'Add up the reasons a reading takes time to travel and measure how much useful data arrives per second.',
     outcome: 'Calculate serialisation delay, measured rates and the data in flight needed to fill a path.',
     minutes: 14,
     prerequisites: ['socket-programming'],
@@ -75,6 +75,7 @@ The record is 43 ASCII bytes including its delimiter, or 43 × 8 = 344 applicati
     prerequisites: ['latency-and-capacity'],
     lab: 'queue-and-service',
     labPrompt: 'Raise bulk load to 10 Mb/s with the default 8 Mb/s link and 1 Mb/s alert stream. Select a 4 Mb queue and compare the first two seconds of backlog and drops.',
+    intuition: "If a link can send only eight megabits per second, a burst of eleven adds three megabits to its waiting queue each second until the queue fills. A larger queue gives more room for that burst but can leave each packet waiting longer.",
     concepts: [
       ['Balance arrival and service', 'When offered rate $A$ in bits/s exceeds service capacity $C$ in bits/s, a queue can accumulate work at net rate $A-C$ while space remains. For a queue initially holding $Q$ bits with capacity $B$ bits, constant overload fills it after $T_{fill}=(B-Q)/(A-C)$ seconds. Once full, persistent excess must be dropped or held back elsewhere. **Congestion** describes load straining available service and can also create delays before any drop occurs.'],
       ['Measure variation and loss separately', '**Jitter** is a colloquial name for variation in packet delay. State the metric, such as a difference between the one-way delays of two selected packets. Specify which clocks, direction and sample selection are used. Over a window, an elementary loss fraction is $n_l/n_s$, with $n_l$ missing packets and $n_s$ sent, for $n_s>0$. State how late arrivals are treated. Reordering, path errors and capture loss complicate this estimate.'],

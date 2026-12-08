@@ -11,6 +11,7 @@ export const deployment = [
     figureAfter: 'Define the shared and separated paths',
     lab: 'deployment-topology',
     labPrompt: 'Trace the sensor to the collector, then try the operations client to the same destination. Change the operations destination to the dashboard and compare the result.',
+    intuition: "A sensor can send a reading to a collector without being allowed to reach every other service. First draw which devices share a local link, then name the permitted requests where those links meet.",
     concepts: [
       ['Define the shared and separated paths', 'A network segment is a portion of the network with a shared local delivery or policy boundary. A **virtual local area network (VLAN)** divides Ethernet forwarding into separate logical domains. The access port here is a switch interface. A transport port identifies an application endpoint, and a published port maps a host transport endpoint to a container. A typical access port carries one VLAN for an attached device. A trunk between network devices can carry frames for several VLANs, commonly identifying them with IEEE 802.1Q tags. A broadcast in the field VLAN stays within its forwarding domain. For routed communication between VLANs, devices need a network-layer path (OSI layer 3). Map the Ethernet domain and Internet Protocol subnet explicitly.'],
       ['Apply defensive policy at the crossing', 'A **stateful firewall** tracks permitted traffic and can allow its replies according to connection state. A simple packet filter uses rules based on packet fields and direction. Northbank permits station clients to submit to the collector on the approved transport and service port. Operations clients reach the dashboard. Check return rules, cover both address families and verify that key service paths work. VLAN membership serves as one part of segmentation. Application clients still need authentication and authorisation.'],
@@ -27,7 +28,7 @@ export const deployment = [
   lesson({
     id: 'virtual-networks',
     title: 'Virtual links and container discovery',
-    summary: 'Trace traffic from a client through a virtual or container network to a listener.',
+    summary: 'Follow a request through the virtual links and address choices that connect it to a container.',
     outcome: 'Identify the distinct roles of local loopback, a virtual interface, a service name and port publishing.',
     minutes: 13,
     prerequisites: ['segments-and-policy', 'socket-programming'],
@@ -63,7 +64,7 @@ A dashboard container on the same bridge can use **collector:8443**, resolved by
   lesson({
     id: 'quality-of-service',
     title: 'Quality of service under shared load',
-    summary: 'Choose a scheduling policy and explain whose delay changes when traffic competes.',
+    summary: 'See which traffic waits when alerts and bulk readings compete for the same link.',
     outcome: 'Compare shared service and strict priority under overload and identify guardrails.',
     minutes: 13,
     prerequisites: ['congestion-and-loss', 'segments-and-policy'],
@@ -90,14 +91,14 @@ export const operations = [
   lesson({
     id: 'distributed-delivery',
     title: 'Deliver readings across failures',
-    summary: 'Design application acknowledgements, retry budgets and duplicate handling.',
+    summary: 'Handle a missing reply without storing the same reading twice or retrying forever.',
     outcome: 'Define what an accepted reading means and what happens if the confirmation is lost.',
     minutes: 13,
     prerequisites: ['quality-of-service', 'http-and-tls'],
     figureAfter: 'The receipt can be lost after storage',
     concepts: [
       ['The receipt can be lost after storage', 'A distributed system spans processes with independent failures. In **request–reply**, a client sends an operation and waits for the result. A timeout means that the client has no timely result. The operation may have reached the collector and committed. In **publish–subscribe**, a producer sends to a topic and interested consumers receive through a broker or supported distribution path. Decide whether the broker acknowledgement means buffered, durable or delivered to a consumer.'],
-      ['Choose a retry contract', 'An **idempotent** operation has the same intended effect when repeated. For reading submission, an application can give each observed record a stable ID and record that identity atomically with the reading. If a retry repeats the ID and payload, return the earlier outcome. Define conflict behavior for the same ID with different payload and retain deduplication state for the retry horizon. A transport acknowledgement or a broker delivery guarantee alone cannot establish exactly one application effect.'],
+      ['Choose a retry contract', 'An **idempotent** operation has the same intended effect when repeated. For reading submission, an application can give each observed record a stable ID and record that identity atomically with the reading. If a retry repeats the ID and payload, return the earlier outcome. If the same ID comes with different data, define how the collector reports that conflict. Keep the record of accepted IDs for as long as the sender may try again. A transport acknowledgement or a broker delivery guarantee alone cannot establish exactly one application effect.'],
       ['Budget time and unfinished work', 'A **deadline** bounds the total time available. An attempt timeout bounds a single wait. Backoff increases spacing between retries and random variation in retry timing can prevent clients from restarting in lockstep. Bound queue size and retry count. Live dashboard readings may value freshness over historical completeness, while durable archive submissions can replay after connectivity returns. Track the age of an item, unfinished work and missed post-recovery deadlines.'],
     ],
     examples: [{ title: 'Replay with the same application identity', text: 'The collector durably stores NB-105 but its receipt is lost. The station retries NB-105. The collector looks up that same ID and returns its recorded outcome. The exchange uses two requests, while the storage evidence shows one effect.' }],
@@ -112,7 +113,7 @@ export const operations = [
   lesson({
     id: 'diagnosing-a-path',
     title: 'Diagnose from staged evidence',
-    summary: 'Use synthetic traces and service logs to identify the first unconfirmed step.',
+    summary: 'Follow a single request using traces and logs, and find the first step you cannot confirm.',
     outcome: 'Propose a narrow follow-up observation and distinguish evidence from a possible explanation.',
     minutes: 13,
     prerequisites: ['virtual-networks', 'distributed-delivery'],
@@ -136,7 +137,7 @@ export const operations = [
   lesson({
     id: 'network-design-review',
     title: 'Review a station network design',
-    summary: 'Compare deployment options against explicit targets and reproducible evidence.',
+    summary: 'Compare designs using clear service targets, a stated failure and evidence someone else could reproduce.',
     outcome: 'Write a design decision that explains its failure scope, service capacity and validation plan.',
     minutes: 12,
     prerequisites: ['diagnosing-a-path', 'quality-of-service'],

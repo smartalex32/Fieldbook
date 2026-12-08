@@ -33,7 +33,7 @@ export const glossary = [
   [['Hydraulic conductivity'], 'A measure of how readily a porous medium transmits a particular fluid under a head gradient.'],
   [['Hydraulic head'], 'Mechanical energy per unit weight of water expressed as an equivalent elevation.'],
   [['Hydrograph', 'hydrographs'], 'Record or curve of stream stage or discharge against time.'],
-  [['Impervious area', 'impervious cover'], 'Land cover such as pavement through which little stormwater infiltrates under the assumed conditions.'],
+  [['Impervious area', 'impervious cover'], 'Land area through which little stormwater enters the ground under the stated conditions.'],
   [['Infiltration'], 'Entry of water from the surface into soil.'],
   [['Life-cycle assessment', 'LCA'], 'Evaluation of environmental impacts over stated stages of the life cycle for a defined service.'],
   [['Logistic growth'], 'Population growth in which the per-individual growth rate falls linearly with population size.'],

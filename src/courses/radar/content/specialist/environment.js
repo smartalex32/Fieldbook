@@ -16,7 +16,7 @@ const hydrology = {
       text: 'With a Nyquist velocity of 25 m/s the displayed interval repeats every 50 m/s. A measured −20 m/s could correspond to −20, +30, or another candidate separated by 50 m/s. Velocity dealiasing selects a candidate using supporting evidence, such as nearby measurements, previous scans, or a second pulse repetition frequency.\n\nAt a true shear boundary, a smoothness rule can incorrectly smooth real changes. Track which values were corrected and inspect their consistency with independent data. Range unfolding is a different problem about associating returns with the correct transmitted pulse.',
     },
     {
-      title: 'Convert an echo to water flux',
+      title: 'Estimate the rainfall rate',
       text: 'Linear reflectivity factor \\(Z\\) can be related empirically to rain rate \\(R\\) by \\(Z=aR^b\\), with \\(R\\) in mm/h and \\(Z\\) in mm⁶/m³ for the coefficient convention used here. With illustrative \\(a=200\\) and \\(b=1.6\\), 40 dBZ gives \\(Z=10^4\\) and approximately 11.5 mm/h. Distinct drop populations need different coefficients. A bright band of melting ice can increase reflectivity and make this relation overestimate rain.\n\nDual polarization provides additional evidence about hydrometeor type and propagation. The range derivative of differential phase, \\(K_{DP}\\), can help estimate heavy rain and constrain attenuation correction. Processing must handle noisy phase estimates, blockage and mixed phase. Compare radar accumulation against gauges with matched time windows and account for the point-versus-volume sampling difference.',
     },
   ],
@@ -35,7 +35,7 @@ const ocean = {
   id: 'hf-ocean-current-radar',
   prerequisites: ['wind-profilers-scatterometers'],
   title: 'HF surface waves & ocean-current maps',
-  summary: 'Separate the motion of Bragg-resonant waves from the underlying current and combine two radial looks.',
+  summary: 'Tell the motion of surface ripples apart from the ocean current carrying them. Use views from two coastal stations to estimate the direction and speed of that current.',
   lab: 'specialist-model',
   labOptions: { model: 'ocean' },
   labPrompt: 'Change the bearing separation between two coastal sites. Compare the uncertainty along the first look with the uncertainty across it.',
@@ -49,7 +49,7 @@ const ocean = {
       text: 'Ocean waves with wavelength near half the radio wavelength scatter coherently in the backscatter direction. The two directional wave populations make peaks at opposite frequencies in a simplified no-current spectrum. The known motion of these waves is part of the echo even if the underlying water has zero radial current.\n\nA uniform radial current shifts both peaks together. A 12 MHz radar has a wavelength near 25 m, so a radial current of 0.50 m/s adds a shift with magnitude \\(2(0.50)/25=0.040\\) Hz. Define the Doppler sign convention before assigning current direction.',
     },
     {
-      title: 'Bearing geometry controls vector uncertainty',
+      title: 'A second view helps most when it looks in a different direction',
       text: 'One coastal station measures the radial component along its look direction. A second station with a different bearing supplies another projection that can constrain the two horizontal components. A vector map is the result of a fit, and it is reliable only where both measurements and their geometry support it.\n\nNearly parallel or antiparallel bearings recover the cross-look component poorly. A 90° angle is well conditioned for equal independent radial errors. Plot crossing angles and quality flags with the vector field, and compare representative estimates against a buoy or drifter.',
     },
   ],
@@ -67,7 +67,7 @@ const atmosphere = {
   id: 'atmospheric-research-radars',
   prerequisites: ['wind-profilers-scatterometers'],
   title: 'Wind profilers, RASS & cloud research radar',
-  summary: 'Compare three atmospheric observables and learn how colocated instruments constrain the interpretation.',
+  summary: 'Compare three ways to measure air and clouds. See how readings from instruments at the same site help explain what each one sees.',
   lab: 'atmospheric-research-radars',
   labPrompt: 'Change the vertical wind and compare the indicated temperature with the fixed reference. Explain why the acoustic pattern speed alone is insufficient.',
   concepts: [

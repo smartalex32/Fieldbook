@@ -14,7 +14,7 @@ export default {
   id: 'renewable-energy-engineering',
   equationNotation,
   title: 'Renewable Energy & Energy Storage',
-  summary: 'Explore renewable resources and storage technologies, then size and defend an islanded research-station microgrid.',
+  summary: 'Compare renewable energy sources and ways to store energy, then size a power system for a research station that operates off the grid.',
   overview: {
     discipline: 'energy',
     difficulty: 'Foundations',

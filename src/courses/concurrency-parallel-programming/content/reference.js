@@ -24,7 +24,7 @@ export const glossary = [
   [['Actor', 'actors'], 'A message-processing entity that can own its local mutable state.'],
   [['Future', 'futures', 'promise', 'promises'], 'A handle for an eventual completion or failure. Blocking and scheduling semantics depend on the runtime.'],
   [['Event loop', 'event loops'], 'A scheduler that runs eligible callbacks or tasks and responds to events.'],
-  [['Microtask', 'microtasks'], 'An HTML scheduling unit processed during a microtask checkpoint, such as a JavaScript promise reaction.'],
+  [['Microtask', 'microtasks'], 'A small unit of scheduled work that an event loop runs when it drains its microtask queue.'],
   [['Structured concurrency'], 'A discipline in which an enclosing scope controls child task lifetimes, completion and cancellation.'],
   [['Global interpreter lock', 'GIL'], 'A lock that serialises Python bytecode execution within a conventional GIL-enabled CPython interpreter.'],
   [['Span', 'critical path'], 'The total duration of the longest chain of dependent tasks.'],

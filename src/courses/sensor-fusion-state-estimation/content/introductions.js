@@ -36,7 +36,7 @@ export const framesAndSpread = {
 export const sameTimeEvidence = {
   id: 'how-readings-change-an-estimate',
   title: 'How new readings change an estimate',
-  summary: 'Connect prior evidence, compatible readings and weighted fits at one instant.',
+  summary: 'See how a new reading changes what you thought before and why some readings carry more weight than others.',
   intro: true,
   illustration: false,
   minutes: 6,
@@ -70,7 +70,7 @@ export const predictAndCorrect = {
 export const streamsAndOrigins = {
   id: 'what-makes-measurements-distinct',
   title: 'What makes measurements distinct',
-  summary: 'Understand why combined streams need both evidence provenance and correspondence.',
+  summary: 'Check where a reading came from and which object it describes before combining it with others.',
   intro: true,
   illustration: false,
   minutes: 6,

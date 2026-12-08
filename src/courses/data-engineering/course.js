@@ -9,7 +9,7 @@ import { glossary, reference } from './content/reference.js';
 export default {
   id: 'data-engineering',
   title: 'Data Engineering',
-  summary: 'Build reproducible pipelines that turn operational records into reliable analytical, scientific and machine learning data products.',
+  summary: 'Build repeatable steps that collect, check and prepare records for analysis, science and machine learning.',
   overview: {
     discipline: 'modeling',
     difficulty: 'Foundations',

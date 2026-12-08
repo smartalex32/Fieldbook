@@ -4,7 +4,7 @@ import { asvsSource, primary, ssdfSource } from './sources.js';
 export const requirements = lesson({
   id: 'security-requirements',
   title: 'From assets to security requirements',
-  summary: 'Turn a protection goal into an observable requirement with an owner and a check.',
+  summary: 'Say what the application must protect, who owns that promise and how a test could check it.',
   outcome: 'Write an allow case and a denial case for a named resource and authority.',
   intuition: 'Cedar Watch shows readings from North Station and South Station. The same dashboard serves both teams, and each team needs assurance that the other team cannot see its private readings.',
   concepts: [
@@ -25,7 +25,7 @@ export const flowBoundaries = lesson({
   summary: 'Read a data-flow diagram and place controls where an assumption changes.',
   prerequisites: ['security-requirements'],
   outcome: 'Mark the actors, processes, stores and crossing flows for a reading and a recorded export.',
-  intuition: 'A browser can present a reading identifier, but the monitoring service owns the decision to release that reading. The architecture needs to show where that authority changes.',
+  intuition: 'A browser can name a reading, but the service decides whether to release it. Follow the values the browser supplies and mark the points where the service needs to check them or make its own decision.',
   concepts: [
     ['Draw the participants and the direction', 'A **data-flow diagram** (DFD) shows external actors, processes that transform or decide, data stores, and directed flows labelled with what passes. Draw the request and response as distinct arrows when they carry different data or require different controls. The station browser submits a reading identifier and receives tenant-scoped fields. The service reads a protected store under restricted database permissions.'],
     ['Account for every entry point', 'A **trust boundary** marks a change in assumptions about who controls, can observe, or can modify a flow. A private network path can still cross an administrative or identity boundary. The **attack surface** is the exposed set of interfaces and entry points, including browser requests, uploads, background consumers, runtime management and build dependencies. Review persistent data and outgoing calls as well as incoming requests.'],
@@ -44,7 +44,7 @@ export const flowBoundaries = lesson({
 export const threatDesign = lesson({
   id: 'threats-and-design',
   title: 'Design controls around threats',
-  summary: 'Use threat categories and simple dependency trees to choose layered controls.',
+  summary: 'Work out which protections could fail and choose controls that keep protecting the service if one layer fails.',
   prerequisites: ['data-flow-boundaries'],
   outcome: 'Prioritise protections for one flow and give each protection a check.',
   intuition: 'A release reviewer sees the browser-to-API reading flow. The team needs to know which security properties could fail and which controls might depend on the same assumption.',

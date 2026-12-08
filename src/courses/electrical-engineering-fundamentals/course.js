@@ -14,7 +14,7 @@ export default {
   equationNotation,
   defaultLessonId: 'charge-field-voltage',
   title: 'Electrical Engineering Fundamentals',
-  summary: 'Analyse circuits in time and frequency, then design and verify a virtual sensor front end from its power supply to its digitised output.',
+  summary: 'Learn how circuits respond over time and at different frequencies, then design and check the circuit that turns a sensor signal into digital readings.',
   overview: {
     discipline: 'sensors',
     difficulty: 'Foundations',

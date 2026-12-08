@@ -4,7 +4,7 @@ import { mit, network, vt } from './sources.js';
 export const lines = {
   id: 'transmission-lines',
   title: 'Transmission lines and electrical length',
-  summary: 'Calculate cable delay and distinguish a travelling-wave impedance from a terminal load.',
+  summary: 'Find how long a wave takes to pass through a cable. Explain why the cable and the device on its end can have different impedances.',
   outcome: 'Apply the lossless transmission-line model and recognise when cable length matters.',
   minutes: 15,
   markdown: true,
@@ -47,7 +47,7 @@ export const standing = {
   lab: 'standing-wave',
   labPrompt: 'Start with a 100 Ω load on a 50 Ω line. Set Load resistance to 25 Ω and leave reactance at zero. Compare the extrema and where they occur.',
   labModelNote: 'The incident wave is held at 1 V peak. The horizontal coordinate increases toward the source, and the plot shows the magnitude envelope rather than instantaneous voltage.',
-  intuition: 'Two terminations can return the same amount of power while putting their voltage peaks in different places.',
+  intuition: 'Connect different loads to the same test cable. Both can send back the same amount of power, yet one can give a voltage peak at the load while the other gives a dip there.',
   concepts: [
     concept('The load sets the returning wave', math`Impedance is the complex ratio of voltage phasor to current phasor. Write load impedance \(Z_L=R_L+jX_L\), with resistance \(R_L\) and reactance \(X_L\) in ohms. Resistance represents absorbed power for a passive load; reactance represents energy storage. The load voltage is the sum of incident and reflected waves. Their currents subtract because the waves travel in opposite directions relative to the chosen current axis.
 
@@ -55,7 +55,7 @@ The voltage reflection coefficient at the load is \(\Gamma_L=(Z_L-Z_0)/(Z_L+Z_0)
     concept('Compare the waves at one plane', math`Mark plane A at the load. With the incident voltage as the phase reference at A, the 100 Ω termination on a 50 Ω line has a reflected-to-incident voltage magnitude of 1/3 and relative phase 0°. The 25 Ω termination has the same magnitude but phase 180°. Mark plane B a quarter guided wavelength toward the source. On a lossless cable the magnitudes at B stay 1/3. The round-trip phase from B to A and back is −180°, so the relative phases at B are 180° and 0°, respectively, modulo 360°.
 
 At each plane add the voltage waves only after tracking their relative phase. For a 1 V peak incident wave, in-phase gives 1 + 1/3 = 1.33 V peak. Opposite phase gives 1 − 1/3 = 0.67 V peak.`),
-    concept('The sum forms an envelope', math`A standing-wave envelope is the spatial variation in peak voltage produced by interference between forward and reverse waves. In a lossless line the peak-voltage magnitude at distance \(\ell\) metres toward the source is \(|V^+|\,|1+\Gamma_L e^{-j2\beta\ell}|\), where \(|V^+|\) is the peak incident voltage in volts and \(\beta\) is in rad/m. The relative phase changes at twice the one-way rate. Adjacent maxima are half a guided wavelength apart and a neighbouring maximum and minimum are a quarter wavelength apart.
+    concept('The sum forms an envelope', math`At each point along a cable, record the peak voltage over one cycle. Those peaks trace the standing-wave envelope. They rise where the forward and returning waves reinforce and fall where the waves oppose. In a lossless line the peak-voltage magnitude at distance \(\ell\) metres toward the source is \(|V^+|\,|1+\Gamma_L e^{-j2\beta\ell}|\), where \(|V^+|\) is the peak incident voltage in volts and \(\beta\) is in rad/m. The relative phase changes at twice the one-way rate. Adjacent maxima are half a guided wavelength apart and a neighbouring maximum and minimum are a quarter wavelength apart.
 
 The voltage standing-wave ratio (VSWR) is the maximum divided by the minimum, \((1+|\Gamma_L|)/(1-|\Gamma_L|)\). It equals one at a match and tends to infinity as the minimum tends to zero.`),
     concept('Use amplitude and power conventions', math`A decibel (dB) expresses a ratio on a logarithmic scale. Use ten times the base-ten log of a power ratio, or twenty times the log of an amplitude ratio across equal real impedances. Doubling power adds about 3.01 dB. Doubling amplitude at fixed impedance adds about 6.02 dB.
@@ -118,7 +118,7 @@ export const smith = {
     concept('Read a point and convert units', 'Follow the grid circle passing through the point to read normalised resistance and the curved arc to read normalised reactance. For a 50 Ω chart a point at 1 + j0.5 represents 50 + j25 Ω. A passive load lies in or on the unit circle, and its distance to the centre equals the reflection magnitude. Equal distances correspond to equal return loss for a real reference. The grid lines represent impedance values, while equal angular changes around the centre represent reflection phase changes.'),
     concept('Move the reference plane', math`For a lossless line with the same \(Z_0\) as the chart, moving a distance \(\ell\) metres towards the source multiplies the load reflection by \(e^{-j2\beta\ell}\). With \(\beta\) in rad/m and the \(e^{j\omega t}\) convention, this is clockwise rotation. A quarter wavelength makes a half turn and a half wavelength makes a full turn. Cable attenuation reduces the reflection radius on the way back through the cable. Moving along a uniform lossless line changes the impedance and phase while leaving mismatch magnitude fixed. To make a match, a circuit must move the overall input point to the centre.`),
   ],
-  examples: [{ title: 'Follow a 100 Ω load through a 50 Ω line', text: 'The load normalises to 2 and Γ = +1/3. At one eighth of a guided wavelength the reflection rotates −90° to −j/3, giving zₙ = (1 − j/3)/(1 + j/3). Multiply numerator and denominator by the denominator’s conjugate, 1 − j/3, to get (8/9 − j2/3)/(10/9) = 0.8 − j0.6, or 40 − j30 Ω. At one quarter wavelength it reaches Γ = −1/3, corresponding to 25 Ω.' }],
+  examples: [{ title: 'Follow a 100 Ω load through a 50 Ω line', text: 'The load normalises to 2 and Γ = +1/3. At a point one eighth of a guided wavelength away from the load, the reflected wave has travelled an extra quarter wavelength out and back. The reflection coefficient rotates −90° to −j/3, giving zₙ = (1 − j/3)/(1 + j/3). Multiply numerator and denominator by the denominator’s conjugate, 1 − j/3, to get (8/9 − j2/3)/(10/9) = 0.8 − j0.6, or 40 − j30 Ω. At one quarter wavelength it reaches Γ = −1/3, corresponding to 25 Ω.' }],
   questions: [
     practice('A Smith chart normalised to 50 Ω shows zₙ = 0.5 + j1.2. Recover the impedance.', 'Multiply both components by 50 Ω. The impedance is 25 + j60 Ω.'),
     practice('A load maps to Γ = −0.40 on a 50 Ω chart. What impedance and VSWR does it represent?', 'The normalised impedance is 0.60 / 1.40 ≈ 0.429, so Z ≈ 21.4 Ω. The voltage standing-wave ratio (VSWR) is 1.40 / 0.60 ≈ 2.33.'),
@@ -157,14 +157,14 @@ Close to an antenna, stored electric and magnetic energy can create strong react
 export const gain = {
   id: 'antenna-gain',
   title: 'Directivity, gain and effective aperture',
-  summary: 'Keep concentration, dissipative loss and feed mismatch distinct when comparing antennas.',
+  summary: 'Compare where an antenna sends its power, how much it turns into heat and how much reflects at the connector.',
   outcome: 'Convert between directivity, gain and receive aperture at a stated wavelength.',
   minutes: 15,
   prerequisites: [radiation.id, standing.id],
   illustration: false,
   intuition: 'Two antennas have the same peak directivity on paper, but one converts less input power to radiation and measures lower gain.',
   concepts: [
-    concept('Directivity describes concentration', math`Radiation intensity \(U\) is radiated power per unit solid angle in W/sr. A steradian (sr) is the unit of solid angle. An isotropic radiator is a reference that spreads its power evenly over the full \(4\pi\) sr sphere. Directivity \(D_a=4\pi U/P_{\rm rad}\) is the ratio of intensity in a specified direction to the mean intensity over all angles, with total radiated power \(P_{\rm rad}\) in watts. An antenna data sheet may give peak directivity. A link uses the value in the direction of the other terminal.`),
+    concept('Directivity describes concentration', math`Radiation intensity \(U\) is radiated power per unit solid angle in W/sr. A solid angle measures how much of your view an object covers in three dimensions. Its unit is the steradian (sr). An isotropic radiator is a reference that spreads its power evenly over the full \(4\pi\) sr sphere. Directivity \(D_a=4\pi U/P_{\rm rad}\) is the ratio of intensity in a specified direction to the mean intensity over all angles, with total radiated power \(P_{\rm rad}\) in watts. An antenna data sheet may give peak directivity. A link uses the value in the direction of the other terminal.`),
     concept('Gain accounts for radiation efficiency', math`Radiation efficiency \(\eta_{\rm rad}=P_{\rm rad}/P_{\rm acc}\) is radiated power divided by accepted input power, both in watts. Gain is \(G=\eta_{\rm rad}D_a\), a unitless ratio to an isotropic radiator at the same accepted power. In logarithmic units \(G_{\rm dBi}=10\log_{10}G\), where dBi denotes decibels relative to isotropic gain. Ordinary gain includes dissipation inside the antenna. Realised gain includes feed mismatch as well, multiplying \(G\) by \(1-|\Gamma|^2\) for a real reference impedance. Use either realised gain or ordinary gain and an explicit mismatch term at that plane.`),
     concept('Antenna capture can be expressed as area', math`For a reciprocal antenna receiving a far-field plane wave with matched polarisation and a conjugately matched termination, effective aperture \(A_e\) in square metres is the ratio of available receive power in watts to incident power flux density in W/m². Reciprocity here means that the transmit and receive directional properties agree under the same conditions. The area is \(A_e=G\lambda^2/(4\pi)\), with unitless directional gain \(G\) and wavelength \(\lambda\) in metres. Effective area describes capture and can differ from the physical area of a wire or an aperture antenna.`),
   ],

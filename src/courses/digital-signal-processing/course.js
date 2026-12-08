@@ -17,7 +17,7 @@ export default {
   equationNotation,
   defaultLessonId: 'sampled-signals',
   title: 'Digital Signal Processing',
-  summary: 'Follow sampled measurements from the sample clock through convolution, Fourier analysis, filters and rate conversion.',
+  summary: 'See how taking samples changes what you can measure. Use convolution, frequency analysis and filters to work with digital signals.',
   overview: {
     discipline: 'sensors',
     difficulty: 'Foundations',

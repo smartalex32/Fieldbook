@@ -20,7 +20,7 @@ export const contracts = [
     title: 'Prove a loop correct',
     summary: 'Write a loop invariant and a progress measure for a scan.',
     prerequisites: ['algorithms-in-practice'],
-    intuition: 'An ingest job keeps the first occurrence of each identifier. A test detects one bad output. An invariant explains why no later iteration can lose a first occurrence.',
+    intuition: 'An ingest job keeps the first occurrence of each identifier. Before processing the next record, ask what must already be true of the output. This rule is the loop invariant. Show it holds at the start, after each step and when the scan ends.',
     sources: [introAlgorithms('lecture 1'), algorithms('§1.2, Data Abstraction')],
     concepts: [
       ['State the boundary conditions', 'A **precondition** is something the caller must ensure. Accept a finite array of identifiers whose equality is defined. A **postcondition** is what the procedure guarantees, here that the output contains exactly one copy of every input identifier in first-arrival order. Specify whether the input may change and what an empty batch returns.'],
@@ -53,6 +53,7 @@ export const contracts = [
     labPrompt: 'With Comparisons selected, double Input size from 8 to 16. Compare the scan counts and halvings. After the recursion bridge, select Merge recursion and read the work at each depth.',
     labModelNote: 'The triangular count assumes distinct keys in the running duplicate check. The halving count is for repeated midpoint search on a sorted range.',
     sources: [introAlgorithms('lecture 1'), algorithms('§1.4, Analysis of Algorithms')],
+    intuition: "Searching the same list can take one comparison or many, depending on where the match is. First hold the length fixed and vary the input. Then ask how the count changes when the list gets longer.",
     concepts: [
       ['Pick inputs of the same size', 'A left-to-right search for an existing key can hit first or last. For $n$ records, the **best case** takes one comparison and the **worst case** takes $n$. The **average case** is an expectation over a stated distribution. When exactly one match is equally likely at every position, the expected count is $(n+1)/2$ comparisons. If misses are possible, their $n$ comparisons also contribute.'],
       ['Apply a bound to the cost function you named', 'Big-O, $O(g(n))$, bounds a function from above up to a constant for sufficiently large $n$. Big-omega, $\\Omega(g(n))$, bounds it from below. Big-theta, $\\Theta(g(n))$, gives both. Here $g(n)$ is the reference growth in modelled operations for $n$ records. A worst-case count can have a lower bound, and a best-case count can have an upper bound. The linear search worst case is $\\Theta(n)$ and its best case $\\Theta(1)$.'],
@@ -70,7 +71,7 @@ export const containers = [
   reading({
     id: 'choosing-a-container',
     title: 'What will you ask the collection to do?',
-    summary: 'Predict the operations a collection must support from a concrete workload.',
+    summary: 'Pick a collection by asking what you will add, remove or look up.',
     prerequisites: ['growth-and-inputs'],
     sources: [introAlgorithms('lecture 2'), algorithms('§1.3, Stacks and Queues')],
     concepts: [
@@ -84,6 +85,7 @@ export const containers = [
     summary: 'Choose a sequence layout and trace a bounded circular queue.',
     prerequisites: ['choosing-a-container'],
     sources: [introAlgorithms('lecture 2'), algorithms('§1.3, Stacks and Queues', '13stacks/')],
+    intuition: "A queue with four reusable slots can move its front from the last slot back to the first. Following those positions by hand shows why removing an item need not shift all the others.",
     concepts: [
       ['Indexing or relinking', 'An array layout places fixed-width slots consecutively, so address arithmetic reaches a known index in constant time. Inserting in the middle shifts the suffix. A linked list finds index $i$ by chasing links from one end. Once the predecessor is known, a singly linked list can splice one node in constant time. A doubly linked list stores both directions, helping removal of a known node at the cost of more links and writes.'],
       ['Pick the endpoint rules', 'A **stack** removes the newest item first. A **queue** removes the oldest item first. A **deque** allows insertion and removal at both ends. A dynamic array can implement a stack by using its tail. A circular buffer implements a queue or deque without shifting all the items. Keep a separate length so identical read and write offsets can distinguish empty from full.'],
@@ -102,6 +104,7 @@ export const containers = [
     labModelNote: 'The fixed modulo hash makes collisions visible. An actual table needs a hash suited to its keys and a resize policy.',
     sources: [introAlgorithms('lecture 4'), algorithms('§3.4, Hash Tables', '34hash/'),
       { label: 'Pat Morin, Open Data Structures, §5.2 · Linear probing', url: 'https://opendatastructures.org/ods-java/5_2_LinearHashTable_Linear_.html' }],
+    intuition: "Two different keys can point to the same slot. Follow where each one goes and check why removing the first must still leave the second findable.",
     concepts: [
       ['Begin with key equality', 'A **set** represents membership. A **map** stores one associated value per key. A hash function maps keys to integers, with equal keys required to hash alike. Different keys can have the same bucket index, a **collision**. Comparing equality after hashing preserves the contract. Mutating fields that participate in equality or hashing after insertion can make a key unreachable.'],
       ['Chain or probe', 'Separate chaining stores multiple records per bucket. Linear probing advances through array slots until it finds a matching key or an unused slot. Deletion in probing leaves a **tombstone**, a marker that preserves the search path. An insertion may remember the first tombstone but continues far enough to rule out an existing copy of the key. Full-table searches must have a probe limit.'],
@@ -120,6 +123,7 @@ export const containers = [
     labPrompt: 'Choose Dynamic array and compare Input size 8 with 9. Watch copied records and the total append work.',
     labModelNote: 'Starts with one slot and doubles when full. Counts each copied and appended record once.',
     sources: [introAlgorithms('lecture 2'), designAlgorithms('lecture 5, Amortized Analysis')],
+    intuition: "Most appends put one record into an empty slot. When the array runs out of space, the next append also copies the older records into a larger array. To judge the cost for a whole batch, count both kinds of write.",
     concepts: [
       ['Count copies across the sequence', 'When a full array doubles, it copies every live record. Across $n$ single appends from capacity one, copy batches have sizes $1,2,4,\\ldots$ and sum to less than $2n$. The $n$ ordinary append writes bring the total below $3n$ writes. The per-append **amortised** cost is constant, meaning the cost of any sequence of these appends is bounded by a constant times its length.'],
       ['Separate the spike from the guarantee', 'The append immediately after a full capacity of 1024 copies 1024 records before inserting one record. An application with a strict frame or deadline budget can reserve known capacity, spread migration over operations, or use chunks with a different indexing cost. The aggregate bound makes no assumptions about a probability distribution.'],
@@ -177,7 +181,7 @@ export const ordering = [
   reading({
     id: 'recursion-and-recurrences',
     title: 'Follow calls down and results back',
-    summary: 'Read a recurrence from the shape of recursive calls and its combining work.',
+    summary: 'Follow a call as it splits a problem into smaller ones, then count the work when their answers are combined.',
     prerequisites: ['search-and-elementary-sorts', 'counting-operations'],
     relevance: 'Revisit the growth lab in [Separate input cases from growth bounds](#course/algorithms-data-structures/growth-and-inputs) and switch Cost model to Merge recursion to inspect the work by depth.',
     sources: [introAlgorithms('lecture 3'), { label: 'Lehman, Leighton and Meyer, Mathematics for Computer Science, Master Theorem', url: 'https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-spring-2015/mit6_042js15_textbook.pdf#page=896' }],
@@ -196,6 +200,7 @@ export const ordering = [
     labPrompt: 'Choose the Three-record tie. Run Merge sort, then Selection sort to the end and compare the two records with key 3.',
     labModelNote: 'The trace uses a fixed array with tagged duplicates. It counts key comparisons and writes back to the main array. Temporary merge runs also consume memory.',
     sources: [introAlgorithms('lectures 3, 5 and 8'), algorithms('§§2.2–2.4 and 5.1'), designAlgorithms('lectures 2 and 6')],
+    intuition: "An arrival log may contain many records with the same time. Choose a sort based on what you know about the keys, how much memory you have, and whether equal keys must keep their old order.",
     concepts: [
       ['Combine ordered halves', 'Merge sort repeatedly takes the smaller head from two sorted runs. On ties, taking the left head first preserves input order. Equal-size division and linear merging give $T(n)=2T(n/2)+\\Theta(n)$ for $n$ records, or $\\Theta(n\\log n)$ work. A standard array merge needs a buffer proportional to $n$. Comparison sorting has a worst-case $\\Omega(n\\log n)$ bound for distinct keys: a binary decision tree must distinguish all $n!$ input permutations.'],
       ['Partition around a pivot', 'Quicksort partitions by key and recursively sorts the outer parts. Grouping equal keys in a third region avoids recursing on them. Constant-size partition storage still leaves a recursion stack. Choosing a fresh uniformly random pivot gives expected $O(n\\log n)$ comparisons for distinct keys, over the algorithm’s randomness on a fixed input. Consistently choosing an end value can cost quadratic work. Quickselect recurses only into the part containing the requested rank and has expected linear work with uniform random pivots.'],

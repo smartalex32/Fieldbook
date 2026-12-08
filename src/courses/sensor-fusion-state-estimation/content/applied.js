@@ -25,7 +25,7 @@ $$
 State $x$ holds signed position $p$ (m) and velocity $v$ (m/s). The step duration $\Delta t$ is in seconds. Matrix $F$ has unit conversion by state component, including seconds in the upper-right entry. The process disturbance $w_k$ accounts for motion omitted by the deterministic model, with components in m and m/s. Derive $F$ for each elapsed time. A known control input can enter the mean transition with its own state-unit conversion.`,
     },
     {
-      title: 'Propagate both previous uncertainty and new disturbance',
+      title: 'Carry old uncertainty forward and include new disturbance',
       text: String.raw`Let $P^+$ be the previous posterior covariance. For zero-mean process disturbance independent of the previous error, the next predicted covariance is
 
 $$
@@ -55,7 +55,7 @@ Both $P$ and the disturbance covariance $Q$ use paired state units (for example 
 export const kalmanFilter = {
   id: 'kalman-filter',
   title: 'Update a linear Gaussian estimate',
-  summary: 'Use the innovation and Kalman gain to turn a predicted state into a posterior estimate.',
+  summary: 'Compare a new reading with its prediction and use the Kalman gain to decide how far to move the estimate.',
   outcome: 'Compute a scalar Kalman update and explain how position evidence can correct velocity.',
   minutes: 15,
   markdown: true,
@@ -84,7 +84,7 @@ The measurement $z$ and innovation $\nu$ share observation units. The linear map
     },
     {
       title: 'Map the innovation into a correction',
-      text: String.raw`When the innovation covariance is positive definite, compute the gain by solving a linear system against it.
+      text: String.raw`The **Kalman gain** tells you how much a difference between a prediction and a reading moves each estimated quantity. In the scalar example it is one third, so a 3 m difference moves the position by 1 m. For several quantities and positive definite innovation covariance, compute the gain by solving the corresponding linear system.
 
 $$
 K=P^-H^{\mathsf T}S^{-1},\qquad \hat x^+=\hat x^-+K\nu.
@@ -120,7 +120,7 @@ Here $I$ is the identity map on state space. Both terms have paired state units.
 export const measurementTiming = {
   id: 'measurement-timing',
   title: 'Update on the measurement clock',
-  summary: 'Process asynchronous observations at acquisition time and choose explicit policies for gaps and late arrivals.',
+  summary: 'Use a reading at the time it was taken. Decide what to do when a reading is missing or arrives after a more recent reading.',
   outcome: 'Lay out a timestamped update sequence and choose a replay or discard policy for a late reading.',
   minutes: 14,
   markdown: true,
@@ -178,7 +178,7 @@ export const fusionArchitectures = {
       text: 'Local estimates can share the same prior, process history, calibration reference or measurement stream. A delayed copy of a previous fused result can circulate back into the fusion centre. Combining these estimates as independent counts some evidence twice. Align frames and epochs first, then track cross-covariance when it is known, keep common information explicit, or pick a method designed for unknown correlation. If the original measurements and their dependence are available, the centralised formulation can handle them directly.',
     },
     {
-      title: 'Blend precision conservatively when correlation is unknown',
+      title: 'Combine estimates carefully when their errors may be related',
       text: String.raw`Covariance intersection blends local information using weights that sum to one. For two aligned estimates with positive definite and individually consistent covariances, its construction gives a conservative covariance bound when their cross-correlation is unknown.
 
 $$
@@ -205,7 +205,7 @@ The blend weight $\omega$ lies between zero and one and is dimensionless. The su
 export const measurementAssociation = {
   id: 'measurement-association',
   title: 'Decide which observation belongs to which object',
-  summary: 'Gate candidate observations by predicted uncertainty and resolve competing assignments.',
+  summary: 'Rule out unlikely matches using the predicted uncertainty, then decide how to match the remaining readings to the objects.',
   outcome: 'Compare normalised innovations and choose a globally feasible assignment or a missed observation.',
   minutes: 14,
   markdown: true,
@@ -215,7 +215,7 @@ export const measurementAssociation = {
   concepts: [
     {
       title: 'Gate in the observation space',
-      text: String.raw`Measurement association matches observations to predicted objects. A gate excludes pairs that are implausible under a predicted measurement and its innovation covariance. Use predictions at the detection epoch in the observation frame. The squared Mahalanobis distance uses the predicted spread and correlation to measure residual size:
+      text: String.raw`Measurement association matches observations to predicted objects. A **gate** rules out an observation–object pair when the reading is too far from that object’s prediction for the uncertainty you expect. For instance, a gap of 2 m is more suspicious with centimetre-scale uncertainty than with metre-scale uncertainty. Use predictions at the detection epoch in the observation frame. The squared Mahalanobis distance uses the predicted spread and correlation to measure residual size:
 
 $$
 d^2=\nu^{\mathsf T}S^{-1}\nu.

@@ -22,7 +22,7 @@ export const motionLessons = [
         text: 'The **plant** is the physical system being controlled. On the cart it includes the chassis and, depending on the model boundary, the wheels and motors. A motor converts an electrical command into wheel torque. Motion changes what the sensors observe, so the controller receives evidence about the effect of its previous commands.',
       },
       {
-        title: 'Use comparable signals',
+        title: 'Compare quantities in the same frame and at the same time',
         text: 'The cart can compare a reference and an estimate when both describe the same coordinate at the same instant. Give each interface a unit, coordinate frame, timestamp and validity indicator. A pose stamped before the cart turned describes an earlier orientation. Extrapolate it with a motion model or declare it too old for the intended use.',
       },
     ],
@@ -36,7 +36,7 @@ export const motionLessons = [
   {
     id: 'rigid-body-kinematics',
     title: 'Rigid bodies, frames and kinematics',
-    summary: 'Describe pose and degrees of freedom, then rotate a body-frame vector into a world frame.',
+    summary: 'Describe where a body is and which way it faces. Follow the same motion in axes attached to it and axes fixed in the room.',
     outcome: 'Transform a planar velocity and explain the instantaneous rolling constraint.',
     minutes: 13,
     prerequisites: ['gnc-roles'],
@@ -79,7 +79,7 @@ The world coordinates $p_x,p_y$ are in metres and the dot denotes differentiatio
   {
     id: 'dynamic-plant-models',
     title: 'Dynamic plant models and equilibrium',
-    summary: 'Build a force or torque balance and identify what the plant must remember.',
+    summary: 'Find the total force or torque and decide what you need to know about the system to predict its next move.',
     outcome: 'Compute a plant derivative and identify a nominal equilibrium.',
     minutes: 13,
     prerequisites: ['rigid-body-kinematics'],
@@ -100,7 +100,7 @@ Mass $m$ is in kg, speed $v$ in m/s, applied force $F$ and disturbance $d$ in N,
       },
       {
         title: 'Declare the operating point',
-        text: String.raw`An **equilibrium** is a constant state at a constant input with all its state derivatives zero. For the speed-only plant at $d=0$, $v_* = F_*/b$ is a speed equilibrium in m/s for $b>0$. If position is in the state and that speed is nonzero, position keeps changing. The combined plant then follows an operating trajectory. A local model can use deviations around either a fixed operating point or a moving reference.`,
+        text: String.raw`At an **equilibrium**, the input is constant and the quantities the model tracks stay the same. For the speed-only cart, this means the push balances the drag, so speed stays steady. For the speed-only plant at $d=0$, $v_* = F_*/b$ is a speed equilibrium in m/s for $b>0$. If position is in the state and that speed is nonzero, position keeps changing. The combined plant then follows an operating trajectory. A local model can use deviations around either a fixed operating point or a moving reference.`,
       },
     ],
     examples: [{ title: 'Acceleration falls as speed rises', text: 'For a 10 kg cart with drag coefficient 4 N·s/m, force 8 N and no disturbance, the acceleration at 0.5 m/s is (8 N − 2 N)/10 kg = 0.6 m/s². At 2 m/s, drag is 8 N, acceleration is zero, and speed stays at 2 m/s in this model.' }],
@@ -117,7 +117,7 @@ export const representationLessons = [
   {
     id: 'feedback-and-feedforward',
     title: 'Open loop, feedback and feedforward',
-    summary: 'Trace how a command follows a reference and how a disturbance enters the loop.',
+    summary: 'Trace a command from the desired speed to the motor. See how the loop responds when a load changes the actual speed.',
     outcome: 'Compute the tracking and disturbance paths for a unity negative-feedback system.',
     minutes: 13,
     prerequisites: ['inside-a-feedback-loop', 'dynamic-plant-models'],
@@ -155,14 +155,14 @@ Here $d_y$ is a steady additive disturbance in m/s. The first factor scales the 
   {
     id: 'laplace-and-transfer-functions',
     title: 'Laplace transforms and transfer functions',
-    summary: 'Turn a linear differential equation into an input/output ratio while tracking the initial condition.',
+    summary: 'Use a transform to relate a motor’s force to the resulting speed. Keep track of whether the motor starts from rest.',
     outcome: 'Derive a first-order plant transfer function and recover its steady gain.',
     minutes: 16,
     intuition: 'A loaded conveyor can start with the belt stopped or already moving. Apply the same motor force to both trials and ask which part of each speed trace came from the motor.',
     prerequisites: ['two-ways-to-describe-a-plant', 'dynamic-plant-models', 'feedback-and-feedforward'],
     concepts: [
       {
-        title: 'Convert derivatives into algebra',
+        title: 'Turn a time-rate equation into an algebra problem',
         text: String.raw`The one-sided **Laplace transform** of cart speed is $V(s)=\int_0^\infty v(t)e^{-st}\,dt$ where it converges. Time $t$ is in seconds, $s$ is a complex frequency in s⁻¹ and $V$ carries speed times seconds. Integration by parts sends $\dot v$ to $sV(s)-v(0^-)$. The initial speed contributes even with the force set to zero. Keep this small table beside the calculation.
 
 | Time-domain quantity, for $t\ge 0$ | Laplace transform |
@@ -219,7 +219,7 @@ The dimensionless factors $T$ and $S$ are complementary sensitivity and sensitiv
   {
     id: 'state-space',
     title: 'State space and local linearisation',
-    summary: 'Keep internal variables, outputs and inputs separate and build a local model.',
+    summary: 'Separate what a system remembers, what it reports and what you control. Build an approximation near one operating point.',
     outcome: 'Write a two-state plant and explain how an operating point changes a local slope.',
     minutes: 17,
     intuition: 'A cart rolls past a position marker. The camera tells you where it is, while the unreported speed determines how far it will roll by the next frame.',

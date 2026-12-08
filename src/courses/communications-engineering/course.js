@@ -47,7 +47,7 @@ const lessonMinutes = curriculum.flatMap(group => group.units).flatMap(unit => u
 export default {
   id: 'communications-engineering',
   title: 'Communications Engineering',
-  summary: 'Design and evaluate communications links, from signal and noise budgets to coding, receiver recovery and telemetry.',
+  summary: 'Follow a message from the sender to the receiver. Calculate signal and noise levels, then see how coding and receivers recover the message.',
   overview: {
     discipline: 'sensors',
     difficulty: 'Foundations',

@@ -5,7 +5,7 @@ export const hostAndSite = [
   lesson({
     id: 'servers-and-bottlenecks',
     title: 'Follow work through a physical server',
-    outcome: 'Identify the compute, memory, storage or network constraint in a server workload.',
+    outcome: 'Follow a map job through the processor, memory, disks and network to find what limits completed work.',
     intuition: 'Alder Basin Observatory wants one server to ingest sensor files and produce daily flood maps. Increasing processor speed helps only if the processor limits the rate of finished maps.',
     concepts: [
       ['A server is a path through finite resources', 'A physical **server** hosts programs and serves jobs or requests. Its central processing unit (CPU) executes instructions on cores. Random-access memory (RAM) holds the working data those instructions need. Drives retain bytes across restarts. A network interface card (NIC) sends and receives frames. Input/output (I/O) moves data through buses and device controllers, and those paths have capacity as well.'],
@@ -22,12 +22,12 @@ export const hostAndSite = [
   lesson({
     id: 'data-centre-dependencies',
     title: 'Trace dependencies beyond the server',
-    outcome: 'Identify the physical infrastructure that can interrupt several servers at once.',
+    outcome: 'Trace shared power, cooling and network equipment that could stop several servers at once.',
     intuition: 'Two servers process the same observations in different racks. Both stop when an upstream power panel goes offline.',
     prerequisites: ['servers-and-bottlenecks'],
     concepts: [
       ['Facilities supply the conditions for operation', 'A data centre provides rack space, electricity, cooling, network connectivity and controlled physical access. A power distribution unit (PDU) feeds rack equipment. An uninterruptible power supply (UPS) can bridge a short interruption while another source starts. Cooling must handle the heat released by active equipment. Oversubscribed switch uplinks can limit aggregate throughput even when each server port is fast.'],
-      ['Draw independent paths and shared dependencies', 'A **failure domain** is a set of components that can become unavailable together because they share a dependency. Trace each power feed, switch, uplink and cooling path until you know where it converges. Two power supplies can still share a single upstream source. A host with two network ports can still depend on one switch or one conduit out of the building.'],
+      ['Draw independent paths and shared dependencies', 'A **failure domain** is a set of components that can become unavailable together because they share a dependency. Draw both routes for power and network service back past the racks. Mark the first part that both routes share. Follow the cooling system in the same way. Two power supplies can still share a single upstream source. A host with two network ports can still depend on one switch or one conduit out of the building.'],
       ['Distinguish spare capacity and safe maintenance', 'An N+1 design provides one more capacity unit than the N needed for the design load. Verify that one unit can be isolated and the remaining paths still carry the load. The Uptime Institute classifications distinguish capacities, concurrent maintainability and fault tolerance at the facility boundary. Application availability depends on its own end-to-end design and evidence. Track facility and computing energy over the same measurement boundary when comparing efficiency.'],
     ],
     figureAfter: 'Draw independent paths and shared dependencies',
@@ -40,13 +40,13 @@ export const hostAndSite = [
   lesson({
     id: 'virtualisation-and-placement',
     title: 'Place virtual machines on physical hosts',
-    outcome: 'Choose bare metal or virtual machines and reserve capacity for host failure.',
+    outcome: 'Decide where to run workloads and leave enough room for one host to fail.',
     intuition: 'The observatory wants several operating systems on two servers and needs to keep ingestion running after one host fails.',
     prerequisites: ['servers-and-bottlenecks', 'data-centre-dependencies'],
     concepts: [
       ['Compare bare metal with full virtualisation', '**Bare metal** gives an operating system direct use of a physical host. In full **virtualisation**, a **hypervisor** exposes virtual hardware and schedules access to physical resources. Each **virtual machine (VM)** runs its own guest operating system. A type 1 hypervisor runs directly on hardware, while a type 2 hypervisor is hosted by another operating system. Hardware-assisted virtualisation can improve this boundary. Direct device access may constrain migration.'],
       ['Trace the guest and its virtual network', 'A virtual CPU (vCPU) is a schedulable processor presented to the guest. A virtual network adapter connects to a virtual switch or equivalent host network, which can reach physical uplinks. Software policies can separate guest networks on shared equipment. The hypervisor, management plane and physical links still define shared failure and trust boundaries.'],
-      ['Reserve by resource and placement', 'The ratio of allocated virtual to physical CPU capacity is a consolidation choice. When busy guests need time together, they can wait to be scheduled. Memory reservations, per-device bandwidth and specialised hardware can constrain placement independently of vCPU counts. Account for host overhead, correlated peaks and spare capacity on the surviving host.'],
+      ['Reserve by resource and placement', 'The host can assign more virtual processors than it has physical processor capacity. That works when guests are often idle at different times. When they get busy together, some wait for processor time. Memory reservations, per-device bandwidth and specialised hardware can constrain placement independently of vCPU counts. Account for host overhead, correlated peaks and spare capacity on the surviving host.'],
     ],
     figureAfter: 'Trace the guest and its virtual network',
     example: ['Budget one surviving host', 'Each host has 64 GB of RAM, with 8 GB reserved for its platform. Four protected guests need 12 GB each, or 48 GB. One host can fit all four in its 56 GB guest budget if CPU, storage, networking and restart dependencies also fit. A fifth 12 GB guest brings the total to 60 GB and breaks this memory budget.'],
@@ -61,8 +61,8 @@ export const dataInfrastructure = [
   lesson({
     id: 'storage-interfaces',
     title: 'Choose block, file or object storage',
-    outcome: 'Choose a storage interface separately from the way clients reach its media.',
-    intuition: 'Alder Basin stores live job checkpoints, shared project files and an archive of finished map tiles. Each consumer expects a different way to address its data.',
+    outcome: 'Choose whether the app needs numbered blocks, file paths or object keys, then decide how it reaches storage.',
+    intuition: 'A checkpoint program may need storage it can address in blocks. Collaborators may need to open shared files by path. An archive reader may simply request one finished tile by key. Start with the operation each program expects.',
     prerequisites: ['servers-and-bottlenecks'],
     concepts: [
       ['Start with what the application addresses', '**Block storage** presents addressable blocks to an operating system or application, often below a filesystem. **File storage** exposes named files and directories, including operations such as opening and reading a path. **Object storage** exposes data and metadata by key, commonly over a web interface. Check API semantics such as conditional writes, range reads and rename availability before choosing an adapter.'],
@@ -82,12 +82,12 @@ export const dataInfrastructure = [
   lesson({
     id: 'storage-performance',
     title: 'Estimate storage throughput and latency',
-    outcome: 'Distinguish operation, concurrency and byte-rate limits for a fixed-size workload.',
+    outcome: 'Check whether each workload is limited by operations per second, work in flight or bytes per second.',
     intuition: 'The station copies fewer large objects per second than small index entries, while moving more bytes per second.',
     prerequisites: ['storage-interfaces'],
     concepts: [
       ['Count operations and bytes separately', 'Input/output operations per second (IOPS) count completed operations. Throughput is transferred bytes per second. With equal-size operations it is the product of operation rate and bytes per operation. Latency is the time per operation, often reported as a distribution. Use a common measurement point to compare rates, and distinguish read from write traffic.'],
-      ['Concurrency can expose a different limit', 'Concurrency is how many operations are in flight. At a fixed mean service time, eight operations in flight can complete faster than one. In the lab, the operation rate is capped by the fixture service limit, the concurrency divided by service time, and the byte path cap divided by operation size. Real service time may rise with concurrency and include additional waiting. Throughput falls when request-size, CPU, network or device constraints intervene.'],
+      ['Concurrency can expose a different limit', 'Concurrency is how many operations are in flight. At a fixed mean service time, eight operations in flight can complete faster than one. In the lab, take the smallest of three rates. The service itself can finish only so many operations per second. The number in flight divided by the time per operation gives a second bound. The available bytes per second divided by bytes per operation gives the third. Real service time may rise with concurrency and include additional waiting. Throughput falls when request-size, CPU, network or device constraints intervene.'],
       ['Measure a workload and its tails', 'Sequential archive reads and small random writes stress a device differently. Use a fixed read/write mix and record request size, queue depth, and 95th or 99th percentile latency. Compare warm and cold cache cases. The path for networked storage includes the client, network and service.'],
     ],
     lab: 'storage',
@@ -105,7 +105,7 @@ export const dataInfrastructure = [
   lesson({
     id: 'durable-data-lifecycle',
     title: 'Protect and restore data over its lifecycle',
-    outcome: 'Choose controls for drive failure, corruption, site loss and retention.',
+    outcome: 'Choose how to keep data through drive failures, accidental changes and site loss, and test that it can be restored.',
     intuition: 'A deleted Alder tile catalogue disappears from both replicas. The team needs an independently recoverable point before deletion.',
     prerequisites: ['storage-interfaces', 'storage-performance'],
     concepts: [

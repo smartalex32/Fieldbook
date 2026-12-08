@@ -37,7 +37,7 @@ If a Pending Pod has no assigned node and a FailedScheduling event reports insuf
       ['Kubernetes · Learning environment options', 'https://kubernetes.io/docs/setup/learning-environment/'],
     ],
   }),
-  lesson('pods-and-probes', 'Pods, probes and readiness', 'Decide which health signal should delay startup, remove traffic or restart a process.', {
+  lesson('pods-and-probes', 'Pods, probes and readiness', 'Decide what to check before startup finishes, before serving requests and before restarting a stuck program.', {
     concepts: [
       ['Build a scheduling unit', 'A Pages Pod might run the main server alongside a **sidecar**, a helper container with a closely related lifetime. Containers in the Pod share its network identity and can reach each other on localhost. They can share explicitly mounted volumes. They compete for the same Pod port space, so choose different ports when both listen. Put independently scaled components in different Pods.'],
       ['Health checks have different consequences', 'A **startup probe** gives a slow-starting process time to initialise and holds back the other probes until it succeeds. A **readiness probe** reports whether the container should receive ordinary Service traffic. A failed readiness check normally removes the Pod from the ready destinations. A **liveness probe** decides whether repeated failures should cause a container restart. Treat a dependency outage cautiously in liveness checks because restarts may increase load without repairing the dependency.'],
@@ -56,7 +56,7 @@ If a Pending Pod has no assigned node and a FailedScheduling event reports insuf
       ['Kubernetes · Configure Access to Multiple Clusters', 'https://kubernetes.io/docs/tasks/access-application-cluster/configure-access-multiple-clusters/'],
     ],
   }),
-  lesson('resource-controls', 'Requests, limits and contention', 'Interpret a Pod’s CPU request, CPU limit and memory limit when investigating performance.', {
+  lesson('resource-controls', 'Requests, limits and contention', 'Use placement requests and run-time CPU and memory limits to explain why a workload waits or slows.', {
     concepts: [
       ['Requests reserve room in the placement model', 'A **resource request** tells the scheduler how much node capacity to account for when placing a workload. A request of 250 millicores (250 m) represents one-quarter of one central processing unit (CPU) in Kubernetes accounting. A container can often use more than its CPU request when spare time is available. Requests are a basis for placement and can influence relative shares during contention.'],
       ['Limits affect runtime behaviour', 'A CPU **limit** normally constrains processor time through periodic throttling. A throttled process stays alive and resumes when budget becomes available. A memory limit has a different consequence because allocated memory cannot simply be paused. Under pressure, the kernel may kill a process that cannot stay within the cgroup’s memory budget. The term **out of memory** (OOM) describes that condition.'],
@@ -73,6 +73,7 @@ If a Pending Pod has no assigned node and a FailedScheduling event reports insuf
   }),
   lesson('scheduling', 'Where a Pod can run', 'Work out why a Pod can stay pending even when the cluster has spare capacity.', {
     lab: { id: 'placement', prompt: 'Keep the memory request fixed and raise CPU request from 500 m to 750 m. Select Zone East only. Compare the per-node eligibility and the total spare CPU.' },
+    intuition: "Two nodes can have enough room in total while neither can fit a Pod on its own. Track each eligible node’s remaining resources separately.",
     concepts: [
       ['Filter, score, bind', 'The scheduler considers a Pod that has no node assignment. It filters out ineligible nodes, scores feasible ones and binds the Pod to a selected node. For a CPU fit test, compare the Pod’s request with remaining allocatable capacity on each node after existing requests. Memory and other requested resources must fit on the same node. The lab models filtering and leaves scoring to the actual scheduler.'],
       ['Use placement rules for real constraints', 'A **node selector** matches node labels such as a hardware class. **Affinity** expresses required or preferred placement based on labels or other workloads. A **taint** repels Pods that lack a matching **toleration**. A toleration permits a placement but does not select that node by itself. A topology spread rule can distribute replicas across failure domains, such as zones that might lose power independently.'],
@@ -92,7 +93,7 @@ If a Pending Pod has no assigned node and a FailedScheduling event reports insuf
 ]);
 
 const workloads = unit('workloads', 'Workload controllers and state', [
-  lesson('deployments-and-rollouts', 'Replicas and rolling updates', 'Balance spare placement capacity, service availability and change speed.', {
+  lesson('deployments-and-rollouts', 'Replicas and rolling updates', 'Replace running copies gradually while leaving enough capacity to serve requests.', {
     lab: { id: 'rollout', prompt: 'With three desired replicas, keep all three available and lower Spare slots from 1 to 0. Then allow one unavailable replica and compare the first possible move.' },
     minutes: 18,
     applications: `**Pages exercise 3 · Plan a release under constrained capacity.** You verified a replacement and an internal request in the local stack. Now predict how Pages can replace three healthy replicas with a new version. Change one input at a time in the lab and record the availability floor and possible first move.
@@ -118,10 +119,10 @@ The team requires three ready replicas during the change. Choose a feasible row 
       ['Argo Rollouts · Concepts', 'https://argo-rollouts.readthedocs.io/en/stable/concepts/'],
     ],
   }),
-  lesson('jobs-and-node-agents', 'Jobs, schedules and node agents', 'Choose a controller based on completion count, schedule or node coverage.', {
+  lesson('jobs-and-node-agents', 'Jobs, schedules and node agents', 'Choose whether work must finish a set number of times, start on a schedule or run on each eligible machine.', {
     concepts: [
       ['Run until success', 'A Pages server is intended to stay up. A conversion run has a completion point. A Kubernetes **Job** creates Pods and tracks successful completion, retrying within its policy. A Job can have multiple completions and a separate parallelism setting that controls how many attempts can run at once. The app needs **idempotence**, the property that repeating an operation has the intended effect only once, when a retry could repeat external work.'],
-      ['Start work on a schedule', 'A **CronJob** creates Jobs from a schedule. For an hourly cleanup that sometimes runs longer than an hour, the concurrency policy determines how overlapping runs are treated for that CronJob. Scheduling can be interrupted or produce duplicate work in some circumstances. Pair a schedule with observable results and a replay-safe application.'],
+      ['Start work on a schedule', 'A **CronJob** creates Jobs from a schedule. If an hourly cleanup is still running when the next hour starts, the CronJob’s concurrency policy determines what happens to the two runs. Scheduling can be interrupted or produce duplicate work in some circumstances. Pair a schedule with observable results and a replay-safe application.'],
       ['Cover the fleet', 'A **DaemonSet** runs a copy of a Pod on every eligible node, such as an agent that ships that node’s logs. Add a node that matches the requirements and the controller works to add a corresponding Pod. A Deployment targets a total count across nodes. The two controllers implement different notions of coverage.'],
     ],
     practice: [
@@ -136,6 +137,7 @@ The team requires three ready replicas during the change. Choose a feasible row 
   }),
   lesson('stateful-workloads', 'Claims, identity and databases', 'Trace how a Pod gets persistent storage and decide who owns data recovery.', {
     figure: true,
+    intuition: "A Pages Pod is replaced. Before the replacement can read its records, the cluster has to connect it to the right storage, and the team still needs a plan to restore those records if storage fails.",
     concepts: [
       ['Attach storage by claim', 'A **PersistentVolume** (PV) represents cluster storage. A **PersistentVolumeClaim** (PVC) requests storage with properties such as capacity and access mode. A **StorageClass** can provide instructions for allocating a volume on demand. The **Container Storage Interface** (CSI) lets a driver integrate the storage system and perform operations such as attaching and mounting a volume. Some volumes can only mount in a certain zone.'],
       ['A stable identity can matter', 'A **StatefulSet** gives each Pod a stable ordinal identity and can provide a separate claim for each replica. A replacement can reconnect to that identity’s volume when placement and storage allow it. This is useful when database members track each other by name or preserve their own logs. The StatefulSet provides identity and lifecycle rules. The database provides replication and decides who can accept writes.'],
@@ -152,7 +154,7 @@ The team requires three ready replicas during the change. Choose a feasible row 
       ['Container Storage Interface · Specification', 'https://github.com/container-storage-interface/spec/blob/master/spec.md'],
     ],
   }),
-  lesson('config-and-secrets', 'Settings and credentials at runtime', 'Decide how environment configuration and credentials should reach a running application.', {
+  lesson('config-and-secrets', 'Settings and credentials at runtime', 'Give the same image different settings and decide how to deliver and replace credentials safely.', {
     concepts: [
       ['One image, different inputs', 'Pages may use a local database in development and a managed endpoint in production. A **ConfigMap** stores ordinary configuration outside the image. A Pod can consume it as environment variables, command arguments or files. Environment variables are set when the container starts. Mounted ConfigMap files can be updated after a delay, with exceptions such as a subPath mount, and the application must read the new values.'],
       ['Storage, access and rotation', 'A Kubernetes **Secret** groups sensitive values such as database credentials or registry authentication. Base64 is a way to represent bytes as text and does not provide encryption. Use encryption at rest, limit API access and choose carefully which Pods receive each credential. An external secrets service can supply short-lived credentials or rotate them centrally. The app needs a reload or restart strategy when the credential changes.'],
@@ -174,7 +176,7 @@ const traffic = unit('traffic-and-capacity', 'Traffic and capacity', [
   lesson('service-discovery', 'Services and changing endpoints', 'Trace how a stable name reaches ready Pods even as their addresses change.', {
     figure: true,
     concepts: [
-      ['A fixed destination for changing copies', 'Replacement Pods can have different addresses. A Kubernetes **Service** can give clients a stable name and virtual address. A selector identifies the matching Pods by label. **EndpointSlices** hold network endpoint and readiness information. The cluster DNS resolves the Service name, and the network data plane routes traffic to a suitable endpoint.'],
+      ['A fixed destination for changing copies', 'Replacement Pods can have different addresses. A Kubernetes **Service** lets callers keep using the same name and virtual address while the cluster updates which Pods can receive their requests. A selector identifies the matching Pods by label. **EndpointSlices** hold network endpoint and readiness information. The cluster DNS resolves the Service name, and the network data plane routes traffic to a suitable endpoint.'],
       ['A network interface with replaceable implementations', 'The **Container Network Interface** (CNI) defines how a runtime invokes plugins to attach a workload to a network. Kubernetes also needs a Service data plane, which may be provided by kube-proxy or another implementation. Cilium can provide this function using extended Berkeley Packet Filter (eBPF) programs in the kernel. Project choices vary in routing design, policy enforcement and debugging tools. CNI and Service forwarding solve related but distinct problems.'],
       ['Choose the scope of access', 'A ClusterIP Service can provide an internal virtual address. A NodePort allocates a port on nodes for Service traffic. A LoadBalancer Service asks a supported implementation to provision or configure a load balancer. A **headless Service** omits a cluster virtual address and can expose individual endpoints through DNS, useful when a client needs a particular peer. The application protocol and the client’s connection behaviour still affect traffic balance.'],
       ['Follow the label from a declaration to a request', `On a disposable Kubernetes cluster, save these two objects as \`pages.yaml\`. The built-in nginx page stands in for Pages. The Deployment creates Pods with label \`app: pages\`. The Service uses that label to find backends and maps its own port 8080 to port 80 in a selected Pod.
@@ -227,7 +229,7 @@ Apply with \`kubectl apply -f pages.yaml\`. Check \`kubectl rollout status deplo
       ['Cilium · Kubernetes Without kube-proxy', 'https://docs.cilium.io/en/stable/network/kubernetes/kubeproxy-free/'],
     ],
   }),
-  lesson('ingress-and-gateway', 'Route traffic into the cluster', 'Explain why routing declarations need a controller and trace an external request to Pages.', {
+  lesson('ingress-and-gateway', 'Route traffic into the cluster', 'Follow an outside request to the right service and identify who makes that routing rule work.', {
     figure: true,
     concepts: [
       ['Forward by hostname or path', 'An edge **reverse proxy** accepts a client request then sends it to an internal service. It can send pages.example to Pages and api.example to an API service through a shared listener. It often terminates **Transport Layer Security** (TLS), meaning it handles the encrypted client connection using a certificate. The next hop may have its own protection, depending on configuration.'],
@@ -245,6 +247,7 @@ Apply with \`kubectl apply -f pages.yaml\`. Check \`kubectl rollout status deplo
     ],
   }),
   lesson('scaling-and-capacity', 'Autoscaling and its bottlenecks', 'Estimate a replica change and distinguish adding Pods, adjusting requests and growing the cluster.', {
+    intuition: "Adding more Pods can help when each Pod is busy. If all the new Pods must wait for the same database, measure that limit before assuming more replicas will help.",
     concepts: [
       ['Scale replicas from a signal', 'The Kubernetes **Horizontal Pod Autoscaler** (HPA) adjusts a workload’s desired replica count from observed metrics. A basic calculation multiplies current replicas by observed metric divided by target, then rounds up.\n\n$$\nN_{next} = \\left\\lceil N \\frac{U}{T} \\right\\rceil\n$$\n\nHere $N_{next}$ is the suggested replica count, $N$ is the current replica count, $U$ is the observed utilisation in percent, and $T$ is the target utilisation in percent. The ceiling brackets round up to a whole replica. With four replicas at average 75% CPU utilisation and a 50% target, the estimate is 4 × 75 ÷ 50 = 6 replicas. For utilisation-based CPU scaling, usage is relative to requests. Actual decisions account for tolerances, missing metrics and policy bounds.'],
       ['Scale at the right layer', 'Horizontal scaling adds copies. Vertical scaling changes per-Pod resources, which can help a worker that needs more memory for a single input. Node autoscaling adjusts available machines, often in response to Pods that cannot fit. Adding Pods can leave them pending until node capacity appears. Adding machines can still fail to help Pods constrained by an incompatible disk topology or unsuitable hardware.'],

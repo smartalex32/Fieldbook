@@ -13,7 +13,7 @@ export const lifecycleInformation = [
     concepts: [
       {
         title: 'From design baseline to station in service',
-        text: 'A digital thread connects information across lifecycle stages while preserving identity and context. For ST-01 the thread links R-17 to the controller parameter, firmware build, installation record and run result. A baseline is an approved snapshot or set of referenced versions used for comparison or release. Keep as-designed, as-built and as-maintained configurations distinguishable. An operations ticket can then identify which installed controller and release were in service at the time of a report.',
+        text: 'A digital thread links records from different stages of a system’s life, so you can follow the same requirement or part from design to operation. For ST-01 the thread links R-17 to the controller parameter, firmware build, installation record and run result. A baseline is an approved snapshot or set of referenced versions used for comparison or release. Keep as-designed, as-built and as-maintained configurations distinguishable. An operations ticket can then identify which installed controller and release were in service at the time of a report.',
       },
       {
         title: 'Authority can be distributed',
@@ -61,7 +61,7 @@ export const lifecycleInformation = [
       },
       {
         title: 'Check semantics in the receiving tool',
-        text: 'Define an exchange contract with ID mappings, element kinds, units, relation direction, required libraries, authority, error handling and change ownership. A pipeline can export P-03 from a pinned model revision, validate it as positive seconds, and compile it into the controller configuration. Have the build record both the source model and generated artifact revisions. A physical model, a software repository and a station model may evolve independently, so surface unsupported fields and define who resolves discrepancies.',
+        text: 'An exchange contract tells both tools how to read the same model data. Agree how identifiers map, which kinds of element and units are allowed, which way each link points, and which libraries are required. Say which source governs a value, how to handle errors, and who can change the mapping. A pipeline can export P-03 from a pinned model revision, validate it as positive seconds, and compile it into the controller configuration. Have the build record both the source model and generated artifact revisions. A physical model, a software repository and a station model may evolve independently, so surface unsupported fields and define who resolves discrepancies.',
       },
       {
         title: 'Test representative exchange failures',
@@ -101,7 +101,7 @@ export const evidenceAndChange = [
     concepts: [
       {
         title: 'Specify the subject and the claim',
-        text: 'System verification evaluates whether the built system meets specified requirements. System validation evaluates fitness for the intended use. For R-17, verification measures time from a qualifying crossing to a matching durable acknowledgement under defined nominal conditions. To validate the station’s intended use, exercise realistic reporting with operators and ask whether they can recognise, interpret and respond to the information in time. A fast receipt covers one part of that broader use.',
+        text: 'System verification checks whether the built system meets its written requirements. System validation checks whether it works well enough for the people and conditions it was built for. For R-17, verification measures time from a qualifying crossing to a matching durable acknowledgement under defined nominal conditions. To validate the station’s intended use, exercise realistic reporting with operators and ask whether they can recognise, interpret and respond to the information in time. A fast receipt covers one part of that broader use.',
       },
       {
         title: 'Check the model and its adequacy',
@@ -141,7 +141,7 @@ export const evidenceAndChange = [
       },
       {
         title: 'Interpret what a link traversal tells you',
-        text: 'A directed dependency indicates which item requires review when a related item changes. A traversal follows successive review directions and handles shared dependencies without listing them twice. A design structure matrix is a table of such dependencies among design elements. A process matrix can instead describe task dependencies. Confirm the meaning and direction of each edge. Check beyond the model for missing links, supplier obligations and coupled risks. Update the field configuration record at deployment, retain baseline A for historical reference, and define rollback and retirement records.',
+        text: 'A directed dependency is an arrow that tells you which item to review after another changes. A traversal follows successive review directions and handles shared dependencies without listing them twice. A design structure matrix is a table of such dependencies among design elements. A process matrix can instead describe task dependencies. Confirm the meaning and direction of each edge. Check beyond the model for missing links, supplier obligations and coupled risks. Update the field configuration record at deployment, retain baseline A for historical reference, and define rollback and retirement records.',
       },
       {
         title: 'Adopt around an actual decision',

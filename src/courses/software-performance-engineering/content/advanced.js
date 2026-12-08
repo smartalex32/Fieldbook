@@ -9,7 +9,7 @@ export const interactiveRuntimes = [
     outcome: 'Record a Java Flight Recorder profile and distinguish warm-up effects from steady work.',
     prerequisites: ['allocations-gc-and-leaks', 'reproducible-benchmarks'],
     concepts: [
-      { title: 'Startup has several endpoints', text: 'Measure process launch to readiness and to the first successful response separately. Loading modules, initialising configuration, allocating caches and opening pools can happen before or after a ready signal. Shifting work to the first request moves the cost. For steady state, choose a declared warm-up and analyse the measured phase separately.' },
+      { title: 'Startup has several endpoints', text: 'Record three times after you start the program. First the process starts, then it can accept requests, and then it finishes its first request successfully. These can be far apart. Loading modules, initialising configuration, allocating caches and opening pools can happen before or after a ready signal. Shifting work to the first request moves the cost. For steady state, choose a declared warm-up and analyse the measured phase separately.' },
       { title: 'A JVM adapts to observed execution', text: 'HotSpot can collect execution profiles, compile frequently executed methods at different tiers, inline calls, and deoptimise code if assumptions fail. Class loading, compilation, caches and GC can all change timing over a process lifetime. Use fresh processes for cold measurements and state how warm-up was chosen.' },
       { title: 'Record first, interpret event coverage', text: 'Java Flight Recorder (JFR) records configured JVM and application events. Inspect event counts before interpreting lack of activity. Compare execution samples, compilation and GC events with the batch timeline. Recording configuration and startup overhead can change the measurement, so use independent unprofiled trials for the final timing.' },
     ],
@@ -27,6 +27,7 @@ export const interactiveRuntimes = [
     summary: 'Use DevTools to attribute frontend delays and interpret loading, interaction and stability metrics.',
     outcome: 'Record a browser interaction trace and distinguish processing duration from interaction delay.',
     prerequisites: ['blocking-and-async', 'startup-and-warmup'],
+    intuition: "You press a button and the screen changes late. The browser may wait to start your event handler, spend time running it, or wait to show the resulting frame. Measure the stages separately.",
     concepts: [
       { title: 'The main thread shares the frame budget', text: 'Input handlers, JavaScript, style and layout can contend for the main thread. Painting and compositing contribute to presentation, and some work can run elsewhere. Reading geometry after a layout-affecting DOM write can force synchronous layout. Batch reads and writes where their dependencies allow.' },
       { title: 'Core Web Vitals describe different effects', text: 'Largest Contentful Paint (LCP) represents visible loading, Interaction to Next Paint (INP) measures interaction responsiveness over a visit, and Cumulative Layout Shift (CLS) tracks unexpected layout instability. Google’s good thresholds are LCP ≤ 2.5 s, INP ≤ 200 ms and CLS ≤ 0.1, evaluated at the 75th percentile of the field population segmented by device class.' },
@@ -44,7 +45,7 @@ export const interactiveRuntimes = [
     outcome: 'Test a targeted React optimisation and check data updates, keyboard behaviour and browser presentation.',
     prerequisites: ['browser-rendering-and-vitals'],
     concepts: [
-      { title: 'Work can start above the visible component', text: 'State changes cause React to evaluate affected component trees. Look for state placed too high, unstable object or callback identity, expensive derived data and unbounded lists. A smaller subtree or windowed list can reduce work. Windowing must preserve keyboard focus, item identity and access to the full data set.' },
+      { title: 'Work can start above the visible component', text: 'When state changes, React runs affected component functions to work out what the page should show. Changing state high in the tree can make React revisit more components than you expected. Look for state placed too high, unstable object or callback identity, expensive derived data and unbounded lists. A smaller subtree or windowed list can reduce work. Windowing must preserve keyboard focus, item identity and access to the full data set.' },
       { title: 'Use the measure that answers the question', text: 'React’s Profiler onRender callback reports actualDuration for rendering that update and baseDuration as an estimate of the subtree render cost without optimisation. Use repeated comparable commits and account for instrumentation overhead. Production deployments require the profiling-enabled build for production profiling.' },
       { title: 'Optimise after you locate cost', text: 'Memoisation can avoid repeated pure computation when inputs have stable identities. Creating an object anew each render can invalidate identity-based caching. Browser layout or presentation may still dominate the wall time. Preserve functional tests and confirm the whole interaction in a normal production build.' },
     ],
@@ -62,7 +63,7 @@ export const interactiveRuntimes = [
 export const loadAndRelease = [
   lesson({
     id: 'load-and-capacity', title: 'Load testing and capacity', illustration: true, minutes: 26,
-    summary: 'Match an arrival model to a workload and find its SLO-compliant capacity.',
+    summary: 'Find the largest workload the service can handle while meeting its response time and error targets.',
     outcome: 'Estimate a sustainable load from a rate sweep with latency, goodput and failures.',
     prerequisites: ['batching-and-backpressure', 'database-query-plans'],
     intuition: 'The station server looks healthy until offered lookups start to pile up. Follow arrivals, departures and waiting requests through a single worker before using a throughput figure to estimate capacity.',
@@ -102,7 +103,7 @@ From 2 to 3 s, the arrivals at 2.00, 2.25, 2.50 and 2.75 s produce completions a
   }),
   lesson({
     id: 'regression-and-tradeoffs', title: 'Performance regressions and release decisions',
-    summary: 'Use repeatable performance gates and make resource and correctness trade-offs visible.',
+    summary: 'Choose repeated checks that can show whether a change is slower or uses more resources than allowed.',
     outcome: 'Define a regression gate with a practical effect threshold and evidence for adjudicating noisy trials.',
     prerequisites: ['load-and-capacity', 'react-rendering'],
     concepts: [
@@ -118,7 +119,7 @@ From 2 to 3 s, the arrivals at 2.00, 2.25, 2.50 and 2.75 s produce completions a
   }),
   lesson({
     id: 'performance-case-study', title: 'Case study: a slow station dashboard', minutes: 22,
-    summary: 'Run the seven-step workflow from a synthetic baseline to a justified release decision.',
+    summary: 'Follow the station dashboard from the first measurement through diagnosis, repair and a release decision.',
     outcome: 'Produce a diagnosis, test a falsifiable change and report result and correctness evidence.',
     prerequisites: ['regression-and-tradeoffs'],
     concepts: [

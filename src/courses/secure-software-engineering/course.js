@@ -15,7 +15,7 @@ import { glossary, reference } from './content/reference.js';
 export default {
   id: 'secure-software-engineering',
   title: 'Secure Software Engineering',
-  summary: 'Design, implement and verify defensive software controls by taking a multi-tenant monitoring app from threat model to release and response.',
+  summary: 'Protect a monitoring app used by several organisations. Follow the defensive decisions from identifying risks through testing, release and incident response.',
   overview: {
     discipline: 'infrastructure',
     difficulty: 'Applied',

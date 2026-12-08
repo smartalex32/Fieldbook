@@ -3,7 +3,7 @@ import { downey, nasa, parkMiller, randomStreams, standardError } from './source
 export const stochasticInputs = {
   id: 'stochastic-inputs',
   title: 'Design a simulation experiment',
-  summary: 'Turn variation in depot service times into reproducible input scenarios and a clear run protocol.',
+  summary: 'Use repeatable random draws to model short and long service times at the depot.',
   outcome: 'Specify the input model, starting state, stopping rule and run-level metric for a stochastic experiment.',
   minutes: 12,
   markdown: true,
@@ -51,7 +51,7 @@ export const stochasticInputs = {
 export const replication = {
   id: 'replication-and-uncertainty',
   title: 'Repeat runs and compare options',
-  summary: 'Replay a seeded experiment, compare options on paired inputs and quantify Monte Carlo sampling uncertainty.',
+  summary: 'Repeat the experiment over new waves of trucks and see how much the estimated benefit could vary.',
   outcome: 'Estimate a difference in wave exceedance probabilities with a paired run design and report a standard error.',
   minutes: 13,
   markdown: true,
@@ -71,7 +71,7 @@ export const replication = {
     },
     {
       title: 'Report variation in the estimate',
-      text: 'Another sample of waves would give another estimate. This finite-run variation is **Monte Carlo sampling uncertainty**. For approximately independent pairs with the same input model, estimate the **standard error**, the spread expected across repeated estimates, as $$\\mathrm{SE}(\\bar D)=s_D/\\sqrt{n}.$$ Here $s_D$ is the sample standard deviation of the dimensionless differences, measured around their mean using divisor $n-1$. The standard error is also dimensionless. Multiply it by 100 to report percentage points. With similar spread, four times as many runs roughly halves the standard error. A zero sample standard error when all outcomes agree does not establish that rare events are impossible. Numerical error and uncertainty in input assumptions require separate investigation.',
+      text: 'If you draw another batch of truck waves, the estimated benefit can change. **Monte Carlo sampling uncertainty** is that variation from using a limited number of simulated waves. For approximately independent pairs with the same input model, estimate the **standard error**, the spread expected across repeated estimates, as $$\\mathrm{SE}(\\bar D)=s_D/\\sqrt{n}.$$ Here $s_D$ is the sample standard deviation of the dimensionless differences, measured around their mean using divisor $n-1$. The standard error is also dimensionless. Multiply it by 100 to report percentage points. With similar spread, four times as many runs roughly halves the standard error. A zero sample standard error when all outcomes agree does not establish that rare events are impossible. Numerical error and uncertainty in input assumptions require separate investigation.',
     },
   ],
   examples: [{
@@ -134,7 +134,7 @@ export const sensitivity = {
     },
     {
       title: 'Translate sensitivity into a decision',
-      text: 'A **robust decision** holds across a declared range of reasonable scenarios. Apply the same decision rule to all scenarios and identify any reversal or close call. Separate variation between generated waves from limited knowledge of their true input probabilities or correlations. Running more waves can improve precision for a fixed input model. Estimating a poorly known service probability requires additional evidence or an explicit uncertainty range.',
+      text: 'A decision is **robust** over a range of conditions if the same option still works throughout that range. Apply the same decision rule to all scenarios and identify any reversal or close call. Separate variation between generated waves from limited knowledge of their true input probabilities or correlations. Running more waves can improve precision for a fixed input model. Estimating a poorly known service probability requires additional evidence or an explicit uncertainty range.',
     },
   ],
   examples: [{

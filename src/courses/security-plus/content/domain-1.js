@@ -2,7 +2,7 @@ export default [
   {
     id: 'objective-1-1',
     title: 'How security controls work together',
-    summary: 'Connect security goals to controls you can observe and test. Compare control categories and purposes, and explain how access decisions fit into layered protection.',
+    summary: 'Decide what must stay private, accurate and available, and choose several controls that protect those goals.',
     concepts: [
       {
         title: 'Three things a service must protect',
@@ -51,7 +51,7 @@ export default [
   {
     id: 'objective-1-2',
     title: 'Make and recover from a secure change',
-    summary: 'Follow a change from proposal and review through release and verification. Decide how to keep access controlled and preserve a recovery path during a service change.',
+    summary: 'Follow a secure change from its proposal to the checks that tell you whether it can stay or must be reversed.',
     concepts: [
       {
         title: 'Give the change an owner and a decision',
@@ -97,7 +97,7 @@ export default [
     id: 'objective-1-3',
     markdown: true,
     title: 'Choose cryptography for the job',
-    summary: 'Choose protections for stored data, network traffic, and proof of origin. Follow keys and certificates from creation through recovery or revocation.',
+    summary: 'Choose a way to keep data private, verify where it came from or check that its bytes stayed the same.',
     concepts: [
       {
         title: 'Match each goal to the evidence that supports it',

@@ -5,7 +5,7 @@ export const gridAndAc = [
   lesson({
     id: 'grid-architecture',
     title: 'From generator to feeder',
-    summary: 'Read a one-line diagram and close a power balance from a source to its loads.',
+    summary: 'Read a one-line diagram and check that the power supplied covers both the loads and the losses along the way.',
     outcome: 'Identify the main equipment on a one-line and reconcile generation, imports, load and losses.',
     prerequisites: [],
     minutes: 12,
@@ -13,7 +13,7 @@ export const gridAndAc = [
     concepts: [
       ['Follow the physical chain', 'Generation converts another form of energy into electrical power. Transmission delivers bulk power between regions, often through a meshed network with several possible paths. Distribution delivers power locally, often along feeders arranged as branches from a substation. A substation connects and switches circuits and may change voltage using transformers. A feeder can also carry power upstream when local production exceeds consumption.'],
       ['Read the one-line as connectivity', 'A one-line diagram condenses a three-phase circuit to one drawn line per connection. A bus is a node where connected equipment shares modelled voltage. Symbols identify machines, transformers, switching devices and lines. Identify voltage levels, connection status and branch ratings from labels and accompanying data. Drawing distance represents neither conductor length nor impedance. A switch changes connectivity. A circuit breaker can interrupt current within its rated capabilities.'],
-      ['Close the boundary balance', String.raw`Power is a rate in watts (W). Energy is its integral in time, often reported in watt-hours (Wh). For a steady boundary with no net accumulation, $P_\mathrm{gen}+P_\mathrm{import}=P_\mathrm{load}+P_\mathrm{loss}+P_\mathrm{export}$, with each term a nonnegative magnitude in MW and the subscripts identifying its role. A battery charging appears as consumption at this boundary. Record the measurement side before comparing readings.`],
+      ['Close the boundary balance', String.raw`Power is how fast energy is transferred, measured in watts (W). Energy adds up over the time the power flows and is often measured in watt-hours (Wh). A steady 100 W for two hours transfers 200 Wh. For a steady boundary with no net accumulation, $P_\mathrm{gen}+P_\mathrm{import}=P_\mathrm{load}+P_\mathrm{loss}+P_\mathrm{export}$, with each term a nonnegative magnitude in MW and the subscripts identifying its role. A battery charging appears as consumption at this boundary. Record the measurement side before comparing readings.`],
     ],
     figureAfter: 'Read the one-line as connectivity',
     example: ['A half-hour supply interval', 'Cedar uses 0.90 MW, local generation supplies 0.30 MW and the boundary equipment loses 0.03 MW. Grid import is 0.90 + 0.03 − 0.30 = 0.63 MW. At a flat import for 0.5 h, the metered import is 0.315 MWh.'],
@@ -32,8 +32,8 @@ export const gridAndAc = [
     intuition: 'Two Cedar instruments observe the same current. One reports its sinusoidal peak, and the other gives the steady current that would produce equal heating in a resistor.',
     concepts: [
       ['A sinusoid needs magnitude, timing and phase', String.raw`Alternating current (AC) reverses direction periodically. For a sinusoidal voltage $v(t)=\sqrt{2}V\cos(2\pi ft+\theta_v)$, $t$ is time in seconds, $f$ is frequency in hertz (Hz), $\theta_v$ is the phase in radians, and $V$ is the root-mean-square magnitude in volts. The period $T=1/f$ is in seconds. With voltage angle zero, current $i(t)=\sqrt{2}I\cos(2\pi ft-\phi)$ lags by $\phi>0$ radians, where $I$ is in amperes. Its peaks occur $\phi/(2\pi f)$ seconds later.`],
-      ['RMS measures mean-square strength', String.raw`Root mean square (RMS) is the square root of the average of the squared waveform. For a steady periodic current, $I=\sqrt{T^{-1}\int_0^T i^2(t)\,dt}$. Resistive heating averages to $I^2R$ watts for constant resistance $R$ in ohms. A pure sine has RMS equal to peak divided by $\sqrt{2}$. Other waveform shapes require their own mean-square calculation.`],
-      ['Phasors remove the common rotation', String.raw`A phasor is a complex amplitude carrying RMS magnitude and phase at a specified frequency. Write $\mathbf V=V e^{j\theta_v}$, with $j=\sqrt{-1}$. To recover the waveform, multiply by $e^{j2\pi ft}$, take the real part and scale by $\sqrt{2}$. In a linear steady AC circuit $\mathbf V=Z\mathbf I$, where impedance $Z=R+jX$ is in ohms and reactance $X$ describes the imaginary part. At a common frequency, an ideal inductor has $X>0$ and an ideal capacitor has $X<0$. Form a separate phasor calculation for each harmonic when the model is linear.`],
+      ['RMS measures mean-square strength', String.raw`Root mean square (RMS) gives the steady value that would produce the same average heating in a resistor. To calculate it, square the waveform values, take their average, and take the square root. For a steady periodic current, $I=\sqrt{T^{-1}\int_0^T i^2(t)\,dt}$. Resistive heating averages to $I^2R$ watts for constant resistance $R$ in ohms. A pure sine has RMS equal to peak divided by $\sqrt{2}$. Other waveform shapes require their own mean-square calculation.`],
+      ['Phasors remove the common rotation', String.raw`A phasor is a complex number that stores the RMS size and timing of a sinusoid at a specified frequency. For two signals at the same frequency, their phasor angles tell you how far apart their peaks are in the cycle. Write $\mathbf V=V e^{j\theta_v}$, with $j=\sqrt{-1}$. To recover the waveform, multiply by $e^{j2\pi ft}$, take the real part and scale by $\sqrt{2}$. In a linear steady AC circuit $\mathbf V=Z\mathbf I$, where impedance $Z=R+jX$ is in ohms and reactance $X$ describes the imaginary part. At a common frequency, an ideal inductor has $X>0$ and an ideal capacitor has $X<0$. Form a separate phasor calculation for each harmonic when the model is linear.`],
     ],
     example: ['Lag at 60 Hz', 'A 120 V RMS sine has a peak of 169.7 V. A current lag of 30° is one twelfth of a cycle. At 60 Hz, the 16.67 ms period gives a lag of 1.389 ms. The RMS current phasor of a 10 A load is 10∠−30° A with the voltage as reference.'],
     practice: [
@@ -51,7 +51,7 @@ export const gridAndAc = [
   lesson({
     id: 'complex-power',
     title: 'Active, reactive and apparent power',
-    summary: 'Calculate the power an AC load uses, exchanges and draws from its supply.',
+    summary: 'Find how much power an AC load uses on average, how much it exchanges with electric and magnetic fields, and how much capacity its supply needs.',
     outcome: 'Compute active, reactive and apparent power, then explain how local compensation changes upstream current.',
     prerequisites: ['ac-waveforms'],
     minutes: 15,
@@ -80,7 +80,7 @@ export const threePhase = [
     outcome: 'Calculate balanced three-phase power, or sum phase powers when the load is asymmetric.',
     prerequisites: ['complex-power'],
     minutes: 16,
-    intuition: 'Cedar’s workshop has a balanced motor and a collection of single-phase outlets. Equal motor currents can cancel in a neutral return while the disparate outlet currents generally leave a neutral current.',
+    intuition: 'Cedar’s workshop has a balanced three-phase motor and several single-phase outlets. The motor’s three currents are equal and timed so they add to zero. If outlets on one phase draw more current than outlets on the others, the currents may add up to a value the neutral wire has to carry.',
     concepts: [
       ['Three equal phasors spaced 120° form a balanced set', String.raw`For the chosen positive phase order a–b–c, the phase-to-neutral voltage phasors have angles $0^\circ$, $-120^\circ$ and $+120^\circ$ at equal magnitudes. The line-to-line phasor is a difference, for example $\mathbf V_{ab}=\mathbf V_a-\mathbf V_b$. It has magnitude $\sqrt{3}V_\phi$ and leads $\mathbf V_a$ by 30° in this convention. Three equal current phasors with the same spacing sum to zero.`],
       ['Wye and delta connect different terminals', String.raw`Wye connects each branch from a line to a common point. For a balanced wye, RMS line-to-line voltage $V_{LL}=\sqrt{3}V_\phi$ and RMS line current $I_L=I_\phi$. Delta connects each branch between lines. For a balanced delta, $V_{LL}=V_\phi$ and $I_L=\sqrt{3}I_\phi$ from the difference of two branch currents. In either balanced connection total apparent power is $3V_\phi I_\phi=\sqrt{3}V_{LL}I_L$ in VA. Multiply by power factor for total active power in watts.`],
@@ -99,7 +99,7 @@ export const threePhase = [
   lesson({
     id: 'per-unit',
     title: 'Per-unit bases across voltage levels',
-    summary: 'Normalise electrical quantities and carry a common base through a transformer.',
+    summary: 'Express an electrical quantity as a fraction of a reference value. Use related reference values to compare quantities on both sides of a transformer.',
     outcome: 'Change impedance bases and use consistent line-to-line voltage and total three-phase power bases.',
     prerequisites: ['three-phase'],
     minutes: 15,
@@ -128,7 +128,7 @@ export const equipment = [
   lesson({
     id: 'electric-machines',
     title: 'Synchronous and induction machines',
-    summary: 'Relate electrical frequency to rotor speed and choose a terminal model for steady analysis.',
+    summary: 'Use electrical frequency and pole count to find the speed of a rotating magnetic field. Then choose a model to describe what the machine draws or delivers at its terminals.',
     outcome: 'Calculate synchronous speed and slip and explain why excitation and mechanical input serve different roles.',
     prerequisites: ['three-phase', 'per-unit'],
     minutes: 16,
@@ -136,7 +136,7 @@ export const equipment = [
     concepts: [
       ['The stator field has a synchronous speed', String.raw`The stator is the stationary assembly. Balanced three-phase currents in spatially displaced windings create a rotating magnetic field. Its speed is $n_s=120f/N_p$ in revolutions per minute, where $f$ is in hertz and $N_p$ is the number of poles. One mechanical turn spans $N_p/2$ electrical cycles. The rotor is the rotating assembly. In a synchronous machine, its field rotates with the stator field in steady operation, with a relative torque angle.`],
       ['An internal voltage represents a synchronous machine', String.raw`For a simplified cylindrical rotor at steady state, use an internal voltage phasor $\mathbf E$ behind a synchronous reactance $X_s$ in ohms. With generator current $\mathbf I$ flowing out and stator resistance neglected, $\mathbf E=\mathbf V+jX_s\mathbf I$. Excitation sets rotor field strength and strongly affects reactive exchange and terminal voltage. Mechanical input shifts the power-angle operating point and usually changes active generation. Current, field heating and stability constrain the feasible combinations.`],
-      ['Slip enables induction torque', String.raw`In an induction machine, relative field motion induces rotor current. Slip $s=(n_s-n_r)/n_s$ is dimensionless, with rotor speed $n_r$ in revolutions per minute. Ordinary motoring has positive slip and draws magnetising reactive current. Above synchronous speed it can generate active power, while magnetising reactive demand can still need external support. A steady induction equivalent uses slip in its rotor branch, for example the referred rotor resistance divided by slip, to model terminal current and torque at fixed frequency. Select that equivalent when the rotor runs off synchronous speed. Select the internal voltage behind synchronous reactance for the stated field-excited synchronous model. Short-circuit and dynamic studies require other parameters.`],
+      ['Slip enables induction torque', String.raw`In an induction machine, the magnetic field moves past the rotor and induces current in it. In motor operation, this current interacts with the field to produce torque on the shaft. Slip $s=(n_s-n_r)/n_s$ is dimensionless, with rotor speed $n_r$ in revolutions per minute. Ordinary motoring has positive slip and draws magnetising reactive current. Above synchronous speed it can generate active power, while magnetising reactive demand can still need external support. A steady induction equivalent uses slip in its rotor branch, for example the referred rotor resistance divided by slip, to model terminal current and torque at fixed frequency. Select that equivalent when the rotor runs off synchronous speed. Select the internal voltage behind synchronous reactance for the stated field-excited synchronous model. Short-circuit and dynamic studies require other parameters.`],
     ],
     figureAfter: 'An internal voltage represents a synchronous machine',
     example: ['A 60 Hz four-pole pump motor', 'The field speed is 120 × 60 / 4 = 1,800 revolutions per minute. At 1,746 revolutions per minute the slip is (1,800 − 1,746)/1,800 = 0.030, or 3%. An idealised synchronous machine with the same pole count holds 1,800 revolutions per minute in steady synchronism.'],
@@ -148,7 +148,7 @@ export const equipment = [
   lesson({
     id: 'power-transformers',
     title: 'Transformer ratios, taps and loading',
-    summary: 'Use transformer equivalents to interpret voltage changes, losses and rating checks.',
+    summary: 'Use a simple circuit model of a transformer to estimate how much its voltage changes under load, how much power it loses, and how close it is to its rating.',
     outcome: 'Estimate ideal ratios and identify the extra elements needed for voltage, thermal and phase-aware studies.',
     prerequisites: ['per-unit'],
     minutes: 15,
@@ -176,7 +176,7 @@ export const equipment = [
     minutes: 16,
     intuition: 'Two designs carry the same apparent demand. Raising delivery voltage reduces line current and changes both the conductor heating and the voltage change along the route.',
     concepts: [
-      ['Choose from increasingly detailed equivalents', String.raw`A series model uses $Z=R+jX$ per phase in ohms. Resistance sets copper losses and changes with conductor temperature. Inductive reactance depends on frequency and geometry. A nominal π model adds half of total capacitive shunt admittance $jB$ in siemens at each end, allowing charging current even near no load. Ground spacing, phase spacing and conductor geometry affect line parameters. A long route, cable or high-frequency transient can require distributed parameters and frequency-dependent models. Let the question and error tolerance drive the choice.`],
+      ['Choose from increasingly detailed equivalents', String.raw`A series model puts one impedance $Z=R+jX$, in ohms, in the path of each phase current. This captures voltage changes along the line and losses from resistance. Resistance sets copper losses and changes with conductor temperature. Inductive reactance depends on frequency and geometry. A nominal π model adds half of total capacitive shunt admittance $jB$ in siemens at each end, allowing charging current even near no load. Ground spacing, phase spacing and conductor geometry affect line parameters. A long route, cable or high-frequency transient can require distributed parameters and frequency-dependent models. Let the question and error tolerance drive the choice.`],
       ['Calculate current and resistive loss', String.raw`For balanced sinusoidal operation with negligible charging, $I_L=|\mathbf S|/(\sqrt{3}V_{LL})$ and $P_\mathrm{loss}=3I_L^2R$. Use total three-phase VA, RMS line voltage in volts, current in amperes and resistance per phase in ohms to obtain watts. Doubling voltage at fixed delivered apparent power halves current and quarters copper loss if the line resistance is held fixed.`],
       ['Estimate series voltage change near normal voltage', String.raw`With positive load $P$ in watts and $Q$ in var and receiving voltage $V_{LL}$ in volts, the approximate line-to-line drop is $\Delta V_{LL}\approx(RP+XQ)/V_{LL}$, in volts. This is the in-phase projection of the series drop for small angle and magnitude differences, with $R,X$ in ohms per phase and charging neglected. A precise regulation report states its convention, such as receiving voltage change from rated load to no load at fixed sending voltage divided by loaded receiving voltage. Taps and charging can change the net trend.`],
     ],

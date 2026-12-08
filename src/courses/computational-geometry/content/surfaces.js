@@ -16,13 +16,14 @@ export const fields = [
   }),
   practice({
     id: 'bezier-splines-and-nurbs', title: 'Shape a CAD curve',
+    intuition: 'Move a control point on a bracket drawing and the curve changes. Compare a rule that changes the whole curve with one that changes only the part near that point.',
     summary: 'Evaluate Bézier curves and interpret B-spline knots and rational weights.',
     outcome: 'Predict how controls, knots and weights affect the shape of a parametric curve.',
     minutes: 20, prerequisites: ['field-introduction', 'area-volume-barycentrics'],
     figure: 'Interpolate the control polygon in stages',
     ideas: [
       ['Interpolate the control polygon in stages', 'A Bézier curve uses a sequence of control points. For a parameter $t$ in [0, 1], the de Casteljau algorithm replaces each adjacent pair $A,B$ by $(1-t)A+tB$ and repeats until one point remains. This point is in the convex hull of the controls. The curve passes through its first and last controls. Intermediate controls influence its shape and are generally off the curve.'],
-      ['Knots govern local influence', 'A B-spline uses piecewise polynomial basis functions supported on ranges of a knot vector, a nondecreasing list of parameter breakpoints. The curve is a weighted sum of its control points where the basis values at the chosen parameter give the weights. An edit to a control point affects only its basis function’s support. Repeating a knot can reduce smoothness across that parameter.'],
+      ['Knots govern local influence', 'A **B-spline** builds a curve from polynomial pieces. A sorted list of parameter breakpoints is called the **knot vector**. Each basis function contributes only over its own range of that list. The curve is a weighted sum of its control points where the basis values at the chosen parameter give the weights. An edit to a control point affects only its basis function’s support. Repeating a knot can reduce smoothness across that parameter.'],
       ['Rational weights express conics', 'A non-uniform rational B-spline (NURBS) multiplies each basis value by its control weight, then divides the weighted point sum by the sum of those weights. Positive weights keep the denominator positive on a valid active span and allow exact representations of conics in mathematical arithmetic. When consuming computer-aided design (CAD) data, preserve trims, patch seams and units alongside the smooth representation. Tessellate for rendering using a separate approximation criterion.'],
     ],
     example: ['Evaluate a quadratic rounding profile', 'Use controls (0,0), (2,2), (4,0) m. At $t=0.5$, the first-stage points are (1,1) and (3,1) m. Their midpoint gives (2,1) m. The middle control is (2,2) m, a metre above the evaluated curve point.'],
@@ -34,6 +35,7 @@ export const fields = [
   }),
   practice({
     id: 'implicit-fields-and-distance', title: 'Measure from a level set',
+    intuition: 'Two formulas can agree about where a circle ends. One may give a distance in metres while the other only shows which side a point lies on.',
     summary: 'Distinguish an implicit zero set from signed distance and interpret field composition.',
     outcome: 'Read a geometric sign and identify when the field magnitude represents distance.',
     minutes: 16, prerequisites: ['bezier-splines-and-nurbs', 'projection-and-closest-points'],
@@ -54,6 +56,7 @@ export const fields = [
   }),
   practice({
     id: 'marching-squares-and-cubes', title: 'Extract a boundary from samples',
+    intuition: 'One reading is below a threshold and a neighbouring reading is above it. Estimate where the boundary crosses their edge, then connect those estimates across the cell.',
     summary: 'Interpolate field crossings and handle ambiguous square and cube configurations.',
     outcome: 'Construct a cell-level contour and state what sampling can miss.',
     minutes: 21, prerequisites: ['implicit-fields-and-distance', 'half-edge-and-normals'],

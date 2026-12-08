@@ -16,7 +16,7 @@ export const inference = [
       },
       {
         title: 'Combine uncertainty contributions on a common scale',
-        text: String.raw`A **standard uncertainty** expresses an uncertainty contribution on a standard-deviation scale. A Type A evaluation uses statistical analysis of observations. A Type B evaluation uses other information such as a calibration certificate. For a sum of two inputs with standard uncertainties $u_1,u_2$ in the same units and correlation $\rho$,
+        text: String.raw`A **standard uncertainty** expresses one source of uncertainty as a standard deviation. Putting each source on the same scale lets you combine their contributions under the assumptions below. A Type A evaluation uses statistical analysis of observations. A Type B evaluation uses other information such as a calibration certificate. For a sum of two inputs with standard uncertainties $u_1,u_2$ in the same units and correlation $\rho$,
 
 $$u_c=\sqrt{u_1^2+u_2^2+2\rho u_1u_2}.$$
 
@@ -44,7 +44,7 @@ Here $u_c$ is the combined standard uncertainty in the input units. Correlation 
     concepts: [
       {
         title: 'Confidence describes a procedure',
-        text: 'A **confidence interval** is produced by a rule applied to the data. At 95% confidence, about 95% of intervals from repetitions of a well-calibrated procedure would cover the same fixed parameter under the design and model. For an exact procedure in a continuous setting the nominal rate can be exact, while approximate procedures can miss the target rate. One realised interval has fixed endpoints, and this interpretation gives no probability that the fixed parameter lies in that particular interval. It also gives no coverage guarantee for individual future values.',
+        text: 'A **confidence interval** gives a range of values for an unknown quantity. The recipe uses the sample, so a different sample would usually give a different range. At 95% confidence, about 95% of intervals from repetitions of a well-calibrated procedure would cover the same fixed parameter under the design and model. For an exact procedure in a continuous setting the nominal rate can be exact, while approximate procedures can miss the target rate. One realised interval has fixed endpoints, and this interpretation gives no probability that the fixed parameter lies in that particular interval. It also gives no coverage guarantee for individual future values.',
       },
       {
         title: 'Use Student’s t when estimating spread',
@@ -98,7 +98,7 @@ The exact one-sided 95% upper bound is about 7.22%. Choose whether the requireme
       },
       {
         title: 'Count outcomes at least as extreme',
-        text: String.raw`A **p-value** measures the probability, under the null model and its assumptions, of a statistic at least as extreme in the specified direction as observed. For a large-sample proportion score test, $z=(\hat p-p_0)/\sqrt{p_0(1-p_0)/n}$, with $\hat p$ the sample proportion and $n$ the trial count. The dimensionless $z$ uses variation under the null. Use a normal tail only when both null expected counts are sufficiently large. Use a binomial tail for small samples. A two-sided test considers departures in both directions according to its specified extremeness rule. For a mean tested against a reference value $\mu_0$, use $t=(\bar x-\mu_0)/(s/\sqrt n)$ with $n-1$ degrees of freedom under the one-sample t conditions. The numerator and standard error share measurement units, so the statistic is dimensionless.`,
+        text: String.raw`A **p-value** answers a question about the null model. If that model and its assumptions hold, how often would the test produce a statistic as extreme as the one you observed, or more extreme, in the direction specified? For a large-sample proportion score test, $z=(\hat p-p_0)/\sqrt{p_0(1-p_0)/n}$, with $\hat p$ the sample proportion and $n$ the trial count. The dimensionless $z$ uses variation under the null. Use a normal tail only when both null expected counts are sufficiently large. Use a binomial tail for small samples. A two-sided test considers departures in both directions according to its specified extremeness rule. For a mean tested against a reference value $\mu_0$, use $t=(\bar x-\mu_0)/(s/\sqrt n)$ with $n-1$ degrees of freedom under the one-sample t conditions. The numerator and standard error share measurement units, so the statistic is dimensionless.`,
       },
       {
         title: 'Interpret the decision with its cost and estimate',

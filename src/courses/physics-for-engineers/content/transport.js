@@ -3,6 +3,7 @@ import { cfd, choking, feynman, fluidDynamics, gasFlow, heatTransfer, si, univer
 export const fluids = [
   {
     id: 'pressure-and-buoyancy',
+    intuition: 'After a storm a submerged probe reads more pressure. Before calling it a rise in the river, subtract the pressure from the air above the water.',
     title: 'Pressure, depth and buoyancy',
     summary: 'Translate the station’s pressure reading into water depth and determine how much water a float displaces.',
     outcome: 'Compute signed gauge pressure and predict equilibrium displacement of a float.',
@@ -15,7 +16,7 @@ export const fluids = [
         text: String.raw`Pressure \(p\) (Pa) is normal force per area. In a static liquid of constant density \(\rho\) (kg/m³), vertical force balance on a thin layer gives \(dp/dz=-\rho g\) with height \(z\) (m) positive upward and local gravity \(g\) (m/s²). At depth \(d\) (m) below the free surface, \(p=p_{\rm air}+\rho gd\), where \(p_{\rm air}\) (Pa) is the absolute air pressure. Gauge pressure relative to that same air is just \(\rho gd\).`,
       },
       {
-        title: 'A pressure gradient supports a float',
+        title: 'The difference in pressure supports a float',
         text: String.raw`Pressure acts inward on a wetted surface. The greater pressure on the lower parts of an immersed object produces the net buoyant force \(F_b=\rho g V_{\rm disp}\) in N, where \(V_{\rm disp}\) (m³) is displaced volume. At vertical equilibrium a freely floating instrument of mass \(m\) (kg) displaces \(m/\rho\) in m³. Float orientation also requires torque balance between weight and the distributed pressure force.`,
       },
       {
@@ -29,6 +30,7 @@ export const fluids = [
   },
   {
     id: 'continuity-and-bernoulli',
+    intuition: 'Water speeds up in a narrower section of a full pipe. Use the same water flow through both sections, then account separately for pressure, height and losses.',
     title: 'Continuity and Bernoulli’s equation',
     summary: 'Follow water through a change in pipe area and compare ideal pressure with a loss budget.',
     outcome: 'Predict section speed and pressure for steady flow, then identify effects requiring extra terms.',
@@ -45,7 +47,7 @@ export const fluids = [
       },
       {
         title: 'Follow mechanical energy along a streamline',
-        text: String.raw`A streamline is a curve tangent to local velocity. In steady, incompressible, inviscid flow with only gravity as a body force, \(p+\tfrac12\rho v^2+\rho gz\) is constant along a streamline. All three terms have units Pa. Pressure \(p\) (Pa), speed \(v\) (m/s), density \(\rho\) (kg/m³), gravity \(g\) (m/s²) and elevation \(z\) (m) must refer to consistent stations and references. Across streamlines the constant can differ.`,
+        text: String.raw`A **streamline** follows the direction of a flow at every point, the way an arrow drawn on water would point along its motion. In steady, incompressible, inviscid flow with only gravity as a body force, \(p+\tfrac12\rho v^2+\rho gz\) is constant along a streamline. All three terms have units Pa. Pressure \(p\) (Pa), speed \(v\) (m/s), density \(\rho\) (kg/m³), gravity \(g\) (m/s²) and elevation \(z\) (m) must refer to consistent stations and references. Across streamlines the constant can differ.`,
       },
       {
         title: 'Budget head in real hardware',
@@ -58,6 +60,7 @@ export const fluids = [
   },
   {
     id: 'viscous-flow-and-loads',
+    intuition: 'Water rubs along a narrow sample tube, and air pushes on a station enclosure outside. Look at where each fluid moves and where the load acts before using a formula.',
     title: 'Viscosity, boundary layers, drag and lift',
     summary: 'Estimate pipe loss and distinguish the effects of shear, separation and pressure around a station enclosure.',
     outcome: 'Compute a Reynolds number, choose a friction model and interpret fluid force components.',
@@ -84,6 +87,7 @@ export const fluids = [
   },
   {
     id: 'flow-similarity-and-cfd',
+    intuition: 'A small copy of the intake has the right shape, but water in it may respond differently. Check which effects must stay in the same proportion to make the trial useful.',
     title: 'Flow similarity, compressibility and CFD',
     summary: 'Design a scaled intake trial and decide what evidence a computation needs.',
     outcome: 'Select dimensionless groups for a regime and distinguish convergence checks from validation.',
@@ -100,7 +104,7 @@ export const fluids = [
       },
       {
         title: 'Give the numerical model a physical target',
-        text: 'Computational fluid dynamics (CFD) discretises mass, momentum and often energy balances on a mesh. Specify wall, inlet and outlet conditions, fluid properties and any turbulence closure. Check the mass residual and compare the target pressure drop under mesh refinement and, for transients, time-step refinement. Agreement with a known solution checks implementation or discretisation. Comparison with measured data at a stated uncertainty checks whether the model represents the intended flow.',
+        text: 'Computational fluid dynamics (CFD) splits the space the fluid occupies into a grid or mesh. It uses conservation of mass and momentum, and often energy, to calculate how the flow behaves across that mesh. Specify wall, inlet and outlet conditions, fluid properties and any turbulence closure. Check the mass residual and compare the target pressure drop under mesh refinement and, for transients, time-step refinement. Agreement with a known solution checks implementation or discretisation. Comparison with measured data at a stated uncertainty checks whether the model represents the intended flow.',
       },
     ],
     examples: [{ title: 'A half-scale free-surface intake', text: 'With the same water, matching Reynolds number at half length requires twice the speed. Matching Froude instead requires 0.707 times full-scale speed. If drawdown of the surface drives the decision, prioritise Froude similarity and check whether the Reynolds mismatch changes separation or losses.' }],
@@ -112,6 +116,7 @@ export const fluids = [
 export const thermodynamics = [
   {
     id: 'thermal-states-and-ideal-gas',
+    intuition: 'A sealed instrument housing warms in the sun. The gas has the same amount and space, so the pressure changes. Use an absolute temperature scale to predict by how much.',
     title: 'Thermal states and the ideal gas',
     summary: 'Use absolute pressure and temperature to estimate how a sealed instrument housing responds to warming.',
     outcome: 'Identify state variables and calculate a pressure ratio for a fixed amount of gas.',
@@ -137,6 +142,7 @@ export const thermodynamics = [
   },
   {
     id: 'first-law-and-processes',
+    intuition: 'A gas can expand to the same final volume along different pressure paths. Compare how much heat and work cross the boundary along each path.',
     title: 'The first law and thermodynamic paths',
     summary: 'Read a pressure–volume diagram and trace energy across the boundary during gas expansion.',
     outcome: 'Compute boundary work and distinguish isothermal, adiabatic and constant-volume processes.',
@@ -157,7 +163,7 @@ export const thermodynamics = [
       },
       {
         title: 'Insulation changes the path',
-        text: String.raw`Adiabatic means \(Q=0\). A reversible adiabatic ideal-gas process with constant heat capacities obeys \(pV^\gamma=\text{constant}\), where \(\gamma\) is the dimensionless ratio of constant-pressure to constant-volume heat capacities (5/3 for a monatomic ideal gas). During expansion it does positive work and cools. For any ideal gas with constant molar heat capacity \(C_V\) in J/(mol·K), \(\Delta U=nC_V\Delta T\). Fast irreversible expansion still needs its own model for the boundary work.`,
+        text: String.raw`**Adiabatic** means no heat crosses the boundary, so \(Q=0\). A reversible adiabatic ideal-gas process with constant heat capacities obeys \(pV^\gamma=\text{constant}\), where \(\gamma\) is the dimensionless ratio of constant-pressure to constant-volume heat capacities (5/3 for a monatomic ideal gas). During expansion it does positive work and cools. For any ideal gas with constant molar heat capacity \(C_V\) in J/(mol·K), \(\Delta U=nC_V\Delta T\). Fast irreversible expansion still needs its own model for the boundary work.`,
       },
     ],
     examples: [{ title: 'Double a one-litre gas volume', text: 'From 100 kPa and 1.0 L, p₁V₁ is 100 J. In an isothermal ideal expansion to 2.0 L the final pressure is 50 kPa and the work is (100 J) ln(2) = 69.3 J. Internal energy change is zero, so 69.3 J of heat enters during the expansion.' }],
@@ -166,6 +172,7 @@ export const thermodynamics = [
   },
   {
     id: 'entropy-and-machines',
+    intuition: 'A cooler must move heat from an enclosure to warmer air. Track the work it needs and ask what the best possible cooler could achieve.',
     title: 'Entropy, engines and heat pumps',
     summary: 'Use the second law to screen cooling and power claims for the Cedar enclosure.',
     outcome: 'Compute reversible limits and distinguish thermal efficiency from coefficient of performance.',
@@ -194,6 +201,7 @@ export const thermodynamics = [
 export const heat = [
   {
     id: 'heat-paths-and-resistance',
+    intuition: 'Heat from an instrument can pass through the wall, into passing air or toward nearby surfaces. Draw those paths before calculating the total heat lost.',
     title: 'Conduction, convection and radiation',
     summary: 'Build a steady thermal-resistance model of an instrument wall and decide when to include radiation.',
     outcome: 'Compute the heat rate through a wall and identify series and parallel heat paths.',
@@ -220,6 +228,7 @@ export const heat = [
   },
   {
     id: 'thermal-transients',
+    intuition: 'After power-up, an enclosure does not jump straight to its final temperature. Estimate how quickly it warms and check whether one temperature can describe the whole enclosure.',
     title: 'Thermal transients and the lumped model',
     summary: 'Predict enclosure warming after power-up and decide when temperature gradients invalidate a single node.',
     outcome: 'Compute a thermal time constant, an intermediate temperature and a lumped-model eligibility check.',
@@ -231,7 +240,7 @@ export const heat = [
     concepts: [
       {
         title: 'Thermal mass delays the response',
-        text: String.raw`A lumped node assumes almost uniform temperature \(T\) (K). Its thermal capacity \(C_\theta=mc_p\) in J/K uses mass \(m\) in kg and specific heat \(c_p\) in J/(kg·K). With constant internal power \(P\) (W), ambient \(T_a\) (K) and thermal resistance \(R_\theta\) (K/W), the energy balance is \(C_\theta\,dT/dt=P-(T-T_a)/R_\theta\), with time \(t\) in s.`,
+        text: String.raw`A **lumped model** uses a single temperature \(T\) (K) for the whole instrument. That approximation works when temperatures within the instrument stay nearly uniform. Its thermal capacity \(C_\theta=mc_p\) in J/K uses mass \(m\) in kg and specific heat \(c_p\) in J/(kg·K). With constant internal power \(P\) (W), ambient \(T_a\) (K) and thermal resistance \(R_\theta\) (K/W), the energy balance is \(C_\theta\,dT/dt=P-(T-T_a)/R_\theta\), with time \(t\) in s.`,
       },
       {
         title: 'Read the target and time constant separately',
@@ -248,6 +257,7 @@ export const heat = [
   },
   {
     id: 'heat-exchangers',
+    intuition: 'A hot sample and a cold stream pass through opposite sides of a wall. Track the heat each stream loses or gains to find both outlet temperatures.',
     title: 'Exchanger duty and outlet temperatures',
     summary: 'Check both fluid outlets when a passive exchanger cools the station sample stream.',
     outcome: 'Use capacity rates and effectiveness to compute outlet temperatures and verify the heat balance.',

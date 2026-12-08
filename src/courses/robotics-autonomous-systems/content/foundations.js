@@ -14,7 +14,7 @@ export const bodies = [
     concepts: [
       ['From observation to motion', 'A **sensor** measures a physical quantity. The estimator combines measurements into a **state**, a description such as the robot pose (position and orientation) and speed. A planner proposes a sequence of motions to achieve a goal. A controller takes the current state and the desired motion and computes commands. An **actuator** converts a command into physical force or motion. Feedback feeds measurements of the consequences back into the loop.'],
       ['Timescales and authority', 'The survey mission might decide what station to visit every few seconds. Wheel control runs more often so a slow mission update cannot leave the wheels open-loop. A supervisory layer checks whether inputs are fresh, whether the arm is stowed for travel and whether motion remains permitted. A local timeout can revoke a command without waiting for the mission computer to respond.'],
-      ['Reactive, deliberative and hybrid architectures', 'A reactive layer responds directly to current observations. A deliberative layer reasons over a goal, a model and possible future actions. A hybrid architecture combines both and specifies how their requests are arbitrated. A range-based pause can act immediately while a route planner considers a detour. One component should own each final actuator command, with explicit authority for inhibition.'],
+      ['React now, plan ahead or do both', 'A reactive layer responds directly to current observations. A deliberative layer reasons over a goal, a model and possible future actions. A hybrid architecture combines both and specifies how their requests are arbitrated. A range-based pause can act immediately while a route planner considers a detour. One component should own each final actuator command, with explicit authority for inhibition.'],
     ],
     figureAfter: 'From observation to motion',
     example: ['Pause at the boardwalk', 'The sensor reports an obstruction and its measurement time. The local supervisor inhibits forward travel. The controller commands a stop and reports measured wheel speed. The mission layer waits for permission before requesting a detour, even if its earlier plan still crosses the junction.'],
@@ -47,7 +47,7 @@ export const bodies = [
   }),
   lesson({
     id: 'frames-and-transforms', title: 'Frames, poses and transforms',
-    summary: 'Express a sensor observation in the base and map frames with a consistent transform convention.',
+    summary: 'Place a sensor reading on the map by accounting for where the sensor is mounted and which way the robot faces.',
     outcome: 'Compose two rigid transforms in the correct order and invert a frame relationship.',
     prerequisites: ['degrees-of-freedom'],
     intuition: 'The survey camera reports a marker ahead. A map can only place it after accounting for where the camera sits and which way the rover is facing.',
@@ -68,13 +68,13 @@ export const bodies = [
   }),
   lesson({
     id: 'actuators-and-sensors', title: 'Actuators and sensing chains',
-    summary: 'Choose complementary sensors and account for gearing, saturation and measurement provenance.',
+    summary: 'Choose sensors that report different parts of the motion. Explain how gearing changes speed and torque and why a command can exceed the motor’s limits.',
     outcome: 'Specify what two sensors measure, one failure cue for each and an actuator performance limit.',
     prerequisites: ['robot-architecture', 'frames-and-transforms'],
     intuition: 'On gravel, the motor can turn while the rover barely moves. An encoder still counts rotation and the battery can draw high current. Each signal describes a different part of the event.',
     concepts: [
       ['Where torque and speed go', String.raw`A geared electrical drive converts motor rotation into output rotation and torque. For ideal reduction $N=\omega_m/\omega_o$, output torque is $\tau_o=N\tau_m$. Angular rates $\omega_m,\omega_o$ are in rad/s and torques $\tau_m,\tau_o$ in N·m. A real transmission loses power and may have backlash, a range of lost motion when the load reverses. Current, temperature and peak/continuous torque limits bound how long an actuator can hold a request. A servo includes feedback control around an actuator. A stepper driven open-loop can miss steps under load.`],
-      ['Complement rather than duplicate', 'A joint encoder measures shaft angle. On a geared axis an output encoder can observe play that a motor-side encoder misses. An inertial measurement unit (IMU) senses angular rate and specific force. A camera measures image brightness or colour, and lidar measures range along emitted rays. A force or tactile sensor can detect contact or load at the sampling head. List what each sensor observes directly before asking an estimator for position, velocity or environment labels.'],
+      ['Choose sensors that report different things', 'A joint encoder measures shaft angle. On a geared axis an output encoder can observe play that a motor-side encoder misses. An inertial measurement unit (IMU) senses angular rate and specific force. A camera measures image brightness or colour, and lidar measures range along emitted rays. A force or tactile sensor can detect contact or load at the sampling head. List what each sensor observes directly before asking an estimator for position, velocity or environment labels.'],
       ['Calibration and freshness', 'Calibration estimates parameters such as an encoder zero, camera geometry or a mounting transform. Record units, sample time, frame, range, resolution, missing-data behaviour and expected latency. A saturated reading is clipped. A stale reading may still be within range but describes an earlier situation. A controller can bound a requested torque yet still fail its tracking objective when saturation lasts.'],
     ],
     example: ['Choose a wheel reduction', 'With an ideal 12:1 reduction, 24 rad/s at 0.15 N·m becomes 2 rad/s at 1.8 N·m. The ideal power is 3.6 W on either side. At 80% transmission efficiency under this operating condition, output torque at that speed is 1.44 N·m. Confirm the continuous motor and reducer ratings for the intended duty.'],
@@ -113,7 +113,7 @@ A homogeneous chain gives the same result. With a sensor mount on the tip, multi
   }),
   lesson({
     id: 'denavit-hartenberg', title: 'Denavit–Hartenberg link frames',
-    summary: 'Read a standard Denavit–Hartenberg table as an ordered chain of relative motions.',
+    summary: 'Follow the rotations and shifts in a standard Denavit–Hartenberg table from one robot joint to the next.',
     outcome: 'Identify the variable in a revolute or prismatic row and reproduce a planar arm transform from its table.',
     prerequisites: ['forward-kinematics'],
     intuition: 'Two software packages can both list four parameters per link and still disagree if one expects modified parameters. A reproducible table names the convention and explains where frame zero sits.',
@@ -144,7 +144,7 @@ Now take one row with θ = α = 90°, a = 0.6 m and d = 0.2 m. Acting on the ori
     intuition: 'Fashion the same triangle with your arm on either side of a line drawn from shoulder to hand. A sampling robot can likewise reach one position with two different elbows.',
     concepts: [
       ['Test the distance first', String.raw`**Inverse kinematics (IK)** finds joint coordinates for a requested task value. With two unrestricted planar links and position-only targets at radial distance $\rho=\sqrt{x^2+y^2}$ in metres, a solution exists when $|L_1-L_2|\le\rho\le L_1+L_2$. The lower and upper limits are the folded and extended radii. A zero-distance target with equal links is a special case, where the links can cancel at many shoulder angles.`],
-      ['Recover the two elbow branches', String.raw`The law of cosines gives $c=(\rho^2-L_1^2-L_2^2)/(2L_1L_2)$, where $c=\cos q_2$ is dimensionless. If $|c|>1$ beyond rounding tolerance, return unreachable. Otherwise choose $q_2=\pm\arccos(c)$. Then $q_1=\operatorname{atan2}(y,x)-\operatorname{atan2}(L_2\sin q_2,L_1+L_2\cos q_2)$, in radians. The two terms are the bearing to the target and the offset from the first link to that bearing. At either annulus boundary the two branches describe the same physical configuration modulo full turns.`],
+      ['Find the two ways the elbow can bend', String.raw`The law of cosines gives $c=(\rho^2-L_1^2-L_2^2)/(2L_1L_2)$, where $c=\cos q_2$ is dimensionless. If $|c|>1$ beyond rounding tolerance, return unreachable. Otherwise choose $q_2=\pm\arccos(c)$. Then $q_1=\operatorname{atan2}(y,x)-\operatorname{atan2}(L_2\sin q_2,L_1+L_2\cos q_2)$, in radians. The two terms are the bearing to the target and the offset from the first link to that bearing. At either annulus boundary the two branches describe the same physical configuration modulo full turns.`],
       ['Test constraints on every candidate', 'Joint travel, tool orientation and obstacles can eliminate both nominal branches. Comparing a candidate with the current joints helps avoid discontinuous branch switching. General iterative methods reduce pose error from a seed, subject to constraints. One failed seed is evidence about that solve, while geometric reach and formal infeasibility are different claims. Recompute forward kinematics to verify a returned pose.'],
     ],
     lab: 'arm-workspace', labOptions: { mode: 'target' },
@@ -161,7 +161,7 @@ Now take one row with θ = α = 90°, a = 0.6 m and d = 0.2 m. Acting on the ori
   localMotion,
   lesson({
     id: 'jacobians-and-singularities', title: 'Jacobians and singularities',
-    summary: 'Relate joint rates to tool velocity and recognise joint configurations that lose an instantaneous motion direction.',
+    summary: 'Connect how fast each joint turns with how the tool moves. Find poses that stop the tool from moving in a particular direction at that instant.',
     outcome: 'Use the two Jacobian columns to predict instantaneous motion, identify lost directions and compute the joint torque for a planar tip force.',
     minutes: 16, prerequisites: ['from-joint-motion-to-tool-motion', 'inverse-kinematics'],
     intuition: 'With an elbow bent, one joint movement can pull a probe straight towards its mount. With both links straight, a small joint movement initially moves the probe sideways instead.',
@@ -177,8 +177,8 @@ L_1\cos q_1+L_2\cos(q_1+q_2)&L_2\cos(q_1+q_2)
 \end{bmatrix}.
 $$
 The entries have units of m/rad in this positional task.`],
-      ['Detect loss of rank', String.raw`For the planar two-revolute arm, $\det J=L_1L_2\sin q_2$, in square metres per square radian. The rank counts the independent directions available from combinations of the columns. At $q_2=0$ or $\pi$ (modulo a full turn), the columns lie on one line, so this arm has rank one. A zero column contributes no direction. For example, if two equal links fold tip-to-shoulder, shoulder rotation gives zero instantaneous tip velocity while the elbow still contributes one direction. This **singularity** applies to the specified task. Inside the workspace, a poorly conditioned Jacobian can map a modest desired Cartesian speed to excessive rates. Use singular values or a condition measure for general Jacobians; the determinant test here is specific to this square matrix.`],
-      ['Map a tip force back to the joints', String.raw`In **statics**, the arm holds a fixed pose. Take both the tip force $F$ in newtons and the position Jacobian in base axes at the same tool point. For a desired force exerted by the tool on its surroundings, the actuator contribution is $\tau=J^TF$. The surroundings exert the opposite force on the tip. Equivalently, an external force $F_{\rm ext}$ acting on the tool contributes $J^TF_{\rm ext}$ as a joint load, and the motors supply its negative to balance it. Here $\tau$ is the vector of joint torques in N·m and $F_{\rm ext}$ is also in newtons. This calculation isolates the tip load and assumes no applied tip moment. Add gravity and other loads separately.
+      ['Find where a motion direction disappears', String.raw`For the planar two-revolute arm, $\det J=L_1L_2\sin q_2$, in square metres per square radian. The rank counts the independent directions available from combinations of the columns. At $q_2=0$ or $\pi$ (modulo a full turn), the columns lie on one line, so this arm has rank one. A zero column contributes no direction. For example, if two equal links fold tip-to-shoulder, shoulder rotation gives zero instantaneous tip velocity while the elbow still contributes one direction. This **singularity** applies to the specified task. Inside the workspace, a poorly conditioned Jacobian can map a modest desired Cartesian speed to excessive rates. Use singular values or a condition measure for general Jacobians; the determinant test here is specific to this square matrix.`],
+      ['Map a tip force back to the joints', String.raw`In **statics**, the arm holds a fixed pose. Take both the tip force $F$ in newtons and the position Jacobian in base axes at the same tool point. For a desired force that the tool exerts on its surroundings, the actuator contribution is $\tau=J^TF$. The surroundings exert the opposite force on the tip. Equivalently, an external force $F_{\rm ext}$ acting on the tool contributes $J^TF_{\rm ext}$ as a joint load, and the motors supply its negative to balance it. Here $\tau$ is the vector of joint torques in N·m and $F_{\rm ext}$ is also in newtons. This calculation isolates the tip load and assumes no applied tip moment. Add gravity and other loads separately.
 
 For any small compatible displacement $\delta p=J\delta q$, joint work $\tau^T\delta q$ equals tip work $F^T\delta p$. Both are in joules, which explains the transpose. The rotation sense of positive torque matches the positive joint angle.`],
       ['Trade tracking error against joint speed', String.raw`A damped least-squares velocity solve minimizes $\|J\dot q-v_d\|^2+\lambda^2\|\dot q\|^2$. Here $v_d$ is a desired Cartesian velocity in m/s and $\lambda$ has compatible units m/rad for this position-only formulation. Penalising joint speed keeps a near-singular solve bounded at the price of tool error. Still enforce physical joint rate limits, and use explicit scaling before mixing angular and linear tool components.`],

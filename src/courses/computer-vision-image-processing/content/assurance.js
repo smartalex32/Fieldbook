@@ -4,13 +4,14 @@ import { source as s } from './sources.js';
 export const assurance = [
   lesson({
     id: 'metrics-and-domain-shift', title: 'Precision, recall, average precision and domain shift',
+    intuition: 'A detector works on a bright afternoon and misses more objects in shade. Compare those conditions at the chosen threshold as well as across the ranked list of predictions.',
     summary: 'Distinguish an operating-point metric from a ranking metric and evaluate performance by capture condition.',
     prerequisites: ['object-detection', 'learned-segmentation', 'training-data-and-transfer'],
     relevance: 'Review [supervised evaluation in AI and Machine Learning](#course/ai-ml/foundations-sup-eval) for held-out evidence and operating thresholds.',
     concepts: [
       ['Measure a specific decision threshold', m`At a confidence cutoff, precision is $TP/(TP+FP)$ and recall is $TP/(TP+FN)$. $TP,FP,FN$ count matched detections, false detections and missed reference objects. Precision is undefined with no selected predictions, and recall is undefined with no reference positives. Report counts and the denominator policy alongside percentages.`],
       ['Summarise a ranked list with a declared convention', 'A precision–recall (PR) curve varies the score cutoff. Average precision (AP) summarises the ranking. The lab averages the precision at each true-positive rank over the number of reference objects, giving any missed objects zero contribution. COCO detection evaluation uses an interpolated precision envelope, 101 recall thresholds, and averages over IoU thresholds from 0.50 to 0.95 in its main AP summary. State the metric implementation and configuration.'],
-      ['Slice evaluation by deployment conditions', 'Domain shift changes the data distribution between development and use, for example new water colour, night lighting or compression. Report per-site and per-condition scores and counts along with aggregates. Select the operating threshold on validation data, then freeze it for the held-out test. Use representative difficult cases and declare what triggers human review or abstention.'],
+      ['Slice evaluation by deployment conditions', '**Domain shift** means the images or their labels are distributed differently when you use the model than when you developed it. A change from daylight to night lighting is one way this can happen. Report per-site and per-condition scores and counts along with aggregates. Select the operating threshold on validation data, then freeze it for the held-out test. Use representative difficult cases and declare what triggers human review or abstention.'],
     ],
     example: ['Calculate ranking AP by hand', 'For two reference objects and ranked outcomes TP, FP, TP, the precision at true-positive ranks is 1 and 2/3. Teaching AP = (1 + 2/3)/2 = 5/6. Retaining the first two detections gives operating precision 1/2 and recall 1/2.'],
     questions: [
@@ -25,6 +26,7 @@ export const assurance = [
   }),
   lesson({
     id: 'vision-in-practice', title: 'Design evidence for civilian vision applications',
+    intuition: 'The same camera output can support different decisions. An image label might support a presence check, while reporting area requires a calibrated scale.',
     summary: 'Choose acquisition, outputs and reference evidence to suit six distinct civilian tasks.',
     prerequisites: ['classical-segmentation', 'reconstruction-and-photogrammetry', 'metrics-and-domain-shift'],
     concepts: [
@@ -39,6 +41,7 @@ export const assurance = [
   }),
   lesson({
     id: 'edge-performance', title: 'Real-time vision on edge hardware',
+    intuition: 'A single image arrives every 50 ms, but processing takes 55 ms. Watch what happens to the age of results if the system queues every image.',
     summary: 'Build an end-to-end latency budget and verify model optimisations on target hardware.',
     prerequisites: ['metrics-and-domain-shift', 'vision-in-practice'],
     concepts: [
@@ -53,6 +56,7 @@ export const assurance = [
   }),
   lesson({
     id: 'monitoring-capstone', title: 'Capstone rehearsal for basin monitoring',
+    intuition: 'A shadow changes the apparent brightness of a floating patch. Compare a fixed threshold with a clear-background reference, then decide whether the evidence supports publishing the estimate.',
     summary: 'Produce a reproducible coverage estimate, diagnose glare and decide when the pipeline should abstain.',
     prerequisites: ['warps-and-registration', 'classical-segmentation', 'metrics-and-domain-shift', 'edge-performance'],
     concepts: [

@@ -4,10 +4,11 @@ import { source as s } from './sources.js';
 export const operators = [
   lesson({
     id: 'spatial-kernels', title: 'Correlation, convolution and borders',
+    intuition: 'A filter compares pixels to the left and right of an edge. Flip its weights and the response changes sign. Check the convention before reading the result as an edge direction.',
     summary: 'Compute a kernel response and reproduce its orientation and boundary handling.',
     prerequisites: ['image-noise'],
     concepts: [
-      ['Compute one neighbourhood first', m`A **kernel** is a grid of weights. Centred correlation computes $J[r,c]=\sum_{i,j}h[i,j]I[r+i,c+j]$, where $(r,c)$ is the output row and column, and $(i,j)$ are signed row and column offsets in pixels. The kernel weights $h$ determine the gain from input intensity $I$ to response $J$. True convolution uses $I[r-i,c-j]$. Equivalently, rotate the centred kernel 180 degrees before correlation.`],
+      ['Compute one neighbourhood first', m`A **kernel** is a grid of weights. For centred **correlation**, place those weights over a neighbourhood. Multiply each weight by the pixel under it and add the results. In symbols, correlation computes $J[r,c]=\sum_{i,j}h[i,j]I[r+i,c+j]$, where $(r,c)$ is the output row and column, and $(i,j)$ are signed row and column offsets in pixels. The kernel weights $h$ determine the gain from input intensity $I$ to response $J$. True convolution uses $I[r-i,c-j]$. Equivalently, rotate the centred kernel 180 degrees before correlation.`],
       ['Name the boundary policy', 'A kernel overlaps unknown samples near an image edge. Zero padding inserts zeros, replication copies nearest edge values, and reflection mirrors the data using a declared convention. Borders can add artificial gradients. A symmetric kernel gives the same result in convolution and correlation when centred, while an asymmetric derivative can reverse sign.'],
       ['Keep signed intermediate values', 'OpenCV filter2D computes correlation. Use a floating destination for a signed response. To implement centred convolution, flip both axes of the kernel before passing it. For an off-centre anchor, transform the anchor with the flip as well. Display clipping is a separate step.'],
     ],
@@ -34,12 +35,13 @@ assert (corr[0, 1], conv[0, 1]) == (50, -50)
   }),
   lesson({
     id: 'smoothing-and-sharpening', title: 'Gaussian smoothing, median filters and sharpening',
+    intuition: 'One unusually bright pixel interrupts a row of dark pixels. Compare a filter that averages the values with one that picks the middle value.',
     summary: 'Select a filter for the corruption mechanism and estimate its effect on edge measurements.',
     prerequisites: ['spatial-kernels', 'image-noise'],
     concepts: [
       ['Average with a declared scale', 'A Gaussian blur weights nearby samples with a bell-shaped function. Its standard deviation σ, in pixels, controls spread. A finite sampled Gaussian is normalised to sum to one. Its separable form can be computed as a horizontal pass and a vertical pass. A wider blur reduces high-frequency variation and broadens boundaries.'],
       ['Reject outliers with a median', 'Sort the intensities in a neighbourhood and take the middle value. A median filter is nonlinear and can remove isolated impulses when ordinary samples outnumber the impulses in the window. It can also erase thin real structures. Gaussian averaging can spread an impulse across its neighbours.'],
-      ['Sharpen by adding a residual', m`Unsharp masking forms $J=I+\alpha(I-G_\sigma*I)$, with dimensionless strength $\alpha$, Gaussian kernel $G_\sigma$ and convolution $*$. Input $I$ and output $J$ share intensity units before clipping. The residual can boost edges, noise and halos. Assess any change in measured edge location separately from apparent sharpness.`],
+      ['Sharpen by adding a residual', m`**Unsharp masking** adds back some of the detail removed by a blur. First subtract the blurred image from the original to obtain that detail. The sharpened image is $J=I+\alpha(I-G_\sigma*I)$, with dimensionless strength $\alpha$, Gaussian kernel $G_\sigma$ and convolution $*$. Input $I$ and output $J$ share intensity units before clipping. The residual can boost edges, noise and halos. Assess any change in measured edge location separately from apparent sharpness.`],
     ],
     example: ['Compare filters on one impulse', 'A patch [20, 20, 200] has median 20. A three-tap Gaussian approximation [1, 2, 1]/4 gives (20 + 40 + 200)/4 = 65 at the centre. Both are plausible operators with different responses.'],
     practice: ['A pixel is 100 codes and its Gaussian estimate is 80. Find the unsharp output for strength 1.5.', 'The residual is 20 codes, so 100 + 1.5 × 20 = 130 codes before output clipping.'],
@@ -51,6 +53,7 @@ assert (corr[0, 1], conv[0, 1]) == (50, -50)
   }),
   lesson({
     id: 'sobel-and-canny', title: 'Sobel gradients and Canny edges',
+    intuition: 'A boundary may appear several pixels wide after blur. First estimate how the brightness changes, then choose which pixels represent the edge and how to join them.',
     summary: 'Explain why gradient magnitude, edge thinning and hysteresis give different edge evidence.',
     prerequisites: ['spatial-kernels', 'smoothing-and-sharpening'],
     concepts: [
@@ -79,6 +82,7 @@ assert np.count_nonzero(edges[16]) == 1
   }),
   lesson({
     id: 'spatial-frequency', title: 'The two-dimensional Fourier transform',
+    intuition: 'A picture of vertical stripes repeats from left to right. Its spectrum shows the direction and rate of that repetition.',
     summary: 'Locate spatial frequencies and connect spectrum multiplication to image filtering.',
     prerequisites: ['spatial-kernels', 'sampling-and-quantization'],
     concepts: [
@@ -103,6 +107,7 @@ assert set(map(tuple, np.argwhere(abs(spectrum) > 100))) == {(8, 4), (8, 12)}
   }),
   lesson({
     id: 'restoration-and-enhancement', title: 'Restoration and enhancement',
+    intuition: 'A blurry measurement image can be sharpened for a quick look. To estimate what the camera would have recorded without blur, you also need a model of how the blur happened.',
     summary: 'Choose a degradation model and evaluate a restored image against the intended measurement.',
     prerequisites: ['spatial-frequency', 'histograms-and-contrast', 'image-noise'],
     concepts: [

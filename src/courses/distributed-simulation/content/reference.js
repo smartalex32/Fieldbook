@@ -3,7 +3,7 @@ export const glossary = [
   [['Parallel simulation'], 'Simulation in which parts of a run are executed concurrently. Parallel replication instead runs independent cases.'],
   [['Federation', 'federations'], 'A group of participating applications organised around a shared simulation.'],
   [['Federate', 'federates'], 'An application participating in a federation. It can model part of the scenario, connect devices or record data.'],
-  [['Live component'], 'A participant in which real people operate real systems, such as an isolated physical test station.'],
+  [['Live component'], 'A participant in which real people operate real systems.'],
   [['Virtual component'], 'A participant in which real people operate simulated systems.'],
   [['Constructive component'], 'A participant in which actors and equipment are represented and operated by models.'],
   [['Middleware'], 'Software that routes or coordinates exchange between application participants.'],

@@ -5,7 +5,7 @@ export const execution = [
   lesson({
     id: 'conc-concurrency-vs-parallelism',
     title: 'Concurrency, parallelism and execution',
-    summary: 'Distinguish overlapping lifetimes from simultaneous execution and trace runnable work on one or more cores.',
+    summary: 'Separate work that overlaps in time from work that runs at the same instant.',
     minutes: 18,
     outcome: 'Classify a workload and explain how a scheduler can interleave its steps.',
     intuition: 'OpenSky is a synthetic civil atmospheric monitoring workspace. Its dashboard must stay responsive while an observation packet is in flight and a previous packet is being decoded.',
@@ -31,7 +31,7 @@ export const execution = [
   lesson({
     id: 'conc-scaling-laws-amdahl-gustafson',
     title: 'Scaling laws and work in flight',
-    summary: 'Estimate fixed-size speedup, scaled-work speedup and average work in flight under separate assumptions.',
+    summary: 'Ask how much sooner a fixed job can finish, how much more work fits the same time, and how many items are in flight.',
     minutes: 24,
     prerequisites: ['conc-concurrency-vs-parallelism'],
     outcome: 'Compute Amdahl speedup, Gustafson speedup and mean occupancy from a trace.',
@@ -68,7 +68,7 @@ Every row processes the same records. Divide the one-worker time of 100 s by the
   lesson({
     id: 'conc-threads-virtual-coroutines',
     title: 'Platform threads, virtual threads and coroutines',
-    summary: 'Choose an execution mechanism by following who schedules the work and what a wait occupies.',
+    summary: 'Choose how to run a task by asking who schedules it and which resources it holds while waiting.',
     minutes: 19,
     prerequisites: ['conc-concurrency-vs-parallelism'],
     outcome: 'Compare platform-thread blocking, virtual-thread suspension and coroutine yielding.',
@@ -94,7 +94,7 @@ export const synchronisation = [
   lesson({
     id: 'conc-mutual-exclusion-primitives',
     title: 'Critical sections, mutexes and semaphores',
-    summary: 'Protect an invariant, choose a concurrency limit and explain when immutable snapshots simplify sharing.',
+    summary: 'Keep shared state consistent, limit how many callers use a resource and see when a read-only copy helps.',
     minutes: 23,
     prerequisites: ['conc-threads-virtual-coroutines'],
     outcome: 'Choose the smallest scope that protects a shared invariant and distinguish it from a resource permit.',
@@ -119,7 +119,7 @@ export const synchronisation = [
   lesson({
     id: 'conc-races-deadlocks-liveness',
     title: 'Data races, deadlock and liveness',
-    summary: 'Trace lost updates and circular wait, then distinguish a safety defect from three kinds of progress failure.',
+    summary: 'Follow lost updates, permanent waits and other ways that workers can stop making useful progress.',
     minutes: 25,
     prerequisites: ['conc-mutual-exclusion-primitives'],
     outcome: 'Build a wait-for graph and repair a concurrency hazard with an invariant or progress rule.',
@@ -145,7 +145,7 @@ export const synchronisation = [
   lesson({
     id: 'conc-condition-variables-monitors',
     title: 'Monitors, conditions and bounded buffers',
-    summary: 'Guard a queue predicate and handle wakeups, closure and notification without polling.',
+    summary: 'Make a worker wait for data or space and wake it when those conditions might have changed.',
     minutes: 22,
     prerequisites: ['conc-races-deadlocks-liveness'],
     outcome: 'Explain why a waiting consumer must recheck its predicate and design a close-and-drain rule.',

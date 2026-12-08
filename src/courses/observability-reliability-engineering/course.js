@@ -16,7 +16,7 @@ const serviceLevelLab = name => lazy(() => import('./labs/ServiceLevelLabs.jsx')
 export default {
   id: 'observability-reliability-engineering',
   title: 'Observability & Reliability Engineering',
-  summary: 'Instrument a distributed service, measure user-facing reliability and use evidence to diagnose failures, contain overload and verify recovery.',
+  summary: 'Collect evidence about how a service behaves, measure what users experience and use that evidence to find failures and check recovery.',
   overview: {
     discipline: 'infrastructure',
     difficulty: 'Applied',

@@ -15,7 +15,7 @@ export const fir = {
   concepts: [
     {
       title: 'Start with a frequency and latency specification',
-      text: m`A **finite impulse response (FIR)** filter has finitely many nonzero impulse response samples, called **taps**. Its output is convolution with those coefficients. A **low-pass filter** passes low frequencies and attenuates high frequencies. Specify the **passband** (frequencies to retain), **stopband** (frequencies to suppress), the intervening **transition band**, and acceptable gain in each. In decibels (dB), a gain of 0.1 represents $20\log_{10}(0.1)=-20\,\mathrm{dB}$, or 20 dB of attenuation, relative to unity amplitude gain.
+      text: m`A **finite impulse response (FIR)** filter has finitely many nonzero impulse response samples, called **taps**. To calculate an output, multiply the current and recent inputs by their tap weights and add the products. This is convolution with the tap weights. A **low-pass filter** passes low frequencies and attenuates high frequencies. Specify the **passband** (frequencies to retain), **stopband** (frequencies to suppress), the intervening **transition band**, and acceptable gain in each. In decibels (dB), a gain of 0.1 represents $20\log_{10}(0.1)=-20\,\mathrm{dB}$, or 20 dB of attenuation, relative to unity amplitude gain.
 
 A moving average is easy to implement. Equal coefficients sum to 1, so it preserves constant inputs in steady state. Its gain can rise again after a zero, so test the required stopband across frequency.`,
     },
@@ -83,7 +83,7 @@ export const iir = {
   concepts: [
     {
       title: 'Feedback implements a decaying memory',
-      text: m`An **infinite impulse response (IIR)** filter has a response that continues indefinitely in the mathematical model. Feedback uses past output values to implement such a response with finite state. For a unity-DC-gain one-pole smoother,
+      text: m`An **infinite impulse response (IIR)** filter has a response that continues indefinitely in the mathematical model. Feedback uses past output values to implement such a response with finite state. For a one-pole smoother that passes a constant input unchanged after it settles,
 
 $$
 y[n]=(1-a)x[n]+ay[n-1],\qquad H(z)=\frac{1-a}{1-az^{-1}}.
@@ -142,8 +142,8 @@ Dropping alternate samples at 80 Hz produces 40 Hz samples. A physical 25 Hz com
 Combine the steps for rational conversion: expand by $L$, apply an interpolation and anti-alias filter at $L f_s$, then retain every $M$th filtered sample. Reduce $L/M$ first. The output rate is $f'_s=L f_s/M$. For a baseband signal the ideal filter cutoff is $\min(f_s,f'_s)/2$ in hertz, equal to $\pi/\max(L,M)$ in rad/sample at the expanded rate. For a real filter choose a passband strictly below this limit and define attenuation targets that protect it.`,
     },
     {
-      title: 'Compute only the terms that contribute',
-      text: m`In a **polyphase** implementation, split the filter taps by their index remainder modulo $L$. With coefficients $h$ and high-rate input that is nonzero only at indices $kL$, each retained output is
+      title: 'Skip the terms multiplied by zero',
+      text: m`A **polyphase** filter splits the taps into groups that take turns making outputs. For $L=2$, one group contains the even-indexed taps and the other contains the odd-indexed taps. In general, group the taps by the remainder when their index is divided by $L$. With coefficients $h$ and high-rate input that is nonzero only at indices $kL$, each retained output is
 
 $$
 y[m]=\sum_k h[mM-kL]x[k].

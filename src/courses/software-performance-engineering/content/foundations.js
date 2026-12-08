@@ -5,7 +5,7 @@ import { clocks, flameGraph, heapSnapshots, memory, modelling, pythonProfile, sy
 export const definePerformance = [
   lesson({
     id: 'performance-contracts', title: 'Performance requirements and budgets', illustration: true,
-    summary: 'Write measurable latency, throughput and correctness requirements before investigating a slow application.',
+    summary: 'State how fast the dashboard must respond, under what load and what counts as a correct result.',
     outcome: 'Specify a workload, observation boundary, success condition and latency budget.',
     intuition: 'The readings dashboard feels slow during a morning shift. Agree on which requests matter and what counts as a good response before timing code.',
     concepts: [
@@ -21,7 +21,7 @@ export const definePerformance = [
   }),
   lesson({
     id: 'latency-throughput-utilisation', title: 'Latency, throughput and utilisation', illustration: true,
-    summary: 'Relate wall time, CPU time, goodput and utilisation to a measurement interval.',
+    summary: 'Measure how long work takes, how much it completes and how much capacity it uses.',
     outcome: 'Compute response latency, successful throughput and capacity-normalised CPU utilisation.',
     prerequisites: ['performance-contracts'],
     concepts: [
@@ -43,12 +43,12 @@ export const definePerformance = [
   }),
   lesson({
     id: 'reproducible-benchmarks', title: 'Reproducible benchmarks and tail latency', minutes: 28,
-    summary: 'Design a representative benchmark and quantify variation between matched repetitions.',
+    summary: 'Compare two versions on the same work and use repeated runs to see how much the result varies.',
     outcome: 'Compute a nearest-rank percentile and report a paired comparison with its limits.',
     prerequisites: ['latency-throughput-utilisation'],
     intuition: 'An index might make a station lookup faster. The team measures both versions on the same inputs, then asks how much time the change actually saved across repeated comparisons.',
     concepts: [
-      { title: 'Control the comparison', text: 'Write down CPU, OS, runtime, compiler flags, dataset, seed, concurrency, arrival pattern, warm-up, cache state and measurement boundary. A microbenchmark isolates a dependency. A representative benchmark also reproduces input size, skew, read/write mix, bursts and the expected data state. Alternate A/B and B/A runs to distribute drift and repeat on a fresh process when process startup is part of the target.' },
+      { title: 'Control the comparison', text: 'Write down CPU, OS, runtime, compiler flags, dataset, seed, concurrency, arrival pattern, warm-up, cache state and measurement boundary. A microbenchmark measures one small part under controlled conditions. A representative benchmark also matches what the service really sees, including common and unusual inputs, the mix of reads and writes, bursts and the initial state of the data. Alternate A/B and B/A runs to distribute drift and repeat on a fresh process when process startup is part of the target.' },
       { title: 'A tail is a rank', text: 'For $n$ sorted observations and percentile fraction $p$, **nearest rank** selects the 1-based observation at $\\lceil np\\rceil$. With 20 observations, p95 selects rank 19 and p99 selects rank 20. Quantile algorithms differ. Specify the method and sample count. Pool compatible observations or histogram counts to estimate an overall percentile. An average of per-host percentiles does not generally give the pooled value.' },
       {
         title: 'Calculate a saving within each pair',
@@ -86,7 +86,7 @@ Pair 2 saves $20-18=2$ ms. Sort the savings to get 2, 3, 3 and 4 ms. The middle 
 export const diagnoseProfiles = [
   lesson({
     id: 'sampling-and-flame-graphs', title: 'Sampling, call trees and flame graphs', minutes: 22,
-    summary: 'Read inclusive and self cost and choose evidence for time spent waiting.',
+    summary: 'Read where the program spends time, including the work a function calls and the time it spends waiting.',
     outcome: 'Interpret CPU stack samples and identify the limit of CPU-only diagnosis.',
     prerequisites: ['reproducible-benchmarks'],
     lab: 'flame-graph', labPrompt: 'Select decode in the CPU call tree, then switch to waiting stacks. Compare its inclusive and self weights.',
@@ -110,7 +110,7 @@ export const diagnoseProfiles = [
   }),
   lesson({
     id: 'allocations-gc-and-leaks', title: 'Allocation, garbage collection and retained objects', minutes: 22,
-    summary: 'Use allocation and reachability evidence to distinguish churn from a memory leak.',
+    summary: 'Use memory measurements to tell repeated allocation from memory the program keeps holding.',
     outcome: 'Distinguish allocation rate, live heap, retained size and process RSS.',
     prerequisites: ['sampling-and-flame-graphs'],
     lab: 'memory', labPrompt: 'Set eight cycles in the bounded model, then select the growing cache. Compare cumulative allocation and retained size.',

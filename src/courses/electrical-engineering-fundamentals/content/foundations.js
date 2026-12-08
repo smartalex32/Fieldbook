@@ -6,7 +6,7 @@ export const quantities = [
     id: 'charge-field-voltage',
     prerequisites: ['what-is-a-circuit'],
     title: 'Charge, electric field and voltage',
-    summary: 'Connect charge and electric force to the energy available between two circuit terminals.',
+    summary: 'Explain how electric fields push on charge and what voltage tells you about energy between two points.',
     minutes: 13,
     outcome: 'Predict the force direction on a charge and calculate the change in its energy across a voltage difference.',
     intuition: 'A pressure difference can move water. In an electrical model, voltage describes the energy change available per unit of charge between two points.',
@@ -38,7 +38,7 @@ An equipotential joins points at the same potential. Moving a charge along it ch
     id: 'current-resistance-power',
     illustration: false,
     title: 'Current, resistance and power',
-    summary: 'Use Ohm’s law and a signed power balance to predict the behaviour of a single resistive load.',
+    summary: 'Use voltage and resistance to find the current. Check how much power the source supplies and the load absorbs.',
     minutes: 13,
     prerequisites: ['charge-field-voltage'],
     outcome: 'Calculate current, absorbed power and energy for an ideal direct-current resistive load.',
@@ -69,7 +69,7 @@ An equipotential joins points at the same potential. Moving a charge along it ch
     minutes: 14,
     prerequisites: ['current-resistance-power'],
     outcome: 'Identify shared current and shared voltage by topology, then calculate a loaded divider output.',
-    intuition: 'A circuit node can read half the supply with nothing attached and fall when it powers another stage.',
+    intuition: 'A voltage divider can show half the supply voltage with no load attached. Connect something that draws current and that reading can fall.',
     concepts: [
       ['Find shared current and shared voltage', String.raw`Two resistors are in **series** if the node between them provides no other current path. The same current flows through both and their voltage drops add, so $R_{\mathrm{eq}}=R_1+R_2$. Two resistors are in **parallel** if both ends share the same two nodes. Their currents add at the shared voltage, giving $1/R_{\mathrm{eq}}=1/R_1+1/R_2$. All resistance variables are in ohms. Compare nodes, since the same topology can be drawn several ways.`],
       ['A divider is a series calculation', String.raw`Across an ideal supply $V_s$, resistors $R_1$ (upper) and $R_2$ (lower) carry $V_s/(R_1+R_2)$ amperes. The voltage across the lower leg is $V_o=V_sR_2/(R_1+R_2)$ in volts. A load from output to the reference node adds a parallel path across $R_2$. Replace $R_2$ with the parallel equivalent before dividing.`],
@@ -96,7 +96,7 @@ export const linearNetworks = [
   lesson({
     id: 'kirchhoff',
     title: 'Current balance and loop voltage',
-    summary: 'Write signed conservation equations for circuits that need more than series and parallel reduction.',
+    summary: 'Follow the current at a junction and the voltage changes around a loop to solve circuits that cannot be reduced to simple series and parallel paths.',
     minutes: 13,
     prerequisites: ['reading-a-circuit-network', 'series-parallel'],
     outcome: 'Write one current balance and one loop voltage balance from explicit reference arrows.',
@@ -127,10 +127,10 @@ export const linearNetworks = [
     outcome: 'Solve a two-loop resistor network using either a node voltage or two mesh currents.',
     concepts: [
       ['Node voltage is measured from a chosen reference', String.raw`In **nodal analysis**, designate one node as zero and write KCL at unknown nodes. Between nodes $a$ and $b$, a resistor contributes leaving current $(V_a-V_b)/R$ in amperes, with node voltages in volts. An ideal source from reference to another node fixes that node’s voltage. If an ideal voltage source connects two unknown nodes, write KCL around both nodes as a **supernode** and add the constraint on their voltage difference.`],
-      ['A mesh is an elementary loop', 'In **mesh analysis**, draw the circuit in the plane with no wire crossings and assign a current to every interior face. Write KVL for each, expressing a shared resistor’s current as the difference between the two mesh currents if both mesh arrows are clockwise. Drawing a mesh arrow does not imply a second separate physical current through the shared element.'],
+      ['A mesh is a loop with no smaller loop inside it', 'In **mesh analysis**, draw the circuit in the plane with no wire crossings and assign a current to every interior face. Write KVL for each, expressing a shared resistor’s current as the difference between the two mesh currents if both mesh arrows are clockwise. Drawing a mesh arrow does not imply a second separate physical current through the shared element.'],
       ['Pick variables and verify', 'Nodal analysis is often shorter when few node voltages are unknown or current sources give branch terms directly. Mesh analysis is often shorter when there are few meshes and several voltage rises. Check at least one branch with the other conservation law. A power balance is a further check, since all delivered power should be accounted for.'],
     ],
-    figureAfter: 'A mesh is an elementary loop',
+    figureAfter: 'A mesh is a loop with no smaller loop inside it',
     example: ['The same network two ways', 'A 6 V source feeds an upper 1 kΩ resistor to node X. Two 2 kΩ resistors connect X to reference. Nodal KCL in mA gives $(V_X-6)/1+V_X/2+V_X/2=0$ with $V_X$ in volts, so $V_X=3$ V. With the source at left and the load branches vertical, clockwise mesh currents in mA satisfy $3I_1-2I_2=6$ and $-2I_1+4I_2=0$ using kΩ and V. Hence $I_1=3$ mA and $I_2=1.5$ mA. The shared branch carries $I_1-I_2=1.5$ mA, agreeing with $3\\,\\mathrm V/2\\,\\mathrm{k\\Omega}$.'],
     practice: [['The inner loops share a 1 kΩ resistor. Clockwise currents are 5 mA left and 2 mA right. What voltage drop appears across it following the left loop?', 'The left arrow defines positive current through the branch, so the physical current is $(5-2)\\,\\mathrm{mA}=3\\,\\mathrm{mA}$. By Ohm’s law the drop along the left loop is 3 V.']],
     check: {
@@ -150,7 +150,7 @@ export const linearNetworks = [
     prerequisites: ['nodal-mesh'],
     outcome: 'Construct Thévenin and Norton equivalents and explain how linear superposition applies.',
     concepts: [
-      ['Solve one independent excitation at a time', 'A linear circuit obeys superposition. Calculate each voltage or current response with one independent source active, then add the signed responses. Set a zero ideal voltage source to a short and a zero ideal current source to an open. Keep dependent sources, whose value is set by another circuit quantity, in each calculation. Power depends on the product of voltage and current, so calculate it after adding the responses.'],
+      ['Calculate the effect of one independent source at a time', 'A linear circuit obeys superposition. Calculate each voltage or current response with one independent source active, then add the signed responses. Set a zero ideal voltage source to a short and a zero ideal current source to an open. Keep dependent sources, whose value is set by another circuit quantity, in each calculation. Power depends on the product of voltage and current, so calculate it after adding the responses.'],
       ['Use the port’s voltage and current behaviour', String.raw`A **port** is a pair of terminals. A resistive linear one-port with a finite positive equivalent resistance can be represented by an ideal voltage source $V_{\rm th}$ in series with $R_{\rm th}$ (Thévenin) or a current source $I_{\rm N}$ in parallel with $R_{\rm th}$ (Norton). Here $V_{\rm th}$ is the open-circuit voltage in volts and $I_{\rm N}=V_{\rm th}/R_{\rm th}$ is the current delivered to a modelled short, in amperes. These quantities describe the terminals, while internal branch currents may differ between models.`],
       ['Determine equivalent resistance', 'For a network of resistors and independent sources, zero those sources and look into the port. If dependent sources are present, keep them active, zero only the independent sources, and calculate voltage divided by current at the port using a test excitation. The computed short-circuit condition is a mathematical boundary. Physical shorting can exceed a source’s ratings.'],
     ],

@@ -12,7 +12,7 @@ const unit = (id, title, assessment, lessons) => ({ id, title, assessment, lesso
 export default {
   id: 'emb',
   title: 'Embedded & Real-Time Systems',
-  summary: 'Design embedded firmware from hardware registers and sampled signals through real-time deadlines, recovery and field verification.',
+  summary: 'Write software that works directly with hardware, captures readings on time and recovers from faults in the field.',
   overview: {
     discipline: 'software',
     difficulty: 'Foundations',

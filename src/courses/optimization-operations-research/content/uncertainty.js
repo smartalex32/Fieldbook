@@ -28,6 +28,7 @@ export const tradeoffs = [
   },
   {
     id: 'stochastic-robust',
+    intuition: 'A repair team buys kits before demand is known and can buy extra kits later at a higher price. Decide what to reserve by considering average cost or a guarantee across a stated set of demands.',
     title: 'Choose a policy under uncertain demand',
     minutes: 21,
     relevance: 'Before this probability-based path, be able to compute a weighted mean and interpret sampling variation. Review [Variation and uncertainty](#course/probability-statistics-data-analysis/variation-and-uncertainty) or bring equivalent skills.',
@@ -48,6 +49,7 @@ export const tradeoffs = [
   },
   {
     id: 'queues-monte-carlo',
+    intuition: 'Jobs arrive at a repair desk throughout the day. Even when the desk can handle the average load, jobs that arrive close together may have to wait.',
     title: 'Evaluate service capacity with queues and Monte Carlo',
     minutes: 25,
     summary: 'Use a stationary queue as a benchmark and then test assumptions with repeated scenarios.',
@@ -56,7 +58,7 @@ export const tradeoffs = [
     concepts: [
       { title: 'Define the queue boundary and check stability', text: math`An M/M/1 queue has Poisson arrivals at rate $\lambda$, independent exponentially distributed service times of mean $1/\mu$, one server and an unlimited waiting area. For the steady-state first-come-first-served model require $0<\lambda<\mu$, with both rates in jobs per hour. Utilisation $\rho=\lambda/\mu$ is the fraction of time the server is busy. Mean system time is $W=1/(\mu-\lambda)$ hours. Mean wait before service is $W_q=W-1/\mu$ hours. Little’s law gives $L=\lambda W$ mean jobs inside the same system boundary in steady state. A mean wait target constrains $W_q$ directly. A utilisation target controls a different quantity, and a percentile wait target requires information about the distribution.` },
       { title: 'Simulate a changed operating regime', text: math`In a first-come-first-served single-server run, customer $i$ arrives at $a_i$ and needs duration $s_i$. Start at $b_i=\max(a_i,d_{i-1})$ and depart at $d_i=b_i+s_i$. Track $b_i-a_i$ for waiting and $d_i-a_i$ for system time. This recurrence can use peak-hour arrival patterns or service distributions from data. First test it on hand-checked event times and then against the stationary M/M/1 oracle under its assumptions.` },
-      { title: 'Separate sampling uncertainty from model error', text: 'Monte Carlo repeats random input draws to estimate a performance statistic. For a steady-state estimate, choose and justify a warm-up period, then compare independent replications. Use the same underlying arrivals and job workloads when comparing policies and analyse paired differences across independent replications. With m independent paired differences of sample standard deviation s, the estimated standard error of their mean is s/√m. Within-run wait times are usually dependent. Hold out scenarios for evaluation after tuning a policy.' },
+      { title: 'Separate sampling uncertainty from model error', text: 'A **Monte Carlo simulation** repeats a model using randomly drawn inputs. For a queue, run it with several different arrival patterns to estimate a typical wait. For a steady-state estimate, choose and justify a warm-up period, then compare independent replications. Use the same underlying arrivals and job workloads when comparing policies and analyse paired differences across independent replications. With m independent paired differences of sample standard deviation s, the estimated standard error of their mean is s/√m. Within-run wait times are usually dependent. Hold out scenarios for evaluation after tuning a policy.' },
     ],
     examples: [
       { title: 'Choose a service rate for a mean wait target', text: math`The repair desk aims for a mean wait of at most 12 min before service. With $\lambda=8$ jobs/h and $\mu=10$ jobs/h, utilisation is 80%. Mean system time is 0.5 h, mean wait is 0.4 h (24 min), and $L=4$ jobs. Raising $\mu$ to 12 jobs/h gives mean system time 0.25 h and mean wait $1/4-1/12=1/6$ h (10 min), which meets the target. The 80%-busy desk was stable and still missed the target. A desk at 4 arrivals and 5 services per hour also runs at 80% utilisation, but its mean wait is $1/(5-4)-1/5=0.8$ h (48 min).

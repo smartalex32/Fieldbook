@@ -52,7 +52,7 @@ export default {
   id: 'applied-engineering-mathematics',
   equationNotation,
   title: 'Applied Engineering Mathematics',
-  summary: 'Learn to check units, represent coupled quantities and predict how civil engineering systems respond to change.',
+  summary: 'Learn to check units, describe quantities that affect one another and predict how engineering systems respond to change.',
   overview: {
     discipline: 'mathematics',
     difficulty: 'Foundations',

@@ -46,7 +46,7 @@ The sampling interval $T_s$ is in seconds. The sample rate $f_s$ is in hertz (sa
 export const samplingAndAliasing = {
   id: 'sampling-and-aliasing',
   title: 'Sampling and aliasing',
-  summary: 'Predict a folded tone and choose where to limit bandwidth before sampling.',
+  summary: 'Predict the frequency a sampler will report and decide which frequencies to filter out before taking readings.',
   outcome: 'Predict an alias for a real tone, and specify a sampling rate and analogue filter with a transition band.',
   minutes: 13,
   markdown: true,
@@ -62,7 +62,7 @@ To predict the apparent frequency of a real tone, subtract the nearest integer m
     },
     {
       title: 'Protect the band before the samples exist',
-      text: m`A **band-limited** real signal has no frequency content outside a finite interval, here from $-B$ to $B$ hertz. Uniform ideal sampling at $f_s>2B$ leaves its shifted spectral copies separated. With an unlimited, exact sequence, ideal low-pass interpolation reconstructs the band-limited waveform. Its interpolating kernel is a **sinc**, $\operatorname{sinc}(u)=\sin(\pi u)/(\pi u)$, with limit 1 at the dimensionless argument $u=0$. A finite record and a real filter approximate these ideal conditions.
+      text: m`A **band-limited** real signal contains frequencies only within a set range, here from $-B$ to $B$ hertz. Sampling repeats that range at intervals of $f_s$ hertz. If $f_s>2B$ and the sampler is ideal, the copies fit without overlapping. With an unlimited, exact sequence, ideal low-pass interpolation reconstructs the band-limited waveform. Its interpolating kernel is a **sinc**, $\operatorname{sinc}(u)=\sin(\pi u)/(\pi u)$, with limit 1 at the dimensionless argument $u=0$. A finite record and a real filter approximate these ideal conditions.
 
 At the Nyquist frequency a sine starting at zero samples to all zeros, so leave room below that boundary. Before the first digitisation, an analogue **anti-alias filter** reduces components that could fold into the band of interest. Its transition from wanted to suppressed frequencies requires headroom. Filtering the samples later treats an alias and any genuine tone at that apparent frequency together.`,
     },
@@ -90,7 +90,7 @@ At the Nyquist frequency a sine starting at zero samples to all zeros, so leave 
 export const discreteSystems = {
   id: 'discrete-lti-systems',
   title: 'Test a discrete-time system',
-  summary: 'Use superposition, time shifts and input bounds to classify a processing rule.',
+  summary: 'Check how a processing rule responds when you double an input, delay it or limit its size.',
   outcome: 'Distinguish linearity, time invariance, causality and stability with concrete tests.',
   minutes: 11,
   markdown: true,
@@ -154,7 +154,7 @@ export const convolution = {
     },
     {
       title: 'Products at coincident indices add',
-      text: m`The resulting sum is **linear convolution**.
+      text: m`The output at index $n$ is the sum of all the contributions that land there. Each input sample starts a shifted copy of the impulse response and sets its scale. This addition is **linear convolution**.
 
 $$
 y[n]=(x*h)[n]=\sum_{k=-\infty}^{\infty}x[k]h[n-k].
@@ -203,7 +203,7 @@ The star on $s$ is complex conjugation, meaning the imaginary part changes sign.
     },
     {
       title: 'A tall peak needs context',
-      text: m`For identical shape and polarity with one isolated match, look for the largest signed score. Convert its lag to seconds by dividing by the shared rate $f_s$ in hertz. Swapping the two inputs reverses the lag axis and conjugates the scores. **Autocorrelation** uses the same signal twice; for a finite real record its zero-lag score is the sum of squared samples.
+      text: m`If the two traces have the same shape and the peaks point the same way, look for a single largest positive score. Convert its lag to seconds by dividing by the shared rate $f_s$ in hertz. Swapping the two inputs reverses the lag axis and conjugates the scores. **Autocorrelation** uses the same signal twice; for a finite real record its zero-lag score is the sum of squared samples.
 
 Offsets and varying amplitudes can dominate raw correlation, and periodic signals can produce competing peaks. If shape matters more than amplitude, compare equal-length fully overlapping regions after removing their means and dividing the dot product by the product of the two centred vector lengths. Reject constant regions, for which that denominator is zero. Treat a repeating peak as an ambiguity and report the lag range and overlap used.`,
     },

@@ -4,7 +4,7 @@ export const scopeLessons = [
   lesson({
     id: 'intended-use',
     title: 'Define the intended use',
-    summary: 'Turn a request to trust a model into a claim about one decision, output and range of conditions.',
+    summary: 'Say who will use the model, what choice it will inform, and under which conditions.',
     outcome: 'Write a use statement naming the decision maker, alternatives, quantity, envelope and permitted influence.',
     minutes: 11,
     prerequisites: [],
@@ -43,7 +43,7 @@ export const scopeLessons = [
     concepts: [
       ['Define what the model represents', 'A **conceptual model** states the system boundary, dominant processes, variables, assumptions and intended outputs before any program is considered. The bench rig includes the enclosure and air measured by a specified probe arrangement. It exchanges heat with the room and through a vent. After heater shutoff, the simplest representation treats the inside air as well mixed and ambient as stable.\n\n“Air temperature” is ambiguous if probes disagree. Decide whether the output represents a particular probe or a specified spatial average. If the choice at hand concerns cold corners, the one-temperature representation has a structural limitation. Record it before selecting an equation or comparing plots.'],
       ['Look for a mechanism that could defeat the claim', '**Conceptual model validation** examines whether the assumptions and mechanisms are adequate for the use. A **referent** is an external basis for comparison, such as a controlled bench measurement or a well-established physical relation. Walk a representative run and a boundary run through the conceptual model with someone who knows the equipment. Ask which mechanism could change the result enough to reverse the choice.\n\nOn the bench, vents can divert air past the probe without cooling the whole enclosure. A multi-probe reference run at the smallest intended opening can separate local cooling from enclosure-wide cooling. If probes disagree persistently, either change the output definition and intended use or improve the representation and test it again.'],
-      ['Record the conditions for transfer', 'Credibility can travel to a new use only through an argument about what stayed relevant. Matching temperatures in a sheltered rig supports assumptions about that rig under tested conditions. A larger enclosure may have different circulation and sunlight patterns. An expert walk-through can explain why a mechanism matters, and independent data can show its size. Record what each kind of evidence covers, alongside unresolved assumptions.'],
+      ['Record the conditions for transfer', 'Before relying on old evidence for a new use, explain which conditions and model features still match. Matching temperatures in a sheltered rig supports assumptions about that rig under tested conditions. A larger enclosure may have different circulation and sunlight patterns. An expert walk-through can explain why a mechanism matters, and independent data can show its size. Record what each kind of evidence covers, alongside unresolved assumptions.'],
     ],
     example: ['Challenge the well-mixed assumption', 'At 600 s, a centre probe reads 4.0 K above ambient and a sheltered corner reads 5.2 K above ambient. The gap is 5.2 K − 4.0 K = 1.2 K. If the review allows at most 0.5 K between probes for a whole-enclosure claim, that condition exceeds the allowance. Either limit the screening claim to a specified probe response or extend the model and independently test the spatial response.'],
     practice: [
@@ -65,7 +65,7 @@ export const verificationLessons = [
   lesson({
     id: 'software-verification',
     title: 'Verify software behaviour',
-    summary: 'Choose independent expected results, boundary cases and properties for a simulation implementation.',
+    summary: 'Check the program against an answer you can establish independently, then exercise limits and rules that should always hold.',
     outcome: 'Construct a small test set that detects distinct faults and says what evidence each test provides.',
     minutes: 12,
     prerequisites: ['conceptual-validation'],
@@ -92,7 +92,7 @@ export const verificationLessons = [
   lesson({
     id: 'numerical-verification',
     title: 'Verify a numerical result',
-    summary: 'Refine a time step, estimate observed convergence and relate the remaining error to a decision budget.',
+    summary: 'Use smaller time steps to see how quickly the answer improves and whether the remaining error matters for the decision.',
     outcome: 'Calculate endpoint error and observed order, then select a tested resolution for a stated tolerance.',
     minutes: 15,
     prerequisites: ['software-verification'],

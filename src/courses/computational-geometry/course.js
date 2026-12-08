@@ -49,7 +49,7 @@ export default {
   id: 'computational-geometry',
   equationNotation,
   title: 'Computational Geometry',
-  summary: 'Build reliable spatial decisions from vector primitives through polygon algorithms, indexes, meshes and engineering applications.',
+  summary: 'Use coordinates to answer questions about shapes and distances, then build reliable algorithms for maps, meshes and other engineering tasks.',
   overview: {
     discipline: 'mathematics',
     difficulty: 'Foundations',

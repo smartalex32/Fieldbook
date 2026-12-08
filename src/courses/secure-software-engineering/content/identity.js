@@ -4,7 +4,7 @@ import { asvsSource, primary } from './sources.js';
 export const peopleSessions = lesson({
   id: 'people-and-sessions',
   title: 'Authenticate people and manage sessions',
-  summary: 'Choose authenticators and specify changes to session authority across login, renewal and recovery.',
+  summary: 'Check who is signing in and decide which actions a session can still allow after login, renewal or recovery.',
   prerequisites: ['browser-boundaries', 'private-data'],
   outcome: 'Write a session lifecycle for an approver who must authenticate again for a sensitive action.',
   intuition: 'A North Station approver signs in at noon and later reviews an export request. The service needs a reliable account identity and evidence that the session still meets the requirements for approval.',
@@ -22,13 +22,13 @@ export const peopleSessions = lesson({
 export const objectAuthorisation = lesson({
   id: 'object-authorisation',
   title: 'Decide access to the actual object',
-  summary: 'Combine server-verified roles, tenant membership and resource attributes in a default-deny policy.',
+  summary: 'Check the actual record and the verified user’s permissions before allowing an action.',
   prerequisites: ['people-and-sessions', 'atomic-state'],
   outcome: 'Compute view, acknowledgement and export approval decisions for two station tenants.',
-  intuition: 'North Station viewers can list their own alerts. A North approver who requested an export can read the alert, and a different eligible approver must decide the request.',
+  intuition: 'A request names a North Station alert. The service checks the real alert and the verified user\'s role and station before deciding. It also checks whether this person is allowed to approve this particular request.',
   concepts: [
     ['Express the business rule as a matrix', '**Role-based access control** (RBAC) groups permissions into roles. Cedar Watch viewers read, operators also acknowledge, and approvers can decide exports. **Attribute-based access control** (ABAC) evaluates properties of the subject, object, operation and potentially environment. The example adds active tenant membership and, for approval, a different requester ID. Roles and attributes can contribute to a single decision.'],
-    ['Resolve authority and object on the server', 'Derive the subject from verified identity and current membership from authoritative data. Resolve the requested object under the appropriate tenant relationship. Apply the decision to each view, mutation, export and list. Filter lists and pagination at the data boundary. A request-supplied identifier is a selector. Hiding controls and making an identifier opaque can improve usability and reduce accidental discovery, while server-side checks still determine authority.'],
+    ['Resolve authority and object on the server', 'Start with the identity the server has verified. Look up that person’s current membership in the system’s own records. Find the actual requested record and check which organisation owns it. Apply the decision to each view, mutation, export and list. Filter lists and pagination at the data boundary. A request-supplied identifier is a selector. Hiding controls and making an identifier opaque can improve usability and reduce accidental discovery, while server-side checks still determine authority.'],
     ['Define what a failed or missing decision means', 'Unsupported actions, unavailable membership and unknown objects cannot create permission. Preserve role and tenant predicates in downstream processing, queues and caches. Use a tenant key and any necessary subject dimensions in private cache keys. Tie changes in membership to a revocation and cache-invalidation policy. Approval must be by an authorised principal other than the recorded requester, even if the requester holds the approver role.'],
   ],
   lab: 'access-matrix',
@@ -43,7 +43,7 @@ export const objectAuthorisation = lesson({
 export const delegationIdentity = lesson({
   id: 'delegation-and-service-identity',
   title: 'Separate delegated access, sign-in and workload identity',
-  summary: 'Identify the audience, validation and authorisation contract for each credential.',
+  summary: 'Distinguish credentials that prove sign-in, grant limited access or identify a running service.',
   prerequisites: ['object-authorisation', 'people-and-sessions'],
   outcome: 'Identify which service should accept each token or credential and under which policy.',
   intuition: 'A browser signs an operator in, an integration reads scoped data, and a worker sends an approved export. The review needs three separate trust decisions.',

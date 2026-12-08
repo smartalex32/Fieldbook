@@ -24,7 +24,7 @@ export default {
   equationNotation,
   title: 'Sensor Fusion & State Estimation',
   defaultLessonId: 'state-and-measurements',
-  summary: 'Learn to combine noisy observations into timed estimates of motion and test what their reported uncertainty describes.',
+  summary: 'Combine sensor readings to estimate how something is moving. Check how much confidence to place in the estimate.',
   overview: {
     discipline: 'sensors',
     difficulty: 'Advanced',

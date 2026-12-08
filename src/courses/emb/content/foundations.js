@@ -4,7 +4,7 @@ export const processorsAndMemory = [
   lesson({
     id: 'architecture-mcu-mpu',
     title: 'Microcontrollers and microprocessors',
-    summary: 'Choose a processor platform from its physical interfaces, timing requirements and energy budget.',
+    summary: 'Choose a processor by following the station’s connections, the work that must finish on time and the available energy.',
     minutes: 30,
     intuition: 'A river station must capture every scheduled reading while the uplink reconnects. The two jobs have different consequences if they run late. What belongs on the same processor?',
     concepts: [
@@ -27,7 +27,7 @@ export const processorsAndMemory = [
   lesson({
     id: 'cpu-registers-mmio',
     title: 'CPU registers and memory-mapped I/O',
-    summary: 'Update a hardware register field with the correct access width and side-effect semantics.',
+    summary: 'Read what a hardware register expects before choosing how wide a value to write or how to change a bit.',
     preparation: ['architecture-mcu-mpu'],
     minutes: 50,
     intuition: 'Writing a one turns on an indicator in one register and clears an alarm in another. The same CPU store instruction reaches two different hardware contracts. This lesson first teaches the bit-mask and pointer notation on an 8-bit row, so it also serves as the C refresher for the rest of the course.',
@@ -89,7 +89,7 @@ The same three writes give opposite outcomes. For an ordinary field, read, modif
   lesson({
     id: 'memory-flash-ram-nvm',
     title: 'Flash, SRAM and the linker map',
-    summary: 'Trace initialisation after reset and reconcile a RAM budget with the linker map and stack evidence.',
+    summary: 'Follow where code and data live after reset and find which memory budget runs out during a call.',
     preparation: ['cpu-registers-mmio'],
     minutes: 40,
     intuition: 'A station boots and samples reliably until an error handler is invoked during the largest packet parse. Its flash image still fits comfortably. Which memory budget should you examine?',
@@ -118,7 +118,7 @@ export const signalsAndTime = [
   lesson({
     id: 'gpio-adc-dac',
     title: 'GPIO, digital signals and data conversion',
-    summary: 'Condition digital inputs and convert an analogue-to-digital code into a calibrated measurement.',
+    summary: 'Make a switch give a reliable input and turn a sensor’s number into a measurement using known references.',
     preparation: ['cpu-registers-mmio'],
     minutes: 40,
     intuition: 'An open maintenance switch seems to change state on its own, and a river-height sensor reports the same number for slightly different inputs. The pin and the converter need different explanations. The pin needs current, resistance and power, and the converter needs sampling. The worked traces below carry the arithmetic, and the links in the first and third concepts offer targeted refreshers.',
@@ -191,7 +191,7 @@ The samples cannot tell the tones apart, so the 40 Hz tone appears at |40 − 50
   lesson({
     id: 'timers-counters-pwm',
     title: 'Hardware timers, counters and PWM',
-    summary: 'Calculate a timer’s period and compare value, then trace the timing of an output update.',
+    summary: 'Count hardware clock ticks to set an output’s period and the part of the period it stays on.',
     preparation: ['gpio-adc-dac'],
     minutes: 35,
     intuition: 'A test-bench pump should run at a steady duty cycle while the CPU logs data. Generating the waveform in a delay loop ties its timing to everything the firmware does.',

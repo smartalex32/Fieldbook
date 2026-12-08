@@ -1,6 +1,6 @@
 export const glossary = [
   [['Arrival wave'], 'A group of arrivals simulated together from a specified start to a defined stopping point.'],
-  [['Time-step ratio'], 'A time step divided by a characteristic system time, such as the tank decay time.'],
+  [['Time-step ratio'], 'A time step divided by the characteristic time of the process being modelled.'],
   [['Model abstraction'], 'A representation of selected parts of a system built for a stated purpose.'],
   [['Simulation run'], 'Execution of the model rules under specified inputs and conditions to study the resulting behaviour.'],
   [['Intended use'], 'The decision or activity the model is built to inform, including the conditions and outputs that matter to that use.'],
@@ -11,7 +11,7 @@ export const glossary = [
   [['Initial conditions', 'initial state'], 'The values of the model state at the start of a run.'],
   [['Model input', 'external input'], 'A schedule, value or sampled quantity supplied from outside the model boundary.'],
   [['Model parameter'], 'A setting that controls the model rules. In this course parameters are held fixed during a run.'],
-  [['Output measure'], 'A summary derived from a run, such as longest wait, selected to inform a decision.'],
+  [['Output measure'], 'A result calculated from a simulation run to help make a decision.'],
   [['Discrete-event simulation'], 'Simulation that advances its clock between timestamped events and updates state when an event occurs.'],
   [['Event calendar'], 'An ordered record of future events from which a simulator selects the next event to process.'],
   [['First-come-first-served'], 'A queue discipline that serves waiting arrivals in arrival order.'],

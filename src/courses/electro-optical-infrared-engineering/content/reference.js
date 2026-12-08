@@ -55,7 +55,7 @@ export const glossary = [
   [['Noise-equivalent power', 'NEP'], 'Optical input power equivalent to the detector noise, stated with a measurement bandwidth or as a density per square root hertz.'],
   [['Optical depth'], 'Integral of the extinction coefficient along a path. Direct transmission is the exponential of minus optical depth.'],
   [['Extinction coefficient'], 'Fractional attenuation per unit distance from removal by absorption and scattering along a ray.'],
-  [['Path radiance'], 'Radiance added between scene and instrument, for example by atmospheric emission or scattering.'],
+  [['Path radiance'], 'Radiance added by emission or scattering along the path between the scene and the instrument.'],
   [['Atmospheric window'], 'Wavelength interval of comparatively high atmospheric transmission in given conditions.'],
   [['Brightness temperature'], 'Temperature of a blackbody that gives the measured spectral or band radiance under the stated response convention.'],
   [['Spatial frequency'], 'Rate of repetition of a spatial pattern, quoted here in cycles per metre of image space or a stated multiple.'],

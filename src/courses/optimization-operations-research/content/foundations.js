@@ -32,7 +32,7 @@ export const decisionModels = [
     prerequisites: ['formulation'],
     intuition: 'Finding a rota that keeps the workshop open is an achievement. Claiming that it is the best rota requires evidence about every allowed alternative.',
     concepts: [
-      { title: 'Check the whole feasible region', text: math`The **feasible region** is the intersection of all constraints and domains. With continuous $x$ and $y$, each linear inequality admits the line where equality holds and the half-plane on one side. A **feasible witness** is any concrete assignment satisfying every row. A point away from the region is evidence about itself. An **infeasible model** has an empty intersection, which requires ruling out every point.` },
+      { title: 'Check the whole feasible region', text: math`The **feasible region** contains every plan that satisfies all the rules at once. For example, a shift plan must fit the hour limits and use allowed amounts of each activity. With continuous $x$ and $y$, each linear inequality admits the line where equality holds and the half-plane on one side. A **feasible witness** is any concrete assignment satisfying every row. A point away from the region is evidence about itself. An **infeasible model** has an empty intersection, which requires ruling out every point.` },
       { title: 'Local and global comparisons', text: 'A local minimum is at least as good as every sufficiently close feasible point. A global minimum is at least as good as every feasible point. A local minimum can sit on a boundary or at the bottom of one of several valleys. Either claim compares objective values only at feasible points. A certificate of global optimality can combine a witness and a matching bound on all feasible objective values.' },
       { title: 'Unbounded region and unbounded objective', text: math`The constraint $x\ge0$ leaves an unbounded region. Minimising $x$ over that region gives the global minimum at 0. Maximising $x$ instead gives no finite upper bound. An **unbounded objective** requires feasible points that improve without limit. A solver time limit tells you how a run ended. It takes extra evidence to classify the model.` },
     ],
@@ -51,6 +51,7 @@ export const decisionModels = [
 export const linearOptimization = [
   {
     id: 'graphical-lp',
+    intuition: 'A workshop can split its hours between two kinds of work. Plot the plans that fit both hour limits. Slide a line of equal scores across that region to see where the best plans sit.',
     title: 'Solve a linear program at the corners',
     summary: 'Compare vertices and detect an entire edge of equally good plans.',
     outcome: 'Find an optimum of a bounded two-variable LP by evaluating its feasible vertices.',
@@ -72,6 +73,7 @@ export const linearOptimization = [
   },
   {
     id: 'linear-solvers',
+    intuition: 'The workshop’s best plan lies along the edge of its allowed region. One method walks from corner to corner. Another stays inside the region as it approaches the edge.',
     title: 'Simplex, interior-point methods and solver results',
     summary: 'Follow a simplex pivot and a barrier step, then solve a small allocation in SciPy.',
     outcome: 'Explain how simplex and interior-point search differ and check the solution returned by an LP solver.',
@@ -122,14 +124,15 @@ export const linearOptimization = [
   },
   {
     id: 'duality',
+    intuition: 'You have a good workshop plan. To prove there is no better one, put a price on each scarce hour and use the total value of those hours to cap any possible score.',
     title: 'Prove optimality with a dual bound',
     relevance: 'This step uses matrices and transposes. Review [Matrices and coupled equations](#course/applied-engineering-mathematics/matrix-models) or bring equivalent skills.',
     summary: 'Build an upper bound by pricing the resources a plan consumes.',
     outcome: 'Construct a dual feasible price vector that certifies the optimum of a maximisation LP.',
     prerequisites: ['graphical-lp'],
     concepts: [
-      { title: 'Build a bound from nonnegative prices', text: math`For $\max c^Tx$ subject to $Ax\le b,x\ge0$, choose a nonnegative vector of row prices $p$. If $A^Tp\ge c$, each activity’s priced resource use covers its objective contribution. Then every feasible value obeys $c^Tx\le p^TAx\le p^Tb$. The original LP is the **primal**. The **dual** minimises $p^Tb$ over such prices. For this maximisation formulation the dual supplies an upper bound.` },
-      { title: 'Equality of bounds is a certificate', text: 'Weak duality is the bound for any feasible pair. LP strong duality guarantees matching optimal values when an optimum is finite and attained. To check a certificate independently, verify both vectors satisfy their own constraints and compare objectives. A solver’s floating-point record needs residuals and a chosen comparison tolerance.' },
+      { title: 'Build a bound from nonnegative prices', text: math`For $\max c^Tx$ subject to $Ax\le b,x\ge0$, choose a nonnegative vector of row prices $p$. If $A^Tp\ge c$, each activity’s priced resource use covers its objective contribution. Then every feasible value obeys $c^Tx\le p^TAx\le p^Tb$. The original linear program (LP), called the **primal**, chooses how much of each activity to do. The **dual** chooses prices to find the smallest valid upper bound, $p^Tb$. For this maximisation formulation the dual supplies an upper bound.` },
+      { title: 'Equality of bounds is a certificate', text: '**Weak duality** says that any allowed set of prices bounds the score of any allowed plan. LP strong duality guarantees matching optimal values when an optimum is finite and attained. To check a certificate independently, verify both vectors satisfy their own constraints and compare objectives. A solver’s floating-point record needs residuals and a chosen comparison tolerance.' },
       { title: 'Complementary slackness explains the match', text: math`For the two inequalities bounding the objective to be equalities, every term in $p^T(b-Ax)$ and $(A^Tp-c)^T x$ must vanish. Thus a resource with positive price is tight. An activity with positive output has price coverage exactly equal to its contribution. Tight rows can also have zero prices, for example when another row already enforces the same limit.` },
     ],
     examples: [{ title: 'Price operator-hours and instrument-hours', text: math`At $(8/3,8/3)$ both activities are positive. Price coverage gives $2p_1+p_2=3$ and $p_1+2p_2=2$. The solution $(4/3,1/3)$ is nonnegative, in points per resource-hour. Its bill is $8(4/3)+8(1/3)=40/3$ points, matching the feasible mix’s score. The match proves that every other mix scores at most $40/3$.` }],
@@ -139,6 +142,7 @@ export const linearOptimization = [
   },
   {
     id: 'sensitivity',
+    intuition: 'The workshop can buy two more instrument-hours. Work out what one extra hour is worth now and when another resource starts to limit the gain.',
     title: 'Read shadow prices within their range',
     summary: 'Estimate the value of a small capacity change and identify when the active constraints change.',
     outcome: 'Use an LP shadow price with its unit, direction and valid range.',

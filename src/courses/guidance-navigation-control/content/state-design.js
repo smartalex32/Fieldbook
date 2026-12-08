@@ -32,7 +32,7 @@ $$
 The matrix $C_y$ maps state components into measured output. A position reading can reveal an otherwise unmeasured speed over time because position evolves with speed. A velocity reading of a moving cart does not reveal its initial position offset by itself.`,
       },
       {
-        title: 'Rank is an ideal structural test',
+        title: 'A direction can be visible in theory and hard to measure',
         text: 'An exactly nonzero sensitivity may still produce changes too small to distinguish from noise. Scale state components before interpreting numerical rank or singular values. When full rank fails, stabilisability requires that all nondecaying modes can be controlled. Detectability requires that all nondecaying modes can be observed. Stable hidden modes can decay without direct correction.',
       },
     ],
@@ -56,7 +56,7 @@ The matrix $C_y$ maps state components into measured output. A position reading 
         text: String.raw`For a linear model around a feasible steady point, let $\mathbf x$ and $u$ denote state and input deviations. Applying $u=-K_f\mathbf x$ gives $\dot{\mathbf x}=(A-BK_f)\mathbf x$. The row $K_f$ maps state components into command units. A reachable model allows placement of the closed-loop eigenvalues by state feedback. For a nonzero reference, add the feasible equilibrium input or trajectory feedforward before applying the correction.`,
       },
       {
-        title: 'Estimate what the sensor does not measure',
+        title: 'Estimate the quantities the sensor leaves out',
         text: String.raw`An **observer** predicts state using the same applied input as the plant and corrects the prediction with measurement residual. With no direct feedthrough,
 
 $$
@@ -80,7 +80,7 @@ The estimate $\hat{\mathbf x}$ has state units, $y-C_y\hat{\mathbf x}$ has outpu
   {
     id: 'linear-quadratic-regulation',
     title: 'Optimal control and linear quadratic regulation',
-    summary: 'Trade state deviation against effort with a quadratic cost.',
+    summary: 'Use a cost based on squared errors and commands to weigh better tracking against more motor effort.',
     outcome: 'Interpret the cost weights and solve a scalar continuous-time regulation example.',
     minutes: 15,
     prerequisites: ['state-feedback'],
@@ -91,7 +91,7 @@ The estimate $\hat{\mathbf x}$ has state units, $y-C_y\hat{\mathbf x}$ has outpu
         text: String.raw`In a one-step toy model, the normalised conveyor speed error starts at 1 and changes by the normalised command $u$. Compare coasting ($u=0$) with braking ($u=-0.5$). Price final error squared plus $r$ times command squared. Coasting costs $1^2=1$. Braking with $r=1$ costs $0.5^2+0.5^2=0.5$ and wins this comparison. With $r=4$, braking costs $0.5^2+4(0.5^2)=1.25$ and coasting wins. A hard command bound of $|u|\le0.4$ rules out the same braking action at either weight. This comparison prices a single step. LQR prices error and effort over the whole planned response.`,
       },
       {
-        title: 'Define the objective and what is admissible',
+        title: 'Say what to minimise and which actions are allowed',
         text: String.raw`Optimal control selects a policy or input history that minimises a stated cost subject to a model and any constraints. The continuous infinite-horizon **linear quadratic regulator (LQR)** considers a linear plant and quadratic cost
 
 $$
@@ -121,7 +121,7 @@ Here $\mathbf x$ and $u$ are state and command deviations, and time $t$ is in s.
   {
     id: 'model-predictive-control',
     title: 'Model predictive control and constraints',
-    summary: 'Plan over a finite horizon, apply the first action and recompute from new evidence.',
+    summary: 'Plan a few steps ahead, take the first action and make a fresh plan after the next measurement.',
     outcome: 'Apply the first action of the minimum-cost feasible sequence in a small receding-horizon problem.',
     minutes: 14,
     prerequisites: ['linear-quadratic-regulation', 'sampled-control'],

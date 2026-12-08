@@ -110,7 +110,7 @@ const foundations = [
   {
     id: 'decibels-model-ledgers',
     title: 'Decibels, power budgets & model ledgers',
-    summary: 'Translate gains and losses cleanly between watts and decibels, sum independent noise in linear units, and separate code verification from physical validation.',
+    summary: 'Use watts to add independent noise powers and decibels to track power ratios. Check both what the program calculates and how well the model represents the world.',
     lab: 'decibels-model-ledgers',
     concepts: [
       {
@@ -178,7 +178,7 @@ const foundations = [
     id: 'iq-phasors-spectra',
     markdown: true,
     title: 'Complex I/Q signals, phase & spectra',
-    summary: 'Preserve in-phase and quadrature baseband components so coherent phase rotation reveals signed Doppler, fine spectra, and array direction.',
+    summary: 'Keep two readings of a wave so you can tell which way its phase turns and use the pattern of those turns to infer motion or direction.',
     minutes: 17,
     outcome: 'Read phase and magnitude from a short I/Q sequence and explain what a frequency bin measures.',
     prerequisites: ['waves-polarization-farfield', 'phase-as-a-place-in-a-cycle'],
@@ -244,7 +244,7 @@ At +250 Hz the candidate turns a quarter turn per sample in the same direction. 
   {
     id: 'architecture-viewing-geometry',
     title: 'Radar architecture & viewing geometry',
-    summary: 'Separate logical radar functions from hardware enclosures and map slant-range, bearing, elevation, and bistatic path sums into explicit coordinate frames.',
+    summary: 'Follow the jobs inside a radar and describe an echo using distance and direction. See how the measured path changes when the transmitter and receiver are apart.',
     lab: 'geometry',
     prerequisites: ['from-echo-to-display', 'pulse-echo'],
     intuition: 'A return from a point above the radar can have the same echo delay as a return on the ground. A map also needs to know how steeply the antenna was looking. Compare the line of sight with its shadow on the ground.',
@@ -305,7 +305,7 @@ At +250 Hz the candidate turns a quarter turn per sample in the same direction. 
     id: 'radar-range-equation',
     prerequisites: ['decibels-model-ledgers', 'waves-polarization-farfield'],
     title: 'Monostatic radar equation & sensitivity',
-    summary: 'Derive inverse-fourth-power echo scaling from two-way spherical spreading and evaluate why range grows only with the fourth root of transmit power.',
+    summary: 'Follow how energy spreads on the way out and on the way back. Use that picture to explain why a large increase in transmit power gives a much smaller increase in range.',
     lab: 'range',
     concepts: [
       {
@@ -354,7 +354,7 @@ At +250 Hz the candidate turns a quarter turn per sample in the same direction. 
     id: 'doppler-prf-tradeoff',
     prerequisites: ['iq-phasors-spectra', 'pulse-echo'],
     title: 'Radial Doppler & the PRF ambiguity tradeoff',
-    summary: 'Connect carrier wavelength and line-of-sight motion to Doppler shift, then balance unambiguous range against unambiguous radial velocity.',
+    summary: 'Relate motion towards or away from a radar to the change in echo frequency. See why changing how often it sends pulses trades certainty about distance for certainty about speed.',
     lab: 'doppler',
     concepts: [
       {
@@ -404,12 +404,12 @@ At +250 Hz the candidate turns a quarter turn per sample in the same direction. 
     id: 'waves-polarization-farfield',
     prerequisites: ['what-travels-in-a-radio-wave'],
     title: 'Waves, polarization & far-field limits',
-    summary: 'Connect transverse electromagnetic wave polarization and aperture size to power coupling, depolarization, and the Fraunhofer far-field boundary.',
+    summary: 'See how the direction of a wave’s electric field affects what an antenna receives. Decide when it is far enough away to use the usual beam pattern.',
     lab: 'waves-polarization-farfield',
     concepts: [
       {
         title: 'Plane waves, wavelength, and power density',
-        text: 'Far from a radiating source, electric field E and magnetic field H are mutually orthogonal and transverse to propagation, carrying average power density \\(S_{\\mathrm{avg}} = \\frac{\\lvert E_{\\mathrm{rms}}\\rvert^2}{\\eta}\\) (\\(\\eta \\approx 377\\,\\mathrm{\\Omega }\\) in free space). While wavelength obeys \\(\\lambda = \\frac{c}{f}\\) in vacuum, dielectric media and waveguides alter phase velocity \\(v_{p}\\) and guided wavelength; in free space |E| falls as \\(\\frac{1}{R}\\) so one-way power density falls as \\(\\frac{1}{R ^{2}}\\).' +
+        text: 'Far from an antenna, the electric field E and the magnetic field H point at right angles to each other and to the direction the wave travels. The wave carries average power density \\(S_{\\mathrm{avg}} = \\frac{\\lvert E_{\\mathrm{rms}}\\rvert^2}{\\eta}\\) (\\(\\eta \\approx 377\\,\\mathrm{\\Omega }\\) in free space). While wavelength obeys \\(\\lambda = \\frac{c}{f}\\) in vacuum, dielectric media and waveguides alter phase velocity \\(v_{p}\\) and guided wavelength; in free space |E| falls as \\(\\frac{1}{R}\\) so one-way power density falls as \\(\\frac{1}{R ^{2}}\\).' +
           "\n\nAn isotropic reference spreads power over a sphere whose area grows as 4π times distance squared. At twice the radius each square metre receives one quarter of the flux. A directional antenna redistributes those watts by angle, so use its gain in the actual look direction rather than its peak for every direction.",
       },
       {
@@ -462,7 +462,7 @@ At +250 Hz the candidate turns a quarter turn per sample in the same direction. 
     id: 'multipath-terrain-weather',
     prerequisites: ['waves-polarization-farfield'],
     title: 'Multipath, terrain & atmospheric propagation',
-    summary: 'Predict fades, shadows, ray bending, and rain loss by combining coherent multipath fields, terrain geometry, refractivity gradients, and two-way attenuation.',
+    summary: 'Explain why an echo can weaken when waves take several paths, terrain blocks the view, or the atmosphere bends or absorbs radio waves.',
     lab: 'multipath-terrain-weather',
     concepts: [
       {
@@ -477,11 +477,11 @@ At +250 Hz the candidate turns a quarter turn per sample in the same direction. 
       },
       {
         title: 'Refractivity bending and two-way weather effects',
-        text: 'Vertical gradients in atmospheric temperature, pressure, and humidity bend radio rays—causing standard refraction (often approximated by a \\(\\frac{4}{3}\\)-Earth radius model), subrefraction (upward bend), superrefraction, or coastal surface ducting. Precipitation introduces two distinct frequency-dependent mechanisms: two-way path attenuation \\(L_{\\mathrm{2way}} = 2\\alpha R\\) for a uniform rain path, with \\(\\alpha\\) in dB/km and the one-way path length \\(R\\) in km, plus volumetric backscatter clutter.' +
+        text: 'Air temperature, pressure and humidity can change with height. This changes the speed of a radio wave and bends its path. Standard refraction (often approximated by a \\(\\frac{4}{3}\\)-Earth radius model) is a common starting case. Unusual profiles can lead to subrefraction with upward bend, superrefraction or coastal surface ducting. Precipitation introduces two distinct frequency-dependent mechanisms: two-way path attenuation \\(L_{\\mathrm{2way}} = 2\\alpha R\\) for a uniform rain path, with \\(\\alpha\\) in dB/km and the one-way path length \\(R\\) in km, plus volumetric backscatter clutter.' +
           "\n\nSeparate bending from loss when describing a wet or layered atmosphere. The refractive profile moves the beam footprint and changes the altitude sampled. Rain can attenuate both legs and reduce the received power from a more distant object. A range gate can still be correctly timed while its visibility estimate is wrong.",
       },
       {
-        title: 'Choosing a decision-appropriate propagation model',
+        title: 'Choose a model that can answer your question',
         text: 'Credible siting studies layer models progressively: Level 1 free-space bounds, Level 2 terrain visibility and standard refraction, Level 3 two-ray/diffraction/clutter surfaces, and Level 4 seasonal weather and measured field validation—taking care never to double-count atmospheric loss inside a lumped system-loss term.' +
           "\n\nChoose the simplest model that answers the decision within the tolerance. Free-space spreading is a good first budget in open line of sight. A coastal coverage claim needs an additional horizon and terrain check. If the conclusion changes across plausible weather or surface conditions, show that sensitivity alongside the nominal result.",
       },
@@ -517,7 +517,7 @@ At +250 Hz the candidate turns a quarter turn per sample in the same direction. 
     id: 'sampling-pulse-compression',
     prerequisites: ['two-time-scales-in-an-echo-record'],
     title: 'Digital I/Q sampling & pulse compression',
-    summary: 'Digitize conditioned baseband echoes cleanly and use matched-filter chirp compression to achieve fine range resolution without sacrificing pulse energy.',
+    summary: 'Follow an echo from an electrical signal to samples. See how comparing the echo with a swept pulse can separate nearby returns while retaining the energy of a longer pulse.',
     lab: 'chirp',
     concepts: [
       {
@@ -583,7 +583,7 @@ At +250 Hz the candidate turns a quarter turn per sample in the same direction. 
     id: 'range-doppler-mti',
     prerequisites: ['two-time-scales-in-an-echo-record', 'doppler-prf-tradeoff'],
     title: 'Range–Doppler maps, MTI & windowing',
-    summary: 'Transform pulse trains into two-dimensional range–velocity maps, cancel stationary clutter with delay-line filters, and manage windowing and scaling tradeoffs.',
+    summary: 'Read a sheet of echoes by delay across each row and by changes from pulse to pulse down a column. See what this shows about distance, motion and background.',
     lab: 'range-doppler',
     concepts: [
       {
@@ -641,7 +641,7 @@ At +250 Hz the candidate turns a quarter turn per sample in the same direction. 
   {
     id: 'transmitters-tr-isolation',
     title: 'Transmitters, power amplifiers & T/R isolation',
-    summary: 'Budget peak versus average RF power, protect chirp fidelity from amplifier compression, and isolate sensitive receivers during high-power transmission.',
+    summary: 'Compare the power during a pulse with the average power. See how an amplifier can change a waveform and why the receiver needs protection while the radar transmits.',
     lab: 'transmitters-tr-isolation',
     concepts: [
       {
@@ -695,7 +695,7 @@ At +250 Hz the candidate turns a quarter turn per sample in the same direction. 
     id: 'receiver-noise-calibration',
     prerequisites: ['decibels-model-ledgers', 'rf-subassemblies'],
     title: 'Receiver noise figure, dynamic range & timing',
-    summary: 'Cascade receiver noise figures in linear units, balance weak-signal sensitivity against front-end overload, and calibrate nanosecond timing biases.',
+    summary: 'Work out how noise adds as an echo passes through a receiver. Explain why strong signals and tiny timing errors can matter as much as a faint echo.',
     lab: 'receiver-noise-calibration',
     concepts: [
       {
@@ -704,7 +704,7 @@ At +250 Hz the candidate turns a quarter turn per sample in the same direction. 
           "\n\nThe first amplifier usually matters most to a cascade noise budget because its gain reduces the input-referred contribution of later stages. A lossy passive component in front is particularly costly because it attenuates the echo before amplification. Quote noise factor as a linear ratio in Friis, then convert the final result to dB.",
       },
       {
-        title: 'The hardware dynamic-range triangle',
+        title: 'A receiver has to handle faint and strong signals',
         text: 'Receivers face a three-way tension among sensitivity (low NF for faint distant echoes), strong-signal headroom (high input \\(P_{\\mathrm{1dB}}\\) and ADC full-scale limit against clutter and TX leakage), and instantaneous bandwidth. Adding front-end gain lowers downstream noise impact but hastens analog compression, which no post-ADC algorithm can undo.' +
           "\n\nThe weak end is limited by noise and the strong end by compression or digitizer clipping. Between them, unexpected tones or intermodulation can also look like targets. Check full-scale conditions with both the expected echo and stronger nearby signals rather than assuming the nominal bit count describes usable dynamic range.",
       },
@@ -744,7 +744,7 @@ At +250 Hz the candidate turns a quarter turn per sample in the same direction. 
   {
     id: 'antenna-aperture-patterns',
     title: 'Antenna gain, aperture & sidelobe patterns',
-    summary: 'Link physical aperture dimensions to directional gain, cross-range beamwidth, sidelobe contamination, and amplitude-tapering tradeoffs.',
+    summary: 'See how the size of an antenna affects its beam. Understand why reducing its response to the sides can widen its main beam.',
     lab: 'array',
     concepts: [
       {
@@ -758,7 +758,7 @@ At +250 Hz the candidate turns a quarter turn per sample in the same direction. 
           "\n\nThe beamwidth is a property of the response to angle. A sufficiently strong single return can be centered much more precisely than that width, just as the center of a broad image spot can be fitted. Two overlapping sources, channel mismatch, or a biased pointing reference change the problem and can dominate the achieved accuracy.",
       },
       {
-        title: 'Sidelobe ingress and illumination tapering',
+        title: 'How echoes enter from beside the beam',
         text: 'Real installed patterns follow \\(\\lvert \\mathrm{AF}(\\theta) \\cdot \\mathrm{EF}(\\theta) \\rvert^2\\), where the array factor AF combines elements and EF is the individual element pattern. Real hardware changes the pattern through radomes, struts, and mutual coupling. Because sidelobes remain nonzero, an off-axis vessel whose boresight-equivalent echo is 35 dB stronger than a buoy can overpower it if the combined transmit and receive pattern imposes only 25 dB of sidelobe attenuation (+10 dB net advantage) and report a false bearing. Tapering edge illumination lowers sidelobes at the cost of a wider mainbeam and lower aperture efficiency.' +
           "\n\nTapering means feeding or illuminating the aperture edges less strongly. This reduces the sharp discontinuity at the edge, and typically lowers angular sidelobes at the price of a wider main beam and some peak gain. Compare the loaded pattern with representative nearby strong returns rather than reading sidelobe level alone.",
       },
@@ -794,7 +794,7 @@ At +250 Hz the candidate turns a quarter turn per sample in the same direction. 
     id: 'phased-arrays-scanning',
     prerequisites: ['antenna-aperture-patterns', 'phase-as-a-place-in-a-cycle'],
     title: 'Phased-array steering & scan schedules',
-    summary: 'Steer beams electronically with progressive element phase shifts, avoid spatial-aliasing grating lobes, and budget dwell time against volume revisit rate.',
+    summary: 'See how a row of antennas can change its look direction without turning. Compare time spent on each direction with time to revisit a whole scan.',
     lab: 'array',
     labPrompt: 'Steer the array away from broadside. Increase element spacing above half a wavelength and look for an additional strong lobe in the pattern.',
     concepts: [
@@ -850,7 +850,7 @@ At +250 Hz the candidate turns a quarter turn per sample in the same direction. 
     id: 'detection-roc-fluctuation',
     markdown: true,
     title: 'Hypothesis testing, ROC & fluctuating targets',
-    summary: 'Set decision thresholds from noise statistics, translate cell-level false alarm probabilities into scan alert rates, and account for fluctuating target fades.',
+    summary: 'Choose the score that triggers an alert, then compare missed echoes and false alerts. See why a whole scan may show false alerts even if each individual cell rarely does.',
     minutes: 19,
     outcome: 'Count hits and false alarms against separate labelled populations, then interpret a threshold trade-off.',
     prerequisites: ['frequency-diversity'],
@@ -923,7 +923,7 @@ The receiver operating characteristic (ROC) puts false-alarm rate on the horizon
     id: 'cfar-detector-evaluation',
     prerequisites: ['clutter-statistics-attribution', 'detection-roc-fluctuation'],
     title: 'CFAR adaptive thresholds & detector testing',
-    summary: 'Adapt thresholds locally with guard and training windows, diagnose clutter-edge and outlier failures, and bound rare false-alarm claims with honest statistics.',
+    summary: 'Set a threshold using nearby background readings and see when a change in background makes it unreliable. Use observed counts to report how much a test tells you about rare false alerts.',
     lab: 'cfar',
     concepts: [
       {
@@ -965,7 +965,7 @@ The receiver operating characteristic (ROC) puts false-alarm rate on the horizon
     id: 'tracking-models-kalman',
     markdown: true,
     title: 'State coordinates, motion models & Kalman filters',
-    summary: 'Project noisy polar detections into timestamped Cartesian state vectors and fuse predictions with measurements through covariance-weighted Kalman updates.',
+    summary: 'Turn a distance and a direction into a position at a known time. Combine a predicted position with a new reading by accounting for how uncertain each one is.',
     outcome: 'Explain a prediction and correction for a drifting buoy before interpreting the matrix update.',
     minutes: 21,
     prerequisites: ['architecture-viewing-geometry', 'detection-roc-fluctuation', 'what-is-a-radar-track'],
@@ -989,7 +989,7 @@ The receiver operating characteristic (ROC) puts false-alarm rate on the horizon
           "\n\nA constant-velocity model predicts a straight-line displacement over elapsed time. Real buoy motion can change under wind and waves. Process noise represents this unmodeled change. Too little makes the filter slow to adapt, while too much makes tracks jitter when the measurements themselves are noisy.",
       },
       {
-        title: 'Kalman innovation, precision gain, and Joseph update',
+        title: 'Use the difference between a prediction and a reading',
         text: 'Unlike fixed-gain α–β trackers, a Kalman filter propagates $P ^{-} = F P F ^{T} + Q$, computes measurement innovation $\\nu = z - H x ^{-}$ and innovation covariance $S = H P ^{-} H ^{T} + R$, and weights updates by $K = P ^{-} H ^{T} S ^{-1}$: trusted measurements (small R) pull $x ^{+} = x ^{-} + K \\nu$ strongly toward z, whereas noisy measurements receive small weight. Using Joseph form $P^+ = (I-KH)P^-(I-KH)^\\mathsf{T} + KRK^\\mathsf{T}$ preserves matrix symmetry and positive definiteness in floating-point code.' +
           "\n\nSubtract the predicted measurement from the observed one to form the innovation. Its expected covariance describes what size residual is plausible. The Kalman gain increases the contribution from measurements relative to prediction when they are informative. The Joseph covariance form helps preserve symmetry and nonnegative uncertainty in finite precision.",
       },
@@ -1025,7 +1025,7 @@ The receiver operating characteristic (ROC) puts false-alarm rate on the horizon
     id: 'gating-association-lifecycle',
     prerequisites: ['tracking-models-kalman'],
     title: 'Validation gating, association & track lifecycle',
-    summary: 'Screen candidate detections with Mahalanobis gates, resolve multi-target crossing ambiguities, and manage tentative, confirmed, coasting, and deleted tracks honestly.',
+    summary: 'Check which readings could belong to an existing track. See why two crossing objects are hard to tell apart and how to show when a track is based only on prediction.',
     lab: 'gating-association-lifecycle',
     concepts: [
       {
@@ -1035,7 +1035,7 @@ The receiver operating characteristic (ROC) puts false-alarm rate on the horizon
       },
       {
         title: 'Global assignment, crossings, and null hypotheses',
-        text: 'Passing a gate shows statistical plausibility, not identity—clutter or a second vessel can fall inside the same ellipse. Greedy nearest-neighbor matching can assign the wrong plot first or swap track IDs when paths cross; global 1-to-1 minimum-cost assignment (Hungarian/Munkres), JPDA, or multi-hypothesis tracking (MHT) incorporate joint likelihoods alongside explicit null assignments for missed detections and new tracks.' +
+        text: 'A reading inside the gate is close enough to fit the prediction. It could still come from the background or from a second vessel inside the same ellipse. Greedy nearest-neighbor matching can assign the wrong plot first or swap track IDs when paths cross; global 1-to-1 minimum-cost assignment (Hungarian/Munkres), JPDA, or multi-hypothesis tracking (MHT) incorporate joint likelihoods alongside explicit null assignments for missed detections and new tracks.' +
           "\n\nWhen two boats pass, assigning each the nearest plot independently can choose the same measurement twice or swap identities. A joint assignment enforces consistency across tracks and observations. Allow an unassigned plot and a missed prediction too, otherwise the algorithm can force a wrong update when detections are missing.",
       },
       {
@@ -1077,7 +1077,7 @@ const advanced = [
   {
     id: 'rcs-micro-doppler',
     title: 'Scattering centers, aspect RCS & micro-Doppler',
-    summary: 'Model radar cross section as a conditional coherent scattering response and interpret time-varying micro-Doppler sidebands from rotating or vibrating parts.',
+    summary: 'Explain why the same object can send back different amounts of energy from different angles. See how moving parts leave a changing frequency pattern.',
     lab: 'micro-doppler',
     concepts: [
       {
@@ -1135,7 +1135,7 @@ const advanced = [
     id: 'clutter-statistics-attribution',
     prerequisites: ['what-counts-as-an-echo', 'rcs-micro-doppler'],
     title: 'Environmental clutter models & signature limits',
-    summary: 'Capture heavy-tailed clutter distributions and spatial–Doppler correlations across real landscapes, and separate detection from leakage-free class attribution.',
+    summary: 'Describe strong background echoes and how nearby readings can vary together. Distinguish noticing an echo from identifying what produced it.',
     lab: 'clutter-statistics-attribution',
     concepts: [
       {
@@ -1145,7 +1145,7 @@ const advanced = [
       },
       {
         title: 'Spatial and Doppler covariance beyond histograms',
-        text: 'Matching a marginal amplitude histogram does not validate a clutter simulator. Two random fields with identical power histograms behave completely differently if one consists of independent pixels and the other forms wind-driven wave crests, spatial streaks, and sharp land–water clutter edges that bias adjacent CFAR cells and initiate persistent false tracks.' +
+        text: 'Two simulations can produce the same counts of weak and strong echoes. If one clusters the strong echoes and the other scatters them at random, a detector can behave differently on them. Two random fields with identical power histograms behave completely differently if one consists of independent pixels and the other forms wind-driven wave crests, spatial streaks, and sharp land–water clutter edges that bias adjacent CFAR cells and initiate persistent false tracks.' +
           "\n\nTwo scenes can have the same histogram but different organization. A ridge can create clusters of strong neighboring cells, while moving foliage can spread energy over Doppler. Record correlations and representative scene slices because a bank of neighboring samples does not necessarily supply independent evidence.",
       },
       {
@@ -1181,7 +1181,7 @@ const advanced = [
     id: 'fmcw-chirp-sequence',
     prerequisites: ['radar-principle-families', 'two-time-scales-in-an-echo-record'],
     title: 'FMCW beat ranging & chirp-sequence radar',
-    summary: 'Derive range from dechirped beat tones in continuous-wave linear sweeps and decouple radial velocity across fast-chirp sequences.',
+    summary: 'Find distance from the frequency difference between a sweep and its delayed echo. Use a series of sweeps to tell motion apart from distance.',
     lab: 'fmcw',
     concepts: [
       {
@@ -1235,7 +1235,7 @@ const advanced = [
     id: 'mimo-virtual-apertures',
     prerequisites: ['phased-arrays-scanning', 'digital-beamforming-adaptive'],
     title: 'MIMO virtual apertures & multistatic geometry',
-    summary: 'Synthesize wider angular apertures from separable transmit–receive pairs while respecting coarray spacing, calibration, and multistatic timing constraints.',
+    summary: 'See why distinct transmit–receive pairs can act like antennas at extra positions, and why the number of pairs alone does not tell you what the array can distinguish.',
     lab: 'mimo-virtual-apertures',
     concepts: [
       {
@@ -1289,7 +1289,7 @@ const advanced = [
     id: 'sar-coherent-imaging',
     prerequisites: ['how-several-antennas-listen-together', 'sampling-pulse-compression'],
     title: 'Synthetic aperture radar & coherent imaging',
-    summary: 'Focus fine cross-range Earth-observation imagery from coherent phase histories along a moving trajectory, accounting for motion errors, geometry, and speckle.',
+    summary: 'Follow how a moving radar combines echoes of the same landscape into an image. See why its motion, its viewing direction and the grain in the image affect the result.',
     lab: 'imaging',
     concepts: [
       {
@@ -1346,7 +1346,7 @@ const advanced = [
   {
     id: 'digital-beamforming-adaptive',
     title: 'Digital beamforming & adaptive sensing',
-    summary: 'Combine per-element digital channels for simultaneous beams and interference nulls, and benchmark resource-constrained adaptive schedules fairly.',
+    summary: 'See how keeping separate readings from each antenna lets one observation describe several directions. Compare two ways to schedule observations under the same time limit.',
     lab: 'digital-beamforming-adaptive',
     concepts: [
       {
@@ -1404,7 +1404,7 @@ const advanced = [
   {
     id: 'rf-coexistence-assurance',
     title: 'Civilian RF coexistence, SINR & sensor assurance',
-    summary: 'Diagnose unintentional radio interference from antenna to tracker, coordinate shared spectrum cleanly, and report degraded sensor state truthfully.',
+    summary: 'Trace how a nearby radio can affect an echo and the displayed track. Explain how to share the band and tell the user when measurements are less reliable.',
     lab: 'rf-coexistence-assurance',
     concepts: [
       {
@@ -1471,7 +1471,7 @@ const advanced = [
     id: 'software-contracts-realtime',
     prerequisites: ['interfaces-lifecycle-safety'],
     title: 'Typed radar contracts & real-time latency',
-    summary: 'Separate samples, detections, tracks, and truth with explicit versioned schemas while budgeting multi-hundred-MB/s throughput and p99 latency.',
+    summary: 'Keep radio samples, possible echoes, tracks and the test reference in separate data formats. Work out how much data the software must move and how long a slow update can take.',
     lab: 'pipeline',
     concepts: [
       {
@@ -1525,7 +1525,7 @@ const advanced = [
     id: 'pipeline-testing-hmi',
     prerequisites: ['software-contracts-realtime', 'radar-display-formats'],
     title: 'Deterministic replay, testing & operator displays',
-    summary: 'Catch physics and software defects with independent reference vectors and archive replay, and design operator interfaces that communicate age and uncertainty.',
+    summary: 'Test with known answers and repeat recorded runs. Show operators when a reading was made and how much uncertainty it carries.',
     lab: 'pipeline-testing-hmi',
     concepts: [
       {
@@ -1567,7 +1567,7 @@ const advanced = [
     id: 'requirements-trade-budgets',
     prerequisites: ['radar-range-equation', 'what-makes-the-instrument-a-system'],
     title: 'Verifiable requirements & SWaP trade budgets',
-    summary: 'Write falsifiable sensing requirements with explicit target and clutter envelopes, apply fourth-root dB scaling, and screen hard SWaP limits before ranking utility.',
+    summary: 'Write a requirement with a clear pass test. Identify the echoes and backgrounds it covers, then compare designs within fixed limits on size, weight and power.',
     lab: 'requirements-trade-budgets',
     concepts: [
       {
@@ -1581,8 +1581,8 @@ const advanced = [
           "\n\nAn extra 3 dB increases a point-target free-space range estimate by only about 19% with other factors held fixed. The same power or cooling allocation may improve availability more by reducing losses or increasing useful dwell. Compare designs traced to scenario-level metrics, not a chain of isolated gains.",
       },
       {
-        title: 'Hard feasibility gates versus soft weighted scores',
-        text: 'Engineering trade studies track RF link margin (dB), deadline latency (ms), electrical power (W), thermal dissipation, mass (kg), and cost in separate unit-pure ledgers without double-counting gains. Non-negotiable hard constraints (safety, spectrum mask, solar power ceiling, latency deadline) screen out infeasible designs before soft weighted utility ranks surviving candidates.' +
+        title: 'Check hard limits before scoring the remaining designs',
+        text: 'Compare each design against each requirement in its own units. Record RF link margin in dB, delay in ms, electrical power in W and mass in kg. Track heat and cost separately, and count each improvement only once. Non-negotiable hard constraints (safety, spectrum mask, solar power ceiling, latency deadline) screen out infeasible designs before soft weighted utility ranks surviving candidates.' +
           "\n\nCheck legal constraints, structural limits, and hard performance requirements before scoring preferences like cost or convenience. A strong weighted average can hide a failed essential requirement. Make the scoring units and sensitivities public to the design team so alternative weights can be evaluated.",
       },
     ],
@@ -1613,7 +1613,7 @@ const advanced = [
     id: 'interfaces-lifecycle-safety',
     prerequisites: ['requirements-trade-budgets', 'radar-bench-measurement'],
     title: 'System interfaces, verification & RF safety',
-    summary: 'Define clean RF reference planes and hardware/software control boundaries, climb a realistic verification ladder, and govern calibration, substitutions, and RF safety.',
+    summary: 'Name where each power measurement is taken and which parts control the instrument. Explain how bench and field checks support calibration, safe operation and hardware replacements.',
     lab: 'interfaces-lifecycle-safety',
     concepts: [
       {
@@ -1666,7 +1666,7 @@ const advanced = [
   {
     id: 'echo-synthesis-monte-carlo',
     title: 'Coherent echo synthesis & rare-event Monte Carlo',
-    summary: 'Synthesize multi-scatterer complex echoes with strict oracle-truth isolation and size Monte Carlo experiments honestly for rare false-alarm bounds.',
+    summary: 'Simulate echoes from several reflectors and keep the simulated answer separate from the detector. Decide what repeated trials can establish about rare false alerts.',
     lab: 'evidence',
     concepts: [
       {
@@ -1675,8 +1675,8 @@ const advanced = [
           "\n\nTo construct a simple synthetic echo, start with the transmitted waveform and apply separate delayed, phase-rotated, and amplitude-scaled copies. Sum the complex signals before adding receiver noise. These operations matter independently because an echo can line up in delay and still cancel another due to relative phase.",
       },
       {
-        title: 'Strict isolation of simulator oracle truth',
-        text: 'Synthetic experiments generate ground-truth trajectories, RCS states, and object IDs alongside noisy simulated sensor measurements. Oracle truth taps directly to the post-run scoring engine—never into CFAR, gating, or Kalman code—and every tier is checked against deterministic invariants (zero targets → noise-only floor; +Δτ → +cΔτ/2 range; 2R → −12.04 dB echo power).' +
+        title: 'Keep the simulator’s answer separate from the detector',
+        text: 'Synthetic experiments generate ground-truth trajectories, RCS states, and object IDs alongside noisy simulated sensor measurements. Send the simulator’s known answers to the scoring program after the run. Give the detector and tracker only the simulated readings they would have received from an instrument. Check each part against known results (zero targets → noise-only floor; +Δτ → +cΔτ/2 range; 2R → −12.04 dB echo power).' +
           "\n\nSimulation truth is the scripted answer. Export it to an evaluator only after the detector or tracker has produced results. Giving the algorithm ground-truth association or a perfectly known noise floor can artificially improve the result. Define the evaluator boundary before running comparisons.",
       },
       {
@@ -1716,12 +1716,12 @@ const advanced = [
     id: 'uncertainty-discrepancy-hil',
     prerequisites: ['echo-synthesis-monte-carlo', 'radar-bench-measurement'],
     title: 'Sensitivity, model discrepancy & HIL validation',
-    summary: 'Separate random noise from epistemic parameter uncertainty and structural model discrepancy, prioritize field measurements, and validate with replay and HIL.',
+    summary: 'Distinguish variation between runs, uncertain inputs, and limits of the model itself. Use that distinction to decide what to measure and test.',
     lab: 'uncertainty-discrepancy-hil',
     concepts: [
       {
-        title: 'Aleatory, epistemic, and structural discrepancy budgets',
-        text: 'Total prediction uncertainty comprises aleatory randomness (irreducible thermal noise and wave fluctuations across trials), epistemic uncertainty (imprecisely known RCS priors, rain rates, or calibration constants), and structural model discrepancy (omitted physics like ducting or amplifier saturation). Running more Monte Carlo seeds shrinks only aleatory error bars, leaving epistemic and structural biases untouched.' +
+        title: 'Separate three sources of uncertainty',
+        text: 'Aleatory uncertainty comes from variation between runs, such as thermal noise. Epistemic uncertainty comes from quantities we do not know well, such as the actual rain rate or calibration offset. Structural discrepancy comes from processes the model leaves out, such as ducting or amplifier saturation. More random trials give a better estimate of the model’s random outcomes. They leave uncertain inputs and missing physics unresolved.' +
           "\n\nSome variability persists even with a perfect description, such as noise on repeated trials. Some comes from poorly known inputs, such as an uncertain receiver noise figure. A model can also omit a mechanism entirely, such as strong multi-path. More random draws cannot repair an omitted mechanism.",
       },
       {
@@ -1766,7 +1766,7 @@ const advanced = [
     id: 'research-claims-reproduction',
     prerequisites: ['uncertainty-discrepancy-hil'],
     title: 'Radar research claims & numerical reproduction',
-    summary: 'Dissect published radar papers into testable claim ledgers, distinguish theoretical from experimental evidence, and reproduce independent baselines first.',
+    summary: 'Turn a paper’s claim into a test you can run. Identify which parts come from equations, simulations or real measurements, and reproduce a known comparison first.',
     lab: 'research-claims-reproduction',
     concepts: [
       {
@@ -1812,7 +1812,7 @@ const advanced = [
     id: 'ablations-scientific-reporting',
     prerequisites: ['research-claims-reproduction'],
     title: 'Ablation studies, confidence & honest reporting',
-    summary: 'Isolate algorithmic gains with paired single-factor ablations, spot leakage and class-imbalance traps, and write reviewer-ready reports with explicit bounds.',
+    summary: 'Change one part of a method and compare both versions on the same scenes. Check whether the test set gives away answers and report what the comparison can support.',
     lab: 'ablations-scientific-reporting',
     concepts: [
       {
@@ -1873,7 +1873,7 @@ const advanced = [
   {
     id: 'capstone-echo-chain',
     title: 'Capstone scenario, echo engine & range–Doppler chain',
-    summary: 'Lock down falsifiable civilian scenario gates up front, verify end-to-end range and Doppler invariants on noiseless fixtures, and stress-test velocity aliasing.',
+    summary: 'Set pass conditions for a synthetic civil scene before running it. Check distance and motion estimates in a noise-free case before trying difficult cases.',
     lab: 'range-doppler',
     labPrompt: 'Use the synthetic map to predict the sign of a change in radial velocity and the effect of changing the pulse count. This map is an independent teaching model for the capstone checks.',
     concepts: [
@@ -1936,7 +1936,7 @@ const advanced = [
     id: 'capstone-acceptance-review',
     prerequisites: ['capstone-echo-chain', 'uncertainty-discrepancy-hil'],
     title: 'Capstone detection, tracking & design review',
-    summary: 'Integrate adaptive detection, crossing-target tracking, and honest UI states into an auditable acceptance package with explicit pass/hold gates and residual risks.',
+    summary: 'Check the detector, tracker and display together. Explain which tests passed, which findings need more evidence and which risks still apply.',
     lab: 'capstone-acceptance-review',
     concepts: [
       {
@@ -1945,7 +1945,7 @@ const advanced = [
           "\n\nFirst demonstrate the detector, track updates, and display separately. Then pass recorded timestamps and uncertainty through the full system and compare with independent scenario truth. A good component score cannot establish that the information survives integration with the same meaning.",
       },
       {
-        title: 'Conjunctive acceptance gates and HOLD discipline',
+        title: 'Pass only when each required check passes',
         text: 'Engineering acceptance evaluates every pre-declared requirement—\\(P_{D}\\) lower confidence bound, \\(P_{\\mathrm{FA}}\\) upper confidence bound, position/velocity RMSE, ID-switch rate, p99 display age, and valid sector coverage—on consistent denominators. If five gates pass and one hard gate fails (or lacks sufficient trials), overall acceptance is HOLD pending corrective work and full re-test.' +
           "\n\nUse conjunction for mandatory checks: all essential conditions must pass. Report HOLD if a check has missing evidence or a failed threshold, and say which condition blocks acceptance. This helps the team assign work without conflating uncertain status with measured failure.",
       },

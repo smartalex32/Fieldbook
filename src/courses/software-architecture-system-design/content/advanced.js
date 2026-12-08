@@ -4,7 +4,7 @@ export const advanced = [
   {
     id: 'defensive-architecture',
     title: 'Protect decisions at trust boundaries',
-    summary: 'Map identity, permissions and data exposure to defensive controls and verification evidence.',
+    summary: 'Follow who asks, which permissions apply and where each access decision is enforced.',
     outcome: 'Place and test an authorisation decision for a reservation operation at the enforcing boundary.',
     minutes: 14,
     prerequisites: ['api-communication', 'state-and-invariants', 'observability'],
@@ -38,7 +38,7 @@ export const advanced = [
   {
     id: 'evaluating-tradeoffs',
     title: 'Evaluate a design with scenarios and evidence',
-    summary: 'Screen options against mandatory conditions, vary preferences and identify evidence that could change the choice.',
+    summary: 'Rule out designs that fail a requirement, then see what evidence or priorities could change your choice.',
     outcome: 'Explain a change in ranking and distinguish a model preference from validated feasibility.',
     minutes: 14,
     prerequisites: ['capacity-and-bottlenecks', 'defensive-architecture'],
@@ -86,7 +86,7 @@ export const advanced = [
       },
       {
         title: 'Make an evidence gap actionable',
-        text: 'Record uncertainties with an owner, an observation and a review condition. “May not scale” gives the team little to investigate. “Operations will compare the weekly maximum delivery workload against the joint worker’s tested drain rate and revisit after two consecutive weeks outside that envelope” specifies what to observe. A trigger opens an evaluation. The team still needs to compare alternatives and examine whether the environment or assumptions changed.',
+        text: 'For each uncertainty, name who will check it, what they will measure and what result would make the team revisit the decision. “May not scale” gives the team little to investigate. “Operations will compare the weekly maximum delivery workload against the joint worker’s tested drain rate and revisit after two consecutive weeks outside that envelope” specifies what to observe. A trigger opens an evaluation. The team still needs to compare alternatives and examine whether the environment or assumptions changed.',
       },
       {
         title: 'Keep history while making the current choice clear',
@@ -106,7 +106,7 @@ export const advanced = [
   {
     id: 'recovering-legacy-architecture',
     title: 'Recover the architecture that actually runs',
-    summary: 'Discover ownership, dependencies and historical assumptions from code, configuration and observed traffic.',
+    summary: 'Use code, configuration and observed behaviour to work out what runs, who writes the data and which parts depend on each other.',
     outcome: 'Build an as-is view with confirmed edges, open questions and the first safe migration boundary.',
     minutes: 14,
     prerequisites: ['communicating-views', 'observability'],
@@ -138,7 +138,7 @@ export const advanced = [
   {
     id: 'incremental-modernisation',
     title: 'Replace a legacy path without losing authority',
-    summary: 'Stage a compatible migration, route a small slice and define rollback around writes.',
+    summary: 'Move one part of a service at a time, keeping old and new code compatible and naming who may write each record.',
     outcome: 'Plan staged cutover with evidence gates, a single write path and a state-aware fallback.',
     minutes: 14,
     prerequisites: ['recovering-legacy-architecture', 'state-and-invariants', 'architecture-decisions'],
@@ -187,7 +187,7 @@ export const advanced = [
       },
       {
         title: 'Give every unresolved risk a disposition',
-        text: 'Name the person who owns the next piece of evidence and what decision it can change. A disposition can be accept with recorded scope, revise and retest, or defer pending evidence. Preserve a link from the decision to the views, tests and open risks. Track a rollback or recovery demonstration alongside release eligibility when state changes authority. Reviewers should be able to reproduce the decision under the stated inputs and identify where a changed assumption affects it.',
+        text: 'Name the person who owns the next piece of evidence and what decision it can change. Record whether the team accepts the risk in a stated scope, will revise and retest the design, or will decide after gathering more evidence. Preserve a link from the decision to the views, tests and open risks. Track a rollback or recovery demonstration alongside release eligibility when state changes authority. Reviewers should be able to reproduce the decision under the stated inputs and identify where a changed assumption affects it.',
       },
     ],
     examples: [{

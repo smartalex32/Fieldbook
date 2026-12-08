@@ -12,7 +12,7 @@ import { glossary } from './content/glossary.js';
 export default {
   id: 'verification-validation-accreditation',
   title: 'Verification, Validation & Accreditation',
-  summary: 'Learn to test simulation results, quantify uncertainty and build evidence for a specific decision.',
+  summary: 'Check whether a simulation is implemented correctly and whether its results are reliable enough for a specific decision.',
   overview: {
     discipline: 'modeling',
     difficulty: 'Foundations',

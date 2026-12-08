@@ -78,7 +78,7 @@ export const data = [
       },
       {
         title: 'Show counts alongside rates',
-        text: 'A **contingency table** cross-tabulates counts for two categorical variables. Put numerators and denominators next to rates, especially for unequal groups. The fraction of one station’s attempts that were late uses that station’s attempt count. The fraction of all late attempts that came from that station uses the total late count. State which question the denominator answers.',
+        text: 'A **contingency table** counts how often pairs of categories occur together. For example, each row could be a station and each column could be either on-time or late. Put numerators and denominators next to rates, especially for unequal groups. The fraction of one station’s attempts that were late uses that station’s attempt count. The fraction of all late attempts that came from that station uses the total late count. State which question the denominator answers.',
       },
     ],
     examples: [{ title: 'Describe four timed attempts', text: String.raw`At 8, 9, 11 and 16 s, the mean is $44/4=11$ s and the median is $(9+11)/2=10$ s. Squared deviations total $9+4+0+25=38$ s², so $s=\sqrt{38/3}\approx3.56$ s. The 16 s run pulls the mean upward. If the service target is 12 s, report 1 of 4 above target as well.` }],
@@ -103,7 +103,7 @@ export const probability = [
     concepts: [
       {
         title: 'Outcomes form events',
-        text: String.raw`The **sample space** is the set of possible outcomes. An **event** is a subset. Probability $P(A)$ assigns event $A$ a number from 0 to 1. For a finite set of equally likely outcomes, it is the count in $A$ divided by the sample-space count. The **complement** $A^c$ contains all outcomes outside $A$, so $P(A^c)=1-P(A)$. If needing at least one success, start by asking how to count zero.`,
+        text: String.raw`The **sample space** is the set of possible outcomes. An **event** is a group of outcomes that answer a yes-or-no question. The event “warm-up related” contains every outcome carrying that label. Probability $P(A)$ assigns event $A$ a number from 0 to 1. For a finite set of equally likely outcomes, it is the count in $A$ divided by the sample-space count. The **complement** $A^c$ contains all outcomes outside $A$, so $P(A^c)=1-P(A)$. If needing at least one success, start by asking how to count zero.`,
       },
       {
         title: 'Count the overlap once',
@@ -128,7 +128,7 @@ export const probability = [
     lab: 'alert-rates',
     labPrompt: 'Raise Fault prevalence from 2% to 20%. Compare the expected true and false alerts and explain why the share of alerts with a fault changes.',
     labModelNote: 'The lab uses a two-state model with fixed alert rates. The counts are expected counts per 10,000 checks, and the model assigns different alert rates to faulty and healthy equipment.',
-    intuition: 'A rare equipment fault can trigger an alert, but healthy equipment can also alert. An alert is evidence you need to interpret, not a diagnosis.',
+    intuition: 'A rare equipment fault can trigger an alert, but healthy equipment can also alert. An alert narrows the question to the equipment that alerted. To see how often an alert signals a fault, count faulty equipment within that group.',
     concepts: [
       {
         title: 'Conditioning changes the denominator',
@@ -234,7 +234,7 @@ This table gives the area on the **left** of each value for a standard normal va
     concepts: [
       {
         title: 'Separate the rate from the window',
-        text: String.raw`In a **homogeneous Poisson process**, separate time windows have independent counts, and the rate $\lambda$ is constant. Events occur singly, with probability approximately $\lambda\,\Delta t$ over a very short interval $\Delta t$ and negligible chance of multiple arrivals to first order. Over an interval of duration $t$, the expected count is $m=\lambda t$. Use matching time units, such as events per hour and duration in hours.
+        text: String.raw`A **homogeneous Poisson process** is a model for arrivals that average the same number per hour and have independent counts in non-overlapping windows. The constant average rate is $\lambda$. Events occur singly, with probability approximately $\lambda\,\Delta t$ over a very short interval $\Delta t$ and negligible chance of multiple arrivals to first order. Over an interval of duration $t$, the expected count is $m=\lambda t$. Use matching time units, such as events per hour and duration in hours.
 
 The **exponential function** $\exp(a)=e^a$ raises the constant $e\approx2.71828$ to the power $a$. A negative power gives the reciprocal, so $\exp(-1)=1/e\approx0.368$ and $\exp(0)=1$. Use a calculator’s exp or $e^x$ function.
 
@@ -270,7 +270,7 @@ For 40 minutes, $t=2/3$ h and $m=3(2/3)=2$, so the chance of no arrivals falls t
     concepts: [
       {
         title: 'Imagine repeating the same design',
-        text: 'A **statistic** is a number computed from the observed sample. A **parameter** describes the population or probability model. A **point estimate** uses one statistic to estimate a parameter. The statistic varies across repetitions of the design, and its probability distribution across those repetitions is its **sampling distribution**. The standard deviation of that distribution is the **standard error**.',
+        text: 'A **statistic** is a number you compute from the data you collected. A **parameter** describes the whole population or its model. The average lifetime of nine tested lamps is a statistic. The mean lifetime of all lamps made by the process is a parameter. A **point estimate** uses one statistic to estimate a parameter. The statistic varies across repetitions of the design, and its probability distribution across those repetitions is its **sampling distribution**. The standard deviation of that distribution is the **standard error**.',
       },
       {
         title: 'Averaging reduces independent variation',

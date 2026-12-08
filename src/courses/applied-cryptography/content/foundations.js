@@ -3,7 +3,7 @@ import { lesson } from './lesson.js';
 export const properties = lesson({
   id: 'protection-properties',
   title: 'Protection goals and trust boundaries',
-  summary: 'Specify who may read, change, originate or repeat a station reading.',
+  summary: 'Decide who should read the data, what changes you must detect, who can create an accepted record and how to treat repeats.',
   outcome: 'Map each of four protection goals to evidence at a named trust boundary.',
   intuition: 'A remote station sends a temperature to a collector. A relay can forward it without needing to read it. An operator needs to distinguish a new reading from a delayed repeat.',
   figureAfter: 'Place the boundary where plaintext exists',
@@ -35,7 +35,7 @@ Read the three lines in order. Encode the letter as bytes, take the first byte a
 export const modular = lesson({
   id: 'modular-arithmetic',
   title: 'Residues, inverses and modular powers',
-  summary: 'Compute with remainders using Euclid, extended Euclid and repeated squaring.',
+  summary: 'Use remainders to follow a repeating number scale, undo multiplication when possible and calculate powers efficiently.',
   outcome: 'Find the GCD, an inverse when one exists, and a small modular power.',
   prerequisites: ['protection-properties'],
   intuition: 'On a 26-position dial, taking 29 steps lands at position 3. A keyed transformation on that dial needs a way to undo each operation.',
@@ -80,7 +80,7 @@ The coefficient $-11$ reduces to 15 modulo 26. To check, multiply and reduce onc
 export const fields = lesson({
   id: 'finite-fields-and-hardness',
   title: 'Primes, finite fields and hardness assumptions',
-  summary: 'Connect invertibility to field structure and distinguish the problems underlying public-key schemes.',
+  summary: 'See when multiplying has an undo operation and separate that structure from the difficult problems public-key schemes rely on.',
   outcome: 'Determine when residue arithmetic yields a field and name two distinct hardness assumptions.',
   prerequisites: ['modular-arithmetic'],
   intuition: 'Modulo 7, multiplying by any nonzero value permutes the residues. Modulo 8, multiplying by 2 repeats values before it visits every position.',
@@ -110,7 +110,7 @@ For addition, 0x80 XOR 0x02 = 0x82. The one bits occur in different columns, so 
 export const history = lesson({
   id: 'classical-ciphers',
   title: 'Classical ciphers as historical models',
-  summary: 'Follow substitution and transposition and identify their limited protection.',
+  summary: 'Use letter swaps and rearrangements to learn how historical codes worked and why their protection is limited.',
   outcome: 'Encode and decode a Caesar shift and explain a limitation of each historical family.',
   prerequisites: ['modular-arithmetic'],
   intuition: 'A historical operator can carry a rule for moving letters without carrying a table of every message.',
@@ -134,7 +134,7 @@ export const history = lesson({
 export const randomness = lesson({
   id: 'randomness-and-entropy',
   title: 'Entropy and secure random generation',
-  summary: 'Distinguish secret unpredictability from public uniqueness.',
+  summary: 'Distinguish a value that must be hard to guess from one that only has to be different each time.',
   outcome: 'Choose a randomness source or uniqueness mechanism for each input role.',
   prerequisites: ['protection-properties'],
   intuition: 'A clear-text message sequence can start at one and increase. A secret authentication key would be easy to predict if generated from the same counter.',
@@ -157,7 +157,7 @@ export const randomness = lesson({
 export const ciphers = lesson({
   id: 'block-and-stream-ciphers',
   title: 'AES blocks and ChaCha20 streams',
-  summary: 'Distinguish a block permutation from a stream of keyed bytes.',
+  summary: 'Compare transforming one fixed-size block with making a stream of bytes to combine with the message.',
   outcome: 'Trace the input and output of AES and ChaCha20 and identify the missing message protection.',
   prerequisites: ['finite-fields-and-hardness', 'randomness-and-entropy'],
   intuition: 'A station emits short status messages and long batches. Both need a construction that protects variable-length data.',
@@ -179,7 +179,7 @@ export const ciphers = lesson({
 export const modes = lesson({
   id: 'modes-and-nonces',
   title: 'Modes, IVs and nonce allocation',
-  summary: 'Compare block cipher mode contracts and design per-key nonce allocation.',
+  summary: 'Choose how to protect messages of different lengths and account for nonce use across each key’s lifetime.',
   outcome: 'Identify the mode-specific input property and specify how writers preserve it.',
   prerequisites: ['block-and-stream-ciphers'],
   intuition: 'Two stations share an encryption key. Both reboot and reset a local record counter to zero. The collector needs to know which part of the design prevents repeated inputs under that key.',
@@ -212,7 +212,7 @@ ECB, CBC, CFB, OFB and CTR in SP 800-38A are confidentiality modes. For new gene
 export const hashes = lesson({
   id: 'hash-functions',
   title: 'Hashes, preimages and collisions',
-  summary: 'Measure fixed-size digests and distinguish three security questions.',
+  summary: 'Follow how a hash turns a message into a short digest and distinguish the three kinds of match a secure hash makes hard to find.',
   outcome: 'Choose the relevant hash property and compare exact byte encodings.',
   prerequisites: ['randomness-and-entropy'],
   intuition: 'A release artefact can be several megabytes. Its expected digest fits in one small manifest entry.',
@@ -239,8 +239,9 @@ export const macs = lesson({
   summary: 'Authenticate bytes with a shared key and keep a separate replay rule.',
   outcome: 'Choose a keyed message authentication check and identify who can produce tags.',
   prerequisites: ['hash-functions'],
+  intuition: "The collector knows a reading’s bytes match the tag, but an earlier copy of those same bytes could have the same valid tag. Check who could have made the tag and whether the reading is new as separate decisions.",
   concepts: [
-    ['A MAC uses a shared secret', 'A message authentication code (MAC) produces a tag for bytes using a symmetric key. A verifier with the key checks whether the tag matches. All holders of the tagging key can create valid tags. This gives evidence scoped to that group and leaves message content readable unless a separate protection provides confidentiality.'],
+    ['A MAC uses a shared secret', 'A message authentication code (MAC) uses a shared secret key to make a short tag for specific message bytes. The receiver uses that same key to check whether the tag fits the bytes it received. All holders of the tagging key can create valid tags. This gives evidence scoped to that group and leaves message content readable unless a separate protection provides confidentiality.'],
     ['HMAC specifies inner and outer hashing', String.raw`HMAC normalises the key to $K_0$ at the hash’s block width, hashing a key longer than that width and zero-padding shorter material. It computes $H((K_0\oplus\mathrm{opad})\mathbin\Vert H((K_0\oplus\mathrm{ipad})\mathbin\Vert M))$ over message bytes $M$. The distinct fixed pads separate the inner and outer inputs. Use a library HMAC operation and its timing-resistant verification path. A bare hash of a secret joined to a message has a different security contract.`],
     ['Bind context and decide freshness', 'Authenticate version, object type, station ID, sequence and payload through an unambiguous representation, or use a standard envelope format with these fields covered. Separate credentials or derived keys by purpose. General tag guessing bounds depend on tag width and the number of attempts. Follow the profile’s tag length and usage limits. An old valid tag still verifies for the old valid bytes.'],
   ],

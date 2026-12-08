@@ -18,7 +18,7 @@ function withCheck(lesson) {
 export default {
   id: 'data-visualization-analysis',
   title: 'Data Visualization & Analysis',
-  summary: 'Turn scientific and operational data into sound comparisons, interactive views and reproducible evidence.',
+  summary: 'Choose charts that make comparisons clear, build interactive views and show where their conclusions come from.',
   overview: {
     discipline: 'modeling',
     difficulty: 'Applied',

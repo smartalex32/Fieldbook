@@ -31,8 +31,8 @@ export const tokens = lesson({
   prerequisites: ['generative-models'],
   intuition: 'A system accepts “café” and the bench code “CAL-17”. The input meter rises by different amounts for the two strings.',
   concepts: [
-    ['From text to IDs', 'A tokenizer segments text into tokens and maps them to integer vocabulary IDs. Tokens may be subwords, punctuation, spaces or bytes, depending on the tokenizer. A byte fallback can encode unfamiliar text without assuming one token per character. A production budget should count with the deployed tokenizer and the runtime’s message template.'],
-    ['From IDs to vectors', 'An embedding is a vector representation. A token embedding is typically a learned lookup of the initial vector for an ID. The ID itself is a key, so subtracting two IDs says nothing about likeness. A position signal helps the model distinguish sequences with the same tokens in a different order. Later layers can build different contextual representations for the same initial token.'],
+    ['From text to IDs', 'A **tokenizer** splits text into pieces called tokens and looks up a number for each piece in its vocabulary. Tokens may be subwords, punctuation, spaces or bytes, depending on the tokenizer. A byte fallback can encode unfamiliar text without assuming one token per character. A production budget should count with the deployed tokenizer and the runtime’s message template.'],
+    ['From IDs to vectors', 'An **embedding** represents something as a list of numbers, called a vector. A model typically starts each token with a vector taken from a table it learned during training. The ID itself is a key, so subtracting two IDs says nothing about likeness. A position signal helps the model distinguish sequences with the same tokens in a different order. Later layers can build different contextual representations for the same initial token.'],
     ['Context and output', 'The context window bounds how much sequence the runtime can process together. A request can use space for instructions, messages, document excerpts and a generated continuation. Some interfaces enforce separate limits as well. Count the composed request and reserve room for the answer before allocating optional evidence.'],
   ],
   lab: 'toy-tokenisation',
@@ -72,7 +72,7 @@ export const sampling = lesson({
   prerequisites: ['causal-attention'],
   intuition: 'A draft can start with “Inspect”, “Check” or “Review”. Repeating the same request can change the first word.',
   concepts: [
-    ['Scores become probabilities', math`A logit is an unnormalised score. At temperature $\tau>0$, a sampler assigns $p_i=\exp(z_i/\tau)/\sum_j\exp(z_j/\tau)$. Here $z_i$ is a unitless logit, $\tau$ is a positive unitless scale and $p_i$ is a probability. A smaller temperature sharpens unequal scores. Greedy decoding chooses a highest-scoring token under a tie rule. A sampling draw chooses from the distribution.`],
+    ['Scores become probabilities', math`A **logit** is a score the model gives a possible next token. The sampler turns all the scores into probabilities that add to one. At temperature $\tau>0$, a sampler assigns $p_i=\exp(z_i/\tau)/\sum_j\exp(z_j/\tau)$. Here $z_i$ is a unitless logit, $\tau$ is a positive unitless scale and $p_i$ is a probability. A smaller temperature sharpens unequal scores. Greedy decoding chooses a highest-scoring token under a tie rule. A sampling draw chooses from the distribution.`],
     ['Cut the tail', 'Top-k keeps the k highest-scoring candidates. Top-p, also called nucleus sampling, keeps the smallest sorted prefix whose cumulative probability reaches p. Both renormalise the remaining mass. Here the order is temperature, top-k, then top-p. Record the implementation order and tie rule when comparing deployments.'],
     ['Reasoning requires a check', 'A system can devote extra inference to candidate generation, checking intermediate outputs or observing results from a tool. Some models are trained to improve multi-step task performance. A fluent rationale can still contain a mistake. Prefer a check outside the completion, such as comparing a quoted interval with the controlled record or evaluating an arithmetic result independently.'],
   ],
@@ -86,6 +86,7 @@ export const sampling = lesson({
 
 export const weights = lesson({
   id: 'weights-and-training',
+  intuition: 'An inspection manual changes from one revision to the next. Updating the manual supplied with a request changes what the model sees. Training changes the values the model carries into every request.',
   title: 'Weights, training and adaptation',
   summary: 'Distinguish the learned model from data supplied at request time and estimate resident weight bytes.',
   outcome: 'Choose a lifecycle intervention and calculate an idealised weight footprint.',
@@ -105,12 +106,13 @@ export const weights = lesson({
 
 export const cache = lesson({
   id: 'kv-cache',
+  intuition: 'A model generates an answer one token at a time. It saves some calculations from earlier tokens to reuse them. Longer requests and more simultaneous answers make that saved data grow.',
   title: 'Key/value cache and memory sizing',
   summary: 'Calculate how live sequence length and concurrency change serving memory.',
   outcome: 'Estimate cache bytes separately from quantised weight storage.',
   prerequisites: ['causal-attention', 'weights-and-training'],
   concepts: [
-    ['Prefill and decode', 'Prefill processes the existing prompt. Decode appends new tokens. In a causal transformer, past key and value vectors are reusable because adding a future token does not change what earlier positions could attend to. A key/value (KV) cache stores those vectors per layer to avoid recomputing them. This runtime state differs from a stored chat history.'],
+    ['Prefill and decode', '**Prefill** processes the prompt you send. **Decode** adds the answer one token at a time. In a causal transformer, past key and value vectors are reusable because adding a future token does not change what earlier positions could attend to. A key/value (KV) cache stores those vectors per layer to avoid recomputing them. This runtime state differs from a stored chat history.'],
     ['Count the tensors', math`For equal-length independent sequences, $M_{KV}=2L H_{KV}dSTb_{KV}$ bytes, with $L$ layers, $H_{KV}$ key/value heads, $d$ scalars per head, $S$ simultaneous sequences, $T$ live tokens per sequence, and $b_{KV}$ bytes per cached scalar. The leading 2 counts key and value. For unequal lengths use the sum of live tokens in place of $ST$. Grouped-query attention shares key/value heads among several query heads. Use the actual key/value head count.`],
     ['Fit the whole deployment', 'Add weights, cache and a headroom allowance for temporary buffers, allocator overhead and other processes. Cache blocks can round allocations up. Shared prefixes and sliding windows can change the accounting. Weight-only quantisation leaves cache bytes as shown when cache precision is unchanged.'],
   ],
@@ -125,6 +127,7 @@ export const cache = lesson({
 
 export const serving = lesson({
   id: 'inference-serving',
+  intuition: 'A technician waits for an answer to start, then reads it as it arrives. A slow first word and long gaps through the answer come from different parts of the service.',
   title: 'Serving latency and hardware',
   summary: 'Track time to first token, decode gaps and useful throughput across a serving system.',
   outcome: 'Interpret measurements under concurrent load and identify the next benchmark to run.',

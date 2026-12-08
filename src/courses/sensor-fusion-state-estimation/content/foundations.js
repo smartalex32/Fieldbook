@@ -47,7 +47,7 @@ Here $k$ is a dimensionless epoch index, $x_k$ contains position (m) and velocit
 export const framesAndTransforms = {
   id: 'frames-and-transforms',
   title: 'Put measurements in the same frame',
-  summary: 'Transform a local sensor reading into a map frame at its acquisition epoch.',
+  summary: 'Use the sensor’s position and heading when it took the reading to put that reading on the map.',
   outcome: 'Apply and invert a planar rigid transform using a named source frame, destination frame and epoch.',
   minutes: 12,
   markdown: true,
@@ -91,7 +91,7 @@ The vectors $p_S$, $p_M$ and $b$ are in metres. The rotation matrix $C_{M\leftar
 export const covarianceAndEllipses = {
   id: 'covariance-and-ellipses',
   title: 'Move uncertainty with the estimate',
-  summary: 'Read the units and orientation of state covariance and rotate a position ellipse into a map frame.',
+  summary: 'Read which directions have the most uncertainty and rotate the ellipse so it lines up with the map.',
   outcome: 'Propagate covariance through a known transform and explain what the Gaussian ellipse encloses.',
   minutes: 14,
   markdown: true,
@@ -112,7 +112,7 @@ A fixed bias can shift all errors while leaving their covariance unchanged. Erro
     },
     {
       title: 'Transform mean and covariance together',
-      text: String.raw`For a known rotation and translation the translated origin cancels when you subtract the error mean. Rotating every error vector yields
+      text: String.raw`Moving the origin shifts both a position and its estimate by the same amount, so the error between them stays the same. Turning the axes changes the direction of each error. For a known rotation and translation, this gives
 
 $$
 P_M=C_{M\leftarrow S}P_SC_{M\leftarrow S}^{\mathsf T}.
@@ -153,7 +153,7 @@ export const bayesianEstimation = {
   id: 'bayesian-estimation',
   title: 'Combine a prior and a likelihood',
   relevance: 'Optional refreshers: [What an alert says about its cause](#course/probability-statistics-data-analysis/conditional-probability) and [Density, tails and the normal model](#course/probability-statistics-data-analysis/continuous-models).',
-  summary: 'Use an observation to update plausible states and choose a point estimate for a specific loss.',
+  summary: 'Update which states seem plausible after a new reading. Choose a single estimate based on which mistakes are most costly.',
   outcome: 'Compute a two-state posterior and distinguish maximum likelihood, posterior mode and posterior mean.',
   minutes: 12,
   markdown: true,
@@ -176,7 +176,7 @@ States $x_i$ and $x_j$ are bay labels, $i$ and $j$ index the candidates, and $z$
       text: 'Maximum likelihood (ML) chooses the state that best explains the reading under the observation model. Maximum a posteriori (MAP) chooses the posterior mode, the state with the highest posterior probability in the discrete case or highest density in the continuous case. The minimum mean-square error (MMSE) estimate is the posterior mean for squared error in the chosen coordinates. When the distribution has multiple separated peaks, the mean can sit in a region with little posterior mass. For a discrete bay label under equal-cost classification errors, choose the most probable bay.',
     },
     {
-      title: 'Gaussian evidence adds precision under independence',
+      title: 'Independent Gaussian evidence gives more weight to the tighter estimate',
       text: 'Two independent scalar Gaussian factors on a position multiply to another Gaussian. Precision is inverse variance, with units of inverse square metres for a position. Add the precisions and average the centres with those precision weights. An observation with large variance changes the prior little. An exact prior or an exact sensor is a limiting case, and a shared bias violates the independent-error interpretation.',
     },
   ],
@@ -201,7 +201,7 @@ export const weightedLeastSquares = {
   id: 'weighted-least-squares',
   title: 'Fit a state with weighted residuals',
   relevance: 'For the geometry behind the fit, review [Least squares as projection](#course/applied-engineering-mathematics/least-squares-fit).',
-  summary: 'Combine simultaneous readings by their noise covariance and examine when an estimate is identifiable.',
+  summary: 'Combine readings taken at the same time and check which parts of the state they can distinguish.',
   outcome: 'Compute a scalar weighted estimate, then describe how covariance and rank govern a vector fit.',
   minutes: 14,
   markdown: true,
@@ -226,7 +226,7 @@ Here $z$ contains measurements and $H$ maps state $x$ to their expected units. T
     },
     {
       title: 'Check the directions the sensors constrain',
-      text: String.raw`If $H$ has full column rank, different state vectors generate different ideal readings. With the correct $R$ and a linear zero-mean error model, the fit covariance is $(H^{\mathsf T}R^{-1}H)^{-1}$, in products of state units. If every sensor measures only east position, the column for north is zero and the simultaneous data cannot determine north. A strong prior can choose a value there. Report which directions the data actually constrain.
+      text: String.raw`If two different states predict the same readings, no fit can distinguish them from those readings alone. In this linear model, $H$ has full column rank when every pair of different states gives different ideal readings. With the correct $R$ and a linear zero-mean error model, the fit covariance is $(H^{\mathsf T}R^{-1}H)^{-1}$, in products of state units. If every sensor measures only east position, the column for north is zero and the simultaneous data cannot determine north. A strong prior can choose a value there. Report which directions the data actually constrain.
 
 Accumulating a fixed state's independent Gaussian readings sequentially adds the same information as a batch fit using those readings and the same prior. When the state changes between observations, introduce a transition before updating with the next reading.`,
     },

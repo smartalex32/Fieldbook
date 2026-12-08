@@ -31,12 +31,12 @@ export const receivers = [
   lesson({
     id: 'timing-and-carrier',
     title: 'Locate known symbols and track rotation',
-    summary: 'Use a known pattern to estimate timing, and use observed phase rotation to estimate carrier offset.',
+    summary: 'Use a known pattern to find when the report starts. Watch its phase over time to check whether the sender and receiver are using the same carrier frequency.',
     minutes: 14,
     prerequisites: ['finding-the-symbols', 'delay-and-correlation', 'carrier-and-iq'],
     intuition: 'A preamble match has moved by one sample, while the constellation turns between repeated pilots. Treat them as two measurements.',
     concepts: [
-      ['Search, then refine timing', 'Correlate a known preamble across candidate start indices for coarse acquisition. Symbol timing recovery then keeps decisions near the useful opening when the sample clock drifts. Early and late readings around an expected feature can tell which direction to adjust. A periodic pattern or strong echo can produce a plausible peak at another lag.'],
+      ['Search, then refine timing', 'Slide the known opening pattern, or preamble, across the received samples. At each start position, multiply the paired values and add them. A strong match gives a first estimate of the report’s start. Symbol timing recovery then keeps decisions near the useful opening when the sample clock drifts. Early and late readings around an expected feature can tell which direction to adjust. A periodic pattern or strong echo can produce a plausible peak at another lag.'],
       ['Read carrier offset as phase drift', 'A fixed carrier phase offset rotates each complex symbol by the same angle. A residual carrier frequency offset makes that angle change steadily. For known equal reference symbols separated by Δt seconds, an unwrapped phase change Δφ in radians implies frequency offset Δf = Δφ/(2πΔt) in hertz. With only a principal phase measurement, offsets separated by 1/Δt agree.'],
       ['Allocate known references', 'A pilot is a known time or frequency symbol that can be compared to what arrives. A preamble supports acquisition. Pilots or a decision-directed loop can track motion afterwards. Decision-directed tracking uses recent decoded symbols as references and can suffer when those decisions are wrong.'],
     ],
@@ -50,7 +50,7 @@ export const receivers = [
   lesson({
     id: 'channel-estimation-and-equalisation',
     title: 'Model and undo channel distortion',
-    summary: 'Distinguish delay, Doppler and fading, then estimate and compensate a simple complex gain.',
+    summary: 'Tell a late copy, a shift in frequency and a change in strength apart. Use a known symbol to estimate how the path changes the signal.',
     minutes: 16,
     prerequisites: ['timing-and-carrier'],
     intuition: 'The gateway sees a main path and a reflected copy. The trace changes as the water surface and path geometry change.',

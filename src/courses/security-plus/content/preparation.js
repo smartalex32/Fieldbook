@@ -4,7 +4,7 @@ export const orientation = {
   id: 'exam-orientation',
   markdown: true,
   title: 'Start here: the SY0-801 study plan',
-  summary: 'Know the exam you are studying for, use the official objective numbers, and build an evidence-based review routine.',
+  summary: 'Use the official objective numbers to plan your study and use practice results to find what to revisit.',
   concepts: [
     {
       title: 'What the certification measures',
@@ -47,7 +47,7 @@ export const primer = {
   id: 'network-and-system-primer',
   markdown: true,
   title: 'Networking and systems before security',
-  summary: 'Build enough shared vocabulary to read network, identity, endpoint, and cloud scenarios without guessing.',
+  summary: 'Follow a request through a network and review the terms you will need for the security lessons.',
   concepts: [
     {
       title: 'Trace one request',
@@ -96,7 +96,7 @@ export const casework = {
   id: 'defensive-casework',
   markdown: true,
   title: 'Performance practice: investigate and contain',
-  summary: 'Work through a multi-step synthetic incident using identity, endpoint and network evidence. Explain both your decision and its limits.',
+  summary: 'Use identity, device and network records to decide how to contain a synthetic incident and explain what remains uncertain.',
   concepts: [
     {
       title: 'Refresh three reading skills before the case',
@@ -141,7 +141,7 @@ Only the time-matched lease record ties the flow to LT-0417. An address can be r
 export const practiceExam = {
   id: 'practice-exam',
   title: 'Security+ V8 mixed-domain practice exam',
-  summary: 'Complete an original fifty-question form, then review your score by domain and return directly to the lessons you missed.',
+  summary: 'Answer 50 practice questions, review your results by domain and revisit the lessons you missed.',
   concepts: [
     {
       title: 'Respond as you would on a first pass',

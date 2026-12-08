@@ -5,7 +5,7 @@ export const resilience = [
   lesson({
     id: 'voltage-stability',
     title: 'Voltage limits and the loadability curve',
-    summary: 'Read a two-bus voltage curve and distinguish equilibrium existence from acceptable operation.',
+    summary: 'Read a two-bus voltage curve to find where the model has a steady voltage solution and where that voltage stays within the operating limits.',
     outcome: 'Interpret a voltage margin and explain what an algebraic fold establishes for the stated model.',
     prerequisites: ['ac-power-flow', 'frequency-control'],
     minutes: 18,
@@ -34,7 +34,7 @@ For positive load on the specified path, the upper branch connects to the no-loa
     outcome: 'Interpret a stable operating angle, predict acceleration under a temporary change, and read modal frequency and damping.',
     prerequisites: ['frequency-control', 'ac-power-flow'],
     minutes: 19,
-    intuition: 'A feeder connection returns to a steady voltage after a change, yet two machines can still oscillate against one another. Voltage magnitude and rotor synchronism describe different behaviours.',
+    intuition: 'A feeder connection returns to a steady voltage after a change, yet two machines can still oscillate against one another. Voltage magnitude describes how large the AC voltage is. Rotor synchronism describes whether machines keep rotating together, with their relative angles staying bounded.',
     concepts: [
       ['A relative rotor angle stores information about synchronism', String.raw`In a classical one-machine equivalent, an internal voltage of magnitude $E$ behind total reactance $x$ transfers active power to a stiff bus at voltage magnitude $V$. For negligible resistance, $P_e=(EV/x)\sin\delta$, with $E,V,x,P_e$ in per unit and $\delta$ in electrical radians. Mechanical input $P_m$ and electrical output $P_e$ balance at an equilibrium. If $dP_e/d\delta$ is positive there, a small positive angle change increases electrical torque and gives a restoring tendency.`],
       ['Large events move the operating curve', 'Transient rotor-angle stability concerns maintaining synchronism after a large event. During a temporary reduction in transfer capability, electrical output can drop while mechanical input changes little. The machine accelerates and the angle grows. When transfer returns, deceleration can recover synchronism or the angle can continue to separate. The classical equal-area criterion compares accelerating and available decelerating areas in the idealised undamped one-machine equivalent. A multi-machine study typically integrates nonlinear differential and algebraic equations with the defined event sequence.'],
@@ -50,7 +50,7 @@ For positive load on the specified path, the upper branch connects to the no-loa
   lesson({
     id: 'sequence-components',
     title: 'Positive, negative and zero sequence',
-    summary: 'Decompose an asymmetric phase set into three simpler phase patterns.',
+    summary: 'Write an unbalanced set of three phase currents as a sum of three standard patterns. Each pattern has a simple relationship between phases.',
     outcome: 'Calculate sequence components for a one-phase current and relate zero sequence to the return path.',
     prerequisites: ['three-phase', 'network-admittance'],
     minutes: 18,
@@ -86,9 +86,9 @@ To reconstruct phase a, add the three components. Phase b takes $\mathbf I_0+a^2
     concepts: [
       ['Reduce the network at the observation bus', String.raw`A short-circuit study estimates current and voltage during an unintended low-impedance connection. A Thévenin equivalent replaces the surrounding network by a source and a series impedance seen at the fault point. A balanced bolted three-phase fault uses just the positive-sequence equivalent. $\mathbf I_{3\phi}=\mathbf V_\mathrm{pre}/Z_1$, where the prefault positive-sequence phase voltage and impedance may both be in consistent per unit, or phase volts and ohms giving amperes. Choose impedances for the interval being studied. Subtransient machine reactance represents early symmetrical AC response in a classical synchronous machine model.`],
       ['Connect sequence equivalents by the fault boundary', String.raw`For a phase-a-to-ground fault with a balanced prefault source, phase-b and phase-c currents injected into the fault vanish. The fault point has equal sequence currents, placing the sequence networks in series. The phase-a current is $\mathbf I_a=3\mathbf V_\mathrm{pre}/(Z_1+Z_2+Z_0+3Z_f)$, with $Z_1,Z_2,Z_0$ the positive, negative and zero sequence Thévenin impedances and $Z_f$ the fault impedance. Use a common base. For a line-to-line connection with no ground path, zero sequence is absent. For larger synthetic networks a driving-point entry in a properly referenced sequence bus impedance matrix gives the Thévenin impedance at that bus.`],
-      ['Protection is a coordinated decision chain', 'Instrument transformers or sensors feed a relay that detects conditions within its protection function. A circuit breaker interrupts current on the trip signal. Overcurrent elements use current magnitude and time. Differential elements compare currents entering a zone. Selectivity aims to isolate the smallest affected zone, with an independent backup as appropriate. Short-circuit current, asymmetrical peak, breaking duty and clearing time are distinct checks. Converter fault contributions can be limited and controlled, so synchronous equivalents may misrepresent what a relay observes.'],
+      ['How relays and breakers isolate a fault', 'Instrument transformers or sensors feed a relay that detects conditions within its protection function. A circuit breaker interrupts current on the trip signal. Overcurrent elements use current magnitude and time. Differential elements compare currents entering a zone. Selectivity aims to isolate the smallest affected zone, with an independent backup as appropriate. Short-circuit current, asymmetrical peak, breaking duty and clearing time are distinct checks. Converter fault contributions can be limited and controlled, so synchronous equivalents may misrepresent what a relay observes.'],
     ],
-    figureAfter: 'Protection is a coordinated decision chain',
+    figureAfter: 'How relays and breakers isolate a fault',
     example: ['A synthetic ground fault', 'For a 1∠0° p.u. prefault voltage and Z₁ = j0.20, Z₂ = j0.20, Z₀ = j0.40 p.u., a bolted phase-a-to-ground fault gives 3/j0.80 = −j3.75 p.u. Phase current magnitude is 3.75 p.u. The balanced three-phase result for the same positive-sequence equivalent is 1/j0.20 = −j5.0 p.u. These comparisons do not generalise to every grounding arrangement.'],
     practice: [['An engineer computes a symmetrical RMS fault current. Can it alone give the first peak making duty?', 'No. The early peak can include a decaying offset that depends on the fault inception angle and the network resistance-to-reactance relationship. Use a suitable waveform or approved duty model.'], ['A synthetic primary zone covers only the affected feeder and a validated backup covers that feeder plus a healthy feeder. Both detect the modelled event. Which clears while preserving healthy service?', 'Under the declared coordination, the primary clears its own feeder. The wider backup is reserved for failure of the primary and would interrupt the healthy feeder too.']],
     check: ['Which impedance often changes most when the ground-return path changes?', ['Zero-sequence impedance', 'Positive-sequence impedance', 'All sequence impedances equally'], 0, 'The three in-phase zero-sequence currents require a return path and see the grounding arrangement directly.'],
@@ -98,7 +98,7 @@ To reconstruct phase a, add the three components. Phase b takes $\mathbf I_0+a^2
   lesson({
     id: 'contingency-studies',
     title: 'Checking credible single outages',
-    summary: 'Evaluate a synthetic contingency against voltage, thermal and service criteria.',
+    summary: 'Simulate the loss of one part of a made-up network. Check whether voltages stay in range, equipment remains within its heating limits, and loads still receive power.',
     outcome: 'Recompute a post-contingency case and distinguish a detected violation from a justified corrective action.',
     prerequisites: ['optimal-power-flow', 'short-circuit-protection', 'voltage-stability'],
     minutes: 16,
@@ -124,7 +124,7 @@ export const distributed = [
     outcome: 'Calculate a simplified P–Q capability limit and identify the appropriate interconnection scope for a study.',
     prerequisites: ['frequency-control', 'voltage-stability', 'short-circuit-protection'],
     minutes: 18,
-    intuition: 'A station inverter supports local voltage. When it exports more active power, less current capacity may remain for reactive support.',
+    intuition: 'A station inverter can supply reactive power to help support local voltage. The inverter has a limited current capacity, so sending more active power can leave less capacity to supply reactive power.',
     concepts: [
       ['Describe the electrical interface of the resource', 'A distributed energy resource (DER) is a resource connected at or near the distribution system and includes different technologies. An inverter-based resource (IBR) exchanges power through a controlled converter and can connect at distribution or transmission level. A grid-following control estimates the existing grid waveform and commonly commands current or power relative to it. A grid-forming control establishes a local voltage waveform and can share power using droop or other controls. Dynamic limits, available energy and current priority shape both behaviours.'],
       ['Apply the converter current and power limits', String.raw`At specified nominal AC voltage, a simple inverter limit can be expressed as $P^2+Q^2\le S_\mathrm{rated}^2$. When P is given in kW, Q in kvar and apparent limit $S_\mathrm{rated}$ in kVA, maximum $|Q|=\sqrt{S_\mathrm{rated}^2-P^2}$. Real capability may be asymmetric, voltage dependent, constrained by the DC-side power and limited by thermal or control priorities. Fast current limiting can change dynamic behaviour and fault contribution. Ride-through describes remaining connected and responding under specified abnormal conditions.`],
@@ -138,13 +138,13 @@ export const distributed = [
   lesson({
     id: 'microgrid-operation',
     title: 'Import, island and restore a microgrid',
-    summary: 'Check local balance and the grid reference through a planned change of connection state.',
+    summary: 'Check that local equipment can meet demand and set voltage and frequency when a microgrid disconnects from the utility.',
     outcome: 'Evaluate active and reactive pickup and distinguish connected, islanded and reconnection studies.',
     prerequisites: ['inverter-resources', 'contingency-studies'],
     minutes: 18,
     intuition: 'Cedar’s microgrid coordinator must know whether essential loads can remain supplied after a planned utility separation. In connected mode the utility absorbs any shortfall. In an island the local equipment has to supply it.',
     concepts: [
-      ['Define the boundary and operating modes', 'A microgrid contains loads and resources within a stated electrical boundary under coordinated control. At the point of common coupling (PCC), open or closed status separates grid-connected and islanded modes. In connected mode the external grid may provide the voltage reference and supply residual active and reactive demand. An intentionally energised island needs a local grid-forming resource or synchronous reference and equipment approved for that mode.'],
+      ['Define the boundary and operating modes', 'A microgrid is a group of loads and energy resources, such as a battery and a generator, that run under coordinated control within a defined electrical boundary. At the point of common coupling (PCC), open or closed status separates grid-connected and islanded modes. In connected mode the external grid may provide the voltage reference and supply residual active and reactive demand. An intentionally energised island needs a local grid-forming resource or synchronous reference and equipment approved for that mode.'],
       ['Check local pickup before energy endurance', 'At a steady island snapshot, add active sources and compare them with load and losses. Check reactive support, branch current and voltage, and the regulating resource’s headroom and dynamics. Although a device may have sufficient energy for an interval, its inverter power or transient response can still be insufficient. Conversely, a power-feasible snapshot does not establish endurance. Apply critical-load tiers only as declared scenario assumptions.'],
       ['Treat restoration as a separate state transition', 'Reconnection requires local and external conditions and a verified synchronisation assessment. After reconnection the resource controls may change modes and exchange setpoints. Evaluate the transition with models capable of representing the relevant transients and controls. For the lab, grid-connected balance, island capability and availability of a local reference are separate observations.'],
     ],
@@ -159,14 +159,14 @@ export const distributed = [
   lesson({
     id: 'smart-grid-observability',
     title: 'Measurements, state estimates and coordination',
-    summary: 'Trace metered telemetry through estimation, supervisory control and local equipment.',
+    summary: 'Follow a meter reading from local equipment to the control system. See how operators combine readings to estimate the grid’s condition and check that equipment carried out a command.',
     outcome: 'Identify valid measurements and separate state estimates, commands and confirmed device states.',
     prerequisites: ['microgrid-operation', 'network-admittance'],
     minutes: 15,
     intuition: 'The operator display shows an open switch command and still reports current in the branch. The command time, physical status time and reading time can differ.',
     concepts: [
       ['Measurement types support different timescales', 'Supervisory control and data acquisition (SCADA) gathers statuses and measurements and supports supervisory commands. A phasor measurement unit (PMU) reports waveform-derived phasors with a common time reference. Advanced metering infrastructure (AMI) connects customer-scale metering and can support load estimates and planning. Each source has a sampling interval, reporting delay, time quality and measurement boundary. Faster reporting does not guarantee trustworthy timing.'],
-      ['Estimate a consistent state from redundant evidence', String.raw`A static estimator can represent measurements as $z=h(x)+e$. The vector $z$ carries time-aligned measured quantities, such as MW and kV. The state $x$ contains model voltages and angles, $h$ predicts the measurements from that state and current topology, and $e$ is error in each measurement’s units. Weighted least squares minimises $\sum_i[(z_i-h_i(x))/\sigma_i]^2$, dimensionless after dividing by each assumed measurement standard deviation $\sigma_i$. Observability means there is enough independent information to recover the modelled state, locally for a nonlinear model. A bad topology can yield misleading residuals or estimates.`],
+      ['Estimate a consistent state from redundant evidence', String.raw`A static state estimator combines measurements aligned to one time to estimate the grid condition at that moment. It can represent those measurements as $z=h(x)+e$. The vector $z$ carries time-aligned measured quantities, such as MW and kV. The state $x$ contains model voltages and angles, $h$ predicts the measurements from that state and current topology, and $e$ is error in each measurement’s units. Weighted least squares minimises $\sum_i[(z_i-h_i(x))/\sigma_i]^2$, dimensionless after dividing by each assumed measurement standard deviation $\sigma_i$. Observability means there is enough independent information to recover the modelled state, locally for a nonlinear model. A bad topology can yield misleading residuals or estimates.`],
       ['Close a command with confirmed physical evidence', 'A smart grid combines sensing, communication, estimation and controls across local and supervisory layers. Distribution management systems can coordinate voltage and switching studies. A DER management system can aggregate setpoints and resource constraints. Treat a command acknowledgement, actual switch indication and power measurement as different observations. Reconcile timestamp, instrument quality, topology and fallback state before relying on each.'],
     ],
     figureAfter: 'Close a command with confirmed physical evidence',
@@ -178,11 +178,11 @@ export const distributed = [
   lesson({
     id: 'grid-cosimulation',
     title: 'Benchmarking and co-simulation',
-    summary: 'Design a reproducible multi-tool study with explicit electrical and time interfaces.',
+    summary: 'Set up two simulation tools to study the same grid. Define what electrical values they exchange, when they exchange them, and how to repeat the study.',
     outcome: 'Specify a voltage/power interface, benchmark the coupled base case, and test timing sensitivity.',
     prerequisites: ['smart-grid-observability', 'angle-stability'],
     minutes: 20,
-    intuition: 'A balanced upstream model can represent Cedar’s utility bus, while the three-phase feeder model captures asymmetric customers. Each solver must agree on what the shared boundary means.',
+    intuition: 'One simulator can model Cedar’s upstream grid as balanced. A second can model the local feeder and track customers that load its phases unevenly. The tools need to agree on which connection they share and what voltage and power at that point mean.',
     concepts: [
       ['Assign each question to an appropriate solver', 'MATPOWER supports AC and DC network power flow and optimisation. Its case9 is a small benchmark with known inputs. pandapower provides Python-based AC, DC and asymmetric three-phase power flow interfaces. EPRI OpenDSS supports multi-phase distribution studies and sequential quasi-static time series. The IEEE PES 13-bus feeder tests asymmetric phase modelling and controls. GridPACK supports parallel large-network studies and dynamics. A local browser case illustrates equations. Use reference cases and suitable external studies for richer comparisons.'],
       ['Define the exchange before connecting tools', 'In a transmission–distribution co-simulation, the upstream solver can send feeder-head voltage magnitude and angle or phase data. The downstream feeder returns complex power at the same metering point. State line-to-line versus phase RMS, reference angle, phase order, units, bases and whether import is positive into the feeder. Map the downstream result to the upstream positive-sequence model and record what asymmetry that aggregation discards. Co-simulation middleware such as HELICS coordinates data exchange and logical time for participating simulations, called federates. It leaves electrical models and numerical coupling choices to the study.'],

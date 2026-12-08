@@ -28,7 +28,7 @@ function unit(id, title, lessons) {
 export default {
   id: 'distributed-simulation',
   title: 'Distributed Simulation',
-  summary: 'Coordinate simulations across processes, choose an exchange approach, and test how timing and coupling change the result.',
+  summary: 'Connect parts of a simulation that run in different programs. Check that they agree on the meaning and timing of the data they exchange.',
   overview: {
     discipline: 'modeling',
     difficulty: 'Applied',

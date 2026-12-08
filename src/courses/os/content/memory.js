@@ -5,7 +5,7 @@ export default [
     id: 'os-virtual-memory-paging',
     illustration: false,
     title: 'Virtual addresses, page tables and the TLB',
-    summary: 'Translate an address by hand and estimate the timing cost of a translation-cache miss.',
+    summary: 'Follow an address through a page table and see why remembering recent translations saves time.',
     minutes: 60,
     prerequisites: ['os-processes-threads-lifecycle'],
     markdown: true,
@@ -13,7 +13,7 @@ export default [
     labPrompt: 'Read 1024 twice, then read 2030. Compare the numbered pages, the unchanged offsets and which requests hit the translation cache.',
     labModelNote: 'The browser uses a one-level table and a 16-bit address. The timing estimate has an independent control for the number of walk levels.',
     concepts: [
-      { title: 'A page number says where to look, an offset says how far in', text: 'Virtual memory lets each process use its own addresses. The memory management unit divides an address into a virtual page number (VPN) and an offset within that page. A physical frame is a page-sized region of physical memory. The page table maps virtual pages to frames and describes access permissions. With 4 KiB pages (4,096 bytes), the lower 12 bits are the offset. The same virtual address in two processes can translate to different frames.' },
+      { title: 'A page number says where to look, an offset says how far in', text: 'Virtual memory gives each process its own view of addresses. Two processes can both use address 0x23A6 while the hardware connects those addresses to different physical memory. The memory management unit divides an address into a virtual page number (VPN) and an offset within that page. A physical frame is a page-sized region of physical memory. The page table maps virtual pages to frames and describes access permissions. With 4 KiB pages (4,096 bytes), the lower 12 bits are the offset. The same virtual address in two processes can translate to different frames.' },
       { title: 'Derive the offset width and split an address', text: `The offset must be able to name every byte inside one page. A page of 4,096 bytes is 2 to the power 12, so 12 bits are needed for the offset and the remaining high bits name the page. This lesson’s lab uses 16-bit addresses, so the page number has 16 − 12 = 4 bits and can name 16 pages. A hexadecimal digit (0x prefix) stands for four bits, so the three low digits of an address are the offset and the top digit is the page number.
 
 Here is the address 0x23A6 with each field marked.
@@ -49,7 +49,7 @@ Read the second and third rows together. Both miss the TLB. Only the third needs
     id: 'os-page-faults-mmap-cow',
     illustration: false,
     title: 'Page faults, copy-on-write and mapped files',
-    summary: 'Distinguish faults that need storage from faults resolved in memory, and predict which writes become visible.',
+    summary: 'See why a missing address mapping may need either a trip to storage or a quick change in memory.',
     minutes: 40,
     prerequisites: ['os-virtual-memory-paging'],
     lab: 'virtual-memory',
@@ -57,7 +57,7 @@ Read the second and third rows together. Both miss the TLB. Only the third needs
     labPrompt: 'Read page 1 at 1024, then write it. Compare the parent frame and the child frame. Next read 5030 to model a cold file-backed page.',
     labModelNote: 'The simulator shows one child view. Real Linux may reuse an exclusively owned frame, and file readahead can change which accesses fault.',
     concepts: [
-      { title: 'A fault is a request to resolve an access', text: 'A page fault transfers control to the kernel when the processor cannot complete a mapped access. The kernel may fill in a demand-zero page, establish a mapping to a page already cached, or load data from storage. Linux counts resolved faults that required input/output (I/O) as major and those resolved without it as minor. An access outside any valid range or a forbidden write may instead cause SIGSEGV, the segmentation-fault signal.' },
+      { title: 'A fault is a request to resolve an access', text: 'A page fault is a signal to the kernel that the processor cannot finish a memory access using its current mapping. The kernel may be able to supply or change the mapping and let the instruction continue. The kernel may fill in a demand-zero page, establish a mapping to a page already cached, or load data from storage. Linux counts resolved faults that required input/output (I/O) as major and those resolved without it as minor. An access outside any valid range or a forbidden write may instead cause SIGSEGV, the segmentation-fault signal.' },
       { title: 'Fork delays copying data', text: 'Copy-on-write (CoW) lets parent and child reference physical data together while maintaining private memory views. The kernel arranges for a store to a shared private page to fault. Where sharing still exists, it allocates a new frame, copies the data and makes the writer’s mapping writable. Translation caches must respect that updated mapping. Fork still incurs task setup and address-space bookkeeping, including page table work. With 10 GiB mapped in a process, the private data need not all be copied immediately, and dirtying most of it later can still consume gigabytes.' },
       { title: 'Mapped files trade explicit reads for address access', text: 'Linux mmap can map a file into a virtual range. On first access the file contents may already be cached, or a fault can wait for I/O. A writable MAP_SHARED mapping can expose changes to other mappings and the file, subject to coordination and synchronisation. A MAP_PRIVATE write stays in a private copy. Visibility is separate from crash durability. Use the correct synchronisation interface and handle errors. Access beyond the underlying file’s end can raise SIGBUS, including when another process truncates a mapped file.' },
     ],
@@ -73,7 +73,7 @@ Read the second and third rows together. Both miss the TLB. Only the third needs
     figureAfter: 'Free and available report different quantities',
     markdown: true,
     title: 'Memory layout, pressure and out-of-memory events',
-    summary: 'Separate virtual size, resident memory and reclaimable cache, then use interval evidence to diagnose pressure.',
+    summary: 'Use memory and timing records to tell healthy caching from a system running short of working memory.',
     minutes: 50,
     prerequisites: ['os-page-faults-mmap-cow'],
     concepts: [

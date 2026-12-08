@@ -53,7 +53,7 @@ export const earthToMap = {
   prerequisites: ['gis-what-a-geographic-information-system-does'],
   concepts: [
     { title: 'Two angles describe a location', text: 'Latitude describes how far north or south a place is in angular terms. Longitude describes its angle east or west of a chosen starting meridian. A degree is a fraction of a full turn. One degree of longitude spans a smaller ground distance near a pole than near the equator.' },
-    { title: 'A model gives the angles meaning', text: 'Earth has mountains, valleys and an irregular shape. A smooth, slightly flattened model called an ellipsoid helps describe positions. A datum anchors a coordinate system to a reference for Earth. Height also needs a reference. A height above a smooth ellipsoid can differ from a height measured against a level surface tied to gravity.' },
+    { title: 'A model gives the angles meaning', text: 'Earth has mountains, valleys and an irregular shape. A smooth, slightly flattened model called an ellipsoid helps describe positions. A datum ties a coordinate system to Earth so people using that system agree where its measurements start and how they line up. Height also needs a reference. A height above a smooth ellipsoid can differ from a height measured against a level surface tied to gravity.' },
     { title: 'A projection lays positions on a plane', text: 'A map projection uses a mathematical rule to turn globe coordinates into positions on a flat grid. Like flattening an orange peel, flattening Earth changes some relationships. A map may preserve local angles or preserve areas, with trade-offs elsewhere. This is why the coordinate reference, units and projection belong with the data.' },
   ],
   questions: [],
@@ -71,7 +71,7 @@ export const shapesAndGrids = {
   concepts: [
     { title: 'Shapes represent separate objects', text: 'Vector data uses coordinates to store shapes. A point can represent a gauge, a line can trace a stream, and a polygon can enclose a basin. The data may include a table of attributes, such as station names or the date when a boundary was surveyed.' },
     { title: 'A grid represents values across an area', text: 'A raster is a grid of cells. In an elevation raster a cell stores a height associated with its portion of the grid. Cell size and the placement of the grid affect what detail it can represent. A cell can also carry a flag for missing information rather than a valid measured value.' },
-    { title: 'Location gives a database another way to match', text: 'Two records can be related because their names match. Spatial data can also match them by location, such as a gauge within a boundary. The definition of within matters at the edge. A spatial index is a lookup structure that identifies nearby candidates so the system can do the more exact geometry check on fewer records.' },
+    { title: 'Location gives a database another way to match', text: 'Two records can be related because their names match. Spatial data can also match them by location, such as a gauge within a boundary. A gauge exactly on a boundary shows why the rule matters. Depending on the query, the gauge might count in both basins, in one basin or in neither. A spatial index is a lookup structure that identifies nearby candidates so the system can do the more exact geometry check on fewer records.' },
   ],
   questions: [],
   sources: [gis],
@@ -87,7 +87,7 @@ export const terrainGrids = {
   prerequisites: ['gis-vector-raster-topology'],
   concepts: [
     { title: 'A grid is a sampled surface', text: 'A digital elevation model stores ground or surface heights associated with regularly spaced locations. Some products describe bare ground. Other surface models include features above the ground, such as trees or buildings. The vertical reference gives meaning to each height.' },
-    { title: 'A height difference has a horizontal distance', text: 'Slope compares how much height changes with how far you move horizontally. Two hills can change height by the same amount yet have different slopes. A ridge matters to visibility because it can sit above a straight viewing line between two locations.' },
+    { title: 'A height difference has a horizontal distance', text: 'Slope compares how much height changes with how far you move horizontally. A 10 m rise over 20 m is steeper than a 10 m rise over 100 m. A ridge matters to visibility because it can sit above a straight viewing line between two locations.' },
     { title: 'The grid omits some detail', text: 'A small ridge can fall between cells. Values between recorded samples can be estimated by interpolation, which uses neighbours and an assumption about the surface. A finer output grid can make the surface look smoother. It still relies on the original observations for detail.' },
   ],
   questions: [],

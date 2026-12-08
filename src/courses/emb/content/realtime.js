@@ -4,7 +4,7 @@ export const realtime = [
   lesson({
     id: 'rtos-real-time-taxonomy',
     title: 'Real-time requirements and RTOS primitives',
-    summary: 'Classify the consequences of a missed deadline and select a bounded task or interrupt handoff.',
+    summary: 'Decide what a late result costs, then choose how to pass work to a task within a stated time limit.',
     preparation: ['bare-metal-firmware-arch'],
     minutes: 40,
     intuition: 'The river node receives three requests at once: start a sample, refresh a display and forward an old report. What evidence would justify letting one wait?',
@@ -29,7 +29,7 @@ export const realtime = [
   lesson({
     id: 'scheduling-rm-edf',
     title: 'Rate-monotonic and earliest-deadline-first scheduling',
-    summary: 'Distinguish the RM sufficient utilisation check from the EDF feasibility condition and trace each dispatch policy.',
+    summary: 'Compare giving priority to the most frequent task with giving it to the job that is due first.',
     preparation: ['rtos-real-time-taxonomy'],
     minutes: 45,
     intuition: 'Three tasks share a processor. A spreadsheet reports 78.3% utilisation, a little above an RM rule of thumb. Before changing kernels, decide what that comparison actually proved.',
@@ -57,7 +57,7 @@ export const realtime = [
   lesson({
     id: 'wcet-schedulability',
     title: 'Worst-case execution time and response-time analysis',
-    summary: 'Compute fixed-priority response bounds and identify the evidence needed for execution-time inputs.',
+    summary: 'Use a justified upper bound for each job’s work and count time taken by higher-priority jobs.',
     preparation: ['scheduling-rm-edf'],
     minutes: 55,
     intuition: 'The sampler usually completes in 70 µs. Its rare cold-cache path takes 160 µs before any preemption. Which number is suitable for a guaranteed-response model, and when would even that be inadequate?',
@@ -105,12 +105,12 @@ The window grows because each longer window admits a release that adds more work
   lesson({
     id: 'priority-inversion-jitter',
     title: 'Priority inversion, inheritance and jitter',
-    summary: 'Bound mutex blocking and track release jitter separately from execution and response variation.',
+    summary: 'Find why a high-priority job waits for a lower-priority one, and track delays in job starts separately.',
     preparation: ['wcet-schedulability'],
     minutes: 40,
     intuition: 'A low-priority logger owns the only bus mutex. A high-priority sampler blocks on it. A medium-priority filter now runs, even though the logger is the only task that can unblock the sampler.',
     concepts: [
-      ['Trace the owner and waiter', 'Priority inversion happens when high-priority work waits for a resource held by lower-priority work. Medium-priority tasks can preempt the low-priority owner while the high task waits indirectly. If the medium workload is unconstrained, the extra delay can be unbounded relative to the critical section. Priority inheritance raises the owner’s effective priority while an urgent waiter is blocked, so medium work no longer delays release. The high task still waits for the owner and for higher-urgency interference. A semaphore without ownership does not offer the same inheritance contract.'],
+      ['Trace the owner and waiter', 'Priority inversion happens when a high-priority task needs a resource that a lower-priority task is holding. The high-priority task has to wait for that holder to run again and let go. Medium-priority tasks can preempt the low-priority owner while the high task waits indirectly. If the medium workload is unconstrained, the extra delay can be unbounded relative to the critical section. Priority inheritance raises the owner’s effective priority while an urgent waiter is blocked, so medium work no longer delays release. The high task still waits for the owner and for higher-urgency interference. A semaphore without ownership does not offer the same inheritance contract.'],
       ['Use a protocol that matches your blocking argument', 'A priority ceiling for a resource reflects the highest base priority of any task that may lock it. Under immediate ceiling boosting a task takes the resource’s ceiling on acquisition for the affected section. Other ceiling protocols include system-ceiling admission rules. Bounded single-section blocking claims need the exact locking model, nesting rules and analysis. In Zephyr 4.2.0, CONFIG_PRIORITY_CEILING caps inheritance boosting; it is not a resource-ceiling locking protocol. Check the kernel’s rules for nested mutex release, blocked timeouts and ISR interactions before deriving a bound. Often a single driver owner and bounded message queue make the resource’s delay easier to analyse.'],
       ['Give jitter an origin and a unit', 'Release jitter is variation or bounded delay of actual job release relative to its ideal or external event. Completion jitter is variation in finish time relative to the chosen reference. A task can have little execution-time variation and substantial jitter from scheduler or ISR delay. For a higher-priority arrival delayed by up to $J_j$ time units in a nominal periodic sequence, a suitable jitter-aware interference bound uses $\\lceil(R_i+J_j)/T_j\\rceil$ jobs in a window of length $R_i$. Apply the bound only under the matching arrival model and include the analysed task’s own release delay if its requirement starts at the physical event.'],
     ],

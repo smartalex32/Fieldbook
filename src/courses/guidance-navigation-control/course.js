@@ -30,7 +30,7 @@ export default {
   equationNotation,
   defaultLessonId: 'gnc-roles',
   title: 'Guidance, Navigation & Control',
-  summary: 'Model civilian motion, estimate state from sensors, and design and test feedback that follows a reference.',
+  summary: 'Model how a vehicle moves, estimate where it is from sensors and use feedback to follow a chosen path.',
   overview: {
     discipline: 'sensors',
     difficulty: 'Applied',

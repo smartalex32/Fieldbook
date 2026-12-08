@@ -5,7 +5,7 @@ export const reliableOperation = [
   lesson({
     id: 'ha-and-failure-domains',
     title: 'Keep critical service running through failures',
-    outcome: 'Calculate surviving capacity and identify dependencies shared by redundant components.',
+    outcome: 'Count how much work the survivors can handle and look for resources that can take several copies down together.',
     intuition: 'Alder’s two service pools handle normal traffic together. After one pool fails, the survivor still answers some requests while new work queues.',
     prerequisites: ['regions-zones', 'elastic-compute'],
     concepts: [
@@ -22,7 +22,7 @@ export const reliableOperation = [
   lesson({
     id: 'recovery-objectives',
     title: 'Screen recovery time and recoverable data',
-    outcome: 'Estimate restore time and data age and check each separately against its objective.',
+    outcome: 'Check how long it takes to resume service and how much recent data you could lose.',
     intuition: 'A site flood stops ingestion. The team needs the latest usable copy and a way to verify when operations have genuinely resumed.',
     prerequisites: ['ha-and-failure-domains', 'durable-data-lifecycle'],
     concepts: [
@@ -42,8 +42,8 @@ export const reliableOperation = [
   lesson({
     id: 'observe-and-size',
     title: 'Size from measured workload and failure evidence',
-    outcome: 'Choose infrastructure signals and a repeatable load test to justify capacity.',
-    intuition: 'Tile jobs meet the average deadline while the busiest sites miss nearly every storm batch. The team needs a capacity decision that survives both bursts and instrument gaps.',
+    outcome: 'Use repeatable load tests and incident records to justify how much capacity different workloads need.',
+    intuition: 'The average map job finishes on time. During storms the busiest stations miss their deadlines. Compare slow jobs, queued work and incomplete readings under the same burst to see what needs more capacity.',
     prerequisites: ['elastic-compute', 'recovery-objectives'],
     concepts: [
       ['Tie signals to customer work and resources', '**Observability** uses emitted evidence to reason about system behaviour. Metrics report measurements over time. Logs capture events. Traces link timed operations along a request. Track offered and completed work, queue wait, freshness, errors and tail latency alongside resource utilisation, saturation and errors. Queue growth can reveal a backlog before a service stops.'],
@@ -62,7 +62,7 @@ export const locationAndEconomics = [
   lesson({
     id: 'cost-and-utilisation',
     title: 'Compare utilisation, transfer and total cost',
-    outcome: 'Compare equivalent owned, public cloud and hybrid options for the same work and period.',
+    outcome: 'Compare what you pay to run and move the same work over the same period in each location.',
     intuition: 'An on-premises machine bought for severe storms stays mostly idle. Cloud capacity charges for active allocation and for moving or storing data, so the team needs a common ledger.',
     prerequisites: ['observe-and-size', 'storage-performance'],
     concepts: [
@@ -82,7 +82,7 @@ export const locationAndEconomics = [
   lesson({
     id: 'specialised-compute',
     title: 'Place scientific compute and local inference',
-    outcome: 'Match an execution platform to communication, device memory, queue and data-locality constraints.',
+    outcome: 'Choose where to run each scientific job by checking memory, data movement, waits and how much its workers must communicate.',
     intuition: 'Alder runs many independent map jobs, a tightly coupled flood solver and a small local model for triaging station reports. They stress different hardware and network paths.',
     prerequisites: ['observe-and-size', 'cost-and-utilisation'],
     concepts: [
@@ -99,7 +99,7 @@ export const locationAndEconomics = [
   lesson({
     id: 'restricted-and-hybrid',
     title: 'Design for location constraints and disconnected sites',
-    outcome: 'Trace permitted data movement and maintain a usable local operation during isolation.',
+    outcome: 'Keep field stations working through a network interruption while respecting where their data may go.',
     intuition: 'During storms the field stations lose wide-area links. Ingestion must continue locally, and the approved release process must work when central services are unreachable.',
     prerequisites: ['specialised-compute', 'delivery-environments', 'recovery-objectives'],
     concepts: [
@@ -120,8 +120,8 @@ export const architectureStudy = [
   lesson({
     id: 'architecture-decision',
     title: 'Compare deployment architectures for Alder Basin',
-    outcome: 'Build a decision record that screens placement, capacity, recovery and costs against the same requirements.',
-    intuition: 'The observatory’s options are an expanded owned site, all-cloud processing and a hybrid burst design. A spreadsheet alone cannot establish which can run the workload.',
+    outcome: 'Compare where each design runs, the load it can handle, how it recovers and what it costs.',
+    intuition: 'A hybrid design can look cheapest in the spreadsheet and still fail if the link cannot move the storm data before the deadline. Apply the same limits and recovery needs to all three designs before comparing cost.',
     prerequisites: ['restricted-and-hybrid', 'cost-and-utilisation', 'recovery-objectives'],
     concepts: [
       ['Screen the requirements before ranking costs', 'Four baseline slots continuously process restricted raw observations. A storm adds eight independent slots for approved derived tiles. Peak demand is 12 slots. Two named observatory sites may hold raw records. A 90 min recovery time objective and 30 min recovery point objective apply to ingestion after primary site loss. During wide-area network (WAN) interruption, ingestion remains local and the tile burst may wait.'],

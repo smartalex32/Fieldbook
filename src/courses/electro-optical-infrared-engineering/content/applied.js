@@ -38,7 +38,7 @@ export const focalPlaneArrays = {
 export const signalAndNoise = {
   id: 'signal-and-noise',
   title: 'Exposure, noise and sensitivity',
-  summary: 'Carry signal, background, dark charge and read noise through an exposure budget.',
+  summary: 'Work out what a pixel collects during an exposure and which sources make its reading vary.',
   outcome: 'Calculate a charge-domain signal-to-noise ratio and choose an unsaturated exposure.',
   minutes: 15,
   prerequisites: ['focal-plane-arrays'],
@@ -56,12 +56,12 @@ export const signalAndNoise = {
       text: 'Shot noise comes from counting individual arrivals. For independent Poisson arrivals, the numerical variance of the count equals its mean. Signal photons, background photons and dark current, which generates charge without light, all contribute count fluctuations. Read noise represents fluctuations added during charge measurement. Removing a mean dark or background level leaves the corresponding random fluctuations. A simple photon-detector budget is \\[\\mathrm{SNR}=\\frac{S}{\\sqrt{S+B+D_e+\\sigma_r^2}}\\] where \\(\\mathrm{SNR}\\) is the dimensionless signal-to-noise ratio, \\(S\\), \\(B\\), and \\(D_e\\) are mean signal, background and dark electron counts over the same exposure, and \\(\\sigma_r\\) is the root-mean-square read noise in electrons. Use numeric counts in the Poisson variance terms. Additional independent noise variances can be added when referred to the same units.',
     },
     {
-      title: 'Find the regime before changing exposure',
+      title: 'Find the main source of noise before changing exposure',
       text: 'With fixed signal rate and read noise dominating, doubling integration time nearly doubles the signal-to-noise ratio. With accumulated signal and background shot noise dominating, the gain is closer to the square root of two. Increasing exposure also moves bright pixels toward saturation. Full well is the charge storage capacity, and the electronics can clip before that capacity is reached. Dynamic range compares a specified upper signal limit with a lower usable signal under stated noise and measurement conditions. Noise bandwidth is the effective range of frequencies over which a measurement admits noise. Reducing it can reduce white noise while slowing the response. Report the exposure and processing that produced the estimate.',
     },
     {
       title: 'Sensitivity and temperature contrast',
-      text: 'Noise-equivalent power (NEP) is input power that gives a signal-to-noise ratio of one under a specified convention. A spectral noise density for NEP is commonly in W/√Hz and must be used with the relevant noise bandwidth. For a calibrated thermal imager, noise-equivalent temperature difference (NETD) can be estimated by \\(\\mathrm{NETD}=\\sigma_y/|dy/dT|\\) near a uniform reference, where \\(\\sigma_y\\) is temporal output standard deviation in output units and \\(dy/dT\\) is local response slope in output units per kelvin. The result is in kelvin and depends on target temperature, optics, exposure and processing. It describes noise-equivalent contrast for those conditions. Absolute temperature uncertainty also includes calibration, emissivity and scene effects.',
+      text: 'Noise-equivalent power (NEP) is input power that gives a signal-to-noise ratio of one under a specified convention. A spectral noise density for NEP describes the input power needed per square root of measurement bandwidth. It is commonly in W/√Hz and must be used with the relevant noise bandwidth. For a calibrated thermal imager, noise-equivalent temperature difference (NETD) can be estimated by \\(\\mathrm{NETD}=\\sigma_y/|dy/dT|\\) near a uniform reference, where \\(\\sigma_y\\) is temporal output standard deviation in output units and \\(dy/dT\\) is local response slope in output units per kelvin. The result is in kelvin and depends on target temperature, optics, exposure and processing. It describes noise-equivalent contrast for those conditions. Absolute temperature uncertainty also includes calibration, emissivity and scene effects.',
     },
   ],
   examples: [{
@@ -135,7 +135,7 @@ export const thermalInterpretation = {
     },
     {
       title: 'Brightness temperature is a radiance label',
-      text: 'Brightness temperature is the blackbody temperature that would produce the measured spectral or band radiance under a stated response. A camera reporting brightness temperature before correction treats the scene as a blackbody through a clear path. Surface temperature retrieval also needs the emissivity, path and reflected environment. At low emissivity, inversion divides by a small number and amplifies input errors. Mixed pixels integrate radiance from several surfaces, and converting that sum to temperature is nonlinear.',
+      text: 'Imagine replacing the scene with a blackbody that gives the instrument the same reading. Its temperature is the brightness temperature for that wavelength or band and instrument response. A camera reporting brightness temperature before correction treats the scene as a blackbody through a clear path. Surface temperature retrieval also needs the emissivity, path and reflected environment. At low emissivity, inversion divides by a small number and amplifies input errors. Mixed pixels integrate radiance from several surfaces, and converting that sum to temperature is nonlinear.',
     },
     {
       title: 'Make an interpretation testable',

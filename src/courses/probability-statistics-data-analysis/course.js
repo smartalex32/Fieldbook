@@ -22,7 +22,7 @@ export default {
   id: 'probability-statistics-data-analysis',
   equationNotation,
   title: 'Probability, Statistics & Data Analysis',
-  summary: 'Learn to collect defensible data, model uncertainty and make decisions from statistical evidence.',
+  summary: 'Learn to collect data you can trust, describe uncertainty and use statistics to make decisions.',
   overview: {
     discipline: 'mathematics',
     difficulty: 'Foundations',

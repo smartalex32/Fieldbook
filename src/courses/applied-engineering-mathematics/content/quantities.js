@@ -63,7 +63,7 @@ For geometrically similar basins, multiplying all lengths by a factor $s$ multip
     outcome: 'Read a piecewise outlet law and predict when a phase-shifted cosine reaches its peak.',
     minutes: 15,
     prerequisites: ['units-and-scaling'],
-    intuition: 'A controller opens further as water rises and eventually runs out of travel. The outlet curve needs a rule for each operating regime.',
+    intuition: 'A controller opens further as water rises and eventually runs out of travel. The outlet curve needs a rule for each part of the operating range.',
     figureAfter: 'Use a repeating function for a repeating quantity',
     concepts: [
       {
@@ -125,7 +125,7 @@ The second curve reaches its positive peak at 3 s because its angle is $3\pi/2+\
     concepts: [
       {
         title: 'A constant fraction per interval gives an exponential',
-        text: math`A response with equal fractional change over equal time intervals follows an exponential. For decay, write $y(t)=y_0e^{-t/\tau}$, where $y$ is the remaining quantity or signed gap in the same unit as its initial value $y_0$, $t$ is elapsed time and the **time constant** $\tau>0$ is in the same time unit. After one time constant, the gap is $e^{-1}\approx0.368$ of its original value. The ratio $t/\tau$ keeps the exponent dimensionless.
+        text: math`Suppose a sensor closes half its remaining gap each minute. A gap of 8 units shrinks to 4, then 2, then 1. The fraction is always one half, even though the size of each drop gets smaller. This is **exponential decay**. For decay, write $y(t)=y_0e^{-t/\tau}$, where $y$ is the remaining quantity or signed gap in the same unit as its initial value $y_0$, $t$ is elapsed time and the **time constant** $\tau>0$ is in the same time unit. After one time constant, the gap is $e^{-1}\approx0.368$ of its original value. The ratio $t/\tau$ keeps the exponent dimensionless.
 
 A power law instead holds a constant factor for equal *ratios* of inputs. For example $V/V_{\mathrm{ref}}=(h/h_{\mathrm{ref}})^3$ goes up by a factor of eight whenever depth doubles, within the validity of that geometry.`,
       },
@@ -161,7 +161,7 @@ export const complexRepresentation = [
     outcome: 'Convert a complex quantity into polar form, apply a rotation or scale and convert back.',
     minutes: 14,
     prerequisites: ['engineering-functions', 'exponentials-and-logarithms'],
-    intuition: 'A vibration instrument stores two coefficients per frequency. You want one amplitude and an angle that can be compared between channels.',
+    intuition: 'A vibration instrument stores two numbers for each frequency. One describes the cosine part and the other the sine part. A complex number lets you keep them together and read off a size and an angle.',
     figureAfter: 'Coordinates, magnitude and angle',
     concepts: [
       {
@@ -210,7 +210,7 @@ The **complex conjugate** $\overline z=a-ib$ reflects the point across the real 
     concepts: [
       {
         title: 'Keep the shared clock outside the coefficient',
-        text: math`A **phasor** $Z=Ue^{i\phi}$ stores the peak amplitude $U$ and phase $\phi$ of one sinusoid. Its real time trace is $u(t)=\operatorname{Re}(Ze^{i\omega t})$ with displacement $u$ and phasor $Z$ in the same length unit, phase $\phi$ in radians, angular frequency $\omega$ in rad/s and time $t$ in seconds. Taking the real part gives the cosine measured by the sensor. A delay of $\Delta t$ seconds multiplies the phasor by $e^{-i\omega\Delta t}$, so positive delay means negative phase in this convention.
+        text: math`Two sinusoids at the same frequency share the same rotation over time. A **phasor** stores just the part specific to one sinusoid: its peak amplitude and starting phase. In the formula $Z=Ue^{i\phi}$, $U$ is the peak amplitude and $\phi$ is the starting phase. Its real time trace is $u(t)=\operatorname{Re}(Ze^{i\omega t})$ with displacement $u$ and phasor $Z$ in the same length unit, phase $\phi$ in radians, angular frequency $\omega$ in rad/s and time $t$ in seconds. Taking the real part gives the cosine measured by the sensor. A delay of $\Delta t$ seconds multiplies the phasor by $e^{-i\omega\Delta t}$, so positive delay means negative phase in this convention.
 
 An instrument that instead reports cosine and sine coefficients $a$ and $b$ for $a\cos(\omega t)+b\sin(\omega t)$ has phasor $a-ib$ under this convention. Check the sign and the time reference when comparing instruments.`,
       },

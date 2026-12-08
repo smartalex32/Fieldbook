@@ -42,10 +42,10 @@ export const powerAndDevices = [
     outcome: 'Refer a load through a lossless transformer and explain where the ideal model fails.',
     concepts: [
       ['Changing flux induces voltage', String.raw`A **magnetic field** $\mathbf B$ in teslas describes the magnetic influence around currents and magnets. For a uniform field across a flat surface of area $A$ in square metres, **magnetic flux** is $\Phi=BA\cos\theta$, where $\theta$ is the angle from the surface normal to the field. Two windings on a shared core couple through the flux $\Phi$ in webers (Wb). Faraday’s law gives an induced electromotive force $\mathcal E=-N\,d\Phi/dt$ in volts for $N$ turns linking the same flux. Lenz’s law gives the opposing sign: induced current acts against the change in flux that caused it. Terminal polarity depends on winding orientation, often indicated by dots.`],
-      ['Voltage and current transform reciprocally', String.raw`For ideal complete coupling, zero winding loss and negligible magnetising current, let $a=N_p/N_s$ be primary-to-secondary turns ratio. RMS magnitudes satisfy $V_p/V_s=a$ and $I_p/I_s=1/a$, where subscripts denote windings. Conservation of power gives the reciprocal current relation. A secondary impedance $Z_L$ in ohms appears as $a^2Z_L$ at the primary. Step-down lowers voltage while increasing the current available at the same ideal power.`],
+      ['A higher voltage goes with a lower current', String.raw`For ideal complete coupling, zero winding loss and negligible magnetising current, let $a=N_p/N_s$ be primary-to-secondary turns ratio. RMS magnitudes satisfy $V_p/V_s=a$ and $I_p/I_s=1/a$, where subscripts denote windings. Conservation of power gives the reciprocal current relation. A secondary impedance $Z_L$ in ohms appears as $a^2Z_L$ at the primary. Step-down lowers voltage while increasing the current available at the same ideal power.`],
       ['Check frequency and isolation separately', 'A steady magnetic flux creates no induced voltage. Applying sustained direct voltage to a real winding can cause current growth, saturation and heating. Real alternating-current transformers have finite magnetising inductance, leakage, copper losses and core losses including eddy currents, which are induced loops within conducting material. A two-winding model can represent galvanic isolation, the absence of a direct conductive path. Real insulation and safety qualification require separate evidence. An autotransformer shares a winding and has a conductive path.'],
     ],
-    figureAfter: 'Voltage and current transform reciprocally',
+    figureAfter: 'A higher voltage goes with a lower current',
     example: ['Virtual isolated step-down', 'With $a=3$, 12 V RMS on the primary gives 4 V RMS on the secondary. A 4 Ω resistive load draws 1 A RMS. Referred to the primary it is $3^2(4\\,\\Omega)=36\\,\\Omega$, so the input current magnitude is 12/36 = 0.333 A RMS. Both sides transfer 4 W in the ideal model.'],
     practice: [['An ideal 1:2 primary-to-secondary transformer sees an 8 Ω secondary load. What load does its source see?', '$a=1/2$, so the primary sees $(1/2)^2(8\\,\\Omega)=2\\,\\Omega$. The voltage is stepped up and current stepped down from primary to secondary.']],
     check: {
@@ -61,7 +61,7 @@ export const powerAndDevices = [
   lesson({
     id: 'diodes-transistors',
     title: 'Diodes, transistors and operating points',
-    summary: 'Use switching or small-signal models for semiconductor devices and state the assumptions that make each useful.',
+    summary: 'Use one model when a device switches on or off and another for small changes near a steady voltage and current. State when each model fits.',
     minutes: 15,
     prerequisites: ['what-a-semiconductor-controls', 'source-equivalents'],
     outcome: 'Calculate current in a diode limiter and distinguish a field-effect transistor switch model from a biased gain model.',
@@ -87,7 +87,7 @@ export const instrumentation = [
   lesson({
     id: 'op-amps-filters',
     title: 'Operational amplifiers and active filters',
-    summary: 'Choose negative-feedback gain and check signal swing and bandwidth at an analogue interface.',
+    summary: 'Set how much an amplifier increases a signal using feedback. Check whether its output can reach the needed voltage and keep up as the signal changes.',
     minutes: 16,
     prerequisites: ['from-sensor-to-reading', 'diodes-transistors', 'resonance-frequency-response'],
     outcome: 'Compute gain and filter attenuation, then check swing, approximate bandwidth and slew rate.',
@@ -119,7 +119,7 @@ export const instrumentation = [
     prerequisites: ['diodes-transistors'],
     outcome: 'Evaluate gate outputs and compute guaranteed high and low noise margins.',
     concepts: [
-      ['Bits have voltage contracts', 'Boolean variables are abstract 0 or 1 values. A logic input defines a maximum guaranteed low input voltage and a minimum guaranteed high input voltage. Voltages in between have no guaranteed interpretation. A logic output has its own worst-case low and high levels measured under specified loads. A noise margin measures how far the output can move before the receiver’s guarantee is lost.'],
+      ['A logic input reads voltage as zero or one', 'Boolean variables are abstract 0 or 1 values. A logic input defines a maximum guaranteed low input voltage and a minimum guaranteed high input voltage. Voltages in between have no guaranteed interpretation. A logic output has its own worst-case low and high levels measured under specified loads. A noise margin measures how far the output can move before the receiver’s guarantee is lost.'],
       ['Gates combine Boolean inputs', 'AND returns 1 only when all inputs are 1, OR returns 1 when at least one is 1, and NOT swaps 0 and 1. NAND inverts AND and produces 0 only when all inputs are 1. For example, an acquisition trigger may be the AND of “armed” and “sample ready”. A combinational circuit’s stable output is a function of present inputs. A state element can retain a past value, for example storing a sampled logic bit at a clock edge.'],
       ['Switching takes time and energy', String.raw`Complementary metal–oxide–semiconductor (CMOS) logic commonly combines p-channel pull-up devices with n-channel pull-down devices. In a simple inverter, a low input turns the p-channel device on and the n-channel device off, pulling the output high. A high input reverses the switch states and pulls the output low. Charging a load capacitance $C_L$ in farads to supply $V_{DD}$ in volts draws $C_LV_{DD}^2$ joules from an ideal supply. A charge–discharge pair dissipates this energy. If $f_{01}$ is the rate of rising transitions in hertz, the ideal capacitive power is $C_LV_{DD}^2 f_{01}$ watts. Real gates also leak and may briefly conduct through both networks. Loading slows transitions and can change timing.`],
     ],
@@ -138,7 +138,7 @@ export const instrumentation = [
   lesson({
     id: 'adc-dac',
     title: 'Analogue-to-digital and digital-to-analogue conversion',
-    summary: 'Separate sampling, quantisation, clipping and reconstruction in a measurement signal chain.',
+    summary: 'Tell apart when a converter reads a voltage, how it rounds it, what happens when it exceeds the limit and how a voltage can be made from the stored values.',
     minutes: 15,
     prerequisites: ['op-amps-filters', 'digital-logic'],
     outcome: 'Predict ideal code width, an aliased frequency and the output of an ideal voltage digital-to-analogue converter.',
@@ -163,7 +163,7 @@ export const instrumentation = [
   lesson({
     id: 'power-conversion',
     title: 'Power conversion and regulation',
-    summary: 'Compare linear regulation and switching conversion from duty ratio, heat and rail quality.',
+    summary: 'Compare two ways to reduce a supply voltage. Work out what each means for switch timing, wasted heat and the quality of the output.',
     minutes: 15,
     prerequisites: ['transformers', 'diodes-transistors'],
     outcome: 'Estimate regulator loss or duty ratio and list the evidence needed to choose a supply for a sensor.',
@@ -187,16 +187,16 @@ export const instrumentation = [
   lesson({
     id: 'measurement-emc-safety',
     title: 'Measurement, grounding and interference',
-    summary: 'Predict measurement loading and return-path interference and plan a bounded virtual diagnostic.',
+    summary: 'See how a meter can change the voltage it measures and how a shared return path can add interference. Check one cause at a time in a virtual circuit.',
     minutes: 16,
     prerequisites: ['adc-dac', 'power-conversion'],
     outcome: 'Calculate probe loading and shared return error, then identify a virtual experiment that distinguishes them.',
     concepts: [
       ['Every instrument becomes part of the circuit', 'A voltmeter connects across the two points of interest and has a finite input resistance. An oscilloscope input also has capacitance, which loads fast changes. A series ammeter adds resistance and develops burden voltage. Resistance mode sources its own test signal and belongs on a de-energised, isolated circuit. Compare expected loading and instrument bandwidth before attributing a discrepancy to the device under study.'],
-      ['Ground is a set of paths with distinct roles', String.raw`The schematic reference defines 0 V for circuit calculations. The signal return carries current. Protective earth and chassis bonding serve safety and enclosure functions. Even a short shared return can produce error $v_{\rm err}=i_{\rm return}Z_{\rm shared}$ in volts at a single frequency, where current is in amperes and the shared path impedance is in ohms. A low-impedance return next to a signal reduces loop area and coupling. Shields can intercept electric-field coupling, but termination depends on frequency, enclosure and signal architecture. Follow device guidance for return and shielding design.`],
+      ['Different ground paths serve different purposes', String.raw`The schematic reference defines 0 V for circuit calculations. The signal return carries current. Protective earth and chassis bonding serve safety and enclosure functions. Even a short shared return can produce error $v_{\rm err}=i_{\rm return}Z_{\rm shared}$ in volts at a single frequency, where current is in amperes and the shared path impedance is in ohms. A low-impedance return next to a signal reduces loop area and coupling. Shields can intercept electric-field coupling, but termination depends on frequency, enclosure and signal architecture. Follow device guidance for return and shielding design.`],
       ['Use a model to isolate a coupling path', 'Electromagnetic compatibility (EMC) means equipment meets its operating requirements in its electromagnetic environment and limits disturbance to other equipment. Fast current edges can couple through shared impedance and magnetic fields. Fast voltage edges can couple capacitively. In a virtual test, change one coupling path at a time and compare the predicted change. Safety remains a separate requirement. Shock, arc heating and stored energy depend on the source and available current as well as voltage. Overcurrent protection and protective bonding serve different purposes. An earth-referenced probe return can create a new current path, and a circuit that has lost external power may still store energy. This course keeps all measurement exercises in simulation. Real electrical work requires suitable equipment and procedures for its environment.'],
     ],
-    figureAfter: 'Ground is a set of paths with distinct roles',
+    figureAfter: 'Different ground paths serve different purposes',
     example: ['Discriminate loading from a moving reference', 'A virtual source with 10 kΩ output resistance and 0.30 V open circuit reads $0.30\\,\\mathrm V(1\\,\\mathrm{M\\Omega}/1.01\\,\\mathrm{M\\Omega})=0.297$ V into a 1 MΩ probe. A separate 20 mA pulse in a 0.10 Ω shared return yields a 2 mV error with polarity set by the measurement reference. The loading error scales with source voltage, while the return error follows the pulse. Quantify each with its own test.'],
     practice: [['A 5 V virtual source has 100 kΩ output resistance. What does a 1 MΩ meter read?', 'The meter forms a divider. $5\\,\\mathrm V(1.0/1.1)=4.55\\,\\mathrm V$, about 9.1% below open circuit. The reading describes the circuit with its meter attached.']],
     check: {

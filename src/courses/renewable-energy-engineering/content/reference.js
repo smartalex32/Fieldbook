@@ -1,6 +1,6 @@
 export const glossary = [
   [['Power'], 'Rate of energy transfer. One watt is one joule per second.'],
-  [['Energy'], 'A conserved quantity transferred or stored, measured in joules or practical units such as kWh.'],
+  [['Energy'], 'A conserved quantity that can be transferred or stored, measured in joules (J) or kilowatt-hours (kWh).'],
   [['Conversion efficiency', 'efficiency'], 'Useful output energy divided by input energy for a declared boundary and time interval.'],
   [['Carnot ceiling', 'Carnot limit'], 'Largest reversible heat-engine efficiency between two specified absolute reservoir temperatures.'],
   [['Coefficient of performance', 'COP'], 'Useful heat transferred by a heat pump, or cooling delivered by a refrigerator, divided by work input.'],
@@ -47,7 +47,7 @@ export const glossary = [
   [['Battery management system', 'BMS'], 'Electronics and controls that observe battery state and enforce cell and pack operating limits.'],
   [['Flow battery', 'flow batteries'], 'Battery storing reactants in circulating electrolyte, allowing tank capacity and stack power to scale separately within practical constraints.'],
   [['Sensible heat'], 'Thermal energy associated with a temperature change without a phase change.'],
-  [['Latent heat'], 'Energy absorbed or released through a phase change, such as melting or freezing.'],
+  [['Latent heat'], 'Energy absorbed or released as a material changes phase.'],
   [['Thermochemical storage'], 'Storage in a reversible chemical reaction or sorption process that can release useful heat.'],
   [['Carnot battery'], 'Electricity storage that charges a thermal inventory and later recovers electricity through a power cycle.'],
   [['Liquid-air energy storage', 'liquid air'], 'Storage that liquefies air and later pumps, warms and expands it for power recovery.'],
