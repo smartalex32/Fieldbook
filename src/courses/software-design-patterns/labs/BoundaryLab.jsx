@@ -10,7 +10,7 @@ export default function BoundaryLab() {
 
   return (
     <>
-      <p>Each case has one dominant intent. A production wrapper can combine roles.</p>
+      <p>Each case asks you to solve one problem. Real wrappers can do several jobs.</p>
       <label>Requirement{' '}
         <select value={caseId} onChange={(event) => {
           setCaseId(event.target.value);
@@ -38,7 +38,7 @@ export default function BoundaryLab() {
       <div aria-live="polite">
         {checked && (
           <>
-            <p><strong>{checked.correct ? 'Correct.' : 'Try comparing the intent.'} {checked.pattern}.</strong> {checked.reason}</p>
+            <p><strong>{checked.correct ? 'Correct.' : 'Look at what the wrapper needs to do.'} {checked.pattern}.</strong> {checked.reason}</p>
             <ol aria-label="Wrapper call flow">
               {checked.trace.map(step => <li key={step}>{step}</li>)}
             </ol>

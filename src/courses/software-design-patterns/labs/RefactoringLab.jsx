@@ -5,10 +5,10 @@ import freshnessSource from '../examples/freshness.ts?raw';
 // Keep the displayed excerpts tied to the runnable example's stage markers.
 const code = freshnessSource.split(/^\/\/ (?:Stage \d|Fixtures)\r?\n/m).slice(1, 5);
 const stages = [
-  { label: 'Inline branches', dependencies: 'Channel names, age limits and reference clock live in the entry point.' },
-  { label: 'Extract age classification', dependencies: 'The helper owns the age rule. The entry point still knows channels, limits and the clock.' },
-  { label: 'Select from a policy registry', dependencies: 'The registry owns keys and limits. The entry point selects a policy and reads the clock.' },
-  { label: 'Inject clock and registry', dependencies: 'The composition root supplies both dependencies. The classifier references their contracts.' },
+  { label: 'Inline branches', dependencies: 'One function reads the clock, picks a channel’s limit and checks the age.' },
+  { label: 'Extract age classification', dependencies: 'A helper checks the age. The caller still reads the clock and picks the limit.' },
+  { label: 'Select from a policy registry', dependencies: 'A lookup table holds the channel names and their limits. The caller still reads the clock.' },
+  { label: 'Inject clock and registry', dependencies: 'Startup gives the function its clock and lookup table. A test can supply its own.' },
 ];
 
 export default function RefactoringLab() {

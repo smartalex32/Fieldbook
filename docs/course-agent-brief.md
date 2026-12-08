@@ -181,6 +181,7 @@ Apply every item to every lesson it touches.
 
 ### Teaching sequence
 
+- Review every lesson against the [plain-English standard](course-expectations.md#plain-english-at-every-level). Check that a reader with the stated preparation can explain the main idea and follow the example from the lesson itself.
 - Each lesson uses only ideas taught earlier or within itself. A reader who follows the course in order meets no undefined idea.
 - Concepts move from the concrete case to the general rule. An everyday example or a small worked number comes before abstraction.
 - Each unit introduces its problem and vocabulary in plain language before practice. Check readiness at each jump in depth and follow the unit through its cumulative assessment.
@@ -188,7 +189,7 @@ Apply every item to every lesson it touches.
 ### Terms and glossary
 
 - Define each new term in the sentence where it first appears, in plain words.
-- Add a glossary entry for every term that recurs or that a reader opening lessons out of order may need. Write definitions as one or two self-contained sentences, as in Radar's glossary.
+- Add a glossary entry for every term that recurs or that a reader opening lessons out of order may need. Check that [each tooltip defines the term on its own](authoring.md#write-equations-and-glossary-entries).
 - Choose glossary aliases with care. Every alias is highlighted wherever it appears in the course, so an alias that is also an everyday word will mark ordinary sentences.
 - Spell out each abbreviation at first use in every lesson.
 
@@ -222,6 +223,7 @@ Apply every item to every lesson it touches.
 
 ### Sources and provenance
 
+- Compare simplified explanations and examples with the cited sources. Check that the lesson preserves the assumptions and limits a learner needs to apply the idea correctly.
 - Every lesson lists the sources that support its facts. Cite precisely, giving the document, section, and pages for books and the page title and `https://` URL for websites.
 - Course-level sources appear in the course's `Sources` view, built with `SourceDocuments`.
 - The course plan records each source's access date and the topics it supports.

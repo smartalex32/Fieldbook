@@ -104,6 +104,30 @@ test('advancing completes lessons and passing the unit assessment reveals the ne
   await expect(page.locator('#course-sidebar').getByRole('progressbar')).toHaveAttribute('value', '2');
 });
 
+test('keyboard opens a definition when late content moves the focused term', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 760 });
+  await page.goto('/#course/computer-networking/network-paths');
+  const term = page.locator('#concepts article .definition-term').first();
+  await term.scrollIntoViewIfNeeded();
+  await term.focus();
+  await expect(term).toBeInViewport();
+  await term.evaluate(button => {
+    document.documentElement.style.overflowAnchor = 'none';
+    const intro = button.closest('#concepts').querySelector('.lesson-intuition');
+    intro.style.minHeight = window.innerHeight * 2 + 'px';
+  });
+  await expect(term).toBeFocused();
+  await expect(term).not.toBeInViewport();
+  await page.keyboard.press('Enter');
+  await expect(term).toHaveAttribute('aria-expanded', 'true');
+  await expect(term).toBeInViewport();
+  const tooltip = page.getByRole('tooltip');
+  await expect(tooltip).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(tooltip).toHaveCount(0);
+  await expect(term).toBeFocused();
+});
+
 test('key terms open definitions and equations render as readable math', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 750 });
   await page.goto('/#course/radar/what-is-radar');
