@@ -136,6 +136,10 @@ export function useDefinitionTrigger() {
     event.preventDefault();
     event.stopPropagation();
     const trigger = event.currentTarget;
+    if (!expanded && event.detail === 0) {
+      // Content can move a focused term before keyboard activation.
+      trigger.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
+    }
     context.setActive(expanded ? null : { id, trigger, entry });
   }
   return {
