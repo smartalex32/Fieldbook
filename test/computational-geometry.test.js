@@ -1,0 +1,319 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import test from 'node:test';
+import katex from 'katex';
+import { indexCatalog } from '../src/catalog/manifest.js';
+import course from '../src/courses/computational-geometry/course.js';
+import {
+  convexHull, inCircle, orientation, polygonContainment, quadrilateralDelaunay,
+  segmentIntersection, triangulateEars, twiceArea, voronoiCells,
+} from '../src/courses/computational-geometry/labs/planar.js';
+import { buildPointTree, collisionFixture, queryPointTree } from '../src/courses/computational-geometry/labs/spatial.js';
+import { cellContour, circleDistance, meshInspection, sampleCircle, terrainMesh } from '../src/courses/computational-geometry/labs/surfaces.js';
+
+const square = [[0, 0], [4, 0], [4, 4], [0, 4]];
+const floor = [[0, 0], [4, 0], [4, 2], [2, 2], [2, 4], [0, 4]];
+const bowTie = [[0, 0], [4, 4], [0, 4], [4, 0]];
+const exampleSites = [[-2, -2], [2, -2], [2, 2], [-2, 2]];
+const close = (actual, expected) => assert.ok(Math.abs(actual - expected) < 1e-12, actual + ' ≠ ' + expected);
+
+test('course manifest matches the committed preparation sequence and unit review contract', () => {
+  const { courses: [indexed] } = indexCatalog([course]);
+  const plan = readFileSync(new URL('../docs/computational-geometry-course-plan.md', import.meta.url), 'utf8');
+  const plannedIds = Array.from(plan.matchAll(/^\|.*?\| `([a-z-]+)` ·/gm), match => match[1]);
+  assert.deepEqual(indexed.lessons.map(lesson => lesson.id), plannedIds);
+  assert.deepEqual(course.curriculum.map(group => group.id), ['foundations', 'applied', 'advanced']);
+  assert.equal(course.overview.discipline, 'mathematics');
+  const units = course.curriculum.flatMap(group => group.units);
+  assert.equal(units.length, 8);
+  assert.equal(indexed.lessons.length, 33);
+  assert.equal(indexed.lessons.filter(lesson => lesson.illustration).length, 12);
+  assert.equal(indexed.lessons.filter(lesson => lesson.lab).length, 13);
+  assert.equal(new Set(indexed.lessons.flatMap(lesson => lesson.lab ?? [])).size, 10);
+  assert.equal(indexed.assessments.size, 9);
+  assert.equal(indexed.lessons[0].id, 'geometry-contracts');
+  assert.equal(indexed.lessons.at(-1).id, 'geometry-verification');
+  const seen = new Set();
+  for (const unit of units) {
+    const [intro, ...rest] = unit.lessons;
+    assert.equal(intro.intro, true);
+    assert.equal(intro.lab, undefined);
+    assert.deepEqual(intro.questions, []);
+    const practice = rest.filter(lesson => !lesson.intro);
+    assert.ok(practice[0].prerequisites.includes(intro.id));
+    assert.ok(unit.assessment.questions.length >= 3);
+    for (const item of unit.assessment.questions) assert.ok(practice.some(lesson => lesson.id === item.lessonId));
+    for (const lesson of unit.lessons) {
+      assert.ok(lesson.outcome && lesson.minutes >= 4 && lesson.sources.every(source => source.url.startsWith('https://')));
+      for (const prerequisite of lesson.prerequisites ?? []) assert.ok(seen.has(prerequisite));
+      seen.add(lesson.id);
+      if (!lesson.intro) assert.ok(lesson.examples.length && lesson.questions.length >= 2);
+      if (lesson.lab) assert.ok(lesson.labPrompt && Object.hasOwn(course.labs, lesson.lab));
+    }
+  }
+  assert.equal(course.capstone.questions.length, 4);
+  assert.equal(course.capstone.criteria.length, 4);
+  assert.ok(course.glossary.length > 40);
+});
+
+test('lesson and reference equations parse under the shared KaTeX dialect', () => {
+  const lessons = course.curriculum.flatMap(group => group.units.flatMap(unit => unit.lessons));
+  const texts = lessons.flatMap(lesson => [
+    ...lesson.concepts.map(concept => concept.text),
+    ...(lesson.examples ?? []).map(example => example.text),
+    ...lesson.questions.map(question => question.answer),
+  ]);
+  const parse = equation => katex.renderToString(equation, { throwOnError: true, strict: 'error' });
+  for (const text of texts) {
+    for (const [, equation] of text.matchAll(/\$([^$]+)\$/g)) parse(equation);
+  }
+  for (const item of course.reference.equations) {
+    const equations = [...item.text.matchAll(/\\\((.*?)\\\)/g)];
+    assert.ok(equations.length > 0);
+    for (const [, equation] of equations) parse(equation);
+  }
+});
+
+test('capstone scores agree with an independent portal and terrain calculation', () => {
+  const inflation = 0.55 + 0.10;
+  const clearance = width => width / 2 - inflation;
+  close(clearance(1.30), 0);
+  close(clearance(1.50), 0.10);
+  close(2 * clearance(1.50), 0.20);
+  const triangleHeight = (2 * 2 + 6 + 4) / 4;
+  close(triangleHeight, 2 + 1 + 0.5 * 1);
+  const keyed = Object.fromEntries(course.capstone.questions.map(item => [item.id, item.choices[item.correct]]));
+  assert.match(keyed.portal, /only centre position touches/);
+  assert.equal(keyed.wide, '0.20 m');
+  assert.equal(keyed.height, '3.5 m');
+});
+
+test('exact clockwise turn survives cancellation and a 1 nm near band', () => {
+  const n = 1_000_000_000;
+  const a = [0, 0];
+  const b = [n, n - 1];
+  const c = [n - 1, n - 2];
+  const result = orientation(a, b, c, 1e-9);
+  assert.equal(result.exact, -1n);
+  assert.equal(result.ordinary, 0);
+  assert.equal(result.sign, -1);
+  close(result.distance * 1e9, -1_000_000_000 / Math.hypot(n, n - 1));
+  assert.equal(result.near, true);
+  assert.equal(orientation(a, b, c, 0).near, false);
+  assert.equal(orientation(a, c, b, 1e-9).sign, 1);
+  assert.equal(orientation(a, [2, 2], [1, 1]).sign, 0);
+  assert.equal(orientation(a, a, c).distance, null);
+});
+
+test('integer predicates reject fractional, out-of-bound, nonfinite and sparse tuples', () => {
+  for (const bad of [[0.1, 1], [1_000_000_001, 0], [Infinity, 0], [NaN, 0], new Array(2), [1, 2, 3]]) {
+    assert.equal(orientation([0, 0], [1, 1], bad), null);
+    assert.equal(segmentIntersection([0, 0], [1, 1], [1, 0], bad).kind, 'invalid');
+    assert.equal(convexHull([bad]), null);
+  }
+  assert.equal(orientation([0, 0], [0, 1], [1, 0], -1), null);
+});
+
+test('segment classifier covers point segments, contact and collinear intervals', () => {
+  const a = [-3, 0];
+  const b = [3, 0];
+  const fixtures = [
+    [[0, -2], [0, 2], { kind: 'crossing', points: [[0, 0]] }],
+    [[3, -2], [3, 2], { kind: 'touch', points: [[3, 0]] }],
+    [[7, 0], [2, 0], { kind: 'overlap', points: [[2, 0], [3, 0]] }],
+    [[4, 0], [7, 0], { kind: 'disjoint', points: [] }],
+    [[1, 0], [1, 0], { kind: 'touch', points: [[1, 0]] }],
+    [[1, 1], [1, 1], { kind: 'disjoint', points: [] }],
+  ];
+  for (const [c, d, expected] of fixtures) {
+    assert.deepEqual(segmentIntersection(a, b, c, d), expected);
+    assert.deepEqual(segmentIntersection(b, a, d, c), expected);
+    assert.deepEqual(segmentIntersection(c, d, a, b), expected);
+  }
+  const fractional = segmentIntersection([0, 0], [2, 0], [0, -1], [1, 2]);
+  assert.equal(fractional.kind, 'crossing');
+  close(fractional.points[0][0], 1 / 3);
+});
+
+test('containment resolves edges, vertex-height rays and hole policy on valid rings', () => {
+  const hole = [[1, 1], [3, 1], [3, 3], [1, 3]];
+  for (const [point, expected] of [
+    [[2, 2], 'outside'], [[1, 2], 'boundary'], [[0, 1], 'boundary'], [[4, 4], 'boundary'],
+    [[4, 5], 'outside'], [[-1, 3], 'outside'],
+  ]) assert.equal(polygonContainment(point, square, [hole]), expected);
+  assert.equal(polygonContainment([1, 2], square), 'inside');
+  assert.equal(polygonContainment([1, 2], [...square].reverse()), 'inside');
+  assert.equal(polygonContainment([1, 2], floor), 'inside');
+  assert.equal(polygonContainment([3, 2], floor), 'boundary');
+  assert.equal(polygonContainment([3, 3], floor), 'outside');
+  assert.equal(polygonContainment([1, 1], bowTie), 'invalid');
+  assert.equal(polygonContainment([1, 1], [square[0], ...square]), 'invalid');
+  assert.equal(polygonContainment([2, 0], square, [[[3, 3], [5, 3], [5, 5], [3, 5]]]), 'invalid');
+  assert.equal(polygonContainment([2, 2], square, [hole, hole]), 'invalid');
+});
+
+test('monotone hull excludes duplicate, interior and collinear non-extreme sites', () => {
+  assert.deepEqual(convexHull([square[2], [2, 2], ...square, [2, 0]]), square);
+  assert.deepEqual(convexHull([[2, 2], [0, 0], [1, 1], [0, 0]]), [[0, 0], [2, 2]]);
+  assert.deepEqual(convexHull([[0, 0], [0, 0]]), [[0, 0]]);
+  assert.deepEqual(convexHull([]), []);
+});
+
+test('ear clipping normalises winding and covers the floor with four positive-area faces', () => {
+  const referenceAreas = [4n, 4n, 8n, 8n];
+  for (const ring of [floor, [...floor].reverse()]) {
+    const faces = triangulateEars(ring);
+    assert.equal(faces.length, 4);
+    assert.deepEqual(faces.map(twiceArea).sort(), referenceAreas);
+    const uniqueEdges = new Map();
+    for (const triangle of faces) {
+      for (let i = 0; i < 3; i++) {
+        const key = [triangle[i].join(','), triangle[(i + 1) % 3].join(',')].sort().join('/');
+        uniqueEdges.set(key, (uniqueEdges.get(key) ?? 0) + 1);
+      }
+    }
+    assert.equal([...uniqueEdges.values()].filter(count => count === 1).length, 6);
+    assert.equal([...uniqueEdges.values()].filter(count => count === 2).length, 3);
+  }
+  assert.equal(triangulateEars(bowTie), null);
+  assert.equal(triangulateEars([[0, 0], [1, 0], ...square.slice(1)]), null);
+});
+
+test('cocircular sites offer two diagonals but the chosen triangulation has only one', () => {
+  const [a, b, c, d] = exampleSites;
+  assert.equal(inCircle(a, b, c, d), 0);
+  assert.equal(inCircle(a, b, c, [0, 0]), 1);
+  assert.equal(inCircle(c, b, a, [0, 0]), -1);
+  assert.equal(inCircle(a, b, c, [4, 4]), -1);
+  assert.equal(inCircle(a, a, b, c), null);
+  const result = quadrilateralDelaunay(exampleSites);
+  assert.deepEqual(result.choices, [[0, 2], [1, 3]]);
+  assert.deepEqual(result.diagonal, [0, 2]);
+  assert.deepEqual(result.faces, [[0, 1, 2], [0, 2, 3]]);
+  for (const height of [0, 1, 2, 3]) {
+    const sites = [a, b, c, [-2, height]];
+    const mesh = quadrilateralDelaunay(sites);
+    assert.equal(mesh.choices.length, height === 2 ? 2 : 1);
+    assert.deepEqual(mesh.diagonal, height < 2 ? [1, 3] : [0, 2]);
+    for (const face of mesh.faces) {
+      const triangle = face.map(id => sites[id]);
+      const other = sites.find((_, id) => !face.includes(id));
+      assert.ok(twiceArea(triangle) > 0n && inCircle(...triangle, other) <= 0);
+    }
+  }
+  assert.equal(quadrilateralDelaunay([a, b, a, b]), null);
+});
+
+test('clipped Voronoi cells reproduce the analytic bisectors and reject duplicate sites', () => {
+  const cells = voronoiCells(exampleSites, -4, 4);
+  assert.equal(cells.length, 4);
+  const areas = cells.map(cell => Number(twiceArea(cell)) / 2);
+  assert.deepEqual(areas, [16, 16, 16, 16]);
+  assert.ok(cells.every(cell => cell.some(([x, y]) => x === 0 && y === 0)));
+  const unequal = voronoiCells([[-3, 2], [1, 2]], -4, 4);
+  assert.ok(unequal.every(cell => cell.filter(([x]) => x === -1).length === 2));
+  assert.equal(voronoiCells([[1, 1], [1, 1]], -4, 4), null);
+});
+
+test('k-d tree results match an independent direct scan for ranges, ties and duplicates', () => {
+  const points = [[-2, 0], [2, 0], [-3, 2], [3, 3], [0, -3], [-4, -4], [4, -3], [1, 4], [-2, 0]];
+  const tree = buildPointTree(points);
+  assert.deepEqual(queryPointTree(tree, [0, 0], 2).nearest, [0, 1, 8]);
+  assert.deepEqual(queryPointTree(tree, [0, 0], 2).hits, [0, 1, 8]);
+  for (let x = -4; x <= 4; x += 1) {
+    for (let y = -4; y <= 4; y += 1) {
+      for (let radius = 0; radius <= 3; radius += 1) {
+        const squared = points.map(([px, py]) => (px - x) ** 2 + (py - y) ** 2);
+        const best = Math.min(...squared);
+        const expectedNearest = points.flatMap((_, i) => squared[i] === best ? [i] : []);
+        const expectedRange = points.flatMap(([px, py], i) =>
+          x - radius <= px && px <= x + radius && y - radius <= py && py <= y + radius ? [i] : []);
+        const result = queryPointTree(tree, [x, y], radius);
+        assert.deepEqual(result.nearest, expectedNearest);
+        assert.deepEqual(result.hits, expectedRange);
+      }
+    }
+  }
+  assert.equal(queryPointTree(null, [0, 0]).squaredDistance, null);
+  assert.equal(buildPointTree([[0, NaN]]), null);
+  assert.equal(queryPointTree(tree, [0, 0], -1), null);
+});
+
+test('rotated bounding boxes can be candidates with an exact half-metre gap', () => {
+  assert.equal(collisionFixture('aligned', 19).kind, 'overlap');
+  assert.equal(collisionFixture('aligned', 20).kind, 'touch');
+  assert.equal(collisionFixture('aligned', 21).candidate, false);
+  assert.equal(collisionFixture('rotated', 5).kind, 'touch');
+  const fixture = collisionFixture('rotated', 10);
+  assert.equal(fixture.candidate, true);
+  assert.equal(fixture.kind, 'separated');
+  assert.equal(fixture.axis, 'Short axis');
+  assert.equal(fixture.gapMetres, 0.5);
+  assert.equal(collisionFixture('rotated', 36), null);
+});
+
+test('mesh incidence reports reversed, boundary and non-manifold edges independently of normals', () => {
+  const vertices = [[0, 0, 0], [1, 0, 0], [1, 1, 0], [0, 1, 0], [1.5, 0.5, 0.5]];
+  const good = meshInspection(vertices, [[0, 1, 2], [0, 2, 3]]);
+  assert.deepEqual(good.incidence, { boundary: 4, shared: 1, reversed: 0, nonManifold: 0 });
+  assert.deepEqual(good.normals, [[0, 0, 1], [0, 0, 1]]);
+  const backwards = meshInspection(vertices, [[0, 1, 2], [0, 3, 2]]);
+  assert.equal(backwards.incidence.reversed, 1);
+  assert.equal(backwards.normals[1][2], -1);
+  assert.equal(meshInspection(vertices, [[0, 1, 2], [0, 2, 3], [0, 2, 4]]).incidence.nonManifold, 1);
+  assert.equal(meshInspection(vertices, [[0, 4, 7]]), null);
+  assert.equal(meshInspection([[0, 0, 0], [1, 0, 0], [2, 0, 0]], [[0, 1, 2]]).normals[0], null);
+});
+
+test('indexed terrain generation conserves projected area and changes the interpolation with its diagonal', () => {
+  for (let n = 1; n <= 4; n += 1) {
+    for (const diagonal of ['rising', 'falling']) {
+      const mesh = terrainMesh(n, diagonal);
+      assert.equal(mesh.vertices.length, (n + 1) ** 2);
+      assert.equal(mesh.faces.length, 2 * n ** 2);
+      const result = meshInspection(mesh.vertices, mesh.faces);
+      close(result.projectedArea, 4);
+      assert.equal(result.incidence.boundary, 4 * n);
+      assert.equal(result.incidence.shared, 3 * n ** 2 - 2 * n);
+      assert.equal(result.incidence.reversed, 0);
+      assert.equal(result.incidence.nonManifold, 0);
+      assert.ok(result.normals.every(normal => normal[2] > 0));
+    }
+  }
+  assert.deepEqual(terrainMesh(1, 'rising').faces, [[0, 1, 3], [0, 3, 2]]);
+  assert.deepEqual(terrainMesh(1, 'falling').faces, [[0, 1, 2], [1, 3, 2]]);
+  assert.equal(terrainMesh(1, 'rising').midpointHeight, 1);
+  assert.equal(terrainMesh(1, 'falling').midpointHeight, 0);
+  assert.equal(terrainMesh(5, 'rising'), null);
+});
+
+test('circle field signs and extraction agree with exact reference positions and spacing', () => {
+  assert.equal(circleDistance(1, 0, 1), 0);
+  assert.equal(circleDistance(0, 0, 1), -1);
+  assert.equal(circleDistance(2, 0, 1), 1);
+  assert.equal(sampleCircle(9, 0).spacing, 0.75);
+  assert.equal(sampleCircle(9, 0.5).expectedRadius, 2);
+  const coarse = sampleCircle(3, 0);
+  const fine = sampleCircle(17, 0);
+  assert.ok(fine.segments.length > coarse.segments.length);
+  assert.ok(fine.segments.flat().some(([x, y]) => x === 1.5 && y === 0));
+  assert.equal(sampleCircle(2, 0), null);
+  assert.equal(sampleCircle(9, 1), null);
+});
+
+test('marching squares interpolates crossings and resolves an off-centre saddle', () => {
+  const corners = [[0, 0], [1, 0], [1, 1], [0, 1]];
+  assert.deepEqual(cellContour(corners, [-1, 3, 3, -1], 0).segments, [[[0.25, 0], [0.25, 1]]]);
+  const asymmetric = [2, -1, 3, -6];
+  const tie = cellContour(corners, asymmetric, 0);
+  assert.equal(tie.topology, 'saddle');
+  assert.equal(tie.segments.length, 4);
+  close(tie.saddle[0], 2 / 3);
+  close(tie.saddle[1], 1 / 4);
+  for (const [, point] of tie.segments) assert.deepEqual(point, tie.saddle);
+  assert.equal(cellContour(corners, asymmetric, -0.25).topology, 'pair-01');
+  assert.equal(cellContour(corners, asymmetric, 0.25).topology, 'pair-03');
+  assert.deepEqual(cellContour(corners, [0, -1, -1, -1], 0).segments, []);
+  assert.equal(cellContour(corners, [0, 0, 0, 0], 0).topology, 'no-crossing');
+  assert.equal(cellContour(corners, [1, 2, NaN, 4], 0), null);
+});
