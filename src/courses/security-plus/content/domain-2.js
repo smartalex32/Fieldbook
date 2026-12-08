@@ -2,7 +2,7 @@ export default [
   {
     id: 'objective-2-1',
     title: 'Decide which weaknesses need attention first',
-    summary: 'Separate a potential cause of harm from a weakness and its business consequences. Use intelligence and severity records to decide what to fix first.',
+    summary: 'Separate what could cause harm, what makes harm possible and what the organisation would lose.',
     concepts: [
       {
         title: 'A threat, a weakness, and a consequence',
@@ -47,7 +47,7 @@ export default [
   {
     id: 'objective-2-2',
     title: 'Assess who could cause harm and why',
-    summary: 'Compare common threat actors by access, resources, and capability. Use possible motivations to guide an investigation while keeping attribution open.',
+    summary: 'Compare who could cause harm by their access and resources, and use evidence to test several explanations.',
     concepts: [
       {
         title: 'Describe actors by access and capability',
@@ -88,7 +88,7 @@ export default [
   {
     id: 'objective-2-3',
     title: 'Recognise the routes into an organisation',
-    summary: 'Trace a suspicious event to the channel, device, person, or supplier involved. Choose controls and records that fit the route.',
+    summary: 'Identify where a suspicious request or message arrived and choose records and safeguards that fit that route.',
     concepts: [
       {
         title: 'Track the route and the pattern',
@@ -152,7 +152,7 @@ export default [
   {
     id: 'objective-2-4',
     title: 'Find weaknesses across the attack surface',
-    summary: 'Recognise weaknesses in products, applications, identities, and infrastructure. Relate an exposed feature to a practical way to limit access or remove the weakness.',
+    summary: 'Find which systems and functions can be reached, then reduce unnecessary exposure and repair weaknesses.',
     concepts: [
       {
         title: 'Know what exists and who maintains it',
@@ -160,7 +160,7 @@ export default [
       },
       {
         title: 'Keep checks, code, and updates trustworthy',
-        text: 'A race condition occurs when the result depends on the timing of interacting actions. In a time-of-check to time-of-use (TOCTOU) race, the time-of-check (TOC) is when a programme verifies some state and the time-of-use (TOU) is when it acts on that state. The state can change in between. For example, a transfer service can confirm a balance that another transfer is simultaneously reducing. Keep the check and update in an operation that enforces the same balance rule even under concurrent requests.\n\nA hardcoded secret is a password, token, or key embedded in code or configuration distributed with the application. Keep secrets in controlled storage and rotate exposed values. An exception is a condition that interrupts normal programme execution. Unsafe exception handling can grant access when a check fails or expose internal details in an error. Deny sensitive actions when verification fails, show a generic error, and preserve useful details in protected logs. A malicious update is a harmful change delivered through an update path. Verify its origin and integrity, stage deployment, and monitor what it does.',
+        text: 'A race condition occurs when the result depends on the timing of interacting actions. In a time-of-check to time-of-use (TOCTOU) race, a program checks a condition at the time of check (TOC). It later acts on that result at the time of use (TOU). Another action in between can make the earlier check stale. For example, a transfer service can confirm a balance that another transfer is simultaneously reducing. Keep the check and update in an operation that enforces the same balance rule even under concurrent requests.\n\nA hardcoded secret is a password, token, or key embedded in code or configuration distributed with the application. Keep secrets in controlled storage and rotate exposed values. An exception is a condition that interrupts normal programme execution. Unsafe exception handling can grant access when a check fails or expose internal details in an error. Deny sensitive actions when verification fails, show a generic error, and preserve useful details in protected logs. A malicious update is a harmful change delivered through an update path. Verify its origin and integrity, stage deployment, and monitor what it does.',
       },
       {
         title: 'Limit operating system and virtualisation exposure',
@@ -207,7 +207,7 @@ export default [
   {
     id: 'objective-2-5',
     title: 'Read the signs of malicious activity',
-    summary: 'Compare clues from endpoints, networks, accounts, and physical spaces. Build a defensible explanation from independent records before choosing containment.',
+    summary: 'Compare clues about what changed and check your explanation against independent records before acting.',
     concepts: [
       {
         title: 'Build a timeline from indicators',
@@ -270,7 +270,7 @@ export default [
   {
     id: 'objective-2-6',
     title: 'Keep AI behaviour inside trusted boundaries',
-    summary: 'Recognise security, reliability, and privacy failures in artificial intelligence systems. Choose safeguards for models, data, user sessions, and tools.',
+    summary: 'Choose how to limit the data and tools available to an AI system and check what it should be allowed to do.',
     concepts: [
       {
         title: 'Verify what changes the model',

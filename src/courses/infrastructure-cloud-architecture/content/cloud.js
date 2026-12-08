@@ -5,7 +5,7 @@ export const serviceAndTraffic = [
   lesson({
     id: 'cloud-service-models',
     title: 'Choose a cloud service boundary',
-    outcome: 'Match a workload with a service model and a deployment model based on the controls it needs.',
+    outcome: 'Decide which parts your team needs to run and which parts a provider can run for you.',
     intuition: 'The observatory can maintain its own host image, deploy only its tile code, or subscribe to a ready-to-use collaboration service. Each choice changes who operates the stack.',
     prerequisites: ['virtualisation-and-placement', 'storage-interfaces'],
     concepts: [
@@ -22,7 +22,7 @@ export const serviceAndTraffic = [
   lesson({
     id: 'regions-zones',
     title: 'Place services in regions and zones',
-    outcome: 'Identify the geographical and infrastructure failures a deployment is designed to survive.',
+    outcome: 'Place services apart and check whether their storage, queues or other dependencies still fail together.',
     intuition: 'The team can put two workers in different cloud zones. It still needs to verify whether the queue, keys and copies share a regional dependency.',
     prerequisites: ['cloud-service-models', 'data-centre-dependencies'],
     concepts: [
@@ -39,7 +39,7 @@ export const serviceAndTraffic = [
   lesson({
     id: 'cloud-network-topology',
     title: 'Trace a request through a cloud network',
-    outcome: 'Diagnose where name resolution, routing, filtering or application authorisation stops a request.',
+    outcome: 'Follow a request from the name lookup to the app’s permission check and find where it stops.',
     intuition: 'A user resolves the observatory portal and reaches its public endpoint. The private app still cannot read the archive.',
     prerequisites: ['regions-zones', 'virtualisation-and-placement'],
     concepts: [
@@ -59,7 +59,7 @@ export const serviceAndTraffic = [
   lesson({
     id: 'delivery-and-identity',
     title: 'Grant access at the right boundary',
-    outcome: 'Separate network reachability, workload authorisation and administrative access.',
+    outcome: 'Give a worker access to only the inputs it needs and only the destination it may write.',
     intuition: 'A tile worker needs to read one approved data prefix and write finished results. The team wants to avoid a shared administrator secret.',
     prerequisites: ['cloud-network-topology'],
     concepts: [
@@ -79,7 +79,7 @@ export const deployAndScale = [
   lesson({
     id: 'elastic-compute',
     title: 'Choose elastic workers or event functions',
-    outcome: 'Size a worker pool and account for delay, ceilings and downstream capacity.',
+    outcome: 'Decide how many workers are needed and count how long they take to become useful.',
     intuition: 'A rain event generates tiles faster than Alder’s two workers can finish them. Extra workers arrive after their environments start and become ready.',
     prerequisites: ['cloud-service-models', 'delivery-and-identity'],
     concepts: [
@@ -99,7 +99,7 @@ export const deployAndScale = [
   lesson({
     id: 'infrastructure-as-code',
     title: 'Review infrastructure as code',
-    outcome: 'Explain what declarative reconciliation and imperative automation each specify.',
+    outcome: 'Compare stating what the infrastructure should look like with scripting each command that changes it.',
     intuition: 'Two environments built with manual steps differ in a route table. A repeatable plan should reveal the difference before a change affects the archive.',
     prerequisites: ['cloud-service-models', 'delivery-and-identity'],
     concepts: [
@@ -116,7 +116,7 @@ export const deployAndScale = [
   lesson({
     id: 'containers-and-orchestration',
     title: 'Place and discover container workloads',
-    outcome: 'Trace a cluster scheduling decision and a request to a ready workload.',
+    outcome: 'Choose which machines can host copies of an app and how clients keep reaching a ready copy as they change.',
     intuition: 'The observatory wants the same tile image on different nodes and wants clients to find a working instance during replacement.',
     prerequisites: ['virtualisation-and-placement', 'elastic-compute', 'infrastructure-as-code'],
     concepts: [
@@ -134,8 +134,8 @@ export const deployAndScale = [
   lesson({
     id: 'delivery-environments',
     title: 'Promote an immutable release across environments',
-    outcome: 'Design a path from development to production that controls configuration, placement and rollback.',
-    intuition: 'The tile pipeline works on one node after an operator edits installed dependencies. On the next restart, its replacement uses an older image and fails.',
+    outcome: 'Move the same built package from testing to production with controlled settings and a way to recover.',
+    intuition: 'The tile pipeline works after someone patches dependencies on one running server. A replacement still starts from the older image and fails. Build the fix into an identified package so every environment can run and verify the same version.',
     prerequisites: ['containers-and-orchestration', 'delivery-and-identity'],
     concepts: [
       ['Replace a runtime from a versioned artefact', '**Immutable infrastructure** replaces running compute with a new version rather than editing it in place. Promote the same artefact identified by its content digest, with approved environment-specific configuration. Manage persistent data and migrations outside that immutable unit. Plan forward and backward compatibility for the period in which old and new versions coexist.'],

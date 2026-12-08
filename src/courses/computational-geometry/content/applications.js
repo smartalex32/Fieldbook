@@ -16,13 +16,14 @@ export const applications = [
   }),
   practice({
     id: 'robot-navigation', title: 'Route a robot through free space',
+    intuition: 'A route along the middle of a corridor may fit a point but still be too narrow for a circular robot. Reserve the space its body and clearance margin need.',
     summary: 'Use obstacle inflation, a navigation mesh and portal checks to plan translation.',
     outcome: 'Translate a finite-footprint path test into centre-space clearance and verify a route.',
     minutes: 20, prerequisites: ['application-introduction', 'offset-and-simplify', 'collision-stages'],
     figure: 'A navigation mesh connects free-space cells',
     ideas: [
       ['Inflate for the footprint and operating margin', 'For a planar translating disk, grow obstacles by the disk radius and any separately justified margin. The disk’s centre is the configuration, or state of its placement in this model. Its free space is the region where the centre avoids the grown obstacles. For a rectangular robot that rotates, angle is another state coordinate. One fixed inflated drawing can be conservative but loses orientation-specific passages.'],
-      ['A navigation mesh connects free-space cells', 'A navigation mesh partitions the traversable region into adjacent polygons. Join neighbouring polygons by a portal, their shared traversable edge. In the figure, search from the start cell to the central cell through P1, then to the goal cell through P2. Record the ordered portal sequence [P1, P2], then find a continuous route crossing both portal intervals. If P2 is blocked, remove that adjacency and rerun the graph search before smoothing a path. A visibility graph instead connects pairs of relevant points that have a clear line segment. Under a point-robot polygonal model it provides candidate shortest paths via obstacle vertices, with the boundary contact convention stated.'],
+      ['A navigation mesh connects free-space cells', 'A **navigation mesh** splits the area a robot can travel into touching polygons. A **portal** is the shared opening between neighbouring polygons, their traversable edge. In the figure, search from the start cell to the central cell through P1, then to the goal cell through P2. Record the ordered portal sequence [P1, P2], then find a continuous route crossing both portal intervals. If P2 is blocked, remove that adjacency and rerun the graph search before smoothing a path. A visibility graph instead connects pairs of relevant points that have a clear line segment. Under a point-robot polygonal model it provides candidate shortest paths via obstacle vertices, with the boundary contact convention stated.'],
       ['Validate after planning', 'Check the output against the actual footprint, motion constraints, clearance band and same-frame map. A valid graph path is an intermediate result. A Recast-style workflow builds a navigation representation from source scene geometry before queries on it. Check thin passages and changes to the environment by testing known reachability cases and replaying the final route against geometry.'],
     ],
     example: ['Decide whether a corridor is usable', 'Parallel walls are 1.40 m apart. A disk robot has radius 0.55 m and the map and control allowances together are 0.10 m per side. Each side consumes 0.65 m, leaving 0.10 m of centre width. A centred route has 0.05 m of spare clearance to each inflated wall; the exact wall boundaries follow the chosen contact policy.'],
@@ -34,6 +35,7 @@ export const applications = [
   }),
   practice({
     id: 'cad-gis-and-rays', title: 'Select the right geometric pipeline',
+    intuition: 'The same site can be editable surfaces, a map of parcels or a mesh a ray can hit. Choose the form based on the question you need to answer.',
     summary: 'Choose geometry representations for CAD, planar GIS and ray queries.',
     outcome: 'Define the representation and confirmation checks for three common geometry pipelines.',
     minutes: 19, prerequisites: ['robot-navigation', 'bezier-splines-and-nurbs', 'clip-and-overlay'],
@@ -51,12 +53,13 @@ export const applications = [
   }),
   practice({
     id: 'geometry-verification', title: 'Verify a terrain or scientific mesh',
+    intuition: 'Start with a sloping plane whose height is known everywhere. If the mesh gives the wrong height or faces the wrong way there, fix it before trusting an uneven terrain.',
     summary: 'Build a verification record for geometry, a numerical result and the decision it supports.',
     outcome: 'Check a mesh against an analytical case and design an independent convergence test.',
     minutes: 22, prerequisites: ['cad-gis-and-rays', 'mesh-generation-and-simplification', 'marching-squares-and-cubes'],
     ideas: [
       ['Check a simple domain first', 'Use an analytical terrain, such as a plane with known coefficients, to check units, winding and interpolation. Linear barycentric interpolation on a triangle reproduces any scalar field that is affine over that triangle. A terrain with uneven or missing samples needs a separate treatment of gaps, breaklines and extrapolation.'],
-      ['A scientific volume mesh has extra obligations', 'A conforming tetrahedral mesh shares interfaces between cells and respects material or boundary regions. Check positive signed tetrahedral volumes, boundary tags, bad elements and constraint retention. Then solve at multiple resolutions and compare the engineering quantity of interest. Agreement with a finer mesh tests sensitivity to discretisation within the same model. Physical validation also requires observations or justified reference evidence.'],
+      ['A scientific volume mesh has extra obligations', 'A **conforming tetrahedral mesh** fills a region with cells that meet along matching faces, edges or corners. It also keeps specified material and boundary surfaces in their proper places. Check positive signed tetrahedral volumes, boundary tags, bad elements and constraint retention. Then solve at multiple resolutions and compare the engineering quantity of interest. Agreement with a finer mesh tests sensitivity to discretisation within the same model. Physical validation also requires observations or justified reference evidence.'],
       ['Report separate geometry and performance evidence', 'Compare indexed query results with a brute-force run on a small fixture, including duplicates, exact contacts, ties and invalid data. Validate generated geometry with area or volume, incidence and deviation checks. Use representative data to report build/update time, query latency and memory in addition to correctness. Record coordinate frame, tolerance units, source revision, commands, input and expected results.'],
     ],
     example: ['An affine terrain and a measured convergence target', 'On the triangle (0,0), (4,0), (0,4) m let height in m be $z=2+x+0.5y$ with dimensionless slopes. Vertex heights are 2, 6 and 4 m. At (1,1) m, weights 1/2, 1/4 and 1/4 give 3.5 m, the analytical height. In a separate nonlinear solve, suppose a mean flux changes from 50 to 48 W/m² and the acceptance criterion uses the finer value as denominator. The change is $2/48≈4.17$%, which exceeds a 2% criterion.'],

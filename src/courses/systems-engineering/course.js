@@ -9,7 +9,7 @@ import { glossary } from './content/glossary.js';
 export default {
   id: 'systems-engineering',
   title: 'Systems Engineering',
-  summary: 'Learn to define, realise and sustain civil systems by connecting stakeholder needs, design decisions and evidence.',
+  summary: 'Follow a system from what people need through building, testing and keeping it useful in service.',
   overview: {
     discipline: 'professional',
     difficulty: 'Foundations',

@@ -12,7 +12,7 @@ export default {
   id: 'hpc',
   equationNotation,
   title: 'Scientific & High-Performance Computing',
-  summary: 'Implement scientific kernels on CPUs and accelerators, then verify their numerical results, scaling and data products.',
+  summary: 'Run scientific calculations on processors and accelerators, then check their answers and see how performance changes as the work grows.',
   overview: {
     discipline: 'modeling',
     difficulty: 'Applied',

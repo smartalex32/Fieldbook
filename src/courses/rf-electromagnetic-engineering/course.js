@@ -12,7 +12,7 @@ export default {
   equationNotation,
   defaultLessonId: 'electric-and-magnetic-fields',
   title: 'RF & Electromagnetic Engineering',
-  summary: 'Follow radio waves from electric and magnetic fields through guided lines, antennas, civil links and bench measurements.',
+  summary: 'Learn how radio waves travel through cables and space, how antennas send and receive them, and how to measure a radio link.',
   overview: {
     discipline: 'sensors',
     difficulty: 'Foundations',

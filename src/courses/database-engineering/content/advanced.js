@@ -5,7 +5,7 @@ export const scale = [
   lesson({
     id: 'db-replication-ha-failover',
     title: 'Replication, read freshness and failover',
-    summary: 'Trace a committed event through transport, durability and replay.',
+    summary: 'Follow an acknowledged record to another copy and check when that copy can safely answer a read or take over.',
     outcome: 'Choose a read routing and acknowledgement contract for a fresh dashboard.',
     minutes: 20,
     prerequisites: ['db-wal-crash-recovery', 'db-backup-restore-dr'],
@@ -24,7 +24,7 @@ export const scale = [
   lesson({
     id: 'db-partitioning-sharding',
     title: 'Partitioning and horizontal sharding',
-    summary: 'Place time ranges and station keys to match reads, retention and write distribution.',
+    summary: 'Group time ranges and station records so common reads stay efficient, old data is easy to remove and writes spread across capacity.',
     outcome: 'Explain the retention and routing consequences of one partition and one shard key.',
     minutes: 19,
     prerequisites: ['db-indexing-strategies-selectivity', 'db-replication-ha-failover'],
@@ -45,13 +45,13 @@ export const scale = [
   lesson({
     id: 'db-vacuum-bloat-tuning',
     title: 'Diagnose PostgreSQL version buildup',
-    summary: 'Connect long transactions, dead versions, maintenance and planning statistics.',
+    summary: 'Find out why obsolete row versions build up and how they affect storage and query estimates.',
     outcome: 'Choose a safe next observation when a PostgreSQL table grows despite a stable live row count.',
     minutes: 18,
     prerequisites: ['db-mvcc-locking-ssi', 'db-query-planning-explain'],
     intuition: 'A derived dashboard table holds one row per station, yet its storage and query buffer counts keep growing.',
     concepts: [
-      ['Old versions consume space', 'Multiversion concurrency control (MVCC) keeps prior versions potentially visible to older snapshots. VACUUM can reclaim dead versions after no relevant snapshot can see them. Ordinary vacuum generally makes space reusable inside the relation. VACUUM FULL rewrites the table and takes a blocking lock. PostgreSQL heap-only tuple (HOT) updates can avoid new ordinary index entries when qualifying indexed columns are unchanged and there is space on the same heap page.'],
+      ['Old versions consume space', 'A report still reading an old snapshot can keep an older copy of an updated row in use. VACUUM can reclaim that space once no relevant snapshot can see that copy. Ordinary vacuum generally makes space reusable inside the relation. VACUUM FULL rewrites the table and takes a blocking lock. PostgreSQL heap-only tuple (HOT) updates can avoid new ordinary index entries when qualifying indexed columns are unchanged and there is space on the same heap page.'],
       ['Check multiple causes', 'Check dead-tuple estimates, relation size, autovacuum activity, long-running transactions and retained transaction horizons together. Figure out why a snapshot stays open before tuning thresholds. ANALYZE refreshes statistics used by the planner. Vacuum also removes old transaction ID dependence by freezing eligible row versions, protecting visibility as finite transaction IDs wrap.'],
       ['Scope the intervention', 'Start by establishing what grew, what queries slowed and whether normal maintenance can complete. Change table-specific settings against measured churn, I/O availability and backlog. A higher vacuum frequency cannot remove a tuple still needed by a snapshot. Report scale and observe whether the intervention reduces dead versions and repeated buffer work.'],
     ],
@@ -71,7 +71,7 @@ export const specialties = [
   lesson({
     id: 'db-geospatial-postgis-rtrees',
     title: 'Spatial filtering and distance',
-    summary: 'Choose a coordinate representation, then verify bounding-box candidates with an exact predicate.',
+    summary: 'Use a quick rectangle check to find candidates and then measure each candidate’s distance correctly.',
     outcome: 'Explain the units and candidate check for a 5 km station search.',
     minutes: 16,
     prerequisites: ['db-indexing-strategies-selectivity'],
@@ -95,7 +95,7 @@ SELECT ST_DWithin(
   lesson({
     id: 'db-timeseries-storage-brin',
     title: 'Time-series ingestion, rollups and retention',
-    summary: 'Match event-time ranges to physical layout and account for late arrivals.',
+    summary: 'Store and summarise readings by when they were taken, even when some arrive later.',
     outcome: 'Explain when a block range summary can skip data and how late events affect results.',
     minutes: 16,
     prerequisites: ['db-modern-sql-ctes-windows', 'db-partitioning-sharding'],
@@ -119,7 +119,7 @@ ORDER BY station_id, minute_bucket;`)],
   lesson({
     id: 'db-vector-search-hnsw',
     title: 'Vector similarity and approximate search',
-    summary: 'Compare candidate search with exact neighbours on a controlled query set.',
+    summary: 'Find similar records quickly, then compare the matches with an exact search to see what you missed.',
     outcome: 'Calculate recall at k and propose a reproducible recall and latency benchmark.',
     minutes: 21,
     prerequisites: ['db-indexing-strategies-selectivity'],
@@ -129,7 +129,7 @@ ORDER BY station_id, minute_bucket;`)],
     intuition: 'A scientist wants historical weather windows with similar patterns, even when individual readings differ.',
     concepts: [
       ['Define similarity before indexing', 'An embedding represents an item as a list of numbers, called a vector. Here each weather window has two features, temperature and wind-speed offsets from a reference window. For an exact comparison on a common scale, calculate Euclidean distance by subtracting each coordinate from the query coordinate, squaring the differences, adding them and taking the square root.\n\nUse $q=(0,0)$, $A=(0,1)$ and $B=(2,1)$, the signatures in the SQL exercise below. The squared distances are $0^2+1^2=1$ for A and $2^2+1^2=5$ for B. Taking the square roots gives distances 1 and about 2.24, so A ranks first. Ranking every eligible item this way gives the exact baseline.\n\nEach feature’s scale determines how much difference it contributes. If B’s first coordinate is a 2 °C offset, expressing it as 3.6 °F while leaving the second axis fixed raises B’s computed distance to $\\sqrt{3.6^2+1^2}\\approx 3.74$. The weather stayed the same. Put features on chosen comparable scales before scoring and record that choice with the feature definition. Fix eligibility and break ties consistently, for example by ID.'],
-      ['Explore fewer candidates', 'Approximate nearest-neighbour search (ANN) can miss exact neighbours to reduce work. Hierarchical Navigable Small World (HNSW) uses a multilayer neighbour graph, navigating sparse higher layers and exploring candidates at lower layers. IVFFlat groups vectors into lists and searches selected lists. Higher candidate budgets can improve recall with more work. Index construction, memory and filter handling can change results.'],
+      ['Explore fewer candidates', 'An approximate nearest-neighbour search (ANN) looks at fewer candidates to save work. It can skip a record that an exact search would return. Hierarchical Navigable Small World (HNSW) connects nearby vectors in several layers. It uses the sparse upper layers to reach a promising area and the denser lower layers to look for matches. IVFFlat groups vectors into lists and searches selected lists. Higher candidate budgets can improve recall with more work. Index construction, memory and filter handling can change results.'],
       ['Measure the query population', 'Recall at k is the number of returned exact top-k IDs divided by k when at least k eligible items exist. Compare identical query and filter sets, record the feature version, and report latency distributions such as the 99th percentile (p99). A vector index cannot make the embedding scientifically meaningful on its own. pgvector supports exact and approximate search. MongoDB Vector Search availability and controls depend on deployment.'],
     ],
     example: ['Compare an ANN result with ground truth', 'For k = 5, exact IDs A, B, C, D, E and approximate IDs B, C, D, F, G have three in common. Recall at 5 is 3/5 = 60%.\n\n**Optional database exercise.** In a scratch PostgreSQL database with pgvector enabled, the exact query below returns A, as in the hand calculation. The `<->` operator uses Euclidean distance. Add the HNSW index and compare against the exact baseline on a larger dataset. This two-row table is for checking distances and may still be scanned after indexing.' + code('sql', `
@@ -149,7 +149,7 @@ USING hnsw (signature vector_l2_ops);`)],
   lesson({
     id: 'db-polyglot-architecture-tradeoffs',
     title: 'Choose a database by workload and guarantees',
-    summary: 'Assign each workload an authority, a recovery obligation and a query model.',
+    summary: 'Choose where each kind of record lives, how it is queried and how each store would be restored.',
     outcome: 'Defend a storage choice for each required OpenSky workload.',
     minutes: 20,
     prerequisites: ['db-backup-restore-dr', 'db-pooling-security-rls', 'db-data-integrity-quality', 'db-mongodb-document-modeling', 'db-timeseries-storage-brin', 'db-vector-search-hnsw', 'db-geospatial-postgis-rtrees'],

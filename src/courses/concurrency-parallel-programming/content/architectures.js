@@ -5,7 +5,7 @@ export const asynchronous = [
   lesson({
     id: 'conc-message-passing-backpressure',
     title: 'Message passing and backpressure',
-    summary: 'Assign mutable state to owners and keep an ingestion pipeline inside a bounded admission budget.',
+    summary: 'Give each piece of mutable state one owner and decide what to do when messages arrive too quickly.',
     minutes: 24,
     prerequisites: ['conc-condition-variables-monitors', 'conc-scaling-laws-amdahl-gustafson'],
     outcome: 'Choose a queue overflow policy for two classes of atmospheric observation.',
@@ -31,7 +31,7 @@ export const asynchronous = [
   lesson({
     id: 'conc-async-event-loops',
     title: 'Futures, promises and event loops',
-    summary: 'Predict when a continuation runs and keep a browser task from monopolising the main thread.',
+    summary: 'Predict when code runs after a promise settles and keep long work from delaying browser input.',
     minutes: 25,
     prerequisites: ['conc-threads-virtual-coroutines'],
     outcome: 'Trace a task, its microtasks and subsequent tasks in the browser scheduling model.',
@@ -56,13 +56,13 @@ export const asynchronous = [
   lesson({
     id: 'conc-structured-concurrency',
     title: 'Structured task lifetimes and cancellation',
-    summary: 'Join child work within its owning operation and carry cancellation through cleanup.',
+    summary: 'Give related tasks a shared lifetime and make sure cancellation allows their cleanup to finish.',
     minutes: 26,
     prerequisites: ['conc-async-event-loops', 'conc-races-deadlocks-liveness'],
     outcome: 'Define what happens to each child on success, failure, timeout or owner cancellation.',
     intuition: 'A station page queries observations and calibration metadata together. If either request fails, the other must release its connection and the page must ignore outdated results.',
     concepts: [
-      ['Ownership is lifetime', 'Structured concurrency associates child tasks with a parent scope. A scope joins its children before exit, keeping failures and cleanup inside an observable boundary. Define which failures cancel siblings and which are accepted as partial results. CPython TaskGroup cancels remaining children after the first child failure other than CancelledError, waits for them, and generally reports failures in an ExceptionGroup. Java SE 25 StructuredTaskScope illustrates related fork and join policies as a preview API. Its join() follows the joiner policy and can throw. Closing the scope waits for surviving child threads to terminate, including after a failed join.'],
+      ['Ownership is lifetime', 'Structured concurrency gives each child task a parent operation. Before the parent can leave that scope it waits for the children to finish, including cleanup. This lets the caller see the outcome of the whole operation. Define which failures cancel siblings and which are accepted as partial results. CPython TaskGroup cancels remaining children after the first child failure other than CancelledError, waits for them, and generally reports failures in an ExceptionGroup. Java SE 25 StructuredTaskScope illustrates related fork and join policies as a preview API. Its join() follows the joiner policy and can throw. Closing the scope waits for surviving child threads to terminate, including after a failed join.'],
       ['Cancellation is a protocol', 'Timeout, cancellation and completion race. A cancellation request may arrive after data was published or while a worker is inside an operation that does not cooperate. Propagate a stop signal, close resources in finally or equivalent cleanup, and wait for child termination before releasing shared resources. In asyncio, cancellation is delivered at a cancellation opportunity. Cleanup should normally propagate CancelledError once done.'],
       ['Separate abandonment from a join', 'Promise.all rejects when an input rejects, and does not cancel peers by itself. For all-or-nothing frontend fan-out, pass an AbortSignal to all participating APIs, request cancellation on failure, and await settlement of the outstanding promises before resource teardown. For a changing station selection, ownership can instead move to a new request immediately; a generation check prevents a late old result from modifying the view. The old operation still needs cleanup.'],
     ],
@@ -85,7 +85,7 @@ export const decomposition = [
   lesson({
     id: 'conc-python-gil-free-threading',
     title: 'CPython threads, processes and the GIL',
-    summary: 'Select a Python execution model and measure when its communication costs outweigh parallel work.',
+    summary: 'Compare Python threads and processes and measure when exchanging data costs more than parallel execution saves.',
     minutes: 20,
     prerequisites: ['conc-threads-virtual-coroutines', 'conc-mutual-exclusion-primitives'],
     outcome: 'Choose and justify a runtime baseline for pure-Python numerical work and I/O-heavy work.',
@@ -107,7 +107,7 @@ export const decomposition = [
   lesson({
     id: 'conc-parallel-decomposition-patterns',
     title: 'Data, task and pipeline parallelism',
-    summary: 'Separate independent work, preserve numerical meaning and bound elapsed time using work and span.',
+    summary: 'Find tasks that can run together, track the longest dependent chain and combine partial answers correctly.',
     minutes: 24,
     prerequisites: ['conc-scaling-laws-amdahl-gustafson', 'conc-message-passing-backpressure'],
     outcome: 'Draw a dependency graph and compute lower bounds for two processor counts.',
@@ -135,7 +135,7 @@ export const decomposition = [
   lesson({
     id: 'conc-work-stealing-thread-pools',
     title: 'Pools, work stealing and measurement',
-    summary: 'Bound queued and active work, avoid dependency starvation and measure parallel performance end to end.',
+    summary: 'Set limits on waiting work and make sure workers remain free to run tasks other workers need.',
     minutes: 26,
     prerequisites: ['conc-parallel-decomposition-patterns', 'conc-python-gil-free-threading'],
     outcome: 'Diagnose a pool that cannot run its own queued prerequisites and specify a reproducible comparison.',

@@ -4,7 +4,7 @@ export const dependabilityAndEnergy = [
   lesson({
     id: 'watchdogs-fault-safety',
     title: 'Watchdogs, brownouts and time-bounded recovery',
-    summary: 'Specify a safe state, a watchdog service window and evidence for recovery after loss of progress or power.',
+    summary: 'Choose a safe state and check that lost progress or power leads to recovery within a stated time.',
     preparation: ['bare-metal-firmware-arch', 'priority-inversion-jitter'],
     minutes: 35,
     intuition: 'The irrigation fixture still responds to timer interrupts, but its state machine has stopped reading valve feedback. An ISR that refreshes the watchdog indefinitely conceals the failure.',
@@ -28,7 +28,7 @@ export const dependabilityAndEnergy = [
   lesson({
     id: 'power-low-power-modes',
     title: 'Low-power states and five-year energy budgets',
-    summary: 'Calculate duty-weighted charge and test whether sleep, wake and solar recharge meet the service requirement.',
+    summary: 'Add up battery charge used during sleep and work, then check whether the battery and recharge can support the planned service.',
     preparation: ['watchdogs-fault-safety', 'timers-counters-pwm'],
     minutes: 35,
     intuition: 'The data sheet advertises microamps in deep sleep. The field node still draws current through its sensor rail and transceiver while asleep, and it spends time restarting the oscillator before every sample.',
@@ -55,7 +55,7 @@ export const evidenceAndDeployment = [
   lesson({
     id: 'hil-sil-debugging',
     title: 'SIL, HIL and timing instrumentation',
-    summary: 'Select a test boundary and isolate a deadline miss with correlated software and electrical evidence.',
+    summary: 'Decide which tests need real hardware and use software and electrical timestamps together to locate a missed deadline.',
     preparation: ['buses-uart-spi-i2c', 'watchdogs-fault-safety'],
     minutes: 40,
     intuition: 'Host tests always pass. On the board, the sample-ready indication sometimes comes after the transmit window. The team needs to distinguish an arithmetic error, pin timing and scheduling delay.',
@@ -80,10 +80,10 @@ export const evidenceAndDeployment = [
   lesson({
     id: 'embedded-linux',
     title: 'Embedded Linux, PREEMPT_RT and hybrid systems',
-    summary: 'Choose a deployment boundary for hard acquisition, richer services and fault recovery.',
+    summary: 'Decide which processor must keep taking readings while the other runs networking, storage and updates.',
     preparation: ['rtos-real-time-taxonomy', 'hil-sil-debugging'],
     minutes: 35,
-    intuition: 'The gateway needs networking and durable logs. Acquisition has an independent deadline. Which side can restart to install an update while collecting continues?',
+    intuition: 'The gateway needs networking and durable logs that it can restart for updates. A controller with a separate acquisition deadline can keep taking readings while Linux boots again. Decide what information and storage that boundary needs.',
     concepts: [
       ['Choose where complexity belongs', 'Embedded Linux brings drivers, protected processes, virtual memory and filesystem/network services to application-class hardware. Those facilities help when logs, connectivity and deployed updates dominate. Interrupt processing, memory faults, driver activity and shared resources affect latency. On a bare-metal or RTOS MCU, the hardware and scheduler may be easier to enumerate but the firmware still needs bounded paths and tested restart behaviour. An RTOS kernel gives scheduling and synchronization mechanisms; the platform and workload determine the resulting timing.'],
       ['Know what PREEMPT_RT changes', 'Linux real-time preemption changes kernel execution rules to reduce interrupt and scheduling latency, including moving much interrupt work into schedulable threads and allowing more preemption. Some paths remain non-preemptible, including low-level interrupt and scheduler work using raw spinlocks. Verify the running kernel configuration, driver paths and interrupt/thread placement rather than assuming a release number guarantees a bound. A real-time Linux service may pre-fault and lock memory where appropriate, avoid allocations and filesystem operations on the deadline path, and keep measured and analytically bounded latency evidence separate. Handle out-of-memory conditions, permission limitations and application/interrupt priority explicitly.'],

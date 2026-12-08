@@ -4,6 +4,7 @@ import { source as s } from './sources.js';
 export const multipleViews = [
   lesson({
     id: 'epipolar-stereo', title: 'Epipolar geometry, disparity and stereo depth',
+    intuition: 'Two aligned cameras see a nearby marker in different columns. Measure that shift to estimate depth and report when there is no trustworthy match.',
     summary: 'Use rectified disparity to estimate depth and flag ambiguous or invalid matches.',
     prerequisites: ['camera-calibration', 'robust-alignment'],
     concepts: [
@@ -22,11 +23,12 @@ export const multipleViews = [
   }),
   lesson({
     id: 'optical-flow', title: 'Optical flow and the aperture problem',
+    intuition: 'A moving straight edge can slide along itself without changing what a small image patch looks like. Corners help reveal both parts of the motion.',
     summary: 'Estimate local image displacement and recognise when texture cannot support both components.',
     prerequisites: ['sobel-and-canny', 'epipolar-stereo'],
     relevance: 'See [vision and perception in Robotics & Autonomous Systems](#course/robotics-autonomous-systems/vision-and-perception) for how image evidence enters a robot state estimate.',
     concepts: [
-      ['Model apparent motion between images', m`Optical flow describes image displacement, caused by camera motion, object motion or both. Under small motion and brightness constancy, approximate $I_u\Delta u+I_v\Delta v=-\Delta I$, where $I_u,I_v$ are spatial intensity gradients in codes per pixel, $\Delta u,\Delta v$ are pixel displacements over one frame interval, and $\Delta I$ is intensity change at the fixed pixel in codes.`],
+      ['Model apparent motion between images', m`**Optical flow** is how far the pattern in an image appears to move between frames. The camera may have moved, the objects may have moved, or both. Under small motion and brightness constancy, approximate $I_u\Delta u+I_v\Delta v=-\Delta I$, where $I_u,I_v$ are spatial intensity gradients in codes per pixel, $\Delta u,\Delta v$ are pixel displacements over one frame interval, and $\Delta I$ is intensity change at the fixed pixel in codes.`],
       ['Use several gradient directions', 'One pixel gives one constraint on two unknowns. A straight edge gives motion perpendicular to the edge but leaves motion along it ambiguous. This is the aperture problem. Lucas–Kanade assumes locally shared motion and solves many gradient constraints by least squares. A small minimum eigenvalue of the normal matrix indicates weak evidence in one direction.'],
       ['Compare sparse and dense outputs', 'Sparse flow tracks chosen features, while dense flow estimates displacement over a grid. Pyramids help track larger changes using coarse-to-fine estimates. Lighting flicker, occlusion and mixed motion can violate the model. Use track status, forward-backward agreement and a known displacement target. Physical velocity requires geometry and timestamps.'],
     ],
@@ -40,6 +42,7 @@ export const multipleViews = [
   }),
   lesson({
     id: 'reconstruction-and-photogrammetry', title: 'Structure from motion and photogrammetry',
+    intuition: 'Several views recover the shape of a site, but the shape alone can leave its size unknown. A measured distance gives the result a scale in metres.',
     summary: 'Plan a multi-view reconstruction and verify scale, alignment and coverage independently.',
     prerequisites: ['epipolar-stereo', 'optical-flow', 'robust-alignment'],
     concepts: [

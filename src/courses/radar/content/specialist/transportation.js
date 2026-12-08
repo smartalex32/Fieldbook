@@ -68,7 +68,7 @@ const automotive = {
   id: 'automotive-mimo-and-perception',
   prerequisites: ['automotive-industrial', 'mimo-virtual-apertures'],
   title: 'Automotive FMCW MIMO, angle & sensor fusion',
-  summary: 'Understand what extra antenna channels buy, where ghosts come from, and what a fused perception stack should validate.',
+  summary: 'See how extra antenna channels can help tell directions apart. Trace false returns and decide what to test when a car combines radar and camera readings.',
   lab: 'specialist-model',
   labOptions: { model: 'automotive' },
   labPrompt: 'Increase radial speed and the time between transmit slots. Watch the extra phase that can masquerade as angle.',
@@ -82,7 +82,7 @@ const automotive = {
       text: 'An angle FFT scans for phase progressions across virtual positions. MUSIC compares candidate steering vectors with an estimated noise subspace. ESPRIT estimates phase rotation between matched, displaced subarrays. These methods can distinguish closer sources under suitable data and model conditions. Reliable calibration, enough independent snapshots, an appropriate source-count estimate and good signal quality matter. Coherent multipath can violate the assumed separation of sources.\n\nA ghost may result when multiple delay and Doppler peaks are paired incorrectly, when a wave reflects off a second surface, or when another radar corrupts part of the recording. Check if the observation follows a consistent hypothesis across frames and whether an independent sensor agrees.',
     },
     {
-      title: 'Fusion begins with equivalent measurements',
+      title: 'Compare measurements at a shared time and place',
       text: 'An advanced driver-assistance system (ADAS) may use radar for range and radial velocity and a camera for appearances and bearings. Transform their measurements into a common frame and compensate for timestamp differences before comparing. Association then needs each sensor’s uncertainty and the motion model.\n\nValidate with independent scenes containing crossing road users, multipath, interference and missing sensors. Track false or duplicate objects as well as missed objects. A persistent radar ghost and a temporarily absent camera observation are different failure cases and should appear distinctly in logs and coverage metrics.',
     },
   ],

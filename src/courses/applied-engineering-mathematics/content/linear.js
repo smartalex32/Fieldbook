@@ -62,7 +62,7 @@ More generally $\mathbf F\cdot\mathbf r=\|\mathbf F\|\,\|\mathbf r\|\cos\theta$,
       },
       {
         title: 'Eliminate variables while preserving solutions',
-        text: math`**Gaussian elimination** uses row exchanges, multiplication by a nonzero scalar, and addition of multiples of rows to eliminate unknowns. Apply every operation to the right-hand side as well. A **pivot** is a nonzero leading coefficient used to eliminate a variable. The **rank** is the number of independent rows or columns and equals the pivot count. In an eliminated system a zero coefficient row with a nonzero right-hand side means the equations disagree. A consistent system with fewer pivots than unknowns leaves free variables.
+        text: math`**Gaussian elimination** uses row exchanges, multiplication by a nonzero scalar, and addition of multiples of rows to eliminate unknowns. Apply every operation to the right-hand side as well. A **pivot** is the nonzero coefficient you use to remove a variable from the other rows. The **rank** counts the independent equations left after elimination, one per pivot. Copying an equation with every term doubled gives no new information and adds no pivot. In an eliminated system a zero coefficient row with a nonzero right-hand side means the equations disagree. A consistent system with fewer pivots than unknowns leaves free variables.
 
 For a square matrix, the **determinant** is zero exactly when the mapping is **singular**, meaning it has no inverse. For a $2\times2$ matrix with rows $(a,b)$ and $(c,d)$ the determinant is $ad-bc$. An **inverse matrix** $\mathbf A^{-1}$ undoes the mapping, with $\mathbf A^{-1}\mathbf A=\mathbf I$, where $\mathbf I$ leaves a vector unchanged. For a small hand calculation, elimination can solve directly for the unknowns.`,
       },
@@ -87,7 +87,7 @@ For a square matrix, the **determinant** is zero exactly when the mapping is **s
   {
     id: 'least-squares-fit',
     title: 'Least squares as projection',
-    summary: 'Fit a calibration by minimising the squared residuals and examine what the fit leaves behind.',
+    summary: 'Fit a calibration line by squaring the prediction errors and making their sum as small as possible.',
     outcome: 'Interpret a fitted slope, intercept and residuals in their measurement units.',
     minutes: 16,
     illustration: false,
@@ -147,7 +147,7 @@ In **least squares** choose $\widehat{\boldsymbol\beta}$ to minimise $\|\mathbf 
     concepts: [
       {
         title: 'A matrix can leave a direction intact',
-        text: math`An **eigenvector** of a square matrix is a nonzero vector $\mathbf v$ that satisfies $\mathbf K\mathbf v=\lambda\mathbf v$. The **eigenvalue** $\lambda$ measures how much the matrix scales the direction. If $\mathbf K$ is stiffness in $\mathrm{kN/mm}$, $\lambda$ has the same unit. An eigenvector can be represented as a dimensionless shape. Multiplying it by a displacement gives physical motion. To find eigenvalues, look for singular $\mathbf K-\lambda\mathbf I$, which allows a nonzero vector in its null space, the set of vectors mapped to zero.`,
+        text: math`An **eigenvector** is a nonzero direction that a matrix can scale without mixing it with other directions. The platform pair moving together is one such direction. In symbols, its vector $\mathbf v$ satisfies $\mathbf K\mathbf v=\lambda\mathbf v$. The **eigenvalue** $\lambda$ measures how much the matrix scales the direction. If $\mathbf K$ is stiffness in $\mathrm{kN/mm}$, $\lambda$ has the same unit. An eigenvector can be represented as a dimensionless shape. Multiplying it by a displacement gives physical motion. To find eigenvalues, look for singular $\mathbf K-\lambda\mathbf I$, which allows a nonzero vector in its null space, the set of vectors mapped to zero.`,
       },
       {
         title: 'Two shapes describe a symmetric pair',

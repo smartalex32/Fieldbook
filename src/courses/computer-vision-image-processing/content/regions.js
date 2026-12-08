@@ -4,6 +4,7 @@ import { source as s } from './sources.js';
 export const regions = [
   lesson({
     id: 'thresholding', title: 'Global, Otsu and adaptive thresholds',
+    intuition: 'The same object looks darker on one side of the basin. Compare a single brightness cutoff with a rule that uses the brightness of the pixels nearby.',
     summary: 'Build a binary mask with an explicit threshold, polarity and neighbourhood.',
     prerequisites: ['histograms-and-contrast', 'spatial-kernels'],
     concepts: [
@@ -21,6 +22,7 @@ export const regions = [
   }),
   lesson({
     id: 'morphology-and-components', title: 'Morphology and connected components',
+    intuition: 'A mask has specks, small holes and regions that touch only at corners. Choose which features to keep and say which neighbours count as connected before counting objects.',
     summary: 'Clean a binary mask and explain how neighbourhood connectivity changes a component count.',
     prerequisites: ['thresholding', 'spatial-kernels'],
     concepts: [
@@ -51,6 +53,7 @@ for connectivity, expected in [(4, 3), (8, 1)]:
   }),
   lesson({
     id: 'classical-segmentation', title: 'Region segmentation and mask overlap',
+    intuition: 'A mask can look plausible while missing part of the object and including extra pixels. Compare its actual overlap with a labelled mask.',
     summary: 'Build and audit a classical mask pipeline with reference labels and intersection over union.',
     prerequisites: ['morphology-and-components', 'thresholding'],
     concepts: [

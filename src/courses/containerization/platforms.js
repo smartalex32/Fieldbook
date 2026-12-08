@@ -1,7 +1,7 @@
 import { lesson, unit } from './lesson.js';
 
 const alternatives = unit('platform-alternatives', 'Compare execution platforms', [
-  lesson('isolation-options', 'Choose an isolation boundary', 'Compare shared-kernel containers, mediated system calls, guest kernels and WebAssembly.', {
+  lesson('isolation-options', 'Choose an isolation boundary', 'Compare how much of the host each approach shares and what it costs to place another boundary in the way.', {
     figure: true,
     concepts: [
       ['Package and isolate are separate decisions', 'A team can ship OCI images and select different execution boundaries. Ordinary Linux containers use host kernel services directly, with namespaces and resource controls applied. Docker or Podman can provide the developer interface, and a cluster runtime can select an execution handler for the workload. Rootless operation reduces host privilege in the management path while continuing to share a kernel.'],
@@ -20,7 +20,7 @@ const alternatives = unit('platform-alternatives', 'Compare execution platforms'
       ['Kubernetes · RuntimeClass', 'https://kubernetes.io/docs/concepts/containers/runtime-class/'],
     ],
   }),
-  lesson('scheduler-alternatives', 'Compare orchestrators', 'Choose a scheduler by workload types, deployment model and integration cost.', {
+  lesson('scheduler-alternatives', 'Compare orchestrators', 'Pick a scheduler by asking where it runs work, what kinds of work it supports and what you would have to manage.', {
     concepts: [
       ['A file for one engine or a service across hosts', 'Compose can describe a local multi-container workload. Docker **Swarm mode** adds manager and worker nodes, replicated or per-node services, and cluster networking. A stack deploy groups services in Swarm, while an ordinary Compose run targets one engine. Swarm can suit a team already invested in Docker operations. Check how its deployment API and integrations cover the services the team needs.'],
       ['Compare what each scheduler owns', `All of these choices can start a container. The useful distinctions appear when it fails, needs a policy, or must reach another service.
@@ -47,7 +47,7 @@ const alternatives = unit('platform-alternatives', 'Compare execution platforms'
       ['Kubernetes · Overview', 'https://kubernetes.io/docs/concepts/overview/'],
     ],
   }),
-  lesson('managed-platforms', 'Managed clusters and managed execution', 'Compare who owns nodes, scaling and the runtime contract across managed platforms.', {
+  lesson('managed-platforms', 'Managed clusters and managed execution', 'Find out who runs the machines, who decides how many copies to start and what the app must supply.', {
     concepts: [
       ['Managed Kubernetes retains the Kubernetes API', 'Amazon Elastic Kubernetes Service (EKS), Google Kubernetes Engine (GKE) and Azure Kubernetes Service (AKS) provide managed Kubernetes options. The provider operates the control plane. Node and add-on responsibilities vary by mode. A team can still use Kubernetes resources and extensions, but cloud identity, storage, networking and upgrade workflows affect portability. Determine who patches nodes and who maintains tenant policy before choosing a mode.'],
       ['Use a platform-shaped execution contract', 'Cloud Run and Azure Container Apps can run container images behind a managed endpoint or as jobs, within their platform contracts. AWS Fargate supplies managed task or Pod compute through integrations such as ECS or EKS. It is a compute option within those systems. These choices can reduce host operations and offer managed scaling, while imposing limits on workload shape, runtime privileges or networking. Test the container’s listen address, port, startup latency and durable storage assumptions.'],
@@ -70,7 +70,7 @@ const alternatives = unit('platform-alternatives', 'Compare execution platforms'
 ]);
 
 const architecture = unit('architecture', 'Make a platform decision', [
-  lesson('choose-a-stack', 'Capstone: design the Pages platform', 'Defend a stack by tracing a release, a request and a failure.', {
+  lesson('choose-a-stack', 'Capstone: design the Pages platform', 'Explain where Pages runs, how a release gets there, how a request reaches it and what happens when part of the system fails.', {
     concepts: [
       ['Start with a workload and constraints', 'Pages now has a stateless web service, a background renderer, and records that must survive replacement. Consider three deployments. The internal pilot can tolerate one host outage and has two maintainers. The public site sees bursts and needs a quick first response. The regulated edition needs scoped access, reviewed deployment changes and recovery across a zone failure. Each calls for a different ownership decision.'],
       ['Trace the system across three paths', 'For the pilot, build with a Dockerfile or buildpacks, publish a digest, and start the components with Compose on a monitored host. For a public bursty site, test a managed request service alongside a managed job or queue worker and database. For the regulated edition, consider a managed Kubernetes cluster with reviewed manifests, narrowly scoped identities and tested multi-zone placement. In each case trace the release from source to running digest, the request from client to healthy service, and recovery from an unavailable host or data store.'],

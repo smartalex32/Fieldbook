@@ -5,7 +5,7 @@ import { cacheLayers, caching, fileSync, loopDelay, modelling, nodeTiming, perf,
 export const reduceWork = [
   lesson({
     id: 'complexity-and-locality', title: 'Complexity and data locality', minutes: 24,
-    summary: 'Compare asymptotic work, data layout and access patterns on representative inputs.',
+    summary: 'Compare how much work grows with input size and how memory layout changes the cost.',
     outcome: 'Choose a representation using scaling evidence, memory footprint and output equivalence.',
     prerequisites: ['reproducible-benchmarks', 'sampling-and-flame-graphs'],
     concepts: [
@@ -29,7 +29,7 @@ export const reduceWork = [
   }),
   lesson({
     id: 'disk-and-network-io', title: 'Disk and network I/O', illustration: true,
-    summary: 'Distinguish cache, device, transfer and remote-service delays along an I/O path.',
+    summary: 'Follow a read or write to see which time goes to waiting, moving bytes or work on another computer.',
     outcome: 'Design separate warm-cache and device- or network-limited measurements with explicit completion boundaries.',
     prerequisites: ['sampling-and-flame-graphs'],
     concepts: [
@@ -48,7 +48,7 @@ export const reduceWork = [
   }),
   lesson({
     id: 'serialisation-costs', title: 'Serialisation and payload cost',
-    summary: 'Trade encoding, processing and transfer cost against compatibility and correctness.',
+    summary: 'Compare the work of encoding data with the time saved by transferring fewer bytes.',
     outcome: 'Evaluate a representation using payload bytes, round-trip equality and CPU cost.',
     prerequisites: ['disk-and-network-io'],
     concepts: [
@@ -71,7 +71,7 @@ export const manageConcurrency = [
     outcome: 'Explain when asynchronous I/O helps and how to detect a CPU-bound event loop.',
     prerequisites: ['disk-and-network-io'],
     concepts: [
-      { title: 'Separate waiting from work', text: 'In a blocking call the calling thread waits for completion. Async I/O allows progress elsewhere while an operation is pending. In a JavaScript event loop a long synchronous callback delays other callbacks and user interactions even if its enclosing function is marked async.' },
+      { title: 'Separate waiting from work', text: 'A blocking call keeps the calling thread waiting until the operation finishes. With asynchronous input or output (async I/O), the program can do other work while the operation waits for a result. In a JavaScript event loop a long synchronous callback delays other callbacks and user interactions even if its enclosing function is marked async.' },
       { title: 'Overlap independent waits', text: 'Two waits can overlap when neither call depends on the first result. Sending them together may reduce elapsed time while leaving service demand unchanged or increasing peak outstanding work. Size concurrency with the downstream service, and propagate deadlines and cancellation when the API supports them.' },
       { title: 'Measure event loop delay and resource limits', text: 'Measure callback duration, event loop delay and pool or I/O wait under the target load. Async wrappers can shift work to a thread pool, which has its own admission and queueing limits. Move substantial CPU work off the UI or request loop only after including transfer and scheduling costs.' },
     ],
@@ -89,7 +89,7 @@ export const manageConcurrency = [
   }),
   lesson({
     id: 'locks-and-pools', title: 'Lock contention and resource pools', illustration: true,
-    summary: 'Find serial regions and size concurrency against the resource that actually serves the work.',
+    summary: 'Measure how long workers wait for exclusive access and how many can use a limited resource at once.',
     outcome: 'Evaluate a lock or pool bottleneck from hold time, wait time and downstream capacity.',
     prerequisites: ['blocking-and-async'],
     concepts: [
@@ -105,7 +105,7 @@ export const manageConcurrency = [
   }),
   lesson({
     id: 'batching-and-backpressure', title: 'Batching, buffering and backpressure', minutes: 22,
-    summary: 'Trade per-item overhead against fill delay and contain overload with bounded queues.',
+    summary: 'Compare the savings from grouping work with the extra wait, then decide how to handle a full queue.',
     outcome: 'Predict FIFO delays and rejections and state a backpressure policy.',
     prerequisites: ['locks-and-pools', 'reproducible-benchmarks'],
     lab: 'queue', labPrompt: 'Set the waiting slots to zero. Compare the completed p95 with the rejection count, then enable slow service.',
@@ -126,7 +126,7 @@ export const manageConcurrency = [
 export const optimiseData = [
   lesson({
     id: 'caches-and-invalidation', title: 'Caching, expiry and invalidation', minutes: 22,
-    summary: 'Reduce repeated work while preserving freshness, identity and access rules.',
+    summary: 'Reuse answers while controlling who can read them and how old they may be.',
     outcome: 'Compare hit rate and response cost together with staleness and correctness.',
     prerequisites: ['reproducible-benchmarks'],
     lab: 'cache', labPrompt: 'Enable invalidation on write. Observe how the hit count and stale responses change.',
@@ -160,7 +160,7 @@ export const optimiseData = [
 | 7 | 100 | 107 | Yes |
 
 The matching fraction, or **selectivity** here, is 2/5 = 40%. With \`ORDER BY t\` the result is (100, 107), then (102, 109). In the larger script fixture, the same predicate selects 10 of 10,000 rows, or 0.1%. A narrow range like that gives the planner more reason to seek to it directly.` },
-      { title: 'Match the access pattern', text: 'An index provides an ordered lookup path. A composite key has more than one column. Key order `(station, t)` keeps all station 7 rows together, ordered by time. Seek to `(7, 100)`, read through `(7, 102)` and stop before `(7, 110)`. Station 8 is outside this slice. With `(t, station)`, station 8 at 103 s sits inside the time range, mixing station groups in larger data. Indexes that store only the search keys may still require table lookups for the readings. Each index costs storage and write maintenance.' },
+      { title: 'Match the access pattern', text: 'An ordered index lets the database go straight to the relevant part of its records. A composite key has more than one column, and their order determines which records are together. Key order `(station, t)` keeps all station 7 rows together, ordered by time. Seek to `(7, 100)`, read through `(7, 102)` and stop before `(7, 110)`. Station 8 is outside this slice. With `(t, station)`, station 8 at 103 s sits inside the time range, mixing station groups in larger data. Indexes that store only the search keys may still require table lookups for the readings. Each index costs storage and write maintenance.' },
       { title: 'Inspect the work chosen by the database', text: 'A plan explains whether the engine scans a table, seeks through an index or builds a temporary sort. Compare the plan’s filter and ordering work with what you predicted from the key order. Measure response times separately under representative data, selectivity and concurrency. [Read a plan and compare the work](#course/database-engineering/db-query-planning-explain) offers a PostgreSQL refresher.' },
       { title: 'Reduce round trips', text: 'Even a fast query can make a slow request when the application runs one query per returned row. Compare a join or bounded bulk fetch. Preserve cardinality, order and authorisation. Broad joins can multiply rows and increase payload size.' },
     ],

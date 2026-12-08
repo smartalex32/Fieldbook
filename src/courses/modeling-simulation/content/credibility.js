@@ -13,11 +13,11 @@ export const verificationAndValidation = {
   concepts: [
     {
       title: 'Verify the implementation and calculation',
-      text: '**Verification** checks whether the implementation and solution agree with their specified model. Use hand traces of known cases, checks on properties that should always hold, and benchmarks for numerical settings. For the depot, test that every truck starts at or after arrival, no bay serves overlapping trucks, and equal timestamps follow the stated rule. For the tank, compare the Euler result against exact decay and record the endpoint error and the tested step size. Different tests can catch different failures, so include edge cases such as an empty arrival schedule.',
+      text: '**Verification** checks that the program follows the model’s rules and that its calculations are accurate enough. Hand-working a queue trace gives you an expected result to check against the program. Use hand traces of known cases, checks on properties that should always hold, and benchmarks for numerical settings. For the depot, test that every truck starts at or after arrival, no bay serves overlapping trucks, and equal timestamps follow the stated rule. For the tank, compare the Euler result against exact decay and record the endpoint error and the tested step size. Different tests can catch different failures, so include edge cases such as an empty arrival schedule.',
     },
     {
       title: 'Validate for the intended use',
-      text: '**Validation** examines whether the model represents the real system closely enough for the intended use. Choose operating conditions, comparison outputs and acceptable discrepancies before looking at results. For queue staffing, compare predicted and observed wait distributions and wave exceedances over representative arrival waves. Record how timestamps, staffing and service durations were measured. For a tank benchmark tied to a real installation, compare predicted drawdown against independently observed volume over a range of initial volumes. A declared threshold for decision error can matter more than matching an overall mean.',
+      text: '**Validation** checks whether the model matches the real system closely enough for the decision. For the tank, compare predicted water volumes with measurements from the physical tank. Choose operating conditions, comparison outputs and acceptable discrepancies before looking at results. For queue staffing, compare predicted and observed wait distributions and wave exceedances over representative arrival waves. Record how timestamps, staffing and service durations were measured. For a tank benchmark tied to a real installation, compare predicted drawdown against independently observed volume over a range of initial volumes. A declared threshold for decision error can matter more than matching an overall mean.',
     },
     {
       title: 'State the domain your evidence covers',
@@ -60,7 +60,7 @@ export const reporting = {
   concepts: [
     {
       title: 'Tie the recommendation to the decision rule',
-      text: 'State the alternatives, output, threshold and tested conditions. In the depot study, the synthetic rule chooses the smaller staffing option among those whose estimated wave exceedance probability stays at or below 40% in every named scenario. Compare the conclusion with the uncertainty and sensitivity results. Where estimates sit close to the threshold, report the unresolved margin and identify what would reduce it.',
+      text: 'Say which options you compared, what you measured, what passed and under which conditions. In the depot study, the synthetic rule chooses the smaller staffing option among those whose estimated wave exceedance probability stays at or below 40% in every named scenario. Compare the conclusion with the uncertainty and sensitivity results. Where estimates sit close to the threshold, report the unresolved margin and identify what would reduce it.',
     },
     {
       title: 'Make the evidence reproducible',

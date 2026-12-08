@@ -50,7 +50,7 @@ For revolute joints the terms on the right are all in N·m. $M$ is the configura
   }),
   lesson({
     id: 'locomotion', title: 'Wheels, tracks and legs',
-    summary: 'Derive planar differential-drive motion and compare the mobility constraints of common robot bases.',
+    summary: 'Calculate how two independently driven wheels move a robot. Compare the directions other bases can move.',
     outcome: 'Predict straight, turning and spin-in-place motion from wheel rates.',
     prerequisites: ['degrees-of-freedom', 'frames-and-transforms'],
     intuition: 'A survey rover turns left when the right wheel rolls faster. A warehouse platform with different wheel geometry may be able to shift sideways instead.',
@@ -72,7 +72,7 @@ The midpoint forward speed $v$ is in m/s and yaw rate $\omega$ in rad/s. The rig
   }),
   lesson({
     id: 'wheel-odometry', title: 'Wheel odometry and dead reckoning',
-    summary: 'Integrate measured wheel travel and preserve the distinction between a continuous local frame and a corrected map.',
+    summary: 'Add up measured wheel travel to track motion. Keep the smooth local estimate separate from map corrections that can jump.',
     outcome: 'Compute one odometry update and explain why a map-based pose can jump while odometry stays smooth.',
     prerequisites: ['locomotion'],
     intuition: 'After a survey circuit, the wheel estimate ends a little beyond the real start marker. Each short increment looked plausible, but errors accumulated without an external reference.',
@@ -101,7 +101,7 @@ export const estimation = [
   perception,
   lesson({
     id: 'vision-and-perception', title: 'From images and range to perception',
-    summary: 'Use calibrated projection and depth to form a spatial observation with explicit limits.',
+    summary: 'Use a calibrated camera and a depth reading to place an object in space. Explain when the estimate may be unreliable.',
     outcome: 'Reconstruct a camera-frame point from pixel and depth values and identify when the observation is ambiguous.',
     prerequisites: ['what-a-robot-knows-about-place', 'frames-and-transforms', 'actuators-and-sensors'],
     intuition: 'A dark patch in an agricultural aisle can be a hole, a shadow or a wet leaf. Visual measurements become actionable only after geometry and uncertainty are considered.',
@@ -111,7 +111,7 @@ $$
 u=f_x X/Z+c_x,\qquad v=f_y Y/Z+c_y.
 $$
 The focal scale factors $f_x,f_y$ and principal point $c_x,c_y$ are in pixels. These are **intrinsics**, the camera's internal geometry. Correct lens distortion before applying the ideal model. The **extrinsics** locate the camera frame relative to the robot. A pixel alone identifies a ray, so absolute depth needs another cue.`],
-      ['Depth, features and meaning', 'Stereo triangulates shared image features from two calibrated camera viewpoints. An aligned depth camera may report optical-axis depth or ray length, depending on its interface. Range and depth point sets are called point clouds. Matching a cloud to a known surface can estimate pose. Iterative closest point repeatedly associates nearby points and adjusts pose, which can converge to a wrong match when the starting guess or scene geometry is poor. Detection finds objects, while segmentation assigns labels to pixels or regions. Neither label alone guarantees valid metre-scale geometry.'],
+      ['Depth, features and meaning', 'Stereo estimates distance by finding the same feature in two calibrated camera views. Draw a ray from each camera through its image of the feature. Where the rays meet locates the feature in space in the ideal model. An aligned depth camera may report optical-axis depth or ray length, depending on its interface. Range and depth point sets are called point clouds. Matching a cloud to a known surface can estimate pose. Iterative closest point repeatedly associates nearby points and adjusts pose, which can converge to a wrong match when the starting guess or scene geometry is poor. Detection finds objects, while segmentation assigns labels to pixels or regions. Neither label alone guarantees valid metre-scale geometry.'],
       ['Use uncertainty at the interface', 'Low texture, glare, occlusion and motion blur can remove correspondences. Repeated structures can yield plausible wrong matches. Attach time and frame, reject invalid depth and state the confidence and coverage needed before planning near an object. Mark unobserved space explicitly. Compare model results separately across lighting and surface conditions.'],
     ],
     example: ['Place a station marker', 'After distortion correction a marker is at pixel (420, 250). With focal scales (500, 500) pixels, principal point (320, 250) pixels and optical depth 2.0 m, X = (420−320)/500 × 2.0 = 0.40 m, Y = 0 and Z = 2.0 m. Use the calibrated extrinsics and the base pose at exposure to place it in the map.'],
@@ -143,7 +143,7 @@ The focal scale factors $f_x,f_y$ and principal point $c_x,c_y$ are in pixels. T
   }),
   lesson({
     id: 'sensor-fusion', title: 'Sensor fusion and inconsistent evidence',
-    summary: 'Weight independent measurements by variance and gate updates that disagree with the model.',
+    summary: 'Give more weight to the more precise independent reading. Check a surprising reading against the expected uncertainty before using it.',
     outcome: 'Combine two scalar estimates with a variance-weighted update and state its assumptions.',
     prerequisites: ['localization', 'vision-and-perception'],
     intuition: 'A wheel estimate and a landmark give slightly different distances to a sampling station. Treating the values equally discards information about their different uncertainties.',
@@ -176,7 +176,7 @@ The smaller variance gives larger weight. This is the scalar case of a linear Ga
     intuition: 'A range sensor sees a crate edge. The cells before the edge and the space behind it have very different evidence, even if neither contains a plotted point return.',
     concepts: [
       ['Turn one beam into three evidence classes', 'An occupancy grid divides space into cells, each with an estimate of being occupied. In a simple inverse sensor model, cells before a valid range hit receive free evidence, the hit cell receives occupied evidence, and cells behind it are unchanged. With a validated maximum-range no-return convention, traversed cells can receive free evidence up to the range limit. A sensor fault or undetermined return warrants an explicit missing reading instead.'],
-      ['Follow one hit from probability back to probability', String.raw`Before the beam arrives the cell has occupancy probability 0.50, so its occupied-to-free odds are $0.50/(1-0.50)=1$ and its log odds are $\ln(1)=0$. With that same prior, the toy inverse sensor model assigns 0.75 to a hit. Its odds are $0.75/0.25=3$ and its log odds are $\ln(3)$. Add that evidence to the cell’s starting 0 and exponentiate to get updated odds $e^{\ln(3)}=3$. Convert the odds back to probability, $3/(1+3)=0.75$.
+      ['Update the chance that one cell is occupied', String.raw`Before the beam arrives the cell has occupancy probability 0.50, so its occupied-to-free odds are $0.50/(1-0.50)=1$ and its log odds are $\ln(1)=0$. With that same prior, the toy inverse sensor model assigns 0.75 to a hit. Its odds are $0.75/0.25=3$ and its log odds are $\ln(3)$. Add that evidence to the cell’s starting 0 and exponentiate to get updated odds $e^{\ln(3)}=3$. Convert the odds back to probability, $3/(1+3)=0.75$.
 
 A second conditionally independent hit with the same evidence would give odds $3\times3=9$, or probability 0.90. Replay the same beam twice and the observations share the same causes and errors. Counting the replay as new evidence would report an unjustified 0.90. If the next independent observation instead supports free space with occupancy probability 0.25, it contributes $\ln(1/3)$ and returns the cell to 0.50 after **two** observations. A cell behind the hit can also stay at 0.50, with **zero** observations. Keep the observation count or coverage flag to tell them apart.`],
       ['Accumulate evidence using log odds', String.raw`For occupancy probability $p\in(0,1)$, log odds are $\ell=\log(p/(1-p))$, and $p=1/(1+e^{-\ell})$. For a cell and the usual fixed-prior approximation, update $\ell_t=\ell_{t-1}+\ell(z_t)-\ell_0$ using the log odds from the inverse sensor model and prior log odds $\ell_0$. All these terms are dimensionless. With a 0.5 prior its log odds are zero. Clamping accumulated log odds leaves room for changes in later measurements.`],

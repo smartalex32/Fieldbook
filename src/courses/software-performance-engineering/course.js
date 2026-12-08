@@ -13,7 +13,7 @@ function unit(id, title, lessons) {
 export default {
   id: 'software-performance-engineering',
   title: 'Software Performance Engineering',
-  summary: 'Specify performance budgets, diagnose application bottlenecks and validate changes from local code to production-shaped workloads.',
+  summary: 'Set performance targets, find what slows an application down and measure whether a change helps under a realistic workload.',
   overview: {
     discipline: 'software',
     difficulty: 'Applied',

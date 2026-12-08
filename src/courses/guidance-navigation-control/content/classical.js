@@ -6,7 +6,7 @@ export const responseLessons = [
   {
     id: 'first-and-second-order',
     title: 'First- and second-order responses',
-    summary: 'Estimate rise, overshoot and settling from standard response parameters.',
+    summary: 'Estimate how quickly a response rises, how far it passes the target and how long it takes to stay close.',
     outcome: 'Predict the response of a stable first-order system and a canonical damped second-order system.',
     minutes: 14,
     prerequisites: ['what-a-response-looks-like', 'laplace-and-transfer-functions'],
@@ -51,7 +51,7 @@ The natural frequency $\omega_n$ is in rad/s and the damping ratio $\zeta$ is di
   {
     id: 'poles-zeros-and-stability',
     title: 'Poles, zeros and internal stability',
-    summary: 'Read the s-plane and distinguish a measured transient from the states inside the plant.',
+    summary: 'Use poles to tell which motions fade or grow. See why one measured signal can miss motion elsewhere in the system.',
     outcome: 'Check continuous-time stability and detect the limitation of pole-zero cancellation.',
     minutes: 14,
     prerequisites: ['state-space', 'first-and-second-order'],
@@ -65,7 +65,7 @@ The natural frequency $\omega_n$ is in rad/s and the damping ratio $\zeta$ is di
       },
       {
         title: 'Ask which stability claim is needed',
-        text: String.raw`For a proper rational continuous-time transfer function, **bounded-input bounded-output stability** means every bounded input produces bounded output at zero initial state. It requires all transfer poles strictly in the left half-plane. For asymptotic internal stability of a finite-dimensional linear plant, all eigenvalues of $A$ must have negative real parts. An unstable mode hidden from the chosen input/output channel can escape a transfer-function stability check.`,
+        text: String.raw`Start at zero state and drive the system with a signal that stays within a finite range. If the output stays within some finite range for every such input, it has **bounded-input bounded-output stability**. For a proper rational continuous-time transfer function, this gives a test on the poles. It requires all transfer poles strictly in the left half-plane. For asymptotic internal stability of a finite-dimensional linear plant, all eigenvalues of $A$ must have negative real parts. An unstable mode hidden from the chosen input/output channel can escape a transfer-function stability check.`,
       },
       {
         title: 'Zeros shape the response',
@@ -83,7 +83,7 @@ The natural frequency $\omega_n$ is in rad/s and the damping ratio $\zeta$ is di
   {
     id: 'bode-and-margins',
     title: 'Frequency response, Bode plots and margins',
-    summary: 'Interpret sinusoidal gain and phase, then read crossover and stability margins.',
+    summary: 'Measure how a loop changes the size and timing of a repeating signal. Use that information to judge how close the loop is to oscillating.',
     outcome: 'Compute a frequency response point and interpret a phase margin for a stock loop.',
     minutes: 15,
     prerequisites: ['feedback-and-feedforward', 'poles-zeros-and-stability'],
@@ -94,7 +94,7 @@ The natural frequency $\omega_n$ is in rad/s and the damping ratio $\zeta$ is di
         text: String.raw`A stable linear system driven by a sinusoid at angular frequency $\omega$ in rad/s settles to the same frequency. The amplitude multiplier and phase shift are the magnitude and angle of $P(j\omega)$. A **Bode plot** puts magnitude and phase against logarithmic frequency. For a dimensionless gain, the magnitude level is $20\log_{10}|P(j\omega)|$ in decibels (dB); for a dimensional gain, state a reference in the same units. A one-pole lag has phase $-\arctan(\omega\tau_p)$ and magnitude proportional to $1/\sqrt{1+(\omega\tau_p)^2}$.`,
       },
       {
-        title: 'Read margins from the return ratio',
+        title: 'Read margins where gain or phase crosses a limit',
         text: String.raw`The gain crossover $\omega_c$ is where $|L(j\omega_c)|=1$ (0 dB). For a conventional single-crossover negative-feedback loop, the phase margin is $180^\circ+\arg L(j\omega_c)$ on the branch near −180°. The gain margin is the factor $1/|L(j\omega)|$ at the −180° phase crossing, or the negative of the magnitude level there in dB. Phase margin describes extra phase lag at gain crossover under that interpretation. If a crossing is absent, state that explicitly before interpreting a margin.`,
       },
       {
@@ -153,7 +153,7 @@ The command $u$ has actuator command units, $e$ has output units, and $t$ and in
   {
     id: 'tuning-and-saturation',
     title: 'PI tuning, actuator saturation and windup',
-    summary: 'Place nominal poles, then test recovery when an actuator can deliver only part of the command.',
+    summary: 'Choose gains for the model, then test how the system recovers when the motor cannot supply the full command.',
     outcome: 'Tune a proportional–integral loop on a nominal plant and identify when to stop integrating.',
     minutes: 15,
     prerequisites: ['pid-control', 'bode-and-margins'],
@@ -173,7 +173,7 @@ Here plant time constant $\tau_p$ is in s, $s$ is in s⁻¹, $K_p$ is dimensionl
         text: 'Saturation clips the command to the available actuator range. Windup occurs when the integral contribution grows while clipping prevents the requested correction. This stored contribution can keep the actuator saturated after the reference returns to a feasible value. Conditional integration freezes a step when its increment would push a clipped command farther into saturation. An increment that unwinds the command can still be applied. Another design, back-calculation, feeds the applied-minus-requested command into the integrator.',
       },
       {
-        title: 'Tune under the operating envelope',
+        title: 'Test the tuning across the expected operating conditions',
         text: 'Start from a nominal model and make a small reference change to compare rise, overshoot and control effort. Repeat with plausible load and time-constant changes, sensor noise, a delayed sample and a command that hits the limit. Gain changes move the roots of the nominal characteristic equation, a relationship called the root locus. Sampled poles, saturation recovery and measured margins provide different evidence. An aggressive pole target may require more force or faster updates than the system can supply.',
       },
     ],
@@ -191,7 +191,7 @@ Here plant time constant $\tau_p$ is in s, $s$ is in s⁻¹, $K_p$ is dimensionl
     id: 'sampled-control',
     relevance: 'For the discrete stability calculation, review [The z-transform and pole stability](#course/digital-signal-processing/z-transform-and-stability).',
     title: 'Sampled control, holds and numerical steps',
-    summary: 'Compute the exact held-input plant step, then interpret poles in the sampled system.',
+    summary: 'Calculate how the system changes while the command is held between readings, then tell when repeated corrections fade or grow.',
     outcome: 'Distinguish controller sampling, physical delay and plant integration error.',
     minutes: 15,
     prerequisites: ['state-space', 'tuning-and-saturation'],

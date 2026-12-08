@@ -2,7 +2,7 @@ export default [
   {
     id: 'objective-3-1',
     title: 'Where systems run and who secures them',
-    summary: 'Compare deployment models, isolation choices, and the responsibilities each leaves with your team. Weigh the cost of keeping a service available and recovering it after a failure.',
+    summary: 'Decide where systems should run, who secures each part and what it takes to recover if service stops.',
     concepts: [
       {
         title: 'Who runs the infrastructure?',
@@ -83,7 +83,7 @@ export default [
   {
     id: 'objective-3-2',
     title: 'Control what can reach each service',
-    summary: 'Place security boundaries around services and apply Zero Trust to users, devices and applications. Choose secure access paths and plan how controls behave when dependencies fail.',
+    summary: 'Choose which traffic can cross between services and which checks apply before a request can use a resource.',
     concepts: [
       {
         title: 'Place controls where traffic crosses zones',
@@ -185,7 +185,7 @@ export default [
   {
     id: 'objective-3-3',
     title: 'Protect data as it moves and changes',
-    summary: 'Choose safeguards by data type, state and classification. Follow responsibilities and handling rules from creation through disposal.',
+    summary: 'Choose safeguards based on what the data contains, how it is being used and who needs it.',
     concepts: [
       {
         title: 'Shape and state guide the first control',
@@ -287,7 +287,7 @@ export default [
   {
     id: 'objective-3-4',
     title: 'Keep services running and recover them',
-    summary: 'Compare standby sites, redundancy, backups and continuity plans. Use recovery objectives to judge whether a tested design meets business needs.',
+    summary: 'Measure how long the service can be unavailable and how much data it can lose, then test the recovery plan.',
     concepts: [
       {
         title: 'Set targets before choosing equipment',

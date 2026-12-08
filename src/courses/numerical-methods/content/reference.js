@@ -4,7 +4,7 @@ export const glossary = [
   [['Significand', 'significand bits'], 'The precision-bearing factor in a floating-point number. Binary normal numbers encode the leading 1 implicitly.'],
   [['Unit roundoff'], 'An upper bound on relative rounding error for normal results under round-to-nearest. In binary64 it is 2⁻⁵³.'],
   [['Roundoff'], 'Error introduced by finite-precision representation or arithmetic.'],
-  [['Truncation error', 'truncation'], 'Error introduced by cutting a mathematical process short, for example dropping terms of a Taylor expansion.'],
+  [['Truncation error', 'truncation'], 'Error introduced by stopping a mathematical process after a finite number of steps or terms.'],
   [['Discretization error', 'discretization'], 'Difference introduced by approximating a continuous problem with a finite representation.'],
   [['Convergence order', 'observed order'], 'Exponent describing how an error scales with refinement, or with previous error during an iteration.'],
   [['Conditioning', 'condition number'], 'Sensitivity of the exact output to perturbations of the input. A condition number quantifies an amplification bound on a specified scale or in a specified norm.'],

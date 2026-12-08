@@ -3,7 +3,7 @@ import { downey, euler, nasa, scheduling } from './sources.js';
 export const intendedUse = {
   id: 'intended-use',
   title: 'Start with the decision',
-  summary: 'Specify the decision, operating conditions and output before choosing what to simulate.',
+  summary: 'Decide what question the simulation must answer and what would count as an acceptable result.',
   outcome: 'Write an intended-use statement with an option, a performance measure, a range of conditions and a decision rule.',
   minutes: 10,
   markdown: true,
@@ -67,7 +67,7 @@ export const conceptualModels = {
     },
     {
       title: 'Retain enough detail for the output',
-      text: 'An **output measure** summarises a modelled outcome for the decision. A count of vehicles in line tells you how many are waiting at one moment. To calculate each vehicle’s wait you also need its time of arrival and when it starts service. Averages and maxima may be accumulated as the model runs, but retain individual times when you need an auditable trace. An input ledger should record units and whether a value was measured, assumed or set as a scenario.',
+      text: 'An **output measure** is a result you calculate from the simulation to help make a choice. A count of vehicles in line tells you how many are waiting at one moment. To calculate each vehicle’s wait you also need its time of arrival and when it starts service. You can update the running average or longest wait as the model runs. Keep each truck’s times if someone needs to check your results. List each input with its unit and say whether you measured it, assumed it or chose it for a particular case.',
     },
   ],
   examples: [{
@@ -96,7 +96,7 @@ export const conceptualModels = {
 export const discreteEvents = {
   id: 'discrete-events',
   title: 'Jump to the next event',
-  summary: 'Follow a simulated clock across arrivals and completions and calculate waits from a trace.',
+  summary: 'Follow when trucks arrive and leave a bay, then use those times to calculate waits.',
   outcome: 'Trace a finite first-come-first-served queue and explain how the model handles equal timestamps.',
   minutes: 12,
   markdown: true,
@@ -155,7 +155,7 @@ export const continuousTime = {
   concepts: [
     {
       title: 'Balance flow across a boundary',
-      text: 'A **continuous-time model** describes state as a function of elapsed time, including between recorded observations. This tank’s state is stored volume. With no leaks or other flows, its volume increases by inflow and decreases by outflow. $$\\frac{dV}{dt}=Q_{\\mathrm{in}}-Q_{\\mathrm{out}}$$ Here $V$ is volume in cubic metres (m³), $t$ is time in seconds and $Q_{\\mathrm{in}}$ and $Q_{\\mathrm{out}}$ are flow rates in m³/s. The derivative $dV/dt$ means the instantaneous rate of volume change, also in m³/s. At constant net flow, multiply that rate by elapsed time to find the volume change.',
+      text: 'A **continuous-time model** describes how a quantity changes at any instant, even between readings. This tank’s state is stored volume. With no leaks or other flows, its volume increases by inflow and decreases by outflow. $$\\frac{dV}{dt}=Q_{\\mathrm{in}}-Q_{\\mathrm{out}}$$ Here $V$ is volume in cubic metres (m³), $t$ is time in seconds and $Q_{\\mathrm{in}}$ and $Q_{\\mathrm{out}}$ are flow rates in m³/s. The derivative $dV/dt$ means the instantaneous rate of volume change, also in m³/s. At constant net flow, multiply that rate by elapsed time to find the volume change.',
     },
     {
       title: 'Let the rate depend on the state',
@@ -218,7 +218,7 @@ export const stepSize = {
   concepts: [
     {
       title: 'Use the current rate for a short step',
-      text: 'Forward Euler advances the numerical state by using the rate at the start of each step. For a draining tank with no inflow, add the rate $-kV_m$ multiplied by the step length. $$V_{m+1}=V_m+h(-kV_m)=(1-kh)V_m.$$ Here $m$ counts steps from zero, $V_m$ and $V_{m+1}$ are numerical volumes in m³, $k$ is in s⁻¹ and step length $h$ is in seconds. For $N$ equal steps over a comparison horizon $T$ in seconds, $h=T/N$. The first step at $h=50$ s gives $100$ m³ − (50 s)(1 m³/s) = 50 m³. As the exact outflow falls during the step, reusing the initial outflow throughout removes too much water.',
+      text: '**Forward Euler** estimates the next value by acting as though the current rate stays constant during one short step. Each time the clock advances, calculate the rate again. For a draining tank with no inflow, add the rate $-kV_m$ multiplied by the step length. $$V_{m+1}=V_m+h(-kV_m)=(1-kh)V_m.$$ Here $m$ counts steps from zero, $V_m$ and $V_{m+1}$ are numerical volumes in m³, $k$ is in s⁻¹ and step length $h$ is in seconds. For $N$ equal steps over a comparison horizon $T$ in seconds, $h=T/N$. The first step at $h=50$ s gives $100$ m³ − (50 s)(1 m³/s) = 50 m³. As the exact outflow falls during the step, reusing the initial outflow throughout removes too much water.',
     },
     {
       title: 'Compare at the same time',

@@ -2,7 +2,7 @@ export default [
   {
     id: 'objective-5-1',
     title: 'How security decisions become working rules',
-    summary: 'Choose the right governance document for a security decision and trace it from policy to the actions people carry out.',
+    summary: 'Trace a security decision from policy into the steps people follow at work.',
     concepts: [
       {
         title: 'Policy sets direction and assigns responsibility',
@@ -68,7 +68,7 @@ export default [
   {
     id: 'objective-5-2',
     title: 'From a risk estimate to a decision',
-    summary: 'Write a risk that someone can own, compare response options, and calculate the expected annual benefit of a safeguard.',
+    summary: 'Describe a risk and who owns it, compare ways to address it and estimate what a safeguard could save.',
     concepts: [
       {
         title: 'Identify the asset, scenario, and owner',
@@ -146,7 +146,7 @@ export default [
   {
     id: 'objective-5-3',
     title: 'Choose, contract with, and monitor suppliers',
-    summary: 'Match sourcing and contract documents to decisions, evaluate supplier evidence, and plan for limits and exit.',
+    summary: 'Ask suppliers for usable evidence and agree on responsibilities, service expectations and how to move on.',
     concepts: [
       {
         title: 'Ask suppliers for the evidence you need',
@@ -208,7 +208,7 @@ export default [
   {
     id: 'objective-5-4',
     title: 'Demonstrate compliance and protect personal data',
-    summary: 'Connect obligations to training and evidence, and work through privacy requests and records preservation.',
+    summary: 'Turn privacy and compliance obligations into work people can do and evidence they can show.',
     concepts: [
       {
         title: 'Turn obligations into actions people can learn',
@@ -280,7 +280,7 @@ export default [
   {
     id: 'objective-5-5',
     title: 'Plan an assessment and judge its evidence',
-    summary: 'Choose an engagement and evidence that fit the question, then interpret what its scope and tests support.',
+    summary: 'Choose an assessment that answers your question and check what its scope and results actually support.',
     concepts: [
       {
         title: 'Give the engagement a clear mandate',
@@ -345,7 +345,7 @@ export default [
   {
     id: 'objective-5-6',
     title: 'Build and measure security awareness',
-    summary: 'Choose training that fits a role or observed behaviour, then measure whether people can act safely in their daily work.',
+    summary: 'Choose training for the risks people face in their roles and check whether it changes how they act.',
     concepts: [
       {
         title: 'Choose training for the moment and the audience',

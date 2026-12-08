@@ -7,7 +7,7 @@ export const releaseMechanics = [
     summary: 'Distinguish code identity, a version label and the bytes a release contains.',
     outcome: 'Design a release record linking source, tested bytes and durable storage.',
     prerequisites: ['test-evidence'],
-    intuition: 'A station team has two downloads named 1.4.2, produced by different runs. Only one was tested with the target ingest service.',
+    intuition: 'Two downloads both say version 1.4.2, but they came from different builds. A fingerprint of the file’s bytes lets you name which one actually passed the station test.',
     concepts: [
       { title: 'Name the interface and identify the bytes', text: 'A release version communicates intent. Semantic Versioning uses major, minor and patch numbers for a declared public interface, with breaking changes, backward-compatible features and backward-compatible fixes respectively once that interface is stable. A content digest is a hash of bytes, used to identify the exact object. The commit identifies source, and the digest identifies build output. Source, build tools and inputs jointly determine the output.' },
       { title: 'Publish through a durable handoff', text: 'A build job produces a candidate. Test jobs record results against it. An authorised publisher writes that same candidate to the release registry and records its digest and human-readable version. Job artifacts may expire and caches may be evicted. Set release and evidence retention to cover rollback and review windows and prevent reuse of a version for different bytes. Protect the registry write authority separately from ordinary branch jobs.' },
@@ -26,7 +26,7 @@ export const releaseMechanics = [
     id: 'container-pipeline',
     minutes: 18,
     title: 'Test the container image you publish',
-    summary: 'Identify container build inputs and verify the resulting image for the station target.',
+    summary: 'Build the image for the station’s hardware and verify the image you are going to publish.',
     outcome: 'Specify an image pipeline whose runtime tests and deployment reference the same digest.',
     prerequisites: ['release-artifacts'],
     intuition: 'The station runs on a small edge computer. Tests passed on a desktop, but the published image has no compatible executable for the station.',
@@ -78,7 +78,7 @@ commit 9f3c2a1
     summary: 'Carry one identified build through staging and a production decision.',
     outcome: 'Design a production gate that binds approval and evidence to a tested release.',
     prerequisites: ['continuous-practices', 'container-pipeline'],
-    intuition: 'The station update passed on staging, but the production script builds again with a different base image. What did the staging result certify?',
+    intuition: 'The station update passed in staging. The production script builds a fresh image with a different base. Carry the exact build that passed the test forward so the result still answers a question about the release.',
     concepts: [
       { title: 'Keep code identity stable across environments', text: 'Promotion advances a previously built and evaluated candidate to another environment or release channel. Configure staging and production for their own service addresses and capacity while keeping the candidate bytes fixed. Building again can change the produced bytes and their history. A candidate built anew goes through its own verification and promotion.' },
       { title: 'Make the approval mean something', text: 'A gate checks specified conditions for a decision. Record the digest, test scope, target environment, identity of the approver if applicable and the policy evaluated. A blocking manual job is a useful teaching mechanism. A real production authorization also needs controls on who can approve and deploy. GitLab protected-environment deployment approvals require Premium or Ultimate. Approval satisfies a control but the approved job still has to be started. A runner tag selects workers and does not authorise a deployment.' },
@@ -135,7 +135,7 @@ export const deploymentControl = [
   {
     id: 'configuration-and-secrets',
     title: 'Separate infrastructure, configuration and credentials',
-    summary: 'Review target settings and changes to authority independently of application bytes.',
+    summary: 'Review where the app will run, the settings it will receive and the permissions it will use.',
     outcome: 'Partition delivery inputs into reviewed infrastructure, runtime configuration and time-limited credentials.',
     prerequisites: ['environment-promotion'],
     intuition: 'The same image must send observations to different ingest services in staging and production. The station’s production credential must remain outside ordinary review jobs.',
@@ -156,7 +156,7 @@ export const deploymentControl = [
   {
     id: 'deployment-recovery',
     title: 'Choose a rollout that can recover',
-    summary: 'Relate traffic exposure, health gates and persistent data to the recovery decision.',
+    summary: 'Choose how fast to expose the new release and check whether the service and its saved data can both recover.',
     outcome: 'Decide whether to expand, pause or recover a rollout given an error rate and a compatibility constraint.',
     prerequisites: ['configuration-and-secrets', 'environment-promotion'],
     intuition: 'The new station service reads both observation formats but may start writing records the old service cannot read. Can the team still go back to the previous image?',
@@ -186,12 +186,12 @@ Here $p$ is the dimensionless canary traffic fraction, $e_\mathrm{old}$ and $e_\
   {
     id: 'gitops-reconciliation',
     title: 'Reconcile a reviewed desired state',
-    summary: 'Trace a GitOps deployment and predict how a controller reacts to drift.',
+    summary: 'Follow how a controller brings a running service back to the reviewed configuration after a manual edit.',
     outcome: 'Explain how to roll back a GitOps-managed change without the controller restoring the bad version.',
     prerequisites: ['deployment-recovery'],
     intuition: 'An operator temporarily restores image A by hand. A minute later, an automated controller restores image B. Why?',
     concepts: [
-      { title: 'Describe the intended system in a reviewable record', text: 'GitOps applies four principles described by OpenGitOps: describe desired state declaratively, keep it versioned and immutable, arrange for software agents to pull it automatically, and continuously reconcile. Desired state describes what should exist. Observed state reports what exists. Drift is a difference between the two. Reconciliation is the control loop that detects and works to close that difference.' },
+      { title: 'Describe the intended system in a reviewable record', text: 'GitOps applies four principles described by OpenGitOps: describe desired state declaratively, keep it versioned and immutable, arrange for software agents to pull it automatically, and continuously reconcile. Desired state is what the approved configuration says should run. Observed state is what the controller finds running. A mismatch is called drift. Reconciliation is the controller’s repeated work of checking for drift and bringing the actual configuration back in line.' },
       { title: 'Move the production change into the desired state repository', text: 'A pipeline can publish a verified image and propose a change to the environment’s desired-state reference. Approval happens before the controller sees the new revision. The controller pulls the authorised desired state and applies it with environment-scoped authority. Watch its observed status and the service outcome. A merged desired-state change does not guarantee that the controller fetched it, applied it successfully or restored ingest.' },
       { title: 'Recover through the same control loop', text: 'A rollback can be a reviewed revert of the desired digest and configuration. Verify the target supports the current data before making that change. A documented emergency override may require pausing reconciliation, naming who owns the temporary state and subsequently restoring and verifying reconciliation with an approved desired-state revision.' },
     ],

@@ -8,7 +8,7 @@ export const models = [
     illustration: true,
     figureAfter: 'Separate nodes, separate state',
     title: 'State across a network',
-    summary: 'Draw the boundary between local state and evidence received over a network.',
+    summary: 'Find who owns each fact and what another machine can know from the messages it receives.',
     outcome: 'Label state owners, messages and observable outcomes for a library reservation.',
     intuition: 'Harbor County Library lets readers reserve a book at any branch. Two kiosks can ask for the last copy while each still displays the same catalog entry. This lesson teaches how to follow two overlapping operations on shared state. For a smaller local version of the same skill, see the optional refresher [Data races, deadlock and liveness](#course/concurrency-parallel-programming/conc-races-deadlocks-liveness).',
     concepts: [
@@ -50,7 +50,7 @@ The invariant holds after every step. The rule does not choose which kiosk wins,
   lesson({
     id: 'partial-failure',
     title: 'What a timeout tells you',
-    summary: 'Distinguish link faults, process faults and the uncertainty of partial failure.',
+    summary: 'Explain why a service can stop responding while the rest still works, and why a timeout can leave an outcome unknown.',
     prerequisites: ['distributed-state'],
     intuition: 'A kiosk reaches the catalog while its reservation call times out. The reader wants to know whether the hold exists. Begin with one request and one reply, and follow the clock. The optional refresher [Choose a transport](#course/computer-networking/transport-choices) explains what the network layer promises about delivery.',
     concepts: [
@@ -74,7 +74,7 @@ The invariant holds after every step. The rule does not choose which kiosk wins,
     id: 'latency-and-throughput',
     minutes: 17,
     title: 'Latency, throughput and the tail',
-    summary: 'Calculate a response budget and explain why high throughput can coexist with slow requests.',
+    summary: 'Estimate how long one request takes and explain why a service that handles many requests can still make some callers wait.',
     prerequisites: ['partial-failure'],
     intuition: 'The kiosk can accept hundreds of queries each second while one reader still waits long enough to abandon a search.',
     concepts: [
@@ -118,7 +118,7 @@ export const communication = [
   lesson({
     id: 'request-reply',
     title: 'Request and reply contracts',
-    summary: 'Compare remote procedure calls, REST and gRPC using a request that can time out.',
+    summary: 'Compare ways to represent a request and its reply when the reply may never reach the caller.',
     prerequisites: ['partial-failure'],
     intuition: 'A branch kiosk needs a hold identifier before showing the reader where to collect the book.',
     concepts: [
@@ -139,7 +139,7 @@ export const communication = [
     illustration: true,
     figureAfter: 'Publish–subscribe distributes information',
     title: 'Queues, streams and subscriptions',
-    summary: 'Choose storage, fan-out and ordering semantics for background work.',
+    summary: 'Choose who receives each message, whether they can read it again and which order they see.',
     prerequisites: ['request-reply'],
     intuition: 'One hold triggers both an email reminder and a demand statistic. Today’s statistics also need to be rebuilt if the counting logic changes.',
     concepts: [
@@ -158,7 +158,7 @@ export const communication = [
   lesson({
     id: 'delivery-and-idempotency',
     title: 'Delivery and idempotent effects',
-    summary: 'Trace lost acknowledgements and make replay safe at the business state boundary.',
+    summary: 'See how losing an acknowledgement can cause a retry and keep that retry from repeating the business effect.',
     prerequisites: ['queues-streams-pubsub'],
     intuition: 'A worker reserves a copy, commits, and restarts before acknowledging the job. Another worker receives the same request.',
     concepts: [

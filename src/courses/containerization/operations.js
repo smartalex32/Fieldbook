@@ -1,7 +1,7 @@
 import { lesson, unit } from './lesson.js';
 
 const delivery = unit('delivery-and-trust', 'Delivery and trust', [
-  lesson('delivery-pipeline', 'Build once and promote by digest', 'Relate a tested commit, its image digest and environment-specific deployment state.', {
+  lesson('delivery-pipeline', 'Build once and promote by digest', 'Trace a tested code change to the exact image deployed in each environment.', {
     figure: true,
     concepts: [
       ['Follow one change to a running release', 'Continuous integration (CI) checks proposed source changes and builds deliverables. Continuous delivery keeps a tested change ready to release through repeatable promotion. A pipeline can test Pages, build an image from a specific commit, push it to a registry and record the digest. Staging deploys that digest with staging configuration. Later production uses the same image identity with production configuration.'],
@@ -18,7 +18,7 @@ const delivery = unit('delivery-and-trust', 'Delivery and trust', [
       ['Kubernetes · Deployment status', 'https://kubernetes.io/docs/concepts/workloads/controllers/deployment/#deployment-status'],
     ],
   }),
-  lesson('artifact-trust', 'Inventory, signatures and provenance', 'Choose checks that answer who produced an image, what it contains and whether it meets policy.', {
+  lesson('artifact-trust', 'Inventory, signatures and provenance', 'Find what an image contains, who signed it and what the build can prove about where it came from.', {
     figure: true,
     concepts: [
       ['Know what you shipped', 'A **software bill of materials** (SBOM) inventories software components and versions. Formats such as SPDX and CycloneDX make inventories exchangeable. The US Cybersecurity and Infrastructure Security Agency (CISA) publishes minimum elements that an inventory can be checked against. Scanners such as Trivy compare detected packages against advisory data. Results depend on package identification and advisory freshness. A clean scan establishes that the configured scanner reported no matches at that time.'],
@@ -59,7 +59,7 @@ const delivery = unit('delivery-and-trust', 'Delivery and trust', [
       ['NIST SP 800-190 · Application Container Security Guide', 'https://csrc.nist.gov/pubs/sp/800/190/final'],
     ],
   }),
-  lesson('operators-and-gitops', 'Templates, GitOps and operators', 'Identify what renders a configuration, what synchronises it and what acts on it.', {
+  lesson('operators-and-gitops', 'Templates, GitOps and operators', 'Separate the tool that fills in a template, the process that applies changes and the controller that carries them out.', {
     figure: true,
     concepts: [
       ['Render the desired objects', 'Helm packages Kubernetes resource templates and default values as a **chart**. Rendering fills the templates with values, while Helm can also manage releases. Kustomize composes a base set of resources with environment overlays. Templates help package reusable applications. Overlays are useful when teams want to see how a shared base changes by environment. Both approaches benefit from reviewing the rendered manifests.'],
@@ -82,7 +82,7 @@ const delivery = unit('delivery-and-trust', 'Delivery and trust', [
 ]);
 
 const production = unit('running-production', 'Operate under real conditions', [
-  lesson('observe-and-debug', 'Observe the request path', 'Use events, metrics, logs and traces to narrow a failed deployment.', {
+  lesson('observe-and-debug', 'Observe the request path', 'Use events, counts, logs and request timelines to locate a broken step after deployment.', {
     concepts: [
       ['Start with the symptom and the boundary', 'If Pages returns errors immediately after a release, check the route, Service endpoints and readiness before assuming application code is at fault. A Pending Pod with a scheduling event points to placement. A scheduled Pod with a pull error points to the image or registry path. A running process with a failed readiness check points to the readiness condition or a dependency. Compare the new replicas with the old ones.'],
       ['Ask different signals different questions', '**Metrics** are numeric measurements over time, such as request rate or latency. **Logs** record events with details, such as an error for one request. A **trace** follows a request across components through linked operations called spans. Prometheus can collect metrics, and OpenTelemetry provides instrumentation and telemetry collection protocols and tools. Each signal answers a different kind of question and has different storage and collection costs.'],
@@ -98,7 +98,7 @@ const production = unit('running-production', 'Operate under real conditions', [
       ['Prometheus · Instrumentation practices', 'https://prometheus.io/docs/practices/instrumentation/'],
     ],
   }),
-  lesson('service-mesh', 'Service mesh and internal traffic', 'Weigh consistent service identity and traffic policy against operating cost.', {
+  lesson('service-mesh', 'Service mesh and internal traffic', 'Decide when shared rules for calls between services are worth the extra machinery that enforces them.', {
     figure: true,
     concepts: [
       ['Manage requests between services', 'An edge gateway manages external entry. A **service mesh** can manage service-to-service calls by inserting a traffic data plane and providing a control plane that distributes identity and routing policy. In Istio sidecar mode a proxy beside each workload handles traffic. Istio ambient mode can use a node-level tunnel and, where configured, waypoint proxies for application-layer processing.'],
@@ -116,6 +116,7 @@ const production = unit('running-production', 'Operate under real conditions', [
     ],
   }),
   lesson('recovery-and-availability', 'Availability, backups and recovery', 'Estimate what replica placement protects and what needs a separate recovery plan.', {
+    intuition: "Three copies can let Pages keep serving if one process stops. If all three use the same failed host or damaged database, those copies cannot restore the lost state.",
     concepts: [
       ['Choose the failure domain', 'Three replicas on one host can tolerate some process failures. A host failure takes all three together. Spreading across nodes and zones reduces shared dependence, provided that the network and data services can survive the same failure. A **PodDisruptionBudget** constrains supported voluntary evictions such as node drains. Unexpected failures can still remove replicas.'],
       ['Set two recovery targets', 'A **recovery time objective** (RTO) describes how long recovery can take. A **recovery point objective** (RPO) describes the acceptable age of recovered data, and therefore how much recent work may be lost. If a consistent backup is made every 30 minutes and restore takes 12 minutes, the worst nominal data loss is up to 30 minutes under ideal scheduling. Recovery time includes detection, provisioning, restoration, validation and traffic changes.'],

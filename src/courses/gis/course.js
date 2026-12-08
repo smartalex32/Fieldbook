@@ -12,7 +12,7 @@ export default {
   equationNotation,
   title: 'GIS, Remote Sensing & Geospatial Engineering',
   defaultLessonId: 'gis-fundamentals-spatial-thinking',
-  summary: 'Turn geographic coordinates, terrain, satellite imagery and point clouds into validated spatial analysis and web products.',
+  summary: 'Use coordinates, maps, satellite images and 3D point measurements to answer questions about places and check the results.',
   overview: {
     discipline: 'sensors',
     difficulty: 'Foundations',

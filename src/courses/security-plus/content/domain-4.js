@@ -2,7 +2,7 @@ export default [
   {
     id: 'objective-4-1',
     title: 'Choose controls for the environment',
-    summary: 'Put preventive and detective controls where they can act on the right traffic, devices and code. Explain what each control can tell an operator and what remains visible elsewhere.',
+    summary: 'Place controls where they can stop or reveal a specific problem and check what each can see.',
     concepts: [
       {
         title: 'Limit reach from the network to the process',
@@ -133,7 +133,7 @@ export default [
   {
     id: 'objective-4-2',
     title: 'Account for assets from request to retirement',
-    summary: 'Track hardware, software and data across their operating lives. Use ownership, inventory and disposal evidence to find assets that would otherwise be missed.',
+    summary: 'Track what the organisation owns or depends on, who looks after it and how it leaves service.',
     concepts: [
       {
         title: 'Scope the assets the business depends on',
@@ -205,7 +205,7 @@ export default [
   {
     id: 'objective-4-3',
     title: 'Find, prioritise and verify fixes',
-    summary: 'Combine discovery evidence with exposure and business impact to order vulnerability work. Verify that a remedy works and communicate the outcome to the right audience.',
+    summary: 'Decide which weaknesses to fix first using actual exposure and impact, then verify the repair.',
     concepts: [
       {
         title: 'Make the assessment match the inventory',
@@ -303,7 +303,7 @@ export default [
   {
     id: 'objective-4-4',
     title: 'Turn telemetry into actionable alerts',
-    summary: 'Choose signals for systems, applications and networks. Build a monitoring path that retains reliable evidence and alerts operators with enough context to act.',
+    summary: 'Choose records that can reveal a problem and send enough context for an operator to decide what to do.',
     concepts: [
       {
         title: 'Collect the signals each layer can see',
@@ -401,7 +401,7 @@ export default [
   {
     id: 'objective-4-5',
     title: 'Give the right identity the right access',
-    summary: 'Apply identity proofing, authentication and access policy through the life of an account. Select federation and credentials for the access decision you need to make.',
+    summary: 'Verify identities and decide what access each account needs as its responsibilities change.',
     concepts: [
       {
         title: 'Establish identity and keep the account current',
@@ -516,7 +516,7 @@ export default [
   {
     id: 'objective-4-6',
     title: 'Automate repeatable security work',
-    summary: 'Design security workflows that make routine operations consistent and keep errors recoverable. Decide when automation or artificial intelligence needs human review.',
+    summary: 'Automate routine steps that have clear rules and keep a person involved where decisions or failures need judgement.',
     concepts: [
       {
         title: 'Map the workflow before automating it',
@@ -602,7 +602,7 @@ export default [
   {
     id: 'objective-4-7',
     title: 'Respond to an incident and learn from it',
-    summary: 'Make defensible decisions from preparation through recovery. Preserve evidence, coordinate reporting and turn the incident findings into operating improvements.',
+    summary: 'Prepare for incidents, preserve what happened, restore service safely and use the evidence to improve.',
     concepts: [
       {
         title: 'Prepare people and processes before an alert',
@@ -696,7 +696,7 @@ export default [
   {
     id: 'objective-4-8',
     title: 'Reconstruct events from independent evidence',
-    summary: 'Choose and preserve records that can answer a scoped investigation question. Build a timeline that makes collection limits and uncertainty visible.',
+    summary: 'Use records from separate sources to build a timeline and explain what the evidence cannot establish.',
     concepts: [
       {
         title: 'Find records of identity, access and change',

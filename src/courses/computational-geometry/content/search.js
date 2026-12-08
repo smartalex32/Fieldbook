@@ -17,12 +17,13 @@ export const queries = [
   }),
   practice({
     id: 'spatial-indexes', title: 'Choose a spatial index',
+    intuition: 'A map can put objects into grid squares or group them in boxes. Compare those choices by how often objects move and how much of the map each question needs.',
     summary: 'Compare regular subdivisions, splitting planes and overlapping object bounds.',
     outcome: 'Select an index using dimension, update rate, clustering and primitive type.',
     minutes: 19, prerequisites: ['query-introduction'],
     figure: 'Partition space or group objects',
     ideas: [
-      ['Refine cells where a scene needs detail', 'A quadtree recursively divides a square into four equal squares. An octree divides a cube into eight cubes. Store points in leaves, with a maximum depth or capacity rule to limit repeated subdivision for coincident inputs. A spatial hash maps integer grid-cell coordinates to buckets and skips an explicit tree. Insert an extended object in every covered cell, verify cell identity after hashing, and deduplicate object pairs that share several cells. Grid size affects bucket occupancy and update cost.'],
+      ['Refine cells where a scene needs detail', 'A **quadtree** starts with a square and can split it into four smaller squares. A smaller square can split again where more detail is needed. An **octree** does the same with cubes and eight children per split. Store points in leaves, with a maximum depth or capacity rule to limit repeated subdivision for coincident inputs. A spatial hash maps integer grid-cell coordinates to buckets and skips an explicit tree. Insert an extended object in every covered cell, verify cell identity after hashing, and deduplicate object pairs that share several cells. Grid size affects bucket occupancy and update cost.'],
       ['Partition space or group objects', 'A k-dimensional tree (k-d tree) commonly splits points by alternating coordinate axes. A binary space partition (BSP) can split with a more general line or plane and may require splitting primitives that straddle it. An R-tree groups object envelopes with potentially overlapping siblings. A packed Sort-Tile-Recursive tree (STRtree) builds groups for a fixed dataset. A bounding volume hierarchy (BVH) groups primitives and encloses each group in a bound; its children may overlap even though each primitive belongs to one group in a standard primitive BVH.'],
       ['Place the cost where it fits', 'A point k-d tree makes axis-aligned pruning simple. A sparse grid hash can suit moving objects of similar scale, while a static BVH is often a good fit for triangle rays. Extensive overlap increases visits to R-tree or BVH nodes. Deep imbalance, a coarse grid, or a query covering most of the scene can make performance approach a scan. Measure candidate count and update cost on the actual scene.'],
     ],
@@ -35,6 +36,7 @@ export const queries = [
   }),
   practice({
     id: 'nearest-and-range-queries', title: 'Query without losing a result',
+    intuition: 'Two sensors can be the same distance from a query. A shortcut that discards an equally close group can miss a valid answer.',
     summary: 'Compute closed range and nearest queries against a deterministic point index.',
     outcome: 'Prune with lower bounds and retain equidistant results.',
     minutes: 17, prerequisites: ['spatial-indexes', 'voronoi-cells'],
@@ -54,6 +56,7 @@ export const queries = [
   }),
   practice({
     id: 'collision-stages',
+    intuition: 'Two crates whose covering boxes miss each other cannot collide. When the boxes overlap, inspect the actual shapes to decide whether the crates touch.',
     knowledgeCheck: checkpoints.collision, title: 'Screen possible collisions',
     summary: 'Apply a broad-phase bounds check and narrow-phase separating-axis test.',
     outcome: 'Classify a convex box pair and distinguish discrete contact from swept contact.',

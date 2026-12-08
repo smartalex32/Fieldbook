@@ -72,7 +72,7 @@ export const applications = [
     prerequisites: ["what-is-inside-a-weather-echo", "waves-polarization-farfield"],
     title: "Weather radar: reflectivity, velocity and dual polarization",
     summary:
-      "How a Doppler weather radar turns echoes from billions of raindrops into rain-rate maps, wind fields and hydrometeor classification, and why every product carries a geometry caveat.",
+      "Read what weather echoes tell you about rainfall, the motion of drops and the kinds of particles in the air. Check the part of the sky from which the reading came.",
     concepts: [
       {
         title: "Reflectivity factor Z and dBZ",
@@ -207,7 +207,7 @@ export const applications = [
     id: "sar-earth-observation",
     title: "Synthetic aperture radar for Earth observation",
     summary:
-      "Satellite SAR maps floods, sea ice, crops, landslides and millimetre-scale ground motion through cloud and darkness. This lesson covers resolution, image geometry, speckle, calibration and interferometry from a geoscience user's point of view.",
+      "See how a satellite builds radar images of floods, ice, vegetation and changing ground through cloud or darkness. Learn how to read the detail, geometry and grain in those images.",
     concepts: [
       {
         title: "Two resolutions from two mechanisms",
@@ -224,7 +224,7 @@ export const applications = [
       {
         title: "Speckle and multilooking",
         text:
-          "Each pixel adds many random scatterers coherently, so even a uniform field looks grainy. Averaging N independent looks reduces speckle variance roughly by N but coarsens resolution. Never interpret single bright pixels as objects without considering speckle." +
+          "Many small returns add within one pixel. In one pixel their phases may line up and produce a bright value. In a nearby pixel they may cancel and give a darker value even if the terrain is similar. This grain is called speckle. Averaging N independent looks reduces speckle variance roughly by N but coarsens resolution. Never interpret single bright pixels as objects without considering speckle." +
           "\n\nCoherent addition makes unresolved scatterers produce a grainy pattern. Averaging independent-looking samples reduces that variability but can sacrifice detail. Compare products with similar filtering and pixel support before interpreting a smoother scene as a physical change.",
       },
       {
@@ -284,7 +284,7 @@ export const applications = [
     prerequisites: ["how-an-echo-measures-distance", "architecture-viewing-geometry"],
     title: "Radar altimetry: measuring sea level and ice from orbit",
     summary:
-      "A nadir-looking radar timed to picosecond precision measures global sea level to centimetres, provided the orbit, atmosphere and sea state are accounted for.",
+      "Follow a downward-looking radar’s echo from time to height. See why a precise sea-level estimate also needs the satellite’s position, atmospheric corrections and information about waves.",
     concepts: [
       {
         title: "Height from time",
@@ -293,7 +293,7 @@ export const applications = [
           "\n\nSubtract calibrated slant distance from antenna altitude relative to the chosen datum to derive surface height in near-nadir geometry. Orbit or platform altitude uncertainty enters directly. A precisely timed echo can still give a biased height if the orbital reference is wrong.",
       },
       {
-        title: "Corrections are the science",
+        title: "Correct for changes along the path and at the surface",
         text:
           "The ionosphere slows the signal in a frequency-dependent way, so missions carry two frequencies (e.g. Ku and C) to estimate it. Dry and wet tropospheric delays are removed using weather models and an onboard microwave radiometer. Sea-state bias, tides and the inverse-barometer effect are also modelled." +
           "\n\nThe corrections move the observed range or height to a common basis for comparison. Record their signs, units and time. Real tides and wave conditions can otherwise be mistaken for a long-term height trend when repetitions are compared.",
@@ -339,7 +339,7 @@ export const applications = [
     prerequisites: ["what-a-buried-boundary-returns"],
     title: "Ground-penetrating radar",
     summary:
-      "GPR sends short broadband pulses into soil, concrete or ice and listens for reflections from changes in dielectric properties. It is used to locate utilities, survey archaeology, inspect structures and measure glaciers.",
+      "Follow a ground-penetrating radar pulse through soil, concrete or ice. An echo can reveal where electrical properties change, such as at a buried pipe or the bottom of a glacier.",
     concepts: [
       {
         title: "Speed in a material",
@@ -362,7 +362,7 @@ export const applications = [
       {
         title: "Hyperbolas in B-scans",
         text:
-          "As the antenna moves across a small buried object, range first decreases and then increases, which traces a hyperbola in the radargram (B-scan). Fitting the hyperbola's shape estimates the local velocity, and migration processing collapses it back to a point." +
+          "Imagine walking a survey line above a buried pipe. The path from the antenna to the pipe is shortest directly over it and gets longer to either side. The repeated echoes trace a curved arc, a hyperbola, on the distance-versus-time display called a radargram (B-scan). Fitting the hyperbola's shape estimates the local velocity, and migration processing collapses it back to a point." +
           "\n\nThe closest pass above a point gives the smallest round-trip time. Adjacent positions follow longer paths and draw a hyperbola. This shape encodes survey geometry and effective wave speed as well as feature depth. Its width alone does not give the pipe diameter.",
       },
       {
@@ -399,12 +399,12 @@ export const applications = [
     id: "air-traffic-surveillance",
     title: "Civil air traffic surveillance: PSR, SSR, Mode S and ADS-B",
     summary:
-      "Air traffic control layers non-cooperative primary radar with cooperative secondary radar and satellite-based broadcasts. Each layer checks the others, and a tracker fuses them into one picture for controllers.",
+      "Compare the echo from an aircraft with the messages it sends about itself. See how air traffic controllers use these different sources to build a single view.",
     concepts: [
       {
         title: "Primary surveillance radar (PSR)",
         text:
-          "PSR detects the skin echo of any aircraft, cooperative or not, and its received power falls as \\(\\frac{1}{R ^{4}}\\). Terminal radars (ASR) rotate every 4–5 s and cover about 60–100 NM. En-route radars rotate every 10–12 s and reach 200+ NM. MTI and Doppler processing reject ground clutter, and a separate weather channel can show precipitation." +
+          "Primary surveillance radar detects an echo scattered by the aircraft itself. It can work even if the aircraft sends no message. In the point-reflector free-space model, received power falls as \\(\\frac{1}{R ^{4}}\\). Terminal radars (ASR) rotate every 4–5 s and cover about 60–100 NM. En-route radars rotate every 10–12 s and reach 200+ NM. MTI and Doppler processing reject ground clutter, and a separate weather channel can show precipitation." +
           "\n\nA primary plot can be available without cooperation from the aircraft. It still has uncertain range and bearing, and may carry no identity. Keep evidence about existence, position, and identification distinct when diagnosing disagreements across systems.",
       },
       {
@@ -531,7 +531,7 @@ export const applications = [
     prerequisites: ["fmcw-chirp-sequence"],
     title: "Automotive and industrial FMCW sensing",
     summary:
-      "Low-cost millimetre-wave FMCW chips let cars measure distance and speed to surrounding vehicles and pedestrians, and let factories measure tank levels to millimetres. The same chirp mathematics serves both.",
+      "Follow the same swept radio signal in two settings. A car uses it to estimate distance and speed. A tank sensor uses it to measure the height of a liquid or solid surface.",
     concepts: [
       {
         title: "Chirps and beat frequency",

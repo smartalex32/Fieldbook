@@ -9,7 +9,7 @@ import { glossary, reference } from './content/reference.js';
 export default {
   id: 'generative-ai-agentic-systems',
   title: 'Generative AI & Agentic Systems',
-  summary: 'Build and evaluate a grounded engineering assistant, from token sampling and inference budgets to bounded tool workflows and release gates.',
+  summary: 'Build and test an engineering assistant that uses reference material and tools. Measure its answers, cost and behaviour before release.',
   overview: {
     discipline: 'modeling',
     difficulty: 'Foundations',

@@ -22,7 +22,7 @@ export default {
   id: 'coordinate-systems-transformations',
   equationNotation,
   title: 'Coordinate Systems & Transformations',
-  summary: 'Translate spatial measurements across local, sensor and Earth frames, with explicit rotation conventions, time tags and uncertainty.',
+  summary: 'Convert positions and directions between sensors, local maps and Earth coordinates. Check units, rotation order, timing and uncertainty.',
   overview: {
     discipline: 'mathematics',
     difficulty: 'Foundations',

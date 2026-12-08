@@ -4,6 +4,7 @@ const math = String.raw;
 
 export const runtimes = lesson({
   id: 'runtime-adapters',
+  intuition: 'The local model and the hosted service accept requests in different formats. Give the rest of the app one request format and let an adapter translate it at each boundary.',
   title: 'Local and hosted runtime adapters',
   summary: 'Choose a serving boundary and keep provider-specific request formats behind one interface.',
   outcome: 'Route a request according to data policy, required capabilities and measured performance.',
@@ -21,6 +22,7 @@ export const runtimes = lesson({
 
 export const prompts = lesson({
   id: 'prompts-and-schemas',
+  intuition: 'A report form needs an answer and the record it came from. Check that the generated result has the required fields, then check whether the cited record actually supports the answer.',
   title: 'Prompts and structured answers',
   summary: 'Give the model a task contract and validate the resulting data before use.',
   outcome: 'Distinguish field validation from evidence and policy checks.',
@@ -38,6 +40,7 @@ export const prompts = lesson({
 
 export const context = lesson({
   id: 'context-and-memory',
+  intuition: 'The service must fit instructions, past messages, manual excerpts and the new answer into one request budget. Keep decisions the app must remember in its own records.',
   title: 'Context budgets and durable memory',
   summary: 'Reserve space for evidence and output while keeping durable state outside the prompt.',
   outcome: 'Calculate remaining context and choose what can safely be compressed.',
@@ -57,6 +60,7 @@ export const context = lesson({
 
 export const indexes = lesson({
   id: 'retrieval-indexes',
+  intuition: 'A long maintenance manual holds the right inspection interval. Cut it into searchable pieces that keep each interval next to the bench name and revision that make it meaningful.',
   title: 'Retrieval-augmented generation and indexing',
   summary: 'Prepare versioned chunks for retrieval and carry their source identity into a prompt.',
   outcome: 'Design chunk boundaries, metadata and access controls for a small manual index.',
@@ -65,7 +69,7 @@ export const indexes = lesson({
   concepts: [
     ['Evidence through the pipeline', 'Retrieval-augmented generation (RAG) retrieves external records and supplies selected excerpts as input when answering. Ingest controlled records, split them into useful chunks, index them, retrieve eligible candidates and supply selected chunks with citations. Re-index new revisions and expire obsolete entries according to the same snapshot policy used by the source store.'],
     ['Chunk for self-contained evidence', 'A chunk is a bounded piece of a document. Preserve section headings, units and relevant table labels. Overlap near boundaries can preserve context at the cost of duplicate tokens. Assign each chunk an immutable source ID, revision and span. Use parent sections when a short matching excerpt depends on surrounding definitions.'],
-    ['Index for intended queries', 'A lexical index matches terms, useful for exact part names. An embedding index stores vectors derived from chunks so conceptual queries can retrieve similar descriptions. Approximate nearest-neighbour indexes trade candidate completeness for speed. Apply tenant, revision and permissions filters at the retrieval boundary. Test filtered recall because filtering after a small candidate pool can hide eligible evidence.'],
+    ['Index for intended queries', 'A **lexical index** looks for the words or pieces of text in the query. That helps when the query contains an exact part name. An embedding index stores vectors derived from chunks so conceptual queries can retrieve similar descriptions. Approximate nearest-neighbour indexes trade candidate completeness for speed. Apply tenant, revision and permissions filters at the retrieval boundary. Test filtered recall because filtering after a small candidate pool can hide eligible evidence.'],
   ],
   worked: ['Keep the qualifier attached', 'The fictional CAL-17@2 manual says “inspect every 30 days on the North Bench”. Split at section boundaries and carry the bench scope with the interval. Record D1 as the current CAL-17@2 span with the scoped interval. D2 is an overview that points to a bench manual and D3 is an inspection log that also names CAL-17. For “CAL-17 interval”, D1 and D3 are labelled relevant. Keyword matching starts with the literal ID, while the vector index may find the overview by topic. Follow these same records in [Similarity, hybrid search and reranking](#course/generative-ai-agentic-systems/ranking-and-retrieval).'],
   practice: ['A chunk has “30” but its table header says “days” on another page. What changes?', 'Join the relevant header to the chunk or attach its parent section during selection. Version the transformation and retest cases that depend on units.'],
@@ -75,6 +79,7 @@ export const indexes = lesson({
 
 export const ranking = lesson({
   id: 'ranking-and-retrieval',
+  intuition: 'The question contains a part code and a description of the job. A text search may find the exact code and a vector search may find similar descriptions. Compare where each puts the records that answer the question.',
   title: 'Similarity, hybrid search and reranking',
   summary: 'Compare lexical and vector candidates and compute rank-sensitive retrieval metrics.',
   outcome: 'Use separate measures for relevant evidence found and first relevant result position.',
@@ -106,12 +111,13 @@ A score describes the method’s comparison. A rank is its position in the sorte
 
 export const grounding = lesson({
   id: 'grounded-answers',
+  intuition: 'A manual says to inspect one bench every 30 days. An answer that says every bench has that interval extends the rule beyond its evidence, even with the correct citation.',
   title: 'Grounded claims and citations',
   summary: 'Check claims against returned evidence and represent missing or conflicting facts explicitly.',
   outcome: 'Decide when to answer, qualify an answer or abstain.',
   prerequisites: ['ranking-and-retrieval', 'prompts-and-schemas'],
   concepts: [
-    ['Check claims against source spans', 'Grounding ties a claim to evidence supplied to the model. For each material claim, check that the citation resolves to an authorised chunk, and that the relevant span supports the meaning, including units, conditions and date. A link that resolves can still lead to an unrelated or contradictory passage.'],
+    ['Check claims against source spans', '**Grounding** connects what the model says to evidence it was given. The evidence needs to support the claim with the same scope and conditions. For each material claim, check that the citation resolves to an authorised chunk, and that the relevant span supports the meaning, including units, conditions and date. A link that resolves can still lead to an unrelated or contradictory passage.'],
     ['Resolve versions before generation', 'An index can legitimately hold historical and current records. Use the source-of-truth revision policy to select for the question’s effective date. If policy cannot resolve a contradiction, show the conflict or abstain. Use a direct lookup for exact fields and a draft for explanation when both are useful.'],
     ['Locate the failure', 'First check if the gold passage appeared among candidates. Next check whether selection included it in the model input. Then check how the answer used it. Correct retrieval with an unsupported claim indicates a downstream problem. A missing passage calls for examining ingestion, access, ranking and budgeting before changing the prompt.'],
   ],

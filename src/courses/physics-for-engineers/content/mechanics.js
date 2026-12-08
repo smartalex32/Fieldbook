@@ -53,6 +53,7 @@ export const measurement = [
   },
   {
     id: 'vectors-and-kinematics',
+    intuition: 'The station hoist is rising but slowing down. Its velocity points up while its acceleration points down. Keeping the directions explicit makes both statements fit the same record.',
     title: 'Vectors and motion',
     summary: 'Choose axes and read position, displacement, velocity and acceleration on a motion record.',
     outcome: 'Resolve a velocity into components and interpret the slope of a velocity plot.',
@@ -82,6 +83,7 @@ export const measurement = [
   },
   {
     id: 'projectile-trajectories',
+    intuition: 'A survey marker tossed off the deck travels forward while it falls. Follow the horizontal and vertical parts separately to find where it lands.',
     title: 'Model a short free-flight trajectory',
     summary: 'Predict peak height and landing for a tossed survey marker using component motion.',
     outcome: 'Solve a constant-gravity trajectory and check the time and height reference.',
@@ -113,6 +115,7 @@ export const measurement = [
 export const forces = [
   {
     id: 'forces-and-friction',
+    intuition: 'Pull gently on a crate and it stays put. Pull harder and it slides. To find the changeover, compare the pull with the greatest friction the deck can supply.',
     title: 'Newton’s laws, free-body diagrams and friction',
     summary: 'Draw the forces on a station crate and predict whether a pull makes it move.',
     outcome: 'Determine the breakaway threshold, then calculate slide acceleration under a horizontal pull.',
@@ -129,7 +132,7 @@ export const forces = [
       },
       {
         title: 'Apply Newton’s laws by component',
-        text: String.raw`In an inertial frame, an object with zero net force keeps its velocity. For constant mass \(m\) in kg, \(\sum \mathbf F=m\mathbf a\), where the net force \(\sum\mathbf F\) is in N and acceleration \(\mathbf a\) is in m/s². A level deck and horizontal cable give \(N=mg\) because vertical acceleration is zero. A tilted cable adds a vertical component and changes \(N\).`,
+        text: String.raw`In an **inertial frame**, an object with no net force keeps moving at the same speed and direction, or stays at rest. For constant mass \(m\) in kg, \(\sum \mathbf F=m\mathbf a\), where the net force \(\sum\mathbf F\) is in N and acceleration \(\mathbf a\) is in m/s². A level deck and horizontal cable give \(N=mg\) because vertical acceleration is zero. A tilted cable adds a vertical component and changes \(N\).`,
       },
       {
         title: 'Static friction adjusts up to a limit',
@@ -142,6 +145,7 @@ export const forces = [
   },
   {
     id: 'work-energy-power',
+    intuition: 'Two hoists raise the same sampler through the same distance. They transfer the same energy in an ideal lift, but the faster hoist must supply it at a greater rate.',
     title: 'Work, energy and power',
     summary: 'Calculate lift energy, frictional losses and the rate at which a station drive must supply them.',
     outcome: 'Build a signed energy budget and calculate average and instantaneous power.',
@@ -170,6 +174,7 @@ export const forces = [
   },
   {
     id: 'impulse-and-collisions',
+    intuition: 'A moving cart hits a heavier cart. Draw a boundary around both carts to see what the impact can change inside that pair and what would require an outside push.',
     title: 'Momentum, impulse and collisions',
     summary: 'Predict the signed departure speeds of two carts and calculate the energy that leaves their translational motion.',
     outcome: 'Combine momentum conservation with restitution and interpret the energy budget.',
@@ -189,7 +194,7 @@ export const forces = [
         text: String.raw`When external impulse is negligible, the total signed momentum before and after contact is the same. For masses \(m_1,m_2\) in kg, the centre-of-mass speed \(v_{\rm cm}=(m_1u_1+m_2u_2)/(m_1+m_2)\) (m/s) stays constant, where \(u_1,u_2\) are signed incoming velocities in m/s. During contact the opposing forces transfer momentum within the system.`,
       },
       {
-        title: 'Use restitution as a closure',
+        title: 'Use restitution to connect the outgoing speeds',
         text: String.raw`For one-dimensional contact with \(u_1>u_2\), the coefficient of restitution is \(e=(v_2-v_1)/(u_1-u_2)\), with signed outgoing velocities \(v_1,v_2\) in m/s. With \(e=1\), this isolated two-body model conserves kinetic energy. With \(e=0\), the carts leave contact at the same speed. Intermediate values account for energy going into deformation, sound or heat. Measure \(e\) for the relevant speed and bumper pair.`,
       },
     ],
@@ -202,6 +207,7 @@ export const forces = [
 export const rotation = [
   {
     id: 'rigid-body-rotation',
+    intuition: 'A tie holds up a bracket on the mast. Moving the tie closer to the pivot can require a stronger pull, even when the wind load stays the same.',
     title: 'Torque and rigid-body rotation',
     summary: 'Use lever arms, angular acceleration and moment of inertia to screen a mast bracket.',
     outcome: 'Calculate a signed torque and reason about how the rotation axis changes inertia.',
@@ -228,6 +234,7 @@ export const rotation = [
   },
   {
     id: 'angular-momentum-and-gravity',
+    intuition: 'A spinning test rig speeds up when its weights move inward. The weights change how the mass is spread around the axis. Check whether an outside turning force changes the total spin quantity.',
     title: 'Angular momentum and gravity',
     summary: 'Predict a spin rate after mass moves and choose between local gravity and an inverse-square model.',
     outcome: 'Apply angular momentum conservation about a specified axis and evaluate the constant-gravity approximation.',
@@ -255,6 +262,7 @@ export const rotation = [
   },
   {
     id: 'oscillator-response',
+    intuition: 'One tap can start a pump mount vibrating. A repeated push can keep it moving. Compare those two cases before choosing a mount.',
     title: 'Oscillations, damping and resonance',
     summary: 'Distinguish the motion after a tap from the response to repeated forcing.',
     outcome: 'Estimate a natural frequency and compare the undamped frequency with the peak of the driven displacement response.',

@@ -3,7 +3,7 @@ import { lesson } from './lesson.js';
 export const aead = lesson({
   id: 'authenticated-encryption',
   title: 'Authenticated encryption and associated data',
-  summary: 'Open a protected reading only when ciphertext and associated context verify.',
+  summary: 'Check the protected reading and its routing information together before accepting the reading.',
   outcome: 'Choose confidential and public authenticated fields and explain a fail-closed open operation.',
   prerequisites: ['modes-and-nonces', 'message-authentication'],
   lab: 'authenticated-message',
@@ -32,7 +32,7 @@ export const aead = lesson({
 export const derivation = lesson({
   id: 'key-derivation',
   title: 'Key derivation and password verification',
-  summary: 'Separate protocol key derivation from password guessing resistance.',
+  summary: 'Make separate keys from shared secret material and see why checking a human password needs a different cost model.',
   outcome: 'Select an extract-and-expand KDF or a password hash and state what each input does.',
   prerequisites: ['message-authentication', 'randomness-and-entropy'],
   intuition: 'A shared agreement value needs separate client and server traffic keys. A human password needs a verifier that is costly to test offline.',
@@ -56,7 +56,7 @@ export const derivation = lesson({
 export const publicKey = lesson({
   id: 'public-key-cryptography',
   title: 'RSA, elliptic curves and public-key roles',
-  summary: 'Distinguish public-key encryption, key agreement and signatures.',
+  summary: 'Separate creating a shared secret, keeping a message private and proving who signed it.',
   outcome: 'Choose a standard public-key scheme by role and identify its trust dependency.',
   prerequisites: ['finite-fields-and-hardness', 'authenticated-encryption'],
   intuition: 'A station can share its public key widely while holding its private key locally. Different workflows need to establish a secret, prove origin or recover a protected key.',
@@ -81,7 +81,7 @@ export const publicKey = lesson({
 export const agreement = lesson({
   id: 'key-agreement',
   title: 'Diffie–Hellman and authenticated key agreement',
-  summary: 'Derive both sides of an educational shared value and identify the trust binding.',
+  summary: 'Follow two participants as they calculate the same secret and see what additional evidence identifies the other participant.',
   outcome: 'Compute a toy finite-field Diffie–Hellman result and distinguish agreement from authentication.',
   prerequisites: ['public-key-cryptography', 'key-derivation'],
   lab: 'toy-key-agreement',
@@ -104,7 +104,7 @@ export const agreement = lesson({
 export const signatures = lesson({
   id: 'digital-signatures',
   title: 'Digital signatures and exact-byte verification',
-  summary: 'Bind a reading or release to a specific signing key and a verification policy.',
+  summary: 'Check an exact sequence of bytes against a signature and decide whether the signer is one you trust for this job.',
   outcome: 'Explain what a verified signature establishes and test two independent negative cases.',
   prerequisites: ['public-key-cryptography', 'hash-functions'],
   intuition: 'A station’s reading is forwarded by several services before an auditor sees it. The original signature remains attached to the bytes.',
@@ -132,7 +132,7 @@ export const certificates = lesson({
   lab: 'certificate-checks',
   labPrompt: 'Start with the accepted certificate. Select a wrong DNS name, an expired leaf and unavailable status evidence. Compare the separate gate decisions.',
   labModelNote: 'Runs against structured, invented verifier facts with a fixed time, exact DNS-name matching and a required known-good status. Production TLS uses its maintained full path and identity validation rather than this teaching model.',
-  intuition: 'The client expects collector.example.test. A certificate from a trusted issuer can still identify a different service.',
+  intuition: 'You are connecting to collector.example.test. A certificate might come from a trusted issuer and still name another service. A successful connection needs both trust in the chain and the right identity.',
   concepts: [
     ['A path connects a leaf key to configured trust', 'A public key infrastructure (PKI) governs issuing, distributing and validating certificates. An issuer signs a certificate containing a subject public key, names and constraints. A client builds a candidate path through certificate authorities (CAs) and validates it against a configured trust anchor. A received self-signed root is not evidence of local trust by itself.'],
     ['Check identity separately from path validity', 'Path validation checks issuer signatures, validity intervals, CA constraints, critical extensions and policy inputs. Suitable usage can be limited by key usage or extended key usage. Service identity starts with the client’s expected reference identifier, usually an independently configured DNS name. Match it to a relevant subject alternative name (SAN) as specified in RFC 9525. A certificate for another name can have an otherwise valid path. Use the protocol’s IDNA and wildcard rules through the library.'],
@@ -151,7 +151,7 @@ export const certificates = lesson({
 export const tls = lesson({
   id: 'tls-and-forward-secrecy',
   title: 'TLS 1.3, transcript authentication and forward secrecy',
-  summary: 'Trace a TLS 1.3 channel from negotiation to authenticated records.',
+  summary: 'Follow how a secure connection chooses settings, verifies its peer and creates keys for this connection.',
   outcome: 'Locate the key derivation and identity checks and identify what forward secrecy covers.',
   prerequisites: ['key-agreement', 'certificate-validation', 'authenticated-encryption'],
   intuition: 'A fleet connects to a collector over an observable network. Months later the server certificate key must be replaced after exposure.',

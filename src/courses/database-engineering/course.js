@@ -50,7 +50,7 @@ function lab(title, exportName) {
 export default {
   id: 'database-engineering',
   title: 'Database Engineering',
-  summary: 'Design a relational schema, troubleshoot queries and transactions, and operate databases for a synthetic atmospheric monitoring network.',
+  summary: 'Design tables for a sample weather network, find slow queries and check that related updates stay consistent.',
   overview: {
     discipline: 'software',
     difficulty: 'Foundations',

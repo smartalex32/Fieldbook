@@ -5,7 +5,7 @@ export const energyStorage = [
   lesson({
     id: 'capacitors-inductors',
     title: 'Capacitors and inductors store energy',
-    summary: 'Connect terminal quantities to fields and identify the electrical quantities that survive a switching instant.',
+    summary: 'See how a capacitor and an inductor store energy and which voltage or current stays the same at the instant a switch changes.',
     minutes: 14,
     prerequisites: ['why-a-circuit-remembers', 'kirchhoff'],
     outcome: 'Calculate stored energy and identify the continuous state at an ordinary switching event.',
@@ -39,7 +39,7 @@ export const energyStorage = [
     intuition: 'A sensor supply may turn on faster than its filtered output. A suitable measurement delay depends on the circuit’s time constant.',
     concepts: [
       ['Start with the state before switching', 'A **transient** is the part of a response that changes from the initial state towards a long-term behaviour. At an ordinary switch event, capacitor voltage and inductor current keep their pre-switch values. If the new circuit settles under constant sources, use an open capacitor and a shorted ideal inductor to calculate its final direct-current (DC) state. At switch-on an initially charged capacitor or energised inductor can still drive other parts of the circuit.'],
-      ['One exponential joins the endpoints', String.raw`For one ideal storage element in a linear resistive network under constant post-switch forcing, its state is
+      ['One exponential joins the endpoints', String.raw`After the switch moves, suppose the source stays constant and only one ideal element stores energy in the linear resistive network. Its voltage or current approaches its final value as follows.
 $$x(t)=x_\infty+(x_0-x_\infty)e^{-t/\tau}.$$
 Here $t$ and the time constant $\tau$ are in seconds. The state $x$ is voltage in volts for a capacitor or current in amperes for an inductor. The subscripts denote the long-term and initial states. For a resistor–capacitor (RC) circuit $\tau=R_{\rm eq}C$. For a resistor–inductor (RL) circuit $\tau=L/R_{\rm eq}$. The resistance in ohms is seen by the storage element in the post-switch network with independent sources zeroed.`],
       ['Specify settling as a tolerance', 'After one time constant, the remaining error is 36.8% of the initial error. After five time constants, it is about 0.67%. Larger resistance slows the voltage change of an RC circuit, since less current can charge the capacitor. In the RL circuit larger resistance speeds current decay by producing a larger voltage drop at the same current. It also reduces the final current in a voltage-driven series RL network.'],
@@ -62,7 +62,7 @@ Here $t$ and the time constant $\tau$ are in seconds. The state $x$ is voltage i
     id: 'rlc-transients',
     illustration: false,
     title: 'RLC transients and damping',
-    summary: 'Distinguish ringing, critical damping and overdamped response in a series RLC circuit.',
+    summary: 'See how changing the resistance in a series circuit can make its voltage ring, settle quickly or settle slowly.',
     minutes: 15,
     prerequisites: ['rc-rl-transients'],
     outcome: 'Classify damping from series R, L and C and predict qualitative step-response behaviour.',
@@ -97,7 +97,7 @@ export const sinusoidal = [
     id: 'ac-phasors',
     illustration: false,
     title: 'Sinusoids, RMS and phasors',
-    summary: 'Convert a time-domain sinusoid into a complex amplitude with a declared reference.',
+    summary: 'Replace a repeating voltage or current trace with a number that keeps its size and phase relative to a chosen reference.',
     minutes: 14,
     prerequisites: ['a-cycle-of-alternating-voltage', 'current-resistance-power'],
     outcome: 'Convert between peak and root mean square amplitudes and read the current angle relative to voltage.',
@@ -106,7 +106,7 @@ export const sinusoidal = [
     concepts: [
       ['Amplitude, period and phase', String.raw`An alternating current (AC) or voltage changes polarity periodically in a sinusoidal model. Write $v(t)=V_p\cos(\omega t+\theta_v)$, where $V_p$ is peak voltage, $t$ is seconds, $\omega=2\pi f$ is angular frequency in rad/s, and $\theta_v$ is phase in radians relative to the time origin. The frequency $f$ is cycles per second (Hz), and the period is $1/f$ seconds. A negative current phase relative to voltage delays the current peak.`],
       ['Use RMS to compare heating', String.raw`Root mean square (RMS) means square the waveform, average over a period and take the square root. For a pure sinusoid $V=V_p/\sqrt{2}$ and $I=I_p/\sqrt{2}$, with RMS quantities $V$ in volts and $I$ in amperes. Through an ideal resistor, a sinusoid of RMS current $I$ heats it at the same average power as a DC current of magnitude $I$.`],
-      ['A phasor drops the common rotation', String.raw`Represent one sinusoid by the complex **phasor** $\underline V=V e^{j\theta_v}=V(\cos\theta_v+j\sin\theta_v)$ where $j^2=-1$. Compute in rectangular form to add phasors; in polar form multiply magnitudes and add angles when multiplying. To recover the physical voltage, multiply by $e^{j\omega t}$, take the real part and multiply by $\sqrt2$. Use one common frequency and RMS convention in a circuit. A second frequency requires its own analysis in a linear time-invariant model.`],
+      ['A phasor keeps size and relative phase', String.raw`Represent one sinusoid by the complex **phasor** $\underline V=V e^{j\theta_v}=V(\cos\theta_v+j\sin\theta_v)$ where $j^2=-1$. Compute in rectangular form to add phasors; in polar form multiply magnitudes and add angles when multiplying. To recover the physical voltage, multiply by $e^{j\omega t}$, take the real part and multiply by $\sqrt2$. Use one common frequency and RMS convention in a circuit. A second frequency requires its own analysis in a linear time-invariant model.`],
     ],
     example: ['A lag in time and angle', 'A 50 Hz source has 10 V peak. Its RMS phasor is $7.07\\angle0^\\circ$ V. For a current peaking 5 ms later, the delay is one quarter of the 20 ms period. Its phase is −90° relative to voltage. The current trace peaks at 2 A, so its phasor is $1.41\\angle-90^\\circ$ A RMS. The two phasors use the same 50 Hz and reference instant.'],
     practice: [['A voltage phasor is 3 + j4 V RMS. What is its RMS magnitude?', 'The magnitude is $\\sqrt{3^2+4^2}=5$ V RMS. Its angle from the positive real axis is about +53.1°.'],
@@ -133,7 +133,7 @@ export const sinusoidal = [
     prerequisites: ['ac-phasors', 'capacitors-inductors'],
     outcome: 'Compute a simple series impedance and turn its complex current or voltage into a magnitude and phase.',
     concepts: [
-      ['Different elements introduce different phase shifts', String.raw`**Impedance** is the phasor ratio $Z=\underline V/\underline I$ in ohms under the passive sign convention. For ideal elements at angular frequency $\omega>0$, $Z_R=R$, $Z_L=j\omega L$ and $Z_C=1/(j\omega C)=-j/(\omega C)$. The imaginary part is called **reactance**. For an inductor, voltage leads current by 90°. For a capacitor, voltage lags current by 90°. These relations follow because differentiation of the common rotation multiplies the phasor by $j\omega$.`],
+      ['Different components change the size and timing of current', String.raw`**Impedance** is the phasor ratio $Z=\underline V/\underline I$ in ohms under the passive sign convention. For ideal elements at angular frequency $\omega>0$, $Z_R=R$, $Z_L=j\omega L$ and $Z_C=1/(j\omega C)=-j/(\omega C)$. The imaginary part is called **reactance**. For an inductor, voltage leads current by 90°. For a capacitor, voltage lags current by 90°. These relations follow because differentiation of the common rotation multiplies the phasor by $j\omega$.`],
       ['Complex equivalents preserve circuit laws', 'After switching transients have decayed, Kirchhoff’s laws hold for the phasors. Add impedances in series and add their reciprocals for parallel paths. For an unloaded divider, multiply input voltage by the lower impedance divided by the total series impedance. A load changes the effective lower impedance, just as in a direct-current divider.'],
       ['Use limiting cases as checks', 'At very low frequency the ideal capacitor’s impedance magnitude becomes large and the inductor’s becomes small. With capacitor voltage as output of a series RC divider, the output then approaches the input. At high frequency the capacitor’s impedance magnitude tends to zero and its output falls. Real components may have parasitic capacitance or inductance that changes those limits.'],
     ],
@@ -155,14 +155,14 @@ export const sinusoidal = [
     id: 'resonance-frequency-response',
     illustration: false,
     title: 'Resonance and frequency response',
-    summary: 'Quantify where a circuit passes, rejects or delays sinusoidal inputs.',
+    summary: 'Find the frequencies where a circuit passes most of a repeating signal, weakens it or shifts its phase.',
     minutes: 16,
     prerequisites: ['impedance', 'rlc-transients'],
     outcome: 'Compute a one-pole cutoff and the resonance and bandwidth of a series RLC resistor-output filter.',
     concepts: [
       ['Read gain and phase by frequency', String.raw`The **frequency response** $H(f)=\underline V_o/\underline V_s$ is the complex output-to-input voltage ratio at frequency $f$ in hertz. The magnitude in decibels is $20\log_{10}|H|$, and its angle is the phase shift relative to input. For a series resistor–capacitor (RC) low-pass measured across the capacitor, $H=1/(1+j\omega RC)$. At $f_c=1/(2\pi RC)$ Hz, gain is $1/\sqrt2$ (−3.01 dB) and phase is −45°. At ten times that frequency the ideal magnitude is about one tenth.`],
       ['Cancellation at series resonance', String.raw`A series RLC impedance is $R+j(\omega L-1/(\omega C))$. At $\omega_0=1/\sqrt{LC}$ rad/s, the reactances cancel and the source sees $R$ in ohms. Current is then maximal for a fixed voltage and the voltage across the resistor equals the source voltage. Individual reactive voltages need not be small. Equal magnitudes with opposite phases can sum to zero even when each exceeds the supply.`],
-      ['Set selectivity with resistance and output choice', String.raw`For the series circuit with output across $R$, the **half-power** points occur when the net reactance magnitude equals $R$. The difference between those frequencies is $\Delta f=R/(2\pi L)$ in hertz. The dimensionless quality factor is $Q_f=f_0/\Delta f$ where $f_0=\omega_0/(2\pi)$. A smaller series resistance narrows that passband and increases capacitor or inductor voltage at resonance. Selecting a different output element changes the transfer function and may move its peak.`],
+      ['Choose which frequencies the output keeps', String.raw`For the series circuit with output across $R$, the **half-power** points occur when the net reactance magnitude equals $R$. The difference between those frequencies is $\Delta f=R/(2\pi L)$ in hertz. The dimensionless quality factor is $Q_f=f_0/\Delta f$ where $f_0=\omega_0/(2\pi)$. A smaller series resistance narrows that passband and increases capacitor or inductor voltage at resonance. Selecting a different output element changes the transfer function and may move its peak.`],
     ],
     example: ['A virtual band-pass network', 'At $L=10$ mH, $C=100$ µF and $R=5$ Ω, $f_0=1000/(2\\pi)=159.2$ Hz. The bandwidth is $5/(2\\pi\\cdot0.010)=79.6$ Hz and $Q_f=2$. With 1 V RMS input at resonance, current is 0.20 A RMS. Each reactive element sees 2 V RMS because each reactance magnitude is 10 Ω.'],
     practice: [['An RC low-pass filter has a 100 Hz corner. What is its amplitude gain at 100 Hz?', 'The gain is $1/\\sqrt{2}$, corresponding to about −3.01 dB.'],

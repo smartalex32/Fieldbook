@@ -36,7 +36,7 @@ station_id
 ----------
 B
 C`)],
-      ['Give each row an identity', 'A candidate key is a minimal column set that identifies every row. Choose one as the primary key. A natural key has meaning in the domain, while a surrogate key is an assigned identifier. A composite key has multiple columns. In this exercise there is at most one measurement per station per whole second. If devices can emit multiple samples in a second, change the identity rule to include a stable source event identifier or a finer timestamp. Enforce any additional candidate keys with both uniqueness and required values.'],
+      ['Give each row an identity', 'A candidate key is a set of columns that identifies every row uniquely. Every column in the set is needed. Choose one as the primary key. A natural key has meaning in the domain, while a surrogate key is an assigned identifier. A composite key has multiple columns. In this exercise there is at most one measurement per station per whole second. If devices can emit multiple samples in a second, change the identity rule to include a stable source event identifier or a finer timestamp. Enforce any additional candidate keys with both uniqueness and required values.'],
       ['Encode relationships and admissible values', 'A foreign key requires a value to refer to an existing key. Decide how parent deletion should work. The example blocks station deletion while observations still reference it. SQL represents a missing value with NULL. Here that means the station sent an observation without a usable temperature, while a measured 0 °C is a value. NOT NULL requires a supplied value. CHECK rejects a false condition and can accept an unknown result from NULL.'],
     ],
     example: ['Optional exercise: create the OpenSky fixture', 'Use the populated tables above for the paper exercises. To run the SQL, load these statements once in a disposable PostgreSQL 17 database. For SQLite 3.37 or later, change `temperature_c NUMERIC` to `temperature_c REAL`, add `STRICT` after the closing parenthesis of each CREATE TABLE, and first run `PRAGMA foreign_keys = ON;` on each connection. Ordinary SQLite affinity can accept nonnumeric text or a fractional value in an INTEGER column, so use the strict variant for this fixture.' + code('sql', schema)],
@@ -50,14 +50,14 @@ C`)],
   lesson({
     id: 'db-relational-model-normalization',
     title: 'Normalise a telemetry export',
-    summary: 'Use functional dependencies to decompose a flat table and justify controlled redundancy.',
+    summary: 'Split the export into tables so each fact has one home, and decide when a deliberate copy is worth maintaining.',
     outcome: 'Propose a lossless station–observation decomposition and explain which anomalies it removes.',
     minutes: 19,
     prerequisites: ['db-relational-model-constraints'],
     intuition: 'The region name appears on every row of a sensor export. Renaming a region requires touching thousands of rows, and deleting its last sample erases its station metadata.',
     figureAfter: 'Dependencies reveal the appropriate grain',
     concepts: [
-      ['Dependencies reveal the appropriate grain', 'A functional dependency X → Y means that any two legal rows agreeing on X also agree on Y. It follows from the stated data rules, even if today’s tiny sample cannot distinguish it from chance. In the export, station_id → region_id, region_id → region_name, and (station_id, observed_s) identifies a measurement. A station region belongs to the station grain, the level at which a fact holds. Storing it per sample creates update, insertion and deletion anomalies.'],
+      ['Dependencies reveal the appropriate grain', 'If two rows have the same station ID, they must use the same region ID under this model. That rule is a functional dependency. In general, X → Y means two legal rows with the same X must have the same Y. Decide the rule from the data’s meaning, since a small sample can agree by chance. In the export, station_id → region_id, region_id → region_name, and (station_id, observed_s) identifies a measurement. A station region belongs to the station grain, the level at which a fact holds. Storing it per sample creates update, insertion and deletion anomalies.'],
       ['Normal forms isolate independent facts', 'First normal form (1NF) uses one value from the declared domain per attribute and avoids repeating groups such as temp_1 and temp_2. Second normal form (2NF) requires non-key attributes to depend on the whole of every candidate key. Third normal form (3NF) requires each nontrivial dependency X → A to have a superkey X or an attribute A that belongs to a candidate key. A superkey uniquely identifies rows and may contain extra columns. Boyce–Codd normal form (BCNF) removes the latter exception: every nontrivial determinant must be a superkey.'],
       ['Check the split and own the copies', 'A lossless split reconstructs the original legal data by joining the pieces. In the split of observation with station metadata, the shared station_id is a key of Station, so each observation reconstructs exactly once. Keeping a separate Region also makes region_id → region_name locally enforceable. A general BCNF split can lose dependency preservation, meaning some original dependencies require checking across relations. A dependency-preserving 3NF design can then be preferable. Denormalisation is deliberate duplication. Keep the original authoritative and specify a refresh, freshness bound and reconciliation for its copy.'],
     ],
@@ -69,7 +69,7 @@ C`)],
   lesson({
     id: 'db-sql-joins-aggregates',
     title: 'Relational operations, joins and aggregates',
-    summary: 'Predict result grain and preserve stations with no recent samples.',
+    summary: 'Predict what one result row represents and keep stations that have no recent readings.',
     outcome: 'Write and check a left join with grouping and missing measurements.',
     minutes: 23,
     prerequisites: ['db-relational-model-constraints'],
@@ -112,7 +112,7 @@ To keep just the groups with recent observations after counting, add \`HAVING CO
   lesson({
     id: 'db-modern-sql-ctes-windows',
     title: 'Subqueries, common table expressions and windows',
-    summary: 'Find missing samples and compute a five-minute average without collapsing observations.',
+    summary: 'Find missing readings and calculate an average over the last five minutes while keeping each reading visible.',
     outcome: 'Choose a subquery, common table expression or window according to the result grain.',
     minutes: 20,
     prerequisites: ['db-sql-joins-aggregates'],
@@ -121,7 +121,7 @@ To keep just the groups with recent observations after counting, add \`HAVING CO
     concepts: [
       ['Use a subquery to ask whether a match exists', 'A subquery is a query embedded in a statement. A correlated subquery refers to the current row of an outer query. EXISTS is true when the inner query returns any row. NOT EXISTS works for absence checks without the NULL ambiguity of NOT IN against a nullable list. On the fixture, this query returns C.' + code('sql', missing)],
       ['Name a stage or generate a series', 'A common table expression (CTE) names a query result within one statement. A recursive CTE has an initial term and a recursive term that runs on successive working sets until no new rows are produced. With UNION ALL, define a stopping condition and consider cycles when traversing edges. This query generates expected one-minute timestamps between seconds 60 and 180 and reveals that A missed second 120.' + code('sql', expectedMinutes)],
-      ['A window keeps the current row', 'A window function with OVER produces a value for each input row. PARTITION BY restarts the calculation for each station, ORDER BY positions rows, and the frame selects neighbours. ROWS counts row positions. RANGE with numeric time and a 300-second offset includes values within the last five minutes, including the boundary and equal-time peers. Explicitly name the frame instead of relying on an engine default. A time filter outside the CTE keeps earlier history available for the frame.'],
+      ['A window keeps the current row', 'A window function with OVER adds a calculated value beside each input row. To calculate a running average by station, use PARTITION BY to keep stations separate, ORDER BY to put their samples in time order and a frame to say which neighbouring samples count. ROWS counts row positions. RANGE with numeric time and a 300-second offset includes values within the last five minutes, including the boundary and equal-time peers. Explicitly name the frame instead of relying on an engine default. A time filter outside the CTE keeps earlier history available for the frame.'],
     ],
     example: ['Compute means over the past 300 seconds', 'On the fixture, A at second 180 has (10 + 14) / 2 = 12 °C. At second 480, second 180 is exactly on the boundary, so the mean is 17 °C from 14 and 20. B has only a missing temperature. The example uses numeric seconds in both engines. PostgreSQL can also use interval offsets with timestamp ordering; SQLite numeric RANGE offsets are appropriate with numeric ordering values.' + code('sql', rolling)],
     practice: ['If A’s last reading arrived at event second 481 instead of 480, what is its five-minute mean?', 'The window starts at second 181. Earlier values at 60 and 180 are outside it, leaving only 20 °C.'],
@@ -131,7 +131,7 @@ To keep just the groups with recent observations after counting, add \`HAVING CO
   lesson({
     id: 'db-jsonb-hybrid-modeling',
     title: 'Relational columns and JSONB',
-    summary: 'Keep identifiers and enforceable rules in columns while accommodating variable instrument metadata.',
+    summary: 'Put identifiers and values the database must check in columns. Keep optional instrument details in a document field.',
     outcome: 'Choose typed columns and bounded document attributes for a changing payload.',
     minutes: 14,
     prerequisites: ['db-modern-sql-ctes-windows'],

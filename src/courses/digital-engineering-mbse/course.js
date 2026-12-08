@@ -25,7 +25,7 @@ function unit(id, title, lessons, assessment) {
 export default {
   id: 'digital-engineering-mbse',
   title: 'Digital Engineering & Model-Based Systems Engineering',
-  summary: 'Model a municipal monitoring station and trace its requirements, design and evidence through a lifecycle change.',
+  summary: 'Model a monitoring station, then follow a change through its requirements, design and test results.',
   overview: {
     discipline: 'modeling',
     difficulty: 'Foundations',

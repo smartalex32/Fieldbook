@@ -41,6 +41,7 @@ export const largeData = [
     summary: 'Trace prefix fallback, verify rolling fingerprints and build an unambiguous prefix code.',
     prerequisites: ['data-at-scale', 'heaps-tries-and-dsu'],
     sources: [algorithms('§5.3, Substring Search', '53substring/'), algorithms('§5.5, Data Compression', '55compression/')],
+    intuition: "When a text match breaks partway through, some letters can still begin the next match. A prefix table tells you which part to keep, so you do not start from scratch.",
     concepts: [
       ['Reuse partial pattern matches', 'Knuth–Morris–Pratt (KMP) precomputes, for each pattern prefix, the length of its longest proper prefix that is also a suffix. On mismatch after matching a prefix, fall back to that length and retry the same text symbol. The text cursor never rewinds. Across the scan each fallback spends a previous extension, so preprocessing and search use $O(m+n)$ work for $m$ pattern symbols and $n$ text symbols. The prefix-table variant stores $O(m)$ entries.'],
       ['Verify a rolling fingerprint', 'Rabin–Karp views a length-$m$ window as digits in a base. Its modular hash can be updated by subtracting the outgoing leading digit’s contribution, shifting and adding the new digit. On matching hashes, compare the window and pattern to rule out collisions. The rolling pass has linear update cost, but verification can cost $O(nm)$ when many windows collide or many matches require full comparisons. Make the character encoding and integer arithmetic explicit.'],
@@ -55,10 +56,11 @@ export const largeData = [
     summary: 'Choose a Bloom filter or Count–Min sketch and state the direction of possible error.',
     prerequisites: ['matching-and-coding', 'hash-tables'],
     sources: [bloom, sketch],
+    intuition: "A small summary cannot remember each key in a long stream. What matters is which way it can be wrong, such as saying a key might have appeared when it did not.",
     concepts: [
       ['Check possible membership cheaply', 'A **Bloom filter** sets $k$ bit positions for each inserted key in a bit array of length $m$. Any zero at a queried position rules out membership if bits have not been cleared. All ones means the key may be present because other keys can set those bits. Condition on a key being absent: the false-positive probability measures the chance of a positive answer within those absent-key queries. The ideal model treats each hash position as equally likely and the choices as independent. In the formula, $e$ is the base of the natural exponential and $\\ln$ is its inverse, the natural logarithm. The false-positive probability after $n$ inserts is approximately $(1-e^{-kn/m})^k$, where $k$ counts hash positions, $n$ counts insertions of distinct keys in the model and $m$ counts bits. Ordinary bit clearing can erase another key’s evidence.'],
       ['Estimate frequencies from independent rows', 'A **Count–Min sketch** hashes the same key to one counter in each row. Add each nonnegative event weight to those counters and query the smallest of them. Collisions can only add positive error. Width $\\lceil e/\\varepsilon\\rceil$ and depth $\\lceil\\ln(1/\\delta)\\rceil$ give per-query overcount at most $\\varepsilon N$ with probability at least $1-\\delta$, under the standard independent-row and pairwise-independent hashing model. Here $N$ is total stream weight, $\\varepsilon$ is the error fraction and $\\delta$ is the failure probability. Use consistent hashes to add summaries from separate stream partitions.'],
-      ['Plan an exact check for important positives', 'For a deduplication filter, send positives to the exact key store before dropping a record. For an alert based on event counts, preserve exact samples or verify candidate heavy hitters if the decision needs precise frequencies. Counter overflow and changing hash seeds can invalidate guarantees. A per-query confidence level does not directly guarantee all queries succeed together.'],
+      ['Plan an exact check for important positives', 'A filter can say a new key might already be present. Look it up in the exact key store before discarding the record. For an alert based on event counts, preserve exact samples or verify candidate heavy hitters if the decision needs precise frequencies. Counter overflow and changing hash seeds can invalidate guarantees. A per-query confidence level does not directly guarantee all queries succeed together.'],
     ],
     example: ['Interpret one possible hit', 'With 1000 inserted keys, 10,000 bits and seven positions per key, the independent-hash estimate is $(1-e^{-0.7})^7\\approx0.0082$, about 0.82% for one absent query. A matching filter result is a cue to visit the exact store, while a zero bit rules the key out under the stated insertion-only contract.'],
     question: ['The Count–Min rows read 35, 51 and 39 for an identifier. What count should the sketch return?', 'Return 35. Every row includes the key’s contributions and may also count other keys. Taking the minimum limits the extra mass while preserving the upper bound.'],
@@ -72,6 +74,7 @@ export const largeData = [
     labPrompt: 'Compare Sequential and Strided access with 4 Cache lines. Switch between Packed array and Scattered records and inspect line fills and allocation count.',
     labModelNote: 'Line fills use an idealised fully associative cache with fixed 64-byte lines and least-recently-used eviction. Byte and allocation counts follow the stated layouts.',
     sources: [external, designAlgorithms('lectures 23–24, cache-oblivious algorithms')],
+    intuition: "When the data do not fit in memory, it matters how often you move a block from storage. Read contiguous blocks, sort chunks that fit, then merge them in as few passes as the memory allows.",
     concepts: [
       ['Read the bytes that travel together', 'A cache moves **lines**, blocks of nearby bytes. Traversing a packed numeric array uses several values per line. A list or array of object references may require separately allocated payload reads. Allocation puts pressure on the allocator and can increase reclamation costs. Compare byte footprint, total allocations and peak temporary bytes separately.'],
       ['Form runs, then merge within a buffer budget', 'For $N$ pages and $B$ buffer pages, first sort each chunk of at most $B$ pages into a run. Reserve one buffer page for output and one per input run, allowing at most $B-1$ streams when merging. For $B\\ge3$, passes are $1+\\lceil\\log_{B-1}(\\lceil N/B\\rceil)\\rceil$ when $N>0$. Each materialised pass reads and writes each page, so the page-transfer count is twice $N$ times the pass count. If a downstream pipeline consumes the final result directly it can avoid a materialised final write.'],
@@ -90,6 +93,7 @@ export const largeData = [
     labPrompt: 'Increase Cache lines until the packed layout fits. Compare both access patterns and explain which difference disappears.',
     labModelNote: 'The readout counts work in a fully associative model with 64-byte lines. A benchmark would also observe hardware prefetching, actual allocations and elapsed time.',
     sources: [scan, paging, introAlgorithms('lecture 20, Course Review')],
+    intuition: "For a tiny input you can often solve the problem much more slowly by trying every possibility. Use that result to check the faster algorithm before measuring its work on larger inputs.",
     concepts: [
       ['Use an independent small oracle', 'Compare sorting with a simple reference and verify permutation, nondecreasing keys and tie order. Compare a path algorithm with exhaustive simple paths on tiny nonnegative graphs. Verify the route’s edges, cost and reachability flag. Test empty, singleton, duplicated, sorted, reversed, disconnected and heavily skewed input as relevant. Fix random seeds so failures can be replayed. Include metamorphic properties such as keeping the same graph distances after a consistent vertex renaming.'],
       ['Measure the actual bottleneck', 'Benchmark realistic sizes and distributions, then add adversarial cases. Time repeated executions after runtime warm-up and distinguish allocation from elapsed time. Report data layout, machine, runtime, memory use and dispersion such as median and 95th-percentile latency. Keep input creation outside timing unless it is part of the production workflow. Modelled line fills help explain a result but omit instruction cost, prefetch and eviction details.'],
@@ -104,7 +108,7 @@ export const limits = [
   reading({
     id: 'choosing-under-limits',
     title: 'What evidence supports a compromise?',
-    summary: 'Explain how a yes-or-no threshold and a proposed witness expose the decision.',
+    summary: 'Turn a scoring goal into a yes-or-no question and check whether a proposed solution meets it.',
     prerequisites: ['practice-and-performance'],
     sources: [designAlgorithms('lectures 16–17, Complexity and Approximation')],
     concepts: [
@@ -118,6 +122,7 @@ export const limits = [
     summary: 'Classify decision problems and use the direction of a reduction correctly.',
     prerequisites: ['choosing-under-limits', 'dynamic-programming'],
     sources: [introAlgorithms('lecture 19, Complexity'), designAlgorithms('lecture 16, P, NP, NP-Completeness and Reductions')],
+    intuition: "Given a list of numbers and a target, it can be much easier to check someone’s proposed subset than to find one. Distinguish what you can solve quickly from what you can verify quickly, and trace which way a problem translation goes.",
     concepts: [
       ['Count bits and define decision versions', 'A decision problem asks for yes or no. **P** consists of decision problems solvable in polynomial time in the encoded input length. **NP** consists of decision problems whose yes instances have polynomial-size certificates verifiable in polynomial time. P is contained in NP. Whether they are equal is open. The capacity table for knapsack is pseudo-polynomial because its work can be polynomial in the capacity value and exponential in the bit length of that value.'],
       ['Use a solver as a subroutine', 'A polynomial-time many-one reduction from A to B maps each A instance to a B instance in polynomial time while preserving yes and no answers. If B has a polynomial solver then A has one. A problem is **NP-hard** if every decision problem in NP can be reduced to it in polynomial time. To show a candidate B is NP-hard, reduce a known NP-hard problem A to B. B is NP-complete if it is NP-hard and also in NP. Hardness alone does not show every real instance is slow.'],
@@ -132,6 +137,7 @@ export const limits = [
     summary: 'Prove an approximation factor and compare online decisions against a defined offline baseline.',
     prerequisites: ['complexity-and-reductions', 'greedy-and-spanning-trees', 'practice-and-performance'],
     sources: [designAlgorithms('lecture 17, Approximation Algorithms'), paging],
+    intuition: "A route or schedule may need an answer before you can search every possibility. State how far the answer can be from the best possible result and which information the comparison is allowed to use.",
     concepts: [
       ['Bound cost against the optimum for each input', 'For minimisation with nonnegative costs, a factor-$\\rho$ approximation returns a feasible cost at most $\\rho$ times optimal. For unweighted vertex cover, repeatedly select an uncovered edge and take both endpoints. The selected edges share no endpoints because each selection covers all incident edges. Every cover needs at least one endpoint per selected edge, so the algorithm uses at most twice the optimum. A heuristic can work well empirically without supplying this guarantee.'],
       ['Account for missing future information', 'An **online** policy commits with only the prefix of the request sequence. An **offline** policy knows the whole sequence. In paging, least recently used (LRU) evicts the resident page accessed least recently. An offline optimum evicts the page whose next access is farthest away, counting a page never used again as farthest. Competitive analysis compares costs on the same sequence across all admissible sequences, often allowing an additive constant for startup.'],
@@ -146,6 +152,7 @@ export const limits = [
     summary: 'Join algorithm contracts, deterministic replay, a resource budget and verification evidence.',
     prerequisites: ['approximation-and-online', 'range-indexes', 'flows-and-cuts'],
     sources: [introAlgorithms('lecture 20, Course Review'), external, designAlgorithms('lectures 1 and 10')],
+    intuition: "Two records can have the same timestamp. Specify how to break that tie, otherwise a replay can follow a different order and produce a different result.",
     concepts: [
       ['Specify the record and the failure result', 'A scientific simulation produces tagged records with timestamp, sequence, sensor and experiment identifier. Keep an exact replay key such as timestamp followed by source and sequence. Stable order requires a meaningful arrival order across batches. Name what happens to duplicate identifiers, missing dependencies, disconnected routes, or malformed budgets before choosing a data structure.'],
       ['Separate ingestion, querying and selection', 'A map can deduplicate accepted event keys. A stable run merge can supply ordered replay once the input exceeds memory. A prefix query or range index supports the frontend depending on whether past readings can change. Check precedence edges with topological ordering before applying a scheduling objective. Use weighted interval dynamic programming only for the one-machine model with independent jobs and compatibility by finish time. Additional predecessor constraints change the state and may require exact search or a documented relaxation.'],

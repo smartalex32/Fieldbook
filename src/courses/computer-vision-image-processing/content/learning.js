@@ -4,6 +4,7 @@ import { source as s } from './sources.js';
 export const learnedVision = [
   lesson({
     id: 'cnn-classification', title: 'CNNs and image classification',
+    intuition: 'A camera frame may contain vegetation without saying where it is. Follow how a classifier combines local image evidence to produce one label for the frame.',
     summary: 'Trace an image tensor through a convolutional classifier and distinguish image labels from locations.',
     prerequisites: ['spatial-kernels', 'color-and-channels'],
     concepts: [
@@ -37,6 +38,7 @@ The example verifies shape and gradients on a placeholder batch. An evaluated mo
   }),
   lesson({
     id: 'object-detection', title: 'Object detection, boxes and duplicates',
+    intuition: 'A detector draws two overlapping boxes around one patch. Use their positions and scores to decide whether they are duplicate reports or two separate objects.',
     summary: 'Interpret scored boxes and apply overlap-based decisions to duplicate detections.',
     prerequisites: ['cnn-classification', 'classical-segmentation'],
     concepts: [
@@ -54,6 +56,7 @@ The example verifies shape and gradients on a placeholder batch. An evaluated mo
   }),
   lesson({
     id: 'learned-segmentation', title: 'Semantic and instance segmentation',
+    intuition: 'Two patches touch in the image. A class mask can count their combined area. To count the patches separately, the output has to keep their identities apart.',
     summary: 'Choose class-per-pixel or object-per-mask outputs for a measurement task.',
     prerequisites: ['cnn-classification', 'object-detection', 'classical-segmentation'],
     concepts: [
@@ -82,6 +85,7 @@ This example exercises output interpretation. Pixel labels alone supply no separ
   }),
   lesson({
     id: 'training-data-and-transfer', title: 'Annotation, augmentation and transfer learning',
+    intuition: 'If you flip an image during training, its marked box also has to move. Check the label after the change, and keep closely related frames together when setting aside evaluation data.',
     summary: 'Define labels, split correlated captures safely and adapt a pretrained model.',
     prerequisites: ['learned-segmentation'],
     concepts: [
@@ -110,6 +114,7 @@ preprocess = weights.transforms()  # Apply to RGB inputs.
   }),
   lesson({
     id: 'vision-transformers-and-language', title: 'Vision transformers and image–language models',
+    intuition: 'Split a picture into small squares and give each square a position. Smaller squares preserve more local detail and give the model more pieces to compare.',
     summary: 'Explain patch tokens and test the scope of a multimodal model’s outputs.',
     prerequisites: ['cnn-classification', 'training-data-and-transfer'],
     concepts: [

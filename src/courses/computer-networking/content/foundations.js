@@ -28,7 +28,7 @@ export const localDelivery = [
   lesson({
     id: 'layering',
     title: 'Layers and encapsulation',
-    summary: 'Use the Open Systems Interconnection and Internet models to distinguish local delivery, routing and application meaning.',
+    summary: 'Follow a sensor reading from the app into the address and delivery information added by each layer.',
     outcome: 'Identify which header a device reads and which delivery scope it serves.',
     minutes: 11,
     prerequisites: ['network-paths'],
@@ -53,7 +53,7 @@ export const localDelivery = [
   lesson({
     id: 'ethernet-switching',
     title: 'Ethernet and switch learning',
-    summary: 'Read an Ethernet frame and predict where a local switch forwards it.',
+    summary: 'Read the local addresses on a frame and use the switch’s learned table to predict which port it chooses.',
     outcome: 'Use a source observation to update a forwarding table and then predict frame delivery.',
     minutes: 12,
     prerequisites: ['layering'],
@@ -81,7 +81,7 @@ export const internetworking = [
   lesson({
     id: 'ip-addresses',
     title: 'Internet addresses and packet limits',
-    summary: 'Read IPv4 and IPv6 addresses and use common packet fields to interpret a path.',
+    summary: 'Read both versions of Internet addresses and find the field that limits how far a packet can travel.',
     outcome: 'Identify address family, local scope and the hop limit for a packet.',
     minutes: 11,
     prerequisites: ['layering'],
@@ -101,7 +101,7 @@ export const internetworking = [
   lesson({
     id: 'cidr-and-subnetting',
     title: 'Prefixes, subnetting and longest match',
-    summary: 'Calculate address ranges and use the most specific matching route.',
+    summary: 'Find the range a prefix covers and choose the matching route that fixes the most address bits.',
     outcome: 'Calculate an IPv4 range, assess subnet capacity and recognise IPv6 prefix boundaries.',
     minutes: 14,
     prerequisites: ['ip-addresses'],
@@ -136,7 +136,7 @@ The /26 wins. Its six unbolded bits may vary and cover 192.0.2.64 through 192.0.
   lesson({
     id: 'routing-and-neighbours',
     title: 'Routing and next-hop resolution',
-    summary: 'Choose the next hop and trace how the device learns its local link address.',
+    summary: 'Decide where a packet goes next and find the address needed on that local link.',
     outcome: 'Predict which address is resolved before sending an off-link IPv4 or IPv6 packet.',
     minutes: 13,
     prerequisites: ['cidr-and-subnetting', 'ethernet-switching'],

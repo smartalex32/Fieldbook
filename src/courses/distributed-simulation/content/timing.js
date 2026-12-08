@@ -10,7 +10,9 @@ export const synchronization = [
     prerequisites: ['step-and-event-execution'],
     intuition: 'A downstream signal model wants to process an event at 12 s. The upstream model has sent no crossing yet. It could still produce a crossing that belongs at 11 s.',
     concepts: [
-      { title: 'Evidence for safe progress', text: String.raw`A conservative algorithm delays processing until an earlier causal message cannot arrive. For this simplified model, sender $i$ has reached simulation time $t_i$ and promises that its next sends cannot be stamped earlier than $t_i + \ell_i$. The offset $\ell_i$, called lookahead, must be justified by what the model can generate. A link takes at least 2 simulation seconds when the model assigns that delay to its effects. A measured wall delay says nothing about the model’s lookahead.
+      { title: 'Evidence for safe progress', text: String.raw`Lookahead is a promise about the timestamp of the earliest new message a participant can send. If a tram model is at 9 s and promises 2 s of lookahead, its next new message cannot have a timestamp before 11 s.
+
+A conservative algorithm delays processing until an earlier causal message cannot arrive. For this simplified model, sender $i$ has reached simulation time $t_i$ and promises that its next sends cannot be stamped earlier than $t_i + \ell_i$. The offset $\ell_i$, called lookahead, must be justified by what the model can generate. A link takes at least 2 simulation seconds when the model assigns that delay to its effects. A measured wall delay says nothing about the model’s lookahead.
 
 $$B = \min_i(t_i+\ell_i)$$
 
@@ -39,7 +41,7 @@ Here $B$ is the earliest bound on future incoming timestamps, and $t_i$ and $\el
     prerequisites: ['conservative-synchronization'],
     intuition: 'A track model has already opened a gate at simulated 13 s when it receives a crossing stamped 11 s. Opening the gate once in a classroom program is easy to undo. Opening a real gate is irreversible.',
     concepts: [
-      { title: 'Speculation and rollback', text: 'Optimistic synchronisation executes before proof of safety. An input earlier than the order already processed is a straggler. The receiver rolls back, restoring state before the affected event order, and processes events again with the new input. A deterministic tie order also determines whether a same-timestamp arrival invalidates prior work.' },
+      { title: 'Speculation and rollback', text: 'Optimistic synchronisation lets a participant run before it knows that all earlier messages have arrived. A straggler is an input that should have been processed before work the participant already did. The receiver rolls back, restoring state before the affected event order, and processes events again with the new input. A deterministic tie order also determines whether a same-timestamp arrival invalidates prior work.' },
       { title: 'Repair downstream effects', text: 'Time Warp is an optimistic method that keeps enough history to undo affected work. If a speculative event emitted a message, send a cancellation for the invalid output, often called an anti-message. The cancellation annihilates a matching unprocessed message or forces repair downstream if that input already ran. Global virtual time (GVT) provides a commitment frontier based on participant times and messages still in transit, with precise accounting determined by the algorithm. State before the safe frontier can be reclaimed and irreversible effects released under the protocol’s commitment rule.' },
       { title: 'Compare the costs', text: 'Conservative methods spend time waiting or exchanging bounds. Optimistic methods spend memory on state history and compute on re-execution, with possible cascades of rollback. Low lookahead can favour speculation when state is cheap to save and rollbacks are rare. External devices and people cannot be rewound. Keep their outputs beyond a commitment boundary or use a paced conservative or explicitly approximate interface.' },
     ],
@@ -66,7 +68,7 @@ export const interactiveExchange = [
   {
     id: 'interactive-state-exchange',
     title: 'DIS and responsive entity updates',
-    summary: 'Explain how a Distributed Interactive Simulation participant shares entity state and what the chosen profile must specify.',
+    summary: 'Share a moving object’s state and agree how other simulators should display it between reports.',
     minutes: 16,
     outcome: 'Describe a civilian state exchange using Distributed Interactive Simulation and identify what the participant must agree outside the message layout.',
     prerequisites: ['interoperability-contracts', 'simulation-clocks'],
@@ -98,7 +100,7 @@ export const interactiveExchange = [
 $$\hat{x} = x_s + v_s(w-w_s)$$
 
 Here $x_s$ and $\hat{x}$ are positions in metres, $v_s$ is the sampled velocity in metres per second, and $w$ and $w_s$ are render and sample wall readings in seconds on a shared time basis. This equation uses 1:1 pacing. For a constant pace $r$ measured in simulation seconds per elapsed wall second, use the simulated age $r(w-w_s)$ with velocity per simulated second. With constant actual acceleration $a$ since the sample, the signed truth-minus-estimate is $a(w-w_s)^2/2$ metres, where $a$ is in metres per second squared.` },
-      { title: 'Choose what to do when prediction ages', text: 'A playout buffer can wait for both a previous and a later sample and interpolate between them. That trades responsiveness for smoother ordering and less extrapolation. Extrapolation predicts without waiting and can drift across turns or abrupt stops. A real display can show the age, stop projecting after an age limit, mark state unknown, and reacquire on a fresh update. Pick the limits from the display’s intended use and measured delay and motion.' },
+      { title: 'Choose what to do when prediction ages', text: 'A playout buffer holds updates long enough to get a sample on each side of the time it wants to display. The receiver can then estimate the position between those two samples. That trades responsiveness for smoother ordering and less extrapolation. Extrapolation predicts without waiting and can drift across turns or abrupt stops. A real display can show the age, stop projecting after an age limit, mark state unknown, and reacquire on a fresh update. Pick the limits from the display’s intended use and measured delay and motion.' },
     ],
     lab: 'latency-and-loss',
     labPrompt: 'At 450 ms render time, raise the delay variation until packets reorder. Then enable burst loss and compare held and projected positions, sample age and freshness.',

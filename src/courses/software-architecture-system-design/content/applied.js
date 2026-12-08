@@ -20,7 +20,7 @@ export const applied = [
       },
       {
         title: 'Keep mixed versions compatible',
-        text: 'Independently shipped clients may receive old and new payloads during the same release. A compatibility rule states what sender and receiver versions can interoperate. An optional additional field works only if existing receivers accept it and absence has a documented meaning. If the change alters what a field means or requires a new input, retain the old interface during migration. Run representative old requests against the new receiver and test how new callers behave if still routed to the old receiver.',
+        text: 'Some kiosks may get the new message format while others still use the old one. A compatibility rule states what sender and receiver versions can interoperate. An optional additional field works only if existing receivers accept it and absence has a documented meaning. If the change alters what a field means or requires a new input, retain the old interface during migration. Run representative old requests against the new receiver and test how new callers behave if still routed to the old receiver.',
       },
     ],
     examples: [{
@@ -36,7 +36,7 @@ export const applied = [
   {
     id: 'events-and-delivery',
     title: 'Publish committed facts and handle repeats',
-    summary: 'Follow a reservation from an atomic write through a delivery queue to a versioned projection.',
+    summary: 'Save a booking and its message together, then handle messages that arrive late or repeat.',
     outcome: 'Explain how an outbox, durable duplicate handling and version checks protect a consumer projection.',
     minutes: 16,
     markdown: true,
@@ -93,7 +93,7 @@ The crash leaves those durable records intact. The relay retries the message wit
     concepts: [
       {
         title: 'Give each diagram one question',
-        text: 'An architecture view represents selected structures to address a concern. A viewpoint specifies what such a view shows and how to interpret it. A context view identifies users, the system and external systems. A module view shows source ownership and dependencies. A deployment view shows which application instances and stores run on which nodes or environments. The C4 model offers levels for context, applications and data stores, components and code, plus supporting deployment and dynamic diagrams. Its container level describes runnable applications and data stores and need not imply a container runtime.',
+        text: 'An architecture view shows the parts and relationships that answer a question. A viewpoint defines what belongs in that kind of diagram and how to read it. A context view identifies users, the system and external systems. A module view shows source ownership and dependencies. A deployment view shows which application instances and stores run on which nodes or environments. The C4 model offers levels for context, applications and data stores, components and code, plus supporting deployment and dynamic diagrams. Its container level describes runnable applications and data stores and need not imply a container runtime.',
       },
       {
         title: 'Follow behaviour in a dynamic view',
@@ -137,7 +137,7 @@ Here $C$ is the path capacity in requests/s, $n$ counts application replicas, $c
       },
       {
         title: 'Count waiting work during a burst',
-        text: String.raw`The backlog counts requests waiting to start service at the modelled rate. In a fluid model that starts empty with constant arrivals and service rates, growth is the excess arrival rate multiplied by time.
+        text: String.raw`The backlog counts requests waiting to start service at the modelled rate. When requests arrive faster than the service finishes them, the difference joins the queue each second. The equation starts with an empty queue and treats both rates as steady flows.
 
 $$B(T) = \max(0, \lambda - C)T$$
 
@@ -164,7 +164,7 @@ Here $B(T)$ is the backlog in requests, $\lambda$ is the offered arrival rate in
   {
     id: 'reliability-and-resilience',
     title: 'Keep the useful operation working during faults',
-    summary: 'Design protected confirmation and bounded recovery when dependencies fail.',
+    summary: 'Keep bookings working when reminders fail, and limit extra work during recovery.',
     outcome: 'Draw the critical path, bound retries and write a recovery test based on user outcomes.',
     minutes: 14,
     prerequisites: ['api-communication', 'capacity-and-bottlenecks'],
@@ -201,7 +201,7 @@ Here $B(T)$ is the backlog in requests, $\lambda$ is the offered arrival rate in
   {
     id: 'observability',
     title: 'Instrument decisions and service outcomes',
-    summary: 'Use metrics, logs and traces to distinguish slow acknowledgement, slow delivery and data errors.',
+    summary: 'Use counts, event records and request timelines to tell a slow booking from a slow reminder.',
     outcome: 'Define an eligible-operation indicator and correlate it to diagnostic signals across components.',
     minutes: 14,
     prerequisites: ['communicating-views', 'reliability-and-resilience'],
@@ -217,7 +217,7 @@ Here $B(T)$ is the backlog in requests, $\lambda$ is the offered arrival rate in
       },
       {
         title: 'Watch both symptoms and causes',
-        text: 'An external probe exercises the service as its client would, a form of black-box monitoring. Internal signals such as pool saturation and oldest pending intent age support diagnosis. Page an operator when a user promise is at risk and give them a concrete response. A healthy average can coexist with very slow requests and even a missing class of traffic, so publish the window, eligible counts and diagnostics for the slow tail. Sampling traces saves volume but a missing sampled trace is weak evidence of absence.',
+        text: 'An external probe makes a request as a client would. That is black-box monitoring. Inside the service, check how many connections are busy and how long the oldest unsent reminder has waited. Those details help explain a failure the probe sees. Page an operator when a user promise is at risk and give them a concrete response. A healthy average can coexist with very slow requests and even a missing class of traffic, so publish the window, eligible counts and diagnostics for the slow tail. Sampling traces saves volume but a missing sampled trace is weak evidence of absence.',
       },
     ],
     examples: [{

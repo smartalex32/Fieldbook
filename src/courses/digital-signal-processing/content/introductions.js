@@ -53,7 +53,7 @@ export const frequencyView = {
   prerequisites: ['what-the-clock-can-miss', 'impulse-response-and-convolution'],
   concepts: [
     { title: 'A chord leaves one trace', text: 'A microphone hearing two steady notes has one output at each instant. The faster vibration can look like small ripples on a slower curve. A frequency description gives a different account of those same readings. It names the repeating components, the size of each and where it lies in its cycle relative to a time reference. These last two properties are magnitude and phase.' },
-    { title: 'Comparing rhythms over time', text: 'A Fourier transform compares the signal with steadily rotating reference rhythms. Where a component follows one rhythm, its contributions line up when their relative timing is compared across the record. For a sufficiently long observation, a different rhythm can line up for a while and oppose later. Two coordinates are needed to track those alignments at arbitrary starting phases. Complex numbers give those coordinates a compact notation.' },
+    { title: 'Comparing rhythms over time', text: 'A Fourier transform compares the signal with steadily rotating reference rhythms. When the reference rhythm matches a tone in the recording, the contributions point the same way and add up. At a different frequency they can line up for a while and then cancel as their timing drifts apart. Two coordinates let us measure the match even when the tone starts at an unknown point in its cycle. Complex numbers give those coordinates a compact notation.' },
     { title: 'A spectrum and a response answer different questions', text: 'A signal spectrum describes the frequency content of a signal. A system’s frequency response describes what the system does to an input tone at each frequency. Its magnitude gives the factor by which the tone’s amplitude changes. Its phase gives the shift within the cycle. For a stable linear, time-invariant system, the transform of its impulse response gives this frequency response.' },
   ],
   sources: [references.dtft, references.systems],
@@ -63,12 +63,12 @@ export const memories = {
   id: 'how-a-recursive-memory-fades',
   title: 'How a recursive memory fades',
   summary: 'Watch one impulse persist when a system carries part of its previous output forward.',
-  outcome: 'Connect a shrinking or growing sequence to the stability question behind the z-transform.',
+  outcome: 'Connect a memory that fades or grows to the question of whether a filter stays stable.',
   intro: true, minutes: 4, questions: [], examples: [], illustration: false,
   prerequisites: ['discrete-time-fourier-transform'],
   concepts: [
     { title: 'A repeated multiplication leaves a tail', text: 'A recursive rule uses earlier outputs to help form the next output. Suppose a lone impulse leaves a value in memory and each later tick carries half the previous value forward. Every tick still contains some memory of the impulse, but each contribution is smaller than the one before. If the memory were doubled at each tick, even that one impulse would produce a growing output.' },
-    { title: 'Rotating and changing length', text: 'The Fourier calculation uses a reference point that rotates on a circle of radius one. The z-transform generalises that comparison. In addition to rotation, its weight can grow or shrink from one sample to the next. Whether the resulting sum settles to a finite value depends on the weight and on the tail of the signal. The set of complex points where the magnitudes of the weighted terms have a finite sum is called the region of convergence. It keeps track of information that a formula for the sum alone can hide.' },
+    { title: 'Rotating and changing length', text: 'The Fourier calculation uses a reference point that rotates on a circle of radius one. The z-transform generalises that comparison. In addition to rotation, its weight can grow or shrink from one sample to the next. Whether the resulting sum settles to a finite value depends on the weight and on the tail of the signal. The region of convergence is the set of complex weights for which adding the sizes of all the weighted samples gives a finite total. A short formula for the sum can be shared by different signals, so keep track of the region along with it.' },
   ],
   sources: [references.z, references.iir],
 };
@@ -82,7 +82,7 @@ export const record = {
   prerequisites: ['discrete-time-fourier-transform'],
   concepts: [
     { title: 'A recording has edges', text: 'A continuous tone might begin long before a microphone starts recording and continue after it stops. A digital record contains a finite piece. A discrete Fourier transform, or DFT, describes that piece with a chosen set of equally spaced reference rhythms. Each position in the resulting frequency list is called a bin. The value in a bin describes how strongly the record aligns with that particular rhythm and with what phase.' },
-    { title: 'Why neighbouring bins can light up', text: 'If a steady tone fits a whole number of cycles in the record, its frequency falls on the DFT grid for an unpadded, uniformly weighted record. Between these rhythms, several bins contribute to its description. Changing the weight of the samples near the ends changes this spreading. The weighting shape is called a window.' },
+    { title: 'Why neighbouring bins can light up', text: 'Compare a recording with exactly ten cycles of a steady tone to one with ten and a half cycles. With equal weights and no extra samples, ten cycles fits a frequency bin exactly. Ten and a half cycles lies between bins, so its contribution spreads across the grid. Changing the weight of the samples near the ends changes this spreading. The weighting shape is called a window.' },
     { title: 'More display marks or a longer observation', text: 'Appending zero-valued samples before the transform makes a denser frequency grid. The extra marks describe the same observations. Recording more of the actual waveform gives nearby tones more time to drift apart in phase, which can make them easier to distinguish. Record duration and window shape both matter when interpreting a pair of peaks.' },
   ],
   sources: [references.dft, references.spectra],
@@ -96,7 +96,7 @@ export const filters = {
   intro: true, minutes: 5, questions: [], examples: [], illustration: false,
   prerequisites: ['impulse-response-and-convolution', 'windows-and-spectral-measurement'],
   concepts: [
-    { title: 'Memory can separate rhythms', text: 'For a slow variation, neighbouring readings are much alike. Averaging them leaves much of that variation in place. For a fast alternation, neighbours can have opposite signs and cancel in the average. A rule with this behaviour is a low-pass filter. Its frequency response describes how gradually it changes from passing slow variations to suppressing fast ones.' },
+    { title: 'Memory can separate rhythms', text: 'For a slow variation, neighbouring readings are much alike. Averaging them leaves much of that variation in place. For a fast alternation, neighbours can have opposite signs and cancel. Averaging +1 and −1 gives zero. A rule with this behaviour is a low-pass filter. Its frequency response describes how gradually it changes from passing slow variations to suppressing fast ones.' },
     { title: 'How long one sample matters', text: 'In a weighted average using a fixed number of recent inputs, a single reading eventually moves beyond the oldest remembered input. Its contribution then ends. This is a finite impulse response, or FIR. Feeding a fraction of each output back into the next calculation can make an impulse’s influence persist indefinitely. This is an infinite impulse response, or IIR, even when that influence soon becomes very small.' },
     { title: 'A slower clock sees less', text: 'Dropping some readings changes the output sample rate. A faster variation that was distinct on the original clock can masquerade as a slower one on the new clock. Filtering the original sequence can suppress those variations before readings are discarded. Increasing the sample rate instead requires values at additional instants, which must be estimated from the original samples under assumptions about their frequency content.' },
   ],

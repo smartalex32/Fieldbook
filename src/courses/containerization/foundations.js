@@ -38,7 +38,7 @@ const execution = unit('execution', 'Processes and runtimes', [
       ['Docker Docs · Rootless mode', 'https://docs.docker.com/engine/security/rootless/'],
     ],
   }),
-  lesson('runtime-stack', 'From a command to a process', 'Follow a run request through an engine, lifecycle manager and low-level runtime.', {
+  lesson('runtime-stack', 'From a command to a process', 'Follow a run command from the tool you call to the program that starts on the host.', {
     figure: true,
     concepts: [
       ['The engine accepts the request', 'When you ask Docker to run Pages, the command-line client sends a request to Docker Engine. The engine offers an application programming interface (API), a contract through which software submits requests. It handles settings such as networking, mounts, and the container name. A container engine is the user-facing management layer. Podman offers a similar local workflow and normally runs local commands without a persistent central daemon.'],
@@ -56,7 +56,7 @@ const execution = unit('execution', 'Processes and runtimes', [
       ['CRI-O project', 'https://cri-o.io/'],
     ],
   }),
-  lesson('running-and-debugging', 'Start, inspect and stop a container', 'Interpret exit status and logs before replacing a failing container.', {
+  lesson('running-and-debugging', 'Start, inspect and stop a container', 'Read why a program stopped and check its logs before trying a replacement.', {
     concepts: [
       ['A container follows its main process', 'A container runs its configured command as its main process. With the usual private process namespace, that process has PID 1. If it exits, the container stops. A foreground server keeps running. A one-off converter may be expected to exit successfully after it writes a result. A restart policy tells the engine under specified conditions to start a stopped container again.'],
       ['Inspect before changing', `On a machine with Docker Engine, these commands start a small foreground program that exits, display the message it wrote to standard output, and inspect its exit status.
@@ -84,7 +84,7 @@ An exit status of zero means that this command reports success. A failed service
 ]);
 
 const artifacts = unit('artefacts', 'Build and distribute images', [
-  lesson('image-layers', 'Image layers and container writes', 'Predict what is shared when two containers use the same image and where their writes go.', {
+  lesson('image-layers', 'Image layers and container writes', 'See which files two containers share when they start and where each container saves its own changes.', {
     figure: true,
     concepts: [
       ['An image records filesystem changes', 'Suppose Pages adds its code on top of a base image containing system libraries. An image **layer** describes a filesystem change, such as adding or removing paths. The image also has configuration describing how to run it. Engines can share unchanged layer contents between images, which reduces repeated storage and transfer.'],
@@ -120,6 +120,7 @@ docker stop fieldbook-pages
 
 Change the marker to Pages v2 and build with tag \`fieldbook-pages:v2\`. Run the new tag with the same mapping and verify the marker changed. Record the tag, local image ID and response for each build. Stop the second container before starting the Compose exercise.`,
     figure: true,
+    intuition: "Pages changes its source often and updates its dependencies less often. Put the dependency step first so a small source edit can keep using the saved result.",
     concepts: [
       ['A recipe with inputs', 'A **Dockerfile** describes the inputs and instructions for building an image. The **build context** is the set of files the builder can access for instructions such as COPY. A .dockerignore file excludes paths like local build output or credentials. FROM picks a base, RUN executes a build-time command, and CMD supplies runtime defaults. A successful build does not start a persistent service.'],
       ['Separate the dependency inputs', `For a Node.js Pages app with a lockfile and a build script that writes to \`dist/\`, the first stage can install dependencies and compile static pages. The second stage serves just the compiled files.
@@ -155,6 +156,7 @@ BuildKit executes a graph of operations linked by their inputs. It can evaluate 
   }),
   lesson('registry-and-platforms', 'Registries, digests and platforms', 'Follow an image pull and choose an identity that survives tag changes.', {
     lab: { id: 'pull', prompt: 'Keep the delivery rate fixed and increase Cached layers from 0 to 2. Compare the remaining transfer and estimated pull time.' },
+    intuition: "Two developers ask for the same tag on different days. They could get different images. A digest names the exact content, and an image index can choose a version for each processor and operating system.",
     concepts: [
       ['Resolve the name, fetch the objects', 'A **registry** serves image content. The repository groups related versions. A **tag** is a readable name that can usually be moved, depending on registry policy. A **digest** identifies exact bytes by a cryptographic hash. An image **manifest** points by digest to its configuration and layer data. The pull client can reuse matching local content and verify fetched bytes against the expected hashes.'],
       ['One reference can cover several platforms', 'An **image index** may point to different manifests for Linux on x86-64 and Linux on ARM64, for example. A client selects a compatible manifest for the target operating system and processor. Pinning the index digest fixes the set of platform manifests. Pinning one manifest digest selects that particular image. Native builders avoid emulation overhead. Emulation is convenient at small scale, and cross-compilation needs toolchain and dependency support.'],
@@ -170,7 +172,7 @@ BuildKit executes a graph of operations linked by their inputs. It can evaluate 
       ['Docker Docs · Multi-platform builds', 'https://docs.docker.com/build/building/multi-platform/'],
     ],
   }),
-  lesson('build-options', 'Choose an image builder', 'Compare Dockerfile builds with buildpacks, daemonless workflows and language-specific tooling.', {
+  lesson('build-options', 'Choose an image builder', 'Choose a build tool based on what your app needs to package and how much control you want over the steps.', {
     concepts: [
       ['Explicit recipes', 'A team that needs custom system libraries can choose Dockerfiles and BuildKit for control over base images, build tools and output. Podman builds use a Containerfile or Dockerfile and Buildah provides lower-level image-building commands. An explicit recipe is inspectable and flexible. It also makes the application team responsible for base-image updates and build conventions.'],
       ['Convention-based builds', 'Cloud Native **Buildpacks** detect a project type, assemble its dependencies and export an image using a standard lifecycle. A team can centralise language versions and base-image policy in its choice of builder. This avoids duplicating recipes across similar projects. Constraints surface when detection or supported stacks diverge from a project’s needs.'],
@@ -190,7 +192,7 @@ BuildKit executes a graph of operations linked by their inputs. It can evaluate 
 ]);
 
 const localApplications = unit('local-applications', 'Connect a local application', [
-  lesson('network-traffic', 'Network boundaries and port publishing', 'Trace how two containers connect and why a host port is a separate decision.', {
+  lesson('network-traffic', 'Network boundaries and port publishing', 'Find where another container can reach the app and decide whether hosts outside that network need access.', {
     figure: true,
     relevance: 'For an optional refresher on how HTTP travels over TCP, see [Choose a transport](#course/computer-networking/transport-choices).',
     figureAfter: 'Follow Pages from the browser to its database',
@@ -233,7 +235,7 @@ VXLAN (Virtual Extensible Local Area Network) carries the inner Ethernet frame i
       ['IETF RFC 7348 · VXLAN Frame Format', 'https://www.rfc-editor.org/rfc/rfc7348.html#section-5'],
     ],
   }),
-  lesson('persistent-data', 'Files that outlive a container', 'Choose a writable layer, volume, bind mount or temporary mount based on lifetime.', {
+  lesson('persistent-data', 'Files that outlive a container', 'Decide where to place files that must survive a container replacement and which files can disappear.', {
     figure: true,
     concepts: [
       ['Reuse the image and keep the data somewhere durable', 'Deleting a container removes its private writable layer. A **mount** attaches storage at a path visible to the process. Docker **volumes** are managed by the engine independently of the container lifecycle. Replacing Pages’ database container can preserve its files when the replacement uses the same volume. A typical local volume still depends on the host disk.'],
@@ -252,7 +254,7 @@ VXLAN (Virtual Extensible Local Area Network) carries the inner Ethernet frame i
       ['PostgreSQL documentation · Backup and restore', 'https://www.postgresql.org/docs/current/backup.html'],
     ],
   }),
-  lesson('compose-a-stack', 'One local stack with Compose', 'Wire an application, an internal endpoint and managed storage in a Compose file.', {
+  lesson('compose-a-stack', 'One local stack with Compose', 'Describe how the app, its internal service and its storage start together on one machine.', {
     minutes: 25,
     prerequisites: ['build-an-image', 'network-traffic', 'persistent-data'],
     applications: `**Pages exercise 2 · Check routing and persistence.** Use the Compose file above in a new exercise directory. Change the Pages image to \`fieldbook-pages:v2\` if you built it locally. The internal renderer still serves the stock page. Run:

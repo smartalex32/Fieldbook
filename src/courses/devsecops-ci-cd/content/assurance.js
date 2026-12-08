@@ -4,7 +4,7 @@ export const supplyChain = [
   {
     id: 'defensive-checks',
     title: 'Read defensive scanner evidence',
-    summary: 'Match security checks to their evidence and make an explicit release decision.',
+    summary: 'Read what a security check examined and use its actual findings to make a release decision.',
     outcome: 'Distinguish a finding, a missing check and a policy decision for a candidate.',
     prerequisites: ['test-evidence', 'container-pipeline'],
     intuition: 'A rainfall reading arrives correctly in staging. The release dashboard also shows a green security job, yet its report contains an unresolved finding.',
@@ -25,7 +25,7 @@ export const supplyChain = [
   {
     id: 'software-inventory',
     title: 'Connect a software inventory to a release',
-    summary: 'Use a component inventory to answer which released station images require review.',
+    summary: 'Connect packages and their versions to the exact released images that contain them.',
     outcome: 'Evaluate inventory coverage and trace a component advisory to an affected release set.',
     prerequisites: ['defensive-checks', 'release-artifacts'],
     intuition: 'An advisory names a package the station’s developers never installed directly. It arrived through a library used by the station encoder.',
@@ -47,7 +47,7 @@ export const supplyChain = [
     id: 'signing-and-provenance',
     minutes: 18,
     title: 'Verify trusted origin and build expectations',
-    summary: 'Check signature validity, digest binding and release policy as separate decisions.',
+    summary: 'Check who signed a build, which bytes the signature covers and whether the build process meets policy.',
     outcome: 'Explain why a signed candidate may still be inadmissible.',
     prerequisites: ['software-inventory', 'environment-promotion'],
     intuition: 'The registry delivers a signed image. Its provenance names an engineering test builder, while station production requires an approved release builder.',
@@ -109,7 +109,7 @@ export const operations = [
   {
     id: 'restricted-delivery',
     title: 'Deliver with restricted network access',
-    summary: 'Keep builds and release evidence available using managed imports, local services and current trust information.',
+    summary: 'Prepare approved build inputs and usable security evidence for a site with no public network access.',
     outcome: 'Specify the dependency, runner, trust and currency checks needed on a disconnected delivery path.',
     prerequisites: ['build-inputs', 'configuration-and-secrets', 'signing-and-provenance'],
     intuition: 'A municipal facility can reach an internal package and image registry, but its runners cannot reach public registries or advisory services.',
@@ -134,7 +134,7 @@ export const operations = [
   {
     id: 'release-observability',
     title: 'Locate failure from pipeline to ingest',
-    summary: 'Use release identifiers and operating evidence to find the first failed delivery boundary.',
+    summary: 'Link a running version to its release records and use the first failed step to narrow the cause of stale data.',
     outcome: 'Identify a failure from correlated release, deployment and station observations and state how to confirm recovery.',
     prerequisites: ['deployment-recovery', 'restricted-delivery'],
     intuition: 'The station’s local process says it is healthy. The dashboard shows data 240 s old. The last approved release and the observed runtime version may differ.',
@@ -158,7 +158,7 @@ export const operations = [
   {
     id: 'delivery-metrics',
     title: 'Measure speed, instability and improvement',
-    summary: 'Compute delivery performance for one service and choose an optimisation based on the observed bottleneck.',
+    summary: 'Measure how quickly one service delivers changes, how often releases cause problems and how soon service returns.',
     outcome: 'Calculate throughput and instability measures with explicit event definitions and denominators.',
     prerequisites: ['pipeline-graphs', 'release-observability'],
     intuition: 'The station pipeline runs twice as often after a caching change. Operations asks whether changes reach production sooner and whether recovery got easier.',
@@ -184,7 +184,7 @@ export const operations = [
   {
     id: 'release-evidence',
     title: 'Reconstruct a defensible release decision',
-    summary: 'Turn scattered delivery records into evidence linked to a specific policy decision.',
+    summary: 'Connect the approval for one release to the build, the checks it passed and the policy in force at the time.',
     outcome: 'Assemble an auditable release record with decision, ownership, scope and retention.',
     prerequisites: ['signing-and-provenance', 'delivery-metrics'],
     intuition: 'A reviewer asks why station candidate B entered production on Thursday. The pipeline page is green today, but its job artifacts expired.',

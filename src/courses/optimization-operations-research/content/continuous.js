@@ -5,6 +5,7 @@ const math = String.raw;
 export const continuous = [
   {
     id: 'convexity',
+    intuition: 'Picture a straight line between two feasible plans. If every intermediate plan stays feasible and its cost is at most the average along that line, a cheaper distant plan would also reveal a cheaper nearby plan.',
     title: 'Recognise convex structure in a nonlinear model',
     minutes: 17,
     relevance: 'Before continuous optimisation, be comfortable reading partial derivatives and matrix products. Start with [Sensitivity and constrained optima](#course/applied-engineering-mathematics/sensitivity-and-optima) or equivalent material.',
@@ -13,7 +14,7 @@ export const continuous = [
     prerequisites: ['feasibility', 'graphical-lp'],
     concepts: [
       { title: 'Line segments test sets and functions', text: math`A set is **convex** when the whole segment between any two of its points lies in it. A **convex function** on a convex domain stays at or below the chord joining any two points of its graph. For points $x,y$ and a fraction $0\le t\le1$, this means $f(tx+(1-t)y)\le t f(x)+(1-t)f(y)$. For example, $f(x)=x^2$ has value 0 at the midpoint between −1 and 1, where the chord has height 1.` },
-      { title: 'A curvature test for smooth functions', text: math`The **Hessian** $H_f(x)$ is the matrix of second partial derivatives of $f$ at $x$. A symmetric matrix $H$ is **positive semidefinite** (PSD) when $v^THv\ge0$ for every direction vector $v$. For a twice continuously differentiable function on an open convex domain, $v^TH_f(x)v$ measures second directional curvature. The function is convex exactly when its Hessian is PSD everywhere on that domain.` },
+      { title: 'A curvature test for smooth functions', text: math`The **Hessian** $H_f(x)$ is a table of how the slopes of $f$ change as each input changes at $x$. Its entries are second partial derivatives. A symmetric matrix $H$ is **positive semidefinite** (PSD) when $v^THv\ge0$ for every direction vector $v$. For a twice continuously differentiable function on an open convex domain, $v^TH_f(x)v$ measures second directional curvature. The function is convex exactly when its Hessian is PSD everywhere on that domain.` },
       { title: 'Use the inequality direction that preserves convexity', text: math`A standard convex minimisation uses a convex objective, convex inequalities written $g_i(x)\le0$, and affine equality constraints $Ax=b$. Intersections of their convex feasible sets stay convex. The equality $x^2=1$ allows two separated values, despite the convex squared function. A nonlinear engineering expression can be convex, for example the quadratic penalty $x^2+2y^2$ under an affine demand balance.` },
       { title: 'Local improvement along the segment', text: 'Suppose a feasible point is locally best and a distant feasible point has strictly lower cost. Their segment lies in the feasible set. Convexity makes nearby points along it strictly better, contradicting the local minimum. Thus a local minimum is global in a convex minimisation. Strict convexity ensures uniqueness if a minimiser exists. Existence still needs a separate argument, such as continuity on a compact feasible set.' },
     ],
@@ -27,6 +28,7 @@ export const continuous = [
   },
   {
     id: 'gradient-search',
+    intuition: 'Two people start on different sides of a ridge and each keeps walking downhill. They may stop in different valleys. Starting points and step sizes can affect where a search stops in the same way.',
     title: 'Explore objective surfaces and gradient search',
     minutes: 21,
     summary: 'Compare starts, steps and budgets against a known nonconvex optimum.',
@@ -46,6 +48,7 @@ export const continuous = [
   },
   {
     id: 'lagrange-kkt',
+    intuition: 'A compressor would use the least effort at a setting of 1, but the operating limit is 2. The best allowed setting sits at the limit even though effort would fall if you could move lower.',
     title: 'Certify a constrained optimum with KKT',
     minutes: 24,
     figureAfter: 'Compare an interior point with a constrained boundary',

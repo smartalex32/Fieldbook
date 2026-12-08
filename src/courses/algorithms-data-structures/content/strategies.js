@@ -19,6 +19,7 @@ export const strategies = [
     prerequisites: ['choosing-a-strategy', 'half-open-ranges'],
     sources: [introAlgorithms('lectures 1 and 3, contracts, analysis and ordering'),
       { label: 'USACO Guide · Two pointers and sliding windows', url: 'https://usaco.guide/silver/two-pointers' }],
+    intuition: "A window over a stream keeps a running total. As a new item enters, decide which old items can leave for good. That lets you move forward without adding the same items again.",
     concepts: [
       ['Discard based on a monotone ordering', 'In a sorted sequence seeking two distinct positions with sum $S$, start one pointer at each end. If their sum is too small, the left key paired with any remaining right key is still too small, so advance left. If too large, the right key paired with any remaining left key is too large, so retreat right. Both pointers move at most $n$ times for $n$ records, giving linear scanning work after sorting.'],
       ['Maintain the state of a window', 'A **sliding window** is a contiguous half-open interval whose aggregate changes as a record enters or leaves. In a fixed-width moving sum, add the newest value and subtract the expired value. In a variable-width maximum-length window with sum at most a budget, expand on the right and shrink on the left while the sum exceeds the budget. This discard argument needs nonnegative values, which make adding to the right unable to rescue an already excessive prefix.'],
@@ -30,7 +31,7 @@ export const strategies = [
   practice({
     id: 'greedy-and-spanning-trees',
     title: 'Justify a local choice',
-    summary: 'Prove earliest-finish scheduling and apply the minimum-spanning-tree cut property.',
+    summary: 'Show why choosing the earliest finish keeps room for more jobs, then use the same style of argument to connect a graph cheaply.',
     prerequisites: ['two-pointers-and-windows', 'heaps-tries-and-dsu', 'graph-representations'],
     sources: [designAlgorithms('lectures 1 and 12, Interval Scheduling and Minimum Spanning Tree')],
     concepts: [
@@ -61,6 +62,7 @@ export const strategies = [
     labPrompt: 'Compare Tabulation and Memoisation at Capacity 5. Choose Tied optimum and advance to the final state in both methods.',
     labModelNote: 'Items are indivisible, costs are positive integral slots and values add. On ties the model skips the latest considered item.',
     sources: [introAlgorithms('lectures 15–18'), designAlgorithms('lecture 10, Advanced Dynamic Programming')],
+    intuition: "With five slots left, choosing an instrument changes the choices still available. Keep a table of the best value you can reach for each smaller slot limit, then read back which choices produced it.",
     concepts: [
       ['Split on the last available item', 'Let $D(i,c)$ be the maximum total value using the first $i$ items within $c$ slots. Base cases $D(0,c)=0$. For item $i$ with cost $w_i$ slots and value $v_i$ points, use $D(i,c)=\\max(D(i-1,c),v_i+D(i-1,c-w_i))$ when $w_i\\le c$, otherwise copy the skip entry. The alternatives exhaust the feasible solutions because item $i$ is used zero or one time.'],
       ['Evaluate recursively or in dependency order', 'Memoisation caches a recursive result under its state key on first evaluation. Tabulation fills states in dependency order. For $n$ items and integer capacity $C$ slots, the full table uses $O(n(C+1))$ work and space, a pseudo-polynomial bound because $C$ may need only $\\Theta(\\log(C+1))$ bits. A one-row version updates capacities descending to prevent accidentally reusing one item. Recover a witness from the full table by following selected predecessors or storing choices.'],
@@ -76,6 +78,7 @@ export const strategies = [
     prerequisites: ['dynamic-programming'],
     sources: [introAlgorithms('lectures 18–19, Subset Sums and Complexity'), designAlgorithms('lectures 16–17, Complexity and Approximation'),
       { label: 'Carnegie Mellon, Discrete Optimization · Mixed-integer programming, §2', url: 'https://kitchingroup.cheme.cmu.edu/discopt/notebooks/tutorial_milp.html#branch-and-bound-overview' }],
+    intuition: "If an unfinished schedule already uses too much time, adding more jobs will not make it fit. If it fits but cannot beat the best schedule even under optimistic assumptions, you can leave that whole branch unexplored.",
     concepts: [
       ['Build a partial solution', 'Backtracking explores a decision tree one choice at a time and restores state before trying the next branch. If a partial schedule violates a resource constraint that no later choice can repair, discard that branch. The resulting exhaustive search is correct when the branches partition the legal possibilities.'],
       ['Prove a branch cannot improve the best answer', 'Branch and bound also tracks an **incumbent**, the value of the best known feasible solution. For maximisation, prune a branch only when an upper bound on all completions cannot improve the incumbent. Ignoring a conflict constraint can overestimate the achievable reward, which makes a safe upper bound. An estimate from a greedy feasible completion usually gives a lower bound instead. If the contract asks for all tied optima, preserve branches that can tie.'],

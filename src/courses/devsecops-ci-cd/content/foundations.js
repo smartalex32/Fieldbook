@@ -4,7 +4,7 @@ export const collaboration = [
   {
     id: 'delivery-lifecycle',
     title: 'Follow a change through its lifecycle',
-    summary: 'Trace how developers, operators and security reviewers share responsibility for a running service.',
+    summary: 'Follow a change from a code edit to the running service and see who checks it along the way.',
     outcome: 'Map a change to the people, evidence and operating signals that move it forward.',
     intuition: 'A municipal station uploads water level in metres, temperature and rainfall to an ingest service. A code change fixes a water-level conversion, but the dashboard still shows yesterday’s reading. Who owns the result?',
     concepts: [
@@ -26,7 +26,7 @@ export const collaboration = [
     id: 'git-integration',
     minutes: 18,
     title: 'Review the code that will actually merge',
-    summary: 'Follow branches, commits and competing changes to a tested integration result.',
+    summary: 'Find which version the pipeline tested and verify that it includes the changes that will ship together.',
     outcome: 'Choose the revision to review and test under concurrent changes.',
     prerequisites: ['delivery-lifecycle'],
     intuition: 'One engineer changes the unit conversion while a second updates the input record format. Both changes pass with yesterday’s version of the other file.',
@@ -66,7 +66,7 @@ queue
   {
     id: 'continuous-practices',
     title: 'Distinguish integration, delivery and deployment',
-    summary: 'Classify a workflow by when changes integrate, become releasable and reach production.',
+    summary: 'Distinguish combining changes, keeping them ready to release and putting each accepted change into production.',
     outcome: 'Identify the production decision in a continuous delivery workflow.',
     prerequisites: ['git-integration'],
     intuition: 'A verified station update is ready Tuesday morning. Operators choose to install it when they can watch data freshness together. The next update could proceed automatically.',
@@ -112,7 +112,7 @@ export const pipelineEngineering = [
     summary: 'Use a job graph to distinguish unavoidable dependencies from barriers, runner scarcity and queueing.',
     outcome: 'Compute a critical path and predict when available runners change elapsed time.',
     prerequisites: ['continuous-practices'],
-    intuition: 'The station’s integration test needs the built station program. An independent style check is still running. What exactly must finish before the integration test can start?',
+    intuition: 'The integration test needs the built station program, but it does not use the style check’s result. Draw an arrow only where one job needs another’s output or decision. Then you can tell which waits the pipeline really needs.',
     concepts: [
       { title: 'Draw prerequisites and find the longest chain', text: 'A directed acyclic graph (DAG) connects jobs with arrows from prerequisites to dependents and contains no directed cycles. A stage is a group of jobs that can normally run together, with later stages waiting for earlier ones by default. GitLab `needs` expresses specific job prerequisites and can let work start before an entire earlier stage completes. A failed required job prevents a downstream job that requires its success from continuing under ordinary success rules.' },
       { title: 'Treat runner capacity separately', text: String.raw`A runner is an agent that picks up eligible jobs and executes them on a configured executor, such as a shell or container. Runner tags route jobs to matching capabilities. Two ready jobs can still queue for one eligible slot. Under fixed job times, zero queue overhead and unlimited eligible slots, elapsed time equals the longest prerequisite path.
@@ -139,7 +139,7 @@ The path $P$ lists dependent jobs, $t_j$ is job $j$’s duration in minutes, and
   {
     id: 'build-inputs',
     title: 'Make build inputs explicit',
-    summary: 'Freeze dependency selection and separate acceleration from build outputs.',
+    summary: 'Record what went into a build so a fresh worker can make the same result as a worker with saved files.',
     outcome: 'Diagnose a missing input and identify whether to restore a cache, a mirror entry or an artifact.',
     prerequisites: ['pipeline-graphs'],
     intuition: 'A clean runner cannot build the station while yesterday’s warm runner still succeeds. Both checked out the same commit.',
@@ -190,7 +190,7 @@ check_unit:
   {
     id: 'test-evidence',
     title: 'Choose tests that support a release decision',
-    summary: 'Use targeted fixtures and a layered test suite to expose different kinds of delivery failure.',
+    summary: 'Choose tests that catch mistakes in a function, in exchanges between services and in the released system.',
     outcome: 'Match a station failure mode to the smallest test that can detect it.',
     prerequisites: ['build-inputs'],
     intuition: 'The water-level conversion passes every local example. Ingest discards the corrected record because the station omitted the measured-at timestamp.',

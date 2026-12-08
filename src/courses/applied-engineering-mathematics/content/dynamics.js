@@ -36,7 +36,7 @@ The time constant $\tau$ is in seconds. If the inflow changes to a new constant 
       },
       {
         title: 'Some nonlinear balances separate',
-        text: math`A **separable equation** lets you gather state-dependent terms with the state differential and time terms with the time differential. During drawdown with zero inflow, an ideal bottom outlet discharging freely to air can follow the square-root law $Q_{\mathrm{out}}=C_q\sqrt h$. Separating the balance for $h>0$ gives $dh/\sqrt h=-(C_q/A_s)dt$. $C_q$ has units $\mathrm{m^{5/2}/s}$, so the square-root depth falls linearly at rate $C_q/(2A_s)$ in $\mathrm{m^{1/2}/s}$. This idealisation reaches zero in finite time. Stop applying the separated positive-depth branch at zero. A linear outlet instead approaches zero asymptotically. For a real opening, approach flow, geometry and downstream water levels can change the relation.`,
+        text: math`In a **separable equation**, you can put the depth terms on one side and the time terms on the other. Then integrate both sides. The same idea works for states other than depth. During drawdown with zero inflow, an ideal bottom outlet discharging freely to air can follow the square-root law $Q_{\mathrm{out}}=C_q\sqrt h$. Separating the balance for $h>0$ gives $dh/\sqrt h=-(C_q/A_s)dt$. $C_q$ has units $\mathrm{m^{5/2}/s}$, so the square-root depth falls linearly at rate $C_q/(2A_s)$ in $\mathrm{m^{1/2}/s}$. This idealisation reaches zero in finite time. Stop applying the separated positive-depth branch at zero. A linear outlet instead approaches zero asymptotically. For a real opening, approach flow, geometry and downstream water levels can change the relation.`,
       },
     ],
     examples: [
@@ -92,7 +92,7 @@ For the plotted bridge, all three traces start at the same displacement with zer
       },
       {
         title: 'A harmonic force leaves a steady response',
-        text: math`A **transient** is the free part needed to match the initial state. With positive damping it fades. For force $\operatorname{Re}(F_p e^{i\omega t})$, the steady displacement phasor is
+        text: math`A **transient** is the part of the motion that comes from how the system started. If the bridge is initially still when the periodic force begins, the steady response alone can miss that starting condition. Add the free motion needed to match it. Positive damping makes this extra motion fade. For force $\operatorname{Re}(F_p e^{i\omega t})$, the steady displacement phasor is
 
 $$Z=\frac{F_p}{k_s-m\omega^2+ic\omega}.$$
 

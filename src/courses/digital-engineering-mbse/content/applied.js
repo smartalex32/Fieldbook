@@ -21,7 +21,7 @@ export const stationArchitecture = [
       },
       {
         title: 'Version 1 extends Unified Modeling Language',
-        text: 'SysML v1 builds on Unified Modeling Language (UML), using a profile to extend selected UML constructs with stereotypes such as «block» and «requirement». A block defines a kind of element and can be reused as the type of a part property. A block definition diagram describes kinds and relationships such as composition, while an internal block diagram shows part roles and connections in a context. Packages group model elements. Libraries can provide reusable types.',
+        text: 'Version 1 starts with an existing modelling language and adds labels with meanings for systems engineers. A «block» label, for example, tells readers that the element can describe a kind of system part.\n\nSysML v1 builds on Unified Modeling Language (UML), using a profile to extend selected UML constructs with stereotypes such as «block» and «requirement». A block defines a kind of element and can be reused as the type of a part property. A block definition diagram describes kinds and relationships such as composition, while an internal block diagram shows part roles and connections in a context. Packages group model elements. Libraries can provide reusable types.',
       },
       {
         title: 'Version 2 separates definitions and usages',
@@ -69,7 +69,7 @@ export const stationArchitecture = [
       },
       {
         title: 'Agree on failure and timing semantics',
-        text: 'An interface contract sets reciprocal expectations at the connection. IF-02 sends a station ID, stable record ID, sample timestamp, level value with unit and quality status. The service acknowledges only after durable storage and repeats a matching acknowledgement for retried record IDs without storing them again. The controller releases a pending record only on a matching acknowledgement. Both sides must agree on timestamp reference, missing-field rules and applicable schema version.',
+        text: 'An interface contract says what each side of a connection sends, accepts and promises to do. IF-02 sends a station ID, stable record ID, sample timestamp, level value with unit and quality status. The service acknowledges only after durable storage and repeats a matching acknowledgement for retried record IDs without storing them again. The controller releases a pending record only on a matching acknowledgement. Both sides must agree on timestamp reference, missing-field rules and applicable schema version.',
       },
     ],
     examples: [{
@@ -95,7 +95,7 @@ export const stationArchitecture = [
     concepts: [
       {
         title: 'Break work into actions',
-        text: 'Functional decomposition breaks what the system must do into smaller functions, often named with a verb and object. Decompose report water-level crossing into acquire level, qualify crossing, retain report, deliver report and confirm delivery. A logical architecture groups responsibilities such as acquisition and delivery. The physical design assigns them to actual parts. One controller can perform several functions.',
+        text: 'Functional decomposition breaks a big job into smaller jobs. Name each one by what it does, for example “check the sample.” Decompose report water-level crossing into acquire level, qualify crossing, retain report, deliver report and confirm delivery. A logical architecture groups responsibilities such as acquisition and delivery. The physical design assigns them to actual parts. One controller can perform several functions.',
       },
       {
         title: 'From a sample to a confirmed report',
@@ -103,7 +103,7 @@ export const stationArchitecture = [
       },
       {
         title: 'Allocate work in a named context',
-        text: 'An allocation maps an element to another element that carries a responsibility, such as an action to a part. An activity may use partitions or swimlanes to show roles. Check the model’s allocation rather than relying on placement alone. Allocate sensing to the level sensor, qualification and local retention to the controller, and transport to the modem and network. The external service performs durable storage and returns an acknowledgement.',
+        text: 'An allocation says which part is responsible for a job. For example, assign checking the water level to the controller. An activity may use partitions or swimlanes to show roles. Check the model’s allocation rather than relying on placement alone. Allocate sensing to the level sensor, qualification and local retention to the controller, and transport to the modem and network. The external service performs durable storage and returns an acknowledgement.',
       },
     ],
     examples: [{
@@ -136,7 +136,7 @@ export const stationArchitecture = [
       },
       {
         title: 'The delivery state machine',
-        text: 'A transition changes state or executes an effect in response to an event. Its trigger specifies the event. A guard is a condition that must hold. Its effect is work performed when it fires. The trigger “acknowledgement arrived” has a guard “record ID matches pending ID”. The effect clears the record. Link loss preserves it and enters Offline. The successful first delivery has already stored M-1 at the service. Link restoration resends that same ID and returns to Awaiting receipt.',
+        text: 'A transition says what changes when something happens. The trigger names the event, such as receiving a receipt. The guard is a condition that must be true, such as the receipt matching the pending report. Its effect is work performed when it fires. The trigger “acknowledgement arrived” has a guard “record ID matches pending ID”. The effect clears the record. Link loss preserves it and enters Offline. The successful first delivery has already stored M-1 at the service. Link restoration resends that same ID and returns to Awaiting receipt.',
       },
       {
         title: 'Check state invariants and event order',
@@ -167,7 +167,7 @@ export const stationArchitecture = [
     concepts: [
       {
         title: 'A durable receipt comes after storage',
-        text: 'A sequence diagram shows messages between participant lifelines in a particular scenario. Read down each lifeline for local ordering. A synchronous call normally waits for a result before the caller proceeds along that path. An asynchronous send can let other work proceed while a separate acknowledgement remains pending. In the station sequence, the send and matching acknowledgement are separate messages. An interaction reference can reuse a named scenario, such as reconnect and replay.',
+        text: 'A sequence diagram shows who sends what to whom in one scenario. Each participant has a vertical line called a lifeline. Read down the line to see the order of that participant’s actions. A synchronous call normally waits for a result before the caller proceeds along that path. An asynchronous send can let other work proceed while a separate acknowledgement remains pending. In the station sequence, the send and matching acknowledgement are separate messages. An interaction reference can reuse a named scenario, such as reconnect and replay.',
       },
       {
         title: 'Report the architecture for a concern',
@@ -205,7 +205,7 @@ export const analysisAndDecisions = [
     concepts: [
       {
         title: 'Bind one period into two analyses',
-        text: 'A constraint expresses a relation that must hold between quantities. A binding associates a model property with a constraint parameter so both refer to the same value. In the Systems Modeling Language (SysML) version 1, a parametric view shows owned constraint properties typed by constraint blocks and binding connectors to relevant properties. In version 2, constraint usages can bind parameters to context features and assert applicable relations. Follow the arrows in the figure from the controller property P-03 to TIME-17.period and POWER-01.period. A change to P-03 propagates to both inputs, with seconds preserved. At 30 s both receive 30 s, and a candidate with P-03 set to 15 s must feed both analyses 15 s. Writing the relation and executing a solver are separate activities.',
+        text: 'A constraint says how values must relate. For example, the time to sample plus the time to deliver must stay within the deadline. A binding connects a value from the station model to an input in the calculation, so both use the same sample period. In the Systems Modeling Language (SysML) version 1, a parametric view shows owned constraint properties typed by constraint blocks and binding connectors to relevant properties. In version 2, constraint usages can bind parameters to context features and assert applicable relations. Follow the arrows in the figure from the controller property P-03 to TIME-17.period and POWER-01.period. A change to P-03 propagates to both inputs, with seconds preserved. At 30 s both receive 30 s, and a candidate with P-03 set to 15 s must feed both analyses 15 s. Writing the relation and executing a solver are separate activities.',
       },
       {
         title: 'Bound nominal latency',
@@ -268,7 +268,7 @@ The bounds are in seconds: $E$ is extra cycle energy in joules, $P_{\max}$ and $
       },
       {
         title: 'Test what could change the recommendation',
-        text: 'Sensitivity analysis varies assumptions and observes whether a candidate changes status or rank. At 3 J, the power lower bound is about 8.57 s and 15 s becomes feasible under the nominal assumptions. If downstream time increases to 6 s, 15 s sampling misses the deadline. Record assumed bounds, consequences, decision owner and next measurement. Where two models disagree, compare scope and inputs before interpreting their results together.',
+        text: 'Sensitivity analysis asks whether changing an assumption changes which options pass or which one you would pick. At 3 J, the power lower bound is about 8.57 s and 15 s becomes feasible under the nominal assumptions. If downstream time increases to 6 s, 15 s sampling misses the deadline. Record assumed bounds, consequences, decision owner and next measurement. Where two models disagree, compare scope and inputs before interpreting their results together.',
       },
     ],
     examples: [{

@@ -42,7 +42,7 @@ const minutes = curriculum.flatMap(group => group.units).flatMap(unit => unit.le
 export default {
   id: 'concurrency-parallel-programming',
   title: 'Concurrency & Parallel Programming',
-  summary: 'Trace overlapping work, protect shared state and measure parallel speedup from a browser event loop to a multicore simulation.',
+  summary: 'Learn how programs do work at the same time, keep shared data consistent and measure when more cores make a job faster.',
   overview: {
     discipline: 'software',
     difficulty: 'Applied',

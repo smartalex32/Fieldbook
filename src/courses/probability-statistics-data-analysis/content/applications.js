@@ -33,6 +33,7 @@ Here $b_1$ has response units per predictor unit and $b_0$ has response units. T
   },
   {
     id: 'regression-diagnostics',
+    intuition: 'A calibration line fits the readings you measured, but you also want to predict a new reading. Check what the line misses and ask whether the interval describes its average prediction or an individual future reading.',
     title: 'Diagnose a fit and quantify its uncertainty',
     summary: 'Read residual plots, identify influence and distinguish uncertainty about a line from a future reading.',
     outcome: 'Explain how changing one observation affects the fit and choose the right interval target.',
@@ -44,7 +45,7 @@ Here $b_1$ has response units per predictor unit and $b_0$ has response units. T
     concepts: [
       {
         title: 'Ask what is left in the residuals',
-        text: 'Plot residuals against fitted values and collection order. A curved pattern suggests a wrong mean function, a fan suggests changing error variance, and runs over time suggest dependence or drift. **Leverage** describes how far an observation’s predictor is from the centre relative to the overall spread. **Influence** describes how much a fit changes when the observation is removed. A large residual can be relatively uninfluential near the centre. A high-leverage point can pull the line close to itself. Investigate provenance and report meaningful sensitivity before excluding data.',
+        text: 'Plot the prediction errors against the predicted values and in the order you collected them. A curve suggests that the average response may bend. A widening fan suggests that some predictions have more scatter than others, and runs over time suggest dependence or drift. **Leverage** describes how far an observation’s predictor is from the centre relative to the overall spread. **Influence** describes how much a fit changes when the observation is removed. A large residual can be relatively uninfluential near the centre. A high-leverage point can pull the line close to itself. Investigate provenance and report meaningful sensitivity before excluding data.',
       },
       {
         title: 'Quantify uncertainty under a model',
@@ -123,7 +124,7 @@ export const experiments = [
       },
       {
         title: 'Block known nuisance variation',
-        text: 'A **block** is a set of comparatively similar experimental units. Compare treatments within each block using random assignment. Pairing is the special case with two matched observations for a comparison. In a **crossover design**, the same unit receives both treatments in an assigned order. Counterbalance or randomise order and allow a suitable washout so the earlier treatment does not carry over. **Blinding** keeps assignment unknown to people who could change the measurements or assessments. Protocols should also document deviations and missing outcomes.',
+        text: 'A **block** groups test units expected to behave similarly before treatment. For example, put runs from the same day in one block when conditions change from day to day. Compare treatments within each block using random assignment. Pairing is the special case with two matched observations for a comparison. In a **crossover design**, the same unit receives both treatments in an assigned order. Counterbalance or randomise order and allow a suitable washout so the earlier treatment does not carry over. **Blinding** keeps assignment unknown to people who could change the measurements or assessments. Protocols should also document deviations and missing outcomes.',
       },
     ],
     examples: [{ title: 'Separate a controller effect from room conditions', text: 'On each of several independently selected days, run both controllers under a common test condition, with order randomly assigned inside the day and the cooler returned to its starting state before the second run. Analyse one signed difference per day. A stable day-level shift then cancels in each contrast. Assess whether start-state drift or carryover remained.' }],
@@ -183,7 +184,7 @@ Here $z_q$ is the standard normal quantile at probability $q$, $\alpha$ is the s
       },
       {
         title: 'Handle several opportunities to claim a result',
-        text: String.raw`Multiple tests increase the opportunity for a false positive. A **Bonferroni adjustment** uses $\alpha/m$ per test for $m$ planned tests to bound the probability of at least one false rejection by $\alpha$, even when tests are dependent. It follows by adding the individual error probabilities as an upper bound. Specify a primary outcome and a stopping rule. Repeated looks at data under an ordinary fixed-sample cutoff can inflate the error rate. Sequential studies need methods that account for those looks. Label investigations chosen after seeing results as exploratory.`,
+        text: String.raw`Every new test gives you another chance to flag a difference by accident. This matters when the study calls a result if any of its tests passes the threshold. A **Bonferroni adjustment** uses $\alpha/m$ per test for $m$ planned tests to bound the probability of at least one false rejection by $\alpha$, even when tests are dependent. It follows by adding the individual error probabilities as an upper bound. Specify a primary outcome and a stopping rule. Repeated looks at data under an ordinary fixed-sample cutoff can inflate the error rate. Sequential studies need methods that account for those looks. Label investigations chosen after seeing results as exploratory.`,
       },
       {
         title: 'Make the conclusion reproducible',

@@ -4,7 +4,7 @@ export const complexLessons = [
   lesson({
     id: 'concurrency-and-distribution',
     title: 'Concurrent and distributed behaviour',
-    summary: 'Control event order, exercise realistic failures and assert durable invariants.',
+    summary: 'Vary the order of steps and simulate a missing reply to check that the system still keeps its promises.',
     outcome: 'Construct a lost-update schedule and a repeatable failure-and-recovery experiment.',
     prerequisites: ['decisions-and-states', 'contracts-and-integration'],
     concepts: [
@@ -25,7 +25,7 @@ export const complexLessons = [
   lesson({
     id: 'numerical-software',
     title: 'Tests for numerical and scientific software',
-    summary: 'Use analytic answers, justified tolerances, refinement and independent observations.',
+    summary: 'Compare computed values with known answers and set a justified limit for acceptable error.',
     outcome: 'Distinguish code verification, calculation error and empirical model discrepancy.',
     prerequisites: ['properties-and-parser-inputs'],
     intuition: 'The station’s software reports a depth of 0.0004 m for a benchmark that starts dry. Decide whether the difference fits the calculation’s error allowance before asking whether real readings agree with the model.',
@@ -64,6 +64,7 @@ export const complexLessons = [
     summary: 'Gather evidence that distinguishes a product defect from a faulty test or environment.',
     outcome: 'Propose a discriminating experiment and confirm the fix with a regression.',
     prerequisites: ['concurrency-and-distribution'],
+    intuition: "A test sometimes says that a reading never reached the dashboard. The same build passes on the next run. Save the first failure so you can tell whether the app lost the reading or the test looked too soon.",
     concepts: [
       concept('Preserve the signal before rerunning', 'A flaky test produces inconsistent outcomes for the same intended code and inputs. Actual environment, time, test order or scheduling may vary. Record first-attempt logs, trace, timing, seed, build, environment and test order. Consistent failure can still be a test defect, and an intermittent failure can be a real concurrency bug.'),
       concept('Distinguish the symptom and contributing causes', 'A failure is an observed departure from required behaviour. A defect is a flaw that can produce one. Root-cause analysis works from observations to causal explanations you can test. List alternatives such as missing wait, bad fixture isolation, storage outage or a duplicate-commit race. Compare a controlled run with its suspected factor changed and use logs to check the predicted difference.'),
@@ -79,7 +80,7 @@ export const releaseLessons = [
   lesson({
     id: 'traceability',
     title: 'Traceability and versioned test evidence',
-    summary: 'Follow a requirement through the verification method, test result and release decision.',
+    summary: 'Connect each requirement to a test, its result on a specific build and the release decision.',
     outcome: 'Recognise missing, stale and inapplicable evidence in a small trace matrix.',
     prerequisites: ['flakes-and-root-cause'],
     illustration: true,
@@ -87,7 +88,7 @@ export const releaseLessons = [
     concepts: [
       concept('Follow the claim in both directions', 'Traceability links claims, risks, design, tests, findings and decisions. Forward tracing asks whether an important claim has an appropriate check. Backward tracing asks why the check exists. A single test may support multiple claims and one claim may require several observations. A linked test case provides evidence of intent. A result with context supports a decision.'),
       concept('Make results specific enough to compare', 'Record the requirement revision, test and fixture versions, build identity, execution environment, expected and observed outcomes, exclusions, timestamp and links to reports. Capture blockers and skipped results explicitly. If a calibration schema changed, re-evaluate evidence that depended on it, even if the test runner is untouched. Record exceptions with scope and owner.'),
-      concept('Use the trace to direct retesting', 'Compare affected requirements, tests and interfaces after a change. An evidence register can expose missing or conflicting records, for example a green component test with a failing real-adapter run. Resolve the conflict at the boundary relevant to the claim. An ended test run and a resolved evidence decision are separate milestones.'),
+      concept('Use the trace to direct retesting', 'Compare affected requirements, tests and interfaces after a change. A shared record of test results helps you spot missing or conflicting evidence. A small component test might pass while a run against the real database adapter fails. Resolve the conflict at the boundary relevant to the claim. An ended test run and a resolved evidence decision are separate milestones.'),
     ],
     examples: [{ title: 'A compact trace', text: '| Requirement and risk | Method | Candidate and result | Decision |\n| --- | --- | --- | --- |\n| R-03 rev 2, one durable record after replay | Replay integration test T-17 with fixture F-2 | Build B8, acknowledgement absent then replay returned success, 2 stored rows | Block. Link defect D-3 and retest after a fix |\n| R-04 rev 1, identify Stale by keyboard | Operator inspection of dashboard | Build B7 passed. B8 has no result | Evidence pending for B8 |' }],
     questions: [worked('The spreadsheet links every requirement to a test. The latest green results came from an earlier build with a different clock policy. What is missing?', 'Current, applicable execution evidence. Identify the affected claims and run the linked tests against the actual candidate, or record a justified reuse decision with explicit dependency and scope. A trace link alone does not demonstrate a current pass.')],
@@ -97,7 +98,7 @@ export const releaseLessons = [
   lesson({
     id: 'ci-quality-gates',
     title: 'Continuous integration and quality gates',
-    summary: 'Use repeatable, versioned checks to decide whether a candidate can advance.',
+    summary: 'Use repeatable checks on an identified build to decide whether it can move to the next release stage.',
     outcome: 'Place checks at useful stages and interpret missing, stale and failing results.',
     prerequisites: ['traceability', 'performance-and-load'],
     concepts: [
@@ -119,7 +120,7 @@ export const releaseLessons = [
     outcome: 'Define a quality measure with a denominator, interpretation and follow-up action.',
     prerequisites: ['ci-quality-gates'],
     concepts: [
-      concept('Specify exposure and definitions', 'A defect escape is a product defect found after a defined stage, such as release. Count it consistently by severity, feature and observation period. An escape rate can be expressed per deployed release or per usage exposure. A detection fraction can use pre-release defects divided by all defects known for a defined cohort and window. Recent cohorts have had less time for field defects to surface. A smaller number can reflect less use or weaker reporting.'),
+      concept('Specify exposure and definitions', 'A defect escape is a fault that a check missed and someone found at a later stage, such as after release. Count it consistently by severity, feature and observation period. An escape rate can be expressed per deployed release or per usage exposure. A detection fraction can use pre-release defects divided by all defects known for a defined cohort and window. Recent cohorts have had less time for field defects to surface. A smaller number can reflect less use or weaker reporting.'),
       concept('Pair an outcome with a process measure', 'Track effects that matter to operators and the process that can improve them. A flaky first-attempt rate might count executions that fail then pass with no candidate change, divided by all eligible first attempts. Record which failures get a rerun to avoid a hidden selection effect. Pair the rate with feedback time and the severity of escapes. Coverage measures and mutation scores can guide investigation. Using them as the only target can reward weak assertions or meaningless tests.'),
       concept('Try an intervention and inspect recurrence', 'Use an improvement cycle. Define a problem, plan an observable change, run a bounded trial, compare results and adapt the process. If duplicate observations escape because retry behaviour was never reviewed, introduce one replay contract test and a design-review prompt. Assign an owner and review date. Track whether repeat defects fall without increasing gate delay beyond what the team agreed.'),
     ],
@@ -133,7 +134,7 @@ export const releaseLessons = [
   lesson({
     id: 'model-use-decision',
     title: 'VV&A and the intended-use decision',
-    summary: 'Translate scientific model evidence into a bounded use recommendation.',
+    summary: 'Use the model evidence to say which decisions it can safely support and under which conditions.',
     outcome: 'State the model version, validated envelope, restrictions and decision owner.',
     prerequisites: ['numerical-software', 'ci-quality-gates'],
     concepts: [

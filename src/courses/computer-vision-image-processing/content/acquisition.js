@@ -37,6 +37,7 @@ export const acquisition = [
   }),
   lesson({
     id: 'color-and-channels', title: 'Colour, channels and linear light',
+    intuition: 'A preview averages a black pixel and a white one, yet the result looks too dark. Find out which numbers represent light and which numbers only tell the display what to show.',
     summary: 'Choose a channel representation and decode display values before linear-light arithmetic.',
     prerequisites: ['digital-image-formation'],
     concepts: [
@@ -57,6 +58,7 @@ export const acquisition = [
 export const fidelity = [
   lesson({
     id: 'histograms-and-contrast', title: 'Histograms, contrast and dynamic range',
+    intuition: 'A display stretch makes the dark part of a basin image easier to see. Some brighter readings merge at the maximum code, so the stretched copy loses differences that the original still contains.',
     summary: 'Read a histogram, forecast clipping and preserve an acquisition branch for measurement.',
     prerequisites: ['sampling-and-quantization', 'color-and-channels'],
     concepts: [
@@ -77,10 +79,11 @@ export const fidelity = [
   }),
   lesson({
     id: 'image-noise', title: 'Noise, bias and repeated frames',
+    intuition: 'Photographs of a stable patch can still produce different brightness codes. Ask which changes average out and which shift every reading by the same amount.',
     summary: 'Identify common image noise models and predict when averaging will improve a reading.',
     prerequisites: ['digital-image-formation'],
     concepts: [
-      ['Identify the noise mechanism', 'Shot noise arises from discrete photon arrivals. In a simple Poisson model of collected signal electrons with mean μ, the standard deviation is √μ electrons. Read noise is added by the electronics and is often approximated locally as zero-mean Gaussian. Impulse corruption replaces isolated values with unusually low or high codes. Fixed-pattern bias repeats across frames.'],
+      ['Identify the noise mechanism', '**Shot noise** comes from random differences in how many photons arrive during an exposure. Even when the scene is steady, repeated exposures can collect different counts. In a simple Poisson model of collected signal electrons with mean μ, the standard deviation is √μ electrons. Read noise is added by the electronics and is often approximated locally as zero-mean Gaussian. Impulse corruption replaces isolated values with unusually low or high codes. Fixed-pattern bias repeats across frames.'],
       ['Averages need independent evidence', 'Averaging N registered exposures of a stable scene with independent noise reduces the standard deviation by a factor of √N. Fixed offsets survive averaging. Registration error mixes scene locations and can create blur. Estimate noise on a flat, stable region and use dark or flat reference frames to investigate structured bias.'],
       ['Inspect the image and the residual', 'Random variation, bias and real scene detail can coexist. Report residual error against a reference or repeatable target, alongside visual quality. Near clipping, the distribution of recorded codes is asymmetric even when the pre-clipping noise was symmetric.'],
     ],
@@ -94,6 +97,7 @@ export const fidelity = [
   }),
   lesson({
     id: 'image-compression', title: 'Compression and measurement artifacts',
+    intuition: 'A smaller image file can look fine while a thin edge changes shape. Decide whether a person needs a preview or the measurements need the original pixel values.',
     summary: 'Choose image storage based on whether code values and fine structures must survive decoding.',
     prerequisites: ['sampling-and-quantization', 'color-and-channels'],
     concepts: [

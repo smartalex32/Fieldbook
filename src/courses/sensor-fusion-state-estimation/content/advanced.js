@@ -56,7 +56,7 @@ Check analytic derivatives using small symmetric finite differences at represent
 export const unscentedKalmanFilter = {
   id: 'unscented-kalman-filter',
   title: 'Pass sigma points through the sensor model',
-  summary: 'Use an unscented transform to estimate what a Gaussian state predicts through a curved sensor model.',
+  summary: 'Send a few carefully chosen positions through a curved sensor model to predict the average reading and how much it can vary.',
   outcome: 'Calculate scalar sigma-point measurement moments and explain what an unscented Kalman update can still miss.',
   minutes: 15,
   markdown: true,
@@ -70,7 +70,7 @@ export const unscentedKalmanFilter = {
   concepts: [
     {
       title: 'Represent a Gaussian with deterministic points',
-      text: String.raw`Sigma points are deterministic locations and weights chosen to reproduce moments of the input. In one dimension with predicted mean $\hat x^-$ and variance $P^-$, the lab uses $\chi_0=\hat x^-$ and $\chi_{\pm}=\hat x^-\pm\sqrt{3P^-}$, with weights $\omega_0=2/3$ and $\omega_{\pm}=1/6$ each. The $\chi$ values have state units and the weights are dimensionless. Their weighted mean and variance match the input. In multiple dimensions common unscented rules use columns of a covariance square root to spread paired points along correlated directions. Different rules use different spreads and can use distinct mean and covariance weights.`,
+      text: String.raw`**Sigma points** are selected positions with weights that reproduce important properties of the input distribution, such as its mean and variance. They are chosen by a rule, so they do not change from one run to the next. In one dimension with predicted mean $\hat x^-$ and variance $P^-$, the lab uses $\chi_0=\hat x^-$ and $\chi_{\pm}=\hat x^-\pm\sqrt{3P^-}$, with weights $\omega_0=2/3$ and $\omega_{\pm}=1/6$ each. The $\chi$ values have state units and the weights are dimensionless. Their weighted mean and variance match the input. In multiple dimensions common unscented rules use columns of a covariance square root to spread paired points along correlated directions. Different rules use different spreads and can use distinct mean and covariance weights.`,
     },
     {
       title: 'Recombine transformed points',
@@ -142,7 +142,7 @@ Here $i$ and $j$ index particles, $k$ indexes epochs, normalised weights $w$ are
     },
     {
       title: 'Monitor concentration and resample when needed',
-      text: String.raw`Weight degeneracy occurs when very few particles hold most of the mass. A common diagnostic is
+      text: String.raw`**Weight degeneracy** means that only a few particles carry most of the probability. Hundreds of samples may be present, but the estimate is based mostly on the few with appreciable weight. A common diagnostic is
 
 $$
 N_{\mathrm{eff}}=\frac{1}{\sum_i(w_k^{(i)})^2}.
@@ -171,7 +171,7 @@ This dimensionless effective count lies between 1 and the sample count. Resampli
 export const estimatorConsistency = {
   id: 'estimator-consistency',
   title: 'Check whether reported uncertainty describes error',
-  summary: 'Use innovations, independent reference data and repeatable stress cases to evaluate estimator consistency.',
+  summary: 'Use new readings and separate reference measurements to check whether the errors match the uncertainty the estimator reports.',
   outcome: 'Compute normalised squared diagnostics and assemble a reproducible, scoped evidence record.',
   minutes: 15,
   markdown: true,

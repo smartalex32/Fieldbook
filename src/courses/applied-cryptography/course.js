@@ -9,7 +9,7 @@ import { glossary, reference } from './content/reference.js';
 export default {
   id: 'applied-cryptography',
   title: 'Applied Cryptography',
-  summary: 'Understand the mathematics and engineering contracts behind authenticated messages, trusted channels and long-lived key protection.',
+  summary: 'Learn how software checks who sent a message, protects data in transit and keeps cryptographic keys safe over time.',
   overview: {
     discipline: 'infrastructure',
     difficulty: 'Foundations',

@@ -4,7 +4,7 @@ export const codeLessons = [
   lesson({
     id: 'properties-and-parser-inputs',
     title: 'Properties and controlled parser inputs',
-    summary: 'Check general behaviour with generated inputs and keep the cases that fail.',
+    summary: 'State a rule that should hold for many inputs, generate cases and save the smallest useful failure.',
     outcome: 'Construct a bounded generator and distinguish round-trip evidence from rejection evidence.',
     prerequisites: ['coverage-and-mutation'],
     concepts: [
@@ -51,6 +51,7 @@ export const codeLessons = [
     summary: 'Replace a dependency for a stated purpose and keep a check at the real boundary.',
     outcome: 'Select a stub, fake, spy or mock according to the evidence the test needs.',
     prerequisites: ['test-levels-types', 'partitions-boundaries'],
+    intuition: "A freshness test needs to check a reading at exactly 60 s old. Waiting on a real clock makes the test slow and variable. Give the test a clock whose answer you control, then test the real clock connection separately.",
     concepts: [
       concept('Control the dependency you need for the scenario', 'A test double substitutes for a dependency. A stub returns prepared data, such as a fixed clock reading. A fake is a working simpler implementation, such as an in-memory repository. A spy records interactions for later assertions. A mock in the interaction-testing sense checks expected calls, parameters or order. Library terminology overlaps, so say what the substitute does.'),
       concept('Assert the contract that matters', 'Checking returned values or durable state usually tolerates harmless refactors. An interaction assertion is useful when the call is itself a requirement, such as writing exactly one audit event. Mocking every internal method can ossify the call graph. A fake clock can verify expiry at 60 s exactly, but it cannot tell you whether the real system reads a monotonic elapsed-time clock correctly.'),
@@ -64,7 +65,7 @@ export const codeLessons = [
   lesson({
     id: 'tdd-and-bdd',
     title: 'Test-driven and behaviour-driven development',
-    summary: 'Turn examples into design feedback and build the smallest next behaviour.',
+    summary: 'Agree on an example of the behaviour, make a test fail for that reason and build enough to make it pass.',
     outcome: 'Run a red–green–refactor cycle and relate it to collaborative acceptance examples.',
     prerequisites: ['doubles-and-isolation'],
     concepts: [
@@ -101,7 +102,7 @@ export const systemLessons = [
     outcome: 'Design consumer and provider checks that expose an incompatible change.',
     prerequisites: ['doubles-and-isolation'],
     concepts: [
-      concept('A schema is one part of a contract', 'A contract records what a caller may assume and what the callee requires. Include shape, units, constraints, errors and the semantics of retries and side effects. An ingestion response can satisfy the schema while reporting depth in metres instead of millimetres. An operational contract may also include time limits, version compatibility and whether an acknowledgement implies durable storage.'),
+      concept('A schema is one part of a contract', 'A contract records what one service must send to another and what it can count on in return. Include shape, units, constraints, errors and the semantics of retries and side effects. An ingestion response can satisfy the schema while reporting depth in metres instead of millimetres. An operational contract may also include time limits, version compatibility and whether an acknowledgement implies durable storage.'),
       concept('Verify both sides independently', 'In consumer-driven contract testing, a real consumer uses a controlled provider double that records agreed request and response examples. Replay those against the actual provider build with controlled starting state. Check the consumer expectations against each planned consumer/provider version pair. Include a successful interaction, an error case and a transition that could change observed behaviour. Rigid checks for irrelevant response fields can block compatible additions.'),
       concept('Check the gap left by executable contracts', 'A verified contract supports these interactions under the recorded state. Real connection setup, Domain Name System (DNS) resolution, transport behaviour, data persistence and workflow semantics can need separate integration and acceptance checks. Make schema and semantic changes explicit and exercise forward or backward compatibility only within the declared deployment window.'),
     ],
@@ -138,7 +139,7 @@ export const systemLessons = [
     prerequisites: ['contracts-and-integration'],
     concepts: [
       concept('Assert what the operator perceives', 'A focused user interface (UI) check may exercise rendering for a provided state. A true end-to-end station exercise should follow an observation from a controlled submission through persistence to the operator’s view. Confirm what builds and boundaries the run actually included. Use semantic roles and accessible names for UI targets, and verify status text and actions. Avoid CSS selectors tied to structure except where the structure is itself the subject.'),
-      concept('Synchronise on an observable outcome', 'Give each run its own test data and reset storage predictably. Wait within a deadline for the observable result, such as the arrival of the correct labelled record. A fixed sleep adds delay and does not establish readiness. Log the observation ID and time sequence. Use fast targeted tests for details and a limited set of broad browser flows for integration confidence.'),
+      concept('Synchronise on an observable outcome', 'Give each run its own test data and reset storage predictably. Wait within a deadline for the observable result, such as the arrival of the correct labelled record. Wait for the record itself. A fixed pause can finish too soon on a slow run or waste time on a fast one. Log the observation ID and time sequence. Use fast targeted tests for details and a limited set of broad browser flows for integration confidence.'),
       concept('Pair checks with human evaluation', 'Accessibility covers whether people with different abilities can use the interface. The Web Content Accessibility Guidelines (WCAG) 2.2 provide testable success criteria. For a status filter, check keyboard operation, discernible names, focus sequence and visibility, screen-reader experience, and reflow, where content adapts to narrow widths without two-dimensional scrolling. An automated scan can catch some markup and contrast issues. Human evaluation can detect confusing focus order or unclear descriptions of chart values.'),
     ],
     questions: [worked('A status badge uses only red and green. The browser test validates the CSS class and an automated scan reports no failures. What evidence is missing?', 'Check that status is conveyed by text or another perceivable cue as well as colour. Run the flow with keyboard and assistive technology, and assert visible and accessible status in a browser test. A selector-only check gives no evidence that a volunteer can interpret the badge.')],
@@ -148,7 +149,7 @@ export const systemLessons = [
   lesson({
     id: 'performance-and-load',
     title: 'Performance, load and stress',
-    summary: 'Evaluate response time and capacity under a reproducible workload.',
+    summary: 'Measure how long requests take, how many finish and what happens when work arrives faster than the service can handle it.',
     outcome: 'Interpret percentile, goodput and errors from a bounded synthetic load study.',
     prerequisites: ['test-levels-types'],
     intuition: 'The station’s ingest service slows under load. If a test client waits for each reply before sending again, the service may receive fewer readings just as it starts to fall behind.',

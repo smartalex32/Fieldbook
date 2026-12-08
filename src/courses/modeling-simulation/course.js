@@ -13,7 +13,7 @@ import { glossary } from './content/glossary.js';
 export default {
   id: 'modeling-simulation',
   title: 'Modeling & Simulation',
-  summary: 'Build event and continuous-time models, run reproducible experiments and decide what the results support.',
+  summary: 'Build models that jump between events or track quantities that change continuously. Run repeatable experiments and judge what their results support.',
   overview: {
     discipline: 'modeling',
     difficulty: 'Foundations',

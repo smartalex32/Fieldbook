@@ -5,7 +5,7 @@ export const diagnosis = [
   lesson({
     id: 'diagnose-and-respond',
     title: 'Diagnose and respond to an incident',
-    summary: 'Use user impact and discriminating evidence to evaluate changes during an incident.',
+    summary: 'Describe who is affected, then collect evidence that can tell two likely causes apart.',
     outcome: 'Rank plausible causes and document a mitigation with evidence of recovery.',
     minutes: 15,
     prerequisites: ['store-and-query-telemetry', 'queues-and-cascades'],
@@ -21,7 +21,7 @@ export const diagnosis = [
   lesson({
     id: 'probes-and-synthetic-tests',
     title: 'Probes, synthetic journeys and failure exercises',
-    summary: 'Distinguish health checks from user outcomes and design a controlled reliability exercise.',
+    summary: 'Separate a process being alive from users getting the result they need, and test both under a controlled failure.',
     outcome: 'Specify a probe at the appropriate boundary and compare expected and measured outcomes during a local drill.',
     minutes: 15,
     prerequisites: ['diagnose-and-respond', 'recovery-and-backups'],
@@ -40,7 +40,7 @@ export const deployment = [
   lesson({
     id: 'telemetry-for-apps-and-platforms',
     title: 'Telemetry across applications and runtimes',
-    summary: 'Compare evidence from browsers, application servers, Java runtimes and Kubernetes.',
+    summary: 'Follow one slow request through the browser, app, language runtime and infrastructure.',
     outcome: 'Choose one measurement per boundary and explain what each can establish about a slow reading.',
     minutes: 24,
     prerequisites: ['probes-and-synthetic-tests', 'collect-and-sample'],
@@ -93,7 +93,7 @@ The container is running at its limit and is being throttled even though the nod
   lesson({
     id: 'telemetry-for-jobs-and-isolated-networks',
     title: 'Telemetry for HPC and restricted networks',
-    summary: 'Retain useful local evidence for jobs and systems with limited transport or storage.',
+    summary: 'Choose evidence you can keep locally when jobs or sites cannot send everything to a central store.',
     outcome: 'Design a job-level health contract and a bounded offline telemetry path.',
     minutes: 15,
     prerequisites: ['telemetry-for-apps-and-platforms', 'store-and-query-telemetry'],
@@ -109,7 +109,7 @@ The container is running at its limit and is being throttled even though the nod
   lesson({
     id: 'reliability-evidence',
     title: 'Build before-and-after reliability evidence',
-    summary: 'Test a change against the same station workload and verify quality and diagnosis separately.',
+    summary: 'Use the same workload before and after a change to check both user outcomes and whether the evidence explains them.',
     outcome: 'Give a reproducible release decision supported by aggregate, trace, log and recovery evidence.',
     minutes: 16,
     prerequisites: ['telemetry-for-jobs-and-isolated-networks', 'capacity-and-degradation', 'burn-and-alerting'],
@@ -119,7 +119,7 @@ The container is running at its limit and is being throttled even though the nod
     labModelNote: 'Timings and fields are deterministic model outputs. Use the downloaded case to compare the whole population against a separate expected-results file.',
     concepts: [
       { title: 'Hold the workload and oracle fixed', text: 'Use the same 100 eligible station lookups, offered schedule and 250 ms deadline in baseline and intervention runs. A request must return the expected reading to be good. Optional overlay absence is allowed only when explicit. The fixture oracle lists expected aggregate results and the values returned for each station. Keep it independent of the model. Compare the same request IDs and the same offered rate across runs.' },
-      { title: 'Use the same user symptom to test different causes', text: 'The station case seeds 20 affected requests per scenario. Excess compute extends the start phase with CPU time. Memory pressure extends the same phase with a pause plus rising resident memory. Network delay widens the gap between the metadata client and handler durations. Database scan inflates rows examined and database duration. An optional dependency error returns quickly and reduces correctness. Compare the exemplar spans and named log event with the separate resource sample for the matching time window, then check a healthy control and score the request-level objective. The replay uses a fixed 400 ms request interval and demonstrates individual delays, so use the queue lab for saturation under concurrent load.' },
+      { title: 'Use the same user symptom to test different causes', text: 'The station case seeds 20 affected requests per scenario. Both excess computation and memory pressure slow the start phase. In the first case the processor spends more time computing. In the second there is a longer pause and the amount of memory held by the process rises. Network delay widens the gap between the metadata client and handler durations. Database scan inflates rows examined and database duration. An optional dependency error returns quickly and reduces correctness. Compare the exemplar spans and named log event with the separate resource sample for the matching time window, then check a healthy control and score the request-level objective. The replay uses a fixed 400 ms request interval and demonstrates individual delays, so use the queue lab for saturation under concurrent load.' },
       { title: 'Set an evidence boundary for the release', text: 'A correct mitigation restores the reading and deadline in this fixture, and the dependency fallback shows an explicit overlay-unavailable state. Report denominators, all-request latency including fast errors, and outcomes by cause. Show whether the suspected signal moved with the intervention. Record rollback conditions, alert ownership and post-change checks. Logical time gives reproducible comparisons. A real release additionally needs representative measurement, transport and runtime validation and a checked recovery path.' },
     ],
     questions: [{ prompt: 'The dependency scenario returns failures faster than the baseline. What evidence tells you that the change hurt the service?', answer: 'Compare exact response outcomes and correct readings within the deadline. The failed attempts enter the eligible denominator and reduce the good share even though their measured duration is short. Review the correlated dependency error event.' }],

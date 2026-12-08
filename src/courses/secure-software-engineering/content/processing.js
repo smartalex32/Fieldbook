@@ -4,7 +4,7 @@ import { asvsSource, primary, ssdfSource } from './sources.js';
 export const safeParsing = lesson({
   id: 'safe-parsing',
   title: 'Bound allocation and parse inert data',
-  summary: 'Select a data-only representation, check arithmetic and bound native or managed processing.',
+  summary: 'Check sizes before allocating memory and keep the decoder within the limits the app can safely process.',
   prerequisites: ['input-contracts'],
   outcome: 'Reject invalid sizes and unsafe object reconstruction before allocation or domain updates.',
   intuition: 'A plausible batch count arrives at the boundary between the managed service and a decoder. The policy needs to stay valid through multiplication, allocation and decoding.',
@@ -55,7 +55,7 @@ export const atomicState = lesson({
   summary: 'Tie the rule for a permitted state change to the operation that actually commits it.',
   prerequisites: ['safe-parsing', 'threats-and-design'],
   outcome: 'Predict the result when two operators act on the same pending alert version.',
-  intuition: 'Two operators see a pending alert at version 4. The list they see can be correct when they load it, and still be stale by the time either submits.',
+  intuition: 'Two operators both load a pending alert at version 4. If their updates arrive together, only one should succeed. Make the check and the change one operation at the place that owns the alert.',
   concepts: [
     ['Put the condition at the write boundary', 'A **race condition** lets timing or ordering affect correctness. A time-of-check/time-of-use gap appears when a valid check no longer describes the resource used later. An atomic change checks the tenant, alert ID, pending state and expected version together with the write. Treat the number of changed rows as part of the operation’s result. Use the data store’s documented locking and isolation guarantees to guard additional rules across rows.'],
     ['Separate retries from new work', '**Idempotency** means repeating a specific operation leaves its intended effect unchanged beyond the first application. Where an API promises repeatable delivery, bind a durable request key to tenant, actor, action and intent. Decide what replay returns, keep keys within a defined lifetime and handle concurrent replays using storage constraints. A stale version check prevents a second acknowledgement effect here. Returning the original response requires durable replay state.'],
@@ -73,7 +73,7 @@ export const atomicState = lesson({
 export const privateData = lesson({
   id: 'private-data',
   title: 'Limit data exposure in responses and records',
-  summary: 'Select the minimum fields for users, operators and auditors, and keep failures observable.',
+  summary: 'Choose the few fields each audience needs and leave enough information to investigate failures.',
   prerequisites: ['atomic-state', 'files-and-egress'],
   outcome: 'Design the public error and the protected audit event for a failed request.',
   intuition: 'A rejected export still needs investigation. A detailed exception and a full request body would make diagnosis convenient while creating another copy of protected data.',

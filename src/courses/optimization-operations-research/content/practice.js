@@ -9,6 +9,7 @@ const pyomo = {
 export const optimizationPractice = [
   {
     id: 'heuristic-search',
+    intuition: 'A delivery route can stop improving when every small change makes it longer. A search that explores some worse moves may find a way to a better route later.',
     title: 'Compare heuristics under a fixed search budget',
     summary: 'Evaluate local improvement, simulated annealing and genetic search with the same feasibility checks.',
     outcome: 'Design a fair comparison of three heuristic methods without overstating their guarantees.',
@@ -41,6 +42,7 @@ The child [2, 1, 4, 3] visits each stop once and costs 4 + 4 + 3 + 6 + 2 = 19 km
   },
   {
     id: 'solver-selection',
+    intuition: 'A shipment model may fit a fast network solver until you add a rule that a depot must be fully open or closed. Choose the solver after checking what kind of choices and constraints the model contains.',
     title: 'Choose a solver and read its evidence',
     summary: 'Match model structure to a solver and report a reproducible run with bounds and tolerances.',
     outcome: 'Choose between a structured exact method, a local optimiser and a budgeted heuristic.',
@@ -96,6 +98,7 @@ For comparison, looking up one already stored distance in an indexed array is $O
   },
   {
     id: 'model-verification',
+    intuition: 'A schedule can satisfy every row of the model and still be unusable in the workshop. Check both the arithmetic and whether the model represents how the workshop actually runs.',
     title: 'Verify the model and validate the decision',
     summary: 'Audit feasibility, mathematical evidence and whether the recommendation fits the operating context.',
     outcome: 'Prepare a reproducible decision record with a witness, an evidence limit and an intended-use check.',

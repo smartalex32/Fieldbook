@@ -4,7 +4,7 @@ import { asvsSource, primary, ssdfSource } from './sources.js';
 export const verification = lesson({
   id: 'defensive-verification',
   title: 'Review code and test the promised invariant',
-  summary: 'Combine human reasoning, scans and local defensive tests around the same security requirement.',
+  summary: 'Use code review, scanning and focused tests to check the same security promise from different angles.',
   prerequisites: ['release-evidence', 'input-contracts', 'atomic-state'],
   outcome: 'Write a complementary review and test set for the sample and authorisation boundaries.',
   intuition: 'A change adds exports to the monitoring service. A clean scan is reassuring, but an engineer still needs evidence that the right people approve and that data is actually constrained.',
@@ -23,7 +23,7 @@ export const verification = lesson({
 export const triage = lesson({
   id: 'vulnerability-triage',
   title: 'Interpret findings and decide remediation order',
-  summary: 'Interpret weakness, vulnerability and severity records in the context of your release.',
+  summary: 'Use the deployed inventory and the effect on the service to decide which findings need attention first.',
   prerequisites: ['defensive-verification', 'build-and-supply-chain'],
   outcome: 'Turn an advisory match into a scoped decision with evidence, an owner and an expiry.',
   intuition: 'Two scanner records arrive for different images. The higher severity entry concerns a component missing from the deployed inventory. The lower entry concerns an active service dependency and needs more immediate investigation.',
@@ -41,7 +41,7 @@ export const triage = lesson({
 export const response = lesson({
   id: 'monitor-and-respond',
   title: 'Respond, disclose and prevent recurrence',
-  summary: 'Close a security finding with monitored evidence and a change that prevents the same failure class.',
+  summary: 'Use records to understand a finding, check the repair and look for the same fault elsewhere.',
   prerequisites: ['vulnerability-triage', 'private-data'],
   outcome: 'Define intake, monitoring, containment, communication, verification and a root-cause action.',
   intuition: 'Cedar Watch records more rejected export operations after a release. An external report also describes unexpected behaviour. The team needs a shared, access-controlled case record.',

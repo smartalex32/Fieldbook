@@ -5,7 +5,7 @@ export const time = [
   lesson({
     id: 'physical-clocks',
     title: 'Wall time and elapsed time',
-    summary: 'Use elapsed time for deadlines and quantify when physical timestamp order is uncertain.',
+    summary: 'Choose a clock for measuring a wait and check whether two machines’ timestamps can establish order.',
     prerequisites: ['latency-and-throughput'],
     intuition: 'Two branch logs disagree on which machine reported the first error. One wall clock was also corrected during the incident.',
     concepts: [
@@ -26,7 +26,7 @@ export const time = [
     illustration: true,
     figureAfter: 'Build a partial order',
     title: 'Happens-before and causal paths',
-    summary: 'Trace a chain of local events and messages to decide whether two events are causally ordered.',
+    summary: 'Follow local steps and messages to see whether one event could have influenced another.',
     prerequisites: ['physical-clocks', 'request-reply'],
     intuition: 'A library report changes after a branch sends an inventory update. A different branch updates its shelf count independently.',
     concepts: [
@@ -45,12 +45,12 @@ export const time = [
   lesson({
     id: 'logical-clocks',
     title: 'Lamport and vector clocks',
-    summary: 'Compute scalar and vector timestamps and identify which comparisons reveal causality.',
+    summary: 'Track which events could influence one another with one counter or a list of counters.',
     prerequisites: ['happens-before'],
     intuition: 'Two branches each record a change while disconnected. Central needs to distinguish independent changes from changes that build on each other.',
     concepts: [
       ['Lamport timestamps preserve causal order', String.raw`A **Lamport clock** is a dimensionless counter. Increment it before a local event or send and attach the resulting value to the message. On receipt, use $L_i \gets \max(L_i, L_m)+1$, where $L_i$ is the receiver’s prior counter and $L_m$ is the message counter. If $a \to b$, then $L(a)<L(b)$. The reverse implication fails because unrelated processes can advance their counters independently. Sorting by counter and process identifier gives a deterministic total order compatible with causality.`],
-      ['Vector timestamps can detect concurrency', 'A **vector clock** stores one count per process in a fixed participant set. Increment the local component before recording a local event or send. On receive, merge the incoming vector with the local vector by componentwise maximum, then increment the receiver’s own component. Compare event vectors of the same length: A precedes B precisely when every A component is at most the matching B component and at least one is smaller. If neither distinct event vector is smaller, the events are concurrent under this model.'],
+      ['Vector timestamps can detect concurrency', 'A **vector clock** stores one count per process in a fixed participant set. Increment the local component before recording a local event or send. On receipt, compare the two lists one position at a time and keep the larger number in each position. Then add one to the receiver’s own count. Compare event vectors of the same length: A precedes B precisely when every A component is at most the matching B component and at least one is smaller. If neither distinct event vector is smaller, the events are concurrent under this model.'],
       ['Know the boundaries', 'These counters encode ordering evidence, not elapsed time. Vectors in the lab index three stable process identities. Production designs need rules for membership and process identity across restarts. Dropping components or using a scalar to replace the whole vector may lose the ability to detect causal conflicts.'],
     ],
     examples: [['Merge a receive', 'A sends [2, 0, 0] to B, which has [0, 1, 0]. Taking maxima yields [2, 1, 0]; incrementing B yields [2, 2, 0]. The send vector is strictly earlier by the component rule. C’s event [0, 0, 1] is incomparable with both.']],
@@ -71,11 +71,11 @@ export const storage = [
   lesson({
     id: 'replication-and-sharding',
     title: 'Copies and shards of data',
-    summary: 'Choose where a record lives and when a write is acknowledged.',
+    summary: 'Decide which group stores each record and how many copies must receive it before the caller gets a reply.',
     prerequisites: ['delivery-and-idempotency', 'logical-clocks'],
     intuition: 'A single catalog store is growing too large. The library also wants to keep serving after a machine goes offline.',
     concepts: [
-      ['Shard for distribution, replicate for redundancy', 'A **shard** owns a subset of records. A hash of a book identifier can spread keys, while ranges support scans over adjacent keys. Neither guarantees balanced traffic: the same popular key still has one shard. A **replica** is another copy of the data for a shard. Across failure domains, copies may survive different faults.'],
+      ['Shard for distribution, replicate for redundancy', 'A **shard** owns part of the records. For example, one shard might own titles A–M and another N–Z. A hash of a book identifier can spread keys, while ranges support scans over adjacent keys. Neither guarantees balanced traffic: the same popular key still has one shard. A **replica** is another copy of the data for a shard. Across failure domains, copies may survive different faults.'],
       ['Choose the acknowledgement boundary', 'Leader-based replication routes writes through a leader and copies a sequence of updates to followers. **Asynchronous replication** can acknowledge after local persistence, before a follower durably stores the write. **Synchronous replication** waits for the declared participants or threshold, adding their latency to the acknowledgement path. A multi-leader design accepts writes at more than one leader and needs a conflict policy. Leaderless designs send to replica sets and use version rules to reconcile histories. For two writers, versions [1,0] and [0,1] are incomparable by vector order. Preserve them as concurrent alternatives until a domain rule resolves the conflict.'],
       ['Quorums promise intersection under stated conditions', String.raw`For a fixed set of $N$ replicas, a write set of size $W$ and read set of size $R$ must intersect if $R+W>N$. All three are replica counts. A **quorum** is a set sufficient for the operation under its protocol. Intersection gives a common node. It does not on its own specify version selection, concurrent writes, read repair, persistence or membership transitions. A **sloppy quorum** may substitute nodes outside the usual set and needs separate reasoning.`],
     ],
@@ -90,7 +90,7 @@ export const storage = [
   lesson({
     id: 'consistency-contracts',
     title: 'What a read is allowed to return',
-    summary: 'Evaluate histories against linearizable, causal and eventual consistency contracts.',
+    summary: 'Use a timeline of writes and reads to check what different rules allow a reader to see.',
     prerequisites: ['replication-and-sharding'],
     intuition: 'A librarian changes the last-copy status from available to held. A kiosk immediately reads available from a follower.',
     concepts: [
@@ -109,7 +109,7 @@ export const storage = [
   lesson({
     id: 'partitions-and-pacelc',
     title: 'Choices during and between partitions',
-    summary: 'Use the consistency–availability trade-off to specify behavior by operation.',
+    summary: 'Choose which requests can still get an answer when replicas lose contact and what they can promise.',
     prerequisites: ['consistency-contracts'],
     intuition: 'East can still answer its kiosks while it has lost its link to West. A reservation changes on the West side.',
     concepts: [
@@ -136,7 +136,7 @@ export const coordination = [
     id: 'consensus',
     minutes: 17,
     title: 'Agreement with missing nodes',
-    summary: 'Separate consensus safety from progress and calculate a majority threshold.',
+    summary: 'Count how many nodes must agree and explain the difference between agreeing safely and finishing.',
     prerequisites: ['partitions-and-pacelc'],
     intuition: 'Multiple reservation replicas must agree on which change occupies the next position in the durable history.',
     concepts: [
@@ -157,7 +157,7 @@ export const coordination = [
     id: 'raft-and-paxos',
     minutes: 24,
     title: 'Raft logs and Paxos ballots',
-    summary: 'Trace an election and current-term commit, and explain how Paxos carries a chosen value forward.',
+    summary: 'Follow how Raft chooses a leader and commits a log entry, and how Paxos preserves an earlier value.',
     prerequisites: ['consensus'],
     intuition: 'The elected leader loses its link to the other branches just as the kiosk sends an update.',
     concepts: [
@@ -197,12 +197,12 @@ Step 3 shows the rule. Suppose S1 crashed right after step 3. S5’s last log te
   lesson({
     id: 'coordination-and-fencing',
     title: 'Leases, leaders and fencing',
-    summary: 'Protect an external resource when a paused owner outlives its leadership.',
+    summary: 'Stop a worker that lost its lease from changing data after a new worker takes over.',
     prerequisites: ['raft-and-paxos', 'physical-clocks'],
     intuition: 'Two background jobs attempt the nightly catalog export after one worker pauses long enough to lose its lease.',
     concepts: [
       ['Coordinate slow-changing decisions', 'A **coordination service** can store leadership, membership or configuration metadata. A **lease** grants time-limited permission under a protocol’s timing and renewal assumptions. Election or locking establishes ownership in the coordinator. A paused process can resume with obsolete local knowledge.'],
-      ['Fence at the resource', 'A **fencing token** is an increasing generation number assigned to each new owner. A protected resource remembers the highest token it has accepted and rejects older ones, atomically with the effect. If the resource must reject old owners the instant the coordinator reassigns the lease, it needs an additional mechanism to observe that change. A token scheme protects against stale effects after the protected resource has advanced its generation.'],
+      ['Fence at the resource', 'A **fencing token** is a number that rises each time a new owner takes over. An exporter that pauses with token 14 is still older than the one that takes over with 15. A protected resource remembers the highest token it has accepted and rejects older ones, atomically with the effect. If the resource must reject old owners the instant the coordinator reassigns the lease, it needs an additional mechanism to observe that change. A token scheme protects against stale effects after the protected resource has advanced its generation.'],
       ['Specify scope and recovery', 'Use a reliable coordination service for coarse-grained decisions and consult its lock and notification semantics. A watch typically informs a client to refresh state according to its API rather than replacing the state read. Keep operation identity too: a repeated request under the current token may still need deduplication.'],
     ],
     examples: [['Reject the paused exporter', 'Export worker A has generation 14. Worker B gets generation 15 after A’s lease expires and writes to the protected store. A resumes with generation 14. The store compares 14 with 15 and rejects the stale write.']],

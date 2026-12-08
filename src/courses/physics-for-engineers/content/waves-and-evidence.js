@@ -4,6 +4,7 @@ import { candidates, station } from './station.js';
 export const waves = [
   {
     id: 'waves-and-phase',
+    intuition: 'Two gauges on a river can see a passing crest at different times. Measure the spacing of the crests and their timing to work out how the pattern travels.',
     title: 'Travelling waves and phase',
     summary: 'Read timing and spatial patterns on a wave record from the river or the air.',
     outcome: 'Infer wave speed and phase difference and distinguish propagation from material motion.',
@@ -21,7 +22,7 @@ export const waves = [
       },
       {
         title: 'Follow one phase',
-        text: String.raw`Phase is the position in a cycle, specified modulo \(2\pi\). The same phase travels at \(c_{\rm ph}=\omega/k_w=f\lambda\) in m/s. Simultaneous samples \(\Delta x\) m apart have phase difference \(k_w\Delta x\) rad. In a dispersive medium, speed changes with frequency and a narrow wave packet moves at group speed \(d\omega/dk_w\), also in m/s. A crest can move through the packet envelope.`,
+        text: String.raw`**Phase** tells where a wave is in its cycle. Adding one whole turn leaves the phase unchanged, so it is specified modulo \(2\pi\). The same phase travels at \(c_{\rm ph}=\omega/k_w=f\lambda\) in m/s. Simultaneous samples \(\Delta x\) m apart have phase difference \(k_w\Delta x\) rad. In a dispersive medium, speed changes with frequency and a narrow wave packet moves at group speed \(d\omega/dk_w\), also in m/s. A crest can move through the packet envelope.`,
       },
     ],
     examples: [{ title: 'Compare two bank gauges', text: 'A periodic surface pattern has wavelength 1.2 m and frequency 0.5 Hz, so crests travel at 0.60 m/s. Probes 0.30 m apart along travel, sampled at the same instant, differ in phase by one quarter of a cycle, π/2 rad.' }],
@@ -30,6 +31,7 @@ export const waves = [
   },
   {
     id: 'interference-and-modes',
+    intuition: 'A sound wave reflects from the end of a duct. Where the incoming and reflected parts add, the signal grows. Where they oppose each other, it can become small.',
     title: 'Superposition, diffraction and standing modes',
     summary: 'Predict where waves reinforce, how openings spread them and which patterns fit between reflecting ends.',
     outcome: 'Predict coherent addition and solve the first few permitted wavelengths of an ideal duct.',
@@ -56,6 +58,7 @@ export const waves = [
   },
   {
     id: 'acoustic-measurements',
+    intuition: 'A microphone records a quieter tone when moved farther from a pump. Compare the effect of spreading with the extra energy lost as sound travels through air.',
     title: 'Acoustics, Doppler shift and attenuation',
     summary: 'Separate changing pitch from the sound-level changes caused by distance and absorption.',
     outcome: 'Compute a sound-level change and a received frequency under stated free-field conditions.',
@@ -67,7 +70,7 @@ export const waves = [
     concepts: [
       {
         title: 'Sound is a pressure disturbance',
-        text: String.raw`Air sound is a longitudinal wave. Particle motion is along propagation. Its speed in a calorically perfect gas is \(c_s=\sqrt{\gamma RT/M_{\rm mol}}\), with dimensionless heat-capacity ratio \(\gamma\), molar gas constant \(R\) in J/(mol·K), absolute temperature \(T\) in K and molar mass \(M_{\rm mol}\) in kg/mol. In air near room temperature \(c_s\) is roughly 340 m/s. Temperature and wind can change travel times.`,
+        text: String.raw`Sound in air is a **longitudinal wave**. The air moves back and forth along the direction in which the disturbance travels. Its speed in a calorically perfect gas is \(c_s=\sqrt{\gamma RT/M_{\rm mol}}\), with dimensionless heat-capacity ratio \(\gamma\), molar gas constant \(R\) in J/(mol·K), absolute temperature \(T\) in K and molar mass \(M_{\rm mol}\) in kg/mol. In air near room temperature \(c_s\) is roughly 340 m/s. Temperature and wind can change travel times.`,
       },
       {
         title: 'Separate spreading and excess loss',
@@ -84,6 +87,7 @@ export const waves = [
   },
   {
     id: 'fields-light-and-optics',
+    intuition: 'A ray through an inspection window changes direction at the glass. Use a ray to trace that path, then check when a wave description is needed.',
     title: 'Electromagnetic fields, light and optics',
     summary: 'Connect the field description of light to refraction and aperture limits at a station window.',
     outcome: 'Predict refraction and choose between ray and wave optics using wavelength and aperture.',
@@ -115,6 +119,7 @@ export const waves = [
   },
   {
     id: 'modern-physics-limits',
+    intuition: 'A red indicator can send light to a detector in very small packets. Compare the size of one packet with what the detector needs to respond.',
     title: 'When classical physics needs an extension',
     summary: 'Compare photon energy, matter wavelength and relativistic time to the scales of a station measurement.',
     outcome: 'Calculate a photon energy and identify when matter-wave and relativistic effects matter.',
@@ -146,6 +151,7 @@ export const waves = [
 export const evidence = [
   {
     id: 'balance-and-closure',
+    intuition: 'You know how much water enters a tank, but the outflow depends on its depth. Conservation gives the accounting rule. A separate outlet rule makes the water level predictable.',
     title: 'Conservation, constitutive laws and closure',
     summary: 'Turn a sketch of a station system into a balance with enough equations to solve it.',
     outcome: 'Identify stored quantity, flux, source, material law and boundary data in a model.',
@@ -159,7 +165,7 @@ export const evidence = [
       },
       {
         title: 'Material response closes a balance',
-        text: 'Closure means there are enough relationships to determine the unknowns once initial and boundary data are supplied. A mass balance in a rigid vessel ties density to accumulated mass. The ideal gas law adds a relation between pressure, density and temperature. Fourier conduction links heat flux to a temperature gradient. Conservation fixes the accounting, while the constitutive law specifies how the material responds. An empirical correlation, such as a convection coefficient or pipe friction factor, needs an applicable regime.',
+        text: 'A model has **closure** when it has enough relationships to work out the unknowns after you supply the starting conditions and the information at the boundary. A mass balance in a rigid vessel ties density to accumulated mass. The ideal gas law adds a relation between pressure, density and temperature. Fourier conduction links heat flux to a temperature gradient. Conservation fixes the accounting, while the constitutive law specifies how the material responds. An empirical correlation, such as a convection coefficient or pipe friction factor, needs an applicable regime.',
       },
       {
         title: 'Choose boundary and initial conditions',
@@ -172,6 +178,7 @@ export const evidence = [
   },
   {
     id: 'verify-and-measure',
+    intuition: 'A simulation predicts a cooling time and a thermometer reports another. First check whether the calculation is working. Then check whether the model describes the test.',
     title: 'Simulation checks and measurement uncertainty',
     summary: 'Use a known solution to check numerical convergence and a separate measurement to test physical accuracy.',
     outcome: 'Estimate independent standard uncertainties and design a comparison with a numerical error check.',
@@ -184,7 +191,7 @@ export const evidence = [
       },
       {
         title: 'Build an uncertainty budget',
-        text: String.raw`Measurement uncertainty quantifies the dispersion of values attributable to the measurand, the quantity to be measured. Type A evaluation uses statistics such as the standard uncertainty of a mean \(s/\sqrt n\) for \(n\) independent repeats with sample standard deviation \(s\). Type B uses other information such as calibration or resolution. For output \(y\) with independent input uncertainties \(u_i\), first-order propagation gives \(u_y^2\approx\sum_i(\partial y/\partial x_i)^2u_i^2\). The sensitivities turn each contribution into units of \(y\). Shared calibration offsets can correlate inputs and require covariance terms.`,
+        text: String.raw`**Measurement uncertainty** describes how widely the values consistent with a measurement can vary. The **measurand** is the quantity you intend to measure. Type A evaluation uses statistics such as the standard uncertainty of a mean \(s/\sqrt n\) for \(n\) independent repeats with sample standard deviation \(s\). Type B uses other information such as calibration or resolution. For output \(y\) with independent input uncertainties \(u_i\), first-order propagation gives \(u_y^2\approx\sum_i(\partial y/\partial x_i)^2u_i^2\). The sensitivities turn each contribution into units of \(y\). Shared calibration offsets can correlate inputs and require covariance terms.`,
       },
       {
         title: 'Use a distinct comparison',
@@ -200,6 +207,7 @@ export const evidence = [
   },
   {
     id: 'station-design-review',
+    intuition: 'Two station designs shelter the same instruments. Check both against the limits for wind load, water pressure and heating under a common set of assumptions.',
     title: 'Screen Cedar Research Station design options',
     summary: 'Connect mast loads, intake pressure, enclosure temperature and field measurements in one decision.',
     outcome: 'Screen two candidate configurations with explicit margins and design a follow-up experiment.',

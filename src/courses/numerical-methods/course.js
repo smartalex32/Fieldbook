@@ -19,7 +19,7 @@ export default {
   id: 'numerical-methods',
   equationNotation,
   title: 'Numerical Methods',
-  summary: 'Choose numerical methods for engineering calculations and use error, stability and convergence evidence to judge the results.',
+  summary: 'Choose ways to approximate engineering calculations. Check how much the answer changes when you refine the calculation.',
   overview: {
     discipline: 'mathematics',
     difficulty: 'Foundations',

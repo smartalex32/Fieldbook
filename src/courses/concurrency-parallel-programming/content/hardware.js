@@ -11,7 +11,7 @@ export const memory = [
     outcome: 'Predict line invalidations for an access layout and design a fair layout comparison.',
     intuition: 'Each OpenSky worker writes its own counter. Performance still falls when both counters occupy adjacent addresses and both workers run on separate cores.',
     concepts: [
-      ['Locality describes reuse', 'Caches hold fixed-size blocks called cache lines. Temporal locality means reusing recently accessed data; spatial locality means accessing nearby addresses. A contiguous tile can reuse its lines, while scattered station updates may fetch a new line per item. On a multicore processor, coherence coordinates accesses to the same lines. Memory ordering across different addresses has a separate language-level contract.'],
+      ['Locality describes reuse', 'Caches hold fixed-size blocks called cache lines. Temporal locality means reusing the same data soon. Spatial locality means reading nearby data, which may already be in the cache because it arrived in the same block. A contiguous tile can reuse its lines, while scattered station updates may fetch a new line per item. On a multicore processor, coherence coordinates accesses to the same lines. Memory ordering across different addresses has a separate language-level contract.'],
       ['MESI and false sharing', 'In the MESI vocabulary, Modified means a private dirty copy, Exclusive a private clean copy, Shared a clean copy that may be present elsewhere, and Invalid a copy the core cannot use. Real hardware can implement richer protocols. When one core needs write ownership, other valid copies of that line are invalidated. Two independent counters can share a line and repeatedly move ownership despite never referring to the same counter. This is false sharing. Frequent access to the same counter is true sharing.'],
       ['Change ownership at useful granularity', 'Accumulate locally and merge less often, or place hot writable per-worker records on separate lines. A 64-byte example assumes a 64-byte line and suitable alignment and stride. Verify actual layout and target hardware. Adding padding increases memory footprint, so measure both throughput and locality. Comparing one adjacent counter per worker with one shared atomic counter confounds layout and ownership.'],
     ],
@@ -30,7 +30,7 @@ export const memory = [
   lesson({
     id: 'conc-memory-models-happens-before',
     title: 'Memory models, visibility and happens-before',
-    summary: 'Explain publication with a language-level ordering edge and distinguish atomicity, visibility and ordering.',
+    summary: 'Explain why seeing a flag can let a reader safely see earlier changes to shared data.',
     minutes: 28,
     prerequisites: ['conc-cpu-caches-false-sharing', 'conc-races-deadlocks-liveness'],
     outcome: 'Trace the ordering chain from writing a payload to reading it in another thread.',
@@ -66,7 +66,7 @@ The reader’s first load reads the initial flag value and gives no ordering edg
   lesson({
     id: 'conc-lock-free-atomics-aba',
     title: 'CAS, progress guarantees and ABA',
-    summary: 'Reason about a compare-and-exchange update, system-wide progress and the lifetime of shared objects.',
+    summary: 'Update a value only when it still matches what you read, and check when that comparison can mislead you.',
     minutes: 24,
     prerequisites: ['conc-memory-models-happens-before'],
     outcome: 'Trace a CAS retry and explain why progress and memory safety require separate arguments.',
@@ -102,7 +102,7 @@ export const acceleration = [
   lesson({
     id: 'conc-simd-vectorization',
     title: 'SIMD and data-oriented layout',
-    summary: 'Prepare a numerical loop for vector execution while preserving tails, dependencies and numerical accuracy.',
+    summary: 'Prepare a loop to do the same operation on several values at once while handling leftover values and checking accuracy.',
     minutes: 22,
     prerequisites: ['conc-parallel-decomposition-patterns', 'conc-cpu-caches-false-sharing'],
     outcome: 'Describe how a loop maps to lanes and verify both its vectorisation and result.',
@@ -125,7 +125,7 @@ export const acceleration = [
   lesson({
     id: 'conc-gpu-simt-architecture',
     title: 'GPU execution and heterogeneous pipelines',
-    summary: 'Map a numerical kernel to GPU threads and account for divergence, memory access and transfer overhead.',
+    summary: 'Share numerical work across graphics processor threads and measure the cost of moving the data as well as doing the work.',
     minutes: 22,
     prerequisites: ['conc-simd-vectorization'],
     outcome: 'Estimate device end-to-end time and identify how a stencil layout affects grouped execution.',
@@ -148,7 +148,7 @@ export const acceleration = [
   lesson({
     id: 'conc-testing-sanitizers-determinism',
     title: 'Concurrency testing and deterministic replay',
-    summary: 'Test invariants under controlled schedules, reproduce failures and qualify runtime detector evidence.',
+    summary: 'Control the order in which workers run, save an order that fails and interpret the evidence from a race detector.',
     minutes: 28,
     prerequisites: ['conc-memory-models-happens-before', 'conc-structured-concurrency', 'conc-work-stealing-thread-pools'],
     outcome: 'Record a failing schedule, reproduce it deterministically and distinguish the evidence from stress testing.',

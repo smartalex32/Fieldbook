@@ -6,7 +6,7 @@ export const integrationLessons = [
   {
     id: 'path-following',
     title: 'Civil path following and lookahead',
-    summary: 'Turn geometric error from an aisle centreline into a feasible forward/turn-rate reference.',
+    summary: 'Use the cart’s distance from the aisle centreline to choose a forward speed and turn rate its wheels can deliver.',
     outcome: 'Compute a lookahead curvature and explain how speed and localisation bound the command.',
     minutes: 13,
     prerequisites: ['a-path-and-a-schedule', 'rigid-body-kinematics', 'navigation-fusion'],
@@ -28,7 +28,7 @@ $$
 The lookahead distance $\ell>0$ is in m, curvature $\kappa$ is in m⁻¹, commanded forward speed $v_r$ is in m/s and reference yaw rate $\Omega_r$ is in rad/s. Positive body lateral offset turns left in the right-handed convention. Choose an eligible point ahead on the intended path segment.`,
       },
       {
-        title: 'Treat feasibility as part of guidance',
+        title: 'Make sure the cart can follow the turn',
         text: 'Short lookahead can respond quickly and amplify position noise. Long lookahead can cut corners. Slow down where available yaw rate cannot support the requested curvature at cruising speed. Monitor estimate quality and use a declared hold or stop when pose is unavailable. The geometric construction assumes a level surface, no side slip and a valid reference path.',
       },
     ],
@@ -42,7 +42,7 @@ The lookahead distance $\ell>0$ is in m, curvature $\kappa$ is in m⁻¹, comman
   {
     id: 'trajectory-tracking',
     title: 'Trajectory tracking and wheel commands',
-    summary: 'Use a time-indexed reference, add feedback corrections and respect differential-drive wheel limits.',
+    summary: 'Compare where the cart should be now with where it is, then adjust both wheel speeds within their limits.',
     outcome: 'Compute wheel speeds for a timed trajectory and preserve turn geometry when scaling a command.',
     minutes: 14,
     prerequisites: ['path-following', 'sampled-control'],

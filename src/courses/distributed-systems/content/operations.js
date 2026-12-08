@@ -8,11 +8,11 @@ export const transactions = [
     illustration: true,
     figureAfter: 'Prepare first, decide second',
     title: 'Two-phase commit across owners',
-    summary: 'Trace prepare and decision through a coordinator outage.',
+    summary: 'Follow a decision that must be saved by all participants or by none, including when the coordinator goes offline.',
     prerequisites: ['consensus', 'consistency-contracts'],
     intuition: 'A transfer must debit the sending branch and credit the receiving branch together. Each branch owns its own inventory shard.',
     concepts: [
-      ['Specify the atomic boundary', 'A **distributed transaction** spans state owned by different participants. Atomic commit gives them one outcome: all commit or all abort. Isolation concerns which interleavings and observations are allowed and needs separate concurrency control. A decision from a majority alone cannot commit if a required participant cannot prepare.'],
+      ['Specify the atomic boundary', 'A **distributed transaction** changes records owned by different participants. Atomic commit gives them one decision. They all save their changes or they all abandon them. Isolation concerns which interleavings and observations are allowed and needs separate concurrency control. A decision from a majority alone cannot commit if a required participant cannot prepare.'],
       ['Prepare first, decide second', 'In **two-phase commit** (2PC), the coordinator asks every participant to prepare. A yes voter durably records that it can commit and keeps the resources needed to honor the decision, often locks. If all vote yes, the coordinator may durably record commit before announcing it. A no vote forces abort. Participants learn and durably apply the same decision.'],
       ['Recover without guessing', 'A participant that voted yes can become **in doubt** when it loses contact before learning the outcome. It cannot safely abort just because a timeout fired: another participant may already know commit. Classic 2PC can block until the decision can be recovered. Replicating a decision service can improve coordinator availability, with participant reachability and durability still part of the design.'],
     ],
@@ -27,12 +27,12 @@ export const transactions = [
   lesson({
     id: 'sagas-and-compensation',
     title: 'Sagas and compensating actions',
-    summary: 'Plan a workflow with committed intermediate steps and observable compensation.',
+    summary: 'Plan independent steps and decide what each earlier step can do to offset a later failure.',
     prerequisites: ['atomic-commit', 'delivery-and-idempotency'],
     intuition: 'A library workshop workflow books a seat, reserves supplies and schedules a confirmation. Supplies may be unavailable after a seat has been held.',
     concepts: [
-      ['Commit local steps', 'A **saga** decomposes a long-running workflow into local transactions. Other users and processes can see intermediate state. A failure can trigger compensations for prior steps, such as releasing a seat. Compensation is a business operation with its own preconditions and effects. A sent email may already have been seen; a correction can amend it.'],
-      ['Keep durable workflow progress', 'In **orchestration**, a workflow owner records steps and issues commands. In **choreography**, services subscribe to events and advance their parts of the process. Both need correlation, retry and durable state. Use idempotent step and compensation identifiers, and record a pending or failed compensation until it completes or an operator reconciles it.'],
+      ['Commit local steps', 'A **saga** splits a long job into steps that each save their own result. Other users and processes can see intermediate state. A failure can trigger compensations for prior steps, such as releasing a seat. Compensation is a business operation with its own preconditions and effects. A sent email may already have been seen; a correction can amend it.'],
+      ['Keep durable workflow progress', 'In **orchestration**, a workflow owner records steps and issues commands. In **choreography**, services subscribe to events and advance their parts of the process. Both designs need a way to connect messages to the same workflow and save enough progress to resume after a failure. Give each step and undo action a stable identifier so a retry keeps the same effect. Keep an undo action marked pending or failed until it succeeds or an operator resolves it.'],
       ['Choose based on observable guarantees', 'A saga is suitable when intermediate states are meaningful and there are acceptable compensating actions. For an invariant that intermediate states would violate, use a single atomic boundary, or evaluate distributed atomic commit with a suitable isolation contract. For instance, make the seat service the only owner of available seats while a saga manages the optional supplies.'],
     ],
     examples: [['Handle a failed supplies reservation', 'Create a seat hold marked pending. Supplies then reject the request. Record a release-seat command and retry it under the same compensation identifier if its reply is lost. Close the workflow only after durable evidence of release. The reader sees pending followed by canceled.']],
@@ -46,7 +46,7 @@ export const transactions = [
   lesson({
     id: 'reliable-workflows',
     title: 'Recovery across workflow boundaries',
-    summary: 'Decide which evidence is sufficient to resume a durable operation safely.',
+    summary: 'Decide what saved records a restarting service needs to finish an operation without repeating its effect.',
     prerequisites: ['sagas-and-compensation', 'coordination-and-fencing'],
     intuition: 'A same-branch reservation works online and drives notifications later. During recovery the service receives the same request and notification intent again.',
     concepts: [
@@ -68,7 +68,7 @@ export const resilience = [
   lesson({
     id: 'deadlines-and-retries',
     title: 'Deadlines, retry budgets and breakers',
-    summary: 'Allocate caller time and prevent retries from amplifying a dependency outage.',
+    summary: 'Divide the time a caller will wait and limit retries so they cannot swamp a struggling service.',
     prerequisites: ['latency-and-throughput', 'delivery-and-idempotency'],
     intuition: 'A 250 ms reservation deadline expires while the gateway and service each retry the same dependency.',
     concepts: [
@@ -87,7 +87,7 @@ export const resilience = [
   lesson({
     id: 'backpressure-and-capacity',
     title: 'Backpressure at a bottleneck',
-    summary: 'Estimate backlog growth, recovery time and capacity with a blocked worker pool.',
+    summary: 'Count how fast waiting work grows and how long it takes to clear when capacity returns.',
     prerequisites: ['deadlines-and-retries', 'queues-streams-pubsub'],
     intuition: 'The end of a reading challenge doubles search traffic while a lookup worker is unavailable.',
     concepts: [
@@ -110,7 +110,7 @@ export const resilience = [
   lesson({
     id: 'discovery-and-degradation',
     title: 'Routing and graceful degradation',
-    summary: 'Keep essential operations available when a pool or dependency is degraded.',
+    summary: 'Decide which critical requests can still work when some servers or services go offline.',
     prerequisites: ['backpressure-and-capacity', 'partitions-and-pacelc'],
     intuition: 'Catalog recommendations fail during a node rollout. Searching and reserving should remain possible.',
     concepts: [
@@ -132,7 +132,7 @@ export const evidence = [
   lesson({
     id: 'distributed-tracing',
     title: 'Tracing work across services',
-    summary: 'Read a critical path using spans and connect retries and queued work without comparing raw clocks.',
+    summary: 'Follow timed pieces of a request across services, including retries and work that happens later.',
     prerequisites: ['physical-clocks', 'deadlines-and-retries', 'queues-streams-pubsub'],
     intuition: 'The kiosk sees a 220 ms reservation. Each server reports a shorter duration, and the notification is processed several seconds later.',
     concepts: [
@@ -151,7 +151,7 @@ export const evidence = [
   lesson({
     id: 'failure-injection',
     title: 'Test histories under controlled faults',
-    summary: 'Design a reproducible fault experiment that checks an invariant and records recovery.',
+    summary: 'Introduce one controlled failure and check both the rule that must still hold and what recovery looks like.',
     prerequisites: ['distributed-tracing', 'reliable-workflows', 'backpressure-and-capacity'],
     intuition: 'The engineering team can reproduce a lost acknowledgement locally but wants evidence that the system recovers with one durable hold and no queue leak.',
     concepts: [
@@ -172,7 +172,7 @@ export const evidence = [
     illustration: true,
     figureAfter: 'Compare meaningful alternatives',
     title: 'Choose a service architecture',
-    summary: 'Translate an invariant, a freshness requirement and a failure budget into an architecture decision.',
+    summary: 'Use what must stay true, how stale data may be and what outages must be tolerated to choose an architecture.',
     prerequisites: ['failure-injection', 'discovery-and-degradation', 'raft-and-paxos'],
     intuition: 'Harbor County must support branch outages and busy enrollment periods without double-booking limited materials.',
     concepts: [

@@ -36,7 +36,7 @@ Contrast two different directions: $(0.6,0.8)$ with a +12 m residual and $(-0.8,
 export const validation = {
   id: 'uncertainty-and-validation',
   title: 'Orbit uncertainty and validation evidence',
-  summary: 'Carry covariance to prediction time and test residuals and independent orbit errors.',
+  summary: 'Estimate how uncertainty in the starting state grows over time. Check how the prediction agrees with both fitted and independent observations.',
   outcome: 'Design a validation comparison for an orbit prediction and its uncertainty.',
   minutes: 14,
   markdown: true,
@@ -44,7 +44,7 @@ export const validation = {
   relevance: 'For a step-by-step covariance product and local linearisation, see [Move uncertainty with the estimate](#course/sensor-fusion-state-estimation/covariance-and-ellipses).',
   concepts: [
     { title: 'Propagate a single along-track error first', text: math`On a short arc, approximate the position error along the orbit as $\delta s(t)=\delta s_0+t\delta v_0$. With independent errors, the initial position standard deviation of 20 m contributes $20^2=400$ m². An initial velocity spread of 0.10 m/s contributes $600(0.10)=60$ m of position standard deviation after 600 s, or 3600 m². Summing the variances gives 4000 m² and taking the square root gives 63.2 m. The uncertainty would differ if the errors moved together. That joint variation is what the matrix cross terms preserve.` },
-    { title: 'Carry a covariance with its frame and epoch', text: math`The state transition matrix $\Phi=\partial\mathbf x(t)/\partial\mathbf x(t_0)$ maps small initial state errors forward. With independent accumulated process uncertainty $Q$, the local covariance is $P(t)\approx\Phi P_0\Phi^T+Q$. Entries have the product of the two component units. For a frame change use the full state Jacobian $J$ so $P'=JPJ^T$, including velocity coupling in rotating frames. This is a local, linearised uncertainty model.` },
+    { title: 'Carry a covariance with its frame and epoch', text: math`The state transition matrix $\Phi=\partial\mathbf x(t)/\partial\mathbf x(t_0)$ maps small initial state errors forward. The matrix $Q$ describes uncertainty that builds up after the starting time. If it is independent of the initial error, the local covariance is $P(t)\approx\Phi P_0\Phi^T+Q$. Entries have the product of the two component units. For a frame change use the full state Jacobian $J$ so $P'=JPJ^T$, including velocity coupling in rotating frames. This is a local, linearised uncertainty model.` },
     { title: 'Describe prediction errors in meaningful directions', text: 'In the local radial, along-track and cross-track (RTN) basis, radial points along position, cross-track along angular momentum, and along-track along cross-track crossed with radial. The along-track axis is locally transverse and can differ from the velocity direction. A semimajor-axis bias shifts mean motion and can make a growing along-track error. Name the basis, reference trajectory, and elapsed time when reporting errors.' },
     { title: 'Distinguish verification, fit and validation', text: 'Use analytical states, round trips and convergence to verify code. Inspect weighted residuals for bias, serial dependence and unexpected scatter to assess the fit. For validation, hold out a time arc or use an independent ephemeris and compare position, velocity or access times at agreed epochs. Include reference uncertainty. One comparison demonstrates error on that arc. Assess interval coverage across suitable independent cases to check statistical calibration.' },
   ],
@@ -57,7 +57,7 @@ export const validation = {
 export const orekit = {
   id: 'orekit-workflow',
   title: 'Reproduce an orbit workflow with Orekit',
-  summary: 'Run a pinned two-body comparison and prepare a dated extension for civil station prediction.',
+  summary: 'Run a repeatable two-body prediction with a fixed software version, then gather the dated Earth data needed to predict a civil station pass.',
   outcome: 'Reproduce a numerical benchmark with a named frame, epoch, data and solver configuration.',
   minutes: 20,
   markdown: true,

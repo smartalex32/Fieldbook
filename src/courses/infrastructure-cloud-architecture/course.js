@@ -19,7 +19,7 @@ function lab(name) {
 export default {
   id: 'infrastructure-cloud-architecture',
   title: 'Infrastructure & Cloud Architecture',
-  summary: 'Trace workloads from physical servers and storage through cloud deployments, then justify an architecture with capacity, recovery, data location and cost evidence.',
+  summary: 'Follow an application from physical machines to the cloud. Compare designs by capacity, recovery time, where data lives and cost.',
   overview: {
     discipline: 'infrastructure',
     difficulty: 'Applied',

@@ -68,7 +68,7 @@ The magnitude at zero frequency, called **direct current (DC)**, is 1. At $\omeg
 export const zTransform = {
   id: 'z-transform-and-stability',
   title: 'The z-transform and pole stability',
-  summary: 'Recognise the same rational expression on different regions and test causal stability.',
+  summary: 'See how one transform formula can describe different sequences, then check whether a filter that uses only present and past inputs is stable.',
   outcome: 'Use poles and the region of convergence to connect a rational transform to an impulse response.',
   minutes: 15,
   markdown: true,
@@ -107,7 +107,7 @@ For a causal rational linear time-invariant (LTI) system, bounded-input bounded-
       details: 'Use initial rest when deriving the input-to-output transform from a difference equation. In a real implementation, a cancelled pole in the algebra can still matter if an internal mode is excited by an initial state or rounding.',
     },
   ],
-  examples: [{ title: 'Compare two recursive memories', text: m`If the pole is $a=0.8$, the causal response starts $1,0.8,0.64$ and the geometric absolute sum is $1/(1-0.8)=5$. With $a=1.02$ the response instead grows as $1.02^n$. Its ROC is outside radius 1.02 and excludes the unit circle.` }, { title: 'Why the assumption of causality matters', text: m`For the fraction with $a=2$, the causal response is $1,2,4,\ldots$ at $n=0,1,2,\ldots$ and has ROC $|z|>2$. The left-sided response is $-1/2,-1/4,-1/8,\ldots$ at $n=-1,-2,-3,\ldots$ and has ROC $|z|<2$. Its absolute sum is $1$. It is stable, even with a pole outside radius 1, because the chosen response runs into earlier indices and its ROC includes the unit circle.` }],
+  examples: [{ title: 'Compare two recursive memories', text: m`If the pole is $a=0.8$, the causal response starts $1,0.8,0.64$ and the geometric absolute sum is $1/(1-0.8)=5$. With $a=1.02$ the response instead grows as $1.02^n$. Its ROC is outside radius 1.02 and excludes the unit circle.` }, { title: 'Why the assumption of causality matters', text: m`The same formula can describe two sequences, depending on where the sum converges. For the fraction with $a=2$, the causal response is $1,2,4,\ldots$ at $n=0,1,2,\ldots$ and has ROC $|z|>2$. The left-sided response is $-1/2,-1/4,-1/8,\ldots$ at $n=-1,-2,-3,\ldots$ and has ROC $|z|<2$. Its absolute sum is $1$. It is stable, even with a pole outside radius 1, because the chosen response runs into earlier indices and its ROC includes the unit circle.` }],
   questions: [
     { prompt: 'A causal one-pole response has parameter a = 0.6. Is z = 0.3 in the transform\'s region of convergence?', answer: m`No. The ratio of successive weighted terms is $0.6/0.3=2$, so they grow. The region is $|z|>0.6$.` },
     { prompt: 'A causal one-pole response has region of convergence \\(|z|>0.6\\). Does its frequency response exist on the unit circle?', answer: m`Yes. The entire unit circle has $|z|=1>0.6$, so the transform converges there.` },
@@ -125,7 +125,7 @@ For a causal rational linear time-invariant (LTI) system, bounded-input bounded-
 export const dft = {
   id: 'dft-and-fft',
   title: 'The DFT and its fast algorithm',
-  summary: 'Interpret finite-record bins and use padding to prevent wraparound in convolution.',
+  summary: 'Read the frequency represented by each bin and add zeros to make room for the end of a convolution.',
   outcome: 'Use the discrete Fourier transform convention, map bins to hertz and explain what the fast algorithm computes.',
   minutes: 14,
   markdown: true,
@@ -148,7 +148,7 @@ Reading the same $N$ values as one period of a repeating sequence gives **discre
     },
     {
       title: 'Compute the same coefficients with fewer operations',
-      text: m`A **fast Fourier transform (FFT)** is an algorithm for the DFT. A radix-2 FFT splits an even-length record into even- and odd-indexed subsequences. Two half-size transforms combine by adding and subtracting the odd contribution after rotating it by $e^{-j2\pi k/N}$. For size $N$ a power of two, repeating this for $\log_2 N$ stages gives work proportional to $N\log_2 N$, compared with $N^2$ for the direct sum. Other FFT algorithms support other lengths.`,
+      text: m`A **fast Fourier transform (FFT)** computes the same DFT values with less work. A radix-2 FFT splits a record into samples with even and odd indices. An eight-sample transform becomes two four-sample transforms whose results can be combined. Two half-size transforms combine by adding and subtracting the odd contribution after rotating it by $e^{-j2\pi k/N}$. For size $N$ a power of two, repeating this for $\log_2 N$ stages gives work proportional to $N\log_2 N$, compared with $N^2$ for the direct sum. Other FFT algorithms support other lengths.`,
     },
     {
       title: 'Pad for linear convolution',
@@ -174,7 +174,7 @@ Reading the same $N$ values as one period of a repeating sequence gives **discre
 export const windows = {
   id: 'windows-and-spectral-measurement',
   title: 'Windows, leakage and resolution',
-  summary: 'Choose a time window and separate bin spacing, tone resolution and amplitude calibration.',
+  summary: 'Choose how to weight a recording and tell apart three results: where its frequency marks fall, whether two tones can be separated, and how large a tone is.',
   outcome: 'Diagnose leakage and select record length, window and FFT padding for a measurement.',
   minutes: 13,
   markdown: true,

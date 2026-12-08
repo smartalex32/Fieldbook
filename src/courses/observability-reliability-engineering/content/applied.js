@@ -10,6 +10,7 @@ export const telemetry = [
     minutes: 16,
     prerequisites: ['traces-and-dependencies', 'time-series-and-instruments'],
     figureAfter: 'Follow the data from code to storage',
+    intuition: "When the connection to your monitoring store drops, the app may keep running and making measurements. A finite buffer can hold only a limited time’s worth. Decide what to keep and count what you lose.",
     concepts: [
       { title: 'Follow the data from code to storage', text: 'OpenTelemetry (OTel) application programming interfaces define how code records signals. A software development kit (SDK) provides implementation, aggregation, sampling and export. Automatic instrumentation can cover supported framework and library boundaries. Add manual instrumentation for application semantics, such as a reading rejected for staleness. Describe the emitter as a resource, using fields such as service name and deployment environment. Use common naming conventions and verify signal support for the language and version.' },
       { title: 'Make collection failure visible', text: 'The OpenTelemetry Protocol (OTLP) can carry signals from an SDK to a Collector. A Collector receiver accepts data, processors can filter or transform it, and exporters send it onwards. Configuration activates components in the service pipeline for each signal. Place source-side minimisation ahead of the first export. Batch where it reduces transport overhead, then bound the queue and retries. A local agent can forward to a shared gateway. A persistent sending queue can survive a restart within disk capacity and retry limits. Watch queue depth, drops, export failures and data age separately from service health.' },
@@ -24,7 +25,7 @@ export const telemetry = [
   lesson({
     id: 'store-and-query-telemetry',
     title: 'Storage, queries and retention',
-    summary: 'Connect Prometheus, dashboards, log and trace stores while bounding cost and data exposure.',
+    summary: 'Choose where measurements, event records and traces should live and how much data you can afford to keep.',
     outcome: 'Build a cross-signal investigation path and choose a retention window for each dataset.',
     minutes: 22,
     prerequisites: ['collect-and-sample', 'latency-distributions'],
@@ -77,7 +78,7 @@ export const serviceLevels = [
   lesson({
     id: 'reliability-and-availability',
     title: 'Reliability and availability',
-    summary: 'Distinguish uninterrupted operation from the fraction of time a service can be used.',
+    summary: 'Distinguish making it through an entire job without interruption from being usable for most of the time.',
     outcome: 'Define failure and restoration boundaries and calculate availability for a repairable alternating-cycle model.',
     minutes: 16,
     prerequisites: ['observe-a-service'],
@@ -96,7 +97,7 @@ export const serviceLevels = [
   lesson({
     id: 'service-levels-and-budgets',
     title: 'Service levels and error budgets',
-    summary: 'Turn a user journey into an indicator, objective and error budget.',
+    summary: 'Decide what counts as a good user outcome, what fraction must succeed and how many failures the target allows.',
     outcome: 'Define eligibility and what counts as good, and compute remaining budget within the specified window.',
     minutes: 17,
     prerequisites: ['reliability-and-availability', 'latency-distributions'],
@@ -122,6 +123,7 @@ export const serviceLevels = [
     lab: 'burn',
     labPrompt: 'Start with both windows above 14.4×. Lower the short-window count to 14 bad requests (1.4%) and observe what happens to the page condition.',
     labModelNote: 'Both rates describe hypothetical nested windows. Real rules use event counts and distinguish unavailable data from a clear short window.',
+    intuition: "If your target allows one failure in a thousand attempts, ten failures in a thousand use the allowance ten times as fast. Compare a recent burst with a longer window before deciding someone needs to act now.",
     concepts: [
       { title: 'Express error rate relative to budget', text: 'A 99.9% service-level objective allows 0.1% bad events. The **burn rate** $B=(F/N)/(1-S)$ divides the measured bad fraction by the allowed fraction. With 2% errors, $B=0.02/0.001=20$. A burn of 1 spends budget at the planned proportional pace. If demand is uniform, a constant burn of 14.4 for 1 h spends $14.4/720=2\\%$ of the full 30-day budget. With uneven demand, multiply burn by the window’s fraction of eligible events to calculate its budget contribution.' },
       { title: 'Compare windows with unequal traffic', text: `Burn multiple compares an error share with the allowance. Budget contribution asks how much of the whole period’s allowance the window actually used. Take a 99.9% objective over 30 days and a period with 25,920,000 eligible requests, an average of 10 requests/s. The period allows 0.001 × 25,920,000 = 25,920 bad requests.
@@ -155,7 +157,7 @@ export const operations = [
   lesson({
     id: 'queues-and-cascades',
     title: 'Queues, backpressure and cascading failure',
-    summary: 'Explain how overload moves through a service and compare bounded admission policies.',
+    summary: 'Follow a build-up of waiting work and compare ways to limit what enters at each step.',
     outcome: 'Use demand, attempts, capacity and backlog to identify retry amplification and select a control.',
     minutes: 17,
     prerequisites: ['traces-and-dependencies', 'burn-and-alerting'],
@@ -177,7 +179,7 @@ export const operations = [
   lesson({
     id: 'capacity-and-degradation',
     title: 'Capacity, redundancy and graceful degradation',
-    summary: 'Budget headroom after a fault and design a reduced service level that preserves the critical flow.',
+    summary: 'Count how much work surviving resources can handle and preserve the important features first.',
     outcome: 'Estimate one-fault headroom and identify why a shared resource can invalidate the estimate.',
     minutes: 15,
     prerequisites: ['queues-and-cascades', 'reliability-and-availability'],
@@ -193,7 +195,7 @@ export const operations = [
   lesson({
     id: 'recovery-and-backups',
     title: 'Backups and verified recovery',
-    summary: 'Measure service restoration and recoverable data age with a known restore point.',
+    summary: 'Measure how long service takes to return and how much recent data you lose from the chosen restore point.',
     outcome: 'Compare a drill’s elapsed recovery and recoverable point with both recovery objectives.',
     minutes: 16,
     prerequisites: ['capacity-and-degradation'],

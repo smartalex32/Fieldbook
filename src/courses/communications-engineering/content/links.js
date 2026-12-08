@@ -19,12 +19,12 @@ export const links = [
   lesson({
     id: 'link-chain',
     title: 'Account for a report',
-    summary: 'Turn a sensor reading into a report and budget bits and airtime at a named boundary.',
+    summary: 'Count the useful bits, the extra bits that help deliver them and the time the radio spends sending the report.',
     minutes: 11,
     prerequisites: ['from-gauge-to-gateway'],
     intuition: 'Two station designs send the same water-level reading, but the one that wakes the radio longer drains the battery sooner.',
     concepts: [
-      ['From measurement to bits', 'Sampling takes a reading at a chosen instant. Quantisation maps it to one of finitely many representable levels. If a gauge rounds to the nearest centimetre within its range, a reading of 1.234 m becomes 1.23 m and has a rounding difference of 0.004 m. In-range rounding contributes at most 0.005 m in this example. Calibration and clipping are separate effects.'],
+      ['From measurement to bits', 'Sampling takes a reading at a chosen instant. Quantisation maps the reading to one of the limited values the gauge can store. If a gauge rounds to the nearest centimetre within its range, a reading of 1.234 m becomes 1.23 m and has a rounding difference of 0.004 m. In-range rounding contributes at most 0.005 m in this example. Calibration and clipping are separate effects.'],
       ['Payload and overhead', 'The payload is the content the receiving application needs. A frame is one formatted transmission. A frame can include overhead such as a known starting pattern and integrity check bits. Count these bits at the boundary being studied. A 192-bit payload sent with 64 overhead bits gives 256 transmitted bits before any additional coding.'],
       ['Line rate and airtime', 'The line bit rate is the number of transmitted bits per active second. With a constant 1,000 bit/s line rate, divide 256 bit by 1,000 bit/s to get 0.256 s of airtime. Payload rate over a reporting interval gives a different number because the transmitter is idle most of the time.'],
     ],
@@ -70,13 +70,13 @@ export const links = [
   lesson({
     id: 'thermal-noise-and-budget',
     title: 'Calculate link margin',
-    summary: 'Estimate receive power and margin from a gain/loss ledger and a stated receiver model.',
+    summary: 'Follow power from sender to receiver, then compare it with the level the receiver needs.',
     minutes: 15,
     prerequisites: ['decibel-ledger'],
     intuition: 'The watershed trial needs enough reserve to survive a seasonal change. Start with geometric loss, then add a separate scenario allowance.',
     concepts: [
       ['Follow one power ledger', 'In decibel units, add transmit and receive antenna gains to the transmit power level and subtract path, cable and excess losses. With distance d in metres, carrier frequency $f_c$ in hertz and vacuum wave speed c = 299,792,458 m/s, the free-space loss is 20 log₁₀(4π d $f_c$ / c) dB. The expression describes unobstructed spreading in the antenna far field. Treat additional obstructions as separately measured or assumed losses.'],
-      ['Integrate thermal noise over the band', 'In a matched reference source the thermal noise power is $N=k_\\mathrm{B}TB$. Here $N$ is noise power in watts, $k_\\mathrm{B}=1.380649\\times10^{-23}$ J/K is Boltzmann’s constant, $T$ is temperature in kelvin and $B$ is noise-equivalent bandwidth in hertz. Receiver noise figure (NF) expresses receiver noise degradation in dB at a 290 K reference. In this reference model, add NF to the dBm value of $k_\\mathrm{B}TB$ for input-referred receiver noise.'],
+      ['Count the thermal noise the receiver admits', 'In a matched reference source the thermal noise power is $N=k_\\mathrm{B}TB$. Here $N$ is noise power in watts, $k_\\mathrm{B}=1.380649\\times10^{-23}$ J/K is Boltzmann’s constant, $T$ is temperature in kelvin and $B$ is noise-equivalent bandwidth in hertz. Receiver noise figure (NF) expresses receiver noise degradation in dB at a 290 K reference. In this reference model, add NF to the dBm value of $k_\\mathrm{B}TB$ for input-referred receiver noise.'],
       ['Sensitivity and reserve', 'Sensitivity is the smallest received power that meets a defined performance criterion under specified conditions. If the requirement is an in-band SNR, add its dB threshold to the input-referred noise level to get sensitivity in dBm. Margin in dB is received power in dBm minus sensitivity in dBm. Positive nominal margin leaves some room for omitted or changing losses.'],
     ],
     examples: [['A 1 km synthetic watershed path', 'At 915 MHz and 1 km, free-space loss is 91.68 dB. With 0 dBm transmit, 0 dBi antennas and 20 dB extra loss, receive power is −111.68 dBm. At 12.5 kHz and 290 K, $k_\\mathrm{B}TB$ ≈ 5.00 × 10⁻¹⁷ W, or −133.01 dBm. Add 6 dB noise figure for −127.01 dBm. A 6 dB SNR threshold gives −121.01 dBm sensitivity and 9.33 dB margin.']],

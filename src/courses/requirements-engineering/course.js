@@ -12,7 +12,7 @@ import { glossary, reference } from './content/reference.js';
 export default {
   id: 'requirements-engineering',
   title: 'Requirements Engineering',
-  summary: 'Turn stakeholder needs into verifiable requirements and trace evidence from an approved baseline through implementation, change and acceptance.',
+  summary: 'Turn what people need into promises you can test. Follow each promise through design, changes and the evidence used to accept it.',
   overview: {
     discipline: 'professional',
     difficulty: 'Foundations',

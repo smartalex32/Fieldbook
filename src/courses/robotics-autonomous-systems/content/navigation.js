@@ -6,14 +6,14 @@ export const navigation = [
   clearRoute,
   lesson({
     id: 'slam', title: 'Simultaneous localization and mapping',
-    summary: 'Estimate a map and the robot trajectory together, then evaluate loop-closure evidence.',
+    summary: 'Build a map and estimate the robot’s path together. Check the evidence that the robot has returned to a place it visited before.',
     outcome: 'Read a small pose graph and explain the effect and risk of adding a loop-closure edge.',
     prerequisites: ['what-makes-a-route-passable', 'occupancy-mapping', 'localization'],
     intuition: 'The rover returns to the station where it began. Its wheel estimate places the start marker off to one side. The marker can constrain the trajectory that produced both estimates.',
     concepts: [
       ['Joint estimation connects the unknowns', 'Simultaneous localization and mapping (SLAM) estimates robot poses and environmental structure when neither is fully known. Pose estimates tell the system where to place observations. Previously observed structure can in turn constrain a new pose. Pure occupancy mapping with known poses and localization against a fixed map each hold one side of that problem fixed.'],
       ['Read the pose graph', 'In one common implementation, poses are nodes and relative-motion observations are edges. Odometry connects consecutive poses. Scan matching can estimate a relative transform from overlap in sensed geometry. Loop closure adds an edge between separated visits when there is evidence they see the same place. An optimizer adjusts poses while trying to satisfy the measured relationships, typically weighting residuals by uncertainty. A reference pose or equivalent prior fixes the otherwise arbitrary global origin and orientation.'],
-      ['Audit association and map consistency', 'A repeated line of rows can make different locations look alike. A false loop closure distorts the map, so compare candidate matches against independent geometry and validate residuals after optimisation. Different error sources and correlations can make a low residual misleading. Rebuild or reproject affected map observations when changing their source poses. Keep the continuous local odometry separate from corrected global localization.'],
+      ['Audit association and map consistency', 'A repeated line of rows can make different locations look alike. A false loop closure means treating two different places as one. That can pull walls or landmarks out of place on the map. Compare possible matches against independent geometry and check the differences between observations and their predictions after the fit. Different error sources and correlations can make a low residual misleading. Rebuild or reproject affected map observations when changing their source poses. Keep the continuous local odometry separate from corrected global localization.'],
     ],
     figureAfter: 'Read the pose graph',
     example: ['A loop with an accumulated gap', 'A toy 1-D loop contains signed increments +4.10, +3.00 and −6.80 m. Their sum is +0.30 m, so a trusted zero-return constraint finds a closure residual. If all three increments have equal independent error variance and the closure is exact, the minimum sum of squared adjustments subtracts 0.10 m from each signed increment, giving +4.00, +2.90 and −6.90 m. A real survey uses finite closure uncertainty and rotations.'],
@@ -23,7 +23,7 @@ export const navigation = [
   }),
   lesson({
     id: 'configuration-space', title: 'Configuration space and clearance',
-    summary: 'Plan with the body footprint and reason about blocked configurations and discretization.',
+    summary: 'Plan a path for the whole robot and see what a map made of cells can miss about clearance.',
     outcome: 'Translate footprint overlap into an obstacle test for a candidate centre or arm configuration.',
     prerequisites: ['degrees-of-freedom', 'occupancy-mapping'],
     intuition: 'A rover’s centreline fits between two planters on a map. Its wheels or arm can still hit a planter if the planner checks only that line.',
@@ -53,7 +53,7 @@ At zero margin the graph checks cell centres as points and returns the 8-move ro
     intuition: 'The rover has an array of allowed cells and two ways around a marsh barrier. It should find the lower-cost way without declaring victory on an incomplete search.',
     concepts: [
       ['Define the graph and cost first', 'A grid search treats traversable cells as graph vertices and allowed moves as edges. Four-neighbour moves share a cell side. Give each edge a nonnegative cost, such as distance or expected energy, and state which property the planner minimises. A route that optimises the graph cost can still violate a physical constraint omitted from the graph.'],
-      ['Use accumulated cost and a lower bound', String.raw`Dijkstra searches by $g(n)$, the lowest discovered cost from start to vertex $n$. Relax an edge when a new route gives a lower cost to its endpoint. A* orders by $f(n)=g(n)+h(n)$, with $h$ a same-unit estimate of remaining cost. An **admissible** heuristic never overestimates optimal remaining cost. A **consistent** heuristic additionally obeys $h(n)\le c(n,n')+h(n')$ for each edge of cost $c$, with $h(\mathrm{goal})=0$. With consistency, the goal can be accepted when removed from the frontier, the set of candidates awaiting expansion. Dijkstra is the zero-heuristic case.`],
+      ['Use accumulated cost and a lower bound', String.raw`Dijkstra searches by $g(n)$, the lowest discovered cost from start to vertex $n$. When a new route reaches the next vertex at lower cost, replace its recorded cost and predecessor. This step is called relaxation. A* orders by $f(n)=g(n)+h(n)$, with $h$ a same-unit estimate of remaining cost. An **admissible** heuristic never overestimates optimal remaining cost. A **consistent** heuristic additionally obeys $h(n)\le c(n,n')+h(n')$ for each edge of cost $c$, with $h(\mathrm{goal})=0$. With consistency, the goal can be accepted when removed from the frontier, the set of candidates awaiting expansion. Dijkstra is the zero-heuristic case.`],
       ['Match the heuristic to the moves', 'For a four-neighbour grid with unit-cost edges, Manhattan distance counts the minimum required horizontal plus vertical moves when no obstacles are present. Obstacles cannot lower that count. For diagonal or weighted moves, revisit the lower bound and units. If a finite complete graph search exhausts the reachable frontier, there is no route in that graph.'],
     ],
     lab: 'survey-route', labPrompt: 'Keep the map fixed and switch between Dijkstra and A*. Compare path cost and expanded cells. Close the gate and check whether the graph still connects the stations.',
@@ -77,7 +77,7 @@ A* expands the east cell next. Its east neighbour (4, 2) enters with g = 2, h = 
   }),
   lesson({
     id: 'sampling-planners', title: 'Sampling-based motion planning',
-    summary: 'Compare a growing search tree and a reusable roadmap for higher-dimensional collision checks.',
+    summary: 'Compare a search tree that grows from the start with a reusable map of tested moves when there are too many joint combinations for a grid.',
     outcome: 'Choose a tree or roadmap for a planning scenario and interpret a finite sampling timeout.',
     prerequisites: ['graph-search', 'jacobians-and-singularities'],
     intuition: 'A six-joint industrial arm has too many combinations for a dense fixed grid. The planner can test samples from that space and connect them using a local motion rule.',
@@ -102,7 +102,7 @@ A* expands the east cell next. Its east neighbour (4, 2) enters with g = 2, h = 
     prerequisites: ['graph-search', 'robot-dynamics'],
     intuition: 'The route says to cross a clearing and turn sharply. The chassis needs a time and a way to rotate at the corner before its motor commands can follow that route.',
     concepts: [
-      ['A path is geometry, timing gives a trajectory', String.raw`A path $p(s)$ describes configurations along a dimensionless parameter $s$. A trajectory assigns $s(t)$, where time $t$ is in seconds. This yields velocities and accelerations, which can be checked against actuator and motion limits. A right-angle grid waypoint is a geometry change. A differential drive can stop, rotate, and then continue. A different base may need a continuously curved path with room to turn.`],
+      ['A path says where to go and a trajectory says when', String.raw`A path $p(s)$ describes configurations along a dimensionless parameter $s$. A trajectory assigns $s(t)$, where time $t$ is in seconds. This yields velocities and accelerations, which can be checked against actuator and motion limits. A right-angle grid waypoint is a geometry change. A differential drive can stop, rotate, and then continue. A different base may need a continuously curved path with room to turn.`],
       ['Time a rest-to-rest segment', String.raw`For a straight run of length $D$ in metres and duration $T$ in seconds, set $u=t/T$ and use $s=3u^2-2u^3$. The speed magnitude peaks at $1.5D/T$ in m/s, and acceleration magnitude peaks at $6D/T^2$ in m/s². Both endpoint speeds are zero. To stay within limits $v_{\max}$ and $a_{\max}$, choose $T\ge\max(1.5D/v_{\max},\sqrt{6D/a_{\max}})$. The cubic has nonzero endpoint acceleration and can introduce jerk, the rate of change of acceleration. A smoother profile or separate constraints may be required.`],
       ['Verify against the robot and environment', 'A planner can smooth a path or plan with dynamics directly so rate, acceleration and steering bounds constrain edges. Every modified path needs fresh collision checks. Include corner turns, delays and shared-space stops in a claimed end-to-end time. A geometrically valid reference is only useful if the controller can stay within the tracking error considered by the planner.'],
     ],
@@ -120,7 +120,7 @@ A* expands the east cell next. Its east neighbour (4, 2) enters with g = 2, h = 
     prerequisites: ['trajectory-planning', 'localization'],
     intuition: 'A visitor rolls a cart into the rover’s route. Waiting for a global planner to finish could consume the space needed to stop.',
     concepts: [
-      ['Coordinate different horizons', 'A global planner finds a route over the mapped region. A local controller follows the route and can use a short horizon of recent occupancy, velocity constraints and the measured state to compare safe candidate motions. A replanner changes the route when the previous one is blocked or stale. If fresh valid sensing and an acceptable path are unavailable, the supervisory response can inhibit travel or request a stop before a planner resolves the mission.'],
+      ['Connect the whole route with the next few moves', 'A global planner finds a route over the mapped region. A local controller follows the route and can use a short horizon of recent occupancy, velocity constraints and the measured state to compare safe candidate motions. A replanner changes the route when the previous one is blocked or stale. If fresh valid sensing and an acceptable path are unavailable, the supervisory response can inhibit travel or request a stop before a planner resolves the mission.'],
       ['Track a path by steering toward a lookahead point', String.raw`One common geometric tracker is **pure pursuit**. Pick a point on the route ahead of the robot and express it in current body coordinates. For a forward point $(x_\ell,y_\ell)$ in metres, with x forward and y left, the signed curvature is $\kappa=2y_\ell/(x_\ell^2+y_\ell^2)$ in inverse metres. Command yaw rate $\omega=v\kappa$ in rad/s for forward speed $v$ in m/s, within base limits. For a target 1.0 m forward and 0.25 m left at 0.50 m/s, the rate is about +0.24 rad/s. A short lookahead can react sharply to noise, while a long lookahead can cut corners. Check clearance along the arc and hold if the required control violates limits.`],
       ['Include delay and braking space', String.raw`For a level straight-line illustration with constant initial speed $v$ in m/s during response delay $t_d$ in seconds and constant positive deceleration magnitude $a$ in m/s² afterwards, the stopping distance is
 $$

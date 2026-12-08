@@ -35,7 +35,7 @@ export default {
   id: 'computer-vision-image-processing',
   equationNotation,
   title: 'Computer Vision & Image Processing',
-  summary: 'Build and validate image measurements, calibrated 3-D estimates and learned recognition for civilian vision systems.',
+  summary: 'Learn to measure features in images, estimate depth with calibrated cameras and test models that recognise objects.',
   overview: {
     discipline: 'sensors',
     difficulty: 'Foundations',

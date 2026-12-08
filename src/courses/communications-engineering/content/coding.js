@@ -51,7 +51,7 @@ export const coding = [
   lesson({
     id: 'hamming-block-codes',
     title: 'Correct one bit in a block',
-    summary: 'Build a Hamming(7,4) word and interpret a syndrome within its correction guarantee.',
+    summary: 'Add three check bits to a four-bit word and use the checks to locate one flipped bit.',
     minutes: 15,
     prerequisites: ['parity-checksum-crc'],
     intuition: 'Place three different parity checks over four report bits so that each single damaged position leaves its own signature.',
@@ -74,15 +74,15 @@ export const coding = [
   lesson({
     id: 'convolutional-and-viterbi',
     title: 'Decode a short history',
-    summary: 'Trace a convolutional encoder and show how survivor paths recover a damaged sequence.',
+    summary: 'Follow an encoder that remembers recent bits. Recover a likely message by keeping the best history that leads to each remembered state.',
     minutes: 16,
     prerequisites: ['hamming-block-codes'],
     intuition: 'A series of adjacent symbols carries clues about an earlier bit. The receiver can use those clues together.',
     illustration: true,
-    figureAfter: 'Make memory visible as a trellis',
+    figureAfter: 'Draw which states can follow each other',
     concepts: [
-      ['Make memory visible as a trellis', 'A convolutional code emits check bits that depend on recent input. The state holds the remembered bits. For a one-bit memory, take input u and previous bit v, emit (u, u XOR v), then store u. A trellis draws the two states at each time step and connects legal transitions with their output pairs. The nominal rate is one input bit per two output bits.'],
-      ['Accumulate disagreement over time', 'A Viterbi decoder searches for the most likely state path for a suitable channel model. With independent hard-decision errors of equal probability below one half, use Hamming distance as the branch cost. A soft metric instead uses graded reliability before hard decisions. Two paths that meet the same state share all future possibilities, so keep a lowest-cost survivor per state.'],
+      ['Draw which states can follow each other', 'A convolutional code emits check bits that depend on recent input. The state holds the remembered bits. For a one-bit memory, take input u and previous bit v, emit (u, u XOR v), then store u. A trellis draws the two states at each time step and connects legal transitions with their output pairs. The nominal rate is one input bit per two output bits.'],
+      ['Count disagreements as each candidate history grows', 'A Viterbi decoder searches for the most likely state path for a suitable channel model. With independent hard-decision errors of equal probability below one half, use Hamming distance as the branch cost. A soft metric instead uses graded reliability before hard decisions. Two paths that meet the same state share all future possibilities, so keep a lowest-cost survivor per state.'],
       ['Anchor the endpoints', 'With a known initial state and an optional tail that returns the state to a known value, the final state can be constrained. Trace surviving decisions backwards to recover the input. Tail bits reduce effective payload rate. Similar path costs signal uncertainty even when a choice is available.'],
     ],
     examples: [['Decode a terminated two-bit message', 'Start state 0 and append one zero to each possible message. Legal output paths for data 00, 01, 10 and 11 are 00 00 00, 00 11 01, 11 01 00 and 11 10 01. For received 11 00 00 the respective distances are 2, 5, 1 and 2. A lowest-cost path selects data 10. A full Viterbi decoder gets this result without enumerating all data strings.']],
@@ -95,14 +95,14 @@ export const coding = [
   lesson({
     id: 'modern-code-families',
     title: 'Compare Reed–Solomon, LDPC and polar codes',
-    summary: 'Distinguish symbol-based correction, sparse parity graphs and polarised bit positions.',
+    summary: 'Compare codes that count damaged symbols, connect bits through a few checks, or reserve the most reliable positions for data.',
     minutes: 14,
     prerequisites: ['convolutional-and-viterbi', 'entropy-and-information'],
     intuition: 'A burst can damage a run of bits while a weak link can make every decision uncertain. Different code structures organise the redundancy in different ways.',
     concepts: [
       ['Reed–Solomon counts symbols', 'A Reed–Solomon (RS) block code represents data using symbols from a finite field, a set with arithmetic that stays within the set. In a conventional (n,k) RS code, distance is n−k+1 in symbols. With no erasures it can correct up to floor((n−k)/2) unknown symbol errors. An erasure marks a known unreliable location. Two bit errors in one byte can be one symbol error when the symbols are bytes.'],
       ['Low-density parity-check codes use sparse constraints', 'A low-density parity-check (LDPC) code uses a parity-check matrix with relatively few nonzero entries. Draw the nonzero entries as connections between bits and checks. An iterative decoder can exchange graded beliefs across those connections and stop on satisfying the constraints or reaching an iteration limit. Satisfying checks alone does not establish that the original word was recovered.'],
-      ['Polar codes choose reliable positions', 'A polar code combines copies of a binary channel and turns them into synthetic positions of differing reliability, relative to a decoding order. The encoder uses more reliable positions for data and freezes the others to known values. For two independent erasure channels with erasure chance 0.5, the first synthetic decision needs both observations and is erased with probability 1−0.5² = 0.75. With that first bit known, the second can be recovered if either observation survives, so its erasure chance is 0.5² = 0.25.'],
+      ['Polar codes choose reliable positions', 'A polar code arranges several uses of a binary channel so that some bit decisions are easier to make than others under a chosen decoding order. The encoder treats those decisions as positions with different reliability. The encoder uses more reliable positions for data and freezes the others to known values. For two independent erasure channels with erasure chance 0.5, the first synthetic decision needs both observations and is erased with probability 1−0.5² = 0.75. With that first bit known, the second can be recovered if either observation survives, so its erasure chance is 0.5² = 0.25.'],
     ],
     examples: [['Interpret a spacecraft telemetry code option', 'The CCSDS Issue 6 (255,223) Reed–Solomon option uses 8-bit symbols. There are 32 extra symbols, so the unknown-error limit is 16 corrupted symbols per codeword without erasures. A burst of 17 flipped bits could affect three consecutive byte symbols and be within this limit. Seventeen flips landing in 17 distinct symbols exceed the guarantee.']],
     questions: [
@@ -119,7 +119,7 @@ export const coding = [
     prerequisites: ['modern-code-families', 'link-chain'],
     intuition: 'A short disturbance knocks out two adjacent transmitted bits. Decide where those faults land when the receiver puts records back in order.',
     concepts: [
-      ['Spread a burst across words', 'An interleaver permutes transmission order so adjacent channel errors may affect different codewords. Deinterleaving reverses that permutation before decoding. Interleaving adds neither check bits nor correction ability within a word. It adds storage and usually delay.'],
+      ['Spread a burst across words', 'An interleaver sends bits in a new order so a short burst can land in several codewords. The receiver restores the original order before decoding. Two adjacent errors on the channel can then become one error in each of two words. Interleaving adds neither check bits nor correction ability within a word. It adds storage and usually delay.'],
       ['Trade extra bits for a second chance', 'Forward error correction (FEC) lets the receiver use transmitted redundancy without asking for another copy. Automatic repeat request (ARQ) uses a feedback decision, such as an acknowledgement, to determine whether another attempt is needed. Hybrid ARQ combines coding with retry and can send further redundancy. A long delay, absent return path or correlated outages can change the choice.'],
       ['State the independence assumption', 'With per-attempt failure probability p and one retry of the same failure probability, the final loss is p² if the attempts are independent and every first failure triggers the retry. Expected attempts are 1+p under that policy. If both transmissions see the same disturbance, the joint failure chance may be much higher.'],
     ],

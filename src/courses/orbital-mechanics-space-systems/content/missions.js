@@ -44,7 +44,7 @@ export const regimes = {
 export const tle = {
   id: 'tle-and-sgp4',
   title: 'Two-line elements and SGP4',
-  summary: 'Interpret model-specific mean elements and propagate them into the TEME frame.',
+  summary: 'Read a two-line orbit record and use the matching model to predict a state in its own coordinate frame.',
   outcome: 'Identify TLE metadata, pair it with the right propagator and plan reference comparisons.',
   minutes: 14,
   markdown: true,
@@ -72,7 +72,7 @@ export const subsystems = {
   concepts: [
     { title: 'Follow one observation through the spacecraft', text: 'The payload makes the science measurement. The spacecraft bus provides power, pointing, thermal control, structural support, computing and communications. Attitude determination estimates body orientation from sensors, and control maintains the requested attitude with actuators. Guidance plans the commanded orientation or path. An orbit estimate might give inertial position and velocity at 12:00 in a declared time scale. An attitude controller at its next sample instead uses body orientation and angular rate to command an actuator. See [plant states in Guidance, Navigation & Control](#course/guidance-navigation-control/dynamic-plant-models). Propulsion can change the orbit or support momentum unloading where the design calls for it. These functions compete for pointing time, mass, power and data capacity.' },
     { title: 'Budget around the orbit timeline', text: 'Work through sunlight, eclipse, payload duty and downlink intervals. Arrays generate energy in illumination and batteries bridge deficits. Thermal design uses heaters, radiators, insulation and operating limits to keep temperatures within range. Onboard processing, storage and timekeeping preserve science records until downlink. Structures keep the payload aligned through launch loads and thermal cycles.' },
-    { title: 'Make interface evidence observable', text: 'Use a mode table with power, data rate, actuator loads, and duration. Include antenna direction and the availability of the ground network. Track both peak current and total energy, and test mode transitions alongside steady operation. A wide-swath instrument may require storage and contact capacity that a narrow-swath instrument avoids. The delivered product also depends on calibrated timing, position and pointing.' },
+    { title: 'Record what each operating mode needs', text: 'Use a mode table with power, data rate, actuator loads, and duration. Include antenna direction and the availability of the ground network. Track both peak current and total energy, and test mode transitions alongside steady operation. A wide-swath instrument may require storage and contact capacity that a narrow-swath instrument avoids. The delivered product also depends on calibrated timing, position and pointing.' },
   ],
   examples: [{ title: 'Eclipse and downlink for a sampling orbit', text: 'A constant 45 W load for a 32 min eclipse consumes 86.4 kJ (24 Wh). At 80% allowable discharge and 90% delivery efficiency, nominal battery capacity must be at least 120 kJ (33.3 Wh) before ageing and other margin. A 6 min downlink at 4 Mbit/s net carries 1440 Mbit or 180 MB (decimal). Compare this with onboard backlog and the observation schedule.' }],
   questions: [{ prompt: 'Payload duty is 8 min per orbit at 5 Mbit/s. One 6 min downlink per orbit supplies 4 Mbit/s net. What happens to the backlog?', answer: 'Science data adds 2400 Mbit and downlink removes 1440 Mbit, so backlog grows by 960 Mbit (120 MB) per orbit. Add downlink capacity, reduce the generated load or compress the data.' }],
@@ -83,7 +83,7 @@ export const subsystems = {
 export const environment = {
   id: 'space-environment',
   title: 'Space environment and mission lifetime',
-  summary: 'Connect orbit-dependent hazards to subsystem requirements and verification.',
+  summary: 'Identify which space conditions the spacecraft will face and use them to decide what its parts must withstand and how to test them.',
   outcome: 'Choose evidence for a civil spacecraft’s environmental operating limits.',
   minutes: 14,
   markdown: true,

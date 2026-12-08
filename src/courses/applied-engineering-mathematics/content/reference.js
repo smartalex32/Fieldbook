@@ -1,7 +1,7 @@
 const math = String.raw;
 
 export const glossary = [
-  [['Dimension', 'dimensions'], 'The physical kind of a quantity. For example, volume flow has dimension length cubed divided by time.'],
+  [['Dimension', 'dimensions'], 'The physical kind of a quantity, expressed in terms of base quantities.'],
   [['International System of Units', 'SI'], 'The standard system of base and derived units that includes the metre, second, kilogram and newton.'],
   [['Characteristic scale'], 'A reference size for the same kind of quantity, chosen to compare magnitudes or express a dimensionless value.'],
   [['Dimensionless', 'nondimensional'], 'Having no physical dimension. A ratio of like quantities in the same units is dimensionless.'],
