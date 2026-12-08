@@ -22,7 +22,8 @@ function corners(cell) {
 export default function HexMap({ terrain, agents = [], goal, path = [], visited = [], onPick }) {
   const visitedIds = new Set(visited);
   return <svg viewBox="0 0 220 140" className="engine-plot engine-map" role="img"
-    aria-label="Reedbank axial hex map. Water is crossed, reeds dotted, depot square and workers numbered.">
+    aria-label={'Reedbank axial hex map with crossed water, dotted reeds and square depot.'
+      + (agents.length ? ' Workers are numbered.' : '') + (path.length > 1 ? ' A solid line marks the chosen route.' : '')}>
     {terrain.map((tile, cell) => {
       const [x, y] = centre(cell);
       const pickable = onPick && tile.kind !== 'water';

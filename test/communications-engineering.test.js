@@ -5,7 +5,7 @@ import { indexCatalog } from '../src/catalog/manifest.js';
 import course from '../src/courses/communications-engineering/course.js';
 import { linkBudget, rateBounds } from '../src/courses/communications-engineering/labs/budget-models.js';
 import { burstTrial, decodeHamming, encodeHamming } from '../src/courses/communications-engineering/labs/coding-model.js';
-import { bpskBer, constellationTrial } from '../src/courses/communications-engineering/labs/decision-models.js';
+import { analyticBer, bpskBer, constellationTrial } from '../src/courses/communications-engineering/labs/decision-models.js';
 import { multipathTrial } from '../src/courses/communications-engineering/labs/multipath-model.js';
 import { eyeModel, raisedCosine, waveforms } from '../src/courses/communications-engineering/labs/waveform-models.js';
 
@@ -74,8 +74,8 @@ test('digital and analogue waveforms expose the intended carrier changes', () =>
   assert.deepEqual(zero('PM'), zero('AM'));
 
   const bpsk = waveforms({ mode: 'BPSK', strength: 0.5 });
-  approximately(bpsk[0].value, 1);
-  approximately(bpsk[120].value, -1);
+  approximately(bpsk[0].value, -1);
+  approximately(bpsk[120].value, 1);
   assert.deepEqual([0, 120, 240, 360].map(index => bpsk[index].reference), [-1, 1, 1, -1]);
 
   const fsk = waveforms({ mode: 'FSK', strength: 0.5 });
@@ -88,6 +88,8 @@ test('seeded decisions respect constellation energy, labels and coherent BPSK re
   approximately(bpskBer(0), 0.07864960352514258);
   approximately(bpskBer(6), 0.002388290780932807, 1e-10);
   approximately(bpskBer(10), 0.00000387210821552, 1e-11);
+  approximately(analyticBer('QPSK', 6), 0.002388290780932807, 1e-10);
+  approximately(analyticBer('16-QAM', 10), 0.00175415061789273, 1e-10);
   const binary = constellationTrial({ mode: 'BPSK', ebN0Db: 0 });
   approximately(binary.noiseDeviation ** 2, 0.5);
   assert.equal(binary.bitErrors, binary.symbolErrors);
@@ -121,6 +123,13 @@ test('raised-cosine pulse limits and symbol-spaced echo give independently known
   assert.deepEqual([centred.lowestPositive, centred.highestNegative, centred.opening], [1, -1, 2]);
   const echoed = eyeModel({ rolloff: 0.35, echoGain: 0.5, samplePhase: 0 });
   assert.deepEqual([echoed.lowestPositive, echoed.highestNegative, echoed.opening], [0.5, -0.5, 1]);
+  const sinc = eyeModel({ rolloff: 0, echoGain: 0, samplePhase: 0.25 });
+  approximately(sinc.worstGap, -3.563035, 1e-4);
+  const balanced = eyeModel({ rolloff: 0.35, echoGain: 0, samplePhase: 0.25 });
+  approximately(balanced.worstGap, 0.5077, 1e-4);
+  const symbols = centred.traces.map(trace => trace.symbol);
+  const patterns = [...symbols, ...symbols.slice(0, 4)];
+  assert.equal(new Set(symbols.map((_, index) => patterns.slice(index, index + 5).join(','))).size, 32);
   const edge = eyeModel({ rolloff: 1, echoGain: 0.9, samplePhase: 0.5 });
   assert.ok(Number.isFinite(edge.opening) && edge.opening < echoed.opening);
 });
@@ -148,7 +157,7 @@ test('Hamming(7,4) corrects one flip and interleaving changes the measured burst
 test('OFDM prefix boundary distinguishes linear receive samples from independent circular convolution', () => {
   const input = { delaySamples: 2, echoGain: 0.5, prefixSamples: 2 };
   const enough = multipathTrial(input);
-  assert.deepEqual(enough.received, [1, 0, 0.5, 0, 0, 0, 0, 0]);
+  assert.deepEqual(enough.received, [1, 0.25, 0.5, 0, 0, 0, 0, 0.5]);
   assert.deepEqual(enough.received, enough.circular);
   approximately(enough.referenceTones[0][0], 1.5);
   approximately(enough.referenceTones[1][0], 1);
@@ -157,8 +166,10 @@ test('OFDM prefix boundary distinguishes linear receive samples from independent
   approximately(enough.usefulFraction, 0.8);
   const short = multipathTrial({ ...input, prefixSamples: 1 });
   assert.deepEqual(short.residual, [0.5, 0, 0, 0, 0, 0, 0, 0]);
-  approximately(short.actualTones[1][0], 1.5);
-  approximately(short.actualTones[1][1], -0.5);
+  approximately(short.actualTones[0][0], 11 / 6);
+  const silent = multipathTrial({ ...input, guard: 'zeros' });
+  assert.deepEqual(silent.residual, [0, -0.25, 0, 0, 0, 0, 0, 0]);
+  approximately(silent.actualTones[0][0], 4 / 3);
   assert.equal(multipathTrial({ delaySamples: 5, echoGain: 0, prefixSamples: 0 }).maxResidual, 0);
   assert.equal(multipathTrial({ delaySamples: 0, echoGain: 1, prefixSamples: 0 }).maxResidual, 0);
 });

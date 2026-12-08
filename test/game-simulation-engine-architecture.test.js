@@ -6,7 +6,7 @@ import { createCatalog } from '../src/catalog.js';
 import course from '../src/courses/game-simulation-engine-architecture/course.js';
 import { measureColony } from '../src/courses/game-simulation-engine-architecture/examples/benchmark.js';
 import {
-  advanceColony, createColony, enqueueVisit, loadColony, maxCommandsPerTick, maxTick, replayColony,
+  advanceColony, createColony, enqueueVisit, loadColony, maxCommandLead, maxCommandsPerTick, maxSaveCharacters, maxTick, replayColony,
   replayFrom, saveColony, stepColony,
 } from '../src/courses/game-simulation-engine-architecture/examples/colony.js';
 import { depot, findRoute, generateTerrain, neighbours } from '../src/courses/game-simulation-engine-architecture/examples/hex-world.js';
@@ -116,7 +116,16 @@ test('seeded generation, axial neighbourhoods, ties and disconnected routes are 
   const terrain = generateTerrain(7);
   assert.deepEqual(terrain, generateTerrain(7));
   assert.notDeepEqual(terrain, generateTerrain(23));
-  assert.notDeepEqual(generateTerrain(0, 0), generateTerrain(0, 3));
+  const wetCount = terrain => terrain.filter(tile => tile.kind === 'water').length;
+  assert.deepEqual([1, 3].map(passes => wetCount(generateTerrain(14, passes))), [9, 7]);
+  const firstPass = generateTerrain(7, 1);
+  const initialWet = generateTerrain(7, 0).map(tile => tile.kind === 'water');
+  for (const [cell, tile] of firstPass.entries()) {
+    const nearby = neighbours(cell);
+    const votes = nearby.filter(next => initialWet[next]).length * 2;
+    const expected = ![23, 24, 25].includes(cell) && (votes > nearby.length || votes === nearby.length && initialWet[cell]);
+    assert.equal(tile.kind === 'water', expected);
+  }
   for (const seed of [0, 7, 23, 99, 0xffffffff]) {
     for (const passes of [0, 1, 3]) {
       const terrain = generateTerrain(seed, passes);
@@ -155,6 +164,8 @@ test('the behaviour selector records failed conditions and stops at its first su
   assert.equal(ordered.decisions[0].trace.length, 1);
   assert.equal(ordered.decisions[0].trace[0].name, 'Complete visit');
   assert.equal(ordered.state.agents[0].cargo, 0);
+  const unrelated = event => event.agent !== 0;
+  assert.deepEqual(ordered.events.filter(unrelated), second.events.filter(unrelated));
 });
 
 test('pure fixed ticks preserve resources and apply competing orders in sequence', () => {
@@ -165,7 +176,7 @@ test('pure fixed ticks preserve resources and apply competing orders in sequence
   const first = stepColony(queued);
   assert.deepEqual(queued, before);
   assert.deepEqual(stepColony(queued), first);
-  assert.deepEqual(first.events.map(event => [event.id, event.cell]), [['1:0', 25], ['1:1', 23]]);
+  assert.deepEqual(first.events.map(event => [event.id, event.cell]), [['1:visit:0:25:0', 25], ['1:visit:0:23:1', 23]]);
   assert.equal(first.state.agents[0].cell, 23);
   assert.equal(first.state.commands.length, 0);
   assert.equal(initial.tick, 0);
@@ -192,7 +203,7 @@ test('save validation is bounded and replay preserves pending commands and branc
   assert.notDeepEqual(replayColony(7, [{ queuedAt: 0, command: { ...command, cell: 23 } }], 1), stepColony(queued).state);
   assert.throws(() => loadColony(JSON.stringify({ ...queued, version: 2 })), /version/);
   assert.throws(() => loadColony(JSON.stringify({ version: 1, ...queued, stored: 1 })), /balance/);
-  assert.throws(() => loadColony('x'.repeat(32_769)), /size/);
+  assert.throws(() => loadColony('x'.repeat(maxSaveCharacters + 1)), /size/);
   assert.throws(() => enqueueVisit(queued, command), /unique sequence/);
   assert.throws(() => enqueueVisit(queued, { ...command, tick: 0 }), /future tick/);
   assert.throws(() => enqueueVisit(queued, { ...command, cell: -1 }), /walkable/);
@@ -203,6 +214,16 @@ test('save validation is bounded and replay preserves pending commands and branc
     full = enqueueVisit(full, { ...command, sequence });
   }
   assert.throws(() => enqueueVisit(full, { ...command, sequence: maxCommandsPerTick }), /queue/);
+  let bounded = { ...initial, tick: maxTick - maxCommandLead };
+  for (let tick = bounded.tick + 1; tick <= maxTick; tick += 1) {
+    for (let index = 0; index < maxCommandsPerTick; index += 1) {
+      bounded = enqueueVisit(bounded, { ...command, tick, sequence: Number.MAX_SAFE_INTEGER - index });
+    }
+  }
+  const maximumSave = saveColony(bounded);
+  assert.equal(bounded.commands.length, maxCommandLead * maxCommandsPerTick);
+  assert.ok(maximumSave.length <= maxSaveCharacters);
+  assert.deepEqual(loadColony(maximumSave), bounded);
 });
 
 test('rollback converges within history and full resync handles the missed checkpoint', () => {
@@ -220,7 +241,11 @@ test('rollback converges within history and full resync handles the missed check
     assert.equal(result.converged, true);
     assert.equal(result.position, 2);
     assert.equal(result.effectCount, 1);
+    assert.equal(result.duplicateEffects, 1);
   }
+  assert.deepEqual([inHistory.cancelledMoves, miss.cancelledMoves, pending.cancelledMoves], [6, 7, 0]);
+  const repeated = transportTrace(12, 6, 3, false);
+  assert.deepEqual([repeated.effectCount, repeated.duplicateEffects, repeated.position], [2, 0, 2]);
 });
 
 test('synthetic bottlenecks and the stopwatch measurement have distinct metrics', () => {

@@ -23,6 +23,15 @@ async function assertFits(page, width) {
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
 }
 
+function labValues(lab) {
+  return lab.evaluate(region => ({
+    metrics: [...region.querySelectorAll('.lab-metrics')].map(node => node.textContent),
+    inputs: [...region.querySelectorAll('input, select, textarea')].map(node => ({
+      value: node.value, checked: node.checked,
+    })),
+  }));
+}
+
 for (const id of courseIds) {
   checkCourseExperience(id, { checkConsole: true });
 
@@ -43,7 +52,7 @@ for (const id of courseIds) {
           await expect(lab.getByText('Loading lab…')).toHaveCount(0);
           await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
 
-          const initial = await lab.innerText();
+          const initial = await labValues(lab);
           if (lesson.lab === 'uncertainty') {
             const threshold = lab.getByRole('slider', { name: 'Event runoff threshold' });
             const marker = lab.getByRole('img', { name: /cumulative trial shares/i }).locator('line[stroke-dasharray="4 4"]');
@@ -88,7 +97,14 @@ for (const id of courseIds) {
             await reset.press('Enter');
             await expect(control).toHaveValue(value);
           }
-          await expect(lab).toHaveText(initial, { useInnerText: true });
+          for (const control of await lab.getByRole('checkbox').all()) {
+            const checked = await control.isChecked();
+            await control.press('Space');
+            await expect(control).toBeChecked({ checked: !checked });
+            await reset.press('Enter');
+            await expect(control).toBeChecked({ checked });
+          }
+          await expect.poll(() => labValues(lab)).toEqual(initial);
           await assertFits(page, width);
         });
       }
@@ -114,7 +130,7 @@ for (const id of courseIds) {
         const reset = lab.getByRole('button', { name: 'Reset lab parameters' });
         await expect(reset).toBeVisible();
         await expect(lab.getByText('Loading lab…')).toHaveCount(0);
-        const initial = await lab.innerText();
+        const initial = await labValues(lab);
         const control = lab.getByRole('slider').first();
         if (await control.count()) {
           const value = await control.inputValue();
@@ -127,7 +143,7 @@ for (const id of courseIds) {
           if (await action.count() && await action.isEnabled()) await action.tap();
         }
         await reset.tap();
-        await expect(lab).toHaveText(initial, { useInnerText: true });
+        await expect.poll(() => labValues(lab)).toEqual(initial);
         await assertFits(page, device.viewport.width);
       } finally {
         await page.close();
@@ -273,4 +289,40 @@ test('the ordering trace shows selection sort reversing equal keys', async ({ pa
   await lab.getByRole('slider', { name: 'Step' }).press('End');
   await expect(array.nth(1)).toContainText('3B');
   await expect(array.nth(2)).toContainText('3A');
+});
+
+test('the tone lab separates guard contents from guard duration', async ({ page }) => {
+  const course = catalog.coursesById.get('communications-engineering');
+  await page.goto('/' + courseHref(course, course.lessonsById.get('channel-estimation-and-equalisation')));
+  const lab = labFor(page, course, course.lessonsById.get('channel-estimation-and-equalisation'));
+  await expect(lab.getByText('Tone 0 gain magnitude', { exact: true })).toBeVisible();
+  await expect(lab.getByRole('slider', { name: 'Guard interval length' })).toHaveCount(0);
+  await page.goto('/' + courseHref(course, course.lessonsById.get('ofdm-guard-and-overhead')));
+  const guardLength = lab.getByRole('slider', { name: 'Guard interval length' });
+  const readout = lab.locator('.lab-metrics');
+  await expect(readout).toContainText('1.83 / 1.50');
+  await guardLength.press('ArrowRight');
+  await expect(readout).toContainText('1.50 / 1.50');
+  await lab.getByRole('combobox', { name: 'Guard interval contents' }).selectOption('zeros');
+  await expect(readout).toContainText('1.33 / 1.50');
+  await expect(guardLength).toHaveValue('2');
+});
+
+test('rollback cancels speculative moves and exposes duplicate effect playback', async ({ page }) => {
+  const course = catalog.coursesById.get('game-simulation-engine-architecture');
+  const lesson = course.lessonsById.get('prediction-and-rollback');
+  await page.goto('/' + courseHref(course, lesson));
+  const lab = labFor(page, course, lesson);
+  const delay = lab.getByRole('slider', { name: 'One-way delay (ticks)' });
+  const metrics = lab.locator('.lab-metrics');
+  await lab.getByRole('slider', { name: 'Observation (tick)' }).press('End');
+  await delay.press('End');
+  await delay.press('ArrowLeft');
+  await delay.press('ArrowLeft');
+  await expect(metrics).toContainText('resynchronised');
+  await expect(metrics.getByText('Speculative moves cancelled').locator('..')).toContainText('7');
+  await expect(metrics.getByText('Stop effects played').locator('..')).toContainText('1');
+  await lab.getByRole('combobox', { name: 'Repeated effects' }).selectOption('repeat');
+  await expect(metrics.getByText('Stop effects played').locator('..')).toContainText('2');
+  await expect(metrics).toContainText('Agrees');
 });

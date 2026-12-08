@@ -41,10 +41,10 @@ export function EyeLab() {
   const [rolloff, setRolloff] = useState(0.35);
   const [echoGain, setEchoGain] = useState(0);
   const [samplePhase, setSamplePhase] = useState(0);
-  const { traces, lowestPositive, highestNegative, opening } = eyeModel({ rolloff, echoGain, samplePhase });
+  const { traces, lowestPositive, highestNegative, opening, worstGap } = eyeModel({ rolloff, echoGain, samplePhase });
   const level = (value) => value.toFixed(2);
   const extent = Math.ceil(Math.max(2, ...traces.flatMap(trace => trace.points.map(([, value]) => Math.abs(value)))));
-  const yTicks = [-extent, -1, 0, 1, extent];
+  const yTicks = [-extent, -extent / 2, 0, extent / 2, extent];
 
   return <div className="extra-lab">
     <div className="lab-controls">
@@ -57,7 +57,7 @@ export function EyeLab() {
       <Metrics items={[
         ['Lowest sample for +1', level(lowestPositive)],
         ['Highest sample for −1', level(highestNegative)],
-        ['Signed gap at sample phase', level(opening)],
+        ['Displayed trace gap', level(opening)], ['Worst-case gap, ±200 symbols', level(worstGap)],
       ]} />
     </div>
     <Legend items={[[ '+1 at centre', color.teal ], [ '−1 at centre (dashed)', color.amber ]]} />
@@ -71,6 +71,6 @@ export function EyeLab() {
         <rect x={x(samplePhase) - 3} y={y(highestNegative) - 3} width="6" height="6" fill={color.amber} />
       </>}
     </Axes>
-    <p className="lab-caption">The curves overlay a finite noiseless sequence of raised-cosine pulses. One optional echo arrives a full symbol later. The vertical marker shows the decision phase. A zero or negative signed gap means some of these test traces touch or overlap at that phase.</p>
+    <p className="lab-caption">The traces cover every five-symbol pattern and keep 16 neighbouring symbols on each side. One optional echo arrives a symbol later. The separate worst-case calculation uses 200 symbols on each side, choosing their signs to close the gap as much as possible. A nonpositive gap indicates contact or overlap for the stated sequence or calculation. At zero roll-off, sinc tails decay slowly and longer streams can worsen timing errors beyond the plotted traces.</p>
   </div>;
 }

@@ -14,7 +14,7 @@ export function TimingLab() {
       <Slider name="Frame duration (ms)" value={elapsed} min={0} max={80} onChange={setElapsed} />
       <Choice label="Simulation speed" value={rate} onChange={value => setRate(Number(value))}
         options={[[0, 'Paused'], [0.5, 'Half speed'], [1, 'Normal speed'], [2, 'Double speed']]} />
-      <Slider name="Tick work limit" value={limit} min={1} max={8} onChange={setLimit} />
+      <Slider name="Tick work limit (ticks per frame)" value={limit} min={1} max={8} onChange={setLimit} />
     </LabControls>
     <Metrics items={[
       ['Ticks run', result.ticks], ['Residual', result.residual + ' ms'], ['Discarded', result.discarded + ' ms'],
@@ -124,7 +124,8 @@ export function NetworkLab() {
   const [now, setNow] = useState(8);
   const [delay, setDelay] = useState(2);
   const [buffer, setBuffer] = useState(3);
-  const trace = transportTrace(now, delay, buffer);
+  const [effectPolicy, setEffectPolicy] = useState('deduplicate');
+  const trace = transportTrace(now, delay, buffer, effectPolicy === 'deduplicate');
   const hasBracket = trace.before !== null && trace.after !== null;
   const x = tick => 24 + (tick + 6) * 19;
   return <>
@@ -132,15 +133,18 @@ export function NetworkLab() {
       <Slider name="Observation (tick)" value={now} min={0} max={12} onChange={setNow} />
       <Slider name="One-way delay (ticks)" value={delay} min={0} max={8} onChange={setDelay} />
       <Slider name="Render buffer (ticks)" value={buffer} min={0} max={6} onChange={setBuffer} />
+      <Choice label="Repeated effects" value={effectPolicy} onChange={setEffectPolicy}
+        options={ [['deduplicate', 'Suppress by event ID'], ['repeat', 'Play on every delivery']] } />
     </LabControls>
     <Metrics items={[
       ['View target tick', trace.target], ['Earlier snapshot', trace.before ?? 'None'],
       ['Later snapshot', trace.after ?? 'None'], ['View result', hasBracket ? 'Bracketed' : 'No bracket'],
       ['Correction', trace.correction], ['Ticks replayed', trace.replayTicks ?? 'None'],
-      ['Client cell / authority cell', trace.position + ' / ' + trace.authorityPosition],
+      ['Client cell / reference authority cell', trace.position + ' / ' + trace.authorityPosition],
       ['Arrival correction', trace.correctionDistance === null ? 'Pending' : trace.correctionDistance + ' cells'],
       ['State comparison', trace.converged === null ? 'Pending confirmation' : trace.converged ? 'Agrees' : 'Diverged'],
-      ['Confirmed stop effects', trace.effectCount],
+      ['Stop effects played', trace.effectCount], ['Repeated stops suppressed', trace.duplicateEffects],
+      ['Speculative moves cancelled', trace.cancelledMoves],
     ]} />
     <svg className="engine-plot" viewBox="0 0 400 90" role="img"
       aria-label="View target diamond and snapshot bracket circles on a tick timeline">
@@ -153,7 +157,7 @@ export function NetworkLab() {
         <circle key={tick} cx={x(tick)} cy="43" r="8" fill="var(--plot)" stroke={color.teal} strokeWidth="2" />)}
       <path transform={'translate(' + x(trace.target) + ' 43)'} d="M0 -5L5 0 0 5 -5 0Z" fill={color.lime} />
     </svg>
-    <p>Snapshots are sent every two ticks. The stop command applies at the start of tick 3 and shares the selected delay. Rewind needs the state after tick 2 in the six-tick history. Outside that window this model receives a complete state. Duplicate confirmation is fed to the effect ledger. This trace has no socket, clock drift or packet loss.</p>
+    <p>Snapshots are sent every two ticks. The stop applies at tick 3 and the client learns of it after the selected delay. The authority cell is shown for comparison even before that delivery. Rewind uses the state after tick 2. Outside the six-tick window the client receives a complete state and the retained stop event. Compare the effects from the correction with the event from authority. Each delivery plays an effect unless an earlier effect with the same ID is suppressed.</p>
   </>;
 }
 
@@ -175,7 +179,8 @@ export function BudgetLab() {
       ['Slowest predicted period', budget.peak.frame.toFixed(2) + ' ms'], ['Stage in that sample', budget.peak.cpu >= budget.peak.gpu ? 'CPU' : 'GPU'],
       ['Misses above 16.67 ms', budget.misses + ' of 8'], ['All unordered CPU pairs', budget.allPairs],
       ['Pairs across eight isolated bins', budget.balancedPairs], ['Resident memory', budget.memory + ' MiB'],
-      ['Headroom under 64 MiB', 64 - budget.memory + ' MiB'],
+      ['Memory against 64 MiB', budget.memory > 64 ? budget.memory - 64 + ' MiB over' : 64 - budget.memory + ' MiB available'],
+      ['Predicted sample periods (ms)', budget.samples.map(sample => sample.frame.toFixed(2)).join(', ')],
     ]} />
     <svg className="engine-plot" viewBox="0 0 400 144" role="img"
       aria-label="Eight synthetic frame periods with a dashed line at the 60 hertz budget">

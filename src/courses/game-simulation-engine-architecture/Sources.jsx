@@ -5,6 +5,7 @@ import benchmarkUrl from './examples/benchmark.js?url&no-inline';
 import colonyUrl from './examples/colony.js?url&no-inline';
 import demoUrl from './examples/headless-demo.js?url&no-inline';
 import geometryUrl from './examples/hex-world.js?url&no-inline';
+import './labs/lab.css';
 
 const sourcesStart = plan.indexOf('## Sources');
 const coverageStart = plan.indexOf('## Coverage map');
@@ -18,7 +19,7 @@ export default function Sources() {
         ['References and inspection dates', plan.slice(sourcesStart, coverageStart)],
         ['Curriculum coverage', plan.slice(coverageStart, outlineStart)],
       ]} />
-    <section className="markdown">
+    <section className="markdown engine-downloads">
       <h2>Reedbank headless fixture</h2>
       <p>Download the four files to one directory and run <code>node headless-demo.js</code> with Node 24 or later.
         The fixture compares two inputs, checks save and replay continuation and measures the fixed-tick workload without drawing.</p>

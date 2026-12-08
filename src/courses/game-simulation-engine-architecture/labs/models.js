@@ -61,9 +61,18 @@ function motionTrace(from, through, stopAt) {
   return states;
 }
 
+function motionEffects(states) {
+  return states.slice(1).flatMap((state, index) => {
+    const previous = states[index];
+    if (state.position !== previous.position) return [{ kind: 'move', id: 'move:' + state.tick + ':' + state.position }];
+    if (previous.moving && !state.moving) return [{ kind: 'stop', id: 'stop:' + state.tick }];
+    return [];
+  });
+}
+
 // Synthetic transport. Snapshots are sent every two ticks with equal one-way delay.
 // The delay covers the command, and the prediction uses a six-tick restore window.
-export function transportTrace(now, delay, buffer) {
+export function transportTrace(now, delay, buffer, deduplicate = true) {
   const target = now - buffer;
   const delivered = Array.from({ length: Math.max(0, Math.floor((now - delay) / 2) + 1) }, (_, index) => index * 2);
   const before = delivered.findLast(tick => tick <= target) ?? null;
@@ -75,27 +84,28 @@ export function transportTrace(now, delay, buffer) {
   if (now < arrival) {
     return { target, before, after, correction: 'pending', replayTicks: null, position: now,
       authorityPosition: authoritative.at(-1).position, correctionDistance: null,
-      effectCount: 0, converged: null };
+      effectCount: 0, duplicateEffects: 0, cancelledMoves: 0, converged: null };
   }
 
   const speculative = motionTrace(initial, arrival, null);
   const checkpoint = speculative.find(state => state.tick === 2);
   const canRestore = arrival - checkpoint.tick <= 6;
-  const corrected = canRestore ? motionTrace(checkpoint, arrival, 3).at(-1) : authoritative[arrival];
+  const correctedTrace = canRestore ? motionTrace(checkpoint, arrival, 3) : authoritative.slice(0, arrival + 1);
+  const corrected = correctedTrace.at(-1);
   const present = motionTrace(corrected, now, null).at(-1);
   const confirmed = authoritative.at(-1);
-  // Deliver the same confirmation twice to exercise effect deduplication.
-  const played = new Set();
-  let effectCount = 0;
-  for (const eventId of ['stop:3', 'stop:3']) {
-    if (played.has(eventId)) continue;
-    played.add(eventId);
-    effectCount += 1;
-  }
+  // In this fixture, the correction and the authority's confirmation both carry the stop.
+  const confirmedEffects = motionEffects(authoritative);
+  const confirmedIds = new Set(confirmedEffects.map(event => event.id));
+  const cancelledMoves = motionEffects(speculative).filter(event => !confirmedIds.has(event.id)).length;
+  const deliveries = [...motionEffects(correctedTrace), ...confirmedEffects]
+    .filter(event => event.kind === 'stop').map(event => event.id);
+  const effectCount = deduplicate ? new Set(deliveries).size : deliveries.length;
   return { target, before, after, correction: canRestore ? 'replayed' : 'resynchronised',
     replayTicks: canRestore ? arrival - checkpoint.tick : null,
     position: present.position, authorityPosition: confirmed.position,
-    correctionDistance: speculative.at(-1).position - corrected.position, effectCount,
+    correctionDistance: speculative.at(-1).position - corrected.position, effectCount, cancelledMoves,
+    duplicateEffects: deliveries.length - effectCount,
     converged: present.position === confirmed.position && present.moving === confirmed.moving };
 }
 

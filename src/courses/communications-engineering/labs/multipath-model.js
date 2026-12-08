@@ -7,22 +7,29 @@ function forwardDft(samples) {
   }, [0, 0]));
 }
 
-function prefixBlock(samples, prefix) {
-  return prefix === 0 ? samples : [...samples.slice(-prefix), ...samples];
+function guardBlock(samples, length, mode) {
+  if (length === 0) return samples;
+  const guard = mode === 'zeros' ? Array(length).fill(0) : samples.slice(-length);
+  return [...guard, ...samples];
 }
 
-// Unit impulses at index 7 in the preceding block and index 0 in the current block.
-// The latter is the inverse DFT of eight unit tones using 1/N inverse normalisation.
-export function multipathTrial({ delaySamples, echoGain, prefixSamples }) {
-  const preceding = prefixBlock([0, 0, 0, 0, 0, 0, 0, 1], prefixSamples);
-  const current = [1, 0, 0, 0, 0, 0, 0, 0];
-  const sent = [...preceding, ...prefixBlock(current, prefixSamples)];
+// The current block has a nonzero tail so a cyclic copy and a silent guard differ.
+export function multipathTrial({ delaySamples, echoGain, prefixSamples, guard = 'cyclic' }) {
+  const preceding = guardBlock([0, 0, 0, 0, 0, 0, 0, 1], prefixSamples, guard);
+  const current = [1, 0, 0, 0, 0, 0, 0, 0.5];
+  const sent = [...preceding, ...guardBlock(current, prefixSamples, guard)];
   const windowStart = preceding.length + prefixSamples;
   const received = current.map((value, index) => value + echoGain * sent[windowStart + index - delaySamples]);
   const circular = current.map((value, index) => value + echoGain * current[(index - delaySamples + toneCount) % toneCount]);
   const residual = received.map((value, index) => value - circular[index]);
-  const actualTones = forwardDft(received);
-  const referenceTones = forwardDft(circular);
+  const sentTones = forwardDft(current);
+  const relativeTones = samples => forwardDft(samples).map(([i, q], index) => {
+    const [a, b] = sentTones[index];
+    const energy = a * a + b * b;
+    return [(i * a + q * b) / energy, (q * a - i * b) / energy];
+  });
+  const actualTones = relativeTones(received);
+  const referenceTones = relativeTones(circular);
   const maxResidual = Math.max(...residual.map(Math.abs));
   return { received, circular, residual, actualTones, referenceTones, maxResidual, usefulFraction: toneCount / (toneCount + prefixSamples) };
 }

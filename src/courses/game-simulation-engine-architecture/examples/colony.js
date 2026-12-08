@@ -4,6 +4,8 @@ export const tickMilliseconds = 100;
 export const maxTick = 10_000;
 export const maxCommandLead = 128;
 export const maxCommandsPerTick = 8;
+// Accommodates all 1,024 pending commands with maximum-length integer fields.
+export const maxSaveCharacters = 96 * 1024;
 const saveVersion = 1;
 const agentCount = 3;
 
@@ -107,7 +109,7 @@ export function stepColony(state) {
   for (const command of state.commands) {
     if (command.tick !== tick) break;
     goals.set(command.agent, command.cell);
-    events.push({ kind: 'accepted visit', agent: command.agent, cell: command.cell });
+    events.push({ kind: 'accepted visit', agent: command.agent, cell: command.cell, sequence: command.sequence });
   }
   const decisions = state.agents.map(agent => {
     const next = goals.has(agent.id) ? { ...agent, goal: goals.get(agent.id) } : agent;
@@ -118,7 +120,10 @@ export function stepColony(state) {
   return {
     state: { ...state, tick, terrain, agents, stored: state.stored + deposits,
       commands: state.commands.filter(command => command.tick > tick) },
-    events: events.map((event, index) => ({ ...event, tick, id: tick + ':' + index })),
+    events: events.map(event => ({ ...event, tick,
+      id: [tick, event.kind === 'accepted visit' ? 'visit' : event.kind, event.agent, event.cell, event.sequence]
+        .filter(part => part !== undefined).join(':'),
+    })),
     decisions: decisions.map(decision => ({ worker: decision.agent.id, trace: decision.trace })),
   };
 }
@@ -143,7 +148,7 @@ export function saveColony(state) {
 }
 
 export function loadColony(text) {
-  if (typeof text !== 'string' || text.length > 32_768) throw new RangeError('Invalid save size.');
+  if (typeof text !== 'string' || text.length > maxSaveCharacters) throw new RangeError('Invalid save size.');
   const data = JSON.parse(text);
   if (data?.version !== saveVersion) throw new RangeError('Unsupported colony save version.');
   const initial = createColony(data.seed);

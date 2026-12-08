@@ -43,17 +43,19 @@ export function generateTerrain(seed, passes = 1) {
     const { q, r } = cellCoordinates(cell);
     return heightAt(seed, q, r);
   });
-  let water = heights.map(value => value < 0.39);
+  // Reserve the depot and starter beds as dry cells visible to every pass.
+  const starterPatches = [depot - 1, depot + 1];
+  const reserved = new Set([depot, ...starterPatches]);
+  let water = heights.map((value, cell) => !reserved.has(cell) && value < 0.39);
   for (let pass = 0; pass < passes; pass += 1) {
     water = water.map((wasWet, cell) => {
+      if (reserved.has(cell)) return false;
       const adjacent = neighbours(cell);
       const wet = adjacent.filter(next => water[next]).length;
       return wet * 2 === adjacent.length ? wasWet : wet * 2 > adjacent.length;
     });
   }
 
-  // The exercise always starts with an accessible depot and two accessible reed beds.
-  const starterPatches = [depot - 1, depot + 1];
   return heights.map((height, cell) => {
     if (cell === depot) return { kind: 'depot', stock: 0 };
     if (starterPatches.includes(cell)) return { kind: 'reed', stock: 3 };

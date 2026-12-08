@@ -67,3 +67,8 @@
   width: 100%;
   resize: vertical;
 }
+.engine-downloads a[download] {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 2rem;
+}

@@ -10,7 +10,7 @@ export default function CodingLab({ initialBurstLength = 1 }) {
 
   return <div className="extra-lab">
     <div className="lab-controls">
-      <Slider name="First flipped bit" min={1} max={14} value={startBit} onChange={setStartBit} />
+      <Slider name="First flipped bit" min={1} max={14} value={startBit} format={value => 'Bit ' + value} onChange={setStartBit} />
       <Slider name="Burst length" min={0} max={6} value={burstLength} format={value => value + ' bit'} onChange={setBurstLength} />
       <label className="lab-toggle">
         <input type="checkbox" checked={interleaved} onChange={event => setInterleaved(event.target.checked)} />
@@ -20,6 +20,7 @@ export default function CodingLab({ initialBurstLength = 1 }) {
     <div aria-live="polite">
       <Metrics items={[
         ['Sent bits', transmitted.join('')], ['Received bits', received.join('')],
+        ['Flipped channel bits', transmitted.filter((bit, index) => bit !== received[index]).length + ' / ' + transmitted.length],
         ['Word A syndrome', String(results[0].syndrome)], ['Word B syndrome', String(results[1].syndrome)],
         ['Word A recovered payload', results[0].payload.join('')], ['Word B recovered payload', results[1].payload.join('')],
         ['Wrong payload bits', results.reduce((sum, result) => sum + result.payloadErrors, 0) + ' / 8'],

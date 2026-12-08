@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Metrics } from '../../../components/lab/PlotKit.jsx';
 import {
-  advanceColony, createColony, enqueueVisit, loadColony, maxCommandsPerTick, maxTick, replayFrom, saveColony,
+  advanceColony, createColony, enqueueVisit, loadColony, maxCommandsPerTick, maxSaveCharacters, maxTick, replayFrom, saveColony,
   tickMilliseconds,
 } from '../examples/colony.js';
 import { measureColony } from '../examples/benchmark.js';
@@ -144,7 +144,7 @@ export default function ColonyLab() {
       <button className="button" type="button" onClick={() => setBenchmark(measureColony(world.seed))}>Measure 240 ticks</button>
     </div>
     <label className="engine-save">Save data (JSON)
-      <textarea rows={3} value={saveText} maxLength={32768} onChange={event => setSaveText(event.target.value)} />
+      <textarea rows={3} value={saveText} maxLength={maxSaveCharacters} onChange={event => setSaveText(event.target.value)} />
     </label>
     <p role="status">{report}</p>
     {benchmark && <p role="status">

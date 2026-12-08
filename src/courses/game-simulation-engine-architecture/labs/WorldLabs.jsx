@@ -22,7 +22,7 @@ export function GenerationLab() {
       ['Water tiles', totals.water?.length ?? 0], ['Walkable from depot', walk.visited.length + ' of ' + open],
       ['Reachable reed beds', beds.length],
     ]} />
-    <p>Blue marks show the reachable land. The depot is tile 24 and its two starter beds are tiles 23 and 25. Every tile uses the same value-noise lookup and a two-map majority pass per selected smoothing step. This bounded 7 × 7 map has fixed outer edges.</p>
+    <p>Blue marks show the reachable land. The depot at tile 24 and starter beds at tiles 23 and 25 stay dry in every pass. Each other tile reads the full prior map and uses only its in-bounds neighbours, including the reserved cells. Ties retain the current tile.</p>
     <p>Reachable reed tile IDs {beds.join(', ')}.</p>
   </>;
 }

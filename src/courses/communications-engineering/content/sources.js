@@ -29,7 +29,7 @@ export const constants = {
 };
 
 export const freeSpace = {
-  label: 'ITU-R P.525-5 (11/2024) · Calculation of free-space attenuation, Annex 1 §2',
+  label: 'ITU-R P.525-5 (11/2024) · Calculation of free-space attenuation, Annex §2.3',
   url: 'https://www.itu.int/dms_pubrec/itu-r/rec/p/R-REC-P.525-5-202411-I%21%21PDF-E.pdf',
 };
 
@@ -54,8 +54,8 @@ export const polar = {
 };
 
 export const ccsds = {
-  label: 'CCSDS 131.0-B-5 (09/2023) · TM Synchronization and Channel Coding, §§3–4, 7, 9',
-  url: 'https://ccsds.org/Pubs/131x0b5.pdf',
+  label: 'CCSDS 131.0-B-6 (04/2026, EC1 06/2026) · TM Synchronization and Channel Coding, §§4–5, 8–9',
+  url: 'https://ccsds.org/view/bluebooks/entry/4803/',
 };
 
 export const nrPhysical = {
@@ -69,22 +69,22 @@ export const nrCoding = {
 };
 
 export const wifi = {
-  label: 'IEEE · 802.11ax-2021 high-efficiency wireless LAN amendment, technical summary',
-  url: 'https://technav.ieee.org/topic/ieee-80211ax-standard/',
+  label: 'IEEE Std 802.11-2024 · Wireless LAN MAC and PHY specifications',
+  url: 'https://standards.ieee.org/ieee/802.11/10548/',
 };
 
-export const ccsdsSuccessor = {
-  label: 'CCSDS 131.0-B-6 (04/2026) · TM Synchronization and Channel Coding, publication record',
-  url: 'https://ccsds.org/view/bluebooks/entry/4803/',
+export const ccsdsHistorical = {
+  label: 'CCSDS 131.0-B-5 (09/2023) · Historical edition, §§3–4, 7, 9',
+  url: 'https://ccsds.org/Pubs/131x0b5.pdf',
 };
 
 export const opticalBase = {
-  label: 'ITU-T G.9807.1 (02/2023) · XGS-PON, base recommendation',
+  label: 'ITU-T G.9807.1 (02/2023) · XGS-PON, base recommendation, Annex B §§B.9, B.11',
   url: 'https://www.itu.int/rec/T-REC-G.9807.1-202302-I/en',
 };
 
 export const optical = {
-  label: 'ITU-T G.9807.1 (2023) Amd. 1 (2025) · XGS-PON, Annex B §§B.9, B.11',
+  label: 'ITU-T G.9807.1 (2023) Amd. 1 (2025) · XGS-PON, amendment',
   url: 'https://www.itu.int/epublications/publication/itu-t-g-9807-1-2023-amd-1-2025-05',
 };
 

@@ -29,7 +29,7 @@ export const checks = {
       ['Store the worker’s row forever.', 'Write the component at the row without a store update.', 'Stage the addition and apply it after traversal.'],
       2, 'Structural changes can move rows. Stage the change behind a stable query boundary.'),
     item('serialise', 'scenes-assets-and-plugins', 'The app will load a worker’s lantern after restarting. What belongs in the save?',
-      ['A stable asset identifier and reconstructible state', 'The open GPU handle', 'A function that renders a lantern'],
+      ['A stable asset identifier and the lantern state', 'The current device’s handle and GPU buffer address', 'The render callback and its session references'],
       0, 'The runtime resolves a stable asset reference and recreates resources for this session.'),
   ]),
   motion: review('engine-motion-review', 'Check integration and contact', [
@@ -85,13 +85,13 @@ export const checks = {
   ]),
   delivery: review('engine-delivery-review', 'Check portability and replay evidence', [
     item('invariant', 'headless-evidence', 'Which evidence can expose transient stock duplication that corrects itself later?',
-      ['A final screenshot', 'A conservation assertion at every tick', 'A screen refresh average'],
+      ['Compare the starting and ending stock totals', 'Assert conservation after each committed tick', 'Compare the save size at regular intervals'],
       1, 'Check the invariant while stepping so the transient violation cannot disappear before comparison.'),
     item('fallback', 'portable-engine-boundaries', 'What makes a simplified phone renderer compatible with the replay?',
-      ['It uses the same pixel dimensions.', 'It reports an identical frame rate.', 'It feeds the same commands and leaves authoritative rules unchanged.'],
+      ['It advances physics only when a simplified draw finishes.', 'It drops commands when frames fall behind schedule.', 'It preserves command order and the authoritative rules.'],
       2, 'Presentation capability can vary while the command/state contract stays consistent.'),
     item('interpret', 'ship-the-colony', 'What does a median of 0.3 ms/tick from the colony benchmark establish?',
-      ['This headless sample meets the illustrative 1 ms/tick mean target.', 'Input latency is 0.3 ms.', 'The GPU drew the colony in 0.3 ms.'],
+      ['This headless sample meets the 1 ms/tick mean target.', 'All simulated ticks and their draws finished in 0.3 ms.', 'This device can present a new frame every 0.3 ms.'],
       0, 'The metric covers finite warmed headless tick work on this device, excluding presentation.'),
   ]),
 };
@@ -102,16 +102,16 @@ export const capstone = {
   description: 'Build a reproducible evidence record for a small wetland colony. The scored questions check the reasoning used in that record.',
   task: `Use Reedbank’s colony lab or the downloadable modules on the Sources page.
 
-1. Start with seed 7. At tick 0 queue Worker 0 to tile 25 for tick 1, then capture a save. Run six ticks. Record the worker’s first tile, the ordered event IDs at tick 1 and the resource total after the run.
+1. Start with seed 7. At tick 0 queue Worker 0 to tile 25 for tick 1, then capture a save. Advance one tick and record the first tile and event IDs. Advance five more times with the one-tick control and record the resource total.
 2. Restore the pending save and repeat. Compare the canonical final state with a replay from the seed and log. From a fresh colony change the destination to tile 23 and record the first differing tick. Change the save version to an unsupported number and check that restoration leaves the world available.
 3. At 35 ms compare the timing lab’s normal case and a two-tick cap. Explain the state used to draw and where the discarded time went.
-4. In the network lab observe tick 12 with delays 5 and 6. Compare recovery path, authoritative state and confirmed effect count.
+4. In the network lab observe tick 12 with delays 5 and 6. Compare recovery path, authoritative state, cancelled moves and stop effects. Switch Repeated effects to Play on every delivery and check what changes.
 5. Measure the 240-tick run on your device. Record seed, runtime and median of three mean tick durations. Compare against the 1 ms illustrative budget and state what the separate 6 ms CPU and 10 ms GPU synthetic case estimates.`,
   criteria: [
     'Specify the seed, tick interval, ordered command and first differing committed state.',
     'Identify the simulation-owned values and the presentation-only position. Report 5 ms residual in both timing cases and 10 ms discarded in the capped case.',
     'Report a matching replay and pending-save continuation, rejected unsupported version and conserved bundle count.',
-    'Show convergence and one confirmed effect in both network cases. Explain why the six-tick window changes the recovery path.',
+    'Show convergence in both network cases, cancellation of six and seven speculative moves, and one stop effect with suppression versus two without it. Explain why the six-tick window changes the recovery path.',
     'Report the measurement scope and runtime, and distinguish the 16 ms serial estimate and 10 ms ideal period from the headless measurement.',
   ],
   questions: [
@@ -121,13 +121,13 @@ export const capstone = {
       ['In the command queue with tick and sequence', 'In a write to the render mesh only', 'In a replacement for the replay log'],
       0, 'A request is recorded until the tick accepts and applies it.'),
     item('rollback', 'prediction-and-rollback', 'What confirms recovery in the 5-tick delay fixture?',
-      ['The latest snapshot arrived.', 'The client never moved speculatively.', 'The state agrees with authority and one stop effect was emitted.'],
+      ['The snapshot bracket exists and the render buffer stays fixed.', 'The client predicts motion and every replayed effect plays again.', 'The state matches authority and the stop effect plays once.'],
       2, 'Convergence at a matching tick and effect counts give distinct evidence about state and presentation.'),
     item('save', 'headless-evidence', 'A save loads and draws correctly but a pending move vanishes. Which check reveals this?',
-      ['Continue with the same commands and compare state to the uninterrupted run.', 'Compare only the saved screen.', 'Measure the load time.'],
+      ['Step through the pending move and compare committed states.', 'Check the displayed position as soon as the save loads.', 'Compare the timing of the first frame after restoration.'],
       0, 'Stepping through the pending tick exposes lost inputs even when the initial projection looks right.'),
     item('scope', 'ship-the-colony', 'A headless run passes the mean tick budget. Which claim can you make?',
-      ['The frame budget passes on all devices.', 'The measured workload met the headless mean target on that device.', 'Every tick ran below 1 ms.'],
+      ['The same scene meets its render budget across devices.', 'The measured workload met its headless mean target.', 'Every individual tick stayed within the 1 ms budget.'],
       1, 'The measurement excludes rendering and a run-level mean says little about the slowest individual tick.'),
   ],
 };

@@ -51,11 +51,11 @@ const figures = {
   'hex-routes': {
     title: 'Six moves from one axial tile',
     caption: 'Each line leads to a one-step neighbour. The two axes are oblique. The third implied coordinate is minus the sum of the displayed coordinates.',
-    lines: [['M199 67L272 67M199 67L246 26M199 67L151 26M199 67L126 67M199 67L151 109M199 67L246 109', muted]],
-    points: [[199, 67, accent], [272, 67, secondary], [246, 26, secondary], [151, 26, secondary],
-      [126, 67, secondary], [151, 109, secondary], [246, 109, secondary]],
-    labels: [[280, 71, '(1, 0)'], [255, 21, '(1, −1)'], [94, 21, '(0, −1)'],
-      [66, 71, '(−1, 0)'], [86, 123, '(−1, 1)'], [255, 123, '(0, 1)'], [181, 87, '(0, 0)']],
+    lines: [['M199 67L253 67M199 67L226 20.235M199 67L172 20.235M199 67L145 67M199 67L172 113.765M199 67L226 113.765', muted]],
+    points: [[199, 67, accent], [253, 67, secondary], [226, 20.235, secondary], [172, 20.235, secondary],
+      [145, 67, secondary], [172, 113.765, secondary], [226, 113.765, secondary]],
+    labels: [[263, 71, '(1, 0)'], [236, 21, '(1, −1)'], [116, 21, '(0, −1)'],
+      [83, 71, '(−1, 0)'], [106, 123, '(−1, 1)'], [236, 123, '(0, 1)'], [181, 87, '(0, 0)']],
   },
   'prediction-and-rollback': {
     title: 'Restore the state before the changed tick',

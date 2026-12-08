@@ -19,7 +19,7 @@ function SignalChain({ stages }) {
     const x = 30 + index * 164;
     return <g key={name}>
       <rect x={x} y="48" width="132" height="60" rx="8" fill="var(--surface)" stroke={teal} strokeWidth="2" />
-      <Label x={x + 66} y={84}>{name}</Label>
+      <Label x={x + 66} y={84} size={15}>{name}</Label>
       <Label x={x + 66} y={139}>{result}</Label>
       {index < stages.length - 1 && <Arrow x1={x + 135} x2={x + 158} y={78} />}
     </g>;
@@ -61,7 +61,7 @@ const figures = {
     content: <>
       <path d="M130 93H408M268 21V166" fill="none" stroke={grid} strokeDasharray="6 4" strokeWidth="2" />
       {[[-1, -1, '00'], [-1, 1, '01'], [1, -1, '10'], [1, 1, '11']].map(([i, q, bits]) => {
-        const x = 268 + i * 65;
+        const x = 268 + i * 40;
         const y = 93 - q * 40;
         return <g key={bits}><rect x={x - 5} y={y - 5} width="10" height="10" fill={teal} />
           <Label x={x + i * 23} y={y + 6}>{bits}</Label></g>;
@@ -84,15 +84,17 @@ const figures = {
   },
   'convolutional-and-viterbi': {
     title: 'Two-state trellis for one input bit',
-    caption: 'From state 0 the allowed outputs are 00 and 11. From state 1 the possible outputs are 01 and 10. The output labels belong to transitions.',
+    caption: 'Labels give input bit / output bits. The solid paths keep the state. The dashed paths switch it.',
     content: <>
       <path d="M175 52H377M175 130H377" stroke={teal} strokeWidth="3" />
       <path d="M175 52L377 130M175 130L377 52" stroke={amber} strokeWidth="2" strokeDasharray="6 4" />
       {[175, 377].flatMap(x => [52, 130].map(y => <circle key={x + ',' + y} cx={x} cy={y} r="8" fill="var(--surface)" stroke={grid} strokeWidth="2" />))}
       <Label x={150} y={56}>0</Label><Label x={150} y={134}>1</Label>
       <Label x={402} y={56}>0</Label><Label x={402} y={134}>1</Label>
-      <Label x={276} y={41}>00</Label><Label x={276} y={154}>10</Label>
-      <Label x={222} y={70}>11</Label><Label x={223} y={117}>01</Label>
+      <Label x={276} y={38}>0 / 00</Label><Label x={276} y={154}>1 / 10</Label>
+      <rect x="193" y="68" width="51" height="21" rx="4" fill="var(--surface)" />
+      <rect x="312" y="68" width="51" height="21" rx="4" fill="var(--surface)" />
+      <Label x={219} y={84} size={15}>1 / 11</Label><Label x={337} y={84} size={15}>0 / 01</Label>
     </>,
   },
   'delay-and-correlation': {
@@ -119,8 +121,9 @@ const figures = {
       <Label x={137} y={44} anchor="end">Aligned</Label>
       <Label x={137} y={124} anchor="end">Opposed</Label>
       <path d="M157 40H337m-9-5l9 5l-9 5M157 121H337m-9-5l9 5l-9 5" fill="none" stroke={teal} strokeWidth="3" />
-      <path d="M337 40H427m-9-5l9 5l-9 5M337 121H247m9-5l-9 5l9 5" fill="none" stroke={amber} strokeWidth="3" strokeDasharray="7 4" />
-      <Label x={427} y={67}>1.5</Label><Label x={247} y={150}>0.5</Label>
+      <path d="M337 40H427m-9-5l9 5l-9 5M337 132H247m9-5l-9 5l9 5" fill="none" stroke={amber} strokeWidth="3" strokeDasharray="7 4" />
+      <path d="M337 126V130" stroke={grid} strokeWidth="2" />
+      <Label x={427} y={67}>1.5</Label><Label x={247} y={158}>0.5</Label>
     </>,
   },
   'multiplexing-and-spreading': {

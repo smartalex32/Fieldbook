@@ -58,13 +58,13 @@ export const coding = [
     illustration: true,
     figureAfter: 'Give each position a unique check signature',
     concepts: [
-      ['Design distance into a block', 'A block code maps k data bits to n transmitted bits. Rate R_c = k/n is the ratio of those counts. Hamming distance is the number of different bit positions between two equal-length words. With minimum distance three, the sets reachable by one flip from different valid words do not overlap. A nearest decoder can correct one error.'],
+      ['Design distance into a block', 'A block code maps k data bits to n transmitted bits. Rate $R_c$ = k/n is the ratio of those counts. Hamming distance is the number of different bit positions between two equal-length words. With minimum distance three, the sets reachable by one flip from different valid words do not overlap. A nearest decoder can correct one error.'],
       ['Give each position a unique check signature', 'In Hamming(7,4), parity occupies positions 1, 2 and 4. Each parity check covers positions whose binary index contains that power of two. The syndrome is the three-bit result of recomputing these checks. For one flip, the syndrome read as a binary number gives the corrupted position.'],
       ['Know when the rule can miscorrect', 'If positions 1 and 2 both flip, their signatures XOR to the signature for position 3. A decoder expecting at most one error flips position 3 and reaches a different valid word. An extra overall parity bit can distinguish a single flip from a double flip in an extended Hamming code.'],
     ],
     examples: [['Encode and recover 1011', 'Put 1,0,1,1 at positions 3,5,6,7. The even check on positions 1,3,5,7 needs parity 0. The checks on 2,3,6,7 and 4,5,6,7 each need parity 1. The word is 0110011. If position 5 flips, checks 1 and 4 fail, giving syndrome 101₂ = 5. Correct bit 5 and read the original data positions.']],
     questions: [
-      ['What is the information rate of Hamming(7,4) at a transmitted bit rate of 700 bit/s before other overhead?', 'R_c = 4/7, so the information rate is 700 × 4/7 = 400 bit/s.'],
+      ['What is the information rate of Hamming(7,4) at a transmitted bit rate of 700 bit/s before other overhead?', '$R_c$ = 4/7, so the information rate is 700 × 4/7 = 400 bit/s.'],
       ['What does a zero syndrome prove when arbitrary numbers of bits can flip?', 'It proves that the received word satisfies the checks. A damaged word could have moved to a different valid codeword.'],
     ],
     lab: 'coding',
@@ -104,7 +104,7 @@ export const coding = [
       ['Low-density parity-check codes use sparse constraints', 'A low-density parity-check (LDPC) code uses a parity-check matrix with relatively few nonzero entries. Draw the nonzero entries as connections between bits and checks. An iterative decoder can exchange graded beliefs across those connections and stop on satisfying the constraints or reaching an iteration limit. Satisfying checks alone does not establish that the original word was recovered.'],
       ['Polar codes choose reliable positions', 'A polar code combines copies of a binary channel and turns them into synthetic positions of differing reliability, relative to a decoding order. The encoder uses more reliable positions for data and freezes the others to known values. For two independent erasure channels with erasure chance 0.5, the first synthetic decision needs both observations and is erased with probability 1−0.5² = 0.75. With that first bit known, the second can be recovered if either observation survives, so its erasure chance is 0.5² = 0.25.'],
     ],
-    examples: [['Interpret a spacecraft telemetry code option', 'The historical CCSDS Issue 5 (255,223) Reed–Solomon option uses 8-bit symbols. There are 32 extra symbols, so the unknown-error limit is 16 corrupted symbols per codeword without erasures. A burst of 17 flipped bits could affect three consecutive byte symbols and be within this limit. Seventeen flips landing in 17 distinct symbols exceed the guarantee.']],
+    examples: [['Interpret a spacecraft telemetry code option', 'The CCSDS Issue 6 (255,223) Reed–Solomon option uses 8-bit symbols. There are 32 extra symbols, so the unknown-error limit is 16 corrupted symbols per codeword without erasures. A burst of 17 flipped bits could affect three consecutive byte symbols and be within this limit. Seventeen flips landing in 17 distinct symbols exceed the guarantee.']],
     questions: [
       ['How many unknown symbol errors can the CCSDS (255,239) option guarantee correcting without erasures?', 'The difference is 255 − 239 = 16 symbols. Half gives 8 unknown symbol errors within one word.'],
       ['What does a frozen polar position do?', 'It carries a value known by both encoder and decoder. This leaves information for the more reliable synthetic positions and gives the decoder a constraint.'],

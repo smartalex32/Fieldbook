@@ -40,7 +40,7 @@ export function waveforms({ mode, strength }) {
         break;
       }
       case 'BPSK':
-        value = (bit ? -1 : 1) * carrier;
+        value = (2 * bit - 1) * carrier;
         break;
       default:
         throw new RangeError('Unknown waveform mode');
@@ -59,26 +59,31 @@ export function raisedCosine(offset, rolloff) {
   return sinc(offset) * Math.cos(Math.PI * rolloff * offset) / denominator;
 }
 
-const symbols = [1, 1, 1, -1, 1, -1, -1, -1, -1, 1, -1, 1, 1, -1, -1, 1, -1, 1, 1, -1, 1];
+// A cyclic binary sequence containing each five-symbol neighbourhood exactly once.
+const symbols = Array.from('00000100011001010011101011011111', bit => bit === '1' ? 1 : -1);
+const traceRadius = 16;
+const stressRadius = 200;
+const phases = Array.from({ length: 81 }, (_, step) => step / 40 - 1);
 
-// Finite deterministic sequence, noiseless and with one echo exactly one symbol late.
+// The displayed traces wrap the sequence, truncate each side, and have no noise.
 export function eyeModel({ rolloff, echoGain, samplePhase }) {
-  const sample = (time) => symbols.reduce((sum, symbol, index) => {
-    const offset = time - index;
-    return sum + symbol * (raisedCosine(offset, rolloff) + echoGain * raisedCosine(offset - 1, rolloff));
-  }, 0);
-  const traces = symbols.slice(4, 17).map((symbol, index) => {
-    const centre = index + 4;
-    return {
-      symbol,
-      decisionSample: sample(centre + samplePhase),
-      points: Array.from({ length: 81 }, (_, step) => {
-        const phase = step / 40 - 1;
-        return [phase, sample(centre + phase)];
-      }),
-    };
+  const weights = (phase, radius) => Array.from({ length: 2 * radius + 1 }, (_, index) => {
+    const offset = phase + radius - index;
+    return raisedCosine(offset, rolloff) + echoGain * raisedCosine(offset - 1, rolloff);
   });
+  const plotWeights = phases.map(phase => weights(phase, traceRadius));
+  const decisionWeights = weights(samplePhase, traceRadius);
+  const sample = (centre, window) => window.reduce((sum, coefficient, index) =>
+    sum + coefficient * symbols[(centre + index - traceRadius + symbols.length) % symbols.length], 0);
+  const traces = symbols.map((symbol, centre) => ({
+    symbol,
+    decisionSample: sample(centre, decisionWeights),
+    points: phases.map((phase, index) => [phase, sample(centre, plotWeights[index])]),
+  }));
   const lowestPositive = Math.min(...traces.filter(trace => trace.symbol === 1).map(trace => trace.decisionSample));
   const highestNegative = Math.max(...traces.filter(trace => trace.symbol === -1).map(trace => trace.decisionSample));
-  return { traces, lowestPositive, highestNegative, opening: lowestPositive - highestNegative };
+  const stressWeights = weights(samplePhase, stressRadius);
+  const interference = stressWeights.reduce((sum, value, index) => sum + (index === stressRadius ? 0 : Math.abs(value)), 0);
+  const worstGap = 2 * (stressWeights[stressRadius] - interference);
+  return { traces, lowestPositive, highestNegative, opening: lowestPositive - highestNegative, worstGap };
 }

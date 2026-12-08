@@ -23,13 +23,23 @@ function pseudoRandom(seed) {
   };
 }
 
-// Complementary-error-function approximation, Numerical Recipes form for nonnegative x.
-export function bpskBer(ebN0Db) {
-  const x = Math.sqrt(10 ** (ebN0Db / 10));
+// Complementary-error-function approximation, Numerical Recipes form for nonnegative arguments.
+function gaussianTail(z) {
+  const x = z / Math.SQRT2;
   const t = 1 / (1 + 0.5 * x);
   const coefficients = [1.00002368, 0.37409196, 0.09678418, -0.18628806, 0.27886807, -1.13520398, 1.48851587, -0.82215223, 0.17087277];
   const polynomial = coefficients.reduceRight((value, coefficient) => coefficient + t * value, 0);
   return 0.5 * t * Math.exp(-x * x - 1.26551223 + t * polynomial);
+}
+
+export function bpskBer(ebN0Db) {
+  return gaussianTail(Math.sqrt(2 * 10 ** (ebN0Db / 10)));
+}
+
+export function analyticBer(mode, ebN0Db) {
+  if (mode !== '16-QAM') return bpskBer(ebN0Db);
+  const u = Math.sqrt(0.8 * 10 ** (ebN0Db / 10));
+  return (3 * gaussianTail(u) + 2 * gaussianTail(3 * u) - gaussianTail(5 * u)) / 4;
 }
 
 const squaredDistance = (x, y) => (x.i - y.i) ** 2 + (x.q - y.q) ** 2;
@@ -71,6 +81,6 @@ export function constellationTrial({ mode, ebN0Db, symbolCount = 2_048 }) {
     ser: symbolErrors / symbolCount,
     ber: bitErrors / bitCount,
     noiseDeviation,
-    theory: mode === 'BPSK' ? bpskBer(ebN0Db) : undefined,
+    theory: analyticBer(mode, ebN0Db),
   };
 }

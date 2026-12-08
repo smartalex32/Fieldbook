@@ -188,3 +188,9 @@ I extracted the commit with `git archive` into an isolated scratch directory and
 - **Other sources not fetched:** I did not fetch the Godot command-line and renderer pages, the GGPO overview, the W3C Pointer Events, MDN, glTF, WFC, GOAP or Red Blob pages.
 - **Box2D determinism:** not checked, because the fetch was truncated.
 - **Human review:** no human subject-matter review has been done.
+
+## Integration disposition
+
+Colony event IDs now include the tick, semantic outcome, worker and location. Visit acceptance includes command sequence. A regression inserts a command and checks independent worker events. The load bound and text field accept the maximum 1,024-command save with worst-width sequence values. A populated maximal queue round-trips unchanged. Generated terrain reserves the depot and starter beds before the first pass and keeps them dry on every pass. Seed 14 gives a visible smoothing contrast and seed 7 retains its 57-bundle headless reference.
+
+The network lab derives the stop events from correction and authoritative traces, reports cancelled speculative moves, and exposes duplicate playback when suppression is disabled. Tests distinguish zero, one and two stop effects and check convergence after replay or full resynchronisation. The capstone records tick-1 events before advancing. Terms, sample periods, assessment choice balance and figure labels were revised. The Sources page gives the downloads larger activation areas and the hex coordinate lesson uses shorter mathematical expressions at narrow widths.

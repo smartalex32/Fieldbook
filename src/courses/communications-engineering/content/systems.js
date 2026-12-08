@@ -1,5 +1,5 @@
 import { lesson, reading } from './lesson.js';
-import { ccsds, ccsdsSuccessor, constants, freeSpace, gallager, lorawan, mit, nrCoding, nrPhysical, optical, opticalBase, wifi, wireless } from './sources.js';
+import { ccsds, ccsdsHistorical, constants, freeSpace, gallager, lorawan, mit, nrCoding, nrPhysical, optical, opticalBase, wifi, wireless } from './sources.js';
 
 export const systems = [
   reading({
@@ -35,7 +35,7 @@ export const systems = [
       ['If the same four-sample rotation occurs at 8,000 sample/s, what tone does it represent?', 'One turn takes four sample intervals, so 8,000 / 4 = 2,000 Hz under the same complex convention.'],
     ],
     relevance: 'Review [Sampling and aliasing](#course/digital-signal-processing/sampling-and-aliasing) before selecting a capture bandwidth.',
-    sources: [gallager('§§5.3, 6.4–6.7, sampling, quadrature demodulation and carrier recovery'), mit('Chs. 13–14, representation and modulation')],
+    sources: [gallager('§§4.7, 5A.2, 6.4–6.7, sampling, quadrature demodulation and carrier recovery'), mit('Chs. 13–14, representation and modulation')],
   }),
   lesson({
     id: 'cellular-and-wifi',
@@ -46,7 +46,7 @@ export const systems = [
     intuition: 'The gateway has a cellular modem and a nearby local access point. Both share radio resources, but their allocation and congestion differ.',
     concepts: [
       ['A cellular scheduler allocates a grid', 'In 5G New Radio (NR), the physical channel can be described by a grid of time intervals and subcarriers. Assignment of part of that grid, reference signals, quality feedback and code selection influence delivered rate. In the pinned Release 18 specification, the uplink and downlink shared transport channels (UL-SCH and DL-SCH) use low-density parity-check (LDPC) coding. Downlink control information (DCI) uses polar coding. Check the specific channel and version before generalising.'],
-      ['Local users share airtime', 'A Wi-Fi link operates in a wireless local area network (WLAN). The IEEE 802.11ax-2021 amendment provides an example of orthogonal frequency-division multiple access (OFDMA), in which a transmission can assign different tone groups to different users. Access to the shared medium and scheduling inside an allocated transmission affect latency and throughput.'],
+      ['Local users share airtime', 'A Wi-Fi link operates in a wireless local area network (WLAN). The high-efficiency PHY introduced in the 802.11ax-2021 amendment and incorporated into IEEE Std 802.11-2024 provides an example of orthogonal frequency-division multiple access (OFDMA), in which a transmission can assign different tone groups to different users. Access to the shared medium and scheduling inside an allocated transmission affect latency and throughput.'],
       ['Compare use conditions', 'Measure report delay and delivery under the expected load and obstruction. A peak physical rate describes one configuration. It omits waiting for airtime, actual resource assignments and retransmissions. Local gateway ownership and provisioned cellular coverage change where to collect evidence.'],
     ],
     examples: [['Translate an allocation into information bits', 'In a toy interval of 1 ms, 100 data resource elements with 4 coded bit each and effective code rate 1/2 carry 200 information bits before further overhead. If the scheduler makes one such grant per 10 ms, the average is 20 kbit/s in the toy model. These figures illustrate accounting independently of a standards configuration.']],
@@ -66,14 +66,14 @@ export const systems = [
     concepts: [
       ['Count the path travelled by a report', 'Satellite free-space loss depends on range and carrier frequency, with extra losses for atmosphere, pointing and implementation. Propagation time is path length divided by wave speed. A relay may add an uplink and a downlink and the reverse acknowledgement repeats the path. Consult the channel and coding profile for expected tolerances.'],
       ['Separate optical carrier power from line rate', 'An optical link maps data onto a light carrier. In a simple fibre power ledger, subtract fibre attenuation, connectors and splitter loss from launched optical power. Loss from a passive splitter comes from dividing power across branches, plus excess loss. Dispersion spreads pulses in time and needs a separate check. Wavelength multiplexing can share the fibre among optical carriers.'],
-      ['Read an actual profile at the right boundary', 'The pinned ITU-T XGS-PON profile, a symmetric passive optical network, includes a nominal 9.95328 Gbit/s physical-layer line rate in each direction for the symmetric profile and specifies upstream burst overhead. Shared resources and overhead change the delivered user rate. The historical Issue 5 space telemetry profile from the Consultative Committee for Space Data Systems (CCSDS) has different framing and code options. CCSDS published its successor, Issue 6, in April 2026. Both cases require naming where a bit or error was counted.'],
+      ['Read an actual profile at the right boundary', 'The pinned ITU-T XGS-PON profile, a symmetric passive optical network, includes a nominal 9.95328 Gbit/s physical-layer line rate in each direction for the symmetric profile and specifies upstream burst overhead. Shared resources and overhead change the delivered user rate. The historical Issue 5 space telemetry profile from the Consultative Committee for Space Data Systems (CCSDS) has different framing and code options. Issue 6, published in April 2026, adds transfer-frame slicing and updates synchronisation conventions. Use the section numbers and marker definitions for the edition in the link specification. Both cases require naming where a bit or error was counted.'],
     ],
     examples: [['Compare propagation and an optical power ledger', 'A toy satellite relay has 2,000 km total one-way slant path. With c ≈ 3.00 × 10⁸ m/s, propagation is about 6.67 ms each way and 13.3 ms round trip before processing. Separately, a 0 dBm optical launch followed by 4 dB fibre loss, 2 dB connector loss and 7 dB splitter loss gives −13 dBm at the receiver. A −16 dBm assumption leaves 3 dB margin.']],
     questions: [
       ['A fibre path adds a second 3 dB splitter. What happens to the 3 dB nominal margin?', 'The extra 3 dB consumes it. The computed power now matches the assumed sensitivity, with zero margin for additional loss.'],
       ['An engineer estimates latency from a 10 kbit message and 1 Mbit/s line rate. Which extra term is essential for a distant relay?', 'The transmission or serialisation time is 10 ms. Add propagation along all physical legs, along with relay, queue and processing delays where relevant.'],
     ],
-    sources: [freeSpace, constants, ccsds, ccsdsSuccessor, opticalBase, optical],
+    sources: [freeSpace, constants, ccsds, ccsdsHistorical, opticalBase, optical],
   }),
   lesson({
     id: 'telemetry-and-iot',
@@ -104,7 +104,7 @@ export const systems = [
     concepts: [
       ['Define success before seeing measurements', 'Separate a requirement at the reported measurement boundary from a receiver diagnostic. Goodput counts useful delivered bits over elapsed time. Outage is a period in which a stated service threshold is not met. Keep attempt count, report count, deadline, energy and omitted conditions with every result.'],
       ['Check implementation and use separately', 'Verification tests the model implementation against independent quantities such as doubled free-space distance or analytic error rates. Validation asks whether the model represents the intended environment, using independent measured evidence. Use known fixtures for verification and a separate field sample for validation.'],
-      ['Interpret zero observed errors', 'With n independent trials and a constant failure probability p, the probability of seeing zero failures is (1−p)ⁿ. Equating it to 0.05 gives the one-sided 95% upper confidence bound p_upper = 1−0.05^(1/n). Counts and probabilities are dimensionless. Changing conditions or correlated reports undermine this simple model.'],
+      ['Interpret zero observed errors', 'With n independent trials and a constant failure probability p, the probability of seeing zero failures is (1−p)ⁿ. Equating it to 0.05 gives the one-sided 95% upper confidence bound $p_\\mathrm{upper}$ = 1−0.05^(1/n). Counts and probabilities are dimensionless. Changing conditions or correlated reports undermine this simple model.'],
     ],
     examples: [['One thousand quiet test reports', 'A synthetic independent run has 0 failures in 1,000 attempts. The upper bound is 1−0.05^(1/1000) ≈ 0.00299, or 0.299%. It screens a 1% target for that condition under the independence assumption. A separate wet-season run is needed for the wet-season claim.']],
     questions: [

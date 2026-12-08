@@ -67,6 +67,7 @@ export const receivers = [
       ['A tone gain drops from 1 to 0.1. What happens when it is inverted?', 'Its inverse multiplies both received amplitude and receiver noise amplitude by ten. The noise power is multiplied by one hundred and the equalised symbol is much less reliable.'],
     ],
     lab: 'multipath',
+    labOptions: { responseOnly: true },
     labPrompt: 'With two samples of echo delay, raise echo gain from zero to 0.5. Compare the gain on tones 0 and 2, then move the echo delay by one sample.',
     sources: [gallager('Ch. 9, Wireless Digital Communication'), mit('Chs. 10–12, physical channels and LTI response'), wireless('Ch. 2 and §§3.4–3.5, multipath and channel uncertainty')],
   }),

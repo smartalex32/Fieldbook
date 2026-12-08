@@ -26,7 +26,7 @@ export const information = [
       ['Separate the whole table from one row', 'A probability is a fraction of all comparable outcomes. A joint probability describes two outcomes together, such as a rise sent and a rise received. A conditional probability uses a smaller reference set. To find the chance of a rise received given a rise sent, divide the matching cell by the total of the rise-sent row.'],
       ['Use weights and binary scales', 'A weighted average multiplies each possible value by its probability and adds the products. Base-two logarithms tell how many doublings make a ratio. Halving a probability adds one to the negative base-two logarithm, which is a way to measure surprise in bits.'],
     ],
-    sources: [gallager('§2.3, entropy'), mit('Ch. 2, Information and Entropy')],
+    sources: [gallager('§§2.5.2, 2.6 and 2.8.2, entropy'), mit('Ch. 2, Information and Entropy')],
   }),
   lesson({
     id: 'entropy-and-information',
@@ -49,7 +49,7 @@ export const information = [
       ['A fair binary channel flips every transmitted bit by design. If the receiver knows the rule, how much information does each output carry?', 'The receiver can invert every output, so H(X|Y) = 0 bit and I(X;Y) = 1 bit per use for equiprobable inputs. A raw decision label can be wrong while the observation still contains the full information.'],
     ],
     applications: 'Python check using only the standard library:\n\n~~~python\nfrom math import log2\np = (0.875, 0.125)\nremaining = -sum(w * log2(w) for w in p if w > 0)\nprint(remaining, 1 - remaining)\n~~~',
-    sources: [gallager('§§2.3 and 2.5–2.6, entropy and Huffman codes'), mit('Chs. 2–3, Information, Entropy and Compression'), wireless('App. B, mutual information and binary symmetric channel')],
+    sources: [gallager('§§2.5–2.6 and 2.8.2, entropy and Huffman codes'), mit('Chs. 2–3, Information, Entropy and Compression'), wireless('App. B, mutual information and binary symmetric channel')],
   }),
   lesson({
     id: 'bandwidth-and-capacity',
@@ -61,12 +61,12 @@ export const information = [
     concepts: [
       ['Count noiseless real symbol slots', 'For an ideal real low-pass channel of positive-frequency bandwidth B in hertz and ideal zero-overlap sampling, the Nyquist signalling limit is 2B real symbols per second. Grouping bits into M equally sized choices gives the bound 2B log₂(M) bit/s when M is a power of two. This uses a noiseless model with ideal pulses. The sampling theorem concerns reconstructing a waveform from samples and answers a separate question.'],
       ['Bound reliable information in white noise', 'Shannon’s additive white Gaussian noise (AWGN) capacity is $C=B\\log_2(1+\\gamma)$. Here capacity C is in bit/s, B is the channel bandwidth in hertz, and γ is the linear in-band signal-to-noise power ratio. The result assumes an average power constraint and ideal coding over long blocks. Finite alphabets, delays and receiver imperfections can lower the achievable rate.'],
-      ['Compare energy at a named bit boundary', 'With received average signal power P_r in watts and rate R_b in bit/s, energy per bit E_b = P_r/R_b is in joules. For white noise density N₀ in W/Hz and noise power N = N₀B, the unitless ratio E_b/N₀ = γB/R_b. At fixed received power and density, doubling R_b halves E_b/N₀. State whether R_b counts information or transmitted coded bits.'],
+      ['Compare energy at a named bit boundary', 'With received average signal power $P_r$ in watts and rate $R_b$ in bit/s, energy per bit $E_b$ = $P_r$/$R_b$ is in joules. For white noise density N₀ in W/Hz and noise power N = N₀B, the unitless ratio $E_b/N_0$ = γB/$R_b$. At fixed received power and density, doubling $R_b$ halves $E_b/N_0$. State whether $R_b$ counts information or transmitted coded bits.'],
     ],
     examples: [['Two rate screens for one 12.5 kHz band', 'At 6 dB signal-to-noise ratio, γ = 10⁰·⁶ ≈ 3.981. Capacity is 12,500 Hz × log₂(1 + 3.981) ≈ 28.96 kbit/s. Four real levels in an ideal noiseless low-pass model give 2 × 12,500 Hz × 2 bit/symbol = 50 kbit/s. The four-level result does not predict 50 kbit/s of reliable information at the stated noise level.']],
     questions: [
       ['What does capacity become at 0 dB signal-to-noise ratio and 12.5 kHz?', 'At 0 dB the linear power ratio is 1. Then log₂(1 + 1) = 1 bit/s per hertz and capacity is 12.5 kbit/s.'],
-      ['At 6 dB in-band SNR, B = 12.5 kHz and R_b = 25 kbit/s, find E_b/N₀.', 'The ratio B/R_b is 0.5 with the bit count treated as a count. Multiply 3.981 by 0.5 to get 1.99, or about 3.0 dB after taking 10 log₁₀(1.99).'],
+      ['At 6 dB in-band SNR, B = 12.5 kHz and $R_b$ = 25 kbit/s, find $E_b/N_0$.', 'The ratio B/$R_b$ is 0.5 with the bit count treated as a count. Multiply 3.981 by 0.5 to get 1.99, or about 3.0 dB after taking 10 log₁₀(1.99).'],
     ],
     lab: 'bandwidth',
     labPrompt: 'At 12.5 kHz and 6 dB, increase the number of levels from two to four. Compare which curve moves and the two rates at the selected bandwidth.',
