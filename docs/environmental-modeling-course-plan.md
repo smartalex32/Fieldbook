@@ -151,6 +151,8 @@ Times are per lesson and based on 5–7 minutes for an introduction or bridge an
 
 Reviews respectively check a signed stock ledger, water timing and exceedance, pressure and scenarios, growth and habitat, load and fate, numerics and GIS, model evidence, and reconciling objectives. The Willow Bend capstone reuses these outputs. Its decision memo compares two interventions and the baseline under two storms, reconciles budgets and constraints, checks a corridor and a trade-off, then sets a monitoring trigger. The 40 and 60 mm synthetic storms use the same four-hour duration, 2 km² area and 30% impervious cover. Baseline and detention use 12 mm pervious loss, and restoration uses 20 mm. Their respective routing times are 2, 2 and 5 h for baseline, restoration and detention. Assess peak ≤ 4.0 m³/s, event runoff ≤ 105,000 m³ and path cost ≤ 7. A direct crossing costs 8, detour edges cost 3, 2 and 2, and restoration provides a two-edge connector at 2 per edge. Report six closed budgets and review detention after two monitored exceedances with usable rain and discharge records.
 
+Formative scored checks in `conservation-and-equilibrium`, `air-pressure-and-energy` and `advection-diffusion-decay` exercise boundary accounting, restoring feedback and conservative exchange.
+
 ## Labs and quantitative register
 
 All input ranges below are teaching bounds and all uncredited numbers are synthetic or derived. Plots include units, model notes, labelled native controls, reset through the shared lab shell and text metrics for key results. Schematic maps use scale labels or explicitly omit distance. The source inventory identifies the USGS and EPA software versions independently of the labs.

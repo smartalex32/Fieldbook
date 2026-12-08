@@ -26,7 +26,10 @@ test('environmental course indexes its complete staged curriculum and independen
   assert.equal(course.lessons.length, 39);
   assert.equal(course.lessons.filter(lesson => lesson.intro).length, 12);
   assert.equal(course.lessons.filter(lesson => lesson.illustration).length, 7);
-  assert.equal(course.assessments.size, 9);
+  assert.equal(course.assessments.size, 12);
+  assert.deepEqual(course.lessons.filter(lesson => lesson.knowledgeCheck).map(lesson => lesson.id), [
+    'conservation-and-equilibrium', 'air-pressure-and-energy', 'advection-diffusion-decay',
+  ]);
   assert.equal(course.overview.minutes, course.lessons.reduce((sum, lesson) => sum + lesson.minutes, 85));
   assert.ok(course.overview.prerequisites.every(item => !item.courseId));
 

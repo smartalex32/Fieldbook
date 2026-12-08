@@ -1,3 +1,4 @@
+import { checkpoints } from './assessments.js';
 import { energy, evaluation, si, water } from './sources.js';
 
 export default [
@@ -32,6 +33,7 @@ export default [
   },
   {
     id: 'conservation-and-equilibrium',
+    knowledgeCheck: checkpoints.balance,
     title: 'Conservation, closure and equilibrium',
     summary: 'Use a signed ledger to close a water balance and decide whether storage will recover after a disturbance.',
     outcome: 'Calculate a stock change and explain how a model closes each unknown boundary flow.',

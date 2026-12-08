@@ -2,6 +2,27 @@ function question(id, lessonId, prompt, choices, correct, explanation) {
   return { id, lessonId, prompt, choices, correct, explanation };
 }
 
+export const checkpoints = {
+  balance: {
+    id: 'stock-transfer-check', title: 'Check the boundary of a water balance',
+    questions: [
+      question('internal', 'conservation-and-equilibrium', 'A combined wetland and pond model moves 30 m³ from the wetland to the pond. No water crosses the combined boundary. How does combined storage change?', ['It rises by 30 m³', 'It stays fixed', 'It falls by 30 m³'], 1, 'The transfer is an outflow for the wetland and an inflow for the pond. Those equal terms cancel at the combined boundary.'),
+    ],
+  },
+  energy: {
+    id: 'energy-feedback-check', title: 'Check the sign of restoring feedback',
+    questions: [
+      question('equilibrium', 'air-pressure-and-energy', 'The one-box model adds 3 W/m² of forcing. Restoring feedback removes 1.5 W/m² for each kelvin of warming. What is the equilibrium warming?', ['0.5 K', '2 K', '4.5 K'], 1, 'At equilibrium the forcing and restoring flux have equal magnitudes. Divide 3 W/m² by 1.5 W/(m²·K).'),
+    ],
+  },
+  transport: {
+    id: 'cell-transfer-check', title: 'Check a cell transport ledger',
+    questions: [
+      question('exchange', 'advection-diffusion-decay', 'A model transfers 0.2 kg across an internal face from cell 1 to cell 2. Boundary export and reaction are zero. What is the net mass change across both cells?', ['−0.2 kg', '+0.2 kg', '0 kg'], 2, 'The face transfer subtracts 0.2 kg from cell 1 and adds 0.2 kg to cell 2. Only processes at the joint boundary or within that boundary that transform the tracked substance can change the total.'),
+    ],
+  },
+};
+
 export const assessments = {
   boundaries: {
     id: 'check-boundaries-and-evidence',

@@ -1,3 +1,4 @@
+import { checkpoints } from './assessments.js';
 import { exposure, kth, mit, remediation, si, wasp } from './sources.js';
 
 export default [
@@ -34,6 +35,7 @@ export default [
   },
   {
     id: 'advection-diffusion-decay',
+    knowledgeCheck: checkpoints.transport,
     title: 'Advection, diffusion and first-order loss',
     summary: 'Track directed movement, spreading and transformation in a line of connected cells.',
     outcome: 'Close a discrete transport ledger and predict a zero-motion or zero-decay limit.',

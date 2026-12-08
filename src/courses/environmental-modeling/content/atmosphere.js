@@ -1,3 +1,4 @@
+import { checkpoints } from './assessments.js';
 import { circulation, climate, energy, energyResponse, layers, mixing, nwp, pressure } from './sources.js';
 
 export default [
@@ -31,6 +32,7 @@ export default [
   },
   {
     id: 'air-pressure-and-energy',
+    knowledgeCheck: checkpoints.energy,
     title: 'Atmospheric pressure and Earth’s energy budget',
     summary: 'Follow pressure through a layer and radiation across the top of the atmosphere.',
     outcome: 'Calculate a local pressure change and interpret a signed radiative imbalance.',
