@@ -1,0 +1,116 @@
+import { lesson, reading } from './lesson.js';
+import { ccsds, ccsdsSuccessor, constants, freeSpace, gallager, lorawan, mit, nrCoding, nrPhysical, optical, opticalBase, wifi, wireless } from './sources.js';
+
+export const systems = [
+  reading({
+    id: 'choosing-a-link',
+    title: 'What counts as a usable link?',
+    summary: 'Separate delivered reports, waiting time, energy and evidence before choosing a system.',
+    minutes: 5,
+    prerequisites: ['mimo-and-adaptation'],
+    relevance: 'Bring the power, error and delay budgets together. The project uses the same evidence to decide whether a report can meet its deadline.',
+    concepts: [
+      ['Start with the report that arrives', 'A monitoring team needs a usable reading by a deadline. Fast symbols help only if the whole report is decoded while it is still useful. Goodput measures delivered useful bits per time. Availability describes the fraction of the relevant time or conditions during which service meets its requirement.'],
+      ['Choose what to measure in each environment', 'The choice of a shared local radio, cellular service, a satellite relay or fibre changes delay, energy and which parts are under the team’s control. The following lessons compare the physical design decisions and collect evidence for a watershed field trial.'],
+    ],
+    sources: [mit('Chs. 15 and 19, sharing and reliable transport'), wireless('Ch. 4, multiple access')],
+  }),
+  lesson({
+    id: 'software-defined-radio',
+    title: 'Trace a software-defined receiver',
+    summary: 'Explain what an SDR exposes and distinguish a capture problem from a decoder problem.',
+    minutes: 12,
+    prerequisites: ['choosing-a-link', 'timing-and-carrier'],
+    intuition: 'A packet decoder stops finding reports when the input level increases. Inspect the sampled signal before changing the bit mapping.',
+    illustration: true,
+    concepts: [
+      ['Separate hardware and digital stages', 'A software-defined radio (SDR) implements some radio functions in software using sampled signals. Hardware still sets the input band, analogue gain, converter range and sampling clock. A digital chain can filter, translate, reduce the sample rate after suitable filtering, synchronise and decode. Keep the capture configuration with the sample file.'],
+      ['Keep bandwidth and headroom visible', 'An analogue anti-alias filter limits what reaches the sampler. Aliasing makes frequency components indistinguishable when sampled. Clipping occurs when input exceeds converter range. Receiver software can change later filtering or gain, but lost information from clipping or aliasing cannot generally be recovered from the same samples.'],
+      ['Isolate the stage before debugging decisions', 'Begin with a generated in-phase and quadrature (I/Q) stream and a documented sample rate. Plot samples against time, check a known tone, then inspect preamble scores, symbol scatter and decoded counts. Change one impairment at a time. A controlled oscillator offset is useful for testing recovery because its phase slope can be known independently.'],
+    ],
+    examples: [['Calculate a synthetic carrier diagnostic', 'Four complex samples [1, j, −1, −j] rotate by a quarter-turn per sample. At 4,000 sample/s the phase corresponds to +1,000 Hz in this convention. A receiver that turns the samples back by the same rotations gets four copies of 1.']],
+    applications: 'MATLAB-style replay using an ideal generated tone:\n\n~~~matlab\nfs = 4000;\nn = 0:15;\nx = exp(1j*2*pi*1000*n/fs);\ncorrected = x .* exp(-1j*2*pi*1000*n/fs);\nmax(abs(corrected - 1))\n~~~\n\nA residual near machine precision verifies this fixture. A hardware acceptance test also needs a reference for oscillator error and front-end range.',
+    questions: [
+      ['The peak of a captured sinusoid is flat against the converter limit. Why might reducing software gain leave the shape wrong?', 'The converter already mapped distinct input levels to the same extreme output, so downstream scaling preserves the flat shape. Lower hardware input level and make a new capture.'],
+      ['If the same four-sample rotation occurs at 8,000 sample/s, what tone does it represent?', 'One turn takes four sample intervals, so 8,000 / 4 = 2,000 Hz under the same complex convention.'],
+    ],
+    relevance: 'Review [Sampling and aliasing](#course/digital-signal-processing/sampling-and-aliasing) before selecting a capture bandwidth.',
+    sources: [gallager('§§5.3, 6.4–6.7, sampling, quadrature demodulation and carrier recovery'), mit('Chs. 13–14, representation and modulation')],
+  }),
+  lesson({
+    id: 'cellular-and-wifi',
+    title: 'Compare cellular and Wi-Fi resources',
+    summary: 'Compare scheduled cellular resources with shared local wireless access using pinned examples.',
+    minutes: 14,
+    prerequisites: ['software-defined-radio', 'ofdm-guard-and-overhead'],
+    intuition: 'The gateway has a cellular modem and a nearby local access point. Both share radio resources, but their allocation and congestion differ.',
+    concepts: [
+      ['A cellular scheduler allocates a grid', 'In 5G New Radio (NR), the physical channel can be described by a grid of time intervals and subcarriers. Assignment of part of that grid, reference signals, quality feedback and code selection influence delivered rate. In the pinned Release 18 specification, the uplink and downlink shared transport channels (UL-SCH and DL-SCH) use low-density parity-check (LDPC) coding. Downlink control information (DCI) uses polar coding. Check the specific channel and version before generalising.'],
+      ['Local users share airtime', 'A Wi-Fi link operates in a wireless local area network (WLAN). The IEEE 802.11ax-2021 amendment provides an example of orthogonal frequency-division multiple access (OFDMA), in which a transmission can assign different tone groups to different users. Access to the shared medium and scheduling inside an allocated transmission affect latency and throughput.'],
+      ['Compare use conditions', 'Measure report delay and delivery under the expected load and obstruction. A peak physical rate describes one configuration. It omits waiting for airtime, actual resource assignments and retransmissions. Local gateway ownership and provisioned cellular coverage change where to collect evidence.'],
+    ],
+    examples: [['Translate an allocation into information bits', 'In a toy interval of 1 ms, 100 data resource elements with 4 coded bit each and effective code rate 1/2 carry 200 information bits before further overhead. If the scheduler makes one such grant per 10 ms, the average is 20 kbit/s in the toy model. These figures illustrate accounting independently of a standards configuration.']],
+    questions: [
+      ['A local link doubles its physical data rate, but gets half the airtime under load. What happens to the simple average data budget?', 'At fixed overhead fraction and error rate, the factors cancel. Real latency can still change because transmissions are scheduled differently.'],
+      ['Which versioned document supports an NR channel coding claim?', 'Use the pinned TS 38.212 channel coding clauses and name the specific channel. TS 38.211 describes physical resources and modulation.'],
+    ],
+    sources: [nrPhysical, nrCoding, wifi, wireless('Ch. 4, multiple access')],
+  }),
+  lesson({
+    id: 'satellite-and-optical',
+    title: 'Read satellite and fibre budgets',
+    summary: 'Compare propagation delay and power loss while keeping system overhead visible.',
+    minutes: 14,
+    prerequisites: ['thermal-noise-and-budget', 'cellular-and-wifi'],
+    intuition: 'A remote station can reach a satellite relay. A permanent site can instead share a fibre with nearby instruments.',
+    concepts: [
+      ['Count the path travelled by a report', 'Satellite free-space loss depends on range and carrier frequency, with extra losses for atmosphere, pointing and implementation. Propagation time is path length divided by wave speed. A relay may add an uplink and a downlink and the reverse acknowledgement repeats the path. Consult the channel and coding profile for expected tolerances.'],
+      ['Separate optical carrier power from line rate', 'An optical link maps data onto a light carrier. In a simple fibre power ledger, subtract fibre attenuation, connectors and splitter loss from launched optical power. Loss from a passive splitter comes from dividing power across branches, plus excess loss. Dispersion spreads pulses in time and needs a separate check. Wavelength multiplexing can share the fibre among optical carriers.'],
+      ['Read an actual profile at the right boundary', 'The pinned ITU-T XGS-PON profile, a symmetric passive optical network, includes a nominal 9.95328 Gbit/s physical-layer line rate in each direction for the symmetric profile and specifies upstream burst overhead. Shared resources and overhead change the delivered user rate. The historical Issue 5 space telemetry profile from the Consultative Committee for Space Data Systems (CCSDS) has different framing and code options. CCSDS published its successor, Issue 6, in April 2026. Both cases require naming where a bit or error was counted.'],
+    ],
+    examples: [['Compare propagation and an optical power ledger', 'A toy satellite relay has 2,000 km total one-way slant path. With c ≈ 3.00 × 10⁸ m/s, propagation is about 6.67 ms each way and 13.3 ms round trip before processing. Separately, a 0 dBm optical launch followed by 4 dB fibre loss, 2 dB connector loss and 7 dB splitter loss gives −13 dBm at the receiver. A −16 dBm assumption leaves 3 dB margin.']],
+    questions: [
+      ['A fibre path adds a second 3 dB splitter. What happens to the 3 dB nominal margin?', 'The extra 3 dB consumes it. The computed power now matches the assumed sensitivity, with zero margin for additional loss.'],
+      ['An engineer estimates latency from a 10 kbit message and 1 Mbit/s line rate. Which extra term is essential for a distant relay?', 'The transmission or serialisation time is 10 ms. Add propagation along all physical legs, along with relay, queue and processing delays where relevant.'],
+    ],
+    sources: [freeSpace, constants, ccsds, ccsdsSuccessor, opticalBase, optical],
+  }),
+  lesson({
+    id: 'telemetry-and-iot',
+    title: 'Budget autonomous telemetry',
+    summary: 'Calculate radio energy and delivery cost for a low-duty-cycle sensor report.',
+    minutes: 14,
+    prerequisites: ['satellite-and-optical', 'interleaving-and-retries'],
+    intuition: 'Battery service is a long hike. Count transmitter, listening and failed delivery costs before choosing the station’s reporting policy.',
+    concepts: [
+      ['Start with usefulness and energy', 'Telemetry sends measurements from a site to a collector. In an Internet of Things (IoT) system, a gateway may aggregate measurements from battery-operated endpoints. The station pays separate energy for sensing, wake-up, transmit, receive windows and sleep. Transmit energy is supply power in watts multiplied by airtime in seconds, giving joules. It can exceed radiated energy by a large factor.'],
+      ['Choose whether to confirm', 'A confirmed report waits for a return message and may retry. An unconfirmed report uses less receive time, but needs another way to measure delivery over the test. Record payload size and timestamps and distinguish missing data from measurements that arrive too late.'],
+      ['Keep a link profile and a waveform distinct', 'LoRaWAN Technical Specification TS001-1.0.4 defines a link layer. The layer governs exchanges over a physical waveform. The teaching station uses a synthetic radio and never assumes the specification determines local channel availability, power limits or byte budgets for a particular deployment.'],
+    ],
+    examples: [['Budget one reporting cycle', 'At 0.12 W supply power for 0.256 s, radio transmit energy is 0.03072 J per attempt. At a 60 s reporting interval the average contribution is 0.512 mW. If one retry is permitted after each failure and the first fails 10% of the time, expected transmit energy is 1.1 × 0.03072 J = 0.03379 J. Add receive, sensing and sleep cost independently.']],
+    questions: [
+      ['At the same power and retry policy, what happens to average transmit power if reports come every two minutes?', 'Per-report energy stays fixed, so doubling the interval halves the average contribution. Report freshness and how quickly failures are detected change too.'],
+      ['Why might waiting longer before retry reduce correlated failures?', 'The new attempt can see a different disturbance if it is outside the original burst or fade. Check the report deadline and whether the underlying loss actually varies on that timescale.'],
+    ],
+    sources: [lorawan, mit('Ch. 19, reliable delivery'), wireless('Ch. 5, power and bandwidth trade-offs')],
+  }),
+  lesson({
+    id: 'link-evaluation',
+    title: 'Decide whether to run a field trial',
+    summary: 'Use independent checks, denominators and explicit requirements to judge a civilian link design.',
+    minutes: 16,
+    prerequisites: ['telemetry-and-iot', 'measuring-error', 'mimo-and-adaptation'],
+    intuition: 'A synthetic link passes the clear-day run. The watershed team also needs credible performance through seasonal changes.',
+    concepts: [
+      ['Define success before seeing measurements', 'Separate a requirement at the reported measurement boundary from a receiver diagnostic. Goodput counts useful delivered bits over elapsed time. Outage is a period in which a stated service threshold is not met. Keep attempt count, report count, deadline, energy and omitted conditions with every result.'],
+      ['Check implementation and use separately', 'Verification tests the model implementation against independent quantities such as doubled free-space distance or analytic error rates. Validation asks whether the model represents the intended environment, using independent measured evidence. Use known fixtures for verification and a separate field sample for validation.'],
+      ['Interpret zero observed errors', 'With n independent trials and a constant failure probability p, the probability of seeing zero failures is (1−p)ⁿ. Equating it to 0.05 gives the one-sided 95% upper confidence bound p_upper = 1−0.05^(1/n). Counts and probabilities are dimensionless. Changing conditions or correlated reports undermine this simple model.'],
+    ],
+    examples: [['One thousand quiet test reports', 'A synthetic independent run has 0 failures in 1,000 attempts. The upper bound is 1−0.05^(1/1000) ≈ 0.00299, or 0.299%. It screens a 1% target for that condition under the independence assumption. A separate wet-season run is needed for the wet-season claim.']],
+    questions: [
+      ['During one hour, 55 of 60 reports deliver 192 useful bits on time. Find on-time goodput.', 'Count 55 × 192 = 10,560 useful bits and divide by the full 3,600 s observation interval. On-time goodput is about 2.93 bit/s.'],
+      ['A seeded simulation matches an analytic Gaussian-noise curve. What claim can that verify?', 'It verifies the simulation against the stated noise model and configuration. To support a site performance claim, compare with separate, representative measurements.'],
+    ],
+    sources: [gallager('§8.3, reference bit decision model'), wireless('Ch. 5, outage under fading')],
+  }),
+];
