@@ -363,3 +363,40 @@ test('landing uses the signed-in dashboard and curriculum feedback controls', as
   await expect(page).toHaveURL(/#learning$/);
   await expect(page.getByRole('heading', { name: 'My learning', exact: true })).toBeVisible();
 });
+
+for (const width of [1280, 390, 320]) {
+  test.describe(`landing navbar at ${width}px`, () => {
+    const mobile = width < 1280;
+    test.use({ viewport: { width, height: 844 }, hasTouch: mobile, isMobile: mobile, colorScheme: 'light' });
+
+    test('puts My learning, the theme switch, and Account in visual and keyboard order', async ({ page }) => {
+      await api(page);
+      await page.goto('/');
+      const header = page.getByRole('banner');
+      const learning = header.getByRole('link', { name: 'My learning' });
+      const theme = header.getByRole('switch', { name: 'Dark mode' });
+      const account = header.getByRole('button', { name: /^Account:/ });
+      const controls = [learning, theme, account];
+
+      await expect(account).toBeVisible();
+      const [learningBox, themeBox, accountBox] = await Promise.all(controls.map(control => control.boundingBox()));
+      expect(learningBox.x + learningBox.width).toBeLessThan(themeBox.x);
+      expect(themeBox.x + themeBox.width).toBeLessThan(accountBox.x);
+
+      await header.getByRole('link', { name: /Fieldbook/ }).focus();
+      for (const control of controls) {
+        await page.keyboard.press('Tab');
+        await expect(control).toBeFocused();
+      }
+
+      await theme[mobile ? 'tap' : 'click']();
+      await expect(theme).toBeChecked();
+      await account[mobile ? 'tap' : 'click']();
+      await expect(header.getByRole('menu', { name: 'Account options' })).toBeVisible();
+      await page.keyboard.press('Escape');
+      await expect(account).toBeFocused();
+      await learning[mobile ? 'tap' : 'click']();
+      await expect(page).toHaveURL(/#learning$/);
+    });
+  });
+}

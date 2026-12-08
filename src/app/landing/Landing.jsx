@@ -55,11 +55,11 @@ function LandingNavigation({ platform, hash, theme, setThemePreference, readingH
       <div className="landing-container landing-navbar-inner">
         <LandingBrand />
         <div className="landing-navbar-actions">
-          <ThemeButton {...{ theme, setThemePreference }} />
-          <AccountControl platform={platform} hash={hash} />
           <a className="button button-primary button-large landing-navbar-cta" href={platform.profile ? '#learning' : readingHref}>
             {platform.profile ? 'My learning' : 'Start reading'} <ArrowRight size={15} aria-hidden="true" />
           </a>
+          <ThemeButton {...{ theme, setThemePreference }} />
+          <AccountControl platform={platform} hash={hash} />
         </div>
         <nav className="landing-navbar-links" aria-label="Landing page">
           {landingSections.map(([id, label]) => (
