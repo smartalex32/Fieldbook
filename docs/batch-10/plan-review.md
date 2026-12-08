@@ -62,3 +62,13 @@ This review records author-independent source, sequence and arithmetic checks at
 - **Desktop acceptance.** The change adds a review document without changing the app's desktop routes, assets or learner records. Checked the Git paths and Markdown report.
 - **Mobile acceptance.** The change adds no mobile course surface or app behaviour. Checked the same document and ref interface.
 - **Adversarial UI testing.** The report changes no UI flow. At the plan interface, independently exercised an inconsistent heuristic, a residual-flow cancellation, two-bit miscorrection, a short prefix, determinant cancellation, a cocircular tie, an off-centre saddle tie, a capped tick, and the maximum transport coefficients.
+
+## Dispositions in the registered courses
+
+| Course | Preparation, coverage and assessment changes |
+| --- | --- |
+| Algorithms | The binary-heap invariant and sift prepare heapsort. The design unit opens before practice. The plan assigns Princeton variants and deferrals, and the course introduces B-trees. The graph work checks reopening and residual cancellation. The knapsack lab compares both evaluations with a fixed tied optimum. |
+| Communications | The sampled-pulse bridge introduces the channel response before reading an eye. The curriculum map assigns coding, channel and networking boundaries. Standards clauses and link assumptions are pinned. The capstone uses fixed frame bits, trial counts and deadlines, and the guard and Hamming examples have numerical reference cases. |
+| Geometry | The map identifies coverage and deferrals for de Berg, Berkeley and MIT. The numerical and route bridges prepare ray roots, portal reasoning and projected distances. The capstone uses integer-centimetre clearance checks, and the lab checks determinant cancellation, cocircular and saddle ties and broad-phase false positives. |
+| Environmental | KTH complements the environmental engineering and groundwater inventories. The course introduces feedback, probability and face transport before the corresponding decisions. The watershed capstone compares six ledgers with explicit runoff timing, route costs and monitoring criteria. |
+| Engines | A two-node transform prepares the graphics unit. The plan records the Memorial source access gap, versioned references and deferred topics. The capstone uses bounded overload, contact, replay, history miss and frame-budget fixtures and exposes effect deduplication. |
