@@ -1,3 +1,4 @@
+import { checkpoints } from './assessments.js';
 import { lesson, reading } from './lesson.js';
 import { gallager, mit, shannon, wireless } from './sources.js';
 
@@ -29,6 +30,7 @@ export const information = [
   }),
   lesson({
     id: 'entropy-and-information',
+    knowledgeCheck: checkpoints.information,
     title: 'Measure uncertainty and information',
     summary: 'Compute entropy, conditional entropy and mutual information from an explicit probability model.',
     minutes: 14,

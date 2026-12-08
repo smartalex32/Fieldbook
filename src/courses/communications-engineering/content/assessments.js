@@ -2,6 +2,27 @@ function item(id, lessonId, prompt, choices, correct, explanation) {
   return { id, lessonId, prompt, choices, correct, explanation };
 }
 
+export const checkpoints = {
+  information: {
+    id: 'conditioning-check', title: 'Check conditional information',
+    questions: [
+      item('independent', 'entropy-and-information', 'A receiver output is statistically independent of an equiprobable input bit. What does conditioning on the output do to input entropy?', ['It reduces entropy to zero', 'It leaves entropy at one bit', 'It doubles entropy to two bits'], 1, 'Independence means the conditional probabilities equal the original probabilities. The output supplies zero mutual information.'),
+    ],
+  },
+  symbols: {
+    id: 'symbol-rate-check', title: 'Check symbols and transmitted bits',
+    questions: [
+      item('qpsk', 'constellations', 'An uncoded QPSK link transmits 1,200 symbols per second with a complete two-bit label per symbol. What is the gross bit rate?', ['600 bit/s', '1,200 bit/s', '2,400 bit/s'], 2, 'Multiply 1,200 symbol/s by 2 bit/symbol. Any framing or coding overhead would reduce the application rate.'),
+    ],
+  },
+  guard: {
+    id: 'guard-overhead-check', title: 'Check cyclic-prefix overhead',
+    questions: [
+      item('fraction', 'ofdm-guard-and-overhead', 'An OFDM block sends eight useful samples and a prefix of two samples. What fraction of the sent samples are useful samples?', ['2/8', '8/10', '10/8'], 1, 'The duration includes eight useful samples and two repeated samples. The useful-time fraction is eight divided by ten.'),
+    ],
+  },
+};
+
 export const reviews = {
   links: {
     id: 'links-check',

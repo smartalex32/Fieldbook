@@ -117,6 +117,8 @@ I marks an explanation-only unit opening, B a point-of-use bridge, F a static fi
 
 Unit reviews check, in order, proof and bounds; queue wrap and collision deletion; boundaries, stability and recurrence; tree rotation and range indexes; active DFS, A* reopening and residual cancellation; window assumptions, tied optima and safe pruning; filter error, page transfers and span; and reduction direction, online costs and scheduling contracts. The graph review uses unit capacities S→A, S→B, A→B, A→T and B→T and requires the reverse residual edge B→A after an initial S→A→B→T augmentation. The final review guides learners into `simulation-pipeline-capstone`, which combines frontend filtering, simulation-event order, routing dependencies, constrained scheduling and a measured memory decision.
 
+Formative scored checks in `contracts-and-invariants`, `search-and-elementary-sorts`, `shortest-paths` and `practice-and-performance` test the scan invariant, first-equal index, the nonnegative-edge condition and the meaning of a modelled count.
+
 ## Labs and test register
 
 | Lab | Controls and observable result | Lessons | Assumptions and edge evidence |

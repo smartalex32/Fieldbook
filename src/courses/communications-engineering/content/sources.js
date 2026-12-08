@@ -20,7 +20,7 @@ export const shannon = {
 
 export const analog = {
   label: 'S. Haykin & M. Moher · An Introduction to Analog and Digital Communications, 2nd ed., §§3.2–3.3, 4.2, 4.6',
-  url: 'https://elibrary.moys.gov.iq/wp-content/uploads/2024/05/An-Introduction-to-Analog-and-D-Simon-Haykin.pdf#page=192',
+  url: 'https://bcs.wiley.com/he-bcs/Books?action=contents&bcsId=3081&itemId=0471432229',
 };
 
 export const constants = {

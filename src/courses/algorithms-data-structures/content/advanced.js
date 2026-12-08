@@ -1,3 +1,4 @@
+import { checkpoints } from './assessments.js';
 import { algorithms, designAlgorithms, introAlgorithms, practice, reading } from './lesson.js';
 
 const bloom = {
@@ -81,11 +82,13 @@ export const largeData = [
   }),
   practice({
     id: 'practice-and-performance',
+    knowledgeCheck: checkpoints.memory,
     title: 'Test correctness and measure work',
     summary: 'Use small reference oracles and meaningful performance measurements before scaling.',
     prerequisites: ['memory-and-external-data', 'contracts-and-invariants'],
     lab: 'memory',
-    labPrompt: 'Increase Cache lines until the packed layout fits. Compare both access patterns and explain which measured difference disappears.',
+    labPrompt: 'Increase Cache lines until the packed layout fits. Compare both access patterns and explain which difference disappears.',
+    labModelNote: 'The readout counts work in a fully associative model with 64-byte lines. A benchmark would also observe hardware prefetching, actual allocations and elapsed time.',
     sources: [scan, paging, introAlgorithms('lecture 20, Course Review')],
     concepts: [
       ['Use an independent small oracle', 'Compare sorting with a simple reference and verify permutation, nondecreasing keys and tie order. Compare a path algorithm with exhaustive simple paths on tiny nonnegative graphs. Verify the route’s edges, cost and reachability flag. Test empty, singleton, duplicated, sorted, reversed, disconnected and heavily skewed input as relevant. Fix random seeds so failures can be replayed. Include metamorphic properties such as keeping the same graph distances after a consistent vertex renaming.'],

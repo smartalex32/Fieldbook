@@ -1,3 +1,4 @@
+import { checkpoints } from './assessments.js';
 import { algorithms, designAlgorithms, introAlgorithms, practice, reading } from './lesson.js';
 
 const astar = {
@@ -54,6 +55,7 @@ export const graphs = [
   }),
   practice({
     id: 'shortest-paths',
+    knowledgeCheck: checkpoints.paths,
     title: 'Find a cheapest route',
     summary: 'Choose a shortest-path method by weight assumptions, query scope and heuristic guarantees.',
     prerequisites: ['traversals-and-dependencies', 'heaps-tries-and-dsu'],

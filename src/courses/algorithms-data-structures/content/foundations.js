@@ -1,3 +1,4 @@
+import { checkpoints } from './assessments.js';
 import { algorithms, designAlgorithms, introAlgorithms, practice, reading } from './lesson.js';
 import lowerBoundExample from '../examples/lower-bound.js';
 
@@ -15,6 +16,7 @@ export const contracts = [
   }),
   practice({
     id: 'contracts-and-invariants',
+    knowledgeCheck: checkpoints.invariant,
     title: 'Prove a loop correct',
     summary: 'Write a loop invariant and a progress measure for a scan.',
     prerequisites: ['algorithms-in-practice'],
@@ -150,6 +152,7 @@ export const ordering = [
   }),
   practice({
     id: 'search-and-elementary-sorts',
+    knowledgeCheck: checkpoints.search,
     title: 'Find boundaries and move records',
     summary: 'Use lower bound on a sorted range and distinguish stable insertion from swap-based selection.',
     prerequisites: ['ordering-records', 'half-open-ranges'],
@@ -187,6 +190,7 @@ export const ordering = [
     lab: 'order',
     labOptions: { initialAlgorithm: 'merge' },
     labPrompt: 'Select Merge sort and step until equal keys meet. Switch to Selection sort and compare their final tag order.',
+    labModelNote: 'The trace uses a fixed array with tagged duplicates. It counts key comparisons and writes back to the main array. Temporary merge runs also consume memory.',
     sources: [introAlgorithms('lectures 3, 5 and 8'), algorithms('§§2.2–2.4 and 5.1'), designAlgorithms('lectures 2 and 6')],
     concepts: [
       ['Combine ordered halves', 'Merge sort repeatedly takes the smaller head from two sorted runs. On ties, taking the left head first preserves input order. Equal-size division and linear merging give $T(n)=2T(n/2)+\\Theta(n)$ for $n$ records, or $\\Theta(n\\log n)$ work. A standard array merge needs a buffer proportional to $n$. Comparison sorting has a worst-case $\\Omega(n\\log n)$ bound for distinct keys: a binary decision tree must distinguish all $n!$ input permutations.'],

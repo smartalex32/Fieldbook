@@ -1,3 +1,4 @@
+import { checkpoints } from './assessments.js';
 import { lesson, reading } from './lesson.js';
 import { gallager, mit, nrPhysical, wireless } from './sources.js';
 
@@ -49,6 +50,7 @@ export const sharing = [
   }),
   lesson({
     id: 'ofdm-guard-and-overhead',
+    knowledgeCheck: checkpoints.guard,
     title: 'Protect parallel tones against echoes',
     summary: 'Relate orthogonal tone spacing, cyclic prefix duration and useful information rate.',
     minutes: 16,

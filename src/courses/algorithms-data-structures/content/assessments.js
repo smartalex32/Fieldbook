@@ -6,6 +6,33 @@ function review(id, title, questions) {
   return { id, title, questions, description: 'Trace the example and identify the guarantee that applies. Feedback links to each lesson.' };
 }
 
+export const checkpoints = {
+  invariant: {
+    id: 'scan-invariant-check', title: 'Check the scan contract',
+    questions: [
+      question('prefix', 'contracts-and-invariants', 'A scan returns the first index with value at least 12. The scan has read the first four values and found none. Which statement is safe before reading the fifth?', ['Every value in the array is below 12', 'Every value in the processed prefix is below 12', 'The fifth value must be at least 12'], 1, 'The invariant applies to the four processed records. A result for the whole array requires evidence that the scan has finished.'),
+    ],
+  },
+  search: {
+    id: 'search-boundary-check', title: 'Check the lower-bound contract',
+    questions: [
+      question('duplicate', 'search-and-elementary-sorts', 'What zero-based index is the lower bound of 3 in [1, 3, 3, 6]?', ['1', '2', '3'], 0, 'The first index with a value at least 3 is index 1. Equality moves the right boundary toward the first match.'),
+    ],
+  },
+  paths: {
+    id: 'path-contract-check', title: 'Check the shortest-path assumptions',
+    questions: [
+      question('negative', 'shortest-paths', 'One edge has cost −2 and the remainder have nonnegative cost. Which claim about ordinary Dijkstra finalisation follows?', ['Every accepted route has minimum cost', 'The algorithm can finalise a vertex before its best route is found', 'The negative edge proves a reachable negative cycle'], 1, 'A path with more edges can arrive later and improve a previously finalised distance. One negative edge alone gives no evidence of a cycle.'),
+    ],
+  },
+  memory: {
+    id: 'memory-evidence-check', title: 'Check a memory-performance claim',
+    questions: [
+      question('counts', 'practice-and-performance', 'A packed layout yields fewer cache-line fills in the teaching model. Which result is supported by this experiment?', ['The packed layout always completes faster', 'Packing reduces modelled fills for the stated cache and access pattern', 'A real cache will have the same hit count'], 1, 'The metric counts work for one model and workload. A repeated benchmark is needed to compare actual execution time.'),
+    ],
+  },
+};
+
 export const reviews = {
   contracts: review('contracts-review', 'Check contracts and cost', [
     question('invariant', 'contracts-and-invariants', 'The scan invariant holds at each loop entrance. What additional evidence gives total correctness?', ['A sorted input', 'The invariant implies the result on exit, and progress ensures exit', 'An elapsed time measurement'], 1, 'The invariant supplies a postcondition only at exit. A decreasing nonnegative progress measure establishes termination.'),

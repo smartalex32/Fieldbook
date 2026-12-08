@@ -1,3 +1,4 @@
+import { checkpoints } from './assessments.js';
 import { lesson, reading } from './lesson.js';
 import { analog, gallager, mit, wireless } from './sources.js';
 
@@ -48,7 +49,11 @@ export const modulation = [
     ],
     lab: 'waveforms',
     labPrompt: 'Select amplitude modulation, then frequency modulation at the same strength. Compare whether crest height changes or crests become closer together.',
-    sources: [analog, gallager('§6.4.1, pp. 180–181')],
+    sources: [
+      analog,
+      gallager('§6.4.1, pp. 180–181'),
+      { label: 'UT Dallas EE 3350 · Chapter 5, worked problem 2B.1', url: 'https://personal.utdallas.edu/~raja1/EE%203350%20Fall%2015/Lecture%20Notes/Chapter%205%20Examples.pdf#page=2' },
+    ],
   }),
   lesson({
     id: 'digital-keying',
@@ -74,6 +79,7 @@ export const modulation = [
   }),
   lesson({
     id: 'constellations',
+    knowledgeCheck: checkpoints.symbols,
     title: 'Read BPSK, QPSK and QAM',
     summary: 'Read symbol labels and compare decision distances at equal average symbol energy.',
     minutes: 16,
