@@ -1,0 +1,155 @@
+.algorithm-lab {
+  display: grid;
+  gap: 0.8rem;
+  min-width: 0;
+}
+
+.algorithm-lab p,
+.algorithm-lab ol,
+.algorithm-lab ul,
+.algorithm-route-text {
+  margin: 0;
+}
+
+.algorithm-controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: 0.75rem;
+}
+
+.algorithm-controls select {
+  width: 100%;
+  min-height: 44px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface-muted);
+  color: var(--text);
+  font-size: 1rem;
+  padding: 0.4rem;
+}
+
+.algorithm-steps,
+.algorithm-cells,
+.algorithm-tree-text {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.algorithm-steps .button {
+  min-height: 44px;
+}
+
+.algorithm-cells,
+.algorithm-tree-text {
+  list-style: none;
+  padding: 0;
+}
+
+.algorithm-cells li,
+.algorithm-tree-text li {
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 0.35rem 0.55rem;
+  overflow-wrap: anywhere;
+}
+
+.algorithm-cells li small {
+  display: block;
+  color: var(--muted);
+}
+
+.algorithm-lab [data-active='true'] {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+  background: var(--accent-soft);
+}
+
+.algorithm-diagram {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: 32rem;
+  background: var(--plot);
+  border-radius: var(--radius);
+  color: var(--text);
+}
+
+.algorithm-diagram text {
+  fill: var(--text);
+  font-size: 12px;
+}
+
+.algorithm-edge {
+  stroke: var(--muted);
+  stroke-width: 1.6;
+}
+
+.algorithm-edge[data-path='true'] {
+  stroke: var(--accent);
+  stroke-width: 2.6;
+}
+
+.algorithm-diagram .algorithm-edge-label {
+  paint-order: stroke fill;
+  stroke: var(--plot);
+  stroke-width: 4;
+}
+
+.algorithm-node {
+  fill: var(--plot);
+  stroke: var(--muted);
+  stroke-width: 1.4;
+}
+
+.algorithm-node[data-frontier='true'] {
+  stroke-dasharray: 3 2;
+}
+
+.algorithm-diagram .algorithm-node[data-active='true'] {
+  fill: var(--accent-soft);
+  stroke: var(--accent);
+  stroke-width: 2.5;
+  outline: none;
+}
+
+.algorithm-route-text dt,
+.algorithm-table caption {
+  font-weight: 650;
+}
+
+.algorithm-route-text dd {
+  margin: 0 0 0.35rem;
+}
+
+.algorithm-table {
+  width: 100%;
+  max-width: 32rem;
+  border-collapse: collapse;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.algorithm-table caption {
+  text-align: left;
+  padding-bottom: 0.4rem;
+}
+
+.algorithm-table th,
+.algorithm-table td {
+  border: 1px solid var(--line);
+  padding: 0.25rem;
+}
+
+.algorithm-table th {
+  background: var(--surface-muted);
+}
+
+.algorithm-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+  white-space: nowrap;
+}
