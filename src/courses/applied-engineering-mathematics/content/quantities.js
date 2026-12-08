@@ -102,9 +102,11 @@ The second curve reaches its positive peak at 3 s because its angle is $3\pi/2+\
       },
     ],
     questions: [
-      { prompt: 'A footbridge displacement repeats every 0.50 s. What frequency and angular frequency go into the cosine model?', answer: math`The frequency is $1/(0.50\ \mathrm s)=2.0\ \mathrm{Hz}$. Multiply by $2\pi$ radians per turn to obtain $4\pi\ \mathrm{rad/s}\approx12.6\ \mathrm{rad/s}$.` },
+      { prompt: 'A footbridge displacement repeats every 0.50 s. What frequency in hertz goes into its cosine model?', answer: math`The frequency is the reciprocal period, $1/(0.50\ \mathrm s)=2.0\ \mathrm{Hz}$.` },
+      { prompt: 'A footbridge displacement repeats at 2.0 Hz. What angular frequency goes into its cosine model?', answer: math`Multiply by $2\pi$ radians per cycle. The result is $4\pi\ \mathrm{rad/s}\approx 12.6\ \mathrm{rad/s}$.` },
       { prompt: 'In the outlet example, can downstream flow alone distinguish depths of 0.9 m and 1.1 m?', answer: 'Both depths exceed the 0.80 m threshold and give 0.40 m³/s. The outlet reading alone cannot distinguish the two depths. A separate depth reading would resolve them.' },
-      { prompt: 'The same 4 s vibration now has a phase advance of 180°. Convert it to radians and find the first positive peak after time zero.', answer: math`The phase is $180^\circ(\pi/180^\circ)=\pi$ radians, or half a turn. The peak at 4 s moves back by half the period, to 2 s.` },
+      { prompt: 'A vibration has a phase advance of 180°. What is that advance in radians?', answer: math`Multiply by $\pi/180$ radians per degree to get $\pi$ radians.` },
+      { prompt: 'A vibration peaks at t = 0 before any phase advance and has period 4 s. If its phase is advanced by half a turn, when is its first positive peak after time zero?', answer: math`Starting from the unshifted peak at 4 s, advance by half a period. The peak occurs at $4-2=2\ \mathrm s$.` },
     ],
     knowledgeCheck: check('functions-check', 'Check operating regimes',
       item('choose-branch', 'An outlet has a coefficient of 0.25 m²/s and a cap of 0.30 m³/s. What is the flow at 1.6 m?',

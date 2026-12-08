@@ -110,7 +110,7 @@ print(habitat_area_m2, round(observed_fraction, 3))
 ~~~
 
 Habitat covers 20,000 m², two-thirds of the observed area. Report also that one-quarter of the full polygon is unobserved.` }],
-    questions: [{ prompt: 'A road crossing costs 8. A detour costs 3 + 2 + 2. A proposed connector costs 2 and its remaining leg costs 2. Which route does the graph favour before and after restoration?', answer: 'Before restoration it favours the detour because its cost of 7 is below the direct cost of 8. Afterwards it favours the connector route, cost 4. Both answers depend on the study’s assumed resistance values.' }],
+    questions: [{ prompt: 'Before a connector is built, a direct crossing costs 8 and a detour costs 3 + 2 + 2. Which route does the graph prefer?', answer: 'The detour costs 7, below the crossing\'s cost of 8.' }, { prompt: 'After a restoration, a connector route costs 2 + 2, the detour costs 7, and the direct crossing costs 8. Which route does the graph prefer?', answer: 'The connector route is cheapest at 4 under the study\'s assumed resistance values.' }],
     sources: [connectivity, gap, landsat],
   },
 ];

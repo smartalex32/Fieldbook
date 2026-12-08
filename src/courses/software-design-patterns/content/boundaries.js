@@ -86,16 +86,30 @@ Let \`SnapRule grid = x -> (int) Math.round(x / 10.0) * 10;\`. The arrow defines
 
 A plug-in that can introduce node kinds independently calls for a different extension strategy. An exhaustive switch and a conventional Visitor both assume a known set of cases.`,
     }],
-    questions: [{
-      prompt: 'A rectangle at x = 4 has width 7. The drag proposes x = 13 and the caller chooses free movement. What does the switch or Visitor return, and who saves it?',
-      answer: 'Both produce a rectangle at x = 13 with width 7. Selecting a different snap rule changes the coordinate calculation. The document replaces the old rectangle value with the result.',
+    questions: [
+      {
+      prompt: 'A rectangle at x = 4 has width 7. A drag proposes x = 13 and the caller selects free movement. What value does the switch or Visitor return?',
+      answer: 'It returns a rectangle at x = 13 with width 7. Selecting a different movement rule can change the coordinate calculation.',
+    },
+      {
+      prompt: 'A movement switch or Visitor returns the updated rectangle value. Who commits that value?',
+      answer: 'The document replaces the old rectangle with the result.',
     }, {
       prompt: 'You add three output operations each quarter and add a node type once a year. Which changes are local with a Visitor or exhaustive functions?',
       answer: 'Both allow you to add an operation in one place. Both make the rare node change touch every operation. The exhaustive function has less dispatch machinery if the language supports a closed set and operations can read its values. Use a Visitor where the element protocol and language justify it.',
     }, {
-      prompt: 'Operators need to save rules such as “fresh AND station Hill” and compose them later. How would you represent and evaluate the rule? When would a simpler design suffice?',
-      answer: 'Represent fresh and station as tagged leaves and AND as a node with two children. An Interpreter recursively evaluates that tree. On a fresh Hill observation both leaves succeed and on a stale Hill observation the fresh leaf fails. For two fixed options without stored expressions, use direct predicate parameters.',
-    }],
+      prompt: 'Operators need to store and compose the rule “fresh AND station Hill.” What data structure represents it?',
+      answer: 'Use an AND node with two tagged leaves, one for freshness and one for station identity.',
+    },
+      {
+      prompt: 'How would an Interpreter evaluate the stored rule “fresh AND station Hill”?',
+      answer: 'Evaluate both leaves recursively and combine their Boolean results. A fresh Hill observation passes both. A stale Hill observation fails freshness.',
+    },
+      {
+      prompt: 'When would direct predicate parameters suffice for filtering observations?',
+      answer: 'Use them for fixed filter options when operators need neither stored expressions nor composition.',
+    },
+    ],
     sources: [gof('Ch. 5, Visitor and Interpreter'), java('Items 42–44'), javaSwitch, ts.narrowing],
   },
   {
@@ -140,13 +154,19 @@ A **Repository** offers a collection-like interface to domain objects and encaps
       title: 'Stage two writes',
       text: 'Before, AcceptObservation calls insert and updateLatest on repositories that each commit independently. After, one transaction encloses both writes. If updateLatest fails, the transaction rolls back and the next read sees neither change. In an actual database, test the rollback and the ordering rule under concurrent inserts. A fake can demonstrate the application’s call sequence but does not establish the database’s isolation semantics.',
     }],
-    questions: [{
-      prompt: 'An importer receives temperature "205" in tenths of a degree from Hill at second 130. Its stored Hill pointer refers to second 120. What temperature would be stored and what should be visible if updating the pointer fails?',
-      answer: 'The importer decodes and validates 20.5 °C. The adapter stages it as a numeric column value rather than storing the wire string. The transaction must cancel the staged observation insert when the pointer change fails, leaving second 120 as the latest reading.',
+    questions: [
+      {
+      prompt: 'An importer receives temperature “205” in tenths of a degree from Hill at second 130. The current Hill pointer refers to second 120. What temperature should it decode?',
+      answer: 'Validate and store 20.5 °C as a numeric value.',
+    },
+      {
+      prompt: 'An importer receives temperature “205” in tenths of a degree from Hill at second 130. The current Hill pointer refers to second 120. What should a reader see if the write of the new latest pointer fails?',
+      answer: 'The transaction rolls back the staged insert and pointer update, so second 120 remains visible as the latest reading.',
     }, {
       prompt: 'A later ingestion retry carries an older recorded timestamp than the current latest. Should the new ingest become latest simply because it committed last?',
       answer: 'Apply the contract’s recorded-time ordering and tie-break. Stage the historical observation while preserving the newer latest pointer. Check that decision atomically with the write if concurrent writers may change the pointer.',
-    }],
+    },
+    ],
     sources: [patterns.domain, patterns.dto, patterns.mapper, patterns.Repository, patterns.unitOfWork, patterns.service],
   },
   {

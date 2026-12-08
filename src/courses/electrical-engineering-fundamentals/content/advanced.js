@@ -17,7 +17,9 @@ export const powerAndDevices = [
     ],
     figureAfter: 'Three balanced phases are offset by 120°',
     example: ['A simulated balanced load', 'At 12 V line-to-line, 2 A line current and 0.8 lagging power factor, total apparent power is $\\sqrt3(12\\,\\mathrm V)(2\\,\\mathrm A)=41.6$ VA. Active power is 33.3 W and reactive power is $41.57(0.6)=24.9$ var because the sine is positive.'],
-    practice: [['A single-phase model draws 1 A RMS at 10 V RMS and 60° lag. Find P, Q and apparent power.', '$|S|=10$ VA, $P=10\\cos60^\\circ=5.0$ W, and $Q=10\\sin60^\\circ=8.66$ var. Its displacement power factor is 0.50 lagging.'], ['Why can two balanced three-phase loads with equal real power draw different line currents?', 'Their power factors or line-to-line voltages may differ. For equal line voltage and lower power factor, the same real power requires greater line current.']],
+    practice: [['A single-phase model draws 1 A RMS at 10 V RMS and 60° lag. What real power does it draw?', 'Real power is $P=(10)(1)\\cos(60^\\circ)=5.0$ W. Its displacement power factor is 0.50 lagging.'],
+    ['A single-phase model draws 1 A RMS at 10 V RMS and 60° lag. What reactive power does it draw?', 'Reactive power is $Q=(10)(1)\\sin(60^\\circ)=+8.66$ var. The positive sign is consistent with lagging current.'],
+    ['A single-phase model draws 1 A RMS at 10 V RMS. What is the apparent power magnitude?', 'Multiply the RMS magnitudes to get $|S|=(10)(1)=10$ VA.'], ['Why can two balanced three-phase loads with equal real power draw different line currents?', 'Their power factors or line-to-line voltages may differ. For equal line voltage and lower power factor, the same real power requires greater line current.']],
     check: {
       prompt: 'For a balanced star load with 6 V RMS across each phase, what is the line-to-line voltage?',
       choices: ['6.0 V RMS', '10.4 V RMS', '18.0 V RMS'],
@@ -122,7 +124,8 @@ export const instrumentation = [
       ['Switching takes time and energy', String.raw`Complementary metal–oxide–semiconductor (CMOS) logic commonly combines p-channel pull-up devices with n-channel pull-down devices. In a simple inverter, a low input turns the p-channel device on and the n-channel device off, pulling the output high. A high input reverses the switch states and pulls the output low. Charging a load capacitance $C_L$ in farads to supply $V_{DD}$ in volts draws $C_LV_{DD}^2$ joules from an ideal supply. A charge–discharge pair dissipates this energy. If $f_{01}$ is the rate of rising transitions in hertz, the ideal capacitive power is $C_LV_{DD}^2 f_{01}$ watts. Real gates also leak and may briefly conduct through both networks. Loading slows transitions and can change timing.`],
     ],
     example: ['Margins between two simulated gates', 'The driver guarantees at most 0.4 V low and at least 2.8 V high. The receiver guarantees low up to 0.8 V and high from 2.0 V. Low margin is $0.8-0.4=0.4$ V. High margin is $2.8-2.0=0.8$ V. These margins apply at the loads and conditions of the synthetic guarantees.'],
-    practice: [['An armed indicator is high but sample ready is low. What are the AND and NAND outputs?', 'The AND is low, because both inputs must be high. NAND inverts that low output and is high.']],
+    practice: [['An armed indicator is high but sample ready is low. What is the output of their AND gate?', 'AND returns low because both inputs must be high for it to return high.'],
+    ['An armed indicator is high but sample ready is low. What is the output of their NAND gate?', 'The AND result is low, so NAND inverts it to high.']],
     check: {
       prompt: 'A driver guarantees 2.4 V minimum high. The receiver requires at least 2.0 V for high. What is the guaranteed high noise margin?',
       choices: ['0.4 V', '2.0 V', '4.4 V'],
@@ -145,7 +148,8 @@ export const instrumentation = [
       ['A DAC maps codes to electrical levels', String.raw`A **digital-to-analogue converter** (DAC) can map a code $k$ in $0$ through $2^N-1$ to $v_o=kV_{FS}/2^N$ volts in a simple zero-based unipolar model. The highest output is then one step below the reference span. In a zero-order hold each value remains until the next update. The resulting waveform has frequency images associated with the update rate. A reconstruction filter suppresses those unwanted components.`],
     ],
     example: ['An 80 Hz station sampler', 'For 12 bits on a 3.3 V span, $q_{\\rm LSB}=3.3/4096=0.000806$ V, or 0.806 mV. A 50 Hz interferer sampled at 80 Hz aliases to $|50-80|=30$ Hz. The filter ahead of the ADC must attenuate it if the 30 Hz component would interfere with analysis.'],
-    practice: [['Find the voltage for code 192 of an ideal 8-bit DAC on a 2.56 V span.', 'Each code step is $2.56\\,\\mathrm V/256=10$ mV. Multiplying by 192 gives 1.92 V. The maximum code produces 2.55 V under the stated mapping.'], ['At the ideal 80 Hz sampler, a 50 Hz tone leaves a 4.0 mV peak disturbance at the ADC input. What alias and how many 0.806 mV code widths does it represent?', 'It aliases to 30 Hz and spans about five code widths from zero to peak. Increasing the number of bits changes the number of codes spanned by the disturbance without reducing its input voltage.']],
+    practice: [['Find the voltage for code 192 of an ideal 8-bit DAC on a 2.56 V span.', 'Each code step is $2.56\\,\\mathrm V/256=10$ mV. Multiplying by 192 gives 1.92 V. The maximum code produces 2.55 V under the stated mapping.'], ['An ideal ADC samples at 80 Hz. What positive frequency can a 50 Hz sinusoidal disturbance alias to?', 'It appears at 80 − 50 = 30 Hz in the baseband.'],
+    ['A disturbance has 4.0 mV peak at an ADC input with step size 0.806 mV. How many code widths is that peak?', 'Divide 4.0 mV by 0.806 mV per code to get about 4.96 code widths.']],
     check: {
       prompt: 'Which change reduces the amplitude of the 30 Hz alias from a 50 Hz interferer while keeping the sampling rate at 80 Hz?',
       choices: ['Raise the ADC bit depth', 'Average the already-digitised record', 'Attenuate 50 Hz before the ADC'],

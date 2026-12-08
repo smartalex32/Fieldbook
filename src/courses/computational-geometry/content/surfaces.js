@@ -47,7 +47,8 @@ export const fields = [
     example: ['Two ways to describe a circle', 'A unit circle has a signed distance of +1 m at (2,0) m. Its squared implicit expression is $2^2-1^2=3$ m². The sign agrees and the magnitudes describe different quantities.'],
     exercises: [
       ['A circle of radius 1.8 m is sampled using its exact SDF. What contour does level −0.3 m describe?', 'The level radius is $1.8-0.3=1.5$ m. The negative level lies inside the original circle.'],
-      ['At a sample, two negative-inside fields read −0.2 and +0.4 m. How do the union and intersection classify it?', 'The minimum is negative, so the sample is inside the union. The maximum is positive, so it is outside the intersection. The composite magnitudes need separate verification as distances.'],
+      ['At a sample, two negative-inside fields read −0.2 and +0.4 m. How does their union classify the sample?', 'The union uses the minimum, which is negative, so the point is inside.'],
+      ['At a sample, two negative-inside fields read −0.2 and +0.4 m. How does their intersection classify the sample?', 'The intersection uses the maximum, which is positive, so the point is outside. The composite value needs separate verification before treating its magnitude as a distance.'],
     ],
     sources: [refs.representation, refs.cad, refs.contour],
   }),

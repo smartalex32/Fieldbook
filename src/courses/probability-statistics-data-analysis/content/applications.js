@@ -25,7 +25,10 @@ Here $b_1$ has response units per predictor unit and $b_0$ has response units. T
       },
     ],
     examples: [{ title: 'Three reference loads', text: String.raw`For loads 1, 2 and 3 N, responses are 3, 4 and 8 mV. The means are 2 N and 5 mV. The slope numerator is $(-1)(-2)+(0)(-1)+(1)(3)=5$ N·mV and $S_{xx}=2$ N². Thus the slope is 2.5 mV/N and the intercept is 0 mV. At 2 N the fit gives 5 mV and the residual is $4-5=-1$ mV.` }],
-    questions: [{ prompt: 'A fitted calibration line has intercept 0.4 mV and slope 2.0 mV/N. At 3 N the measured response is 6.1 mV. Give the fitted value and residual.', answer: 'The fitted value is 0.4 mV + (2.0 mV/N)(3 N) = 6.4 mV. The signed residual is 6.1 − 6.4 = −0.3 mV. The reading fell below the line.' }],
+    questions: [
+      { prompt: 'A fitted calibration line has intercept 0.4 mV and slope 2.0 mV/N. At 3 N the measured response is 6.1 mV. What is the fitted response at 3 N?', answer: '0.4 mV + (2.0 mV/N)(3 N) = 6.4 mV.' },
+      { prompt: 'A fitted calibration line has intercept 0.4 mV and slope 2.0 mV/N. At 3 N the measured response is 6.1 mV. What is the signed residual at 3 N?', answer: 'The reading minus the fit is 6.1 − 6.4 = −0.3 mV, below the line.' },
+    ],
     sources: [openIntro('§§8.1–8.2, Correlation, residuals and least squares', '305–327'), nist('§4.4.3.1, Least squares', 'pmd/section4/pmd431.htm')],
   },
   {
@@ -90,8 +93,11 @@ The **natural logarithm** $\ln(a)$ gives the power of $e\approx2.718$ that produ
 
 At a starting probability of 0.50, the odds are 1. Doubling gives 2, and $2/(1+2)=2/3$, an increase of about 16.7 percentage points. The same coefficient gives the same odds multiplier at both settings. Its effect on probability depends on the baseline.` },
     ],
-    questions: [{ prompt: 'A duration model in seconds is 20 + 0.6x − 2g + 0.3xg, where x is temperature in degrees Celsius relative to 20 °C and g is 1 for line B. What is B minus A at 30 °C?', answer: 'At 30 °C, x = 10 °C above the reference. Holding that temperature fixed, the terms shared with A cancel. The difference is −2 s + (0.3 s/°C)(10 °C) = +1 s. At 20 °C the contrast would be −2 s.' },
-      { prompt: 'A setting triples the baseline odds. What are the new fitted probabilities if the baselines are 0.10 and 0.25? Compare the increases in percentage points.', answer: 'At 0.10, the original odds are 0.10/0.90 = 1/9. Tripling gives odds of 1/3, or a probability of (1/3)/(1 + 1/3) = 0.25, up 15 percentage points. At 0.25, the odds are 0.25/0.75 = 1/3. Tripling gives odds of 1, or a probability of 1/(1 + 1) = 0.50, up 25 percentage points.' },
+    questions: [
+      { prompt: 'A duration model in seconds is 20 + 0.6x − 2g + 0.3xg, where x is temperature in degrees Celsius relative to 20 °C and g is 1 for line B. What is B minus A at 30 °C?', answer: 'At 30 °C, x = 10 °C above the reference. Holding that temperature fixed, the terms shared with A cancel. The difference is −2 s + (0.3 s/°C)(10 °C) = +1 s. At 20 °C the contrast would be −2 s.' },
+      { prompt: 'A setting triples the odds for a response with baseline probability 0.10. What probability does that give?', answer: 'The odds grow from 1/9 to 1/3. Convert back to probability, (1/3)/(1 + 1/3) = 0.25.' },
+      { prompt: 'A setting triples the odds for a response with baseline probability 0.25. What probability does that give?', answer: 'The odds grow from 1/3 to 1. Convert back to probability, 1/(1 + 1) = 0.50.' },
+      { prompt: 'If tripling odds changes probability from 0.10 to 0.25 in one group and from 0.25 to 0.50 in another, which group has the larger absolute increase?', answer: 'The second group gains 25 percentage points. The first gains 15, even though the odds multiplier is the same.' },
     ],
     sources: [openIntro('§§9.1, 9.3–9.5, Multiple and logistic regression', '343–352, 358–382')],
   },
@@ -121,7 +127,10 @@ export const experiments = [
       },
     ],
     examples: [{ title: 'Separate a controller effect from room conditions', text: 'On each of several independently selected days, run both controllers under a common test condition, with order randomly assigned inside the day and the cooler returned to its starting state before the second run. Analyse one signed difference per day. A stable day-level shift then cancels in each contrast. Assess whether start-state drift or carryover remained.' }],
-    questions: [{ prompt: 'Four chambers each hold ten sensors. A set point is assigned independently to each chamber. How many independent treatment assignments were made, and what can extra sensor reads improve?', answer: 'There are four independent chamber assignments. Extra sensors characterise outcomes within each chamber and can improve the precision of its average. An effect estimate must account for the shared assignment and the number of chambers.' }],
+    questions: [
+      { prompt: 'Four chambers each hold ten sensors, and the set point is assigned independently to each chamber. How many independent treatment assignments were made?', answer: 'Four, one per chamber. Sensors in a chamber share its assigned setting.' },
+      { prompt: 'Four chambers each hold ten sensors, and the set point is assigned independently to each chamber. What can additional sensor readings improve in this experiment?', answer: 'They can characterise outcomes within the chamber and improve the precision of its average. The number of independent treatment assignments stays four.' },
+    ],
     sources: [openIntro('§1.4, Experiments', '32–38'), nist('§5.3.3.2, Randomized block designs', 'pri/section3/pri332.htm')],
   },
   {
@@ -149,7 +158,8 @@ export const experiments = [
     ],
     examples: [{ title: 'Fan and enclosure settings', text: 'Mean temperature with low/high fan is 52/46 °C in the open enclosure, and 48/38 °C in the closed enclosure. The simple fan effects are −6 °C open and −10 °C closed. The balanced main effect is (−6 − 10)/2 = −8 °C. The high-minus-low enclosure interaction contrast in the fan effect is −10 − (−6) = −4 °C. The higher fan setting cools more in the closed enclosure in this dataset.' }],
     questions: [
-      { prompt: 'Low/high fan gives 50/44 °C with enclosure setting 1 and 46/40 °C with setting 2. Compute the main fan effect and the interaction contrast.', answer: 'The fan effect is −6 °C under each enclosure setting, so its balanced main effect is −6 °C. The interaction contrast is −6 − (−6) = 0 °C for these cell means.' },
+      { prompt: 'Low and high fan settings give 50 °C and 44 °C under enclosure setting 1, and 46 °C and 40 °C under enclosure setting 2. What is the main effect of switching from low to high fan?', answer: 'The change is −6 °C in each enclosure. The balanced mean effect is therefore −6 °C.' },
+      { prompt: 'Low and high fan settings give 50 °C and 44 °C under enclosure setting 1, and 46 °C and 40 °C under enclosure setting 2. What is the fan-by-enclosure interaction contrast?', answer: 'The fan effect is the same under both settings, giving −6 − (−6) = 0 °C.' },
       { prompt: 'Three groups of four runs have a between-group sum of squares of 32 s² and a within-group sum of squares of 18 s². Compute the one-way F statistic.', answer: 'There are 3 − 1 = 2 between-group and 12 − 3 = 9 within-group degrees of freedom. The mean squares are 32/2 = 16 s² and 18/9 = 2 s², so F = 8. The reference uses 2 and 9 degrees of freedom.' },
     ],
     sources: [nist('§5.3.3.3, Full factorial designs', 'pri/section3/pri333.htm'), openIntro('§7.5, Comparing means with ANOVA', '285–302')],
@@ -181,7 +191,10 @@ Here $z_q$ is the standard normal quantile at probability $q$, $\alpha$ is the s
       },
     ],
     examples: [{ title: 'Size a paired comparison against zero', text: 'For a 4 s target effect and paired differences with planned spread 10 s, approximate 80% power at two-sided 5% using z values 1.960 and 0.842. The estimate is ((1.960 + 0.842) × 10/4)² ≈ 49.07. Start at 50 independent pairs, then verify with a paired t calculation and budget for unusable pairs.' }],
-    questions: [{ prompt: 'A plan permits four separate comparisons and requires familywise Type I error at most 0.05. What per-comparison threshold does Bonferroni give? Does it require independent tests?', answer: 'Use 0.05/4 = 0.0125 per comparison. The bound comes from the union of the false-rejection events, so independence is unnecessary. Each individual test still needs a valid p-value under its own null.' }],
+    questions: [
+      { prompt: 'Four comparisons must control familywise Type I error at 0.05. What threshold does Bonferroni use for each comparison?', answer: 'Divide the familywise limit by four to get 0.0125 per comparison.' },
+      { prompt: 'Four comparisons must control familywise Type I error at 0.05. Does Bonferroni require the four tests to be independent?', answer: 'No. The union bound applies even with dependent false-rejection events. Each test still needs a valid p-value under its own null.' },
+    ],
     sources: [openIntro('§§7.4–7.5, Power and multiple comparisons', '278–302'), nist('§7.2.2.2, Sample size', 'prc/section2/prc222.htm'), asa],
   },
 ];

@@ -27,7 +27,8 @@ A real cable attenuates its waves due to conductor and dielectric losses. Micros
   ],
   examples: [{ title: 'Delay through an instrument cable', text: 'Take a 2.0 m coaxial cable with phase speed 2.0 × 10⁸ m/s in its dielectric. An input pulse reaches the far end after 2.0 m / (2.0 × 10⁸ m/s) = 10 ns. Timing tells you the speed. Before any reflection returns, measuring 1.0 V and 20 mA for the forward pulse at the launch plane gives a different property, the travelling-wave impedance 1.0 V / 0.020 A = 50 Ω. At 100 MHz the guided wavelength is 2.0 m, so the cable spans one full turn of phase. A steady tone can appear at the same phase modulo 360° while a new change still arrives 10 ns later.' }],
   questions: [
-    practice('A lossless line has 250 nH/m and 100 pF/m. Find Z₀ and v.', 'Z₀ = √[(250 × 10⁻⁹ H/m)/(100 × 10⁻¹² F/m)] = 50 Ω and v = 1/√[(250 × 10⁻⁹ H/m)(100 × 10⁻¹² F/m)] = 2.0 × 10⁸ m/s.'),
+    practice('A lossless line has inductance 250 nH/m and capacitance 100 pF/m. What is the characteristic impedance?', 'Z₀ = √[(250 × 10⁻⁹ H/m)/(100 × 10⁻¹² F/m)] = 50 Ω.'),
+    practice('A lossless line has inductance 250 nH/m and capacitance 100 pF/m. What is the propagation velocity?', 'v = 1/√[(250 × 10⁻⁹ H/m)(100 × 10⁻¹² F/m)] = 2.0 × 10⁸ m/s.'),
     practice('A step travels through the example cable to an unmatched load. When can the first load reflection reach the source?', 'The round trip is 4.0 m at 2.0 × 10⁸ m/s, so it reaches the source after 20 ns.'),
   ],
   takeaways: 'Use guided wavelength and delay from the line’s own speed. The travelling-wave ratio Z₀ is set by the line.',
@@ -63,7 +64,9 @@ Return loss is \(-20\log_{10}|\Gamma_L|\) in decibels (dB), equivalently minus t
   ],
   examples: [{ title: 'Compare 100 Ω and 25 Ω terminations', text: 'On a 50 Ω line the 100 Ω load gives +1/3 and the 25 Ω load gives −1/3. Both reflect 1/9 of incident power, both have VSWR 2, and both have approximately 9.54 dB return loss. At the load, 100 Ω gives a voltage maximum and 25 Ω gives a minimum.' }],
   questions: [
-    practice('A bench cable has a 75 Ω load and 50 Ω characteristic impedance. What are the voltage reflection magnitude and relative phase at the load and a quarter wavelength toward the source?', 'At the load Γ = (75 − 50)/(75 + 50) = +0.20, so the magnitude is 0.20 and phase is 0°. A quarter wavelength toward the source the magnitude is unchanged and the relative phase is 180°. The reflected power fraction on the lossless cable is 0.20² = 4% at either plane.'),
+    practice('A lossless cable has a 75 Ω load and 50 Ω characteristic impedance. What is the voltage reflection magnitude anywhere along the cable?', 'The load coefficient is (75 − 50)/(75 + 50) = +0.20. Its magnitude remains 0.20 along this lossless line. The reflected power fraction is 4%.'),
+    practice('A lossless cable has a 75 Ω load and 50 Ω characteristic impedance. What is the relative reflected voltage phase at the load?', 'The reflection coefficient at the load is positive real, so its phase is 0°.'),
+    practice('A lossless cable has a 75 Ω load and 50 Ω characteristic impedance. What is the relative reflected voltage phase a quarter wavelength toward the source?', 'The extra round-trip phase is half of a full turn, so the relative phase is 180°.'),
     practice('What fraction of incident power reflects when an ideal bench measurement shows 20 dB return loss?', '|Γ| = 10^(−20/20) = 0.10, so reflected power is 0.10² = 0.01, or 1% of the incident power.'),
     practice('A lossless line has 0.60 m guided wavelength. An ideal short puts a voltage minimum at the load. Where is the next minimum?', 'Adjacent minima are half a guided wavelength apart. The next minimum is 0.30 m toward the source.'),
   ],

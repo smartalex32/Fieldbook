@@ -1,3 +1,4 @@
+import equationNotation from './content/equation-notation.js';
 import { lazy } from 'react';
 import {
   attitudeCheck, capstone, checks, earthCheck, evidenceCheck, representationsCheck, rigidCheck, sensorCheck,
@@ -19,6 +20,7 @@ const lessons = (...entries) => entries.map(lesson => ({
 
 export default {
   id: 'coordinate-systems-transformations',
+  equationNotation,
   title: 'Coordinate Systems & Transformations',
   summary: 'Translate spatial measurements across local, sensor and Earth frames, with explicit rotation conventions, time tags and uncertainty.',
   overview: {

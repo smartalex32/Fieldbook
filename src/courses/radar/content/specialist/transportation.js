@@ -55,7 +55,8 @@ const marine = {
     },
   ],
   questions: [
-    { prompt: 'Relative position is (3, 1) nautical miles and relative velocity is (−6, 0) knots. Find the future CPA and TCPA in the constant-motion model.', answer: 'After 0.5 h the first coordinate reaches zero and the second stays at 1 nautical mile. CPA is 1 nautical mile and TCPA is 30 minutes.' },
+    { prompt: 'Two vessels have relative position (3, 1) nautical miles and relative velocity (−6, 0) knots in the constant-motion model. What is the distance at closest point of approach?', answer: 'The first coordinate reaches zero while the second stays at 1 nautical mile, so the closest distance is 1 nautical mile.' },
+    { prompt: 'Two vessels have relative position (3, 1) nautical miles and relative velocity (−6, 0) knots in the constant-motion model. When will the vessels reach closest point of approach?', answer: 'The closest point is when the first coordinate reaches zero because the second stays at 1 nautical mile. The first coordinate changes at 6 nautical miles per hour, so it takes \\(3/6=0.5\\,\\mathrm{h}\\), or 30 minutes.' },
     { prompt: 'A vessel turns after a stable track was formed. Why can the CPA display change even with no new geometric obstruction?', answer: 'The prediction uses estimated relative velocity. A turn changes that velocity and the estimate can lag while new observations accumulate. Interpret the previous estimate with its timestamp and motion-model assumption.' },
   ],
   sources: [

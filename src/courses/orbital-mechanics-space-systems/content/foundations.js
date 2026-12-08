@@ -19,7 +19,10 @@ export const gravity = {
     { title: 'From acceleration to prediction', text: math`The derivatives of the state are $\dot{\mathbf r}=\mathbf v$ and $\dot{\mathbf v}=\ddot{\mathbf r}$. Knowing the initial vectors and a force law defines a propagation problem. Treat the bodies as points, or use the exterior field of a spherical mass. This model omits the atmosphere, Earth’s non-spherical field, the Sun and Moon, and thrust.` },
   ],
   examples: [{ title: 'Acceleration at 7000 km radius', text: math`Use $r=7.00\times10^6$ m to obtain $\mu/r^2=8.13$ m/s². At $(r,0,0)$ the acceleration vector is approximately $(-8.13,0,0)$ m/s². Against a reference radius of 6378.137 km the altitude is about 622 km.` }],
-  questions: [{ prompt: 'An observation spacecraft sits on +y at 400 km altitude above a spherical 6378 km surface. Give the radius used in the force law and the direction of acceleration.', answer: 'The radius is 6778 km, or 6.778 million metres. Acceleration points towards the centre along −y. An Earth-fixed surface mark turns with Earth while the inertial axes stay fixed in this model.' }, { prompt: 'Compare gravitational acceleration at geocentric distances of 7000 km and 14,000 km.', answer: 'Doubling radius gives one quarter of the acceleration, so it falls from 8.13 m/s² to 2.03 m/s². The direction stays inward.' }],
+  questions: [
+    { prompt: 'An observation spacecraft sits on +y at 400 km altitude above a spherical Earth of radius 6,378 km. What radius enters the gravitational force law?', answer: 'The distance to Earth\'s centre is 6,378 km + 400 km = 6,778 km, or 6.778 million metres.' },
+    { prompt: 'An observation spacecraft sits on +y at 400 km altitude above a spherical Earth of radius 6,378 km. In which direction does gravitational acceleration point?', answer: 'Toward Earth\'s centre, along −y in the stated inertial coordinates.' }, { prompt: 'Compare gravitational acceleration at geocentric distances of 7000 km and 14,000 km.', answer: 'Doubling radius gives one quarter of the acceleration, so it falls from 8.13 m/s² to 2.03 m/s². The direction stays inward.' },
+  ],
   takeaways: 'Carry epoch, frame and units with both vectors. Earth-centred radius and height above Earth describe different distances.',
   sources: [sources.gravity, sources.parameters],
 };
@@ -85,7 +88,7 @@ export const elements = {
   lab: 'orbit-elements',
   labPrompt: 'Hold phase fixed and vary inclination and RAAN. Rotate the camera to inspect the tilted plane, then set eccentricity to zero and trade argument of periapsis against phase.',
   labModelNote: 'The spatial view projects a three-dimensional Cartesian trajectory onto the screen. The reference plane and node line are aids. At singularities, a chosen slider angle acts as a reference convention.',
-  questions: [{ prompt: 'For an eccentric prograde equatorial orbit, which angle still locates the periapsis, and why?', answer: 'Use its longitude measured from inertial +x. The physical periapsis exists, but a separate node angle does not because the orbit never crosses the equator out of its plane.' }],
+  questions: [{ prompt: 'For an eccentric prograde equatorial orbit, which angle locates the periapsis?', answer: 'Use its longitude measured from inertial +x. The physical periapsis exists, but a separate node angle does not because the orbit never crosses the equator out of its plane.' }],
   takeaways: 'Choose angles according to which geometric references exist, and carry frame, epoch and anomaly type.',
   sources: [sources.gravity, sources.esa],
 };
@@ -124,7 +127,11 @@ For the reverse check, use unrounded vectors and take their cross product. The u
   lab: 'orbit-elements',
   labPrompt: 'Set periapsis radius to 7000 km, eccentricity to 0.10, inclination and RAAN to 90°, and argument and phase to 0°. Check the displayed position and velocity components.',
   labModelNote: 'Components use the inertial axes even if you rotate the camera. The lab uses the same two-body parameter for position and velocity.',
-  questions: [{ prompt: 'For the ordinary worked orbit, set the node angle to 0° and leave the other angles fixed. Give the final position and velocity directions and the recovered node direction.', answer: 'Skip the final rotation. The position direction is (0.500, 0.750, 0.433) and the velocity direction is (−0.866, 0.433, 0.250). Their cross product points along (0, −0.500, 0.866); crossing +z into that normal gives the node along +x, as expected for 0°.' }, { prompt: 'A circular equatorial round trip changes the reported node by 80°. Cartesian position and velocity agree to tolerance. Did the physical orbit change?', answer: 'No. Compare Cartesian position and velocity at one epoch. Both the ascending node and periapsis are undefined for a circular equatorial orbit.' }],
+  questions: [
+    { prompt: 'In the worked orbital state conversion, set the node angle to 0° and leave the remaining angles fixed. What direction does the position vector point?', answer: 'The final rotation around +z is the identity. The position unit vector is approximately (0.500, 0.750, 0.433).' },
+    { prompt: 'In the worked orbital state conversion, set the node angle to 0° and leave the remaining angles fixed. What direction does the velocity vector point?', answer: 'With no final rotation about +z, the worked orbit gives direction (−0.866, 0.433, 0.250).' },
+    { prompt: 'In the worked orbital state conversion, set the node angle to 0° and leave the remaining angles fixed. What node direction is recovered from the state?', answer: 'The cross product of position and velocity points along (0, −0.500, 0.866). Crossing +z into that normal gives the node along +x, as expected for 0°.' }, { prompt: 'A circular equatorial round trip changes the reported node by 80°. Cartesian position and velocity agree to tolerance. Did the physical orbit change?', answer: 'No. Compare Cartesian position and velocity at one epoch. Both the ascending node and periapsis are undefined for a circular equatorial orbit.' },
+  ],
   takeaways: 'Verify round trips with position and velocity and convention-aware angular comparisons.',
   sources: [sources.gravity, sources.esa, sources.frames],
 };

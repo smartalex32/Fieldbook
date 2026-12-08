@@ -106,7 +106,10 @@ SELECT COUNT(*) FROM observation WHERE source_quality IS NULL;`)],
 pg_dump -Fc --file=opensky.dump opensky_lab
 pg_restore --exit-on-error --dbname=opensky_restored opensky.dump
 psql opensky_restored -c 'SELECT COUNT(*) FROM observation;'`)],
-    practice: ['The failure starts at 10:00, the latest verified recoverable point is 09:56 and service resumes at 10:22. Does this meet a 5-minute RPO and 20-minute RTO?', 'The potential loss window is 4 min, so it meets the RPO. Restoration of service takes 22 min, missing the RTO by 2 min.'],
+    questions: [
+      ['A service fails at 10:00 and its most recent verified recoverable point is 09:56. Does it meet a five-minute recovery point objective?', 'Yes. The potential loss window is four minutes.'],
+      ['A service fails at 10:00 and resumes at 10:22. Does it meet a 20-minute recovery time objective?', 'No. Restoring service takes 22 minutes, missing the target by two minutes.'],
+    ],
     check: ['Which evidence demonstrates point-in-time recovery?', ['A replica has the same row count as the primary', 'An isolated restore reached and verified the target using a base backup and archived WAL', 'A logical dump completed last week'], 1, 'A restore drill must exercise the actual reconstruction path and verify the resulting state.'],
     sources: [ref('DB-06', 'Backup and Restore', 'backup.html'), ref('DB-06', 'Continuous Archiving and PITR', 'continuous-archiving.html'), ref('DB-07', 'Online Backup API', 'backup.html')],
   }),
@@ -128,7 +131,10 @@ psql opensky_restored -c 'SELECT COUNT(*) FROM observation;'`)],
   [11.5, 'B', 180]
 );
 // A first successful correction returns one row. A repeat returns none.`) + code('sql', rowPolicy)],
-    practice: ['An ORM page loads 80 stations and does one additional query per station. How many database calls occur? What should you measure after batching?', 'There are 81 calls. Compare total calls, transferred rows, pool wait and execution time. Preserve the required station and observation grain when batching.'],
+    questions: [
+      ['An ORM loads 80 stations in one query and performs one additional query per station. How many database calls does it make?', 'One initial call plus 80 subsequent calls gives 81 calls.'],
+      ['A team batches an ORM\'s one-query-per-station loads. What measurements would establish whether the change improved the total database work?', 'Compare call count, rows transferred, connection pool wait and elapsed query time. The batched result should preserve station and observation grain.'],
+    ],
     check: ['Which connection should issue COMMIT for a multi-statement transaction?', ['Any idle member of the pool', 'The one that executed BEGIN and the transaction statements', 'A separate read-only connection'], 1, 'Transaction state belongs to one database session.'],
     sources: [ref('DB-01', 'ch. 9 and 25, application development'), ref('DB-06', 'Row Security Policies', 'ddl-rowsecurity.html'), ref('DB-12', 'Queries', 'queries'), ref('DB-12', 'Transactions', 'transactions')],
   }),

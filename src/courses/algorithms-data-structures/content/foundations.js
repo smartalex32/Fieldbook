@@ -59,7 +59,10 @@ export const contracts = [
       ['Relate growth to the work budget', 'With all identifiers distinct, scanning all prior entries takes $n(n-1)/2$ comparisons. Doubling a large input nearly quadruples that work. A midpoint search on sorted data needs logarithmically many key comparisons, but ordering the data costs something too. Check how many queries will reuse that ordering and measure constants on the target workload.'],
     ],
     example: ['Budget near the crossover', 'For 64 distinct arrivals the running check costs $64(63)/2=2016$ comparisons. For 128 the cost is $128(127)/2=8128$ comparisons, about 4.03 times as many. Repeated halving to a single candidate takes six versus seven halvings.'],
-    question: ['Is the worst-case search count of 2n + 1 also O(n²)? Which description is most informative?', 'Yes. $2n+1$ is also bounded above by a constant times $n^2$ for sufficiently large $n$. $\\Theta(n)$ states the tight linear order.'],
+    questions: [
+      ['Is the worst-case search count of \\(2n+1\\) also \\(O(n^2)\\)?', 'Yes. For $n\\ge 1$, $2n+1\\le 3n^2$, so a quadratic upper bound is valid.'],
+      ['What tight asymptotic growth class describes a worst-case search count of \\(2n+1\\)?', 'The count grows linearly, so $\\Theta(n)$ gives matching linear upper and lower bounds.'],
+    ],
   }),
 ];
 

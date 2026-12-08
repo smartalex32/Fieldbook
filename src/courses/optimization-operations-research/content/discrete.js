@@ -15,7 +15,10 @@ export const discreteDecisions = [
       { title: 'A relaxation changes the decision set', text: math`Changing $z_i\in\{0,1\}$ to $0\le z_i\le1$ enlarges the feasible set. An LP relaxation gives a lower bound for cost minimisation and an upper bound for value maximisation. Rounding individual decisions can violate capacity, demand or logical rows. A rounded plan needs the same witness check as any other candidate.` },
     ],
     examples: [{ title: 'Open one pipe depot', text: math`Both depots cost 100 credits to open, shipping costs are zero, capacities are 10 and 5 tonnes, and total demand is 5 tonnes. Open the first depot and ship 5 for 100 credits. At least one opening is necessary, so 100 is optimal. The relaxation can set $z_1=0.5$ and ship 5 for 50 credits. Rounding the opening down would leave a shipment with no active depot.` }],
-    questions: [{ prompt: 'With demand 5 tonnes and no reason to oversupply, can a 10-tonne depot use M = 5? What modelling change would make you revisit it?', answer: 'Yes, if shipments sum exactly to 5 and each shipment is nonnegative. Then no one depot can ship more than 5. Raising demand, allowing replenishment of stock or allowing discretionary shipments changes the argument and calls for a new upper bound.' }],
+    questions: [
+      { prompt: 'Could a depot with capacity 10 tonnes use M = 5 if nonnegative shipments total exactly 5 tonnes?', answer: 'Yes. No single depot can ship more than the exact 5-tonne total.' },
+      { prompt: 'What change would invalidate a depot shipment bound derived from total demand of 5 tonnes?', answer: 'A larger demand, discretionary shipments, or a model allowing additional replenishment could change how much a depot may ship. Recalculate a valid bound for the revised model.' },
+    ],
     sources: [orLecture(10, '14–18', 'integer models'), orLecture(11, '5–15', 'binary logic and big M'), scipyMIP],
   },
   {
@@ -68,7 +71,8 @@ export const networks = [
     examples: [{ title: 'Augment and certify a depot-to-terminal flow', text: 'Capacities on S→A, S→B, A→T and B→T are 4, 2, 3 and 5 tonnes per hour. From zero, S→A→T can add min(4, 3) = 3 t/h. Now A→T has zero forward capacity. The unused path S→B→T can add min(2, 5) = 2 t/h. At that point only S and A are reachable from S in the residual network. Their cut crosses S→B and A→T in the original network, with total capacity 2 + 3 = 5 t/h. The two path updates give a feasible 5 t/h witness and the cut certifies it.' }],
     questions: [
       { prompt: 'Only B→T grows from 5 to 6. Does maximum throughput change? Give evidence.', answer: 'The maximum stays at 5 t/h. The cut capacity is unchanged and the old witness still delivers 5 within the new capacities.' },
-      { prompt: 'Extra practice · Add A→B of capacity 2 t/h to the figure. Start by pushing 2 t/h on S→A→B→T and then 2 t/h on S→A→T. Use a reverse residual arc to improve this flow, then check whether you can augment again.', answer: 'Use S→B→A→T. Its residual capacities are 2, 2 and 1 t/h, so it adds 1 t/h and cancels 1 t/h on A→B. Flow on S→A, S→B, A→B, A→T and B→T is now 4, 1, 1, 3 and 2 t/h respectively. The witness delivers 5 t/h. The 5 t/h witness can still improve. The path S→B→T has residual capacities 1 and 3 t/h. Augment by 1 t/h to attain 6, matching the total capacity out of S.' },
+      { prompt: 'In the lesson\'s network with A→B capacity 2 t/h, push 2 t/h on S→A→B→T and 2 t/h on S→A→T. What augmenting path uses a reverse residual arc?', answer: 'S→B→A→T has residual capacities 2, 2 and 1 t/h, so add 1 t/h and cancel 1 t/h on A→B. The flows on S→A, S→B, A→B, A→T and B→T become 4, 1, 1, 3 and 2 t/h, delivering 5 t/h.' },
+      { prompt: 'In the same network, flows on S→A, S→B, A→B, A→T and B→T are 4, 1, 1, 3 and 2 t/h. What final augmentation reaches the 6 t/h source capacity?', answer: 'S→B→T has residual capacities of 1 and 3 t/h. Augment by 1 t/h to reach the source cut bound of 6 t/h.' },
     ],
     sources: [orLecture(16, '35–37', 'maximum flow formulation'), {
       label: 'MIT 6.046J (2012), L13 §§13.1.1 and 13.2, pp. 3–5, 7–8 · residual networks and cuts',

@@ -1,3 +1,4 @@
+import equationNotation from './content/equation-notation.js';
 import { lazy } from 'react';
 import { reviews, capstone } from './content/assessments.js';
 import { coding } from './content/coding.js';
@@ -64,6 +65,7 @@ export default {
       'Support a watershed telemetry decision with independent limits and stated evidence.',
     ],
   },
+  equationNotation,
   curriculum,
   glossary,
   reference,

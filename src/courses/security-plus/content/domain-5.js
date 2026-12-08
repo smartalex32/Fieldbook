@@ -97,12 +97,24 @@ export default [
     ],
     questions: [
       {
-        prompt: 'A service disruption costs 30% of the $120,000 value exposed. The team expects three such disruptions over five years. What are the single and annual loss estimates?',
-        answer: 'The single loss expectancy is \\(120{,}000 \\times 0.30 = 36{,}000\\) dollars per event. The annualised rate of occurrence is \\(3/5 = 0.6\\) events per year. Multiplying gives \\(36{,}000 \\times 0.6 = 21{,}600\\) dollars per year of annualised loss expectancy.',
+        prompt: 'A disruption costs 30% of the 120,000 dollars exposed, and three such events are expected over five years. What is the single loss expectancy?',
+        answer: '\\(120{,}000\\times0.30=36{,}000\\) dollars per event.',
       },
       {
-        prompt: 'A safeguard lowers expected annual loss from $21,600 to $8,400 and costs $11,000 each year. Find its net annual benefit and return on investment. What if its annual cost reaches $14,000?',
-        answer: 'The avoided annual loss is $13,200. At $11,000 annual cost, net benefit is $2,200 per year and return on investment is \\(2{,}200/11{,}000 = 20\\%\\). At $14,000 annual cost the net benefit is a loss of $800 per year. The decision should still account for required protections and any nonfinancial benefits.',
+        prompt: 'A disruption costs 30% of the 120,000 dollars exposed, and three such events are expected over five years. What is the annualised loss expectancy?',
+        answer: 'The occurrence rate is \\(3/5=0.6\\) events per year. Multiply 36,000 dollars per event by 0.6 for 21,600 dollars per year.',
+      },
+      {
+        prompt: 'A safeguard lowers expected annual loss from $21,600 to $8,400 and costs $11,000 each year. What is its net annual benefit?',
+        answer: 'The avoided annual loss is $13,200. Subtract the $11,000 cost to get a net benefit of $2,200 per year.',
+      },
+      {
+        prompt: 'A safeguard lowers expected annual loss from $21,600 to $8,400 and costs $11,000 each year. What is its one-year return on investment?',
+        answer: 'The net benefit is $2,200. Divide it by the $11,000 cost to get \\(2{,}200/11{,}000 = 20\\%\\).',
+      },
+      {
+        prompt: 'A safeguard lowers expected annual loss from $21,600 to $8,400. What is its net annual benefit at an annual cost of $14,000?',
+        answer: 'The avoided loss of $13,200 is $800 less than the annual cost, so the net annual benefit is negative $800. The decision should also account for required protections and nonfinancial benefits.',
       },
       {
         prompt: 'Cyber insurance covers some recovery costs, but the ticket seller remains unable to refund customers during an outage. What should the risk owner record?',
@@ -229,8 +241,12 @@ export default [
         answer: 'The records document acknowledgement. The folder evidence shows a gap in how the policy operates. Restrict access through the approved process, document the scope and owner, evaluate reporting duties, and test whether targeted training and control changes prevent recurrence.',
       },
       {
-        prompt: 'A customer asks to correct a mailing address and stop promotional messages. A contracted provider sends the messages. Who decides the response and who updates the service?',
-        answer: 'Identify the controller for the customer information and confirm the applicable correction and marketing choices. The controller records the decision and instructs its processor to update the service and honour the marketing preference. It checks that changes propagate and documents what was done.',
+        prompt: 'A customer requests a mailing-address correction and asks to stop marketing. A contracted provider sends the messages. Who decides how to handle the request?',
+        answer: 'The controller confirms the applicable correction and marketing choices, records its decision and instructs the processor.',
+      },
+      {
+        prompt: 'A customer requests a mailing-address correction and asks to stop marketing. A contracted provider sends the messages. Who applies the controller\'s decision in the contracted messaging service?',
+        answer: 'The processor applies the address and marketing changes under the controller\'s instructions. The controller verifies that changes propagate and records the outcome.',
       },
       {
         prompt: 'A scheduled deletion would remove records that counsel just placed under a legal hold. How should the records owner respond?',
@@ -358,8 +374,12 @@ export default [
         answer: 'Use targeted training to practise confirming changes through an established contact and recording the approval. Build a second approval into the workflow so staff can follow the expected process during a busy day. Measure documented verification and reporting behaviour separately from course completion.',
       },
       {
-        prompt: 'A benign exercise reached 240 eligible staff. Staff sent 72 reports, of which 12 were duplicates. Calculate the reporting rate and name a condition for comparing it with another exercise.',
-        answer: 'Use 60 unique reporters in the numerator, giving \\(60/240 \\times 100\\% = 25\\%\\). Use comparable exercise difficulty, reporting windows, participant exposure, and counting rules when evaluating a change. The manager should see those conditions alongside the percentage.',
+        prompt: 'A benign exercise reached 240 eligible staff and received 72 reports, including 12 duplicates. What is the unique reporting rate?',
+        answer: 'Use the 60 unique reporters as the numerator. \\(60/240\\times100\\%=25\\%\\).',
+      },
+      {
+        prompt: 'What condition matters when comparing unique reporting rates from two staff exercises?',
+        answer: 'Use the same reporting window and counting rules. Exercise difficulty and eligible staff exposure also need to be comparable for a fair change estimate.',
       },
       {
         prompt: 'A hybrid team keeps asking its manager how to report unusual access requests. Which delivery methods would help immediately and over time?',

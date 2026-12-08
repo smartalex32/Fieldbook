@@ -82,7 +82,9 @@ For comparison, looking up one already stored distance in an indexed array is $O
     }],
     questions: [
       { prompt: 'A routing model changes from unlimited vehicles to at most three vans with hard time windows. Can you reuse a shortest-path algorithm as the complete solver?', answer: 'A shortest-path routine can still give useful travel costs or bounds. The full model also assigns each stop to a van and enforces that van’s sequence of time windows. Those coupled decisions need a compatible routing, integer or constraint solver.' },
-      { prompt: 'Extra practice · Classify three variants of a depot model. The first has linear lane costs and fixed depots. The second has linear costs and must choose which depots open. The third has fixed depots and a convex quadratic congestion penalty. What solver would you try for each?', answer: 'Use min-cost flow for the first when supplies, demands and capacities preserve the network structure. Use mixed-integer linear programming for the second because the opening choices are binary. Use a convex quadratic programming solver for the third if the other constraints remain linear and loads are continuous.' },
+      { prompt: 'A distribution model has fixed depots and linear lane costs, with standard network supply, demand and capacity constraints. What solver would you try?', answer: 'Use a min-cost flow solver because it exploits the intact network structure.' },
+      { prompt: 'A distribution model has linear lane costs but must choose which depots to open. What solver would you try?', answer: 'Use a mixed-integer linear programming solver because opening a depot is a binary decision.' },
+      { prompt: 'A distribution model has fixed depots, continuous shipment amounts, linear constraints and a convex quadratic congestion penalty. What solver would you try?', answer: 'Use a convex quadratic programming solver.' },
     ],
     sources: [pyomo, scipyLP, scipyMIP, cpSat, orLecture(12, '4–14', 'growth of enumeration'), orLecture(17, '7–9', 'TSP hardness'), {
       label: 'Sipser, MIT 18.404J (2020), L14 · NP and polynomial-time reductions',
@@ -104,7 +106,10 @@ For comparison, looking up one already stored distance in an indexed array is $O
       { title: 'Pass a witness and proof to the decision owner', text: 'Record input version, formulation, solver and options, time budget and status, a feasible witness, any objective bound, and residuals in operating units. When the gap remains open, use it to judge whether more search would be worth its cost. Maintain an escalation or fallback plan when the model is infeasible or supplies no witness. A robust guarantee covers the defined uncertainty set, and a solver certificate covers the stated mathematical model.' },
     ],
     examples: [{ title: 'Check a maintenance recommendation', text: 'A workshop model gives a verified 5 h witness and a matching 5 h lower bound with two rooms, but the duty roster shows only one technician approved to staff either room. If each job needs that technician, the missing cumulative resource invalidates the operational recommendation. Add capacity one for technicians. The 7 h workload bound then applies. Document the corrected schedule, check its task annotations against operator rules, and compare its latest finish to the baseline.' }],
-    questions: [{ prompt: 'The exact solver says OPTIMAL for a plan based on yesterday’s demand. What two types of evidence should accompany the rollout decision?', answer: 'Verify the plan and its objective and optimality evidence against the implemented and intended formulation. Validate whether today’s demand, resource levels and operating rules justify using that formulation, for example with held-out scenarios and operator review.' }],
+    questions: [
+      { prompt: 'The exact solver reports OPTIMAL for a plan based on yesterday\'s demand. What should you verify before rollout?', answer: 'Verify the plan\'s feasibility, objective, and optimality evidence against the implemented formulation and intended model.' },
+      { prompt: 'The exact solver reports OPTIMAL for a plan based on yesterday\'s demand. What should you validate before using the plan today?', answer: 'Check whether today\'s demand, resources, and operating rules support the formulation. Held-out scenarios and operator review can supply that evidence.' },
+    ],
     sources: [pyomo, convexBook('11.4', '579–580', 'phase I feasibility'), simulationValidation],
   },
 ];

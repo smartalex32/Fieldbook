@@ -55,7 +55,9 @@ The easting should be close to 500,000 m. The GeoJSON form of the input point wo
   takeaways: 'Keep coordinate order at each interface explicit. Validate horizontal and vertical transformations independently.',
   questions: [
     { prompt: 'A GNSS antenna has h = 118 m and N = −30 m. What is H on the compatible model?', answer: '$H = 118-(-30) = 148$ m. The negative undulation places the geoid below the ellipsoid in this example.' },
-    { prompt: 'Use GeoJSON order, PostGIS X/Y order and EPSG:4326 authority order to express the station at 47° N, 123° W.', answer: 'GeoJSON coordinates are `[-123,47]` and the PostGIS constructor arguments are `(-123,47)`. In authority axis order the pair is `(47,-123)`.' },
+    { prompt: 'A station is at 47° N, 123° W. What is its GeoJSON coordinate pair?', answer: 'Longitude comes first, so use `[-123, 47]`.' },
+    { prompt: 'A station is at 47° N, 123° W. What X and Y values should you pass to the PostGIS point constructor?', answer: 'Use X for longitude and Y for latitude, giving `(-123, 47)`.' },
+    { prompt: 'A station is at 47° N, 123° W. What is its coordinate pair in EPSG:4326 authority axis order?', answer: 'Authority axis order puts latitude first, giving `(47, -123)`.' },
   ],
   check: [
     question('height', 'An ellipsoidal height is 50 m and compatible geoid undulation is −20 m. What is the orthometric height?', ['70 m', '30 m', '−20 m'], 0, 'Subtract the signed geoid undulation from ellipsoidal height. 30 m would result from adding N, and −20 m describes the separation of surfaces.'),
@@ -105,7 +107,7 @@ export const dataModels = lesson({
   intuition: 'A field boundary and a crop raster can appear lined up at the centre while disagreeing at every edge. The raster has a cell footprint, and the polygon has rules about the interior it describes.',
   concepts: [
     { title: 'Geometry and relationship rules', text: 'Simple Features represents points, lines and polygons and collections of them. A polygon has an exterior ring and may have interior rings for holes. A bow-tie ring self-intersects and leaves an ambiguous interior for overlay. Geometry validity applies to an individual feature. A topology rule such as adjacent parcels sharing one boundary without a gap applies across features and requires separate checks. Snapping changes coordinates, so log the tolerance and verify against survey quality.' },
-    { title: 'Affine grids', text: 'GDAL names six coefficients $GT_i$. With column $c$ and row $r$ measured from the upper-left pixel corner, $X=GT_0+cGT_1+rGT_2$ and $Y=GT_3+cGT_4+rGT_5$. The first cell centre is at $(c,r)=(0.5,0.5)$. In a north-up raster, $GT_2=GT_4=0$ and $GT_5<0$. Rotation or shear calls for all four linear coefficients. The absolute determinant gives cell area in squared coordinate units for a planar metric CRS.' },
+    { title: 'Affine grids', text: 'GDAL names six coefficients $\\mathrm{GT}_i$. With column $c$ and row $r$ measured from the upper-left pixel corner, $X=\\mathrm{GT}_0+c\\,\\mathrm{GT}_1+r\\,\\mathrm{GT}_2$ and $Y=\\mathrm{GT}_3+c\\,\\mathrm{GT}_4+r\\,\\mathrm{GT}_5$. The first cell centre is at $(c,r)=(0.5,0.5)$. In a north-up raster, $\\mathrm{GT}_2=\\mathrm{GT}_4=0$ and $\\mathrm{GT}_5<0$. Rotation or shear calls for all four linear coefficients. The absolute determinant gives cell area in squared coordinate units for a planar metric CRS.' },
     { title: 'Use the grid steps like map arrows', text: `Let the corner origin be (500000, 5200000) m. Increasing column by one steps 30 m east and 4 m north. Increasing row by one steps 6 m east and 28 m south. Both steps have a component on each axis.
 
 \`\`\`text

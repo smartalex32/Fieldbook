@@ -1,3 +1,4 @@
+import equationNotation from './content/equation-notation.js';
 import { lazy } from 'react';
 import { circuit, cycles, measurement, memory, network, power } from './content/introductions.js';
 import { linearNetworks, quantities } from './content/foundations.js';
@@ -10,6 +11,7 @@ const unit = (id, title, lessons, assessment) => ({ id, title, lessons, assessme
 
 export default {
   id: 'electrical-engineering-fundamentals',
+  equationNotation,
   defaultLessonId: 'charge-field-voltage',
   title: 'Electrical Engineering Fundamentals',
   summary: 'Analyse circuits in time and frequency, then design and verify a virtual sensor front end from its power supply to its digitised output.',

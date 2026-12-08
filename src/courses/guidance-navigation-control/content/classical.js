@@ -74,7 +74,8 @@ The natural frequency $\omega_n$ is in rad/s and the damping ratio $\zeta$ is di
     ],
     examples: [{ title: 'A smooth speed trace can hide a growing state', text: String.raw`Take $A=\operatorname{diag}(-2,1)$ s⁻¹, input column $B=[1,0]^\mathsf T$ and measurement $C_y=[1,0]$, with compatible state units. The transfer function is $1/(s+2)$ in the stated channel. The second state still evolves as $x_2(0)e^{t/(1\,\mathrm{s})}$. A small nonzero initial second state grows even while the measured transient decays.` }],
     questions: [
-      { prompt: 'A flexible assembly has a mode at −2 ± 3j in reciprocal seconds. State its envelope decay and angular frequency.', answer: 'The amplitude envelope is proportional to exp(−2t) with t in seconds, so its time constant is 0.5 s. The oscillation frequency is 3 rad/s.' },
+      { prompt: 'A flexible assembly has a mode at −2 ± 3j in reciprocal seconds. What is the time constant of the amplitude envelope?', answer: 'The real part gives an envelope proportional to exp(−2t) with t in seconds, so the time constant is 0.5 s.' },
+      { prompt: 'A flexible assembly has a mode at −2 ± 3j in reciprocal seconds. What is its oscillation angular frequency?', answer: 'The magnitude of the imaginary part gives 3 rad/s.' },
       { prompt: 'A reduced transfer function has a sole pole at +0.1 s⁻¹. The measured step looks nearly flat for the first second. Is the linear channel stable?', answer: 'The right-half-plane pole has a growing mode with characteristic time 10 s. The short record has limited power to reveal the growth. A bounded step at zero initial state yields an unbounded response for this unstable reduced channel.' },
     ],
     sources: [cite('feedback', '§§5.3, 6.3 and 9.3–9.4, pp. 5-8–5-16, 6-15–6-27 and 9-13–9-23')],

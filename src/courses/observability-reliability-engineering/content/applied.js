@@ -53,10 +53,21 @@ A zero denominator makes the ratio undefined. A missing series leaves it unobser
       { title: 'Follow the evidence from aggregate to event', text: 'Start with a service-wide rate and error panel. For a classic histogram named `reading_duration_seconds`, the expression `sum(rate(reading_duration_seconds_bucket{service="readings-api",le="0.25"}[5m])) / sum(rate(reading_duration_seconds_count{service="readings-api"}[5m]))` estimates the recent share at or below 250 ms. All in-scope sources need that exact 0.25 s bucket and aligned sample coverage. Check scrape health before interpreting an empty or zero denominator. A latency-and-correctness objective additionally needs evidence of success. For a pooled 95th percentile, query `histogram_quantile(0.95, sum by (le) (rate(reading_duration_seconds_bucket{service="readings-api"}[5m])))`. A complete classic histogram includes a +Inf bucket. Preserve the bucket-bound label `le` so the function can estimate from the combined counts. Native histogram queries aggregate composite samples without grouping by `le`. Narrow by deployment or route, then open a representative trace from an exemplar when available. Join a log using the trace identifier. Label no traffic, scrape failures and absent samples distinctly.' },
       { title: 'Size for investigations and audit deletion', text: 'Set separate retention windows for high-volume raw signals and low-cardinality aggregates. At 100 events/s and 500 B/event, a day requires 4.32 GB raw using 86,400 s, before indexing, compression or replication. Seven days require 30.24 GB raw. Choose access roles, field allowlists, deletion rules and expiry tests. Remove unnecessary fields before any copy exists. Budget ingestion, active series, storage and query work as well as application overhead.' },
     ],
-    questions: [{
-      prompt: 'In one five-minute window, A is scraped and receives no eligible requests. B has no samples after a scrape failure. C has 40 eligible requests and 4 at or below 250 ms. What does each dashboard result mean?',
-      answer: 'A has a measured zero denominator, so the latency share is undefined. B has missing data, so the traffic and latency are both unknown. C has a measured share of 4/40 = 10% within 250 ms, so most observed requests exceed the target.',
-    }, { prompt: 'If event size falls from 500 B to 250 B at the same rate, what is the seven-day raw volume?', answer: 'The rate remains 100 events/s. Each day needs $100 \\times 250 \\times 86{,}400=2.16$ GB. Over seven days the result is 15.12 GB raw. Measure retention overhead in the chosen backend.' }, { prompt: 'A panel shows the 250 ms share for one station as blank for 10 minutes. The `up` series is 1 and the request count rate is 0. A second panel for another station also shows blank, but its `up` series is 0. How do the two blanks differ, and which one could hide a slow service?', answer: 'The first blank is a 0 ÷ 0 ratio with a healthy scrape: no traffic during the window. The second means scraping failed, so there is no data at all. Only the second could hide a slow service, because requests may be arriving that nobody is measuring. Alert on missing data separately from the share.' }],
+    questions: [
+      {
+      prompt: 'A station is scraped successfully but has zero eligible requests in a five-minute window. What latency share should the dashboard show?',
+      answer: 'The measured denominator is zero. The latency share is undefined for that window.',
+    },
+      {
+      prompt: 'A station has no samples after a scrape failure. What latency share can the dashboard infer?',
+      answer: 'None. The traffic and the latency share are both unknown until measurement resumes.',
+    },
+      {
+      prompt: 'A station has 40 eligible observed requests and four meet a 250 ms threshold. What latency share should the dashboard report?',
+      answer: '4/40 = 10% of observed eligible requests met the threshold.',
+    }, { prompt: 'If event size falls from 500 B to 250 B at the same rate, what is the seven-day raw volume?', answer: 'The rate remains 100 events/s. Each day needs $100 \\times 250 \\times 86{,}400=2.16$ GB. Over seven days the result is 15.12 GB raw. Measure retention overhead in the chosen backend.' }, { prompt: 'A station\'s 250 ms success-share panel is blank. Scrape health is 1 and the request count rate is zero. What does the blank mean?', answer: 'The scrape is healthy but no traffic arrived. The share is undefined because its denominator is zero.' },
+      { prompt: 'A station\'s 250 ms success-share panel is blank and scrape health is 0. Can the blank hide a slow service?', answer: 'Yes. Scraping failed, so requests may be arriving unmeasured. Check for missing data independently of the plotted share.' },
+    ],
     check: ['index', 'Which design lets an engineer find a request without creating a metric series for each identifier?', ['Add the request identifier to every metric label', 'Encode each request identifier as a new event name', 'Link a representative trace and query logs by its identifier'], 2, 'Keep metric dimensions bounded. An exemplar can link to a particular trace, and structured logs can carry approved correlation fields.'],
     sources: [s.storage, s.histograms, s.nativeHistograms, s.promql, s.quantile, s.grafana, s.loki, s.tempo, s.privacy],
   }),
@@ -125,10 +136,16 @@ Read across each row. Allowance is the window’s eligible requests times 0.001,
       { title: 'Pair windows to check that impact persists', text: 'An illustrative fast page uses burn strictly above 14.4 in both the most recent 1 h and most recent 5 min. The long window captures substantial impact and the short window checks that it continues. A separate slower pair can detect a persistent low burn. A low-volume service can page on only a few events, so evaluate traffic volume, synthetic confirmation and the cost of delayed detection. If a window has no data, distinguish absence from low burn and notify about measurement loss as appropriate.' },
       { title: 'Assign an action to every alert', text: 'A page interrupts a responder and should name an immediate action, an owner and an impact boundary. A ticket captures slower investigation. A statistical **anomaly** is a departure from a baseline, not a severity rating. Compare seasonality, rollout and traffic mix before acting. Group duplicate alerts, route to an owner, suppress known secondary symptoms during a diagnosed outage where justified, and review precision, detection delay and reset behaviour. **Alert fatigue** is declining attention after repeated low-value notifications.' },
     ],
-    questions: [{
-      prompt: 'A 99.9% objective permits 2,000 failed requests over the full period. A recent five-minute window has 1,000 eligible requests and 20 failures. What is its burn multiple and share of the period budget?',
-      answer: 'The window allowance is 1, so its burn is 20/1 = 20×. The same 20 failures spend 20/2,000 = 1% of the period budget. A high multiple gives a rate relative to eligible traffic and does not by itself tell you the fraction of the period budget consumed.',
-    }, { prompt: 'Burn is 15× over one hour and 10× over five minutes. Does the fast page fire?', answer: 'The long window crosses the 14.4× threshold. The short window does not. The fast page condition is clear. Evaluate any slower rule separately and retain evidence of the earlier impact.' }],
+    questions: [
+      {
+      prompt: 'A 99.9% service objective permits 2,000 failed requests over the full period. A five-minute window records 20 failures among 1,000 eligible requests. What is the window\'s burn multiple?',
+      answer: 'The window\'s allowed failure count is one. Twenty failures give a burn multiple of 20×.',
+    },
+      {
+      prompt: 'A 99.9% service objective permits 2,000 failed requests over the full period. A five-minute window records 20 failures among 1,000 eligible requests. What share of the full-period budget did the window consume?',
+      answer: 'The 20 failures use 20/2,000 = 1% of the budget. This uses the full-period denominator.',
+    }, { prompt: 'Burn is 15× over one hour and 10× over five minutes. Does the fast page fire?', answer: 'The long window crosses the 14.4× threshold. The short window does not. The fast page condition is clear. Evaluate any slower rule separately and retain evidence of the earlier impact.' },
+    ],
     check: ['window', 'For 0.1% allowed errors, the long and short error shares are 1.5% and 2%. What does the fast pair do?', ['Pages because both burns exceed 14.4×', 'Clears because the long burn is below 20×', 'Waits because the window rates must match'], 0, 'Long burn is 15× and short burn is 20×. Both exceed the 14.4× threshold.'],
     sources: [s.burn, s.monitoring],
   }),
@@ -150,7 +167,10 @@ export const operations = [
       { title: 'Retries can increase dependency load', text: 'A **cascade** occurs when one component failing or slowing makes other components fail or slow. For example, an API waiting on metadata ties up workers. Callers retry, adding load to the component already struggling and spreading the problem to other routes. At 12 new requests and eight service slots per interval, four requests need a waiting slot or rejection. With four waiting slots, the first interval queues four, then each comparable interval would reject four if there were no retries.' },
       { title: 'Decide where excess work stops', text: 'Bound queues and concurrency around scarce resources. Carry deadlines so work can be abandoned when the caller has left. Retry only eligible operations within a shared attempt budget, and spread permitted retries with jitter, a random variation in delay. A **circuit breaker** can temporarily stop calls to a failing dependency and admit probes later. Shed low-value work or return an explicitly degraded response. Count rejected and degraded outcomes under the user objective where applicable.' },
     ],
-    questions: [{ prompt: 'Twelve new requests arrive every interval, service capacity is 8, and waiting room is zero. What are the first two offered attempt counts if every newly rejected request retries once next interval?', answer: 'Interval 1 has 12 attempts and drops four first attempts. Interval 2 sees 12 new attempts plus those four retries, for 16 offered attempts. Useful capacity is still eight operations per interval.' }],
+    questions: [
+      { prompt: 'Twelve new requests arrive each interval, service capacity is eight, and waiting room is zero. Every newly rejected request retries once in the next interval. How many attempts occur in the first interval?', answer: 'There are 12 initial attempts and no retries from a previous interval. Four are rejected.' },
+      { prompt: 'Twelve new requests arrive each interval, service capacity is eight, and waiting room is zero. Every newly rejected request retries once in the next interval. How many attempts occur in the second interval?', answer: 'The 12 new attempts and four retries make 16 offered attempts. Useful service capacity is still eight.' },
+    ],
     check: ['saturation', 'A growing dependency queue persists even though edge CPU is idle. Which action addresses overload at the constrained component?', ['Add edge workers until edge CPU rises', 'Bound admission to the dependency and propagate backpressure', 'Increase retry count for every failed call'], 1, 'Limiting concurrent in-flight dependency work contains queueing and cuts load amplification.'],
     sources: [s.cascades, s.queues, s.use],
   }),

@@ -20,6 +20,12 @@ function markLessonText() {
           node.properties.className = ['language-math', 'math-display'];
         }
       }
+      if (node.tagName === 'code' && node.properties.className?.includes('language-math')) {
+        node.properties.equationSource = source;
+      }
+      if (node.tagName === 'pre' && node.children[0]?.properties?.className?.includes('language-math')) {
+        visit(node.children[0]);
+      }
       if (!node.children || literalTextElements.has(node.tagName)) return;
 
       node.children = node.children.map(child => {
@@ -46,7 +52,9 @@ const components = {
       const displayMode = !node.properties.className.includes('math-inline');
       return (
         <Suspense fallback={null}>
-          <LessonEquation math={children.trim()} displayMode={displayMode} />
+          <LessonEquation math={children.trim()} displayMode={displayMode}
+            source={node.properties.equationSource} offset={node.position?.start.offset}
+            interactive={node.properties.equationSource !== undefined} />
         </Suspense>
       );
     }

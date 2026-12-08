@@ -22,7 +22,8 @@ export const classification = lesson({
   applications: 'For five-year riparian loss, keep seasonal windows comparable, partition by independent reaches and audit narrow boundaries. Report support, cloud-free coverage and sample design with area and class-specific accuracy.',
   takeaways: 'Use independent reference data, estimate error by class and weight each validation stratum for area inference.',
   questions: [
-    { prompt: 'For an equal-probability sample, 30 of 40 mapped forest reference visits confirm forest. There are 50 reference forest points in total. What are the two forest accuracies?', answer: 'User’s accuracy is $30/40=75$%. Producer’s accuracy is $30/50=60$%. The first conditions on the map label and the second on the reference label.' },
+    { prompt: 'In an equal-probability validation sample, 30 of the 40 points mapped as forest are confirmed as forest. The reference data show 50 forest points in total. What is the forest user\'s accuracy?', answer: 'Condition on points mapped as forest. Of those 40, 30 are forest in the reference, so user\'s accuracy is 30/40 = 75%.' },
+    { prompt: 'In an equal-probability validation sample, 30 of the 40 points mapped as forest are confirmed as forest. The reference data show 50 forest points in total. What is the forest producer\'s accuracy?', answer: 'Condition on points that are forest in the reference. Of those 50, 30 are mapped as forest, so producer\'s accuracy is 30/50 = 60%.' },
     { prompt: 'Why hold out entire reaches when a model uses texture from a moving neighbourhood?', answer: 'Nearby pixels share both scene context and some input samples. Splitting by reach reduces this leakage and better tests new locations.' },
   ],
   check: [
@@ -88,7 +89,9 @@ With a 2 m camera separation, this pair gives 1000 × 2 / 40 = 50 m depth. If a 
   applications: 'Review image overlap, blur, view geometry and control distribution before dense reconstruction. Compare input surface date with acquisition date around embankments or construction. Mask unstable water imagery and report reconstruction gaps.',
   takeaways: 'Image reprojection residuals test internal consistency. Independent control tests the mapped coordinates and shape.',
   questions: [
-    { prompt: 'A rectified pair has observed x coordinates 225 px and 205 px, focal length 800 px and baseline 1 m. The fitted left point is (224, 100) and observed left is (225, 100). What depth and image residual do you get, and which ground evidence remains?', answer: 'Disparity is 20 px, so depth is 40 m. Left residual is (+1, 0) px and its magnitude is 1 px. Compare mapped positions with independently surveyed checkpoints that the fit did not use.' },
+    { prompt: 'A rectified image pair measures x = 225 px on the left and x = 205 px on the right. With focal length 800 px and baseline 1 m, what is the point depth?', answer: 'The disparity is 20 px, so the depth is $(800\\,\\mathrm{px})(1\\,\\mathrm{m})/(20\\,\\mathrm{px})=40\\,\\mathrm{m}$.' },
+    { prompt: 'The fitted left image point is (224, 100) px and the observed point is (225, 100) px. What is the observed-minus-fitted image residual?', answer: 'The residual is (+1, 0) px, a 1 px offset in the positive x direction.' },
+    { prompt: 'A photogrammetric reconstruction has small image residuals. What independent evidence checks ground accuracy?', answer: 'Compare mapped positions against surveyed checkpoints that were held out from the fit.' },
     { prompt: 'For fixed baseline and focal length, what happens to disparity when depth doubles?', answer: 'It halves. The same pixel measurement error causes a larger error in metres at greater depth.' },
     { prompt: 'Why should the checkpoints be separate from GCPs?', answer: 'The fit has already been adjusted to satisfy GCPs. Withheld checkpoints test performance at independent ground locations.' },
   ],

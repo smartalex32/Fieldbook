@@ -17,7 +17,8 @@ export const interaction = [
       ],
       practice: [
         ['Which has the lower predicted difficulty, 120 px to a 24 px target or 240 px to a 48 px target?', 'They tie in this model. Both ratios equal 5, giving about 2.58 bits. Device ergonomics and interfering controls can still make one easier to use.'],
-        ['A new panel has eight equally likely cues instead of four, with the same target geometry. How many bits does it add, and which modeled time changes?', 'Three fair splits identify one of eight cues, compared with two splits for four. The extra bit adds the fitted slope $d$ to reaction time in the choice model. The movement model has the same distance and width, so its estimate stays the same.'],
+        ['A panel grows from four to eight equally likely cues with unchanged target geometry. How many bits of cue information does it add?', 'You need two fair binary choices to identify one of four possibilities and three for eight. The increase is one bit.'],
+        ['A panel grows from four to eight equally likely cues with unchanged target geometry. Which modeled time changes?', 'The choice reaction time increases by the fitted slope for one additional bit. The movement model uses the same distance and width, so its movement time stays the same.'],
       ],
       check: ['Which observation would be needed to estimate the slope for the OpenSky workstation?', ['Multiple comparable movement times at varied D/W ratios with a known device', 'One task completion time including reading and diagnosis', 'The number of visible menu categories'], 0, 'A slope relates movement time to index of difficulty. Hold other task features stable and record errors.'],
     }),
@@ -104,7 +105,10 @@ export const delivery = [
         ['Measure the contrast pair', 'For opaque sRGB, normalise each channel to 0–1. Linearise $c$ as $c/12.92$ if $c\\le0.04045$, otherwise as $((c+0.055)/1.055)^{2.4}$. Relative luminance is $0.2126R+0.7152G+0.0722B$ from the linear components. Contrast is $(L_{lighter}+0.05)/(L_{darker}+0.05)$. In 1.4.3, normal text requires 4.5:1, and large text requires 3:1 (at least 18 pt or 14 pt bold by the definition). Under 1.4.11, visual information required to identify applicable controls, states and graphical objects needs 3:1 against adjacent colours, subject to exceptions. Evaluate unrounded results and rendered backgrounds.'],
         ['Record evidence at criterion level', 'For OpenSky, list page and state, version, viewport, input method, applicable criterion, observed result and a reproduction. Automated tests help check markup and some colour pairs. Manual interaction and assistive technology tests cover more behaviours, and inclusive user research helps find barriers outside the checked criteria. Conformance applies to full pages and complete processes subject to the standard’s requirements.'],
       ],
-      practice: [['Normal text uses #666666 on #222222, about 2.77:1. A visible focus ring is hidden by a sticky panel. Record the findings.', 'Record a 1.4.3 failure for the text pair. If the focused component is entirely hidden by author-created content, record 2.4.11. Fix the palette and layout, retest the affected states and inspect keyboard operation through the task.']],
+      practice: [
+        ['What contrast finding should you record for normal text at #666666 on #222222, with a ratio of about 2.77:1?', 'The normal-text pair fails the contrast check in 1.4.3. Adjust the palette and retest that state.'],
+        ['What finding applies if an author-created sticky panel completely obscures a keyboard-focused control?', 'Record a 2.4.11 focus-not-obscured failure. After adjusting the layout, retest keyboard operation through the whole task.'],
+      ],
       check: ['A test tool finds no automatically detectable issues. What does that establish?', ['Every Level AA criterion passes', 'Keyboard and screen-reader use have been demonstrated', 'The tool found no failures within the scope of the checks it ran'], 2, 'Full conformance requires criterion-level evidence across the applicable pages, states and processes.'],
     }),
 ];

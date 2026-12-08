@@ -97,7 +97,8 @@ signature verified for signer: release-bot@municipal.example   // 5
     ],
     questions: [
       { prompt: 'Trusted provenance names digest A, but the candidate hashes to digest B. The source commit agrees. What should admission do?', answer: 'Hold B. The statement belongs to A. Require valid, trusted provenance bound to the actual B bytes and evaluate the build expectations for B.' },
-      { prompt: 'An SBOM and provenance are both signed. What separate questions can each document answer?', answer: 'The SBOM lists components within its declared scope. Provenance records how the subject was built. Verify each document’s signer, subject and policy separately and use each claim for its own purpose.' },
+      { prompt: 'What claim can a signed software bill of materials make about its subject digest?', answer: 'It records the components within its declared inventory scope. Verify the signature, subject and applicable policy before relying on that claim.' },
+      { prompt: 'What claim can signed build provenance make about its subject digest?', answer: 'It records how the artifact was produced, including applicable source and builder evidence. Verify the signature, subject and applicable policy before relying on that claim.' },
     ],
     takeaways: 'Verify who made the claim, which bytes it covers and whether those authenticated facts satisfy policy.',
     sources: [s.slsa, s.oci, s.supply],
@@ -173,7 +174,8 @@ export const operations = [
     labPrompt: 'Switch from two runners to one and then three. Compare elapsed time with the critical-path bound and decide where an extra runner stops helping with the dispatch order shown. Starting integration at minute 4 and unit at minute 8 reaches the 14 min bound with two runners, so a different order can also reduce elapsed time.',
     labModelNote: 'The lab measures pipeline runtime after its trigger. Delivery lead time spans commit to production and includes waiting outside the model.',
     questions: [
-      { prompt: 'A service records 0 deployments in seven days. What are frequency and change fail rate?', answer: 'Frequency is 0/7 = 0 deployments/day. Change fail rate is undefined because its denominator is zero. Preserve the zero deployment count instead of reporting a 0% change fail rate.' },
+      { prompt: 'A service makes zero deployments over seven days. What is its daily deployment frequency for that window?', answer: 'Frequency is 0/7 = 0 deployments per day.' },
+      { prompt: 'A service makes zero deployments over seven days. What change failure rate can be computed for that window?', answer: 'The rate is undefined because it divides failed changes by deployments, and there were no deployments. Report the zero deployment count alongside the undefined rate.' },
       { prompt: 'A cache saves 3 min on build, but median lead time stays at 90 min and approval wait remains 70 min. What would you investigate?', answer: 'Inspect the approval queue before spending more effort on build time. Measure comparable changes, preserve required review and examine whether batching or uncertain evidence causes the wait.' },
     ],
     takeaways: 'Separate pipeline speed from production delivery. Pair time and frequency with instability and a defined population.',

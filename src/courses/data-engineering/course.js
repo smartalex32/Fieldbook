@@ -1,3 +1,4 @@
+import equationNotation from './content/equation-notation.js';
 import { lazy } from 'react';
 import { dimensional, ingestion, platformStorage, records, workloads } from './content/foundations.js';
 import { cdcLogs, columnar, delivery, eventTime, schema, transforms } from './content/applied.js';
@@ -24,6 +25,7 @@ export default {
       { label: 'Start with the sensor story. Applied SQL begins at Fact grain and dimensional models. Be ready to trace joins and grouped rows, read a named query (CTE) and follow a window function. Equivalent SQL experience is fine. Basic Python and file handling support the optional local runs.' },
     ],
   },
+  equationNotation,
   curriculum: [
     {
       id: 'foundations',

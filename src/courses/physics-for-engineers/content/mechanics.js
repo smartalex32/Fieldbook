@@ -74,7 +74,10 @@ export const measurement = [
       },
     ],
     examples: [{ title: 'A hoist slows into its upper limit', text: 'A hoist moving upward at 0.60 m/s slows uniformly to 0.20 m/s in 2 s. Its acceleration is −0.20 m/s² and its upward displacement is (0.40 m/s)(2 s) = 0.80 m. Negative acceleration and positive velocity coexist.' }],
-    questions: [{ prompt: 'A marked cart passes x = 1 m, x = 5 m and x = 1 m at two-second intervals. Find its average velocity and average speed over all four seconds.', answer: 'Its displacement is 0 m, so the average velocity is 0 m/s. The path length is 8 m, so the average speed is 2 m/s.' }],
+    questions: [
+      { prompt: 'A marked cart passes x = 1 m, x = 5 m and x = 1 m at two-second intervals. What is its average velocity over the full four seconds?', answer: 'The displacement is zero, so the average velocity is 0 m/s.' },
+      { prompt: 'A marked cart passes x = 1 m, x = 5 m and x = 1 m at two-second intervals. What is its average speed over the full four seconds?', answer: 'The path length is 8 m, giving 8 m / 4 s = 2 m/s.' },
+    ],
     sources: [physics(1, 2, 'Scalars and vectors'), physics(1, 3, 'Motion along a straight line'), physics(1, 4, 'Motion in two and three dimensions')],
   },
   {
@@ -159,7 +162,10 @@ export const forces = [
       },
     ],
     examples: [{ title: 'Raise a sampler', text: 'A 15 kg sampler rises 2.0 m in 4.0 s with the same start and end speed. The ideal lift transfers (15 kg)(9.8 m/s²)(2.0 m) = 294 J, or 73.5 W on average. At a constant 75% conversion efficiency, the mean input is 98 W.' }],
-    questions: [{ prompt: 'A crate moves 3.0 m at steady speed with 20 N of sliding friction. What work does the pull do, and what is the change in kinetic energy?', answer: 'The horizontal pull balances 20 N of friction and does 60 J of positive work. Friction does −60 J on the crate. Net work and kinetic-energy change are both zero.' }],
+    questions: [
+      { prompt: 'A crate slides 3.0 m at steady speed against 20 N of friction while a horizontal pull keeps it moving. How much work does the pull do?', answer: 'The pull balances friction, so it does (20 N)(3.0 m) = 60 J of positive work.' },
+      { prompt: 'A crate slides 3.0 m at steady speed against 20 N of friction while a horizontal pull keeps it moving. What is the change in the crate\'s kinetic energy?', answer: 'The speed is unchanged, so there is no change. The +60 J from the pull and −60 J from friction give zero net work.' },
+    ],
     sources: [physics(1, 7, 'Work, kinetic energy and power'), physics(1, 8, 'Potential energy and conservation')],
   },
   {

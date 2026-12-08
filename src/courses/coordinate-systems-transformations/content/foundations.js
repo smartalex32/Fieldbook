@@ -16,7 +16,7 @@ export const frames = {
   ],
   markdown: true,
   examples: [{ title: 'Reference the same valve twice', text: 'A valve at (14, 2, 1) m in the site frame has coordinates (4, 2, 1) m relative to an aligned mast origin at (10, 0, 0) m. An arrow from the mast to the valve therefore has components (4, 2, 1) m in either set of parallel axes.' }],
-  questions: [{ prompt: 'Two nozzles have site positions (3, 2, 1) m and (1, 5, 1) m. Find the displacement from the first to the second. Does moving the coordinate origin 10 m up change it?', answer: 'Subtract first from second to get (−2, 3, 0) m. Moving the origin subtracts 10 m from both heights, so the displacement stays (−2, 3, 0) m.' }],
+  questions: [{ prompt: 'Two nozzles have site positions (3, 2, 1) m and (1, 5, 1) m. What is the displacement from the first to the second?', answer: 'Subtract the first position from the second to get (−2, 3, 0) m.' }, { prompt: 'A pair of nozzle coordinates are expressed relative to an origin. What happens to their displacement if the origin moves 10 m up without changing the axes?', answer: 'Both heights decrease by 10 m. The same offset cancels when subtracting the two positions, so their displacement stays the same.' }],
   takeaways: 'Keep an explicit frame ID alongside Cartesian coordinates. Test axis signs and distinguish points from displacements.',
   sources: [sources.vectors, sources.ros],
 };
@@ -39,7 +39,7 @@ export const polar = {
   labPrompt: 'Set azimuth to 135°, then move the radius to zero. Watch the Cartesian signs and see which inverse result becomes undefined.',
   labModelNote: 'Planar angles share the same origin and axes. Bearing is undefined at zero radius, even while the input slider retains an angle.',
   examples: [{ title: 'Plot a return with a north-referenced bearing', text: math`An 8 m return at compass bearing 30° uses $\theta=60^\circ=\pi/3$ rad. East is $8\cos(\pi/3)=4$ m. North is $8\sin(\pi/3)\approx6.93$ m.` }],
-  questions: [{ prompt: 'A target is 3 m west and 4 m south of the sensor. Find its range, mathematical azimuth and compass bearing.', answer: math`The coordinates are $(-3,-4)$ m. Range is $\sqrt{9+16}=5$ m. The signed azimuth $\operatorname{atan2}(-4,-3)$ is about −126.87°, so the compass bearing is about $90-(-126.87)=216.87^\circ$.` }],
+  questions: [{ prompt: 'A target is 3 m west and 4 m south of the sensor. What is its horizontal range?', answer: math`The right triangle gives $\sqrt{3^2+4^2}=5$ m.` }, { prompt: 'A target is 3 m west and 4 m south of the sensor. What is its signed mathematical azimuth measured counterclockwise from east?', answer: math`$\operatorname{atan2}(-4,-3)\approx-126.87^\circ$.` }, { prompt: 'A target is 3 m west and 4 m south of the sensor. What is its compass bearing measured clockwise from north?', answer: math`Convert its mathematical azimuth of about $-126.87^\circ$ using $90^\circ-(-126.87^\circ)=216.87^\circ$.` }],
   applications: 'Store the incoming angle convention in the sensor adapter. Probe due east and due north as separate tests so a swapped argument cannot pass on a diagonal.',
   takeaways: 'Use atan2(y, x), define the origin case explicitly, and compare wrapped angles with shortest signed differences.',
   sources: [sources.polar, sources.ros],
@@ -63,7 +63,7 @@ export const spatial = {
   labPrompt: 'Hold range at 10 m and compare 0°, 30° and 90° elevation. Turn the view azimuth to inspect the ground projection and observe that the point stays directly above the origin at 90°, the zenith direction.',
   labModelNote: 'The SVG is an orthographic view of a three-dimensional model. The projection is for visual inspection. Use the metric readouts for coordinates.',
   examples: [{ title: 'Turn a line-of-sight report into station coordinates', text: math`For $\rho=10$ m, $\theta=0$ and $\epsilon=30^\circ$, the horizontal distance is $10\sqrt3/2\approx8.66$ m and the height is $10/2=5$ m. The Cartesian position is approximately $(8.66,0,5)$ m.` }],
-  questions: [{ prompt: 'A reflector in local Cartesian coordinates is (0, −12, 5) m. Give cylindrical coordinates and a spherical report using elevation.', answer: math`The horizontal radius is 12 m and azimuth is −90°, so the cylindrical tuple is $(12\text{ m},-90^\circ,5\text{ m})$. Slant range is $\sqrt{12^2+5^2}=13$ m. Elevation is $\operatorname{atan2}(5,12)\approx22.62^\circ$. The spherical tuple is $(13\text{ m},-90^\circ,22.62^\circ)$.` }],
+  questions: [{ prompt: 'A reflector has local Cartesian coordinates (0, −12, 5) m. Give its cylindrical coordinate tuple.', answer: math`The horizontal radius is 12 m and the azimuth is −90°. The cylindrical tuple is $(12\ \mathrm m,-90^\circ,5\ \mathrm m)$.` }, { prompt: 'A reflector has local Cartesian coordinates (0, −12, 5) m. Give its spherical coordinate tuple using elevation above horizontal.', answer: math`The slant range is $\sqrt{12^2+5^2}=13$ m, azimuth is −90° and elevation is $\operatorname{atan2}(5,12)\approx22.62^\circ$. The tuple is $(13\ \mathrm m,-90^\circ,22.62^\circ)$.` }],
   takeaways: 'Check whether a range is horizontal or slant and whether the vertical angle is elevation or measured from the pole.',
   sources: [sources.spatial, sources.ros],
 };
@@ -109,7 +109,7 @@ Try the right-hand rule on the mapped axes. The turned $x$ and $y$ still give th
   ],
   figureAfter: 'Track what moves',
   examples: [{ title: 'Read a fixed vector on a turned grid', text: math`Let frame $B$ be turned +90° about $z$ from $A$. Its north-facing first axis and west-facing second axis both lie in the original horizontal plane. For a fixed arrow $(2,1,0)$ m in $A$, the reverse map $R^T$ takes the dot products $0(2)+1(1)+0(0)=1$ and $-1(2)+0(1)+0(0)=-2$. With the vertical component unchanged, the $B$ coordinates are $(1,-2,0)$ m. An active +90° turn in the fixed $A$ frame instead carries the original 2 m east component to north and the 1 m north component to west, giving $(-1,2,0)$ m.` }],
-  questions: [{ prompt: 'The axes of B expressed in A are +y, −x, +z. Convert v_B = (3, 2, 1) m to A, then identify one test that catches using the transpose by mistake.', answer: 'The basis-column sum is 3(+y) + 2(−x) + 1(+z), or (−2, 3, 1) m. Unit +x of B must map to +y in A. The transposed rotation would send it to −y.' }],
+  questions: [{ prompt: 'The axes of B expressed in A are +y, −x and +z. What are the coordinates in A of a vector (3, 2, 1) m expressed in B?', answer: 'The basis-column sum is 3(+y) + 2(−x) + 1(+z), or (−2, 3, 1) m in A.' }, { prompt: 'Frame B\'s +x axis points along +y in A, and B\'s +y axis points along −x in A. What simple test catches the use of the transposed rotation when mapping B to A?', answer: 'Map the unit +x vector of B. It must give +y in A. The transposed rotation gives −y.' }],
   takeaways: 'Label source and destination, check basis vectors, and use the transpose only for an orthogonal map.',
   sources: [sources.vectors, sources.rigid],
 };

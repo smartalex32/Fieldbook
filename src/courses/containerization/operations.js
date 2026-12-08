@@ -47,7 +47,8 @@ const delivery = unit('delivery-and-trust', 'Delivery and trust', [
     ],
     practice: [
       ['Pages needs a writable preview cache but should not alter the shipped software files. What container settings fit?', 'Use an ordinary user, a read-only root filesystem and a dedicated writable mount for the cache path. Verify that the chosen user can write there and that the app needs no broader access.'],
-      ['A deployment can reach the database network address but cannot read a Kubernetes Secret. Which controls explain those results?', 'Network routing and policy govern the connection. API authorisation such as RBAC governs reading the Secret. Grant API access only if the workload genuinely needs it, since projecting a specific Secret can meet some applications’ needs.'],
+      ['What controls whether a deployment can reach the database network address?', 'Routing and network policy govern whether traffic can reach the database.'],
+      ['What controls whether a deployment\'s service account can read a Kubernetes Secret directly through the API?', 'API authorization, such as RBAC, governs the request to read the Secret. Where suitable, project a specific Secret into the Pod to avoid granting the application direct API access.'],
     ],
     sources: [
       ['Kubernetes · Configure a Security Context', 'https://kubernetes.io/docs/tasks/configure-pod-container/security-context/'],
@@ -122,7 +123,8 @@ const production = unit('running-production', 'Operate under real conditions', [
     ],
     practice: [
       ['A host drain is rejected because all ready Pods are already needed by the disruption budget. What can restore room for voluntary maintenance?', 'Add and verify a healthy replica on eligible capacity before draining, or follow the organisation’s procedure to approve a temporary availability trade-off. The budget is applying the configured condition.'],
-      ['Pages has a 15-minute RPO and a 25-minute RTO. Backups run every 30 minutes and restoring takes 12 minutes after 20 minutes of provisioning. Do these figures meet the objectives?', 'The nominal recovery point can be 30 minutes old, above 15 minutes. Provisioning plus restore takes 32 minutes before validation, above 25 minutes. Improve backup or replication timing and test a faster recovery path.'],
+      ['Pages has a 15-minute recovery point objective and backs up every 30 minutes. Does the nominal backup interval meet that objective?', 'No. The most recent recoverable point can be 30 minutes old, so the potential data-loss window exceeds the 15-minute objective.'],
+      ['Pages has a 25-minute recovery time objective. Provisioning takes 20 minutes and restoration takes another 12. Does the recovery timeline meet that objective?', 'No. Provisioning and restoration alone take 32 minutes, before any service validation.'],
     ],
     sources: [
       ['Kubernetes · Disruptions', 'https://kubernetes.io/docs/concepts/workloads/pods/disruptions/'],

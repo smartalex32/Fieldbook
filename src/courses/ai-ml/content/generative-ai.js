@@ -35,8 +35,12 @@ export default {
           "labPrompt": "Vary relative token distance and watch the rotary similarity curve oscillate. Then change context length, batch size, or the number of KV heads and compare the estimated cache size.",
           "questions": [
             {
-              "prompt": "Calculation (GQA KV Cache Memory Reduction) · A 70B-parameter Transformer has \\(L = 80\\) layers, \\(H = 64\\) query heads, and head dimension \\(d_k = 128\\). Compare the KV cache memory (in \\(\\text{GB}\\), \\(1\\,\\text{GB} = 10^9\\,\\text{bytes}\\)) for a single sequence (\\(B = 1\\)) of length \\(S = 32,768\\) tokens stored in FP16 (\\(2\\,\\text{bytes/scalar}\\)) under: (a) Standard Multi-Head Attention (\\(H_{\\text{kv}} = 64\\)), and (b) Grouped-Query Attention with \\(H_{\\text{kv}} = 8\\).",
-              "answer": "* Formula: $\\text{Bytes} = 2 \\times L \\times H_{\\text{kv}} \\times d_k \\times B \\times S \\times 2$.\n* (a) *Standard MHA ($H_{\\text{kv}} = 64$):*\n\n  $$\n  \\text{Bytes}_{\\text{MHA}} = 2 \\times 80 \\times 64 \\times 128 \\times 1 \\times 32,768 \\times 2 = 85,899,345,920\\,\\text{bytes} \\approx 85.90\\,\\text{GB}\n  $$\n\n* (b) *Grouped-Query Attention ($H_{\\text{kv}} = 8$):*\n\n  $$\n  \\text{Bytes}_{\\text{GQA}} = 2 \\times 80 \\times 8 \\times 128 \\times 1 \\times 32,768 \\times 2 = 10,737,418,240\\,\\text{bytes} \\approx 10.74\\,\\text{GB}\n  $$\n\n* *Interpretation:* GQA reduces KV cache size by an exact factor of $64 / 8 = 8\\times$, reducing one part of the memory budget. For a 70-billion-parameter model, raw 4-bit weights would occupy about 35 GB and the BF16 cache about 10.74 GB. Check quantization metadata, activations, and runtime workspace before concluding that an 80 GB device has sufficient capacity."
+              "prompt": "A Transformer stores FP16 keys and values for 80 layers, 64 key/value heads, 128 scalars per head, one sequence and 32,768 tokens. What is the cache size in decimal GB?",
+              "answer": "Bytes total $2(80)(64)(128)(1)(32{,}768)(2)=85{,}899{,}345{,}920$. The first factor counts keys and values and the final factor is bytes per scalar. Divide by $10^9$ to get about 85.90 GB."
+            },
+            {
+              "prompt": "A Transformer uses grouped-query attention with 8 key/value heads, 80 layers, 128 scalars per head, one sequence and 32,768 tokens. What is its FP16 key/value cache size in decimal GB?",
+              "answer": "Bytes total $2(80)(8)(128)(1)(32{,}768)(2)=10{,}737{,}418{,}240$, or about 10.74 GB. Using eight heads instead of 64 reduces the cache by a factor of eight. Budget weights, quantization metadata, activations and workspace separately when sizing the device."
             },
             {
               "prompt": "Calculation (Causal Attention Masking) · In a 3-token sequence (\\(T = 3\\)), a single causal attention head produces unmasked scaled dot-product logits \\(\\mathbf{S} = \\begin{bmatrix} 1.0 & 2.0 & 3.0 \\\\ 0.0 & 1.0 & 4.0 \\\\ 2.0 & 0.0 & 2.0 \\end{bmatrix}\\). Apply the causal mask (\\(M_{ij} = -\\infty\\) for \\(j > i\\)) and compute the exact post-softmax attention weight matrix \\(\\mathbf{A} \\in \\mathbb{R}^{3 \\times 3}\\) (to 3 decimal places).",
@@ -85,12 +89,20 @@ export default {
           "labPrompt": "Change the GPU count, training days, and FLOPs utilization to set a compute budget. Move the model-size slider and compare the predicted loss with the minimum under the displayed fit.",
           "questions": [
             {
-              "prompt": "Calculation (Cross-Entropy to Perplexity & Effective Branching) · A causal language model achieves an average validation cross-entropy loss of \\(\\mathcal{L}_{\\text{CLM}} = 2.0794\\,\\text{nats}\\) on a scientific abstract corpus. Compute the model's Perplexity (\\(\\text{PPL}\\)) and interpret what this number means physically in terms of next-token uncertainty.",
-              "answer": "* Perplexity is the natural exponential of cross-entropy in nats:\n\n  $$\n  \\operatorname{PPL} = e^{\\mathcal{L}_{\\text{CLM}}} = e^{2.0794} \\approx 8.00\n  $$\n\n* *Interpretation:* The geometric mean probability assigned to the observed next token is about $1/8$. This gives the same average log loss as assigning probability $1/8$ to each correct token. It does not imply the model considers exactly eight tokens possible at each step."
+              "prompt": "A causal language model has an average validation cross-entropy of 2.0794 nats. What is its perplexity?",
+              "answer": "Exponentiate the cross-entropy in nats: $\\exp(2.0794)\\approx 8.00$."
             },
             {
-              "prompt": "Calculation (Pretraining FLOPs and Wall-Clock Time) · You plan to train a \\(1.5\\text{B}\\)-parameter dense Transformer (\\(N = 1.5 \\times 10^9\\)) on \\(D = 30\\text{B}\\) tokens (\\(D = 3.0 \\times 10^{10}\\)) using a cluster of \\(16\\) GPUs, each delivering \\(312\\,\\text{TFLOPS}\\) peak BF16 compute at an achieved Model FLOPs Utilization (MFU) of \\(45\\%\\). Using \\(C \\approx 6ND\\), calculate the total required FLOPs \\(C\\) and the expected training duration in hours.",
-              "answer": "* *Total training FLOPs:*\n\n  $$\n  C = 6 \\times (1.5 \\times 10^9) \\times (3.0 \\times 10^{10}) = 2.70 \\times 10^{20}\\,\\text{FLOPs}\n  $$\n\n* *Effective cluster throughput (FLOPs/second):*\n\n  $$\n  \\text{Throughput} = 16 \\times (312 \\times 10^{12}\\,\\text{FLOP/s}) \\times 0.45 = 2.2464 \\times 10^{15}\\,\\text{FLOP/s}\n  $$\n\n* *Training duration:*\n\n  $$\n  t_{\\text{sec}} = \\frac{2.70 \\times 10^{20}}{2.2464 \\times 10^{15}} \\approx 120,192\\,\\text{seconds}\n  $$\n\n\n  $$\n  t_{\\text{hours}} = \\frac{120,192}{3,600} \\approx 33.39\\,\\text{hours}\n  $$\n\n* *Interpretation:* The run completes in roughly $1.39$ days on $16$ GPUs."
+              "prompt": "A causal language model has perplexity about 8 on observed next tokens. What does that say about their assigned probabilities?",
+              "answer": "It assigns the same average log loss as a model giving probability 1/8 to every observed next token. The geometric mean observed-token probability is about 1/8."
+            },
+            {
+              "prompt": "A dense Transformer has 1.5 billion parameters and trains on 30 billion tokens. Using \\(C\\approx 6ND\\), what total compute does training require?",
+              "answer": "$C=6(1.5\\times 10^9)(3.0\\times 10^{10})=2.70\\times 10^{20}$ FLOPs."
+            },
+            {
+              "prompt": "Training requires \\(2.70\\times 10^{20}\\) FLOPs on 16 GPUs, each rated at 312 TFLOP/s peak with 45% achieved model FLOPs utilization. What training duration does the estimate give in hours?",
+              "answer": "The effective throughput is $16(312\\times10^{12})(0.45)=2.2464\\times10^{15}$ FLOP/s. Divide total compute by that rate and then by 3,600 to get about 33.39 hours."
             }
           ],
           "sources": [
@@ -138,8 +150,12 @@ export default {
           "labPrompt": "Choose a model profile and base-weight precision, then compare adapter ranks and target modules. Inspect how trainable parameters and estimated static memory change.",
           "questions": [
             {
-              "prompt": "Calculation (LoRA Parameter Count & Compression) · You apply LoRA with rank \\(r = 8\\) to all \\(4\\) attention matrices (\\(\\mathbf{W}_Q, \\mathbf{W}_K, \\mathbf{W}_V, \\mathbf{W}_O\\), each of shape \\(2048 \\times 2048\\)) across all \\(L = 24\\) layers of a \\(1.3\\text{B}\\)-parameter Transformer. Calculate the total number of trainable LoRA parameters and what percentage of the \\(1.3 \\times 10^9\\) model parameters are trainable.",
-              "answer": "* Each adapted $2048 \\times 2048$ matrix adds $\\mathbf{A} \\in \\mathbb{R}^{8 \\times 2048}$ and $\\mathbf{B} \\in \\mathbb{R}^{2048 \\times 8}$:\n\n  $$\n  \\text{Params per matrix} = 2 \\times (2048 \\times 8) = 32,768\n  $$\n\n* Across $4$ matrices per layer and $24$ layers:\n\n  $$\n  P_{\\text{LoRA}} = 24 \\times 4 \\times 32,768 = 96 \\times 32,768 = 3,145,728 \\text{ parameters } (\\approx 3.15\\text{M})\n  $$\n\n* Percentage of total model parameters:\n\n  $$\n  \\frac{3,145,728}{1.3 \\times 10^9} \\times 100\\% \\approx 0.242\\%\n  $$\n\n* *Interpretation:* Less than one-quarter of $1\\%$ of the model's parameters are updated during fine-tuning."
+              "prompt": "A Transformer uses rank-8 LoRA on four 2048 × 2048 attention matrices per layer across 24 layers. How many trainable adapter parameters does it add?",
+              "answer": "Each matrix adds $2(2048)(8)=32{,}768$ scalars. Across $4(24)=96$ matrices, it adds 3,145,728 trainable parameters."
+            },
+            {
+              "prompt": "A Transformer with 1.3 billion base parameters updates 3,145,728 adapter parameters. What fraction is trainable relative to the base parameter count, expressed as a percent?",
+              "answer": "The percentage is $100(3{,}145{,}728)/(1.3\\times 10^9)\\approx 0.242\\%$."
             },
             {
               "prompt": "Diagnosis (Why \\(\\mathbf{B} = \\mathbf{0}\\) and \\(\\mathbf{A} = \\mathbf{0}\\) Fails) · A junior engineer initializes both LoRA matrices \\(\\mathbf{A}\\) and \\(\\mathbf{B}\\) to all zeros (\\(\\mathbf{A} = \\mathbf{0}, \\mathbf{B} = \\mathbf{0}\\)) so that \\(\\Delta \\mathbf{W} = \\mathbf{0}\\) initially. When they run gradient descent, the LoRA adapter parameters never change from zero. Explain mathematically why.",
@@ -189,12 +205,20 @@ export default {
           "labPrompt": "Set the DPO preference margin above and below zero. Compare the pair loss and gradient weight as you change beta. Use the separate illustrative curve to explore how a proxy score can diverge from the true target.",
           "questions": [
             {
-              "prompt": "Calculation (Bradley–Terry Preference Probability & Reward Loss) · A reward model assigns scalar scores \\(r_{\\boldsymbol{\\phi}}(x, y_w) = 2.4\\) to the human-preferred engineering summary and \\(r_{\\boldsymbol{\\phi}}(x, y_l) = 1.0\\) to the rejected summary. Compute the model's predicted preference probability \\(P(y_w \\succ y_l \\mid x)\\) and the corresponding pairwise reward loss \\(\\mathcal{L}_{\\text{RM}}\\) (in nats).",
-              "answer": "* Score difference: $\\Delta r = 2.4 - 1.0 = 1.4$.\n* Predicted probability:\n\n  $$\n  P(y_w \\succ y_l \\mid x) = \\sigma(1.4) = \\frac{1}{1 + e^{-1.4}} \\approx \\frac{1}{1 + 0.2466} \\approx 0.8022 \\quad (80.22\\%)\n  $$\n\n* Pairwise loss:\n\n  $$\n  \\mathcal{L}_{\\text{RM}} = -\\ln(0.80218) \\approx 0.2204\\,\\text{nats}\n  $$\n\n* *Interpretation:* Because the reward margin is $+1.4$, the reward model assigns an $80.2\\%$ probability to the human preference and incurs a low loss of $0.2204\\,\\text{nats}$."
+              "prompt": "A Bradley–Terry reward model scores a preferred engineering summary at 2.4 and a rejected one at 1.0. What preference probability does it predict for the preferred summary?",
+              "answer": "The difference is $2.4-1.0=1.4$. The logistic probability is $1/(1+e^{-1.4})\\approx 0.8022$."
             },
             {
-              "prompt": "Decision-Making (Choosing SFT vs. DPO vs. RLHF) · An aerospace engineering team has a 8B-parameter base LLM and wants to deploy an internal assistant that: (1) outputs valid JSON flight-telemetry schemas, and (2) avoids fabricating unverified FAA regulation citations when documentation is ambiguous. They have \\(10,000\\) verified JSON input-output examples and \\(5,000\\) pairs of candidate answers ranked by senior certification engineers. Outline the exact two-stage post-training pipeline and justify the choice of algorithms.",
-              "answer": "* *Stage 1 (Supervised Fine-Tuning with QLoRA/LoRA):* Train the base 8B model on the $10,000$ verified JSON pairs using SFT with prompt-token loss masking. SFT teaches the exact structural output syntax and domain vocabulary that a base next-token model lacks.\n* *Stage 2 (Direct Preference Optimization — DPO):* Using the Stage-1 SFT checkpoint as $\\pi_{\\text{ref}}$, train $\\pi_{\\boldsymbol{\\theta}}$ on the $5,000$ engineer-ranked preference pairs via DPO ($\\beta \\approx 0.1$). DPO directly penalizes plausible-sounding fabricated citations ($y_l$) relative to calibrated, cautious responses ($y_w$) while requiring only 2 models in VRAM rather than 4-model PPO."
+              "prompt": "A reward model assigns the human-preferred summary a pairwise preference probability of 0.80218. What loss does the pair contribute in nats?",
+              "answer": "The pairwise loss is $-\\ln(0.80218)\\approx 0.2204$ nats."
+            },
+            {
+              "prompt": "An aerospace team has an 8B-parameter base language model and 10,000 verified input–output examples of flight telemetry JSON. What training stage should it use to teach the output format?",
+              "answer": "Use supervised fine-tuning on the verified examples, optionally with LoRA or QLoRA for the parameter budget. Mask the prompt tokens in the loss so the updates train the intended response."
+            },
+            {
+              "prompt": "An aerospace assistant has already learned its telemetry JSON format through supervised fine-tuning. The team has 5,000 engineer-ranked answer pairs about uncertain regulation citations. What post-training method uses those pairs directly?",
+              "answer": "Use direct preference optimization with the supervised checkpoint as the reference. The paired objective encourages calibrated responses over fabricated citations without requiring the reward-model and policy-optimization stages of PPO-based RLHF."
             }
           ],
           "sources": [
@@ -235,12 +259,24 @@ export default {
           "labPrompt": "Choose an exact-code or conceptual query in the synthetic hardware corpus. Compare the ranked results at the dense-only and lexical-only endpoints, then choose a blend and inspect how reciprocal-rank fusion changes the order.",
           "questions": [
             {
-              "prompt": "Calculation (Reciprocal Rank Fusion Score) · In a retrieval pipeline using RRF with smoothing constant \\(k_{\\text{rrf}} = 60\\), Document A is ranked \\(\\#1\\) by dense vector search and \\(\\#15\\) by BM25 keyword search. Document B is ranked \\(\\#4\\) by dense vector search and \\(\\#3\\) by BM25 keyword search. Compute the exact RRF score for both documents and determine which document is ranked higher after fusion.",
-              "answer": "* Formula: $\\operatorname{RRF}(d) = \\frac{1}{60 + \\operatorname{rank}_{\\text{dense}}(d)} + \\frac{1}{60 + \\operatorname{rank}_{\\text{BM25}}(d)}$.\n* *Document A ($\\text{rank}_{\\text{dense}} = 1, \\text{rank}_{\\text{BM25}} = 15$):*\n\n  $$\n  \\operatorname{RRF}(A) = \\frac{1}{60 + 1} + \\frac{1}{60 + 15} = \\frac{1}{61} + \\frac{1}{75} \\approx 0.016393 + 0.013333 = 0.029727\n  $$\n\n* *Document B ($\\text{rank}_{\\text{dense}} = 4, \\text{rank}_{\\text{BM25}} = 3$):*\n\n  $$\n  \\operatorname{RRF}(B) = \\frac{1}{60 + 4} + \\frac{1}{60 + 3} = \\frac{1}{64} + \\frac{1}{63} \\approx 0.015625 + 0.015873 = 0.031498\n  $$\n\n* *Interpretation:* Because $\\operatorname{RRF}(B) = 0.03150 > \\operatorname{RRF}(A) = 0.02973$, **Document B** ranks higher; RRF rewards documents that achieve strong consensus across both retrieval modalities without requiring score calibration between cosine similarities and unbounded BM25 scores."
+              "prompt": "Document A ranks first in dense retrieval and 15th in BM25. What is its reciprocal rank fusion score when the smoothing constant is 60?",
+              "answer": "$\\mathrm{RRF}(A)=1/(60+1)+1/(60+15)=1/61+1/75\\approx 0.029727$."
             },
             {
-              "prompt": "Diagnosis (Low Answer Quality Despite High Recall@5) · A biomedical RAG system achieves \\(\\text{Recall}@5 = 94\\%\\) on a benchmark dataset, meaning the gold-standard clinical paragraph is nearly always present in the top-5 retrieved chunks. However, end-to-end answer accuracy is only \\(58\\%\\), with the LLM frequently answering “The provided context does not contain this information.” Diagnose two likely failure modes between retrieval and generation and propose concrete fixes.",
-              "answer": "* *Failure Mode 1 (Chunk Fragmentation / Lost Context):* Splitting documents into fixed 256-token chunks separated the relevant numerical dosage table from its section header, leaving the retrieved chunk ambiguous without surrounding context. *Fix:* Implement **parent-document / small-to-big retrieval** (index small child chunks for sharp embedding similarity, but pass the surrounding 1,024-token parent section to the LLM).\n* *Failure Mode 2 (Lost in the Middle / Distractor Dilution):* When the gold chunk sits at rank $4$ or $5$ surrounded by 4 noisy distractor chunks, weaker LLMs miss the needle. *Fix:* Add a **cross-encoder reranker** to promote the true answer to rank $\\#1$ and prune low-scoring distractors below a relevance threshold."
+              "prompt": "Document B ranks fourth in dense retrieval and third in BM25. What is its reciprocal rank fusion score when the smoothing constant is 60?",
+              "answer": "$\\mathrm{RRF}(B)=1/(60+4)+1/(60+3)=1/64+1/63\\approx 0.031498$."
+            },
+            {
+              "prompt": "Document A has reciprocal rank fusion score 0.029727 and Document B has 0.031498. Which ranks higher after fusion?",
+              "answer": "Document B has the larger score. RRF pools rank positions from both retrievers without requiring their raw score scales to match."
+            },
+            {
+              "prompt": "A retrieval-augmented assistant finds a relevant table but a fixed 256-token chunk separates it from its explanatory header. Which retrieval change can help the model use the table correctly?",
+              "answer": "Index the small passages and pass their larger parent sections to the generator. The matched chunk still drives retrieval, and the surrounding section restores the header and interpretation."
+            },
+            {
+              "prompt": "A retrieval-augmented assistant has 94% Recall@5 but only 58% answer accuracy. When the relevant chunk is fifth, the model often overlooks it amid four irrelevant chunks. What retrieval stage can reduce this failure?",
+              "answer": "Apply a cross-encoder reranker to the retrieved candidates before generating the answer. Promote the most relevant evidence and prune low-scoring distractors."
             }
           ],
           "sources": [
@@ -286,12 +322,28 @@ export default {
           "labPrompt": "Compare the linear and cosine schedules while moving the diffusion step. Switch on the oracle reverse path to see the reconstruction possible when the original noise is known.",
           "questions": [
             {
-              "prompt": "Calculation (DDPM Forward Diffusion Schedule) · In a diffusion model, at timestep \\(t = 250\\), the cumulative signal retention parameter is \\(\\bar{\\alpha}_{250} = 0.36\\). Compute: (a) The signal scaling factor \\(\\sqrt{\\bar{\\alpha}_{250}}\\), (b) The noise scaling factor \\(\\sqrt{1 - \\bar{\\alpha}_{250}}\\), and (c) The Signal-to-Noise Ratio \\(\\text{SNR}(250) = \\frac{\\bar{\\alpha}_{250}}{1 - \\bar{\\alpha}_{250}}\\).",
-              "answer": "* (a) Signal scale: $\\sqrt{\\bar{\\alpha}_{250}} = \\sqrt{0.36} = 0.60$.\n* (b) Noise scale: $\\sqrt{1 - \\bar{\\alpha}_{250}} = \\sqrt{1 - 0.36} = \\sqrt{0.64} = 0.80$.\n* (c) Signal-to-Noise Ratio:\n\n  $$\n  \\text{SNR}(250) = \\frac{0.36}{0.64} = \\frac{9}{16} = 0.5625\n  $$\n\n* *Interpretation:* For a unit-variance clean coordinate and independently sampled unit Gaussian noise, at $t = 250$ $36\\%$ of the variance comes from the clean image and $64\\%$ comes from added Gaussian noise ($\\text{SNR} < 1$)."
+              "prompt": "At diffusion step 250 the cumulative signal retention is \\(\\bar\\alpha_{250}=0.36\\). What signal scaling factor multiplies the clean example?",
+              "answer": "The factor is $\\sqrt{\\bar\\alpha_{250}}=\\sqrt{0.36}=0.60$."
             },
             {
-              "prompt": "Diagnosis (Posterior Collapse in VAEs) · While training a VAE with an expressive autoregressive decoder on text/images, the training ELBO converges, the KL divergence term \\(D_{\\text{KL}}(q_{\\boldsymbol{\\phi}}(\\mathbf{z} \\mid \\mathbf{x}) \\,\\|\\, p(\\mathbf{z}))\\) drops to \\(0.000\\,\\text{nats}\\), and generated samples ignore the latent code \\(\\mathbf{z}\\) completely. Identify this phenomenon and list two standard remedies.",
-              "answer": "* *Diagnosis:* **Posterior Collapse** (KL vanishing). Early in training, when $\\mathbf{z}$ is still noisy and uninformative, the optimizer minimizes the KL penalty by setting $q_{\\boldsymbol{\\phi}}(\\mathbf{z} \\mid \\mathbf{x}) = \\mathcal{N}(\\mathbf{0}, \\mathbf{I})$ for every input $\\mathbf{x}$, while the powerful decoder learns to ignore $\\mathbf{z}$ and model $p(\\mathbf{x})$ unconditionally.\n* *Remedies:*\n  1. **KL Annealing ($\\beta$-warmup):** Multiply the KL term by a weight $\\beta_t$ that starts at $0$ and anneals linearly to $1.0$ over the first several epochs, allowing the encoder to organize informative latent codes before full prior regularization applies.\n  2. **Free Bits:** Clamp the minimum KL penalty per latent dimension $j$ at a threshold $\\lambda_{\\text{fb}}$ ($\\sum_j \\max(\\lambda_{\\text{fb}}, D_{\\text{KL}, j})$) so the encoder is not penalized for encoding up to $\\lambda_{\\text{fb}}$ nats of information per dimension."
+              "prompt": "At diffusion step 250 the cumulative signal retention is \\(\\bar\\alpha_{250}=0.36\\). What scaling factor multiplies the sampled Gaussian noise?",
+              "answer": "The factor is $\\sqrt{1-\\bar\\alpha_{250}}=\\sqrt{0.64}=0.80$."
+            },
+            {
+              "prompt": "At diffusion step 250, 36% of the variance comes from a unit-variance clean coordinate and 64% from independent unit-variance Gaussian noise. What is the power signal-to-noise ratio?",
+              "answer": "The ratio is $0.36/0.64=0.5625$. At this step the noise contributes more variance than the signal."
+            },
+            {
+              "prompt": "A VAE's KL divergence to its prior falls to zero and the expressive decoder ignores its latent code. What phenomenon does this indicate?",
+              "answer": "This is posterior collapse. The posterior can match the prior for every input while the decoder models the observations without using the latent code."
+            },
+            {
+              "prompt": "How does KL annealing help address posterior collapse in a VAE?",
+              "answer": "Start with a small KL penalty weight and increase it toward 1. The warm-up lets the encoder learn informative codes before enforcing full prior regularization."
+            },
+            {
+              "prompt": "How does the free-bits objective reduce the tendency of a VAE to discard its latent code?",
+              "answer": "Apply $\\max(\\lambda_{\\mathrm{fb}}, D_{\\mathrm{KL},j})$ to each latent contribution. Below the threshold the cost is flat, so using that initial amount of latent information does not increase the penalty."
             }
           ],
           "sources": [

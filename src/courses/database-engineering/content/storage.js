@@ -45,7 +45,10 @@ export const storage = [
 SELECT observed_s, temperature_c FROM observation
 WHERE station_id = 'A' AND observed_s >= 120 AND observed_s < 500
 ORDER BY observed_s;`)],
-    practice: ['Which key order helps list readings at a given station newest first, and would a PostgreSQL hash index satisfy both conditions?', 'Use (station_id, observed_s). A backward scan can serve descending observed_s with station_id fixed. A hash equality lookup offers no time ordering or time-range bounds.'],
+    questions: [
+      ['Which B-tree key order supports listing readings at one station newest first?', 'Use (station_id, observed_s). With the station fixed by equality, a backward scan orders readings by descending observed_s.'],
+      ['Can a PostgreSQL hash index on the station key return that station\'s readings in descending observation order?', 'A hash index helps find equal station keys. It supplies no order by observation time, so the query still needs ordering work.'],
+    ],
     check: ['Why can a PostgreSQL covering index still report heap fetches?', ['Its leaf entries cannot store column values', 'The engine may need to check row visibility in the heap', 'A covering index forces a sequential scan'], 1, 'The visibility map can skip the check for all-visible pages. Other pages can require heap visits.'],
     sources: [ref('DB-06', 'Index Types', 'indexes-types.html'), ref('DB-06', 'Multicolumn Indexes', 'indexes-multicolumn.html'), ref('DB-06', 'Partial Indexes', 'indexes-partial.html'), ref('DB-06', 'Index-Only Scans', 'indexes-index-only-scans.html')],
   }),

@@ -90,9 +90,10 @@ The independent unit is one wave pair, so $n=4$ across eight simulator runs. The
 Optional refresher: [How estimates move from sample to sample](#course/probability-statistics-data-analysis/sampling-distributions).`,
   }],
   questions: [
-    { prompt: 'In 100 paired waves the difference is 1 for 32 waves and 0 otherwise. Estimate the reduction and explain its unit.', answer: 'The paired mean is 32 / 100 = 0.32, a reduction of 32 percentage points. It is an absolute difference between two probabilities. A relative percent reduction would also use the one-bay probability as the denominator.' },
+    { prompt: 'In 100 paired waves the difference in exceedance indicators between one bay and two bays is 1 for 32 waves and 0 otherwise. What is the estimated reduction in exceedance probability?', answer: 'The paired mean is 32 / 100 = 0.32, a reduction of 32 percentage points. It is an absolute difference between two probabilities. A relative percent reduction would also use the one-bay probability as the denominator.' },
     { prompt: 'How many pairs should you target to reduce a roughly 6-point standard error to 3 points, starting from 100 pairs?', answer: 'Use about 400 pairs, since the standard error scales as 1 divided by the square root of the number of approximately independent pairs if the underlying spread stays similar.' },
-    { prompt: 'Four fresh pairs all give a difference of zero. Both options exceed the limit in two of the waves. What can you say about variation and the chance of improvement?', answer: 'The two options agreed within every observed wave, even though the wave outcomes varied. The observed spread of the four differences is zero. More independent waves could reveal a difference, so the sample cannot rule out improvement in the modelled population.' },
+    { prompt: 'Four paired simulations all give zero difference, even though both designs exceed the limit in two waves. What is the observed spread of the paired differences?', answer: 'All four differences are zero, so their observed spread is zero even though the wave outcomes varied.' },
+    { prompt: 'Four independent paired simulations produce no observed improvement. Does that rule out improvement in the modelled population?', answer: 'No. More independent waves could reveal unequal outcomes across the designs.' },
   ],
   knowledgeCheck: {
     id: 'replication-check',

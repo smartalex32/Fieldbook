@@ -17,9 +17,11 @@ import {
   believableUncertainty, framesAndSpread, nonlinearShapes, observationsAndEstimates, predictAndCorrect, sameTimeEvidence, streamsAndOrigins,
 } from './content/introductions.js';
 import { glossary, reference } from './content/reference.js';
+import equationNotation from './content/equation-notation.js';
 
 export default {
   id: 'sensor-fusion-state-estimation',
+  equationNotation,
   title: 'Sensor Fusion & State Estimation',
   defaultLessonId: 'state-and-measurements',
   summary: 'Learn to combine noisy observations into timed estimates of motion and test what their reported uncertainty describes.',

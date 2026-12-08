@@ -25,7 +25,8 @@ Here $B$ is the earliest bound on future incoming timestamps, and $t_i$ and $\el
     examples: [{ title: 'Use the tighter inbound guarantee', text: 'Two senders are at 9 s and 10 s, with lookaheads 2 s and 4 s. Their bounds are 11 s and 14 s. With earlier sends accounted for, a ready event at 10 s is safe and a ready event at 11 s waits under the strict tie rule. Increasing only the second lookahead cannot improve the 11 s bound.' }],
     questions: [
       { prompt: 'A sender at 12 s can emit at 12 s for a same-time change. Can the receiver assume 2 s of lookahead because the network takes 2 s?', answer: 'No. The model permits the outgoing timestamp to equal 12 s, so the valid lookahead for this rule is zero. The wall transit delay cannot raise the simulation timestamp.' },
-      { prompt: 'With one sender at 8 s and lookahead 3 s, and empty accounted-for channels, can a local 10 s event run? What about 11 s?', answer: 'The bound is 8 s + 3 s = 11 s. The strict rule allows 10 s. At 11 s a future message might tie, so wait for additional evidence.' },
+      { prompt: 'A sender at 8 s has 3 s of lookahead and all accounted-for channels are empty. Can the receiver run its local event at 10 s?', answer: 'Yes. The earliest possible incoming timestamp is 8 + 3 = 11 s. A 10 s local event is strictly earlier.' },
+      { prompt: 'A sender at 8 s has 3 s of lookahead and all accounted-for channels are empty. Can the receiver run its local event exactly at 11 s under the strict timestamp rule?', answer: 'Wait for additional evidence. A future incoming event could also have timestamp 11 s, so the strict rule does not permit that local event yet.' },
     ],
     sources: [sources.chandy, sources.fujimoto, sources.scaling],
   },
@@ -104,7 +105,8 @@ Here $x_s$ and $\hat{x}$ are positions in metres, $v_s$ is the sampled velocity 
     labModelNote: 'An accelerating cart publishes every 100 ms over an imposed deterministic path. The render clock shares the sender clock and 1:1 pacing. Missing and late packets are simulated in memory.',
     examples: [{ title: 'Calculate extrapolation error', text: 'A packet samples position 4 m and velocity 3 m/s at wall second 1.0, arrives at 1.2, and is rendered at 1.5. Age is 0.5 s. The prediction is 4 m + (3 m/s)(0.5 s) = 5.5 m. If actual acceleration was 2 m/s², actual position is 5.75 m, so the prediction is low by 0.25 m.' }],
     questions: [
-      { prompt: 'A sample taken at 3.0 s is sent at 3.1 s and received at 3.4 s. At render time 3.7 s, what are transport latency and sample age?', answer: 'Transport latency is 3.4 s − 3.1 s = 0.3 s. Age is 3.7 s − 3.0 s = 0.7 s. The calculation assumes a common clock basis.' },
+      { prompt: 'A position sample is collected at 3.0 s, sent at 3.1 s and received at 3.4 s on synchronized clocks. What is the transport latency?', answer: 'Subtract its send time from its receive time: 3.4 s − 3.1 s = 0.3 s.' },
+      { prompt: 'A position sample is collected at 3.0 s and rendered at 3.7 s on synchronized clocks. What is its age at render time?', answer: 'Subtract collection time from render time: 3.7 s − 3.0 s = 0.7 s.' },
       { prompt: 'A 5 s sample arrives after a 6 s sample. With position snapshots and no replay, which sample drives the current display?', answer: 'The sample stamped 6 s remains authoritative for the estimate. Keep late arrival for diagnostics if useful. Replacing the 6 s sample with it would increase age.' },
     ],
     sources: [sources.oneWayDelay, sources.delay, sources.udp, sources.deadReckoning],

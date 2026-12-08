@@ -51,7 +51,10 @@ export const graphs = [
       ['Separate reachability from mutual reachability', 'Repeated BFS or DFS from each unseen vertex finds connected components in an undirected graph. For a directed graph a **strongly connected component (SCC)** groups mutually reachable vertices. In Kosaraju’s algorithm, collect finishing order on the reversed graph, then traverse the original in reverse finishing order, starting each component from an unassigned vertex. Finish-order priority keeps traversals from spilling into a later unassigned component. Treat each SCC as one vertex to obtain an acyclic graph.'],
     ],
     example: ['Inspect a build dependency', 'A→B, B→C and C→B make B and C mutually reachable. A can reach both, while neither returns to A. A topological ordering of individual tasks is impossible. Collapsing {B,C} leaves A→{B,C}, which can be ordered.'],
-    question: ['What does a DFS parent chain tell you, and what extra distance guarantee does a BFS parent chain give?', 'Both recover a path from the search root to a discovered vertex. A BFS parent path has the fewest edges for an unweighted graph, while a DFS path may have extra hops.'],
+    questions: [
+      ['What does following the DFS parent pointers from a discovered vertex back to the root recover?', 'It recovers a path between the two vertices. The path reflects DFS discovery order and may use more edges than a shortest path.'],
+      ['What distance guarantee does a BFS parent chain give in an unweighted graph?', 'It has the fewest possible edges from the search root to the discovered vertex.'],
+    ],
   }),
   practice({
     id: 'shortest-paths',
@@ -71,7 +74,10 @@ export const graphs = [
       ['Guide a target search with a lower bound', 'A* orders candidates by $f(v)=d(v)+h(v)$, where $h(v)$ estimates remaining cost and uses the same unit as $d(v)$. Admissibility means $h(v)$ never exceeds the true remaining cost. Consistency demands $h(u)\\le w(u,v)+h(v)$ and $h(\\text{goal})=0$. A closed-set graph search on nonnegative costs can settle each vertex once with consistency. With an admissible but inconsistent heuristic, allow reopening vertices if a better path arrives. With zero heuristic, A* uses the same priority as Dijkstra.'],
     ],
     example: ['Check the weight assumptions', 'Edges A→B cost 4, A→C cost 1, C→B cost 1 and B→D cost 3. Dijkstra settles A, C, B, D with final cost 5 to D. A BFS path A→B→D takes two hops and costs 7. If C→B had cost −3 and A→C were 5, Dijkstra would settle B at 4 before considering C, missing the path of cost 2 to B.'],
-    question: ['Which method fits one source with negative edges and a possible reachable negative cycle? What changes if the graph is acyclic?', 'Use Bellman–Ford and check for a further reachable relaxation. On a DAG one topological relaxation pass suffices, even with negative weights, because the order processes all predecessors first.'],
+    questions: [
+      ['Which single-source shortest-path algorithm can also detect a reachable negative cycle when edge weights may be negative?', 'Use Bellman–Ford. After its normal relaxation passes, check whether a reachable edge can still be relaxed.'],
+      ['Which shortest-path method can process a directed acyclic graph with negative edge weights in one pass?', 'Relax outgoing edges in topological order. Each vertex follows all its predecessors, so its best distance is settled before its outgoing edges are processed.'],
+    ],
   }),
   practice({
     id: 'flows-and-cuts',

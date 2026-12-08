@@ -102,7 +102,8 @@ procs -----------memory---------- ---swap-- -----io---- -system-- ------cpu-----
 
 In \`free\`, the \`free\` column is 96 MiB but \`available\` is 2.2 GiB because most of the 2.1 GiB \`buff/cache\` can be reclaimed. In \`vmstat\`, memory columns are in KiB, so 98,304 is 96 MiB. The first report averages since boot, so read the second and third lines. The swap-in (\`si\`) and swap-out (\`so\`) columns are 0, so there is no swap traffic.`,
     questions: [
-      { prompt: 'Two workers each have 50 MiB private and share the same 100 MiB of resident pages. Compare their RSS and PSS.', answer: 'Each RSS is 50 + 100 = 150 MiB. Each PSS is 50 + 100/2 = 100 MiB. Adding PSS gives the 200 MiB of modeled physical pages.' },
+      { prompt: 'Each of two workers has 50 MiB of private resident pages. They share the same additional 100 MiB of resident pages. What is the resident set size of each worker?', answer: 'RSS counts all resident pages mapped by the worker. Each has 50 + 100 = 150 MiB.' },
+      { prompt: 'Each of two workers has 50 MiB of private resident pages. They share the same additional 100 MiB of resident pages. What is the proportional set size of each worker?', answer: 'Split shared pages between their two mappings. Each contributes 50 + 100/2 = 100 MiB PSS, for 200 MiB physical memory total in the model.' },
       { prompt: 'Can you infer current thrashing from 1 GiB of swap in use?', answer: 'Use interval swap and stall evidence before attributing the slowdown to current reclaim. Historical swap occupancy can remain even on a healthy host.' },
     ],
     sources: [manual('free', 1), manual('proc_pid_smaps', 5), manual('vmstat', 8), upstream('The /proc Filesystem', 'filesystems/proc'), upstream('Control Group v2 · Memory interface', 'admin-guide/cgroup-v2')],

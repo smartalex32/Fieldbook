@@ -6,11 +6,13 @@ import { alternativePathways } from './content/alternative-pathways.js';
 import { storage } from './content/storage.js';
 import { capstone, unitChecks } from './content/assessments.js';
 import { glossary, reference } from './content/reference.js';
+import equationNotation from './content/equation-notation.js';
 
 const unit = (id, title, lessons, assessment) => ({ id, title, lessons, assessment });
 
 export default {
   id: 'renewable-energy-engineering',
+  equationNotation,
   title: 'Renewable Energy & Energy Storage',
   summary: 'Explore renewable resources and storage technologies, then size and defend an islanded research-station microgrid.',
   overview: {

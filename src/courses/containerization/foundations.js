@@ -10,7 +10,8 @@ const execution = unit('execution', 'Processes and runtimes', [
       ['Where the operating system lives', 'An operating system **kernel** manages hardware, memory and processes. An ordinary Linux container uses the kernel of its Linux host, which is one reason it can usually start with less overhead than a separate **virtual machine** (VM). A VM runs its own guest kernel on virtual hardware. On a Mac, Docker Desktop runs Linux containers inside a Linux VM, so the processes use that guest kernel. Windows containers require a compatible Windows environment. A portable image still needs a compatible operating system and processor architecture.'],
     ],
     practice: [
-      ['Pages runs twice from the same image. One copy receives ten requests and the other receives none. How many images and running containers are there?', 'There is one image and there are two running containers. Each container has its own processes and running state, so the request counts can differ.'],
+      ['Two instances of Pages run from the same image. One receives ten requests and the other none. How many distinct images are in use?', 'One image. Both instances use the same packaged filesystem and startup configuration.'],
+      ['Pages starts twice from one image and both copies stay running. How many running containers does that produce?', 'Two. Each has its own running processes and state, so their request counts can differ.'],
       ['Would copying a Linux image to a Windows machine automatically make it a Windows program?', 'The image still expects Linux. The machine can run it through a compatible Linux environment, such as a Linux virtual machine, while a native Windows container needs an image built for Windows.'],
     ],
     sources: [
@@ -27,7 +28,8 @@ const execution = unit('execution', 'Processes and runtimes', [
       ['Permissions still matter', 'Containers that share a kernel also share exposure to defects in it. A **user namespace** maps user identifiers between the container and host, so the identity that appears to be the superuser inside can map to an ordinary identity outside. **Rootless** tools run the engine or container management process without host superuser privileges, using mechanisms such as user namespaces. Host files or devices deliberately shared with a container can still increase what its processes can reach.'],
     ],
     practice: [
-      ['Two containers can each listen on port 8000, but one is using too much memory. Which controls explain the two observations?', 'Separate network namespaces let both use the same port number in different network stacks. A cgroup memory limit can constrain the high-memory container. Separate views do not impose the memory limit.'],
+      ['Two containers listen on port 8000 at the same time without conflict. Which isolation control makes this possible?', 'Separate network namespaces give the containers different network stacks and independently usable port numbers.'],
+      ['One container uses more memory than its allocation. Which kernel control can constrain its memory usage?', 'A cgroup memory limit constrains usage. A namespace provides a separate view of resources, while the resource limit belongs to the cgroup.'],
       ['A process can see its own file tree and identifiers. Does that prove it has a separate kernel?', 'Those are views provided by namespaces. They can differ even though both containers make requests to the same Linux kernel.'],
     ],
     sources: [
@@ -239,7 +241,9 @@ VXLAN (Virtual Extensible Local Area Network) carries the inner Ethernet frame i
       ['Persistence is one piece of recovery', 'A volume can outlive a container without surviving loss of the host. A **backup** is a separate copy intended for restoration. For a database, use an application-aware backup or a coordinated snapshot so related writes form a consistent recovery point. Test a restore onto replacement storage and check that the recovered application can read the result.'],
     ],
     practice: [
-      ['Choose storage for a developer’s live source tree, disposable thumbnails, and a database that should survive a container replacement.', 'Use a bind mount for the live tree. Use temporary storage for thumbnails if they can be regenerated and fit its capacity. Use a named volume or external durable store for the database, plus backups to cover storage loss.'],
+      ['What container storage fits a developer\'s live source tree that needs to reflect edits on the host?', 'Use a bind mount of the host source tree.'],
+      ['What container storage fits thumbnails that can be regenerated and discarded between runs?', 'Use temporary storage, with enough capacity to hold the working thumbnail set.'],
+      ['What container storage fits a database that should survive replacement of its container?', 'Use a named volume or an external durable store. Backups cover loss of the underlying storage itself.'],
       ['The team keeps a named volume on the same disk as the host. After disk failure, can it depend on that volume for recovery?', 'The volume’s lifetime is independent of the container, but its bytes still depend on the disk. Recovery requires a separate copy or a storage system that survives that failure.'],
     ],
     sources: [

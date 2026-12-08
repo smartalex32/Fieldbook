@@ -20,7 +20,9 @@ export const designLessons = [
       text: 'For one proposed normal path, allocate 0.4 s to detection-to-record, 2.0 s to transmit and receive the catalogue acknowledgement, and 0.3 s to show the confirmation. With the three steps sequential and with all waits included, the budget sums to 2.7 s, leaving 0.3 s of design margin against R1. These are allowances. Measure the integrated path to obtain evidence.',
     }],
     practice: [
-      ['Move the durable queue from the kiosk to a branch appliance. What changes in each view?', 'The functional job is still to preserve accepted return events. The logical queue still owns that responsibility. The physical deployment changes and introduces a kiosk-to-appliance connection whose loss must be considered before promising acceptance.'],
+      ['Move the durable returns queue from the kiosk to a branch appliance. What does the functional view show after this move?', 'The function still preserves accepted return events during an outage.'],
+      ['Move the durable returns queue from the kiosk to a branch appliance. What does the logical view show after this move?', 'The same logical queue owns durable event preservation.'],
+      ['Move the durable returns queue from the kiosk to a branch appliance. What changes in the physical deployment view?', 'The queue runs on the branch appliance, introducing a kiosk-to-appliance link whose loss must be considered before promising acceptance.'],
       ['The acknowledgement allowance grows from 2.0 s to 2.4 s. With the other allocations fixed, how much margin remains?', 'The sequential budget becomes 0.4 s + 2.4 s + 0.3 s = 3.1 s. Against 3.0 s, the budget margin is −0.1 s. Reallocate time or revise the design before claiming feasible timing.'],
     ],
     sources: [nasa(4, '§§4.3–4.4, pp. 62–76'), sebok('System_Architecture_Design_Definition', 'System Architecture Design Definition')],
@@ -54,7 +56,8 @@ export const designLessons = [
 Capture both records for the recovery check. The catalogue's durable record explains why the retry can return the original result.`,
     }],
     practice: [
-      ['For a new return E23, a network trace shows the catalogue received the request, but it restarted before saving anything. What can each owner establish?', 'The kiosk can establish acceptance from its durable pending record. The trace shows delivery to the catalogue, while the catalogue has no durable posting or saved outcome for E23. The kiosk can retry with E23 under the agreed contract.'],
+      ['A kiosk has a durable pending record for return E23. A trace shows the catalogue received its request and restarted before saving anything. What can the kiosk establish about E23?', 'The pending record establishes local acceptance. Under the contract, the kiosk can retry with the original ID.'],
+      ['A kiosk has a durable pending record for return E23. A trace shows the catalogue received its request and restarted before saving anything. What durable outcome can the catalogue establish for E23?', 'None. The trace establishes receipt, but the catalogue has no durable posting or saved result for that request.'],
       ['A retry sends the same book identifier with a new event identifier. What obligation has changed?', 'The catalogue now sees a different event identity. The repeat rule applies to repeated submissions of the same event identifier. Preserve the original identity across a retry and check catalogue behaviour with a lost reply.'],
       ['One team proposes a 24 h recognition window and the other proposes retrying for 48 h. What should they resolve?', 'The teams need one compatible supported recovery window or an agreed way to resolve older events without blind replay. A replay after 24 h can fall outside the catalogue’s recognition window under these proposals. Record the shared decision and exercise the boundary case.'],
     ],
@@ -85,7 +88,7 @@ Here $S$ is a dimensionless weighted score on the 0–5 scale, $w$ is the dimens
       text: 'At 50% recovery weight, kiosk storage scores 0.50 × 4 + 0.50 × 2 = 3.0. Branch storage scores 0.50 × 2 + 0.50 × 5 = 3.5. Branch storage leads by 0.5 points among the two eligible concepts.',
     }],
     practice: [
-      ['At 75% recovery weight, which concept leads and by how much?', 'Kiosk storage scores 0.75 × 4 + 0.25 × 2 = 3.50. Branch storage scores 0.75 × 2 + 0.25 × 5 = 2.75. The kiosk leads by 0.75 points under the assumed ratings.'],
+      ['At 75% recovery weight, the kiosk storage concept scores 3.50 and branch storage scores 2.75. What is the margin of the leading concept?', 'Kiosk storage leads by 3.50 − 2.75 = 0.75 points under the assumed ratings.'],
       ['A site survey reduces branch storage’s usable capacity to 119 under R2 conditions. What happens at 50% recovery weight?', 'Branch storage falls below the 120-return screen and leaves the ranking. Kiosk storage is the only ranked option. Review the remaining assumptions and requirements before recommending procurement.'],
     ],
     sources: [

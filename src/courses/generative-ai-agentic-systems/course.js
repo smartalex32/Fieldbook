@@ -1,3 +1,4 @@
+import equationNotation from './content/equation-notation.js';
 import { lazy } from 'react';
 import { models, tokens, attention, sampling, weights, cache, serving } from './content/foundations.js';
 import { runtimes, prompts, context, indexes, ranking, grounding } from './content/applied.js';
@@ -24,6 +25,7 @@ export default {
       { label: 'Read short programs and interpret proportions. The attention lesson refreshes dot products and exponentiation where they first appear. AI and Machine Learning is optional deeper study.' },
     ],
   },
+  equationNotation,
   curriculum: [
     {
       id: 'foundations',

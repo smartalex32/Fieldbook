@@ -67,7 +67,8 @@ export const polygons = [
     ],
     example: ['Overlay two rectangular coverage zones', 'Let $A=[0,4]×[0,3]$ and $B=[2,6]×[1,4]$ in m. Their common rectangle is $[2,4]×[1,3]$, with area 4 m². Union area is $12+12-4=20$ m². The area inside A alone is 8 m².'],
     exercises: [
-      ['Move B so its left edge is x = 4 m with y ranging from 1 to 4 m. What results do closed intersection and area intersection give?', 'The closed intersection is x = 4 m from y = 1 m to y = 3 m. Its length is 2 m and area is 0 m². The regularised area result is empty.'],
+      ['In the rectangle clipping example, B moves so its left edge is x = 4 m with y ranging from 1 to 4 m. What is its closed intersection with A?', 'The rectangles meet along x = 4 m from y = 1 m to y = 3 m. The closed intersection is that line segment, of length 2 m.'],
+      ['Two closed rectangles meet only along a shared edge. What is their regularised area intersection?', 'It is empty. The shared segment has zero area.'],
       ['Why keep a distinction between a clipped line segment and an empty region in a survey viewer?', 'An empty result indicates no shared points. A segment can be a shared parcel seam or contact that later length or adjacency queries use.'],
     ],
     sources: [refs.overlay, refs.clipping, refs.arrangement, refs.boolean],

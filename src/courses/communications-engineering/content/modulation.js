@@ -151,7 +151,8 @@ export const modulation = [
     ],
     examples: [['Check a noisy binary bench run', 'At 0 dB, $E_b/N_0$ = 1. The Gaussian upper tail beyond √2 is 0.07865, so about 79 wrong bits are expected per 1,000 trials on average. At 6 dB, $E_b/N_0$ ≈ 3.981 and the prediction is 0.002388, about 2.4 per 1,000 trials. A finite observation may differ.']],
     questions: [
-      ['Of 200 QPSK symbols, 8 are wrong and each wrong decision changes one bit. Report SER and BER.', 'SER = 8/200 = 4%. Two bits per symbol gives 400 compared bits, so BER = 8/400 = 2%.'],
+      ['Of 200 QPSK symbols, eight are detected incorrectly. What is the symbol error rate?', 'The symbol error rate is 8/200 = 4%.'],
+      ['In 200 QPSK symbols, eight decisions are wrong and each wrong decision changes one bit. What is the bit error rate?', 'QPSK carries two bits per symbol, so eight out of 400 bits are wrong. The bit error rate is 2%.'],
       ['A finite run observes no bit errors. What can you state directly?', 'Only that zero errors occurred in the stated trial count and conditions. Attach a statistical bound with its assumptions before making a probability claim.'],
     ],
     lab: 'constellation',

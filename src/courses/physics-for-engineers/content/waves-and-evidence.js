@@ -135,7 +135,10 @@ export const waves = [
       },
     ],
     examples: [{ title: 'Screen a 650 nm indicator for a model detector', text: 'The photon energy is (6.626 × 10⁻³⁴ J·s)(2.998 × 10⁸ m/s)/(650 × 10⁻⁹ m) ≈ 3.06 × 10⁻¹⁹ J. In electronvolts, 1 eV = 1.602176634 × 10⁻¹⁹ J, so the photon supplies about 1.91 eV. This exceeds a synthetic 1.5 eV band gap. Actual sensitivity still depends on optical losses and charge collection.' }],
-    questions: [{ prompt: 'An electron has momentum 6.6 × 10⁻²⁴ kg·m/s. Estimate its matter wavelength and say whether a 0.10 nm lattice could show diffraction.', answer: 'The de Broglie wavelength is about (6.626 × 10⁻³⁴)/(6.6 × 10⁻²⁴) m = 0.10 nm. Lattice spacing is comparable, so diffraction is plausible at suitable incidence angles.' }],
+    questions: [
+      { prompt: 'An electron has momentum 6.6 × 10⁻²⁴ kg·m/s. What is its de Broglie wavelength?', answer: 'Use Planck\'s constant divided by momentum, giving (6.626 × 10⁻³⁴)/(6.6 × 10⁻²⁴) m ≈ 0.10 nm.' },
+      { prompt: 'Could a 0.10 nm lattice show diffraction for an electron with a 0.10 nm wavelength?', answer: 'Yes. Its spacing is comparable to the wavelength, so diffraction is plausible at suitable incidence angles.' },
+    ],
     sources: [physics(3, 5, 'Special relativity'), physics(3, 6, 'Photons and matter waves'), physics(3, 9, '§9.5 Band Theory of Solids', '9-5-band-theory-of-solids'), si],
   },
 ];
@@ -217,7 +220,10 @@ export const evidence = [
       },
     ],
     examples: [{ title: 'Work the pressure budget for A', text: 'Continuity gives outlet speed 4.0 m/s. Dynamic pressure change drops static pressure by 7.5 kPa, the rise costs 4.9 kPa and losses cost 3.0 kPa. Outlet pressure is 19.6 kPa absolute, leaving 17.3 kPa above vapour pressure. Candidate A misses the 20 kPa target by 2.7 kPa in the calculation.' }],
-    questions: [{ prompt: 'For candidate B, what are the mast torque and the module temperature after 20 minutes?', answer: 'The mast torque is ½(1.2 kg/m³)(20 m/s)²(0.18 m²)(1.2)(1.0 m) = 51.84 N·m. The thermal time constant is (1.2 K/W)(300 J/K) = 360 s, and the rise is 12 K × [1 − exp(−1,200/360)] ≈ 11.57 K. The temperature is about 41.57 °C. Both pass their stated screens.' }],
+    questions: [
+      { prompt: 'What mast torque does candidate B produce at 20 m/s in the station design case?', answer: 'Using the candidate\'s area, drag coefficient and lever arm, the torque is ½(1.2 kg/m³)(20 m/s)²(0.18 m²)(1.2)(1.0 m) = 51.84 N·m.' },
+      { prompt: 'What module temperature does candidate B reach after 20 minutes in the station design case?', answer: 'The time constant is (1.2 K/W)(300 J/K) = 360 s. The rise from 30 °C is 12 K × [1 − exp(−1,200/360)] ≈ 11.57 K, giving about 41.57 °C.' },
+    ],
     sources: [physics(1, 14, 'Continuity, fluid pressure and Bernoulli’s equation'), cfd, gum],
   },
 ];

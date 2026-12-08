@@ -17,7 +17,10 @@ export const tradeoffs = [
       { title: 'Use an objective cap to recover an efficient option', text: math`Minimise cost subject to emissions $e\le\epsilon$ where $\epsilon$ is a policy limit. Varying that bound can surface compromises missed by weights. If equal-cost designs tie, prefer lower emissions if that is the intended rule. If nothing meets the cap, report infeasibility among the modelled alternatives and check whether the policy allows relaxing it.` },
     ],
     examples: [{ title: 'Three efficient infrastructure designs', text: math`Score A, B and C as $(2,8),(5,6),(8,2)$ on dimensionless cost and emissions. All are efficient. Design D at $(6,7)$ is dominated by B. B beats or ties A under the weighted sum only if $6-w\le8-6w$, so $w\le0.4$. To beat or tie C it needs $6-w\le2+6w$, so $w\ge4/7$. The inequalities cannot both hold. With emissions capped at 6, B is the cheapest permitted option.` }],
-    questions: [{ prompt: 'Which plan minimises cost if the cap tightens from 6 to 5.5? What if the cap drops below 2?', answer: 'At 5.5, only C remains feasible and it costs 8. A cap below 2 leaves no feasible design in the four-option list. The infeasibility claim covers the candidate set only.' }],
+    questions: [
+      { prompt: 'In the four-option trade-off example, which plan minimises cost when the cap is 5.5?', answer: 'Only plan C meets the tighter cap. Its cost is 8.' },
+      { prompt: 'In the four-option trade-off example, what happens to feasibility when the cap drops below 2?', answer: 'No candidate in the four-option list is feasible. The conclusion covers only that list.' },
+    ],
     lab: 'pareto-front',
     labPrompt: 'Sweep the cost weight through its range. Then select the emissions-cap rule and set the cap to 6. Compare the selected designs.',
     labModelNote: 'The candidate list is exhaustive for the toy case. The lab marks all score ties and computes dominance independently of the selection rule.',
@@ -89,8 +92,11 @@ Test the stationary result with independent replications of exponential interarr
       },
     ],
     questions: [
-      { prompt: 'Jobs arrive at hours 0 and 0.2 and both take 0.5 h. What is the second job’s wait and system time? What if the steady arrival and service rates are equal?', answer: 'The first job departs at 0.5, so the second waits 0.3 h and departs at 1.0. It spends 0.8 h in the system. Equal positive rates do not give a stationary M/M/1 mean. Finite-run statistics are still computable but depend on the modelled horizon and initial state.' },
-      { prompt: 'Extra practice · The arrival rate rises to 9 jobs/h and the service rate stays at 12 jobs/h. Is the desk stable, and does the 12-minute mean wait target still hold?', answer: 'Utilisation is 9/12 = 75%, so it is stable under the model assumptions. Mean waiting is 1/(12 − 9) − 1/12 = 1/4 h, or 15 min. It misses the target by 3 min.' },
+      { prompt: 'Two jobs arrive at hours 0 and 0.2. Each needs 0.5 h on the same server. How long does the second job wait before service?', answer: 'The first completes at hour 0.5, so the second waits $0.5-0.2=0.3$ h.' },
+      { prompt: 'Two jobs arrive at hours 0 and 0.2. Each needs 0.5 h on the same server. How long does the second job spend in the system?', answer: 'It waits 0.3 h and spends 0.5 h in service, so its system time is 0.8 h.' },
+      { prompt: 'Two jobs arrive at hours 0 and 0.2. Each needs 0.5 h on the same server. When positive arrival and service rates are equal in an M/M/1 queue, can you report a stationary mean wait?', answer: 'No. There is no stationary mean at equal rates. Finite-run statistics depend on the observation horizon and initial state.' },
+      { prompt: 'An M/M/1 desk has arrival rate 9 jobs/h and service rate 12 jobs/h. Is the queue stable under the model assumptions?', answer: 'Yes. Utilisation is 9/12 = 75%, below one.' },
+      { prompt: 'An M/M/1 desk has arrival rate 9 jobs/h and service rate 12 jobs/h. Does mean queue wait meet a 12-minute target?', answer: 'Mean waiting is 1/(12 − 9) − 1/12 = 1/4 h, or 15 min. It misses the target by three minutes.' },
     ],
     sources: [{
       label: 'MIT 2.854 Introduction to Manufacturing Systems (2016), M/M/1 Queue, pp. 1–2',

@@ -1,3 +1,4 @@
+import equationNotation from './content/equation-notation.js';
 import { lazy } from 'react';
 import {
   conceptualModels, continuousTime, discreteEvents, intendedUse, stepSize,
@@ -28,6 +29,7 @@ export default {
       'Use verification and validation evidence to write a bounded engineering recommendation.',
     ],
   },
+  equationNotation,
   curriculum: [
     {
       id: 'building-models',

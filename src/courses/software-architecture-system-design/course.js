@@ -1,3 +1,4 @@
+import equationNotation from './content/equation-notation.js';
 import { lazy } from 'react';
 import { advanced } from './content/advanced.js';
 import { applied } from './content/applied.js';
@@ -43,6 +44,7 @@ export default {
       { label: 'Required preparation: Follow a small request from a browser to the handler that acts on it and the record it writes.' },
     ],
   },
+  equationNotation,
   curriculum: [
     {
       id: 'foundations',

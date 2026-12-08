@@ -50,7 +50,8 @@ python -c 'from pathlib import Path; import duckdb; print(duckdb.sql(Path("aggre
 
 In a dbt (data build tool) project the bounded input might be a staging model referenced with \`ref('stg_readings')\`. Validate its grain before this aggregation. The release-gate lesson walks through the optional local dbt setup.`]],
   questions: [
-    ['Convert 22.00 °C to kelvins. What provenance would let a later run check the result?', 'Add 273.15 to get 295.15 K. Preserve the original value and unit, observation key, contract or transformation version and any applied calibration reference.'],
+    ['Convert a station reading of 22.00 °C to kelvins.', 'Add 273.15 to get 295.15 K.'],
+    ['A transformation converts a station reading from Celsius to kelvins. What provenance lets a later run verify the result?', 'Keep the observation key, original value and unit, transformation or contract version and any calibration reference.'],
     ['The job receives eight attempts, rejects two and detects two exact replays. What should be available to the aggregate?', 'Four accepted facts under the mutually exclusive disposition rule. Verify dimension matching and check that the joined product still represents four distinct facts.'],
   ],
   check: ['Two different temperatures arrive with the same valid observation key and no correction protocol. What should happen?', ['Quarantine the conflict with both raw payloads traceable', 'Append both payloads as independent observations', 'Average both payloads into the original observation'], 0, 'The key promises one observation. A conflict needs explicit disposition that preserves evidence.'],
@@ -230,7 +231,8 @@ Expect local append results of 2 for the window starting at 00:00:00Z and 4 for 
   ],
   questions: [
     ['A reading stamped 20 s arrives during processing at 37 s. Which of [10, 20) and [20, 30) owns it?', 'The event belongs to [20, 30). Processing time can affect delivery or the state available to use it. It does not select the event-time bucket.'],
-    ['The lab has observed 24 s and the delay is 4 s. Is [10, 20) closed for the next arrival? What can you infer about Spark?', 'The lab closes it because W = 20 s equals its exclusive end. That equality rule defines this lab. Spark’s published guarantee covers records strictly within its delay for the relevant aggregation, and the exact trace depends on runtime behaviour.'],
+    ['In the lab, the largest observed event time is 24 s and the watermark delay is 4 s. Is [10, 20) closed for the next arrival?', 'Yes. The lab\'s watermark is 20 s. By its equality rule, that closes the window whose exclusive end is 20 s.'],
+    ['The lesson\'s event-time lab closes a window at equality with its watermark. What does that observation establish about Spark at the same boundary?', 'It establishes only the lab\'s chosen boundary rule. Spark\'s documented guarantee concerns records strictly within the delay for the relevant aggregation, and an equality trace depends on runtime behavior.'],
   ],
   check: ['A Spark window aggregation receives a reading delayed by more than its configured watermark delay. What does the documented guarantee say?', ['It must be aggregated before the next trigger', 'It may be aggregated or dropped', 'It must be replayed automatically after the window'], 1, 'The guarantee is one-sided. Data beyond the threshold can be excluded, so plan separate correction evidence.'],
   sourceKeys: ['sparkStream', 'sparkInstall', 'beam', 'timestamp', 'tzdb'],

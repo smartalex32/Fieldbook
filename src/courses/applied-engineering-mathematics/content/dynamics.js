@@ -44,7 +44,8 @@ The time constant $\tau$ is in seconds. If the inflow changes to a new constant 
     ],
     questions: [
       { prompt: 'If a 100 m² basin starts at 0.25 m and has zero inflow and an outlet coefficient Cq of 0.50 m^(5/2)/s in the square-root law, when does the positive-depth branch reach zero?', answer: math`Integrating $dh/\sqrt h=-(C_q/A_s)dt$ gives $2\sqrt h=2\sqrt{h_0}-(C_q/A_s)t$. The emptying time is $2(100\ \mathrm{m^2})\sqrt{0.25\ \mathrm m}/(0.50\ \mathrm{m^{5/2}/s})=200\ \mathrm s$ under that law.` },
-      { prompt: 'At the start of the linear pulse example, what is the net flow and which way does depth move?', answer: math`Initially $Q_{\mathrm{out}}=(0.50\ \mathrm{m^2/s})(0.20\ \mathrm m)=0.10\ \mathrm{m^3/s}$. The net inflow is $0.50-0.10=0.40\ \mathrm{m^3/s}$, so depth rises at $0.0040\ \mathrm{m/s}$ initially.` },
+      { prompt: 'A basin begins at 0.20 m depth, with inlet flow 0.50 m³/s and a linear outlet coefficient 0.50 m²/s. What is its initial net inflow?', answer: math`The initial outlet flow is $(0.50\ \mathrm{m^2/s})(0.20\ \mathrm m)=0.10\ \mathrm{m^3/s}$. The net inflow is $0.50-0.10=0.40\ \mathrm{m^3/s}$.` },
+      { prompt: 'At the start of a pulse, a 100 m² basin has a positive net inflow of 0.40 m³/s. Which way does the water level move?', answer: math`The inflow adds water, so the level rises. The surface area gives an initial rise rate of $0.40/100=0.0040\ \mathrm{m/s}$.` },
     ],
     knowledgeCheck: check('first-order-check', 'Check the basin balance',
       item('time-constant', 'If the basin area doubles with the same outlet law and constant input, what changes?',
@@ -103,7 +104,8 @@ Here $F_p$ is a force phasor in newtons, $\omega$ is the forcing angular frequen
     ],
     questions: [
       { prompt: 'For the example, what fraction of the free-response envelope remains after another 0.50 s?', answer: math`The envelope ratio is $e^{-(2\ \mathrm{s^{-1}})(0.50\ \mathrm s)}=e^{-1}\approx0.368$. This compares envelopes, so the instantaneous displacements can also differ because of the oscillation phase.` },
-      { prompt: 'The same damped model is driven at 6 rad/s by a 100 N zero-phase force. Estimate the displacement peak and phase.', answer: math`The complex stiffness is $(4000+24{,}000i)\ \mathrm{N/m}$. Its magnitude is about $24{,}331\ \mathrm{N/m}$, so the peak is $100/24{,}331\approx4.11\ \mathrm{mm}$. The stiffness angle is $\arctan(24/4)\approx80.5^\circ$, so displacement lags the force by $80.5^\circ$. This example happens to drive at the damped free frequency. That coincidence does not locate the maximum of the forced response.` },
+      { prompt: 'A 1,000 kg oscillator has stiffness 40,000 N/m and damping 4,000 N·s/m. A 100 N force drives it at 6 rad/s. What is the steady displacement amplitude?', answer: math`The complex stiffness is $(4000+24{,}000i)\ \mathrm{N/m}$ and has magnitude about $24{,}331\ \mathrm{N/m}$. Divide the 100 N force amplitude by the stiffness magnitude to get about $4.11\ \mathrm{mm}$. This drive happens to equal the damped free frequency, which need not maximize the forced response.` },
+      { prompt: 'A driven oscillator has complex stiffness \\((4000+24{,}000i)\\) N/m at 6 rad/s. What is the phase of its steady displacement relative to the force?', answer: math`The stiffness angle is $\arctan(24/4)\approx80.5^\circ$. The displacement is the force divided by that complex stiffness, so it lags the force by about $80.5^\circ$.` },
       { prompt: 'Under a constant 100 N load, what displacement remains after the transient dies?', answer: math`Set $u'$ and $u''$ to zero. The equilibrium is $u=100/(40{,}000)=0.0025\ \mathrm m=2.5\ \mathrm{mm}$ for the stated linear stiffness.` },
     ],
     knowledgeCheck: check('second-order-check', 'Check free and forced response',

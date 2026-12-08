@@ -13,7 +13,7 @@ export const questions = lesson({
   ],
   examples: [['Specify the pilot question', 'For held-out afternoon station-hours in the monitored terrain, compare forecast absolute error against the current baseline on the same available cases. Require a mean improvement of at least 0.5 K before recommending a pilot. The threshold is a fictional operational requirement, and the estimate still needs uncertainty and coverage context.']],
   questions: [
-    ['Is “does shade work?” ready to analyse? Rewrite it for a descriptive study.', 'Ask how the mean afternoon station-hour temperature differs between shaded and open stations on a specified set of dates. Declare the terrain and coverage. This describes the available archive.'],
+    ['Rewrite “Does shade work?” as a descriptive question answerable from a station-temperature archive.', 'Ask how mean afternoon station-hour temperature differs between shaded and open stations on a specified set of dates. State the terrain and coverage so the comparison describes the available archive.'],
     ['You chose the noon endpoint after seeing all 24 hours. How can you test the noon hypothesis?', 'Label the discovery exploratory. Freeze noon, the comparison and the threshold, then evaluate them on new eligible days or an untouched block.'],
   ],
   sourceKeys: ['eda', 'abstraction', 'asa'],
@@ -67,7 +67,8 @@ print(summary)
 `)],
   ],
   questions: [
-    ['The reference mean is 20 °C and spread is 2 K. How would you transform 24 °C, and what if spread were zero?', 'The score is (24 − 20) K / 2 K = 2. A zero spread makes the score undefined. Report the reference as constant or choose a comparison that supports constant inputs.'],
+    ['A reference temperature distribution has mean 20 °C and spread 2 K. What standardized score does a reading of 24 °C receive?', 'The difference is 4 K. Divide by 2 K to get a dimensionless score of 2.'],
+    ['What standardized score does the usual mean-and-spread formula give when the reference spread is zero?', 'The score is undefined because its denominator is zero. Report a constant reference or use an alternative comparison that supports constant inputs.'],
     ['Why can median imputation make a forecast comparison look better?', 'It inserts artificial central values, reduces variability and may erase difficult periods. Compare candidates on the same verified outcomes and report the gaps.'],
   ],
   sourceKeys: ['eda', 'missingness', 'pandasMissing'],

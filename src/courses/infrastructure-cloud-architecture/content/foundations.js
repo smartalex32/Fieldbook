@@ -72,7 +72,10 @@ export const dataInfrastructure = [
     figureAfter: 'Attachment describes the path to the device',
     example: ['Place the three Alder data sets', 'Put the job database on a persistent block volume, shared scripts on file storage and completed tiles in an object bucket. Record which service owns each copy and which hosts can recover it.'],
     application: ['Validate a proposed migration', 'List the required operations, including atomic rename, concurrent writes and partial reads. Test each against the new target before remapping paths or replacing an interface.'],
-    practice: ['A server formats a remote SAN volume and shares a directory from it using NFS. What does each client see?', 'The server sees a block device from the SAN. NFS clients see a shared file interface, backed by that device.'],
+    practice: [
+      ['A server formats a remote SAN volume and exports a directory over NFS. What storage interface does the server see from the SAN?', 'The server sees a block device and owns the filesystem on it.'],
+      ['A server formats a remote SAN volume and exports a directory over NFS. What storage interface does an NFS client see?', 'The client sees shared files and directories. The server handles the backing block device.'],
+    ],
     check: ['A legacy job needs safe rename within a shared directory. What is the best opening candidate?', ['Object keys chosen solely by storage price', 'A shared filesystem verified for the required rename semantics', 'A raw shared block device with uncoordinated writers'], 1, 'A verified shared file interface matches the operation and keeps writer coordination explicit.'],
     sources: [s.storage, s.ebs],
   }),
@@ -92,7 +95,10 @@ export const dataInfrastructure = [
     labModelNote: 'Fixture limits are synthetic. Fixed mean service time ignores queueing, caches, request mixes and protocol overhead.',
     example: ['Translate 6,250 IOPS to byte throughput', 'At 64 kB per operation, 6,250 operations/s × 64 kB/operation = 400,000 kB/s = 400 MB/s. A 400 MB/s path therefore sets a 6,250 IOPS ceiling for that size.'],
     application: ['Check provider and host limits', 'A provisioned volume can offer a higher rate than its attached host can sustain. Provision for the measured requirement and test the actual end-to-end workload, including sustained transfer after any short burst allowance.'],
-    practice: ['A 1 ms operation runs one at a time with size 8 kB and no other bottleneck. What are the rates?', '1 ÷ 0.001 s = 1,000 operations/s. 1,000 × 8 kB/s = 8 MB/s.'],
+    practice: [
+      ['An operation takes 1 ms, transfers 8 kB, and runs serially without another bottleneck. What operation rate can it sustain?', 'One operation every 0.001 s gives 1,000 operations/s.'],
+      ['An operation takes 1 ms, transfers 8 kB, and runs serially without another bottleneck. What data throughput can it sustain?', 'At 1,000 operations/s and 8 kB per operation, throughput is 8 MB/s.'],
+    ],
     check: ['An operation-rate ceiling stays fixed while request size doubles. What happens before hitting a byte-rate ceiling?', ['Byte throughput halves', 'Operation latency must double', 'Byte throughput doubles at the same operation rate'], 2, 'Bytes per second equals operations per second multiplied by bytes per operation.'],
     sources: [s.storage, s.ebs],
   }),

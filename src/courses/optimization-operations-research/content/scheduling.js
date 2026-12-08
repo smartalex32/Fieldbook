@@ -48,7 +48,7 @@ export const scheduling = [
         ].join('\n'),
       },
     ],
-    questions: [{ prompt: 'With two rooms and B released at hour 4, what is the earliest finish? Give both a schedule and evidence.', answer: 'B cannot finish before 4 + 2 = 6. Schedule A at 0, C at 3 in the first room and B at 4 in the second. The feasible makespan is 6, matching the lower bound.' }],
+    questions: [{ prompt: 'With two rooms and B released at hour 4, what is the earliest finish for the schedule in the worked example?', answer: 'B cannot finish before 4 + 2 = 6. Schedule A at 0, C at 3 in the first room and B at 4 in the second. The feasible makespan is 6, matching the lower bound.' }],
     lab: 'schedule-search',
     labPrompt: 'Compare one and two rooms. Then delay B until hour 4, and reduce the deadline to 5. Try a smaller search budget and inspect the status.',
     labModelNote: 'Starts occur on whole hours. Rooms are interchangeable, every job uses one room, and the enumeration counts only start tuples within release and deadline bounds.',
@@ -85,7 +85,10 @@ Set $V_{H}$ from terminal cost or required end state. Impossible terminal states
       { title: 'Translate power into stored energy', text: math`For a real battery model with time step $\Delta t$ hours, charge and discharge powers $P_c,P_d$ in kW, and efficiencies $\eta_c,\eta_d>0$, the idealised change in kWh is $\Delta t(\eta_c P_c-P_d/\eta_d)$. Power limits and energy limits are separate. If simultaneous charge and discharge is disallowed, encode it in the action set. Continuous idealised dispatch can sometimes be an LP. A discrete state grid creates an approximation and grows quickly with state dimension.` },
     ],
     examples: [{ title: 'Carry 1 kWh into an expensive hour', text: 'An ideal 1 kWh store starts and ends empty. Two 1-hour periods cost 1 and 4 credits/kWh, and the second period has a 1 kWh load. In the final period the future cost is 4 for an empty store and 0 for a full one. The first period chooses between leaving it empty for total 4 and charging for total 1. The backward recursion values energy by what it can replace later. This toy store has unit efficiency and can exchange up to 1 kW.' }],
-    questions: [{ prompt: 'Change the terminal requirement to finish full. The grid can serve the load and charge the store in the same hour. Compare two endpoint policies, charging a full 1 kWh in the first period or postponing the entire charge to the last period. What is the total cost of each policy?', answer: 'Charging early costs 1, then serving the final load from the grid costs 4, for 5 total. Waiting and buying both the final load and the charge at 4 per kWh costs 8. Discharging a full store at the final load would violate the new terminal condition.' }],
+    questions: [
+      { prompt: 'The store must finish full, and the grid can serve the load and charge the store in one hour. Grid energy costs 1 per kWh in the first period and 4 in the last. What is the cost if a full 1 kWh is charged in the first period and the final 1 kWh load is served from the grid?', answer: 'The early charge costs 1 and the last-period load costs 4, for a total of 5. Using the stored energy for the final load would violate the terminal condition.' },
+      { prompt: 'The store must finish full, and the grid can serve the load and charge the store in one hour. Grid energy costs 1 per kWh in the first period and 4 in the last. What is the cost if the full 1 kWh charge waits until the final period with its 1 kWh load?', answer: 'Both kWh cost 4 each, for a total of 8.' },
+    ],
     sources: [
       { label: 'Tedrake, Underactuated Robotics, ch. 7 · finite-horizon update', url: 'https://underactuated-r1.csail.mit.edu/dp.html' },
     ],

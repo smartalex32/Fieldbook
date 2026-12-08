@@ -184,7 +184,8 @@ Optional refresher: [First-order balances](#course/applied-engineering-mathemati
   }],
   questions: [
     { prompt: 'For 30 s the inflow is 0.30 m³/s and the outflow is 0.10 m³/s. How much does the stored volume change?', answer: 'The constant net rate is 0.30 − 0.10 = 0.20 m³/s. Over 30 s the volume increases by (0.20 m³/s)(30 s) = 6.0 m³.' },
-    { prompt: 'With no inflow, compare outflows at 80 m³ and 20 m³ for k = 0.01 s⁻¹. What does that tell you about the decay curve?', answer: 'Outflow is 0.80 m³/s at 80 m³ and 0.20 m³/s at 20 m³. The slope is negative in both cases. Its magnitude shrinks as volume falls.' },
+    { prompt: 'With no inflow and k = 0.01 s⁻¹, what is the ratio of outflow at 80 m³ to outflow at 20 m³?', answer: 'Outflow is proportional to volume, so 0.80 m³/s divided by 0.20 m³/s gives a factor of four.' },
+    { prompt: 'With no inflow, how does the magnitude of the tank\'s decay slope change as volume falls?', answer: 'Outflow and slope magnitude both fall in proportion to volume. The volume keeps declining while the curve flattens.' },
     { prompt: 'A tank starts at 80 m³ with k = 0.01 s⁻¹ and no inflow. If you hold the starting slope for 50 s, do you overestimate or underestimate the volume remaining?', answer: 'You calculate 80 m³ − (0.80 m³/s)(50 s) = 40 m³. As volume falls, the rate of loss drops below 0.80 m³/s, so the held slope removes too much water and underestimates the volume remaining.' },
   ],
   knowledgeCheck: {
@@ -233,7 +234,8 @@ export const stepSize = {
     text: 'At 8 steps the error is 3.522 m³. At 16 steps the 12.5 s step gives about 11.807 m³, for error 1.727 m³. Among the two runs only the 16-step result meets a 2 m³ endpoint tolerance. A decision based on threshold-crossing time would need a separate error check on that time.',
   }],
   questions: [
-    { prompt: 'The one-step simulation runs for 200 s. Calculate its endpoint and explain the sign.', answer: 'The ratio of the step duration to the characteristic decay time is (0.01 s⁻¹)(200 s) = 2, so the multiplier is 1 − 2 = −1. The simulated volume becomes −100 m³ because Euler holds the initial loss rate over the full interval. Exact decay stays positive.' },
+    { prompt: 'A tank starts at 100 m³ and drains at a rate proportional to volume with k = 0.01 s⁻¹. What endpoint does one 200 s explicit Euler step produce?', answer: 'The one-step multiplier is 1 − (0.01 s⁻¹)(200 s) = −1, giving −100 m³.' },
+    { prompt: 'Why can a 200 s Euler step for a tank with k = 0.01 s⁻¹ produce a negative volume?', answer: 'Euler holds the initial outflow fixed over the full step. The time step is twice the decay time, so it subtracts more than the initial volume. Exact exponential decay stays positive.' },
     { prompt: 'If the endpoint must be within 1 m³, do 16 or 32 steps meet the tolerance?', answer: 'At 16 steps the endpoint error is about 1.727 m³. At 32 steps, $h=6.25$ s and $100(1-0.0625)^{32}\\approx12.679$ m³. The difference from 13.534 m³ is about 0.855 m³, so 32 steps meet the 1 m³ rule.' },
   ],
   knowledgeCheck: {

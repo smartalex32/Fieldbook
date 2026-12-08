@@ -17,8 +17,10 @@ export const scopeLessons = [
     ],
     example: ['Scope one sentence', 'The bench supervisor will use the model to screen two fixed ventilation settings before a supervised 600 s cooldown trial on bench rig G1, starting 8–12 K above stable ambient with the heater off. Compare excess at 600 s and confirm the ranking in a supervised trial before authorising any operating change. This places the simulated result upstream of the physical test and names the conditions that make its ranking relevant.'],
     practice: [
-      ['A colleague asks to approve the same model for daytime operation in a planted greenhouse. Name two changes to the use statement.', 'Name the new decision and how strongly it depends on the model, such as direct control of the deployed greenhouse. Specify a new envelope that includes daytime solar input and planted conditions. Existing bench evidence can inform the new plan.'],
-      ['Which of the three activities covers a sign error in the cooling calculation? Which covers an authorised supervisor recording a scoped approval?', 'A sign error between the specified formula and its code is a verification finding. The authority’s recorded approval is an accreditation or organisational acceptance action.'],
+      ['A colleague seeks approval to reuse a model for daytime operation in a planted greenhouse. How should the use statement describe the new decision?', 'Name what the greenhouse will use the model to decide, such as its contribution to direct control, and state how strongly the decision depends on the model.'],
+      ['A colleague seeks approval to reuse a model for daytime operation in a planted greenhouse. What operating envelope should the updated use statement include?', 'Include planted conditions and daytime solar input. Earlier bench evidence can inform validation, but the new conditions need evidence within the stated envelope.'],
+      ['A cooling calculation in code has the opposite sign from its specified formula. Which model assurance activity finds that discrepancy?', 'Verification, because it checks the implementation against the specified model.'],
+      ['An authorised supervisor records a scoped model approval. Which model assurance activity does this represent?', 'Accreditation or organisational acceptance, because the authority records permission for a particular use.'],
     ],
     takeaways: 'Name the decision first. State the model’s influence and the conditions over which the evidence applies.',
     check: {

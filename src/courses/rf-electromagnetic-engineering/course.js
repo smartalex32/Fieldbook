@@ -5,9 +5,11 @@ import { gain, lines, matching, radiation, smith, standing } from './content/app
 import { budget, measurement, propagation, receivers } from './content/advanced.js';
 import { antennaCheck, boundaryCheck, capstone, fieldCheck, instrumentCheck, lineCheck, linkCheck } from './content/assessments.js';
 import { glossary, reference } from './content/reference.js';
+import equationNotation from './content/equation-notation.js';
 
 export default {
   id: 'rf-electromagnetic-engineering',
+  equationNotation,
   defaultLessonId: 'electric-and-magnetic-fields',
   title: 'RF & Electromagnetic Engineering',
   summary: 'Follow radio waves from electric and magnetic fields through guided lines, antennas, civil links and bench measurements.',

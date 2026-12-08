@@ -46,7 +46,8 @@ export const representations = [
     ],
     example: ['A pallet beside the end of a rail', 'For $A=(0,0)$ m, $B=(4,0)$ m and $P=(5,3)$ m, the two dot products give $t=20/16=1.25$. Clamp to 1 to return $B$. The distance is $\\sqrt{1^2+3^2}=\\sqrt{10}$ m, about 3.16 m. The perpendicular line distance is 3 m.'],
     exercises: [
-      ['Repeat the rail query for P = (1, 3) m. What changes?', 'The dot product in the numerator is 4 m², so $t=4/16=0.25$. It is feasible. The closest point is (1, 0) m and the distance is 3 m.'],
+      ['In the rail query, P = (1, 3) m and the rail segment runs from (0, 0) to (4, 0) m. What is the closest point on the segment?', 'The projection parameter is $t=4/16=0.25$, which lies inside the segment. The closest point is (1, 0) m.'],
+      ['In the rail query, the closest point on the segment to P = (1, 3) m is (1, 0) m. What is the distance to the segment?', 'The difference is entirely in y, so the distance is 3 m.'],
       ['A point lies in a triangle’s plane but outside the triangle. Why can its closest point lie at a vertex?', 'An edge’s line projection can fall outside that edge’s finite domain. Clamping returns its endpoint. Comparing all three clamped edge projections includes every vertex that could minimise distance.'],
     ],
     sources: [refs.proximity, refs.triangles],
@@ -64,8 +65,10 @@ export const representations = [
     ],
     example: ['Interpolate height over a triangle', 'For $A=(0,0)$, $B=(6,0)$, $C=(0,3)$ and $P=(2,1)$ in m, each of the three signed subtriangle areas is 3 m² and the whole is 9 m². Weights are all 1/3. Heights 1, 4 and 7 m interpolate to 4 m at $P$.'],
     exercises: [
-      ['For A = (0, 0), B = (4, 0), C = (0, 2) and P = (3, 1) m, compute the three weights and classify P.', 'The x and y coordinates give $λ_B=3/4$ and $λ_C=1/2$. Their sum is 1.25, so $λ_A=-1/4$. The negative weight puts $P$ outside the triangle.'],
-      ['An origin tetrahedron has edges (2, 0, 0), (0, 3, 0), (0, 0, 4) m. What signed volume follows and what happens if the last two vertices swap?', 'The scalar triple product is $2×3×4=24$ m³. Divide by six for +4 m³. The swap gives −4 m³. Both orders describe the same physical volume magnitude.'],
+      ['For triangle A = (0, 0), B = (4, 0) and C = (0, 2), find the barycentric coordinate vector of P = (3, 1). All positions are in metres.', 'The x and y coordinates give $\\lambda_B=3/4$ and $\\lambda_C=1/2$. The weights must sum to one, so $\\lambda_A=-1/4$. The vector in A, B, C order is $(-1/4,3/4,1/2)$.'],
+      ['A point has barycentric weights (−1/4, 3/4, 1/2) in a nondegenerate triangle. Where is it relative to the triangle?', 'It is outside. Interior points have positive weights and boundary points have nonnegative weights with one or more zeros.'],
+      ['An origin tetrahedron has ordered edges (2, 0, 0), (0, 3, 0) and (0, 0, 4) m. What is its signed volume?', 'The scalar triple product is $2\\times3\\times4=24$ m³. Divide by six to get +4 m³.'],
+      ['A tetrahedron has signed volume +4 m³ under one vertex order. What signed volume does it have after swapping just the last two vertices?', 'One transposition negates the determinant, giving −4 m³. The physical volume remains 4 m³.'],
     ],
     sources: [refs.hull, refs.triangles, refs.berkeley],
   }),
@@ -113,7 +116,8 @@ export const decisions = [
     ],
     example: ['A −1 m² turn on long integer vectors', 'Set $A=(0,0)$, $B=(n,n-1)$ and $C=(n-1,n-2)$ m with $n=10^9$. The determinant is $n(n-2)-(n-1)^2=-1$ m². The computed floating-point products tie in binary64. Exact coordinate differences and products keep the clockwise sign. Dividing −1 m² by the baseline length of about 1.414 billion metres gives approximately −0.707 nm. Report clockwise and near with a 1 nm band. Swapping B and C reverses the sign.'],
     exercises: [
-      ['A directed line is 4 m long and its determinant against a point is +0.08 m². How would you report a 3 cm near band?', 'The signed distance is $0.08/4=0.02$ m. Report counterclockwise and near. Returning collinear would incorrectly discard the positive determinant.'],
+      ['A directed line is 4 m long and its orientation determinant against a point is +0.08 m². Which side of the line contains the point?', 'The positive determinant places the point on the counterclockwise side.'],
+      ['A directed line is 4 m long and its orientation determinant against a point is +0.08 m². Does the point lie within a 3 cm near band?', 'Yes. The perpendicular distance is $0.08/4=0.02$ m, or 2 cm. A near-band result can coexist with a nonzero orientation.'],
       ['A digitiser rounds two distinct positions to the same grid point before you call an exact predicate. What can the predicate recover?', 'It classifies the stored coordinates exactly, so it can report the degeneracy. The original distinction requires additional measurement information or a finer input representation.'],
     ],
     sources: [refs.predicates, refs.kernel],

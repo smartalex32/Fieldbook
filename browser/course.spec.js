@@ -144,6 +144,22 @@ test('key terms open definitions and equations render as readable math', async (
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
 });
 
+test('each pulse timing calculation reveals its own answer', async ({ page }) => {
+  await page.goto('/#course/radar/pulse-echo');
+  await page.getByRole('navigation', { name: 'Lesson sections' }).getByRole('button', { name: 'Practice' }).click();
+  const practice = page.locator('#practice');
+  const unambiguous = practice.locator('.practice-question').filter({ hasText: 'What is its conventional unambiguous range?' });
+  const resolution = practice.locator('.practice-question').filter({ hasText: 'What is its width-limited range resolution?' });
+  const folded = practice.locator('.practice-question').filter({ hasText: 'What apparent range does a storm cell' });
+  await unambiguous.getByRole('button', { name: 'Reveal answer' }).click();
+  await expect(unambiguous.locator('.practice-answer')).toContainText('120');
+  await expect(resolution.locator('.practice-answer')).toBeHidden();
+  await expect(folded.locator('.practice-answer')).toBeHidden();
+  await resolution.getByRole('button', { name: 'Reveal answer' }).press('Space');
+  await expect(resolution.locator('.practice-answer')).toContainText('300');
+  await expect(folded.locator('.practice-answer')).toBeHidden();
+});
+
 test('core lab controls still respond and reset', async ({ page }) => {
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));

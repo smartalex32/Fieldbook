@@ -1,3 +1,4 @@
+import equationNotation from './content/equation-notation.js';
 import { lazy } from 'react';
 import { modeling } from './content/relational.js';
 import { storage } from './content/storage.js';
@@ -68,6 +69,7 @@ export default {
       'Select storage engines and placement by workload, authority, freshness and recovery obligations.',
     ],
   },
+  equationNotation,
   curriculum,
   capstone,
   glossary,

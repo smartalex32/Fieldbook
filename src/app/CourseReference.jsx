@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { courseHref, courseOverviewHref, normalizeSearch } from '../catalog.js';
-import { LessonTextProvider } from '../components/lesson/LessonText.jsx';
+import { EquationScope, LessonTextProvider } from '../components/lesson/LessonText.jsx';
 import LessonProse from '../components/lesson/LessonProse.jsx';
 
 function ReferenceEntries({ course, title, entries }) {
@@ -13,7 +13,9 @@ function ReferenceEntries({ course, title, entries }) {
           <div key={title}>
             <dt>{title}</dt>
             <dd>
-              <LessonProse text={text} />
+              <EquationScope lesson={course.lessonsById.get(lessonId)}>
+                <LessonProse text={text} />
+              </EquationScope>
               {lessonId && <a href={courseHref(course, course.lessonsById.get(lessonId))}>
                 {course.lessonsById.get(lessonId).title}
               </a>}
@@ -33,7 +35,7 @@ export default function CourseReference({ course }) {
     return searchTerms.every(term => text.includes(term));
   }).sort(([left], [right]) => left[0].localeCompare(right[0]));
   return (
-    <LessonTextProvider glossary={[]}>
+    <LessonTextProvider notationGlossary={course.glossary}>
       <header className="page-heading">
         <a className="page-kicker" href={courseOverviewHref(course)}>{course.title} overview</a>
         <h1>Course reference</h1>

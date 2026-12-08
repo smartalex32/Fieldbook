@@ -133,7 +133,10 @@ export const nonGravity = {
   lab: 'perturbations',
   labPrompt: 'Switch off J2. Turn drag and radiation on one at a time, then raise area per mass. Compare both the separation curves and the final osculating semimajor axis change.',
   labModelNote: 'The atmosphere follows a synthetic exponential profile with scale height 65 km and density 2 × 10⁻¹² kg/m³ at 500 km. The atmosphere co-rotates, the Sun direction is fixed, and shadow is omitted. Coefficients are fixed at CD = 2.2 and CR = 1.3.',
-  questions: [{ prompt: 'The forecast density doubles while the flow-relative velocity and spacecraft attitude remain fixed. How do the instantaneous drag and SRP magnitudes respond?', answer: 'Drag doubles. Radiation pressure is independent of atmospheric density in this model and is unchanged.' }],
+  questions: [
+    { prompt: 'The atmospheric density predicted for a spacecraft doubles while flow-relative velocity and attitude stay fixed. What happens to its instantaneous drag magnitude?', answer: 'It doubles because the model\'s drag force is proportional to density at fixed velocity, attitude and drag coefficient.' },
+    { prompt: 'The atmospheric density predicted for a spacecraft doubles while all illumination and attitude conditions stay fixed. What happens to its modeled solar radiation pressure force?', answer: 'It stays the same because the model depends on illumination and geometry, independently of atmospheric density.' },
+  ],
   takeaways: 'Model uncertainty in environmental inputs separately from the numerical integration error.',
   sources: [sources.drag, sources.weather, sources.forces],
 };

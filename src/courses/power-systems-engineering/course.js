@@ -4,6 +4,7 @@ import { network, operations } from './content/applied.js';
 import { distributed, resilience } from './content/advanced.js';
 import { capstone, unitChecks } from './content/assessments.js';
 import { glossary, reference } from './content/reference.js';
+import equationNotation from './content/equation-notation.js';
 
 const unit = (id, title, lessons) => ({ id, title, lessons, assessment: unitChecks[id] });
 const lab = (title, exportName) => ({
@@ -41,6 +42,7 @@ const curriculum = [
 
 export default {
   id: 'power-systems-engineering',
+  equationNotation,
   title: 'Power Systems Engineering',
   summary: 'Follow electricity from generators to feeders, then study grid power flow, controls, stability and microgrid operation.',
   overview: {

@@ -30,9 +30,10 @@ test('Containerization supports search, glossary, practice, sources and scoped p
 
   const exercise = page.locator('.practice-question').first();
   await exercise.locator('.reveal').click();
-  await expect(exercise.getByText(/There is one image/)).toBeVisible();
+  await expect(exercise.locator('.practice-answer')).toBeVisible();
+  await expect(exercise.locator('.practice-answer')).toContainText('One image.');
   await exercise.locator('.reveal').click();
-  await expect(exercise.getByText(/There is one image/)).toBeHidden();
+  await expect(exercise.locator('.practice-answer')).toBeHidden();
 
   await page.getByRole('button', { name: 'Mark complete' }).click();
   await page.reload();

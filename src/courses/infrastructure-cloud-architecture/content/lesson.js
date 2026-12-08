@@ -6,6 +6,7 @@ export function lesson({
   id, title, outcome, intuition, prerequisites = [], concepts, example, application, practice, check,
   sources, lab, labPrompt, labModelNote, figureAfter,
 }) {
+  const practiceItems = typeof practice[0] === 'string' ? [practice] : practice;
   return {
     id,
     title,
@@ -18,7 +19,7 @@ export function lesson({
     concepts: concepts.map(([title, text]) => ({ title, text })),
     examples: [{ title: example[0], text: example[1] }],
     applications: `**${application[0]}.** ${application[1]}`,
-    questions: [{ prompt: practice[0], answer: practice[1] }],
+    questions: practiceItems.map(([prompt, answer]) => ({ prompt, answer })),
     knowledgeCheck: {
       id: id + '-check',
       title: 'Check your understanding',

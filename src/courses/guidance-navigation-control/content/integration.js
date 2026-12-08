@@ -69,7 +69,8 @@ Speeds $v_L,v_R,v_r$ are in m/s and $\Omega_r$ is in rad/s. Divide each rim spee
     examples: [{ title: 'Scale a turn within both wheel limits', text: 'With track width 0.4 m, forward speed 0.6 m/s and yaw rate +1 rad/s, left and right rim speeds are 0.4 and 0.8 m/s. A wheel limit of 0.6 m/s gives scale 0.6/0.8 = 0.75. Apply 0.3 and 0.6 m/s, yielding forward speed 0.45 m/s and yaw rate +0.75 rad/s. The nominal curvature stays 1/0.6 m⁻¹.' }],
     questions: [
       { prompt: 'A timed inspection cart is 0.15 m ahead of its reference. Feedforward speed is 0.5 m/s and forward feedback gain is 2 s⁻¹. What speed does the straight-line law request?', answer: 'With forward error −0.15 m, correction is −0.30 m/s. The sum is 0.20 m/s before limits.' },
-      { prompt: 'At one instant both wheel rim speeds are +0.4 m/s and the track is 0.5 m. What are the body forward speed and yaw rate?', answer: 'The average is 0.4 m/s. The speed difference is zero, so yaw rate is 0 rad/s assuming no slip.' },
+      { prompt: 'Both wheel rim speeds are +0.4 m/s and the track width is 0.5 m. Assume no slip. What is the chassis forward speed?', answer: 'It equals the average rim speed, +0.4 m/s.' },
+      { prompt: 'Both wheel rim speeds are +0.4 m/s and the track width is 0.5 m. Assume no slip. What is the chassis yaw rate?', answer: 'The speed difference is zero, so dividing by the track width gives 0 rad/s.' },
     ],
     sources: [cite('robotics', '§9.1, pp. 325–326, and §§13.3.1 and 13.3.4, pp. 521–527 and 542–546')],
   },

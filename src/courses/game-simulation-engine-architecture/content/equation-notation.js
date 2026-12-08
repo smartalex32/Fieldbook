@@ -1,0 +1,46 @@
+export default {
+  'clock-accumulator': {
+    h: 'Duration of one fixed simulation tick.',
+    r: 'Elapsed time remaining after running the available whole ticks. Use the same time units as h.',
+    α: 'Unitless fraction of a tick used to blend the previous and current samples.',
+    x_0: 'Position at the previous completed tick, in metres.',
+    x_1: 'Position at the latest completed tick, in metres.',
+  },
+  'vectors-for-motion': {
+    x: 'Horizontal component, positive to the right in this coordinate frame.',
+    y: 'Vertical component, positive upward in this coordinate frame.',
+  },
+  'motion-in-ticks': {
+    a: 'Signed acceleration along the chosen axis, in metres per second squared.',
+    F: 'Net force along the axis, in newtons.',
+    m: 'Mass of the simulated body, in kilograms.',
+    h: 'Duration of the simulation step, in seconds.',
+    x_0: 'Position before the step, in metres.',
+    x_1: 'Position after the step, in metres.',
+    v_0: 'Velocity before the step, in metres per second.',
+    v_1: 'Velocity after the step, in metres per second.',
+  },
+  'contact-and-control': {
+    J: 'Impulse along the outward surface normal, measured in newton-seconds.',
+    m: 'Mass of the body, in kilograms.',
+    v_n: 'Signed velocity along the outward normal before impact. A negative value means the body is approaching the wall.',
+    e: 'Dimensionless coefficient of restitution. Zero gives no normal rebound and one gives an ideal elastic rebound.',
+  },
+  'world-views': {
+    c_x: 'Horizontal world coordinate of the camera centre, in metres.',
+    c_y: 'Vertical world coordinate of the camera centre, in metres.',
+    s: 'Projection scale in pixels per metre.',
+    x: 'Horizontal world coordinate of the point to project, in metres.',
+    y: 'Vertical world coordinate of the point to project, in metres.',
+    u_0: 'Horizontal pixel coordinate of the camera centre.',
+    v_0: 'Vertical pixel coordinate of the camera centre, with positive pixel coordinates running downward.',
+  },
+  'hex-routes': {
+    q: 'First axial coordinate on the hexagonal grid, in cells.',
+    r: 'Second axial coordinate on the hexagonal grid, in cells.',
+    a: 'Difference in the first axial coordinate between the two cells.',
+    b: 'Difference in the second axial coordinate between the two cells.',
+    'Δq': 'Difference in the first axial coordinate between the two cells.',
+    'Δr': 'Difference in the second axial coordinate between the two cells.',
+  },
+};

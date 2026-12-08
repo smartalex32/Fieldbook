@@ -1,3 +1,4 @@
+import equationNotation from './content/equation-notation.js';
 import { lazy } from 'react';
 import {
   calculusAssessment, capstone, complexAssessment, dynamicsAssessment, linearAssessment, quantitiesAssessment,
@@ -49,6 +50,7 @@ const labs = {
 
 export default {
   id: 'applied-engineering-mathematics',
+  equationNotation,
   title: 'Applied Engineering Mathematics',
   summary: 'Learn to check units, represent coupled quantities and predict how civil engineering systems respond to change.',
   overview: {

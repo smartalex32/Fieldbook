@@ -2,6 +2,7 @@ import { lazy } from 'react';
 import { designLessons, strategyLessons } from './content/foundations.js';
 import { codeLessons, systemLessons } from './content/executable.js';
 import { complexLessons, releaseLessons } from './content/evidence.js';
+import equationNotation from './content/equation-notation.js';
 import {
   capstone, codeAssessment, complexAssessment, designAssessment,
   releaseAssessment, strategyAssessment, systemAssessment,
@@ -56,6 +57,7 @@ export default {
     },
   ],
   glossary,
+  equationNotation,
   reference,
   capstone,
   Illustration: lazy(() => import('./Illustration.jsx')),

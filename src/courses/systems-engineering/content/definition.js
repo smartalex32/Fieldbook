@@ -48,7 +48,8 @@ export const definitionLessons = [
       text: 'After closing, a patron presents an eligible book while station power is available and the catalogue is unreachable. The station records custody and gives the patron a queued confirmation. After connectivity returns, the catalogue owner and branch staff can reconcile the record. If intake cannot safely accept another book, the patron should find out before depositing it.',
     }],
     practice: [
-      ['A branch manager asks for a larger screen. Turn the request into a need and a scenario.', 'A possible need is that a patron can determine whether the library has accepted a book even when the catalogue is unavailable. Walk through an outage return with a patron who uses an assistive feature. Ask them to explain what happened and what they would do if the account still shows a loan. A larger screen is one potential design response.'],
+      ['A branch manager asks for a larger returns screen. What underlying need should the design team validate?', 'A patron may need to tell whether the library accepted their book even when the catalogue is unavailable. A larger screen is one possible response.'],
+      ['What use scenario could check whether a patron understands an outage return?', 'Walk through a return during an outage with a patron using an assistive feature. Ask what happened and what they would do if the account still shows the loan.'],
       ['Who should review the queued message and the recovery procedure?', 'Include patrons for comprehension and access, branch staff for custody and follow-up, and the catalogue owner for record reconciliation. Agree which stakeholder can accept each part of the outcome.'],
     ],
     sources: [nasa(2, '§2.6, pp. 12–13'), nasa(4, '§4.1, pp. 45–54'), sebok('System_Concept_Definition', 'System Concept Definition')],

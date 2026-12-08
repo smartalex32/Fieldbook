@@ -61,7 +61,7 @@ export const largeData = [
       ['Plan an exact check for important positives', 'For a deduplication filter, send positives to the exact key store before dropping a record. For an alert based on event counts, preserve exact samples or verify candidate heavy hitters if the decision needs precise frequencies. Counter overflow and changing hash seeds can invalidate guarantees. A per-query confidence level does not directly guarantee all queries succeed together.'],
     ],
     example: ['Interpret one possible hit', 'With 1000 inserted keys, 10,000 bits and seven positions per key, the independent-hash estimate is $(1-e^{-0.7})^7\\approx0.0082$, about 0.82% for one absent query. A matching filter result is a cue to visit the exact store, while a zero bit rules the key out under the stated insertion-only contract.'],
-    question: ['The Count–Min rows read 35, 51 and 39 for an identifier. Which answer do you return and why?', 'Return 35. Every row includes the key’s contributions and may also count other keys. Taking the minimum limits the extra mass while preserving the upper bound.'],
+    question: ['The Count–Min rows read 35, 51 and 39 for an identifier. What count should the sketch return?', 'Return 35. Every row includes the key’s contributions and may also count other keys. Taking the minimum limits the extra mass while preserving the upper bound.'],
   }),
   practice({
     id: 'memory-and-external-data',

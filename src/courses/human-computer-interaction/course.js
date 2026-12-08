@@ -1,3 +1,4 @@
+import equationNotation from './content/equation-notation.js';
 import { lazy } from 'react';
 import { humanFactors, research } from './content/foundations.js';
 import { delivery, interaction } from './content/interaction.js';
@@ -29,6 +30,7 @@ export default {
       'Combine inspection, task metrics and verification into an evidence-based design decision.',
     ],
   },
+  equationNotation,
   curriculum: [
     {
       id: 'foundations', title: 'Human factors and discovery',

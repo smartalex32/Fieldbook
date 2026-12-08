@@ -1,3 +1,4 @@
+import equationNotation from './content/equation-notation.js';
 import { lazy } from 'react';
 import boundaries from './content/boundaries.js';
 import water from './content/water.js';
@@ -16,6 +17,7 @@ function unit(id, title, lessons, assessment) {
 
 export default {
   id: 'environmental-modeling',
+  equationNotation,
   title: 'Environmental Modeling & Engineering',
   defaultLessonId: 'what-crosses-the-boundary',
   summary: 'Model water, air and ecosystems, then use evidence to compare engineering choices in a fictional watershed.',

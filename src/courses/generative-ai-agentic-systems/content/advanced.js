@@ -132,7 +132,12 @@ Pooling relevant chunks gives retrieval recall 2/3. The answers make two factual
   lab: 'policy-evaluation',
   labPrompt: 'Compare fixed lookup and grounded draft on the same four cases. Compare grounded draft trials 1 and 2 at the same output price. Which trial satisfies the denied-request case? Then vary output price and check success, total cost and cost per success.',
   worked: ['Cost across a four-case run', 'Three correct outcomes in four cases yield 75% success. At 2 USD per million input tokens and 8 USD per million output tokens, 1,200 input and 300 output tokens cost 0.0024 + 0.0024 = 0.0048 USD. That is 0.0016 USD per success.'],
-  practice: ['Case A has two labelled relevant chunks, finds one, makes one supported claim and passes. Case B finds its only relevant chunk, makes one unsupported claim and fails. Case C requires abstention and abstains. Case D requires abstention but makes one unsupported claim. Calculate pooled recall, support, correct abstention and overall success.', 'Recall is 2/3, support is 1/3, correct abstention is 1/2 and success is 2/4. B fails after finding the evidence, and A passes despite missing a labelled chunk. The stage measures diagnose different failure modes.'],
+  questions: [
+    ['Case A finds one of two labelled relevant chunks. Case B finds its only relevant chunk. What is their pooled retrieval recall?', 'The two cases find two of their three relevant chunks, giving pooled recall 2/3.'],
+    ['Case A makes one supported claim, while Cases B and D each make one unsupported claim. Case C abstains. What fraction of the emitted claims is supported?', 'One of the three emitted claims is supported, so the pooled support fraction is 1/3.'],
+    ['Cases C and D require abstention. C abstains and D answers. What is the correct abstention rate on these cases?', 'One of the two cases requiring abstention abstains, giving 1/2.'],
+    ['Case A passes despite missing one relevant chunk, B fails despite retrieving its evidence, C correctly abstains and D incorrectly answers when it should abstain. What is overall success across the four cases?', 'A and C succeed. B and D fail, giving an overall success rate of 2/4 = 50%.'],
+  ],
   check: ['What should be reported for cost per success when no task succeeds?', ['The total divided by one', 'Zero dollars per success', 'Undefined, with total cost shown separately'], 2, 'The success denominator is zero. Reporting cost and failures separately preserves the evidence.'],
   sourceKeys: ['stanford', 'berkeley', 'risk', 'workflows'],
 });

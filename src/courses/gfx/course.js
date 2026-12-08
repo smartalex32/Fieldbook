@@ -1,3 +1,4 @@
+import equationNotation from './content/equation-notation.js';
 import { lazy } from 'react';
 import { unitAssessments, capstone } from './content/assessments.js';
 import { imageLessons, geometryLessons } from './content/foundations.js';
@@ -12,6 +13,7 @@ function unit(id, title, lessons) {
 
 export default {
   id: 'gfx',
+  equationNotation,
   title: 'Computer Graphics & Visualization',
   summary: 'Build and verify rendering pipelines, from the first raster sample to interactive 3D scientific visualisation.',
   overview: {

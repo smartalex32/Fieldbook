@@ -6,6 +6,7 @@ import { fluids, thermodynamics, heat } from './content/transport.js';
 import { waves, evidence } from './content/waves-and-evidence.js';
 import { capstone, checks, lessonChecks } from './content/assessments.js';
 import { glossary, reference } from './content/reference.js';
+import equationNotation from './content/equation-notation.js';
 
 const figureLessons = new Set([
   'measure-and-model', 'vectors-and-kinematics', 'forces-and-friction', 'impulse-and-collisions', 'rigid-body-rotation',
@@ -29,6 +30,7 @@ function unit(id, title, lessons, assessment) {
 
 export default {
   id: 'physics-for-engineers',
+  equationNotation,
   title: 'Physics for Engineers',
   summary: 'Model motion, fluids, heat and waves, then screen a design for an environmental research station.',
   overview: {

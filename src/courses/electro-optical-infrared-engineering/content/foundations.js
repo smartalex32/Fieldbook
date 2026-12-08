@@ -28,7 +28,8 @@ export const lightAndBands = {
     text: 'For green light at 550 nm, divide \\(2.998\\times10^8\\ \\mathrm{m/s}\\) by \\(550\\times10^{-9}\\ \\mathrm{m}\\) to obtain \\(5.45\\times10^{14}\\ \\mathrm{Hz}\\). At 10 µm the same calculation gives \\(3.00\\times10^{13}\\ \\mathrm{Hz}\\). The 10 µm photons carry about 1/18 as much energy. A warm panel can emit in both bands, with the dominant measurable emission near room temperature in the infrared.',
   }],
   questions: [
-    { prompt: 'A 600 nm vacuum-wavelength beam enters glass with refractive index 1.50. Find its wavelength in glass and its frequency.', answer: 'In the glass, \\(\\lambda_m=600\\ \\mathrm{nm}/1.50=400\\ \\mathrm{nm}\\). The frequency across the stationary interface is \\(c/(600\\times10^{-9}\\ \\mathrm{m})=5.00\\times10^{14}\\ \\mathrm{Hz}\\).' },
+    { prompt: 'A beam of vacuum wavelength 600 nm enters glass with refractive index 1.50. What is its wavelength in glass?', answer: 'Divide the vacuum wavelength by the refractive index: \\(\\lambda_m=600\\ \\mathrm{nm}/1.50=400\\ \\mathrm{nm}\\).' },
+    { prompt: 'A 600 nm vacuum-wavelength beam enters stationary glass. What frequency does it have in the glass?', answer: 'The frequency is continuous across the stationary interface. It equals \\(c/(600\\times10^{-9}\\ \\mathrm m)\\approx 5.00\\times10^{14}\\ \\mathrm{Hz}\\).' },
     { prompt: 'A greenhouse leaf is bright in a daytime 0.86 µm image. What should you confirm before inferring high temperature?', answer: 'Find what produces the band signal and how it was calibrated. At 0.86 µm in daylight an ordinary leaf principally reflects sunlight. A bright reading can reflect illumination, reflectance, or camera settings.' },
   ],
   takeaways: 'Use vacuum wavelengths for band labels. Start an interpretation by identifying the light source and the transformation from detector reading to the quantity of interest.',
@@ -105,8 +106,10 @@ export const thermalSpectra = {
     text: 'Its wavelength peak is \\((2.898\\times10^{-3}\\ \\mathrm{m\\,K})/(300\\ \\mathrm K)=9.66\\ \\mathrm{\\mu m}\\). At 10 µm, Planck’s law gives about \\(9.92\\ \\mathrm{W/(m^2\\,sr\\,\\mu m)}\\). A 0.20 µm wide rectangular band centred there sees approximately \\(9.92\\times0.20=1.98\\ \\mathrm{W/(m^2\\,sr)}\\) if the spectrum is effectively flat over the interval.',
   }],
   questions: [
-    { prompt: 'A new spectrum reports average densities of 3 and 7 W/(m²·sr·µm) over bins of width 2 and 0.5 µm, respectively. What is the band radiance, and which bin contributes more?', answer: 'The contributions are 3 × 2 = 6 and 7 × 0.5 = 3.5 W/(m²·sr). The sum is 9.5 W/(m²·sr). The first bin contributes more because it is wider.' },
-    { prompt: 'An ideal plate warms from 300 K to 360 K. How do its wavelength peak and total exitance change?', answer: 'The peak shifts from 9.66 µm to \\(2898\\ \\mathrm{\\mu m\\,K}/360\\ \\mathrm K=8.05\\ \\mathrm{\\mu m}\\). Its total exitance increases by \\((360/300)^4=2.07\\). A narrow channel would have its own ratio from Planck’s law.' },
+    { prompt: 'Two spectral bins have average radiance densities of 3 and 7 W/(m²·sr·µm) and widths of 2 and 0.5 µm respectively. What is their combined band radiance?', answer: 'Multiply each density by its width and add the contributions: 3 × 2 + 7 × 0.5 = 9.5 W/(m²·sr).' },
+    { prompt: 'Two spectral bins have average radiance densities of 3 and 7 W/(m²·sr·µm) and widths of 2 and 0.5 µm respectively. Which contributes more band radiance?', answer: 'The first contributes 6 W/(m²·sr) and the second contributes 3.5 W/(m²·sr). The first bin contributes more because its larger width outweighs its smaller density.' },
+    { prompt: 'An ideal plate warms from 300 K to 360 K. How does the wavelength of its thermal emission peak change?', answer: 'Wien\'s displacement law gives \\(2898\\ \\mathrm{\\mu m\\,K}/T\\). The peak shifts from about 9.66 µm to 8.05 µm.' },
+    { prompt: 'An ideal plate warms from 300 K to 360 K. By what factor does its total radiant exitance change?', answer: 'Stefan–Boltzmann scaling gives \\((360/300)^4\\approx 2.07\\). A narrow band has its own ratio from Planck\'s law.' },
     { prompt: 'At the same temperature, two grey surfaces have emissivities 0.95 and 0.55. Compare their emitted radiances in a narrow band.', answer: 'With equal temperature and wavelength the Planck term cancels. The higher-emissivity surface emits \\(0.95/0.55=1.73\\) times as much. A camera can also see reflected surroundings.' },
   ],
   takeaways: 'Peak wavelength guides band choice. Integrate the weighted spectrum for the channel signal and keep emission separate from reflection.',
@@ -219,7 +222,8 @@ export const opticalDiffraction = {
     text: 'For a diffraction-limited f/4 lens in air, the first-zero radius is \\(1.22(0.55\\ \\mathrm{\\mu m})(4)=2.68\\ \\mathrm{\\mu m}\\) in green light and \\(1.22(10\\ \\mathrm{\\mu m})(4)=48.8\\ \\mathrm{\\mu m}\\) in a thermal band. With 12 µm pitch, the ideal thermal disc diameter covers about \\(97.6/12=8.13\\) pixel pitches. This describes blur extent, separate from the Rayleigh separation.',
   }],
   questions: [
-    { prompt: 'At fixed focal length and wavelength, an aperture diameter is doubled. How do its angular first zero and ideal focal-plane first-zero radius change?', answer: 'Both halve. The angle follows \\(1/D\\), and doubling the diameter at fixed focal length halves \\(N\\), which halves the focal-plane radius.' },
+    { prompt: 'At fixed wavelength, a circular aperture diameter doubles. What happens to its angular first zero?', answer: 'The angle scales inversely with the diameter, so it halves.' },
+    { prompt: 'At fixed focal length and wavelength, a circular aperture diameter doubles. What happens to its focal-plane first-zero radius?', answer: 'Doubling the diameter halves the f-number. The ideal focal-plane first-zero radius scales with that f-number, so it halves.' },
     { prompt: 'A delivered image is resampled from 320 to 640 pixels across. Can you use the new pixel spacing as the optical resolution?', answer: 'Use the pupil, band, focus and measured point or contrast response to assess optical resolution. Resampling adds display samples calculated from prior values and leaves the recorded optical response unchanged.' },
   ],
   takeaways: 'Identify the resolution criterion and state the pupil, band and focus. Keep angular separation, focal-plane blur and pixel pitch distinct.',

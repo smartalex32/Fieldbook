@@ -66,7 +66,7 @@ test('plan destinations and prerequisite sequence match authored lessons', () =>
   for (const lesson of lessons) {
     if (!lesson.intro) {
       assert.ok(lesson.outcome && lesson.intuition && lesson.concepts.length >= 3, lesson.id);
-      assert.ok(lesson.questions.length === 2 && lesson.examples.length && lesson.sources.length >= 2, lesson.id);
+      assert.ok(lesson.questions.length >= 2 && lesson.examples.length && lesson.sources.length >= 2, lesson.id);
     }
     for (const id of lesson.prerequisites ?? []) assert.ok(prior.has(id), lesson.id + ' requires ' + id);
     if (lesson.figureAfter) assert.ok(lesson.concepts.some(concept => concept.title === lesson.figureAfter), lesson.id);

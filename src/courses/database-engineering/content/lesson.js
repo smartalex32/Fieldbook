@@ -25,7 +25,7 @@ export function code(language, body) {
 }
 
 export function lesson({
-  concepts, example, practice, check, figureAfter, prerequisites = [], ...fields
+  concepts, example, practice, questions = [practice], check, figureAfter, prerequisites = [], ...fields
 }) {
   const [prompt, choices, correct, explanation] = check;
   return {
@@ -36,7 +36,7 @@ export function lesson({
     figureAfter,
     concepts: concepts.map(([title, text]) => ({ title, text })),
     examples: [{ title: example[0], text: example[1] }],
-    questions: [{ prompt: practice[0], answer: practice[1] }],
+    questions: questions.map(([prompt, answer]) => ({ prompt, answer })),
     knowledgeCheck: {
       id: `${fields.id}-check`,
       title: 'Check your understanding',

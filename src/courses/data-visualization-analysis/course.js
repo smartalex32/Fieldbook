@@ -1,3 +1,4 @@
+import equationNotation from './content/equation-notation.js';
 import { lazy } from 'react';
 import { withUnitIntroductions } from '../unit-introductions.js';
 import introductions from './content/introductions.js';
@@ -37,6 +38,7 @@ export default {
       { label: 'Scientific & High-Performance Computing', courseId: 'hpc', lessonId: 'hpc-verification-reproducibility-tradeoffs', note: 'Extend reproducible model comparisons into data-intensive scientific workflows.' },
     ],
   },
+  equationNotation,
   curriculum: withUnitIntroductions([
     {
       id: 'foundations',

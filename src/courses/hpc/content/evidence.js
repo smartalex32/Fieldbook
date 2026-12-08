@@ -131,7 +131,8 @@ export const clusters = lesson({
   figureAfter: 'Read the node and job structure',
   examples: [['Submit a hybrid placement smoke test', 'Use `sbatch basin.sbatch` at a site that supports the MPI stack through Slurm. This requests two tasks per node and four allocated CPUs per task. Place the previously built `halo` executable in the submission directory. Rebuild against the site’s MPI, and use its required launcher or `--mpi` setting. This is a correctness and placement smoke test with only eight cells per rank. Increase workload and instrument phases before drawing speed conclusions.' + code('bash', slurm)]],
   questions: [
-    ['How many MPI ranks and OpenMP slots does the script request across both nodes?', 'Two nodes with two ranks each give 4 ranks. Four allocated CPUs per task give up to 4 OpenMP worker slots per rank, or 16 requested CPU slots in total. The mapping to physical cores is site-specific.'],
+    ['In the lesson\'s two-node job script, how many MPI ranks are requested?', 'Two nodes times two ranks per node gives four ranks.'],
+    ['In a two-node job with two MPI ranks per node and four CPUs allocated per rank, how many OpenMP worker slots are available in total?', 'Four per rank across four ranks gives 16 allocated CPU slots. The site\'s scheduler decides how slots map to physical cores.'],
     ['A kernel slows when doubling ranks per socket, with little change in total instructions. What should you check?', 'Check binding and oversubscription, then compare per-socket bandwidth with a sustained baseline and inspect stall or memory traffic events where available. Stable total instructions alone cannot identify memory contention.'],
   ],
   takeaways: 'Include allocation, actual placement and event scope in every cluster performance report.',

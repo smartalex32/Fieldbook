@@ -104,7 +104,11 @@ export const technology = [
       { title: 'Raster and angular displays', text: 'Raster describes how a display fills pixels and can be used with many coordinate mappings. A beta-scan display presents angular coordinates. Operators need units, orientation, age, and quality flags to interpret symbols or colors correctly.' +
           "\n\nWhen interpolation turns angular cells into rectangular pixels, the pixel grid can look more regular than the underlying coverage. At long range the same angular interval spans more metres. Record sample spacing, effective resolution, and display projection separately." },
     ],
-    questions: [{ prompt: 'Two echoes are at the same horizontal distance and bearing but at different heights. What might each view reveal?', answer: 'The plan view can place them at the same position. A height view can separate them if they differ by more than vertical resolution. Their slant ranges also differ, so a sufficiently resolved range trace may separate the two.' }],
+    questions: [
+      { prompt: 'Two radar echoes have the same horizontal distance and bearing but different heights. Can a plan-view display separate them by position?', answer: 'No. Their horizontal coordinates coincide, so the returns can occupy the same point on the display.' },
+      { prompt: 'Two radar echoes have the same horizontal distance and bearing but different heights. Can a height-view display separate them?', answer: 'Yes, if their height difference exceeds the vertical resolution.' },
+      { prompt: 'Two radar echoes have the same horizontal distance and bearing but different heights. Can a range trace separate them?', answer: 'Their different heights give different slant ranges, so a sufficiently resolved range trace can distinguish the returns.' },
+    ],
     sources: [tutorial('Radartutorial · Radar indicators', '12.scopes/en/sc01.en.html')],
   },
   {

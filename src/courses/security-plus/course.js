@@ -1,3 +1,4 @@
+import equationNotation from './content/equation-notation.js';
 import { lazy } from 'react';
 import { curriculum } from './curriculum.js';
 import coreGlossary from './content/glossary.js';
@@ -50,6 +51,7 @@ export default {
     ],
   },
   Readiness: lazy(() => import('./Readiness.jsx')),
+  equationNotation,
   curriculum,
   glossary,
   labs: {

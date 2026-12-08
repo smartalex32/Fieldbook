@@ -36,7 +36,8 @@ export const services = [
     examples: [{ title: 'An idle host still throttles a busy group', text: 'A cgroup has cpu.max of 50000 100000, in microseconds. Its budget is 50,000 µs / 100,000 µs = 0.5 CPU on average over a sustained interval. Two threads can exhaust that budget before the period ends. Inspect deltas of nr_throttled and throttled_usec in cpu.stat, plus request latency. Inspect ancestor cpu.stat too if a parent quota could be binding.' }],
     applications: 'Read cat /proc/self/cgroup and readlink /proc/self/ns/pid on Linux. If the current group’s cgroup v2 files are visible, inspect cpu.max and memory.events there. Read-only access and paths vary in a restricted mount. Keep a missing counter distinct from a zero counter.',
     questions: [
-      { prompt: 'A container sees PID 1 and runs out of memory at 256 MiB while the host has several GiB available. Which mechanisms explain each fact?', answer: 'The PID namespace explains the identifier. A cgroup memory constraint may explain the termination. Compare local and ancestor max and oom events with the OOM record for that interval. A victim counter identifies where the killed process ran.' },
+      { prompt: 'A container process reports PID 1 while the host shows a different PID for it. What accounts for that difference?', answer: 'A PID namespace gives the container a separate view of process identifiers, including its own PID 1.' },
+      { prompt: 'A process is killed for lack of memory at 256 MiB inside a container while the host has several GiB free. What mechanism could explain that?', answer: 'A cgroup memory ceiling can apply regardless of host headroom. Correlate local and ancestor limit and OOM events with the OOM record. A victim counter shows where the killed process was running.' },
       { prompt: 'Why does lowering a sibling’s cpu.weight fail to promise a fixed ceiling?', answer: 'Weight provides relative allocation under competition. Configure an authorised quota to set a maximum bandwidth.' },
     ],
     sources: [manual('namespaces', 7), manual('pid_namespaces', 7), upstream('Control Group v2 · CPU and Memory', 'admin-guide/cgroup-v2')],
@@ -61,7 +62,8 @@ export const services = [
     applications: 'Save this preflight in your workspace and run it against a readable regular file and a missing file. A named pipe is a channel and may block when opened for reading. The script exits with status 2 for a missing path or a non-regular file.\n\n```sh\n#!/bin/sh\ninput=${1-}\nif [ -z "$input" ] || [ ! -f "$input" ] || [ ! -r "$input" ]; then\n  printf "%s\\n" "Provide a readable regular sample file" >&2\n  exit 2\nfi\nwc -l < "$input" || exit 1\n```',
     questions: [
       { prompt: 'A unit with After=archive.service sometimes starts by itself with no archive process. Why?', answer: 'After controls ordering of queued units. Model the actual dependency and readiness contract before adding requirement directives.' },
-      { prompt: 'A script uses wc < "$input". Why quote the path and check the command status?', answer: 'Quoting preserves the path as one operand, including spaces. A successful readability check can become stale, so the status of the actual read still matters.' },
+      { prompt: 'Why quote the variable holding an input path in a shell script?', answer: 'Quoting preserves it as one path operand, even if the name contains spaces.' },
+      { prompt: 'Why check the status of the actual file read after checking readability?', answer: 'The prior check can become stale before the file is read. The read status tells you whether the actual operation succeeded.' },
     ],
     sources: [unitManual('systemd.unit'), unitManual('systemd.service'), unitManual('systemd.exec'), unitManual('systemd.resource-control'), unitManual('systemd-analyze'), { label: 'GNU Bash Reference Manual · The Set Builtin', url: 'https://www.gnu.org/software/bash/manual/bash.html#The-Set-Builtin' }],
   },

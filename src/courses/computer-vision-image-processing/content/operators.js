@@ -23,7 +23,10 @@ corr = cv.filter2D(row, -1, h, borderType=cv.BORDER_CONSTANT)
 conv = cv.filter2D(row, -1, h[:, ::-1], borderType=cv.BORDER_CONSTANT)
 assert (corr[0, 1], conv[0, 1]) == (50, -50)
 ~~~`],
-    practice: ['For input [20, 40, 70], compute first-pixel correlation with [−1, 0, +1] under zero padding and replication.', 'With zero padding the sum is −0 + 40 = 40 codes. Replication gives −20 + 40 = 20 codes. The choice matters even though the kernel is unchanged.'],
+    questions: [
+      ['For input [20, 40, 70], what is the first-pixel correlation with kernel [−1, 0, +1] using zero padding?', 'The left neighbour becomes zero. The sum is −0 + 0(20) + 40 = 40 codes.'],
+      ['For input [20, 40, 70], what is the first-pixel correlation with kernel [−1, 0, +1] using edge replication?', 'The left neighbour repeats the first value, 20. The sum is −20 + 0(20) + 40 = 20 codes.'],
+    ],
     check: ['Which kernel response changes sign when its orientation is flipped?', ['A centred [1, 2, 1] average', 'A centred [−1, 0, 1] difference', 'A centred [0, 1, 0] identity'], 1, 'Flipping the derivative reverses its two nonzero weights. The other kernels are symmetric.'],
     lab: 'kernels', labPrompt: 'Toggle correlation and convolution on the rising edge, then switch the border at the leftmost column.',
     labModelNote: 'The plots use signed display scaling. Numeric readouts retain filter units and show the selected output.',

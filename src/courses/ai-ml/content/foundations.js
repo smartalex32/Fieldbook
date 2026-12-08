@@ -35,16 +35,40 @@ export default {
           "labPrompt": "Adjust the truncation rank \\(k\\) of the SVD applied to a synthetic \\(16 \\times 16\\) structured sensor field matrix. Observe how rapidly the singular values decay and how the relative Frobenius reconstruction error drops as \\(k\\) increases from \\(1\\) to \\(16\\).",
           "questions": [
             {
-              "prompt": "Calculation (Low-Rank Approximation Error) · A \\(4 \\times 3\\) feature matrix \\(\\mathbf{M}\\) has singular values \\(\\sigma_1 = 12.0\\), \\(\\sigma_2 = 5.0\\), and \\(\\sigma_3 = 1.0\\). You compress \\(\\mathbf{M}\\) to a rank-1 matrix \\(\\mathbf{M}_1\\) using truncated SVD. Compute the exact Frobenius norm of the residual error \\(\\|\\mathbf{M} - \\mathbf{M}_1\\|_F\\) and the percentage of total squared Frobenius energy retained by \\(\\mathbf{M}_1\\).",
-              "answer": "* By the Eckart–Young–Mirsky theorem, the squared Frobenius error of a rank-$k$ truncation equals the sum of the discarded squared singular values:\n\n  $$\n  \\|\\mathbf{M} - \\mathbf{M}_1\\|_F^2 = \\sigma_2^2 + \\sigma_3^2 = 5.0^2 + 1.0^2 = 25.0 + 1.0 = 26.0\n  $$\n\n\n  $$\n  \\|\\mathbf{M} - \\mathbf{M}_1\\|_F = \\sqrt{26.0} \\approx 5.0990\n  $$\n\n* The total squared Frobenius norm of $\\mathbf{M}$ is:\n\n  $$\n  \\|\\mathbf{M}\\|_F^2 = \\sigma_1^2 + \\sigma_2^2 + \\sigma_3^2 = 144.0 + 25.0 + 1.0 = 170.0\n  $$\n\n* The fraction of energy retained is:\n\n  $$\n  \\frac{\\sigma_1^2}{\\|\\mathbf{M}\\|_F^2} = \\frac{144.0}{170.0} \\approx 0.8471 \\quad (84.71\\%)\n  $$\n\n* *Interpretation:* Retaining only the single dominant singular component preserves $84.71\\%$ of the matrix variance/energy while reducing storage from $4 \\times 3 = 12$ floats to $1 \\times (4 + 3 + 1) = 8$ floats."
+              "prompt": "A 4 × 3 matrix M has singular values 12, 5 and 1. What is the exact Frobenius norm of the error when truncated SVD keeps only the first component?",
+              "answer": "- The discarded components have singular values 5 and 1. Their squared values sum to 26.\n- Take the square root to get the Frobenius norm $\\sqrt{5^2+1^2}=\\sqrt{26}\\approx 5.0990$."
             },
             {
-              "prompt": "Calculation (Reverse-Mode Autograd Trace) · Consider the scalar loss function \\(\\mathcal{L}(w, b) = \\frac{1}{2}(w x + b - y)^2\\) evaluated at \\(w = 1.5\\), \\(b = -0.5\\), with fixed data \\(x = 2.0\\) and \\(y = 4.0\\). Trace the forward intermediate values (\\(z = wx + b\\), \\(r = z - y\\), \\(\\mathcal{L} = \\frac{1}{2}r^2\\)) and compute \\(\\frac{\\partial \\mathcal{L}}{\\partial w}\\) and \\(\\frac{\\partial \\mathcal{L}}{\\partial b}\\) via reverse-mode differentiation.",
-              "answer": "* *Forward pass:*\n  1. $z = (1.5)(2.0) + (-0.5) = 3.0 - 0.5 = 2.5$\n  2. $r = 2.5 - 4.0 = -1.5$\n  3. $\\mathcal{L} = \\frac{1}{2}(-1.5)^2 = \\frac{2.25}{2} = 1.125$\n* *Reverse pass:*\n  1. $\\bar{\\mathcal{L}} = 1.0$\n  2. $\\bar{r} = \\bar{\\mathcal{L}} \\frac{\\partial \\mathcal{L}}{\\partial r} = 1.0 \\times r = -1.5$\n  3. $\\bar{z} = \\bar{r} \\frac{\\partial r}{\\partial z} = (-1.5) \\times 1 = -1.5$\n  4. $\\frac{\\partial \\mathcal{L}}{\\partial w} = \\bar{z} \\frac{\\partial z}{\\partial w} = (-1.5) \\times x = (-1.5)(2.0) = -3.0$\n  5. $\\frac{\\partial \\mathcal{L}}{\\partial b} = \\bar{z} \\frac{\\partial z}{\\partial b} = (-1.5) \\times 1 = -1.5$\n* *Interpretation:* Both gradients are negative, indicating that decreasing $\\mathcal{L}$ via gradient descent ($w \\leftarrow w - \\eta \\frac{\\partial \\mathcal{L}}{\\partial w}$) will increase both $w$ and $b$ to raise the prediction $z = 2.5$ toward the target $y = 4.0$."
+              "prompt": "A 4 × 3 matrix has singular values 12, 5 and 1. What percentage of its squared Frobenius energy remains after rank-1 truncated SVD?",
+              "answer": "The retained energy is $12^2=144$. The original energy is $12^2+5^2+1^2=170$, so the retained share is $144/170 \\approx 84.71\\%$. Storing the two singular vectors and retained singular value uses eight scalars, compared with twelve matrix entries."
             },
             {
-              "prompt": "Decision-Making (Computational Complexity of Differentiation) · An engineer is optimizing a differentiable physics simulation whose operations are available to the autodiff system with \\(p = 50,000\\) design parameters and a single scalar objective \\(\\mathcal{L} \\in \\mathbb{R}\\). Compare the number of function/pass evaluations required per gradient step using: (a) forward finite differences, (b) forward-mode AD, and (c) reverse-mode AD. Which method should be chosen?",
-              "answer": "* (a) *Forward finite differences:* Requires $1$ baseline evaluation plus $1$ perturbed evaluation per parameter = $50,001$ forward evaluations, plus suffers from step-size truncation/roundoff error.\n* (b) *Forward-mode AD:* Propagates directional derivatives alongside primal values; computing the full Jacobian of $f: \\mathbb{R}^p \\to \\mathbb{R}^m$ requires $p$ passes ($50,000$ passes here).\n* (c) *Reverse-mode AD:* Propagates adjoints backward from the $m=1$ scalar output to all $p$ inputs in $1$ forward pass and $1$ reverse pass (roughly $2\\text{--}5\\times$ the FLOPs of a single forward evaluation, independent of $p$).\n* *Decision:* Choose **(c) reverse-mode AD** for the traceable simulation and scalar objective. The count favors reverse mode by a wide margin, while wall-clock speed also depends on memory use and the implementation. A simulator that exposes only input/output calls needs derivative support or another method, such as finite differences."
+              "prompt": "For \\(z=wx+b\\), \\(r=z-y\\) and \\(\\mathcal{L}=r^2/2\\), use \\(w=1.5\\), \\(b=-0.5\\), \\(x=2.0\\) and \\(y=4.0\\). What loss does the forward pass produce?",
+              "answer": "The prediction is $z=(1.5)(2.0)-0.5=2.5$, giving residual $r=2.5-4.0=-1.5$. The loss is $(-1.5)^2/2=1.125$."
+            },
+            {
+              "prompt": "For \\(\\mathcal{L}=(wx+b-y)^2/2\\), the forward pass gives residual \\(r=-1.5\\) at \\(x=2.0\\). What derivative with respect to \\(w\\) does the reverse pass produce?",
+              "answer": "The loss adjoint is 1. The residual adjoint is $r=-1.5$, and the prediction adjoint is also $-1.5$ because $dr/dz=1$. Multiplying by $dz/dw=x=2.0$ gives $\\partial\\mathcal{L}/\\partial w=-3.0$."
+            },
+            {
+              "prompt": "For \\(\\mathcal{L}=(wx+b-y)^2/2\\), the forward pass gives residual \\(r=-1.5\\). What derivative with respect to \\(b\\) does the reverse pass produce?",
+              "answer": "The prediction adjoint is $r=-1.5$. The local derivative of the prediction with respect to $b$ is 1, so $\\partial\\mathcal{L}/\\partial b=-1.5$. A gradient descent step therefore increases the bias, moving the prediction toward the target."
+            },
+            {
+              "prompt": "Optional extension · A simulator has 50,000 design parameters and a scalar objective. How many objective evaluations does a full forward-finite-difference gradient require?",
+              "answer": "There is one unperturbed evaluation and one perturbed evaluation per parameter, for 50,001 forward evaluations. The finite step size introduces truncation and roundoff error."
+            },
+            {
+              "prompt": "Optional extension · A differentiable simulator has 50,000 design parameters and a scalar objective. How many forward-mode AD passes are needed if each pass propagates one coordinate direction?",
+              "answer": "One pass per parameter direction gives 50,000 passes to obtain the full gradient."
+            },
+            {
+              "prompt": "Optional extension · A differentiable simulator has 50,000 design parameters and one scalar objective. What passes does reverse-mode AD need to recover the full gradient?",
+              "answer": "One forward pass records the operations and one reverse pass propagates the scalar objective's adjoint back to all parameters."
+            },
+            {
+              "prompt": "Optional extension · A traceable differentiable simulator has 50,000 design parameters and one scalar objective. Which differentiation method should an engineer try first for full gradient steps?",
+              "answer": "Reverse-mode AD is the best starting point because one reverse sweep after a forward pass recovers all parameter derivatives. Runtime also depends on memory and implementation. A simulator that exposes only input/output calls needs derivative support or a method such as finite differences."
             }
           ],
           "sources": [
@@ -85,12 +109,24 @@ export default {
           "labPrompt": "Vary the mean and scale of the fitted Gaussian. At equal mixture weights, compare the broad fit near mean 0 and scale 2.10 with a narrow fit near one mode. Watch how the two KL directions prefer different compromises.",
           "questions": [
             {
-              "prompt": "Calculation (Entropy, Cross-Entropy, and KL Divergence) · A sensor fault classifier outputs probabilities \\(Q = [0.70, 0.20, 0.10]\\) over three states \\(\\{\\text{Normal}, \\text{Degraded}, \\text{Failed}\\}\\). The true empirical distribution for a test batch is \\(P = [0.50, 0.40, 0.10]\\). Calculate \\(H(P)\\), \\(H(P, Q)\\), and \\(D_{\\text{KL}}(P \\,\\|\\, Q)\\) in nats (to 4 decimal places).",
-              "answer": "* *Shannon Entropy $H(P)$:*\n\n  $$\n  H(P) = -(0.50 \\ln 0.50 + 0.40 \\ln 0.40 + 0.10 \\ln 0.10)\n  $$\n\n\n  $$\n  H(P) = -(0.50(-0.69315) + 0.40(-0.91629) + 0.10(-2.30259))\n  $$\n\n\n  $$\n  H(P) = 0.34657 + 0.36652 + 0.23026 = 0.9433\\,\\text{nats}\n  $$\n\n* *Cross-Entropy $H(P, Q)$:*\n\n  $$\n  H(P, Q) = -(0.50 \\ln 0.70 + 0.40 \\ln 0.20 + 0.10 \\ln 0.10)\n  $$\n\n\n  $$\n  H(P, Q) = -(0.50(-0.35667) + 0.40(-1.60944) + 0.10(-2.30259))\n  $$\n\n\n  $$\n  H(P, Q) = 0.17834 + 0.64378 + 0.23026 = 1.0524\\,\\text{nats}\n  $$\n\n* *KL Divergence $D_{\\text{KL}}(P \\,\\|\\, Q)$:*\n\n  $$\n  D_{\\text{KL}}(P \\,\\|\\, Q) = H(P, Q) - H(P) = 1.05238 - 0.94335 = 0.1090\\,\\text{nats}\n  $$\n\n* *Interpretation:* $H(P) = 0.9433\\,\\text{nats}$ is the irreducible uncertainty of the true label distribution. Because the classifier underestimates the $\\text{Degraded}$ state ($0.20$ vs. $0.40$), it incurs an excess loss of $0.1090\\,\\text{nats}$ per sample."
+              "prompt": "The empirical probabilities of normal, degraded and failed sensor states are P = [0.50, 0.40, 0.10]. What is the Shannon entropy of P in nats, to four decimal places?",
+              "answer": "$H(P)=-[0.50\\ln(0.50)+0.40\\ln(0.40)+0.10\\ln(0.10)]\\approx 0.9433$ nats, the uncertainty of the true distribution."
             },
             {
-              "prompt": "Derivation & Interpretation (MAP Estimation with Gaussian Prior) · Suppose parameters \\(\\mathbf{w} \\in \\mathbb{R}^d\\) have an isotropic Gaussian prior \\(p(\\mathbf{w}) = \\mathcal{N}(\\mathbf{0}, \\tau^2 \\mathbf{I}_d)\\) and observations follow \\(y_i \\sim \\mathcal{N}(\\mathbf{w}^\\top \\mathbf{x}_i, \\sigma^2)\\). Derive the objective function minimized by \\(\\hat{\\mathbf{w}}_{\\text{MAP}}\\) and express the regularization penalty \\(\\lambda\\) in terms of \\(\\sigma^2\\) and \\(\\tau^2\\).",
-              "answer": "* Maximizing the log-posterior $\\ln p(\\mathbf{w} \\mid \\mathcal{D}) \\propto \\sum_{i=1}^n \\ln p(y_i \\mid \\mathbf{x}_i, \\mathbf{w}) + \\ln p(\\mathbf{w})$:\n\n  $$\n  \\ln p(\\mathbf{w} \\mid \\mathcal{D}) = -\\frac{1}{2\\sigma^2} \\sum_{i=1}^n (y_i - \\mathbf{w}^\\top \\mathbf{x}_i)^2 - \\frac{1}{2\\tau^2} \\|\\mathbf{w}\\|_2^2 + C\n  $$\n\n  where $C$ collects constants independent of $\\mathbf{w}$.\n* Multiplying by $-2\\sigma^2$ converts maximization into minimization:\n\n  $$\n  \\hat{\\mathbf{w}}_{\\text{MAP}} = \\arg\\min_{\\mathbf{w}} \\left[ \\sum_{i=1}^n (y_i - \\mathbf{w}^\\top \\mathbf{x}_i)^2 + \\frac{\\sigma^2}{\\tau^2} \\|\\mathbf{w}\\|_2^2 \\right]\n  $$\n\n* Thus, $\\lambda = \\frac{\\sigma^2}{\\tau^2}$.\n* *Interpretation:* $L_2$ regularization (weight decay) is mathematically equivalent to MAP estimation under a zero-mean Gaussian prior. When measurement noise $\\sigma^2$ is high or prior belief $\\tau^2$ is tight around zero, $\\lambda$ increases, shrinking weights more aggressively toward zero."
+              "prompt": "The empirical probabilities of normal, degraded and failed sensor states are P = [0.50, 0.40, 0.10]. A classifier predicts Q = [0.70, 0.20, 0.10]. What is the cross-entropy H(P, Q) in nats, to four decimal places?",
+              "answer": "Weight the negative log predicted probabilities by the empirical frequencies. $H(P,Q)=-[0.50\\ln(0.70)+0.40\\ln(0.20)+0.10\\ln(0.10)]\\approx 1.0524$ nats."
+            },
+            {
+              "prompt": "A sensor-state distribution P = [0.50, 0.40, 0.10] is scored by predictions Q = [0.70, 0.20, 0.10]. What is \\(D_{\\mathrm{KL}}(P\\|Q)\\), in nats to four decimal places?",
+              "answer": "$D_{\\mathrm{KL}}(P\\|Q)=H(P,Q)-H(P)\\approx 1.05238-0.94335=0.1090$ nats. This is the excess average log loss for using Q when outcomes follow P."
+            },
+            {
+              "prompt": "Optional extension · Linear observations have independent Gaussian errors of variance \\(\\sigma^2\\) and weights have an isotropic zero-mean Gaussian prior of variance \\(\\tau^2\\). What penalized least-squares objective gives the MAP weights?",
+              "answer": "The negative log likelihood contributes $\\sum_i(y_i-\\mathbf w^\\top\\mathbf x_i)^2/(2\\sigma^2)$ and the negative log prior contributes $\\|\\mathbf w\\|_2^2/(2\\tau^2)$. Dropping additive constants and multiplying by $2\\sigma^2$ gives $\\sum_i(y_i-\\mathbf w^\\top\\mathbf x_i)^2+(\\sigma^2/\\tau^2)\\|\\mathbf w\\|_2^2$."
+            },
+            {
+              "prompt": "Optional extension · For MAP linear regression with Gaussian measurement variance \\(\\sigma^2\\) and zero-mean isotropic Gaussian prior variance \\(\\tau^2\\), what coefficient multiplies the squared weight norm when the residual sum of squares has coefficient 1?",
+              "answer": "The coefficient is $\\lambda=\\sigma^2/\\tau^2$. Greater measurement noise or a tighter prior increases shrinkage toward zero."
             }
           ],
           "sources": [
@@ -141,12 +177,24 @@ export default {
           "labPrompt": "Increase predictor correlation and compare the condition number and fitted coefficients. Add ridge regularization, then compare coefficient stability and test error with and without the penalty.",
           "questions": [
             {
-              "prompt": "Calculation (Closed-Form OLS and Ridge) · You are given \\(n = 3\\) one-dimensional observations \\((x_1, y_1) = (1, 2)\\), \\((x_2, y_2) = (2, 3)\\), \\((x_3, y_3) = (3, 7)\\), and fit a zero-intercept linear model \\(\\hat{y} = w x\\). Compute the exact OLS weight \\(\\hat{w}_{\\text{OLS}}\\) and the Ridge weight \\(\\hat{w}_{\\text{Ridge}}\\) for \\(\\lambda = 1.0\\) (using the objective \\(\\frac{1}{2n}\\sum_{i=1}^n (wx_i - y_i)^2 + \\frac{\\lambda}{2} w^2\\)).",
-              "answer": "* Here $\\mathbf{X} = [1, 2, 3]^\\top$ and $\\mathbf{y} = [2, 3, 7]^\\top$, with $n = 3$.\n* Compute scalar inner products:\n\n  $$\n  \\mathbf{X}^\\top \\mathbf{X} = 1^2 + 2^2 + 3^2 = 1 + 4 + 9 = 14\n  $$\n\n\n  $$\n  \\mathbf{X}^\\top \\mathbf{y} = (1)(2) + (2)(3) + (3)(7) = 2 + 6 + 21 = 29\n  $$\n\n* *OLS Weight:*\n\n  $$\n  \\hat{w}_{\\text{OLS}} = \\frac{\\mathbf{X}^\\top \\mathbf{y}}{\\mathbf{X}^\\top \\mathbf{X}} = \\frac{29}{14} \\approx 2.0714\n  $$\n\n* *Ridge Weight ($\\lambda = 1.0$):*\n\n  $$\n  \\hat{w}_{\\text{Ridge}} = \\frac{\\mathbf{X}^\\top \\mathbf{y}}{\\mathbf{X}^\\top \\mathbf{X} + n\\lambda} = \\frac{29}{14 + 3(1.0)} = \\frac{29}{17} \\approx 1.7059\n  $$\n\n* *Interpretation:* Adding $n\\lambda = 3$ to the denominator shrinks the slope from $2.0714$ to $1.7059$, trading a small increase in training bias for lower sensitivity to noise in $y$."
+              "prompt": "Fit the zero-intercept model \\(\\hat y=wx\\) to observations (1, 2), (2, 3) and (3, 7). What is the exact ordinary least-squares weight?",
+              "answer": "The cross-product is $1(2)+2(3)+3(7)=29$ and the sum of squared inputs is $1^2+2^2+3^2=14$. The slope is $29/14\\approx 2.0714$."
             },
             {
-              "prompt": "Diagnosis (Overparameterized Linear System) · A materials scientist collects \\(n = 25\\) alloy samples and measures \\(d = 120\\) spectral intensity features per sample. They attempt to compute \\(\\hat{\\mathbf{w}}_{\\text{OLS}} = (\\mathbf{X}^\\top \\mathbf{X})^{-1}\\mathbf{X}^\\top \\mathbf{y}\\) directly using matrix inversion and receive a LinAlgError: Singular matrix. Explain mathematically why this happens and recommend two distinct linear remedies.",
-              "answer": "* *Diagnosis:* Because $d = 120 > n = 25$, the design matrix $\\mathbf{X} \\in \\mathbb{R}^{25 \\times 120}$ has $\\text{rank}(\\mathbf{X}) \\le 25$. Consequently, the Gram matrix $\\mathbf{X}^\\top \\mathbf{X} \\in \\mathbb{R}^{120 \\times 120}$ has rank at most $25$, meaning at least $120 - 25 = 95$ of its eigenvalues are identically zero. A matrix with zero eigenvalues has determinant zero and is non-invertible (singular); infinitely many weight vectors $\\mathbf{w}$ achieve zero training error.\n* *Remedies:*\n  1. **Ridge Regression ($L_2$):** Add $n\\lambda \\mathbf{I}_{120}$ ($\\lambda > 0$), lifting all zero eigenvalues to $n\\lambda > 0$ so $(\\mathbf{X}^\\top \\mathbf{X} + n\\lambda \\mathbf{I})^{-1}$ exists uniquely (which in the limit $\\lambda \\to 0^+$ yields the minimum-$L_2$-norm pseudoinverse solution $\\mathbf{X}^+ \\mathbf{y}$).\n  2. **Lasso ($L_1$) or Elastic Net:** Use $L_1$ regularization to select a sparse subset of $\\le 25$ active spectral wavelengths."
+              "prompt": "For observations (1, 2), (2, 3) and (3, 7), what is the exact zero-intercept ridge weight with \\(\\lambda=1\\) in the objective \\(\\sum_i(wx_i-y_i)^2/(2n)+\\lambda w^2/2\\)?",
+              "answer": "The ridge normal equation gives $w=\\sum_i x_i y_i/(\\sum_i x_i^2+n\\lambda)=29/(14+3)=29/17\\approx 1.7059$. The penalty shrinks the weight toward zero."
+            },
+            {
+              "prompt": "A design matrix contains 25 alloy samples and 120 spectral features. Why is the 120 × 120 Gram matrix singular when an engineer computes the ordinary least-squares solution by direct inversion?",
+              "answer": "The design matrix has rank at most 25. The Gram matrix has the same rank, so at least 95 eigenvalues are zero and its inverse does not exist."
+            },
+            {
+              "prompt": "How can ridge regression make the weight solution unique for a design matrix with 25 alloy samples and 120 spectral features?",
+              "answer": "Add $n\\lambda\\mathbf I$ with $\\lambda>0$ to the Gram matrix. Every eigenvalue increases by $n\\lambda$, making the regularized matrix invertible."
+            },
+            {
+              "prompt": "A design matrix has 25 alloy samples and 120 spectral features. What regularization approach encourages a model that uses only a sparse subset of the wavelengths?",
+              "answer": "Lasso uses an $L_1$ penalty that can drive small weights to exactly zero. An elastic net retains this sparsity mechanism with an additional $L_2$ penalty."
             }
           ],
           "sources": [
@@ -187,8 +235,16 @@ export default {
           "labPrompt": "Move the classification threshold and compare precision and recall in a synthetic cohort with four positive cases among ten. Then hold the threshold at \\(0.5\\) and vary logit temperature. Positive temperatures preserve the ranking and the labels at this threshold, while changing the predicted probabilities.",
           "questions": [
             {
-              "prompt": "Calculation (Multiclass Softmax and Cross-Entropy Loss) · A 3-class defect detector outputs logits \\(\\mathbf{z} = [2.0, 1.0, 0.0]^\\top\\) for an image whose true class is Class 2 (\\(y = [0, 1, 0]^\\top\\)). Compute the softmax probability vector \\(\\hat{\\boldsymbol{\\pi}}\\), the categorical cross-entropy loss \\(\\mathcal{L}_{\\text{CCE}}\\) (in nats), and the gradient vector \\(\\nabla_{\\mathbf{z}} \\mathcal{L}_{\\text{CCE}}\\).",
-              "answer": "* *Exponentials:* $e^{2.0} \\approx 7.3891$, $e^{1.0} \\approx 2.7183$, $e^{0.0} = 1.0000$.\n* *Partition function (sum):* $Z = 7.3891 + 2.7183 + 1.0000 = 11.1074$.\n* *Softmax probabilities:*\n\n  $$\n  \\hat{\\pi}_1 = \\frac{7.3891}{11.1074} \\approx 0.6652, \\quad \\hat{\\pi}_2 = \\frac{2.7183}{11.1074} \\approx 0.2447, \\quad \\hat{\\pi}_3 = \\frac{1.0000}{11.1074} \\approx 0.0900\n  $$\n\n* *Cross-entropy loss (for true class 2):*\n\n  $$\n  \\mathcal{L}_{\\text{CCE}} = -\\ln(\\hat{\\pi}_2) = -\\ln(0.24473) \\approx 1.4076\\,\\text{nats}\n  $$\n\n* *Gradient with respect to logits:*\n\n  $$\n  \\nabla_{\\mathbf{z}} \\mathcal{L}_{\\text{CCE}} = \\hat{\\boldsymbol{\\pi}} - \\mathbf{y} = \\begin{bmatrix} 0.6652 - 0 \\\\ 0.2447 - 1 \\\\ 0.0900 - 0 \\end{bmatrix} = \\begin{bmatrix} +0.6652 \\\\ -0.7553 \\\\ +0.0900 \\end{bmatrix}\n  $$\n\n* *Interpretation:* Gradient descent will decrease logits $z_1$ and $z_3$ while increasing $z_2$ in exact proportion to the probability errors."
+              "prompt": "A three-class defect detector produces logits [2.0, 1.0, 0.0]. What probability vector does softmax return?",
+              "answer": "Exponentiation gives approximately $[7.3891,2.7183,1.0000]$. Divide by their sum of 11.1074 to obtain $[0.6652,0.2447,0.0900]$."
+            },
+            {
+              "prompt": "A defect detector gives the true class a softmax probability of 0.24472847. What is the categorical cross-entropy loss in nats?",
+              "answer": "The loss is the negative log probability of the true class, $-\\ln(0.24472847)\\approx 1.4076$ nats."
+            },
+            {
+              "prompt": "A three-class defect detector predicts softmax probabilities [0.6652, 0.2447, 0.0900] and the true label is Class 2. What is the gradient of categorical cross-entropy with respect to its logits?",
+              "answer": "Subtract the one-hot target vector $[0,1,0]$ from the softmax probabilities. The gradient is approximately $[+0.6652,-0.7553,+0.0900]$. Gradient descent raises the true class logit and lowers the others."
             },
             {
               "prompt": "Decision-making · In automated wafer inspection, a missed defective wafer costs \\(C_{\\mathrm{FN}} = 4{,}500\\,\\mathrm{USD}\\) and a false alarm costs \\(C_{\\mathrm{FP}} = 500\\,\\mathrm{USD}\\). Correct decisions have zero incremental cost. For a calibrated defect probability \\(\\hat p\\), what threshold \\(\\tau^*\\) minimizes expected cost?",
@@ -230,12 +286,24 @@ export default {
           "labPrompt": "Experiment with learning rate \\(\\eta\\) and condition number \\(\\kappa\\) across three optimizers (Vanilla GD, Momentum, Adam) on a 2D quadratic surface. Find the stability threshold where Vanilla GD diverges and observe how Momentum and Adam behave at the same learning rate.",
           "questions": [
             {
-              "prompt": "Calculation (Stability Limit of Gradient Descent) · A quadratic loss function has Hessian \\(\\mathbf{H} = \\begin{bmatrix} 4 & 0 \\\\ 0 & 25 \\end{bmatrix}\\). What is the condition number \\(\\kappa\\) of this optimization problem, and what is the maximum constant learning rate \\(\\eta_{\\max}\\) for which batch gradient descent \\(\\boldsymbol{\\theta}_{t+1} = \\boldsymbol{\\theta}_t - \\eta \\mathbf{H}\\boldsymbol{\\theta}_t\\) converges?",
-              "answer": "* The eigenvalues of diagonal matrix $\\mathbf{H}$ are $\\lambda_{\\min} = \\mu = 4$ and $\\lambda_{\\max} = L = 25$.\n* *Condition number:*\n\n  $$\n  \\kappa = \\frac{L}{\\mu} = \\frac{25}{4} = 6.25\n  $$\n\n* *Stability criterion:* For each eigenmode $i$, $\\theta_{i, t+1} = (1 - \\eta \\lambda_i)\\theta_{i, t}$. Convergence requires $|1 - \\eta \\lambda_i| < 1 \\iff 0 < \\eta < \\frac{2}{\\lambda_i}$ for all $i$.\n* The tightest bound comes from $\\lambda_{\\max} = 25$:\n\n  $$\n  \\eta_{\\max} = \\frac{2}{25} = 0.08\n  $$\n\n* *Interpretation:* Any learning rate $\\eta \\ge 0.08$ causes oscillations along the second coordinate to grow or persist indefinitely, even though $\\eta < 2/4 = 0.50$ would be stable along the first coordinate."
+              "prompt": "A quadratic loss has a diagonal Hessian with entries 4 and 25. What is its condition number?",
+              "answer": "The Hessian eigenvalues are 4 and 25, so their ratio is $\\kappa=25/4=6.25$."
             },
             {
-              "prompt": "Diagnosis (Training Loss Oscillation and NaNs) · During neural network training with mini-batch SGD (\\(B = 32\\)) and constant learning rate \\(\\eta = 0.5\\), the training loss drops sharply for \\(200\\) steps, then suddenly spikes and turns into NaN (Not a Number). Diagnose the likely cause and propose two concrete fixes.",
-              "answer": "* *Diagnosis:* As the optimizer enters a steeper region of the non-convex loss landscape (higher local curvature $L$), the fixed learning rate $\\eta = 0.5$ exceeds the local stability threshold $2/L$, causing parameter updates to overshoot across the valley, amplifying gradients exponentially until IEEE 754 floating-point overflow (`Inf` $\\to$ `NaN`) occurs.\n* *Fixes:*\n  1. **Learning Rate Warmup + Decay:** Reduce peak $\\eta$ (e.g., to $10^{-3}$ with AdamW or $0.05$ with SGD) and apply a cosine annealing schedule so $\\eta_t$ decreases as curvature sharpens near minima.\n  2. **Gradient Norm Clipping:** Cap the global $L_2$ norm of the gradient vector before each step: if $\\|\\mathbf{g}_t\\|_2 > c$ (e.g., $c = 1.0$), rescale $\\mathbf{g}_t \\leftarrow \\frac{c}{\\|\\mathbf{g}_t\\|_2}\\mathbf{g}_t$, preventing occasional outlier mini-batches from triggering explosive weight updates."
+              "prompt": "A quadratic loss has a diagonal Hessian with entries 4 and 25. What open interval of constant learning rates makes batch gradient descent converge from every starting point?",
+              "answer": "Each mode is multiplied by $1-\\eta\\lambda_i$, whose magnitude must be less than 1. The mode with $\\lambda_i=25$ sets the tightest bound, giving $0<\\eta<2/25=0.08$. At 0.08 that mode oscillates without decaying."
+            },
+            {
+              "prompt": "During neural network training with batch size 32 and SGD learning rate 0.5, the loss drops for 200 steps, then spikes and becomes NaN. What optimizer instability could explain the trace?",
+              "answer": "A steeper region can make the fixed learning rate overshoot. In a local quadratic approximation, the gradient descent stability bound is $2/L$, where $L$ is the largest local curvature. Repeated oversized steps can grow activations or gradients until arithmetic overflows."
+            },
+            {
+              "prompt": "During mini-batch SGD with constant learning rate 0.5, the loss spikes and becomes NaN after 200 steps. What learning-rate change would you try to address overshoot?",
+              "answer": "Reduce the peak SGD learning rate and check stability on a rerun. A decaying schedule such as cosine annealing can further reduce late step sizes."
+            },
+            {
+              "prompt": "Mini-batch SGD occasionally receives an unusually large gradient. How can global norm clipping cap the step's size?",
+              "answer": "Choose a limit $c$ and, when $\\|\\mathbf g\\|_2>c$, multiply the gradient by $c/\\|\\mathbf g\\|_2$. This retains its direction while capping its norm."
             }
           ],
           "sources": [
@@ -277,12 +345,24 @@ export default {
           "labPrompt": "Compare a degree-1 model with a more flexible polynomial on the same noisy data. Raise the training sample size and inspect the gap between training and test error.",
           "questions": [
             {
-              "prompt": "Calculation (Bias-Variance Decomposition) · A regression benchmark has irreducible sensor noise standard deviation \\(\\sigma_\\epsilon = 0.40\\,\\text{V}\\). A candidate neural network evaluated across multiple training runs achieves an average squared bias of \\(\\text{Bias}^2 = 0.09\\,\\text{V}^2\\) and an average prediction variance of \\(\\text{Variance} = 0.22\\,\\text{V}^2\\). Calculate the expected test MSE (in \\(\\text{V}^2\\)) and determine whether the model's reducible error is dominated by bias or variance.",
-              "answer": "* First compute the irreducible noise variance:\n\n  $$\n  \\sigma_\\epsilon^2 = (0.40\\,\\text{V})^2 = 0.16\\,\\text{V}^2\n  $$\n\n* Sum the three components of expected squared error:\n\n  $$\n  \\mathbb{E}[\\text{MSE}_{\\text{test}}] = \\sigma_\\epsilon^2 + \\text{Bias}^2 + \\text{Variance} = 0.16 + 0.09 + 0.22 = 0.47\\,\\text{V}^2\n  $$\n\n* Total reducible error is $0.09 + 0.22 = 0.31\\,\\text{V}^2$, of which $\\frac{0.22}{0.31} \\approx 71.0\\%$ comes from **variance**.\n* *Interpretation:* The model is primarily overfitting (high variance). Engineering efforts should prioritize adding regularization such as weight decay, reducing model capacity, or collecting more training samples rather than building a deeper/wider network."
+              "prompt": "An estimator has squared bias 0.09 V², prediction variance 0.22 V² and irreducible sensor noise standard deviation 0.40 V. What test mean squared error does the bias–variance decomposition predict?",
+              "answer": "The noise variance is $(0.40\\,\\mathrm V)^2=0.16\\,\\mathrm V^2$. Adding all three contributions gives $0.16+0.09+0.22=0.47\\,\\mathrm V^2$."
             },
             {
-              "prompt": "Diagnosis & Experimental Design (Preventing Data Leakage) · A predictive maintenance team has \\(50,000\\) hourly vibration and temperature readings collected across \\(50\\) industrial pumps (\\(1,000\\) consecutive hours per pump) to predict bearing failure within the next \\(24\\) hours. An engineer randomly shuffles all \\(50,000\\) rows, runs \\(5\\)-fold cross-validation, and reports \\(99.4\\%\\) accuracy—yet when deployed on a new pump at the plant, accuracy drops to \\(68\\%\\). Identify two distinct forms of data leakage in the engineer's validation protocol and specify the exact validation strategy that fixes both.",
-              "answer": "* *Leakage Mechanism 1 (Entity / Group Leakage):* Random row-level splitting places consecutive hours from the *same* pump into both training and validation folds. The model memorizes pump-specific baseline vibration signatures rather than learning generalizable failure physics.\n* *Leakage Mechanism 2 (Temporal Autocorrelation Leakage):* Adjacent hourly readings ($t$ and $t+1$) are nearly identical; predicting hour $t$ while training on hour $t+1$ leaks future state backward into validation.\n* *Correct Validation Protocol:* Use **Group $K$-Fold Cross-Validation grouped by `pump_id`** (e.g., $5$-fold CV where $40$ pumps are in training and $10$ completely unseen pumps are in validation), AND ensure that within each pump, target labels only use strictly historical feature windows ($t' \\le t$) with all scalers/imputers fitted solely on the $40$ training pumps."
+              "prompt": "An estimator has squared bias 0.09 V² and prediction variance 0.22 V². Which of these reducible error sources should an engineer prioritize?",
+              "answer": "Variance contributes $0.22/(0.09+0.22)\\approx 71\\%$ of the reducible error. Consider options that reduce variance, such as regularization, a smaller model or more training samples."
+            },
+            {
+              "prompt": "A bearing-failure model trains on 50 pumps with 1,000 hourly readings each. Random row-level cross-validation reports 99.4% accuracy but a new pump reaches 68%. How can pump identity inflate the validation score?",
+              "answer": "Readings from the same pump appear on both sides of a row split. The model may recognize pump-specific baseline signals that are unavailable for a genuinely new pump."
+            },
+            {
+              "prompt": "A bearing-failure model predicts events within 24 hours from hourly readings. How can a random row split make closely spaced examples an unreliable test?",
+              "answer": "Successive readings from one pump are correlated and their prediction horizons can overlap. Placing neighboring rows in training and validation makes validation unlike a fresh set of pump histories."
+            },
+            {
+              "prompt": "A bearing-failure model must generalize to unseen pumps. What cross-validation protocol should replace a random split of 50,000 hourly readings from 50 pumps?",
+              "answer": "Use grouped five-fold validation by pump ID, with 40 training pumps and 10 unseen validation pumps per fold. Construct each feature window from data available at prediction time and fit preprocessing using only the training pumps."
             }
           ],
           "sources": [

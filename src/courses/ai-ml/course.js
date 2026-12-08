@@ -6,6 +6,7 @@ import generativeAi from './content/generative-ai.js';
 import rlProduction from './content/rl-production.js';
 import additions from './content/additions.js';
 import glossary from './content/glossary.js';
+import { aiMlEquationNotation } from './content/equation-notation.js';
 import {
   designEntryLesson, foundationsAssessment, mathTransition, mlCapstone, policyTransition, preferenceTransition,
 } from './content/learning-design.js';
@@ -68,6 +69,7 @@ export default {
   capstone: mlCapstone,
   curriculum,
   glossary,
+  equationNotation: aiMlEquationNotation,
   labs,
   Illustration: lazy(() => import('./Illustration.jsx')),
   Sources: lazy(() => import('./Sources.jsx')),

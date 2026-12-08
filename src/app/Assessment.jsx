@@ -2,7 +2,7 @@ import React, { useId, useRef, useState } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { courseHref, courseOverviewHref } from '../catalog.js';
 import { passedUnitAssessment, scoreAssessment } from '../learning.js';
-import { LessonText, LessonTextProvider } from '../components/lesson/LessonText.jsx';
+import { EquationScope, LessonText, LessonTextProvider } from '../components/lesson/LessonText.jsx';
 import LessonProse from '../components/lesson/LessonProse.jsx';
 
 export function AssessmentForm({ course, assessment, score, onScore, canSave = true, continuation }) {
@@ -33,27 +33,38 @@ export function AssessmentForm({ course, assessment, score, onScore, canSave = t
     <form className="assessment-form" onSubmit={submit}>
       {!submitted && score && <p>Latest result: {score.correct} of {score.total} correct.</p>}
       {questions.map(({ id, prompt, choices, correct, explanation, lessonId }) => (
-        <div className="assessment-card" key={id}>
-          <fieldset>
-            <legend><LessonText>{prompt}</LessonText></legend>
-            {choices.map((choice, index) => (
-              <label className="assessment-choice" key={choice}>
-                <input type="radio" name={prefix + id} checked={answers[id] === index} disabled={submitted}
-                  ref={id === questions[0].id && index === 0 ? firstChoice : undefined}
-                  onChange={() => setAnswers(previous => ({ ...previous, [id]: index }))} />
-                <span><LessonText>{choice}</LessonText></span>
-              </label>
-            ))}
-            {submitted && (
-              <div className="assessment-feedback">
-                <strong>{answers[id] === correct ? 'Correct' : 'Best answer'} </strong>
-                {answers[id] !== correct && <LessonText>{choices[correct]}</LessonText>}
-                <LessonProse text={explanation} />
-                {lessonId && <a href={courseHref(course, course.lessonsById.get(lessonId))}>Review {course.lessonsById.get(lessonId).title}</a>}
-              </div>
-            )}
-          </fieldset>
-        </div>
+        <EquationScope lesson={course?.lessonsById.get(lessonId)} key={id}>
+          <div className="assessment-card">
+            <fieldset>
+              <legend><LessonText>{prompt}</LessonText></legend>
+              {choices.map((choice, index) => {
+                const labelId = prefix + id + '-' + index;
+                return (
+                  <div className="assessment-choice" key={choice} onClick={event => {
+                    const radio = event.currentTarget.querySelector('input');
+                    if (event.target === radio || radio.disabled) return;
+                    radio.focus({ preventScroll: true });
+                    radio.click();
+                  }}>
+                    <input type="radio" name={prefix + id} aria-labelledby={labelId}
+                      checked={answers[id] === index} disabled={submitted}
+                      ref={id === questions[0].id && index === 0 ? firstChoice : undefined}
+                      onChange={() => setAnswers(previous => ({ ...previous, [id]: index }))} />
+                    <span id={labelId}><LessonText>{choice}</LessonText></span>
+                  </div>
+                );
+              })}
+              {submitted && (
+                <div className="assessment-feedback">
+                  <strong>{answers[id] === correct ? 'Correct' : 'Best answer'} </strong>
+                  {answers[id] !== correct && <LessonText>{choices[correct]}</LessonText>}
+                  <LessonProse text={explanation} />
+                  {lessonId && <a href={courseHref(course, course.lessonsById.get(lessonId))}>Review {course.lessonsById.get(lessonId).title}</a>}
+                </div>
+              )}
+            </fieldset>
+          </div>
+        </EquationScope>
       ))}
       <p className="assessment-status" role="status" tabIndex={-1} ref={result}>
         {submitted && <strong>{correctCount} of {questions.length} correct.</strong>}
@@ -97,7 +108,7 @@ export default function Assessment({ course, assessment, score, onScore, canSave
           <h2>Project</h2>
           <LessonProse text={assessment.task} markdown />
           <h3>Evidence to include</h3>
-          <ul>{assessment.criteria.map(criterion => <li key={criterion}>{criterion}</li>)}</ul>
+          <ul>{assessment.criteria.map(criterion => <li key={criterion}><LessonText>{criterion}</LessonText></li>)}</ul>
           <h3>Check your decisions</h3>
           <p>The score covers the questions below. Use the criteria to review your project.</p>
         </section>

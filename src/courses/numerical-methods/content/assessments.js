@@ -141,10 +141,10 @@ export const capstone = {
   id: 'station-calculation-capstone',
   title: 'Verify a station drawdown calculation',
   description: 'Scored questions assess numerical decisions. The project criteria assess the reproducible calculation and evidence record.',
-  task: String.raw`A municipal monitoring station uses an ideal tank model to decide whether the residual volume at 4 s is at most 0.020 m³. Use $V'=-kV$, $V(0)=1$ m³ and $k=1$ s⁻¹. There is no inflow. The engineering team requests an absolute numerical error at 4 s below 0.001 m³.
+  task: String.raw`A municipal monitoring station uses an ideal tank model to decide whether the residual volume at 4 s is at most 0.020 m³. Use $V'=-kV$, $V(0)=1$ m³ and $k=1$ s⁻¹. Here $V$ is water volume in m³. The rate $V'$ denotes the volume change per second. The parameter $k$ is the decay rate in reciprocal seconds. There is no inflow. The engineering team requests an absolute numerical error at 4 s below 0.001 m³.
 
 1. Implement Forward Euler and classical RK4, or reproduce both updates on a spreadsheet. Run 8, 16 and 32 equal steps with the same initial data and final time. Continue halving if a method still misses the error target. Record steps, rate evaluations, endpoint and signed and absolute errors against $V(4)=e^{-4}$ m³. Estimate observed orders from at least two successive error ratios. Explain any departure from the asymptotic rates.
-2. Compute the threshold time for 0.020 m³. Bracket it in [3, 4] s using $f(t)=e^{-t/(1\,\mathrm{s})}\,\mathrm{m^3}-0.020\,\mathrm{m^3}$, then bisect to a final midpoint bound below 0.01 s. Compare with the analytic time. Label this bracket as a bound for the ideal model.
+2. Compute the threshold time for 0.020 m³. Bracket it in [3, 4] s using $f(t)=e^{-t/(1\,\mathrm{s})}\,\mathrm{m^3}-0.020\,\mathrm{m^3}$, then bisect to a final midpoint bound below 0.01 s. Here $f$ denotes the model volume minus the threshold, in m³. The variable $t$ is time since drawdown began, in seconds. Compare with the analytic time. Label this bracket as a bound for the ideal model.
 3. Compare the best verified endpoint to the 0.020 m³ boundary. Write a decision for the ideal calculation and specify what independent field data and uncertainty would be needed for operational validation. Include model parameters, recurrence or code, units, a work comparison and solver settings in the record.`,
   criteria: [
     'Both methods run to 4 s and the record reports a benchmark value near 0.0183156 m³ with signed and absolute errors in m³.',

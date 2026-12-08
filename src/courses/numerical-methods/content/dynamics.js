@@ -5,6 +5,22 @@ const math = String.raw;
 export const dynamicsLessons = [
   {
     id: 'euler-and-runge-kutta',
+    equationNotation: {
+      t: 'Time at the start of the step, in seconds.',
+      t_n: 'Time at step n, in seconds.',
+      t_0: 'Initial time, in seconds.',
+      y: 'Current state, such as the stored volume in the tank.',
+      y_0: 'State at the initial time.',
+      y_n: 'Current numerical estimate of the state at step n.',
+      'y_{n+1}': 'Numerical estimate of the state after the step.',
+      y_next: 'Numerical estimate of the state after the step.',
+      f: 'Rate of change of the state at the given time and state.',
+      h: 'Time step in seconds.',
+      n: 'Index of the current time step.',
+      k_i: 'Slope at Runge–Kutta stage i, in state units per second.',
+      O: 'Order of the error as the step size decreases.',
+      e: 'Euler’s number, the base of the natural exponential.',
+    },
     title: 'Advance an ODE with Euler and Runge–Kutta',
     relevance: 'Read the rate as change per second before taking a step. Review [First-order balances](#course/applied-engineering-mathematics/first-order-balances) if needed.',
     summary: 'Compare a first-order time step with a multistage fourth-order step on the same initial-value problem.',
@@ -34,7 +50,8 @@ For a sufficiently smooth problem the local defect is $O(h^5)$ and global error 
       { title: 'Step a well-mixed storage decay', text: math`For $y'=-y/(1\,\mathrm{s})$, $y(0)=1$ in normalized storage, take $h=0.5$ s. Euler returns 0.5. RK4 slopes in s⁻¹ are $-1,-0.75,-0.8125,-0.59375$, so the update gives $0.6067708$. The exact $e^{-0.5}=0.6065307$ lies within about $0.0002402$ of RK4. Euler used one rate evaluation and RK4 used four. At equal work, use four Euler steps of 0.125 s to get 0.875⁴ ≈ 0.58618 and an endpoint error about 0.02035, still larger than the one-step RK4 error.` },
     ],
     questions: [
-      { prompt: 'If stable smooth runs are in their asymptotic range, how should global Euler and RK4 errors respond to doubling the number of steps?', answer: 'At fixed final time, the step halves. Euler error should approximately halve and RK4 error should fall to about one-sixteenth.' },
+      { prompt: 'In the asymptotic range at fixed final time, how should global Euler error change after doubling the number of steps?', answer: 'The step halves. Global Euler error is first order, so it should approximately halve.' },
+      { prompt: 'In the asymptotic range at fixed final time, how should global RK4 error change after doubling the number of steps?', answer: 'The step halves. Global RK4 error is fourth order, so it should fall to about one-sixteenth.' },
       { prompt: 'A three-component state stores volume, mass and temperature. How do RK4 stage units stay consistent?', answer: 'Each right-hand-side component is a rate in that component’s units per second. Multiplying by the step gives increments in m³, kg and K respectively.' },
     ],
     takeaways: 'Check time traces, final-time error and work together when comparing methods.',

@@ -1,3 +1,4 @@
+import equationNotation from './content/equation-notation.js';
 import { lazy } from 'react';
 import { authoringLessons, elicitationLessons } from './content/foundations.js';
 import { architectureLessons, decisionLessons } from './content/applied.js';
@@ -26,6 +27,7 @@ export default {
       'Connect requirements, model elements, software test results and approval across a versioned digital thread.',
     ],
   },
+  equationNotation,
   curriculum: [
     {
       id: 'foundations',

@@ -87,7 +87,8 @@ export const execution = [
     examples: [{ title: 'A short task waits behind a long one', text: 'Task A arrives at 0 ms and needs 8 ms. Task B arrives at 1 ms and needs 2 ms. With zero switch cost, FIFO first runs B at 8 ms, so its response is 7 ms and turnaround is 9 ms. With 2 ms round-robin, B runs from 2 to 4 ms, giving 1 ms response and 3 ms turnaround. With an extra 0.25 ms per task-to-task switch, B first runs at 2.25 ms. The extra 0.25 ms is waiting time, even though neither application did work in that interval.' }],
     questions: [
       { prompt: 'Which oversubscribed CPU change would you test if short polls wait behind long bursts?', answer: 'Test preemption with a shorter quantum in the model, then check response and switch overhead together. On a live Linux system also check CPU quota, concurrency and whether the class is the ordinary fair class.' },
-      { prompt: 'A task arrives at 4 ms, first runs at 7 ms and finishes at 15 ms. Find its response and turnaround.', answer: 'Response is (7 − 4) ms = 3 ms. Turnaround is (15 − 4) ms = 11 ms.' },
+      { prompt: 'A task arrives at 4 ms, first runs at 7 ms, and finishes at 15 ms. What is its response time?', answer: 'From arrival to first execution, (7 − 4) ms = 3 ms.' },
+      { prompt: 'A task arrives at 4 ms, first runs at 7 ms, and finishes at 15 ms. What is its turnaround time?', answer: 'From arrival to completion, (15 − 4) ms = 11 ms.' },
     ],
     sources: [chapter('CPU Scheduling', 'cpu-sched'), chapter('Multi-level Feedback Queue', 'cpu-sched-mlfq'), upstream('EEVDF Scheduler', 'scheduler/sched-eevdf'), manual('sched', 7)],
   },

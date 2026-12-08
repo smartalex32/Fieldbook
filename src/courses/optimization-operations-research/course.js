@@ -7,6 +7,7 @@ import { optimizationPractice } from './content/practice.js';
 import { glossary, reference } from './content/reference.js';
 import { scheduling } from './content/scheduling.js';
 import { tradeoffs } from './content/uncertainty.js';
+import equationNotation from './content/equation-notation.js';
 
 function unit(id, title, lessons) {
   return {
@@ -25,6 +26,7 @@ function unit(id, title, lessons) {
 
 export default {
   id: 'optimization-operations-research',
+  equationNotation,
   title: 'Optimization & Operations Research',
   summary: 'Formulate decisions, compare feasible alternatives, and justify the solutions of engineering and operations models.',
   overview: {
