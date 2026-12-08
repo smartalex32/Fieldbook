@@ -82,8 +82,8 @@ const figures = {
     title: 'Inflate an obstacle by the robot radius',
     caption: 'The solid block and the dashed rounded outline show the original obstacle and the forbidden region for the centre of a circular robot.',
     Body: () => <>
-      <Fill d="M106 26H221Q245 26 245 50V116Q245 140 221 140H106Q82 140 82 116V50Q82 26 106 26Z" color={cyan} />
-      <Line d="M106 26H221Q245 26 245 50V116Q245 140 221 140H106Q82 140 82 116V50Q82 26 106 26Z" color={cyan} dashed />
+      <Fill d="M106 26H221A24 24 0 0 1 245 50V116A24 24 0 0 1 221 140H106A24 24 0 0 1 82 116V50A24 24 0 0 1 106 26Z" color={cyan} />
+      <Line d="M106 26H221A24 24 0 0 1 245 50V116A24 24 0 0 1 221 140H106A24 24 0 0 1 82 116V50A24 24 0 0 1 106 26Z" color={cyan} dashed />
       <Fill d="M106 50H221V116H106Z" /><Line d="M106 50H221V116H106Z" />
       <circle cx="245" cy="82" r="24" fill="none" stroke={amber} strokeWidth="2" />
       <Dot x={245} y={82} color={amber} /><Line d="M245 82H269" color={muted} />
@@ -95,7 +95,7 @@ const figures = {
     title: 'Space partitions and object bounds',
     caption: 'The quadtree’s leaf regions divide a square without interior overlap. A hierarchy of primitive bounds can have overlapping sibling boxes.',
     Body: () => <>
-      <Line d="M27 23H148V136H27ZM27 79H148M87 23V136M87 51H148M117 23V79" />
+      <Line d="M27 23H147V143H27ZM27 83H147M87 23V143M87 53H147M117 23V83" />
       <Dot x={101} y={36} /><Dot x={126} y={66} /><Dot x={131} y={58} /><Dot x={54} y={105} />
       <Fill d="M181 39H262V118H181Z" /><Fill d="M226 62H312V134H226Z" color={cyan} />
       <Line d="M181 39H262V118H181Z" /><Line d="M226 62H312V134H226Z" color={cyan} dashed />
@@ -106,7 +106,7 @@ const figures = {
   },
   'half-edge-and-normals': {
     title: 'Opposite half-edges on a shared diagonal',
-    caption: 'The first face follows C to A along the diagonal. The adjacent face follows A to C. A twin link crosses between these directed records.',
+    caption: 'The first face follows C to A along the diagonal. The adjacent face follows A to C. The two directed records are twins.',
     Body: () => <>
       <Fill d="M89 137H247V25Z" /><Fill d="M89 137V25H247Z" color={cyan} />
       <Line d="M89 137H247V25H89Z" />
@@ -120,8 +120,8 @@ const figures = {
     title: 'Resolve a narrow element and preserve edges',
     caption: 'The left triangle is wide and nearly flat even with two similar edge lengths. The right panel shows a constrained edge retained between two adjacent faces.',
     Body: () => <>
-      <Fill d="M29 112L150 112L83 86Z" /><Line d="M29 112L150 112L83 86Z" />
-      <Line d="M54 112Q56 108 53 101" color={amber} /><Label x={71} y={74}>Small angle</Label>
+      <Fill d="M29 112L150 112L83 100Z" /><Line d="M29 112L150 112L83 100Z" />
+      <Line d="M64 112Q65 108 63 104" color={amber} /><Label x={43} y={86}>Small angle</Label>
       <Fill d="M194 116L251 35L308 116Z" color={cyan} />
       <Line d="M194 116L251 35L308 116Z" color={cyan} /><Line d="M251 35V116" color={amber} width={3} />
       <Label x={250} y={144} center>Required edge</Label>
@@ -154,7 +154,7 @@ const figures = {
   },
   'marching-squares-and-cubes': {
     title: 'An ambiguous square with two possible pairings',
-    caption: 'Alternating signs give four edge crossings. The sign pattern locates the crossings, while the corner magnitudes determine the bilinear pairing.',
+    caption: 'Alternating signs identify the four crossed edges. The marked midpoints are schematic. The corner magnitudes locate each crossing and determine the bilinear pairing.',
     Body: () => <>
       <Line d="M40 32H130V122H40ZM208 32H298V122H208Z" color={muted} />
       <Line d="M40 77L85 32M85 122L130 77" color={cyan} width={3} />

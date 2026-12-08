@@ -25,7 +25,7 @@ export const gap = { label: 'USGS GAP · Species Habitat Maps CONUS_2001, suitab
 export const wasp = { label: 'US EPA · WASP aquatic water-column and sediment compartments', url: 'https://www.epa.gov/hydrowq/water-quality-analysis-simulation-program-wasp' };
 export const exposure = { label: 'US EPA · Assessing Exposure, source, transport and routes', url: 'https://www.epa.gov/emergency-response-research/assessing-exposure' };
 export const remediation = { label: 'US EPA · How Superfund Cleans Up Sediment Sites', url: 'https://www.epa.gov/superfund/how-superfund-cleans-sediment-sites' };
-export const landsat = { label: 'USGS · Landsat Surface Reflectance, Collection 2', url: 'https://www.usgs.gov/landsat-missions/landsat-surface-reflectance' };
+export const landsat = { label: 'USGS · Landsat Surface Reflectance, Collection 2', url: 'https://www.usgs.gov/landsat-missions/landsat-collection-2-surface-reflectance' };
 export const groundObservations = { label: 'NASA · Landsat Calibration & Validation', url: 'https://science.nasa.gov/mission/landsat/calibration-validation/' };
 export const evaluation = { label: 'US EPA · EPA/100/K-09/003, Environmental Model Development, Evaluation and Application', url: 'https://nepis.epa.gov/Exe/ZyPURL.cgi?Dockey=P1003E4R.TXT' };
 export const lca = { label: 'US EPA · EPA/600/R-06/060, Life Cycle Assessment: Principles and Practice', url: 'https://nepis.epa.gov/Exe/ZyPURL.cgi?Dockey=P1000L86.TXT' };

@@ -31,7 +31,7 @@ export function meshInspection(vertices, faces) {
       || ![...vertices].every(point => Array.isArray(point) && point.length === 3
         && [...point].every(value => Number.isFinite(value) && Math.abs(value) <= 1000))
       || ![...faces].every(face => Array.isArray(face) && face.length === 3 && new Set(face).size === 3
-        && face.every(index => Number.isInteger(index) && index >= 0 && index < vertices.length))) return null;
+        && [...face].every(index => Number.isInteger(index) && index >= 0 && index < vertices.length))) return null;
   const edges = new Map();
   let projectedArea = 0;
   const normals = faces.map(face => {
@@ -61,6 +61,24 @@ export function circleDistance(x, y, radius) {
   return Math.hypot(x, y) - radius;
 }
 
+const float = new DataView(new ArrayBuffer(8));
+const implicitBit = 1n << 52n;
+
+// Express the represented value in units of the smallest binary64 subnormal.
+function binary64Units(value) {
+  float.setFloat64(0, Math.abs(value));
+  const bits = float.getBigUint64(0);
+  const exponent = (bits >> 52n);
+  const fraction = bits & (implicitBit - 1n);
+  const magnitude = exponent === 0n ? fraction : (implicitBit + fraction) << (exponent - 1n);
+  return value < 0 ? -magnitude : magnitude;
+}
+
+function contourSegments(topology, pairs) {
+  const segments = pairs.filter(([a, b]) => a[0] !== b[0] || a[1] !== b[1]);
+  return { segments, topology: segments.length ? topology : 'vertex-only' };
+}
+
 export function cellContour(corners, values, level) {
   // Corners are bottom-left, bottom-right, top-right, top-left of an axis-aligned cell.
   if (!Array.isArray(corners) || corners.length !== 4 || ![...corners].every(point =>
@@ -79,27 +97,29 @@ export function cellContour(corners, values, level) {
     // Exactly on level is on the nonnegative side. Shared edges use the same rule.
     if ((start < 0) === (end < 0)) continue;
     const t = start / (start - end);
-    crossings.push(corners[i].map((value, axis) => value + t * (corners[next][axis] - value)));
+    if (start === 0) crossings.push(corners[i]);
+    else if (end === 0) crossings.push(corners[next]);
+    else crossings.push(corners[i].map((value, axis) => value + t * (corners[next][axis] - value)));
   }
   if (crossings.length === 0) return { segments: [], topology: 'no-crossing' };
-  if (crossings.length === 2) {
-    const [a, b] = crossings;
-    const segments = a[0] === b[0] && a[1] === b[1] ? [] : [[a, b]];
-    return { segments, topology: segments.length ? 'paired' : 'vertex-only' };
-  }
+  if (crossings.length === 2) return contourSegments('paired', [crossings]);
 
+  // Certify the pairing for represented samples. The crossing coordinates remain approximate.
+  const exactLevel = binary64Units(level);
+  const [exactA, exactB, exactC, exactD] = values.map(value => binary64Units(value) - exactLevel);
+  const comparison = exactA * exactC - exactB * exactD;
+  const [bottom, right, top, left] = crossings;
+  if (comparison > 0n) return contourSegments('pair-01', [[bottom, right], [top, left]]);
+  if (comparison < 0n) return contourSegments('pair-03', [[bottom, left], [right, top]]);
+
+  // At an exact saddle tie, approximate the stationary point of the bilinear patch.
   const [a, b, c, d] = offsets;
-  const comparison = a * c - b * d;
-  if (comparison > 0) return { segments: [[crossings[0], crossings[1]], [crossings[2], crossings[3]]], topology: 'pair-01' };
-  if (comparison < 0) return { segments: [[crossings[0], crossings[3]], [crossings[1], crossings[2]]], topology: 'pair-03' };
-
-  // At this represented saddle tie, find the stationary point of the bilinear patch.
   const mixed = a - b + c - d;
   const x = (a - d) / mixed;
   const y = (a - b) / mixed;
   const saddle = [corners[0][0] + x * (corners[1][0] - corners[0][0]),
     corners[0][1] + y * (corners[3][1] - corners[0][1])];
-  return { segments: crossings.map(point => [point, saddle]), topology: 'saddle', saddle };
+  return { ...contourSegments('saddle', crossings.map(point => [point, saddle])), saddle };
 }
 
 export function sampleCircle(resolution, level) {
@@ -112,12 +132,18 @@ export function sampleCircle(resolution, level) {
   ]);
   const values = points.map(([x, y]) => circleDistance(x, y, radius));
   const segments = [];
+  const seenSegments = new Set();
   for (let row = 0; row < resolution - 1; row += 1) {
     for (let col = 0; col < resolution - 1; col += 1) {
       const a = row * resolution + col;
       const indices = [a, a + 1, a + resolution + 1, a + resolution];
       const cell = cellContour(indices.map(i => points[i]), indices.map(i => values[i]), level);
-      segments.push(...cell.segments);
+      for (const segment of cell.segments) {
+        const key = segment.map(point => point.join(',')).sort().join(':');
+        if (seenSegments.has(key)) continue;
+        seenSegments.add(key);
+        segments.push(segment);
+      }
     }
   }
   return { points, segments, spacing, expectedRadius: radius + level };

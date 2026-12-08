@@ -99,3 +99,9 @@ The TypeScript contact example also ran under Node after stripping types. Separa
 ## Acceptance and limitations
 
 This commit is a report only. Source review and smoke compilation cover maintainability and course ownership. The author commit leaves registration to the integration branch. Desktop and mobile browser acceptance, touch and keyboard operation, theme and enlarged-text checks, route reachability and persistence should be verified on the registered course. Author-reported browser evidence in the course plan is separate from this review. The independent model harness and focused suite cover adversarial data at the calculation interface. I did not compile CGAL, run a general constrained triangulator or 3D contour topology suite, or inspect all paid book chapters in full. Human subject-matter approval remains pending.
+
+## Integration disposition
+
+The contour model compares the exact binary64 input values for the four-edge pairing and approximates only the displayed positions. Tests exercise both signs of the product-cancellation witness, the asymmetric true saddle, flat edges and point-only contours. Exact-level samples belong to the nonnegative side. The circle assembly merges identical segments. The mesh validator now rejects a sparse face and the focused test preserves that case.
+
+The lessons now give the sign-to-pairing rule, distinguish the scikit-image connectivity policy, explain cocircular Delaunay edges and the lab’s stricter ring convention, and demonstrate the unstable expanded ray discriminant. The portal case uses integer centimetres, fixed graze and rejection cases, and an explicit passage between the walls. The figures show circular offset arcs and square quadtree cells. Their captions state what the half-edge and contour diagrams depict. The GIS lesson links both membership APIs and the clipping lesson links directly to the staged clipping method.

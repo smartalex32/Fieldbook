@@ -1,6 +1,6 @@
 export const gregory = section => ({
   label: 'Jason Gregory · Game Engine Architecture, 3rd edition · ' + section,
-  url: 'https://www.oreilly.com/library/view/game-engine-architecture/9781351974271/contents.xhtml',
+  url: 'https://www.gameenginebook.com/',
 });
 
 export const memorial = topic => ({

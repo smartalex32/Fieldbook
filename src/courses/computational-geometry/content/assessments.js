@@ -105,7 +105,7 @@ export const capstone = {
   description: 'The score checks four decisions. Use the project criteria to review your implementation and evidence.',
   task: [
     'Plan and verify a route through a synthetic indoor survey map. Test two straight, parallel-sided portals with clear widths of **1.30 m** and **1.50 m**. Use a translating disk of radius **0.55 m**, add **0.10 m** per wall, and reject contact with inflated walls. Use a local Cartesian metre frame and state whether each portal admits a centre path.',
-    'For a replayable map, use lower wall rectangle [−1, 1] × [−1, 0] m and upper wall rectangle [−1, 1] × [w, w+1] m for each width w. Check the route segment from (−2, w/2) to (2, w/2) m. Include an offset from the centre line that grazes an inflated wall, a clearly blocked line and a duplicate or invalid input case.',
+    'For a replayable map, use lower wall rectangle [−1, 1] × [−1, 0] m and upper wall rectangle [−1, 1] × [w, w+1] m for each width w. Check the straight route through the portal between the two walls, from x = −2 m to x = 2 m. For an exact fixture, represent positions in integer centimetres. With w = 150 cm, test y = 75, 85 and 90 cm. Compare the minimum squared wall distance with 65² cm². Equality is contact and fails. With w = 130 cm, check y = 65 cm. Include a duplicate or invalid input case.',
     'Verify heights on the triangle (0,0), (4,0), (0,4) m with z = 2 + x + 0.5y in metres. Compare barycentric interpolation and the analytical elevation at (1,1) m, at one edge point and at one rejected extrapolation. Record vertex IDs, face winding and units. Include route clearance results, one drawing and test commands or worked arithmetic another engineer can replay.',
   ].join('\n\n'),
   criteria: [

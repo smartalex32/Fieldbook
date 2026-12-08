@@ -81,8 +81,8 @@ export function FieldLab({ initialField = 'circle' }) {
         ['Segments', result.segments.length],
         ['Saddle tie position', result.saddle ? result.saddle.map(value => value.toFixed(3)).join(', ') + ' m' : 'No tie']]}
     note={circle
-      ? 'The dashed circle is analytic. Solid pieces come from linear edge interpolation of samples of a radius-1.5 m circle distance field. An exact-level corner uses the nonnegative side, and point-only contours are omitted.'
-      : 'Labels show sampled field values. The bilinear face comparison chooses a pairing. At the represented zero saddle tie, four branches meet at the stationary point. This 2D rule does not settle 3D interior cases.'}
+      ? 'The dashed circle is analytic. Solid pieces approximate the boundary between negative offsets and nonnegative offsets. The plot omits isolated points and merges identical flat segments from neighbouring cells.'
+      : 'Labels show sampled field values. An exact comparison of the represented numbers chooses a pairing. At a true saddle tie, four branches meet at the approximate stationary point.'}
   >
     <Plane label={circle ? 'Circle level set with ' + result.segments.length + ' sampled segments' : 'Single bilinear field cell at level ' + level}
       domain={circle ? [-3.3, 3.3] : [-0.25, 1.25]} ticks={circle ? [-3, -2, -1, 0, 1, 2, 3] : [0, 0.25, 0.5, 0.75, 1]}>

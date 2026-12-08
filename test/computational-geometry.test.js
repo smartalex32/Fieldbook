@@ -265,6 +265,7 @@ test('mesh incidence reports reversed, boundary and non-manifold edges independe
   assert.equal(backwards.normals[1][2], -1);
   assert.equal(meshInspection(vertices, [[0, 1, 2], [0, 2, 3], [0, 2, 4]]).incidence.nonManifold, 1);
   assert.equal(meshInspection(vertices, [[0, 4, 7]]), null);
+  assert.equal(meshInspection(vertices, [[0, , 2]]), null);
   assert.equal(meshInspection([[0, 0, 0], [1, 0, 0], [2, 0, 0]], [[0, 1, 2]]).normals[0], null);
 });
 
@@ -317,6 +318,13 @@ test('marching squares interpolates crossings and resolves an off-centre saddle'
   assert.equal(cellContour(corners, asymmetric, -0.25).topology, 'pair-01');
   assert.equal(cellContour(corners, asymmetric, 0.25).topology, 'pair-03');
   assert.deepEqual(cellContour(corners, [0, -1, -1, -1], 0).segments, []);
+  assert.deepEqual(cellContour(corners, [0, -1, 0, -1], 0), { segments: [], topology: 'vertex-only' });
+  assert.deepEqual(cellContour(corners, [0, 0, 1, 1], 0).segments, []);
+  assert.deepEqual(cellContour(corners, [0, 0, -1, -1], 0).segments, [[[1, 0], [0, 0]]]);
+  const epsilon = 2 ** -52;
+  assert.equal((1 + epsilon) * (1 - epsilon), 1);
+  assert.equal(cellContour(corners, [1, -(1 + epsilon), 1, -(1 - epsilon)], 0).topology, 'pair-01');
+  assert.equal(cellContour(corners, [1 + epsilon, -1, 1 - epsilon, -1], 0).topology, 'pair-03');
   assert.equal(cellContour(corners, [0, 0, 0, 0], 0).topology, 'no-crossing');
   assert.equal(cellContour(corners, [1, 2, NaN, 4], 0), null);
 });

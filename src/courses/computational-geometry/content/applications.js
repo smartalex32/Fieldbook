@@ -47,7 +47,7 @@ export const applications = [
       ['A ray enters bounding boxes at t = 2 and t = 8. A primitive in the first box has a hit at t = 5. What happens to the second box?', 'The earliest possible hit in the second box is at t = 8, beyond the known best t = 5. For a closest-hit query it can be skipped.'],
       ['A land-area input uses longitude and latitude degrees. What must the analyst do before interpreting a planar result as m²?', 'Choose a justified area computation, for example transform into a suitable equal-area projection with metre coordinates and check the domain and distortion assumptions. Raw planar degree coordinates do not produce m².'],
     ],
-    sources: [refs.cad, refs.geos, refs.shapely, refs.covers, refs.crs, refs.bvh, refs.bounds],
+    sources: [refs.cad, refs.geos, refs.shapely, refs.contains, refs.covers, refs.crs, refs.bvh, refs.bounds],
   }),
   practice({
     id: 'geometry-verification', title: 'Verify a terrain or scientific mesh',
