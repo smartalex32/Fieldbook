@@ -71,7 +71,7 @@ export function UncertaintyLab() {
     <LinePlot label="Cumulative trial shares by event runoff volume. The vertical marker shows the selected threshold."
       xLabel="Event runoff (thousand m³)" yLabel="Trials at or below (%)"
       xTicks={[0, 40, 80, 120, 160]} yTicks={[0, 25, 50, 75, 100]}
-      marker={{ value: thresholdM3 / 1_000, tone: color.warning }}
+      marker={{ value: thresholdM3 / 1_000, tone: color.amber }}
       series={[
         { name: 'Baseline (dashed)', tone: color.lime, dash: '5 5', data: cumulativePoints(baseline.sortedVolumes) },
         { name: 'With added retention', tone: color.teal, data: cumulativePoints(restored.sortedVolumes) },

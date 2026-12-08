@@ -12,7 +12,7 @@ export const glossary = [
   [['Load factor'], 'The number of live keys divided by the number of slots or buckets.'],
   [['Tombstone'], 'A marker for a deleted key that allows subsequent probing to continue past the slot.'],
   [['Hash collision', 'collision'], 'A case where distinct keys share a hash value or bucket index.'],
-  [['Lower bound'], 'In ordered search, the first eligible index whose value is at least the target, or the length if none qualifies. In cost analysis, a guaranteed floor on growth.'],
+  [['Lower-bound search'], 'An ordered search for the first index whose value is at least the target, or the length when no value qualifies.'],
   [['Half-open range', 'half-open'], 'An interval that includes the left endpoint and excludes the right.'],
   [['Stable sort', 'stable'], 'A sort that preserves the original relative order of records with equal keys.'],
   [['In-place'], 'Using no separate linear-sized output or work array. Some presentations count a recursion stack separately, so state which storage is included.'],
@@ -48,7 +48,8 @@ export const glossary = [
   [['Count–Min sketch'], 'A multirow hashed counter summary that estimates nonnegative weighted frequencies by taking the minimum row count.'],
   [['Cache line'], 'A contiguous block transferred between cache and its backing level as one unit.'],
   [['Span'], 'The amount of work along the longest dependency chain in a parallel computation.'],
-  [['Many-one reduction', 'reduction'], 'An instance transformation that preserves yes and no answers.'],
+  [['Many-one reduction'], 'An instance transformation that preserves yes and no answers.'],
+  [['NP-hard'], 'At least as hard as every decision problem in NP under the stated polynomial-time reduction.'],
   [['NP-complete'], 'A decision problem in NP to which every problem in NP reduces in polynomial time.'],
   [['Competitive ratio'], 'An online performance guarantee relative to the optimum with future input available, often with an additive constant.'],
 ];

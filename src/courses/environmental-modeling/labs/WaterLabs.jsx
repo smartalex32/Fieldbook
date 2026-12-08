@@ -30,9 +30,10 @@ export function BasinLab({ initialRoutingHours = 2 }) {
         ['Peak outlet flow', number(result.peakM3s) + ' m³/s'],
         ['Released by 24 h', volume(result.releasedM3)],
         ['Stored at 24 h', volume(result.storageM3)],
-        ['Water balance residual', number(result.residualM3, 3) + ' m³'],
+        ['Unaccounted rain', number(result.residualM3, 3) + ' m³'],
       ]} />
     </div>
+    <p>Unaccounted rain is input minus retained, released and stored water. Its sign is the reverse of the observed-minus-expected storage residual.</p>
   </div>;
 }
 
@@ -94,8 +95,9 @@ export function TransportLab() {
         ['Mass still in the reach', number(result.remainingKg, 3) + ' kg'],
         ['Exported mass', number(result.exportedKg, 3) + ' kg'],
         ['Transformed mass', number(result.transformedKg, 3) + ' kg'],
-        ['Mass balance residual', number(result.residualKg, 6) + ' kg'],
+        ['Unaccounted initial mass', number(result.residualKg, 6) + ' kg'],
       ]} />
     </div>
+    <p>Unaccounted mass is the initial mass minus the remaining, exported and transformed mass. Its sign is the reverse of the observed-minus-expected storage residual.</p>
   </div>;
 }

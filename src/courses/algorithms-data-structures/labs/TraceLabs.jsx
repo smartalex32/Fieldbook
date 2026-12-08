@@ -18,7 +18,7 @@ export function OrderLab({ initialAlgorithm = 'binary' }) {
         <Picker label="Algorithm" value={algorithm} onChange={(value) => { setAlgorithm(value); setIndex(0); }}
           choices={[[ 'binary', 'Lower bound'], ['insertion', 'Insertion sort'], ['selection', 'Selection sort'], ['merge', 'Merge sort']]} />
         <Picker label="Input order" value={order} onChange={(value) => { setOrder(value); setIndex(0); }}
-          choices={[[ 'mixed', 'Mixed with ties'], ['sorted', 'Sorted'], ['reverse', 'Reverse sorted']]} />
+          choices={[[ 'mixed', 'Mixed with ties'], ['sorted', 'Sorted'], ['reverse', 'Reverse sorted'], ['instability', 'Three-record tie']]} />
         {algorithm === 'binary' && <Picker label="Search target" value={target} onChange={(value) => { setTarget(value); setIndex(0); }}
           choices={['0', '1', '3', '5', '6'].map((value) => [value, value])} />}
       </div>

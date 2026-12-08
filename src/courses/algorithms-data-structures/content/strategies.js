@@ -17,7 +17,8 @@ export const strategies = [
     title: 'Move boundaries instead of starting over',
     summary: 'Use monotonic boundary movement for sorted pairs and contiguous windows.',
     prerequisites: ['choosing-a-strategy', 'half-open-ranges'],
-    sources: [introAlgorithms('lectures 1 and 3, contracts, analysis and ordering')],
+    sources: [introAlgorithms('lectures 1 and 3, contracts, analysis and ordering'),
+      { label: 'USACO Guide · Two pointers and sliding windows', url: 'https://usaco.guide/silver/two-pointers' }],
     concepts: [
       ['Discard based on a monotone ordering', 'In a sorted sequence seeking two distinct positions with sum $S$, start one pointer at each end. If their sum is too small, the left key paired with any remaining right key is still too small, so advance left. If too large, the right key paired with any remaining left key is too large, so retreat right. Both pointers move at most $n$ times for $n$ records, giving linear scanning work after sorting.'],
       ['Maintain the state of a window', 'A **sliding window** is a contiguous half-open interval whose aggregate changes as a record enters or leaves. In a fixed-width moving sum, add the newest value and subtract the expired value. In a variable-width maximum-length window with sum at most a budget, expand on the right and shrink on the left while the sum exceeds the budget. This discard argument needs nonnegative values, which make adding to the right unable to rescue an already excessive prefix.'],
@@ -73,7 +74,8 @@ export const strategies = [
     title: 'Reject whole families of choices',
     summary: 'Distinguish feasibility pruning from optimality pruning and certify an exact search result.',
     prerequisites: ['dynamic-programming'],
-    sources: [introAlgorithms('lectures 18–19, Subset Sums and Complexity'), designAlgorithms('lectures 16–17, Complexity and Approximation')],
+    sources: [introAlgorithms('lectures 18–19, Subset Sums and Complexity'), designAlgorithms('lectures 16–17, Complexity and Approximation'),
+      { label: 'Carnegie Mellon, Discrete Optimization · Mixed-integer programming, §2', url: 'https://kitchingroup.cheme.cmu.edu/discopt/notebooks/tutorial_milp.html#branch-and-bound-overview' }],
     concepts: [
       ['Build a partial solution', 'Backtracking explores a decision tree one choice at a time and restores state before trying the next branch. If a partial schedule violates a resource constraint that no later choice can repair, discard that branch. The resulting exhaustive search is correct when the branches partition the legal possibilities.'],
       ['Prove a branch cannot improve the best answer', 'Branch and bound also tracks an **incumbent**, the value of the best known feasible solution. For maximisation, prune a branch only when an upper bound on all completions cannot improve the incumbent. Ignoring a conflict constraint can overestimate the achievable reward, which makes a safe upper bound. An estimate from a greedy feasible completion usually gives a lower bound instead. If the contract asks for all tied optima, preserve branches that can tie.'],

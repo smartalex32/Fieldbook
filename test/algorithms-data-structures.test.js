@@ -123,7 +123,7 @@ test('sort traces match stable reference results where promised and retain all t
       if (algorithm !== 'selection') assert.deepEqual(result.records, stable);
     }
   }
-  assert.deepEqual(traceOrder([3, 3, 1], 'selection').at(-1).records.map(({ tag }) => tag), ['C', 'B', 'A']);
+  assert.deepEqual(traceOrder(orderFixtures.instability, 'selection').at(-1).records.map(({ tag }) => tag), ['C', 'B', 'A']);
 });
 
 test('probing wraps, preserves lookup after deletion, terminates when full and updates existing keys', () => {
@@ -159,6 +159,20 @@ test('tree insertion and deletion preserve key order, height and AVL balance', (
         assert.deepEqual(treeCoordinates(steps.at(-1).root).map(({ key }) => key), [...keys].filter((n) => n !== key).sort((a, b) => a - b));
       }
     }
+  }
+  let seed = 28;
+  for (let run = 0; run < 48; run++) {
+    const keys = Array.from({ length: 17 }, (_, i) => i);
+    for (let i = keys.length - 1; i > 0; i--) {
+      seed = (Math.imul(seed, 1_664_525) + 1_013_904_223) >>> 0;
+      const pick = seed % (i + 1);
+      [keys[i], keys[pick]] = [keys[pick], keys[i]];
+    }
+    const removed = run % keys.length;
+    const steps = traceTrees(keys, 'avl', removed);
+    for (const { root } of steps) inspect(root, 'avl');
+    assert.deepEqual(treeCoordinates(steps.at(-1).root).map(({ key }) => key),
+      keys.filter(key => key !== removed).sort((a, b) => a - b));
   }
   assert.equal(traceTrees(treeFixtures.ascending, 'bst').at(-1).root.height, 6);
   assert.deepEqual(traceTrees(treeFixtures.inside, 'avl').at(-1).repairs, ['rotate left at 10', 'rotate right at 30']);
@@ -241,11 +255,13 @@ test('memoisation and tabulation agree with subset enumeration and tie handling'
       for (const method of ['table', 'memo']) {
         const final = traceDecisions(items, capacity, method).at(-1);
         assert.equal(final.table[items.length][capacity], optimum);
-        assert.deepEqual(final.witness, feasible.find(({ value }) => value === optimum).names);
+        assert.ok(feasible.some(({ names, value }) => value === optimum && names.join(',') === final.witness.join(',')));
       }
     }
   }
-  assert.deepEqual(traceDecisions(tieItems, 6, 'memo').at(-1).witness, ['B', 'C']);
+  for (const method of ['table', 'memo']) {
+    assert.deepEqual(traceDecisions(tieItems, 6, method).at(-1).witness, ['B', 'C']);
+  }
 });
 
 test('operation counts match direct copies, uneven recursion and cache reuse limits', () => {

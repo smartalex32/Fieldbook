@@ -7,6 +7,21 @@ function assessment(id, title, items) {
   };
 }
 
+export const checkpoints = {
+  predicate: assessment('turn-and-tolerance-check', 'Check a near turn', [
+    ['near', 'robust-orientation', 'The exact determinant is negative and the query lies in the near band. Which result describes the turn?',
+      ['Clockwise and near', 'Collinear and near', 'Counterclockwise and near'], 0, 'The sign gives orientation. The separate distance test says the point is near.'],
+  ]),
+  hull: assessment('hull-interior-check', 'Check a hull under duplicate inputs', [
+    ['duplicate', 'convex-hulls', 'One interior sample in a strictly convex quadrilateral is duplicated. What happens to the hull?',
+      ['It gains a vertex at the duplicated sample', 'It keeps the same four vertices', 'It drops the nearest boundary vertex'], 1, 'An interior sample is already enclosed. Repeating the same coordinate cannot change the convex hull.'],
+  ]),
+  collision: assessment('overlap-evidence-check', 'Check a broad-phase claim', [
+    ['refine', 'collision-stages', 'Two rotated bounds have overlapping axis-aligned boxes. What is justified before testing the oriented boxes?',
+      ['The narrower objects are touching', 'The narrower objects have positive separation', 'The pair should be tested for contact'], 2, 'An enclosing box overlap creates a candidate. A separating projection may still reject the oriented boxes.'],
+  ]),
+};
+
 export const reviews = {
   representations: assessment('review-representations', 'Check representation and measurement', [
     ['domain', 'parametric-and-implicit', 'A hit on the supporting line occurs at parameter 1.4. Which domains include the hit?',

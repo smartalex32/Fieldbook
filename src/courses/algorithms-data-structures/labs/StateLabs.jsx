@@ -118,7 +118,7 @@ export function DecisionsLab() {
   return (
     <div className="algorithm-lab">
       <div className="algorithm-controls">
-        <Slider name="Capacity" min={0} max={6} value={capacity} onChange={(value) => { setCapacity(value); setIndex(0); }} />
+        <Slider name="Capacity" format={value => value + ' slots'} min={0} max={6} value={capacity} onChange={(value) => { setCapacity(value); setIndex(0); }} />
         <Picker label="Evaluation" value={evaluation} onChange={(value) => { setEvaluation(value); setIndex(0); }}
           choices={[[ 'table', 'Tabulation'], ['memo', 'Memoisation']]} />
         <Picker label="Item fixture" value={fixture} onChange={(value) => {

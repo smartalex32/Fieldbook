@@ -51,7 +51,7 @@ export const graphs = [
       ['Separate reachability from mutual reachability', 'Repeated BFS or DFS from each unseen vertex finds connected components in an undirected graph. For a directed graph a **strongly connected component (SCC)** groups mutually reachable vertices. In Kosaraju’s algorithm, collect finishing order on the reversed graph, then traverse the original in reverse finishing order, starting each component from an unassigned vertex. Finish-order priority keeps traversals from spilling into a later unassigned component. Treat each SCC as one vertex to obtain an acyclic graph.'],
     ],
     example: ['Inspect a build dependency', 'A→B, B→C and C→B make B and C mutually reachable. A can reach both, while neither returns to A. A topological ordering of individual tasks is impossible. Collapsing {B,C} leaves A→{B,C}, which can be ordered.'],
-    question: ['What information does a DFS parent chain give that a BFS parent chain additionally guarantees?', 'Both recover a path from the search root to a discovered vertex. A BFS parent path has the fewest edges for an unweighted graph, while a DFS path may have extra hops.'],
+    question: ['What does a DFS parent chain tell you, and what extra distance guarantee does a BFS parent chain give?', 'Both recover a path from the search root to a discovered vertex. A BFS parent path has the fewest edges for an unweighted graph, while a DFS path may have extra hops.'],
   }),
   practice({
     id: 'shortest-paths',

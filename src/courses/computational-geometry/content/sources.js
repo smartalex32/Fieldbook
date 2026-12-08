@@ -24,7 +24,7 @@ export const refs = {
   triangles: pbrt('Shapes/Triangle_Meshes', '§6.5 Triangle Meshes'),
   bounds: pbrt('Shapes/Basic_Shape_Interface', '§6.1.2 Bounds Ray Intersections'),
   bvh: pbrt('Primitives_and_Intersection_Acceleration/Bounding_Volume_Hierarchies', '§7.3 Bounding Volume Hierarchies'),
-  proximity: { label: 'Ericson, Real-Time Collision Detection, §§4.2–4.4, 5.1–5.4 and 7 · Bounds, closest points and intersections', url: 'https://www.routledge.com/Real-Time-Collision-Detection/Ericson/p/book/9781558607323' },
+  proximity: { label: 'Ericson, Real-Time Collision Detection, §§4.2–4.4, 5.1–5.4 and 7 · Bounds, closest points and intersections', url: 'https://www.sciencedirect.com/book/9781558607323/real-time-collision-detection' },
   predicates: { label: 'Shewchuk, Adaptive Precision Floating-Point Arithmetic and Fast Robust Geometric Predicates (1997), pp. 305–363 · Author’s overview', url: 'https://www.cs.cmu.edu/~quake/robust.html' },
   kernel: cgal('Kernel_23/classCGAL_1_1Exact__predicates__inexact__constructions__kernel.html', 'Exact predicates and inexact constructions kernel'),
   hull: book(1, '1–17'),

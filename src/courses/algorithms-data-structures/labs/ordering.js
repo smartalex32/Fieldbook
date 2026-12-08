@@ -1,5 +1,6 @@
 export const orderFixtures = {
   mixed: [3, 3, 1, 5, 2, 4],
+  instability: [3, 3, 1],
   sorted: [1, 2, 3, 3, 4, 5],
   reverse: [5, 4, 3, 3, 2, 1],
 };
@@ -24,7 +25,7 @@ export function traceOrder(values, algorithm, target) {
       comparisons++;
       if (key < target) lo = mid + 1;
       else hi = mid;
-      record(`Compare ${key} with ${target} at index ${mid}. Remaining boundary range [${lo}, ${hi}].`, [mid]);
+      record(`Compare ${key} with ${target} at index ${mid}. Remaining records [${lo}, ${hi}). The boundary can equal ${hi}.`, [mid]);
     }
     record(`Lower bound is index ${lo}.`, [], lo);
     return steps;

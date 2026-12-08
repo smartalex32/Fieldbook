@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { catalog } from '../src/courses.js';
 
 const viewports = [320, 1280].flatMap(width => ['light', 'dark'].map(theme => ({ width, theme })));
 
@@ -37,7 +38,7 @@ for (const { width, theme } of viewports) {
     await expect(page).toHaveURL(/#domain\/sensors$/);
     await expect(heading).toHaveText('Sensors, aerospace and physical systems');
     await expect(page).toHaveTitle('Sensors, aerospace and physical systems | Fieldbook');
-    await expect(main.locator('.course-card')).toHaveCount(11);
+    await expect(main.locator('.course-card')).toHaveCount(catalog.domainsById.get('sensors').courses.length);
     await expect(main.getByRole('link', { name: 'Computer Vision & Image Processing', exact: true })).toBeVisible();
     await expect(main.getByRole('link', { name: 'Electrical Engineering Fundamentals', exact: true })).toBeVisible();
     await expect(main.getByRole('link', { name: 'Robotics & Autonomous Systems', exact: true })).toBeVisible();

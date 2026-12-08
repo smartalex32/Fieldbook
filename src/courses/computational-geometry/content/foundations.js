@@ -1,3 +1,4 @@
+import { checkpoints } from './assessments.js';
 import { practice, reading } from './lessons.js';
 import { refs } from './sources.js';
 
@@ -97,7 +98,8 @@ export const decisions = [
     sources: [refs.predicates, refs.hull, refs.representation],
   }),
   practice({
-    id: 'robust-orientation', title: 'Compute an exact turn',
+    id: 'robust-orientation',
+    knowledgeCheck: checkpoints.predicate, title: 'Compute an exact turn',
     summary: 'Compare ordinary floating-point arithmetic with an exact sign on bounded integer inputs.',
     outcome: 'Return a reliable turn sign and report near-boundary distance separately.',
     minutes: 20, prerequisites: ['decision-introduction', 'numbers-and-decisions'],

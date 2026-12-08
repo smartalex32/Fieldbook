@@ -8,7 +8,7 @@ export function partitionRain({ rainMm, imperviousFraction, perviousLossMm }) {
   return { rainM3, retainedM3, runoffM3: rainM3 - retainedM3 };
 }
 
-// A uniform four-hour storm drives dS/dt = input - S/routingHours.
+// Route the partitioned event runoff at a constant rate over four hours.
 // Use the exact solution at each quarter-hour with constant forcing on the step.
 export function routeStorm({ routingHours, ...rain }) {
   const partition = partitionRain(rain);

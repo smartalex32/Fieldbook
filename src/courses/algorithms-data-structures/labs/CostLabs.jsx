@@ -19,7 +19,7 @@ export function GrowthLab({ initialModel = 'comparisons' }) {
     <div className="algorithm-lab">
       <div className="algorithm-controls">
         <Picker label="Cost model" value={model} onChange={setModel} choices={choices} />
-        <Slider name="Input size" min={0} max={32} value={size} onChange={setSize} />
+        <Slider name="Input size" format={value => value + ' records'} min={0} max={32} value={size} onChange={setSize} />
       </div>
       <Metrics items={values.map(([name, value]) => [name, value])} />
       {model === 'recursion' ? (
@@ -48,16 +48,16 @@ export function MemoryLab() {
   return (
     <div className="algorithm-lab">
       <div className="algorithm-controls">
-        <Slider name="Record count" min={0} max={64} value={count} onChange={setCount} />
+        <Slider name="Record count" format={value => value + ' records'} min={0} max={64} value={count} onChange={setCount} />
         <Picker label="Layout" value={layout} onChange={setLayout}
           choices={[[ 'packed', 'Packed array'], ['scattered', 'Scattered records']]} />
-        <Slider name="Cache lines" min={1} max={16} value={capacity} onChange={setCapacity} />
+        <Slider name="Cache lines" format={value => value + ' lines'} min={1} max={16} value={capacity} onChange={setCapacity} />
         <Picker label="Access pattern" value={pattern} onChange={setPattern}
           choices={[[ 'sequential', 'Sequential'], ['strided', 'Strided']]} />
       </div>
       <Metrics items={[[ 'Accesses', result.accesses], ['Line fills', result.fills], ['Hits', result.hits], ['Allocations', result.allocations], ['Reserved bytes', result.reservedBytes]]} />
       <CostBars label="Memory hits and line fills" values={[[ 'Hits', result.hits, color.teal], ['Line fills', result.fills, color.lime]]} />
-      <p>A packed array holds eight 8-byte records per 64-byte line. For scattered records, each 8-byte index entry points to a separate 64-byte payload slot. Strided access visits every eighth record, then moves to the next starting offset until every record has been read once.</p>
+      <p>A packed array holds eight 8-byte records per 64-byte line. For scattered records, each 8-byte index entry points to a separate 64-byte payload slot. A full cache evicts the line used least recently. Strided access visits every eighth record, then moves to the next starting offset until every record has been read once.</p>
     </div>
   );
 }

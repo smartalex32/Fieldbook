@@ -1,9 +1,12 @@
 import { createCatalog } from './catalog.js';
 import aiMl from './courses/ai-ml/course.js';
+import algorithmsDataStructures from './courses/algorithms-data-structures/course.js';
 import appliedCryptography from './courses/applied-cryptography/course.js';
 import appliedEngineeringMathematics from './courses/applied-engineering-mathematics/course.js';
+import communicationsEngineering from './courses/communications-engineering/course.js';
 import computerNetworking from './courses/computer-networking/course.js';
 import computerVisionImageProcessing from './courses/computer-vision-image-processing/course.js';
+import computationalGeometry from './courses/computational-geometry/course.js';
 import concurrencyParallelProgramming from './courses/concurrency-parallel-programming/course.js';
 import containerization from './courses/containerization/course.js';
 import coordinateSystemsTransformations from './courses/coordinate-systems-transformations/course.js';
@@ -17,6 +20,8 @@ import distributedSimulation from './courses/distributed-simulation/course.js';
 import distributedSystems from './courses/distributed-systems/course.js';
 import electricalEngineering from './courses/electrical-engineering-fundamentals/course.js';
 import electroOpticalInfrared from './courses/electro-optical-infrared-engineering/course.js';
+import environmentalModeling from './courses/environmental-modeling/course.js';
+import gameSimulationEngineArchitecture from './courses/game-simulation-engine-architecture/course.js';
 import generativeAI from './courses/generative-ai-agentic-systems/course.js';
 import guidanceNavigationControl from './courses/guidance-navigation-control/course.js';
 import humanComputerInteraction from './courses/human-computer-interaction/course.js';
@@ -51,6 +56,46 @@ import verificationValidationAccreditation from './courses/verification-validati
 
 // The full catalog resolves these links. Course manifests can also run in isolation.
 const preparation = {
+  'algorithms-data-structures': [
+    { label: 'Applied Engineering Mathematics · Exponentials and logarithms', courseId: 'applied-engineering-mathematics', lessonId: 'exponentials-and-logarithms', note: 'Refresh powers of two before comparing growth and recursive work.' },
+    { label: 'Probability, Statistics & Data Analysis · Conditional probability', courseId: 'probability-statistics-data-analysis', lessonId: 'conditional-probability', note: 'Review how assumptions about an input distribution affect an expected result.' },
+    { label: 'Software Performance Engineering · Reproducible benchmarks', courseId: 'software-performance-engineering', lessonId: 'reproducible-benchmarks', note: 'Use the same workload and measurement boundary when comparing implementations.' },
+  ],
+  'communications-engineering': [
+    { label: 'Electrical Engineering Fundamentals · Sinusoids and phasors', courseId: 'electrical-engineering-fundamentals', lessonId: 'ac-phasors', note: 'Refresh amplitude, RMS and phase before learning carrier modulation.' },
+    { label: 'Probability, Statistics & Data Analysis · Conditional probability', courseId: 'probability-statistics-data-analysis', lessonId: 'conditional-probability', note: 'Refresh joint and conditional events before interpreting mutual information and error rates.' },
+    { label: 'Digital Signal Processing · Impulse response and convolution', courseId: 'digital-signal-processing', lessonId: 'impulse-response-and-convolution', note: 'Follow the response to shifted samples before studying pulse overlap and equalisation.' },
+    { label: 'RF & Electromagnetic Engineering · Link budgets', courseId: 'rf-electromagnetic-engineering', lessonId: 'link-budgets', note: 'Compare the gains and losses in a received-power ledger.' },
+    { label: 'Computer Networking · Layers and responsibilities', courseId: 'computer-networking', lessonId: 'layering', note: 'Locate modulation and coding below the packet services that use the link.' },
+    { label: 'Applied Cryptography · TLS and forward secrecy', courseId: 'applied-cryptography', lessonId: 'tls-and-forward-secrecy', note: 'Follow secure delivery into the protocol layer after studying physical-layer bit errors.' },
+  ],
+  'computational-geometry': [
+    { label: 'Applied Engineering Mathematics · Vectors and projections', courseId: 'applied-engineering-mathematics', lessonId: 'vectors-and-projections', note: 'Refresh dot products and projections before using them to classify or locate points.' },
+    { label: 'Coordinate Systems & Transformations · Coordinates and frames', courseId: 'coordinate-systems-transformations', lessonId: 'coordinates-and-frames', note: 'Check units, origin and axis direction before comparing positions.' },
+    { label: 'Numerical Methods · Binary floating-point', courseId: 'numerical-methods', lessonId: 'binary-floating-point', note: 'Review rounding and cancellation before reading orientation predicates.' },
+    { label: 'Algorithms & Data Structures · Balanced search trees', courseId: 'algorithms-data-structures', lessonId: 'balanced-search-trees', note: 'Refresh the role of a tree invariant in pruning a search.' },
+    { label: 'GIS, Remote Sensing & Geospatial Engineering · Spatial indexing', courseId: 'gis', lessonId: 'gis-spatial-indexing-queries', note: 'Follow an index lookup through candidate filtering and exact refinement.' },
+    { label: 'Robotics & Autonomous Systems · Configuration space', courseId: 'robotics-autonomous-systems', lessonId: 'configuration-space', note: 'Relate obstacle geometry to the set of permitted robot configurations.' },
+  ],
+  'environmental-modeling': [
+    { label: 'Applied Engineering Mathematics · Accumulation and balance', courseId: 'applied-engineering-mathematics', lessonId: 'accumulation-and-balance', note: 'Refresh how a flux produces a change in stored volume or mass.' },
+    { label: 'Physics for Engineers · Continuity and Bernoulli', courseId: 'physics-for-engineers', lessonId: 'continuity-and-bernoulli', note: 'Refresh cross-section discharge and the assumptions for a fluid balance.' },
+    { label: 'GIS, Remote Sensing & Geospatial Engineering · Terrain analysis', courseId: 'gis', lessonId: 'gis-dems-terrain-analysis', note: 'Interpret the scale and limitations of elevation grids before using a drainage map.' },
+    { label: 'Numerical Methods · Euler and Runge–Kutta', courseId: 'numerical-methods', lessonId: 'euler-and-runge-kutta', note: 'Review how a timestep affects integration error before selecting a model resolution.' },
+    { label: 'Probability, Statistics & Data Analysis · Variation and uncertainty', courseId: 'probability-statistics-data-analysis', lessonId: 'variation-and-uncertainty', note: 'Distinguish variation in observations from uncertainty about a predicted quantity.' },
+    { label: 'Verification, Validation & Accreditation · Conceptual validation', courseId: 'verification-validation-accreditation', lessonId: 'conceptual-validation', note: 'Decide what evidence applies to a specific forecast or conservation decision.' },
+    { label: 'Optimization & Operations Research · Formulation', courseId: 'optimization-operations-research', lessonId: 'formulation', note: 'Refresh the difference between a decision variable, a constraint and an objective.' },
+  ],
+  'game-simulation-engine-architecture': [
+    { label: 'Software Architecture & System Design · State and invariants', courseId: 'software-architecture-system-design', lessonId: 'state-and-invariants', note: 'Define what the simulation owns and what each command must preserve.' },
+    { label: 'Modeling & Simulation · Discrete events', courseId: 'modeling-simulation', lessonId: 'discrete-events', note: 'Refresh event order and simultaneous events before scheduling commands.' },
+    { label: 'Distributed Simulation · Simulation clocks', courseId: 'distributed-simulation', lessonId: 'simulation-clocks', note: 'Separate local elapsed time from model time before synchronising replicas.' },
+    { label: 'Physics for Engineers · Rigid-body rotation', courseId: 'physics-for-engineers', lessonId: 'rigid-body-rotation', note: 'Review torque and inertia before reasoning about off-centre contact.' },
+    { label: 'Computer Graphics & Visualization · Scene graphs and bounding hierarchies', courseId: 'gfx', lessonId: 'gfx-scene-graphs-bvh', note: 'Refresh transform hierarchy and visibility before connecting the engine to rendering.' },
+    { label: 'Computational Geometry · Collision stages', courseId: 'computational-geometry', lessonId: 'collision-stages', note: 'Review candidate bounds and exact contact queries before integrating a physics subsystem.' },
+    { label: 'Algorithms & Data Structures · Shortest paths', courseId: 'algorithms-data-structures', lessonId: 'shortest-paths', note: 'Review the path cost and heuristic contract before routing agents.' },
+    { label: 'Concurrency & Parallel Programming · Work stealing and thread pools', courseId: 'concurrency-parallel-programming', lessonId: 'conc-work-stealing-thread-pools', note: 'Compare dispatch overhead and dependency order when sizing jobs.' },
+  ],
   'computer-vision-image-processing': [
     { label: 'Digital Signal Processing · Sampling and aliasing', courseId: 'digital-signal-processing', lessonId: 'sampling-and-aliasing' },
     { label: 'Electro-Optical & Infrared Engineering · Image detail', courseId: 'electro-optical-infrared-engineering', lessonId: 'contrast-and-sampling' },
@@ -359,11 +404,11 @@ const preparation = {
 };
 
 export const definitions = [
-  aiMl, appliedCryptography, appliedEngineeringMathematics, computerNetworking, computerVisionImageProcessing,
+  aiMl, algorithmsDataStructures, appliedCryptography, appliedEngineeringMathematics, communicationsEngineering, computerNetworking, computerVisionImageProcessing, computationalGeometry,
   concurrencyParallelProgramming, containerization,
   coordinateSystemsTransformations, dataEngineering, dataVisualizationAnalysis, databaseEngineering, devsecopsCiCd,
   digitalEngineeringMbse, digitalSignalProcessing, distributedSimulation, distributedSystems,
-  electricalEngineering, electroOpticalInfrared, generativeAI, guidanceNavigationControl, humanComputerInteraction,
+  electricalEngineering, electroOpticalInfrared, environmentalModeling, gameSimulationEngineArchitecture, generativeAI, guidanceNavigationControl, humanComputerInteraction,
   infrastructureCloudArchitecture, modelingSimulation,
   numericalMethods, gfx, gis, emb, hpc, observabilityReliability, operatingSystems, optimizationOperationsResearch, orbitalMechanics,
   physicsForEngineers, powerSystems, probabilityStatistics, radar, renewableEnergy, requirementsEngineering,

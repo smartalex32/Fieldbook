@@ -108,7 +108,7 @@ export const capstone = {
 
 ### Inputs
 
-Both storms have uniform rain for four hours over 2 km². The ordinary storm is **40 mm** and the stress storm **60 mm**. Impervious area is **30%** and contributes all its rainfall. On the pervious area, retain the smaller of its rainfall and the specified loss. The basin starts empty for each event. Route excess through the [Basin lab](#course/environmental-modeling/basin-water-budget), or use the equations from [Stream networks and hydrographs](#course/environmental-modeling/hydrographs-and-networks). Treat separately each option’s 24-hour outflow, final storage and retained water.
+Both storms have uniform rain for four hours over 2 km². The ordinary storm is **40 mm** and the stress storm **60 mm**. Impervious area is **30%** and contributes all its rainfall. On the pervious area, retain the smaller of its rainfall and the specified loss. Subtract that loss from the event volume first, then spread the calculated runoff uniformly across all four hours. The basin starts empty for each event. Route runoff through the [Basin lab](#course/environmental-modeling/basin-water-budget), or use the equations from [Stream networks and hydrographs](#course/environmental-modeling/hydrographs-and-networks). Record 24-hour outflow, final storage and retained water for each option.
 
 | Option | Pervious loss | Routing time | Corridor | 20-year life-cycle emissions |
 | --- | ---: | ---: | --- | ---: |
@@ -132,6 +132,6 @@ Propose a check of one conservation or equilibrium result and describe independe
   questions: [
     question('stress-choice', 'floods-and-water-operations', 'Under the 60 mm storm, which option satisfies both the peak and eventual runoff thresholds?', ['Baseline', 'Distributed restoration alone', 'Detention retrofit'], 2, 'Detention routes 103,200 m³ with a peak of about 3.95 m³/s. Distributed restoration routes 92,000 m³, but peaks at about 5.52 m³/s.'),
     question('corridor-result', 'gis-and-connectivity', 'At road cost 8, which route passes the corridor criterion with restoration off?', ['The three-leg northern detour at cost 7', 'The direct road route at cost 8', 'The restored strip at cost 4'], 0, 'Sum the detour edges, 3 + 2 + 2. The restored route is unavailable in this setting.'),
-    question('evidence', 'verification-and-validation', 'Which check best supports a claim about the retrofit’s real peak performance?', ['Inspect a finer satellite image alone', 'Compare held-out local rain and discharge histories for representative events and checked channel ratings', 'Repeat the same synthetic storm with a rounded output'], 1, 'Local rain and outlet records support validation of observed timing and rates in the relevant regime.'),
+    question('evidence', 'verification-and-validation', 'Which check best supports a claim about the retrofit’s real peak performance?', ['Inspect finer satellite images of the installed basin', 'Check held-out rain and discharge from representative events with the retrofit operating', 'Repeat synthetic storms over a wider rainfall range'], 1, 'Check the channel ratings and compare predicted peaks with independent post-installation measurements. To estimate what the retrofit changed, also use a suitable comparison and account for differences in rain and inflows.'),
   ],
 };

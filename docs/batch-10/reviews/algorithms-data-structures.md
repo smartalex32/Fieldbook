@@ -110,3 +110,9 @@ The study time is 14 × 6 + 24 × 16 + 200 = 668 minutes. Heapsort now comes aft
 ## Not covered by this review
 
 I did not do browser, 320 px, keyboard or theme acceptance, and I did not check registry integration or `npm run check`. The integration lead owns those. I did not perform human subject-matter review. I did not re-read the external lecture inventories except for the Fenwick report.
+
+## Integration disposition
+
+The published path now supplies a selectable three-record counterexample. Merge preserves the two equal-key tags and selection reverses them. The tree lesson presents the left-leaning red–black insertion algorithm consistently, introduces B-tree separators and explains how occupied levels relate to edge height. Point-of-use preparation defines logarithm bases, conditional false-positive probability and NP-hardness. Glossary aliases distinguish search boundaries and many-one reductions from their other uses. The plan and lesson sources cite the checked techniques directly and distinguish Fenwick's 1993 technical report from his 1994 paper.
+
+The five review feedback links now return to the lessons that teach each skill. Revised answer choices and a sized capstone buffer make the evidence more specific. A seeded test exercises 48 additional AVL orders and deletions. The knapsack test compares work against every optimum and asserts the tie policy separately for both solvers. The lab readouts identify their units and least-recently-used eviction, and the ordered search trace distinguishes the remaining records from the candidate answer at the right endpoint. Integration ran the Java example on OpenJDK 21 and confirmed the three records are dispatched in the expected order.

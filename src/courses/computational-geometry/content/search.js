@@ -1,3 +1,4 @@
+import { checkpoints } from './assessments.js';
 import { practice, reading } from './lessons.js';
 import { refs } from './sources.js';
 
@@ -52,7 +53,8 @@ export const queries = [
     sources: [refs.range, refs.location, refs.strtree, refs.berkeley],
   }),
   practice({
-    id: 'collision-stages', title: 'Screen possible collisions',
+    id: 'collision-stages',
+    knowledgeCheck: checkpoints.collision, title: 'Screen possible collisions',
     summary: 'Apply a broad-phase bounds check and narrow-phase separating-axis test.',
     outcome: 'Classify a convex box pair and distinguish discrete contact from swept contact.',
     minutes: 21, prerequisites: ['nearest-and-range-queries', 'projection-and-closest-points'],

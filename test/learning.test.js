@@ -25,7 +25,8 @@ test('domains group courses by discipline and resolve their own routes', () => {
   const software = catalog.resolveRoute('#domain/software');
   assert.equal(software.page, 'domain');
   assert.deepEqual(software.domain.courses.map(course => course.id), [
-    'gfx', 'concurrency-parallel-programming', 'database-engineering', 'distributed-systems', 'emb',
+    'algorithms-data-structures', 'gfx', 'concurrency-parallel-programming', 'database-engineering',
+    'distributed-systems', 'emb', 'game-simulation-engine-architecture',
     'software-architecture-system-design', 'software-design-patterns', 'software-performance-engineering',
     'software-testing-quality-engineering', 'human-computer-interaction',
   ]);
@@ -36,7 +37,7 @@ test('domains group courses by discipline and resolve their own routes', () => {
   const sensors = catalog.resolveRoute('#domain/sensors');
   assert.equal(sensors.page, 'domain');
   assert.deepEqual(sensors.domain.courses.map(course => course.id), [
-    'computer-vision-image-processing', 'digital-signal-processing', 'electrical-engineering-fundamentals',
+    'communications-engineering', 'computer-vision-image-processing', 'digital-signal-processing', 'electrical-engineering-fundamentals',
     'electro-optical-infrared-engineering', 'gis', 'guidance-navigation-control',
     'orbital-mechanics-space-systems', 'radar',
     'rf-electromagnetic-engineering', 'robotics-autonomous-systems', 'sensor-fusion-state-estimation',
@@ -45,7 +46,7 @@ test('domains group courses by discipline and resolve their own routes', () => {
   const energy = catalog.resolveRoute('#domain/energy');
   assert.equal(energy.page, 'domain');
   assert.deepEqual(energy.domain.courses.map(course => course.id), [
-    'power-systems-engineering', 'renewable-energy-engineering',
+    'environmental-modeling', 'power-systems-engineering', 'renewable-energy-engineering',
   ]);
   assert.equal(createCatalog([]).resolveRoute('#domain/energy').page, 'catalog');
   assert.equal(catalog.resolveRoute('#domain/').page, 'catalog');

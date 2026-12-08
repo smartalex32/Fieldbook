@@ -30,7 +30,10 @@ test('course manifest matches the committed preparation sequence and unit review
   assert.equal(indexed.lessons.filter(lesson => lesson.illustration).length, 12);
   assert.equal(indexed.lessons.filter(lesson => lesson.lab).length, 13);
   assert.equal(new Set(indexed.lessons.flatMap(lesson => lesson.lab ?? [])).size, 10);
-  assert.equal(indexed.assessments.size, 9);
+  assert.equal(indexed.assessments.size, 12);
+  assert.deepEqual(indexed.lessons.filter(lesson => lesson.knowledgeCheck).map(lesson => lesson.id), [
+    'robust-orientation', 'convex-hulls', 'collision-stages',
+  ]);
   assert.equal(indexed.lessons[0].id, 'geometry-contracts');
   assert.equal(indexed.lessons.at(-1).id, 'geometry-verification');
   const seen = new Set();

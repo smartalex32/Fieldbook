@@ -1,3 +1,4 @@
+import { checkpoints } from './assessments.js';
 import { practice, reading } from './lessons.js';
 import { refs } from './sources.js';
 
@@ -15,7 +16,8 @@ export const polygons = [
     sources: [refs.hull, refs.ears, refs.minkowski, refs.simplify],
   }),
   practice({
-    id: 'convex-hulls', title: 'Wrap a point set',
+    id: 'convex-hulls',
+    knowledgeCheck: checkpoints.hull, title: 'Wrap a point set',
     summary: 'Trace Graham scan and monotone chain with an explicit collinearity policy.',
     outcome: 'Predict the hull of a small site set, including duplicates and collinear points.',
     minutes: 18, prerequisites: ['polygon-introduction', 'robust-orientation'],

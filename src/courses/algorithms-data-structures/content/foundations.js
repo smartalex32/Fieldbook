@@ -97,7 +97,8 @@ export const containers = [
     lab: 'collisions',
     labPrompt: 'Use Colliding keys with Linear probing. Step to the delete and the final lookup. Compare the same lookup with Separate chaining.',
     labModelNote: 'The fixed modulo hash makes collisions visible. An actual table needs a hash suited to its keys and a resize policy.',
-    sources: [introAlgorithms('lecture 4'), algorithms('§3.4, Hash Tables', '34hash/')],
+    sources: [introAlgorithms('lecture 4'), algorithms('§3.4, Hash Tables', '34hash/'),
+      { label: 'Pat Morin, Open Data Structures, §5.2 · Linear probing', url: 'https://opendatastructures.org/ods-java/5_2_LinearHashTable_Linear_.html' }],
     concepts: [
       ['Begin with key equality', 'A **set** represents membership. A **map** stores one associated value per key. A hash function maps keys to integers, with equal keys required to hash alike. Different keys can have the same bucket index, a **collision**. Comparing equality after hashing preserves the contract. Mutating fields that participate in equality or hashing after insertion can make a key unreachable.'],
       ['Chain or probe', 'Separate chaining stores multiple records per bucket. Linear probing advances through array slots until it finds a matching key or an unused slot. Deletion in probing leaves a **tombstone**, a marker that preserves the search path. An insertion may remember the first tombstone but continues far enough to rule out an existing copy of the key. Full-table searches must have a probe limit.'],
@@ -162,7 +163,7 @@ export const ordering = [
     labModelNote: 'The search sorts its fixture by key before tracing. Sort traces keep original tags visible so ties can be checked.',
     sources: [introAlgorithms('lecture 3'), algorithms('§§1.4 and 2.1, Binary Search and Elementary Sorts', '21elementary/')],
     concepts: [
-      ['Find the first permissible position', 'A **lower bound** returns the first index with key at least the target, or the array length if no key qualifies. In a sorted array, maintain the invariant that positions before `lo` are too small and positions at or after `hi` qualify. If the midpoint qualifies, move `hi` to it. Otherwise move `lo` past it. Keep indices integer and use the difference between endpoints when computing the midpoint.',
+      ['Find the first permissible position', 'A **lower-bound search** returns the first index with key at least the target, or the array length if no key qualifies. In a sorted array, maintain the invariant that positions before `lo` are too small and positions at or after `hi` qualify. If the midpoint qualifies, move `hi` to it. Otherwise move `lo` past it. Keep indices integer and use the difference between endpoints when computing the midpoint.',
         'The TypeScript example is also executed by the Node test suite.\n\n```ts\n' + lowerBoundExample + '\n```'],
       ['Sort a growing prefix', 'Insertion sort takes the next record and shifts larger predecessors right until it fits. The processed prefix stays sorted and contains exactly the originals. It is **stable** when equal keys keep their original relative order, which follows from shifting only strictly larger keys. It is **in-place** in the sense that it needs constant auxiliary storage. Its comparison and move cost is quadratic in reverse order but linear in already sorted order.'],
       ['Select the minimum remaining key', 'Selection sort scans the suffix for a minimum and swaps it into the first remaining slot. There are $n(n-1)/2$ comparisons for $n$ input records regardless of order. The ordinary swap variant can move one equal key past another. This method writes relatively few elements and can be useful for comparing writes separately from comparisons.'],
@@ -179,7 +180,7 @@ export const ordering = [
     sources: [introAlgorithms('lecture 3'), { label: 'Lehman, Leighton and Meyer, Mathematics for Computer Science, Master Theorem', url: 'https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-spring-2015/mit6_042js15_textbook.pdf#page=896' }],
     concepts: [
       ['Separate the base case and the split', 'Recursion solves a smaller version of the same problem. Sorting eight records by halves creates two calls on four, then four on two, then eight one-record base cases. A **recurrence** describes cost in terms of the smaller calls and the local work. For equal halves and linear combining work, each non-leaf level charges the same total amount.'],
-      ['Compare work across levels', 'For $T(n)=aT(n/b)+\\Theta(n^d)$ with fixed $a\\ge1$, $b>1$, $d\\ge0$ and constant cost at size one, compare $d$ with $\\log_b a$. Here $T$ counts operations, $n$ counts records, $a$ is the number of branches, $b$ is the shrink factor and $d$ is the local-work exponent. This polynomial case of the Master Theorem gives $\\Theta(n^d)$ if $d$ is larger, $\\Theta(n^d\\log n)$ when equal, and $\\Theta(n^{\\log_b a})$ when smaller. Begin with equal subproblems. An unbalanced split such as sizes one and $n-1$ needs a different argument.'],
+      ['Compare work across levels', 'For $T(n)=aT(n/b)+\\Theta(n^d)$ with fixed $a\\ge1$, $b>1$, $d\\ge0$ and constant cost at size one, compare $d$ with $\\log_b a$. The logarithm is the exponent of base $b$ that gives $a$. Here $T$ counts operations, $n$ counts records, $a$ is the number of branches, $b$ is the shrink factor and $d$ is the local-work exponent. This polynomial case of the Master Theorem gives $\\Theta(n^d)$ if $d$ is larger, $\\Theta(n^d\\log n)$ when equal, and $\\Theta(n^{\\log_b a})$ when smaller. Begin with equal subproblems. An unbalanced split such as sizes one and $n-1$ needs a different argument.'],
     ],
   }),
   practice({
@@ -189,7 +190,7 @@ export const ordering = [
     prerequisites: ['recursion-and-recurrences'],
     lab: 'order',
     labOptions: { initialAlgorithm: 'merge' },
-    labPrompt: 'Select Merge sort and step until equal keys meet. Switch to Selection sort and compare their final tag order.',
+    labPrompt: 'Choose the Three-record tie. Run Merge sort, then Selection sort to the end and compare the two records with key 3.',
     labModelNote: 'The trace uses a fixed array with tagged duplicates. It counts key comparisons and writes back to the main array. Temporary merge runs also consume memory.',
     sources: [introAlgorithms('lectures 3, 5 and 8'), algorithms('§§2.2–2.4 and 5.1'), designAlgorithms('lectures 2 and 6')],
     concepts: [
@@ -197,7 +198,7 @@ export const ordering = [
       ['Partition around a pivot', 'Quicksort partitions by key and recursively sorts the outer parts. Grouping equal keys in a third region avoids recursing on them. Constant-size partition storage still leaves a recursion stack. Choosing a fresh uniformly random pivot gives expected $O(n\\log n)$ comparisons for distinct keys, over the algorithm’s randomness on a fixed input. Consistently choosing an end value can cost quadratic work. Quickselect recurses only into the part containing the requested rank and has expected linear work with uniform random pivots.'],
       ['Trade comparisons for digit passes', 'Counting sort bins integer keys in a bounded range. Prefix counts locate each output block. Reading records in arrival order and advancing each block’s write position gives a stable sort in $O(n+k)$ work and space for $n$ records and $k$ possible keys. Least-significant-digit radix sort repeats a stable digit pass from least to most significant. With $d$ digits and radix $k$, it uses $O(d(n+k))$ work. Include encoding and key width in the budget.'],
     ],
-    example: ['Sort unsigned byte pairs', 'For decimal pairs `[21, 12, 11]`, the units pass gives `[21, 11, 12]`. The stable tens pass keeps 11 before 12 and yields `[11, 12, 21]`. A tens pass that arbitrarily reversed its equal group would undo the first pass.'],
+    example: ['Sort two-digit decimal keys', 'For decimal pairs `[21, 12, 11]`, the units pass gives `[21, 11, 12]`. The stable tens pass keeps 11 before 12 and yields `[11, 12, 21]`. A tens pass that arbitrarily reversed its equal group would undo the first pass.'],
     question: ['For one median in an unsorted batch and no stability requirement, what can you avoid?', 'Quickselect can avoid ordering the partitions that cannot contain the median. It gives an expected linear comparison count with uniform pivots, while the worst case can still be quadratic.'],
   }),
 ];
