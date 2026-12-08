@@ -98,7 +98,7 @@ Before opening a pull request, run the [course maintainability pass](development
 
 Lesson text supports KaTeX. In a JavaScript string, double each backslash. Inline math uses `\\( ... \\)` and display math uses `\\[ ... \\]`, as in the example. Write concept titles and summaries with the terms learners will search for.
 
-The optional `glossary` lists aliases and definitions. The first alias titles the tooltip, and the remaining aliases let learners click other spellings or abbreviations in lesson text.
+The optional `glossary` lists aliases and definitions. The first alias titles the tooltip, and the remaining aliases let learners click other spellings or abbreviations in lesson text. Give each tooltip one or two sentences that define the term on its own. Place examples in the lessons where they apply.
 
 Learners can select rendered math to open its term definitions. Define symbols beside the formula in prose and include units where applicable. Use the optional lesson-level `equationNotation` object to supply precise definitions for shorthand, subscripts, and symbols that the tooltip cannot resolve from lesson prose or glossary aliases. Keys use TeX or Unicode notation without math delimiters. For example, `equationNotation: { R: 'Slant range in metres.', '\\tau': 'Round-trip delay in seconds.' }`. Open each new formula's tooltip during author review and verify its terms in context.
 
@@ -174,7 +174,7 @@ The reference page at `#course/<id>/reference` reuses the glossary and searches 
 
 ## Implement the lesson sequence
 
-Use the [planned sequence](course-agent-brief.md#3-design-the-sequence) to order the manifest. The [Sensors & Aerospace concept maps](sensors-aerospace-lesson-flow.md) show unit openings and additional bridges in published courses.
+Use the [planned sequence](course-agent-brief.md#3-design-the-sequence) to order the manifest. Follow the [plain-English standard](course-expectations.md#plain-english-at-every-level) when writing or revising lesson text. The [Sensors & Aerospace concept maps](sensors-aerospace-lesson-flow.md) show unit openings and additional bridges in published courses.
 
 1. State entry skills in `overview.prerequisites`. Use `note` to say when a skill becomes useful and `lessonId` to link a specific refresher. Keep later or reciprocal material in lesson-level relevance or further-study links if a course overview link would create a cycle.
 2. Start every unit with an explanation-only lesson. Use `intro: true`, `concepts`, a study time, and sources. Set `questions: []`. A static figure can help. Put worked examples, labs, applications, and scored checks in the lessons that use those ideas. Use the same structure for a bridge within a unit.
