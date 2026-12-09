@@ -1,0 +1,75 @@
+# Batch 12 integration report
+
+Infrastructure & Engineering Analysis registers five courses on the integration branch. The catalog grows from **59 to 64 courses**, from **1,536 to 1,660 lessons**, and from **1,282 to 1,330 scored assessments**. The six reservations in Batches 13–14 bring the target to 70. Independent AI review and the final integration gate are in progress. Human subject-matter approval is pending for all five courses.
+
+| Course and plan | Groups | Units | Lessons | Figures | Labs | Scored assessments | Scored questions |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| [Kubernetes & Orchestration](../kubernetes-orchestration-course-plan.md) | 3 | 6 | 30 | 6 | 5 | 8 | 27 |
+| [Software Modernization](../software-modernization-course-plan.md) | 3 | 6 | 25 | 4 | 2 | 8 | 27 |
+| [Engineering Economics](../engineering-economics-course-plan.md) | 3 | 8 | 28 | 6 | 5 | 13 | 31 |
+| [Risk Management & Decision Analysis](../risk-management-decision-analysis-course-plan.md) | 3 | 4 | 15 | 4 | 3 | 6 | 14 |
+| [Root Cause Analysis](../root-cause-analysis-course-plan.md) | 3 | 7 | 26 | 4 | 4 | 13 | 27 |
+| **Batch total** | **15** | **31** | **124** | **24** | **19** | **48** | **126** |
+
+The assessments include 31 unit reviews, 12 knowledge checks and five capstones. The courses add 170 glossary entries and 21 distinct optional preparation links. The 24 figures appear at 23 lesson placements because the software dependency comparison uses two panels together.
+
+## Coverage and sources
+
+| Course | Covered application | Deferred specialist depth | Curriculum anchors |
+| --- | --- | --- | --- |
+| Kubernetes | Trace the control plane and reconciliation, place and scale workloads, route traffic, bind persistent storage, distinguish isolation layers, and diagnose a stalled release with a recorded recovery decision. Extend Containerization's image and runtime model. | Live cluster installation and drills, scheduler plugins, CNI and CSI implementation, production operator development. | CNCF Certified Kubernetes Administrator v1.37 and Burns, Beda, Hightower and Evenson, *Kubernetes: Up and Running*, 3rd edition. Kubernetes and related projects' public docs verify version-specific behavior. |
+| Software Modernization | Recover existing architecture, characterize behavior, isolate incremental changes, stage contracts and data, and demonstrate acceptance or recovery before retiring an old route. Includes executable Java and JavaScript/TypeScript cases. | Fleet migrations, production change data capture, large-scale recovery and formal canary inference. | IEEE SWEBOK v4 maintenance knowledge area and Carnegie Mellon SEI's *Modernizing Legacy Systems*. Java and TypeScript tooling documentation checks the runnable cases. |
+| Engineering Economics | Compare comparable service plans using dated costs and benefits, alternative worth measures, replacement, hypothetical depreciation and tax effects, and switching analysis. The Amberwater capstone asks for a reproducible investment recommendation. | Cost of capital, financing structures, jurisdiction-specific tax, and formal portfolio optimization. | UC Davis ENG 106 and Georgia Tech ISyE 3025, cross-checked with NIST Handbook 135e2025 and IIT Roorkee's engineering economic analysis outline. |
+| Risk and Decision Analysis | Classify and calibrate risk, roll back conditional decisions, propagate uncertainty, and test a mitigation with fault trees, FMEA and weighted trade criteria. The Alder capstone combines risk and decision evidence. | Bayesian inference and formal elicitation, noisy information and richer utility models, advanced simulation and time-dependent reliability. | MIT IDS.333 and NASA's *Risk-Informed Decision Making Handbook*, with MIT 22.38 and public risk-matrix, fault-tree, FMEA and multi-criteria references. |
+| Root Cause Analysis | Bound uncertain clocks, keep alternative causes open, check logic and barriers, isolate changes, and verify a correction at comparable exposure. Worked cases cover software, simulation, performance and infrastructure. | Formal causal identification, safety investigation procedures, quantitative fault-tree probability and legal chain of custody. | U.S. DOE RCA guidance and ASQ tools, with Google SRE for postmortems and NASA's public fault-tree handbook for Boolean reasoning. |
+
+The plans mark the first use of each prerequisite and map examples and experiments to public sources. The synthetic scenarios document simplifying assumptions and preserve the evidence needed to reproduce results. Review status is tracked separately from human approval.
+
+## Provider assignments and design
+
+Codex/Sol wrote the batch design locally using the saved [Gemini Batch 11 visual contract](../batch-11/visual-design.md#1-shared-visual-token-and-accessibility-contract-all-5-courses). The preceding quota limits made both Gemini and Claude unavailable for these assignments. Three independent Codex/Sol authoring worktrees developed Kubernetes, Software Modernization and Risk Management & Decision Analysis. The integration lead authored Economics and Root Cause Analysis and owns registry, shared validation and review disposition. Separate Codex/Sol sessions conduct the five independent course reviews. [Batch 12 visual decisions](visual-design.md)
+
+The new labs use course-owned deterministic models with lazy renderers and existing Fieldbook plot, figure, disclosure and reset UI. The scheduling labs expose node requests and blockers, modernization separates compatibility from cutover authority, and Economics records dated cash flows and financial switches. Risk labs expose branch probabilities and mitigation gates. Diagnosis screens distinguish raw record intervals, proposed explanations, and the results and limitations of a discriminating test.
+
+## Independent review and dispositions
+
+- Kubernetes review identified missing capstone recovery evidence, a misleading packet path and an implicit rollout retention policy. The course-local corrections are in progress. Expanded figures now display their original captions in the modal and expose those captions to assistive technology. The shared diagram fix passed Chromium and WebKit touch and keyboard checks. [Kubernetes review](reviews/kubernetes-orchestration.md)
+- Software Modernization review reproduced both language cases and found that two simulated migration gates could move without the fresh writer or candidate window their lessons require. The course-level fixes are in progress. Registration now renders each optional preparation link once. [Modernization review](reviews/software-modernization.md)
+- Economics now counts interim outflows in simple and discounted payback, distinguishes payments from conversion factors, names the equal-cost retention policy, and leads learners through complete two- and three-year ledgers. Three revised forms preserve identifiers and use revision 2. Narrow rate sliders and wide ledger keyboard control passed targeted tests. [Economics review and disposition](reviews/engineering-economics.md#implementation-disposition)
+- Risk Management review checked the Alder results and recommended an explicit persistence assumption and separate point-estimate and all-range acceptance criteria. Course-local fixes are in progress. Registration now renders each optional preparation link once. [Risk review](reviews/risk-management-decision-analysis.md)
+- Root Cause Analysis now executes separate versioned parser and cache-key comparisons and exposes raw input, accepted values and payload identity. The revised capstone references exact records and keeps its solution behind a revealable practice answer. Keyboard and pointer probes reached Reset by the ordinary lesson interaction in both engines. [Root Cause Analysis review and disposition](reviews/root-cause-analysis.md#implementation-disposition)
+
+## Integrated validation
+
+| Registration checkpoint | Result |
+| --- | --- |
+| Node with fresh PostgreSQL databases | 728 passed, 0 skipped. |
+| Type checking and production build | Passed. Vite entry 9,047.80 kB minified and 3,049.47 kB gzip at registration. |
+| Five-course production browser matrix | 122 passed, 61 each in Chromium and WebKit. |
+| Released compatibility | Both the frozen original 54 and Batch 11 registry replays passed. That exercises 2,116 original and 2,380 prior-batch bookmark routes, and 1,200 original and 1,282 prior-batch saved assessments. |
+| PostgreSQL-backed Chromium platform suite | Four passed, covering account separation, progress migration, curator updates and recovery. A preliminary invocation stopped before test discovery because it used the Node database variable. The corrected invocation used `PLATFORM_BROWSER_DATABASE_URL`. |
+| Runtime smoke | Node HTTP and public and private Worker HTTP checks passed. |
+| Full Chromium at the registration checkpoint | An isolated checkout passed 698 of 698. A live integration run passed 696 of 698 while sources changed. One test looked for the old duplicated preparation labels after registration deduplicated them. The other was a desktop capstone test locator that matched a sidebar and task link. The locator now scopes to the task area. The revised course browser checks passed against frozen build output. |
+
+### Maintainability review
+
+The integration keeps preparation in the catalog map and adds no shared lab components. Course manifests can be indexed independently. The shared registry test checks every published new lesson, overview, reference, sources and assessment route, nonblocking preparations, prerequisite order, reachable checks and absence of cycles. The labs share course-local models with focused tests for boundary inputs and expected outputs. Figure renderers, labs and the course Sources views are lazy.
+
+### Desktop and mobile acceptance
+
+Course rehearsals exercised 1,280 and 320 px viewports in both themes, keyboard interaction, enlarged text and emulated phone touch. The final release matrix and the outcomes of the integrated boundary checks will be recorded here after review fixes. The Kubernetes rehearsal's shared theme, font and guest-session warnings reproduced in its baseline checkout. The Root Cause Analysis rehearsal test now explicitly verifies that an open evidence disclosure persists as the learner changes replay stages.
+
+### Adversarial UI testing
+
+The individual plans record empty or indeterminate inputs, blocked progression, missing shadow evidence, reversed ordering, rate and interval boundaries, and shared dependencies. The 76 registration scans exercised 19 labs in both themes at 320 and 1,280 px. All pages fit their viewport. The modernization findings affected six targets partially behind sticky navigation at the scan positions. Each was 44 px tall in view and passed nine-point hit testing and the repeated target-size rule. Six earlier Root Cause Analysis reset flags similarly depended on scrolling the whole card to the top. The Economics scan also identified a 16 px rate slider on the narrow pointer viewport. The course increases its target height to 28 px, with Fieldbook's existing 44 px minimum on touch devices.
+
+### Catalog performance
+
+The cold Chromium probe measured 3,104,477 bytes of compressed initial JavaScript at the registration checkpoint, up 137,257 bytes or 4.6% from Batch 11. Opening the existing Radar pulse lab added 44,706 bytes, within one byte of the prior build. Five fresh local contexts per build gave a median of 338 ms to the first catalog card versus 331 ms for Batch 11, with ranges of 308–356 ms and 321–379 ms. Browser suites shared the host during this run. The stable transfer sizes give a clearer comparison than the overlapping timings. [Probe and baseline](../batches-11-14/preflight.md#validation-setup)
+
+## Optional cross-course sequences
+
+- Take Linux and Containerization into Kubernetes and carry a service's failure and recovery evidence into Observability.
+- Use Software Testing and Architecture to prepare for Software Modernization. Use Root Cause Analysis to investigate a divergence observed in the migrated route.
+- Start with Engineering Economics to produce defensible comparable costs, then use Risk & Decision Analysis to evaluate uncertain consequences and a mitigation. Return to Systems Engineering to frame the trade study and scope.
+- Pair VV&A with Root Cause Analysis for a simulation discrepancy. Use the verification claim, the exact reference and the isolation result to explain when a decision can resume.
