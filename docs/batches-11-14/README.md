@@ -1,20 +1,21 @@
 # Fieldbook course expansion report
 
-The integration branch started with 54 registered courses. Batches 11, 12 and 13 closed their release gates at 59, 64 and **67 courses** respectively. The three remaining authorized courses in Batch 14 bring the target to **70**. The 20 future proposals await authorization. [Preflight and original baseline](preflight.md) · [Course roadmap](../course-roadmap.md)
+The integration branch started with 54 registered courses. Batches 11, 12 and 13 closed their release gates at 59, 64 and 67 courses respectively. Batch 14 reaches **70 registered courses**. Its independent reviews and final release validation are underway. The 20 future proposals await authorization. [Preflight and original baseline](preflight.md) · [Course roadmap](../course-roadmap.md)
 
 | Batch | Integrated status | Courses added | Catalog count at this stage | Evidence |
 | --- | --- | ---: | ---: | --- |
 | 11 · Advanced Engineering | Release gate complete. Independent AI review and disposition complete. | 5 | 59 | [Batch 11 report](../batch-11/README.md) |
 | 12 · Infrastructure & Engineering Analysis | Release gate complete. Independent AI review and disposition complete. | 5 | 64 | [Batch 12 report](../batch-12/README.md) |
 | 13 · Engineering Execution | Release gate complete. Independent AI review and disposition complete. | 3 | 67 | [Batch 13 report](../batch-13/README.md) |
-| 14 · Engineering Leadership | Three authorized courses in development. | 3 planned | 70 projected | [Batch 14 report](../batch-14/README.md) |
+| 14 · Engineering Leadership | Registered. Independent reviews and final validation underway. | 3 | 70 | [Batch 14 report](../batch-14/README.md) |
 
 | Integrated additions | Groups | Units | Lessons | Figures or placements | Labs | Scored assessments | Scored questions | Glossary entries |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | Batch 11 | 17 | 43 | 196 | 51 | 38 | 82 | 194 | 364 |
 | Batch 12 | 15 | 31 | 124 | 24 | 19 | 48 | 128 | 170 |
 | Batch 13 | 7 | 12 | 48 | 11 | 6 | 15 | 44 | 81 |
-| **Integrated through Batch 13** | **39** | **86** | **368** | **86** | **63** | **145** | **366** | **615** |
+| Batch 14 | 9 | 14 | 50 | 10 | 5 | 17 | 52 | 76 |
+| **Total additions** | **48** | **100** | **418** | **96** | **68** | **162** | **418** | **691** |
 
 The batch reports give per-course counts. Batch 11 counts figure placements. Batch 12 counts 24 rendered figures at 23 lesson placements. Batch 13 has one figure at each of its 11 placements.
 
