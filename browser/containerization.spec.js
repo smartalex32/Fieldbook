@@ -47,6 +47,7 @@ test('Containerization supports search, glossary, practice, sources and scoped p
   await expect(page.getByRole('link', { name: 'Open Container Initiative · Runtime Specification' })).toBeVisible();
   await page.getByRole('link', { name: 'Cloud & DevOps' }).click();
   await expect(card.getByRole('progressbar')).toHaveAttribute('value', '1');
+  await page.locator('#course-sidebar').getByRole('link', { name: /^Cybersecurity/ }).click();
   const securityCard = page.getByRole('main').getByRole('link', { name: 'Security+', exact: true });
   await expect(securityCard.getByRole('progressbar')).toHaveCount(0);
   await expect(securityCard.getByText(/^[0-9]+ lessons$/)).toBeVisible();

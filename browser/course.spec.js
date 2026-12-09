@@ -15,7 +15,7 @@ test('starts with beginner concepts, then static and interactive illustrations, 
   await page.getByRole('link', { name: 'Browse by domain' }).click();
   const sidebar = page.locator('#course-sidebar');
   await sidebar.getByRole('link', { name: /^RF & Photonics/ }).click();
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Sensors, aerospace and physical systems');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Electromagnetics, RF & Photonics');
   const radarEntry = sidebar.getByRole('link', { name: 'Radar Engineering', exact: true });
   await expect(radarEntry.getByRole('progressbar')).toHaveAttribute('value', '0');
   await expect(radarEntry).toContainText('0 / ' + lessons.length);
@@ -59,7 +59,7 @@ test('starts with beginner concepts, then static and interactive illustrations, 
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(lessons[1].title);
   await expect(sidebar.getByRole('progressbar')).toHaveAttribute('value', '1');
   await sidebar.getByRole('link', { name: 'RF & Photonics' }).click();
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Sensors, aerospace and physical systems');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Electromagnetics, RF & Photonics');
   await expect(radarEntry.getByRole('progressbar')).toHaveAttribute('value', '1');
   await page.goBack();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(lessons[1].title);

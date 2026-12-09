@@ -7,7 +7,7 @@ test('a second course uses the shared UI, media, and scoped progress', async ({ 
   await page.getByRole('link', { name: 'Browse by domain' }).click();
   const domains = page.locator('.domain-grid > li > a');
   await expect(domains).toHaveCount(2);
-  await expect(domains.nth(0)).toHaveAccessibleName('Sensors, aerospace and physical systems');
+  await expect(domains.nth(0)).toHaveAccessibleName('Electromagnetics, RF & Photonics');
   await expect(domains.nth(1)).toHaveAccessibleName('More courses');
 
   await domains.nth(1).click();
