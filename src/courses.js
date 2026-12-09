@@ -24,6 +24,7 @@ import distributedSystems from './courses/distributed-systems/course.js';
 import electricalEngineering from './courses/electrical-engineering-fundamentals/course.js';
 import electroOpticalInfrared from './courses/electro-optical-infrared-engineering/course.js';
 import engineeringEconomics from './courses/engineering-economics/course.js';
+import engineeringEthics from './courses/engineering-ethics/course.js';
 import engineeringProcessCmmi from './courses/engineering-process-cmmi/course.js';
 import environmentalModeling from './courses/environmental-modeling/course.js';
 import gameSimulationEngineArchitecture from './courses/game-simulation-engine-architecture/course.js';
@@ -69,6 +70,11 @@ import verificationValidationAccreditation from './courses/verification-validati
 
 // The full catalog resolves these links. Course manifests can also run in isolation.
 const preparation = {
+  'engineering-ethics': [
+    { label: 'Risk Management & Decision Analysis · Identify and record risks', courseId: 'risk-management-decision-analysis', lessonId: 'identify-and-record-risks', note: 'Optional. Refresh how to describe the conditions and consequences of a risk.' },
+    { label: 'Software Testing & Quality Engineering · Quality claims', courseId: 'software-testing-quality-engineering', lessonId: 'quality-claims', note: 'Optional. Review how observations support a bounded engineering claim.' },
+    { label: 'Root Cause Analysis · Write a reviewable causal account', courseId: 'root-cause-analysis', lessonId: 'write-the-investigation-record', note: 'Optional. Review how to preserve the evidence and revisit a decision.' },
+  ],
   'engineering-process-cmmi': [
     { label: 'Systems Engineering · Configuration and change control', courseId: 'systems-engineering', lessonId: 'configuration-change', note: 'Optional. Review the evidence that ties a decision to a controlled version.' },
     { label: 'Software Testing & Quality Engineering · Quality claims', courseId: 'software-testing-quality-engineering', lessonId: 'quality-claims', note: 'Optional. Connect a bounded claim to observations and decision criteria.' },
@@ -494,7 +500,7 @@ export const definitions = [
   concurrencyParallelProgramming, containerization,
   coordinateSystemsTransformations, dataEngineering, dataVisualizationAnalysis, databaseEngineering, devsecopsCiCd,
   digitalEngineeringMbse, digitalImageSignalCompression, digitalSignalProcessing, distributedSimulation, distributedSystems,
-  electricalEngineering, electroOpticalInfrared, engineeringEconomics, engineeringProcessCmmi, environmentalModeling, gameSimulationEngineArchitecture, generativeAI, guidanceNavigationControl, humanComputerInteraction,
+  electricalEngineering, electroOpticalInfrared, engineeringEconomics, engineeringEthics, engineeringProcessCmmi, environmentalModeling, gameSimulationEngineArchitecture, generativeAI, guidanceNavigationControl, humanComputerInteraction,
   infrastructureCloudArchitecture, kubernetesOrchestration, mechanicalEngineeringMaterialsScience, modelingSimulation,
   numericalMethods, gfx, gis, emb, hpc, observabilityReliability, operatingSystems, optimizationOperationsResearch, orbitalMechanics,
   physicsForEngineers, powerSystems, probabilityStatistics, compilerEngineering, radar, renewableEnergy, requirementsEngineering,

@@ -108,7 +108,7 @@ The [lesson concept maps](sensors-aerospace-lesson-flow.md) track the revised or
 | technical-leadership | Technical Leadership | P14 | Planned | Engineering team experience | Decision ownership, mentoring, coordination and influence | Technical communication, ethics | Unassigned | Pending |
 | people-management-for-engineers | People Management for Engineers | P14 | Planned | Team experience | Coaching, feedback, hiring and team effectiveness | Technical leadership, ethics | Unassigned | Pending |
 | technical-writing-communication | [Technical Writing & Communication](technical-writing-communication-course-plan.md) | P13 | Registered on the Batch 13 integration branch | General writing and technical literacy | Explanations, design documents, decisions, reports, proposals, presentations and uncertainty | Requirements Engineering, Probability & Statistics | Codex/Sol fallback | Independent AI review addressed. Human SME pending. |
-| engineering-ethics | Engineering Ethics | P14 | Planned | General technical literacy | Professional duties, safety, accountability and case reasoning | Systems engineering examples | Unassigned | Pending |
+| engineering-ethics | [Engineering Ethics](engineering-ethics-course-plan.md) | P14 | Registered on the Batch 14 integration branch | General technical literacy | Professional duties, safety, evidence, disclosure, research, privacy, environmental and AI impacts, and accountability | Risk Management, Software Testing, Root Cause Analysis | Codex/Sol fallback | Independent AI and human SME reviews pending. |
 
 ## Energy and environmental engineering
 
