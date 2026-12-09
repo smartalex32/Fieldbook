@@ -62,3 +62,10 @@ The busy run retained ID 44 with no fabricated duration. Selection changes remov
 ## Human approval and disposition
 
 Independent AI review is complete. All six findings remain open on the reviewed candidate. A technical communication practitioner should draft the capstone from a fresh direct entry and assess the evidence links, revisions, briefing and time estimate. A verification or operations lead should confirm that the chosen replay procedures, event boundaries and live-freshness gate are realistic and reproducible for the intended classroom decision. Recheck the two keyboard findings after correction, including a screen-reader and physical phone pass. Human subject-matter approval remains pending.
+
+### Integration disposition for keyboard access
+
+- **3 · Figure zoom.** The shared zoom region now responds to Left, Right, Home and End when it overflows. Its accessible description names the pan controls, and the title and buttons wrap into separate rows when space is limited. The production tests panned all three Parkline figures to both edges at 320 and 1,280 px with 200% root text in Chromium and WebKit. Escape restored the trigger's focus. The existing Radar and Human-Computer Interaction figure flows also passed.
+- **4 · Ledger.** The Parkline table uses the sticky-navigation focus correction established in Birch and Tarn. Its visible caption stays aligned with the scroll region, and it names the table programmatically. Tests tab from Reader and verify the caption and final column are both unoccluded after End, including at 320 px in both themes.
+
+All 14 focused Chromium development checks and all 16 focused production browser checks passed on the keyboard correction. Physical-device and screen-reader review remain open.
