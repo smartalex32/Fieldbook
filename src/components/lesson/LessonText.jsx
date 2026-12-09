@@ -26,11 +26,18 @@ const emptyGlossary = makeGlossary([]);
 
 function DefinitionTooltip({ id, active, close }) {
   const tooltip = useRef(null);
-  const { trigger, entry } = active;
+  const { trigger, entry, keyboard } = active;
 
   useLayoutEffect(() => {
     const popup = tooltip.current;
     const viewport = window.visualViewport;
+    const intentEvents = ['keydown', 'pointerdown', 'touchmove', 'wheel'];
+    let keepTriggerVisible = keyboard;
+
+    function stopTrackingFocus() {
+      keepTriggerVisible = false;
+    }
+
     function position() {
       const anchor = trigger.getBoundingClientRect();
       const width = viewport?.width ?? document.documentElement.clientWidth;
@@ -55,18 +62,31 @@ function DefinitionTooltip({ id, active, close }) {
       popup.style.visibility = !trigger.getClientRects().length
         || anchor.bottom < viewportTop || anchor.top > viewportBottom ? 'hidden' : 'visible';
     }
-    position();
+    function positionAfterLayout() {
+      // Lazy lesson content can move the focused term as its definition opens.
+      if (keepTriggerVisible && document.activeElement === trigger) {
+        trigger.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
+      }
+      position();
+    }
+
+    const observer = new ResizeObserver(positionAfterLayout);
+    observer.observe(trigger.closest('main') ?? trigger);
+    positionAfterLayout();
     window.addEventListener('resize', position);
     window.addEventListener('scroll', position, true);
     viewport?.addEventListener('resize', position);
     viewport?.addEventListener('scroll', position);
+    for (const event of intentEvents) window.addEventListener(event, stopTrackingFocus, { passive: true, capture: true });
     return () => {
+      observer.disconnect();
       window.removeEventListener('resize', position);
       window.removeEventListener('scroll', position, true);
       viewport?.removeEventListener('resize', position);
       viewport?.removeEventListener('scroll', position);
+      for (const event of intentEvents) window.removeEventListener(event, stopTrackingFocus, true);
     };
-  }, [trigger]);
+  }, [trigger, keyboard]);
 
   useEffect(() => {
     function dismissOutside(event) {
@@ -135,12 +155,7 @@ export function useDefinitionTrigger() {
   function toggle(event, entry) {
     event.preventDefault();
     event.stopPropagation();
-    const trigger = event.currentTarget;
-    if (!expanded && event.detail === 0) {
-      // Content can move a focused term before keyboard activation.
-      trigger.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
-    }
-    context.setActive(expanded ? null : { id, trigger, entry });
+    context.setActive(expanded ? null : { id, trigger: event.currentTarget, entry, keyboard: event.detail === 0 });
   }
   return {
     available: Boolean(context),

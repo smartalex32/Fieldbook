@@ -104,7 +104,7 @@ test('advancing completes lessons and passing the unit assessment reveals the ne
   await expect(page.locator('#course-sidebar').getByRole('progressbar')).toHaveAttribute('value', '2');
 });
 
-test('keyboard opens a definition when late content moves the focused term', async ({ page }) => {
+test('keyboard keeps a definition visible when late content moves the focused term', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 760 });
   await page.goto('/#course/computer-networking/network-paths');
   const term = page.locator('#concepts article .definition-term').first();
@@ -118,11 +118,20 @@ test('keyboard opens a definition when late content moves the focused term', asy
   });
   await expect(term).toBeFocused();
   await expect(term).not.toBeInViewport();
+  await term.evaluate(button => {
+    const intro = button.closest('#concepts').querySelector('.lesson-intuition');
+    const lateContent = new MutationObserver(() => {
+      if (!document.querySelector('.definition-tooltip')) return;
+      lateContent.disconnect();
+      intro.style.minHeight = window.innerHeight * 4 + 'px';
+    });
+    lateContent.observe(document.body, { childList: true });
+  });
   await page.keyboard.press('Enter');
   await expect(term).toHaveAttribute('aria-expanded', 'true');
-  await expect(term).toBeInViewport();
   const tooltip = page.getByRole('tooltip');
   await expect(tooltip).toBeVisible();
+  await expect(term).toBeInViewport();
   await page.keyboard.press('Escape');
   await expect(tooltip).toHaveCount(0);
   await expect(term).toBeFocused();
