@@ -65,12 +65,20 @@ import softwareModernization from './courses/software-modernization/course.js';
 import softwarePerformance from './courses/software-performance-engineering/course.js';
 import softwareTesting from './courses/software-testing-quality-engineering/course.js';
 import systemsEngineering from './courses/systems-engineering/course.js';
+import technicalLeadership from './courses/technical-leadership/course.js';
 import technicalProjectManagement from './courses/technical-project-management/course.js';
 import technicalWritingCommunication from './courses/technical-writing-communication/course.js';
 import verificationValidationAccreditation from './courses/verification-validation-accreditation/course.js';
 
 // The full catalog resolves these links. Course manifests can also run in isolation.
 const preparation = {
+  'technical-leadership': [
+    { label: 'Systems Engineering · Interface contracts', courseId: 'systems-engineering', lessonId: 'interface-contracts', note: 'Optional. Read a versioned exchange before evaluating results.' },
+    { label: 'Technical Writing & Communication · Write a comment the author can act on', courseId: 'technical-writing-communication', lessonId: 'constructive-review', note: 'Optional. Practise explaining a finding and a proposed repair.' },
+    { label: 'Software Architecture & System Design · Architecture decisions', courseId: 'software-architecture-system-design', lessonId: 'architecture-decisions', note: 'Optional. Review how to preserve a decision and its rationale.' },
+    { label: 'Technical Project Management · Build a release gate', courseId: 'technical-project-management', lessonId: 'build-a-release-gate', note: 'Optional. Read the evidence and approval at a cross-team handoff.' },
+    { label: 'Engineering Process & CMMI · Assign process ownership', courseId: 'engineering-process-cmmi', lessonId: 'assign-process-ownership', note: 'Optional. Review how a recurring rule gets an owner.' },
+  ],
   'people-management-for-engineers': [
     { label: 'Technical Writing & Communication · Write a comment the author can act on', courseId: 'technical-writing-communication', lessonId: 'constructive-review', note: 'Optional before feedback. Practise anchoring a comment in observable work and making the request actionable.' },
     { label: 'Engineering Process & CMMI · Assign process ownership', courseId: 'engineering-process-cmmi', lessonId: 'assign-process-ownership', note: 'Optional before mapping authority. Review who owns a recurring process and who decides a specific case.' },
@@ -510,7 +518,7 @@ export const definitions = [
   numericalMethods, gfx, gis, emb, hpc, observabilityReliability, operatingSystems, optimizationOperationsResearch, orbitalMechanics,
   peopleManagementForEngineers, physicsForEngineers, powerSystems, probabilityStatistics, compilerEngineering, radar, renewableEnergy, requirementsEngineering,
   rfElectromagnetic, riskManagementDecisionAnalysis, roboticsAutonomousSystems, rootCauseAnalysis, secureSoftwareEngineering, securityPlus, sensorFusion,
-  softwareArchitecture, softwareDesignPatterns, softwareModernization, softwarePerformance, softwareTesting, systemsEngineering, technicalProjectManagement, technicalWritingCommunication, verificationValidationAccreditation,
+  softwareArchitecture, softwareDesignPatterns, softwareModernization, softwarePerformance, softwareTesting, systemsEngineering, technicalLeadership, technicalProjectManagement, technicalWritingCommunication, verificationValidationAccreditation,
 ].map(course => {
   const links = preparation[course.id];
   if (!links) return course;

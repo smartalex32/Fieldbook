@@ -18,6 +18,7 @@ const added = {
   'risk-management-decision-analysis': 'professional',
   'root-cause-analysis': 'professional',
   'software-modernization': 'software',
+  'technical-leadership': 'professional',
   'technical-project-management': 'professional',
   'technical-writing-communication': 'professional',
 };
