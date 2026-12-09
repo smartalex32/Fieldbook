@@ -183,7 +183,12 @@ for (const width of [320, 1280]) {
     }
     await unitForm.getByRole('button', { name: 'Check answers' }).press('Enter');
     await expect(unitForm.getByRole('status')).toHaveText('3 of 3 correct. Unit assessment passed.');
-    await main.getByRole('link', { name: 'Move to next unit' }).press('Enter');
+    await expect(unitForm.getByRole('status')).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(unitForm.getByRole('button', { name: 'Try again' })).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(main.getByRole('link', { name: 'Move to next unit' })).toBeFocused();
+    await page.keyboard.press('Enter');
     await expect(main.getByRole('heading', { level: 1 })).toHaveText('Fit the process to the work');
 
     for (const [id, title, caption] of [
