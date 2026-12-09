@@ -378,6 +378,8 @@ for (const width of [1280, 390, 320]) {
       const account = header.getByRole('button', { name: /^Account:/ });
       const controls = [learning, theme, account];
       const avatar = account.locator('.account-avatar');
+      const brand = header.getByRole('link', { name: 'Fieldbook' });
+      const mark = brand.locator('.brand-mark');
       // WebKit on macOS uses Option+Tab to include links in sequential focus.
       const tab = browserName === 'webkit' && process.platform === 'darwin' ? 'Alt+Tab' : 'Tab';
 
@@ -393,9 +395,7 @@ for (const width of [1280, 390, 320]) {
           expect(box.y).toBe(themeBox.y);
         }
 
-        const brand = header.getByRole('link', { name: 'Fieldbook' });
         await expect(brand.getByText('Fieldbook', { exact: true })).toBeVisible();
-        await expect.poll(() => brand.locator('img').evaluate(icon => icon.naturalWidth)).toBeGreaterThan(0);
         await brand.focus();
         for (const control of controls) {
           await page.keyboard.press(tab);
@@ -408,9 +408,11 @@ for (const width of [1280, 390, 320]) {
       }
 
       const appearance = await checkHeader();
+      await expect(mark).toHaveCSS('background-color', 'rgb(29, 78, 216)');
       const themeWidth = (await theme.boundingBox()).width;
       await theme[mobile ? 'tap' : 'click']();
       await expect(theme).toBeChecked();
+      await expect(mark).toHaveCSS('background-color', 'rgb(255, 171, 118)');
       expect((await theme.boundingBox()).width).toBe(themeWidth);
       expect(await checkHeader()).toEqual(appearance);
 
@@ -433,6 +435,7 @@ for (const width of [1280, 390, 320]) {
 
       await theme.press('Space');
       await expect(theme).not.toBeChecked();
+      await expect(mark).toHaveCSS('background-color', 'rgb(29, 78, 216)');
       expect(await checkHeader()).toEqual(appearance);
       if (!mobile) {
         await header.getByRole('link', { name: 'Curriculum', exact: true }).press('Enter');
