@@ -177,13 +177,13 @@
   font: .72rem var(--mono);
 }
 
-.landing-monographs {
+.landing-course-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: .8rem;
 }
 
-.landing-monograph {
+.landing-course {
   position: relative;
   display: flex;
   flex-direction: column;
@@ -195,7 +195,7 @@
   background: var(--surface);
 }
 
-.landing-monograph-meta {
+.landing-course-meta {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -229,17 +229,17 @@
   background: currentColor;
 }
 
-.landing-monograph h3 { font-size: 1.25rem; line-height: 1.22; letter-spacing: -.027em; }
-.landing-monograph > p { color: var(--muted); font-size: .9rem; line-height: 1.6; }
+.landing-course h3 { font-size: 1.25rem; line-height: 1.22; letter-spacing: -.027em; }
+.landing-course > p { color: var(--muted); font-size: .9rem; line-height: 1.6; }
 
-.landing-monograph-footer {
+.landing-course-footer {
   display: grid;
   gap: .55rem;
   padding-top: .85rem;
   margin-top: auto;
 }
 
-.landing-discipline, .landing-monograph-counts, .landing-monograph-counts li {
+.landing-discipline, .landing-course-counts, .landing-course-counts li {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
@@ -248,10 +248,10 @@
   font: .72rem/1.4 var(--mono);
 }
 
-.landing-discipline svg, .landing-monograph-counts svg { color: var(--accent); }
-.landing-monograph-counts { margin: 0; padding: 0; gap: .3rem .8rem; list-style: none; }
+.landing-discipline svg, .landing-course-counts svg { color: var(--accent); }
+.landing-course-counts { margin: 0; padding: 0; gap: .3rem .8rem; list-style: none; }
 
-.landing-monograph button {
+.landing-course button {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -268,9 +268,9 @@
   text-align: start;
 }
 
-.landing-monograph button::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
-.landing-monograph:has(button:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
-.landing-monograph button:focus-visible { outline: 0; }
+.landing-course button::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+.landing-course:has(button:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+.landing-course button:focus-visible { outline: 0; }
 .landing-catalog-more { text-align: center; margin-top: 1rem; }
 
 .landing-syllabus {
@@ -456,13 +456,13 @@
 
 @media (hover: hover) and (pointer: fine) {
   .landing-footer nav a:hover, .landing-text-link:hover, .landing-syllabus a:not(.button):hover { color: var(--accent); text-decoration: underline; text-underline-offset: .22em; }
-  .landing-filters button:hover, .landing-icon-button:hover, .landing-monograph:hover { border-color: var(--accent-border); }
+  .landing-filters button:hover, .landing-icon-button:hover, .landing-course:hover { border-color: var(--accent-border); }
 }
 
 @media (max-width: 900px) {
   .landing-hero-inner { grid-template-columns: minmax(0, 1fr); align-items: start; gap: 2rem; }
   .landing-intro h1 { font-size: clamp(2.75rem, 8vw, 4.6rem); }
-  .landing-monographs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .landing-course-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 @media (max-width: 620px) {
@@ -474,7 +474,7 @@
 }
 
 @media (max-width: 435px) {
-  .landing-monographs { grid-template-columns: minmax(0, 1fr); }
+  .landing-course-grid { grid-template-columns: minmax(0, 1fr); }
   .landing-stats dt svg { display: none; }
 }
 

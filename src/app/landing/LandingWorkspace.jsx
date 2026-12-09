@@ -41,8 +41,8 @@ function LocalNotes() {
 
   return (
     <div className="landing-notes">
-      <h3><NotebookPen size={19} aria-hidden="true" /><label htmlFor={id}>Local notes</label></h3>
-      <p id={id + '-hint'}>Use this scratchpad to jot down a calculation or a question.</p>
+      <h3><NotebookPen size={19} aria-hidden="true" /><label htmlFor={id}>Preview scratchpad</label></h3>
+      <p id={id + '-hint'}>Jot down a calculation or a question.</p>
       <textarea id={id} rows={7} aria-describedby={id + '-hint'} placeholder="Try calculating the range for a 4 µs echo…"
         value={text} onChange={updateNotes} />
       <p className="landing-note-status" role="status"><HardDrive size={15} aria-hidden="true" />
@@ -59,9 +59,9 @@ export default function LandingWorkspace({ course, lesson, platform }) {
       <div className="site-container">
         <header className="landing-section-heading">
           <div>
-            <p className="landing-eyebrow"><span /> Lesson workspace</p>
+            <p className="landing-eyebrow"><span /> Lesson preview</p>
             <h2 id="landing-workspace-heading">Read, calculate, check.</h2>
-            <p>Work through a short excerpt and keep your working beside it.</p>
+            <p>Try a short radar example and answer a sample knowledge check.</p>
           </div>
           {lesson && <a className="landing-text-link" href={courseHref(course, lesson)}>Open full lesson <ArrowRight size={16} aria-hidden="true" /></a>}
         </header>
@@ -77,14 +77,14 @@ export default function LandingWorkspace({ course, lesson, platform }) {
               <p><LessonText>{String.raw`A pulse travels to a reflector and back. If the transmitter and receiver share a location, \(R = c\tau / 2\). Here \(R\) is the one-way range, \(c\) is the speed of the wave and \(\tau\) is the round-trip delay.`}</LessonText></p>
             </LessonTextProvider>
             <div className="landing-checkpoint">
-              <h4><CircleHelp size={17} aria-hidden="true" /> Checkpoint quiz</h4>
+              <h4><CircleHelp size={17} aria-hidden="true" /> Sample knowledge check</h4>
               <AssessmentForm course={course} assessment={checkpoint} />
             </div>
           </div>
           <LocalNotes />
         </div>
         {platform.accountId && platform.configuration?.feedbackEnabled && <div className="landing-workspace-feedback">
-          <p>Curriculum feedback is published to GitHub Issues.</p>
+          <p>Lesson error reports are posted to GitHub Issues.</p>
           <FeedbackButton platform={platform} course={course} lesson={lesson} />
         </div>}
       </div>

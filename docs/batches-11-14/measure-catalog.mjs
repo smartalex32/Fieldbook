@@ -53,7 +53,7 @@ try {
         const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
         const page = await context.newPage();
         await page.goto(address + '/#curriculum');
-        await page.getByRole('region', { name: 'Monograph catalog' }).getByRole('article').first().waitFor();
+        await page.locator('#curriculum').getByRole('article').first().waitFor();
         const ready = await page.evaluate(() => performance.now());
         const initial = await page.evaluate(() => performance.getEntriesByType('resource').filter(entry => /\.js$/.test(entry.name))
           .map(entry => [entry.name.split('/').at(-1), entry.encodedBodySize]));

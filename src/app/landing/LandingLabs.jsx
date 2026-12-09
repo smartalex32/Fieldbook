@@ -76,14 +76,14 @@ function RadarDemo({ active, radar }) {
       <div className="landing-lab-controls">
         <RangeControl label="Target range" value={range} unit="km" min={0.75} max={4.5} step={0.05}
           format={value => value.toFixed(2)} onChange={setRange} />
-        <RangeControl label="Noise floor (SNR)" value={snr} unit="dB" min={8} max={32} step={1} onChange={setSnr} />
+        <RangeControl label="Echo SNR" value={snr} unit="dB" min={8} max={32} step={1} onChange={setSnr} />
         <RangeControl label="Pulse width" value={pulseWidth} unit="µs" min={0.4} max={3.4} step={0.1}
           format={value => value.toFixed(1)} onChange={setPulseWidth} />
       </div>
       <Telemetry values={[
         ['Round-trip delay', delay.toFixed(2) + ' µs'],
         ['Echo SNR', snr + ' dB', detected ? 'success' : 'signal'],
-        ['Threshold', detectionThresholdDb + ' dB', 'signal'],
+        ['SNR threshold', detectionThresholdDb + ' dB', 'signal'],
         ['Range resolution', rangeResolutionMeters.toFixed(0) + ' m'],
       ]} />
       <div className="landing-lab-caption">

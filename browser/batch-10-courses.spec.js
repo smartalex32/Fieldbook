@@ -159,13 +159,13 @@ for (const [width, colorScheme] of [[320, 'dark'], [1280, 'light']]) {
     for (const id of courseIds) {
       const course = catalog.coursesById.get(id);
       await page.goto('/#curriculum');
-      const curriculum = page.getByRole('region', { name: 'Monograph catalog' });
+      const curriculum = page.getByRole('region', { name: 'Course catalog' });
       const filter = curriculum.getByRole('button', { name: catalog.domainOf(course).label, exact: true });
       await filter.press('Enter');
       const card = curriculum.getByRole('article').filter({
         has: page.getByRole('heading', { name: course.title, exact: true }),
       });
-      const more = curriculum.getByRole('button', { name: 'Show more monographs' });
+      const more = curriculum.getByRole('button', { name: 'Show more courses' });
       while (await card.count() === 0 && await more.count() > 0) await more.press('Enter');
       await expect(card).toHaveCount(1);
       const opener = card.getByRole('button', { name: 'Preview syllabus' });

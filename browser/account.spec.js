@@ -354,7 +354,7 @@ test('landing uses the signed-in dashboard and curriculum feedback controls', as
   await expect(header.getByRole('link', { name: 'My learning' })).toHaveAttribute('href', '#learning');
   await expect(header.getByRole('link', { name: 'Start reading' })).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Request a course' })).toBeVisible();
-  await header.getByRole('link', { name: 'Workspace' }).click();
+  await header.getByRole('link', { name: 'Lesson preview' }).click();
   await page.getByRole('button', { name: 'Report an error' }).click();
   const dialog = page.getByRole('dialog', { name: 'Report an error' });
   await expect(dialog.getByText('How an echo measures distance', { exact: true })).toBeVisible();
@@ -439,7 +439,7 @@ for (const width of [1280, 390, 320]) {
       expect(await checkHeader()).toEqual(appearance);
       if (!mobile) {
         await header.getByRole('link', { name: 'Curriculum', exact: true }).press('Enter');
-        await expect(page.getByRole('region', { name: 'Monograph catalog' })).toBeFocused();
+        await expect(page.getByRole('region', { name: 'Course catalog' })).toBeFocused();
       }
       await header.getByRole('link', { name: 'Fieldbook' }).press('Enter');
       await expect(page.getByRole('heading', { level: 1 })).toHaveText('Learn engineering by working the problem.');

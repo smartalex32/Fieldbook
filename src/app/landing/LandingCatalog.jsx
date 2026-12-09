@@ -71,7 +71,7 @@ function Syllabus({ entry, completed, record, opener, onClose }) {
           {course.capstone && <ul className="landing-syllabus-capstone">
             <AssessmentEntry course={course} assessment={course.capstone}>Capstone</AssessmentEntry>
           </ul>}
-        </div> : <p>The syllabus will be available when this monograph is published.</p>}
+        </div> : <p>The syllabus will be available when this course is published.</p>}
       </div>
       {course && <footer>
         <a className="button button-large" href={courseOverviewHref(course)}>Course overview</a>
@@ -88,16 +88,16 @@ function CatalogCard({ entry, onSelect, buttonRef }) {
   const { domain, course } = entry;
   const units = course?.curriculum.reduce((total, group) => total + group.units.length, 0);
   return (
-    <article className="landing-monograph">
-      <div className="landing-monograph-meta">
+    <article className="landing-course">
+      <div className="landing-course-meta">
         <span>{entry.code}</span>
         <span className="landing-availability" data-available={Boolean(course)}>{entry.status}</span>
       </div>
       <h3 id={id}>{entry.title}</h3>
       <p>{entry.summary}</p>
-      <div className="landing-monograph-footer">
+      <div className="landing-course-footer">
         <span className="landing-discipline"><DomainIcon domain={domain} size={14} />{domain.label}</span>
-        {course && <ul className="landing-monograph-counts" aria-label="Course size">
+        {course && <ul className="landing-course-counts" aria-label="Course size">
           <li>{quantity(units, 'unit')}</li>
           <li>{quantity(course.lessons.length, 'lesson')}</li>
           <li><Activity size={13} aria-hidden="true" />{quantity(Object.keys(course.labs ?? {}).length, 'lab')}</li>
@@ -144,7 +144,7 @@ export default function LandingCatalog({ catalog, upcoming, progress, records })
       <header className="landing-section-heading">
         <div>
           <p className="landing-eyebrow"><span /> Curriculum</p>
-          <h2 id="landing-catalog-heading">Monograph catalog</h2>
+          <h2 id="landing-catalog-heading">Course catalog</h2>
           <p>Choose a discipline, preview the syllabus, and start with the lesson you need.</p>
         </div>
         <a className="landing-text-link" href={filter === 'all' ? '#courses' : domainHref(domainMap.get(filter))}>
@@ -157,8 +157,8 @@ export default function LandingCatalog({ catalog, upcoming, progress, records })
         ))}
       </div>}
       {!matches.length ? <p role="status">No courses are available.</p> : <>
-        <p className="landing-results" role="status">Showing {visible.length} of {matches.length} monographs</p>
-        <div className="landing-monographs">
+        <p className="landing-results" role="status">Showing {visible.length} of {quantity(matches.length, 'course')}</p>
+        <div className="landing-course-grid">
           {visible.map((entry, index) => (
             <CatalogCard entry={entry} key={entry.id} onSelect={event => {
               opener.current = event.currentTarget;
@@ -170,7 +170,7 @@ export default function LandingCatalog({ catalog, upcoming, progress, records })
           <button className="button button-large" type="button" onClick={() => {
             focusIndex.current = visibleCount;
             setVisibleCount(visibleCount + pageSize);
-          }}>Show more monographs <ChevronDown size={17} aria-hidden="true" /></button>
+          }}>Show more courses <ChevronDown size={17} aria-hidden="true" /></button>
         </div>}
       </>}
       {selected && <Syllabus key={selected.id} entry={selected} completed={completedLessons(progress, selected.id)}
