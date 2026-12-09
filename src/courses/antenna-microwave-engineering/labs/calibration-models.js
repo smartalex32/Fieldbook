@@ -1,0 +1,63 @@
+import { C, abs, add, div, mul, polar, scale, sub } from './complex.js';
+
+// One-port error model: measured = e00 + tracking * G / (1 - e11 * G), where G is the true reflection coefficient.
+// e00 is directivity, e11 is source match and tracking is the product e10 e01 (reflection tracking).
+
+export const dbToMagnitude = db => 10 ** (db / 20);
+
+/** Error terms from magnitudes in dB (directivity and source match as return-loss-like levels, tracking error in dB). */
+export function errorTerms({ directivityDb, sourceMatchDb, trackingDb, directivityPhaseDeg = 40, sourceMatchPhaseDeg = -70 }) {
+  return {
+    e00: polar(dbToMagnitude(directivityDb), directivityPhaseDeg * Math.PI / 180),
+    e11: polar(dbToMagnitude(sourceMatchDb), sourceMatchPhaseDeg * Math.PI / 180),
+    tracking: C(dbToMagnitude(trackingDb), 0),
+  };
+}
+
+export function measure(terms, gamma) {
+  const denominator = sub(C(1), mul(terms.e11, gamma));
+  return add(terms.e00, div(mul(terms.tracking, gamma), denominator));
+}
+
+/** Solve the three error terms from raw readings of a short (-1), an open (+1) and a load (0 by assumption). */
+export function solveOnePort({ short, open, load }) {
+  const e00 = load;
+  const a = sub(open, e00);
+  const b = sub(short, e00);
+  const e11 = div(add(a, b), sub(a, b));
+  const tracking = scale(div(mul(a, b), sub(a, b)), -2);
+  return { e00, e11, tracking };
+}
+
+/** Apply a solved error model to a raw reading: G = (m - e00) / (tracking + e11 (m - e00)). */
+export function correct(terms, raw) {
+  const delta = sub(raw, terms.e00);
+  return div(delta, add(terms.tracking, mul(terms.e11, delta)));
+}
+
+/** Calibrate with ideal short and open and a load of finite return loss, then correct a device whose phase is swept. */
+export function calibrationSweep({ deviceReturnLossDb, directivityDb, sourceMatchDb, trackingDb = 0.3, loadReturnLossDb = Infinity, points = 73 }) {
+  const terms = errorTerms({ directivityDb, sourceMatchDb, trackingDb });
+  const loadGamma = Number.isFinite(loadReturnLossDb) ? polar(dbToMagnitude(-loadReturnLossDb), 0.8) : C(0);
+  const solved = solveOnePort({
+    short: measure(terms, C(-1)), open: measure(terms, C(1)), load: measure(terms, loadGamma),
+  });
+  const magnitude = dbToMagnitude(-deviceReturnLossDb);
+  const rows = Array.from({ length: points }, (_, i) => {
+    const phase = 2 * Math.PI * i / (points - 1);
+    const truth = polar(magnitude, phase);
+    const raw = measure(terms, truth);
+    const corrected = correct(solved, raw);
+    const toRl = value => -20 * Math.log10(Math.max(abs(value), 1e-6));
+    return { phaseDeg: phase * 180 / Math.PI, trueDb: toRl(truth), rawDb: toRl(raw), correctedDb: toRl(corrected) };
+  });
+  const span = key => Math.max(...rows.map(row => row[key])) - Math.min(...rows.map(row => row[key]));
+  return { rows, rawSpanDb: span('rawDb'), correctedSpanDb: span('correctedDb'), terms, solved };
+}
+
+/** Worst-case reflection magnitude uncertainty from residual directivity alone: the vector sum can add or subtract. */
+export const directivityBound = (deviceReturnLossDb, directivityDb) => {
+  const g = dbToMagnitude(-deviceReturnLossDb);
+  const d = dbToMagnitude(directivityDb);
+  return { lowDb: -20 * Math.log10(g + d), highDb: g > d ? -20 * Math.log10(g - d) : Infinity };
+};

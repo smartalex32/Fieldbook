@@ -1,0 +1,103 @@
+import { lesson, reading } from './lesson.js';
+import { balanis, constants, ieee149, keysightErrors, keysightVna, pozar } from './sources.js';
+
+export const measurement = [
+  reading({
+    id: 'how-a-number-earns-trust',
+    title: 'How a number earns trust',
+    summary: 'Separate what an instrument shows from what the device under test actually does.',
+    minutes: 5,
+    relevance: 'Bench habits for RF are in [RF & EM Engineering · RF measurement](#course/rf-electromagnetic-engineering/rf-measurement).',
+    concepts: [
+      ['The screen is not the part', 'A network analyser shows a trace. The trace is the part plus the cables, the connectors, the adapters and the analyser’s own imperfections. A cable that moves changes the phase. A worn connector adds a reflection. A source with leakage adds a signal that was never in the part. The trace is evidence, but only after the instrument’s contribution is removed or bounded.'],
+      ['Two kinds of error', 'A systematic error repeats the same way each time, for example a constant leakage. It can be measured and removed by calibration. A random error changes from sweep to sweep, for example noise or connector repeatability. It can be reduced by averaging and narrower bandwidth but not removed. A good measurement states both kinds as a bound.'],
+      ['Where the unit goes', 'The unit first shows how a network analyser forms its numbers. It then shows how calibration solves for its systematic errors with known standards. Last, it applies the same thinking to an antenna range, where the extra error is the room and the geometry.'],
+    ],
+    sources: [ieee149('Section on measurement uncertainty'), keysightErrors, keysightVna],
+  }),
+  lesson({
+    id: 'network-analyser-measurements',
+    title: 'What a network analyser measures',
+    summary: 'Explain how a vector network analyser forms S-parameters and compute its noise floor and time-domain resolution.',
+    minutes: 12,
+    prerequisites: ['how-a-number-earns-trust'],
+    intuition: 'Choosing the right bandwidth and number of points can be the difference between a clean trace and a trace that hides a 50 dB feature.',
+    outcome: 'Choose sweep settings from a dynamic-range and distance-resolution requirement.',
+    concepts: [
+      ['A ratio of waves', 'A vector network analyser (VNA) applies a swept signal to one port and measures the wave that goes in, the wave reflected and the wave transmitted, using directional couplers and receivers that keep phase. Each S-parameter is a ratio of two of these measurements, such as $b_1/a_1$. Because it is a ratio and the phase is kept, the result is complex and stays valid even when the source amplitude drifts. The analyser shows magnitude in decibels, phase, or the reflection on a Smith chart.'],
+      ['Noise and dynamic range', 'The noise floor is set by the receiver’s intermediate-frequency (IF) bandwidth. Reducing the IF bandwidth by a factor of ten lowers the noise floor by 10 dB and lengthens the sweep by about ten. The dynamic range is the span between the highest level the receiver tolerates and the noise floor. A measurement of a 60 dB filter stopband needs a floor well below the stopband level, and the source power should not overload the receiver.'],
+      ['Time-domain view', 'The frequency sweep can be transformed into a time-domain response, which shows where reflections occur along a cable. The resolution in distance is $\\Delta d = v/(2B)$, where $B$ is the sweep span in hertz and $v$ is the wave speed in the line. The transform repeats after a distance $v/(2\\Delta f)$, where $\\Delta f$ is the point spacing, so more points cover a longer line. Gating removes the unwanted reflections before the response is transformed back.'],
+    ],
+    examples: [['Choosing settings', 'A VNA has a noise floor of −110 dBm at 1 kHz IF bandwidth. At 100 Hz the floor is −120 dBm and the sweep takes ten times longer. For a sweep of 2 GHz in air, $\\Delta d = 299.8\\times10^6/(2 \\times 2\\times10^9) = 75$ mm. With 201 points the spacing is $\\Delta f = 10$ MHz, so the unambiguous distance is $299.8\\times10^6/(2 \\times 10^7) = 15$ m.']],
+    questions: [
+      ['A cable has velocity factor 0.66. What is the distance resolution for a 4 GHz sweep?', '$v = 0.66 \\times 299.8\\times10^6 = 197.9\\times10^6$ m/s. $\\Delta d = 197.9\\times10^6/(2 \\times 4\\times10^9) = 24.7$ mm.'],
+      ['A sweep covers 0.5 to 4.5 GHz with 801 points through a cable of velocity factor 0.7. How far can you see before the time response repeats?', '$\\Delta f = 4\\times10^9/800 = 5$ MHz. The distance is $0.7 \\times 299.8\\times10^6/(2 \\times 5\\times10^6) = 21.0$ m.'],
+    ],
+    sources: [keysightVna, pozar('Ch. 4 microwave network analysis, measurement of S-parameters'), keysightErrors],
+  }),
+  lesson({
+    id: 'calibration-and-error-correction',
+    title: 'Calibration and error correction',
+    summary: 'Solve the three error terms of a one-port measurement from a short, an open and a load, and bound what is left.',
+    minutes: 14,
+    prerequisites: ['network-analyser-measurements'],
+    illustration: true,
+    intuition: 'Calibration moves the measurement plane from the analyser’s front panel to the end of the test cable, and the standards you use decide how far you can trust the result.',
+    outcome: 'Compute the error terms from three standards, correct a raw reading and state what limits the corrected result.',
+    lab: 'calibration',
+    labOptions: { initialDevice: 20, initialDirectivity: -30, initialSourceMatch: -20 },
+    labPrompt: 'Set the device return loss to 20 dB with a directivity of −30 dB and an ideal load. Read how much the raw reading varies with the phase of the device, then the corrected reading. Switch the load to 40 dB return loss and read the remaining ripple. Then lower the directivity to −40 dB and compare the raw ripple.',
+    labModelNote: 'The short and open are ideal. Source match and directivity have fixed phases. The model has no noise or drift, so only the load imperfection leaves an error.',
+    concepts: [
+      ['Three error terms', 'For a reflection measurement, the analyser’s test port adds three errors. Directivity $e_{00}$ is the part of the source wave that leaks straight to the receiver. Reflection tracking $e_{10}e_{01}$ is the gain and phase of the path to the device and back. Source match $e_{11}$ is the part of the device’s reflection that bounces off the test port and returns to the device. For a device reflection $\\Gamma$ the raw reading is $$\\Gamma_\\mathrm{m} = e_{00} + \\frac{e_{10}e_{01}\\,\\Gamma}{1 - e_{11}\\Gamma}$$ All terms are complex and depend on frequency.'],
+      ['Short, open and load', 'Measure a short ($\\Gamma = -1$), an open ($\\Gamma = +1$) and a matched load ($\\Gamma = 0$). The load reading gives the directivity directly, $e_{00} = m_\\mathrm{L}$. With $a = m_\\mathrm{O} - e_{00}$ and $b = m_\\mathrm{S} - e_{00}$, the source match is $e_{11} = (a+b)/(a-b)$ and the tracking is $e_{10}e_{01} = -2ab/(a-b)$. A raw reading is then corrected by $\\Gamma = (\\Gamma_\\mathrm{m} - e_{00})/\\left(e_{10}e_{01} + e_{11}(\\Gamma_\\mathrm{m} - e_{00})\\right)$.'],
+      ['What is left after calibration', 'The standards are not perfect, the connectors are not perfectly repeatable and the cable drifts after the calibration. The leftover error is called residual. A load with return loss $R$ dB sets a residual directivity of about $R$ dB, so even a perfect algorithm cannot measure a better match than the load allows. Two-port calibrations with a through (SOLT) or a line (TRL) remove the extra errors of transmission measurements. After any calibration, measure a known verification device to check that the numbers look right.'],
+    ],
+    examples: [['The effect of directivity', 'A device with 20 dB return loss has $|\\Gamma| = 0.1$. With a directivity of −30 dB, $|e_{00}| = 0.0316$. The raw magnitude lies between $0.1 \\pm 0.0316$, so the raw return loss lies between $17.6$ and $23.3$ dB depending on the device’s phase. After calibration with an ideal load the error vanishes. With a load of 40 dB return loss ($|\\Gamma_\\mathrm{L}| = 0.01$) the corrected reading varies by about $\\pm 0.01/0.1 = \\pm10$ % in amplitude, which is a ripple of about $1.7$ dB peak to peak.']],
+    questions: [
+      ['A calibration load has a return loss of 35 dB. What is the largest error in the reflection coefficient magnitude of a device with 25 dB return loss?', '$|\\Gamma_\\mathrm{L}| = 0.0178$ and $|\\Gamma_\\mathrm{device}| = 0.0562$. In the worst case the error is $0.0178/0.0562 = 31.6$ %, so the reading ranges from $20\\log_{10}(1.316) = +2.4$ dB to $20\\log_{10}(0.684) = -3.3$ dB around the true value.'],
+      ['Why is it risky to calibrate once, then move the test cable to a different position?', 'The tracking and the phase of the path change when the cable flexes, and the connector may not seat the same way, so the solved error terms no longer match the instrument. The reference plane has also changed. Recalibrate after moving the cable, or use phase-stable cables and verify with a known device.'],
+    ],
+    sources: [keysightErrors, keysightVna, pozar('Ch. 4 microwave network analysis')],
+  }),
+  lesson({
+    id: 'antenna-ranges-and-pattern-tests',
+    title: 'Antenna ranges and pattern tests',
+    summary: 'Choose a range, estimate multipath ripple and compute gain by comparison and by the three-antenna method.',
+    minutes: 14,
+    prerequisites: ['calibration-and-error-correction'],
+    intuition: 'An anechoic chamber is small and quiet, an outdoor range is large and noisy, and a compact range trades one for the other.',
+    outcome: 'Select a range type from antenna size and frequency and compute gain from a comparison or a three-antenna set of measurements.',
+    concepts: [
+      ['Range types', 'An outdoor far-field range places the source at least $2D^2/\\lambda$ from the antenna under test. An anechoic chamber absorbs reflections so a shorter distance can be used. A compact range uses a reflector to turn a spherical wave into a nearly plane wave in a small space. A near-field scanner measures the field on a surface close to the antenna and computes the far field from it. Each design aims for a quiet zone where the incident wave has little amplitude and phase variation.'],
+      ['Gain measurements', 'The gain-comparison method measures the received level with the antenna under test and with a reference antenna of known gain $G_\\mathrm{ref}$ in the same place. The gain is $G = G_\\mathrm{ref} + (P - P_\\mathrm{ref})$ in decibels. The three-antenna method needs no reference. Three antennas $a$, $b$ and $c$ give three pairwise measurements. In decibels, the measured transmission of each pair equals the sum of the two gains minus the free-space path loss, so $G_a + G_b$, $G_a + G_c$ and $G_b + G_c$ are known. Then $G_a = \\tfrac{1}{2}[(G_a+G_b) + (G_a+G_c) - (G_b+G_c)]$ and the others follow.'],
+      ['Errors', 'A reflected wave with an amplitude ratio $\\rho$ relative to the direct wave makes the received level ripple between $20\\log_{10}(1+\\rho)$ and $20\\log_{10}(1-\\rho)$ as the antenna rotates. A reflection 30 dB below the direct wave, $\\rho = 0.0316$, gives $+0.27$ dB and $-0.28$ dB. Mismatch, polarisation, alignment, cable flexing and positioner errors add to the budget. A measured value corrects for mismatch by dividing by $1 - |\\Gamma|^2$ when gain rather than realised gain is wanted.'],
+    ],
+    examples: [['Three horns at 10 GHz and 10 m', 'The free-space path loss at 10 GHz and 10 m is $20\\log_{10}(4\\pi \\times 10/0.02998) = 72.45$ dB. The three pairwise transmissions are −40, −35 and −31 dB, so the gain sums are 32.45, 37.45 and 41.45 dB. Then $G_a = (32.45 + 37.45 - 41.45)/2 = 14.2$ dBi, $G_b = 18.2$ dBi and $G_c = 23.2$ dBi.']],
+    questions: [
+      ['A 0.3 m horn is measured at 10 GHz on a 5 m range. Is that range long enough?', 'The far-field distance is $2 \\times 0.3^2/0.02998 = 6.0$ m. The range is shorter, so the phase error at the aperture edge is about $22.5° \\times 6.0/5 = 27°$ and a small pattern and gain error is expected. Lengthen the range to at least 6 m.'],
+      ['The reference horn has 15.0 dBi gain. The antenna under test reads 6.2 dB higher and has a return loss of 14 dB. What are its realised gain and its gain without mismatch?', 'The realised gain is $15.0 + 6.2 = 21.2$ dBi. Accepted power is $1 - 10^{-1.4} = 0.960$, which is $-0.18$ dB, so the gain without mismatch is $21.2 + 0.18 = 21.4$ dBi.'],
+    ],
+    sources: [ieee149('range design, pattern, gain and polarisation measurements'), balanis('Ch. 17 antenna measurements'), keysightErrors],
+  }),
+  lesson({
+    id: 'receive-noise-and-feed-loss',
+    title: 'Refer receiver noise to the feed',
+    summary: 'Calculate how loss between a receiving antenna and its first amplifier changes the noise at the antenna reference plane.',
+    minutes: 11,
+    prerequisites: ['antenna-ranges-and-pattern-tests', 'receiving-area-and-reciprocity'],
+    illustration: true,
+    relevance: 'Refresh [RF & Electromagnetic Engineering · Receivers and noise](#course/rf-electromagnetic-engineering/receivers-and-noise) before referring receiver noise to the feed.',
+    intuition: 'A cold-sky receiver can collect more noise from its warm cable than from the sky it measures.',
+    concepts: [
+      ['Represent noise by an equivalent temperature', 'For a matched receiver with a flat noise spectrum across the measurement band, noise power is kBTB. Here kB is the Boltzmann constant in joules per kelvin, T is equivalent temperature in kelvin and B is bandwidth in hertz. The equivalent temperature describes noise power. The cable’s physical temperature is a separate input.'],
+      ['Move each contribution to the same plane', String.raw`Let the matched cable have power loss $L\geq 1$ as a linear ratio and physical temperature $T_\mathrm{p}$ in kelvin. It adds $(1-1/L)T_\mathrm{p}$ at its output. Multiplying by $L$ gives its equivalent contribution at the antenna end. The low-noise amplifier contributes $T_\mathrm{amp}$ at its own input, so refer that noise back through the cable by multiplying by $L$ as well. The total is $$T_\mathrm{sys}=T_\mathrm{ant}+(L-1)T_\mathrm{p}+LT_\mathrm{amp}.$$ All four temperatures are in kelvin and the equation assumes matched stages.`],
+    ],
+    examples: [['A teaching receiver with a warm lead', 'An 0.5 dB lead has L = 10^(0.5/10) ≈ 1.122. With the antenna at 30 K, the cable at 290 K and the amplifier equivalent to 50 K, the total is 30 K + 0.122 × 290 K + 1.122 × 50 K ≈ 121 K. With a lossless lead it would be 80 K.']],
+    questions: [
+      ['What system temperature does a 0 dB feed line give with a 30 K antenna and a 50 K amplifier?', 'A 0 dB line has L = 1. Its term vanishes and the remaining temperatures add to 80 K.'],
+      ['Why might you mount the first amplifier at the feed of a teaching radio telescope?', 'Reducing loss ahead of the first amplifier reduces noise from the warm cable and reduces the multiplier on amplifier noise. Compare the proposed changes at the same reference plane.'],
+    ],
+    sources: [pozar('Ch. 10, thermal noise and cascaded noise'), constants],
+  }),
+];
