@@ -243,15 +243,15 @@ test.describe('touch and narrow overflow', () => {
     const tab = browserName === 'webkit' && process.platform === 'darwin' ? 'Alt+Tab' : 'Tab';
     await page.keyboard.press(tab);
     await expect(table).toBeFocused();
-    await table.scrollIntoViewIfNeeded();
     expect(await table.evaluate(element => element.scrollWidth)).toBeGreaterThan(await table.evaluate(element => element.clientWidth));
-    await table.evaluate(element => { element.scrollLeft = element.scrollWidth; });
+    await page.keyboard.press('End');
     await expect(lastHeader).toBeVisible();
-    expect(await lastHeader.evaluate(element => {
+    await expect.poll(() => lastHeader.evaluate(element => {
       const cell = element.getBoundingClientRect();
       const visible = element.closest('.lesson-table').getBoundingClientRect();
+      const tabs = document.querySelector('.lesson-tabs').getBoundingClientRect();
       const x = (Math.max(cell.left, visible.left) + Math.min(cell.right, visible.right)) / 2;
-      return element.contains(document.elementFromPoint(x, cell.top + cell.height / 2));
+      return cell.top > tabs.bottom && element.contains(document.elementFromPoint(x, cell.top + cell.height / 2));
     })).toBe(true);
     await main.getByRole('button', { name: 'Reveal answer' }).last().tap();
     await expect(main.getByText(/The freshness check meets the partial anchor/)).toBeVisible();

@@ -368,6 +368,7 @@
 }
 
 .lesson-table {
+  scroll-margin-block: calc(var(--lesson-tabs-height, 0px) + 12px) 12px;
   overflow-x: auto;
 }
 
