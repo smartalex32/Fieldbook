@@ -30,6 +30,8 @@ export default {
     CPI_i: 'Cycles per instruction of class i.',
   },
   'five-stage-pipeline': {
+    n: 'Number of instructions in the pipeline trace.',
+    k: 'Number of pipeline stages.',
     t_clk: 'Clock period, in seconds.',
     't_stage,i': 'Delay of pipeline stage i, in seconds.',
     i: 'Index of a stage in the pipeline.',
@@ -41,7 +43,6 @@ export default {
   },
   'dram-latency-and-bandwidth': {
     D: 'Data in flight, in bytes.',
-    B: 'Bandwidth, in bytes per second.',
     L: 'Latency, in seconds.',
     P: 'Attainable performance, in FLOP per second.',
     P_peak: 'Peak compute rate, in FLOP per second.',

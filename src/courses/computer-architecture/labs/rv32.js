@@ -162,14 +162,15 @@ export function assemble(lines) {
 
 /** Control signals the single-cycle datapath needs for each instruction class. */
 export function controlSignals({ op, format: kind }) {
+  const jump = op === 'jal' || op === 'jalr';
   return {
     regWrite: !['S', 'B'].includes(kind),
     aluSrc: ['I', 'S', 'U'].includes(kind) ? 'immediate' : 'register',
     memRead: op === 'lw',
     memWrite: op === 'sw',
-    memToReg: op === 'lw',
+    writeBackSource: ['S', 'B'].includes(kind) ? null : jump ? 'link' : op === 'lw' ? 'memory' : 'alu',
     branch: kind === 'B',
-    jump: op === 'jal' || op === 'jalr',
+    jump,
     aluOp: kind === 'R' || (kind === 'I' && op !== 'lw' && op !== 'jalr') ? op.replace(/i$/, '') : kind === 'B' ? 'compare' : op === 'lui' ? 'pass' : 'add',
   };
 }
@@ -209,7 +210,7 @@ function aluResult(op, left, right) {
   }
 }
 
-/** Create machine state. Registers hold signed 32-bit numbers. Memory maps word address to word value. */
+/** Create machine state. Registers hold signed 32-bit numbers. Memory maps byte address to word value. */
 export function createState(initial = {}) {
   const registers = new Array(32).fill(0);
   for (const [index, value] of Object.entries(initial.registers ?? {})) if (Number(index) !== 0) registers[Number(index)] = toInt32(value);
@@ -227,32 +228,34 @@ export function step(program, state) {
   const left = state.registers[decoded.rs1];
   const right = state.registers[decoded.rs2];
   const operandB = signals.aluSrc === 'immediate' ? decoded.imm : right;
-  let result = decoded.op === 'lui' ? toInt32(decoded.imm << 12) : decoded.format === 'B' ? left - right : aluResult(decoded.op, left, operandB);
+  const result = decoded.op === 'jal' ? null : decoded.op === 'lui' ? toInt32(decoded.imm << 12)
+    : signals.branch ? left - right : aluResult(decoded.op, left, operandB);
   const registers = state.registers.slice();
   const memory = new Map(state.memory);
-  let nextPc = state.pc + 4;
-  let taken = false;
+  const sequentialPc = toUint32(state.pc + 4);
+  const targetPc = decoded.op === 'jalr' ? toUint32(result & ~1)
+    : signals.branch || signals.jump ? toUint32(state.pc + decoded.imm) : null;
+  const branchTaken = signals.branch && (
+    decoded.op === 'beq' ? left === right : decoded.op === 'bne' ? left !== right : left < right
+  );
+  const nextPcSource = signals.jump || branchTaken ? 'target' : 'sequential';
+  const nextPc = nextPcSource === 'target' ? targetPc : sequentialPc;
+  const address = signals.memRead || signals.memWrite ? toUint32(result) : null;
   let memoryValue = null;
   let written = null;
-  if (signals.memRead || signals.memWrite) result = toUint32(result);
-  if (result % 4 !== 0 && (signals.memRead || signals.memWrite)) throw new RangeError('Misaligned word access at ' + result);
-  if (signals.memRead) memoryValue = memory.get(result) ?? 0;
-  if (signals.memWrite) memory.set(result, right);
-  if (decoded.format === 'B') {
-    taken = decoded.op === 'beq' ? left === right : decoded.op === 'bne' ? left !== right : left < right;
-    if (taken) nextPc = toUint32(state.pc + decoded.imm);
-  }
-  if (decoded.op === 'jal') { nextPc = toUint32(state.pc + decoded.imm); result = state.pc + 4; }
-  if (decoded.op === 'jalr') { nextPc = toUint32(result & ~1); result = state.pc + 4; }
+  if (address !== null && address % 4 !== 0) throw new RangeError('Misaligned word access at ' + address);
+  if (signals.memRead) memoryValue = memory.get(address) ?? 0;
+  if (signals.memWrite) memory.set(address, right);
+  const writeBackValue = { link: sequentialPc, memory: memoryValue, alu: result }[signals.writeBackSource] ?? null;
   if (signals.regWrite && decoded.rd !== 0) {
-    written = { register: decoded.rd, value: signals.memToReg ? memoryValue : result };
+    written = { register: decoded.rd, value: writeBackValue };
     registers[decoded.rd] = toInt32(written.value);
   }
   return {
     trace: {
       pc: state.pc, word, decoded, text: format(decoded), signals, rs1Value: left, rs2Value: right,
-      aluResult: result, memoryValue, branchTaken: taken, nextPc, written,
-      stored: signals.memWrite ? { address: result, value: right } : null,
+      aluResult: address ?? result, address, memoryValue, branchTaken, sequentialPc, targetPc, nextPcSource, nextPc, writeBackValue, written,
+      stored: signals.memWrite ? { address, value: right } : null,
       delay: pathDelay(decoded.op),
     },
     state: { pc: nextPc, registers, memory },

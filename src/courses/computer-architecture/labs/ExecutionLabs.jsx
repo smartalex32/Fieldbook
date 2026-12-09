@@ -1,6 +1,6 @@
 import React, { useId, useMemo, useState } from 'react';
 import { Axes, Legend, Metrics, Slider, color } from '../../../components/lab/PlotKit.jsx';
-import { Datapath } from '../Diagrams.jsx';
+import { Datapath, datapathViewBox } from '../Diagrams.jsx';
 import { count, DataDisclosure, DataTable, decimal, percent, ScrollRegion, Select, Stepper, Toggle } from './LabControls.jsx';
 import { hex, programFor, programs, run, singleCycleClock } from './rv32.js';
 import { grid, resolutionModes, runWorkload, workloads } from './pipeline.js';
@@ -9,6 +9,7 @@ import { programs as schedules, schedule } from './schedule.js';
 
 const yes = value => value ? 'On' : 'Off';
 const flag = value => value ? 'Taken' : 'Not taken';
+const writeBackLabels = { alu: 'ALU', memory: 'Data memory', link: 'PC + 4' };
 
 export function DatapathLab() {
   const [program, setProgram] = useState('memory');
@@ -25,9 +26,10 @@ export function DatapathLab() {
     if (item.stored) memory.set(item.stored.address, item.stored.value);
   }
   const control = [
-    ['Register write', yes(signals.regWrite)], ['ALU input B', signals.aluSrc],
-    ['ALU operation', signals.aluOp], ['Memory read', yes(signals.memRead)], ['Memory write', yes(signals.memWrite)],
-    ['Write-back source', signals.jump ? 'PC + 4' : signals.memToReg ? 'Data memory' : signals.regWrite ? 'ALU' : 'None'],
+    ['Register write', yes(signals.regWrite)], ['ALU input B', entry.aluResult === null ? 'Unused' : signals.aluSrc],
+    ['ALU operation', entry.aluResult === null ? 'Unused' : signals.aluOp], ['Memory read', yes(signals.memRead)], ['Memory write', yes(signals.memWrite)],
+    ['Write-back source', writeBackLabels[signals.writeBackSource] ?? 'None'],
+    ['Next PC source', entry.nextPcSource === 'target' ? 'Target' : 'PC + 4'],
     ['Branch', yes(signals.branch)], ['Jump', yes(signals.jump)],
   ];
   return <div className="extra-lab arch-lab">
@@ -39,12 +41,13 @@ export function DatapathLab() {
     ]} /></div>
     <figure className="lab-figure extra-plot">
       <ScrollRegion label="Scrollable datapath schematic">
-        <svg viewBox="0 0 560 220" role="img" aria-label={`${entry.text}. Memory read ${yes(signals.memRead)}, memory write ${yes(signals.memWrite)}, register write ${yes(signals.regWrite)}. Next PC ${entry.nextPc} bytes.`}>
+        <svg viewBox={datapathViewBox} role="img" aria-label={`${entry.text}. Memory read ${yes(signals.memRead)}, memory write ${yes(signals.memWrite)}, register write ${yes(signals.regWrite)}. Next PC ${entry.nextPc} bytes.`}>
           <Datapath instruction={entry} />
         </svg>
       </ScrollRegion>
       <figcaption>{entry.stored ? `Store ${entry.stored.value} at byte address ${entry.stored.address}. ` :
-        signals.memRead ? `Load ${entry.memoryValue} from byte address ${entry.aluResult}. ` : ''}
+        signals.memRead ? `Load ${entry.memoryValue} from byte address ${entry.address}. ` : ''}
+        {signals.regWrite && decoded.rd === 0 ? 'The register file discards writes to x0. ' : ''}
         The clock allows {singleCycleClock(['add', 'lw', 'sw', 'beq'])} ps for every instruction.
       </figcaption>
     </figure>
@@ -54,7 +57,11 @@ export function DatapathLab() {
         ['Source register 1', readsRs1 ? `x${decoded.rs1} = ${entry.rs1Value}` : 'Not used'],
         ['Source register 2', readsRs2 ? `x${decoded.rs2} = ${entry.rs2Value}` : 'Not used'],
         ['Immediate', decoded.format === 'R' ? 'Not used' : decoded.imm],
-        [signals.jump ? 'Link value' : 'ALU result', entry.aluResult],
+        ['ALU result', entry.aluResult ?? 'Not used'],
+        ['Byte address', entry.address ?? 'Not used'],
+        ['Sequential PC (B)', entry.sequentialPc],
+        ['Target PC (B)', entry.targetPc ?? 'Not used'],
+        ['Write-back mux output', entry.writeBackValue ?? 'Not used'],
       ]} />
       <DataTable label="Registers written through this step" headers={['Register', 'Value']} rows={
         [['x0', 0], ...Array.from(registers, ([register, value]) => ['x' + register, value])]
@@ -83,7 +90,7 @@ function PipelineChart({ cells, cycles, runResult, cycle }) {
   const marker = useId();
   const hatch = useId();
   return <ScrollRegion label="Scrollable pipeline timeline">
-    <svg role="img" aria-label={`Instruction timeline, cycles ${first} to ${shown.at(-1)} with cycle ${cycle} selected. Dashed stall cells, dotted flush cells and blue forwarding arrows.`}
+    <svg role="img" aria-label={`Instruction timeline, cycles ${first} to ${shown.at(-1)} with cycle ${cycle} selected. Dashed stall cells, dotted flush cells and blue arrows from the supplying pipeline register in the transfer cycle.`}
       viewBox={`0 0 ${origin + shown.length * cellWidth + 8} ${height}`}>
       <defs>
         <marker id={marker} markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto">
@@ -112,17 +119,18 @@ function PipelineChart({ cells, cycles, runResult, cycle }) {
           })}
         </g>)}
       </g>
-      {runResult.arcs.map(({ from, to, source, destination, cycle: target }, i) => {
-        const fromCycle = runResult.rows[from][source.toLowerCase()];
-        if (!shown.includes(fromCycle) || !shown.includes(target)) return null;
+      {runResult.arcs.map(({ from, to, reg, source, destination, cycle: transfer }, i) => {
+        if (!shown.includes(transfer)) return null;
         const sourceRow = cells.findIndex(cell => cell.kind === 'real' && cell.index === from);
         const targetRow = cells.findIndex(cell => cell.kind === 'real' && cell.index === to);
-        const x1 = x(fromCycle) + 30;
-        const x2 = x(target) + (destination === 'ID' ? 10 : 12);
+        const x1 = x(transfer) + 40;
+        const x2 = x(transfer) + 34;
         const y1 = y(sourceRow) + 20;
         const y2 = y(targetRow);
-        return <path key={i} d={`M${x1} ${y1}Q${(x1 + x2) / 2} ${y2} ${x2} ${y2}`} fill="none"
-          stroke="var(--chart-blue)" strokeWidth="1.5" markerEnd={`url(#${marker})`} />;
+        return <path key={i} d={`M${x1} ${y1}Q${x1 + 11} ${y2} ${x2} ${y2}`} fill="none"
+          stroke="var(--chart-blue)" strokeWidth="1.5" markerEnd={`url(#${marker})`}>
+          <title>{`x${reg}: ${source} → ${destination} in cycle ${transfer}`}</title>
+        </path>;
       })}
     </svg>
   </ScrollRegion>;
@@ -155,16 +163,18 @@ export function PipelineHazardLab({ initialWorkload = 'independent' }) {
     </figure>
     <Legend items={[
       ['Stage', color.teal], ['STALL · wait in decode', color.amber], ['HOLD · wait to enter decode', color.muted],
-      ['× FLUSH · discard', 'var(--chart-rose)'], ['Arrow · forwarded operand', color.blue],
+      ['× FLUSH · discard', 'var(--chart-rose)'], ['Arrow · bypass in that cycle', color.blue],
     ]} />
+    <p>An arrow from a producer’s MEM cell starts at EX/MEM. An arrow from its WB cell starts at MEM/WB. The table also shows where the value first became available.</p>
     <DataDisclosure summary="Inspect cycle-by-cycle stage table">
       <DataTable label="Selected cycle" headers={['Instruction', 'Stage']} rows={active.map(cell => [cell.label, cell.map.get(cycle)])} />
       <DataTable label="Full pipeline trace" headers={['Instruction', ...Array.from({ length: cycles }, (_, i) => `Cycle ${i + 1}`)]}
         rows={cells.map(({ label, map }) => [label, ...Array.from({ length: cycles }, (_, i) => map.get(i + 1) ?? '—')])} />
-      <DataTable label="Forwarded operands" headers={['Producer', 'Consumer', 'Transfer', 'Register']}
-        rows={result.arcs.length ? result.arcs.map(({ from, to, source, destination, cycle: target, reg }) => [
-          result.rows[from].text, result.rows[to].text, `${source} → ${destination} in cycle ${target}`, 'x' + reg,
-        ]) : [['No forwarded operands', '—', '—', '—']]} />
+      <DataTable label="Forwarded operands" headers={['Producer', 'First available', 'Consumer', 'Transfer', 'Register']}
+        rows={result.arcs.length ? result.arcs.map(({ from, to, producedStage, producedCycle, source, destination, cycle: transfer, reg }) => [
+          result.rows[from].text, `End of ${producedStage} in cycle ${producedCycle}`, result.rows[to].text,
+          `${source} → ${destination} in cycle ${transfer}`, 'x' + reg,
+        ]) : [['No forwarded operands', '—', '—', '—', '—']]} />
     </DataDisclosure>
   </div>;
 }

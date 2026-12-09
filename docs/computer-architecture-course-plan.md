@@ -46,16 +46,18 @@ Defaults applied from the [course agent brief](course-agent-brief.md): the audie
 
 ## Sources
 
-Inspected on 8 December 2026. **Confirmed** means the page or document was opened and the cited items were read. **Reported** means a search result or secondary summary supports the claim and the primary document was not opened in this environment. **Not retrievable** means the publisher blocks automated access, so only the citation is recorded.
+Inspected on 8 December 2026 and checked again for the independent review on 9 December 2026. **Confirmed** means the page or document was opened and the cited items were read. **Reported** means a search result or secondary summary supports the claim and the primary document was not opened in this environment. **Not retrievable** means the publisher blocks automated access, so only the citation is recorded.
 
 | Key | Citation and status |
 | --- | --- |
-| CS61C | Dan Garcia, UC Berkeley CS 61C, *Great Ideas in Computer Architecture (Machine Structures)*, Fall 2026, [course site](https://cs61c.org/). **Confirmed.** Used for the lecture list (number representation, RISC-V basics through procedures, instruction formats, single-digital-system logic, state, ALU, single-cycle datapath and control, five-stage pipeline and hazards, caches, parallelism, virtual memory). Syllabus 1 of 2. |
+| CS61C | Dan Garcia, UC Berkeley CS 61C, *Great Ideas in Computer Architecture (Machine Structures)*, Fall 2026, [course site](https://cs61c.org/fa26/). **Confirmed.** Used for the lecture list (number representation, RISC-V basics through procedures, instruction formats, single-digital-system logic, state, ALU, single-cycle datapath and control, five-stage pipeline and hazards, caches, parallelism, virtual memory). Syllabus 1 of 2. The notes on [loads and stores](https://notes.cs61c.org/content/datapath/load-store/) and [forwarding paths](https://notes.cs61c.org/content/pipeline-hazards/data-hazards/#43-forwarding-paths) support the datapath and hazard lessons. |
 | MIT6004 | Chris Terman, MIT 6.004, *Computation Structures*, Spring 2017, [OpenCourseWare](https://ocw.mit.edu/courses/6-004-computation-structures-spring-2017/) and [syllabus](https://ocw.mit.edu/courses/6-004-computation-structures-spring-2017/pages/syllabus/). **Confirmed.** Chapters 1–21 (information, digital abstraction, CMOS, combinational and sequential logic, finite-state machines, performance, design trade-offs, instruction set design, procedures and stacks, the Beta processor, caches, pipelining, virtual memory, concurrency, parallel processing). Syllabus 2 of 2, independent of CS61C. |
 | MIT6823 | Arvind and Joel Emer, MIT 6.823, *Computer System Architecture*, Fall 2005, [OpenCourseWare](https://ocw.mit.edu/courses/6-823-computer-system-architecture-fall-2005/) and [calendar](https://ocw.mit.edu/courses/6-823-computer-system-architecture-fall-2005/pages/calendar/). **Confirmed.** Sessions L1–L25 supply the advanced topics: pipeline hazards, multilevel memory, virtual memory, out-of-order execution and renaming, branch prediction, superscalar, coherence, consistency, VLIW, vectors, multithreading. Syllabus for the architecture half. The 2026 successor course is [6.5900](https://csg.csail.mit.edu/6.5900/). |
 | PH | David A. Patterson and John L. Hennessy, *Computer Organization and Design: The Hardware/Software Interface, RISC-V Edition*, 2nd ed., Morgan Kaufmann, 2020, [publisher page and table of contents](https://www.elsevier.com/books/computer-organization-and-design-risc-v-edition/patterson/978-0-12-820331-6). **Confirmed** (table of contents: 1 Computer Abstractions and Technology; 2 Instructions; 3 Arithmetic; 4 The RISC-V Processor; 5 Large and Fast: Exploiting Memory Hierarchy; 6 Parallel Processors from Client to Cloud; Appendices A logic design, B GPUs, C control, D RISC survey). Chapter-level citations only. |
 | HP | John L. Hennessy and David A. Patterson, *Computer Architecture: A Quantitative Approach*, 6th ed., Morgan Kaufmann, 2017, [publisher page and table of contents](https://www.elsevier.com/books/computer-architecture/hennessy/978-0-12-811905-1). **Confirmed** (1 Fundamentals; 2 Memory Hierarchy; 3 ILP; 4 DLP in vector, SIMD and GPU; 5 Multiprocessors and TLP; 6 Warehouse-scale; 7 Domain-specific architectures; Appendices A ISA principles, B memory hierarchy review, C pipelining, F interconnect, G vector, H VLIW, J arithmetic, K ISA survey, L address translation). Chapter-level citations only. |
 | RVISA | RISC-V International, *The RISC-V Instruction Set Manual, Volume I: Unprivileged ISA*, [RV32I base and RV32/64G instruction listings](https://docs.riscv.org/reference/isa/v20260120/unpriv/rv32.html), [opcode listings](https://docs.riscv.org/reference/isa/v20260120/unpriv/rv-32-64g.html). **Confirmed:** 32 integer registers with x0 hardwired to zero, four core formats R/I/S/U plus B/J variants, fixed 32-bit instructions, branch offsets in multiples of two bytes with ±4 KiB range, opcodes for the instructions the course uses. |
+| RVA/RVWMO | RISC-V International, [A extension for atomics](https://docs.riscv.org/reference/isa/unpriv/a-st-ext.html) and [RVWMO memory ordering](https://docs.riscv.org/reference/isa/unpriv/rvwmo.html). LR/SC reservation sets and acquire and release ordering. |
+| RVV | RISC-V International, [V extension for vectors](https://docs.riscv.org/reference/isa/unpriv/v-st-ext). Vector length configuration and vector-length-agnostic execution. |
 | RVPRIV | RISC-V International, *Volume II: Privileged Architecture*, [Supervisor-level ISA, Sv32](https://docs.riscv.org/reference/isa/v20260120/priv/supervisor.html). **Confirmed:** Sv32 page size 4 KiB, two levels, 4-byte page-table entries. |
 | ABI | RISC-V International, *RISC-V ABIs Specification*, [register convention](https://docs.riscv.org/reference/abi/v1.0/riscv-cc-register-convention.html). **Confirmed:** x1 ra, x2 sp, x10–x17 a0–a7, x5–x7 and x28–x31 temporaries, x8–x9 and x18–x27 saved registers. |
 | Arm | Arm Ltd., *Arm Architecture Reference Manual for A-profile architecture* (DDI 0487), [documentation hub](https://developer.arm.com/documentation/ddi0487/latest) and Arm’s [*The A64 ISA and compilers*, instruction-set highlights](https://developer.arm.com/community/arm-community-blogs/b/architectures-and-processors-blog/posts/the-a64-isa-and-compilers). **Confirmed** (Arm’s article). Supports 31 general-purpose registers X0–X30 and fixed-length 32-bit A64 instructions. |
@@ -72,7 +74,6 @@ Inspected on 8 December 2026. **Confirmed** means the page or document was opene
 | Dennard | Robert H. Dennard and others, *Design of ion-implanted MOSFET's with very small physical dimensions*, IEEE JSSC 9(5), 1974, [DOI](https://doi.org/10.1109/JSSC.1974.1050511). **Reported** (DOI resolves). Origin of constant-field scaling. |
 | Speculation | Intel, [Security Advisory INTEL-SA-00088](https://www.intel.com/content/www/us/en/security-center/advisory/intel-sa-00088.html), description and recommendations, originally published 2018. **Confirmed.** Supports the discussion of information disclosure and coordinated platform defences. |
 | Nand | Noam Nisan and Shimon Schocken, [nand2tetris](https://www.nand2tetris.org/). **Confirmed.** Optional hands-on companion for logic through a computer. |
-| Visual | Gemini Batch 11 visual design, §1–§2 in `git show f2037bfa:docs/batch-11/visual-design.md`. Applied for figures, controls, tokens and accessibility. See [Adaptations](#adaptations-to-the-batch-11-visual-design). |
 
 ## Coverage map
 
@@ -171,7 +172,7 @@ I marks an explanation-only unit opening. Lessons list concepts in teaching orde
 | | `amdahl-roofline-benchmarks` · Amdahl's law, roofline and honest benchmarks | Amdahl; roofline; benchmark pitfalls | `thermals-and-heterogeneity`, `dram-latency-and-bandwidth` | lab `performance` |
 | | `choosing-a-platform` · Compare Arm, x86 and RISC-V platforms for a workload | Workload profile; evidence list; decision record | `amdahl-roofline-benchmarks` | — |
 
-Unit reviews are `bits-and-state-review`, `instruction-set-review`, `single-cycle-review`, `pipelining-review`, `prediction-review`, `hierarchy-review`, `virtual-memory-review`, `multicore-review`, `data-parallel-review` and `performance-review`. The course ends with the capstone `architecture-evaluation-capstone`. Scored lesson checks sit in `bits-and-integers`, `instruction-encoding`, `five-stage-pipeline`, `data-hazards-forwarding`, `branch-prediction`, `cache-organisation`, `cache-coherence` and `power-and-dvfs`.
+Unit reviews are `bits-and-state-review`, `instruction-set-review`, `single-cycle-review`, `pipelining-review`, `prediction-review`, `hierarchy-review`, `virtual-memory-review`, `multicore-review`, `data-parallel-review` and `performance-review`. The course ends with the capstone `architecture-evaluation-capstone`, which uses candidate-specific execution, memory, scaling and sustained-power evidence. Three reproducible lab runs illustrate relationships alongside the estimates. Scored lesson checks sit in `bits-and-integers`, `instruction-encoding`, `five-stage-pipeline`, `data-hazards-forwarding`, `branch-prediction`, `cache-organisation`, `cache-coherence` and `power-and-dvfs`.
 
 Counts: 5 groups, 10 units, 41 lessons (10 introductions, 31 practice lessons), 11 figures, 9 labs with 16 placements, 10 unit reviews, 8 lesson checks and 1 capstone.
 
@@ -182,10 +183,10 @@ All labs are lazy React components over pure JavaScript models in `labs/`. They 
 | Lab | Relationship shown | Controls | Lessons | Assumptions and limits |
 | --- | --- | --- | --- | --- |
 | `datapath` · Trace one instruction through the datapath | Which components and control signals each RV32I instruction uses, and what changes in registers, memory and the program counter | Program, Step | `datapath-and-control` | Executes the RV32I subset add, sub, and, or, xor, slt, addi, andi, ori, xori, slti, slli, lw, sw, beq, bne, blt, jal, jalr, lui. Word-aligned loads and stores only. No exceptions. Delays are illustrative (200 ps memory and ALU, 100 ps register file). |
-| `pipeline` · Pipeline and hazard explorer | Stalls, flushes and forwarding in a five-stage in-order pipeline | Program workload, Forwarding, Branch resolution, Cycle | `five-stage-pipeline`, `data-hazards-forwarding`, `control-and-structural-hazards` | Register file writes in the first half and reads in the second half of a cycle. Stores read data in MEM. Separate instruction and data memories. Perfect memory (no cache misses). Branch targets known when fetched. |
+| `pipeline` · Pipeline and hazard explorer | Stalls, flushes and forwarding in a five-stage in-order pipeline | Program workload, Forwarding, Branch resolution, Cycle | `five-stage-pipeline`, `data-hazards-forwarding`, `control-and-structural-hazards` | Register file writes in the first half and reads in the second half of a cycle. Stores need their base in EX and data in MEM. Store data can arrive from MEM/WB in MEM or be captured one stage earlier. The transfer table identifies EX/MEM and MEM/WB and separately records first availability. Separate instruction and data memories. Perfect memory (no cache misses). Branch targets known when fetched. |
 | `branch` · Branch predictor explorer | How predictor state and history change accuracy and CPI | Branch pattern, Predictor, Penalty, Event | `branch-prediction` | The tables have 16 entries. The two static branches in the correlated fixture use disjoint index ranges. Fixtures are synthetic. Branch frequency fixed at 20%. |
 | `schedule` · Instruction scheduler | In-order versus out-of-order issue, window size and renaming | Program, Issue order, Issue width, Window size, Renaming, Load latency | `out-of-order-execution` | Dataflow model with unit-latency ALU, 3-cycle multiply and a chosen load latency. Perfect branch prediction. No structural limits other than issue width. In-order commit. |
-| `cache` · Cache hierarchy explorer | Block size, associativity, replacement and access pattern against hit rate, miss type and AMAT | Access trace, Associativity, Replacement, Block size, Miss penalty, Access | `cache-organisation`, `multilevel-caches-and-software` | 512-byte, single-level, write-allocate cache. 32-bit addresses. 3C classes use a fully associative LRU reference. Hit time 1 cycle. |
+| `cache` · Cache hierarchy explorer | Block size, associativity, replacement and access pattern against hit rate, miss type and AMAT | Access trace, Associativity, Replacement, Block size, Miss penalty, Access | `cache-organisation`, `multilevel-caches-and-software` | 512-byte, single-level, write-allocate cache. 32-bit addresses. 3C classes use a fully associative LRU reference. Hit time 1 cycle. Preset traces only. |
 | `memory` · Memory access and roofline | Roofline bound, DRAM row-buffer behaviour, bytes in flight and TLB reach | Arithmetic intensity, Peak compute, Memory bandwidth, Page and access preset | `dram-latency-and-bandwidth`, `tlb-reach-and-cache-indexing` | One kernel at a time. Row-hit and row-miss times, 64-byte lines, ten outstanding misses and a 64-entry TLB are illustrative and fixed. No caches between the core and memory in the bandwidth model. |
 | `translate` · Address translation walk | Virtual to physical translation with a TLB and a two-level Sv32 page table | Access pattern, TLB entries, Page size, Step | `page-tables-and-tlb` | RISC-V Sv32 layout with 4 KiB pages or 4 MiB megapages. Fully associative LRU TLB. Fixture page table. Faults stop the access. |
 | `coherence` · Coherence trace | MESI states, bus transactions and false sharing | Scenario, Layout, Step | `cache-coherence` | Snooping bus, write-back invalidate MESI, three cores, one or two lines. No store buffers and no directory. |
@@ -193,11 +194,11 @@ All labs are lazy React components over pure JavaScript models in `labs/`. They 
 
 ### Model witnesses
 
-These values are asserted in `test/computer-architecture-models.test.js`.
+Use these values to cross-check the teaching models.
 
 - `add x3, x1, x2` encodes to `0x002081B3`; `lw x5, 8(x6)` to `0x00832283`; `sw x5, 8(x6)` to `0x00532423`; `beq x1, x2, 8` to `0x00208463`; `jal x1, 8` to `0x008000EF`; `addi x1, x0, 5` to `0x00500093`.
 - Illustrative single-cycle delays give 600 ps (R-type), 800 ps (load), 700 ps (store) and 500 ps (branch). The clock is 800 ps. In the listed order, the 20% arithmetic, 10% load, 15% store and 55% branch mix gives 120 + 80 + 105 + 275 = 580 ps. The same mix gives CPI 3.55 and 1.42 s for two billion instructions in the separate 200 ps multi-cycle model.
-- Five independent instructions finish in 9 cycles (n + 4). A load followed by a use takes one bubble with forwarding and two cycles of bubble without it.
+- Five independent instructions finish in 9 cycles (n + 4). An adjacent load and add take one stall with forwarding and two without it. An adjacent store that uses the loaded value only as data takes zero stalls with forwarding.
 - With `AMAT = 1 + 0.05 × (12 + 0.20 × 150)`, the result is 3.10 cycles.
 - Roofline ridge point is peak ÷ bandwidth: 64 GFLOP/s ÷ 32 GB/s = 2 FLOP/B.
 - The two-bit counter misses 5 of 25 outcomes on the repeated 4-taken, 1-not-taken loop. The one-bit predictor misses 9: five exits plus four subsequent entries.
@@ -206,12 +207,14 @@ These values are asserted in `test/computer-architecture-models.test.js`.
 
 ### Adaptations to the Batch 11 visual design
 
+The [saved Gemini design, §§1–2](batch-11/visual-design.md#2-course-1--computer-architecture) records the original figures, controls and accessibility intent.
+
 - Kept: figure IDs and layout intent, the four named labs (`PipelineHazardLab`, `CacheHierarchyLab`, `BranchPredictorLab`, `MemoryRooflineLab`) with their controls, token rules, halo, dash and shape redundancy, the details data table beside each visual, keyboard parity, no timers and zero-denominator guards.
 - Added, because the task asks for them and the design did not specify them: `datapath`, `translate`, `coherence`, `schedule` and `performance`. They follow the same visual contract.
 - Cache trace menu: the design lists four traces and this course splits the matrix trace into row order and column order so the contrast is one control change.
 - Memory lab: the design folds a TLB preset and DRAM row-buffer penalty into the roofline lab. The model also reports the row-buffer-limited effective bandwidth as a second roof, because `dram-latency-and-bandwidth` teaches bytes in flight.
 - Branch event slider: original pattern lengths are 24–32 events. The counter strip labels the selected entry’s transition, and the plot accumulates accuracy through the event being inspected.
-- The pipeline timeline shows eight columns around the selected cycle. The full cycle table is scrollable inside the lab. Held fetches, decode stalls and squashed instructions have distinct labels.
+- The pipeline timeline shows eight columns around the selected cycle. The full cycle table is scrollable inside the lab. Held fetches, decode stalls and squashed instructions have distinct labels. Forwarding arrows start at the supplying pipeline register in the transfer cycle. The datapath retains the left-to-right blocks and adds separate store data, write-back, link and next-PC paths.
 - The arithmetic-intensity slider uses 27 increments of one third of a doubling to span 0.125–64 FLOP/B. The bandwidth slider uses 1 GB/s increments so the worked 32 GB/s case is selectable.
 - The cache shows AMAT against block size for the selected trace and geometry. The active set’s valid tags and the full directory are exposed as text and tables. FIFO residual misses include replacement-policy effects relative to the fully associative LRU reference.
 - The memory hierarchy uses five labelled steps, with separate capacity and latency values. A static overview can carry a figure while remaining explanation-only.
@@ -220,17 +223,19 @@ These values are asserted in `test/computer-architecture-models.test.js`.
 
 | Symbol | Meaning and unit |
 | --- | --- |
-| $N$ | Instruction count (dimensionless) |
+| $N$, $n$ | Instruction count in the execution-time and ideal-pipeline equations, respectively (dimensionless). In the integer and adder lessons, $n$ is the bit width. |
 | CPI | Cycles per instruction (cycles per instruction) |
 | $t_\text{clk}$, $f$ | Clock period (s) and clock frequency (Hz), $f = 1/t_\text{clk}$ |
 | $T$ | Execution time (s) |
 | $k$ | Pipeline stages (dimensionless) |
-| $m$ | Miss rate, a fraction between 0 and 1 |
-| $t_\text{hit}$, $t_\text{pen}$ | Hit time and miss penalty (cycles or ns) |
+| $m$, $m_1$, $m_2$ | Miss rate and the local miss rates of the first and second cache levels (fractions) |
+| $t_\text{hit}$, $t_\text{pen}$ | Hit time and extra time on a miss (cycles or ns) |
+| $t_1$, $t_2$, $t_\text{mem}$ | First- and second-level hit times and main memory access time (cycles) |
+| $B$, $S$, $a$ | Cache block size (bytes), set count and address width (bits) |
 | AMAT | Average memory access time (cycles or ns) |
 | $I$ | Arithmetic intensity (FLOP per byte) |
 | $P_\text{peak}$, $\beta$ | Peak compute (FLOP/s) and memory bandwidth (B/s) |
-| $L$, $B$ | Memory latency (s) and bandwidth (B/s) in the bytes-in-flight formula |
+| $D$, $L$ | Data in flight (bytes) and memory latency (s), using bandwidth $\beta$ (B/s). In the GPU lesson, $L$ is memory latency measured in cycles. |
 | $p$, $s$ | Fraction of time that is improvable and the speedup of that fraction (Amdahl) |
 | $\alpha$, $C$, $V$ | Switching activity (fraction), capacitance (F) and supply voltage (V) |
 | $R_\text{th}$, $T_j$ | Thermal resistance (K/W) and junction temperature (°C) |
@@ -245,8 +250,7 @@ Doubling clock rate does not double speed (CPI and memory change). A deeper pipe
 | --- | --- | --- | --- |
 | Draft author (Claude) | 2026-12-08 | Lesson prose, curriculum plan and pure models | Preserved from the donor worktree. |
 | Implementation and author review (Codex) | 2026-12-08 | Sequence, prose, worked examples, keys, figures, model behaviour and learner routes | Reconciled the 580 ps timing mix, cache miss totals, decoded operands, TLB bounds and the stack-frame diagram. Verified the revised assumptions against the model checks and visual inspection. |
-| Independent technical review | Pending | Formulas, models, source claims | To be done by the integration lead. |
-| Independent instructional review | Pending | Sequence, workload, assessment alignment | To be done by the integration lead. |
+| Independent technical and instructional review (Codex) | 2026-12-09 | Models, formulas, sources, lesson sequence, workload and assessment alignment | Findings and implementation evidence are recorded in the [independent review and disposition](batch-11/reviews/computer-architecture.md#implementation-disposition). |
 | Human subject-matter expert | Pending | Whole course | Pending. |
 
 ## Completion checks
@@ -277,13 +281,11 @@ Floating-point hardware and the IEEE 754 datapath; multicycle and microprogramme
 
 Exploit techniques that abuse speculation, cache timing or memory-ordering behaviour (excluded for harm potential). Virtualising the processor, devices and interrupts and virtual machines (owned by Linux & Operating Systems and Embedded & Real-Time Systems). Compiler construction and the toolchain (owned by the planned compilers course).
 
-## Proposed cross-course links (for the integration owner)
+## Cross-course links
 
-Overview preparation to register in `src/courses.js`:
+The registered overview links to Electrical Engineering Fundamentals · `digital-logic` and Applied Engineering Mathematics · `exponentials-and-logarithms`. They prepare learners for `gates-and-adders` and `cache-organisation` respectively.
 
-- Electrical Engineering Fundamentals · `digital-logic` (refresh gates before `gates-and-adders`), and `diodes-transistors` (optional).
-- Applied Engineering Mathematics · `exponentials-and-logarithms` (powers of two before `cache-organisation`) and `units-and-scaling`.
-- Algorithms & Data Structures · `memory-and-external-data` (further study on transfers) and Numerical Methods · `binary-floating-point` (further study on floating point).
+Deferred overview links for optional preparation or further study are Electrical Engineering Fundamentals · `diodes-transistors`, Applied Engineering Mathematics · `units-and-scaling`, Algorithms & Data Structures · `memory-and-external-data` and Numerical Methods · `binary-floating-point`.
 
 Course lessons link out in prose to: Linux & Operating Systems `os-virtual-memory-paging`, `os-page-faults-mmap-cow`, `os-cpu-scheduling-context-switch`; Embedded & Real-Time Systems `emb-architecture-mcu-mpu`, `emb-cpu-registers-mmio`, `emb-power-low-power-modes`; Scientific & High-Performance Computing `hpc-vectorization-cache-locality`, `hpc-cpu-gpu-simd-architectures`, `hpc-roofline-bottlenecks`; Concurrency & Parallel Programming `conc-cpu-caches-false-sharing`, `conc-memory-models-happens-before`, `conc-lock-free-atomics-aba`, `conc-simd-vectorization`, `conc-gpu-simt-architecture`; Software Performance Engineering `complexity-and-locality`, `reproducible-benchmarks`.
 

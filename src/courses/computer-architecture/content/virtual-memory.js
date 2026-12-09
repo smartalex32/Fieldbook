@@ -38,7 +38,7 @@ export const virtualMemory = [
       ['Split the Sv32 virtual address `0x00403ABC` into VPN[1], VPN[0] and offset.', 'The offset is the low 12 bits, `0xABC`. Shifting right by 12 gives `0x403`, which is 1027. VPN[0] is the low 10 bits, $1027 \\bmod 1024 = 3$. VPN[1] is the remaining high bits, $1027 \\div 1024 = 1$. So VPN[1] = 1, VPN[0] = 3 and offset = `0xABC`.'],
       ['A program makes accesses that cycle through 6 pages with a 4-entry LRU TLB. What is the steady hit rate, and why?', 'The hit rate is 0%. Each access needs a page that was evicted just before, because a repeated access has five intervening distinct pages. Four LRU entries can only retain the four most recent pages. Raising the TLB to 6 entries makes every access after the first pass a hit.'],
     ],
-    takeaways: 'Translation swaps the VPN for a PPN and keeps the offset. Sv32 reads two entries per walk. The TLB saves the walk. Invalid entries or violated permissions raise page faults.',
+    takeaways: 'Translation swaps the VPN for a PPN and keeps the offset. An Sv32 walk to a 4 KiB leaf reads two entries. A 4 MiB leaf in the root needs one read. The TLB saves the walk. Invalid entries or violated permissions raise page faults.',
   }),
   practice({
     id: 'tlb-reach-and-cache-indexing',

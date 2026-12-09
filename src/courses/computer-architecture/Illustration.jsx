@@ -1,11 +1,14 @@
 import React from 'react';
 import StaticFigure from '../../components/StaticFigure.jsx';
-import { Box, Datapath, Wire } from './Diagrams.jsx';
+import { Box, Datapath, Wire, datapathViewBox } from './Diagrams.jsx';
+import { programFor, run } from './labs/rv32.js';
+
+const load = run(programFor('memory')).trace.find(entry => entry.signals.memRead);
 
 function SingleCycle() {
-  return <StaticFigure title="The single-cycle load path" viewBox="0 0 560 220"
-    caption="The program counter addresses instruction memory. Decode reads the base register and selects the immediate. The ALU forms an address, data memory reads the word, and write-back selects that word. A load uses all five timed blocks, which makes its 800 ps path the longest in this model. Dashed lines show control and next-PC paths.">
-    <Datapath />
+  return <StaticFigure title="The single-cycle load path" viewBox={datapathViewBox}
+    caption="The program counter addresses instruction memory. Decode selects the base register and immediate for the ALU. The ALU sends a byte address to data memory. The returned word enters the write-back selector, whose output carries it to the destination register. Separately, the next-PC selector feeds PC + 4 to the PC. A load uses all five timed blocks, so its 800 ps path sets the clock in this model. Dashed lines carry control signals.">
+    <Datapath instruction={load} />
   </StaticFigure>;
 }
 
@@ -62,12 +65,12 @@ function MemoryLevels() {
 }
 
 function AddressWalk() {
-  return <StaticFigure title="A TLB hit bypasses the page-table walk" viewBox="0 0 560 210"
-    caption="Sv32 splits the virtual page number into two 10-bit indices and keeps the 12-bit page offset. A TLB hit yields the physical page number directly. A miss follows the root and leaf entries. An invalid or disallowed mapping raises a page fault, while a valid physical page number rejoins the original offset.">
+  return <StaticFigure title="Sv32 translation for a 4 KiB page" viewBox="0 0 560 210"
+    caption="For a 4 KiB page, Sv32 splits the virtual page number into the 10-bit root index VPN[1] and the 10-bit leaf index VPN[0]. A TLB hit yields the physical page number directly. On a miss, an invalid root or invalid or disallowed leaf raises a page fault. A valid mapping rejoins the original 12-bit offset. A 4 MiB mapping can end at a root entry, as described in the lesson.">
     <Box x={15} y={74} width={118} height={70} lines={['Virtual page', 'and offset']} />
     <Box x={192} y={19} width={103} lines={['TLB lookup']} tone="return" />
-    <Box x={173} y={99} lines={['Root entry']} tone="fault" />
-    <Box x={284} y={99} lines={['Leaf entry']} tone="fault" />
+    <Box x={173} y={99} lines={['Root entry', 'VPN[1]']} tone="fault" />
+    <Box x={284} y={99} lines={['Leaf entry', 'VPN[0]']} tone="fault" />
     <Box x={408} y={74} width={137} height={70} lines={['Physical page', '+ same offset']} tone="return" />
     <Box x={280} y={163} width={102} height={34} lines={['Page fault']} tone="fault" />
     <Wire points={[[133, 90], [151, 90], [151, 39], [192, 39]]} tone="return" />
@@ -75,6 +78,7 @@ function AddressWalk() {
     <Wire points={[[243, 59], [243, 79], [214, 79], [214, 99]]} tone="fault" dashed />
     <Wire points={[[255, 119], [284, 119]]} tone="fault" dashed />
     <Wire points={[[366, 119], [408, 119]]} tone="fault" dashed />
+    <Wire points={[[214, 139], [214, 180], [280, 180]]} tone="fault" dashed />
     <Wire points={[[325, 139], [325, 163]]} tone="fault" dashed />
     <g fill="var(--text)" fontSize="13"><text x="376" y="31">Hit</text><text x="250" y="76">Miss</text></g>
   </StaticFigure>;

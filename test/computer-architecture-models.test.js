@@ -96,8 +96,40 @@ test('RV32I encodes textbook words and executes real register, memory and branch
   assert.equal(run(programFor('call')).state.registers[11], 13);
   const far = run(assemble(['addi x1, x0, -4', 'lw x2, 0(x1)']), { memory: { 4294967292: 7 } });
   assert.equal(far.trace[1].aluResult, 4294967292);
+  assert.equal(far.trace[1].address, 4294967292);
   assert.equal(far.state.registers[2], 7);
   assert.equal(run(assemble(['loop: jal x0, loop']), {}, 5).finished, false);
+});
+
+test('single-cycle traces separate memory, write-back and next-PC values', () => {
+  const [, , store, load] = run(programFor('memory')).trace;
+  assert.equal(store.address, 100);
+  assert.equal(store.rs2Value, 42);
+  assert.equal(store.signals.writeBackSource, null);
+  assert.equal(store.writeBackValue, null);
+  assert.equal(load.address, 100);
+  assert.equal(load.signals.writeBackSource, 'memory');
+  assert.equal(load.writeBackValue, 42);
+
+  const branches = run(programFor('loop')).trace.filter(entry => entry.signals.branch);
+  assert.deepEqual(branches.map(entry => [entry.sequentialPc, entry.targetPc, entry.nextPcSource, entry.nextPc]), [
+    [20, 8, 'target', 8], [20, 8, 'target', 8], [20, 8, 'sequential', 20],
+  ]);
+  const [, call, , ret] = run(programFor('call')).trace;
+  assert.equal(call.aluResult, null);
+  assert.equal(call.targetPc, 16);
+  assert.equal(call.nextPc, call.targetPc);
+  assert.equal(call.signals.writeBackSource, 'link');
+  assert.deepEqual(call.written, { register: 1, value: 8 });
+  assert.equal(ret.decoded.op, 'jalr');
+  assert.equal(ret.aluResult, 8);
+  assert.equal(ret.nextPc, 8);
+  assert.equal(ret.writeBackValue, 24);
+  assert.equal(ret.written, null);
+  const [indirectCall] = run(assemble(['jalr x5, 1(x2)']), { registers: { 2: 8 } }).trace;
+  assert.equal(indirectCall.aluResult, 9);
+  assert.equal(indirectCall.nextPc, 8);
+  assert.deepEqual(indirectCall.written, { register: 5, value: 4 });
 });
 
 test('weighted path times follow the stated instruction-class order', () => {
@@ -119,7 +151,7 @@ test('pipeline separates a true load-use stall from front-end holds and branch f
   assert.equal(forwarded.total, 10);
   assert.equal(countCells(forwarded, 'STALL'), 1);
   assert.deepEqual(forwarded.arcs.find(arc => arc.from === 1 && arc.to === 2),
-    { from: 1, to: 2, reg: 2, source: 'MEM', destination: 'EX', cycle: 6 });
+    { from: 1, to: 2, reg: 2, producedStage: 'MEM', producedCycle: 5, source: 'MEM/WB', destination: 'EX', cycle: 6 });
   const pair = run(assemble(['lw x2, 0(x1)', 'add x3, x2, x4'])).trace;
   assert.equal(pipeline(pair, { forwarding: false }).bubbles, 2);
   assert.equal(countCells(runWorkload('loop', { resolution: 'mem' }), 'FLUSH'), 6);
@@ -130,7 +162,35 @@ test('pipeline separates a true load-use stall from front-end holds and branch f
     assert.ok(result.total > 0 && result.total <= 29);
     assert.equal(result.bubbles, result.total - idealCycles(result.rows.length));
     assert.equal(countCells(result, 'STALL') + countCells(result, 'FLUSH'), result.bubbles);
+    for (const arc of result.arcs) {
+      const producer = result.rows[arc.from];
+      assert.equal(arc.cycle, arc.source === 'EX/MEM' ? producer.mem : producer.wb);
+      assert.equal(arc.producedCycle, arc.producedStage === 'EX' ? producer.ex : producer.mem);
+      assert.ok(arc.producedCycle < arc.cycle);
+    }
   }
+});
+
+test('forwarding distinguishes consecutive and delayed bypasses and both store operands', () => {
+  const chain = runWorkload('chain');
+  assert.deepEqual(chain.arcs.filter(arc => arc.reg === 1).map(({ producedCycle, source, cycle }) =>
+    [producedCycle, source, cycle]), [[3, 'EX/MEM', 4], [3, 'MEM/WB', 5]]);
+
+  const load = 'lw x5, 0(x0)';
+  const storeData = 'sw x5, 0(x2)';
+  const store = pipeline(run(assemble([load, storeData])).trace);
+  assert.equal(store.total, 6);
+  assert.equal(store.bubbles, 0);
+  assert.deepEqual(store.arcs[0], {
+    from: 0, to: 1, reg: 5, producedStage: 'MEM', producedCycle: 4, source: 'MEM/WB', destination: 'MEM', cycle: 5,
+  });
+  const delayedStore = pipeline(run(assemble([load, 'addi x3, x0, 1', storeData])).trace);
+  assert.deepEqual(delayedStore.arcs.map(({ source, destination, cycle }) => [source, destination, cycle]),
+    [['MEM/WB', 'EX', 5]]);
+  const address = pipeline(run(assemble([load, 'sw x1, 0(x5)'])).trace);
+  assert.equal(address.total, 7);
+  assert.equal(address.bubbles, 1);
+  assert.equal(address.arcs[0].destination, 'EX');
 });
 
 test('branch predictor saturates, handles an empty stream and uses history on alternating outcomes', () => {
@@ -142,6 +202,7 @@ test('branch predictor saturates, handles an empty stream and uses history on al
   assert.equal(twoBit.steps[4].after, 2);
   assert.equal(twoBit.correct, 20);
   assert.equal(oneBit.correct, 16);
+  assert.equal(runPredictor('twobit', patterns.alternating.events).correct, 12);
   assert.equal(runPredictor('gshare', patterns.alternating.events).correct, 23);
   close(addedBranchCpi(0.95, 10), 0.1);
   for (const kind of Object.keys(predictors)) assert.equal(runPredictor(kind, []).accuracy, 0);
@@ -238,6 +299,8 @@ test('power, thermals, offload and Amdahl match worked examples and limiting cas
   assert.equal(sustainablePower(35, 85, 5), 10);
   close(junctionTemperature(25, taskEnergy(4e9, operatingPoints[2]).power, 5), 74.69);
   assert.equal(fastestWithin(12).ghz, 3);
+  assert.equal(fastestWithin(sustainablePower(35, 85, 5)).ghz, 3);
+  assert.equal(fastestWithin(sustainablePower(40, 85, 5)).ghz, 2);
   assert.equal(fastestWithin(0), null);
   const parameters = {
     work: 4e9, bytes: 2e9, hostRate: 50e9, acceleratorRate: 2000e9,
@@ -247,6 +310,8 @@ test('power, thermals, offload and Amdahl match worked examples and limiting cas
   assert.equal(discrete.worthwhile, false);
   close(discrete.host, 0.08);
   close(discrete.accelerator, 0.12902);
+  close(discrete.copy, 0.125);
+  close(offload({ ...parameters, bytes: 0.2e9 }).copy, 0.0125);
   const unified = offload({ ...parameters, unified: true, accessBytesPerSecond: 100e9 });
   assert.equal(unified.copy, 0);
   close(unified.accelerator, 0.02002);

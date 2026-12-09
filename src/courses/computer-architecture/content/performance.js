@@ -46,7 +46,7 @@ export const decisions = [
     prerequisites: ['power-and-dvfs'],
     lab: 'performance',
     labOptions: { initialMode: 'thermal' },
-    labPrompt: 'In Thermal mode, choose a small heat sink with 5 K/W and an ambient temperature of 25 °C. Read the sustainable power and the fastest operating point that fits. Raise the ambient temperature to 35 °C and see how the sustainable point changes.',
+    labPrompt: 'In Thermal mode, choose a small heat sink with 5 K/W and an ambient temperature of 25 °C. Read the sustainable power and the fastest operating point that fits. Raise the ambient temperature to 35 °C and compare the gap between chip power at 3 GHz and the lower power budget. Then raise it to 40 °C and check why the fastest sustainable point drops to 2 GHz.',
     labModelNote: 'Steady-state model only: junction temperature equals ambient plus power times thermal resistance. It ignores heat capacity, so it cannot show how long a burst lasts. The temperature limit, thermal resistance and operating points are illustrative.',
     sources: [hp('chapter 1, Fundamentals of Quantitative Design and Analysis'), ph('chapter 1, Computer Abstractions and Technology'), mit6823('session L15, Microprocessor Evolution: 4004 to Pentium 4')],
     intuition: 'A laptop that scores well for ten seconds may slow down after a minute. The chip did not change. The heat it produced piled up faster than the cooling could remove it.',

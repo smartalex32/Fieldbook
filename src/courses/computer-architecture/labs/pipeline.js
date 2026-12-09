@@ -5,7 +5,8 @@ import { assemble, run } from './rv32.js';
 //  - one instruction enters the pipeline per cycle when nothing blocks it;
 //  - the register file writes in the first half of a cycle and reads in the second half;
 //  - all stalls happen in ID, and later stages never stall (perfect memory, no cache misses);
-//  - a store needs its data register in MEM, every other register operand in EX;
+//  - a store needs its data register in MEM, with an EX bypass if the producer leaves WB earlier;
+//    other operands are needed in EX, except branch operands compared in ID in early-resolution mode;
 //  - branch and jump targets are known at the cycle the instruction is fetched in the redirect, so a redirect
 //    costs the cycles between fetch and resolution.
 // Time is counted in clock cycles starting at cycle 1.
@@ -104,10 +105,16 @@ export function simulate(trace, { forwarding = true, resolution = 'mem' } = {}) 
       for (const { reg, offset } of new Map(needs.map(need => [`${need.reg}:${need.offset}`, need])).values()) {
         const producer = lastWriter.get(reg);
         if (producer.wb > idEnd) {
+          const load = isLoad(producer.decoded.op);
+          // A store can latch its data in EX if its producer will be gone before MEM.
+          const cycle = Math.min(idEnd + offset, producer.wb);
           arcs.push({
             from: producer.index, to: index, reg,
-            source: isLoad(producer.decoded.op) ? 'MEM' : 'EX', destination: ['ID', 'EX', 'MEM'][offset],
-            cycle: idEnd + offset,
+            producedStage: load ? 'MEM' : 'EX',
+            producedCycle: load ? producer.mem : producer.ex,
+            source: cycle === producer.wb ? 'MEM/WB' : 'EX/MEM',
+            destination: stages[cycle - idEnd + 1],
+            cycle,
           });
         }
       }

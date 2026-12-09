@@ -1,6 +1,14 @@
 // Source constructors, lesson builders and the shared link targets for Computer Architecture.
 
-export const cs61c = (lectures) => ({ label: `Dan Garcia, UC Berkeley CS 61C, Great Ideas in Computer Architecture, Fall 2026, ${lectures}`, url: 'https://cs61c.org/' });
+export const cs61c = (lectures) => ({ label: `Dan Garcia, UC Berkeley CS 61C, Great Ideas in Computer Architecture, Fall 2026, ${lectures}`, url: 'https://cs61c.org/fa26/' });
+export const cs61cLoadStore = {
+  label: 'UC Berkeley CS 61C course notes, Supporting Loads and Stores',
+  url: 'https://notes.cs61c.org/content/datapath/load-store/',
+};
+export const cs61cDataHazards = {
+  label: 'UC Berkeley CS 61C course notes, Data Hazards and Forwarding Paths',
+  url: 'https://notes.cs61c.org/content/pipeline-hazards/data-hazards/#43-forwarding-paths',
+};
 export const mit6004 = (chapters) => ({
   label: `Chris Terman, MIT 6.004 Computation Structures, Spring 2017, ${chapters}`,
   url: 'https://ocw.mit.edu/courses/6-004-computation-structures-spring-2017/',
@@ -24,6 +32,18 @@ export const riscv = (section) => ({
 export const riscvListing = {
   label: 'RISC-V International, Unprivileged ISA Manual, RV32/64G instruction set listings',
   url: 'https://docs.riscv.org/reference/isa/v20260120/unpriv/rv-32-64g.html',
+};
+export const riscvAtomics = {
+  label: 'RISC-V International, Unprivileged ISA Manual, A extension for atomic instructions',
+  url: 'https://docs.riscv.org/reference/isa/unpriv/a-st-ext.html',
+};
+export const riscvOrdering = {
+  label: 'RISC-V International, Unprivileged ISA Manual, RVWMO memory consistency model',
+  url: 'https://docs.riscv.org/reference/isa/unpriv/rvwmo.html',
+};
+export const riscvVectors = {
+  label: 'RISC-V International, Unprivileged ISA Manual, V extension for vector operations',
+  url: 'https://docs.riscv.org/reference/isa/unpriv/v-st-ext',
 };
 export const riscvPrivileged = {
   label: 'RISC-V International, Privileged Architecture Manual, Sv32 page-based virtual memory',
