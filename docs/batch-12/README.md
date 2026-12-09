@@ -50,6 +50,8 @@ The new labs use course-owned deterministic models with lazy renderers and exist
 | PostgreSQL-backed Chromium platform suite | Four passed, covering account separation, progress migration, curator updates and recovery. A preliminary invocation stopped before test discovery because it used the Node database variable. The corrected invocation used `PLATFORM_BROWSER_DATABASE_URL`. |
 | Runtime smoke | Node HTTP and public and private Worker HTTP checks passed. |
 | Full Chromium at the registration checkpoint | An isolated checkout passed 698 of 698. A live integration run passed 696 of 698 while sources changed. One test looked for the old duplicated preparation labels after registration deduplicated them. The other was a desktop capstone test locator that matched a sidebar and task link. The locator now scopes to the task area. The revised course browser checks passed against frozen build output. |
+| Full WebKit on the live integration checkout | 688 of 698 passed. Eight failures match the frozen baseline, covering two account flows, five curator flows and the narrow equation-legend interaction. Computational Geometry's desktop scoring check and the stale Risk preparation-label assertion failed in the live run. Both passed against frozen production output with the updated test checkout, alongside the related Geometry keyboard check. |
+| Reviewed-course production rehearsals | The updated Economics and Root Cause Analysis cases passed all 36 focused checks. The integrated Kubernetes update passed 36 checks, 18 per engine. The expanded diagram shared regression passed four touch checks and four separate keyboard probes. |
 
 ### Maintainability review
 
