@@ -35,14 +35,17 @@ The course-owned lab modules reuse Fieldbook's figure, plot, control, theme and 
 
 Gemini 4 Carbon (High) independently checked compression and surfaced issues in math rendering, lesson checks, transform feedback, error plots, coding baselines, figures and reference links. The integration fixes preserve the course's deterministic numerical witnesses and add regression evidence. [Compression review and disposition](reviews/digital-image-signal-compression.md)
 
-The compiler review was completed in a separate Codex session after Gemini 4 Carbon reached its quota. The completion reproduced 29,984 differential comparisons with agreement and 32 bounded VM stops. All 37 sampled LLVM listings compiled in Clang. The integration changes correct loop classification, graph routing, the concrete parse tree, capstone setup and assessment cues. The independent architecture and mechanics reports have been received and their findings are being resolved. [Compiler review and disposition](reviews/programming-languages-compiler-engineering.md) · [Computer Architecture review](reviews/computer-architecture.md) · [Mechanics review](reviews/mechanical-engineering-materials-science.md)
+The compiler review was completed in a separate Codex session after Gemini 4 Carbon reached its quota. The completion reproduced 29,984 differential comparisons with agreement and 32 bounded VM stops. All 37 sampled LLVM listings compiled in Clang. The integration changes correct loop classification, graph routing, the concrete parse tree, capstone setup and assessment cues. [Compiler review and disposition](reviews/programming-languages-compiler-engineering.md)
+
+Computer Architecture now shows separate datapath routes and names the supplying register in the forwarding trace. The revised assessment specifies the adjacent load and add. The capstone uses candidate measurements and records the preset lab examples separately. The repaired reference legends and Sources navigation passed narrow-screen browser checks. The antenna and mechanics review findings are in resolution. [Computer Architecture review and disposition](reviews/computer-architecture.md#implementation-disposition) · [Antenna review](reviews/antenna-microwave-engineering.md) · [Mechanics review](reviews/mechanical-engineering-materials-science.md)
 
 | Check | Integrated result |
 | --- | --- |
-| Node with fresh, dedicated PostgreSQL databases | 692 passed before review corrections and 693 after the compiler corrections, 0 skipped in both runs. |
+| Node with fresh, dedicated PostgreSQL databases | 692 passed before the compiler and architecture corrections and 695 after both, with no skips. |
 | Type checking | Passed. |
 | Production build | Passed. Vite reports its existing large-entry warning. |
 | Five-course production browser matrix | 150 passed, with 75 each in Chromium and WebKit. |
+| Production checks after course corrections | The compiler and architecture suites passed 34 and 32 checks respectively across Chromium and WebKit. |
 | Full browser matrix before review corrections | Chromium 625 of 625. WebKit 616 of 625, with eight reproduced baseline failures and one development-server reload. The reload case passed on retry. |
 | Automated accessibility | 152 axe-core scans across 38 labs at 320 px and 1,280 px in both themes. No violations were reported by the selected WCAG rules. |
 | Compatibility replay against the frozen 54-course checkout | 2,116 old bookmarks and 1,200 saved assessments resolve to the same records. |
