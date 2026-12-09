@@ -30,7 +30,7 @@ export const evaluationLessons = [
     prerequisites: ['start-with-an-evidence-claim', 'trace-a-release-baseline', 'read-cmmi-claims'],
     illustration: false,
     lab: 'release-evidence',
-    labPrompt: 'Start with the convenience sample and index only. Open the corroborating records, then switch to All eight releases. Find the expired artifact, the documented skip, and the one supported exception. Try Elevated releases to see how a different scope changes the finding.',
+    labPrompt: 'Start with Sample and Index only. Switch the evidence view to Records, then change the selection to All 8. Find the expired artifact, the documented skip and the one supported exception. Try Elevated to see how the narrower scope changes the finding.',
     labModelNote: 'This is a fixed local evidence exercise. A supported release satisfies the classroom rule for this sample. Each status describes evidence about a release in the selected sample.',
     intuition: 'The team first offers four easy-to-find cases. The release index contains eight. Work through the other cases before deciding whether the first four support a wider claim.',
     concepts: [

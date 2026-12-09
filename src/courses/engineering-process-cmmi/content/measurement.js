@@ -90,7 +90,7 @@ export const measurementLessons = [
     illustration: false,
     markdown: true,
     lab: 'turnaround-experiment',
-    labPrompt: 'Begin with Work mix only. Compare 19/30 with 23/30, then find the routine, elevated and fixed-mix comparison rates. Switch to Pilot and compare those rates again. Check the seven-day rework count before recommending a next step.',
+    labPrompt: 'Begin with Mix only. Compare 19/30 with 23/30, then find the routine, elevated and fixed-mix comparison rates. Switch to Pilot and compare those rates again. Check the seven-day rework count before recommending a next step.',
     labModelNote: 'The lab uses two synthetic groups and fixed datasets. A fixed mix removes this particular composition effect. Other changes in cases or operating conditions need their own investigation.',
     intuition: 'After a busy month, Tarn’s dashboard looks better. The team should decide whether the faster headline comes from changes in how it worked or from which requests arrived.',
     equationNotation: {
