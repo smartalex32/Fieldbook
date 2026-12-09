@@ -14,6 +14,16 @@ Engineering Execution starts from the closed Batch 12 checkpoint at `1e148d1`. T
 
 Three separate Codex/Sol worktrees develop the courses using the provider fallback. The integration owner keeps cross-course links and domain membership in the catalog and resolves shared review findings. The course plans will record the actual preparations used, authoritative sources, curriculum and case evidence before registration. [Batch 13 visual and interaction direction](visual-design.md)
 
+## Registration progress
+
+| Course | Groups | Units | Lessons | Figures | Labs | Scored assessments | Scored items | Glossary terms |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| [Technical Project Management](../technical-project-management-course-plan.md) | 2 | 4 | 18 | 5 | 3 | 5 | 17 | 28 |
+
+Technical Project Management is registered in Professional Development with optional preparation in Requirements Engineering and Risk Management & Decision Analysis. The frozen registration checkpoint `c566315f` has 65 courses, 1,678 lessons and 1,335 assessments. It preserved all 2,560 bookmark routes and 1,330 assessments from the Batch 12 checkpoint. Type checking, the production build, 740 database-backed Node tests, four account and learning-path browser checks, and three HTTP runtime checks passed. Independent review is in progress.
+
+All 14 production course browser checks passed in Chromium and WebKit, covering 320 and 1,280 px, both themes, 200% root text, keyboard and emulated touch. The scored and manual progress flows passed on reload. All 12 lab-scoped axe scans fit their viewport and returned zero findings.
+
 ## Independent reference checks for integration
 
 - GAO's *Schedule Assessment Guide* covers completeness, sequence, resource assignments, critical paths, float and schedule risk. NASA's planning and control collection treats work breakdown, baselines and earned value as connected evidence. Use these as checks on the scope and measurement assumptions of the engineering case. [GAO Schedule Assessment Guide](https://www.gao.gov/products/gao-16-89g) · [NASA planning and control guidance](https://www.nasa.gov/ocfo/ppc-corner/ppc-guidance-documents/)
