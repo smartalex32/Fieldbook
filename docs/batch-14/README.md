@@ -43,7 +43,7 @@ Technical Leadership registers with five optional preparation links. The `796c9b
 
 ## Integrated checkpoints
 
-The frozen 70-course registration passed all 764 development Chromium cases. After the People Management and Engineering Ethics fixes, the `bc0d6817` checkpoint passed type checking, the production build, 765 PostgreSQL-backed Node tests, 52 focused production checks across Chromium and WebKit, four platform browser checks and three HTTP runtime checks. The 20 lab-scoped accessibility scans on the earlier Alder fix reported no findings or page-width overflow. A rendered route inventory counted all 10 figures.
+The frozen 70-course registration passed all 764 development Chromium cases. After the People Management and Engineering Ethics fixes, the `bc0d6817` checkpoint passed type checking, the production build, 765 PostgreSQL-backed Node tests, 52 focused production checks across Chromium and WebKit, four platform browser checks and three HTTP runtime checks. The 20 lab-scoped accessibility scans on the earlier Alder fix reported no findings or page-width overflow. A rendered route inventory counted all 10 figures. The full Chromium rerun at `8286fc29` passed all 766 cases, including both new shared lab-recovery checks.
 
 The registration replay retained all 70 course IDs, 1,758 lesson IDs and 2,714 bookmark routes. All 17 draft score records were checked after the Ethics review, with 16 retained and only the corrected Coldwater score superseded. The final replay will account for any further scoring revision.
 
