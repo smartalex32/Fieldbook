@@ -34,7 +34,7 @@ export const tailoringLessons = [
     concepts: [
       {
         title: 'Use the asset that fits the obligation',
-        text: 'A process asset is a reusable resource for applying a process, such as a policy, checklist, example, or template. Tarn’s policy states the obligation: an independent review and an automated check must cover the released revision. The procedure explains who does what. The **Review Guide v3** gives examples of changes and lists two allowed checklists. A process asset library is where teams find and maintain those resources with owners, revision history and effective dates.',
+        text: 'A process asset is a reusable resource for applying a process, such as a policy, checklist, example, or template. Tarn’s policy requires an independent review and an automated check on the released revision. The procedure explains who does what. The **Review Guide v3** gives examples of changes and lists two allowed checklists. A process asset library is where teams find and maintain those resources with owners, revision history and effective dates.',
       },
       {
         title: 'Record a variant before using it',
@@ -55,7 +55,7 @@ export const tailoringLessons = [
     }],
     questions: [
       { prompt: 'A change marked routine adds a unit conversion to the exported report. Which process asset or decision should the team update first?', answer: 'Update the variant selection against Review Guide v3 before release. The unit conversion triggers the elevated checklist and its qualified reviewer and reference case.' },
-      { prompt: 'On GitLab Free, the merge request shows an approval button. What must the operator still establish before releasing under Tarn’s policy?', answer: 'Verify that a qualified independent decision applies to the release candidate, and that the automated check matches it. The button records an optional approval when used and does not enforce Tarn’s rule.' },
+      { prompt: 'On GitLab Free, the merge request shows an approval button. What must the operator still establish before releasing under Tarn’s policy?', answer: 'Verify that a qualified independent decision applies to the release candidate, and that the automated check matches it. The button records optional approval. Tarn assigns its release authority to enforce the local rule.' },
       { prompt: 'A reviewer signs a substitute decision for r43 after the release. Does it satisfy the exception described here?', answer: 'No. Tarn’s exception preserves review before release. Record the timing discrepancy and have the responsible authority assess the released change.' },
     ],
     sources: [sources.process, sources.nasa, sources.approvals],
@@ -95,7 +95,7 @@ export const tailoringLessons = [
     ],
     questions: [
       { prompt: 'The release record contains only a link to the moving main branch. What identifier should Tarn capture to distinguish this release from the next one?', answer: 'Capture the actual commit identifier and its associated package digest as part of the approved configuration baseline. A moving branch can point at a later commit.' },
-      { prompt: 'The result artifact expired, leaving a pipeline link and a green icon. How should an evaluator report the result when the local criterion requires the artifact?', answer: 'Report the required evidence as unavailable and seek a retained copy tied to the release revision and check time. The green icon alone cannot document the missing required detail.' },
+      { prompt: 'The result artifact expired, leaving a pipeline link and a green icon. How should an evaluator report the result when the local criterion requires the artifact?', answer: 'Report the required evidence as unavailable and seek a retained copy tied to the release revision and check time. The icon reports a pipeline status, and Tarn’s criterion also requires the detail in the artifact.' },
     ],
     sources: [sources.configuration, sources.nasa, sources.branches, sources.artifacts],
   },

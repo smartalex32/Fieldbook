@@ -12,7 +12,7 @@ export const evaluationLessons = [
     concepts: [
       {
         title: 'Turn a broad assertion into a checkable claim',
-        text: '“Tarn reviews its changes” leaves room for several interpretations. The engineering lead asks a narrower question: which of the eight releases in this review window have a timely independent decision and a retrievable automated check on the released revision? The sample frame is the list of cases eligible for selection. Here Tarn can start from the complete release index for the window.',
+        text: '“Tarn reviews its changes” leaves room for several interpretations. The engineering lead asks which of the eight releases in this review window have a timely independent decision and a retrievable automated check on the released revision. The sample frame is the list of cases eligible for selection. Here Tarn can start from the complete release index for the window.',
       },
       {
         title: 'Look for records that agree',
@@ -31,7 +31,7 @@ export const evaluationLessons = [
     illustration: false,
     lab: 'release-evidence',
     labPrompt: 'Start with the convenience sample and index only. Open the corroborating records, then switch to All eight releases. Find the expired artifact, the documented skip, and the one supported exception. Try Elevated releases to see how a different scope changes the finding.',
-    labModelNote: 'This is a fixed local evidence exercise. A supported release satisfies the classroom rule for this sample. A status does not describe a CMMI level or population estimate.',
+    labModelNote: 'This is a fixed local evidence exercise. A supported release satisfies the classroom rule for this sample. Each status describes evidence about a release in the selected sample.',
     intuition: 'The team first offers four easy-to-find cases. The release index contains eight. Work through the other cases before deciding whether the first four support a wider claim.',
     concepts: [
       {
@@ -49,7 +49,7 @@ export const evaluationLessons = [
     ],
     examples: [{
       title: 'Reconcile the eight releases',
-      text: 'With the linked records open, releases 41, 46 and 48 support the standard route. Release 43 supports the exception route: an approved substitute and the check both match r43 on time. Release 42 points to an earlier pipeline, release 44’s artifact expired, and release 47 has an exception request but no confirmed approval. Those three remain unresolved. Release 45 has a signed note that review was skipped and is contradicted. Report four supported, three unresolved, and one contradicted within the eight releases.',
+      text: 'With the linked records open, releases 41, 46 and 48 support the standard route. Release 43 supports the exception route because an approved substitute and the check both match r43 on time. Release 42 points to an earlier pipeline, release 44’s artifact expired, and release 47 has an exception request but no confirmed approval. Those three remain unresolved. Release 45 has a signed note that review was skipped and is contradicted. Report four supported, three unresolved, and one contradicted within the eight releases.',
     }],
     questions: [
       { prompt: 'The four easiest releases have complete supporting records. What can Tarn say from those four?', answer: 'Those four releases support the local claim. The selection favours accessible records, so the result gives no conclusion about the four unexamined releases or other periods.' },
@@ -82,7 +82,7 @@ export const evaluationLessons = [
     ],
     examples: [{
       title: 'A small reviewer coverage pilot',
-      text: 'Tarn adds a qualified backup for one participating release team. The process owner sets a local trial rule in advance: at least 10 eligible cases per group, a fixed-mix on-time gain of at least 10 percentage points, and seven-day rework at or below 10%. Use the same intake trigger, compare workloads, and establish the complete follow-up window. The synthetic pilot clears the speed threshold by 15 percentage points but records 4/30, or 13.3%, rework. Investigate the four cases and repeat or revise the pilot before broadening it. The cut-offs are Tarn’s trial decisions, and the small cohorts give only descriptive evidence.',
+      text: 'Tarn adds a qualified backup for one participating release team. Before the trial, the process owner specifies at least 10 eligible cases per group, a fixed-mix on-time gain of at least 10 percentage points, and seven-day rework at or below 10%. Use the same intake trigger, compare workloads, and establish the complete follow-up window. The synthetic pilot clears the speed threshold by 15 percentage points but records 4/30, or 13.3%, rework. Investigate the four cases and repeat or revise the pilot before broadening it. The cut-offs are Tarn’s trial decisions, and the small cohorts give only descriptive evidence.',
     }],
     questions: [
       { prompt: 'The backup reviewer pilot ran during a week with unusually simple elevated changes. Which design change would help separate reviewer coverage from the type of elevated work?', answer: 'Compare cases with similar elevated complexity under the original and backup routes, for example using a comparable team or a planned alternating rollout where feasible. Record workload and availability so the comparison can be interpreted.' },

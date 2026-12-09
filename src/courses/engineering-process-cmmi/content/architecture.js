@@ -50,7 +50,7 @@ export const architectureLessons = [
     }],
     questions: [
       { prompt: 'A release decision accepts candidate r21 but the implementation team supplies r22. Which exit condition should the release step check?', answer: 'It should check that the decision and the automated check apply to the candidate being released. Send r22 back for a decision and check, or release r21 if it is still the intended approved candidate.' },
-      { prompt: 'Tarn can count 12 closed change tickets. Which observation would show whether the two-decimal display problem was resolved?', answer: 'Render the released report with the triggering example and observe the expected two-decimal display. Closed tickets count a workflow output across cases; the observation tests the intended outcome in this case.' },
+      { prompt: 'Tarn can count 12 closed change tickets. Which observation would show whether the two-decimal display problem was resolved?', answer: 'Render the released report with the triggering example and observe the expected two-decimal display. Closed tickets count a workflow output across cases. Observing the display tests the intended outcome of this release.' },
     ],
     sources: [sources.process, sources.nasa],
   },

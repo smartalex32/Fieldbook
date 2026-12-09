@@ -42,24 +42,24 @@ The reference scope is SWEBOK chapters 8, 10 and 12, the NASA handbook's crosscu
 | Topic | Reference | Destination |
 | --- | --- | --- |
 | Process purpose, outcomes and definitions | IEEE 10 §§1, 2.1–2.3 | `follow-a-change`, `map-the-process` |
-| Lifecycle paradigms, their engineering dimensions and management | IEEE 10 §§2.4–2.6 | `map-the-process` distinguishes lifecycle and process; detailed lifecycle selection deferred to Systems Engineering |
+| Lifecycle paradigms, their engineering dimensions and management | IEEE 10 §§2.4–2.6 | `map-the-process` distinguishes lifecycle and process. Systems Engineering covers detailed lifecycle selection |
 | Process management, roles and practical adoption | IEEE 10 §§2.7, 2.9 | `assign-process-ownership`, `run-an-improvement-cycle` |
 | Adaptation and process infrastructure, methods and tools | IEEE 10 §§2.8, 2.10 | `fit-the-process-to-the-work`, `tailor-a-project-process`, `trace-a-release-baseline` |
 | Monitoring, product/process relationship and goal–question–metric | IEEE 10 §§2.11, 3.2 | `ask-what-changed`, `define-a-useful-measure` |
 | Process assessment, plan–do–check–act and agile retrospectives | IEEE 10 §§3.1, 3.4 | `start-with-an-evidence-claim`, `run-an-improvement-cycle` |
-| Framework-based assessment | IEEE 10 §3.3 | `read-cmmi-claims`, `write-a-bounded-finding`; ISO/IEC 33000 scales deferred |
-| Managing configuration work and identifying items, versions and baselines | IEEE 8 §§1–2; NASA 6 §6.5 | `assign-process-ownership`, `trace-a-release-baseline`; detailed configuration audits and libraries deferred |
-| Change requests, authorisation, waivers, and configuration history | IEEE 8 §§3–4; NASA 6 §6.5 | `tailor-a-project-process`, `trace-a-release-baseline`, `evaluate-an-evidence-sample` |
-| Configuration audit, build, release, delivery and tools | IEEE 8 §§5–7; NASA 6 §6.5 | `trace-a-release-baseline`, `check-process-quality`; formal audit procedures and implementation internals deferred |
-| Quality fundamentals and management, process vs product, quality planning and measurement | IEEE 12 §§1–2 | `check-process-quality`, `define-a-useful-measure`; detailed cost and product-quality models deferred |
-| Quality assurance planning, process and product assurance, and verification | IEEE 12 §3 | `check-process-quality`, `evaluate-an-evidence-sample`; detailed verification methods deferred to adjacent courses |
-| Quality tools, culture and ethics, cost, standards, and dependability | IEEE 12 §§1.1–1.4, 4 | `check-process-quality` covers independence and findings; detailed tools, economics and specialist assurance deferred |
+| Framework-based assessment | IEEE 10 §3.3 | `read-cmmi-claims`, `write-a-bounded-finding`. ISO/IEC 33000 scales deferred |
+| Managing configuration work and identifying items, versions and baselines | IEEE 8 §§1–2 and NASA 6 §6.5 | `assign-process-ownership`, `trace-a-release-baseline`. Detailed configuration audits and libraries deferred |
+| Change requests, authorisation, waivers, and configuration history | IEEE 8 §§3–4 and NASA 6 §6.5 | `tailor-a-project-process`, `trace-a-release-baseline`, `evaluate-an-evidence-sample` |
+| Configuration audit, build, release, delivery and tools | IEEE 8 §§5–7 and NASA 6 §6.5 | `trace-a-release-baseline`, `check-process-quality`. Formal audit procedures and implementation internals deferred |
+| Quality fundamentals and management, process vs product, quality planning and measurement | IEEE 12 §§1–2 | `check-process-quality`, `define-a-useful-measure`. Detailed cost and product-quality models deferred |
+| Quality assurance planning, process and product assurance, and verification | IEEE 12 §3 | `check-process-quality`, `evaluate-an-evidence-sample`. Detailed verification methods deferred to adjacent courses |
+| Quality tools, culture and ethics, cost, standards, and dependability | IEEE 12 §§1.1–1.4, 4 | `check-process-quality` covers independence and findings. Detailed tools, economics and specialist assurance deferred |
 | Technical planning and interface management | NASA 6 §§6.1, 6.3 | `map-the-process`, `assign-process-ownership`, `tailor-a-project-process` |
-| Requirements, technical risk and decision analysis | NASA 6 §§6.2, 6.4, 6.8 | `tailor-a-project-process` uses local risk criteria; requirements trace and formal risk/decision methods deferred to adjacent courses |
+| Requirements, technical risk and decision analysis | NASA 6 §§6.2, 6.4, 6.8 | `tailor-a-project-process` uses local risk criteria. Requirements trace and formal risk/decision methods deferred to adjacent courses |
 | Technical data management and assessment | NASA 6 §§6.6–6.7 | `trace-a-release-baseline`, `check-process-quality`, `evaluate-an-evidence-sample` |
-| CMMI model, domain, Capability Area, Practice Area and practice group | ISACA Scope and Levels | `read-cmmi-claims`; use Development and selected public names; model catalogue and domain specialisations deferred |
+| CMMI model, domain, Capability Area, Practice Area and practice group | ISACA Scope and Levels | `read-cmmi-claims` uses Development and selected public names. The model catalogue and domain specialisations are deferred |
 | Capability 0–3 and maturity 0–5 | ISACA Levels | `read-cmmi-claims` distinguishes targets, scope, and high maturity vocabulary |
-| Method, ratings and appraisal types | ISACA Appraisal | `read-cmmi-claims`, `write-a-bounded-finding`; formal execution and credential preparation deferred |
+| Method, ratings and appraisal types | ISACA Appraisal | `read-cmmi-claims`, `write-a-bounded-finding`. Formal execution and credential preparation deferred |
 | Review permissions, branch protection, artifacts and retention | GitLab | `tailor-a-project-process`, `trace-a-release-baseline`, `evaluate-an-evidence-sample` |
 
 ## Outline
@@ -70,7 +70,7 @@ The reference scope is SWEBOK chapters 8, 10 and 12, the NASA handbook's crosscu
 | --- | ---: | --- |
 | Process architecture · `follow-a-change` — Follow a change from request to release | 4 | Entry. Explanation only. Tarn trigger, handoff, decision, record. |
 | `map-the-process` — Map the process | 12 | `follow-a-change`. Lifecycle vs process, control and feedback, entry and exit rules. Worked report formatter change and handoff figure. |
-| `assign-process-ownership` — Assign process ownership | 11 | `map-the-process`. Sponsor, process owner, executor, decision authority; role table and failed handoff. |
+| `assign-process-ownership` — Assign process ownership | 11 | `map-the-process`. Sponsor, process owner, executor, and decision authority. Role table and failed handoff. |
 | `read-cmmi-claims` — Read a CMMI capability or maturity claim | 14 | `assign-process-ownership`. Public model structure, ratings scope and levels, local artefacts versus appraisal. Unit check tests handoffs, roles and narrow claims. |
 
 **Apply and examine the process.** Tailor a shared design and leave evidence that can be checked later.
@@ -79,8 +79,8 @@ The reference scope is SWEBOK chapters 8, 10 and 12, the NASA handbook's crosscu
 | --- | ---: | --- |
 | Tailoring and controls · `fit-the-process-to-the-work` — Fit the process to the work | 4 | Earlier unit. Explanation only. Routine format change and elevated calculation change, invariant outcome and local choice. |
 | `tailor-a-project-process` — Tailor a project process | 13 | `fit-the-process-to-the-work`, `assign-process-ownership`. Versioned process assets, approved variants vs exceptions, standard and substitute review. |
-| `trace-a-release-baseline` — Trace a release baseline | 15 | `tailor-a-project-process`. Identify approved configuration, follow version and build through GitLab; release trace figure and stale evidence case. |
-| `check-process-quality` — Check process quality | 12 | `trace-a-release-baseline`. Separate product checks, process assurance, and correction; work an issue through verification. Unit check tests tailoring and controls. |
+| `trace-a-release-baseline` — Trace a release baseline | 15 | `tailor-a-project-process`. Identify approved configuration, follow version and build through GitLab. Release trace figure and stale evidence case. |
+| `check-process-quality` — Check process quality | 12 | `trace-a-release-baseline`. Separate product checks, process assurance, and correction. Work an issue through verification. Unit check tests tailoring and controls. |
 
 **Apply and examine the process**, continued.
 
@@ -103,7 +103,7 @@ The reference scope is SWEBOK chapters 8, 10 and 12, the NASA handbook's crosscu
 ## Labs
 
 - **Tarn turnaround experiment** in `compare-process-performance`. Select Work mix only or Pilot and compare to a fixed baseline. Counts are eligible requests completed within 24 elapsed hours and total eligible requests. Baseline routine 9/10 and elevated 10/20 yields 19/30 (63.3%). Work mix only 18/20 and 5/10 yields 23/30 (76.7%) with the same rates and 63.3% at baseline weights. Pilot 19/20 and 7/10 yields 26/30 (86.7%) and 78.3% at baseline weights. Rework counts are respectively 3, 3, and 4 out of 30. Fixed, synthetic cohorts omit incomplete observation windows. Comparing the groups does not establish causation.
-- **Tarn release evidence ledger** in `evaluate-an-evidence-sample`. Select a convenience slice, all eight releases, or elevated releases. Switch between a release-index view and corroborating records. Local rule accepts a timely independent review bound to the released revision or a timely approved substitute with its record, and requires the same revision's automated check to be retrievable. Releases 41/43/46/48 support the claim (43 through an exception); 42/44/47 remain unresolved; 45 has a confirmed skipped review. Convenience slice shows 4 of 4 with full records; full cohort shows 4 of 8 supported, 3 unresolved, 1 contradicted. Synthetic finite sample, no appraisal or population inference.
+- **Tarn release evidence ledger** in `evaluate-an-evidence-sample`. Select a convenience slice, all eight releases, or elevated releases. Switch between a release-index view and corroborating records. Local rule accepts a timely independent review bound to the released revision or a timely approved substitute with its record, and requires the same revision's automated check to be retrievable. Releases 41/43/46/48 support the claim, with 43 using an exception. Releases 42/44/47 remain unresolved, and 45 has a confirmed skipped review. The convenience selection shows 4 of 4 with full records. The full cohort shows 4 of 8 supported, 3 unresolved, and 1 contradicted. Results describe the selected synthetic records under the local rule.
 - Symbols for the measurement lessons and reference. `k` is the count within target, `n` the eligible count, `p` the dimensionless on-time fraction, `r/e` as subscripts indicate routine/elevated, `w_r/w_e` are fixed dimensionless weights and `p_{fixed}` the fixed-mix fraction. Percentages use one decimal where needed.
 
 ## Future candidates

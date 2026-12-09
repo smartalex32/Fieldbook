@@ -47,7 +47,7 @@ export const measurementLessons = [
       },
       {
         title: 'Collect a balancing measure',
-        text: 'A balancing measure looks for harm that could accompany improvement on the target metric. Tarn counts requests that lead to corrective work within seven days of release. The lab uses closed observation cohorts in which all requests eventually ship and have the full follow-up, so the counts share the same denominator there. In live reporting, publish how many released changes have seven days of follow-up, and keep open or partially observed cases visible. Avoid ranking individuals by the dashboard; that can reward delaying the “ready” timestamp or avoiding elevated work.',
+        text: 'A balancing measure looks for harm that could accompany improvement on the target metric. Tarn counts requests that lead to corrective work within seven days of release. The lab uses closed observation cohorts in which all requests eventually ship and have the full follow-up, so the counts share the same denominator there. In live reporting, publish how many released changes have seven days of follow-up, and keep open or partially observed cases visible. Use the dashboard to plan process changes. Individual rankings can reward delaying the “ready” timestamp or avoiding elevated work.',
       },
     ],
     examples: [{
@@ -91,7 +91,7 @@ export const measurementLessons = [
     markdown: true,
     lab: 'turnaround-experiment',
     labPrompt: 'Begin with Work mix only. Compare 19/30 with 23/30, then find the routine, elevated and fixed-mix comparison rates. Switch to Pilot and compare those rates again. Check the seven-day rework count before recommending a next step.',
-    labModelNote: 'The lab uses two synthetic groups and fixed datasets. A fixed mix removes this particular composition effect. It cannot correct other changes in cases or operating conditions.',
+    labModelNote: 'The lab uses two synthetic groups and fixed datasets. A fixed mix removes this particular composition effect. Other changes in cases or operating conditions need their own investigation.',
     intuition: 'After a busy month, Tarn’s dashboard looks better. The team should decide whether the faster headline comes from changes in how it worked or from which requests arrived.',
     equationNotation: {
       'p_{fixed}': 'Dimensionless on-time fraction under the baseline work mix.',
@@ -103,11 +103,11 @@ export const measurementLessons = [
     concepts: [
       {
         title: 'Pool counts, inspect the groups',
-        text: 'Split requests into routine and elevated groups by the recorded classification at intake. Tarn’s baseline is 9/10 routine and 10/20 elevated. Pool counts to obtain $(9+10)/(10+20)=19/30$, or 63.3%. With the same rates and 20 routine plus 10 elevated requests, the pooled result rises to $(18+5)/(20+10)=23/30$, or 76.7%. This is a shift towards the faster group; the route itself can be unchanged.',
+        text: 'Split requests into routine and elevated groups by the recorded classification at intake. Tarn’s baseline is 9/10 routine and 10/20 elevated. Pool counts to obtain $(9+10)/(10+20)=19/30$, or 63.3%. With the same rates and 20 routine plus 10 elevated requests, the pooled result rises to $(18+5)/(20+10)=23/30$, or 76.7%. A larger share of cases now comes from the faster group on the same route.',
       },
       {
         title: 'Hold the weights fixed',
-        text: 'Use baseline shares of 10/30 routine and 20/30 elevated. In each period, apply those shares to that period’s group rates.\n\n$$p_{fixed} = w_r p_r + w_e p_e$$\n\nHere $p_{fixed}$ is the dimensionless fixed-mix on-time fraction, $w_r$ and $w_e$ are the fixed routine and elevated shares, and $p_r$ and $p_e$ are the respective observed on-time fractions. The weights are nonnegative and sum to one. Keep unrounded fractions through the calculation. A fixed-mix rate is a weighted estimate; it need not have a whole-number count of on-time cases in either cohort.',
+        text: 'Use baseline shares of 10/30 routine and 20/30 elevated. In each period, apply those shares to that period’s group rates.\n\n$$p_{fixed} = w_r p_r + w_e p_e$$\n\nHere $p_{fixed}$ is the dimensionless fixed-mix on-time fraction, $w_r$ and $w_e$ are the fixed routine and elevated shares, and $p_r$ and $p_e$ are the respective observed on-time fractions. The weights are nonnegative and sum to one. Keep unrounded fractions through the calculation. A fixed-mix rate is a weighted estimate and can correspond to a fractional count under the reference mix.',
       },
       {
         title: 'Distinguish a signal from a causal result',
