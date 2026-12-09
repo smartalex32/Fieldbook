@@ -62,10 +62,15 @@ import softwareModernization from './courses/software-modernization/course.js';
 import softwarePerformance from './courses/software-performance-engineering/course.js';
 import softwareTesting from './courses/software-testing-quality-engineering/course.js';
 import systemsEngineering from './courses/systems-engineering/course.js';
+import technicalProjectManagement from './courses/technical-project-management/course.js';
 import verificationValidationAccreditation from './courses/verification-validation-accreditation/course.js';
 
 // The full catalog resolves these links. Course manifests can also run in isolation.
 const preparation = {
+  'technical-project-management': [
+    { label: 'Requirements Engineering · Verification, validation and acceptance', courseId: 'requirements-engineering', lessonId: 'req-verification-validation-acceptance', note: 'Connect deliverables to observable acceptance evidence.' },
+    { label: 'Risk Management & Decision Analysis · Identify and record risks', courseId: 'risk-management-decision-analysis', lessonId: 'identify-and-record-risks', note: 'Review triggers and uncertainty before setting recovery decisions.' },
+  ],
   'kubernetes-orchestration': [
     { label: 'Containerization · What a container is', courseId: 'containerization', lessonId: 'what-is-a-container', note: 'Review the image and runtime boundary before entering the control plane.' },
     { label: 'Containerization · Registries and platforms', courseId: 'containerization', lessonId: 'registry-and-platforms', note: 'Prepare to reason about image availability in restricted networks.' },
@@ -483,7 +488,7 @@ export const definitions = [
   numericalMethods, gfx, gis, emb, hpc, observabilityReliability, operatingSystems, optimizationOperationsResearch, orbitalMechanics,
   physicsForEngineers, powerSystems, probabilityStatistics, compilerEngineering, radar, renewableEnergy, requirementsEngineering,
   rfElectromagnetic, riskManagementDecisionAnalysis, roboticsAutonomousSystems, rootCauseAnalysis, secureSoftwareEngineering, securityPlus, sensorFusion,
-  softwareArchitecture, softwareDesignPatterns, softwareModernization, softwarePerformance, softwareTesting, systemsEngineering, verificationValidationAccreditation,
+  softwareArchitecture, softwareDesignPatterns, softwareModernization, softwarePerformance, softwareTesting, systemsEngineering, technicalProjectManagement, verificationValidationAccreditation,
 ].map(course => {
   const links = preparation[course.id];
   if (!links) return course;

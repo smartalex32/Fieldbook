@@ -15,6 +15,7 @@ const added = {
   'risk-management-decision-analysis': 'professional',
   'root-cause-analysis': 'professional',
   'software-modernization': 'software',
+  'technical-project-management': 'professional',
 };
 
 function destination(route) {
