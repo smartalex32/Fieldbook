@@ -23,6 +23,7 @@ import distributedSimulation from './courses/distributed-simulation/course.js';
 import distributedSystems from './courses/distributed-systems/course.js';
 import electricalEngineering from './courses/electrical-engineering-fundamentals/course.js';
 import electroOpticalInfrared from './courses/electro-optical-infrared-engineering/course.js';
+import engineeringEconomics from './courses/engineering-economics/course.js';
 import environmentalModeling from './courses/environmental-modeling/course.js';
 import gameSimulationEngineArchitecture from './courses/game-simulation-engine-architecture/course.js';
 import generativeAI from './courses/generative-ai-agentic-systems/course.js';
@@ -61,6 +62,12 @@ import verificationValidationAccreditation from './courses/verification-validati
 
 // The full catalog resolves these links. Course manifests can also run in isolation.
 const preparation = {
+  'engineering-economics': [
+    { label: 'Applied Engineering Mathematics · Exponentials and logarithmic ratios', courseId: 'applied-engineering-mathematics', lessonId: 'exponentials-and-logarithms', note: 'Refresh repeated growth and powers before moving money across years.' },
+    { label: 'Systems Engineering · Trade studies and sensitivity', courseId: 'systems-engineering', lessonId: 'trade-studies', note: 'Place cost alongside service and other feasibility criteria.' },
+    { label: 'Probability, Statistics & Data Analysis · Variation and uncertainty', courseId: 'probability-statistics-data-analysis', lessonId: 'variation-and-uncertainty', note: 'Review the distinction between assumptions, measurement uncertainty and variation before evaluating scenarios.' },
+    { label: 'Infrastructure & Cloud Architecture · Cost and utilisation', courseId: 'infrastructure-cloud-architecture', lessonId: 'cost-and-utilisation', note: 'Connect software capacity and service demands to the operating-cost ledger.' },
+  ],
   'antenna-microwave-engineering': [
     { label: 'RF & Electromagnetic Engineering · Wavelength, frequency and phase', courseId: 'rf-electromagnetic-engineering', lessonId: 'waves-and-phase', note: 'Refresh phase and free-space wavelength before reading radiation patterns.' },
     { label: 'RF & Electromagnetic Engineering · Polarisation and alignment', courseId: 'rf-electromagnetic-engineering', lessonId: 'polarisation', note: 'Resolve the field into transverse components before reading a polarisation ellipse.' },
@@ -442,7 +449,7 @@ export const definitions = [
   concurrencyParallelProgramming, containerization,
   coordinateSystemsTransformations, dataEngineering, dataVisualizationAnalysis, databaseEngineering, devsecopsCiCd,
   digitalEngineeringMbse, digitalImageSignalCompression, digitalSignalProcessing, distributedSimulation, distributedSystems,
-  electricalEngineering, electroOpticalInfrared, environmentalModeling, gameSimulationEngineArchitecture, generativeAI, guidanceNavigationControl, humanComputerInteraction,
+  electricalEngineering, electroOpticalInfrared, engineeringEconomics, environmentalModeling, gameSimulationEngineArchitecture, generativeAI, guidanceNavigationControl, humanComputerInteraction,
   infrastructureCloudArchitecture, mechanicalEngineeringMaterialsScience, modelingSimulation,
   numericalMethods, gfx, gis, emb, hpc, observabilityReliability, operatingSystems, optimizationOperationsResearch, orbitalMechanics,
   physicsForEngineers, powerSystems, probabilityStatistics, compilerEngineering, radar, renewableEnergy, requirementsEngineering,

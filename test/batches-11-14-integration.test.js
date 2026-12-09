@@ -8,6 +8,7 @@ const added = {
   'antenna-microwave-engineering': 'sensors',
   'computer-architecture': 'software',
   'digital-image-signal-compression': 'sensors',
+  'engineering-economics': 'professional',
   'mechanical-engineering-materials-science': 'sensors',
   'programming-languages-compiler-engineering': 'software',
 };

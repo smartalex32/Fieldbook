@@ -85,3 +85,9 @@ Compare two pumping station renewal proposals over eight years. Hold minimum ser
 ## Design and review
 
 The [Batch 12 visual decisions](batch-12/visual-design.md#engineering-economics) govern timelines, cutoffs and tabular equivalents. The annual calculations use finite synthetic study periods and user-selected constant rates. The payback measure ignores cash flows after recovery, and the IRR examples use stated root intervals. Neither result replaces the net value or service comparison. The registered build will receive a separate technical and instructional AI review. Human subject-matter approval is pending.
+
+## Registered integration evidence
+
+The Engineering practice catalog registers 28 lessons in eight units, with five labs, six figure placements, 39 glossary entries and 31 scored questions across 13 assessments. Study time is 568 minutes including eight unit reviews and the capstone. The integrated course links four optional preparation lessons for powers and rates, engineering trade studies, uncertainty, and infrastructure costs.
+
+The full PostgreSQL-backed Node run passed 704 tests without skips. Type checking, the production build and 18 course browser checks in Chromium and WebKit passed. The two engines exercised 320 and 1,280 px in both themes, 200% text, keyboard reset and touch. The focused cases checked year-zero receipts, two IRR roots, the year-six renewal, comparable ledgers and the 0.605 energy-price switch. Desktop and narrow mobile screenshots confirmed the plot labels and signed decision margin in the Fieldbook themes. The Impeccable detector reported no findings in the checked course files. Independent review and human approval remain pending.

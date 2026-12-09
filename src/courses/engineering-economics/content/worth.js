@@ -1,0 +1,56 @@
+import { checks } from './assessments.js';
+import { practice, reading } from './lesson.js';
+import { davis, georgia, nist, nptel } from './sources.js';
+
+export const measures = [
+  reading('make-a-fair-comparison', 'Give competing proposals one basis', 6,
+    'Decide how to compare projects of different size and timing.', [
+      ['Compare the benefit of choosing', 'One proposal pays back quickly. Another saves more over the complete life of the station. A measure is only useful when it matches the question. Ask how much value the project creates at the chosen rate before comparing shortcuts.'],
+      ['Clarify which choices can coexist', 'A station can install only one pump design in a particular position. Those projects are mutually exclusive. Independent projects can coexist if funds and people allow. Ranking all projects as if independent misses interaction, shared resources and budgets.'],
+      ['Move from cash flows to worth and time', 'The next lessons use one date to measure total value, convert it to a yearly amount, and then read the rate and recovery measures in context. A convincing comparison preserves the common service requirement while its calculation changes.'],
+    ], ['price-basis-and-rates']),
+  practice({
+    id: 'net-present-value-and-annual-worth', title: 'Compare total and equivalent annual value', minutes: 22,
+    prerequisites: ['make-a-fair-comparison', 'uniform-and-changing-series'],
+    summary: 'Calculate NPV and equivalent annual value, and recognise when their rankings agree.',
+    concepts: [
+      ['Sum values at one date', String.raw`Net present value (NPV) adds the signed value of each cash flow \(C_t\) in year \(t\) from zero through horizon \(n\). For constant effective rate \(i\), \[\mathrm{NPV}=\sum_{t=0}^{n}\frac{C_t}{(1+i)^t}.\] Year-zero costs are undiscounted. A positive incremental NPV creates value relative to the defined base case at the chosen rate. A negative one consumes value. Discounting each ledger separately and then taking the difference gives the same result as discounting the incremental ledger.`],
+      ['Express an equivalent uniform amount', 'The equivalent annual value is the single end-of-year amount that would reproduce the same present value over the same number of years. Divide present value by the ordinary-annuity factor. The result has units of money per year and is a comparison measure. It does not describe any year’s literal bill.'],
+      ['Know what ranking the arithmetic supports', 'At the same discount rate and horizon, each NPV is multiplied by the same positive conversion factor, so annual value and present value give the same order. For a cost-only ledger, prefer the smaller positive present cost among service-equivalent options. For an investment with both receipts and payments, prefer higher comparable net value if the choices are mutually exclusive. Dependencies and budget limits may change which combinations are feasible.'],
+    ],
+    examples: [['Value a two-year investment', 'Pay 100 now and receive 60 at each of the next two year ends. At 5%, NPV is −100 + 60/1.05 + 60/1.05² = 11.56. Divide by the two-period annuity factor of about 1.8594 for an equivalent annual net value of about 6.22.']],
+    questions: [['A project’s annual cost is 10 at year end for two years and its initial cost is 6. What is its positive present cost at 0%?', 'Add the three undiscounted costs, 6 + 10 + 10 = 26. Its equivalent annual cost is 13 over the two-year horizon.'], ['Why can a higher NPV option still be outside the decision?', 'The comparison cannot override a binding constraint such as service, financing or project dependencies. Feasibility is checked first.']],
+    equationNotation: { NPV: 'Net present value expressed in currency units.', C_t: 'Signed cash flow in year t.', t: 'Year counted from the base date.', n: 'Last year of the common study period.', i: 'Effective annual discount rate as a decimal.' },
+    sources: [davis('Present and annual worth'), georgia('Outcomes 6–7 and worth analysis'), nist('Chapters 5–7 · present worth and comparison')],
+  }),
+  practice({
+    id: 'internal-rate-of-return', title: 'Read return as a zero of the NPV profile', minutes: 22,
+    prerequisites: ['net-present-value-and-annual-worth'],
+    summary: 'Find and interpret internal rates of return, including ambiguous cash-flow patterns.',
+    lab: 'return-profile', labPrompt: 'Compare the conventional flow and the closing-obligation flow. Mark both crossings and read the decision value at 15%.',
+    labModelNote: 'The model searches a stated rate window for sampled zeros and bracketed sign changes. A tangent or an out-of-window return can require a separate check.',
+    knowledgeCheck: checks.roots,
+    concepts: [
+      ['Read the zero as a condition', 'An internal rate of return (IRR) is a rate at which the signed cash-flow ledger has zero present value. A typical investment pays once at the start and receives positive amounts later. For that pattern the profile falls as the rate rises. A positive crossing has the familiar interpretation if the project has one and the required rate is defined consistently.'],
+      ['Expect ambiguity with later obligations', 'An investment can receive a benefit and then have a large disposal obligation. Additional sign changes allow more than one crossing or none in the range considered. A solver started at one guess can find one crossing and miss another. Inspect the profile and compute NPV at the declared rate before making a decision. A zero found by approximation needs a tolerance and a residual check.'],
+      ['Compare incremental cash flows', 'A small investment can have a higher stand-alone percentage return than a large investment that creates more money at the hurdle rate. Evaluate the increment from the feasible base or from the preferred lower-investment alternative. The incremental NPV provides the decision measure when the aim is to maximise value. Use an incremental IRR only when the incremental cash-flow shape makes its interpretation clear.'],
+    ],
+    examples: [['Find two roots on one profile', 'The signed ledger at times 0, 1 and 2 is −100, +230, −132. At 10%, the last terms are approximately +209.09 and −109.09. At 20% they are +191.67 and −91.67. Both rates give zero. The signed NPV at 15% is about +0.189. The decision depends on the chosen rate and service boundary.']],
+    questions: [['Two cash-flow signs change twice. Does that prove there are two usable IRRs?', 'No. Multiple sign changes make multiple roots possible. Some roots may be repeated, outside the rate range or absent. Check the actual profile.'], ['Why should two investments with different scales be compared using a common discount rate?', 'The common rate gives a value to each dated cash flow on one policy basis. Higher percentage return may have applied to much less capital.']],
+    sources: [davis('Rate of return and invalid methods'), georgia('Economic worth and rate of return'), nptel('Week 3 · methods of comparison')],
+  }),
+  practice({
+    id: 'benefit-cost-and-break-even', title: 'Use ratio and recovery measures with care', minutes: 19, illustration: true,
+    prerequisites: ['internal-rate-of-return'],
+    summary: 'Calculate benefit-cost ratio, break-even volume and payback, and identify what each one leaves out.',
+    concepts: [
+      ['Declare how benefits and costs are classified', 'A benefit-cost ratio divides the present value of benefits by the present value of costs. A ratio above one with a positive denominator means counted benefits exceed counted costs. Moving an avoided cost between numerator and denominator can change the ratio while net benefit stays the same. Use consistent categories, dates and perspective. For exclusive projects, compare net or incremental benefits rather than ranking by a raw ratio.'],
+      ['Find when cumulative cash flow first recovers', 'Simple payback finds when undiscounted cumulative receipts cover the initial outlay. Discounted payback uses discounted amounts. Both omit amounts after the first recovery from their time statistic. A later cost can undo a short-payback decision. If a ledger never crosses within the study period, report no payback within the period.'],
+      ['Break-even means equal outcomes under a parameter change', String.raw`For constant sale price \(p\), variable cost \(v\) per unit, and fixed cost \(F\) per period, margin is \((p-v)q-F\) at quantity \(q\). If the contribution \(p-v\) is positive, the break-even quantity is \(F/(p-v)\). If the contribution is zero or negative and the fixed cost is positive, selling more cannot recover it in this model. Check capacity and other constraints before interpreting the crossing.`],
+    ],
+    examples: [['Compare a ratio with absolute value', 'At the evaluation date a small project has present benefit 15 and cost 10. A larger exclusive option has benefit 120 and cost 100. The ratios are 1.5 and 1.2, but the net values are 5 and 20. The larger option adds more value if both can be funded and supply the required service.']],
+    questions: [['A process has fixed cost 50, earns 9 per unit and incurs 4 variable cost per unit. How many units cover fixed cost?', 'Each unit contributes 5. The zero-margin volume is 50 / 5 = 10 units, under the assumed constant cost and price.'], ['Can a project with a payback of two years have negative NPV over five years?', 'Yes. Large later costs or a higher discount rate can outweigh the receipts used for the first recovery. Evaluate the full ledger.']],
+    equationNotation: { p: 'Sale price per unit.', v: 'Variable cost per unit.', F: 'Fixed cost in one period.', q: 'Units in that period.' },
+    sources: [davis('Benefit-cost, break-even and scenario analysis'), georgia('Economic worth outcomes'), nist('Chapter 6 · supplementary measures')],
+  }),
+];

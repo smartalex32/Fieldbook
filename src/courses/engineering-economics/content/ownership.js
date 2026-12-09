@@ -1,0 +1,79 @@
+import { checks } from './assessments.js';
+import { practice, reading } from './lesson.js';
+import { davis, georgia, nist, nptel } from './sources.js';
+
+export const lifecycle = [
+  reading('costs-across-service-life', 'Follow costs after the purchase', 6,
+    'Identify the calls on money through commissioning, service and retirement.', [
+      ['Service creates costs over time', 'A cheaper pump can consume more energy throughout its life. It can also require a different renewal schedule. Looking only at the initial quote leaves the operator with no way to see those costs in the decision.'],
+      ['Separate what you use from what you eventually sell', 'Installation, energy, maintenance, replacements and disposal can all require payments. An end-of-study asset may still have value. Treat confirmed future receipts as credits at their dates and describe how you estimated them.'],
+      ['Keep the service horizon in view', 'A short-lived asset still needs a plan for the remaining service years. At the end of the study, the two options may have different remaining value. A common time boundary makes those differences visible.'],
+    ], ['net-present-value-and-annual-worth']),
+  practice({
+    id: 'build-life-cycle-cost', title: 'Build a life-cycle ledger', minutes: 24, illustration: true,
+    prerequisites: ['costs-across-service-life', 'cost-boundaries-and-estimates', 'price-basis-and-rates'],
+    summary: 'Combine initial, operating, renewal and terminal amounts into comparable lifecycle and annual costs.',
+    lab: 'pump-life-cycle', labPrompt: 'Set the study to eight years and 5%. Compare both present-value costs. Reduce the study period to six years and inspect how the year-six renewal and terminal credit change.',
+    labModelNote: 'Both options supply the same service. The year-six renewal enables service from year seven onward. The exercise holds each terminal credit fixed across the selectable study periods.',
+    concepts: [
+      ['Build a complete list of relevant costs', 'Life cycle cost is the present value of owning, operating and ending an option over the agreed study period. Include initial work, dated repairs and replacements, operating costs and disposal. Subtract sale receipts or other terminal credits when they belong to the perspective. Total cost of ownership also requires a boundary and may be stated as undiscounted currency. For an economic comparison, state explicitly which total you time-adjusted.'],
+      ['Match rates, cash-flow dates and scope', 'An effective real rate belongs with a base-date purchasing-power ledger. Apply the same time convention to each option. For equivalent service, compare positive present-value costs directly. A cost reducing the base case appears once as a saving in an incremental ledger. Check date and sign when a model unexpectedly favours a project with a large terminal receipt.'],
+      ['Connect the number to physical evidence', 'Estimated energy varies with duty points, run hours, power draw and rate structure. Confirm system sizing and maintenance assumptions before valuing rates or prices. Separate rated efficiency from measured efficiency at the required service. Include contingency only for the inputs and effects it represents.'],
+    ],
+    examples: [['Evaluate the eight-year Amberwater case', 'The standard pump costs 90 now, 18 in annual energy and 4 in annual maintenance. A renewal of 25 in year six enables service from year seven, and its final credit is 5. At 5% effective real rate its present cost is about 247.46. Substituting 115, 12, 5, 17 and 8 gives 232.15 for the efficient pump. The efficient design costs more up front and less over this horizon. The difference from unrounded values is about 15.32.']],
+    questions: [['Why is the year-six renewal omitted from the fixture when the study ends at year six?', 'In this fixture it buys service from year seven. With the service ending at year six, that specific renewal is not needed. A project with a fixed contractual obligation could have a different timing rule.'], ['A terminal credit increases from 5 to 8 in year eight. How much does this reduce the time-zero cost at 5%?', 'The three-unit increase in receipts lowers cost by 3 / 1.05⁸, or about 2.03.']],
+    sources: [nist('Chapters 4–5 · relevant costs and discounted lifecycle cost'), davis('Present and annual worth'), georgia('Engineering costs and estimating')],
+  }),
+  practice({
+    id: 'unequal-lives', title: 'Compare unequal lives on a common service term', minutes: 20,
+    prerequisites: ['build-life-cycle-cost', 'net-present-value-and-annual-worth'],
+    summary: 'Choose between a defined study horizon and a repeatable-cycle annual comparison.',
+    concepts: [
+      ['Use horizon-specific replacement and terminal values', 'For a fixed eight-year study, a four-year unit needs a second unit or an alternative service plan. A ten-year unit has remaining service value at the end. Put replacements and residual values at the dates the decisions imply. The least common multiple of lives is only one possible horizon. It may be impractical or beyond reliable forecasts.'],
+      ['Check what repeatability means', 'Equivalent annual cost over a single life can compare alternatives with different service lives if each repeats on materially the same terms, including replacements, performance and real costs. It expresses the repeating annual burden. It can mis-rank finite projects when the last cycle is truncated or when future replacement conditions differ.'],
+      ['Keep stranded and reusable assets distinct', 'Terminal value can be resale, reuse, avoided replacement or a documented remaining service benefit appropriate to the perspective. Do not assign a positive credit merely because accounting book value remains. Some assets carry net removal costs. Record the method and test a lower terminal value if the sale market or remaining service is uncertain.'],
+    ],
+    examples: [['Reinstate service at year four', 'An asset costs 40 and runs four years. Another identical asset costs 40 at the end of year four and carries service through year eight. Ignoring all operation and residual costs, the eight-year present cost at 5% is 40 + 40/1.05⁴ ≈ 72.91. Using only the initial purchase understates the cost of eight years of service.']],
+    questions: [['When is comparing annual values computed over unequal individual lives defensible?', 'When the alternatives provide equal service and the model can justify repeated cycles on equivalent terms, or other assumptions that make the annual figures comparable. A finite commitment is better compared over its own horizon.'], ['An alternative has useful life remaining but must be removed at project end. What is a defensible terminal entry?', 'Use the market or reuse proceeds net of removal or the expected disposal cost. Remaining life alone is insufficient evidence for a credit.']],
+    sources: [davis('Annual worth and replacement'), nptel('Weeks 3–4 · comparison and replacement'), nist('Chapters 2 and 5 · study period and residual value')],
+  }),
+];
+
+export const replacement = [
+  reading('decide-when-to-replace', 'Buy another year of service or replace now?', 6,
+    'Frame the defender and challenger around the next service period.', [
+      ['An old asset still has decision value', 'If an operator keeps a working unit, it postpones selling that unit and commits to its next period of service. Its historical invoice cannot change. Its current market value and rising maintenance bill can matter to the decision today.'],
+      ['A new purchase also consumes service resources over time', 'A replacement cost comparison includes future operating costs and eventual sale. Expressing that pattern as an annual cost makes it possible to compare a proposed extra year of old service with a reference annual cost for the replacement.'],
+      ['The year-by-year comparison needs assumptions', 'As assets age, operating and opportunity costs can move in either direction. Check whether future replacements are likely to be repeatable and whether continued operation still meets the service requirement.'],
+    ], ['unequal-lives', 'cost-boundaries-and-estimates']),
+  practice({
+    id: 'keeping-or-replacing', title: 'Value the next year of defender service', minutes: 22,
+    prerequisites: ['decide-when-to-replace', 'cost-boundaries-and-estimates', 'net-present-value-and-annual-worth'],
+    summary: 'Calculate one-year marginal defender cost and compare it with a repeatable challenger.',
+    knowledgeCheck: checks.defender,
+    lab: 'defender-replacement', labPrompt: 'At 5%, compare the first two defender years with the challenger’s annual cost. Move the discount rate and identify what changes the retention decision.',
+    labModelNote: 'Both assets meet the same service requirement. The challenger repeats at the same real costs. Defender operating costs and sale prices are synthetic and the marginal costs are increasing over the control range.',
+    concepts: [
+      ['Use the value you could obtain now', 'The defender is the asset already in service. The challenger is the evaluated replacement. Keep the defender for one more year and you forgo its current resale receipt. You incur its next year of operation and receive a later market value. Historic purchase price and accounting depreciation do not supply the current market value.'],
+      ['Move the foregone receipt to the next year', String.raw`Take current market value \(M_0\), the expected market value \(M_1\) in one year and operating expense \(O\) at the end of the next year. Express the cost of the retention year at its end. \[MC=M_0(1+i)-M_1+O.\] The first two terms include the market-value loss and the return forgone on capital for the year. If operating payments occur earlier, move them to the same date as well.`],
+      ['Compare under a repeatable-service assumption', 'Compare marginal defender cost with the equivalent annual cost of an adequately sized, repeatable challenger. When defender marginal costs are increasing and further retention is feasible, the first year above challenger annual cost is the year to start replacement in this model. If defender costs are nonmonotonic, replacement prices change, or there is a fixed end date, compare complete dated policies.'],
+    ],
+    examples: [['Choose one more year, then replace', 'At 5%, a current sale value of 25, next-year sale of 19 and operating payment 14 give 21.25 for one year. The year after, with figures 19, 13 and 18, gives 24.95. A challenger costing 70 now, 8 per year and returning 10 after five years has annual cost about 22.36. Keep the first projected year and replace before starting the second under these assumptions.']],
+    questions: [['What does a first-year cost of 21.25 include beyond the six-unit drop in market value?', 'Operating cost of 14 and foregone interest of 1.25 on the 25 value tied up for the year.'], ['The defender will need a major repair next year but is cheap the following year. Why can the first crossing rule fail?', 'Marginal costs might fall again. Compare complete retain-and-replace schedules over the common service period rather than assuming all later years cost more.']],
+    equationNotation: { MC: 'End-of-year marginal cost of keeping the defender through that year.', M_0: 'Market value at the start of the year.', M_1: 'Market value at the end of the year.', O: 'End-of-year operating expense.', i: 'Effective annual rate as a decimal.' },
+    sources: [davis('Replacement analysis'), nptel('Week 4 · replacement and economic life'), georgia('Annual cash flow analysis')],
+  }),
+  practice({
+    id: 'economic-life', title: 'Find the lowest-cost service interval', minutes: 18,
+    prerequisites: ['keeping-or-replacing', 'unequal-lives'],
+    summary: 'Find an economic service life among feasible intervals and state the repeatability assumption.',
+    concepts: [
+      ['Compare candidate retirement years', 'For each feasible replacement interval, build the complete ledger from new purchase to the expected retirement date. Include operating cost growth and the market value at that date. Convert present cost to equivalent annual cost over that interval. The interval with least annual cost is the economic life for a repeatable cycle. It may differ from physical life or accounting life.'],
+      ['See how early and late retirement trade off', 'Early retirement spreads the purchase over fewer years and can recover more through sale. Later retirement spreads it over more service but can raise maintenance and energy or cut availability. An economic-life result is conditional on the service and cost trends. A repair that changes those trends can move the minimum.'],
+      ['Limit the interpretation to feasible policies', 'If operation becomes unsafe or the design cannot meet service, exclude that interval. A fixed facility shutdown can make a shorter interval appropriate even if a longer recurring policy has lower annual cost. Under changing technology prices or a finite horizon, compare complete policies instead of extrapolating a recurring average.'],
+    ],
+    examples: [['Compare three audited annual values', 'Suppose feasible retirement after years 2, 3 and 4 gives equivalent annual costs of 22, 20 and 23 on comparable repeating terms. The economic life among those options is three years. If the project requires only two more years of service, recompute on the actual remaining horizon.']],
+    questions: [['Which resale value belongs in a five-year cycle model if the asset can run seven years?', 'Use estimated resale at the end of year five, net of sale and removal costs where applicable. Value the actual policy and date.'], ['Why might a unit with longer physical life have a shorter economic service life?', 'Higher operating or lost-service costs can outweigh the benefit of spreading the purchase over more years.']],
+    sources: [nptel('Week 4 · economic life'), davis('Economic life and replacement'), georgia('Annual cash flow analysis')],
+  }),
+];

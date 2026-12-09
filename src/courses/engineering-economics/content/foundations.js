@@ -1,0 +1,107 @@
+import { checks } from './assessments.js';
+import { practice, reading } from './lesson.js';
+import { davis, georgia, nist, nptel } from './sources.js';
+
+export const decision = [
+  reading('frame-an-engineering-decision', 'Decide what the investment must do', 6,
+    'Define the service and perspective before comparing costs.', [
+      ['Two pumps can have different jobs', 'The Amberwater station must deliver water even when one pump is under maintenance. A low quote with no backup cannot answer the same service need as a complete arrangement. Specify the duty, availability and operating conditions before you compare money.'],
+      ['Choose whose costs you can see', 'A station operator sees equipment, energy, staff time and disposal. A neighbouring customer may bear the cost of an interruption. The analysis needs a stated perspective. Record effects that cross that boundary so a decision maker can decide how to include them.'],
+      ['From requirements to a dated ledger', 'Compare a small number of feasible options, including continued operation where it is feasible. Each option has costs at different dates and may deliver value at different dates. The next lessons trace the boundary and write those events in a ledger.'],
+    ]),
+  practice({
+    id: 'decision-boundary', title: 'Define feasible and comparable alternatives', minutes: 16, illustration: true,
+    summary: 'Specify the perspective, baseline, service requirement and study period of a trade study.',
+    prerequisites: ['frame-an-engineering-decision'],
+    intuition: 'The least expensive pump at a supplier can cost more to own. It may also serve a different duty. Those are different reasons to reconsider the first quote.',
+    concepts: [
+      ['Filter for feasibility before ranking', 'Specify capacity, service continuity, performance, safety and other constraints. A design that cannot meet a hard requirement is infeasible for this comparison. Document alternatives that fail and the condition that would make them feasible. For options providing equivalent service, lower cost can be the right economic objective. If service differs, define an evidence-backed measure of incremental benefit or retain the effects separately.'],
+      ['Set the boundary and perspective', 'A cash flow is a payment or receipt assigned to an owner and a date. The owner’s ledger and a society-wide benefit comparison are different perspectives. Decide who owns the energy bill, outage consequence and terminal credit. A saving counted twice, once as an avoided cost and again as an additional benefit, inflates the result.'],
+      ['Write a base case and common horizon', 'Use a feasible base case as the reference. Keeping the old equipment can still require maintenance and replacement. The study period is how long the decision needs service. It can differ from the design life of the asset. Compare the same service, study dates, purchasing-power basis and responsibilities.'],
+    ],
+    examples: [['Eliminate a cheaper but infeasible arrangement', 'The station requires 20 L/s during maintenance. A single pump delivers that rate at normal duty and zero while removed for repair. An arrangement with one available standby can preserve the specified duty. The first option cannot enter this cost ranking unless the design or requirement changes.']],
+    questions: [['Whose fuel and maintenance costs belong in the station operator’s ledger when a contractor supplies fixed-price pumping?', 'Include what the operator pays and retains. The contractor’s own expenses are not extra operator payments if they are accounted for in the fixed price. State other perspectives separately.'], ['When does keeping the old installation make a useful base case?', 'When it can serve the requirement over the horizon with a defensible maintenance or replacement plan. Otherwise use another feasible reference and record why doing nothing is infeasible.']],
+    sources: [davis('Economic comparison of alternatives'), georgia('Outcomes 1–3'), nist('Chapter 2 · study scope')],
+  }),
+  practice({
+    id: 'cash-flow-ledger', title: 'Put amounts at the dates they occur', minutes: 17, illustration: true,
+    prerequisites: ['decision-boundary'],
+    summary: 'Build a signed cash-flow schedule and distinguish beginning and end dates.',
+    knowledgeCheck: checks.timing,
+    concepts: [
+      ['Set the clock to zero', 'Time zero is the date to which the analysis refers. An immediate purchase is at zero. Unless stated otherwise, a yearly operating payment falls at the end of its service year. A payment at the beginning of the second year is at the same instant as the end of the first year. Setting the clock before assigning numbers prevents discounting a time-zero item.'],
+      ['Choose one sign convention', 'For net value, receipts and savings relative to a base case are positive, payments negative. A positive-cost ledger reverses the interpretation. In a cost ledger an initial investment increases cost and sale proceeds reduce cost. Label the orientation whenever you compare or transfer a ledger.'],
+      ['Separate simultaneous costs first', 'Two events at the same time can be added for valuation. Preserve their individual entries for reproduction and scenario changes. A repair and a service payment in year six may use the same discount factor and still have independent sources.'],
+    ],
+    examples: [['Put a purchase, service and resale on one timeline', 'Pay 50 now and 4 at the end of each of the next two years. Receive 6 from selling the unit at the end of year two. The signed cash-flow ledger is −50, −4 and +2. The last +2 combines two distinct events: −4 service and +6 resale.']],
+    questions: [['A contract bills 9 at the start of each of three service years. Which dates have payments?', 'Times 0, 1 and 2. Time 3 marks the end of the last year, so there is no fourth payment.'], ['How would the example look as a positive-cost ledger?', 'Time-zero cost 50, year-one cost 4, and year-two net cost −2. The cost convention reverses all signs, including the credit.']],
+    sources: [davis('Equivalence of cash flows'), georgia('Outcomes 3–5, single payments'), nptel('Week 1 · cash flow diagrams')],
+  }),
+  practice({
+    id: 'cost-boundaries-and-estimates', title: 'Estimate the costs that change with the decision', minutes: 20,
+    prerequisites: ['cash-flow-ledger'],
+    summary: 'Separate fixed, variable, incremental, sunk and opportunity costs and qualify estimates.',
+    concepts: [
+      ['Estimate quantity and unit price separately', 'A quantity estimate might be pump run-hours or energy per cubic metre. A price estimate might come from a tariff or contractor quotation. Record the units, base date, duty and range of each input. A top-down analogy is fast, but a task or component build-up can expose equipment and work omitted from an analogy.'],
+      ['Distinguish fixed, variable and incremental effects', 'Within a range, fixed cost is independent of production. Variable cost changes with volume or activity. Fixed does not mean common across choices. An insurance premium can be fixed within each design and still differ between them. The difference between options is incremental; a common, equally timed cost cancels when you compute that difference.'],
+      ['Exclude sunk costs and recognise opportunity costs', 'Money already spent and unrecoverable cannot change with the current decision. The original price of an existing pump is sunk. An offer to buy that pump today is different: keeping it gives up that receipt. An internal engineering team assigned to a migration also gives up other uses of its time.'],
+      ['Check estimates against observations', 'State the design maturity and what evidence was used. Test whether price, quantity, schedule or missing scope is responsible for the uncertainty. A contingency has a declared scope, so it cannot silently replace a range or conceal an infeasible design.'],
+    ],
+    examples: [['Find the decision cost of an existing pump', 'A pump originally cost 75. An overhaul of 12 can keep it running one more year, and its immediate resale offer is 25. The old 75 cannot be changed now. Keeping the pump starts by giving up 25, then adds the overhaul at its planned date. Later resale is a separate receipt.']],
+    questions: [['A service costs 3 per month plus 0.04 for each of 500 measured runs. What total cost does this volume produce for one month?', 'The charge is 3 + 0.04 × 500 = 23. The base charge is fixed for this month and the run charge varies with volume.'], ['What evidence would improve a quote based solely on annual run-hours?', 'Measure or estimate power at representative flow and head as well as hours. Translate that duty into energy and use the rate structure that actually applies.']],
+    sources: [georgia('Engineering costs and estimating'), davis('Selection of alternatives'), nist('Chapters 2 and 4 · scope and cost inputs')],
+  }),
+];
+
+export const time = [
+  reading('what-makes-cash-equivalent', 'Compare money at different dates', 6,
+    'Use repeated growth to explain why a payment today and a payment later can be equivalent.', [
+      ['One payment can buy two promises', 'Putting 100 into a one-year plan at 5% produces 105. If these are your available choices and the promises are equally dependable, giving up 100 now has the same value as receiving 105 a year later. This equivalence is conditional on the rate and dates.'],
+      ['Growth uses the amount already accumulated', 'At the end of the first year the new amount is 105. Applying the same factor again grows that full amount, giving 110.25. Repetition explains why a rate multiplied by the number of years gives a different result.'],
+      ['Choose one date for every comparison', 'A ledger can contain many dates. Move each amount to a common comparison date with the same policy before adding. The next lessons start with one amount, then use the method for series and different price bases.'],
+    ], ['cash-flow-ledger']),
+  practice({
+    id: 'discount-and-compound', title: 'Move one payment along the timeline', minutes: 19,
+    prerequisites: ['what-makes-cash-equivalent', 'cash-flow-ledger'],
+    summary: 'Calculate present and future value at an effective rate and explain rate and time effects.',
+    lab: 'discount-ledger', labPrompt: 'Set the rate to 5%. Read the first receipt and its value today. Then move the series from year end to year start and compare the sum.',
+    labModelNote: 'Amounts are in thousands. The rate is an effective annual rate and stays constant across the six service periods.',
+    concepts: [
+      ['Move forward by multiplying', String.raw`At time zero, an amount \(P\) compounds for \(t\) equal periods at effective rate \(i\) to give \(F=P(1+i)^t\). The factor \(1+i\) includes the original amount. With an annual rate, \(t\) is measured in years. The calculation assumes the same rate is applied each period.`],
+      ['Move back by dividing', String.raw`If you know the later amount, divide by the same factor. \[P=\frac{F}{(1+i)^t}\] This is discounting. A bigger positive rate or more time makes a fixed positive future receipt smaller at the reference date. Negative cash flows keep their sign, and a zero rate leaves every amount unchanged.`],
+      ['Use the right date from the ledger', 'An amount dated today has exponent zero and its present value is its face amount. Discount each later transaction separately before summing. A payment that is six years from today does not use the same factor as one in year one.'],
+    ],
+    examples: [['Move 121 two years', 'At 10% effective per year, 121 at time 2 is 121 divided by 1.10 squared, which is 100 today. As a check, 100 grows first to 110 and then to 121.']],
+    questions: [['What is the present value of an outflow of 110 at the end of one year and an immediate inflow of 25 at 10%?', 'The time-zero 25 stays 25. The delayed payment is −110 / 1.10 = −100, giving −75 net.'], ['What happens to the present value of 121 in two years if the rate is 0%?', 'The factor is one, so its present value is 121. Timing still belongs in the ledger because a subsequent comparison may use a nonzero rate.']],
+    equationNotation: { P: 'Present value in currency units.', F: 'Amount at the future date in the same units.', i: 'Effective discount rate per period as a decimal.', t: 'Number of compounding periods.' },
+    sources: [davis('The time value of money, equivalence of cash flows'), georgia('Single payments'), nist('§3.2.1 · single future amounts')],
+  }),
+  practice({
+    id: 'uniform-and-changing-series', title: 'Value a sequence of repeated payments', minutes: 21,
+    prerequisites: ['discount-and-compound'],
+    summary: 'Convert timed uniform and growing ledgers to present value, including start-period receipts.',
+    concepts: [
+      ['Start with the ledger', 'For an ordinary annuity, each of n payments has the same amount and falls at the end of its period. Create the sequence and apply the single-payment factor to each row. You can always audit the valuation against those rows. For a payment at the beginning of each period, every date moves one step earlier.'],
+      ['Collect the repeated factors', String.raw`For a uniform end-of-period receipt \(A\) and \(n\) periods at constant rate \(i\), its present value is \[P=A\frac{1-(1+i)^{-n}}{i}\] for nonzero \(i\). This expression adds the geometric sequence of discount factors. At zero rate it becomes \(nA\). Move an otherwise identical series one period earlier by multiplying its present value by \(1+i\).`],
+      ['Build changing amounts before discounting', 'An arithmetic gradient adds a fixed amount each period. A geometric gradient multiplies by a fixed factor. If maintenance starts at 4 and rises by 1 each year, three payments are 4, 5 and 6. If it rises by 25% of its previous amount, the three are 4, 5 and 6.25. The ledger method handles these patterns without memorising a second set of factors.'],
+    ],
+    examples: [['Compare six receipts', 'At 5%, six annual year-end receipts of 20 have present value about 101.51. Moving all six one year earlier gives about 106.59. The total face amount of each series is still 120.']],
+    questions: [['At 10%, what is the present value of a three-year maintenance series of 4, 5 and 6 paid at year end?', 'Compute 4/1.10 + 5/1.10² + 6/1.10³, approximately 12.28.'], ['Which dates change if a three-year year-end service contract moves to beginning-of-year billing?', 'Dates 1, 2 and 3 become 0, 1 and 2. The new present value is the original value multiplied by 1 + the effective annual rate.']],
+    equationNotation: { P: 'Present value in currency units.', A: 'Uniform payment at each period end in currency units.', n: 'Number of payments.', i: 'Effective rate per period as a decimal.' },
+    sources: [georgia('Uniform and gradient series payments'), nptel('Week 2 · gradient series and interest factors'), nist('§3.2.2 · uniform amounts')],
+  }),
+  practice({
+    id: 'price-basis-and-rates', title: 'Match rates to time units and purchasing power', minutes: 22,
+    prerequisites: ['discount-and-compound', 'uniform-and-changing-series'],
+    summary: 'Convert nominal and effective interest rates and align real and nominal cash flows.',
+    concepts: [
+      ['Turn a quoted rate into an effective one', String.raw`A stated nominal annual rate \(j\) compounded \(m\) times per year applies \(j/m\) each subperiod under that quotation convention. The effective annual rate is \((1+j/m)^m-1\). A nominal 12% compounded monthly yields about 12.68% effective annually. Annual cash flows must use an effective annual rate.`],
+      ['Separate the meanings of nominal and real', String.raw`A current-dollar ledger expresses payments in the currency of their future dates. A constant-dollar ledger states purchasing power at the base date. If \(i_N\) is the effective nominal rate and \(f\) is the general price inflation rate, \[1+i_N=(1+i_R)(1+f)\] gives the consistent real rate \(i_R\). Use current amounts with \(i_N\) or constant amounts with \(i_R\). The word nominal in the inflation comparison describes purchasing power, distinct from a quoted interest rate awaiting its compounding conversion.`],
+      ['Treat real escalation and the hurdle rate explicitly', 'An input such as energy can change relative to general prices. In constant currency, model the relative change, and leave general inflation out of the ledger. An organisation may set a minimum attractive rate of return for comparison. State its price basis, who approved it, and whether you are testing sensitivity or applying policy. The course rates are classroom assumptions.'],
+    ],
+    examples: [['Reconcile a one-year ledger', 'General prices rise 3% and the effective nominal annual rate is 8%. The real rate is 1.08/1.03 − 1, or about 4.85%. A cost of 100 in base-date terms is 103 next year in nominal terms. Discounting 103 at 8% and discounting 100 at the real rate both give about 95.37.']],
+    questions: [['How would you model 2% real cost escalation over three years on a 100 base-date input?', 'Use 100 × 1.02³ = about 106.12 in base-date purchasing power in year three. Discount that amount using a consistent real rate.'], ['A quoted nominal rate is 8% compounded quarterly. What effective annual rate belongs with annual cash flows on that nominal basis?', 'Use (1 + 0.08/4)^4 − 1 ≈ 8.24%. If making a constant-dollar comparison, convert again using the inflation assumption.']],
+    equationNotation: { j: 'Quoted nominal annual rate as a decimal.', m: 'Compounding periods per year.', i_N: 'Effective nominal annual rate.', i_R: 'Effective real annual rate.', f: 'General price inflation over a year.' },
+    sources: [davis('Interest rates, inflation and MARR'), georgia('Nominal and effective rates, constant and actual dollars'), nist('Chapter 3 · constant and current dollars')],
+  }),
+];
