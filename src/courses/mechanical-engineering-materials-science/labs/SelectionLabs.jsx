@@ -68,8 +68,9 @@ export function FemLab() {
   const errorCurve = Array.from({ length: 32 }, (_, i) => [i + 1, Math.abs(setup(i + 1).error) * 100]);
   const topDisplacement = Math.max(result.exactTip * 1000, 1e-6);
   const topError = Math.max(...errorCurve.map(point => point[1]), 0.5);
-  const rootStress = result.stresses[0] / 1e6;
-  const exactRoot = force * 1000 / 1e-3 / 1e6;
+  const firstElementStress = result.stresses[0] / 1e6;
+  const exactMidpointStress = result.exactStress(result.nodes[1] / 2) / 1e6;
+  const exactRootStress = result.exactStress(0) / 1e6;
   const rows = [1, 2, 4, 8, 16, 32].map(count => {
     const item = setup(count);
     return [count, (item.tip * 1000).toFixed(5), (item.error * 100).toFixed(4)];
@@ -83,16 +84,18 @@ export function FemLab() {
       series={[{ data: exact, tone: color.teal, dash: '6 4', name: 'Exact solution' }, { data: fe, tone: color.lime, name: 'Finite element solution' }]}
       points={fe.map(([x, y]) => ({ x, y, tone: color.lime, shape: 'circle' }))} />
     <LabPlot label={`Absolute tip displacement error in percent against the number of elements. At ${elements} elements the error is ${(Math.abs(result.error) * 100).toFixed(4)} percent.`}
-      xLabel="Number of elements" yLabel="Tip error (%)" xTicks={[0, 8, 16, 24, 32]} compactXTicks={[0, 16, 32]} yTicks={niceTicks(0, topError, 4)}
+      xLabel="Number of elements" yLabel="Absolute tip error (%)" xTicks={[0, 8, 16, 24, 32]} compactXTicks={[0, 16, 32]} yTicks={niceTicks(0, topError, 4)}
       series={[{ data: errorCurve, tone: color.blue, name: 'Absolute tip error' }]}
       points={[{ x: elements, y: Math.abs(result.error) * 100, tone: color.amber, shape: 'diamond' }]} />
     <Metrics items={[
       ['FE tip displacement', `${(result.tip * 1000).toFixed(4)} mm`],
       ['Exact tip displacement', `${(result.exactTip * 1000).toFixed(4)} mm`],
-      ['Tip error', `${(result.error * 100).toFixed(3)}%`],
-      ['Root element stress (exact)', `${rootStress.toFixed(1)} (${exactRoot.toFixed(1)}) MPa`],
+      ['Signed tip error', `${(result.error * 100).toFixed(3)}%`],
+      ['First element stress (constant)', `${firstElementStress.toFixed(1)} MPa`],
+      ['Exact stress at first element midpoint', `${exactMidpointStress.toFixed(1)} MPa`],
+      ['Exact stress at fixed root', `${exactRootStress.toFixed(1)} MPa`],
     ]} />
-    <p className="lab-caption">One-dimensional bar, 1 m long and 1000 mm² at the root, steel with 200 GPa. The area tapers linearly. Each element is a linear bar with the area at its middle, loaded by an axial tip force. This is a teaching model of mesh refinement, not a general finite element program.</p>
-    <DataTable summary="Inspect convergence table" caption="Tip displacement and error at 1 to 32 elements" columns={['Elements', 'FE tip (mm)', 'Error (%)']} rows={rows} />
+    <p className="lab-caption">One-dimensional steel bar, 1 m long and 1000 mm² at the root, with E = 200 GPa. The area tapers linearly. For this tip-loaded bar each element carries the same force and uses its midpoint area, so its constant stress equals the exact stress there. The exact root stress uses the root area. The plot shows absolute tip error. The readout and table show signed error, with negative values indicating that the mesh underestimates tip displacement.</p>
+    <DataTable summary="Inspect convergence table" caption="Tip displacement and error at 1 to 32 elements" columns={['Elements', 'FE tip (mm)', 'Signed error (%)']} rows={rows} />
   </div>;
 }

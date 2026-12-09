@@ -40,6 +40,10 @@
   font-size: 11px;
 }
 
+.mech-lab .compact-axes .wide-axis-tick {
+  display: none;
+}
+
 .extra-plot .plot-label {
   fill: var(--text);
 }

@@ -59,7 +59,7 @@ const figures = {
   },
   'tensile-test-and-stress-strain-curve': {
     title: 'Anatomy of a tensile stress–strain curve',
-    caption: 'A ductile metal (solid) has an elastic slope E, a yield point found with the 0.2% offset line, a tensile-strength peak, necking and fracture. A brittle ceramic (dashed) is steeper and ends early. The shaded triangle is elastic energy.',
+    caption: 'A ductile metal (solid) starts with elastic slope E. The 0.2% offset line meets the curve at the proof point. Necking begins at the ultimate tensile strength (UTS), the peak engineering stress. A brittle ceramic (dashed) is steeper and ends early. The shaded triangle represents elastic energy.',
     viewBox: '0 0 560 240',
     body: () => <>
       <Line d="M60 200V20M60 200H530" tone={structure} width={2} />
@@ -70,7 +70,7 @@ const figures = {
       <circle cx="132" cy="90" r="5.5" fill={primary} /><rect x="325" y="33" width="10" height="10" fill={primary} />
       <path d="M440 88l8 8l-8 8l-8 -8z" fill={primary} /><circle cx="105" cy="46" r="5" fill={rose} />
       <Label x={74} y={214} muted>0</Label><Label x={462} y={222} anchor="end">Engineering strain</Label><Label x={22} y={30}>Stress</Label>
-      <Label x={138} y={116}>Yield σy</Label><Label x={298} y={25}>UTS / necking onset</Label><Label x={349} y={76}>Necking</Label>
+      <Label x={138} y={116}>0.2% proof point</Label><Label x={298} y={25}>UTS / necking onset</Label><Label x={349} y={76}>Necking</Label>
       <Label x={452} y={112}>Fracture</Label><Label x={10} y={136} muted>E slope</Label><Label x={66} y={232} muted>0.2% offset</Label>
       <Label x={112} y={36}>Brittle ceramic</Label>
     </>,
@@ -122,16 +122,23 @@ const figures = {
   },
   'column-buckling': {
     title: 'Buckled shapes and effective-length factors',
-    caption: 'A slender column loaded along its axis bows sideways at the Euler load. End restraint sets the effective length KL. Pinned ends have K = 1, fixed–pinned about 0.7, fixed–fixed 0.5 and a cantilever column 2.',
-    viewBox: '0 0 560 240',
+    caption: 'The solid lines show exaggerated buckled shapes and the dashed lines show the original axes. A pin (triangle) holds the end in place while allowing rotation. A fixed end (hatched) holds position and rotation. The free tip of the cantilever moves sideways. End restraint sets the effective length KL.',
+    viewBox: '0 0 560 264',
     body: arrow => <>
-      {[[90, 'Pinned–pinned', 'K = 1', 'M0 0C22 40 22 120 0 160'], [230, 'Fixed–pinned', 'K ≈ 0.7', 'M0 0C16 50 20 100 0 160'], [370, 'Fixed–fixed', 'K = 0.5', 'M0 0C28 30 28 130 0 160'], [490, 'Cantilever', 'K = 2', 'M0 0C0 70 10 120 40 160']].map(([x, name, factor, d], index) => <g key={name} transform={`translate(${x} 36)`}>
-        <Line d="M0 -8V0" tone={structure} width={2} />
+      {[
+        { x: 76, name: 'Pinned–pinned', factor: 'K = 1', top: 'pin', bottom: 'pin', d: 'M0 0C17 27 32 53 32 80S17 133 0 160' },
+        { x: 211, name: 'Fixed–pinned', factor: 'K ≈ 0.7', top: 'pin', bottom: 'fixed', d: 'M0 0C23 24 42 48 42 72C42 107 0 128 0 160' },
+        { x: 346, name: 'Fixed–fixed', factor: 'K = 0.5', top: 'fixed', bottom: 'fixed', d: 'M0 0C0 39 42 41 42 80S0 121 0 160' },
+        { x: 475, name: 'Cantilever', factor: 'K = 2', top: 'free', bottom: 'fixed', tip: 42, d: 'M42 0C20 53 0 105 0 160' },
+      ].map(({ x, name, factor, top, bottom, tip = 0, d }) => <g key={name} transform={`translate(${x} 43)`}>
+        <Line d="M0 0V160" tone={structure} width={1.8} dash="5 4" />
         <Line d={d} tone={primary} width={5} />
-        <Line d="M-26 160H26" tone={structure} width={3} />
-        <Line d="M0 -24V-4" tone={warning} width={3} arrow={arrow} />
-        <Label x={0} y={196} anchor="middle" size={13}>{name}</Label><Label x={0} y={214} anchor="middle" size={13} muted>{factor}</Label>
-        {index === 3 && <Line d="M-30 160H30" tone={structure} width={3} />}
+        {top === 'pin' && <g transform="scale(1 -1)"><Support x={0} y={0} kind="pin" /></g>}
+        {top === 'fixed' && <Line d="M-20 0H20M-15 0l6 -8M-5 0l6 -8M5 0l6 -8M15 0l6 -8" />}
+        {bottom === 'pin' ? <Support x={0} y={160} kind="pin" />
+          : <Line d="M-20 160H20M-15 160l-6 8M-5 160l-6 8M5 160l-6 8M15 160l-6 8" />}
+        <Line d={`M${tip} -34V${top === 'pin' ? -25 : top === 'fixed' ? -11 : -4}`} tone={warning} width={3} arrow={arrow} />
+        <Label x={0} y={201} anchor="middle" size={13}>{name}</Label><Label x={0} y={216} anchor="middle" size={13} muted>{factor}</Label>
       </g>)}
     </>,
   },
@@ -214,8 +221,8 @@ const figures = {
   },
   'phase-diagrams-and-microstructure': {
     title: 'Lead–tin eutectic diagram with a tie line',
-    caption: 'Temperature against weight percent tin. The eutectic is at 183 °C and 61.9 wt% Sn. At 183 °C the solid solutions hold 18.3 wt% Sn (alpha) and 97.8 wt% Sn (beta). The tie line for a 40 wt% Sn alloy just above 183 °C runs from alpha at 18.3 to liquid at 61.9, and its lever fractions are 0.50 alpha and 0.50 liquid.',
-    viewBox: '0 0 560 260',
+    caption: 'The eutectic is at 183 °C and 61.9 wt% Sn. At 183 °C the solid solutions contain 18.3 wt% Sn (alpha) and 97.8 wt% Sn (beta). The inset isolates the limiting tie line as the temperature approaches 183 °C from above. A 40 wt% Sn alloy lies between the alpha and liquid endpoints, with mass fractions of about 0.50 each.',
+    viewBox: '0 0 560 355',
     body: () => {
       const px = c => 70 + c * 4.2;
       const py = t => 220 - t * 0.55;
@@ -227,11 +234,22 @@ const figures = {
         <Line d={`M${px(0)} ${py(327)}L${px(18.3)} ${py(183)}M${px(97.8)} ${py(183)}L${px(100)} ${py(232)}`} tone={primary} width={4} />
         <Line d={`M${px(18.3)} ${py(183)}H${px(97.8)}`} tone={accent} width={3.5} />
         <Line d={`M${px(18.3)} ${py(183)}V${py(60)}M${px(97.8)} ${py(183)}V${py(60)}`} tone={structure} width={2} dash="5 4" />
-        <Line d={`M${px(18.3)} ${py(188)}H${px(61.9)}`} tone={warning} width={3.5} dash="8 4" />
-        <circle cx={px(61.9)} cy={py(183)} r="6" fill={secondary} /><circle cx={px(40)} cy={py(188)} r="5.5" fill={warning} />
+        <circle cx={px(61.9)} cy={py(183)} r="6" fill={secondary} />
         <Label x={px(63)} y={py(183) + 28}>Eutectic 183 °C, 61.9</Label><Label x={px(41)} y={py(262)} size={13}>Liquid</Label><Label x={px(7)} y={py(150)} size={13}>α</Label>
-        <Label x={px(84)} y={py(150)} size={13}>β</Label><Label x={px(34)} y={py(115)} size={13} muted>α + β</Label><Label x={px(40)} y={py(205)} size={13}>40 wt% tie line</Label>
+        <Line d={`M${px(99)} ${py(150)}h14`} tone={structure} width={1.5} />
+        <Label x={px(100) + 14} y={py(150) + 4} size={13}>β</Label>
+        <Label x={px(34)} y={py(115)} size={13} muted>α + β</Label><Label x={px(24)} y={py(200)} size={13}>α + liquid</Label>
         <Label x={280} y={256} anchor="middle" size={12} muted>Weight percent Sn</Label><Label x={22} y={14} size={12} muted>Temperature (°C)</Label>
+        <rect x="70" y="266" width="420" height="84" rx="5" fill="none" stroke={structure} strokeWidth="1.5" />
+        <Label x={84} y={284} size={13}>Limiting tie line at 183 °C, approached from above</Label>
+        <Line d={`M${px(18.3) - 9} 293L${px(18.3)} 316M${px(61.9) - 22} 293L${px(61.9)} 316`} tone={primary} width={3} />
+        <Line d={`M${px(18.3)} 316H${px(61.9)}`} tone={warning} width={3.5} dash="8 4" />
+        <circle cx={px(18.3)} cy="316" r="4.5" fill={primary} /><circle cx={px(61.9)} cy="316" r="4.5" fill={primary} />
+        <circle cx={px(40)} cy="316" r="5.5" fill={warning} />
+        <Label x={px(18.3)} y={338} anchor="middle" size={12}>18.3 (α)</Label>
+        <Label x={px(40)} y={338} anchor="middle" size={12}>40 (alloy)</Label>
+        <Label x={px(61.9)} y={338} anchor="middle" size={12}>61.9 (liquid)</Label>
+        <Label x={472} y={338} anchor="end" size={12} muted>wt% Sn</Label>
       </>;
     },
   },

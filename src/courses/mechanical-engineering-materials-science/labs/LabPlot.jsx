@@ -40,13 +40,17 @@ function Marker({ shape, x, y, tone, hollow }) {
 }
 
 // A line chart with optional markers, vertical guides and halo-backed labels. Colours come from PlotKit tokens.
-export default function LabPlot({ label, series = [], points = [], vlines = [], hlines = [], xTicks, yTicks, compactXTicks, ...labels }) {
+export default function LabPlot({ label, series = [], points = [], vlines = [], hlines = [], xTicks, yTicks, compactXTicks, xTickLabels, ...labels }) {
   const named = series.filter(line => line.name);
   return <>
     {named.length > 0 && <Legend items={named.map(line => [line.name + (line.dash ? ' (dashed)' : ''), line.tone])} />}
-    <Axes responsive label={label} xTicks={xTicks} compactXTicks={compactXTicks} yTicks={yTicks}
+    <Axes responsive label={label} xTicks={xTickLabels ? [] : xTicks} compactXTicks={xTickLabels ? [] : compactXTicks} yTicks={yTicks}
       xDomain={[xTicks[0], xTicks.at(-1)]} yDomain={[yTicks[0], yTicks.at(-1)]} {...labels}>
       {(x, y, top, bottom) => <>
+        {xTickLabels && xTicks.map((tick, index) => <g key={tick} className={compactXTicks && !compactXTicks.includes(tick) ? 'wide-axis-tick' : undefined}>
+          <line className="gridline" x1={x(tick)} x2={x(tick)} y1={top} y2={bottom} />
+          <text x={x(tick)} y={bottom + 18} textAnchor={index === xTicks.length - 1 ? 'end' : 'middle'}>{xTickLabels[index]}</text>
+        </g>)}
         {vlines.map((line, index) => <line key={'v' + index} x1={x(line.x)} x2={x(line.x)} y1={top} y2={bottom}
           stroke={line.tone} strokeWidth="1.8" strokeDasharray={line.dash ?? '6 4'} />)}
         {hlines.map((line, index) => <line key={'h' + index} y1={y(line.y)} y2={y(line.y)} x1={x(xTicks[0])} x2={x(xTicks.at(-1))}
@@ -55,6 +59,7 @@ export default function LabPlot({ label, series = [], points = [], vlines = [], 
           points={line.data.map(([u, v]) => `${x(u)},${y(v)}`).join(' ')}
           fill="none" stroke={line.tone} strokeWidth="2.6" strokeDasharray={line.dash} />)}
         {points.map((point, index) => <g key={index}>
+          {point.description && <title>{point.description}</title>}
           <Marker shape={point.shape} x={x(point.x)} y={y(point.y)} tone={point.tone} hollow={point.hollow} />
           {point.label && <text x={x(point.x) + 8} y={y(point.y) - 8} className="plot-label"
             paintOrder="stroke" stroke="var(--chart-halo)" strokeWidth="3" strokeLinejoin="round">{point.label}</text>}

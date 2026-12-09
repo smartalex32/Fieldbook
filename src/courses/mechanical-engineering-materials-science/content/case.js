@@ -16,7 +16,7 @@ export const hoist = {
   deflectionDivisor: 360,
   massLimit: 35,
   requiredCycles: 2_000_000,
-  notchFactor: 2.5,
+  notchFactor: 2.5, // Illustrative fatigue penalty at the mid-span detail.
 };
 
 export const options = [
@@ -59,14 +59,15 @@ export function screenOption(option) {
       strength: option.yield / stress >= hoist.minimumFactor,
       stiffness: deflection <= span / hoist.deflectionDivisor,
       mass: mass <= hoist.massLimit,
-      fatigue: life.cycles >= hoist.requiredCycles,
+      fatigue: life.cycles !== null && life.cycles >= hoist.requiredCycles,
     },
   };
 }
 
 function cycleText({ cycles, fatigueStatus }) {
-  if (fatigueStatus === 'Above the modelled cycle range') return 'above the modelled range of 5 × 10⁸ cycles';
-  if (cycles === Infinity) return 'below the synthetic endurance limit';
+  if (fatigueStatus === 'Above the modelled cycle range') return 'beyond the 5 × 10⁸-cycle fit';
+  if (cycles === Infinity) return 'below the synthetic steel knee';
+  if (cycles === null) return 'no life estimate within the screen';
   const exponent = Math.floor(Math.log10(cycles));
   return `${(cycles / 10 ** exponent).toFixed(1)} × 10${superscript(exponent)} cycles`;
 }

@@ -1,4 +1,4 @@
-import { astmE399, astmE466, bucklingLecture, effectiveLength, fatigueNotes, mit2001, mit2001Readings, mit3032, mit3032Syllabus, mit311, roylance } from './sources.js';
+import { astmE399, astmE466, astmE647, bucklingLecture, effectiveLength, fatigueChapter, fatigueNotes, mit2001, mit2001Readings, mit3032, mit3032Syllabus, mit311, roylance } from './sources.js';
 
 export const beamLessons = [
   {
@@ -239,17 +239,17 @@ export const failureLessons = [
     prerequisites: ['stress-concentration-and-fracture', 'impact-and-vibration'],
     lab: 'fatigue',
     labOptions: { material: 'steel' },
-    labPrompt: 'With structural steel selected and a stress amplitude of 150 MPa, read the life. Raise the notch factor to 2 and watch the life collapse. Then lower the amplitude until the life reads below the endurance limit. Switch to aluminium and repeat the same amplitude.',
-    labModelNote: 'Stress-life lines are for plain specimens at room temperature under constant amplitude. Mean stress uses the Goodman line, the notch factor multiplies only the amplitude, and Miner’s rule for variable loading is not in the lab. Surface finish, size, environment and scatter are ignored. The curves follow rules of thumb, not allowables.',
+    labPrompt: 'Start with structural steel at 150 MPa and zero mean stress. Raise the fatigue notch factor from 1 to 1.5. The corrected amplitude rises to 225 MPa, below the 250 MPa proof-stress screen, and gives a finite life. Lower the nominal amplitude to 100 MPa to return below the steel knee. Reset the notch factor to 1, switch to aluminium and find the finite-life marker beyond 10⁸ cycles.',
+    labModelNote: 'The synthetic reference curves represent plain specimens at room temperature. The lab applies the Goodman mean-stress correction for constant-amplitude loading. It withholds life estimates when the mean plus the fatigue-adjusted amplitude reaches the preset proof stress. The proof threshold is a screen. Actual notch yielding requires its own local stress or strain check.',
     figureAfter: 'Cycles, amplitude and the S–N curve',
     concepts: [
       {
         title: 'Cycles, amplitude and the S–N curve',
-        text: String.raw`Repeated stress can break a part below its static strength. In a cycle the stress ranges between a maximum and a minimum. The amplitude is \(\sigma_a=(\sigma_{max}-\sigma_{min})/2\) and the mean is \(\sigma_m=(\sigma_{max}+\sigma_{min})/2\), both in MPa. An S–N curve plots amplitude \(S\) against the number of cycles to failure \(N\) on logarithmic axes, from tests such as ASTM E466. Over the finite-life range, a power law (Basquin) fits it: \(\sigma_a=\sigma_f\,N^{b}\), where \(\sigma_f\) is a fitted stress scale in MPa and \(b\) is a negative dimensionless exponent.`,
+        text: String.raw`Repeated stress can break a part below its static strength. In a cycle the stress ranges between a maximum and a minimum. The amplitude is \(\sigma_a=(\sigma_{max}-\sigma_{min})/2\) and the mean is \(\sigma_m=(\sigma_{max}+\sigma_{min})/2\), both in MPa. An S–N curve plots amplitude \(S\) against the number of cycles to failure \(N\) on logarithmic axes. ASTM E466 covers force-controlled, constant-amplitude tests in the predominantly elastic regime. Over the finite-life range, a power law (Basquin) fits it: \(\sigma_a=\sigma_f\,N^{b}\), where \(\sigma_f\) is a fitted stress scale in MPa and \(b\) is a negative dimensionless exponent.`,
       },
       {
         title: 'Endurance limit, mean stress and notches',
-        text: String.raw`Some steels show a plateau in constant-amplitude tests over the observed range. The synthetic steel curve adopts such a plateau. Synthetic aluminium keeps declining, so compare its amplitude at a stated life such as \(10^8\) cycles. A tensile mean stress shortens life, and the Goodman line gives the equivalent fully reversed amplitude: \[\sigma_{ar}=\frac{\sigma_a}{1-\sigma_m/\sigma_u}.\] Here \(\sigma_{ar}\) is the equivalent amplitude and \(\sigma_u\) is ultimate tensile strength, both in MPa. The dimensionless fatigue notch factor \(K_f\) multiplies the nominal amplitude to estimate a local amplitude. Welds, holes and threads often govern the life of a structure.`,
+        text: String.raw`Some steels show a plateau in constant-amplitude tests over the observed range. The synthetic steel curve adopts such a plateau. Synthetic aluminium keeps declining, so compare its amplitude at a stated life such as \(10^8\) cycles. A tensile mean stress shortens life, and the Goodman line gives the equivalent fully reversed amplitude: \[\sigma_{ar}=\frac{\sigma_a}{1-\sigma_m/\sigma_u}.\] Here \(\sigma_{ar}\) is the equivalent amplitude and \(\sigma_u\) is ultimate tensile strength, both in MPa. The dimensionless fatigue notch factor \(K_f\) multiplies the nominal amplitude for the fatigue calculation. To assess local yielding, use a separate stress or strain check based on the geometry and load. Welds, holes and threads often govern the life of a structure.`,
       },
       {
         title: 'Variable loading and Miner’s rule',
@@ -266,17 +266,17 @@ export const failureLessons = [
         answer: 'σar = σa / (1 − σm/σu) = 100 / (1 − 100/450) = 100 / 0.778 = 128.6 MPa. The mean stress makes the loading as damaging as a 128.6 MPa fully reversed cycle.',
       },
       {
-        prompt: 'A notch with fatigue factor 2.5 sits where the nominal amplitude is 40 MPa and the mean is 43 MPa in the 450 MPa steel. Does it stay below the endurance limit of 180 MPa?',
-        answer: 'Local amplitude = 2.5 × 40 = 100 MPa. σar = 100/(1 − 43/450) = 110.6 MPa. That is below 180 MPa, so the model predicts a very long life. The notch multiplies the nominal amplitude by 2.5 before the mean-stress correction.',
+        prompt: 'In an illustrative elastic fatigue screen, a notch with fatigue factor 2.5 sits where the nominal amplitude is 40 MPa and the mean is 43 MPa in the 450 MPa steel. Does it stay below the endurance limit of 180 MPa?',
+        answer: 'Fatigue-adjusted amplitude = 2.5 × 40 = 100 MPa. σar = 100/(1 − 43/450) = 110.6 MPa, below the synthetic steel knee of 180 MPa.',
       },
       {
-        prompt: 'Why is it wrong to say that a part at 80% of its static strength can run for ever if it has not failed in the first 1000 cycles?',
-        answer: 'Static strength sets the limit for one monotonic load. Repeated loading can start and grow a crack well below it. At 80% of σu the S–N curve predicts failure in far fewer than 10⁶ cycles. Surviving the first cycles shows nothing about the later ones.',
+        prompt: 'The synthetic steel survives 1000 fully reversed cycles at a stress amplitude of 200 MPa. What does the S–N model predict for continued cycling?',
+        answer: 'The amplitude is below the 250 MPa proof stress but above the 180 MPa knee. The fit gives a finite life of about 4.1 × 10⁵ cycles, so 1000 cycles are only a small part of that estimate.',
       },
     ],
     takeaways: ['An S–N curve plots stress amplitude against cycles to failure.', 'Tensile mean stress and notches raise the corrected amplitude. The synthetic aluminium curve has no plateau.', 'Miner’s rule sums n/N and fails at 1, as a rough guide.'],
     related: ['crack-growth-and-damage-tolerance', 'hoist-beam-design-review'],
-    sources: [fatigueNotes, astmE466, mit3032],
+    sources: [fatigueNotes, astmE466, fatigueChapter],
   },
   {
     id: 'crack-growth-and-damage-tolerance',
@@ -287,16 +287,16 @@ export const failureLessons = [
     prerequisites: ['fatigue-life-and-sn-curves'],
     lab: 'fracture',
     labOptions: { material: 'steel', mode: 'growth' },
-    labPrompt: 'Select the high-strength steel in the growth view, set the stress range to 150 MPa and the starting crack to 1 mm. Read the cycles to the labelled stopping length. Lower the stress range to 100 MPa and note the change in life. Then raise the starting crack to 3 mm.',
-    labModelNote: 'The Paris law applies in the steady-growth range, with constants fitted to a class of steel (C = 6.9 × 10⁻¹² m/cycle with ΔK in MPa√m, m = 3). It ignores the threshold below which cracks do not grow, load-order effects and the faster growth near fracture, and it stops at a 50 mm crack, so use it for illustration only.',
+    labPrompt: 'Select the high-strength steel in the growth view, set the stress range to 150 MPa and the starting crack to 1 mm. Read the cycles to the labelled stopping length. Lower the stress range to 100 MPa. Compare the lab’s new 50 mm stopping length with the 28.2 mm held fixed in the practice question to explain the two life estimates. Then raise the starting crack to 3 mm.',
+    labModelNote: 'This synthetic steel example uses the steady-growth Paris law with C = 6.9 × 10⁻¹² (m/cycle)/(MPa√m)³ and dimensionless m = 3. It omits thresholds, load-order effects and near-fracture acceleration. The lab stops at the smaller of the critical crack length and its 50 mm model limit.',
     concepts: [
       {
         title: 'Cracks grow a little each cycle',
-        text: String.raw`The stress-life method treats a part as intact until it breaks. Real structures contain flaws, so damage-tolerant design assumes a small crack and asks how long it takes to grow. In the steady range the growth per cycle follows the Paris law: \[\frac{da}{dN}=C(\Delta K)^m,\qquad \Delta K=Y\Delta\sigma\sqrt{\pi a}.\] \(\Delta K\) is the range of stress intensity in MPa√m, \(\Delta\sigma\) the stress range in MPa, and \(C\) and \(m\) are material constants that depend on the units. Growth accelerates because \(\Delta K\) rises with \(a\).`,
+        text: String.raw`The stress-life method treats a part as intact until it breaks. Real structures contain flaws, so damage-tolerant design assumes a small crack and asks how long it takes to grow. In the steady range the growth per cycle follows the Paris law: \[\frac{da}{dN}=C(\Delta K)^m,\qquad \Delta K=Y\Delta\sigma\sqrt{\pi a}.\] \(\Delta K\) is the range of stress intensity in MPa√m, \(\Delta\sigma\) the stress range in MPa, and \(C\) and \(m\) are the fitted coefficient and the dimensionless exponent. With growth in metres per cycle, \(C\) has units of \((\mathrm{m}/\text{cycle})/(\mathrm{MPa}\sqrt{\mathrm{m}})^m\). The fitted parameters can depend on material, environment and stress ratio. Growth accelerates because \(\Delta K\) rises with \(a\).`,
       },
       {
         title: 'Cycles to grow from a0 to ac',
-        text: String.raw`For constant \(\Delta\sigma\) and \(m\ne2\), integration gives the cycles to grow from \(a_0\) to \(a_f\), in metres: \[N=\frac{a_f^{1-m/2}-a_0^{1-m/2}}{C\,(1-m/2)\,(Y\Delta\sigma\sqrt\pi)^m}.\] The final length \(a_f\) is the critical length for the peak stress, from the fracture lesson. With the start and end lengths held fixed, doubling \(\Delta\sigma\) cuts the life by \(2^m\), eightfold for \(m=3\). Most of the life is spent while the crack is small, so detecting small cracks buys the most.`,
+        text: String.raw`For constant \(\Delta\sigma\) and \(m\ne2\), integration gives the cycles to grow from \(a_0\) to \(a_f\), in metres: \[N=\frac{a_f^{1-m/2}-a_0^{1-m/2}}{C\,(1-m/2)\,(Y\Delta\sigma\sqrt\pi)^m}.\] The final length \(a_f\) in the worked example is the critical length for the peak stress, from the fracture lesson. The lab also caps the stopping length at 50 mm. With the start and end lengths held fixed, doubling \(\Delta\sigma\) cuts the life by \(2^m\), eightfold for \(m=3\). Most of the life is spent while the crack is small, so detecting small cracks buys the most.`,
       },
       {
         title: 'Inspection intervals',
@@ -305,21 +305,21 @@ export const failureLessons = [
     ],
     examples: [{
       title: 'A steel plate with a 1 mm edge crack',
-      text: String.raw`Take \(\Delta\sigma=150\) MPa with the peak stress equal to the range, \(Y=1.12\), \(K_{Ic}=50\) MPa√m, \(C=6.9\times10^{-12}\), \(m=3\) and \(a_0=1\) mm. The critical length is \(a_c=\frac1\pi\left(\frac{50}{1.12(150)}\right)^2=28.2\) mm. Then \((Y\Delta\sigma\sqrt\pi)^3=(297.8)^3=2.64\times10^7\) and \(N=(0.0282^{-0.5}-0.001^{-0.5})/[6.9\times10^{-12}(-0.5)(2.64\times10^7)]=(5.96-31.6)/(-9.11\times10^{-5})=2.8\times10^5\) cycles. The computed life is a synthetic model output for those assumptions.`,
+      text: String.raw`Take \(\Delta\sigma=150\) MPa with \(R=\sigma_{min}/\sigma_{max}=0\), so the peak stress equals the range. Use \(Y=1.12\), \(K_{Ic}=50\) MPa√m, \(C=6.9\times10^{-12}\), \(m=3\) and \(a_0=1\) mm. The critical length is \(a_c=\frac1\pi\left(\frac{50}{1.12(150)}\right)^2=28.2\) mm. Then \((Y\Delta\sigma\sqrt\pi)^3=(297.8)^3=2.64\times10^7\) and \(N=(0.0282^{-0.5}-0.001^{-0.5})/[6.9\times10^{-12}(-0.5)(2.64\times10^7)]=(5.96-31.6)/(-9.11\times10^{-5})=2.8\times10^5\) cycles. The computed life is a synthetic model output for those assumptions.`,
     }],
     questions: [
       {
         prompt: 'In the example the stress range falls to 100 MPa. Keep the same starting and final crack lengths. Estimate the new life.',
-        answer: 'For m = 3 the life varies as Δσ^−3 at fixed crack lengths, so it rises by (150/100)³ = 3.4. The new life is about 2.8 × 10⁵ × 3.4 = 9.5 × 10⁵ cycles. A modest cut in stress range buys a large increase in life.',
+        answer: 'With m = 3 and fixed crack lengths, life rises by (150/100)³ ≈ 3.4, giving about 9.5 × 10⁵ cycles. The lab gives about 1.01 × 10⁶ cycles because at 100 MPa it grows the crack to 50 mm instead of holding the stopping length at 28.2 mm.',
       },
       {
         prompt: 'In the example, at about what crack length has half of the 2.8 × 10⁵ cycles been used, and why is it so short?',
         answer: 'Half the life gives a^−0.5 = (31.6 + 5.96)/2 = 18.8, so a = 2.8 mm. Growth per cycle rises with ΔK, and ΔK rises with the square root of the crack length. A small crack grows slowly, so most cycles are used while it is small. That is why catching a crack early, or reducing the stress range, extends life most.',
       },
     ],
-    takeaways: ['da/dN = C(ΔK)^m describes steady growth.', 'Cycles to failure vary as Δσ^−m, so a modest cut in stress range buys a large increase in life.', 'Inspection decisions require measured growth data, service load histories and demonstrated detection capability.'],
+    takeaways: ['The Paris law relates steady crack growth per cycle to the stress-intensity range raised to the dimensionless exponent m.', 'At fixed starting and stopping lengths, lowering the stress range increases the predicted growth life.', 'Inspection decisions require measured growth data, service load histories and demonstrated detection capability.'],
     related: ['creep-and-relaxation', 'verification-and-validation-of-structures'],
-    sources: [mit3032, roylance, astmE466],
+    sources: [fatigueChapter, astmE647],
   },
   {
     id: 'creep-and-relaxation',

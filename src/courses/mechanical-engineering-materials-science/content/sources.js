@@ -36,6 +36,26 @@ export const roylance = {
   label: 'David Roylance · Mechanics of Materials, MIT 3.11 course textbook (PDF)',
   url: 'https://ocw.mit.edu/courses/3-11-mechanics-of-materials-fall-1999/resources/3_11_f_99_coursetextbook_pdf/',
 };
+export const tensileChapter = {
+  label: 'David Roylance · MIT 3.11, Stress–Strain Curves, pp. 2–5, offset yield, necking and true stress',
+  url: 'https://ocw.mit.edu/courses/3-11-mechanics-of-materials-fall-1999/d4ea545640f151bb66e6d8bc0ba55ed4_MIT3_11F99_ss.pdf#page=2',
+};
+export const pressureVessels = {
+  label: 'David Roylance · MIT 3.11, Pressure Vessels, pp. 2–5, cylindrical shells and end restraints',
+  url: 'https://ocw.mit.edu/courses/3-11-mechanics-of-materials-fall-1999/082fcd712adffa589a670f9f8dfdd49a_MIT3_11F99_pv.pdf#page=2',
+};
+export const fatigueChapter = {
+  label: 'David Roylance · MIT 3.11, Fatigue, pp. 3–7, S–N curves, Goodman, Miner and crack growth',
+  url: 'https://ocw.mit.edu/courses/3-11-mechanics-of-materials-fall-1999/f678e01017186c53d45845ad93c07938_MIT3_11F99_fatigue.pdf#page=3',
+};
+export const finiteElementAssembly = {
+  label: 'Klaus-Jürgen Bathe · MIT 2.092, lecture 3, Analysis of Solids/Structures and Fluids, pp. 1–3, stiffness assembly and reactions',
+  url: 'https://ocw.mit.edu/courses/2-092-finite-element-analysis-of-solids-and-fluids-i-fall-2009/d44c7a907a0577610667821c3f6f98fb_MIT2_092F09_lec03.pdf',
+};
+export const gridConvergence = {
+  label: 'David E. Thompson · NASA/TM-2005-213453, p. 17, Richardson extrapolation and observed convergence order',
+  url: 'https://ntrs.nasa.gov/api/citations/20050199072/downloads/20050199072.pdf#page=21',
+};
 export const mit3091 = {
   label: 'MIT OpenCourseWare · 3.091SC Introduction to Solid-State Chemistry, Fall 2010, syllabus',
   url: 'https://ocw.mit.edu/courses/3-091sc-introduction-to-solid-state-chemistry-fall-2010/pages/syllabus/',
@@ -68,6 +88,10 @@ export const astmE466 = {
   label: 'ASTM International · E466-21 Conducting Force Controlled Constant Amplitude Axial Fatigue Tests of Metallic Materials',
   url: 'https://store.astm.org/e0466-21.html',
 };
+export const astmE647 = {
+  label: 'ASTM International · E647 Measurement of Fatigue Crack Growth Rates, public scope',
+  url: 'https://store.astm.org/standards/e647',
+};
 export const fatigueNotes = {
   label: 'Stanford University · ME111 lecture 26, fatigue, endurance limit and the Goodman line',
   url: 'https://web.stanford.edu/class/me111/handouts/lecture_26.pdf',
@@ -87,6 +111,10 @@ export const crystalData = {
 export const ashbySelection = {
   label: 'Ansys Education Resources · Material selection lecture unit (performance indices)',
   url: 'https://ansys.com/content/dam/web/academic/education-resources/2025r1/material-selection-lecture-unit-pptselen25.pdf',
+};
+export const ashbyIndexLines = {
+  label: 'Ansys Granta Selector · Charts of multiple index lines, stiffness-limited tie, beam and panel',
+  url: 'https://ansyshelp.ansys.com/public/Views/Secured/Granta/v251/en/Selector/sel_edu/multiple_index_lines.html',
 };
 export const ashbyData = {
   label: 'Ansys Education Resources · Mike Ashby, Material property data for engineering materials, 5th ed.',

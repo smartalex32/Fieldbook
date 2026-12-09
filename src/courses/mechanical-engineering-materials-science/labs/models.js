@@ -44,8 +44,12 @@ export function tensileState(material, strain) {
   }
   const fractured = strain >= material.fractureStrain;
   const plasticStrain = Math.max(0, strain - stress / modulusMPa);
-  const yielded = strain > material.yield / modulusMPa + 0.002 - 1e-12 || stress >= material.yield;
-  return { stress, plasticStrain, regime: fractured ? 'Fractured' : yielded ? 'Yielded' : 'Elastic' };
+  const reachedProofPoint = strain >= material.yield / modulusMPa + 0.002;
+  return {
+    stress,
+    plasticStrain,
+    regime: fractured ? 'Fractured' : reachedProofPoint ? 'At or above the 0.2% proof point' : 'Below the 0.2% proof point',
+  };
 }
 
 export function tensileCurve(material, points = 160) {
@@ -211,13 +215,14 @@ export function planeStress(sigmaX, sigmaY, tauXY, thetaDegrees = 0) {
 
 // ---------------------------------------------------------------- Fatigue and fracture
 
-// Stress-life lines for plain, polished specimens at room temperature. Basquin's relation passes through
+// Stress-life lines for plain, polished specimens at room temperature. The synthetic reference
+// lines extend beyond the elastic screen. Basquin's relation passes through
 // 0.9 σu at 10³ cycles. Steel flattens at an endurance limit of 0.4 σu from 10⁶ cycles. The aluminium
 // line has no knee and reaches 0.3 σu at 5 × 10⁸ cycles. The ratios fall within published rules of thumb
 // for these metal classes, so treat them as illustrations rather than allowables.
 export const fatigueMaterials = {
-  steel: { name: 'Structural steel', tensile: 450, knee: 1e6, limit: 0.4 * 450, hasLimit: true, base: 1e3, baseStress: 0.9 * 450, slopeCycles: 1e6, slopeStress: 0.4 * 450 },
-  aluminium: { name: '6061-T6 aluminium', tensile: 310, hasLimit: false, base: 1e3, baseStress: 0.9 * 310, slopeCycles: 5e8, slopeStress: 0.3 * 310 },
+  steel: { name: 'Structural steel', tensile: 450, proof: 250, knee: 1e6, limit: 0.4 * 450, hasLimit: true, base: 1e3, baseStress: 0.9 * 450, slopeCycles: 1e6, slopeStress: 0.4 * 450 },
+  aluminium: { name: '6061-T6 aluminium', tensile: 310, proof: 276, hasLimit: false, base: 1e3, baseStress: 0.9 * 310, slopeCycles: 5e8, slopeStress: 0.3 * 310 },
 };
 
 function basquinExponent(material) {
@@ -231,18 +236,21 @@ export function strengthAtLife(material, cycles) {
 }
 
 // Goodman: σa/σar + σm/σu = 1, so the equivalent fully reversed amplitude is σa/(1 − σm/σu).
-// A notch factor Kf multiplies the amplitude only, a common simplification. Returns cycles to failure.
+// Kf corrects the fatigue amplitude. Mean plus corrected amplitude is only a screening proxy for
+// the peak stress. A local elastic stress or strain analysis is needed to assess notch yielding.
 export function fatigueLife(material, { amplitude, mean = 0, notchFactor = 1 }) {
   const local = amplitude * notchFactor;
-  if (mean + local >= material.tensile) return { equivalent: null, cycles: null, status: 'Peak stress reaches the synthetic tensile strength' };
+  const peak = mean + local;
+  if (peak >= material.tensile) return { peak, equivalent: null, cycles: null, status: 'Screening peak reaches the synthetic tensile strength' };
   const equivalent = local / (1 - mean / material.tensile);
-  if (equivalent > material.baseStress) return { equivalent, cycles: material.base, status: 'Below the model range' };
-  if (material.hasLimit && equivalent <= material.limit) return { equivalent, cycles: Infinity, status: 'Below the endurance limit' };
+  if (equivalent > material.baseStress) return { peak, equivalent, cycles: null, status: 'Below the modelled cycle range' };
+  if (peak >= material.proof) return { peak, equivalent, cycles: null, status: 'Outside the elastic stress–life screen' };
+  if (material.hasLimit && equivalent <= material.limit) return { peak, equivalent, cycles: Infinity, status: 'Below the endurance limit' };
   if (!material.hasLimit && equivalent < material.slopeStress) {
-    return { equivalent, cycles: material.slopeCycles, status: 'Above the modelled cycle range' };
+    return { peak, equivalent, cycles: material.slopeCycles, status: 'Above the modelled cycle range' };
   }
   const cycles = material.base * (equivalent / material.baseStress) ** (1 / basquinExponent(material));
-  return { equivalent, cycles, status: 'Finite life' };
+  return { peak, equivalent, cycles, status: 'Finite life' };
 }
 
 // Palmgren–Miner linear damage: sum of n_i/N_i. Failure is predicted at 1.
@@ -259,8 +267,8 @@ export function criticalCrackLength(toughness, stress, geometry = 1) {
   return (toughness / (geometry * stress)) ** 2 / Math.PI;
 }
 
-// Paris law da/dN = C (ΔK)^m with ΔK in MPa√m and a in m. Returns cycles to grow from a0 to ac at constant
-// stress range, valid for m ≠ 2, in the steady-growth (Paris) regime.
+// Paris law da/dN = C (ΔK)^m with ΔK in MPa√m and a in m. Integrate over the steady-growth
+// regime at constant stress range. The special case m = 2 has a logarithmic integral.
 export function parisCycles({ range, initial, final, geometry = 1, coefficient = 6.9e-12, exponent = 3 }) {
   if (final <= initial) return 0;
   const power = 1 - exponent / 2;
@@ -298,8 +306,8 @@ export function taperedBar({ length, rootArea, tipArea, modulus, force, elements
   const size = length / elements;
   const area = x => rootArea + (tipArea - rootArea) * x / length;
   const stiffness = Array.from({ length: elements }, (_, index) => modulus * area((index + 0.5) * size) / size);
-  // Series springs from a fixed root, so each element carries the full force. Solving K u = f by forward
-  // substitution on the tridiagonal system gives the same nodal displacements.
+  // Equilibrium gives the same axial force in each element. Accumulate the resulting extensions
+  // from the fixed root. The assembled system below gives the same nodal displacements.
   const displacement = [0];
   for (let index = 0; index < elements; index += 1) {
     displacement.push(displacement[index] + force / stiffness[index]);
@@ -307,7 +315,8 @@ export function taperedBar({ length, rootArea, tipArea, modulus, force, elements
   const exactTip = Math.abs(tipArea - rootArea) < 1e-12 * rootArea
     ? force * length / (modulus * rootArea)
     : force * length * Math.log(rootArea / tipArea) / (modulus * (rootArea - tipArea));
-  const stresses = Array.from({ length: elements }, (_, index) => force / area((index + 0.5) * size));
+  const exactStress = x => force / area(x);
+  const stresses = stiffness.map((_, index) => modulus * (displacement[index + 1] - displacement[index]) / size);
   return {
     displacement,
     nodes: displacement.map((_, index) => index * size),
@@ -315,6 +324,7 @@ export function taperedBar({ length, rootArea, tipArea, modulus, force, elements
     exactTip,
     error: exactTip === 0 ? 0 : (displacement[elements] - exactTip) / exactTip,
     stresses,
+    exactStress,
     exactDisplacement: x => Math.abs(tipArea - rootArea) < 1e-12 * rootArea
       ? force * x / (modulus * rootArea)
       : force * length * Math.log(rootArea / area(x)) / (modulus * (rootArea - tipArea)),

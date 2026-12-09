@@ -20,9 +20,9 @@ export function StressStrainLab({ material: initialMaterial = 'a36', strain: ini
   const state = tensileState(material, applied);
   const curve = tensileCurve(material, 200).map(([u, v]) => [u * 100, v]);
   const modulusMPa = material.modulus * 1000;
-  const offsetYieldStrain = material.ductile ? material.yield / modulusMPa + 0.002 : null;
+  const proofStrain = material.ductile ? material.yield / modulusMPa + 0.002 : null;
   if (material.ductile) {
-    curve.push([offsetYieldStrain * 100, material.yield], [material.uniformStrain * 100, material.tensile]);
+    curve.push([proofStrain * 100, material.yield], [material.uniformStrain * 100, material.tensile]);
     curve.sort(([left], [right]) => left - right);
   }
   const topStress = Math.max(...curve.map(point => point[1]));
@@ -54,18 +54,18 @@ export function StressStrainLab({ material: initialMaterial = 'a36', strain: ini
       format={value => (value / steps * maximum * 100).toFixed(material.ductile ? 1 : 3) + '%'} />
     <label className="lab-toggle"><input type="checkbox" checked={material.ductile && showTrue} disabled={!material.ductile} onChange={event => setShowTrue(event.target.checked)} /> Overlay true stress–strain up to necking</label>
     <label className="lab-toggle"><input type="checkbox" checked={material.ductile && showOffset} disabled={!material.ductile} onChange={event => setShowOffset(event.target.checked)} /> Show the 0.2% offset line and the unloading path</label>
-    <LabPlot label={`Stress against strain for ${material.name}. Engineering stress in megapascals rises along the curve to ${significant(state.stress)} megapascals at the selected strain of ${(applied * 100).toFixed(2)} percent. Regime: ${state.regime}.`}
+    <LabPlot label={`Stress against strain for ${material.name}. Engineering stress is ${significant(state.stress)} megapascals at the selected strain of ${(applied * 100).toFixed(2)} percent. Loading state: ${state.regime}.`}
       xLabel="Strain (%)" yLabel="Stress (MPa)" xTicks={xTicks} compactXTicks={xTicks.filter((_, index) => index % 2 === 0)} yTicks={yTicks}
       series={series} points={[{ x: applied * 100, y: state.stress, tone: color.amber, shape: 'diamond' }]} />
     <Metrics items={[
       ['Young’s modulus E', `${material.modulus} GPa`],
       ['Current stress σ', `${significant(state.stress)} MPa`],
-      ['0.2% offset crossing', offsetYieldStrain === null ? 'Brittle preset' : `${material.yield} MPa at ${(offsetYieldStrain * 100).toFixed(3)}% strain`],
+      ['0.2% proof point', proofStrain === null ? 'Brittle preset' : `${material.yield} MPa at ${(proofStrain * 100).toFixed(3)}% strain`],
       ['Permanent strain εp', state.regime === 'Fractured' ? 'Unloading unavailable after fracture' : `${(state.plasticStrain * 100).toFixed(2)}%`],
       ['Strain energy density', `${significant(energy)} MJ/m³`],
-      ['Regime', state.regime],
+      ['Loading state', state.regime],
     ]} />
-    <p className="lab-caption">Synthetic curves use representative stiffness and strength values, with illustrative fracture strains. The alumina flexural strength serves as a proxy for the brittle tensile endpoint. The ductile regime changes at the 0.2% offset yield threshold. The endpoint shows the last stress before separation.</p>
+    <p className="lab-caption">Synthetic curves use representative stiffness and strength values and illustrative fracture strains. In the smooth ductile curves, some permanent set can develop before the 0.2% proof point. At the proof point the unloading line leaves 0.2% permanent strain. The alumina flexural strength serves as a proxy for the brittle tensile endpoint. Each endpoint shows the last stress before separation.</p>
     <DataTable summary="Inspect material benchmark table" caption="Benchmark values for the four lab materials"
       columns={['Material', 'E (GPa)', 'σy (MPa)', 'σu (MPa)', 'Fracture strain', 'Toughness (MJ/m³)']} rows={rows} />
   </div>;

@@ -117,7 +117,7 @@ export const structureLessons = [
     examples: [
       {
         title: 'A 40 wt% Sn solder alloy',
-        text: String.raw`Just above 183 °C the alloy is liquid and alpha, with ends at 18.3 and 61.9 wt% Sn. The alpha fraction is \((61.9-40)/(61.9-18.3)=0.502\), and liquid is 0.498. Just below 183 °C the ends are alpha at 18.3 and beta at 97.8, so total alpha is \((97.8-40)/(97.8-18.3)=0.727\) and beta is 0.273. The liquid has become a fine eutectic mixture, about half the mass, around the 50% of alpha that formed first.`,
+        text: String.raw`As the temperature approaches 183 °C from above, the alloy is liquid and alpha. The tie-line ends approach 18.3 and 61.9 wt% Sn. The alpha fraction is \((61.9-40)/(61.9-18.3)=0.502\), and liquid is 0.498. Just below 183 °C the ends are alpha at 18.3 and beta at 97.8, so total alpha is \((97.8-40)/(97.8-18.3)=0.727\) and beta is 0.273. The liquid has become a fine eutectic mixture, about half the mass, around the 50% of alpha that formed first.`,
       },
       {
         title: 'A 0.40 wt% C steel',

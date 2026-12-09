@@ -3,7 +3,9 @@ import { color, Metrics, Slider } from '../../../components/lab/PlotKit.jsx';
 import LabPlot, { cyclesText, DataTable, niceTicks, significant } from './LabPlot.jsx';
 import { criticalCrackLength, fatigueLife, fatigueMaterials, parisCycles, strengthAtLife, stressIntensity } from './models.js';
 
-const logTicks = [3, 4, 5, 6, 7, 8];
+const cycleCounts = [1e3, 1e4, 1e5, 1e6, 1e7, 1e8, fatigueMaterials.aluminium.slopeCycles];
+const cycleLabels = ['10³', '10⁴', '10⁵', '10⁶', '10⁷', '10⁸', '5 × 10⁸'];
+const logTicks = cycleCounts.map(Math.log10);
 
 // Stress-life curves for two metals, with the Goodman and notch corrections applied to the operating point.
 export function FatigueLab({ material: initialMaterial = 'steel' }) {
@@ -15,17 +17,21 @@ export function FatigueLab({ material: initialMaterial = 'steel' }) {
   const meanMaximum = Math.floor(material.tensile * 0.6 / 10) * 10;
   const appliedMean = Math.min(mean, meanMaximum);
   const result = fatigueLife(material, { amplitude, mean: appliedMean, notchFactor: notch });
-  const curve = key => Array.from({ length: 51 }, (_, index) => {
-    const exponent = 3 + 5 * index / 50;
-    return [exponent, strengthAtLife(fatigueMaterials[key], 10 ** exponent)];
-  });
-  const logLife = result.cycles === Infinity ? 8 : result.cycles <= 0 ? 3 : Math.max(3, Math.min(8, Math.log10(result.cycles)));
-  const operating = result.equivalent === null ? [] : [{ x: logLife, y: Math.log10(result.equivalent), tone: color.amber, shape: result.status === 'Finite life' ? 'diamond' : 'triangle' }];
-  const rows = [3, 4, 5, 6, 7, 8].map(exponent => [`10^${exponent}`,
-    strengthAtLife(fatigueMaterials.steel, 10 ** exponent).toFixed(0), strengthAtLife(fatigueMaterials.aluminium, 10 ** exponent).toFixed(0)]);
-  const life = result.status === 'Below the model range' ? 'Fewer than 10³ cycles'
-    : result.status === 'Above the modelled cycle range' ? 'More than 5 × 10⁸ cycles in the model'
-      : cyclesText(result.cycles);
+  const curve = key => logTicks.slice(1).flatMap((right, index) => {
+    const left = logTicks[index];
+    return Array.from({ length: 10 }, (_, step) => left + (right - left) * step / 10);
+  }).concat(logTicks.at(-1)).map(exponent => [exponent, Math.log10(strengthAtLife(fatigueMaterials[key], 10 ** exponent))]);
+  const boundaries = {
+    'Below the modelled cycle range': { x: logTicks[0], shape: 'triangle', life: 'Below the 10³-cycle fit boundary' },
+    'Above the modelled cycle range': { x: logTicks.at(-1), shape: 'circle', life: 'Beyond the 5 × 10⁸-cycle fit boundary' },
+    'Below the endurance limit': { x: Math.log10(fatigueMaterials.steel.knee), shape: 'square', life: 'Runout at the synthetic steel knee' },
+  };
+  const boundary = boundaries[result.status];
+  const marker = boundary ?? (result.status === 'Finite life' ? { x: Math.log10(result.cycles), shape: 'diamond' } : null);
+  const operating = marker ? [{ ...marker, y: Math.log10(result.equivalent), tone: color.amber, hollow: Boolean(boundary), description: result.status }] : [];
+  const rows = cycleCounts.map((cycles, index) => [cycleLabels[index],
+    strengthAtLife(fatigueMaterials.steel, cycles).toFixed(0), strengthAtLife(fatigueMaterials.aluminium, cycles).toFixed(0)]);
+  const life = boundary?.life ?? (result.cycles === null ? 'No life estimate' : cyclesText(result.cycles));
   return <div className="extra-lab mech-lab">
     <label className="lab-control"><span>Material</span>
       <select value={materialId} onChange={event => setMaterialId(event.target.value)}>
@@ -35,17 +41,19 @@ export function FatigueLab({ material: initialMaterial = 'steel' }) {
     <Slider name="Nominal stress amplitude σa" value={amplitude} min={10} max={300} step={5} onChange={setAmplitude} format={value => value + ' MPa'} />
     <Slider name="Mean stress σm" value={appliedMean} min={0} max={meanMaximum} step={10} onChange={setMean} format={value => value + ' MPa'} />
     <Slider name="Fatigue notch factor Kf" value={notch} min={1} max={4} step={0.1} onChange={setNotch} format={value => value.toFixed(1)} />
-    <LabPlot label={`S–N curves, with a logarithmic stress amplitude axis and a logarithmic cycle axis from 10³ to 10⁸. ${result.equivalent === null ? result.status : `Equivalent amplitude ${result.equivalent.toFixed(0)} MPa. Modelled life: ${life}.`}`}
-      xLabel="log₁₀ cycles (3 = 1,000)" yLabel="log₁₀ amplitude (MPa)" xTicks={logTicks} compactXTicks={[3, 5, 8]} yTicks={[1, 1.5, 2, 2.5, 3]}
-      series={['steel', 'aluminium'].map((key, index) => ({ data: curve(key).map(([x, y]) => [x, Math.log10(y)]), tone: index === 0 ? color.lime : color.teal, dash: index === 0 ? undefined : '6 4', name: fatigueMaterials[key].name }))}
+    <LabPlot label={`S–N curves from 10³ to 5 × 10⁸ cycles. ${result.status}. ${result.equivalent === null ? '' : `Equivalent amplitude ${result.equivalent.toFixed(0)} MPa. `}${life}.`}
+      xLabel="Cycles to failure N (log scale)" yLabel="log₁₀ amplitude (MPa)" xTicks={logTicks} xTickLabels={cycleLabels} compactXTicks={[3, 5, 7, logTicks.at(-1)]} yTicks={[1, 1.5, 2, 2.5, 3]}
+      series={['steel', 'aluminium'].map((key, index) => ({ data: curve(key), tone: index === 0 ? color.lime : color.teal, dash: index === 0 ? undefined : '6 4', name: fatigueMaterials[key].name }))}
       points={operating} />
     <Metrics items={[
-      ['Local amplitude Kf·σa', `${(amplitude * notch).toFixed(0)} MPa`],
+      ['Fatigue amplitude Kf·σa', `${(amplitude * notch).toFixed(0)} MPa`],
+      ['Screening peak / proof stress', `${result.peak.toFixed(0)} / ${material.proof} MPa`],
       ['Equivalent reversed σar', Number.isFinite(result.equivalent) ? `${result.equivalent.toFixed(1)} MPa` : '—'],
       ['Modelled life', life],
       ['Status', result.status],
     ]} />
-    <p className="lab-caption">Synthetic stress–life curves for plain specimens at room temperature and constant amplitude. Basquin passes through 0.9σu at 10³ cycles. Steel flattens at 0.4σu from 10⁶ cycles. Aluminium reaches 0.3σu at 5 × 10⁸ cycles. Boundary points are shown at the plot edges when their life lies outside the plotted range. The notch correction applies to amplitude and Goodman accounts for tensile mean stress. Surface, size and environment are outside the model.</p>
+    <p className="lab-caption">Synthetic reference curves for plain specimens at room temperature under constant amplitude. Steel flattens at 10⁶ cycles. The aluminium fit ends at 5 × 10⁸ cycles. The filled diamond marks a finite life. The hollow square shows steel runout at the knee, the triangle marks the short-life boundary, and the hollow circle marks the long-life boundary.</p>
+    <p className="lab-caption">Goodman corrects for tensile mean stress. The lab withholds life estimates when the mean plus the fatigue amplitude reaches the preset proof stress. The curve segments above this screen are reference fits. A fatigue notch factor adjusts amplitude for the life calculation. Checking actual notch yielding requires a separate local stress or strain analysis. Surface finish, size and environment are outside the model.</p>
     <DataTable summary="Inspect S–N values" caption="Fully reversed strength at selected lives" columns={['Cycles N', 'Steel (MPa)', 'Aluminium (MPa)']} rows={rows} />
   </div>;
 }
@@ -127,6 +135,7 @@ export function FractureLab({ material: initialMaterial = 'al6061', mode: initia
       ]} />
     </> : <>
       <Slider name="Stress range Δσ (R = 0)" value={range} min={20} max={300} step={5} onChange={setRange} format={value => value + ' MPa'} />
+      <p className="lab-caption">The stress ratio is R = σmin/σmax. Here R = 0, so the peak stress equals the stress range.</p>
       <Slider name="Starting crack length a0" value={initial} min={0.2} max={10} step={0.1} onChange={setInitial} format={value => value.toFixed(1) + ' mm'} />
       {growthOk ? <LabPlot label={`Crack length against cycles for steel at a stress range of ${range} megapascals. The starting length is ${initial.toFixed(1)} millimetres and the stopping length is ${finalMm.toFixed(1)} millimetres.`}
         xLabel="Cycles (hundreds of thousands)" yLabel="Crack length (mm)" xTicks={niceTicks(0, Math.max(cycles / 1e5, 0.5), 5)} compactXTicks={undefined}
@@ -141,7 +150,7 @@ export function FractureLab({ material: initialMaterial = 'al6061', mode: initia
         ['Stress range Δσ', `${range} MPa`],
       ]} />
     </>}
-    <p className="lab-caption">Linear elastic fracture mechanics for a through-crack in a wide plate under tension, valid when the plastic zone at the crack tip is small. Toughness values are rounded and vary with thickness, temperature and orientation. Paris growth uses C = 6.9 × 10⁻¹² m/cycle with ΔK in MPa√m and m = 3, for illustration only, with no threshold, load-order or near-fracture acceleration.</p>
+    <p className="lab-caption">Linear elastic fracture mechanics for a through-crack in a wide plate under tension, valid when the plastic zone at the crack tip is small. Toughness values are rounded and vary with thickness, temperature and orientation. The synthetic Paris growth model uses C = 6.9 × 10⁻¹² (m/cycle)/(MPa√m)³ and dimensionless m = 3. It omits crack-growth thresholds, load-order effects and near-fracture acceleration.</p>
     <DataTable summary={mode === 'fracture' ? 'Inspect critical crack lengths' : 'Inspect crack growth samples'}
       caption={mode === 'fracture' ? 'Critical crack length at the current stress and geometry' : 'Sampled modelled crack length versus cycles'}
       columns={mode === 'fracture' ? ['Material', 'K_Ic (MPa√m)', 'a_c (mm)'] : ['Cycles', 'Crack length (mm)']}

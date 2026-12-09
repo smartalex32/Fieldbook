@@ -1,4 +1,4 @@
-import { astmE8, mit2001, mit2001Readings, mit3032, plasticity, roylance, stressStrain, structuralSteel, titanium } from './sources.js';
+import { astmE8, mit2001, mit2001Readings, mit3032, plasticity, pressureVessels, roylance, stressStrain, structuralSteel, tensileChapter, titanium } from './sources.js';
 
 export const stressStrainLessons = [
   {
@@ -56,11 +56,11 @@ export const stressStrainLessons = [
     concepts: [
       {
         title: 'Young’s modulus links stress and strain',
-        text: String.raw`For small loads, most solids return to their original size when unloaded. That behaviour is elastic. In the elastic range stress is proportional to strain: \[\sigma=E\varepsilon.\] The constant \(E\) is Young’s modulus, in pascals, and is usually quoted in gigapascals (GPa). Steel has \(E\approx200\) GPa and aluminium about 70 GPa. A stiffer material strains less under the same stress. For a bar of length \(L\) and area \(A\), the extension is \(\delta=FL/(AE)\) in metres, so the bar’s stiffness is \(k=AE/L\) in N/m.`,
+        text: String.raw`For small loads, most solids return to their original size when unloaded. That behaviour is elastic. For linear elastic behaviour, stress is proportional to strain: \[\sigma=E\varepsilon.\] The constant \(E\) is Young’s modulus, in pascals, and is usually quoted in gigapascals (GPa). Steel has \(E\approx200\) GPa and aluminium about 70 GPa. A stiffer material strains less under the same stress. For a bar of length \(L\) and area \(A\), the extension is \(\delta=FL/(AE)\) in metres, so the bar’s stiffness is \(k=AE/L\) in N/m.`,
       },
       {
         title: 'Poisson’s ratio and the shear modulus',
-        text: String.raw`A bar pulled along its axis also narrows. Poisson’s ratio \(\nu\) is the ratio of lateral contraction to axial extension, \(\nu=-\varepsilon_{lat}/\varepsilon_{axial}\), and is dimensionless. Many metals have \(\nu\approx0.3\), and rubbery solids approach 0.5. The shear modulus \(G\), which links shear stress to shear strain, is tied to the other two for an isotropic material, one with the same properties in every direction: \[G=\frac{E}{2(1+\nu)}.\] Two independent constants then describe elastic behaviour.`,
+        text: String.raw`A bar pulled along its axis also narrows. Poisson’s ratio \(\nu\) is the ratio of lateral contraction to axial extension, \(\nu=-\varepsilon_{lat}/\varepsilon_{axial}\), and is dimensionless. Many metals have \(\nu\approx0.3\), and rubbery solids approach 0.5. Shear stress tends to slide adjacent layers past one another. Shear strain is the resulting change in angle between lines that started at right angles. The shear modulus \(G\), which links shear stress to shear strain, is tied to the other two for an isotropic material, one with the same properties in every direction: \[G=\frac{E}{2(1+\nu)}.\] Two independent constants then describe elastic behaviour.`,
       },
       {
         title: 'Stiffness is not strength',
@@ -69,7 +69,7 @@ export const stressStrainLessons = [
     ],
     examples: [{
       title: 'The same bar in steel and aluminium',
-      text: String.raw`A bar with \(A=400\) mm² and \(L=2\) m carries 8 kN. In steel, \(\delta=FL/(AE)=8000(2)/[(400\times10^{-6})(200\times10^{9})]=2.0\times10^{-4}\) m, or 0.20 mm. In aluminium with \(E=69\) GPa, the same bar stretches 0.58 mm. For the 20 MPa stress, the steel strain is \(10^{-4}\), and for \(\nu=0.30\) a 25 mm diameter narrows by \(0.30(10^{-4})(25)=7.5\times10^{-4}\) mm, less than a micrometre.`,
+      text: String.raw`A bar with \(A=400\) mm² and \(L=2\) m carries 8 kN. In steel, \(\delta=FL/(AE)=8000(2)/[(400\times10^{-6})(200\times10^{9})]=2.0\times10^{-4}\) m, or 0.20 mm. In aluminium with \(E=69\) GPa, the same bar stretches 0.58 mm. If this 400 mm² steel bar is circular, its diameter is \(d=\sqrt{4A/\pi}=22.57\) mm. Its axial strain is \(20/200\,000=10^{-4}\), so with \(\nu=0.30\) its diameter decreases by \(0.30(10^{-4})(22.57\ \mathrm{mm})=0.000677\) mm.`,
     }],
     questions: [
       {
@@ -82,7 +82,7 @@ export const stressStrainLessons = [
       },
       {
         prompt: 'A designer says "6061-T6 yields at 276 MPa and A36 steel at 250 MPa, so the aluminium part is just as stiff". Where is the error?',
-        answer: 'Yield strength sets when permanent deformation starts. Stiffness is set by E. Aluminium has E about 69 GPa and steel 200 GPa, so under the same load the aluminium part deflects about 2.9 times as much, even though its yield strength is similar.',
+        answer: 'The quoted yield strengths describe resistance to permanent deformation. Stiffness is set by E. Aluminium has E about 69 GPa and steel 200 GPa, so under the same load the aluminium part deflects about 2.9 times as much, even though its yield strength is similar.',
       },
     ],
     takeaways: ['σ = Eε in the elastic range. Extension is δ = FL/(AE).', 'Poisson’s ratio relates lateral and axial strain. G = E/(2(1+ν)) for isotropic solids.', 'Modulus measures stiffness. Yield and ultimate strength are separate properties.'],
@@ -98,7 +98,7 @@ export const stressStrainLessons = [
     prerequisites: ['hookes-law-and-elastic-constants'],
     lab: 'stress-strain',
     labOptions: { material: 'a36' },
-    labPrompt: 'With A36 steel selected, use the reported offset crossing to predict where the regime changes from Elastic to Yielded. Raise strain from zero through that point and watch the permanent strain grow. Switch to 6061-T6 aluminium and compare the yield stress, tensile strength and toughness readings. Last, choose the alumina ceramic and note where its curve ends.',
+    labPrompt: 'With A36 steel selected, compare the strain at the reported 0.2% proof point with the permanent strain at the starting 0.2% applied strain. Raise strain past the proof point and follow the permanent set. Switch to 6061-T6 aluminium and compare the yield stress, tensile strength and toughness readings. Last, choose the alumina ceramic and note where its curve ends.',
     labModelNote: 'The curves are smooth synthetic shapes that reuse the tabulated modulus, yield strength and tensile strength. Mild steel in a real test often shows a flat yield plateau that this smooth form does not draw. Treat the readings as illustrations of shape and size, not as test data or design allowables.',
     figureAfter: 'Read the curve',
     concepts: [
@@ -108,16 +108,16 @@ export const stressStrainLessons = [
       },
       {
         title: 'Read the curve',
-        text: String.raw`The first straight stretch is the elastic range, with slope \(E\). A sharp yield point can mark the onset of permanent deformation. An offset yield strength \(\sigma_y\) is a convention tied to a specified permanent strain. Many metals show no sharp knee, so the 0.2% offset rule draws a line parallel to the elastic slope that starts at \(\varepsilon=0.002\). Where it meets the curve is the yield strength. Beyond yield the stress keeps rising by strain hardening until the ultimate tensile strength \(\sigma_u\), the highest engineering stress. After that the specimen necks, so its section narrows locally and the engineering stress falls to fracture.`,
+        text: String.raw`The first straight stretch has slope \(E\). Its end is the proportional limit, where stress stops rising in direct proportion to strain. A sharp yield point can mark the onset of permanent deformation. Many metals show a smooth transition instead. To find their 0.2% proof stress, draw a line parallel to the initial elastic slope from \(\varepsilon=0.002\). The proof point is where it meets the curve, and elastic unloading from there leaves 0.2% permanent strain. The smooth lab curve can show some permanent set at lower strains. After yielding, strain hardening raises the stress to the ultimate tensile strength (UTS), \(\sigma_u\), the highest engineering stress. After that the specimen necks, so its section narrows locally and the engineering stress falls to fracture.`,
       },
       {
         title: 'Stiffness, strength, ductility and toughness',
-        text: String.raw`Four properties come from one curve. Stiffness is the elastic slope \(E\). Strength is \(\sigma_y\) and \(\sigma_u\). Ductility is how far the material strains before fracture, for example the elongation \(\varepsilon_f\). Toughness is the area under the curve up to fracture, the energy absorbed per unit volume in MJ/m³ because MPa times strain is MJ/m³. A ductile metal can have a lower strength and far higher toughness than a hard, brittle material. This is why a structural steel absorbs impact while a ceramic of higher modulus shatters.`,
+        text: String.raw`Four properties come from one curve. Stiffness is the elastic slope \(E\). The strengths are the yield or proof stress \(\sigma_y\) and the ultimate tensile strength \(\sigma_u\). Ductility is how far the material strains before fracture, for example the elongation \(\varepsilon_f\). Toughness is the area under the curve up to fracture, the energy absorbed per unit volume in MJ/m³ because MPa times strain is MJ/m³. A ductile metal can have a lower strength and far higher toughness than a hard, brittle material. This is why a structural steel absorbs impact while a ceramic of higher modulus shatters.`,
       },
     ],
     examples: [{
       title: 'Reading A36 steel',
-      text: String.raw`ASTM A36 structural steel has a minimum yield strength of 250 MPa (36 ksi) and a tensile strength range of 400–550 MPa (58–80 ksi). For a 100 mm² specimen the 0.2% offset yield force is \(250\ \text{MPa}\times100\ \text{mm}^2=25\) kN. A peak force of 45 kN gives \(\sigma_u=450\) MPa. If a 50 mm gauge length is 62 mm at fracture, the elongation is \(12/50=24\%\). The lab’s synthetic A36 curve absorbs about 96 MJ/m³ before it fractures, while its 6061-T6 curve absorbs about 35 MJ/m³ despite a similar yield strength.`,
+      text: String.raw`ASTM A36 structural steel has a minimum yield strength of 250 MPa (36 ksi) and a tensile strength range of 400–550 MPa (58–80 ksi). For a 100 mm² specimen, a synthetic 250 MPa proof stress gives a proof load of \(250\ \text{MPa}\times100\ \text{mm}^2=25\) kN. A peak force of 45 kN gives \(\sigma_u=450\) MPa. If a 50 mm gauge length is 62 mm at fracture, the elongation is \(12/50=24\%\). The lab’s synthetic A36 curve absorbs about 96 MJ/m³ before it fractures, while its 6061-T6 curve absorbs about 35 MJ/m³ despite a similar yield strength.`,
     }],
     questions: [
       {
@@ -133,9 +133,9 @@ export const stressStrainLessons = [
         answer: 'The engineering definition uses the original area to compare test records without tracking the changing section. True stress uses the instantaneous area. With uniform deformation and approximately constant volume, true stress is engineering stress multiplied by 1 + ε.',
       },
     ],
-    takeaways: ['Elastic slope is E. Yield and ultimate strength mark the limits of straight-line and peak load.', 'Ductility is strain at fracture. Toughness is the area under the curve.', 'The 0.2% offset rule defines yield when the curve has no sharp knee.'],
+    takeaways: ['The proportional limit ends the straight-line response. Ultimate tensile strength is the peak engineering stress.', 'Ductility is strain at fracture. Toughness is the area under the curve.', 'The 0.2% proof stress corresponds to 0.2% permanent strain on elastic unloading.'],
     related: ['yield-hardening-and-necking', 'stress-concentration-and-fracture'],
-    sources: [astmE8, structuralSteel, plasticity, mit3032],
+    sources: [astmE8, structuralSteel, tensileChapter],
   },
   {
     id: 'yield-hardening-and-necking',
@@ -293,7 +293,7 @@ export const shearLessons = [
       },
       {
         title: 'Thin-walled pressure vessels',
-        text: String.raw`A thin-walled cylinder with inside pressure \(p\) (Pa), mean radius \(r\) and wall thickness \(t\) (both in m) has hoop stress \(\sigma_h=pr/t\) around the circumference and axial stress \(\sigma_a=pr/(2t)\) along the axis. They are principal stresses and valid when \(r/t\) is above about ten. This model of a pipe, tank or boiler shell is also the standard first check for a civil water main. The radial stress is small and ignored.`,
+        text: String.raw`A thin-walled cylinder with inside pressure \(p\) (Pa), mean radius \(r\) and wall thickness \(t\) (both in m) has hoop stress \(\sigma_h=pr/t\) around the circumference. If the ends are closed and the wall carries the pressure thrust, the force on a cap, approximately \(p\pi r^2\), balances axial stress over wall area \(2\pi rt\). This gives \(\sigma_a=pr/(2t)\). Open ends or a separate thrust path change the axial stress. The shell model takes hoop and axial stress as principal stresses and neglects radial stress when \(r/t\) is above about ten.`,
       },
     ],
     examples: [
@@ -302,8 +302,8 @@ export const shearLessons = [
         text: String.raw`For \(\sigma_x=80\), \(\sigma_y=-20\), \(\tau_{xy}=40\) MPa the centre is \(30\) MPa and the radius is \(\sqrt{50^2+40^2}=64.03\) MPa. Hence \(\sigma_1=94.03\) MPa, \(\sigma_2=-34.03\) MPa and the maximum in-plane shear is 64.03 MPa. The principal direction is \(\tfrac12\arctan(2\cdot40/100)=19.3^\circ\). The von Mises stress is \(\sqrt{6400+1600+400+4800}=114.9\) MPa. Against a 250 MPa yield strength, the factor is 2.2.`,
       },
       {
-        title: 'A water pipe',
-        text: String.raw`A thin cylinder has \(p=1.2\) MPa, \(r=0.5\) m and \(t=6\) mm, so \(r/t=83\). The hoop stress is \(1.2(500)/6=100\) MPa and the axial stress is 50 MPa. Then \(\sigma_{vm}=\sqrt{100^2-100(50)+50^2}=86.6\) MPa, giving a factor of 2.9 against 250 MPa yield. Tresca uses the largest difference, 100 MPa, so its factor is 2.5.`,
+        title: 'A closed-end water vessel',
+        text: String.raw`A thin closed-end cylinder whose wall carries the end thrust has \(p=1.2\) MPa, \(r=0.5\) m and \(t=6\) mm, so \(r/t=83\). The hoop stress is \(1.2(500)/6=100\) MPa and the axial stress is 50 MPa. Then \(\sigma_{vm}=\sqrt{100^2-100(50)+50^2}=86.6\) MPa, giving a factor of 2.9 against 250 MPa yield. Tresca uses the largest difference, 100 MPa, so its factor is 2.5.`,
       },
     ],
     questions: [
@@ -312,7 +312,7 @@ export const shearLessons = [
         answer: 'Centre = 30 MPa. Radius = sqrt(30² + 40²) = 50 MPa. σ1 = 80 MPa, σ2 = −20 MPa, and the maximum in-plane shear is 50 MPa.',
       },
       {
-        prompt: 'A thin cylinder has p = 0.8 MPa, r = 300 mm and t = 4 mm. Find the hoop stress, axial stress and von Mises stress.',
+        prompt: 'A thin closed-end cylinder carries the end thrust in its wall. It has p = 0.8 MPa, r = 300 mm and t = 4 mm. Find the hoop stress, axial stress and von Mises stress.',
         answer: 'Hoop: 0.8(300)/4 = 60 MPa. Axial: 30 MPa. von Mises: sqrt(60² − 60(30) + 30²) = sqrt(3600 − 1800 + 900) = 51.96 MPa. Against a 250 MPa yield strength, the factor is 4.8.',
       },
       {
@@ -320,8 +320,8 @@ export const shearLessons = [
         answer: 'In pure shear σ1 = 100 and σ2 = −100 MPa, so σvm = sqrt(100² + 100² + 100²) = 173 MPa, which is below 250 MPa. Yield occurs at τ = σy/√3 = 144 MPa by von Mises. Tresca predicts yield at σy/2 = 125 MPa, a more conservative result.',
       },
     ],
-    takeaways: ['Principal stresses are the extremes of normal stress with zero shear.', 'von Mises compares a multiaxial state with the uniaxial yield strength for ductile metals.', 'For thin cylinders σh = pr/t and σa = pr/(2t).'],
+    takeaways: ['Principal stresses are the extremes of normal stress with zero shear.', 'von Mises compares a multiaxial state with the uniaxial yield strength for ductile metals.', 'In a thin cylinder σh = pr/t. The axial value σa = pr/(2t) assumes closed ends with thrust carried by the wall.'],
     related: ['finite-element-fundamentals'],
-    sources: [mit2001, mit2001Readings, mit3032, roylance],
+    sources: [mit2001Readings, pressureVessels],
   },
 ];

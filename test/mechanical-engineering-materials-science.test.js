@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { createCatalog } from '../src/catalog.js';
 import { definitions } from '../src/courses.js';
+import { passedUnitAssessment, readLearningRecords, scoreAssessment } from '../src/learning.js';
 import course from '../src/courses/mechanical-engineering-materials-science/course.js';
 import { results, resultsText } from '../src/courses/mechanical-engineering-materials-science/content/case.js';
 import { candidates, materials } from '../src/courses/mechanical-engineering-materials-science/content/materials-data.js';
@@ -64,6 +65,7 @@ test('tensile presets meet offset, true conversion, unloading and brittle endpoi
       const proof = tensileState(material, yieldStress / (modulus * 1000) + 0.002);
       near(proof.stress, yieldStress);
       near(proof.plasticStrain, 0.002);
+      assert.equal(proof.regime, 'At or above the 0.2% proof point');
       const [trueStrain, trueStress] = trueCurve(material).at(-1);
       near(trueStrain, Math.log1p(uniformStrain));
       near(trueStress, tensile * (1 + uniformStrain));
@@ -72,6 +74,10 @@ test('tensile presets meet offset, true conversion, unloading and brittle endpoi
       assert.deepEqual(trueCurve(material), []);
     }
   }
+  const beforeProof = tensileState(materials.a36, 0.002);
+  assert.equal(beforeProof.regime, 'Below the 0.2% proof point');
+  near(beforeProof.stress, 224, 0.5);
+  near(beforeProof.plasticStrain, 0.00088, 0.00001);
 });
 
 test('beam response matches four hand solutions, a shifted point load and zero load', () => {
@@ -117,15 +123,27 @@ test('plane stress preserves invariants and handles a collapsed circle', () => {
   near(equal.tresca, 60);
 });
 
-test('fatigue separates the synthetic endurance plateau, fitted range and static boundary', () => {
+test('fatigue separates runout, finite fitted life, fit boundaries and the proof screen', () => {
   const { steel, aluminium } = fatigueMaterials;
   near(strengthAtLife(steel, 1e6), 180);
   near(strengthAtLife(aluminium, 5e8), 93);
   assert.equal(fatigueLife(steel, { amplitude: 150 }).cycles, Infinity);
-  near(fatigueLife(steel, { amplitude: 150, notchFactor: 2 }).cycles, 12889.126709845843, 1e-6);
-  near(fatigueLife(steel, { amplitude: 150, mean: 150 }).equivalent, 225);
-  assert.equal(fatigueLife(steel, { amplitude: 200, mean: 250 }).cycles, null);
-  assert.equal(fatigueLife(aluminium, { amplitude: 30 }).status, 'Above the modelled cycle range');
+  near(fatigueLife(steel, { amplitude: 150, notchFactor: 1.5 }).cycles, 149448.11, 0.01);
+  near(fatigueLife(steel, { amplitude: 100, mean: 100 }).equivalent, 128.5714, 1e-4);
+  for (const inputs of [{ amplitude: 150, notchFactor: 2 }, { amplitude: 300 }, { amplitude: 150, mean: 100 }]) {
+    const result = fatigueLife(steel, inputs);
+    assert.equal(result.cycles, null);
+    assert.equal(result.status, 'Outside the elastic stress–life screen');
+  }
+  assert.equal(fatigueLife(steel, { amplitude: 240, mean: 200 }).status, 'Below the modelled cycle range');
+  assert.equal(fatigueLife(steel, { amplitude: 200, mean: 250 }).status, 'Screening peak reaches the synthetic tensile strength');
+  for (const [amplitude, expected] of [[93, 5e8], [100, 210.14e6], [105, 117.33e6]]) {
+    const result = fatigueLife(aluminium, { amplitude });
+    assert.equal(result.status, 'Finite life');
+    near(result.cycles, expected, 5000);
+    near(strengthAtLife(aluminium, result.cycles), amplitude);
+  }
+  assert.equal(fatigueLife(aluminium, { amplitude: 90 }).status, 'Above the modelled cycle range');
   near(minerDamage([[1000, 2000], [1000, 4000]]), 0.75);
 });
 
@@ -138,6 +156,11 @@ test('critical crack length inverts intensity and Paris growth follows the fixed
   near(parisCycles({ ...growth, range: 75 }), 8 * life);
   assert.equal(parisCycles({ ...growth, final: growth.initial }), 0);
   near(parisCycles({ ...growth, exponent: 2 }), Math.log(critical / growth.initial) / (6.9e-12 * 150 ** 2 * Math.PI), 1e-6);
+  const edge = { range: 150, initial: 0.001, final: criticalCrackLength(50, 150, 1.12), geometry: 1.12 };
+  near(edge.final * 1000, 28.2, 0.1);
+  near(parisCycles(edge), 281779, 1);
+  near(parisCycles({ ...edge, range: 100 }), 951005, 1);
+  near(parisCycles({ ...edge, range: 100, final: 0.05 }), 1005963, 1);
 });
 
 test('material selectors reproduce ratios and the capstone keeps all four screen outcomes', () => {
@@ -155,6 +178,8 @@ test('material selectors reproduce ratios and the capstone keeps all four screen
   near(results[2].stress, 37.486, 0.001);
   near(results[2].deflection, 6.829, 0.001);
   assert.match(resultsText, /only option C passes all four/);
+  assert.match(resultsText, /below the synthetic steel knee/);
+  assert.match(resultsText, /beyond the 5 × 10⁸-cycle fit/);
 });
 
 test('tapered-bar elements converge and agree with independent matrix assembly', () => {
@@ -169,4 +194,37 @@ test('tapered-bar elements converge and agree with independent matrix assembly',
   near(combined.exactTip, 0.0001 * Math.log(2));
   const fine = taperedBar({ ...tapered, elements: 16 });
   assert.ok(Math.abs(combined.error / fine.error) > 3.9);
+  const first = taperedBar({ ...tapered, elements: 1 });
+  near(first.stresses[0] / 1e6, 40 / 3);
+  near(first.stresses[0], first.exactStress(first.nodes[1] / 2));
+  near(first.exactStress(0) / 1e6, 10);
+  const unequal = { length: 2, rootArea: 0.0005, tipArea: 0.0001, modulus: 200e9, force: 8000, elements: 2 };
+  const [root, middle, tip] = assembleAndSolve(unequal);
+  near(middle * 1000, 0.1);
+  near(tip * 1000, 0.3);
+  near(8e7 * (root - middle), -8000);
+});
+
+test('revised unit scenarios preserve saved scores and pass behaviour', () => {
+  const registered = createCatalog([course], { legacyCourseId: course.id }).coursesById.get(course.id);
+  const scores = {
+    'fracture-fatigue-creep-check': { correct: 2, total: 2, revision: 1 },
+    'selection-and-service-check': { correct: 2, total: 2, revision: 1 },
+    'hoist-beam-screening-project': { correct: 4, total: 4, revision: 1 },
+  };
+  const previous = {
+    lastLesson: 'hoist-beam-design-review',
+    scores,
+  };
+  const storage = { getItem: () => JSON.stringify({ [course.id]: previous }) };
+  assert.deepEqual(readLearningRecords(storage, [registered]), { [course.id]: previous });
+  for (const [id, answers] of [
+    ['fracture-fatigue-creep-check', { 'critical-crack': 2, 'creep-case': 0 }],
+    ['selection-and-service-check', { 'free-expansion': 2, 'galvanic-pair': 0 }],
+    ['hoist-beam-screening-project', { 'passing-option': 2, 'stiffness-reason': 0, 'fatigue-result': 1, evidence: 1 }],
+  ]) {
+    const assessment = registered.assessments.get(id);
+    assert.ok(passedUnitAssessment(assessment, scores[id]));
+    assert.equal(scoreAssessment(assessment.questions, answers), scores[id].total);
+  }
 });

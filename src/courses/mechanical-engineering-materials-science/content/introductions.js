@@ -61,7 +61,7 @@ export default {
     preparation: 'You need school-level atomic structure and the idea of a mixture. The MIT [3.091SC syllabus](https://ocw.mit.edu/courses/3-091sc-introduction-to-solid-state-chemistry-fall-2010/pages/syllabus/) lists a fuller treatment of bonding and crystals.',
     concepts: [
       ['Structure sets property', 'Aluminium and steel are both metals, yet one is far lighter and the other far stiffer. The reasons lie in the atoms, how strongly they bond and how they stack. Heat treatment and alloying change the stacking and the defects inside, which is why the same steel can be soft or hard.'],
-      ['Maps of what forms', 'A phase diagram is a map. Given the composition and temperature, it says what phases exist once equilibrium is reached. Metallurgists use it to plan casting, solders and heat treatment, and read how much of each phase forms.'],
+      ['Maps of what forms', 'A phase is a physically uniform form of a material, such as a liquid alloy or a solid solution with a particular crystal structure. A phase diagram shows which phases coexist at equilibrium for a given composition and temperature. Metallurgists use it to plan casting, solders and heat treatment.'],
     ],
   },
   'material-classes': {

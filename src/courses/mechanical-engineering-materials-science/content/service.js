@@ -1,4 +1,4 @@
-import { ashbyData, ashbySelection, corrosionCost, corrosionForms, corrosionMarine, mit2001, mit3032, mit311, roylance, stressStrain, thermalExpansion, vv10 } from './sources.js';
+import { ashbyData, ashbyIndexLines, ashbySelection, corrosionCost, corrosionForms, corrosionMarine, finiteElementAssembly, gridConvergence, mit2001, mit3032, roylance, stressStrain, thermalExpansion, vv10 } from './sources.js';
 import { hoist, resultsText } from './case.js';
 
 export const serviceLessons = [
@@ -132,7 +132,7 @@ export const serviceLessons = [
     ],
     takeaways: ['An index turns function, constraint and objective into one number to maximise.', 'Tie: E/ρ. Stiff beam: E^½/ρ. Strong beam: σ^⅔/ρ.', 'Rank first, then check cost, joining, corrosion and manufacture.'],
     related: ['manufacturing-processes', 'hoist-beam-design-review'],
-    sources: [ashbySelection, ashbyData],
+    sources: [ashbySelection, ashbyIndexLines, ashbyData],
   },
   {
     id: 'manufacturing-processes',
@@ -188,7 +188,7 @@ export const validationLessons = [
     minutes: 16,
     prerequisites: ['hookes-law-and-elastic-constants', 'beam-deflection', 'from-springs-to-a-mesh'],
     lab: 'fem',
-    labPrompt: 'Start with one element for a tapered bar and read the tip displacement error. Double the element count several times and watch the error fall. Compare the error at 4 and 8 elements. Then steepen the taper and see how the first coarse result changes.',
+    labPrompt: 'Start with one element for a tapered bar and read the tip displacement error. Double the element count several times and watch the error fall. Compare the signed tip errors at 4 and 8 elements, then steepen the taper and compare the coarsest pair again. Compare the first element’s constant stress with the exact stress at its midpoint and at the fixed root.',
     labModelNote: 'The bar is one-dimensional with a linearly tapering area, linear elastic, loaded by an axial tip force. Each element uses the area at its middle. This is a teaching model of mesh refinement, not a general finite element program, and real two- and three-dimensional models can have stress singularities that never converge.',
     figureAfter: 'Cut the structure into elements',
     concepts: [
@@ -198,16 +198,23 @@ export const validationLessons = [
       },
       {
         title: 'Boundary conditions and stress recovery',
-        text: 'Without supports the structure can move as a rigid body, and the equations have no unique answer. Fixing the support nodes removes those motions. The solver then finds displacements, and stress follows from the element strain, so stress is less accurate than displacement and often constant per element in simple elements. Always check that the reactions sum to the applied loads.',
+        text: 'Without supports the structure can move as a rigid body, and the equations have no unique answer. Fixing the support nodes removes those motions. The solver then finds displacements, and stress follows from the element strain, so the accuracy of the two outputs can differ. A linear axial element has constant strain and stress. Check that the reactions and applied loads sum to zero.',
       },
       {
         title: 'Refinement and convergence',
-        text: String.raw`A finer mesh usually gives a result closer to the exact solution of the mathematical model. For smooth problems with linear elements, the error often falls with the square of the element size, so halving the size cuts the error about four times. Convergence concerns the model equations only. It does not show that the model matches reality. At a point load or a sharp re-entrant corner the exact stress is unbounded, and refining the mesh makes the computed peak stress keep rising, so a converged value there is not meaningful.`,
+        text: String.raw`A finer mesh usually gives a result closer to the exact solution of the mathematical model. In this smooth tapered-bar example, sufficiently fine meshes enter the asymptotic range, where one leading error term dominates. The tip-displacement error then scales approximately with the square of the element size, so halving that size cuts the error by about four. Coarse meshes and other outputs may behave differently. Convergence concerns the model equations only. It does not show that the model matches reality. At a point load or a sharp re-entrant corner the exact stress is unbounded, and refining the mesh makes the computed peak stress keep rising, so a converged value there is not meaningful.`,
       },
     ],
     examples: [{
-      title: 'A uniform bar, then a tapered bar',
-      text: String.raw`A bar with \(L=2\) m, \(A=400\) mm², \(E=200\) GPa and \(F=8\) kN has two elements of 1 m, each with \(k=(200\times10^9)(400\times10^{-6})/1=8\times10^7\) N/m. The middle node moves \(8000/8\times10^7=0.1\) mm and the tip 0.2 mm, equal to \(FL/AE\), so a uniform bar is exact on any mesh. A 1 m bar tapering from 1000 to 500 mm² under 10 kN has an exact tip movement \(FL\ln(A_0/A_1)/[E(A_0-A_1)]=0.0693\) mm. One element gives 0.0667 mm, 3.8% low. With 2, 4 and 8 elements, the errors are 1.07%, 0.28% and 0.07%, falling about fourfold at each doubling.`,
+      title: 'Assemble a two-element uniform bar',
+      text: String.raw`A bar with \(L=2\) m, \(A=400\) mm², \(E=200\) GPa and \(F=8\) kN has two elements of 1 m, each with \(k=(200\times10^9)(400\times10^{-6})/1=8\times10^7\) N/m. Label the nodal displacements \(u_0\) at the root, \(u_1\) in the middle and \(u_2\) at the tip. Take rightward as positive and impose \(u_0=0\).
+
+At node 1 the two element contributions add to \(k(u_1-u_0)+k(u_1-u_2)=0\) because no external force acts there. At node 2 the second element balances the tip load, \(k(u_2-u_1)=F\). Collect the coefficients of \(u_1\) and \(u_2\) into the reduced system:
+\[k\begin{bmatrix}2&-1\\-1&1\end{bmatrix}\begin{bmatrix}u_1\\u_2\end{bmatrix}=\begin{bmatrix}0\\F\end{bmatrix}.\]
+The first row gives \(u_2=2u_1\). The second gives \(u_1=F/k=(8000\ \mathrm{N})/(8\times10^7\ \mathrm{N/m})=10^{-4}\ \mathrm{m}=0.10\ \mathrm{mm}\), so \(u_2=0.20\ \mathrm{mm}\), matching the whole-bar result \(FL/(EA)\). The root equation gives reaction \(R_0=k(u_0-u_1)=-8000\ \mathrm{N}\), which balances the applied load.`,
+    }, {
+      title: 'Refine the tapered bar',
+      text: String.raw`A 1 m steel bar with \(E=200\) GPa, root area \(A_0=1000\) mm² and tip area \(A_1=500\) mm² carries 10 kN. Integrating the local axial strain along the bar gives an exact tip movement \(FL\ln(A_0/A_1)/[E(A_0-A_1)]=0.0693\) mm. One element gives 0.0667 mm, an error of −3.82%. With 2, 4 and 8 elements, the signed errors are −1.07%, −0.28% and −0.07%. The finer pairs approach a fourfold decrease in absolute error for each doubling.`,
     }],
     questions: [
       {
@@ -215,7 +222,11 @@ export const validationLessons = [
         answer: 'k = EA/ℓ = (70 × 10⁹)(300 × 10⁻⁶)/0.5 = 2.1 × 10⁷ / 0.5 = 4.2 × 10⁷ N/m.',
       },
       {
-        prompt: 'A mesh with 4 elements has an error of 0.28% in tip displacement. About what error should 16 elements give if convergence is second order?',
+        prompt: 'Fix node 0 and apply 8 kN at node 2. The spring between 0 and 1 has stiffness 8 × 10⁷ N/m and the one between 1 and 2 has stiffness 4 × 10⁷ N/m. Assemble the two equations for nodes 1 and 2, solve for their displacements and check the reaction.',
+        answer: String.raw`Divide both force-balance equations by \(10^7\ \mathrm{N/m}\). The shared node gets both stiffness contributions, \(12u_1-4u_2=0\). The tip row is \(-4u_1+4u_2=8\times10^{-4}\ \mathrm{m}\) because \(8000\ \mathrm{N}/(10^7\ \mathrm{N/m})=8\times10^{-4}\ \mathrm{m}\). From the first row \(u_2=3u_1\), so \(u_1=10^{-4}\ \mathrm{m}=0.10\ \mathrm{mm}\) and \(u_2=0.30\ \mathrm{mm}\). The root reaction is \(-(8\times10^7\ \mathrm{N/m})(10^{-4}\ \mathrm{m})=-8\ \mathrm{kN}\), balancing the tip load.`,
+      },
+      {
+        prompt: 'A mesh with 4 elements has an error of 0.28% in tip displacement. About what error should 16 elements give if those meshes are in the second-order convergence range?',
         answer: 'Each doubling cuts the error by about 4. 4 to 8 elements gives 0.07% and 8 to 16 elements gives about 0.018%. This matches the lab model.',
       },
       {
@@ -225,7 +236,7 @@ export const validationLessons = [
     ],
     takeaways: ['Elements and nodes lead to Ku = f.', 'Fix enough nodes to remove rigid-body motion and check the reactions.', 'Convergence shows the maths is solved well, not that the model is right.'],
     related: ['verification-and-validation-of-structures', 'hoist-beam-design-review'],
-    sources: [mit311, roylance, mit2001],
+    sources: [finiteElementAssembly, gridConvergence],
   },
   {
     id: 'verification-and-validation-of-structures',
@@ -241,7 +252,7 @@ export const validationLessons = [
       },
       {
         title: 'Estimate the order of convergence',
-        text: String.raw`With three meshes whose element size halves each time, results \(f_1\), \(f_2\), \(f_3\) from coarse to fine give an observed order \(p=\ln[(f_2-f_1)/(f_3-f_2)]/\ln2\). An extrapolated estimate of the mesh-independent value is \(f_\infty\approx f_3+(f_3-f_2)/(2^p-1)\). If \(p\) is far from the theoretical order, suspect the model, the mesh quality or a singularity.`,
+        text: String.raw`With three meshes whose element size halves each time, results \(f_1\), \(f_2\), \(f_3\) from coarse to fine give an observed order \(p=\ln[(f_2-f_1)/(f_3-f_2)]/\ln2\). An extrapolated estimate of the mesh-independent value is \(f_\infty\approx f_3+(f_3-f_2)/(2^p-1)\). This estimate assumes a constant refinement ratio (here 2) and a dominant leading error term. If either difference is zero or close to numerical noise, report the observed agreement and check solver and reporting precision. If the differences change sign, the results are oscillating. Use additional, finer meshes with the same ratio and check that the chosen quantity converges before extrapolating. A persistently unexpected order warrants a check of mesh quality and singularities.`,
       },
       {
         title: 'Margin of safety',
@@ -266,9 +277,9 @@ export const validationLessons = [
         answer: 'The plot shows only the results of one model. Its mesh, boundary conditions, materials and loads may be wrong, and the failure mode that governs may not be stress at all. The evidence is verification, validation and a load case matched to the use.',
       },
     ],
-    takeaways: ['Verification: right solution of the equations. Validation: right equations for the use.', 'p = ln[(f2 − f1)/(f3 − f2)]/ln 2 for three halved meshes.', 'MS = allowable/applied − 1, with the allowable already reduced by the factor.'],
+    takeaways: ['Verification: right solution of the equations. Validation: right equations for the use.', 'Estimate order from three equally refined meshes only once a leading error term dominates.', 'MS = allowable/applied − 1, with the allowable already reduced by the factor.'],
     related: ['hoist-beam-design-review'],
-    sources: [vv10, mit2001, mit311],
+    sources: [vv10, gridConvergence],
   },
   {
     id: 'hoist-beam-design-review',
@@ -284,7 +295,7 @@ export const validationLessons = [
       },
       {
         title: 'The checks',
-        text: String.raw`For each option find the mid-span moment \(M=PL/4+wL^2/8\) with \(w=\rho Ag\), the peak stress \(\sigma=Mc/I\) and the factor \(\text{FS}=\sigma_y/\sigma\). Deflection is \(PL^3/(48EI)+5wL^4/(384EI)\). For fatigue, treat each lift as a cycle from the beam’s own-weight stress up to the peak. Find the amplitude and mean, apply \(K_f=${hoist.notchFactor}\) to the amplitude for the end connection and use the Goodman correction and the lab S–N model. The reference calculation in the next section gives each result.`,
+        text: String.raw`For each option find the mid-span moment \(M=PL/4+wL^2/8\) with \(w=\rho Ag\), the peak stress \(\sigma=Mc/I\) and the factor \(\text{FS}=\sigma_y/\sigma\). Deflection is \(PL^3/(48EI)+5wL^4/(384EI)\). For fatigue, treat each lift as a cycle from the beam’s own-weight stress up to the peak. Find the amplitude and mean, apply \(K_f=${hoist.notchFactor}\) to the amplitude at an illustrative mid-span detail. Use the Goodman correction and the lab S–N model. The ideal end supports carry zero bending moment. An end connection needs its own local load and stress analysis.`,
       },
       {
         title: 'What a pass does not show',
