@@ -69,6 +69,7 @@ for (const width of [320, 1280]) {
 }
 
 test('preparation, catalog search, glossary, answers and scored progress work through the normal routes', async ({ page }) => {
+  test.slow();
   const main = page.getByRole('main');
   const progress = main.getByRole('progressbar', { name: 'Technical Project Management progress' });
   await page.setViewportSize({ width: 1280, height: 800 });

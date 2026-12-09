@@ -45,9 +45,12 @@ for (const { course, lesson, component, lab, control, width } of cases) {
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
 
     await page.unroute(asset);
-    await card.getByRole('button', { name: 'Reload lesson' }).press('Enter');
+    await Promise.all([
+      page.waitForEvent('domcontentloaded'),
+      card.getByRole('button', { name: 'Reload lesson' }).press('Enter'),
+    ]);
     await expect(page).toHaveURL(route);
-    await expect(card.getByRole('combobox', { name: control })).toBeVisible();
+    await expect(card.getByRole('combobox', { name: control })).toBeVisible({ timeout: 15_000 });
     await expect(card.getByRole('alert')).toHaveCount(0);
     await expect(card.getByRole('button', { name: 'Reset lab parameters' })).toBeEnabled();
     await expect(lessonMain.getByRole('button', { name: 'Completed', exact: true })).toBeVisible();

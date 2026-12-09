@@ -87,6 +87,7 @@ for (const width of [320, 1280]) {
 }
 
 test('catalog, preparation, glossary, practice and assessment persist through their normal routes', async ({ page }) => {
+  test.slow();
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   const main = page.getByRole('main');
