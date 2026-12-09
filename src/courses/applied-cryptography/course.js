@@ -11,7 +11,7 @@ export default {
   title: 'Applied Cryptography',
   summary: 'Learn how software checks who sent a message, protects data in transit and keeps cryptographic keys safe over time.',
   overview: {
-    discipline: 'infrastructure',
+    discipline: 'cybersecurity',
     difficulty: 'Foundations',
     minutes: 405,
     audience: 'STEM practitioners and software engineers designing or reviewing trustworthy systems.',

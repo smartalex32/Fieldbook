@@ -14,7 +14,7 @@ export default {
   title: 'Embedded & Real-Time Systems',
   summary: 'Write software that works directly with hardware, captures readings on time and recovers from faults in the field.',
   overview: {
-    discipline: 'software',
+    discipline: 'computer-systems-networking',
     difficulty: 'Foundations',
     minutes: 1585,
     audience: 'STEM professionals who can read basic C or C++, do simple timing arithmetic and work with logic levels. Host exercises require no target board.',

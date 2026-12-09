@@ -17,7 +17,7 @@ test('the five courses are reachable through the catalog and prerequisite links'
     await page.goto('/#domain/' + catalog.domainOf(catalog.coursesById.get(id)).id);
     await expect(main.locator('.course-card[href="#course/' + id + '/overview"]')).toBeVisible();
   }
-  await page.goto('/#domain/modeling');
+  await page.goto('/#domain/simulation-computing');
   await main.getByRole('link', { name: 'Modeling & Simulation', exact: true }).click();
   await main.getByRole('link', { name: 'Review sampling variability before comparing replications' }).click();
   await expect(page).toHaveURL('/#course/probability-statistics-data-analysis/sampling-distributions');

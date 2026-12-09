@@ -17,7 +17,7 @@ export default {
   title: 'Computer Networking',
   summary: 'Learn how computer networks deliver information, from the first Ethernet frame to distributed services and failure diagnosis.',
   overview: {
-    discipline: 'infrastructure',
+    discipline: 'computer-systems-networking',
     difficulty: 'Foundations',
     minutes: 354,
     audience: 'Software developers and STEM professionals who want to trace, measure and reason about networks.',

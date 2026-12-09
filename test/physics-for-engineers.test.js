@@ -56,7 +56,7 @@ test('Physics catalog routes, preparation links and labs are complete in a local
   const catalog = createCatalog([...definitions.filter(definition => definition.id !== course.id), course]);
   const physics = catalog.coursesById.get(course.id);
   const route = suffix => catalog.resolveRoute(`#course/${course.id}${suffix}`);
-  assert.equal(catalog.domainOf(physics).id, 'mathematics');
+  assert.equal(catalog.domainOf(physics).id, 'physics-materials');
   assert.equal(route('').lesson.id, 'measure-and-model');
   assert.ok(route('').lesson.intro);
   assert.equal(route('/overview').page, 'overview');

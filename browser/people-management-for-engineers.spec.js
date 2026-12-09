@@ -92,7 +92,7 @@ test('catalog, preparation, glossary, practice and assessment persist through th
   page.on('pageerror', error => errors.push(error.message));
   const main = page.getByRole('main');
   await page.setViewportSize({ width: 1280, height: 820 });
-  await page.goto('/#domain/professional');
+  await page.goto('/#domain/technical-leadership');
   await main.getByRole('link', { name: course.title, exact: true }).click();
   await expect(page).toHaveURL(base + 'overview');
   await expect(main.getByRole('progressbar')).toHaveAttribute('value', '0');

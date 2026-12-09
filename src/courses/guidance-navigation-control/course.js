@@ -32,7 +32,7 @@ export default {
   title: 'Guidance, Navigation & Control',
   summary: 'Model how a vehicle moves, estimate where it is from sensors and use feedback to follow a chosen path.',
   overview: {
-    discipline: 'sensors',
+    discipline: 'robotics-autonomy',
     difficulty: 'Applied',
     minutes: 405,
     audience: 'STEM professionals and software engineers learning feedback and navigation for civil robots, industrial drives and civilian spacecraft attitude.',

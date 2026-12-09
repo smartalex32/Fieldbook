@@ -37,7 +37,7 @@ export default {
   title: 'Computer Vision & Image Processing',
   summary: 'Learn to measure features in images, estimate depth with calibrated cameras and test models that recognise objects.',
   overview: {
-    discipline: 'sensors',
+    discipline: 'signal-processing-sensing',
     difficulty: 'Foundations',
     minutes: 551,
     audience: 'STEM professionals who want to build or evaluate imaging and vision pipelines. Start with arrays, basic algebra and a camera. Later exercises use vectors, probability and Python.',

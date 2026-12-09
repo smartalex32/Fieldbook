@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { updateDomainInterests } from '../../catalog/legacy-domains.js';
 
 const initial = { data: undefined, error: null };
 
@@ -62,5 +63,5 @@ export function useSavedPaths({ api, accountId, retry }) {
 
 export function useInterests({ api, accountId, guestPreferences, retry }) {
   const resource = useResource(api, accountId ? '/api/me/preferences' : null, { accountId, refreshSession: retry });
-  return accountId ? resource : { data: guestPreferences };
+  return accountId ? { ...resource, data: updateDomainInterests(resource.data) } : { data: guestPreferences };
 }

@@ -11,7 +11,7 @@ export default {
   title: 'Data Engineering',
   summary: 'Build repeatable steps that collect, check and prepare records for analysis, science and machine learning.',
   overview: {
-    discipline: 'modeling',
+    discipline: 'ai-data',
     difficulty: 'Foundations',
     minutes: 930,
     audience: 'STEM practitioners learning how to design, implement and operate trustworthy data pipelines.',

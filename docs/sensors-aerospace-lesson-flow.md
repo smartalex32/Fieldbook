@@ -10,7 +10,7 @@ The preparation under each title names the stage where prior knowledge becomes u
 - [GIS, Remote Sensing & Geospatial Engineering](#gis-remote-sensing--geospatial-engineering)
 - [Guidance, Navigation & Control](#guidance-navigation--control)
 - [Orbital Mechanics & Space Systems](#orbital-mechanics--space-systems)
-- [Radar](#radar)
+- [Radar Engineering](#radar-engineering)
 - [RF & Electromagnetic Engineering](#rf--electromagnetic-engineering)
 - [Robotics & Autonomous Systems](#robotics--autonomous-systems)
 - [Sensor Fusion & State Estimation](#sensor-fusion--state-estimation)
@@ -374,7 +374,7 @@ Start from free fall and sideways motion. The first calculation uses position, v
 - ↓ *Unit assessment* · Evaluate an orbit solution
 - ↓ *Course capstone* · Build an orbit evidence brief for a coastal science mission
 
-## Radar
+## Radar Engineering
 
 103 lessons across 16 units.
 

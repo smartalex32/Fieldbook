@@ -1,5 +1,6 @@
 import { indexCatalog } from './catalog/manifest.js';
-import { disciplineProfiles, disciplines, otherDomain } from './learning.js';
+import { domainProfiles, otherDomain } from './catalog/domains.js';
+import { legacyDisciplineOf, legacyDomains } from './catalog/legacy-domains.js';
 
 export { normalizeSearch } from './catalog/manifest.js';
 export const progressKey = 'fieldbook-course-progress';
@@ -20,23 +21,32 @@ export function domainHref(domain) {
   return '#domain/' + domain.id;
 }
 
-// Domains group courses by their overview discipline in registry order. Only domains with courses are listed.
-function groupDomains(courses) {
+// Keep registry order within each domain, independently of the alphabetical course index.
+function groupDomains(courses, planned) {
   const domains = [
-    ...Object.entries(disciplines).map(([id, title]) => ({ id, title, ...disciplineProfiles[id] })),
+    ...Object.entries(domainProfiles).map(([id, profile]) => ({ id, ...profile })),
     otherDomain,
   ].map(domain => ({
     ...domain,
     courses: courses.filter(course => (course.overview?.discipline ?? otherDomain.id) === domain.id),
-  })).filter(domain => domain.courses.length);
+    planned: planned.filter(course => course.discipline === domain.id),
+  })).filter(domain => domain.courses.length || domain.planned.length);
   const domainsByCourse = new Map(domains.flatMap(domain => domain.courses.map(course => [course.id, domain])));
-  return { domains, domainsById: new Map(domains.map(domain => [domain.id, domain])), domainsByCourse };
+  return { domains, domainsByCourse };
 }
 
-export function createCatalog(definitions, { legacyCourseId } = {}) {
+export function createCatalog(definitions, { legacyCourseId, planned = [] } = {}) {
   const indexed = indexCatalog(definitions);
   const { courses, coursesById } = indexed;
-  const { domains, domainsById, domainsByCourse } = groupDomains(courses);
+  const { domains, domainsByCourse } = groupDomains(
+    definitions.map(({ id }) => coursesById.get(id)),
+    planned.filter(({ id }) => !coursesById.has(id)),
+  );
+  const previousDomains = legacyDomains.map(({ id, title, label, summary }) => ({
+    id, title, label, summary, planned: [],
+    courses: courses.filter(course => legacyDisciplineOf(course) === id),
+  })).filter(domain => domain.courses.length);
+  const domainsById = new Map([...domains, ...previousDomains].map(domain => [domain.id, domain]));
   const legacy = coursesById.get(legacyCourseId);
 
   function resolveRoute(hash) {

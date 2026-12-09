@@ -20,7 +20,7 @@ export default {
   title: 'Data Visualization & Analysis',
   summary: 'Choose charts that make comparisons clear, build interactive views and show where their conclusions come from.',
   overview: {
-    discipline: 'modeling',
+    discipline: 'ai-data',
     difficulty: 'Applied',
     minutes: 452,
     audience: 'STEM practitioners who need to analyse measurements, compare models or communicate evidence.',

@@ -26,7 +26,7 @@ test('the vision manifest indexes alongside published courses and its plan cover
   assert.equal(createCatalog([course]).courses[0].lessons.length, indexed.lessons.length);
   const plan = readFileSync(new URL('../docs/computer-vision-image-processing-course-plan.md', import.meta.url), 'utf8');
   const coverage = plan.slice(plan.indexOf('## Coverage map'), plan.indexOf('## Outline'));
-  assert.equal(course.overview.discipline, 'sensors');
+  assert.equal(course.overview.discipline, 'signal-processing-sensing');
   assert.deepEqual(course.curriculum.map(group => group.title), ['Foundations', 'Applied', 'Advanced']);
   assert.equal(indexed.lessons.length, 39);
   assert.equal(indexed.lessons.filter(lesson => lesson.illustration).length, 6);

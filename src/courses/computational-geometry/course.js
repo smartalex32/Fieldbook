@@ -51,7 +51,7 @@ export default {
   title: 'Computational Geometry',
   summary: 'Use coordinates to answer questions about shapes and distances, then build reliable algorithms for maps, meshes and other engineering tasks.',
   overview: {
-    discipline: 'mathematics',
+    discipline: 'applied-mathematics',
     difficulty: 'Foundations',
     minutes: lessonMinutes + units.length * 5 + 75,
     audience: 'Programmers who work with shapes, coordinates, meshes or spatial queries.',

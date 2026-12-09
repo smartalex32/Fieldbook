@@ -14,7 +14,7 @@ const course = catalog.coursesById.get('applied-cryptography');
 
 test('course progress, media, preparation and assessment routes resolve', () => {
   const path = courseHref(course);
-  assert.equal(course.overview.discipline, 'infrastructure');
+  assert.equal(course.overview.discipline, 'cybersecurity');
   assert.deepEqual(course.curriculum.map(group => group.id), ['foundations', 'applied', 'advanced']);
   assert.equal(course.lessons.length, 20);
   assert.equal(catalog.resolveRoute(path).lesson.id, 'protection-properties');

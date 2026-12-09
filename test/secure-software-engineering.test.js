@@ -13,7 +13,7 @@ import {
 test('secure software engineering indexes independently and resolves its curriculum and preparation routes', async () => {
   const local = createCatalog([definition]);
   const course = local.coursesById.get(definition.id);
-  assert.equal(local.domainOf(course).id, 'infrastructure');
+  assert.equal(local.domainOf(course).id, 'cybersecurity');
   assert.equal(local.resolveRoute(courseHref(course)).lesson.id, 'protection-requirements-introduction');
   assert.equal(local.resolveRoute(courseHref(course) + '/sources').page, 'sources');
   assert.equal(local.resolveRoute(courseHref(course) + '/reference').page, 'reference');

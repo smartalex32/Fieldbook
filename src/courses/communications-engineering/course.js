@@ -49,7 +49,7 @@ export default {
   title: 'Communications Engineering',
   summary: 'Follow a message from the sender to the receiver. Calculate signal and noise levels, then see how coding and receivers recover the message.',
   overview: {
-    discipline: 'sensors',
+    discipline: 'electromagnetics-photonics',
     difficulty: 'Foundations',
     minutes: lessonMinutes + 7 * 6 + 30,
     audience: 'STEM professionals learning to choose a waveform, protect its reports and evaluate a civilian link.',

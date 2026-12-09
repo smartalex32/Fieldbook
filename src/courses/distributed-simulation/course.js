@@ -30,7 +30,7 @@ export default {
   title: 'Distributed Simulation',
   summary: 'Connect parts of a simulation that run in different programs. Check that they agree on the meaning and timing of the data they exchange.',
   overview: {
-    discipline: 'modeling',
+    discipline: 'simulation-computing',
     difficulty: 'Applied',
     minutes: 366,
     audience: 'STEM and software professionals who need to connect, operate or review civil and scientific simulations.',

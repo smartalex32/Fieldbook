@@ -21,7 +21,7 @@ export default {
   title: 'Orbital Mechanics & Space Systems',
   summary: 'Predict orbits, relate them to Earth and ground stations, and assess the models and spacecraft needed for civil science missions.',
   overview: {
-    discipline: 'sensors',
+    discipline: 'space-systems',
     difficulty: 'Applied',
     minutes: 415,
     audience: 'STEM professionals and software engineers supporting civilian Earth observation, meteorology or spacecraft science.',

@@ -52,7 +52,7 @@ export default {
   title: 'Database Engineering',
   summary: 'Design tables for a sample weather network, find slow queries and check that related updates stay consistent.',
   overview: {
-    discipline: 'software',
+    discipline: 'software-development',
     difficulty: 'Foundations',
     minutes: curriculum.flatMap(group => group.units).flatMap(unit => unit.lessons)
       .reduce((total, lesson) => total + lesson.minutes, 60),

@@ -16,7 +16,7 @@ test('technical writing follows the planned units and resolves its preparation l
   const coveredLessons = [...outline.matchAll(/^\| `([a-z-]+)` ·/gm)].map(([, id]) => id);
   assert.deepEqual(course.lessons.map(lesson => lesson.id), coveredLessons);
   assert.equal(course.lessons.reduce((total, lesson) => total + lesson.minutes, 0), writing.overview.minutes);
-  assert.equal(course.overview.discipline, 'professional');
+  assert.equal(course.overview.discipline, 'technical-leadership');
   assert.equal(catalog.resolveRoute('#course/' + writing.id).lesson.id, 'writing-for-a-decision');
 
   const known = new Set();

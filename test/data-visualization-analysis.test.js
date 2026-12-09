@@ -26,7 +26,7 @@ test('standalone curriculum and direct preparation links resolve through the sha
   const course = catalog.coursesById.get(id);
   const units = course.curriculum.flatMap(group => group.units);
 
-  assert.equal(catalog.domainOf(course).id, 'modeling');
+  assert.equal(catalog.domainOf(course).id, 'ai-data');
   assert.equal(course.curriculum.length, 3);
   assert.equal(units.length, 8);
   assert.equal(course.lessons.length, 31);

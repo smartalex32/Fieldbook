@@ -29,7 +29,7 @@ export default {
   title: 'Software Design Patterns',
   summary: 'Learn to choose software design patterns using small examples from a weather app and a drawing editor.',
   overview: {
-    discipline: 'software',
+    discipline: 'software-development',
     difficulty: 'Applied',
     minutes: 458,
     audience: 'Developers and technical leads who design, test and evolve application, library or frontend code.',

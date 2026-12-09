@@ -73,7 +73,7 @@ test('preparation, catalog search, glossary, answers and scored progress work th
   const main = page.getByRole('main');
   const progress = main.getByRole('progressbar', { name: 'Technical Project Management progress' });
   await page.setViewportSize({ width: 1280, height: 800 });
-  await page.goto('/#domain/professional');
+  await page.goto('/#domain/technical-leadership');
   await main.getByRole('link', { name: course.title, exact: true }).click();
   await expect(page).toHaveURL(base + 'overview');
   await expect(progress).toHaveAttribute('value', '0');

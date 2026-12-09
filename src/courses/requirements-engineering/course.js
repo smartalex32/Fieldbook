@@ -14,7 +14,7 @@ export default {
   title: 'Requirements Engineering',
   summary: 'Turn what people need into promises you can test. Follow each promise through design, changes and the evidence used to accept it.',
   overview: {
-    discipline: 'professional',
+    discipline: 'systems-lifecycle',
     difficulty: 'Foundations',
     minutes: 505,
     audience: 'Systems and software engineers, technical leads and other STEM professionals responsible for specifying, reviewing or accepting systems.',

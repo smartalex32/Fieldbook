@@ -22,7 +22,7 @@ export default {
   defaultLessonId: 'light-and-bands',
   summary: 'Follow visible and infrared light through optics, detectors and processing to calibrated images and engineering decisions.',
   overview: {
-    discipline: 'sensors',
+    discipline: 'electromagnetics-photonics',
     difficulty: 'Foundations',
     minutes: 301,
     audience: 'Learners starting with school maths who want to understand how civil optical and thermal instruments measure light.',

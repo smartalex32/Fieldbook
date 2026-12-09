@@ -14,7 +14,7 @@ export default {
   title: 'Verification, Validation & Accreditation',
   summary: 'Check whether a simulation is implemented correctly and whether its results are reliable enough for a specific decision.',
   overview: {
-    discipline: 'modeling',
+    discipline: 'simulation-computing',
     difficulty: 'Foundations',
     minutes: 255,
     audience: 'STEM professionals, including software engineers, who need to justify using a model or simulation in an engineering decision.',

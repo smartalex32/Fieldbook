@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { devices, expect, test } from '@playwright/test';
 import { catalog } from '../src/courses.js';
 
 const viewports = [320, 1280].flatMap(width => ['light', 'dark'].map(theme => ({ width, theme })));
@@ -25,33 +25,31 @@ for (const { width, theme } of viewports) {
     await expect(heading).toHaveText('Learn engineering by working the problem.');
     await main.getByRole('link', { name: 'Browse by domain' }).click();
     await expect(page).toHaveURL(/#courses$/);
-    await expect(main.getByRole('heading', { name: 'Sensors, aerospace and physical systems' })).toBeVisible();
+    await expect(main.getByRole('heading', { name: 'Electromagnetics, RF & Photonics' })).toBeVisible();
     await expect(page.getByText(/learning path/i)).toHaveCount(0);
     await openNavigation('Domain navigation');
     const domainNav = sidebar.getByRole('navigation', { name: 'Domains' });
-    await expect(domainNav.getByRole('link')).toHaveCount(7);
-    await expect(domainNav.getByRole('link', { name: /^Energy & environment/ })).toHaveAttribute('href', '#domain/energy');
-    await expect(sidebar.getByRole('link', { name: 'Radar', exact: true })).toHaveCount(0);
+    await expect(domainNav.getByRole('link')).toHaveCount(15);
+    await expect(domainNav.getByRole('link', { name: /^Energy & Environment/ })).toHaveAttribute('href', '#domain/energy');
+    await expect(sidebar.getByRole('link', { name: 'Radar Engineering', exact: true })).toHaveCount(0);
     await fits();
 
-    await domainNav.getByRole('link', { name: /^Sensors & aerospace/ }).click();
-    await expect(page).toHaveURL(/#domain\/sensors$/);
-    await expect(heading).toHaveText('Sensors, aerospace and physical systems');
-    await expect(page).toHaveTitle('Sensors, aerospace and physical systems | Fieldbook');
-    await expect(main.locator('.course-card')).toHaveCount(catalog.resolveRoute('#domain/sensors').domain.courses.length);
-    await expect(main.getByRole('link', { name: 'Computer Vision & Image Processing', exact: true })).toBeVisible();
-    await expect(main.getByRole('link', { name: 'Electrical Engineering Fundamentals', exact: true })).toBeVisible();
-    await expect(main.getByRole('link', { name: 'Robotics & Autonomous Systems', exact: true })).toBeVisible();
-    await expect(main.getByRole('link', { name: 'GIS, Remote Sensing & Geospatial Engineering', exact: true })).toBeVisible();
-    await expect(main.getByRole('link', { name: 'Orbital Mechanics & Space Systems', exact: true })).toBeVisible();
-    await expect(main.getByRole('link', { name: 'Guidance, Navigation & Control', exact: true })).toBeVisible();
+    await domainNav.getByRole('link', { name: /^RF & Photonics/ }).click();
+    await expect(page).toHaveURL(/#domain\/electromagnetics-photonics$/);
+    await expect(heading).toHaveText('Electromagnetics, RF & Photonics');
+    await expect(page).toHaveTitle('Electromagnetics, RF & Photonics | Fieldbook');
+    await expect(main.locator('.course-card')).toHaveCount(catalog.resolveRoute('#domain/electromagnetics-photonics').domain.courses.length);
+    await expect(main.getByText('5 registered · 2 planned · 7 total', { exact: false })).toBeVisible();
+    const planned = main.getByRole('article').filter({ has: page.getByRole('heading', { name: 'Photonics & Laser Engineering' }) });
+    await expect(planned.getByText('Planned', { exact: true })).toBeVisible();
+    await expect(planned.getByRole('link')).toHaveCount(0);
     await fits();
     await openNavigation('Domain navigation');
-    await expect(domainNav.getByRole('link', { name: /^Sensors & aerospace/ })).toHaveAttribute('aria-current', 'page');
-    await sidebar.getByRole('link', { name: 'Radar', exact: true }).click();
+    await expect(domainNav.getByRole('link', { name: /^RF & Photonics/ })).toHaveAttribute('aria-current', 'page');
+    await sidebar.getByRole('link', { name: 'Radar Engineering', exact: true }).click();
 
     await expect(page).toHaveURL(/#course\/radar\/overview$/);
-    await expect(heading).toHaveText('Radar');
+    await expect(heading).toHaveText('Radar Engineering');
     await expect(main.getByRole('link', { name: 'Start course' })).toBeVisible();
     await expect(main.getByRole('heading', { name: 'Curriculum' })).toBeVisible();
     await expect(main.locator('#curriculum a[aria-current="step"]')).toHaveAttribute('href', '#course/radar/listening-for-an-echo');
@@ -61,7 +59,7 @@ for (const { width, theme } of viewports) {
 
     await openNavigation();
     await expect(sidebar.getByRole('link', { name: 'Overview', exact: true })).toHaveCount(0);
-    const title = sidebar.getByRole('link', { name: 'Radar', exact: true });
+    const title = sidebar.getByRole('link', { name: 'Radar Engineering', exact: true });
     await expect(title).not.toHaveAttribute('aria-current', 'page');
     await expect(sidebar.locator('.group-button small')).toHaveCount(0);
     await title.click();
@@ -80,9 +78,9 @@ for (const { width, theme } of viewports) {
     await expect(main.getByRole('heading', { name: 'Equations' })).toBeVisible();
 
     await openNavigation();
-    await sidebar.getByRole('link', { name: 'Sensors & aerospace' }).click();
-    await expect(heading).toHaveText('Sensors, aerospace and physical systems');
-    await expect(main.getByRole('link', { name: 'Radar', exact: true })).toContainText('Continue');
+    await sidebar.getByRole('link', { name: 'RF & Photonics' }).click();
+    await expect(heading).toHaveText('Electromagnetics, RF & Photonics');
+    await expect(main.getByRole('link', { name: 'Radar Engineering', exact: true })).toContainText('Continue');
     await openNavigation('Domain navigation');
     const home = compact ? sidebar : page.getByRole('banner');
     await home.getByRole('link', { name: 'Fieldbook', exact: true }).click();
@@ -102,9 +100,65 @@ test('legacy hashes keep their destinations', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Mark complete' })).toBeVisible();
   await page.goto('/#pulse-echo');
   await expect(heading).toHaveText('Pulse radar & ranging');
+  await page.goto('/#domain/sensors');
+  await expect(heading).toHaveText('Sensors, aerospace and physical systems');
+  await expect(page.getByRole('main').getByRole('link', { name: 'Radar Engineering', exact: true })).toBeVisible();
   await page.goto('/#domain/not-a-domain');
   await expect(heading).toHaveText('Learn engineering by working the problem.');
 });
+
+test('phone touch navigation opens planned scope and registered courses in the new domains', async ({ browser }) => {
+  const context = await browser.newContext({ ...devices['iPhone 13'], defaultBrowserType: undefined });
+  try {
+    const page = await context.newPage();
+    await page.goto('/#curriculum');
+    const curriculum = page.getByRole('region', { name: 'Course catalog' });
+    await curriculum.getByRole('button', { name: 'Space Systems', exact: true }).tap();
+    const planned = curriculum.getByRole('article').filter({ hasText: 'Spacecraft Systems Engineering' });
+    const trigger = planned.getByRole('button', { name: 'View planned scope' });
+    await trigger.tap();
+    const dialog = page.getByRole('dialog', { name: 'Spacecraft Systems Engineering' });
+    await expect(dialog.getByText(/Planned/)).toBeVisible();
+    await expect(dialog.getByRole('link')).toHaveCount(0);
+    await dialog.getByRole('button', { name: 'Close syllabus' }).tap();
+    await expect(trigger).toBeFocused();
+    await curriculum.getByRole('link', { name: 'Open domain overview' }).tap();
+    const main = page.getByRole('main');
+    await expect(main.getByText(/1 registered · 4 planned · 5 total/)).toBeVisible();
+    await main.getByRole('link', { name: 'Orbital Mechanics & Space Systems', exact: true }).tap();
+    await expect(page).toHaveURL(/#course\/orbital-mechanics-space-systems\/overview$/);
+    await expect(main.getByRole('link', { name: 'Start course' })).toBeVisible();
+  } finally {
+    await context.close();
+  }
+});
+
+for (const { width, theme } of viewports) {
+  test(`domain listings at ${width}px in ${theme} with enlarged text`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 760 });
+    await page.emulateMedia({ colorScheme: theme, reducedMotion: 'reduce' });
+    const errors = [];
+    page.on('pageerror', error => errors.push(error.message));
+    await page.goto('/#courses');
+    await page.addStyleTag({ content: 'html { font-size: 150%; }' });
+    const main = page.getByRole('main');
+    const fits = () => expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    const software = main.getByRole('link', { name: 'Software Architecture & Development', exact: true });
+    await expect(software).toContainText('13 registered · 1 planned · 14 total');
+    await fits();
+    await software.press('Enter');
+    await expect(main.locator('.course-card')).toHaveCount(13);
+    await expect(main.getByRole('heading', { name: 'Messaging Protocols & Event-Driven Architecture' })).toBeVisible();
+    await fits();
+
+    await page.goto('/browser/fixtures/?data=adversarial#courses');
+    await page.addStyleTag({ content: 'html { font-size: 150%; }' });
+    await main.getByRole('link', { name: 'Signal Processing, Sensing & Imaging', exact: true }).press('Enter');
+    await expect(main.getByRole('link', { name: /Konfigurationsänderungsfreigabeprotokoll/ })).toBeVisible();
+    await fits();
+    expect(errors).toEqual([]);
+  });
+}
 
 test('startup follows a bookmark change from the bare course route', async ({ page }) => {
   await page.addInitScript(() => {

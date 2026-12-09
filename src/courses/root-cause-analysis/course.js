@@ -41,7 +41,7 @@ export default {
   title: 'Root Cause Analysis',
   summary: 'Turn an observed engineering discrepancy into a testable causal account and verify what the corrective action changed.',
   overview: {
-    discipline: 'professional',
+    discipline: 'systems-lifecycle',
     difficulty: 'Foundations',
     minutes,
     audience: 'Engineers and technical operators investigating software, simulation, performance or infrastructure discrepancies.',

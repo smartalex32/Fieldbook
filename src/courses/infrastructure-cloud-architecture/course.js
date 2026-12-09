@@ -21,7 +21,7 @@ export default {
   title: 'Infrastructure & Cloud Architecture',
   summary: 'Follow an application from physical machines to the cloud. Compare designs by capacity, recovery time, where data lives and cost.',
   overview: {
-    discipline: 'infrastructure',
+    discipline: 'cloud-devops',
     difficulty: 'Applied',
     minutes: 388,
     audience: 'STEM professionals and engineers planning the infrastructure for a software or scientific workload.',

@@ -15,7 +15,7 @@ test('standalone course has ordered prerequisites, supported coverage and checks
   const plan = readFileSync(new URL('../docs/observability-reliability-engineering-course-plan.md', import.meta.url), 'utf8');
   const coverage = plan.split('## Coverage map')[1].split('## Outline')[0];
   const earlier = new Set();
-  assert.equal(indexed.overview.discipline, 'infrastructure');
+  assert.equal(indexed.overview.discipline, 'cloud-devops');
   assert.equal(indexed.lessons.length, 18);
   assert.equal(course.curriculum.flatMap(group => group.units).length, 7);
   assert.equal(indexed.assessments.size, 26);

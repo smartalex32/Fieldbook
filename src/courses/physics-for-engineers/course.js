@@ -34,7 +34,7 @@ export default {
   title: 'Physics for Engineers',
   summary: 'Model motion, fluids, heat and waves, then screen a design for an environmental research station.',
   overview: {
-    discipline: 'mathematics',
+    discipline: 'physics-materials',
     difficulty: 'Foundations',
     minutes: 489,
     audience: 'STEM professionals who want to use physical models to make and test engineering decisions.',

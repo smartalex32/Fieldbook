@@ -1,4 +1,5 @@
 import { createCatalog } from './catalog.js';
+import { plannedCourses } from './catalog/planned.js';
 import aiMl from './courses/ai-ml/course.js';
 import algorithmsDataStructures from './courses/algorithms-data-structures/course.js';
 import antennaMicrowaveEngineering from './courses/antenna-microwave-engineering/course.js';
@@ -508,17 +509,55 @@ const preparation = {
 };
 
 export const definitions = [
-  aiMl, algorithmsDataStructures, antennaMicrowaveEngineering, appliedCryptography, appliedEngineeringMathematics,
-  communicationsEngineering, computerArchitecture, computerNetworking, computerVisionImageProcessing, computationalGeometry,
-  concurrencyParallelProgramming, containerization,
-  coordinateSystemsTransformations, dataEngineering, dataVisualizationAnalysis, databaseEngineering, devsecopsCiCd,
-  digitalEngineeringMbse, digitalImageSignalCompression, digitalSignalProcessing, distributedSimulation, distributedSystems,
-  electricalEngineering, electroOpticalInfrared, engineeringEconomics, engineeringEthics, engineeringProcessCmmi, environmentalModeling, gameSimulationEngineArchitecture, generativeAI, guidanceNavigationControl, humanComputerInteraction,
-  infrastructureCloudArchitecture, kubernetesOrchestration, mechanicalEngineeringMaterialsScience, modelingSimulation,
-  numericalMethods, gfx, gis, emb, hpc, observabilityReliability, operatingSystems, optimizationOperationsResearch, orbitalMechanics,
-  peopleManagementForEngineers, physicsForEngineers, powerSystems, probabilityStatistics, compilerEngineering, radar, renewableEnergy, requirementsEngineering,
-  rfElectromagnetic, riskManagementDecisionAnalysis, roboticsAutonomousSystems, rootCauseAnalysis, secureSoftwareEngineering, securityPlus, sensorFusion,
-  softwareArchitecture, softwareDesignPatterns, softwareModernization, softwarePerformance, softwareTesting, systemsEngineering, technicalLeadership, technicalProjectManagement, technicalWritingCommunication, verificationValidationAccreditation,
+  // Applied Mathematics
+  appliedEngineeringMathematics, probabilityStatistics, numericalMethods, optimizationOperationsResearch,
+  coordinateSystemsTransformations, computationalGeometry,
+
+  // Physics & Materials
+  physicsForEngineers, mechanicalEngineeringMaterialsScience, electricalEngineering,
+
+  // Energy & Environment
+  powerSystems, renewableEnergy, environmentalModeling,
+
+  // RF & Photonics
+  rfElectromagnetic, antennaMicrowaveEngineering, communicationsEngineering, radar, electroOpticalInfrared,
+
+  // Signals, Sensing & Imaging
+  digitalSignalProcessing, computerVisionImageProcessing, digitalImageSignalCompression, gis,
+
+  // Space Systems
+  orbitalMechanics,
+
+  // Robotics & Control
+  roboticsAutonomousSystems, guidanceNavigationControl, sensorFusion,
+
+  // Simulation & HPC
+  modelingSimulation, distributedSimulation, verificationValidationAccreditation, hpc,
+
+  // AI & Data Systems
+  aiMl, generativeAI, dataEngineering, dataVisualizationAnalysis,
+
+  // Software Development
+  softwareArchitecture, softwareDesignPatterns, algorithmsDataStructures, distributedSystems,
+  concurrencyParallelProgramming, databaseEngineering, softwareTesting, softwarePerformance,
+  softwareModernization, compilerEngineering, gfx, gameSimulationEngineArchitecture, humanComputerInteraction,
+
+  // Computer Systems & Networks
+  computerArchitecture, emb, operatingSystems, computerNetworking,
+
+  // Cloud & DevOps
+  infrastructureCloudArchitecture, containerization, kubernetesOrchestration, observabilityReliability,
+
+  // Cybersecurity
+  securityPlus, appliedCryptography, secureSoftwareEngineering, devsecopsCiCd,
+
+  // Systems Lifecycle
+  systemsEngineering, digitalEngineeringMbse, requirementsEngineering, engineeringProcessCmmi,
+  riskManagementDecisionAnalysis, rootCauseAnalysis,
+
+  // Technical Leadership
+  technicalProjectManagement, engineeringEconomics, technicalLeadership, peopleManagementForEngineers,
+  technicalWritingCommunication, engineeringEthics,
 ].map(course => {
   const links = preparation[course.id];
   if (!links) return course;
@@ -530,7 +569,7 @@ export const definitions = [
     },
   };
 });
-export const catalog = createCatalog(definitions, { legacyCourseId: 'radar' });
+export const catalog = createCatalog(definitions, { legacyCourseId: 'radar', planned: plannedCourses });
 
 export const { courses, resolveRoute, readProgress } = catalog;
 export { courseHref, normalizeSearch, progressKey } from './catalog.js';

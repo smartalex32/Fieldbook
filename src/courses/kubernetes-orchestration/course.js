@@ -18,7 +18,7 @@ export default {
   title: 'Kubernetes & Orchestration',
   summary: 'Learn to place, deploy and recover container workloads while keeping cluster changes, traffic and data under control.',
   overview: {
-    discipline: 'infrastructure',
+    discipline: 'cloud-devops',
     difficulty: 'Applied',
     minutes: 413,
     audience: 'STEM professionals and software engineers operating containerised applications on shared infrastructure.',

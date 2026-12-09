@@ -15,7 +15,7 @@ export default {
   title: 'Digital Image & Signal Compression',
   summary: 'Learn how codes, transforms and quality checks reduce data size for images, video, audio and scientific measurements.',
   overview: {
-    discipline: 'sensors', difficulty: 'Foundations',
+    discipline: 'signal-processing-sensing', difficulty: 'Foundations',
     minutes: [...exact, ...transforms, ...media, ...signals].reduce((minutes, lesson) => minutes + lesson.minutes, 40),
     audience: 'STEM professionals working with sampled signals, images or measurements that must be stored, shared or replayed.',
     prerequisites: [{ label: 'Start with school algebra, powers of two, graph reading and basic arrays. Probability and weighted sums are refreshed as needed.' }],

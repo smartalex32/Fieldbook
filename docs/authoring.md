@@ -159,7 +159,7 @@ Add an `overview` object to each published course.
 
 | Field | Shape |
 | --- | --- |
-| `discipline` | A key from `disciplines` in [src/learning.js](../src/learning.js). It places the course in that domain's page and sidebar list. Courses without an overview appear under More courses. |
+| `discipline` | A key from [domain profiles](../src/catalog/domains.js). It places the course in that domain's page, sidebar, and landing filter. Courses without an overview appear under More courses. |
 | `difficulty` | Entry difficulty. Use `Foundations` for entry-level study, `Applied` for engineering practice, or `Advanced` for specialist reasoning. State changes in depth in the preparation or curriculum. |
 | `minutes` | Positive integer editorial estimate for typical study, including practice. Record the planning basis in the course plan. |
 | `audience` | The intended learner and context |
@@ -168,7 +168,7 @@ Add an `overview` object to each published course.
 
 Domain pages and the course sidebar title link to `#course/<id>/overview`. The bare hash and existing lesson and source bookmarks still work. Reserve `overview`, `reference`, and `sources` for page routes. A course can name an existing `defaultLessonId` to preserve a published bare-hash destination when changing its curriculum sequence.
 
-Start and resume links, curricula and prerequisite links are available regardless of completion status. A new discipline needs a short sidebar label and a one-sentence summary in `disciplineProfiles`.
+Start and resume links, curricula and prerequisite links are available regardless of completion status. Within each domain, registered courses follow [registry order](../src/courses.js). Add a proposed course to the [planned listings](../src/catalog/planned.js) with its roadmap ID and a status of Planned or In development. Remove that listing when registering the manifest with the same ID.
 
 The reference page at `#course/<id>/reference` reuses the glossary and searches term names, aliases and definitions. Add `reference.sheet` and `reference.equations` as optional arrays of `{ title, text, lessonId? }`. Use standard Fieldbook text and KaTeX delimiters. Include units and conditions with each formula, and link to the lesson that explains it.
 

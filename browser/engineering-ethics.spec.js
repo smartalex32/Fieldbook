@@ -148,7 +148,7 @@ for (const [width, theme] of [[320, 'dark'], [1280, 'light']]) {
 
 test('course, practice, reference, Sources and direct capstone are connected', async ({ page }) => {
   const main = page.getByRole('main');
-  await page.goto('/#domain/professional');
+  await page.goto('/#domain/technical-leadership');
   await main.getByRole('link', { name: ethics.title, exact: true }).click();
   await expect(main.getByRole('progressbar')).toHaveAttribute('value', '0');
   await main.getByRole('link', { name: 'Start course' }).click();

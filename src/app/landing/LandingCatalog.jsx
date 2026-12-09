@@ -109,23 +109,24 @@ function CatalogCard({ entry, onSelect, buttonRef }) {
   );
 }
 
-export default function LandingCatalog({ catalog, upcoming, progress, records }) {
+export default function LandingCatalog({ catalog, progress, records }) {
   const [filter, setFilter] = useState('all');
   const [visibleCount, setVisibleCount] = useState(pageSize);
   const [selected, setSelected] = useState(null);
   const opener = useRef(null);
   const nextCard = useRef(null);
   const focusIndex = useRef(null);
-  const { courses, coursesById, domainOf, domains } = catalog;
+  const { courses, domainOf, domains } = catalog;
   const domainMap = new Map(domains.map(domain => [domain.id, domain]));
   const entries = [
     ...courses.map(course => ({
       id: course.id, course, title: course.title, summary: course.summary, domain: domainOf(course), status: 'Available',
     })),
-    ...upcoming.filter(plan => !coursesById.has(plan.id) && domainMap.has(plan.discipline))
-      .map(plan => ({ ...plan, domain: domainMap.get(plan.discipline) })),
+    ...domains.flatMap(domain => domain.planned.map(plan => ({ ...plan, domain }))),
   ].map((entry, index) => ({ ...entry, code: 'FB-' + String(index + 1).padStart(2, '0') }));
-  const matches = filter === 'all' ? entries : entries.filter(entry => entry.domain.id === filter);
+  const entriesById = new Map(entries.map(entry => [entry.id, entry]));
+  const domain = domainMap.get(filter);
+  const matches = domain ? [...domain.courses, ...domain.planned].map(({ id }) => entriesById.get(id)) : entries;
   const visible = matches.slice(0, visibleCount);
 
   useLayoutEffect(() => {
@@ -145,14 +146,14 @@ export default function LandingCatalog({ catalog, upcoming, progress, records })
         <div>
           <p className="landing-eyebrow"><span /> Curriculum</p>
           <h2 id="landing-catalog-heading">Course catalog</h2>
-          <p>Choose a discipline, preview the syllabus, and start with the lesson you need.</p>
+          <p>Choose a domain, preview a syllabus, or explore planned courses.</p>
         </div>
-        <a className="landing-text-link" href={filter === 'all' ? '#courses' : domainHref(domainMap.get(filter))}>
-          {filter === 'all' ? 'Browse by domain' : 'Open domain overview'} <ArrowRight size={16} aria-hidden="true" />
+        <a className="landing-text-link" href={domain ? domainHref(domain) : '#courses'}>
+          {domain ? 'Open domain overview' : 'Browse by domain'} <ArrowRight size={16} aria-hidden="true" />
         </a>
       </header>
-      {entries.length > 0 && <div className="landing-filters" role="group" aria-label="Filter by discipline">
-        {[{ id: 'all', label: 'All disciplines' }, ...domains].map(({ id, label }) => (
+      {entries.length > 0 && <div className="landing-filters" role="group" aria-label="Filter by domain">
+        {[{ id: 'all', label: 'All domains' }, ...domains].map(({ id, label }) => (
           <button type="button" key={id} aria-pressed={filter === id} onClick={() => selectFilter(id)}>{label}</button>
         ))}
       </div>}

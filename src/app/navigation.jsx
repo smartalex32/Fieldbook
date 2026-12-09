@@ -1,15 +1,32 @@
 import React from 'react';
-import { ChartSpline, CodeXml, Layers, Radar, ShieldCheck, Sigma, Workflow, Zap } from 'lucide-react';
+import {
+  Atom, Bot, ChartSpline, CircuitBoard, Cloud, CodeXml, Database, Layers, Orbit, RadioTower,
+  Radar, ShieldCheck, Sigma, UsersRound, Waves, Workflow, Zap,
+} from 'lucide-react';
 import FieldbookMark from '../components/FieldbookMark.jsx';
 
 const domainIcons = {
+  'applied-mathematics': Sigma,
+  'physics-materials': Atom,
+  energy: Zap,
+  'electromagnetics-photonics': RadioTower,
+  'signal-processing-sensing': Waves,
+  'space-systems': Orbit,
+  'robotics-autonomy': Bot,
+  'simulation-computing': ChartSpline,
+  'ai-data': Database,
+  'software-development': CodeXml,
+  'computer-systems-networking': CircuitBoard,
+  'cloud-devops': Cloud,
+  cybersecurity: ShieldCheck,
+  'systems-lifecycle': Workflow,
+  'technical-leadership': UsersRound,
   mathematics: Sigma,
   sensors: Radar,
   modeling: ChartSpline,
   software: CodeXml,
   infrastructure: ShieldCheck,
   professional: Workflow,
-  energy: Zap,
 };
 
 export function completedLessons(progress, courseId) {

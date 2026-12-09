@@ -47,7 +47,7 @@ export default {
   title: 'Programming Languages & Compiler Engineering',
   summary: 'Learn how languages define program behaviour and how compilers, interpreters and runtimes put those rules into practice.',
   overview: {
-    discipline: 'software',
+    discipline: 'software-development',
     difficulty: 'Foundations',
     minutes: curriculum.flatMap(group => group.units).flatMap(({ lessons }) => lessons)
       .reduce((total, lesson) => total + lesson.minutes, 90),

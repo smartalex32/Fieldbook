@@ -18,7 +18,7 @@ export default {
   title: 'Robotics & Autonomous Systems',
   summary: 'Learn how civil robots move, sense, plan and respond to faults through an environmental survey mission.',
   overview: {
-    discipline: 'sensors',
+    discipline: 'robotics-autonomy',
     difficulty: 'Foundations',
     minutes: 444,
     audience: 'STEM professionals learning to design, integrate or evaluate civilian robotic systems.',

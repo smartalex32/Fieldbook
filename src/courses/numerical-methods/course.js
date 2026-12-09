@@ -21,7 +21,7 @@ export default {
   title: 'Numerical Methods',
   summary: 'Choose ways to approximate engineering calculations. Check how much the answer changes when you refine the calculation.',
   overview: {
-    discipline: 'mathematics',
+    discipline: 'applied-mathematics',
     difficulty: 'Foundations',
     minutes: 310,
     audience: 'STEM professionals and software engineers who need to compute and verify results from equations, sampled signals and simulations.',

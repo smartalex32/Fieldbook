@@ -1,11 +1,8 @@
 import { devices, expect, test } from '@playwright/test';
-import { readFileSync } from 'node:fs';
-import { readUpcomingCourses } from '../src/app/landing/roadmap.js';
 import { catalog } from '../src/courses.js';
 
 const landingPath = '/#curriculum';
 const fits = (page, width) => expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
-const upcoming = readUpcomingCourses(readFileSync(new URL('../docs/course-roadmap.md', import.meta.url), 'utf8'));
 
 test('landing filters the real catalog and opens a keyboard-accessible resume syllabus', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 940 });
@@ -14,7 +11,7 @@ test('landing filters the real catalog and opens a keyboard-accessible resume sy
   });
   await page.goto('/');
   const stats = page.locator('.landing-stats');
-  await expect(stats.locator('dt')).toHaveText(['Available courses', 'Interactive labs', 'Disciplines']);
+  await expect(stats.locator('dt')).toHaveText(['Available courses', 'Interactive labs', 'Domains']);
   await expect(stats.locator('dd')).toHaveText([
     String(catalog.courses.length),
     String(catalog.courses.reduce((total, course) => total + Object.keys(course.labs ?? {}).length, 0)),
@@ -31,24 +28,20 @@ test('landing filters the real catalog and opens a keyboard-accessible resume sy
   await domainLink.focus();
   await expect(domainLink).toBeFocused();
   await expect(domainLink).toHaveCSS('outline-style', 'solid');
-  const filter = curriculum.getByRole('button', { name: 'Sensors & aerospace', exact: true });
+  const filter = curriculum.getByRole('button', { name: 'RF & Photonics', exact: true });
   await filter.press('Enter');
   await expect(filter).toHaveAttribute('aria-pressed', 'true');
-  const sensorCount = catalog.resolveRoute('#domain/sensors').domain.courses.length +
-    upcoming.filter(course => course.discipline === 'sensors' && !catalog.coursesById.has(course.id)).length;
-  await expect(curriculum.getByRole('status')).toHaveText(`Showing 6 of ${sensorCount} courses`);
+  await expect(curriculum.getByRole('status')).toHaveText('Showing 6 of 7 courses');
   const more = curriculum.getByRole('button', { name: 'Show more courses' });
   await more.press('Enter');
-  await expect(curriculum.getByRole('status')).toHaveText(`Showing ${Math.min(12, sensorCount)} of ${sensorCount} courses`);
-  await expect(curriculum.getByRole('button', { name: 'Preview syllabus' }).nth(6)).toBeFocused();
-  for (let shown = 12; shown < sensorCount; shown += 6) await more.press('Enter');
-  await expect(curriculum.getByRole('status')).toHaveText(`Showing ${sensorCount} of ${sensorCount} courses`);
+  await expect(curriculum.getByRole('status')).toHaveText('Showing 7 of 7 courses');
+  await expect(curriculum.getByRole('button', { name: 'View planned scope' }).last()).toBeFocused();
 
-  const card = curriculum.getByRole('article').filter({ has: page.getByRole('heading', { name: 'Radar', exact: true }) });
+  const card = curriculum.getByRole('article').filter({ has: page.getByRole('heading', { name: 'Radar Engineering', exact: true }) });
   const trigger = card.getByRole('button', { name: 'Preview syllabus' });
   await trigger.press('Enter');
-  const dialog = page.getByRole('dialog', { name: 'Radar' });
-  await expect(dialog.getByRole('heading', { name: 'Radar', exact: true })).toBeFocused();
+  const dialog = page.getByRole('dialog', { name: 'Radar Engineering' });
+  await expect(dialog.getByRole('heading', { name: 'Radar Engineering', exact: true })).toBeFocused();
   await expect(dialog.getByText('Foundations', { exact: true })).toBeVisible();
   await expect(dialog.getByRole('heading', { name: 'How radar works' })).toBeVisible();
   await expect(dialog.getByRole('link', { name: 'How an echo measures distance Lab' })).toHaveAttribute(
@@ -69,13 +62,13 @@ test('landing filters the real catalog and opens a keyboard-accessible resume sy
   await expect(page.getByRole('main')).toBeFocused();
 });
 
-test('planned scope comes from the roadmap and a landing hash supports browser history', async ({ page }) => {
+test('a domain with only planned scope is browsable and retains its filter through browser history', async ({ page }) => {
   await page.goto('/browser/fixtures/?data=planned#curriculum');
   const curriculum = page.getByRole('region', { name: 'Course catalog' });
   await expect(curriculum).toBeFocused();
-  await curriculum.getByRole('button', { name: 'Sensors & aerospace' }).click();
+  await curriculum.getByRole('button', { name: 'Signals, Sensing & Imaging' }).click();
   const card = curriculum.getByRole('article').filter({ has: page.getByRole('heading', { name: 'Field Measurements', exact: true }) });
-  await expect(card.getByText('Planned', { exact: true })).toBeVisible();
+  await expect(card.getByText('In development', { exact: true })).toBeVisible();
   await card.getByRole('button', { name: 'View planned scope' }).click();
   const dialog = page.getByRole('dialog', { name: 'Field Measurements' });
   await expect(dialog.getByText('Applied cases in measurement and calibration')).toBeVisible();
@@ -87,7 +80,10 @@ test('planned scope comes from the roadmap and a landing hash supports browser h
   await expect(page.locator('#workspace')).toBeFocused();
   await page.goBack();
   await expect(curriculum).toBeFocused();
-  await expect(curriculum.getByRole('button', { name: 'Sensors & aerospace' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(curriculum.getByRole('button', { name: 'Signals, Sensing & Imaging' })).toHaveAttribute('aria-pressed', 'true');
+  await curriculum.getByRole('link', { name: 'Open domain overview' }).click();
+  await expect(page.getByRole('main').getByText('0 registered · 1 planned · 1 total')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Field Measurements' })).toBeVisible();
 });
 
 test('a section hash update preserves focus inside its destination', async ({ page }) => {
@@ -292,10 +288,10 @@ test('touch reading preview checks answers through a theme change and reload wit
   const curriculum = page.getByRole('region', { name: 'Course catalog' });
   await expect(curriculum).toBeFocused();
   await expect(curriculum).toHaveCSS('outline-style', 'none');
-  await page.getByRole('button', { name: 'Modeling & data science', exact: true }).tap();
-  const card = page.getByRole('article').filter({ has: page.getByRole('heading', { name: 'AI and Machine Learning', exact: true }) });
+  await page.getByRole('button', { name: 'AI & Data Systems', exact: true }).tap();
+  const card = page.getByRole('article').filter({ has: page.getByRole('heading', { name: 'AI & Machine Learning', exact: true }) });
   await card.getByRole('button', { name: 'Preview syllabus' }).tap();
-  const dialog = page.getByRole('dialog', { name: 'AI and Machine Learning' });
+  const dialog = page.getByRole('dialog', { name: 'AI & Machine Learning' });
   await expect(dialog.getByRole('link', { name: 'Start lesson 1' })).toHaveAttribute('href', '#course/ai-ml/foundations-sup-framing');
   await dialog.getByRole('button', { name: 'Close syllabus' }).tap();
   await expect(card.getByRole('button', { name: 'Preview syllabus' })).toBeFocused();

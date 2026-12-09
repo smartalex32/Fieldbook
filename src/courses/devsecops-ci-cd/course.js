@@ -31,7 +31,7 @@ export default {
   title: 'DevSecOps & CI/CD',
   summary: 'Follow a software change from review through automated checks, a safe release and recovery if something goes wrong.',
   overview: {
-    discipline: 'infrastructure',
+    discipline: 'cybersecurity',
     difficulty: 'Foundations',
     minutes: 384,
     audience: 'STEM professionals and software engineers learning how to deliver and operate software with evidence.',

@@ -96,7 +96,7 @@ export default {
   title: 'Mechanical Engineering & Materials Science',
   summary: 'Trace forces through structures, predict deformation and failure, and compare materials using calculation and test evidence.',
   overview: {
-    discipline: 'sensors',
+    discipline: 'physics-materials',
     difficulty: 'Foundations',
     minutes: lessonMinutes + 10 * 6 + 45,
     audience: 'STEM professionals who can work with graphs, units and basic mechanics and want to understand how structures and materials behave.',

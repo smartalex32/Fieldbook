@@ -37,11 +37,11 @@ for (const group of curriculum) {
 
 export default {
   id: 'ai-ml',
-  title: 'AI and Machine Learning',
+  title: 'AI & Machine Learning',
   summary: 'Learn how models learn from data, make predictions, generate content and run in applications. Practise with worked problems and labs.',
   defaultLessonId: 'foundations-math-vectors',
   overview: {
-    discipline: 'modeling',
+    discipline: 'ai-data',
     difficulty: 'Advanced',
     minutes: 960,
     audience: 'Software engineers and STEM professionals preparing to evaluate, build or operate machine learning systems.',

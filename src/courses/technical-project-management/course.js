@@ -11,7 +11,7 @@ export default {
   title: 'Technical Project Management',
   summary: 'Learn to scope engineering work, build feasible schedules, track delivery evidence and recover a slipping release.',
   overview: {
-    discipline: 'professional',
+    discipline: 'technical-leadership',
     difficulty: 'Applied',
     minutes: 265,
     audience: 'STEM professionals who have contributed to a team project and want to plan and control engineering delivery.',
