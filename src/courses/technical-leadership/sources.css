@@ -1,0 +1,11 @@
+.leadership-sources .markdown {
+  font-size: 0.875rem;
+}
+
+.leadership-sources .lesson-table {
+  scroll-margin-block: calc(var(--workspace-bar-height, 0px) + 12px) 12px;
+}
+
+.leadership-sources .lesson-table table {
+  font-size: inherit;
+}

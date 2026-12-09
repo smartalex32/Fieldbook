@@ -30,7 +30,7 @@ All sources were opened and verified on 2026-12-09. MIT's published curricular f
 
 - Bernard M. Gordon-MIT Engineering Leadership Program and Daniel J. Riccio-MIT Graduate Engineering Leadership Program. *Capabilities of Effective Engineering Leaders*, v5.1, February 2025, pp. 2–7. The six capability categories support evidence under uncertainty, relationships, influence, delegation, feedback, architecture and project judgment. [MIT capability framework](https://gel.mit.edu/wp-content/uploads/2025/03/Capabilities_v5.1.pdf)
 - National Aeronautics and Space Administration. *NASA Systems Engineering Handbook*, NASA/SP-2016-6105 Rev. 2, chapter 6, §§6.1–6.8. The eight crosscutting practices support role and technical planning, controlled interfaces, evidence, technical assessment and decision analysis. [NASA handbook chapter 6](https://www.nasa.gov/reference/6-0-crosscutting-technical-management/)
-- Heidi Davidz, byline on the SEBoK Enabling Teams index. *Technical Leadership in Systems Engineering*. Guide to the Systems Engineering Body of Knowledge, Part 5. Distributed expertise, clarity of technical roles, and shared work with managers. [SEBoK chapter](https://sebokwiki.org/wiki/Technical_Leadership_in_Systems_Engineering)
+- Davidz, Heidi, lead author. *Technical Leadership in Systems Engineering*. Guide to the Systems Engineering Body of Knowledge, Part 5. Distributed expertise, clarity of technical roles, and shared work with managers. [SEBoK chapter](https://sebokwiki.org/wiki/Technical_Leadership_in_Systems_Engineering)
 - Daniel J. Riccio Graduate Engineering Leadership Program. *6.9230 Critical Conversations for Technical Leaders*, Massachusetts Institute of Technology. Course purpose and outcomes on evidence, feedback, dissent, influence and repairing relationships. [MIT 6.9230](https://gradel.mit.edu/class/6-9230/)
 - Carnegie Mellon University Software Engineering Institute. *Managing Technical Debt: Identify Technical Debt Items*, 22 September 2022. Identify concrete compromises, inventory consequences and evaluate effects over time. [SEI fact sheet](https://www.sei.cmu.edu/library/managing-technical-debt-identify-technical-debt-items/)
 
@@ -97,7 +97,7 @@ Unit `engineering-direction` distinguishes standards, debt and contested priorit
 | `prioritise-technical-debt` · Prioritise technical debt within capacity · 17 min | Inventory design compromise → repayment and evidence of recurring effort → protected capacity, combinations and sensitivity. Recommend a portfolio. | Opening and standard | Capacity lab |
 | `work-through-disagreement` · Resolve disagreement and influence across teams · 16 min | Separate fact, preference and authority → fact-finding or bounded proposal → escalation, recorded dissent and repair. Respond to new evidence. | Debt comparison, pilot and role card | None |
 
-Capstone `alder-pilot-decision` uses a new evidence packet and capacity change. Learners produce a versioned technical decision, safe next step, handoff, coaching checkpoint and exception/debt disposition. Direct lesson links make the full case usable from the project page. Lesson study totals 147 minutes. Allow 16 minutes across four unit reviews and 25 minutes for the capstone, for 188 minutes overall.
+Capstone `alder-pilot-decision` uses a new evidence packet and capacity change. Learners produce a versioned technical decision, safe next step, handoff, coaching checkpoint and exception/debt disposition. Direct lesson links make the full case usable from the project page. Lesson study totals 150 minutes. Allow 16 minutes across four unit reviews and 25 minutes for the capstone, for 191 minutes overall.
 
 ## Labs
 
@@ -111,3 +111,47 @@ Commercialisation, intellectual property, broad career and organisational develo
 ## Excluded topics
 
 Formal employment actions, legal obligations and collections-control design, because each requires different authority, preparation and evidence.
+
+## Integration handoff
+
+The new course adds 3 groups, 4 units, 14 lessons, 9 worked examples, 18 revealable practice items, 4 unit assessments and 1 capstone with 16 scored questions in total. Five lessons are explanation-only, including the replay evidence bridge. The course has 2 original diagrams, 2 deterministic labs, 19 glossary entries, 7 reference entries and a Sources page.
+
+The integration registry owns the professional-domain entry and optional overview refreshers. The lessons also link to these existing preparation routes at first use.
+
+| Published course and lesson ID | Use |
+| --- | --- |
+| `systems-engineering/interface-contracts` | Read a versioned exchange before evaluating results. |
+| `software-architecture-system-design/architecture-decisions` | Keep a revisitable architecture decision record. |
+| `technical-writing-communication/constructive-review` | Write actionable engineering review feedback. |
+| `technical-project-management/build-a-release-gate` | Track receipts and authorisations for the live handoff. |
+| `engineering-process-cmmi/assign-process-ownership` | Match upkeep, approval and evidence to a standard owner. |
+
+## Review and validation evidence
+
+### Maintainability review
+
+Codex/Sol author self-review, 2026-12-09. Traced the Node-importable manifest through the curriculum, data, assessments and lazy media. Checked every earlier lesson dependency, bridge use, preparation route, capstone evidence link, answer choice and feedback. Recomputed all eight debt selections in each of the three windows and screened all six replay records, including inclusive timing, a measured failed receipt and missing recovery evidence. The review uses explicit approval roles and keeps the one-gallery workload and gate fixed across release combinations. Source-backed concepts use the five verified publications above. All measurements, estimates and policy details for Alder are fictional.
+
+The recorded study time corrects the initial plan’s arithmetic. Temporary registration also exposed an exact professional-domain membership assertion. Validation used a temporary expectation update alongside registry entry and refresher routing. The integration branch owns the permanent registry, the published-catalog compatibility fixture, the domain expectation and roadmap.
+
+### Desktop acceptance
+
+Chromium and WebKit exercised both themes and reduced motion at 1,280 × 800, including 200% root text. Tested catalog and lesson navigation, deep links, glossary and practice, assessment and progress persistence, capstone evidence, both figures, both labs, Reference and Sources. Pointer activation and native keyboard navigation were checked. WebKit on macOS used Option-Tab for full form-control navigation. Chromium layout was also visually inspected at standard text size.
+
+### Mobile acceptance
+
+Chromium and WebKit at 390 × 800 and 320 × 800 with mobile and touch emulation, both themes and reduced motion. The 320 px checks applied 200% root text. Walked every lesson, operated both labs, tapped the debt option labels and reset controls, expanded and panned the diagrams and opened the source coverage map and capstone evidence links. Used native selects with Playwright option selection and emulated touch for the buttons and checkboxes. Chromium visuals were inspected at narrow widths. Physical devices and a screen reader were outside this pass.
+
+### Adversarial UI testing
+
+Exercised an empty debt selection, the exact allowance, all items over capacity, reduced capacity, the exact replay-time boundary, missing evidence and a failing receipt. Checked reset, keyboard focus, polite result updates, keyboard panning and hit testing of the last coverage-table column when it overflowed. The matrix checks the viewport for page overflow and uncaught errors. Curriculum search was exercised with an unbroken CJK and emoji query and a valid concept title.
+
+### Test results
+
+- `node --test test/technical-leadership.test.js` passed all 5 focused tests. `npm test` passed 731 tests with 3 PostgreSQL-gated skips. `npm run typecheck` and `npm run build` passed with temporary registration.
+- `npm run test:browser -- --browser=chromium browser/technical-leadership.spec.js` and the equivalent WebKit command passed all 8 focused tests per engine with the final temporary registry entry and refresher links.
+- The full Chromium run exercised 746 tests. It recorded 743 passes, including all 8 Technical Leadership tests. Three existing tests were interrupted around Vite page reloads during that run: the blackbody peak check and the two 320 px Electrical Engineering Fundamentals lesson sweeps. All three passed the full suite’s `--last-failed` rerun on stable files. They also passed targeted reruns from `fd215e2e`. The initial run and reruns are recorded separately.
+
+### Review boundaries
+
+The assessments score discrete decisions under the Alder charter. The capstone criteria guide self-review of work samples and leave competing preferences and interpersonal judgment to reasoned interpretation. The author checked keys, sources and sequencing. Independent technical and instructional review and human subject-matter sign-off remain separate from this validation. Workplace adoption would require local authority and evidence arrangements.
