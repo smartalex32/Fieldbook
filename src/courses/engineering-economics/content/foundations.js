@@ -24,14 +24,14 @@ export const decision = [
     sources: [davis('Economic comparison of alternatives'), georgia('Outcomes 1–3'), nist('Chapter 2 · study scope')],
   }),
   practice({
-    id: 'cash-flow-ledger', title: 'Put amounts at the dates they occur', minutes: 17, illustration: true,
+    id: 'cash-flow-ledger', title: 'Put amounts at the dates they occur', minutes: 17, illustration: true, markdown: true,
     prerequisites: ['decision-boundary'],
     summary: 'Build a signed cash-flow schedule and distinguish beginning and end dates.',
     knowledgeCheck: checks.timing,
     concepts: [
       ['Set the clock to zero', 'Time zero is the date to which the analysis refers. An immediate purchase is at zero. Unless stated otherwise, a yearly operating payment falls at the end of its service year. A payment at the beginning of the second year is at the same instant as the end of the first year. Setting the clock before assigning numbers prevents discounting a time-zero item.'],
       ['Choose one sign convention', 'For net value, receipts and savings relative to a base case are positive, payments negative. A positive-cost ledger reverses the interpretation. In a cost ledger an initial investment increases cost and sale proceeds reduce cost. Label the orientation whenever you compare or transfer a ledger.'],
-      ['Separate simultaneous costs first', 'Two events at the same time can be added for valuation. Preserve their individual entries for reproduction and scenario changes. A repair and a service payment in year six may use the same discount factor and still have independent sources.'],
+      ['Separate simultaneous costs first', 'Two events at the same time can be added for valuation. Preserve their individual entries for reproduction and scenario changes. A repair and a service payment in year six may use the same discount factor and still have independent sources. Review [Units and scale](#course/applied-engineering-mathematics/units-and-scaling) if a ledger mixes individual units and thousands.'],
     ],
     examples: [['Put a purchase, service and resale on one timeline', 'Pay 50 now and 4 at the end of each of the next two years. Receive 6 from selling the unit at the end of year two. The signed cash-flow ledger is −50, −4 and +2. The last +2 combines two distinct events: −4 service and +6 resale.']],
     questions: [['A contract bills 9 at the start of each of three service years. Which dates have payments?', 'Times 0, 1 and 2. Time 3 marks the end of the last year, so there is no fourth payment.'], ['How would the example look as a positive-cost ledger?', 'Time-zero cost 50, year-one cost 4, and year-two net cost −2. The cost convention reverses all signs, including the credit.']],

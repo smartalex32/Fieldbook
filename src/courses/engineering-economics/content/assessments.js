@@ -1,6 +1,6 @@
 import { item } from './lesson.js';
 
-const review = (id, title, questions) => ({ id, title, questions, minutes: 8 });
+const review = (id, title, questions, revision = 1) => ({ id, title, questions, minutes: 8, revision });
 const check = (id, title, questions) => ({ id, title, questions });
 
 export const checks = {
@@ -44,17 +44,17 @@ export const reviews = {
       ['The project with NPV 12', 'The project with NPV 18', 'Both projects add the same value'], 1, 'The two NPVs share a time and service basis. The difference is six units of present value.'),
     item('returns', 'internal-rate-of-return', 'When comparing two mutually exclusive investments with identical horizons, what can make a stand-alone IRR ranking misleading?',
       ['The projects have the same discount date', 'Both projects produce positive savings', 'The investments differ in scale and in the timing of returns'], 2, 'An IRR is a rate, so it need not order the projects by the amounts of present value they create.'),
-    item('late', 'benefit-cost-and-break-even', 'A project pays back quickly but needs a costly overhaul soon after payback. Which calculation includes that overhaul?',
-      ['Net present value over the entire study period', 'Undiscounted time to the first recovery', 'The payback time measured in months'], 0, 'The present-value ledger includes all decisions within the agreed horizon. Payback measures time to recovery.'),
-  ]),
+    item('late', 'benefit-cost-and-break-even', 'At time zero the cost is 100. Net flows at year ends one to four are +70, −30, +40 and +30. When is first recovery with year-end dating and no discounting?',
+      ['Year four, after the balance becomes positive', 'Year three, when gross receipts reach 110', 'Year two, after the second operating payment'], 0, 'Cumulative balances after each of the four years are −30, −60, −20 and +10. The interim cost counts in the net balance.'),
+  ], 2),
   lifecycle: review('lifecycle-review', 'Review lifecycle costs', [
     item('reversal', 'build-life-cycle-cost', 'The asset’s resale value at the end of the study reduces the cost of ownership. How does it enter a positive cost ledger?',
       ['As an extra year-zero installation cost', 'As an undiscounted credit outside the study', 'As a negative cost at the terminal date'], 2, 'The resale creates an inflow at the study end. Subtract its discounted amount from the lifecycle cost.'),
-    item('continuity', 'unequal-lives', 'A four-year option must provide service for eight years. What must its cash-flow estimate include?',
-      ['The costs and credits of renewing or bridging service', 'One initial purchase with all later service assumed free', 'A new discount rate because the first asset is shorter lived'], 0, 'Service needs a plan after the first asset ends. Include its extension, renewal or replacement costs and any proceeds.'),
-    item('compare', 'build-life-cycle-cost', 'Two equal-service layouts have lifecycle costs of 247.46 and 232.15 in present-value thousands. What is the approximate saving of the second?',
-      ['8.85', '15.31', '479.61'], 1, 'Subtract the lower from the higher present-value cost. Both values use the same horizon and discount rate.'),
-  ]),
+    item('compare', 'build-life-cycle-cost', 'Subtract the two displayed equal-service lifecycle costs, 247.46 and 232.15 in present-value thousands. What saving do the displayed amounts give?',
+      ['8.85', '15.31', '479.61'], 1, 'The rounded operands give 15.31. If you subtract the underlying amounts before rounding the saving, the result is 15.32.'),
+    item('continuity', 'unequal-lives', 'A four-year unit must supply eight years of service. Buys cost 40 each in base-date purchasing power. Put the second buy at the end of year four. Which calculation uses the 5% real rate and includes both installations?',
+      ['40 + 40/1.05⁴', '80/1.05⁴', '40 + 40/1.05⁸'], 0, 'The immediate amount is undiscounted. The renewal payment occurs at year four and uses the declared effective real rate with constant purchasing power.'),
+  ], 2),
   replacement: review('replacement-review', 'Review replacement reasoning', [
     item('marginal', 'keeping-or-replacing', 'At 5%, a defender worth 25 today will be worth 19 in one year. Next-year operating cost is 14. What is its one-year marginal cost at year end?',
       ['20.00', '21.25', '26.25'], 1, 'Use 25 × 1.05 − 19 + 14 = 21.25. This includes the opportunity cost of holding capital.'),
@@ -94,11 +94,12 @@ export const capstone = {
   title: 'Recommend an Amberwater pump renewal',
   description: 'Compare service-equivalent pump options and report the evidence that could change the recommendation.',
   minutes: 50,
-  task: `Compare the standard and efficient pump cases in [Build a life-cycle ledger](#course/engineering-economics/build-life-cycle-cost). The station needs the same flow, head and availability from both designs. Initial costs are 90 and 115. Annual base-date energy costs are 18 and 12, and maintenance is 4 and 5. At the end of year six, renewal costs are 25 and 17. Credits at the end of the eight-year study are 5 and 8. Money is in thousands of synthetic currency units. Use a constant-dollar ledger at 5% real and record any additional scope assumption.
+  revision: 2,
+  task: `Compare the standard and efficient pump cases in [Build a life-cycle ledger](#course/engineering-economics/build-life-cycle-cost). The station needs the same flow, head and availability from both designs. Initial costs at time zero are 90 and 115. Record annual base-date energy costs of 18 and 12, and maintenance of 4 and 5, at each year end. At the end of year six, renewal costs of 25 and 17 enable years seven and eight. Credits at the end of the eight-year study are 5 and 8. Money is in thousands of synthetic currency units. Use a constant-dollar ledger at 5% real and record any additional scope assumption.
 
-Submit the ledger and the two present-value costs and equivalent annual costs. Compute the energy-price switching multiplier, then compare the decision at 0.50 and 1.00 times the base energy costs. Repeat at a real discount rate you justify as a sensitivity case. Use the [switching experiment](#course/engineering-economics/sensitivity-and-switching) to check the crossing. Identify one service uncertainty, one price uncertainty and one measurement that could reduce uncertainty. State a condition that triggers a renewed trade study.
+Submit the ledger and the two present-value costs and equivalent annual costs. Compute the energy-price switching multiplier, then compare the decision at 0.50 and 1.00 times the base energy costs. Apply the multiplier to the two annual energy entries only. Repeat at a real discount rate you justify as a sensitivity case. Use the [switching experiment](#course/engineering-economics/sensitivity-and-switching) to check the crossing. Identify one service uncertainty, one price uncertainty and one measurement that could reduce uncertainty. State a condition that triggers a renewed trade study.
 
-For self-review at 5% and the base price, the lifecycle costs are 247.46 and 232.15. Equivalent annual costs are about 38.29 and 35.92. The costs tie at an energy multiplier of about 0.605. A low-price scenario can therefore support a different option if service stays equal.`,
+For self-review at 5% and the base price, the lifecycle costs are 247.46 and 232.15. Equivalent annual costs are about 38.29 and 35.92. The costs tie at an energy multiplier of about 0.605. At 0.50 the present costs are 189.29 and 193.37. A low-price scenario can support a different option if service stays equal. The scored questions check supporting concepts. Apply the project criteria to your complete financial comparison and evidence plan.`,
   criteria: [
     'Explain the feasibility and comparison boundary before ranking the alternatives.',
     'Show a dated ledger with signs, price basis and every required cost and credit.',
@@ -109,8 +110,8 @@ For self-review at 5% and the base price, the lifecycle costs are 247.46 and 232
   questions: [
     item('same-service', 'decision-boundary', 'In the capstone, what would invalidate a cost-only comparison of the two proposals?',
       ['Both pumps have the same study period', 'One pump cannot supply the stated flow and availability', 'The pumps have different maintenance costs'], 1, 'The lower-cost alternative must provide the stated service before it is eligible for the economic ranking.'),
-    item('price-direction', 'sensitivity-and-switching', 'Which option gains economic advantage as the assumed energy price rises with all other assumptions fixed?',
-      ['The standard pump', 'Each option gains by the same amount', 'The efficient pump'], 2, 'Higher prices raise both costs, but the efficient pump uses less energy. Its cost increases more slowly.'),
+    item('price-direction', 'build-life-cycle-cost', 'For the standard pump, halve the energy price and end the study after the sixth service year. Keep the terminal credit of 5 at the new end date. What net cost belongs in year six before discounting?',
+      ['33 from operation, renewal and the terminal credit', '18 from operation plus the terminal credit', '8 from operation less the terminal credit'], 2, 'Energy is 9 and maintenance is 4. Subtract the credit of 5. This renewal would buy service after year six, so omit it when service ends there.'),
     item('sample', 'investment-evidence', 'Which study evidence best supports the energy line in the ledger?',
       ['Metered input energy and delivered flow at representative duty points', 'Invoice values from the most recent maintenance visit', 'An average of all nameplate motor powers used by the station'], 0, 'Energy evidence should be measured at representative load while confirming equivalent delivered service.'),
   ],

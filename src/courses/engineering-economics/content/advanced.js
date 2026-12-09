@@ -123,6 +123,6 @@ export const evidence = [
     ],
     examples: [['Tie a recommendation to one observation', 'The fictional operator selects the efficient pump at the base price and observes that the decision switches near 60.5% of that price under the model. The recommendation includes representative load metering and a review if tariff and duty evidence move the combined forecast near the switch or if service capacity changes.']],
     questions: [['What should be written next to a cost figure based on an unverified vendor claim?', 'Give the supplier and date, define the claim and units, identify what is assumed, and name an acceptance test or independent quote that would corroborate it.'], ['Why record the option that narrowly lost?', 'Its estimate and assumptions help a future reviewer recover the trade when demand, prices or feasibility change. A near tie may warrant better evidence before funding.']],
-    sources: [nist('Chapters 8–9 · uncertainty and documentation'), georgia('Structured economic decision-making'), davis('Selection of alternatives')],
+    sources: [nist('Chapter 2, Table 2-1 · documentation, and chapter 8 · uncertainty'), georgia('Structured economic decision-making'), davis('Selection of alternatives')],
   }),
 ];

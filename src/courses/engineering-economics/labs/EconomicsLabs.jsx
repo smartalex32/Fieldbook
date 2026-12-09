@@ -13,10 +13,25 @@ function Rate({ value, onChange, max = 12 }) {
   return <Slider name="Annual discount rate" min={0} max={max} step={0.5} value={value} format={percent} onChange={onChange} />;
 }
 
+function scrollLedger(event) {
+  const region = event.currentTarget;
+  if (event.target !== region || region.scrollWidth <= region.clientWidth) return;
+  const step = region.clientWidth / 4;
+  switch (event.key) {
+    case 'ArrowLeft': region.scrollLeft -= step; break;
+    case 'ArrowRight': region.scrollLeft += step; break;
+    case 'Home': region.scrollLeft = 0; break;
+    case 'End': region.scrollLeft = region.scrollWidth; break;
+    default: return;
+  }
+  event.preventDefault();
+}
+
 function Ledger({ title, columns, rows }) {
   return <details className="econ-disclosure">
     <summary>{title}</summary>
-    <div className="econ-ledger" role="region" tabIndex={0} aria-label={title}>
+    <div className="econ-ledger" role="region" tabIndex={0} aria-label={title} onKeyDown={scrollLedger}
+      aria-description="Scroll a wide ledger with the arrow keys, Home or End.">
       <table>
         <caption>{title}</caption>
         <thead><tr>{columns.map(column => <th key={column} scope="col">{column}</th>)}</tr></thead>
@@ -149,9 +164,12 @@ export function LifeCycleLab() {
 export function ReplacementLab() {
   const [rate, setRate] = useState(5);
   const { years, challengerAnnual, firstReplacementYear } = replacementStudy(rate / 100);
+  const firstMargin = years[0].marginal - challengerAnnual;
   return <div className="econ-lab">
     <Rate value={rate} onChange={setRate} />
-    <Metrics items={[[ 'Challenger annual cost', amount(challengerAnnual) ], ['First year defender costs more', firstReplacementYear ?? 'None in the fixture']]} />
+    <Metrics items={[[ 'Challenger annual cost', amount(challengerAnnual) ],
+      ['First-year defender minus challenger', Math.abs(firstMargin) < 1e-8 ? '0.00 · equal, retain' : amount(firstMargin)],
+      ['First year defender costs more', firstReplacementYear ?? 'None in the fixture']]} />
     <Profile label="Defender cost for each retention year and equivalent annual cost of the challenger."
       xLabel="Retention year" yLabel="Annual cost (thousands)" xTicks={[1, 2, 3, 4]} yTicks={[15, 20, 25, 30, 35]}
       series={[

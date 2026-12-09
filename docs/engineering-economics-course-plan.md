@@ -23,25 +23,38 @@ The two independent syllabus anchors below were opened on 9 December 2026. Cours
 
 - University of California, Davis, Department of Engineering, *ENG 106 Engineering Economics*, public lecture topics, updated 3 February 2021. Used for cash-flow equivalence, economic criteria, depreciation, uncertainty and replacement. [Syllabus](https://advancedirrigation.ucdavis.edu/teaching/syllabus-ENG-106)
 - Doug Bodner, Georgia Institute of Technology, *ISyE 3025 W12 Engineering Economy*, Spring 2027 syllabus, pp. 1–3. Used for the modelling sequence from estimates and timing through interest conventions, series, worth measures and inflation. [Syllabus](https://syllabus.gatech.edu/sites/default/files/2026-11/ISyE%203025%20Spring%202027%20Syllabus.pdf)
-- Joshua Kneifel and David Webb, *Life Cycle Costing Manual for the Federal Energy Management Program*, NIST Handbook 135e2025. Chapters 2–3 cover boundary, study period, time and price basis. Chapters 4–5 cover cost inputs and lifecycle ledgers. Chapters 6–8 compare measures, alternatives and switching values. Chapter 9 frames documentation and evidence. Chapter and formula associations use this edition. [Public handbook](https://doi.org/10.6028/NIST.HB.135e2025)
+- Joshua Kneifel and David Webb, *Life Cycle Costing Manual for the Federal Energy Management Program*, NIST Handbook 135e2025. Chapters 2–3 cover boundary, study period, time and price basis, and Table 2-1 summarizes the study record. Chapters 4–5 cover cost inputs and lifecycle ledgers. Chapters 6–8 compare measures, alternatives and switching values. Chapter 9 covers additional applications, including energy and utility rates. Chapter and formula associations use this edition. [Public handbook](https://doi.org/10.6028/NIST.HB.135e2025)
 - Indian Institute of Technology Roorkee, NPTEL, *Engineering Economic Analysis*, 2018 archive, weeks 1–5. The replacement and economic-life material is a third cross-check for the defender/challenger sequence. [Public outline](https://onlinecourses-archive.nptel.ac.in/noc18_me35/preview)
 
 ## Coverage map
 
-| Topic from the syllabi or handbook | Destination |
+| Topic | Source and section | Destination or deferral |
+| --- | --- | --- |
+| Economic decisions, feasible alternatives, perspective and estimation | UC Davis lecture topics, Georgia Tech outcomes 1–3 and NIST chapter 2 | `decision-boundary`, `cost-boundaries-and-estimates`, `investment-evidence` |
+| Cash-flow diagrams, signs, equivalence and single-payment interest | UC Davis equivalence, Georgia Tech cash-flow and interest topics, NIST §3.2.1 | `cash-flow-ledger`, `discount-and-compound` |
+| Uniform and arithmetic-gradient series | Georgia Tech series topics, NPTEL weeks 1–2 and NIST §3.2.2 | `uniform-and-changing-series` via end-of-year ledgers and constant-payment equivalence |
+| Effective and nominal rates, escalation, inflation and MARR | UC Davis interest and MARR, Georgia Tech rates and price basis, NIST §§3.2–3.3 | `price-basis-and-rates` treats MARR as a disclosed input. Deriving it from cost of capital or policy is deferred. |
+| Present worth, future worth, annual worth and comparison assumptions | UC Davis comparison methods, Georgia Tech worth analysis, NIST chapters 5–7 | `net-present-value-and-annual-worth`, `make-a-fair-comparison`, `unequal-lives` |
+| Rate-of-return ambiguity and incremental analysis | UC Davis rate of return and invalid methods, Georgia Tech return analysis, NPTEL week 3 | `internal-rate-of-return` uses the original two-root example. The adjusted rate method in NIST chapter 6 is specialist follow-up. |
+| Benefit-cost, payback, break-even and limited budgets | UC Davis economic criteria, Georgia Tech worth analysis, NIST §§6.3–6.4 and §8.3 | `benefit-cost-and-break-even`, `investment-evidence`. Portfolio optimisation belongs in Optimization & Operations Research. |
+| Life cycle costs, ownership and terminal flows | NIST chapters 4–5 | `build-life-cycle-cost`, `unequal-lives` |
+| Replacement, retention and economic service life | UC Davis replacement and economic life, NPTEL week 4 | `keeping-or-replacing`, `economic-life` |
+| Depreciation and after-tax models | UC Davis depreciation, NPTEL week 5, Georgia Tech depreciation and taxes | `depreciation-and-book-value`, `tax-cash-flow`. Depletion, jurisdictional allowances and actual disposal recapture rules are deferred. |
+| Borrowing, repayment and financing | Georgia Tech borrowing, interest and principal topics | Loan amortisation, financing schedules, capital structure and instrument valuation are deferred. |
+| Sensitivity, scenarios, expected value and uncertain cost | UC Davis risk and sensitivity, NIST §§8.2–8.3 | `sensitivity-and-switching`, `scenario-economics`, `investment-evidence`. The scenarios keep changes grouped. Full statistical inference and sampling are deferred. |
+| Energy, infrastructure, software and documentation | NIST chapter 9 and Table 2-1 | `infrastructure-and-energy`, `software-investment`, and the Amberwater recommendation capstone |
+
+## Notation
+
+| Symbol | Meaning and unit |
 | --- | --- |
-| Economic decisions, feasible alternatives, perspective and estimation | `decision-boundary`, `cost-boundaries-and-estimates`, `investment-evidence` |
-| Cash-flow diagrams, signs, equivalence and single-payment interest | `cash-flow-ledger`, `discount-and-compound` |
-| Uniform and arithmetic-gradient series | `uniform-and-changing-series` via end-of-year ledgers and constant-payment equivalence |
-| Effective and nominal rates, escalation, inflation and MARR | `price-basis-and-rates`. Deriving an organisation's cost of capital is deferred. |
-| Present worth, future worth, annual worth and comparison assumptions | `net-present-value-and-annual-worth`, `make-a-fair-comparison`, `unequal-lives` |
-| Rate-of-return ambiguity, incremental analysis and invalid methods | `internal-rate-of-return`, `benefit-cost-and-break-even` |
-| Benefit-cost, payback, break-even and limited budgets | `benefit-cost-and-break-even`, `investment-evidence`. Portfolio optimisation is deferred to Optimization & Operations Research. |
-| Life cycle cost, costs of ownership and terminal cash flows | `build-life-cycle-cost`, `unequal-lives` |
-| Replacement, retention and economic service life | `keeping-or-replacing`, `economic-life` |
-| Depreciation, after-tax models and tax/inflation interaction | `depreciation-and-book-value`, `tax-cash-flow`. Actual tax allowances, disposal recapture rules, financing schedules and security valuation are deferred. |
-| Sensitivity, break-even, scenarios, expected values and uncertain cost | `sensitivity-and-switching`, `scenario-economics`, `investment-evidence`. Grouped uncertainties are exposed through scenarios. Full statistical inference and sampling are deferred. |
-| Energy, infrastructure, software and report documentation | `infrastructure-and-energy`, `software-investment`, and the Amberwater recommendation capstone |
+| `P`, `F` | Present and future cash amount in the declared currency. |
+| `A`, `C_t`, `NPV` | Equal payment each period, signed cash flow at time t, and net present value. Amounts use the same money unit. |
+| `t`, `n`, `m` | Dated period, horizon in periods, and compounding periods per year. |
+| `i`, `i_N`, `i_R`, `j`, `f` | Effective rate per period, effective nominal and real annual rates, quoted nominal annual rate and per-year inflation. Rates are decimal fractions in the equations. |
+| `p`, `v`, `K`, `q` | Sale price and variable cost per unit, fixed cost per period, and volume per period. |
+| `MC`, `M_0`, `M_1`, `O` | Marginal defender cost for one year, start and end market values, and operating expense in that year. |
+| `M(x)`, `a`, `b`, `x` | Decision margin, intercept in currency, slope in currency per input unit, and varied input. The energy experiment uses a dimensionless price multiplier. |
 
 ## Outline
 
@@ -84,10 +97,10 @@ Compare two pumping station renewal proposals over eight years. Hold minimum ser
 
 ## Design and review
 
-The [Batch 12 visual decisions](batch-12/visual-design.md#engineering-economics) govern timelines, cutoffs and tabular equivalents. The annual calculations use finite synthetic study periods and user-selected constant rates. The payback measure ignores cash flows after recovery, and the IRR examples use stated root intervals. Neither result replaces the net value or service comparison. The registered build will receive a separate technical and instructional AI review. Human subject-matter approval is pending.
+The [Batch 12 visual decisions](batch-12/visual-design.md#engineering-economics) govern timelines, cutoffs and tabular equivalents. The annual calculations use finite synthetic study periods and user-selected constant rates. Payback uses the signed incremental ledger through first recovery, and the IRR examples use stated root intervals. Use net value and equivalent service when selecting among investments. The [independent AI review](batch-12/reviews/engineering-economics.md) documents technical and instructional findings and their dispositions. Human subject-matter approval is pending.
 
 ## Registered integration evidence
 
 The Engineering practice catalog registers 28 lessons in eight units, with five labs, six figure placements, 39 glossary entries and 31 scored questions across 13 assessments. Study time is 568 minutes including eight unit reviews and the capstone. The integrated course links four optional preparation lessons for powers and rates, engineering trade studies, uncertainty, and infrastructure costs.
 
-The full PostgreSQL-backed Node run passed 704 tests without skips. Type checking, the production build and 18 course browser checks in Chromium and WebKit passed. The two engines exercised 320 and 1,280 px in both themes, 200% text, keyboard reset and touch. The focused cases checked year-zero receipts, two IRR roots, the year-six renewal, comparable ledgers and the 0.605 energy-price switch. Desktop and narrow mobile screenshots confirmed the plot labels and signed decision margin in the Fieldbook themes. The Impeccable detector reported no findings in the checked course files. Independent review and human approval remain pending.
+The full PostgreSQL-backed Node run passed 704 tests without skips at the first registration. Type checking, the production build and 18 course browser checks in Chromium and WebKit passed. The two engines exercised 320 and 1,280 px in both themes, 200% text, keyboard reset and touch. The focused cases checked year-zero receipts, two IRR roots, the year-six renewal, comparable ledgers and the 0.605 energy-price switch. The Impeccable detector reported no findings in the checked course files. The reviewed revision has 41 glossary entries. Five focused Node checks and all 18 production browser checks passed after the changes, including first-year equality and keyboard access to both ends of a wide ledger. Human subject-matter approval is pending.

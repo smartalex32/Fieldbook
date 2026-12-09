@@ -46,6 +46,15 @@ for (const [width, colorScheme] of [[320, 'dark'], [1280, 'light']]) {
     await expect(lifecycle.getByRole('table').getByRole('row', { name: /^6 / })).toContainText('17.00');
     await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    if (width === 320) {
+      const ledger = lifecycle.getByRole('region', { name: 'Inspect the efficient pump ledger' });
+      await ledger.press('ArrowRight');
+      expect(await ledger.evaluate(region => region.scrollLeft)).toBeGreaterThan(0);
+      await ledger.press('End');
+      await expect.poll(() => ledger.evaluate(region => region.scrollWidth - region.clientWidth - region.scrollLeft)).toBeCloseTo(0, 0);
+      await ledger.press('Home');
+      expect(await ledger.evaluate(region => region.scrollLeft)).toBe(0);
+    }
     await lifecycle.getByRole('slider', { name: 'Study period' }).press('Home');
     await expect(lifecycle.getByRole('table').getByRole('row', { name: /^6 / })).toHaveCount(0);
     await lifecycle.getByRole('button', { name: 'Reset lab parameters' }).press('Enter');
@@ -60,6 +69,13 @@ for (const [width, colorScheme] of [[320, 'dark'], [1280, 'light']]) {
     await switching.locator('summary').filter({ hasText: 'Inspect selected price scenarios' }).press('Enter');
     await expect(switching.getByRole('table').getByRole('row', { name: /^Break-even price / })).toContainText('0.00');
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+
+    await page.goto(path('keeping-or-replacing'));
+    const replacement = page.getByRole('region', { name: 'Compare defender and challenger costs' });
+    await expect(metric(replacement, 'First-year defender minus challenger')).toHaveText('-1.11');
+    await replacement.getByRole('slider', { name: 'Annual discount rate' }).press('Home');
+    await expect(metric(replacement, 'First-year defender minus challenger')).toHaveText('0.00 · equal, retain');
+    await expect(metric(replacement, 'First year defender costs more')).toHaveText('2');
   });
 }
 

@@ -36,6 +36,7 @@ test('renewals buy service after year six and terminal proceeds reduce present c
   assert.equal(short[0].amount, 90);
   assert.equal(short[6].renewal, 0);
   assert.equal(short[6].amount, 17);
+  assert.equal(operatingLedger(pumpOptions.standard, 6, 0.5)[6].amount, 8);
   assert.equal(longer[6].renewal, 25);
   assert.equal(longer[8].residual, 5);
   assert.equal(longer[8].amount, 17);
@@ -51,6 +52,9 @@ test('retention uses market opportunity cost and the crossover uses both cost le
   close(replacement.years[0].marginal, 21.25);
   close(replacement.years[1].marginal, 24.95);
   assert.equal(replacement.firstReplacementYear, 2);
+  const tie = replacementStudy(0);
+  close(tie.years[0].marginal, tie.challengerAnnual);
+  assert.equal(tie.firstReplacementYear, 2);
   for (const rate of [0, 0.05, 0.12]) {
     const crossover = switchingEnergyFactor(8, rate);
     close(energyMargin(8, rate, crossover), 0);
@@ -59,4 +63,13 @@ test('retention uses market opportunity cost and the crossover uses both cost le
   }
   close(switchingEnergyFactor(8, 0.05), 0.6050389173);
   close(energyMargin(8, 0.05, 1), 15.316305);
+});
+
+test('signed interim costs change payback and complete dated ledgers change the annual comparison', () => {
+  const payback = timedAmounts([-100, 70, -30, 40, 30]);
+  assert.equal(presentValue(payback.slice(0, 4), 0), -20);
+  assert.equal(presentValue(payback, 0), 10);
+  close(presentValue(payback, 0.05), -1.309640);
+  close(annualEquivalent(presentValue(timedAmounts([40, 8, -12]), 0.05), 0.05, 2), 19.756098);
+  close(annualEquivalent(presentValue(timedAmounts([40, 8, 12, 0]), 0.05), 0.05, 3), 21.482950);
 });
