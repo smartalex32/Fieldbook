@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
 import course from '../src/courses/software-modernization/course.js';
-import { compareNotice } from '../src/courses/software-modernization/cases/notice-check.mjs';
 import { advanceCutover, compareCutover, initialCutover, initialEvidence, phases, rollBackCutover } from '../src/courses/software-modernization/labs/cutover.js';
 import { compareNoticeData, initialNoticeData, stepNoticeData } from '../src/courses/software-modernization/labs/notice-data.js';
 
@@ -59,14 +60,20 @@ test('each scored assessment balances answer positions and points to review mate
   }
 });
 
-test('notice cases verify the earlier contract and reject a typed zero-to-default change', () => {
-  const baseline = compareNotice('baseline');
-  const matching = compareNotice('matching');
-  assert.deepEqual(baseline, matching);
-  assert.equal(baseline.length, 10);
-  assert.ok(baseline.every(row => row.expected === row.observed));
-  assert.deepEqual(compareNotice('divergent').filter(row => row.expected !== row.observed), [
-    { input: { noticeDays: 0 }, expected: 0, observed: 7 },
+test('the notice runner passes earlier and corrected fixtures and rejects a typed zero-to-default change', () => {
+  const runner = fileURLToPath(new URL('../src/courses/software-modernization/cases/notice-check.mjs', import.meta.url));
+  for (const mode of ['baseline', 'matching']) {
+    const result = spawnSync(process.execPath, [runner, mode], { encoding: 'utf8' });
+    assert.ifError(result.error);
+    assert.equal(result.status, 0, result.stderr);
+    assert.equal(result.stdout.trim(), mode + ': 0 mismatches in 10 fixtures');
+  }
+  const divergent = spawnSync(process.execPath, [runner, 'divergent'], { encoding: 'utf8' });
+  assert.ifError(divergent.error);
+  assert.equal(divergent.status, 1, divergent.stderr);
+  assert.deepEqual(divergent.stdout.trim().split('\n'), [
+    '{"noticeDays":0} expected 0 observed 7',
+    'divergent: 1 mismatches in 10 fixtures',
   ]);
 });
 

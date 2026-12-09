@@ -1,8 +1,7 @@
-import { pathToFileURL } from 'node:url';
 import earlier from './notice-baseline.cjs';
 import { divergentNoticeDays, noticeDays } from './notice-candidate.ts';
 
-export const noticeFixtures = [
+const noticeFixtures = [
   { input: {}, expected: 7 },
   { input: { noticeDays: null }, expected: 7 },
   { input: { noticeDays: 0 }, expected: 0 },
@@ -21,19 +20,14 @@ const suppliers = new Map([
   ['matching', noticeDays],
 ]);
 
-export function compareNotice(mode) {
-  const supplier = suppliers.get(mode);
-  if (!supplier) throw new Error('Choose baseline, divergent or matching');
-  return noticeFixtures.map(({ input, expected }) => ({ input, expected, observed: supplier(input) }));
-}
+const mode = process.argv[2];
+const supplier = suppliers.get(mode);
+if (!supplier) throw new Error('Choose baseline, divergent or matching');
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const mode = process.argv[2];
-  const comparisons = compareNotice(mode);
-  const mismatches = comparisons.filter(({ expected, observed }) => expected !== observed);
-  for (const { input, expected, observed } of mismatches) {
-    console.log(JSON.stringify(input), 'expected', expected, 'observed', observed);
-  }
-  console.log(mode + ': ' + mismatches.length + ' mismatches in ' + comparisons.length + ' fixtures');
-  process.exitCode = mismatches.length ? 1 : 0;
+const comparisons = noticeFixtures.map(({ input, expected }) => ({ input, expected, observed: supplier(input) }));
+const mismatches = comparisons.filter(({ expected, observed }) => expected !== observed);
+for (const { input, expected, observed } of mismatches) {
+  console.log(JSON.stringify(input), 'expected', expected, 'observed', observed);
 }
+console.log(mode + ': ' + mismatches.length + ' mismatches in ' + comparisons.length + ' fixtures');
+process.exitCode = mismatches.length ? 1 : 0;
