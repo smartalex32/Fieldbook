@@ -25,21 +25,23 @@ test('domains group courses by discipline and resolve their own routes', () => {
   const software = catalog.resolveRoute('#domain/software');
   assert.equal(software.page, 'domain');
   assert.deepEqual(software.domain.courses.map(course => course.id), [
-    'algorithms-data-structures', 'gfx', 'concurrency-parallel-programming', 'database-engineering',
-    'distributed-systems', 'emb', 'game-simulation-engine-architecture',
-    'software-architecture-system-design', 'software-design-patterns', 'software-performance-engineering',
+    'algorithms-data-structures', 'computer-architecture', 'gfx', 'concurrency-parallel-programming', 'database-engineering',
+    'distributed-systems', 'emb', 'game-simulation-engine-architecture', 'programming-languages-compiler-engineering',
+    'software-architecture-system-design', 'software-design-patterns', 'software-modernization', 'software-performance-engineering',
     'software-testing-quality-engineering', 'human-computer-interaction',
   ]);
   const professional = catalog.resolveRoute('#domain/professional');
   assert.deepEqual(professional.domain.courses.map(course => course.id), [
-    'requirements-engineering', 'systems-engineering',
+    'engineering-economics', 'engineering-ethics', 'engineering-process-cmmi', 'people-management-for-engineers', 'requirements-engineering', 'risk-management-decision-analysis', 'root-cause-analysis', 'systems-engineering',
+    'technical-leadership', 'technical-project-management', 'technical-writing-communication',
   ]);
   const sensors = catalog.resolveRoute('#domain/sensors');
   assert.equal(sensors.page, 'domain');
   assert.deepEqual(sensors.domain.courses.map(course => course.id), [
-    'communications-engineering', 'computer-vision-image-processing', 'digital-signal-processing', 'electrical-engineering-fundamentals',
+    'antenna-microwave-engineering', 'communications-engineering', 'computer-vision-image-processing', 'digital-image-signal-compression',
+    'digital-signal-processing', 'electrical-engineering-fundamentals',
     'electro-optical-infrared-engineering', 'gis', 'guidance-navigation-control',
-    'orbital-mechanics-space-systems', 'radar',
+    'mechanical-engineering-materials-science', 'orbital-mechanics-space-systems', 'radar',
     'rf-electromagnetic-engineering', 'robotics-autonomous-systems', 'sensor-fusion-state-estimation',
   ]);
   assert.equal(catalog.domainOf(radar), sensors.domain);

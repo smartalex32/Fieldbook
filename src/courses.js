@@ -1,9 +1,11 @@
 import { createCatalog } from './catalog.js';
 import aiMl from './courses/ai-ml/course.js';
 import algorithmsDataStructures from './courses/algorithms-data-structures/course.js';
+import antennaMicrowaveEngineering from './courses/antenna-microwave-engineering/course.js';
 import appliedCryptography from './courses/applied-cryptography/course.js';
 import appliedEngineeringMathematics from './courses/applied-engineering-mathematics/course.js';
 import communicationsEngineering from './courses/communications-engineering/course.js';
+import computerArchitecture from './courses/computer-architecture/course.js';
 import computerNetworking from './courses/computer-networking/course.js';
 import computerVisionImageProcessing from './courses/computer-vision-image-processing/course.js';
 import computationalGeometry from './courses/computational-geometry/course.js';
@@ -15,17 +17,23 @@ import dataVisualizationAnalysis from './courses/data-visualization-analysis/cou
 import databaseEngineering from './courses/database-engineering/course.js';
 import devsecopsCiCd from './courses/devsecops-ci-cd/course.js';
 import digitalEngineeringMbse from './courses/digital-engineering-mbse/course.js';
+import digitalImageSignalCompression from './courses/digital-image-signal-compression/course.js';
 import digitalSignalProcessing from './courses/digital-signal-processing/course.js';
 import distributedSimulation from './courses/distributed-simulation/course.js';
 import distributedSystems from './courses/distributed-systems/course.js';
 import electricalEngineering from './courses/electrical-engineering-fundamentals/course.js';
 import electroOpticalInfrared from './courses/electro-optical-infrared-engineering/course.js';
+import engineeringEconomics from './courses/engineering-economics/course.js';
+import engineeringEthics from './courses/engineering-ethics/course.js';
+import engineeringProcessCmmi from './courses/engineering-process-cmmi/course.js';
 import environmentalModeling from './courses/environmental-modeling/course.js';
 import gameSimulationEngineArchitecture from './courses/game-simulation-engine-architecture/course.js';
 import generativeAI from './courses/generative-ai-agentic-systems/course.js';
 import guidanceNavigationControl from './courses/guidance-navigation-control/course.js';
 import humanComputerInteraction from './courses/human-computer-interaction/course.js';
 import infrastructureCloudArchitecture from './courses/infrastructure-cloud-architecture/course.js';
+import kubernetesOrchestration from './courses/kubernetes-orchestration/course.js';
+import mechanicalEngineeringMaterialsScience from './courses/mechanical-engineering-materials-science/course.js';
 import modelingSimulation from './courses/modeling-simulation/course.js';
 import numericalMethods from './courses/numerical-methods/course.js';
 import observabilityReliability from './courses/observability-reliability-engineering/course.js';
@@ -36,26 +44,122 @@ import gis from './courses/gis/course.js';
 import emb from './courses/emb/course.js';
 import hpc from './courses/hpc/course.js';
 import operatingSystems from './courses/os/course.js';
+import peopleManagementForEngineers from './courses/people-management-for-engineers/course.js';
 import physicsForEngineers from './courses/physics-for-engineers/course.js';
 import powerSystems from './courses/power-systems-engineering/course.js';
 import probabilityStatistics from './courses/probability-statistics-data-analysis/course.js';
+import compilerEngineering from './courses/programming-languages-compiler-engineering/course.js';
 import radar from './courses/radar/course.js';
 import renewableEnergy from './courses/renewable-energy-engineering/course.js';
 import requirementsEngineering from './courses/requirements-engineering/course.js';
 import rfElectromagnetic from './courses/rf-electromagnetic-engineering/course.js';
+import riskManagementDecisionAnalysis from './courses/risk-management-decision-analysis/course.js';
 import roboticsAutonomousSystems from './courses/robotics-autonomous-systems/course.js';
+import rootCauseAnalysis from './courses/root-cause-analysis/course.js';
 import secureSoftwareEngineering from './courses/secure-software-engineering/course.js';
 import securityPlus from './courses/security-plus/course.js';
 import sensorFusion from './courses/sensor-fusion-state-estimation/course.js';
 import softwareArchitecture from './courses/software-architecture-system-design/course.js';
 import softwareDesignPatterns from './courses/software-design-patterns/course.js';
+import softwareModernization from './courses/software-modernization/course.js';
 import softwarePerformance from './courses/software-performance-engineering/course.js';
 import softwareTesting from './courses/software-testing-quality-engineering/course.js';
 import systemsEngineering from './courses/systems-engineering/course.js';
+import technicalLeadership from './courses/technical-leadership/course.js';
+import technicalProjectManagement from './courses/technical-project-management/course.js';
+import technicalWritingCommunication from './courses/technical-writing-communication/course.js';
 import verificationValidationAccreditation from './courses/verification-validation-accreditation/course.js';
 
 // The full catalog resolves these links. Course manifests can also run in isolation.
 const preparation = {
+  'technical-leadership': [
+    { label: 'Systems Engineering · Interface contracts', courseId: 'systems-engineering', lessonId: 'interface-contracts', note: 'Optional. Read a versioned exchange before evaluating results.' },
+    { label: 'Technical Writing & Communication · Write a comment the author can act on', courseId: 'technical-writing-communication', lessonId: 'constructive-review', note: 'Optional. Practise explaining a finding and a proposed repair.' },
+    { label: 'Software Architecture & System Design · Architecture decisions', courseId: 'software-architecture-system-design', lessonId: 'architecture-decisions', note: 'Optional. Review how to preserve a decision and its rationale.' },
+    { label: 'Technical Project Management · Build a release gate', courseId: 'technical-project-management', lessonId: 'build-a-release-gate', note: 'Optional. Read the evidence and approval at a cross-team handoff.' },
+    { label: 'Engineering Process & CMMI · Assign process ownership', courseId: 'engineering-process-cmmi', lessonId: 'assign-process-ownership', note: 'Optional. Review how a recurring rule gets an owner.' },
+  ],
+  'people-management-for-engineers': [
+    { label: 'Technical Writing & Communication · Write a comment the author can act on', courseId: 'technical-writing-communication', lessonId: 'constructive-review', note: 'Optional before feedback. Practise anchoring a comment in observable work and making the request actionable.' },
+    { label: 'Engineering Process & CMMI · Assign process ownership', courseId: 'engineering-process-cmmi', lessonId: 'assign-process-ownership', note: 'Optional before mapping authority. Review who owns a recurring process and who decides a specific case.' },
+  ],
+  'engineering-ethics': [
+    { label: 'Risk Management & Decision Analysis · Identify and record risks', courseId: 'risk-management-decision-analysis', lessonId: 'identify-and-record-risks', note: 'Optional. Refresh how to describe the conditions and consequences of a risk.' },
+    { label: 'Software Testing & Quality Engineering · Quality claims', courseId: 'software-testing-quality-engineering', lessonId: 'quality-claims', note: 'Optional. Review how observations support a bounded engineering claim.' },
+    { label: 'Root Cause Analysis · Write a reviewable causal account', courseId: 'root-cause-analysis', lessonId: 'write-the-investigation-record', note: 'Optional. Review how to preserve the evidence and revisit a decision.' },
+  ],
+  'engineering-process-cmmi': [
+    { label: 'Systems Engineering · Configuration and change control', courseId: 'systems-engineering', lessonId: 'configuration-change', note: 'Optional. Review the evidence that ties a decision to a controlled version.' },
+    { label: 'Software Testing & Quality Engineering · Quality claims', courseId: 'software-testing-quality-engineering', lessonId: 'quality-claims', note: 'Optional. Connect a bounded claim to observations and decision criteria.' },
+    { label: 'DevSecOps & CI/CD · Release evidence', courseId: 'devsecops-ci-cd', lessonId: 'release-evidence', note: 'Optional. Follow the evidence trail from approval to the deployed version.' },
+  ],
+  'technical-writing-communication': [
+    { label: 'Requirements Engineering · Write measurable, verifiable requirements', courseId: 'requirements-engineering', lessonId: 'req-iso29148-gtwr-quality', note: 'Review how wording ties a handoff to a test.' },
+    { label: 'Probability, Statistics & Data Analysis · Repeatability and measurement uncertainty', courseId: 'probability-statistics-data-analysis', lessonId: 'variation-and-uncertainty', note: 'Refresh the distinction before writing a qualification report.' },
+  ],
+  'technical-project-management': [
+    { label: 'Requirements Engineering · Verification, validation and acceptance', courseId: 'requirements-engineering', lessonId: 'req-verification-validation-acceptance', note: 'Connect deliverables to observable acceptance evidence.' },
+    { label: 'Risk Management & Decision Analysis · Identify and record risks', courseId: 'risk-management-decision-analysis', lessonId: 'identify-and-record-risks', note: 'Review triggers and uncertainty before setting recovery decisions.' },
+  ],
+  'kubernetes-orchestration': [
+    { label: 'Containerization · What a container is', courseId: 'containerization', lessonId: 'what-is-a-container', note: 'Review the image and runtime boundary before entering the control plane.' },
+    { label: 'Containerization · Registries and platforms', courseId: 'containerization', lessonId: 'registry-and-platforms', note: 'Prepare to reason about image availability in restricted networks.' },
+    { label: 'Infrastructure & Cloud Architecture · Network topology', courseId: 'infrastructure-cloud-architecture', lessonId: 'cloud-network-topology', note: 'Refresh addressing and topology before tracing cluster traffic.' },
+    { label: 'Infrastructure & Cloud Architecture · Availability and failure domains', courseId: 'infrastructure-cloud-architecture', lessonId: 'ha-and-failure-domains', note: 'Review correlated failure when placing replicas.' },
+    { label: 'Infrastructure & Cloud Architecture · Infrastructure as code', courseId: 'infrastructure-cloud-architecture', lessonId: 'infrastructure-as-code', note: 'Connect declared configuration to a reviewed delivery process.' },
+    { label: 'Infrastructure & Cloud Architecture · Recovery objectives', courseId: 'infrastructure-cloud-architecture', lessonId: 'recovery-objectives', note: 'Use explicit recovery targets when evaluating stateful service restoration.' },
+  ],
+  'software-modernization': [
+    { label: 'Software Architecture & System Design · Modules and dependencies', courseId: 'software-architecture-system-design', lessonId: 'modules-and-dependencies', note: 'Review dependency direction before recovering an existing architecture.' },
+    { label: 'Software Testing & Quality Engineering · Partitions and boundaries', courseId: 'software-testing-quality-engineering', lessonId: 'partitions-boundaries', note: 'Choose cases that characterize behavior at an interface.' },
+    { label: 'DevSecOps & CI/CD · Deployment recovery', courseId: 'devsecops-ci-cd', lessonId: 'deployment-recovery', note: 'Review recovery evidence before evaluating a cutover.' },
+  ],
+  'risk-management-decision-analysis': [
+    { label: 'Probability, Statistics & Data Analysis · Describing data', courseId: 'probability-statistics-data-analysis', lessonId: 'describing-data', note: 'Review fractions, measured values and variation before classifying risks.' },
+    { label: 'Probability, Statistics & Data Analysis · Conditional probability', courseId: 'probability-statistics-data-analysis', lessonId: 'conditional-probability', note: 'Refresh what depends on a known event before comparing decision-tree paths.' },
+    { label: 'Systems Engineering · Trade studies', courseId: 'systems-engineering', lessonId: 'trade-studies', note: 'Place objectives, eligibility and preferences in the engineering decision.' },
+    { label: 'Engineering Economics · Sensitivity and switching values', courseId: 'engineering-economics', lessonId: 'sensitivity-and-switching', note: 'Review a switching comparison before testing a preferred mitigation.' },
+  ],
+  'root-cause-analysis': [
+    { label: 'Observability & Reliability Engineering · Structured logs and context', courseId: 'observability-reliability-engineering', lessonId: 'structured-logs-and-context', note: 'Refresh event identity and context before assembling evidence.' },
+    { label: 'Software Testing & Quality Engineering · Test doubles and isolation', courseId: 'software-testing-quality-engineering', lessonId: 'doubles-and-isolation', note: 'Review how to isolate a dependency in a repeatable comparison.' },
+    { label: 'Verification, Validation & Accreditation · Numerical verification', courseId: 'verification-validation-accreditation', lessonId: 'numerical-verification', note: 'Place a numerical witness and refinement study in the larger evidence plan.' },
+    { label: 'Probability, Statistics & Data Analysis · Variation and uncertainty', courseId: 'probability-statistics-data-analysis', lessonId: 'variation-and-uncertainty', note: 'Review variation and the limits of before-and-after comparisons.' },
+  ],
+  'engineering-economics': [
+    { label: 'Applied Engineering Mathematics · Exponentials and logarithmic ratios', courseId: 'applied-engineering-mathematics', lessonId: 'exponentials-and-logarithms', note: 'Refresh repeated growth and powers before moving money across years.' },
+    { label: 'Systems Engineering · Trade studies and sensitivity', courseId: 'systems-engineering', lessonId: 'trade-studies', note: 'Place cost alongside service and other feasibility criteria.' },
+    { label: 'Probability, Statistics & Data Analysis · Variation and uncertainty', courseId: 'probability-statistics-data-analysis', lessonId: 'variation-and-uncertainty', note: 'Review the distinction between assumptions, measurement uncertainty and variation before evaluating scenarios.' },
+    { label: 'Infrastructure & Cloud Architecture · Cost and utilisation', courseId: 'infrastructure-cloud-architecture', lessonId: 'cost-and-utilisation', note: 'Connect software capacity and service demands to the operating-cost ledger.' },
+  ],
+  'antenna-microwave-engineering': [
+    { label: 'RF & Electromagnetic Engineering · Wavelength, frequency and phase', courseId: 'rf-electromagnetic-engineering', lessonId: 'waves-and-phase', note: 'Refresh phase and free-space wavelength before reading radiation patterns.' },
+    { label: 'RF & Electromagnetic Engineering · Polarisation and alignment', courseId: 'rf-electromagnetic-engineering', lessonId: 'polarisation', note: 'Resolve the field into transverse components before reading a polarisation ellipse.' },
+    { label: 'RF & Electromagnetic Engineering · Read a Smith chart', courseId: 'rf-electromagnetic-engineering', lessonId: 'smith-chart', note: 'Review reflection and impedance before matching a microwave load.' },
+    { label: 'Communications Engineering · Read a decibel ledger', courseId: 'communications-engineering', lessonId: 'decibel-ledger', note: 'Refresh power ratios before accounting for gain and loss.' },
+  ],
+  'computer-architecture': [
+    { label: 'Electrical Engineering Fundamentals · Logic levels, gates and state', courseId: 'electrical-engineering-fundamentals', lessonId: 'digital-logic', note: 'Refresh gates and stored state before following a datapath.' },
+    { label: 'Applied Engineering Mathematics · Exponentials and logarithms', courseId: 'applied-engineering-mathematics', lessonId: 'exponentials-and-logarithms', note: 'Review powers of two before computing cache geometry.' },
+  ],
+  'mechanical-engineering-materials-science': [
+    { label: 'Physics for Engineers · Forces and friction', courseId: 'physics-for-engineers', lessonId: 'forces-and-friction', note: 'Refresh free-body diagrams and Newton’s second law before statics and inertial loads.' },
+    { label: 'Applied Engineering Mathematics · Vectors and projections', courseId: 'applied-engineering-mathematics', lessonId: 'vectors-and-projections', note: 'Resolve forces into signed components before the truss exercise.' },
+    { label: 'Numerical Methods · Error and convergence', courseId: 'numerical-methods', lessonId: 'error-and-convergence', note: 'Optional preparation for the final unit’s mesh-refinement exercise.' },
+    { label: 'Verification, Validation & Accreditation · Numerical verification', courseId: 'verification-validation-accreditation', lessonId: 'numerical-verification', note: 'Optional preparation for deciding what a numerical comparison can establish.' },
+  ],
+  'programming-languages-compiler-engineering': [
+    { label: 'Algorithms & Data Structures · Represent a directed graph', courseId: 'algorithms-data-structures', lessonId: 'graph-representations', note: 'Review nodes and edges before tracing compiler control flow.' },
+  ],
+  'digital-image-signal-compression': [
+    { label: 'Applied Engineering Mathematics · Exponentials and logarithms', courseId: 'applied-engineering-mathematics', lessonId: 'exponentials-and-logarithms', note: 'Read base-two logarithms before comparing symbol information and stored rate.' },
+    { label: 'Communications Engineering · Measure uncertainty and information', courseId: 'communications-engineering', lessonId: 'entropy-and-information', note: 'Refresh entropy and probability before constructing a symbol code.' },
+    { label: 'Digital Signal Processing · A spectrum from a short record', courseId: 'digital-signal-processing', lessonId: 'a-spectrum-from-a-short-record', note: 'Review frequency patterns before changing from samples to coefficients.' },
+    { label: 'Computer Vision & Image Processing · Spatial sampling and quantisation', courseId: 'computer-vision-image-processing', lessonId: 'sampling-and-quantization', note: 'Refresh the difference between the pixel grid and its discrete values.' },
+    { label: 'GIS · LiDAR and point clouds', courseId: 'gis', lessonId: 'gis-lidar-point-clouds', note: 'Review positions and attributes before choosing a point cloud representation.' },
+    { label: 'Scientific & High-Performance Computing · Parallel I/O and scientific array formats', courseId: 'hpc', lessonId: 'hpc-parallel-io-formats', note: 'Consider chunking, partial access and scientific array metadata.' },
+    { label: 'Software Performance Engineering · Reproducible benchmarks', courseId: 'software-performance-engineering', lessonId: 'reproducible-benchmarks', note: 'Select a representative workload before comparing encode and decode costs.' },
+  ],
   'algorithms-data-structures': [
     { label: 'Applied Engineering Mathematics · Exponentials and logarithms', courseId: 'applied-engineering-mathematics', lessonId: 'exponentials-and-logarithms', note: 'Refresh powers of two before comparing growth and recursive work.' },
     { label: 'Probability, Statistics & Data Analysis · Conditional probability', courseId: 'probability-statistics-data-analysis', lessonId: 'conditional-probability', note: 'Review how assumptions about an input distribution affect an expected result.' },
@@ -404,16 +508,17 @@ const preparation = {
 };
 
 export const definitions = [
-  aiMl, algorithmsDataStructures, appliedCryptography, appliedEngineeringMathematics, communicationsEngineering, computerNetworking, computerVisionImageProcessing, computationalGeometry,
+  aiMl, algorithmsDataStructures, antennaMicrowaveEngineering, appliedCryptography, appliedEngineeringMathematics,
+  communicationsEngineering, computerArchitecture, computerNetworking, computerVisionImageProcessing, computationalGeometry,
   concurrencyParallelProgramming, containerization,
   coordinateSystemsTransformations, dataEngineering, dataVisualizationAnalysis, databaseEngineering, devsecopsCiCd,
-  digitalEngineeringMbse, digitalSignalProcessing, distributedSimulation, distributedSystems,
-  electricalEngineering, electroOpticalInfrared, environmentalModeling, gameSimulationEngineArchitecture, generativeAI, guidanceNavigationControl, humanComputerInteraction,
-  infrastructureCloudArchitecture, modelingSimulation,
+  digitalEngineeringMbse, digitalImageSignalCompression, digitalSignalProcessing, distributedSimulation, distributedSystems,
+  electricalEngineering, electroOpticalInfrared, engineeringEconomics, engineeringEthics, engineeringProcessCmmi, environmentalModeling, gameSimulationEngineArchitecture, generativeAI, guidanceNavigationControl, humanComputerInteraction,
+  infrastructureCloudArchitecture, kubernetesOrchestration, mechanicalEngineeringMaterialsScience, modelingSimulation,
   numericalMethods, gfx, gis, emb, hpc, observabilityReliability, operatingSystems, optimizationOperationsResearch, orbitalMechanics,
-  physicsForEngineers, powerSystems, probabilityStatistics, radar, renewableEnergy, requirementsEngineering,
-  rfElectromagnetic, roboticsAutonomousSystems, secureSoftwareEngineering, securityPlus, sensorFusion,
-  softwareArchitecture, softwareDesignPatterns, softwarePerformance, softwareTesting, systemsEngineering, verificationValidationAccreditation,
+  peopleManagementForEngineers, physicsForEngineers, powerSystems, probabilityStatistics, compilerEngineering, radar, renewableEnergy, requirementsEngineering,
+  rfElectromagnetic, riskManagementDecisionAnalysis, roboticsAutonomousSystems, rootCauseAnalysis, secureSoftwareEngineering, securityPlus, sensorFusion,
+  softwareArchitecture, softwareDesignPatterns, softwareModernization, softwarePerformance, softwareTesting, systemsEngineering, technicalLeadership, technicalProjectManagement, technicalWritingCommunication, verificationValidationAccreditation,
 ].map(course => {
   const links = preparation[course.id];
   if (!links) return course;

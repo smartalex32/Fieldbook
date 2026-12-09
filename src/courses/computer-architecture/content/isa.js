@@ -1,0 +1,102 @@
+import { checks } from './assessments.js';
+import { armA64, cs61c, hp, intelSdm, mit6004, mit6823, ph, practice, reading, riscv, riscvAbi, riscvListing } from './lesson.js';
+
+export const isa = [
+  reading({
+    id: 'what-an-isa-promises',
+    title: 'What does a processor promise to software?',
+    summary: 'Describe the registers, memory and instructions that make up an instruction set architecture and why the promise outlives any one chip.',
+    prerequisites: ['clocks-and-registers'],
+    sources: [mit6004('chapter 9, Designing an Instruction Set'), mit6823('sessions L1 to L3, History of Calculation and Instruction Set Evolution'), ph('chapter 2, Instructions: Language of the Computer')],
+    concepts: [
+      ['Software needs a stable promise', 'A phone app built for a family of phones can run on each model that supports the required instructions and operating-system interfaces. The **instruction set architecture** (ISA) is that promise. It names the storage software can use, the instructions it can issue and what each instruction does to the stored values. A compiler targets this contract. The chip can change its circuits while offering the same instructions.'],
+      ['Where operands live', 'Two places hold data. **Registers** are a few dozen very fast storage cells inside the processor. **Memory** is a large array of bytes, each with a numbered address, and it is much slower. An instruction does one of three things: it computes on values, it moves values between registers and memory, or it changes which instruction runs next. The next lessons read the three kinds in RISC-V assembly, a text form of the instructions that people can read.'],
+      ['One contract, many implementations', 'The ISA says what must happen, not how. One chip may take one clock cycle per instruction and another may work on a dozen instructions at once, yet both give the same answers. The detailed design of a chip is its **microarchitecture**. This separation is why a program keeps working when a new processor ships, and why speed differences between chips with the same ISA are possible. RISC-V is an ISA published as an open specification with a small base and optional extensions, which is why this course uses it.'],
+    ],
+  }),
+  practice({
+    id: 'rv32i-registers-and-arithmetic',
+    title: 'Read RISC-V arithmetic and memory instructions',
+    summary: 'Read RV32I register arithmetic, immediate and load-store instructions, compute byte addresses and explain alignment and byte order.',
+    prerequisites: ['what-an-isa-promises'],
+    sources: [riscv('§1.1.1 programmers’ model and §1.1.4 integer computational instructions'), riscv('§1.1.6 load and store instructions'), cs61c('lectures 9 and 10, RISC-V Basics and Data Transfer'), ph('chapter 2, Instructions: Language of the Computer')],
+    intuition: 'A program line `a[3] = a[1] + x;` reads two values and writes one. In assembly each step is explicit: load, add, store.',
+    concepts: [
+      ['32 registers, one fixed at zero', 'RV32I is the 32-bit base integer ISA of RISC-V. It has 32 registers named `x0` to `x31`, each 32 bits wide. Register `x0` always reads as 0 and discards writes. The instruction `add rd, rs1, rs2` puts the sum of source registers `rs1` and `rs2` into destination register `rd`. The destination is written first. The instruction `addi rd, rs1, imm` adds a constant, called an **immediate**, that is stored inside the instruction as a signed 12-bit number from −2048 to 2047. There is no subtract-immediate: use `addi` with a negative number. Common shortcuts are **pseudo-instructions** that the assembler rewrites. For example, `mv x5, x6` is `addi x5, x6, 0`, and `nop` is `addi x0, x0, 0`.'],
+      ['Only loads and stores touch memory', 'RISC-V is a **load-store architecture**: arithmetic instructions work on registers only. `lw rd, offset(rs1)` loads a 32-bit word from the address `rs1 + offset`, where the offset is a signed 12-bit immediate. `sw rs2, offset(rs1)` stores register `rs2` at the same kind of address. Memory is an array of bytes, so a 4-byte word occupies four consecutive addresses, and element `i` of an array of words that starts at address `b` is at $b + 4i$. This split keeps arithmetic instructions simple and fast.'],
+      ['Byte order and alignment', 'A word at address 0x2000 occupies bytes 0x2000 to 0x2003. **Byte order** (endianness) says which byte of the number goes at the lowest address. The RISC-V specification lets the execution environment choose, and common systems use little-endian order, where the least significant byte goes at the lowest address. So `0x0A0B0C0D` stored at 0x2000 becomes bytes `0D 0C 0B 0A` in address order. A word is **naturally aligned** when its address is a multiple of 4. A naturally aligned access does not raise an address-misaligned exception. It can still fault if, for example, the address is unmapped. Behaviour for misaligned accesses depends on the platform: some handle them in hardware or software and some trap. Keep data aligned to avoid the question.'],
+    ],
+    example: ['Translate a[3] = a[1] + x', 'Suppose the array base is in `x5`, the value `x` is in `x6`, `a[1]` is 10 and `x` is 5. Each element is 4 bytes, so `a[1]` is at offset 4 and `a[3]` is at offset 12:\n\n```\nlw  x7, 4(x5)    # x7 = a[1] = 10\nadd x7, x7, x6   # x7 = 10 + 5 = 15\nsw  x7, 12(x5)   # a[3] = 15\n```\n\nIf the base address is 0x1000, the load reads address 0x1004 and the store writes address 0x100C. Both are multiples of 4, so they are aligned.'],
+    questions: [
+      ['What does `addi x0, x5, 7` do to the architectural state?', 'Nothing observable. The result is written to `x0`, and writes to `x0` are discarded, so `x0` stays 0. The instruction does not change memory either. The processor still spends a slot on it, which is why `nop` is simply an `addi` to `x0`.'],
+      ['Register `x2` holds 0x1000. The instruction `lw x1, 6(x2)` runs. What address does it use, and is it naturally aligned?', 'The effective address is $0x1000 + 6 = 0x1006$. A word is naturally aligned only if the address is a multiple of 4, and 0x1006 is not (0x1006 ÷ 4 leaves remainder 2). Whether the load works, is slowed by software emulation, or traps depends on the platform, so a compiler normally avoids producing it.'],
+    ],
+    takeaways: 'RV32I has 32 registers and x0 is always zero. Arithmetic uses registers. Only load and store touch memory, at address `register + offset`. Align words to multiples of 4.',
+  }),
+  practice({
+    id: 'branches-calls-and-the-stack',
+    title: 'Branches, calls and the stack',
+    summary: 'Read RISC-V compare-and-branch and call instructions, and trace a function call using the calling convention and a stack frame.',
+    prerequisites: ['rv32i-registers-and-arithmetic'],
+    illustration: true,
+    figureId: 'arch-stack-frame',
+    figureAfter: 'The stack holds what must survive',
+    sources: [riscv('§1.1.5 control transfer instructions'), riscvAbi, cs61c('lectures 11 and 12, RISC-V Decision Making and Procedures'), mit6004('chapter 12, Procedures and Stacks')],
+    intuition: 'A loop repeats code and a function is reused code. Both need the processor to leave the straight-line order and, for a function, to come back to the right place.',
+    concepts: [
+      ['Branches compare and jump', 'A **branch** changes the next instruction when a condition holds. `beq rs1, rs2, target` goes to `target` if the two registers are equal, and `bne` branches if they differ. `blt` branches if `rs1` is less than `rs2` as signed numbers. RV32I has no integer condition-code register, so the comparison is part of the branch. The target is stored as an offset from the branch\'s own address, which is called **PC-relative addressing**. The offset is a multiple of 2 bytes with a reach of about ±4 KiB. A **jump** always goes: `jal rd, target` jumps and saves the address of the next instruction in `rd`, and `jalr rd, offset(rs1)` jumps to an address held in a register.'],
+      ['A call saves where to return', 'A **calling convention** is an agreement about which registers carry arguments and results and which a function must preserve. In the RISC-V convention the arguments go in `a0` to `a7` (registers `x10` to `x17`), results come back in `a0` and `a1`, and the return address is kept in `ra` (`x1`). A caller uses `jal ra, function`. The function ends with `ret`, which is `jalr x0, 0(ra)`. Registers split into two groups. The **caller-saved** group (`t0` to `t6`, `a0` to `a7`, `ra`) may be changed by any function. The **callee-saved** group (`s0` to `s11` and `sp`) must come back unchanged, so a function that uses one must save and restore it.'],
+      ['The stack holds what must survive', 'A function that calls another function overwrites `ra`, because `jal` stores a new return address. It also may need `s` registers or local variables. The **stack** is a region of memory used last-in, first-out. The **stack pointer** `sp` (`x2`) holds its current top, and the stack grows toward lower addresses. A function allocates a **frame** by subtracting from `sp`, saves what it needs, and releases the frame before returning:\n\n```\naddi sp, sp, -16\nsw   ra, 12(sp)\nsw   s0, 8(sp)\n  ...body that uses s0 and may call other functions...\nlw   s0, 8(sp)\nlw   ra, 12(sp)\naddi sp, sp, 16\nret\n```\n\nThe ABI (application binary interface) keeps `sp` aligned to 16 bytes at calls.'],
+    ],
+    example: ['Trace double(6)', 'The program sets `a0 = 6`, then runs `jal ra, double` at address 4. The jump saves 8 (the next instruction) in `ra` and goes to `double`. There `add a0, a0, a0` makes `a0 = 12`. Then `ret` jumps to the address in `ra`, which is 8. The caller continues at address 8 with `a0 = 12`. The Datapath lab in a later lesson runs this program one instruction at a time.'],
+    questions: [
+      ['Why must a function that calls another function save `ra` first?', 'The `jal` for the inner call writes the inner call\'s return address into `ra`, replacing the address needed to return to the original caller. Without a saved copy, the outer function\'s `ret` would jump back into itself.'],
+      ['A loop starts with `x1 = 3` and ends with `addi x1, x1, -1` followed by `bne x1, x0, loop`. How many times does the `bne` execute, and how many times does it jump?', 'After the first decrement, `x1` is 2 and the branch is taken. After the second, `x1` is 1 and it is taken again. After the third, `x1` is 0 and it is not taken. The `bne` executes 3 times and jumps 2 times.'],
+    ],
+    takeaways: 'Branches compare inside the instruction. `jal` saves a return address. Arguments go in `a0` to `a7`, return address in `ra`, and the stack pointer is `sp`. Save `ra` before calling.',
+  }),
+  practice({
+    id: 'instruction-encoding',
+    title: 'Encode and decode instructions',
+    summary: 'Read the fields of an RV32I instruction word and encode or decode R, I, S and B type instructions by hand.',
+    prerequisites: ['branches-calls-and-the-stack', 'bits-and-integers'],
+    knowledgeCheck: checks.encoding,
+    illustration: true,
+    figureId: 'arch-instruction-formats',
+    figureAfter: 'Every instruction is a 32-bit word with fields',
+    relevance: 'You need hexadecimal and bit positions from [Bits, integers and overflow](#course/computer-architecture/bits-and-integers).',
+    sources: [riscv('§1.1.2 base instruction formats and §1.1.3 immediate encoding variants'), riscvListing, cs61c('lectures 13 and 14, RISC-V Instruction Formats'), mit6004('chapter 9, Designing an Instruction Set')],
+    intuition: 'The processor receives only a number, such as `0x002081B3`. Hardware has to decide from the bits alone what to do and which registers to use.',
+    concepts: [
+      ['Every instruction is a 32-bit word with fields', 'All base RISC-V instructions are 32 bits long. A register number needs 5 bits because there are 32 registers. In the **R format**, used by register-register arithmetic, the fields from the top bit down are: `funct7` (7 bits), `rs2` (5), `rs1` (5), `funct3` (3), `rd` (5) and `opcode` (7). The **opcode** names the instruction group and the `funct` fields choose the exact operation. For `add x3, x1, x2` the fields are `funct7 = 0`, `rs2 = 2`, `rs1 = 1`, `funct3 = 0`, `rd = 3` and opcode `0110011`. Joined, they make `0x002081B3`. A fixed length lets hardware find the next instruction without decoding the current one.'],
+      ['Immediates reuse the same positions', 'Instructions with a constant need room for it. The **I format** (`addi`, `lw`, `jalr`) replaces `funct7` and `rs2` with a 12-bit immediate in bits 31 to 20. The **S format** (`sw`) has no destination register, so it splits the immediate: bits 11 to 5 in the top field and bits 4 to 0 where `rd` would be. That keeps `rs1` and `rs2` in the same bit positions as in other formats, which keeps the register-reading hardware simple. The **B format** (branches) stores a 13-bit signed offset whose lowest bit is always 0, so only bits 12 to 1 are stored, in a scrambled order. The **U format** (`lui`) carries a 20-bit constant for the top of a register. Hardware **sign-extends** every immediate to 32 bits by copying its top bit.'],
+      ['Decode by reading the opcode first', 'To decode a word, read the opcode in bits 6 to 0. It gives the format. Then read `funct3` (and `funct7` when needed) to pick the operation, extract the register numbers, and rebuild the immediate for that format. For `0x00832283` the opcode is `0000011`, which is a load. The `funct3` is `010`, which is `lw`. The field `rd` is `00101` (`x5`), `rs1` is `00110` (`x6`) and the immediate is 8. The instruction is `lw x5, 8(x6)`. Loading a full 32-bit constant takes two instructions: `lui` sets the top 20 bits and `addi` adds the low 12 bits. The `addi` immediate is sign-extended, so when bit 11 of the constant is 1 the `lui` value must be one larger.'],
+    ],
+    example: ['Encode sw x5, 8(x6)', 'The S-format immediate 8 is `0000 0000 1000` in 12 bits. The upper field (bits 11 to 5) is `0000000` and the lower field (bits 4 to 0) is `01000`. The source register `rs2 = 5` is `00101` and the base `rs1 = 6` is `00110`. The `funct3` for `sw` is `010` and the opcode is `0100011`. Joining the fields in order gives `0000000 00101 00110 010 01000 0100011`. Regrouped in fours, that is `0000 0000 0101 0011 0010 0100 0010 0011`, or `0x00532423`.'],
+    questions: [
+      ['Decode `0x00208463`. Name the instruction, its registers and its offset.', 'The opcode in bits 6 to 0 is `1100011`, a branch. The `funct3` is `000`, so the instruction is `beq`. Bits 19 to 15 give `rs1 = 1` and bits 24 to 20 give `rs2 = 2`. The offset bits are `imm[4:1] = 0100` and all other offset bits are 0, so the offset is $0100_2 \\times 2 = 8$. The instruction is `beq x1, x2, 8`.'],
+      ['A branch stores 12 offset bits, bits 12 to 1. What range of byte offsets can it reach, and why is bit 0 left out?', 'The offset is a 13-bit signed number with bit 0 fixed at 0, so it runs from −4096 to +4094 in steps of 2. That is a reach of about ±4 KiB. Bit 0 is omitted because instructions start at even addresses, so a branch offset is always even. Dropping the bit doubles the reach without enlarging the instruction.'],
+    ],
+    takeaways: 'The opcode gives the format. Register fields stay in fixed positions. Immediates are sign-extended and scrambled in S, B and J formats to keep register fields in place. A branch offset is a multiple of 2.',
+  }),
+  practice({
+    id: 'isa-families',
+    title: 'RISC, CISC and the ISA families',
+    summary: 'Compare load-store and memory-operand designs, and compare RISC-V, Arm AArch64 and x86-64 on registers, instruction length and flags.',
+    prerequisites: ['instruction-encoding'],
+    sources: [hp('appendix A, Instruction Set Principles, and appendix K, Survey of Instruction Set Architectures'), ph('chapter 2 and appendix D, A Survey of RISC Architectures'), armA64, intelSdm, mit6823('sessions L2 and L3, ISA evolution')],
+    relevance: 'Embedded designers meet these ISA choices when selecting a microcontroller. See [Microcontrollers and microprocessors](#course/emb/emb-architecture-mcu-mpu) and [CPU registers and memory-mapped I/O](#course/emb/emb-cpu-registers-mmio).',
+    intuition: 'A laptop, a phone and an open development board run the same code idea on three different instruction sets. Their instructions differ in length, in how many registers they offer and in whether arithmetic can read memory directly.',
+    concepts: [
+      ['RISC and CISC are two design styles', 'A **reduced instruction set computer** (RISC) has fairly few simple instructions of one length, reads and writes memory only through loads and stores, and offers many registers. The style suits pipelines. A **complex instruction set computer** (CISC) has many instructions of different lengths, some of which read or write memory directly. Modern designs blur the line. An x86 chip decodes each complex instruction into smaller internal steps called **micro-operations** and runs those on a core with RISC-like machinery. Rare complicated instructions run from stored **microcode**, a small program inside the chip.'],
+      ['Compare the three families', 'The table gives facts that matter for hardware design.\n\n| Property | RISC-V (RV32I/RV64I) | Arm AArch64 (A64) | x86-64 |\n| --- | --- | --- | --- |\n| Instruction length | 32 bits in the base, with optional 16-bit compressed encodings | 32 bits | 1 to 15 bytes |\n| General registers | 32, with `x0` fixed at zero | 31 plus an encoding for zero or the stack pointer | 16 |\n| Arithmetic reads memory | No (load-store) | No (load-store) | Yes |\n| Condition flags | None; compare-and-branch | Yes (NZCV) | Yes (flags register) |\n| Implementation model | Open standard | Architecture licences | Vendor implementations |\n\nThese are properties of the instruction set. They do not by themselves say which chip is faster.'],
+      ['What the ISA does not decide', 'Speed and energy depend on the microarchitecture, the compiler, the memory system, the fabrication process and the power budget. The ISA matters for code size, for the effort and power of decoding, for software compatibility and for who may build chips. Variable-length decoding needs extra logic in the front of the core, because the start of each instruction depends on the lengths of the ones before it. Fixed length makes wide decoding simpler. Compare processors by measuring time and energy on the same workload, not by the name of the ISA.'],
+    ],
+    example: ['Increment an array element', 'Take `a[i] = a[i] + 1` with `a` in `a0` and `i` in `a1`, in 4-byte elements. In RISC-V:\n\n```\nslli t0, a1, 2     # t0 = i * 4\nadd  t0, a0, t0    # t0 = &a[i]\nlw   t1, 0(t0)\naddi t1, t1, 1\nsw   t1, 0(t0)\n```\n\nThat is 5 instructions. On x86-64 one instruction does the same work, `add dword ptr [rdi + rsi*4], 1`. The x86 chip splits it into internal steps for the load, the add and the store, so the work done is similar. Instruction count differs by 5 to 1, but execution time depends on how fast each chip performs the underlying steps.'],
+    questions: [
+      ['Why does a fixed 32-bit instruction length make it easier to decode several instructions per cycle?', 'With a fixed length, the instruction at byte offset 4k always starts at that offset. Four decoders can start on four consecutive words at once. With variable lengths, the start of the second instruction is unknown until the first has been at least partly decoded, so the front end needs extra logic to find boundaries.'],
+      ['A vendor says its chip is 30% faster because it uses ISA X. What evidence would you ask for?', 'Ask for execution time and energy on the same programs, built with comparable compilers and settings, on chips made in a comparable process with a stated power limit. The ISA is one factor among microarchitecture, memory system and process. A single ISA label does not explain a speed difference without that evidence.'],
+    ],
+    takeaways: 'RISC-V, Arm and x86 differ in length, register count and flags. RISC keeps arithmetic on registers. Modern x86 translates to micro-operations. Judge chips on measured workloads.',
+  }),
+];

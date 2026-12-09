@@ -1,6 +1,7 @@
 # Fieldbook
 
 - **Course research and planning** use the [course agent brief](docs/course-agent-brief.md) to document entry assumptions, preparation at each stage, and the lesson sequence before authoring. Use the [roadmap](docs/course-roadmap.md) for scope and status.
+- **Course development assignments** follow the [provider roles and handoff guidance](docs/course-agent-brief.md#provider-roles-and-handoff) for authorised workstreams.
 - **Course implementation and review** follow the [authoring guide](docs/authoring.md#implement-the-lesson-sequence) and the [course agent brief](docs/course-agent-brief.md#editorial-rubric). Preserve published course and lesson IDs for bookmarks and saved progress.
 - **App changes and file moves** use the [development guide](docs/development.md) to find the owning module and follow coding and structure conventions. Run the checks in the [README](README.md#develop-and-validate).
 - **Before completing a change**, run the [maintainability, desktop and mobile acceptance, and adversarial UI checks](docs/development.md#completion-checks) on the integrated change and record the evidence in the pull request.

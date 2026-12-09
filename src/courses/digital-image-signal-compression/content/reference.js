@@ -1,0 +1,40 @@
+export const glossary = [
+  [['Codec', 'codecs'], 'Rules for encoding a representation and decoding it again.'],
+  [['Lossless compression'], 'Compression that allows exact reconstruction of a specified representation.'],
+  [['Lossy compression'], 'Compression that accepts a defined change between the original and decoded data.'],
+  [['Redundancy'], 'Predictable structure in a representation that can be described more economically.'],
+  [['Prefix code', 'prefix codes'], 'A code in which no whole codeword is the start of another codeword.'],
+  [['Huffman coding', 'Huffman code'], 'A method for building an optimal binary symbol-by-symbol prefix code for a given probability model.'],
+  [['Entropy'], 'The average information per outcome for a stated probability distribution. Here it is measured in bits per symbol.'],
+  [['Arithmetic coding'], 'Coding a sequence by successively reducing an interval according to the probabilities of its symbols.'],
+  [['Run-length encoding'], 'A representation that stores a repeated value with its consecutive run count.'],
+  [['Back-reference', 'back-references'], 'A coded instruction to copy a known number of symbols from an earlier position in the decoded output.'],
+  [['Residual', 'residuals'], 'The observed value minus the prediction used to encode it.'],
+  [['Orthonormal basis'], 'Patterns with unit length and pairwise zero dot products that span the samples. The basis preserves squared energy.'],
+  [['Discrete cosine transform', 'DCT'], 'A transform that projects samples onto cosine basis patterns of different spatial or temporal frequencies.'],
+  [['Wavelet', 'wavelets'], 'A localised pattern used to describe variation over position and scale.'],
+  [['Quantisation', 'quantiser', 'quantised'], 'Mapping values to a discrete set of levels or indices, usually permitting reconstruction error.'],
+  [['Rate–distortion'], 'The relationship between the coded rate and a stated measure of reconstruction error.'],
+  [['Mean squared error', 'MSE'], 'The average squared difference between the reconstruction and its reference.'],
+  [['Root mean square error', 'RMSE'], 'The square root of mean squared error, in the original sample units.'],
+  [['Peak signal-to-noise ratio', 'PSNR'], 'The full-scale squared sample value divided by mean squared error, expressed in decibels.'],
+  [['Structural similarity', 'SSIM'], 'An image comparison that looks at local luminance, contrast and structure rather than averaging pixel errors alone.'],
+  [['Chroma subsampling'], 'Storing colour-difference components on a coarser grid than the luma component.'],
+  [['Motion estimation'], 'The encoder’s search for a reference that gives a suitable prediction of the target samples.'],
+  [['Motion compensation'], 'Reconstructing a target prediction by reading and positioning samples from a known reference.'],
+  [['Voxel', 'voxels'], 'A cell in a three-dimensional spatial grid.'],
+];
+
+export const reference = {
+  sheet: [
+    { title: 'Storage ledger', text: 'Count the payload, framing, tables and padding. Divide stored bits by the same number of input samples for every candidate.', lessonId: 'sample-representation' },
+    { title: 'Prediction contract', text: 'Start from a shared seed and match the decoder state after each sample. Add restart points if seeking or damage recovery matters.', lessonId: 'predictive-residuals' },
+    { title: 'Image acceptance', text: 'Use a shared display range, inspect a relevant region and test the expected decoder.', lessonId: 'recognising-artefacts' },
+    { title: 'Scientific acceptance', text: 'Record a numerical bound, a derived-output check and threshold decisions separately. Preserve calibration and original data when the use or tolerance is unresolved.', lessonId: 'scientific-data-compression' },
+  ],
+  equations: [
+    { title: 'Stored rate', text: '\\[R = B/N\\] Treat \\(B\\) as total stored bits, including agreed overhead, and \\(N\\) as the number of input samples. The resulting rate \\(R\\) is bits per sample.', lessonId: 'sample-representation' },
+    { title: 'Uniform quantiser bound', text: 'Nearest-level rounding of a sample or coefficient with step \\(\\Delta\\) gives a maximum absolute rounding error of \\(\\Delta/2\\) in its units when no saturation occurs.', lessonId: 'coefficient-quantisation' },
+    { title: 'Peak signal-to-noise ratio', text: '\\[\\mathrm{PSNR} = 10\\log_{10}(L^2/D)\\] The full-scale peak \\(L\\) uses the sample units. Mean squared error \\(D\\) uses squared sample units. For positive error the result is in decibels. Exact reconstruction has unbounded PSNR.', lessonId: 'rate-distortion-and-metrics' },
+  ],
+};

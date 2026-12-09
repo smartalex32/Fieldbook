@@ -161,9 +161,16 @@ export default function Lesson({
       </section>
       {lesson.examples?.length > 0 && <section className="content-section">
         <h2>Worked examples</h2>
-        {lesson.examples.map(({ title, text }) => <article key={title}>
+        {lesson.examples.map(({ title, context, comparison, text }) => <article key={title}>
           <h3><LessonText>{title}</LessonText></h3>
-          <LessonProse text={text} markdown={lesson.markdown} />
+          {context && <LessonProse text={context} markdown={lesson.markdown} />}
+          {comparison?.length > 0 && <div className="worked-comparison">
+            {comparison.map(passage => <section key={passage.title}>
+              <h4><LessonText>{passage.title}</LessonText></h4>
+              <LessonProse text={passage.text} markdown={lesson.markdown} />
+            </section>)}
+          </div>}
+          {text && <LessonProse text={text} markdown={lesson.markdown} />}
         </article>)}
       </section>}
       {hasIllustrations && <section id="illustrations" tabIndex={-1} className="content-section section-anchor">

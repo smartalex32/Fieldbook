@@ -1,0 +1,93 @@
+.compression-lab {
+  display: grid;
+  min-width: 0;
+  gap: 1rem;
+}
+
+.compression-lab code {
+  overflow-wrap: anywhere;
+}
+
+.compression-lab summary {
+  cursor: pointer;
+  padding-block: .55rem;
+}
+
+.compression-controls,
+.compression-images {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  gap: .75rem;
+}
+
+.compression-lab .lab-control select {
+  min-width: 0;
+  max-width: 100%;
+  min-height: 44px;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  font: inherit;
+  font-size: max(1rem, 16px);
+}
+
+.compression-lab :is(button, input, select, summary, [tabindex]) {
+  scroll-margin-block: calc(var(--workspace-bar-height, 0px) + var(--lesson-tabs-height, 44px) + 12px) 12px;
+}
+
+.compression-lab .compression-scanline {
+  height: auto;
+  inset-block-end: auto;
+}
+
+.compression-lab .extra-raster canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  image-rendering: pixelated;
+}
+
+.compression-lab figcaption {
+  color: var(--text);
+  background: var(--surface);
+  padding: .35rem .6rem;
+}
+
+.compression-image {
+  display: grid;
+  align-content: start;
+  gap: .35rem;
+  min-width: 0;
+}
+
+.compression-table {
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.compression-table table {
+  width: 100%;
+  table-layout: auto;
+  border-collapse: collapse;
+  font-size: .85em;
+}
+
+.compression-table table + table {
+  margin-block-start: 1rem;
+}
+
+.compression-table th,
+.compression-table td {
+  border-bottom: 1px solid var(--line);
+  padding: .35em .2em;
+  text-align: start;
+  white-space: nowrap;
+}
+
+.compression-table caption {
+  text-align: start;
+  font-weight: 650;
+  white-space: normal;
+}

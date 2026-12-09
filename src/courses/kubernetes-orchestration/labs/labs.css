@@ -1,0 +1,106 @@
+.cedar-lab {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.cedar-controls {
+  display: grid;
+  gap: 0.75rem;
+  justify-items: start;
+  margin-block: 1rem;
+}
+
+.cedar-controls label {
+  max-width: 100%;
+}
+
+.cedar-controls select {
+  color: var(--text);
+  background: var(--surface);
+  max-width: 100%;
+  min-height: 44px;
+}
+
+.cedar-controls input {
+  accent-color: var(--accent);
+}
+
+.cedar-controls input[type='range'] {
+  height: 28px;
+}
+
+.cedar-controls .extra-control {
+  width: 100%;
+}
+
+.cedar-controls button {
+  white-space: normal;
+  text-align: start;
+}
+
+.cedar-controls [aria-disabled='true'] {
+  opacity: 0.65;
+}
+
+.cedar-topology {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: 0.75rem;
+  list-style: none;
+  padding: 0;
+}
+
+.cedar-topology > li {
+  background: var(--plot);
+  border: 1px solid var(--chart-axis);
+  padding: 0.75rem;
+  min-width: 0;
+}
+
+.cedar-topology h3 {
+  margin-top: 0;
+}
+
+.cedar-route li {
+  margin-block: 0.5rem;
+}
+
+.cedar-status {
+  border-inline-start: 0.2rem solid var(--accent);
+  padding-inline-start: 0.75rem;
+}
+
+.cedar-ledger {
+  margin-block: 1rem;
+}
+
+.cedar-ledger summary {
+  cursor: pointer;
+}
+
+.cedar-ledger [role='region'] {
+  overflow-x: auto;
+  max-width: 100%;
+}
+
+.cedar-ledger table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: start;
+}
+
+.cedar-ledger th,
+.cedar-ledger td {
+  border-bottom: 1px solid var(--chart-axis);
+  padding: 0.4rem;
+  text-align: start;
+  vertical-align: top;
+}
+
+.cedar-ledger td:last-child {
+  min-width: 10rem;
+}
+
+.cedar-lab :is(input, select, button, summary, [tabindex='0']), .experiment:has(.cedar-lab) .lab-reset {
+  scroll-margin-block: calc(var(--lesson-tabs-height, 44px) + 12px) 12px;
+}

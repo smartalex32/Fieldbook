@@ -1,0 +1,103 @@
+/* Course-local styles for the Mechanical Engineering & Materials Science labs. Colours come from theme tokens. */
+.mech-lab select,
+.mech-lab input[type="range"],
+.mech-lab .lab-toggle input {
+  min-height: 2.75rem;
+  scroll-margin-block: calc(var(--workspace-bar-height, 0px) + var(--lesson-tabs-height, 44px) + 12px) 12px;
+}
+
+.mech-lab select {
+  width: 100%;
+  max-width: 100%;
+  font-size: max(1rem, 16px);
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--line-strong, var(--line));
+  border-radius: var(--radius);
+  padding: 0 0.5rem;
+}
+
+.mech-lab .lab-toggle input {
+  min-height: 0;
+  width: 1.25rem;
+  height: 1.25rem;
+  accent-color: var(--accent);
+}
+
+.mech-lab :focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.mech-lab .lab-selects {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: 13px;
+}
+
+.mech-lab .plot-label {
+  fill: var(--text);
+  font-size: 11px;
+}
+
+.mech-lab .compact-axes .wide-axis-tick {
+  display: none;
+}
+
+.extra-plot .plot-label {
+  fill: var(--text);
+}
+
+.lab-data-disclosure {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  min-width: 0;
+}
+
+.lab-data-disclosure > summary {
+  cursor: pointer;
+  min-height: 2.75rem;
+  display: flex;
+  align-items: center;
+  padding: 0 0.75rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.lab-data-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+  padding: 0 0.75rem 0.75rem;
+}
+
+.lab-data-scroll table {
+  border-collapse: collapse;
+  min-width: 100%;
+  font: 500 12.5px var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.lab-data-scroll caption {
+  text-align: left;
+  color: var(--muted);
+  padding-bottom: 0.4rem;
+}
+
+.lab-data-scroll th,
+.lab-data-scroll td {
+  border-bottom: 1px solid var(--line);
+  padding: 0.35rem 0.6rem;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.lab-data-scroll th[scope="row"],
+.lab-data-scroll thead th:first-child {
+  text-align: left;
+}
+
+.mech-lab .beam-schematic text,
+.mech-lab .mohr-plot text {
+  fill: var(--text);
+}

@@ -16,6 +16,20 @@ Give this document to an agent and replace the course area placeholder. The othe
 
 Use SI units and international English. Record every default you apply in the course plan, so a reviewer can see what was assumed.
 
+## Provider roles and handoff
+
+Use this workflow for authorised course development. [Future backlog entries](course-roadmap.md#future-technical-course-backlog) reserve IDs and outline scope while awaiting authorization.
+
+| Provider | Responsibilities |
+| --- | --- |
+| Codex | Lead orchestration, repository integration, and final validation. Share implementation with Claude. |
+| Gemini | Lead UI/UX, visual direction, technical illustrations, and interactive lab design. Contribute to research. |
+| Claude | Lead software and curriculum architecture and instructional design. Contribute to implementation, research, and independent review. |
+
+Assign UI design to Gemini, then Claude, then Codex as availability requires. Assign curriculum architecture to Claude, then Gemini, then Codex. Use Gemini or Claude for research when available. Codex is the fallback for every responsibility. Continue with the available provider when access or usage limits interrupt a workstream. Keep review independent of authorship by using a separate reviewer or session.
+
+Keep visual decisions, illustration and lab specifications, and open design questions in the course plan or a linked repository artifact. When ownership changes, pass that artifact and the current work to the incoming provider so they can continue from the established design.
+
 ## Your task
 
 You are building a new Fieldbook course for the course area above. Fieldbook is an app of illustrated courses. Each course is a sequence of groups, each group holds units, and each unit holds lessons. Use a flexible instructional sequence. Orient the learner, introduce an understandable problem, build intuition and concepts, work a concrete example, explore a model when useful, and connect the lesson to engineering decisions. Give the learner independent practice and takeaways where they serve a learning goal. Radar supplies examples of depth, diagrams and worked answers. Consult the current shared authoring standard for the optional lesson sections.

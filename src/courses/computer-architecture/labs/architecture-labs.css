@@ -1,0 +1,146 @@
+.arch-lab, .arch-lab > *, .arch-controls > *, .arch-stepper > * {
+  min-inline-size: 0;
+}
+
+.arch-controls {
+  display: grid;
+  gap: 0.6rem 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  align-items: end;
+}
+
+.arch-control, .arch-stepper {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.arch-lab .extra-control > span, .arch-step-buttons, .arch-branches, .arch-slots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.arch-lab .extra-control > span {
+  justify-content: space-between;
+}
+
+.arch-control select {
+  inline-size: 100%;
+  padding: 0.25rem 0.5rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+}
+
+.arch-toggle {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.arch-toggle input {
+  flex: 0 0 auto;
+  accent-color: var(--accent);
+}
+
+.arch-control select, .arch-lab input[type="range"], .arch-lab .button, .arch-toggle, .arch-data summary {
+  min-block-size: 44px;
+  font-size: max(1rem, 16px);
+}
+
+.arch-lab :is(input, select, button, summary, [tabindex]) {
+  scroll-margin-block: calc(var(--workspace-bar-height, 0px) + var(--lesson-tabs-height, 44px) + 12px) 12px;
+}
+
+.arch-lab :is(input, select, button, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.arch-lab :is(p, dd, dt, summary, figcaption) {
+  overflow-wrap: anywhere;
+}
+
+.arch-lab .extra-metrics {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+}
+.arch-lab .extra-metrics > div {
+  min-inline-size: 0;
+}
+
+.arch-lab .extra-plot {
+  margin: 0;
+}
+
+.arch-scroll {
+  max-inline-size: 100%;
+  min-inline-size: 0;
+  overflow-x: auto;
+}
+
+.arch-scroll > svg {
+  display: block;
+  min-inline-size: 34rem;
+  inline-size: 100%;
+  background: var(--plot);
+}
+
+.arch-scroll table {
+  border-collapse: collapse;
+  inline-size: 100%;
+  font-variant-numeric: tabular-nums;
+}
+
+.arch-scroll :is(th, td) {
+  padding: 0.3rem 0.55rem;
+  border-block-end: 1px solid var(--line);
+  text-align: start;
+}
+
+.arch-data summary {
+  cursor: pointer;
+  color: var(--accent);
+  align-content: center;
+}
+
+.arch-data[open] summary {
+  margin-block-end: 0.35rem;
+}
+
+.arch-data .arch-scroll {
+  max-block-size: 24rem;
+  overscroll-behavior: contain;
+}
+
+.arch-slots span, .arch-branches span {
+  padding: 0.25rem 0.45rem;
+  border: 1px solid var(--chart-axis);
+  border-radius: var(--radius-sm);
+}
+
+:is(.arch-branches, .arch-slots) [data-current="true"] {
+  border: 2px solid var(--accent);
+  background: var(--accent-soft);
+  font-weight: 750;
+}
+
+.arch-bars {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.arch-bars > div {
+  display: grid;
+  gap: 0.2rem;
+}
+
+.arch-bars meter {
+  inline-size: 100%;
+  block-size: 0.9rem;
+  accent-color: var(--accent);
+}
+
+.arch-scroll > svg text {
+  fill: var(--text);
+}

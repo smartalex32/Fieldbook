@@ -1,0 +1,75 @@
+.econ-lab {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.econ-controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: 12px;
+}
+
+.econ-lab input[type="range"] {
+  height: 28px;
+}
+
+.econ-controls select {
+  width: 100%;
+  min-height: 44px;
+  max-width: 100%;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  padding: 6px 8px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+}
+
+.econ-lab :is(input, select, summary, [tabindex]), .experiment:has(.econ-lab) .lab-reset {
+  scroll-margin-block: calc(var(--workspace-bar-height, 0px) + var(--lesson-tabs-height, 44px) + 12px) 12px;
+}
+
+.econ-note {
+  margin: 0;
+  color: var(--muted);
+}
+
+.econ-disclosure {
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.econ-disclosure summary {
+  min-height: 44px;
+  padding: 9px 12px;
+  cursor: pointer;
+}
+
+.econ-ledger {
+  overflow-x: auto;
+  max-width: 100%;
+  padding: 0 8px 8px;
+}
+
+.econ-ledger table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+.econ-ledger caption {
+  text-align: start;
+  margin: 0 0 6px;
+}
+
+.econ-ledger :is(th, td) {
+  border-block-end: 1px solid var(--line);
+  padding: 5px 6px;
+}
+
+.econ-ledger :is(th, td):first-child {
+  text-align: start;
+}

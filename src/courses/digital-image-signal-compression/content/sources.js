@@ -1,0 +1,16 @@
+export const sources = {
+  stanford: { label: 'Stanford EE398A, Image and Video Compression · lecture outline', url: 'https://web.stanford.edu/class/ee398a/handouts/lectures/00-Introduction.pdf#page=10' },
+  brandeis: { label: 'Brandeis University, Data Compression Course · lessons 1–12', url: 'https://www.cs.brandeis.edu/~shapird/SyllabusCompression.pdf' },
+  deflate: { label: 'RFC 1951 · compressed blocks and Huffman codes', url: 'https://datatracker.ietf.org/doc/html/rfc1951#section-3.2' },
+  jpeg: { label: 'ITU-T T.81 · still image coding (1992)', url: 'https://www.itu.int/rec/T-REC-T.81' },
+  jpeg2000: { label: 'JPEG Committee · JPEG 2000', url: 'https://jpeg.org/jpeg2000/' },
+  jpegXL: { label: 'JPEG Committee · JPEG XL', url: 'https://jpeg.org/jpegxl/' },
+  png: { label: 'W3C, PNG Third Edition · filtering', url: 'https://www.w3.org/TR/png-3/#9Filters' },
+  avif: { label: 'AOMedia, AV1 Image File Format 1.2.0 · scope', url: 'https://aomediacodec.github.io/av1-avif/v1.2.0.html#general' },
+  av1: { label: 'AOMedia, AV1 bitstream and decoding · section 7', url: 'https://aomediacodec.github.io/av1-spec/av1-spec.pdf' },
+  ssim: { label: 'Wang et al., Image Quality Assessment · IEEE TIP 13(4), 600–612', url: 'https://eceweb.uwaterloo.ca/~z70wang/publications/ssim.html' },
+  opus: { label: 'RFC 6716, Opus · section 2, codec overview', url: 'https://datatracker.ietf.org/doc/html/rfc6716#section-2' },
+  zfp: { label: 'LLNL, zfp 1.0.1 · compression modes', url: 'https://zfp.readthedocs.io/en/release1.0.1/modes.html' },
+  derivatives: { label: 'LLNL, zfp and Derivatives · error under numerical differentiation', url: 'https://computing.llnl.gov/projects/zfp/zfp-and-derivatives' },
+  pointClouds: { label: 'MPEG-I · point cloud compression, Parts 5 and 9', url: 'https://www.mpeg.org/standards/MPEG-I/point-cloud-compression/' },
+};

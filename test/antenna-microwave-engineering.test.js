@@ -1,0 +1,288 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import test from 'node:test';
+import katex from 'katex';
+import { assessmentHref, courseHref, createCatalog } from '../src/catalog.js';
+import { definitions } from '../src/courses.js';
+import course from '../src/courses/antenna-microwave-engineering/course.js';
+import { apertureCut, circularTaperEfficiency, rectangularField, rectangularTaperEfficiency } from '../src/courses/antenna-microwave-engineering/labs/aperture-models.js';
+import { calibrationSweep, directivityBound } from '../src/courses/antenna-microwave-engineering/labs/calibration-models.js';
+import { abs } from '../src/courses/antenna-microwave-engineering/labs/complex.js';
+import { analyticReflection, numericalPhaseVelocity, reflectionExperiment } from '../src/courses/antenna-microwave-engineering/labs/fdtd-models.js';
+import { dB, effectiveArea, farFieldDistance, freeSpaceLossDb, friisPower, mismatchEfficiency, patchDimensions, reactiveNearFieldLimit, reflectorGain, ruzeEfficiency, skinDepth, systemTemperature } from '../src/courses/antenna-microwave-engineering/labs/link-models.js';
+import { fractionalBandwidth, gammaOf, impedanceOf, lineInput, lSection, lSectionGamma, matchTrajectory, mismatchLossDb, quarterWaveImpedance, rotateToward, singleStub, stubGamma } from '../src/courses/antenna-microwave-engineering/labs/matching-models.js';
+import { evaluateNetwork, magnitudeDb, normalisedDelay, shiftReference } from '../src/courses/antenna-microwave-engineering/labs/network-models.js';
+import { analysePatternCut, arrayFactor, arrayFieldAt, dipoleFieldAtElevation, directivityFromElevation, gratingLobes, halfPowerBeamwidth, halfPowerLobe, normalisedDb, relativePower, maxGratingFreeSpacing } from '../src/courses/antenna-microwave-engineering/labs/pattern-models.js';
+import { ellipse, fieldAt, polarisationLossFactor, receivers, receiverTrace, waveJones } from '../src/courses/antenna-microwave-engineering/labs/polarisation-models.js';
+import { bands, circularCutoffHz, CIRCULAR_ROOTS, cutoffHz, propagation, singleModeWindow, transverseField } from '../src/courses/antenna-microwave-engineering/labs/waveguide-models.js';
+
+function near(actual, expected, tolerance = 1e-10) {
+  assert.ok(Math.abs(actual - expected) <= tolerance, `Expected ${actual} within ${tolerance} of ${expected}`);
+}
+
+const plan = readFileSync(new URL('../docs/antenna-microwave-engineering-course-plan.md', import.meta.url), 'utf8');
+const catalog = createCatalog([...definitions.filter(definition => definition.id !== course.id), course], { legacyCourseId: 'radar' });
+const registered = catalog.coursesById.get(course.id);
+
+test('course order, lab options and assessment links resolve against the published catalog', () => {
+  const earlier = new Set();
+  const labs = new Set();
+  const units = registered.curriculum.flatMap(group => group.units);
+  assert.equal(units.length, 9);
+  assert.equal(catalog.resolveRoute(courseHref(course)).lesson.id, 'from-current-to-wave');
+  for (const unit of units) {
+    const [intro] = unit.lessons;
+    assert.ok(intro.intro && !intro.lab && !intro.examples && !intro.questions.length);
+    assert.ok(unit.lessons.find(lesson => !lesson.intro).prerequisites.includes(intro.id));
+    assert.equal(unit.assessment.questions.length, 3);
+    for (const question of unit.assessment.questions) {
+      assert.ok(unit.lessons.some(lesson => lesson.id === question.lessonId), question.id);
+    }
+    for (const lesson of unit.lessons) {
+      assert.ok(plan.includes('`' + lesson.id + '`'), lesson.id);
+      assert.ok(lesson.sources.length, lesson.id);
+      assert.ok(lesson.intro || (lesson.questions.length && lesson.examples.length), lesson.id);
+      for (const prerequisite of lesson.prerequisites ?? []) assert.ok(earlier.has(prerequisite), `${lesson.id} requires ${prerequisite}`);
+      if (lesson.lab) {
+        assert.ok(lesson.labPrompt, lesson.id);
+        labs.add(lesson.lab);
+      }
+      earlier.add(lesson.id);
+      assert.equal(catalog.resolveRoute(courseHref(course, lesson)).lesson.id, lesson.id);
+    }
+  }
+  assert.equal(earlier.size, 45);
+  assert.deepEqual(labs, new Set(Object.keys(course.labs)));
+  for (const assessment of registered.assessments.values()) {
+    if (assessment.scope !== 'Knowledge check') assert.equal(catalog.resolveRoute(assessmentHref(course, assessment)).assessment.id, assessment.id);
+  }
+  const readingGuide = readFileSync(new URL('../src/courses/antenna-microwave-engineering/content/reading-guide.md', import.meta.url), 'utf8');
+  for (const [, courseId, lessonId] of (plan + readingGuide + JSON.stringify(course)).matchAll(/#course\/([a-z0-9-]+)\/([a-z0-9-]+)/g)) {
+    assert.equal(catalog.resolveRoute(`#course/${courseId}/${lessonId}`).lesson?.id, lessonId);
+  }
+});
+
+test('math in all lesson explanations, worked examples and reveals parses', () => {
+  const visit = (value, label) => {
+    if (typeof value === 'string') {
+      assert.ok(!/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(value), label);
+      for (const [, , formula] of value.matchAll(/(\$\$?)([^$]+)\1/g)) {
+        assert.doesNotThrow(() => katex.renderToString(formula, { throwOnError: true, strict: 'ignore' }), `${label}: ${formula}`);
+      }
+    } else if (value && typeof value === 'object') {
+      for (const entry of Object.values(value)) visit(entry, label);
+    }
+  };
+  for (const lesson of registered.lessons) visit(lesson, lesson.id);
+  for (const entry of course.reference.equations) {
+    for (const [, formula] of entry.text.matchAll(/\\\((.+?)\\\)/g)) assert.doesNotThrow(() => katex.renderToString(formula));
+  }
+});
+
+test('radiation cuts share the same axes, nulls and physical power scale', () => {
+  const dipole = alpha => dipoleFieldAtElevation(alpha, 0.5);
+  assert.equal(dipole(-Math.PI / 2), 0);
+  assert.equal(dipole(Math.PI / 2), 0);
+  assert.equal(relativePower(dipole(Math.PI / 2), dipole(0)), 0);
+  assert.equal(normalisedDb(0, 1), -30);
+  near(10 * Math.log10(directivityFromElevation(dipole)), 2.15, 0.01);
+  near(halfPowerBeamwidth(dipole), 78.08, 0.02);
+  near(halfPowerBeamwidth(Math.cos), 90, 0.001);
+  assert.equal(halfPowerBeamwidth(() => 0), null);
+  const settings = { count: 8, spacing: 0.5, steerDeg: 30 };
+  const field = alpha => arrayFieldAt({ ...settings, alpha });
+  near(field(Math.PI / 6), 1);
+  near(directivityFromElevation(field), 8, 1e-6);
+  const { lowerDeg, upperDeg } = halfPowerLobe(field);
+  near(field(lowerDeg * Math.PI / 180) ** 2, 0.5, 2e-6);
+  near(field(upperDeg * Math.PI / 180) ** 2, 0.5, 2e-6);
+  assert.ok((lowerDeg + upperDeg) / 2 > 30, 'Half-power crossings are asymmetric for a scanned beam');
+  near(arrayFactor({ alpha: Math.asin(0.25), count: 8, spacing: 0.5 }), 0);
+  near(analysePatternCut(alpha => arrayFieldAt({ ...settings, steerDeg: 0, alpha, taper: 'chebyshev' }), { steerDeg: 0 }).secondaryDb, -30, 0.005);
+  assert.deepEqual(gratingLobes({ spacing: maxGratingFreeSpacing(30), steerDeg: 30 }), [-90]);
+  near(gratingLobes({ spacing: 0.75, steerDeg: 30 })[0], -56.44269, 1e-5);
+  assert.deepEqual(gratingLobes({ spacing: 0.65, steerDeg: 30 }), []);
+});
+
+test('beam landmarks follow the commanded lobe when aliases tie or exceed its peak', () => {
+  const broadside = analysePatternCut(alpha => arrayFieldAt({ alpha, count: 8, spacing: 1, steerDeg: 0 }), { steerDeg: 0 });
+  near(broadside.peakAngle, 0);
+  near(broadside.lowerDeg, -3.20, 0.01);
+  near(broadside.upperDeg, 3.20, 0.01);
+  near(broadside.firstNulls[0], -Math.asin(1 / 8) * 180 / Math.PI, 1e-5);
+  near(broadside.firstNulls[1], Math.asin(1 / 8) * 180 / Math.PI, 1e-5);
+  assert.equal(broadside.secondaryDb, 0);
+
+  const steerDeg = 60;
+  const field = alpha => arrayFieldAt({ alpha, count: 8, spacing: 1.5, steerDeg, element: 'dipole' });
+  const scanned = analysePatternCut(field, { steerDeg });
+  assert.ok(scanned.peakAngle > 50 && scanned.peakAngle < steerDeg);
+  assert.ok(scanned.strongest > scanned.peak);
+  near(field(scanned.lowerDeg * Math.PI / 180) ** 2 / scanned.peak ** 2, 0.5, 1e-5);
+  near(field(scanned.upperDeg * Math.PI / 180) ** 2 / scanned.peak ** 2, 0.5, 1e-5);
+  assert.ok(scanned.secondaryDb > 0);
+});
+
+test('fixed leakage has a finite return loss interval except at exact cancellation', () => {
+  const bound = directivityBound(30, -25);
+  near(bound.lowDb, 21.12, 0.005);
+  near(bound.highDb, 32.18, 0.005);
+  assert.deepEqual(directivityBound(25, -30), bound, 'Swapping the magnitudes preserves both endpoints');
+  assert.equal(directivityBound(40, -40).highDb, Infinity);
+  const directivityOnly = directivityBound(20, -30);
+  near(directivityOnly.lowDb, 17.61, 0.005);
+  near(directivityOnly.highDb, 23.30, 0.005);
+  const raw = calibrationSweep({ deviceReturnLossDb: 20, directivityDb: -30, sourceMatchDb: -20 });
+  near(Math.min(...raw.rows.map(row => row.rawDb)), 17.33, 0.005);
+  near(Math.max(...raw.rows.map(row => row.rawDb)), 22.97, 0.005);
+  const clippedCase = calibrationSweep({ deviceReturnLossDb: 40, directivityDb: -40, sourceMatchDb: -20, loadReturnLossDb: 40 });
+  near(Math.max(...clippedCase.rows.map(row => row.correctedDb)), 76.71, 0.005);
+});
+
+test('P1 lesson examples retain separate directivity, mismatch and power-balance witnesses', () => {
+  near(directivityFromElevation(Math.cos), 1.5, 1e-10);
+  near(directivityFromElevation(alpha => 1 + Math.sin(alpha)), 3, 1e-10);
+  const realisedGain = 15 + dB(mismatchEfficiency(10)) + 6.2;
+  near(realisedGain, 20.74, 0.005);
+  near(realisedGain - dB(mismatchEfficiency(14)), 20.92, 0.005);
+  const reflectionScale = 299792458 / (2 * 2e9);
+  near(reflectionScale * 1.95, 0.146, 0.0002);
+  near(299792458 / (2 * 10e6), 15, 0.02);
+  near(0.2 ** 2 + 0.98 ** 2, 1.0004);
+  near(2 * 0.6 ** 2, 0.72);
+  near(2 * (0.6 / Math.sqrt(2) + 0.6 / Math.sqrt(2)) ** 2, 1.44);
+
+  const lesson = id => registered.lessons.find(lesson => lesson.id === id);
+  assert.match(lesson('current-element-radiation').concepts.at(-1).text, /peak directivity is 3, or 4\.77 dBi/);
+  assert.match(lesson('network-analyser-measurements').examples[0].text, /146 mm of reflection distance/);
+  assert.match(lesson('antenna-ranges-and-pattern-tests').questions.at(-1).answer, /20\.92\$ dBi/);
+  assert.match(lesson('is-the-simulation-credible').questions.at(-1).answer, /If the inputs are exact, the one-port excitation bound fails/);
+});
+
+test('polarisation handedness, axes and receive power use the same viewing convention', () => {
+  const right = waveJones(1, -90);
+  const left = waveJones(1, 90);
+  near(fieldAt(1, -90, 90)[1], 1);
+  near(fieldAt(1, 90, 90)[1], -1);
+  assert.equal(ellipse(1, -90).tiltDeg, null);
+  assert.match(ellipse(1, -90).sense, /^Right/);
+  assert.match(ellipse(1, 90).sense, /^Left/);
+  assert.equal(ellipse(0, 90).axialRatio, Infinity);
+  assert.equal(ellipse(1, 180).kind, 'Linear');
+  near(polarisationLossFactor(right, receivers.rhcp.jones), 1);
+  assert.equal(polarisationLossFactor(left, receivers.rhcp.jones), 0);
+  near(polarisationLossFactor(right, receivers.vertical.jones), 0.5);
+  assert.deepEqual(receiverTrace('vertical', 5)[0], [0, 1]);
+  assert.ok(receiverTrace('vertical').every(([x]) => x === 0));
+  assert.ok(receiverTrace('horizontal').every(([, y]) => y === 0));
+  near(polarisationLossFactor(waveJones(0.5, -90), receivers.rhcp.jones), 0.9);
+});
+
+test('WR-90 dispersion and field boundaries agree with closed-form witnesses', () => {
+  const geometry = { ...bands.wr90, m: 1, n: 0, kind: 'TE' };
+  const fc = cutoffHz(geometry);
+  near(fc / 1e9, 6.55714, 1e-5);
+  near(singleModeWindow(geometry).highHz, 2 * fc, 1e-5);
+  near(circularCutoffHz(0.01, CIRCULAR_ROOTS.TE11) / 1e9, 8.785, 0.001);
+  near(circularCutoffHz(0.01, CIRCULAR_ROOTS.TM01) / 1e9, 11.474, 0.001);
+  const at = propagation({ ...geometry, frequencyHz: fc });
+  assert.ok(!at.propagates && at.atCutoff);
+  assert.equal(at.attenuationDbPerMm, 0);
+  const below = propagation({ ...geometry, frequencyHz: 5e9 });
+  assert.ok(!below.propagates && !below.atCutoff);
+  near(below.attenuationDbPerMm, 0.772, 0.002);
+  assert.ok(Number.isFinite(propagation({ ...geometry, frequencyHz: 0 }).attenuationDbPerMm));
+  const above = propagation({ ...geometry, frequencyHz: 10e9 });
+  near(above.groupVelocityOverC, 0.755, 1e-4);
+  near(above.groupVelocityOverC * above.phaseVelocityOverC, 1);
+  near(above.guideWavelength * 1000, 39.71, 0.02);
+  near(transverseField(geometry, 0, 0.5), 0);
+  near(transverseField(geometry, 0.5, 0), 1);
+  near(transverseField({ ...geometry, m: 2 }, 0.5, 0.5), 0);
+  near(transverseField({ ...geometry, n: 1, kind: 'TM' }, 0.5, 0.5), 0);
+});
+
+test('Smith chart sign and all matchable controls reach the centre at the design frequency', () => {
+  const gamma = gammaOf([100, 0]);
+  near(gamma[0], 1 / 3);
+  near(quarterWaveImpedance(100), 70.710678, 1e-6);
+  near(mismatchLossDb(abs(gamma)), 0.5115, 0.0001);
+  near(rotateToward(gamma, Math.PI / 4)[1], -1 / 3);
+  near(impedanceOf(gamma)[0], 100);
+  near(lineInput([100, 0], Math.PI / 2)[0], 25);
+  assert.equal(lSection({ resistance: 100, reactance: 0, topology: 'series-first' }).feasible, false);
+  for (let resistance = 10; resistance <= 200; resistance += 5) {
+    for (let reactance = -100; reactance <= 100; reactance += 5) {
+      const load = { resistance, reactance };
+      for (const topology of ['shunt-first', 'series-first']) {
+        for (const branch of ['low-pass', 'high-pass']) {
+          const design = lSection({ ...load, topology, branch });
+          if (!design.feasible) continue;
+          near(abs(lSectionGamma({ ...load, topology, ...design })), 0);
+          const trajectory = matchTrajectory({ ...load, topology, ...design });
+          near(abs(trajectory.second.at(-1)), 0);
+        }
+      }
+      const solutions = singleStub(load);
+      assert.equal(solutions.length, resistance === 50 && reactance === 0 ? 1 : 2);
+      for (const solution of solutions) near(abs(stubGamma({ ...load, ...solution })), 0);
+    }
+  }
+  assert.deepEqual(singleStub({ resistance: 50, reactance: 0 }), [{ distance: 0, stubLength: 0, susceptance: 0 }]);
+  assert.deepEqual(fractionalBandwidth(() => [0, 0]), { low: 0.5, high: 1.5, width: 1, clipped: true });
+});
+
+test('microwave networks preserve power and phase conventions at both ports', () => {
+  for (const [network, parameter, expectedDb] of [['quarter', 100, 0], ['butterworth', 3, -3.0103], ['chebyshev', 3, -0.5], ['pad', 6, -6], ['pad', 0, 0]]) {
+    const at = evaluateNetwork({ network, parameter, ratio: 1 });
+    near(magnitudeDb(at.s21), expectedDb, 1e-5);
+    for (const ratio of [0.2, 0.75, 1, 1.8, 2]) {
+      const s = evaluateNetwork({ network, parameter, ratio });
+      near(abs(s.s12), abs(s.s21));
+      near(abs(s.s11) ** 2 + abs(s.s21) ** 2, network === 'pad' ? 10 ** (-parameter / 10) : 1);
+      near(abs(s.s22) ** 2 + abs(s.s12) ** 2, network === 'pad' ? 10 ** (-parameter / 10) : 1);
+    }
+  }
+  const unshifted = evaluateNetwork({ network: 'quarter', parameter: 100, ratio: 0.5 });
+  const shifted = shiftReference(unshifted, Math.PI / 4);
+  near(shifted.s11[0], unshifted.s11[1]);
+  near(shifted.s11[1], -unshifted.s11[0]);
+  assert.deepEqual(shifted.s22, unshifted.s22);
+  near(normalisedDelay({ network: 'pad', parameter: 6, ratio: 1, referenceShiftTheta: Math.PI / 2 }), 0.25);
+});
+
+test('aperture, calibration, numerical convergence and capstone calculations have independent witnesses', () => {
+  near(rectangularField('uniform', 10, 0), 1);
+  near(rectangularField('uniform', 10, 0.1), 0);
+  near(circularTaperEfficiency('parabolic'), 0.75);
+  near(rectangularTaperEfficiency('cosine'), 8 / Math.PI ** 2);
+  near(rectangularTaperEfficiency('cosine') ** 2, 0.657, 0.0001);
+  const atEdge = apertureCut({ shape: 'rectangular', taper: 'cosineSquared', sizeWavelengths: 2 });
+  assert.equal(atEdge.firstNullDeg, 180);
+  assert.equal(atEdge.sidelobeDb, null);
+  const inputs = { deviceReturnLossDb: 20, directivityDb: -30, sourceMatchDb: -20 };
+  assert.ok(calibrationSweep(inputs).rawSpanDb > 4);
+  near(calibrationSweep(inputs).correctedSpanDb, 0);
+  assert.ok(calibrationSweep({ ...inputs, loadReturnLossDb: 30 }).correctedSpanDb > 2);
+  near(analyticReflection(4), -1 / 3);
+  near(numericalPhaseVelocity(8, 1), 1);
+  const simulate = (cellsPerWavelength, epsilonR) => reflectionExperiment({ cellsPerWavelength, courant: 0.8, epsilonR });
+  assert.equal(simulate(8, 1).reflectedPeak.field, 0);
+  const pulses = reflectionExperiment({ cellsPerWavelength: 20, courant: 1, epsilonR: 4 });
+  near(pulses.incidentPeak.timePeriods, 5.75);
+  near(pulses.reflectedPeak.timePeriods, 14.15);
+  near(pulses.reflectedPeak.field / Math.abs(pulses.incidentPeak.field), -0.35210, 0.00001);
+  assert.ok(Math.abs(simulate(40, 4).simulatedMagnitude - 1 / 3) < 0.01);
+  assert.ok(Math.abs(simulate(8, 4).simulatedMagnitude - 1 / 3) > 0.1);
+  near(farFieldDistance(3, 1.42e9), 85.26, 0.02);
+  near(dB(reflectorGain(3, 1.42e9, 0.6)), 30.78, 0.02);
+  near(systemTemperature({ antennaK: 40, lineLossDb: 1, lnaNoiseK: 60 }), 190.62, 0.01);
+  near(mismatchEfficiency(15), 0.96838, 1e-5);
+  near(ruzeEfficiency(0, 1.42e9), 1);
+  near(freeSpaceLossDb(2000, 5.8e9), 113.74, 0.02);
+  near(effectiveArea(100, 5.8e9), 0.0213, 0.0001);
+  near(dB(friisPower({ transmitW: 0.1, gainTx: 100, gainRx: 10, distanceM: 2000, frequencyHz: 5.8e9 })) + 30, -63.74, 0.02);
+  near(reactiveNearFieldLimit(2, 10e9), 10.1, 0.05);
+  near(skinDepth(2.45e9, 5.8e7) * 1e6, 1.34, 0.01);
+  near(patchDimensions({ frequencyHz: 2.45e9, epsilonR: 4.4, heightM: 1.6e-3 }).length, 0.0288, 0.0002);
+});

@@ -162,6 +162,26 @@
   scroll-margin-top: calc(var(--lesson-tabs-height, 44px) + 12px);
 }
 
+.worked-comparison {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: .75rem;
+  margin-block: .75rem;
+}
+
+.worked-comparison > section {
+  min-width: 0;
+  padding: .75rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  overflow-wrap: anywhere;
+}
+
+.worked-comparison h4 {
+  margin: 0;
+}
+
 /* ─────────────────────────── Content Sections ─────────────────────────── */
 
 .content-section {
@@ -348,6 +368,7 @@
 }
 
 .lesson-table {
+  scroll-margin-block: calc(var(--lesson-tabs-height, 0px) + 12px) 12px;
   overflow-x: auto;
 }
 
@@ -609,6 +630,7 @@ html:has(.figure-dialog[open]) {
   top: 0;
   z-index: 1;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
@@ -618,10 +640,16 @@ html:has(.figure-dialog[open]) {
   background: var(--surface);
 }
 
+.figure-dialog-heading > strong {
+  flex: 1 1 16rem;
+  min-width: 0;
+}
+
 .figure-dialog-controls {
   display: flex;
   flex: none;
   gap: 6px;
+  margin-inline-start: auto;
 }
 
 .figure-dialog-heading .button {
@@ -641,6 +669,11 @@ html:has(.figure-dialog[open]) {
   background-size: var(--drafting-grid-size) var(--drafting-grid-size);
 }
 
+.figure-zoom:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
 .figure-zoom svg {
   display: block;
   width: 100%;
@@ -650,6 +683,14 @@ html:has(.figure-dialog[open]) {
 
 .figure-zoom[data-zoomed="true"] svg {
   width: max(150%, 540px);
+}
+
+.figure-dialog-caption {
+  margin: 0;
+  padding: 12px 14px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  overflow-wrap: anywhere;
 }
 
 .experiment {
@@ -749,6 +790,20 @@ html:has(.figure-dialog[open]) {
   min-height: 100px;
   color: var(--muted);
   font-size: 13px;
+}
+
+.lab-load-error {
+  padding: 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+}
+
+.lab-load-error p {
+  margin: 0 0 0.5rem;
+}
+
+.lab-load-error button {
+  min-height: 44px;
 }
 
 /* 3. Practice & Sources */

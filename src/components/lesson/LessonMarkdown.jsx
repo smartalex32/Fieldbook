@@ -3,6 +3,8 @@ import Markdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import remarkMath from 'remark-math';
 import { LessonText } from './LessonText.jsx';
+import { revealFocusedTable } from '../lab/reveal-focused-table.js';
+import { scrollHorizontally } from '../scroll-horizontal.js';
 
 const LessonEquation = lazy(() => import('./LessonEquation.jsx'));
 const literalTextElements = new Set(['a', 'code', 'pre']);
@@ -66,7 +68,8 @@ const components = {
   },
   table({ node, children, ...props }) {
     return (
-      <div className="lesson-table" role="group" aria-label="Scrollable lesson table" tabIndex={0}>
+      <div className="lesson-table" role="group" aria-label="Scrollable lesson table" tabIndex={0}
+        onFocus={revealFocusedTable} onKeyDown={scrollHorizontally}>
         <table {...props}>{children}</table>
       </div>
     );
