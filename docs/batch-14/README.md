@@ -19,10 +19,15 @@ Codex/Sol leads integration and uses the universal fallback for visual direction
 | Course | Groups | Units | Lessons | Figures | Labs | Scored assessments | Scored questions | Glossary entries |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | [Engineering Ethics](../engineering-ethics-course-plan.md) | 3 | 4 | 15 | 3 | 1 | 5 | 18 | 30 |
+| [People Management for Engineers](../people-management-for-engineers-course-plan.md) | 3 | 6 | 21 | 5 | 2 | 7 | 18 | 27 |
 
 Engineering Ethics registers with three optional prerequisite routes, 11 worked examples and 22 practice exercises. The `d3ad4774` registration checkpoint contains 68 courses, 1,723 lessons and 1,350 assessments. It preserves the Batch 13 checkpoint's 2,635 bookmarked routes and 1,345 saved assessments. Independent review is underway.
 
 The frozen registration checkpoint passed type checking, the production build, 754 Node tests with PostgreSQL, 20 production course checks across Chromium and WebKit, four account and learning-path browser checks and three HTTP runtime checks. The course checks covered desktop and mobile layouts, both themes, keyboard and touch, and the direct-entry capstone.
+
+People Management for Engineers registers with two optional preparation routes, 19 worked examples and 30 revealable exercises. The `cb2c604a` checkpoint has 69 courses, 1,744 lessons and 1,357 assessments. The compatibility replay preserved 2,659 bookmark routes and 1,350 scored records from the first Batch 14 registration. Independent review is underway.
+
+The second registration passed type checking, the production build, 759 PostgreSQL-backed Node tests, 36 production Chromium and WebKit checks across both new courses, four platform browser checks and three HTTP runtime checks. The Alder route walk covered every lesson and assessment, the feedback and workload labs, touch, 200% text and published preparation links.
 
 ## Independent integration references
 
