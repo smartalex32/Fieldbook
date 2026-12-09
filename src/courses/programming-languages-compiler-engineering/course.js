@@ -54,7 +54,6 @@ export default {
     audience: 'STEM professionals and software developers who can write small programs and want to understand how language implementations work.',
     prerequisites: [
       { label: 'Start with variables, arithmetic, conditionals, loops and functions in any one language. Be comfortable reading lists and key–value maps.' },
-      { label: 'Optional refresher · Represent a directed graph', courseId: 'algorithms-data-structures', lessonId: 'graph-representations', note: 'Review nodes and edges before tracing compiler control flow.' },
       { label: 'The course introduces grammars and trees, then call frames, graph dominance and dataflow before you use them in the compiler labs.' },
     ],
     objectives: [

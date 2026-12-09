@@ -9,7 +9,7 @@ const labOf = (page, name) => page.getByRole('main').getByRole('region', { name,
 const fits = page => expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth));
 const metricsOf = lab => lab.locator('.lab-metrics');
 
-test.describe.configure({ mode: 'parallel', timeout: 180000 });
+test.describe.configure({ mode: 'parallel' });
 checkCourseExperience(id, { checkConsole: true });
 
 for (const [width, colorScheme] of [[320, 'dark'], [1280, 'light']]) {

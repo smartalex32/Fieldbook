@@ -26,7 +26,7 @@ test('domains group courses by discipline and resolve their own routes', () => {
   assert.equal(software.page, 'domain');
   assert.deepEqual(software.domain.courses.map(course => course.id), [
     'algorithms-data-structures', 'gfx', 'concurrency-parallel-programming', 'database-engineering',
-    'distributed-systems', 'emb', 'game-simulation-engine-architecture',
+    'distributed-systems', 'emb', 'game-simulation-engine-architecture', 'programming-languages-compiler-engineering',
     'software-architecture-system-design', 'software-design-patterns', 'software-performance-engineering',
     'software-testing-quality-engineering', 'human-computer-interaction',
   ]);

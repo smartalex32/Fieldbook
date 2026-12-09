@@ -40,6 +40,7 @@ import operatingSystems from './courses/os/course.js';
 import physicsForEngineers from './courses/physics-for-engineers/course.js';
 import powerSystems from './courses/power-systems-engineering/course.js';
 import probabilityStatistics from './courses/probability-statistics-data-analysis/course.js';
+import compilerEngineering from './courses/programming-languages-compiler-engineering/course.js';
 import radar from './courses/radar/course.js';
 import renewableEnergy from './courses/renewable-energy-engineering/course.js';
 import requirementsEngineering from './courses/requirements-engineering/course.js';
@@ -57,6 +58,9 @@ import verificationValidationAccreditation from './courses/verification-validati
 
 // The full catalog resolves these links. Course manifests can also run in isolation.
 const preparation = {
+  'programming-languages-compiler-engineering': [
+    { label: 'Algorithms & Data Structures · Represent a directed graph', courseId: 'algorithms-data-structures', lessonId: 'graph-representations', note: 'Review nodes and edges before tracing compiler control flow.' },
+  ],
   'digital-image-signal-compression': [
     { label: 'Applied Engineering Mathematics · Exponentials and logarithms', courseId: 'applied-engineering-mathematics', lessonId: 'exponentials-and-logarithms', note: 'Read base-two logarithms before comparing symbol information and stored rate.' },
     { label: 'Communications Engineering · Measure uncertainty and information', courseId: 'communications-engineering', lessonId: 'entropy-and-information', note: 'Refresh entropy and probability before constructing a symbol code.' },
@@ -421,7 +425,7 @@ export const definitions = [
   electricalEngineering, electroOpticalInfrared, environmentalModeling, gameSimulationEngineArchitecture, generativeAI, guidanceNavigationControl, humanComputerInteraction,
   infrastructureCloudArchitecture, modelingSimulation,
   numericalMethods, gfx, gis, emb, hpc, observabilityReliability, operatingSystems, optimizationOperationsResearch, orbitalMechanics,
-  physicsForEngineers, powerSystems, probabilityStatistics, radar, renewableEnergy, requirementsEngineering,
+  physicsForEngineers, powerSystems, probabilityStatistics, compilerEngineering, radar, renewableEnergy, requirementsEngineering,
   rfElectromagnetic, roboticsAutonomousSystems, secureSoftwareEngineering, securityPlus, sensorFusion,
   softwareArchitecture, softwareDesignPatterns, softwarePerformance, softwareTesting, systemsEngineering, verificationValidationAccreditation,
 ].map(course => {

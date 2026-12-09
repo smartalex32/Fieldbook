@@ -6,6 +6,7 @@ import { catalog } from '../src/courses.js';
 
 const added = {
   'digital-image-signal-compression': 'sensors',
+  'programming-languages-compiler-engineering': 'software',
 };
 
 function destination(route) {
