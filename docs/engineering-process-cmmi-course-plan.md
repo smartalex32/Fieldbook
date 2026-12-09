@@ -24,6 +24,8 @@ Radar calibration used `what-is-radar` (three concepts, three questions, detecti
 | Separate supporting evidence from uncertainty or contrary evidence | `evaluate-an-evidence-sample` | `start-with-an-evidence-claim` introduces scope and corroboration. The lab lesson teaches the decision categories |
 | Design an improvement trial and justify the next decision | `run-an-improvement-cycle`, `write-a-bounded-finding` | Earlier lessons supply the comparable measures, versioned assets, and scoped claims |
 
+Optional preparation in the registered overview links to Systems Engineering (`configuration-change`), Software Testing & Quality Engineering (`quality-claims`) and DevSecOps & CI/CD (`release-evidence`). The Tarn lessons teach the preparation needed for their exercises.
+
 ## Sources
 
 All sources were accessed 9 December 2026. The numerical datasets, roles, identifiers, and exercises are original teaching examples.

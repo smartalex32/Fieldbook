@@ -9,6 +9,7 @@ const added = {
   'computer-architecture': 'software',
   'digital-image-signal-compression': 'sensors',
   'engineering-economics': 'professional',
+  'engineering-process-cmmi': 'professional',
   'kubernetes-orchestration': 'infrastructure',
   'mechanical-engineering-materials-science': 'sensors',
   'programming-languages-compiler-engineering': 'software',

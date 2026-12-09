@@ -24,6 +24,7 @@ import distributedSystems from './courses/distributed-systems/course.js';
 import electricalEngineering from './courses/electrical-engineering-fundamentals/course.js';
 import electroOpticalInfrared from './courses/electro-optical-infrared-engineering/course.js';
 import engineeringEconomics from './courses/engineering-economics/course.js';
+import engineeringProcessCmmi from './courses/engineering-process-cmmi/course.js';
 import environmentalModeling from './courses/environmental-modeling/course.js';
 import gameSimulationEngineArchitecture from './courses/game-simulation-engine-architecture/course.js';
 import generativeAI from './courses/generative-ai-agentic-systems/course.js';
@@ -68,6 +69,11 @@ import verificationValidationAccreditation from './courses/verification-validati
 
 // The full catalog resolves these links. Course manifests can also run in isolation.
 const preparation = {
+  'engineering-process-cmmi': [
+    { label: 'Systems Engineering · Configuration and change control', courseId: 'systems-engineering', lessonId: 'configuration-change', note: 'Review the evidence that ties a decision to a controlled version.' },
+    { label: 'Software Testing & Quality Engineering · Quality claims', courseId: 'software-testing-quality-engineering', lessonId: 'quality-claims', note: 'Connect a bounded claim to observations and decision criteria.' },
+    { label: 'DevSecOps & CI/CD · Release evidence', courseId: 'devsecops-ci-cd', lessonId: 'release-evidence', note: 'Follow the evidence trail from approval to the deployed version.' },
+  ],
   'technical-writing-communication': [
     { label: 'Requirements Engineering · Write measurable, verifiable requirements', courseId: 'requirements-engineering', lessonId: 'req-iso29148-gtwr-quality', note: 'Review how wording ties a handoff to a test.' },
     { label: 'Probability, Statistics & Data Analysis · Repeatability and measurement uncertainty', courseId: 'probability-statistics-data-analysis', lessonId: 'variation-and-uncertainty', note: 'Refresh the distinction before writing a qualification report.' },
@@ -488,7 +494,7 @@ export const definitions = [
   concurrencyParallelProgramming, containerization,
   coordinateSystemsTransformations, dataEngineering, dataVisualizationAnalysis, databaseEngineering, devsecopsCiCd,
   digitalEngineeringMbse, digitalImageSignalCompression, digitalSignalProcessing, distributedSimulation, distributedSystems,
-  electricalEngineering, electroOpticalInfrared, engineeringEconomics, environmentalModeling, gameSimulationEngineArchitecture, generativeAI, guidanceNavigationControl, humanComputerInteraction,
+  electricalEngineering, electroOpticalInfrared, engineeringEconomics, engineeringProcessCmmi, environmentalModeling, gameSimulationEngineArchitecture, generativeAI, guidanceNavigationControl, humanComputerInteraction,
   infrastructureCloudArchitecture, kubernetesOrchestration, mechanicalEngineeringMaterialsScience, modelingSimulation,
   numericalMethods, gfx, gis, emb, hpc, observabilityReliability, operatingSystems, optimizationOperationsResearch, orbitalMechanics,
   physicsForEngineers, powerSystems, probabilityStatistics, compilerEngineering, radar, renewableEnergy, requirementsEngineering,
