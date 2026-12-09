@@ -69,3 +69,5 @@ Independent AI review is complete. All six findings remain open on the reviewed 
 - **4 · Ledger.** The Parkline table uses the sticky-navigation focus correction established in Birch and Tarn. Its visible caption stays aligned with the scroll region, and it names the table programmatically. Tests tab from Reader and verify the caption and final column are both unoccluded after End, including at 320 px in both themes.
 
 All 14 focused Chromium development checks and all 16 focused production browser checks passed on the keyboard correction. Physical-device and screen-reader review remain open.
+
+Eight additional scans of the zoomed threshold figure in Chromium and WebKit returned zero axe findings across both themes and both viewport widths at 200% text. The 24 lab-scoped scans across the batch fit their viewports and returned zero findings on the same build.
