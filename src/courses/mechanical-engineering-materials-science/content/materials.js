@@ -149,11 +149,11 @@ export const structureLessons = [
     outcome: 'Name the structures produced by slow and fast cooling and explain what tempering does.',
     minutes: 12,
     prerequisites: ['phase-diagrams-and-microstructure'],
-    intuition: 'A blacksmith heats a blade until it glows and plunges it into water. The blade turns hard but brittle. A second, gentler heating makes it tougher. Cooling speed, not just composition, decides the result.',
+    intuition: 'Two coupons have the same steel composition. One cools slowly and stays easy to bend. The other cools quickly and becomes harder and more brittle. Reheating the second coupon changes that balance again.',
     concepts: [
       {
         title: 'Cooling rate chooses the structure',
-        text: 'Above its eutectoid temperature a plain carbon steel is austenite, the FCC form of iron holding the carbon in solution. Cooled slowly, it transforms to soft pearlite and ferrite. Faster cooling gives finer pearlite and then bainite, a harder mixture of ferrite and cementite. A fast quench, for example in water or oil, gives martensite. The carbon has no time to leave, so the lattice is distorted and strongly resists dislocation motion. Time–temperature diagrams map which structure forms for a given cooling path.',
+        text: 'At sufficiently high temperature the steel in this example becomes fully austenitic. Austenite is the face-centred cubic (FCC) iron phase with carbon dissolved in it. The temperature for complete transformation depends on the carbon content. Cooled slowly, it transforms to soft pearlite and ferrite. Faster cooling gives finer pearlite and then bainite, a harder mixture of ferrite and cementite. Cooling fast enough to suppress diffusion-driven transformations can produce martensite. The carbon has no time to leave, so the lattice is distorted and strongly resists dislocation motion. Time–temperature diagrams map which structure forms for a given cooling path.',
       },
       {
         title: 'Martensite is hard and brittle until tempered',
@@ -161,12 +161,12 @@ export const structureLessons = [
       },
       {
         title: 'Thick parts do not quench evenly',
-        text: 'The surface cools faster than the core. A thick section may harden only to some depth, a property called hardenability, which alloying elements such as chromium and molybdenum improve. Large temperature differences can distort or crack a part. Choosing the steel, section size and quench medium together gives the intended structure through the part.',
+        text: 'The surface cools faster than the core. A thick section may harden only to some depth, a property called hardenability, which alloying elements such as chromium and molybdenum improve. Large temperature differences can distort or crack a part. The combination of alloy, section size and cooling history determines the microstructure through the part.',
       },
     ],
     examples: [{
       title: 'Same steel, three treatments',
-      text: String.raw`Take a 0.40 wt% C steel. Furnace cooling gives 49% ferrite and 51% coarse pearlite, soft and ductile. Air cooling gives a finer pearlite and a somewhat higher strength. Water quenching gives mostly martensite, hard and brittle. Tempering the quenched part at a moderate temperature restores toughness at some cost in hardness. The chemical composition stayed the same each time.`,
+      text: String.raw`Take a 0.40 wt% C steel. Furnace cooling gives 49% ferrite and 51% coarse pearlite, soft and ductile. Air cooling gives a finer pearlite and a somewhat higher strength. If a thin coupon cools fast enough for this composition, mostly martensite can form, giving a hard, brittle response. Tempering the quenched part at a moderate temperature restores toughness at some cost in hardness. The chemical composition stayed the same each time.`,
     }],
     questions: [
       {

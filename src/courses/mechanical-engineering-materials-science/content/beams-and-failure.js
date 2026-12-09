@@ -345,7 +345,7 @@ export const failureLessons = [
     ],
     examples: [{
       title: 'Extrapolating a rupture test',
-      text: String.raw`A specimen ruptures at 800 K after 1000 h under a given stress, so \(P=800(20+3)=18\,400\). The same stress at 750 K needs \(20+\log_{10}t_r=18\,400/750=24.53\), so \(t_r=10^{4.53}=3.4\times10^4\) h. A 50 K reduction in temperature lengthens the life about 34 times.`,
+      text: String.raw`A specimen ruptures at 800 K after 1000 h under a given stress, so \(P=800(20+3)=18\,400\). The same stress at 750 K needs \(20+\log_{10}t_r=18\,400/750=24.53\), so \(t_r=10^{4.53}=3.4\times10^4\) h. The fitted model gives a 34-fold life ratio for this synthetic 50 K difference at unchanged stress.`,
     }],
     questions: [
       {
@@ -354,7 +354,7 @@ export const failureLessons = [
       },
       {
         prompt: 'A bolt in a hot flange is tightened to 40 kN. After a year the preload is 28 kN, with no leak. What process explains the drop?',
-        answer: 'Stress relaxation. The total strain between the flange faces is fixed, and creep converts some elastic strain into permanent strain, so the bolt force falls. The design must allow for re-tightening or choose a material with better relaxation resistance.',
+        answer: 'Stress relaxation. The total strain between the flange faces is fixed, and creep converts some elastic strain into permanent strain, so the bolt force falls. The example shows a loss of clamping force. Assessing its significance would require a measured temperature and load history and an application-specific minimum preload.',
       },
     ],
     takeaways: ['Creep matters above about 0.4 of the melting temperature in kelvin.', 'Primary, secondary and tertiary stages end in rupture.', 'The Larson–Miller parameter trades temperature against time.'],
