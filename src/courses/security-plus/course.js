@@ -27,7 +27,7 @@ export default {
   title: 'Security+',
   summary: 'Prepare for CompTIA Security+ V8 (SY0-801) with objective-aligned lessons, defensive casework, and a mixed-domain practice exam.',
   overview: {
-    discipline: 'infrastructure',
+    discipline: 'cybersecurity',
     difficulty: 'Foundations',
     minutes: 690,
     audience: 'IT and software professionals preparing for Security+ or reviewing defensive security fundamentals.',

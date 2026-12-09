@@ -5,22 +5,22 @@ import { assessmentHref, courseHref } from '../src/catalog.js';
 import { catalog } from '../src/courses.js';
 
 const added = {
-  'antenna-microwave-engineering': 'sensors',
-  'computer-architecture': 'software',
-  'digital-image-signal-compression': 'sensors',
-  'engineering-economics': 'professional',
-  'engineering-ethics': 'professional',
-  'engineering-process-cmmi': 'professional',
-  'kubernetes-orchestration': 'infrastructure',
-  'mechanical-engineering-materials-science': 'sensors',
-  'people-management-for-engineers': 'professional',
-  'programming-languages-compiler-engineering': 'software',
-  'risk-management-decision-analysis': 'professional',
-  'root-cause-analysis': 'professional',
-  'software-modernization': 'software',
-  'technical-leadership': 'professional',
-  'technical-project-management': 'professional',
-  'technical-writing-communication': 'professional',
+  'antenna-microwave-engineering': 'electromagnetics-photonics',
+  'computer-architecture': 'computer-systems-networking',
+  'digital-image-signal-compression': 'signal-processing-sensing',
+  'engineering-economics': 'technical-leadership',
+  'engineering-ethics': 'technical-leadership',
+  'engineering-process-cmmi': 'systems-lifecycle',
+  'kubernetes-orchestration': 'cloud-devops',
+  'mechanical-engineering-materials-science': 'physics-materials',
+  'people-management-for-engineers': 'technical-leadership',
+  'programming-languages-compiler-engineering': 'software-development',
+  'risk-management-decision-analysis': 'systems-lifecycle',
+  'root-cause-analysis': 'systems-lifecycle',
+  'software-modernization': 'software-development',
+  'technical-leadership': 'technical-leadership',
+  'technical-project-management': 'technical-leadership',
+  'technical-writing-communication': 'technical-leadership',
 };
 
 function destination(route) {

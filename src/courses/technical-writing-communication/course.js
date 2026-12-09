@@ -12,7 +12,7 @@ export default {
   summary: 'Learn to write explanations, engineering handoffs, reports and briefings that readers can use to make decisions.',
   defaultLessonId: 'writing-for-a-decision',
   overview: {
-    discipline: 'professional',
+    discipline: 'technical-leadership',
     difficulty: 'Foundations',
     minutes: 148,
     audience: 'STEM professionals who want to explain engineering work, document decisions and communicate evidence to different readers.',

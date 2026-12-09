@@ -14,7 +14,7 @@ export default {
   title: 'Scientific & High-Performance Computing',
   summary: 'Run scientific calculations on processors and accelerators, then check their answers and see how performance changes as the work grows.',
   overview: {
-    discipline: 'modeling',
+    discipline: 'simulation-computing',
     difficulty: 'Applied',
     minutes: 1265,
     audience: 'STEM practitioners who know basic numerical methods and programming and want to implement, measure and verify scientific workloads.',

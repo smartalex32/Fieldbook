@@ -52,7 +52,7 @@ export default {
   title: 'Linux & Operating Systems',
   summary: 'Trace how an operating system manages execution, memory and storage, then use those mechanisms to diagnose and operate Linux services.',
   overview: {
-    discipline: 'infrastructure',
+    discipline: 'computer-systems-networking',
     difficulty: 'Foundations',
     minutes: 1365,
     audience: 'STEM professionals and software engineers who want to reason about operating systems and maintain restricted Linux services.',

@@ -15,7 +15,7 @@ const close = (actual, expected) => assert.ok(Math.abs(actual - expected) < 1e-1
 test('the course indexes independently with backward prerequisites and complete media links', () => {
   const catalog = createCatalog([definition]);
   const course = catalog.coursesById.get(definition.id);
-  assert.equal(course.overview.discipline, 'modeling');
+  assert.equal(course.overview.discipline, 'ai-data');
   assert.equal(course.curriculum.length, 3);
   assert.equal(course.curriculum.flatMap(group => group.units).length, 7);
   assert.equal(course.lessons.length, 22);

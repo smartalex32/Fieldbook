@@ -11,7 +11,7 @@ export default {
   title: 'Generative AI & Agentic Systems',
   summary: 'Build and test an engineering assistant that uses reference material and tools. Measure its answers, cost and behaviour before release.',
   overview: {
-    discipline: 'modeling',
+    discipline: 'ai-data',
     difficulty: 'Foundations',
     minutes: 656,
     audience: 'STEM practitioners and software engineers building and evaluating generative AI systems.',

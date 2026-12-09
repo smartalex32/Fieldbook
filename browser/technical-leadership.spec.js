@@ -28,7 +28,7 @@ async function expectReadableReadouts(card, enlarged) {
 }
 
 test('catalog, unit transitions, preparation, concept search, practice and progress', async ({ page }) => {
-  await page.goto('/#domain/professional');
+  await page.goto('/#domain/technical-leadership');
   await main(page).getByRole('link', { name: course.title, exact: true }).click();
   await expect(title(page)).toHaveText(course.title);
   const progress = main(page).getByRole('progressbar');

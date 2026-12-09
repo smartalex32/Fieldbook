@@ -15,7 +15,7 @@ export default {
   title: 'Software Performance Engineering',
   summary: 'Set performance targets, find what slows an application down and measure whether a change helps under a realistic workload.',
   overview: {
-    discipline: 'software',
+    discipline: 'software-development',
     difficulty: 'Applied',
     minutes: 565,
     audience: 'STEM professionals learning to diagnose and verify application performance, including engineers new to benchmarking or capacity testing.',

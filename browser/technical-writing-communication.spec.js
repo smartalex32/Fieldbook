@@ -246,7 +246,7 @@ for (const width of [320, 1280]) {
 
 test('the registered course exposes refreshers, search, progress, reference, Sources and capstone', async ({ page }) => {
   const main = page.getByRole('main');
-  await page.goto('/#domain/professional');
+  await page.goto('/#domain/technical-leadership');
   await main.getByRole('link', { name: writing.title, exact: true }).click();
   await expect(lessonTitle(page)).toHaveText(writing.title);
   await expect(main.getByRole('progressbar')).toHaveAttribute('value', '0');

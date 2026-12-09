@@ -2,7 +2,7 @@
 
 ## Domain
 
-A browsing group of courses that share an overview `discipline`. Each domain has its own page at `#domain/<discipline>`.
+A browsing group for registered and planned courses with the same `discipline`. Each domain has its own page at `#domain/<discipline>`. A registered course has a published curriculum. A planned course has a title, scope, and development status.
 
 ## Lesson completion
 

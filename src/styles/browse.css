@@ -106,6 +106,7 @@
   flex: 1 1 5.2rem;
   display: flex;
   flex-direction: column-reverse;
+  justify-content: flex-end;
   gap: 3px;
   min-width: 0;
   padding: 11px 16px;
@@ -161,7 +162,8 @@
 }
 
 .domain-card,
-.course-card {
+.course-card,
+.planned-course-card {
   display: flex;
   flex-direction: column;
   gap: 11px;
@@ -184,7 +186,8 @@
 }
 
 .domain-card > p,
-.course-card > p {
+.course-card > p,
+.planned-course-card > p {
   color: var(--muted);
   font-size: 14px;
   line-height: 1.6;
@@ -268,6 +271,11 @@
   font-weight: 500;
   letter-spacing: var(--label-tracking);
   text-transform: uppercase;
+}
+
+.domain-course-status {
+  color: var(--accent);
+  white-space: nowrap;
 }
 
 .course-card-footer .compact-progress {
@@ -763,7 +771,8 @@
   }
 
   .domain-card,
-  .course-card {
+  .course-card,
+  .planned-course-card {
     padding: 16px;
   }
 

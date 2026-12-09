@@ -45,10 +45,10 @@ for (const width of [320, 1280]) {
       await page.goto('/');
       await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
       await main.getByRole('link', { name: 'Browse by domain' }).press('Enter');
-      await expect(main.getByRole('heading', { name: 'Infrastructure and cybersecurity' })).toBeVisible();
+      await expect(main.getByRole('heading', { name: 'Cloud, DevOps & Infrastructure' })).toBeVisible();
       await expect(page.getByText(/learning path/i)).toHaveCount(0);
       await fits();
-      await main.getByRole('link', { name: 'Infrastructure and cybersecurity' }).press('Enter');
+      await main.getByRole('link', { name: 'Cloud, DevOps & Infrastructure' }).press('Enter');
       await expect(main.getByRole('link', { name: 'Containerization', exact: true })).toBeVisible();
       await fits();
 

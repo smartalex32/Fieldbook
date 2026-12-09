@@ -8,6 +8,8 @@ import ResumeCourses from './ResumeCourses.jsx';
 
 const count = (value, noun) => value + ' ' + noun + (value === 1 ? '' : 's');
 const lessonCount = courses => courses.reduce((total, course) => total + course.lessons.length, 0);
+const courseCounts = ({ courses, planned }) =>
+  `${courses.length} registered · ${planned.length} planned · ${courses.length + planned.length} total`;
 
 function CourseCard({ course, completed, record, headingLevel: Heading = 'h2' }) {
   const id = useId();
@@ -44,7 +46,8 @@ export function DomainIndex({ domains, courses, progress, records, children, sna
         <p>Illustrated lessons, interactive labs and practice, organized by domain.</p>
         <dl className="home-stats">
           <div><dt>Domains</dt><dd>{domains.length}</dd></div>
-          <div><dt>Courses</dt><dd>{courses.length}</dd></div>
+          <div><dt>Registered courses</dt><dd>{courses.length}</dd></div>
+          <div><dt>Planned courses</dt><dd>{domains.reduce((total, domain) => total + domain.planned.length, 0)}</dd></div>
           <div><dt>Lessons</dt><dd>{lessonCount(courses)}</dd></div>
         </dl>
       </header>
@@ -60,9 +63,12 @@ export function DomainIndex({ domains, courses, progress, records, children, sna
                 <p>{domain.summary}</p>
                 <ul className="domain-card-courses" aria-label="Courses">
                   {domain.courses.map(course => <li key={course.id}>{course.title}</li>)}
+                  {domain.planned.map(course => (
+                    <li key={course.id}>{course.title} <span className="domain-course-status">· {course.status}</span></li>
+                  ))}
                 </ul>
                 <span className="domain-card-footer">
-                  {count(domain.courses.length, 'course')} · {count(lessonCount(domain.courses), 'lesson')}
+                  {courseCounts(domain)}
                   <ArrowRight size={15} aria-hidden="true" />
                 </span>
               </a>
@@ -90,14 +96,26 @@ export function DomainPage({ domain, progress, records }) {
         </div>
       </header>
       <p className="domain-summary">
-        {count(domain.courses.length, 'course')} · {count(lessonCount(domain.courses), 'lesson')}
+        {courseCounts(domain)}
+        {domain.courses.length > 0 && ' · ' + count(lessonCount(domain.courses), 'lesson')}
         {minutes > 0 && ' · ' + studyTime(minutes) + ' of study'}
       </p>
-      <ul className="course-grid">{domain.courses.map(course => (
-        <li key={course.id}>
-          <CourseCard course={course} completed={completedLessons(progress, course.id)} record={records[course.id]} />
-        </li>
-      ))}</ul>
+      <ul className="course-grid">
+        {domain.courses.map(course => (
+          <li key={course.id}>
+            <CourseCard course={course} completed={completedLessons(progress, course.id)} record={records[course.id]} />
+          </li>
+        ))}
+        {domain.planned.map(course => (
+          <li key={course.id}>
+            <article className="planned-course-card">
+              <span className="course-card-meta"><span className="tag">{course.status}</span></span>
+              <h2 className="course-card-title">{course.title}</h2>
+              <p>{course.summary}</p>
+            </article>
+          </li>
+        ))}
+      </ul>
     </>
   );
 }
@@ -116,9 +134,11 @@ export function DomainSidebar({ domains, activeDomain, progress, onSelect, prima
               <a className="domain-link" href={domainHref(domain)} aria-current={active ? 'page' : undefined} onClick={onSelect}>
                 <DomainIcon domain={domain} size={16} />
                 <span>{domain.label}</span>
-                <small>{domain.courses.length}<span className="visually-hidden"> {domain.courses.length === 1 ? 'course' : 'courses'}</span></small>
+                <small>{domain.courses.length + domain.planned.length}
+                  <span className="visually-hidden"> total {domain.courses.length + domain.planned.length === 1 ? 'course' : 'courses'}</span>
+                </small>
               </a>
-              {active && <ul className="domain-courses" aria-label={domain.label + ' courses'}>
+              {active && domain.courses.length > 0 && <ul className="domain-courses" aria-label={domain.label + ' registered courses'}>
                 {domain.courses.map(course => (
                   <li key={course.id}>
                     <a className="course-link" href={courseOverviewHref(course)} onClick={onSelect}

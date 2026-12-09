@@ -44,7 +44,7 @@ function useCatalogPaths(platform, active) {
   return allowed ? paths : [];
 }
 
-export default function App({ catalog, upcoming = [] }) {
+export default function App({ catalog }) {
   const { courses, coursesById, domains, domainOf, resolveRoute } = catalog;
   const resolveAppRoute = useCallback(hash => resolvePlatformRoute(hash) ?? resolveRoute(hash), [resolveRoute]);
   const routeHash = useRef(window.location.hash);
@@ -213,7 +213,7 @@ export default function App({ catalog, upcoming = [] }) {
             <Menu size={22} aria-hidden="true" />
           </button>
         )} />
-      {landing ? <Landing {...{ catalog, upcoming, platform, readingHref, theme }}>
+      {landing ? <Landing {...{ catalog, platform, readingHref, theme }}>
         {paths.length > 0 && <FeaturedPaths platform={learnerPlatform} catalog={catalog} paths={paths} />}
       </Landing> : <div className={'layout' + (drawerOpen ? ' menu-open' : '') + (needsSignIn ? ' platform-auth' : '')}>
         <div className="sidebar-backdrop" aria-hidden="true" onClick={dismissMenu} />

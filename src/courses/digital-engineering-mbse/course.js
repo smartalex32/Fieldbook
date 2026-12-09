@@ -27,7 +27,7 @@ export default {
   title: 'Digital Engineering & Model-Based Systems Engineering',
   summary: 'Model a monitoring station, then follow a change through its requirements, design and test results.',
   overview: {
-    discipline: 'modeling',
+    discipline: 'systems-lifecycle',
     difficulty: 'Foundations',
     minutes: 279,
     audience: 'STEM professionals, including software engineers learning to design and review multidisciplinary systems.',

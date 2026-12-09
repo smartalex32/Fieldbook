@@ -1,8 +1,8 @@
 import { expect, test } from '@playwright/test';
 import { courseHref, courseOverviewHref } from '../src/catalog.js';
-import { courses } from '../src/courses.js';
+import { catalog } from '../src/courses.js';
 
-const sensors = courses.filter(course => course.overview.discipline === 'sensors');
+const sensors = catalog.resolveRoute('#domain/sensors').domain.courses;
 
 for (const { width, height, colorScheme, hasTouch } of [
   { width: 1440, height: 900, colorScheme: 'light', hasTouch: false },

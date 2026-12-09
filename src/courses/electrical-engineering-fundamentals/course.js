@@ -16,7 +16,7 @@ export default {
   title: 'Electrical Engineering Fundamentals',
   summary: 'Learn how circuits respond over time and at different frequencies, then design and check the circuit that turns a sensor signal into digital readings.',
   overview: {
-    discipline: 'sensors',
+    discipline: 'physics-materials',
     difficulty: 'Foundations',
     minutes: 415,
     audience: 'STEM professionals learning circuit and electronics fundamentals for signals, sensing and power.',

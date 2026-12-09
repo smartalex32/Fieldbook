@@ -19,7 +19,7 @@ export default {
   title: 'Digital Signal Processing',
   summary: 'See how taking samples changes what you can measure. Use convolution, frequency analysis and filters to work with digital signals.',
   overview: {
-    discipline: 'sensors',
+    discipline: 'signal-processing-sensing',
     difficulty: 'Foundations',
     minutes: 265,
     audience: 'STEM professionals and software engineers analysing and processing sampled measurements.',

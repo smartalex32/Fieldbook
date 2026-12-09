@@ -50,7 +50,7 @@ export default {
   title: 'Antenna & Microwave Engineering',
   summary: 'Learn how antennas radiate and receive, how microwave networks guide and shape signals, and how to verify both with measurements and models.',
   overview: {
-    discipline: 'sensors',
+    discipline: 'electromagnetics-photonics',
     difficulty: 'Applied',
     minutes: curriculum.flatMap(group => group.units).flatMap(unit => unit.lessons)
       .reduce((minutes, lesson) => minutes + lesson.minutes, 75),

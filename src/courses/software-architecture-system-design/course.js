@@ -30,7 +30,7 @@ export default {
   title: 'Software Architecture & System Design',
   summary: 'Learn to design, operate and evolve software by connecting quality goals to code, data and deployment decisions.',
   overview: {
-    discipline: 'software',
+    discipline: 'software-development',
     difficulty: 'Foundations',
     minutes: 424,
     audience: 'Software developers and STEM professionals learning to make and explain software architecture decisions.',

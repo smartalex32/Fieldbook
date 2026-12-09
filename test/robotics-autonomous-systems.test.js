@@ -219,7 +219,7 @@ test('Curriculum, coverage destinations and scored review links are internally c
   const lessons = units.flatMap(unit => unit.lessons);
   const plan = readFileSync(new URL('../docs/robotics-autonomous-systems-course-plan.md', import.meta.url), 'utf8');
   const ids = new Set(lessons.map(lesson => lesson.id));
-  assert.equal(course.overview.discipline, 'sensors');
+  assert.equal(course.overview.discipline, 'robotics-autonomy');
   assert.equal(lessons.length, ids.size);
   const covered = new Set();
   const coverage = plan.slice(plan.indexOf('## Coverage map'), plan.indexOf('## Outline'));

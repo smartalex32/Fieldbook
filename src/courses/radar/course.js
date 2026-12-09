@@ -7,11 +7,11 @@ import { labs } from './labs/registry.js';
 
 export default {
   id: 'radar',
-  title: 'Radar',
+  title: 'Radar Engineering',
   defaultLessonId: 'what-is-radar',
   summary: 'Learn radar engineering from the first echo to signal processing, system validation, and specialist applications.',
   overview: {
-    discipline: 'sensors',
+    discipline: 'electromagnetics-photonics',
     difficulty: 'Foundations',
     minutes: 1178,
     audience: 'STEM professionals learning how civil radar measures and represents the physical world.',

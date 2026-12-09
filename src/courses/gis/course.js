@@ -14,7 +14,7 @@ export default {
   defaultLessonId: 'gis-fundamentals-spatial-thinking',
   summary: 'Use coordinates, maps, satellite images and 3D point measurements to answer questions about places and check the results.',
   overview: {
-    discipline: 'sensors',
+    discipline: 'signal-processing-sensing',
     difficulty: 'Foundations',
     minutes: 1492,
     audience: 'Learners beginning with maps and school maths who want to build or evaluate environmental monitoring and spatial data products.',

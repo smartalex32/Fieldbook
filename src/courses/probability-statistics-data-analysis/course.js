@@ -24,7 +24,7 @@ export default {
   title: 'Probability, Statistics & Data Analysis',
   summary: 'Learn to collect data you can trust, describe uncertainty and use statistics to make decisions.',
   overview: {
-    discipline: 'mathematics',
+    discipline: 'applied-mathematics',
     difficulty: 'Foundations',
     minutes: 350,
     audience: 'STEM professionals who collect, analyse or review evidence from measurements, logs and experiments.',

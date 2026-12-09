@@ -15,7 +15,7 @@ export default {
   title: 'Modeling & Simulation',
   summary: 'Build models that jump between events or track quantities that change continuously. Run repeatable experiments and judge what their results support.',
   overview: {
-    discipline: 'modeling',
+    discipline: 'simulation-computing',
     difficulty: 'Foundations',
     minutes: 185,
     audience: 'STEM professionals and software engineers who need to build or evaluate small engineering simulations.',

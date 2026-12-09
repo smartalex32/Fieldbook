@@ -155,7 +155,7 @@ for (const width of [320, 1280]) {
     await page.setViewportSize({ width, height: 900 });
     await page.emulateMedia({ colorScheme: width === 320 ? 'dark' : 'light', reducedMotion: 'reduce' });
     const main = page.getByRole('main');
-    await page.goto('/#domain/professional');
+    await page.goto('/#domain/systems-lifecycle');
     await main.getByRole('link', { name: course.title, exact: true }).click();
     await expect(main.getByRole('heading', { level: 1 })).toHaveText(course.title);
     await main.getByRole('link', { name: 'Start course' }).click();

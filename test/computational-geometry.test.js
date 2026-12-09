@@ -23,7 +23,7 @@ test('course manifest matches the committed preparation sequence and unit review
   const plannedIds = Array.from(plan.matchAll(/^\|.*?\| `([a-z-]+)` ·/gm), match => match[1]);
   assert.deepEqual(indexed.lessons.map(lesson => lesson.id), plannedIds);
   assert.deepEqual(course.curriculum.map(group => group.id), ['foundations', 'applied', 'advanced']);
-  assert.equal(course.overview.discipline, 'mathematics');
+  assert.equal(course.overview.discipline, 'applied-mathematics');
   const units = course.curriculum.flatMap(group => group.units);
   assert.equal(units.length, 8);
   assert.equal(indexed.lessons.length, 33);

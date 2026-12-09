@@ -11,7 +11,7 @@ export default {
   title: 'Engineering Ethics',
   summary: 'Learn to make and document engineering decisions when professional duties, uncertain evidence and public interests compete.',
   overview: {
-    discipline: 'professional',
+    discipline: 'technical-leadership',
     difficulty: 'Foundations',
     minutes: 248,
     audience: 'STEM professionals who want to reason about professional obligations, evidence and accountability in day-to-day and advanced engineering decisions.',

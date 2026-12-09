@@ -11,7 +11,7 @@ export default {
   title: 'Engineering Process & CMMI',
   summary: 'Learn to define, tailor and improve engineering processes using versioned work and evidence, and interpret public CMMI terminology.',
   overview: {
-    discipline: 'professional',
+    discipline: 'systems-lifecycle',
     difficulty: 'Applied',
     minutes: 203,
     audience: 'STEM professionals who have participated in an engineering handoff and want to improve the way teams do recurring work.',

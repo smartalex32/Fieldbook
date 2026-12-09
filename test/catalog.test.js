@@ -27,7 +27,7 @@ test('A second manifest registers independently and shares the catalog navigatio
 test('Courses without a discipline appear in a fallback domain', () => {
   const { domains, domainOf, resolveRoute } = createCatalog([radar, measurements], { legacyCourseId: 'radar' });
   assert.deepEqual(domains.map(domain => [domain.id, domain.courses.map(course => course.id)]),
-    [['sensors', ['radar']], ['other', ['measurements']]]);
+    [['electromagnetics-photonics', ['radar']], ['other', ['measurements']]]);
   const [, measurementCourse] = domains;
   assert.equal(resolveRoute('#domain/other').domain, measurementCourse);
   assert.equal(domainOf(measurementCourse.courses[0]).id, 'other');

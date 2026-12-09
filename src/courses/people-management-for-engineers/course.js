@@ -13,7 +13,7 @@ export default {
   title: 'People Management for Engineers',
   summary: 'Learn to support engineering teams through feedback, delegation, career development, hiring and difficult decisions.',
   overview: {
-    discipline: 'professional',
+    discipline: 'technical-leadership',
     difficulty: 'Foundations',
     minutes: 299,
     audience: 'STEM professionals who have contributed to a team and are considering or entering people management.',

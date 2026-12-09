@@ -5,11 +5,11 @@ import { assessmentHref, courseHref } from '../src/catalog.js';
 import { catalog } from '../src/courses.js';
 
 const domains = {
-  'algorithms-data-structures': 'software',
-  'communications-engineering': 'sensors',
-  'computational-geometry': 'mathematics',
+  'algorithms-data-structures': 'software-development',
+  'communications-engineering': 'electromagnetics-photonics',
+  'computational-geometry': 'applied-mathematics',
   'environmental-modeling': 'energy',
-  'game-simulation-engine-architecture': 'software',
+  'game-simulation-engine-architecture': 'software-development',
 };
 
 function checkPreparation(course, route) {

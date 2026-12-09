@@ -11,7 +11,7 @@ const course = {
   id: 'radar', title: 'Radar', lessonsById: new Map([['first', {}], ['second', {}]]), assessments: new Map(),
 };
 const catalog = {
-  courses: [course], domains: [{ id: 'sensors', title: 'Sensors and aerospace' }],
+  courses: [course], domains: [{ id: 'electromagnetics-photonics', title: 'Electromagnetics, RF & Photonics' }],
   coursesById: new Map([[course.id, course]]),
   readProgress: storage => JSON.parse(storage.getItem('fieldbook-course-progress')) ?? {},
 };

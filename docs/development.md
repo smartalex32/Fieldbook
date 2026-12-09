@@ -8,7 +8,7 @@ Use this guide to find the owner of a change and check the interface it crosses.
 | --- | --- |
 | Register a course or link a prerequisite | [Course registry](../src/courses.js) |
 | Validate a manifest, index a curriculum or change what lessons can be searched by | [Manifest indexing](../src/catalog/manifest.js) |
-| Resolve a hash route, group courses into domains or migrate lesson completion | [Catalog interface](../src/catalog.js) |
+| Resolve a hash route, group courses into domains or migrate lesson completion | [Catalog interface](../src/catalog.js) and [domain profiles](../src/catalog/domains.js) |
 | Interpret browser-stored scores or choose a resume lesson | [Learning records](../src/learning.js) and the call sites in [App](../src/app/App.jsx) |
 | Change account progress, portable import or offline synchronization | [Client stores](../src/learning-store/) and [learning routes](../server/routes/learning.ts) |
 | Change course requests or lesson reports | [Feedback launcher and form](../src/platform/FeedbackLauncher.jsx), [App API](../server/app.ts) and [GitHub publishing](../server/services/feedback.ts) |

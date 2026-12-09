@@ -26,7 +26,7 @@ export default {
   defaultLessonId: 'state-and-measurements',
   summary: 'Combine sensor readings to estimate how something is moving. Check how much confidence to place in the estimate.',
   overview: {
-    discipline: 'sensors',
+    discipline: 'robotics-autonomy',
     difficulty: 'Advanced',
     minutes: 326,
     audience: 'Learners with engineering maths and probability who want to combine civil sensor measurements and evaluate estimated motion.',

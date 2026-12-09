@@ -17,7 +17,7 @@ export default {
   title: 'Computer Graphics & Visualization',
   summary: 'Follow how a computer turns shapes into pixels, then build and test interactive 3D views of scientific data.',
   overview: {
-    discipline: 'software',
+    discipline: 'software-development',
     difficulty: 'Applied',
     minutes: 995,
     audience: 'STEM professionals and software developers who know basic programming, algebra, trigonometry and vector operations, and want to build or assess interactive graphics.',

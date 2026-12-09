@@ -13,7 +13,7 @@ test('Data Engineering curriculum, coverage and assessments follow the manifest 
   const catalog = createCatalog([dataEngineering]);
   const course = catalog.coursesById.get('data-engineering');
   const units = course.curriculum.flatMap(group => group.units);
-  assert.equal(course.overview.discipline, 'modeling');
+  assert.equal(course.overview.discipline, 'ai-data');
   assert.equal(course.curriculum.length, 3);
   assert.equal(units.length, 7);
   assert.equal(course.lessons.length, 19);

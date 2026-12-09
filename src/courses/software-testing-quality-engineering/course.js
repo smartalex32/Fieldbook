@@ -14,7 +14,7 @@ export default {
   title: 'Software Testing & Quality Engineering',
   summary: 'Design tests that reveal software faults and judge whether the evidence supports a release or a model’s intended use.',
   overview: {
-    discipline: 'software',
+    discipline: 'software-development',
     difficulty: 'Applied',
     minutes: 300,
     audience: 'Technical professionals learning to design, review or interpret software quality evidence.',

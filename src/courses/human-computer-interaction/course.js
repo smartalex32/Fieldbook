@@ -14,7 +14,7 @@ export default {
   title: 'UX Design & Human-Computer Interaction',
   summary: 'Research how people use software, then design and evaluate accessible interfaces for everyday work and scientific monitoring.',
   overview: {
-    discipline: 'software',
+    discipline: 'software-development',
     difficulty: 'Foundations',
     minutes: 495,
     audience: 'STEM professionals, software developers and technical leads building interfaces for engineering work.',

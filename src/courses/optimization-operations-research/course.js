@@ -30,7 +30,7 @@ export default {
   title: 'Optimization & Operations Research',
   summary: 'Turn a real choice into a model, find options that meet its limits and explain which one best serves the goal.',
   overview: {
-    discipline: 'mathematics',
+    discipline: 'applied-mathematics',
     difficulty: 'Foundations',
     minutes: 437,
     audience: 'STEM practitioners and software engineers who need to plan resources, design trade-offs and explain solver results.',

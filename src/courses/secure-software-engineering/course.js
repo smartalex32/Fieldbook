@@ -17,7 +17,7 @@ export default {
   title: 'Secure Software Engineering',
   summary: 'Protect a monitoring app used by several organisations. Follow the defensive decisions from identifying risks through testing, release and incident response.',
   overview: {
-    discipline: 'infrastructure',
+    discipline: 'cybersecurity',
     difficulty: 'Applied',
     minutes: 344,
     audience: 'STEM practitioners and software developers who design, review or maintain connected applications.',

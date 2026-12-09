@@ -1,6 +1,7 @@
 import React, { useEffect, useLayoutEffect, useState } from 'react';
 import { difficulty } from '../../../shared/contracts/common.ts';
 import { preferences, writePreferences } from '../../../shared/contracts/learning.ts';
+import { updateDomainInterests } from '../../catalog/legacy-domains.js';
 import { Banner } from './feedback.jsx';
 import { accountError } from './session.js';
 
@@ -86,7 +87,7 @@ export function ThemeSettings() {
 
 export function readGuestPreferences() {
   try {
-    return preferences.safeParse(JSON.parse(localStorage.getItem(preferenceKey))).data ?? defaults;
+    return updateDomainInterests(preferences.safeParse(JSON.parse(localStorage.getItem(preferenceKey))).data) ?? defaults;
   } catch {
     return defaults;
   }
@@ -108,7 +109,9 @@ export function LearningInterests({ platform, catalog }) {
       setError('');
       setPending(true);
       try {
-        const data = preferences.parse(await api.request('/api/me/preferences', { accountId, signal: abort.signal }));
+        const data = updateDomainInterests(
+          preferences.parse(await api.request('/api/me/preferences', { accountId, signal: abort.signal })),
+        );
         if (!abort.signal.aborted) {
           setConflict(false);
           setDraft(data);

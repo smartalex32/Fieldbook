@@ -61,7 +61,7 @@ export default {
   title: 'Computer Architecture',
   summary: 'Learn how processors execute instructions, move data and sustain parallel work within power and cooling limits.',
   overview: {
-    discipline: 'software', difficulty: 'Foundations',
+    discipline: 'computer-systems-networking', difficulty: 'Foundations',
     minutes: curriculum.flatMap(group => group.units).reduce(
       (total, { lessons }) => total + 15 + lessons.reduce((minutes, lesson) => minutes + lesson.minutes, 0), 90,
     ),

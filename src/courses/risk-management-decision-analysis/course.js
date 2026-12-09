@@ -11,7 +11,7 @@ export default {
   title: 'Risk Management & Decision Analysis',
   summary: 'Learn to frame uncertain engineering choices, test their assumptions and compare mitigations.',
   overview: {
-    discipline: 'professional',
+    discipline: 'systems-lifecycle',
     difficulty: 'Applied',
     minutes: 220,
     audience: 'STEM professionals who read tables and work with proportions, percentages and means. The course builds from basic arithmetic to practical engineering decisions.',

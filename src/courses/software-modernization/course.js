@@ -41,7 +41,7 @@ export default {
   title: 'Software Modernization',
   summary: 'Learn how to recover the architecture of a live system, migrate it in steps and use evidence to switch, recover and retire earlier software.',
   overview: {
-    discipline: 'software',
+    discipline: 'software-development',
     difficulty: 'Applied',
     minutes: curriculum.flatMap(group => group.units).flatMap(unit => unit.lessons)
       .reduce((total, lesson) => total + lesson.minutes, 85),

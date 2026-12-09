@@ -18,7 +18,7 @@ export default {
   title: 'Observability & Reliability Engineering',
   summary: 'Collect evidence about how a service behaves, measure what users experience and use that evidence to find failures and check recovery.',
   overview: {
-    discipline: 'infrastructure',
+    discipline: 'cloud-devops',
     difficulty: 'Applied',
     minutes: 404,
     audience: 'STEM professionals who can read application code, run a shell command and interpret basic distributions.',

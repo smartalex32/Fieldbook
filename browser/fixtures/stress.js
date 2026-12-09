@@ -62,7 +62,7 @@ export function makeStressCourse(withAssessment = false) {
     title: 'International Instrumentation, Calibration, and Konfigurationsänderungsfreigabeprotokoll',
     summary: 'Reference examples for reporting experimental and environmental measurements.',
     overview: {
-      discipline: 'sensors',
+      discipline: 'signal-processing-sensing',
       difficulty: 'Applied',
       minutes: 15,
       audience: 'Learners comparing calibration records.',

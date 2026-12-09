@@ -11,7 +11,7 @@ npm ci
 npm run dev
 ```
 
-Open the address printed by Vite. Filter the course catalog on the landing page and preview a syllabus, or browse by domain to open a course overview and its reference material. Worked exercises reveal answers. Optional knowledge checks, unit assessments and capstones provide scored feedback. Fieldbook saves guest completion, assessment results, and theme locally in the browser.
+Open the address printed by Vite. Filter the course catalog on the landing page and preview a syllabus, or browse by domain to open a course overview, view its reference material, or see which courses are planned. Worked exercises reveal answers. Optional knowledge checks, unit assessments and capstones provide scored feedback. Fieldbook saves guest completion, assessment results, and theme locally in the browser.
 
 ### Run the account platform
 
@@ -59,7 +59,7 @@ Radar draws from both *Radar Engineering, Second Illustrated Edition* coursebook
 - [Specialist lesson coverage and references](docs/radar-extension-references.md) maps the elective and backlog topics to the new lessons and records the primary references.
 - Lab inputs and plotted results use synthetic scenes and stated model assumptions. The original PDFs remain the source for their complete assessments and worked solutions.
 
-## AI and Machine Learning
+## AI & Machine Learning
 
 Open `#course/ai-ml/overview` to study statistical learning, neural networks, generative models, reinforcement learning, and production ML. The course opens with problem framing, then uses mathematical refreshers and optional derivations. It assumes introductory calculus, linear algebra, probability, and programming. Its Sources page contains the outline, coverage map, notation, bibliography, and media inventory.
 
@@ -85,9 +85,9 @@ Batch 3 adds Coordinate Systems & Transformations, Numerical Methods, Computer N
 
 Batch 4 adds Orbital Mechanics & Space Systems, Guidance, Navigation & Control, Distributed Simulation, Software Testing & Quality Engineering, and Distributed Systems. See their plans, review records and suggested study sequences in the [Batch 4 integration record](docs/course-roadmap.md#batch-4-integration).
 
-Batch 5 adds Concurrency & Parallel Programming, Database Engineering, Software Design Patterns, and UX Design & Human-Computer Interaction under Software engineering. Find Requirements Engineering under Engineering practice. The [Batch 5 integration record](docs/course-roadmap.md#batch-5-integration) links to each course plan, suggested study sequences and validation results.
+Batch 5 adds Concurrency & Parallel Programming, Database Engineering, Software Design Patterns, and UX Design & Human-Computer Interaction under Software Architecture & Development. Find Requirements Engineering under Systems Lifecycle, Process & Assurance. The [Batch 5 integration record](docs/course-roadmap.md#batch-5-integration) links to each course plan, suggested study sequences and validation results.
 
-Batch 6 adds Computer Graphics & Visualization and Embedded & Real-Time Systems under Software engineering, GIS, Remote Sensing & Geospatial Engineering under Sensors & aerospace, Scientific & High-Performance Computing under Modeling & data science, and Linux & Operating Systems under Infrastructure & security. The [Batch 6 implementation record](docs/batch-06/README.md) links to course plans, review findings and validation.
+Batch 6 adds Computer Graphics & Visualization, Embedded & Real-Time Systems, GIS, Remote Sensing & Geospatial Engineering, Scientific & High-Performance Computing, and Linux & Operating Systems. The [Batch 6 implementation record](docs/batch-06/README.md) links to course plans, review findings and validation.
 
 Batch 7 adds Electrical Engineering Fundamentals, Robotics & Autonomous Systems, Software Performance Engineering, Optimization & Operations Research, and Data Engineering. Find their curriculum plans, verification evidence and cross-course preparation in the [Batch 7 integration record](docs/batch-07/README.md).
 

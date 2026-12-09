@@ -11,7 +11,7 @@ const catalog = createCatalog([definition]);
 const course = catalog.coursesById.get(definition.id);
 
 test('engineering process follows the committed outline, resolves preparation and review, and cites planned sources', async () => {
-  assert.equal(catalog.domainOf(course).id, 'professional');
+  assert.equal(catalog.domainOf(course).id, 'systems-lifecycle');
   const plan = await readFile(new URL('../docs/engineering-process-cmmi-course-plan.md', import.meta.url), 'utf8');
   const [, coverage, outline] = plan.split(/^## (?:Coverage map|Outline|Labs)$/m);
   const plannedLessons = [...outline.matchAll(/^\| [^\n]*?`([a-z0-9-]+)` — /gm)].map(match => match[1]);

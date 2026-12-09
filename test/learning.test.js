@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { assessmentHref, courseOverviewHref, createCatalog } from '../src/catalog.js';
+import { assessmentHref, courseOverviewHref, createCatalog, domainHref } from '../src/catalog.js';
+import { updateDomainInterests } from '../src/catalog/legacy-domains.js';
 import { catalog, courses, definitions, readProgress } from '../src/courses.js';
 import { learningRecordKey, readLearningRecords, resumeLesson, scoreAssessment } from '../src/learning.js';
 
@@ -20,8 +22,61 @@ test('overview navigation preserves bare course routes and existing Radar aliase
 });
 
 test('domains group courses by discipline and resolve their own routes', () => {
-  assert.deepEqual(catalog.domains.map(domain => domain.id),
-    ['mathematics', 'sensors', 'modeling', 'software', 'infrastructure', 'professional', 'energy']);
+  assert.deepEqual(catalog.domains.map(domain => [domain.id, domain.courses.length, domain.planned.length]), [
+    ['applied-mathematics', 6, 1],
+    ['physics-materials', 3, 4],
+    ['energy', 3, 0],
+    ['electromagnetics-photonics', 5, 2],
+    ['signal-processing-sensing', 4, 3],
+    ['space-systems', 1, 4],
+    ['robotics-autonomy', 3, 0],
+    ['simulation-computing', 4, 1],
+    ['ai-data', 4, 3],
+    ['software-development', 13, 1],
+    ['computer-systems-networking', 4, 1],
+    ['cloud-devops', 4, 0],
+    ['cybersecurity', 4, 0],
+    ['systems-lifecycle', 6, 0],
+    ['technical-leadership', 6, 0],
+  ]);
+  assert.deepEqual(catalog.domains.flatMap(domain => domain.courses.map(course => course.id)).sort(),
+    courses.map(course => course.id).sort());
+  for (const domain of catalog.domains) {
+    assert.equal(catalog.resolveRoute(domainHref(domain)).domain, domain);
+    for (const course of domain.courses) assert.equal(catalog.domainOf(course), domain);
+  }
+  assert.deepEqual(catalog.domainOf(radar).courses.map(course => course.title), [
+    'RF & Electromagnetic Engineering', 'Antenna & Microwave Engineering', 'Communications Engineering',
+    'Radar Engineering', 'Electro-Optical & Infrared Engineering',
+  ]);
+  assert.equal(ai.title, 'AI & Machine Learning');
+  assert.equal(catalog.resolveRoute('#courses').page, 'catalog');
+  assert.equal(catalog.resolveRoute('#domain/').page, 'catalog');
+  assert.equal(createCatalog([]).resolveRoute('#domain/energy').page, 'catalog');
+});
+
+test('planned listings match roadmap reservations and stay out of the playable registry', () => {
+  const roadmap = readFileSync(new URL('../docs/course-roadmap.md', import.meta.url), 'utf8');
+  const reservations = new Map([...roadmap.matchAll(/^\| `([a-z0-9-]+)` \| ([^|]+) \| ([^|]+) \|.*Future backlog · awaiting authorization \|$/gm)]
+    .map(([, id, title, discipline]) => [id, { title, discipline }]));
+  const planned = catalog.domains.flatMap(domain => domain.planned);
+  assert.equal(planned.length, reservations.size);
+  for (const domain of catalog.domains) {
+    for (const course of domain.planned) {
+      assert.deepEqual(reservations.get(course.id), { title: course.title, discipline: domain.title });
+      reservations.delete(course.id);
+      assert.equal(course.status, 'Planned');
+      assert.equal(catalog.coursesById.has(course.id), false);
+      assert.equal(catalog.resolveRoute(courseOverviewHref(course)).page, 'catalog');
+    }
+  }
+  const registered = createCatalog(definitions, {
+    planned: [{ ...planned[0], id: 'ai-ml', discipline: 'ai-data' }],
+  });
+  assert.equal(registered.domainOf(ai).planned.length, 0);
+});
+
+test('legacy domain bookmarks retain their original collections', () => {
   const software = catalog.resolveRoute('#domain/software');
   assert.equal(software.page, 'domain');
   assert.deepEqual(software.domain.courses.map(course => course.id), [
@@ -44,17 +99,22 @@ test('domains group courses by discipline and resolve their own routes', () => {
     'mechanical-engineering-materials-science', 'orbital-mechanics-space-systems', 'radar',
     'rf-electromagnetic-engineering', 'robotics-autonomous-systems', 'sensor-fusion-state-estimation',
   ]);
-  assert.equal(catalog.domainOf(radar), sensors.domain);
+  assert.ok(sensors.domain.courses.includes(radar));
   const energy = catalog.resolveRoute('#domain/energy');
   assert.equal(energy.page, 'domain');
   assert.deepEqual(energy.domain.courses.map(course => course.id), [
-    'environmental-modeling', 'power-systems-engineering', 'renewable-energy-engineering',
+    'power-systems-engineering', 'renewable-energy-engineering', 'environmental-modeling',
   ]);
-  assert.equal(createCatalog([]).resolveRoute('#domain/energy').page, 'catalog');
-  assert.equal(catalog.resolveRoute('#domain/').page, 'catalog');
-  assert.equal(catalog.resolveRoute('#courses').page, 'catalog');
-  assert.equal(catalog.resolveRoute('').page, 'catalog');
-  assert.equal(catalog.resolveRoute('#course/radar').lesson.id, radar.lessons.find(l => l.id === radar.defaultLessonId)?.id ?? radar.lessons[0].id);
+});
+
+test('saved interests expand to successor domains and deduplicate newer selections', () => {
+  const saved = { interests: ['modeling', 'energy', 'ai-data'], version: 2 };
+  const migrated = updateDomainInterests(saved);
+  assert.deepEqual(migrated, {
+    interests: ['simulation-computing', 'ai-data', 'systems-lifecycle', 'energy'], version: 2,
+  });
+  assert.deepEqual(updateDomainInterests(migrated), migrated);
+  assert.deepEqual(saved.interests, ['modeling', 'energy', 'ai-data']);
 });
 
 test('resume selects a visited unfinished lesson before a first unfinished fallback', () => {

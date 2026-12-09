@@ -37,7 +37,7 @@ export default {
   title: 'Engineering Economics',
   summary: 'Compare costs and benefits across time and evaluate decisions about systems, service and replacement.',
   overview: {
-    discipline: 'professional',
+    discipline: 'technical-leadership',
     difficulty: 'Foundations',
     minutes,
     audience: 'Engineers and STEM professionals who need to compare investments, service plans or changes to existing systems.',

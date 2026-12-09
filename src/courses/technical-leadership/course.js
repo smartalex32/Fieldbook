@@ -13,7 +13,7 @@ export default {
   title: 'Technical Leadership',
   summary: 'Learn to own engineering decisions, develop technical judgment in others and coordinate changes across teams.',
   overview: {
-    discipline: 'professional',
+    discipline: 'technical-leadership',
     difficulty: 'Foundations',
     minutes: 191,
     audience: 'STEM professionals beginning to lead engineering work through peers, including engineers with project experience and no direct reports.',

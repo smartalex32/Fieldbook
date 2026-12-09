@@ -68,7 +68,7 @@ export default {
   title: 'Game & Simulation Engine Architecture',
   summary: 'Build, draw and test a small simulation while exploring the subsystems that power game engines.',
   overview: {
-    discipline: 'software', difficulty: 'Foundations', minutes: studyMinutes + 77,
+    discipline: 'software-development', difficulty: 'Foundations', minutes: studyMinutes + 77,
     audience: 'STEM professionals and programmers who want to design or evaluate a real-time game or simulation engine.',
     objectives: [
       'Separate the fixed simulation step, command stream, scene and drawing.',

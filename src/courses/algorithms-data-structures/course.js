@@ -21,7 +21,7 @@ export default {
   title: 'Algorithms & Data Structures',
   summary: 'Learn to prove, choose and test algorithms for indexed data, graphs, scheduling and large engineering workloads.',
   overview: {
-    discipline: 'software',
+    discipline: 'software-development',
     difficulty: 'Foundations',
     minutes: 668,
     audience: 'STEM professionals who can write programs and want to choose, implement and verify algorithms under practical limits.',

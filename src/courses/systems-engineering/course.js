@@ -11,7 +11,7 @@ export default {
   title: 'Systems Engineering',
   summary: 'Follow a system from what people need through building, testing and keeping it useful in service.',
   overview: {
-    discipline: 'professional',
+    discipline: 'systems-lifecycle',
     difficulty: 'Foundations',
     minutes: 172,
     audience: 'STEM professionals, including software engineers, who want to coordinate work across people, equipment, software and organisations.',

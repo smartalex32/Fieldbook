@@ -7,7 +7,7 @@ test('a second course uses the shared UI, media, and scoped progress', async ({ 
   await page.getByRole('link', { name: 'Browse by domain' }).click();
   const domains = page.locator('.domain-grid > li > a');
   await expect(domains).toHaveCount(2);
-  await expect(domains.nth(0)).toHaveAccessibleName('Sensors, aerospace and physical systems');
+  await expect(domains.nth(0)).toHaveAccessibleName('Electromagnetics, RF & Photonics');
   await expect(domains.nth(1)).toHaveAccessibleName('More courses');
 
   await domains.nth(1).click();
@@ -46,7 +46,7 @@ test('a second course uses the shared UI, media, and scoped progress', async ({ 
   await page.reload();
   await expect(entry.getByRole('progressbar')).toHaveAttribute('value', '1');
   await page.goto(fixture + '#domain/sensors');
-  const radarCard = page.getByRole('main').getByRole('link', { name: 'Radar', exact: true });
+  const radarCard = page.getByRole('main').getByRole('link', { name: 'Radar Engineering', exact: true });
   await expect(radarCard.getByRole('progressbar')).toHaveCount(0);
   await expect(radarCard.getByText(/^[0-9]+ lessons$/)).toBeVisible();
 

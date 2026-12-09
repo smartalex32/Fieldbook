@@ -26,7 +26,7 @@ export function landingReadingHref({ courses, coursesById }, { progress, records
   return lesson ? courseHref(course, lesson) : '#curriculum';
 }
 
-export default function Landing({ catalog, upcoming, platform, readingHref, theme, children }) {
+export default function Landing({ catalog, platform, readingHref, theme, children }) {
   const { courses, coursesById, domains } = catalog;
   const { view: { progress, records, snapshot }, sessionUnavailable } = platform;
   const radar = coursesById.get('radar');
@@ -34,7 +34,7 @@ export default function Landing({ catalog, upcoming, platform, readingHref, them
   const stats = [
     [courses.length, 'Available courses', BookOpen],
     [courses.reduce((count, course) => count + Object.keys(course.labs ?? {}).length, 0), 'Interactive labs', Activity],
-    [domains.length, 'Disciplines', Boxes],
+    [domains.length, 'Domains', Boxes],
   ];
 
   return (
@@ -71,7 +71,7 @@ export default function Landing({ catalog, upcoming, platform, readingHref, them
         </div>
         <div className="site-container landing-content">
           <ResumeCourses {...{ courses, progress, records, snapshot }} />
-          <LandingCatalog {...{ catalog, upcoming, progress, records }} />
+          <LandingCatalog {...{ catalog, progress, records }} />
           {children}
         </div>
         <LandingWorkspace course={radar} lesson={sample} />

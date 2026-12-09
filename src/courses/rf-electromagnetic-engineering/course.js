@@ -14,7 +14,7 @@ export default {
   title: 'RF & Electromagnetic Engineering',
   summary: 'Learn how radio waves travel through cables and space, how antennas send and receive them, and how to measure a radio link.',
   overview: {
-    discipline: 'sensors',
+    discipline: 'electromagnetics-photonics',
     difficulty: 'Foundations',
     minutes: 316,
     audience: 'STEM professionals and software engineers working with radio systems, antenna specifications or bench measurements.',

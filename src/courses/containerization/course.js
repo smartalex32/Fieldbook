@@ -12,7 +12,7 @@ export default {
   title: 'Containerization',
   summary: 'Learn how containers run, ship and scale, then choose the infrastructure to build and operate them.',
   overview: {
-    discipline: 'infrastructure',
+    discipline: 'cloud-devops',
     difficulty: 'Applied',
     minutes: 510,
     audience: 'Developers and platform engineers packaging an application and planning its deployment and operation.',

@@ -1,4 +1,5 @@
-import { difficultyLevels, disciplines } from '../learning.js';
+import { difficultyLevels } from '../learning.js';
+import { domainProfiles } from './domains.js';
 
 const byTitle = new Intl.Collator('en', { sensitivity: 'base' });
 const slug = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -56,7 +57,7 @@ function indexCourse(course) {
     requireText(course.overview, ['audience'], label);
     requireEntries(course.overview.objectives, label + ' objectives');
     course.overview.objectives.forEach(objective => requireText({ objective }, ['objective'], label));
-    if (!Object.hasOwn(disciplines, course.overview.discipline)
+    if (!Object.hasOwn(domainProfiles, course.overview.discipline)
       || !difficultyLevels.includes(course.overview.difficulty)
       || !Number.isInteger(course.overview.minutes) || course.overview.minutes <= 0) {
       throw new TypeError(label + ' needs a discipline, a difficulty, and positive study minutes.');

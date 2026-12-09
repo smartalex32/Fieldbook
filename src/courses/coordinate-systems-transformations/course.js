@@ -24,7 +24,7 @@ export default {
   title: 'Coordinate Systems & Transformations',
   summary: 'Convert positions and directions between sensors, local maps and Earth coordinates. Check units, rotation order, timing and uncertainty.',
   overview: {
-    discipline: 'mathematics',
+    discipline: 'applied-mathematics',
     difficulty: 'Foundations',
     minutes: 272,
     audience: 'STEM professionals and software engineers who work with spatial measurements, civil sensors or physical simulations.',

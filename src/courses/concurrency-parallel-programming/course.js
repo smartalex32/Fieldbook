@@ -44,7 +44,7 @@ export default {
   title: 'Concurrency & Parallel Programming',
   summary: 'Learn how programs do work at the same time, keep shared data consistent and measure when more cores make a job faster.',
   overview: {
-    discipline: 'software',
+    discipline: 'software-development',
     difficulty: 'Applied',
     minutes,
     audience: 'Software developers and STEM professionals building responsive interfaces, backend pipelines or numerical simulations.',

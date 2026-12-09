@@ -371,7 +371,7 @@ test('a guest reviews and merges a portable progress file locally', async ({ pag
 test('preferences keep versions, account export is scoped and reset and deletion require confirmation', async ({ page }) => {
   const state = await api(page);
   await page.goto(harness + '#account');
-  const interest = page.getByRole('checkbox', { name: 'Sensors and aerospace' });
+  const interest = page.getByRole('checkbox', { name: 'Electromagnetics, RF & Photonics' });
   await interest.check();
   state.preferences = { ...preferences, version: 3, experienceLevel: 'Advanced' };
   await page.getByRole('button', { name: 'Save interests' }).click();
@@ -381,7 +381,7 @@ test('preferences keep versions, account export is scoped and reset and deletion
   await interest.check();
   await page.getByRole('button', { name: 'Save interests' }).click();
   await expect(page.locator('.save-state')).toHaveText('Saved');
-  expect(state.preferences).toMatchObject({ version: 4, interests: ['sensors'], experienceLevel: 'Advanced' });
+  expect(state.preferences).toMatchObject({ version: 4, interests: ['electromagnetics-photonics'], experienceLevel: 'Advanced' });
 
   await page.getByRole('switch', { name: 'Dark mode' }).click();
   await expect(page.getByRole('radio', { name: 'Dark' })).toBeChecked();

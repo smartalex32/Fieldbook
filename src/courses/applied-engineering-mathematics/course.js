@@ -54,7 +54,7 @@ export default {
   title: 'Applied Engineering Mathematics',
   summary: 'Learn to check units, describe quantities that affect one another and predict how engineering systems respond to change.',
   overview: {
-    discipline: 'mathematics',
+    discipline: 'applied-mathematics',
     difficulty: 'Foundations',
     minutes: 313,
     audience: 'STEM professionals using mathematics to interpret measurements and screen engineering models.',
