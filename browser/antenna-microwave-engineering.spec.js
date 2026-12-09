@@ -156,3 +156,109 @@ for (const colorScheme of ['light', 'dark']) {
     }
   });
 }
+
+test('array landmarks follow the intended lobe with equal end-fire aliases', async ({ page }) => {
+  const lab = await openLab(page, lessons.find(lesson => lesson.id === 'steering-and-grating-lobes'));
+  const spacing = lab.getByRole('slider', { name: 'Spacing d/λ' });
+  const scan = lab.getByRole('slider', { name: 'Scan angle θ₀ from broadside' });
+  await spacing.press('Home');
+  for (let i = 0; i < 15; i++) await spacing.press('ArrowRight');
+  await expect(spacing).toHaveValue('1');
+  await scan.press('Home');
+  for (let i = 0; i < 12; i++) await scan.press('ArrowRight');
+  await expect(lab.getByText('0.00° from broadside', { exact: true })).toBeVisible();
+  await expect(lab.getByText('6.4°', { exact: true })).toBeVisible();
+  await expect(lab.getByText('-90.0°, 90.0°', { exact: true })).toBeVisible();
+  await expect(lab.getByRole('img', { name: /Selected beam peak at 0.00 degrees/ })).toBeVisible();
+  await lab.getByText('Inspect beam landmarks').press('Enter');
+  for (const row of ['Beam peak 0.00 1.0000', 'Lower half-power crossing -3.20 0.5000',
+    'Upper half-power crossing 3.20 0.5000', 'First null above the peak 7.18 0.0000']) {
+    await expect(lab.getByRole('row', { name: row, exact: true })).toBeVisible();
+  }
+  await spacing.press('Home');
+  await lab.getByRole('combobox', { name: 'Antenna mode' }).selectOption('dipole-array');
+  await expect(spacing).toHaveValue('0.5');
+  await expect(spacing).toHaveAttribute('min', '0.5');
+});
+
+test('one-port calibration separates fixed leakage, plotted limits and instrument symbols', async ({ page }) => {
+  const lab = await openLab(page, lessons.find(lesson => lesson.id === 'calibration-and-error-correction'));
+  const equation = page.locator('button.equation-display').first();
+  await equation.press('Enter');
+  const legend = page.locator('.equation-legend');
+  await expect(legend).toContainText('Raw measured reflection coefficient before error correction');
+  await expect(legend).toContainText('Forward tracking factor');
+  await expect(legend).toContainText('Reverse tracking factor');
+  await expect(legend).not.toContainText('Definition unavailable');
+  await page.keyboard.press('Escape');
+
+  const device = lab.getByRole('slider', { name: 'True device return loss' });
+  const directivity = lab.getByRole('slider', { name: 'Test-set directivity' });
+  await expect(lab.getByText('17.61 to 23.30 dB', { exact: true })).toBeVisible();
+  await device.press('End');
+  for (let i = 0; i < 10; i++) await device.press('ArrowLeft');
+  for (let i = 0; i < 5; i++) await directivity.press('ArrowRight');
+  await expect(lab.getByText('21.12 to 32.18 dB', { exact: true })).toBeVisible();
+
+  await device.press('End');
+  await directivity.press('Home');
+  for (let i = 0; i < 5; i++) await directivity.press('ArrowRight');
+  await expect(lab.getByText(/no finite upper bound/)).toBeVisible();
+  await lab.getByRole('combobox', { name: 'Calibration load standard' }).selectOption('40');
+  await expect(lab.getByText(/plot clips at 24 and 56 dB.*76.71 dB/)).toBeVisible();
+  await lab.getByText('Inspect tabular data').press('Enter');
+  await expect(lab.getByRole('cell', { name: '76.71', exact: true })).toBeVisible();
+});
+
+test('phase, cutoff and pulse landmarks have quantitative table equivalents', async ({ page }) => {
+  const byId = id => lessons.find(lesson => lesson.id === id);
+  const network = await openLab(page, byId('cascades-and-reference-planes'));
+  const marker = network.getByRole('slider', { name: 'Frequency marker f / f₀' });
+  const shift = network.getByRole('slider', { name: 'Port-1 reference-plane shift' });
+  await marker.press('Home');
+  for (let i = 0; i < 6; i++) await marker.press('ArrowRight');
+  await network.getByText('Compare phase at the frequency marker').press('Enter');
+  await expect(network.getByRole('row', { name: 'S11 −43.3° −43.3°', exact: true })).toBeVisible();
+  for (let i = 0; i < 10; i++) await shift.press('ArrowRight');
+  await expect(network.getByRole('row', { name: 'S11 −43.3° −133.3°', exact: true })).toBeVisible();
+  await expect(network.getByRole('row', { name: 'S21 −43.3° −88.3°', exact: true })).toBeVisible();
+  await expect(network.getByText('12.30 dB', { exact: true })).toBeVisible();
+
+  const waveguide = await openLab(page, byId('rectangular-waveguide-modes'));
+  await waveguide.getByRole('combobox', { name: 'Waveguide band' }).selectOption('wr42');
+  await expect(waveguide.getByText(/TE20 28.102 \(outside plot\), TE01 34.714 \(outside plot\)/)).toBeVisible();
+  await waveguide.getByText('Inspect the mode cutoff table').press('Enter');
+  await expect(waveguide.getByRole('row', { name: 'TE20 28.102 Outside plot Evanescent', exact: true })).toBeVisible();
+
+  const fdtd = await openLab(page, byId('meshes-grids-and-resolution'));
+  await fdtd.getByText('Inspect tabular data').press('Enter');
+  await expect(fdtd.getByRole('row', { name: 'Incident 5.75 -1.0000', exact: true })).toBeVisible();
+  await expect(fdtd.getByRole('row', { name: 'Reflected 14.15 -0.3521', exact: true })).toBeVisible();
+  await fdtd.getByRole('slider', { name: 'Relative permittivity of the half-space εr' }).press('Home');
+  await expect(fdtd.getByRole('row', { name: 'Reflected No reflection 0.0000', exact: true })).toBeVisible();
+});
+
+test('learner Sources and direct-entry preparation resolve at narrow width with enlarged text', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
+  await page.goto('/#course/antenna-microwave-engineering/sources');
+  await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
+  const main = page.getByRole('main');
+  for (const name of ['Scope and curriculum coverage', 'Bibliography', 'Lab model assumptions']) {
+    const summary = main.getByText(name, { exact: true });
+    await summary.press('Enter');
+    await expect(summary.locator('..')).toHaveAttribute('open', '');
+  }
+  await expect(main.getByRole('link', { name: 'Passivity requirement', exact: true })).toBeVisible();
+  await expect(main).not.toContainText(/temporary copy|integration branch|acceptance evidence/i);
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  await main.getByRole('link', { name: 'radio-telescope front-end review', exact: true }).press('Enter');
+  await expect(main.getByRole('heading', { level: 1 })).toHaveText('Review a teaching radio telescope front end');
+
+  const preparation = main.locator('.lesson-preparation');
+  await page.goto('/#course/antenna-microwave-engineering/network-analyser-measurements');
+  await expect(preparation.getByRole('link', { name: 'Cascade networks and move reference planes' })).toBeVisible();
+  await expect(main.getByRole('link', { name: /RF measurement/ })).toHaveAttribute('href', '#course/rf-electromagnetic-engineering/rf-measurement');
+  await page.goto('/#course/antenna-microwave-engineering/aperture-patterns-and-beamwidth');
+  await expect(preparation.getByRole('link', { name: /far field/i })).toBeVisible();
+});

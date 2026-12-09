@@ -21,6 +21,9 @@ export default function CalibrationLab({ initialDevice = 20, initialDirectivity 
   const ticks = [low, low + 8, low + 16, low + 24, high];
   const clip = value => Math.min(high, Math.max(low, value));
   const series = key => model.rows.map(row => [row.phaseDeg, clip(row[key])]);
+  const lossText = value => Number.isFinite(value) ? fixed(value, 2) + ' dB' : 'unbounded';
+  const correctedPeak = Math.max(...model.rows.map(row => row.correctedDb));
+  const correctedPeakIndex = model.rows.findIndex(row => row.correctedDb === correctedPeak);
 
   return <div className="extra-lab antenna-lab">
     <div className="lab-controls">
@@ -30,9 +33,9 @@ export default function CalibrationLab({ initialDevice = 20, initialDirectivity 
       <SelectControl label="Calibration load standard" value={load} onChange={setLoad} options={loadOptions} />
     </div>
     <Metrics items={[
-      ['Raw readings vary by', fixed(model.rawSpanDb, 2) + ' dB'],
-      ['Corrected readings vary by', model.correctedSpanDb < 0.005 ? '< 0.01 dB' : fixed(model.correctedSpanDb, 2) + ' dB'],
-      ['Directivity bound on return loss', fixed(bound.lowDb, 1) + ' to ' + (Number.isFinite(bound.highDb) ? fixed(bound.highDb, 1) + ' dB' : 'no finite upper bound')],
+      ['Raw readings vary by', lossText(model.rawSpanDb)],
+      ['Corrected readings vary by', model.correctedSpanDb < 0.005 ? '< 0.01 dB' : lossText(model.correctedSpanDb)],
+      ['Return loss with fixed leakage only', fixed(bound.lowDb, 2) + ' to ' + (Number.isFinite(bound.highDb) ? lossText(bound.highDb) : 'no finite upper bound')],
     ]} />
     <Legend items={[['True return loss (dotted)', color.muted], ['Raw reading (dashed)', color.amber], ['After one-port correction (solid)', color.lime]]} />
     <Axes responsive label="Measured return loss in decibels against the phase of the device reflection, before and after correction"
@@ -44,9 +47,10 @@ export default function CalibrationLab({ initialDevice = 20, initialDirectivity 
         <Line points={series('correctedDb')} map={([a, v]) => [x(a), y(v)]} tone={color.lime} width={2.4} />
       </>}
     </Axes>
-    <p className="lab-caption">A one-port error model with three terms: directivity, source match and reflection tracking. The short and open are ideal and the load has the reflection chosen above.
-      After the three standards are measured, the error terms are solved and removed. A calibration load with unmodelled reflection leaves residual error. Its reflection is one contributor to residual directivity.</p>
-    <DataDisclosure caption="Return loss every 45 degrees of device phase" columns={['Phase (°)', 'True (dB)', 'Raw (dB)', 'Corrected (dB)']}
-      rows={model.rows.filter((_, i) => i % 9 === 0).map(row => [fixed(row.phaseDeg, 0), fixed(row.trueDb, 2), fixed(row.rawDb, 2), fixed(row.correctedDb, 2)])} />
+    <p className="lab-caption">The bound sweeps the relative phase of the device reflection and the fixed-magnitude directivity leakage. Equal magnitudes can cancel exactly. The raw trace includes source match and reflection tracking as well. The standards use an ideal short and open and the selected load. An unmodelled load reflection leaves residual error after correction.</p>
+    <p className="lab-caption">The plot clips at {low} and {high} dB. The highest sampled corrected return loss is {lossText(correctedPeak)}. The table gives unclipped readings.</p>
+    <DataDisclosure caption="Unclipped return loss every 45 degrees of device phase" columns={['Phase (°)', 'True (dB)', 'Raw (dB)', 'Corrected (dB)']}
+      rows={model.rows.filter((_, i) => i % 9 === 0 || i === correctedPeakIndex).map(row =>
+        [fixed(row.phaseDeg, 0), ...[row.trueDb, row.rawDb, row.correctedDb].map(value => Number.isFinite(value) ? fixed(value, 2) : 'Unbounded')])} />
   </div>;
 }

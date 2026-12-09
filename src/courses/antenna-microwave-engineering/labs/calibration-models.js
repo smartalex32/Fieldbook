@@ -4,6 +4,7 @@ import { C, abs, add, div, mul, polar, scale, sub } from './complex.js';
 // e00 is directivity, e11 is source match and tracking is the product e10 e01 (reflection tracking).
 
 export const dbToMagnitude = db => 10 ** (db / 20);
+const returnLoss = magnitude => -20 * Math.log10(magnitude);
 
 /** Error terms from magnitudes in dB (directivity and source match as return-loss-like levels, tracking error in dB). */
 export function errorTerms({ directivityDb, sourceMatchDb, trackingDb, directivityPhaseDeg = 40, sourceMatchPhaseDeg = -70 }) {
@@ -48,16 +49,16 @@ export function calibrationSweep({ deviceReturnLossDb, directivityDb, sourceMatc
     const truth = polar(magnitude, phase);
     const raw = measure(terms, truth);
     const corrected = correct(solved, raw);
-    const toRl = value => -20 * Math.log10(Math.max(abs(value), 1e-6));
+    const toRl = value => returnLoss(abs(value));
     return { phaseDeg: phase * 180 / Math.PI, trueDb: toRl(truth), rawDb: toRl(raw), correctedDb: toRl(corrected) };
   });
   const span = key => Math.max(...rows.map(row => row[key])) - Math.min(...rows.map(row => row[key]));
   return { rows, rawSpanDb: span('rawDb'), correctedSpanDb: span('correctedDb'), terms, solved };
 }
 
-/** Worst-case reflection magnitude uncertainty from residual directivity alone: the vector sum can add or subtract. */
+/** Return loss of two fixed magnitudes with any relative phase and no other error terms. */
 export const directivityBound = (deviceReturnLossDb, directivityDb) => {
   const g = dbToMagnitude(-deviceReturnLossDb);
   const d = dbToMagnitude(directivityDb);
-  return { lowDb: -20 * Math.log10(g + d), highDb: g > d ? -20 * Math.log10(g - d) : Infinity };
+  return { lowDb: returnLoss(g + d), highDb: returnLoss(Math.abs(g - d)) };
 };

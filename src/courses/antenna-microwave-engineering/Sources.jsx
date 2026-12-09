@@ -1,16 +1,20 @@
 import React from 'react';
 import SourceDocuments from '../../components/SourceDocuments.jsx';
-import coursePlan from '../../../docs/antenna-microwave-engineering-course-plan.md?raw';
+import bibliography from './content/bibliography.md?raw';
+import readingGuide from './content/reading-guide.md?raw';
 
-const models = 'Antenna patterns, array factors, apertures, waveguide modes, S-parameter networks, matching solutions, one-port calibration and the one-dimensional finite-difference demonstration are bounded models with stated assumptions. Each has an independent closed-form or textbook check in the course tests. Link budgets, devices, measurements and the radio-telescope review are synthetic civil and scientific examples, not manufacturer data. See the [radio-telescope front-end review](#course/antenna-microwave-engineering/assessment/radio-telescope-front-end-review).';
+const models = `The pattern and aperture labs use ideal currents or aperture fields, with uncoupled array elements. The waveguide lab assumes air and perfectly conducting walls. Network and matching examples use the real port references printed in the lab. The calibration model illustrates systematic errors with synthetic standards. The wave simulation uses a lossless dielectric half-space and a one-dimensional Yee grid.
+
+The link budgets, devices, readings and teaching telescope are synthetic. The individual labs identify what their models include and how to compare their outputs. See the [radio-telescope front-end review](#course/antenna-microwave-engineering/assessment/radio-telescope-front-end-review).`;
 
 export default function Sources() {
   return <SourceDocuments
     heading="Antenna & Microwave Engineering sources"
-    description="Reference curricula, standards, constants and model provenance."
+    description="Course scope, reference readings and assumptions behind the lab models."
     documents={[
-      ['Models and evidence', models],
-      ['Source inventory and curriculum plan', coursePlan],
+      ['Scope and curriculum coverage', readingGuide],
+      ['Bibliography', bibliography],
+      ['Lab model assumptions', models],
     ]}
   />;
 }

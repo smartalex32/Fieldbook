@@ -33,29 +33,76 @@ export function directivityFromElevation(fieldAt) {
   return total > 0 ? 2 * peak / total : 0;
 }
 
-/** Half-power full beamwidth in degrees around the strongest direction found on a scan of the visible range. */
-export function halfPowerLobe(fieldAt, rangeRad = [-Math.PI / 2, Math.PI / 2], samples = 7200) {
+const degrees = radians => radians * 180 / Math.PI;
+
+/** Locate the main lobe and its landmarks on one visible cut. An array starts the search at its commanded scan angle. */
+export function analysePatternCut(fieldAt, { steerDeg, rangeRad = [-Math.PI / 2, Math.PI / 2], samples = 7200 } = {}) {
   const [lo, hi] = rangeRad;
-  const angles = Array.from({ length: samples + 1 }, (_, i) => lo + (hi - lo) * i / samples);
-  const values = angles.map(angle => fieldAt(angle) ** 2);
-  const peakIndex = values.indexOf(Math.max(...values));
-  const half = values[peakIndex] / 2;
-  if (half === 0) return null;
+  const step = (hi - lo) / samples;
+  const angleAt = i => lo + i * step;
+  const values = Array.from({ length: samples + 1 }, (_, i) => fieldAt(angleAt(i)));
+  const strongest = Math.max(...values);
+  const scanIndex = steerDeg === undefined
+    ? values.indexOf(strongest)
+    : Math.max(0, Math.min(samples, Math.round((steerDeg * Math.PI / 180 - lo) / step)));
+  const walk = (start, direction, continues) => {
+    let i = start;
+    while (i + direction >= 0 && i + direction <= samples && continues(values[i + direction], values[i])) i += direction;
+    return i;
+  };
+  // Stay in the lobe containing the scan direction, even if another lobe is equally strong or stronger.
+  const leftPeak = walk(scanIndex, -1, (next, current) => next > current);
+  const rightPeak = walk(scanIndex, 1, (next, current) => next > current);
+  const peakIndex = values[leftPeak] >= values[rightPeak] ? leftPeak : rightPeak;
+  const peak = values[peakIndex];
+  const half = peak ** 2 / 2;
   const cross = direction => {
-    for (let i = peakIndex; i > 0 && i < samples; i += direction) {
+    for (let i = peakIndex; i + direction >= 0 && i + direction <= samples; i += direction) {
       const next = i + direction;
-      if (next < 0 || next > samples) return null;
-      if (values[next] <= half) {
-        const fraction = (values[i] - half) / (values[i] - values[next]);
-        return angles[i] + fraction * (angles[next] - angles[i]);
+      if (values[next] ** 2 <= half) {
+        const fraction = (values[i] ** 2 - half) / (values[i] ** 2 - values[next] ** 2);
+        return degrees(angleAt(i + direction * fraction));
       }
     }
     return null;
   };
-  const left = cross(-1);
-  const right = cross(1);
-  if (left === null || right === null) return null;
-  return { lowerDeg: left * 180 / Math.PI, upperDeg: right * 180 / Math.PI };
+  const lowerDeg = peak > 0 ? cross(-1) : null;
+  const upperDeg = peak > 0 ? cross(1) : null;
+  const leftMinimum = walk(peakIndex, -1, (next, current) => next <= current);
+  const rightMinimum = walk(peakIndex, 1, (next, current) => next <= current);
+  const nullAngleAt = i => {
+    // Refine the sampled minimum before deciding whether it is a null or just a dip.
+    let a = angleAt(Math.max(0, i - 1));
+    let b = angleAt(Math.min(samples, i + 1));
+    for (let pass = 0; pass < 24; pass++) {
+      const left = (2 * a + b) / 3;
+      const right = (a + 2 * b) / 3;
+      if (fieldAt(left) < fieldAt(right)) b = right;
+      else a = left;
+    }
+    const angle = (a + b) / 2;
+    const field = fieldAt(angle);
+    if (Math.min(field, values[i]) > peak * 1e-6) return null;
+    return degrees(field < values[i] ? angle : angleAt(i));
+  };
+  let secondary = 0;
+  values.forEach((value, i) => {
+    if (i < leftMinimum || i > rightMinimum) secondary = Math.max(secondary, value);
+  });
+  return {
+    peakAngle: degrees(angleAt(peakIndex)),
+    peak,
+    strongest,
+    lowerDeg,
+    upperDeg,
+    firstNulls: peak > 0 ? [nullAngleAt(leftMinimum), nullAngleAt(rightMinimum)] : [null, null],
+    secondaryDb: secondary > 0 ? 20 * Math.log10(secondary / peak) : -Infinity,
+  };
+}
+
+export function halfPowerLobe(fieldAt, rangeRad, samples) {
+  const { lowerDeg, upperDeg } = analysePatternCut(fieldAt, { rangeRad, samples });
+  return lowerDeg === null || upperDeg === null ? null : { lowerDeg, upperDeg };
 }
 
 /** Half-power full beamwidth in degrees, or null when either crossing is outside the cut. */
@@ -113,28 +160,10 @@ export function arrayFactor({ alpha, count, spacing, steerDeg = 0, weights }) {
 }
 
 /** Collinear half-wave dipoles share the elevation plane of the array axis. Spacing cannot go below the dipole length. */
-export function arrayFieldAt({ alpha, count, spacing, steerDeg, taper = 'uniform', element = 'isotropic' }) {
+export function arrayFieldAt({ alpha, count, spacing, steerDeg, taper = 'uniform', element = 'isotropic', weights = tapers[taper].weights(count) }) {
   const effectiveSpacing = element === 'dipole' ? Math.max(spacing, 0.5) : spacing;
-  const factor = arrayFactor({ alpha, count, spacing: effectiveSpacing, steerDeg, weights: tapers[taper].weights(count) });
+  const factor = arrayFactor({ alpha, count, spacing: effectiveSpacing, steerDeg, weights });
   return element === 'dipole' ? factor * dipoleFieldAtElevation(alpha, 0.5) : factor;
-}
-
-/** Peak sidelobe level in dB relative to the main beam, scanning outside the first nulls of the main lobe. */
-export function peakSidelobeDb(fieldAt, samples = 7200) {
-  const alphas = Array.from({ length: samples + 1 }, (_, i) => -Math.PI / 2 + Math.PI * i / samples);
-  const values = alphas.map(alpha => fieldAt(alpha));
-  const peakIndex = values.indexOf(Math.max(...values));
-  const peak = values[peakIndex];
-  const walk = step => {
-    let i = peakIndex;
-    while (i + step >= 0 && i + step <= samples && values[i + step] <= values[i]) i += step;
-    return i;
-  };
-  const leftNull = walk(-1);
-  const rightNull = walk(1);
-  let side = 0;
-  values.forEach((value, i) => { if (i < leftNull || i > rightNull) side = Math.max(side, value); });
-  return side > 0 ? 20 * Math.log10(side / peak) : -Infinity;
 }
 
 /** Angles (degrees from broadside) of fully developed grating lobes in visible space, other than the scanned beam. */

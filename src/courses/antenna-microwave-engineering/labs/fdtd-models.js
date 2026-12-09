@@ -55,14 +55,19 @@ export function reflectionExperiment({ cellsPerWavelength, courant, epsilonR }) 
   const reference = run({ ...inputs, withSlab: false });
   const scattered = run({ ...inputs, withSlab: true });
   const reflected = Float64Array.from(scattered.trace, (value, n) => value - reference.trace[n]);
-  const peak = array => array.reduce((best, value) => Math.max(best, Math.abs(value)), 0);
-  const incidentPeak = peak(reference.trace);
-  const reflectedPeak = peak(reflected);
+  const peakOf = array => {
+    const index = array.reduce((best, value, i) => Math.abs(value) > Math.abs(array[best]) ? i : best, 0);
+    return { timePeriods: index * inputs.courant / inputs.cellsPerWavelength, field: array[index] };
+  };
+  const incidentPeak = peakOf(reference.trace);
+  const reflectedPeak = peakOf(reflected);
   return {
     inputs,
     incident: reference.trace,
     reflected,
-    simulatedMagnitude: reflectedPeak / incidentPeak,
+    incidentPeak,
+    reflectedPeak,
+    simulatedMagnitude: Math.abs(reflectedPeak.field / incidentPeak.field),
     analyticMagnitude: Math.abs(analyticReflection(inputs.epsilonR)),
     phaseVelocityOverC: numericalPhaseVelocity(inputs.cellsPerWavelength, inputs.courant),
     steps: reference.steps,

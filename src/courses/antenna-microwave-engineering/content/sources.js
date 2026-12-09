@@ -1,12 +1,12 @@
 // Lesson references. Section citations name the chapter or section a lesson relies on.
 export const pozar = section => ({
   label: 'David M. Pozar · Microwave Engineering, 4th ed. (Wiley, 2012), ' + section,
-  url: 'https://www.wiley.com/en-us/microwave-engineering-4th-edition-p-9781118213636',
+  url: 'https://www.wiley.com/en-us/Microwave%20Engineering%2C%204th%20Edition-p-9781118213636',
 });
 
 export const balanis = section => ({
   label: 'Constantine A. Balanis · Antenna Theory: Analysis and Design, 4th ed. (Wiley, 2016), ' + section,
-  url: 'https://www.wiley.com/en-ae/antenna-theory-analysis-and-design-4th-edition-p-9781118642061',
+  url: 'https://www.wiley.com/en-us/antenna-theory-analysis-and-design-4th-edition-p-9781119178996',
 });
 
 export const orfanidis = section => ({
@@ -51,7 +51,7 @@ export const constants = {
 
 export const vacuumImpedance = {
   label: 'NIST · CODATA value, characteristic impedance of vacuum Z₀ = 376.730 313 412(59) Ω',
-  url: 'https://physics.nist.gov/cuu/pdf/JPCRD2022CODATA.pdf#page=45',
+  url: 'https://physics.nist.gov/cuu/pdf/RevModPhys.97.025002.pdf#page=45',
 };
 
 export const freeSpace = {
@@ -126,7 +126,38 @@ export const connectors = {
 
 
 export const taflove = {
-  label: 'Allen Taflove & Susan C. Hagness · Computational Electrodynamics: The Finite-Difference Time-Domain Method, 3rd ed. (Artech House, 2005), Ch. 3 and Ch. 4',
+  label: 'Allen Taflove & Susan C. Hagness · Computational Electrodynamics: The Finite-Difference Time-Domain Method, 3rd ed. (Artech House, 2005), Ch. 3–4, grid equations, stability and dispersion, and Ch. 6, absorbing boundaries',
+  url: 'https://uk.artechhouse.com/Computational-Electrodynamics-Third-Edition-P1916.aspx',
+};
+
+export const kildal = {
+  label: 'Per-Simon Kildal · Foundations of Antenna Engineering, §§4.4.3–4.4.5, pp. 144–145 (Huygens source), using the directivity integral of §2.4.3',
+  url: 'https://www.kildal.se/wp-content/uploads/2017/03/Kildal-FoAE-1703-color-Cover.pdf#page=168',
+};
+
+export const hornGeometry = {
+  label: 'Sophocles J. Orfanidis · Electromagnetic Waves and Antennas, §21.2, eqs. (21.2.1)–(21.2.9), aperture dimensions and phase error',
+  url: 'https://eceweb1.rutgers.edu/~orfanidi/ewa/ch21.pdf#page=4',
+};
+
+export const terminatedTwoPort = {
+  label: 'Michael Steer · Fundamentals of Microwave and RF Design, §7.3.3, input reflection of a terminated two-port',
+  url: 'https://eng.libretexts.org/Bookshelves/Electrical_Engineering/Electronics/Fundamentals_of_Microwave_and_RF_Design_(Steer)/07:_Microwave_Network_Analysis/7.03:_Scattering_Parameters',
+};
+
+export const keysightTimeDomain = {
+  label: 'Keysight VNA Help · Time Domain, Measurement Response Resolution and Measurement Range and Alias Responses',
+  url: 'https://helpfiles.keysight.com/csg/NA520xA/Time/TimeDomain.htm',
+};
+
+export const passivity = {
+  label: 'Bjørn Gustavsen · Fast passivity enforcement for S-parameter models, IEEE Trans. Advanced Packaging 33(1) (2010), §II, p. 258',
+  url: 'https://www.sintef.no/globalassets/project/power-systems/publications/fast-passivity-enforcement-for-s-parameter-models-by-perturbation-of-residue-matrix-eigenvaluesjp13.pdf#page=2',
+};
+
+export const validationUncertainty = {
+  label: 'NIST IR 8298 · A Summary of Industrial Verification, Validation, and Uncertainty Quantification Procedures, p. 14, comparison error and validation uncertainty',
+  url: 'https://nvlpubs.nist.gov/nistpubs/ir/2020/NIST.IR.8298.pdf#page=21',
 };
 
 export const planeWavePolarisation = {

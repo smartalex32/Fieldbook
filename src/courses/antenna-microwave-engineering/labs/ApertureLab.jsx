@@ -49,7 +49,7 @@ export default function ApertureLab({ initialShape = 'circular', initialTaper = 
       </>}
     </Axes>
     <p className="lab-caption">The pattern is the Fourier transform of the aperture field in a plane aperture, ignoring the aperture element's own obliquity factor and any edge diffraction.
-      Directivity uses D₀ = 4πA ε / λ² with A the area and ε the taper efficiency. Real horns and reflectors lose further efficiency to spillover, blockage and phase error.</p>
+      Directivity uses D₀ = 4πA ε / λ² with A the area and ε the taper efficiency. For the square, the selected taper applies along both axes, so the area efficiency is the square of the one-axis value. In real apertures, spillover, blockage and phase error also affect the pattern.</p>
     <DataDisclosure caption="Relative level at selected angles" columns={['Angle (°)', 'Level (dB)']}
       rows={tableAngles.map(angle => {
         const index = Math.round((angle + 90) * 4);

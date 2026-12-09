@@ -1,5 +1,5 @@
 import { lesson, reading } from './lesson.js';
-import { connectors, keysightVna, orfanidis, pozar, wilkinson } from './sources.js';
+import { connectors, keysightVna, orfanidis, pozar, terminatedTwoPort, wilkinson } from './sources.js';
 
 export const components = [
   reading({
@@ -94,11 +94,11 @@ export const components = [
       ['Isolators and circulators', 'An isolator passes a wave one way and absorbs it the other way. An ideal two-port isolator has $S_{21} = 1$ and $S_{12} = 0$. A circulator sends a wave from port 1 to port 2, port 2 to port 3 and port 3 to port 1. Both use a magnetised ferrite and are non-reciprocal, so $S_{12} \\ne S_{21}$. They protect a source from reflections and let one antenna share a transmit and a receive path.'],
       ['Connectors and cables', 'Every connector has an upper frequency limit, finite repeatability and wear. An SMA connector is usually specified to 18 GHz, a 3.5 mm to 26.5 GHz and a 2.92 mm to 40 GHz. A damaged or dirty connector adds reflections that appear as ripple, and a flexed cable changes phase. Torque the connector to its rated value, clean it, and record how often it has been mated.'],
     ],
-    examples: [['A 10 dB pad and an isolator', 'For $A = 10$ dB in a 50 Ω system, $K = 3.162$, $R_1 = 50 \\times 2.162/4.162 = 25.97\\ \\Omega$ and $R_2 = 100 \\times 3.162/9.000 = 35.14\\ \\Omega$. The input resistance is $25.97 + (35.14 \\times 75.97)/(35.14 + 75.97) = 50.0\\ \\Omega$. With 10 mW in, 1 mW leaves and 9 mW becomes heat. An isolator with 20 dB reverse isolation and 0.5 dB forward loss in front of a load with 10.46 dB return loss makes the source see a return loss of $10.46 + 20 + 0.5 = 31$ dB.']],
+    examples: [['A 10 dB pad and an isolator', 'For $A = 10$ dB in a 50 Ω system, $K = 3.162$, $R_1 = 50 \\times 2.162/4.162 = 25.97\\ \\Omega$ and $R_2 = 100 \\times 3.162/9.000 = 35.14\\ \\Omega$. The input resistance is $25.97 + (35.14 \\times 75.97)/(35.14 + 75.97) = 50.0\\ \\Omega$. With 10 mW in, 1 mW leaves and 9 mW becomes heat. An isolator with 20 dB reverse isolation and 0.5 dB forward loss in front of a load with 10.46 dB return loss gives a load-origin reflection term with return loss $10.46+20+0.5\\approx31$ dB if the isolator output is matched. The input reflection at the source-facing port is $$\\Gamma_\\mathrm{in}=S_{11}+\\frac{S_{12}S_{21}\\Gamma_\\mathrm{L}}{1-S_{22}\\Gamma_\\mathrm{L}},$$ where $\\Gamma_\\mathrm{L}$ is the load reflection at port 2. The 31 dB figure is the total only for ideal port matches. With 20 dB input return loss and a matched output, the two amplitudes are 0.10 and 0.0283. Their relative phase can give a total return loss from about 17.8 to 22.9 dB.']],
     questions: [
       ['Find the resistors of a 20 dB pad in a 50 Ω system.', '$K = 10$. $R_1 = 50 \\times 9/11 = 40.9\\ \\Omega$ and $R_2 = 100 \\times 10/99 = 10.1\\ \\Omega$.'],
       ['Why can an isolator not be modelled with a reciprocal S-matrix, and what consequence does that have for measuring it?', 'Its S-matrix has $S_{21} \\ne S_{12}$, which a reciprocal network cannot have. A bench measurement must drive each port in turn and use a full two-port calibration, and a reciprocity check on the data would wrongly flag a good part.'],
     ],
-    sources: [pozar('Ch. 9 ferrimagnetic components, isolators and circulators'), connectors, orfanidis('chapter on microwave components and S-parameters')],
+    sources: [pozar('Ch. 9 ferrimagnetic components, isolators and circulators'), connectors, terminatedTwoPort],
   }),
 ];

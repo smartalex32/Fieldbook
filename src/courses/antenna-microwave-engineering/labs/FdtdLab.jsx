@@ -8,11 +8,11 @@ export default function FdtdLab({ initialResolution = 20, initialCourant = 1, in
   const [courant, setCourant] = useState(initialCourant);
   const [epsilonR, setEpsilonR] = useState(initialPermittivity);
   const run = useMemo(() => reflectionExperiment({ cellsPerWavelength: resolution, courant, epsilonR }), [resolution, courant, epsilonR]);
-  const { incident, reflected } = run;
+  const { incident, reflected, incidentPeak, reflectedPeak } = run;
   const period = resolution / courant;
-  const incidentPeak = Math.max(...incident.map(Math.abs)) || 1;
+  const incidentScale = Math.abs(incidentPeak.field);
   const stride = Math.max(1, Math.floor(incident.length / 320));
-  const pick = array => Array.from(array).filter((_, i) => i % stride === 0).map((value, i) => [i * stride / period, value / incidentPeak]);
+  const pick = array => Array.from(array).filter((_, i) => i % stride === 0).map((value, i) => [i * stride / period, value / incidentScale]);
   const error = run.analyticMagnitude > 0 ? 100 * (run.simulatedMagnitude - run.analyticMagnitude) / run.analyticMagnitude : 0;
   const reading = value => (value === 0 ? '0 (no reflection)' : value < 0.0005 ? '< 0.001' : fixed(value, 4));
 
@@ -41,8 +41,11 @@ export default function FdtdLab({ initialResolution = 20, initialCourant = 1, in
     </Axes>
     <p className="lab-caption">A one-dimensional Yee grid with vacuum on the left and a lossless dielectric half-space on the right. Both ends use a first-order absorbing boundary.
       The reflection is the difference between a run with the dielectric and a run without it. Coarse grids disperse the pulse and misplace the interface, so compare the peak ratio over several resolutions before treating it as a reflection coefficient.</p>
-    <DataDisclosure caption="Run summary" columns={['Quantity', 'Value']}
-      rows={[['Cells per wavelength', run.inputs.cellsPerWavelength], ['Courant number', fixed(run.inputs.courant, 2)], ['εr', run.inputs.epsilonR],
-        ['Simulated peak ratio', reading(run.simulatedMagnitude)], ['Analytic |Γ|', reading(run.analyticMagnitude)], ['Numerical vp / c', fixed(run.phaseVelocityOverC, 4)]]} />
+    <DataDisclosure caption="Probe waveform peaks, selected by absolute field" columns={['Pulse', 'Time (carrier periods)', 'Signed relative field']}
+      rows={[
+        ['Incident', fixed(incidentPeak.timePeriods, 2), fixed(incidentPeak.field / incidentScale, 4)],
+        reflectedPeak.field === 0 ? ['Reflected', 'No reflection', '0.0000']
+          : ['Reflected', fixed(reflectedPeak.timePeriods, 2), fixed(reflectedPeak.field / incidentScale, 4)],
+      ]} />
   </div>;
 }

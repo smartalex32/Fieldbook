@@ -66,6 +66,14 @@ export const reference = {
 };
 
 export const equationNotation = {
+  'calibration-and-error-correction': {
+    '\\Gamma': 'Device reflection coefficient at the calibration plane, dimensionless.',
+    'Γ_m': 'Raw measured reflection coefficient before error correction, dimensionless.',
+    'e_{00}': 'Directivity leakage from the incident wave into the reflection receiver, dimensionless.',
+    'e_{10}': 'Forward tracking factor from the instrument toward the device, dimensionless.',
+    'e_{01}': 'Reverse tracking factor from the device toward the instrument, dimensionless.',
+    'e_{11}': 'Source-match reflection at the instrument test port, dimensionless.',
+  },
   'field-regions-and-far-field': { D: 'Largest dimension of the antenna, in metres.', r: 'Distance from the antenna, in metres.', '\\lambda': 'Wavelength in metres.' },
   'directivity-gain-efficiency': { U: 'Radiated power per unit solid angle, in watts per steradian.', D: 'Directional directivity as a dimensionless ratio.', G: 'Directional gain as a dimensionless ratio.', '\\Gamma': 'Complex reflection coefficient at the antenna feed, dimensionless.' },
   'polarisation-and-loss-factor': { '\\delta': 'Phase of Ey minus phase of Ex, in radians or degrees as indicated.', '\\chi': 'Ellipticity angle in radians or degrees as indicated.', '\\tau': 'Tilt angle measured from the +x axis of the ellipse basis.', '\\omega': 'Angular frequency, in radians per second.' },

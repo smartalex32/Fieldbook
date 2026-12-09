@@ -5,14 +5,14 @@ import katex from 'katex';
 import { assessmentHref, courseHref, createCatalog } from '../src/catalog.js';
 import { definitions } from '../src/courses.js';
 import course from '../src/courses/antenna-microwave-engineering/course.js';
-import { apertureCut, circularTaperEfficiency, rectangularField } from '../src/courses/antenna-microwave-engineering/labs/aperture-models.js';
-import { calibrationSweep } from '../src/courses/antenna-microwave-engineering/labs/calibration-models.js';
+import { apertureCut, circularTaperEfficiency, rectangularField, rectangularTaperEfficiency } from '../src/courses/antenna-microwave-engineering/labs/aperture-models.js';
+import { calibrationSweep, directivityBound } from '../src/courses/antenna-microwave-engineering/labs/calibration-models.js';
 import { abs } from '../src/courses/antenna-microwave-engineering/labs/complex.js';
 import { analyticReflection, numericalPhaseVelocity, reflectionExperiment } from '../src/courses/antenna-microwave-engineering/labs/fdtd-models.js';
 import { dB, effectiveArea, farFieldDistance, freeSpaceLossDb, friisPower, mismatchEfficiency, patchDimensions, reactiveNearFieldLimit, reflectorGain, ruzeEfficiency, skinDepth, systemTemperature } from '../src/courses/antenna-microwave-engineering/labs/link-models.js';
 import { fractionalBandwidth, gammaOf, impedanceOf, lineInput, lSection, lSectionGamma, matchTrajectory, mismatchLossDb, quarterWaveImpedance, rotateToward, singleStub, stubGamma } from '../src/courses/antenna-microwave-engineering/labs/matching-models.js';
 import { evaluateNetwork, magnitudeDb, normalisedDelay, shiftReference } from '../src/courses/antenna-microwave-engineering/labs/network-models.js';
-import { arrayFactor, arrayFieldAt, dipoleFieldAtElevation, directivityFromElevation, gratingLobes, halfPowerBeamwidth, halfPowerLobe, normalisedDb, peakSidelobeDb, relativePower, maxGratingFreeSpacing } from '../src/courses/antenna-microwave-engineering/labs/pattern-models.js';
+import { analysePatternCut, arrayFactor, arrayFieldAt, dipoleFieldAtElevation, directivityFromElevation, gratingLobes, halfPowerBeamwidth, halfPowerLobe, normalisedDb, relativePower, maxGratingFreeSpacing } from '../src/courses/antenna-microwave-engineering/labs/pattern-models.js';
 import { ellipse, fieldAt, polarisationLossFactor, receivers, receiverTrace, waveJones } from '../src/courses/antenna-microwave-engineering/labs/polarisation-models.js';
 import { bands, circularCutoffHz, CIRCULAR_ROOTS, cutoffHz, propagation, singleModeWindow, transverseField } from '../src/courses/antenna-microwave-engineering/labs/waveguide-models.js';
 
@@ -56,7 +56,8 @@ test('course order, lab options and assessment links resolve against the publish
   for (const assessment of registered.assessments.values()) {
     if (assessment.scope !== 'Knowledge check') assert.equal(catalog.resolveRoute(assessmentHref(course, assessment)).assessment.id, assessment.id);
   }
-  for (const [, courseId, lessonId] of (plan + JSON.stringify(course)).matchAll(/#course\/([a-z0-9-]+)\/([a-z0-9-]+)/g)) {
+  const readingGuide = readFileSync(new URL('../src/courses/antenna-microwave-engineering/content/reading-guide.md', import.meta.url), 'utf8');
+  for (const [, courseId, lessonId] of (plan + readingGuide + JSON.stringify(course)).matchAll(/#course\/([a-z0-9-]+)\/([a-z0-9-]+)/g)) {
     assert.equal(catalog.resolveRoute(`#course/${courseId}/${lessonId}`).lesson?.id, lessonId);
   }
 });
@@ -97,10 +98,65 @@ test('radiation cuts share the same axes, nulls and physical power scale', () =>
   near(field(upperDeg * Math.PI / 180) ** 2, 0.5, 2e-6);
   assert.ok((lowerDeg + upperDeg) / 2 > 30, 'Half-power crossings are asymmetric for a scanned beam');
   near(arrayFactor({ alpha: Math.asin(0.25), count: 8, spacing: 0.5 }), 0);
-  near(peakSidelobeDb(alpha => arrayFieldAt({ ...settings, steerDeg: 0, alpha, taper: 'chebyshev' })), -30, 0.005);
+  near(analysePatternCut(alpha => arrayFieldAt({ ...settings, steerDeg: 0, alpha, taper: 'chebyshev' }), { steerDeg: 0 }).secondaryDb, -30, 0.005);
   assert.deepEqual(gratingLobes({ spacing: maxGratingFreeSpacing(30), steerDeg: 30 }), [-90]);
   near(gratingLobes({ spacing: 0.75, steerDeg: 30 })[0], -56.44269, 1e-5);
   assert.deepEqual(gratingLobes({ spacing: 0.65, steerDeg: 30 }), []);
+});
+
+test('beam landmarks follow the commanded lobe when aliases tie or exceed its peak', () => {
+  const broadside = analysePatternCut(alpha => arrayFieldAt({ alpha, count: 8, spacing: 1, steerDeg: 0 }), { steerDeg: 0 });
+  near(broadside.peakAngle, 0);
+  near(broadside.lowerDeg, -3.20, 0.01);
+  near(broadside.upperDeg, 3.20, 0.01);
+  near(broadside.firstNulls[0], -Math.asin(1 / 8) * 180 / Math.PI, 1e-5);
+  near(broadside.firstNulls[1], Math.asin(1 / 8) * 180 / Math.PI, 1e-5);
+  assert.equal(broadside.secondaryDb, 0);
+
+  const steerDeg = 60;
+  const field = alpha => arrayFieldAt({ alpha, count: 8, spacing: 1.5, steerDeg, element: 'dipole' });
+  const scanned = analysePatternCut(field, { steerDeg });
+  assert.ok(scanned.peakAngle > 50 && scanned.peakAngle < steerDeg);
+  assert.ok(scanned.strongest > scanned.peak);
+  near(field(scanned.lowerDeg * Math.PI / 180) ** 2 / scanned.peak ** 2, 0.5, 1e-5);
+  near(field(scanned.upperDeg * Math.PI / 180) ** 2 / scanned.peak ** 2, 0.5, 1e-5);
+  assert.ok(scanned.secondaryDb > 0);
+});
+
+test('fixed leakage has a finite return loss interval except at exact cancellation', () => {
+  const bound = directivityBound(30, -25);
+  near(bound.lowDb, 21.12, 0.005);
+  near(bound.highDb, 32.18, 0.005);
+  assert.deepEqual(directivityBound(25, -30), bound, 'Swapping the magnitudes preserves both endpoints');
+  assert.equal(directivityBound(40, -40).highDb, Infinity);
+  const directivityOnly = directivityBound(20, -30);
+  near(directivityOnly.lowDb, 17.61, 0.005);
+  near(directivityOnly.highDb, 23.30, 0.005);
+  const raw = calibrationSweep({ deviceReturnLossDb: 20, directivityDb: -30, sourceMatchDb: -20 });
+  near(Math.min(...raw.rows.map(row => row.rawDb)), 17.33, 0.005);
+  near(Math.max(...raw.rows.map(row => row.rawDb)), 22.97, 0.005);
+  const clippedCase = calibrationSweep({ deviceReturnLossDb: 40, directivityDb: -40, sourceMatchDb: -20, loadReturnLossDb: 40 });
+  near(Math.max(...clippedCase.rows.map(row => row.correctedDb)), 76.71, 0.005);
+});
+
+test('P1 lesson examples retain separate directivity, mismatch and power-balance witnesses', () => {
+  near(directivityFromElevation(Math.cos), 1.5, 1e-10);
+  near(directivityFromElevation(alpha => 1 + Math.sin(alpha)), 3, 1e-10);
+  const realisedGain = 15 + dB(mismatchEfficiency(10)) + 6.2;
+  near(realisedGain, 20.74, 0.005);
+  near(realisedGain - dB(mismatchEfficiency(14)), 20.92, 0.005);
+  const reflectionScale = 299792458 / (2 * 2e9);
+  near(reflectionScale * 1.95, 0.146, 0.0002);
+  near(299792458 / (2 * 10e6), 15, 0.02);
+  near(0.2 ** 2 + 0.98 ** 2, 1.0004);
+  near(2 * 0.6 ** 2, 0.72);
+  near(2 * (0.6 / Math.sqrt(2) + 0.6 / Math.sqrt(2)) ** 2, 1.44);
+
+  const lesson = id => registered.lessons.find(lesson => lesson.id === id);
+  assert.match(lesson('current-element-radiation').concepts.at(-1).text, /peak directivity is 3, or 4\.77 dBi/);
+  assert.match(lesson('network-analyser-measurements').examples[0].text, /146 mm of reflection distance/);
+  assert.match(lesson('antenna-ranges-and-pattern-tests').questions.at(-1).answer, /20\.92\$ dBi/);
+  assert.match(lesson('is-the-simulation-credible').questions.at(-1).answer, /If the inputs are exact, the one-port excitation bound fails/);
 });
 
 test('polarisation handedness, axes and receive power use the same viewing convention', () => {
@@ -199,6 +255,8 @@ test('aperture, calibration, numerical convergence and capstone calculations hav
   near(rectangularField('uniform', 10, 0), 1);
   near(rectangularField('uniform', 10, 0.1), 0);
   near(circularTaperEfficiency('parabolic'), 0.75);
+  near(rectangularTaperEfficiency('cosine'), 8 / Math.PI ** 2);
+  near(rectangularTaperEfficiency('cosine') ** 2, 0.657, 0.0001);
   const atEdge = apertureCut({ shape: 'rectangular', taper: 'cosineSquared', sizeWavelengths: 2 });
   assert.equal(atEdge.firstNullDeg, 180);
   assert.equal(atEdge.sidelobeDb, null);
@@ -209,7 +267,11 @@ test('aperture, calibration, numerical convergence and capstone calculations hav
   near(analyticReflection(4), -1 / 3);
   near(numericalPhaseVelocity(8, 1), 1);
   const simulate = (cellsPerWavelength, epsilonR) => reflectionExperiment({ cellsPerWavelength, courant: 0.8, epsilonR });
-  assert.equal(simulate(8, 1).simulatedMagnitude, 0);
+  assert.equal(simulate(8, 1).reflectedPeak.field, 0);
+  const pulses = reflectionExperiment({ cellsPerWavelength: 20, courant: 1, epsilonR: 4 });
+  near(pulses.incidentPeak.timePeriods, 5.75);
+  near(pulses.reflectedPeak.timePeriods, 14.15);
+  near(pulses.reflectedPeak.field / Math.abs(pulses.incidentPeak.field), -0.35210, 0.00001);
   assert.ok(Math.abs(simulate(40, 4).simulatedMagnitude - 1 / 3) < 0.01);
   assert.ok(Math.abs(simulate(8, 4).simulatedMagnitude - 1 / 3) > 0.1);
   near(farFieldDistance(3, 1.42e9), 85.26, 0.02);

@@ -22,11 +22,12 @@ export default function SParameterLab({ initialNetwork = 'quarter' }) {
   const data = useMemo(() => sweep({ network, parameter }), [network, parameter]);
   const settings = { network, ratio: marker, parameter, referenceShiftTheta: 2 * Math.PI * shift };
   const s = evaluateNetwork(settings);
+  const unshifted = evaluateNetwork({ ...settings, referenceShiftTheta: 0 });
   const delay = normalisedDelay(settings);
   const s11 = abs(s.s11);
   const s21 = abs(s.s21);
   const power = s11 ** 2 + s21 ** 2;
-  const deg = z => abs(z) < 1e-12 ? 'Undefined at a null' : fixed(arg(z) * 180 / Math.PI, 1) + '°';
+  const deg = z => abs(z) < 1e-12 ? 'Undefined at a null' : fixed(arg(z) * 180 / Math.PI, 1).replace('-', '−') + '°';
   const loss = value => value < 1e-12 ? '∞ dB' : dbText(Math.max(0, -20 * Math.log10(value)), 2);
   const caption = network === 'quarter'
     ? 'Port 1 is 50 Ω. Port 2 has the reference impedance ZL, and the line impedance is √(50 ZL) = ' + fixed(Math.sqrt(50 * parameter), 1) + ' Ω, a quarter wavelength long at f₀.'
@@ -44,7 +45,7 @@ export default function SParameterLab({ initialNetwork = 'quarter' }) {
     <Metrics items={[
       ['Return loss (−20 log₁₀ |S11|)', loss(s11)],
       ['Insertion loss (−20 log₁₀ |S21|)', loss(s21)],
-      ['|S11|² + |S21|²', fixed(power, 4)],
+      ['|S11|² + |S21|² (port 1 driven)', fixed(power, 4)],
       ['Dissipated power', fixed(100 * Math.max(0, 1 - power), 1) + ' %'],
       ['Reflection phase ∠S11', deg(s.s11)],
       ['Transmission phase ∠S21', deg(s.s21)],
@@ -60,11 +61,14 @@ export default function SParameterLab({ initialNetwork = 'quarter' }) {
         <line x1={x(marker)} x2={x(marker)} y1={y(-40)} y2={y(2)} stroke={color.amber} strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
       </>}
     </Axes>
-    <p className="lab-caption">{caption} Moving the port-1 plane changes the phase of S11 by twice the electrical shift and the phase of S21 by the shift. The magnitudes do not change. The chart floors magnitudes at −40 dB. The table shows magnitudes down to −60 dB. Group delay is reported in periods of the design frequency (delay × f₀).</p>
+    <p className="lab-caption">{caption} Moving port 1 toward the source adds a lossless line matched to the port reference. For electrical length θ, the phase shifts are −2θ for S11 and −θ for S21. The magnitudes stay fixed. The chart floors magnitudes at −40 dB. The table shows magnitudes down to −60 dB. Group delay is reported in periods of the design frequency (delay × f₀).</p>
     <DataDisclosure caption="Swept S-parameter magnitudes" columns={['f / f₀', '|S11| (dB)', '|S21| (dB)']}
       rows={[...tableRatios.map(r => {
         const e = evaluateNetwork({ network, ratio: r, parameter });
         return [fixed(r, 2), dbText(magnitudeDb(e.s11), 1), dbText(magnitudeDb(e.s21), 1)];
       }), ['Marker ' + fixed(marker, 2), dbText(magnitudeDb(s.s11), 2), dbText(magnitudeDb(s.s21), 2)]]} />
+    <DataDisclosure summary="Compare phase at the frequency marker" caption={'Phase at ' + fixed(marker, 2) + ' f₀, wrapped to ±180°'}
+      columns={['Coefficient', 'Original plane', 'Shifted plane']}
+      rows={['s11', 's21'].map(key => [key.toUpperCase(), deg(unshifted[key]), deg(s[key])])} />
   </div>;
 }

@@ -1,5 +1,5 @@
 import { lesson, reading } from './lesson.js';
-import { balanis, orfanidis, ruze } from './sources.js';
+import { balanis, hornGeometry, orfanidis, ruze } from './sources.js';
 
 export const apertures = [
   reading({
@@ -20,25 +20,25 @@ export const apertures = [
     title: 'Aperture patterns and beamwidth',
     summary: 'Compute beamwidth, first null, sidelobe and taper efficiency for uniform and tapered apertures and find the directivity from the area.',
     minutes: 14,
-    prerequisites: ['from-an-opening-to-a-beam'],
+    prerequisites: ['from-an-opening-to-a-beam', 'field-regions-and-far-field'],
     illustration: true,
     intuition: 'A satellite dish that is twice as wide in wavelengths sends a beam half as wide.',
     outcome: 'Estimate beamwidth, sidelobe level and directivity from the size and taper of a rectangular or circular aperture.',
     lab: 'aperture',
     labOptions: { initialShape: 'circular', initialTaper: 'uniform', initialSize: 10 },
     labPrompt: 'Select the circular aperture with uniform taper and a size of 10 λ. Read the half-power beamwidth, the sidelobe and the directivity. Then choose the parabolic taper and read the changes. Last, double the size and compare the beamwidth.',
-    labModelNote: 'The pattern is the Fourier transform of the aperture field in a plane aperture, and the model leaves out the obliquity factor and edge diffraction. Directivity includes only taper efficiency.',
+    labModelNote: 'The scalar model sums the aperture field with the phase appropriate to each far-field direction. Its directivity estimate includes only illumination taper.',
     concepts: [
-      ['The pattern is the Fourier transform of the aperture field', 'For a plane aperture, the far-field pattern in a plane is the Fourier transform of the field across the aperture in that plane. For a uniform field across a width $D$, the normalised pattern is $$F(\\theta) = \\frac{\\sin(\\pi D\\sin\\theta/\\lambda)}{\\pi D\\sin\\theta/\\lambda}$$ The first null is at $\\sin\\theta = \\lambda/D$. The half-power beamwidth is $0.886\\lambda/D$ radians, about $50.8\\lambda/D$ degrees, and the first sidelobe is $13.26$ dB below the peak.'],
+      ["The pattern is the Fourier transform of the aperture field", "The spatial Fourier transform adds the fields from across the whole aperture with a phase ramp set by the look direction. In a principal cut of a rectangular aperture with uniform illumination, the normalised field is $$F(\\theta) = \\frac{\\sin(\\pi D\\sin\\theta/\\lambda)}{\\pi D\\sin\\theta/\\lambda}.$$ Here $D$ is the width along the cut in metres and $\\theta$ is measured from the aperture normal. The first null satisfies $\\sin\\theta=\\lambda/D$ when $D\\ge\\lambda$. For an aperture many wavelengths wide, the half-power beamwidth is about $0.886\\lambda/D$ radians or $50.8\\lambda/D$ degrees, and the first sidelobe is 13.26 dB below the peak."],
       ['Circular apertures and tapers', 'A uniform circular aperture of diameter $D$ has the pattern $2J_1(x)/x$ with $x = \\pi D\\sin\\theta/\\lambda$ and $J_1$ the Bessel function of the first kind and order one. The half-power beamwidth is $1.029\\lambda/D$ radians, the first null is at $1.22\\lambda/D$ and the first sidelobe is $-17.6$ dB. A parabolic taper $(1-\\rho^2)$, where $\\rho$ is the radius divided by the aperture radius, widens the beam to $1.27\\lambda/D$ and lowers the first sidelobe to $-24.6$ dB.'],
-      ['Directivity and taper efficiency', 'An aperture of area $A$ has directivity $D_0 = 4\\pi A\\,\\varepsilon/\\lambda^2$, where $\\varepsilon$ is the aperture efficiency, the product of all efficiency terms. The taper efficiency alone is $\\varepsilon_\\mathrm{t} = \\left|\\int F\\,dA\\right|^2/\\left(A\\int|F|^2dA\\right)$ for aperture field $F$. It is 1 for uniform, $0.81$ for a cosine taper in one dimension and $0.75$ for a parabolic taper in a circular aperture. Real horns and reflectors also lose power to spillover, blockage, phase error and ohmic loss.'],
+      ["Directivity and taper efficiency", "A large, flat, uniformly illuminated aperture of area $A$ has broadside directivity near $4\\pi A/\\lambda^2$. For the scalar aperture pattern with constant phase, multiply by the taper efficiency $\\varepsilon_\\mathrm{t} = |\\int F\\,dA|^2/(A\\int |F|^2dA)$ for aperture field $F$. It is 1 for uniform illumination, $8/\\pi^2\\approx 0.811$ for a cosine in one dimension and uniform illumination in the other, and 0.75 for a parabolic taper on a circle. Phase errors and spillover can redistribute radiation and change directivity. Gain uses accepted input power as its reference, so include radiation efficiency for ohmic and other dissipative losses. Port mismatch then gives realised gain."],
     ],
     examples: [['A 10 wavelength circular aperture', 'With $D = 10\\lambda$ and a uniform field, the half-power beamwidth is $1.029/10 = 0.1029$ rad $= 5.9°$, the first null is $1.22/10 = 0.122$ rad $= 7.0°$ from the axis, and $D_0 = \\pi^2 \\times 10^2 \\times 1 = 987$, which is $29.9$ dBi. With the parabolic taper $\\varepsilon_\\mathrm{t} = 0.75$, so $D_0 = 740$, which is $28.7$ dBi, the beamwidth grows to $7.3°$ and the sidelobe falls to $-24.6$ dB.']],
     questions: [
       ['A rectangular aperture has a uniform field and is $20\\lambda$ wide. Estimate its half-power beamwidth in degrees in the plane of the width.', '$\\mathrm{HPBW} \\approx 50.8\\lambda/D = 50.8/20 = 2.54°$.'],
       ['By what factor does the beamwidth change when the circular aperture diameter doubles, and what happens to the directivity in decibels?', 'The beamwidth halves. The area grows by four, so the directivity rises by $10\\log_{10}4 = 6.02$ dB at the same efficiency.'],
     ],
-    sources: [balanis('Ch. 12 aperture antennas, rectangular and circular apertures and the tables of beamwidth and sidelobe level'), orfanidis('chapter on aperture antennas, rectangular and circular apertures')],
+    sources: [balanis('§§12.4–12.6, pp. 648–675, directivity and aperture patterns, and §12.9, pp. 684–702, Fourier transforms'), orfanidis('chapter on aperture antennas, rectangular and circular apertures')],
   }),
   lesson({
     id: 'horn-antennas',
@@ -50,19 +50,19 @@ export const apertures = [
     outcome: 'Find the aperture and flare length of an optimum pyramidal horn and estimate its directivity.',
     lab: 'aperture',
     labOptions: { initialShape: 'rectangular', initialTaper: 'cosine', initialSize: 8 },
-    labPrompt: 'Select the square aperture with a cosine taper, which is close to the H-plane of a horn, and a size of 8 λ. Read the half-power beamwidth and the sidelobe. Then switch to the uniform taper to see the narrower beam and higher sidelobe that an E-plane field would have.',
-    labModelNote: 'A horn’s H-plane field is close to a cosine. Its E-plane field is nearly uniform with a quadratic phase error that the lab does not include. The lab therefore shows an upper bound on directivity.',
+    labPrompt: 'At 8 λ, use the cosine taper as a comparison for a horn’s H-plane cut. Read the beamwidth and sidelobe. Use the uniform taper to compare with an ideal constant-phase E-plane cut.',
+    labModelNote: 'The lab uses the same cosine taper in both axes of the square, so its taper efficiency is about 0.657. An ideal constant-phase horn with a cosine in the H-plane and uniform amplitude in the E-plane has about 0.811 taper efficiency. Compare principal-cut shapes at equal widths. The real horn also has phase error.',
     concepts: [
-      ['A flare that grows the aperture', 'A horn gradually widens a waveguide so that its fields spread into a larger aperture and the wave meets free space with little reflection. A pyramidal horn flares in both planes. In the H-plane, the field across the aperture follows the cosine of the waveguide’s dominant mode. In the E-plane it is nearly uniform. The directivity follows the aperture rules of the last lesson.'],
-      ['Phase error limits the flare', 'The wave leaving the throat is curved, so the path from the apex to the aperture edge is longer than the path along the axis. For aperture width $a_1$ and slant length $\\rho$ the extra path is about $s = a_1^2/(8\\rho)$ in metres. A larger $s$ reduces the directivity because the aperture is not in phase. An optimum horn trades gain against length with $s \\approx \\lambda/4$ in the E-plane, which gives $b_1 = \\sqrt{2\\lambda\\rho}$, and $s \\approx 3\\lambda/8$ in the H-plane, which gives $a_1 = \\sqrt{3\\lambda\\rho}$.'],
-      ['Gain of an optimum horn', 'An optimum pyramidal horn has an aperture efficiency of about 0.5, so $D_0 \\approx 0.51\\cdot4\\pi a_1 b_1/\\lambda^2$. Gain standards are horns because their gain can be computed within a fraction of a decibel from dimensions. A longer horn with the same aperture has less phase error and slightly higher gain, and a shorter horn costs gain.'],
+      ['A flare that grows the aperture', 'A horn gradually widens a waveguide so that its fields spread into a larger aperture and the wave meets free space with little reflection. A pyramidal horn flares in both planes. The aperture field amplitude follows the dominant-mode cosine in the H-plane and is nearly uniform in the E-plane. The directivity follows the aperture rules of the last lesson.'],
+      ["Phase error limits the flare", "A ray from a virtual apex to the aperture edge travels farther than an axial ray. For aperture dimension $w$ and axial apex-to-aperture distance $\\rho$, the excess path is about $w^2/(8\\rho)$ when $w/(2\\rho)$ is small. A finite throat has a different virtual apex in each plane. If $a$ and $b$ are throat width and height, $a_1$ and $b_1$ are aperture width and height, and $L$ is the common physical axial length, geometry gives $\\rho_\\mathrm{H}=La_1/(a_1-a)$ and $\\rho_\\mathrm{E}=Lb_1/(b_1-b)$. Approximate design targets for edge path excess are $3\\lambda/8$ in H and $\\lambda/4$ in E. All lengths use the same units."],
+      ["Gain of an optimum horn", "Near those phase-error targets a typical pyramidal horn has broadside directivity near $0.51\\cdot4\\pi a_1b_1/\\lambda^2$ in the approximate aperture model. The 0.51 accounts for illumination taper and phase error. To quote gain at the feed, include dissipative efficiency from the accepted power at that plane. A gain-standard horn uses a more accurate calculation or calibration. Extending the flare length for a fixed opening reduces aperture phase error."],
     ],
-    examples: [['An X-band horn at 10 GHz', 'At 10 GHz the wavelength is $29.98$ mm. For a common slant length, $\\rho = a_1^2/(3\\lambda) = b_1^2/(2\\lambda)$, so $a_1 = 1.225\\,b_1$. Take $a_1 = 90$ mm and $b_1 = 73.5$ mm. The slant length is $0.0735^2/(2 \\times 0.02998) = 90.1$ mm. The area is $6.62\\times10^{-3}$ m², so $D_0 \\approx 0.51 \\times 4\\pi \\times 6.62\\times10^{-3}/(0.02998)^2 = 47$, which is $16.7$ dBi.']],
+    examples: [["An X-band horn at 10 GHz", "Use a WR-90 throat of $a=22.86$ mm and $b=10.16$ mm at $\\lambda=29.98$ mm. Choose $a_1=90$ mm. The H-plane target sets the common axial length $L\\approx a_1(a_1-a)/(3\\lambda)=67.2$ mm. The E-plane condition then gives $b_1(b_1-b)\\approx 2\\lambda L$, whose positive solution is $b_1\\approx68.8$ mm. Use the same $L$ for both walls. The aperture area is about $6.19\\times10^{-3}$ m² and the directivity estimate is $0.51\\cdot4\\pi A/\\lambda^2\\approx44$, or 16.4 dBi. This is a first sizing pass using small-angle path differences."]],
     questions: [
-      ['Compare the 16.7 dBi horn with a uniform circular aperture of the same area. How much directivity does the horn give up?', 'The uniform aperture would give $4\\pi A/\\lambda^2 = 92.5$, which is $19.7$ dBi. The horn gives about 47, so it gives up $10\\log_{10}(92.5/47) = 2.9$ dB through its cosine taper and quadratic phase error.'],
-      ['What flare slant length does an optimum horn need for $a_1 = 120$ mm at 10 GHz?', '$\\rho = a_1^2/(3\\lambda) = 0.12^2/(3 \\times 0.02998) = 0.160$ m. The horn is 160 mm long to its aperture.'],
+      ["How does the example compare with a uniform constant-phase aperture of the same area?","At the same area, the horn model gives a directivity ratio of 0.51, or about 2.9 dB less. Its cosine taper and phase error account for the difference."],
+      ["For a WR-90 throat and $a_1=120$ mm at 10 GHz, find the H-plane apex distance and the physical axial length.", "The H-plane target gives a virtual-apex axial distance $\\rho_\\mathrm{H}\\approx a_1^2/(3\\lambda)=160$ mm. For a WR-90 throat the physical axial length is $L\\approx\\rho_\\mathrm{H}(1-a/a_1)=130$ mm. The plane’s slanted wall has a separate length."],
     ],
-    sources: [balanis('Ch. 13 horn antennas, optimum pyramidal horn'), orfanidis('chapter on aperture antennas, horns')],
+    sources: [balanis('§13.4, pp. 743–756, pyramidal horn'), hornGeometry],
   }),
   lesson({
     id: 'reflector-antennas',
@@ -75,18 +75,18 @@ export const apertures = [
     outcome: 'Compute dish gain from diameter and efficiency, including surface error and pointing loss.',
     lab: 'aperture',
     labOptions: { initialShape: 'circular', initialTaper: 'parabolic', initialSize: 25 },
-    labPrompt: 'Select the circular aperture with the parabolic taper and a size of 25 λ, a good model of a prime-focus dish illuminated at its edge. Read the beamwidth and directivity. Then change to the uniform taper and see the gain a perfectly lit dish would have.',
-    labModelNote: 'The lab shows the aperture-field side of the budget. It does not include spillover, blockage, surface error or feed loss, which the worked example adds.',
+    labPrompt: 'Select the circular aperture with the parabolic taper and a size of 25 λ, a good model of a prime-focus dish illuminated at its edge. Read the beamwidth and directivity. Then change to the uniform taper and compare the directivity of a uniformly illuminated aperture.',
+    labModelNote: 'The lab models the effect of aperture taper. The worked example uses an estimated baseline efficiency and applies surface and pointing losses separately.',
     concepts: [
       ['A paraboloid makes a flat phase front', 'A paraboloidal reflector sends a ray from the focus to the surface and out along the axis. Every path from the focus to the aperture plane has the same length. A small feed at the focus therefore lights an aperture of diameter $D$ with a field of constant phase. The focal ratio $f/D$ sets how far the dish is curved and how the feed illuminates it.'],
-      ['Gain from diameter and efficiency', 'The gain is $G = \\eta\\,(\\pi D/\\lambda)^2$, where $\\eta$ is the aperture efficiency, usually 0.5 to 0.7 for simple dishes. It is the product of taper, spillover, blockage, surface error and feed loss. The half-power beamwidth is about $70\\lambda/D$ degrees, which depends on the illumination. For a surface with random root-mean-square error $\\epsilon$, the Ruze factor $\\exp[-(4\\pi\\epsilon/\\lambda)^2]$ multiplies the gain.'],
+      ['Gain from diameter and efficiency', 'The gain is $G = \\eta\\,(\\pi D/\\lambda)^2$, where $\\eta$ is the aperture efficiency, usually 0.5 to 0.7 for simple dishes. Specify which losses are included in the chosen efficiency and refer accepted power to the feed. Apply each separate loss once. The half-power beamwidth is about $70\\lambda/D$ degrees, which depends on the illumination. For a surface with random root-mean-square error $\\epsilon$, the Ruze factor $\\exp[-(4\\pi\\epsilon/\\lambda)^2]$ multiplies the gain.'],
       ['Pointing and blockage', 'A pointing error of $\\delta$ away from the beam centre costs about $12(\\delta/\\theta_{3\\mathrm{dB}})^2$ dB, where $\\theta_{3\\mathrm{dB}}$ is the half-power beamwidth. A feed or struts in front of the dish block part of the aperture and raise sidelobes. An offset-fed dish moves the feed out of the beam to avoid this. The far-field distance of the dish is $2D^2/\\lambda$.'],
     ],
-    examples: [['A 1.2 m dish at 12 GHz', 'At 12 GHz $\\lambda = 24.98$ mm. With $\\eta = 0.6$, $G = 0.6\\,(\\pi \\times 1.2/0.02498)^2 = 13\\,660$, which is $41.4$ dBi. The half-power beamwidth is $70 \\times 0.02498/1.2 = 1.46°$. The far-field distance is $2 \\times 1.44/0.02498 = 115$ m. A surface error of 0.5 mm rms costs $\\exp[-(4\\pi \\times 0.5/24.98)^2] = 0.939$, which is $-0.27$ dB. A pointing error of $0.3°$ costs $12\\,(0.3/1.46)^2 = 0.51$ dB.']],
+    examples: [['A 1.2 m dish at 12 GHz', 'At 12 GHz $\\lambda = 24.98$ mm. With baseline $\\eta = 0.6$ before applying surface and pointing losses, $G = 0.6\\,(\\pi \\times 1.2/0.02498)^2 = 13\\,660$, which is $41.4$ dBi. The half-power beamwidth is $70 \\times 0.02498/1.2 = 1.46°$. The far-field distance is $2 \\times 1.44/0.02498 = 115$ m. A surface error of 0.5 mm rms costs $\\exp[-(4\\pi \\times 0.5/24.98)^2] = 0.939$, which is $-0.27$ dB. A pointing error of $0.3°$ costs $12\\,(0.3/1.46)^2 = 0.51$ dB. Subtracting both losses from 41.4 dBi gives about 40.6 dBi in the offset direction.']],
     questions: [
       ['Why does doubling the frequency of the same dish raise the gain by about 6 dB?', 'Gain scales as $(D/\\lambda)^2$. Doubling the frequency halves $\\lambda$, so $D/\\lambda$ doubles and the gain rises by a factor of four, which is $6.02$ dB, if the efficiency stays the same. Surface error, however, costs more at the higher frequency.'],
       ['At 30 GHz the surface of the dish in the example has the same 0.5 mm rms error. What is the Ruze efficiency?', 'At 30 GHz $\\lambda = 9.993$ mm. $\\exp[-(4\\pi \\times 0.5/9.993)^2] = \\exp(-0.395) = 0.674$, which is $-1.72$ dB. A surface error that is negligible at 12 GHz is significant at 30 GHz.'],
     ],
-    sources: [balanis('Ch. 15 reflector antennas, parabolic reflector'), ruze, orfanidis('chapter on reflector antennas')],
+    sources: [balanis('§15.4, pp. 884–920, parabolic reflector'), ruze, orfanidis('chapter on reflector antennas')],
   }),
 ];
