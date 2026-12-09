@@ -14,6 +14,16 @@ Engineering Leadership starts at the closed Batch 13 checkpoint `c0b2d00f`, with
 
 Codex/Sol leads integration and uses the universal fallback for visual direction, curriculum architecture, research and authoring while the preferred providers remain quota-limited. Three isolated authors own their respective course files. Integration owns the registry, shared styles, prerequisite links, compatibility fixtures and release validation. Separate reviewers will check the courses independently of authorship. [Visual and interaction direction](visual-design.md)
 
+## Course registration
+
+| Course | Groups | Units | Lessons | Figures | Labs | Scored assessments | Scored questions | Glossary entries |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| [Engineering Ethics](../engineering-ethics-course-plan.md) | 3 | 4 | 15 | 3 | 1 | 5 | 18 | 30 |
+
+Engineering Ethics registers with three optional prerequisite routes, 11 worked examples and 22 practice exercises. The `d3ad4774` registration checkpoint contains 68 courses, 1,723 lessons and 1,350 assessments. It preserves the Batch 13 checkpoint's 2,635 bookmarked routes and 1,345 saved assessments. Independent review is underway.
+
+The frozen registration checkpoint passed type checking, the production build, 754 Node tests with PostgreSQL, 20 production course checks across Chromium and WebKit, four account and learning-path browser checks and three HTTP runtime checks. The course checks covered desktop and mobile layouts, both themes, keyboard and touch, and the direct-entry capstone.
+
 ## Independent integration references
 
 - For a technical leadership decision record, check whether another engineer can reproduce the recommendation from the criteria, alternatives, evaluation method and results, and identify who made the final decision. NASA's public decision analysis guidance names those evidence fields. Fieldbook's local case can assign different decision roles. [NASA Systems Engineering Handbook §6.8](https://www.nasa.gov/reference/6-8-decision-analysis/)
