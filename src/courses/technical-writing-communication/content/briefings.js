@@ -50,7 +50,7 @@ export const briefingLessons = [
 
 **Work and deliverable.** The test engineer will replay the same four IDs on each configuration under the same five-message-per-second competing stream. Use the V-01 endpoints and 20 s criterion as a provisional screen for the busy bench case. Repeat matched runs, keep per-ID logs and write an updated report with the run conditions.
 
-**Next decision.** Review a supervised one-station field pilot only if every candidate run confirms all four IDs by 20 s and the test engineer has checked live freshness against an agreed limit. Pause and investigate upon a missing ID, an unresolved deadline, a late acknowledgement or an invalid observation log.
+**Next decision.** Review a supervised one-station field pilot only if every candidate run confirms all four IDs by 20 s and live freshness meets an agreed limit. Pause pilot advancement and investigate if a candidate ID is missing, unresolved or late, or if either configuration has an invalid observation log.
 
 The request commits time and a learning objective. A clean set of bench runs would support reviewing a pilot, with field conditions and risks still to be considered.`,
     }],
