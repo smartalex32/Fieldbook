@@ -46,11 +46,17 @@ for (const [width, colorScheme] of [[320, 'dark'], [1280, 'light']]) {
     const stage = replay.getByRole('slider', { name: 'Replay stage' });
     await stage.press('ArrowRight');
     await replay.locator('summary').press('Enter');
-    await expect(replay.getByRole('row', { name: 'B 2030-01-17 31' })).toBeVisible();
+    await expect(replay.getByRole('row', { name: 'B 2030-01-17 31 C14-B' })).toBeVisible();
+    await stage.press('ArrowRight');
+    await expect(replay.getByText('RUN-3 · P3 · K2 · cold cache', { exact: true })).toBeVisible();
+    await stage.press('ArrowRight');
+    await expect(replay.getByText('RUN-P · P4 · K2 · cold cache', { exact: true })).toBeVisible();
+    await expect(replay.getByRole('row', { name: /^B C14-B 31 31 / })).toContainText('Fill');
     await stage.press('End');
+    await expect(replay.getByText('RUN-K · P4 · K2 · cold cache', { exact: true })).toBeVisible();
     await expect(metric(replay, 'Station A output')).toHaveText('23 µg/L');
     // Keep the evidence disclosure open while moving between replay stages.
-    await expect(replay.getByRole('row', { name: /^A 23 / })).toContainText('Fill');
+    await expect(replay.getByRole('row', { name: /^A C14-A 23 23 / })).toContainText('Fill');
     await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
 
@@ -66,6 +72,12 @@ for (const [width, colorScheme] of [[320, 'dark'], [1280, 'light']]) {
     await expect(effect.getByText('Observed failure rate exceeds the ceiling')).toBeVisible();
     await effect.locator('summary').press('Enter');
     await expect(effect.getByRole('row', { name: /^Recurring failures / })).toContainText('1.17%');
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+
+    await page.goto(path('assessment/cedar-investigation'));
+    await expect(page.getByRole('row', { name: /^RUN-4 / })).toContainText('day-only key K1');
+    const selfReview = page.getByRole('main').getByRole('link', { name: 'Write a reviewable causal account and reopen rule' });
+    await expect(selfReview).toHaveAttribute('href', '#course/root-cause-analysis/write-the-investigation-record');
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
   });
 }

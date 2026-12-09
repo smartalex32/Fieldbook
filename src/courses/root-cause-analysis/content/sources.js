@@ -1,6 +1,7 @@
-export const doe = section => ({
+export const doe = (section, page) => ({
   label: 'U.S. Department of Energy RCA Guidance · ' + section,
-  url: 'https://www.energy.gov/ehss/articles/doe-ne-std-1004-92',
+  url: page ? `https://www.energy.gov/sites/default/files/2026-04/DOE-NE-STD-1004-92.pdf#page=${page + 6}`
+    : 'https://www.energy.gov/ehss/articles/doe-ne-std-1004-92',
 });
 
 export const asq = (title, page = 'root-cause-analysis/tools') => ({

@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Axes, Legend, Metrics, Slider, color, fixed } from '../../../components/lab/PlotKit.jsx';
 import {
   baseline, effectiveness, events, failureRate, faultModels, followUps, interval, minimalSets,
-  orderRelation, replaySteps, reportReplay, stationSamples,
+  orderRelation, replayBuild, replaySteps, stationSamples,
 } from './models.js';
 import './analysis-labs.css';
 
@@ -97,7 +97,7 @@ export function ReplayLab() {
   const [order, setOrder] = useState('a');
   const entry = replaySteps[step - 1];
   const samples = order === 'b' ? stationSamples.toReversed() : stationSamples;
-  const rows = reportReplay(samples, entry.stationAware);
+  const rows = entry.parser ? replayBuild(samples, entry) : [];
   const reverseCombined = step === 1 && order === 'b';
   const prediction = reverseCombined ? 'The day-only key predicts both displayed values will now be 31.' : entry.prediction;
   const finding = reverseCombined ? 'The order switch moves the wrong value to A. Its hit returns the payload filled by B.' : entry.finding;
@@ -108,15 +108,16 @@ export function ReplayLab() {
       <CaseSelect name="Station sequence" value={order} entries={{ a: { label: 'A then B' }, b: { label: 'B then A' } }} onChange={setOrder} />
     </div>
     <dl className="rca-inference" aria-live="polite">
+      <div><dt>Evidence ID</dt><dd>{entry.id}{entry.parser && ` · ${entry.parser} · ${entry.key} · cold cache`}</dd></div>
       <div><dt>Prediction</dt><dd>{prediction}</dd></div>
       <div><dt>Finding</dt><dd>{finding}</dd></div>
     </dl>
-    {entry.showReport
-      ? <EvidenceTable title="Inspect the lookup trace" columns={['Station', 'Input (µg/L)', 'Key', 'Lookup', 'Output (µg/L)', 'Payload station']}
-        rows={rows.map(({ station, input, key, hit, output, source }) => [station, input, key, hit ? 'Hit' : 'Fill', output, source])} />
-      : <EvidenceTable title="Inspect the source inventory" columns={['Station', 'Date', 'Accepted value (µg/L)']}
-        rows={samples.map(({ station, date, value }) => [station, date, value])} />}
-    {entry.showReport && <Metrics items={rows.map(({ station, output }) => ['Station ' + station + ' output', output + ' µg/L'])} />}
+    {entry.parser
+      ? <EvidenceTable title="Inspect the lookup trace" columns={['Station', 'Source ID', 'Raw text', 'Parsed (µg/L)', 'Key', 'Lookup', 'Output (µg/L)', 'Payload station']}
+        rows={rows.map(({ station, record, raw, input, key, hit, output, source }) => [station, record, raw, input, key, hit ? 'Hit' : 'Fill', output, source])} />
+      : <EvidenceTable title="Inspect the source inventory" columns={['Station', 'Date', 'Accepted value (µg/L)', 'Source ID']}
+        rows={samples.map(({ station, date, value, id }) => [station, date, value, id])} />}
+    {entry.parser && <Metrics items={rows.map(({ station, output }) => ['Station ' + station + ' output', output + ' µg/L'])} />}
   </div>;
 }
 
@@ -156,8 +157,8 @@ export function EffectivenessLab() {
         })}
       </>}
     </Axes>
-    <EvidenceTable title="Inspect comparison denominators" columns={['Window', 'Failures', 'Eligible runs', 'Rate', 'Workload']}
+    <EvidenceTable title="Inspect comparison denominators" columns={['Window', 'Failures', 'Eligible runs', 'Rate', 'Workload', 'Evidence ID']}
       rows={samples.map(sample => [sample.label, sample.failures, sample.runs, rateText(failureRate(sample)),
-        sample === baseline ? 'Reference' : sample.matched ? 'Matched' : 'Changed'])} />
+        sample === baseline ? 'Reference' : sample.matched ? 'Matched' : 'Changed', sample.id])} />
   </div>;
 }

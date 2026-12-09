@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { baseline, effectiveness, events, failureRate, faultModels, followUps, interval, minimalSets,
-  orderRelation, reportReplay, stationSamples } from '../src/courses/root-cause-analysis/labs/models.js';
+  orderRelation, parseStationReading, replayBuild, replaySteps, reportReplay, stationSamples } from '../src/courses/root-cause-analysis/labs/models.js';
 
 test('independent clock bounds distinguish overlap, touched endpoints and strict order', () => {
   const [ingress, worker] = events;
@@ -38,4 +38,17 @@ test('effectiveness screen requires matched exposure, a sufficient denominator a
   assert.equal(effectiveness(followUps.short, 1).reasons[0], 'Observation window has too few eligible runs');
   assert.equal(effectiveness(followUps.changed, 1).reasons[0], 'Workload does not match the baseline');
   assert.equal(effectiveness(followUps.repeated, 1).reasons[0], 'Observed failure rate exceeds the ceiling');
+});
+
+test('the versioned Cedar runs isolate parser and key changes against retained inputs', () => {
+  const runs = Object.fromEntries(replaySteps.filter(step => step.parser).map(step => [step.id, step]));
+  assert.throws(() => parseStationReading(' 23 ', 'P3'), RangeError);
+  assert.equal(parseStationReading(' 23 ', 'P4'), 23);
+  assert.throws(() => parseStationReading(' ', 'P4'), RangeError);
+  const outcome = id => replayBuild(stationSamples, runs[id]).map(({ record, raw, input, output }) => [record, raw, input, output]);
+  assert.deepEqual(outcome('RUN-4'), [['C14-A', '23', 23, 23], ['C14-B', '31', 31, 23]]);
+  assert.deepEqual(outcome('RUN-P'), outcome('RUN-3'));
+  assert.deepEqual(outcome('RUN-K'), outcome('RUN-P'));
+  assert.equal(runs['RUN-P'].parser, runs['RUN-4'].parser);
+  assert.notEqual(runs['RUN-4'].key, runs['RUN-K'].key);
 });

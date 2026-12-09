@@ -1,7 +1,7 @@
 export const events = [
-  { id: 'A', label: 'Ingress', time: 12, evidence: 'Request accepted at ingress' },
-  { id: 'B', label: 'Worker lookup', time: 16, evidence: 'Cache lookup logged' },
-  { id: 'C', label: 'Report receipt', time: 31, evidence: 'Sink receives report' },
+  { id: 'A', label: 'Ingress', time: 12, evidence: 'T12 · Request accepted at ingress' },
+  { id: 'B', label: 'Worker lookup', time: 16, evidence: 'W27 · Cache lookup logged' },
+  { id: 'C', label: 'Report receipt', time: 31, evidence: 'R31 · Sink receives report' },
 ];
 
 export function interval(time, bound) {
@@ -42,7 +42,10 @@ export function minimalSets(model) {
   return active.filter(set => !active.some(other => other.length < set.length && other.every(key => set.includes(key))));
 }
 
-export const stationSamples = [{ station: 'A', date: '2030-01-17', value: 23 }, { station: 'B', date: '2030-01-17', value: 31 }];
+export const stationSamples = [
+  { id: 'C14-A', station: 'A', date: '2030-01-17', raw: '23', value: 23 },
+  { id: 'C14-B', station: 'B', date: '2030-01-17', raw: '31', value: 31 },
+];
 
 export function reportReplay(samples, stationAware) {
   const cache = new Map();
@@ -58,33 +61,49 @@ export function reportReplay(samples, stationAware) {
 
 export const replaySteps = [
   {
-    title: 'Combined build', stationAware: false, showReport: true,
+    title: 'Combined build', id: 'RUN-4', parser: 'P4', key: 'K1',
     prediction: 'The altered parser and the shared cache key can each predict B = 23 in this sequence.',
     finding: 'The discrepancy reproduces. The lookup trace shows B receives a payload filled by A.',
   },
   {
-    title: 'Source inventory', showReport: false,
+    title: 'Source inventory', id: 'C14',
     prediction: 'The missing-source account predicts that an accepted B input is absent.',
     finding: 'Both required inputs are present in the retained fixture. The missing-source prediction is contradicted for this run.',
   },
   {
-    title: 'Parser-only build', stationAware: true, showReport: true,
+    title: 'Prior build', id: 'RUN-3', parser: 'P3', key: 'K2',
+    prediction: 'The prior parser and station-aware key are expected to preserve each accepted station value.',
+    finding: 'Each input yields its expected reading. Use this run, with the same inputs, as the parser-only control.',
+  },
+  {
+    title: 'Parser-only build', id: 'RUN-P', parser: 'P4', key: 'K2',
     prediction: 'The parser-only account predicts B = 23 with the changed parser and the previous station-aware key.',
     finding: 'The parser-only build preserves both readings. The parser-only prediction is contradicted in the fixture.',
   },
   {
-    title: 'Restore station-aware key', stationAware: true, showReport: true,
+    title: 'Restore station-aware key', id: 'RUN-K', parser: 'P4', key: 'K2',
     prediction: 'Reinstating station identity in the key while holding parser and inputs fixed predicts distinct payloads.',
     finding: 'Both expected values return. Together with the original hit trace, the replay supports cross-station cache reuse.',
   },
 ];
 
-export const baseline = { label: 'Baseline', failures: 24, runs: 1200, matched: true };
+export function parseStationReading(raw, parser) {
+  const value = parser === 'P4' ? raw.trim() : raw;
+  if (!/^[0-9]+$/.test(value)) throw new RangeError('Expected a nonnegative integer station reading.');
+  return Number(value);
+}
+
+export function replayBuild(samples, { parser, key }) {
+  const parsed = samples.map(sample => ({ ...sample, value: parseStationReading(sample.raw, parser) }));
+  return reportReplay(parsed, key === 'K2').map((row, index) => ({ ...row, record: parsed[index].id, raw: parsed[index].raw }));
+}
+
+export const baseline = { id: 'F0', label: 'Baseline', failures: 24, runs: 1200, matched: true };
 export const followUps = {
-  matched: { label: 'Matched follow-up', failures: 6, runs: 1200, matched: true },
-  short: { label: 'Short window', failures: 0, runs: 180, matched: true },
-  changed: { label: 'Changed workload', failures: 3, runs: 1200, matched: false },
-  repeated: { label: 'Recurring failures', failures: 14, runs: 1200, matched: true },
+  matched: { id: 'F1', label: 'Matched follow-up', failures: 6, runs: 1200, matched: true },
+  short: { id: 'F2', label: 'Short window', failures: 0, runs: 180, matched: true },
+  changed: { id: 'F3', label: 'Changed workload', failures: 3, runs: 1200, matched: false },
+  repeated: { id: 'F4', label: 'Recurring failures', failures: 14, runs: 1200, matched: true },
 };
 
 export const failureRate = sample => 100 * sample.failures / sample.runs;

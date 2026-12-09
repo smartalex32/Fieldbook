@@ -19,7 +19,7 @@ export const hypotheses = [
     ],
     examples: [['Make a Cedar chain testable', 'Published B has A’s value. The trace may show a lookup returning A’s cache entry. The two requests may form the same day-only key. The key’s construction and a two-station replay can test those links. If A’s value came from the parser output before the cache lookup, follow the other branch.']],
     questions: [['What question would turn “the reviewer missed it” into an engineering lead?', 'Which fixture, review rule or report preview would expose the two-station mismatch, and what records show whether it was applied?'], ['Is a cause established because a chain ends in a broad team practice?', 'Only the links with supporting evidence can be treated as findings. A broad practice can remain a hypothesis while the action targets a tested mechanism.']],
-    sources: [asq('Five Whys and Five Hows', 'five-whys'), doe('Events and causal factors analysis'), sre],
+    sources: [asq('Five Whys and Five Hows', 'five-whys'), doe('§5.2.1 · Events and causal factors, p. 9', 9), sre],
   }),
   practice({
     id: 'build-a-fishbone', title: 'Group hypotheses with a fishbone diagram', minutes: 17,
@@ -32,7 +32,7 @@ export const hypotheses = [
     ],
     examples: [['Build a Cedar investigation map', 'Under source, collect accepted sample identifiers for both stations. Under transform, test a parser-only build. Under state, inspect the fields and provenance of the cache hit. Under publication, compare the final artifact to the in-memory result. Each branch has a concrete test.']],
     questions: [['How should the drawing show that an input branch’s candidate is contradicted?', 'Retain the candidate and its linked observation, and label it contradicted for the tested case. Keep the assumption about source completeness alongside the evidence.'], ['Which branch is most likely if state contains six ideas and publication contains one?', 'The diagram alone cannot rank their likelihood. Compare each candidate with observations, test consequences and collect additional evidence.']],
-    sources: [asq('Fishbone Diagram', 'fishbone'), doe('Assessment methods')],
+    sources: [asq('Fishbone Diagram', 'fishbone'), doe('§5.1 · Assessment and reporting guidance, p. 8', 8)],
   }),
   practice({
     id: 'draw-a-causal-graph', title: 'Distinguish causal links from event order', minutes: 23,
@@ -45,7 +45,7 @@ export const hypotheses = [
     ],
     examples: [['Separate deployment context from the mechanism', 'The Cedar deployment changes both parser logic and cache behavior. Draw arrows to both changes, then separate candidate arrows from each change to the wrong row. An environment with the same parser and a repaired key changes only the cache branch.']],
     questions: [['Why does a graph with one arrow from release to defect deserve refinement?', 'It gives a useful intervention boundary but hides changes inside the release and shared changes in data or instrumentation. Name intermediate conditions with ways to measure them.'], ['How should a repair that changes both parser and cache be recorded?', 'Record the intervention as a bundle that repaired the tested output. Preserve the separate candidate arrows until other evidence distinguishes them.']],
-    sources: [doe('Events and causal factors analysis'), sre],
+    sources: [doe('§5.2.1 and Appendix D · Events and causal factors, p. 9', 9), sre],
   }),
 ];
 
@@ -70,7 +70,7 @@ export const logic = [
     examples: [['Check a blocked report at two workers', 'Let Q mean the primary queue stays blocked, R mean standby recovery is unavailable during the interval, and C mean configuration invalidates both starts. The top event is (Q AND R) OR C under the named assumptions. Q alone is insufficient because the standby can complete the valid job.']],
     questions: [['With Q and C true and R false, which route satisfies the top event?', 'The C route. The Q AND R route needs both inputs.'], ['A primary queue first blocks after a valid report was already published. Why might the event be irrelevant?', 'The top event concerns publication by the deadline. Scope Q to the period when the queue can prevent that publication.']],
     knowledgeCheck: checks.gates,
-    sources: [nasa, doe('Barrier analysis and management oversight')],
+    sources: [nasa, doe('§5.2.3 · Barrier analysis, p. 13', 13)],
   }),
   practice({
     id: 'find-minimal-sets', title: 'Find minimal combinations and repeated conditions', minutes: 20,
@@ -96,7 +96,7 @@ export const logic = [
     ],
     examples: [['Explain why the Cedar report reached publication', 'A day-only cache key enables cross-station reuse. The publication gate checks row count and accepts two rows. A source-to-report station-value comparison would detect this fixture’s failure because it consults the original station records.']],
     questions: [['Is a passing row-count check evidence that the Cedar gate worked?', 'It is evidence that the implemented count rule passed. Assess whether that rule could stop this particular mismatch.'], ['How would you test that a backup actually protects a deadline?', 'Hold the primary unavailable in a safe replay and verify valid output via the backup within the declared window. Check shared upstream assumptions.']],
-    sources: [doe('Barrier analysis and actions'), nasa],
+    sources: [doe('§5.2.3 and Appendix F · Barrier analysis, p. 13', 13), nasa],
   }),
 ];
 
@@ -117,15 +117,15 @@ export const discrimination = [
     ],
     examples: [['Separate parser and input completeness', 'Confirm both source inputs, then run the changed parser with previous cache behavior. If the parser-only output gives 23 and 31, the particular parser prediction fails under these conditions. A concurrency-dependent parser problem could remain outside the model.']],
     questions: [['Both candidates predict that station B shows 23 after a combined deployment. What should a useful replay change?', 'Separate the candidate changes or isolate a stage where the predicted values differ. Keep the same input, selected check and reference behavior.'], ['Why reproduce the failing case before altering the code?', 'A baseline failure demonstrates that the setup can express and detect the discrepancy. Otherwise a passing repair test can be uninformative.']],
-    sources: [doe('Change analysis'), asq('Problem solving', 'problem-solving')],
+    sources: [doe('§5.2.2 and Appendix E · Change analysis, p. 13', 13), asq('Problem solving', 'problem-solving')],
   }),
   practice({
     id: 'isolate-a-software-change', title: 'Isolate the change in a reproducible software defect', minutes: 25,
     prerequisites: ['design-a-discriminator'],
     summary: 'Use fixture versions, isolated changes and a mechanism trace to explain a software defect.',
     lab: 'diagnostic-replay',
-    labPrompt: 'Step through the combined build, source inventory, parser-only run and key repair. For each phase record one candidate the evidence bears on and the assumptions that still matter.',
-    labModelNote: 'These deterministic synthetic records use two readings on the same date. Each replay starts from the declared build, inputs and cache state.',
+    labPrompt: 'Compare RUN-3 with RUN-P to isolate the parser. Compare RUN-4 with RUN-K to isolate the key. Reverse station order in RUN-4 and follow the payload source. Record which prediction each comparison supports.',
+    labModelNote: 'Each run starts with fixture C14 and an empty cache. Parser P3 accepts integer text as recorded. P4 trims surrounding whitespace before applying the same integer check. K1 uses the date alone. K2 uses date and station.',
     concepts: [
       ['Build the smallest case that preserves the mechanism', 'The Cedar defect needs two different station values on one day with the same cache namespace. Preserve those conditions when reducing the fixture. Record sequence, cached state and versions, which can matter as much as source data.'],
       ['Probe intermediate values', 'Follow identity and value from accepted input to parser output, cache key, returned payload and report row. The first observed divergence localizes the search. A later value can depend on an earlier state that was already inconsistent.'],
@@ -134,6 +134,6 @@ export const discrimination = [
     examples: [['Explain the changed build with an isolated intervention', 'Both station records are accepted. The parser-only run emits A=23 and B=31. Hold the parser at its combined-build version and replace only the cache key. Both expected values return. With the original day-only key, a trace shows B reading A’s payload. The intervention and trace support the cache mechanism together.']],
     questions: [['Which result distinguishes a day-only cache collision from a parser that rewrites B to 23?', 'Keeping the same parser while reversing request order can make both reports 31 under the collision model. Check the parser output and returned payload to establish the route.'], ['Why include two rows with different values in a regression fixture?', 'If both inputs match, a wrong lookup can leave the displayed data unchanged. Different values make cross-station reuse observable.']],
     knowledgeCheck: checks.replay,
-    sources: [doe('Change analysis'), sre],
+    sources: [doe('§5.2.2 and Appendix E · Change analysis, p. 13', 13), sre],
   }),
 ];

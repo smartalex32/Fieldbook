@@ -137,13 +137,21 @@ export const reviews = {
 export const capstone = {
   id: 'cedar-investigation', title: 'Investigate the Cedar report discrepancy',
   description: 'Build an evidence ledger, compare causal accounts and specify action and follow-up criteria.', minutes: 55,
-  task: `Investigate the Cedar daily report. The accepted fixture records are station A=23 µg/L and station B=31 µg/L on one date. The prior build reports 23 and 31. The combined build with a changed parser and day-only cache reports 23 and 23 when A is processed first. The report checks row count. Ingress is logged at 12 s and worker lookup at 16 s on independent clocks bounded by ±4 s.
+  task: `Investigate the Cedar daily report. The report checks row count. Use the synthetic records below, retaining each identifier in your evidence ledger.
+
+| Evidence ID | Recorded observation or run condition |
+| --- | --- |
+| C14-A and C14-B | Accepted source text 23 and 31 µg/L for stations A and B on the same date. |
+| T12, W27 and R31 | Ingress at 12 s, worker lookup at 16 s and report receipt at 31 s, each on an independent clock bounded by ±4 s. |
+| RUN-3 | Prior build with parser P3 and station-aware key K2. |
+| RUN-4 | Combined build with parser P4 and day-only key K1. The retained A-first report displays A=23 and B=23. |
+| RUN-P and RUN-K | Reproduce the parser-only and key-repair comparisons with the same retained source fixture. |
 
 Use the [timeline](#course/root-cause-analysis/bound-event-order) and [replay](#course/root-cause-analysis/isolate-a-software-change). Identify the affected scope, preserve the original observations in a versioned ledger and mark any inferred arrows. Describe a parser prediction and a cache prediction in a repeatable test. Include the corrected-key replay and predict the result of reversing order in the defective version. Separate the faulty mechanism and the failed publication barrier.
 
-Propose an owner and a verification witness for each action. In the original window 24 of 1,200 eligible runs fail. Compare follow-ups of 6/1,200 at matched load, 0/180 at matched load and 3/1,200 under changed workload. Require at least 1,200 matched runs and an observed failure rate no higher than 1%. State a reopen rule and an unresolved question. See [Follow-up exposure](#course/root-cause-analysis/test-action-effectiveness).
+Propose an owner and a verification witness for each action. Baseline F0 has 24 failures in 1,200 eligible runs. Compare F1 at matched load with 6/1,200, F2 at matched load with 0/180 and F3 at changed workload with 3/1,200. Require at least 1,200 matched runs and an observed failure rate no higher than 1%. State a reopen rule and an unresolved question. See [Follow-up exposure](#course/root-cause-analysis/test-action-effectiveness).
 
-For self-review, at ±4 s the logged order is indeterminate. The reversed defective replay predicts 31 for both stations. Keying by station and date should restore 23 and 31 when the parser and source data are held fixed. Only the first follow-up meets both exposure and performance criteria as stated.`,
+The scored questions check interpretation of selected evidence. Use the project criteria to review your full ledger, graph and action plan. After completing a draft, reveal the capstone self-review answer in [Write a reviewable causal account and reopen rule](#course/root-cause-analysis/write-the-investigation-record).`,
   criteria: [
     'Define expected and observed behavior, impacted scope, preservation and provenance.',
     'Show clock bounds and evidence-backed or proposed causal links with a traceable distinction.',

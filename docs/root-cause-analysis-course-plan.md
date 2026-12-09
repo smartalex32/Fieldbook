@@ -12,7 +12,7 @@ An investigation can support several interacting causes. The course makes uncert
 | --- | --- |
 | Foundations | Read one timestamp, an identifier and a measured value. `preserve-evidence` demonstrates a small provenance ledger. [Structured logs and context](#course/observability-reliability-engineering/structured-logs-and-context) is an optional refresher. |
 | Applied | Use AND, OR and a reproducible test input. `build-a-fault-tree` introduces gate semantics before minimal sets. [Test doubles and isolation](#course/software-testing-quality-engineering/doubles-and-isolation) covers additional methods to expose a seam. |
-| Advanced | Read a rate denominator, compare runs at fixed conditions and separate units from magnitude. [Numerical verification](#course/verification-validation-accreditation/numerical-verification) and [Variation and uncertainty](#course/probability-statistics-data-analysis/variation-and-uncertainty) provide optional practice. |
+| Advanced | Read a rate denominator, compare runs at fixed conditions and separate units from magnitude. `reuse-the-method` works one unit conversion and one weighted mean. [Numerical verification](#course/verification-validation-accreditation/numerical-verification) and [Variation and uncertainty](#course/probability-statistics-data-analysis/variation-and-uncertainty) provide optional practice. |
 
 ## Verified sources
 
@@ -27,13 +27,15 @@ The U.S. Department of Energy and ASQ are independent reference anchors. The sup
 
 | Topic | Lesson destination and depth |
 | --- | --- |
-| Problem definition, impact, containment and scope | `define-the-discrepancy`, `contain-and-preserve`, `write-the-investigation-record` formulate and revise the observed deviation and affected boundary. |
-| Evidence collection and event timelines | `preserve-evidence`, `bound-event-order`, `compare-with-a-baseline` capture provenance, clocks, missingness, controls and affected population. |
-| Five Whys, fishbone and causal graphs | `use-five-whys`, `build-a-fishbone`, `draw-a-causal-graph` elicit and label separate branches, mechanisms, confounders and evidence status. |
-| Fault trees and contributing factors | `build-a-fault-tree`, `find-minimal-sets`, `identify-failed-barriers` distinguish logic, shared conditions, triggers and protective layers. Quantitative dependencies go to Risk Management & Decision Analysis. |
-| Discriminating evidence and software defects | `design-a-discriminator`, `isolate-a-software-change` use controlled comparisons, negative evidence and a reproducible case. |
+| DOE §§4 and 5.1, pp. 4–5 and 8. Problem definition, impact, containment and scope | `define-the-discrepancy`, `contain-and-preserve`, `write-the-investigation-record` formulate and revise the observed deviation and affected boundary. |
+| DOE §4 and §5.2.1, pp. 4–5 and 9, and Appendix D. Evidence collection and timelines | `preserve-evidence`, `bound-event-order`, `compare-with-a-baseline` capture provenance, clocks, missingness, controls and affected population. The independent-clock interval rule follows from comparing all feasible times. |
+| ASQ Five Whys and Fishbone Diagram, DOE §5.2.1. Why chains, branches and causal graphs | `use-five-whys`, `build-a-fishbone`, `draw-a-causal-graph` elicit and label separate branches, mechanisms, confounders and evidence status. |
+| ASQ Pareto charts and scatter diagrams | Optional exploration for prioritizing observed categories and finding associations. The charts guide investigation alongside controlled evidence. [Pareto chart](https://asq.org/quality-resources/pareto) · [Scatter diagram](https://asq.org/quality-resources/scatter-diagram). |
+| DOE §5.2.3, p. 13 and Appendix F, and NASA Fault Tree Handbook ch. 6 and Appendix A. Fault logic and barriers | `build-a-fault-tree`, `find-minimal-sets`, `identify-failed-barriers` distinguish logic, shared conditions, triggers and protective layers. Quantitative dependencies go to Risk Management & Decision Analysis. |
+| DOE §5.2.2, p. 13 and Appendix E, with ASQ Problem Solving. Discriminating evidence and software defects | `design-a-discriminator`, `isolate-a-software-change` use controlled comparisons, negative evidence and a reproducible case. |
 | Simulation, performance and infrastructure | `trace-a-simulation-discrepancy`, `compare-performance-cohorts`, `diagnose-a-stalled-service` examine dimensional consistency, cohort composition, queue conditions and a violated baseline. |
-| Corrective action, effectiveness and sustained evidence | `choose-a-corrective-action`, `test-action-effectiveness`, `write-the-investigation-record` and the capstone establish ownership, falsifiable closure criteria and a reopening trigger. |
+| DOE §§6–8, pp. 14–16, ASQ Problem Solving and Google SRE Postmortem Culture. Corrective action and follow-through | `choose-a-corrective-action`, `test-action-effectiveness`, `write-the-investigation-record` and the capstone establish ownership, falsifiable closure criteria and a reopening trigger. |
+| DOE §§5.2.4–5.2.6, pp. 13–14 and Appendices G–H. MORT, human performance evaluation and Kepner–Tregoe | Deferred specialist approaches. The scope covers bounded causal graphs, change and simplified barrier analysis before formal management or human-performance methods. |
 
 ## Outline
 
@@ -64,8 +66,8 @@ The U.S. Department of Energy and ASQ are independent reference anchors. The sup
 | Experiment | Numerical or logical witness |
 | --- | --- |
 | Clock intervals, with timeline and evidence table | Reported ingress and worker timestamps are 12 s and 16 s. At independent ±4 s bounds the intervals overlap. At ±1 s ingress is strictly earlier. Equal interval endpoints allow simultaneous events. These tests establish order only. |
-| Fault tree, with minimal combinations and repeated leaves | `(queue blocked AND retry unavailable) OR invalid configuration` has two minimal sets. For `((A OR C) AND (B OR C))`, `{C}` and `{A, B}` suffice. Repeated C is one condition. |
-| Diagnostic stepper, with predictions and evidence for both stations | Station A’s expected value is 23 and station B’s is 31. The combined build returns 23 twice. Both inputs are present. The parser-only run returns 23 and 31. Adding station identity to the cache key restores 23 and 31 with the parser held constant. Predictions apply to this fixture. |
+| Fault tree, with minimal combinations and repeated leaves | `(queue blocked AND standby unavailable) OR invalid configuration` has two minimal sets. For `((A OR C) AND (B OR C))`, `{C}` and `{A, B}` suffice. Repeated C is one condition. |
+| Diagnostic stepper, with predictions and evidence for both stations | Fixture C14 has raw text 23 and 31. RUN-3 and RUN-P hold key K2 fixed and change P3 to P4. Both parsers preserve the recorded numeric values. RUN-4 and RUN-K hold P4 fixed and change K1 to K2. The combined run returns 23 twice in A-first order, and only the K2 run returns distinct outputs in both orders. All runs start with an empty cache. |
 | Effectiveness check, with workload and denominators | Compare 24/1200 failures with 6/1200 at matched workload. The failure rate falls from 2% to 0.5%, an absolute reduction of 1.5 percentage points. The classroom criterion is ≤1% with at least 1,200 matched runs. Zero failures in 180 runs is insufficient, and a changed workload requires a separate comparison. |
 | Contextual illustrations | Map the evidence stages, show a branching fishbone, distinguish hypothesis and evidence edges, and align actions with mechanism and follow-up. Use labelled arrows and the text equivalent supplied with each placement. |
 
@@ -73,10 +75,12 @@ The U.S. Department of Energy and ASQ are independent reference anchors. The sup
 
 Deliver a reproducible evidence ledger, interval-aware timeline and causal graph for the Cedar report discrepancy. Evaluate alternative explanations with at least one discriminating test, then specify a corrective action and a comparable monitoring sample. Record residual uncertainty and a threshold for reopening. Unit reviews check interpretation and decisions, and revealable practice shows reasoning from evidence.
 
-The [Batch 12 design guidance](batch-12/visual-design.md#root-cause-analysis) informs the chart, evidence tables and deterministic stepping. Full formal causal identification, safety investigation procedures, quantitative fault-tree reliability, chain-of-custody requirements for litigation, and organisational escalation policies are outside this course. Independent AI review and human subject-matter approval are pending.
+The [Batch 12 design guidance](batch-12/visual-design.md#root-cause-analysis) informs the chart, evidence tables and deterministic stepping. Full formal causal identification, safety investigation procedures, quantitative fault-tree reliability, chain-of-custody requirements for litigation, and organisational escalation policies are outside this course. The [independent AI review](batch-12/reviews/root-cause-analysis.md) records technical and instructional findings. Human subject-matter approval is pending.
 
 ## Registered integration evidence
 
 The course is registered in Engineering practice with 26 lessons in seven units, four figure placements, four labs, 29 glossary entries and 27 scored items in 13 assessments. Study time is 557 minutes with the seven unit reviews and capstone. The registry supplies four verified nonblocking preparation links.
 
 Type checking, the production build and all 709 PostgreSQL-backed Node tests passed. The focused suite checked exact interval endpoints, repeated fault-tree events, reversed lookup order, and the matched follow-up threshold. The 18 production browser checks passed across Chromium and WebKit, including 320 and 1,280 px, both themes, text enlargement, keyboard controls and phone touch emulation. An early test inadvertently closed a disclosure whose state correctly persisted across replay stages. The revised test exercises that persistence. Chromium axe scans flagged the shared reset button at six partial-scroll positions behind the existing sticky navigation. Track interactive hit-testing with the integrated release checks.
+
+The reviewed revision added an executable versioned parser comparison, exact evidence identifiers and a revealable project self-review. Five focused Node checks and all 18 production browser checks passed. At 200% root text, the normal Illustrations jump and keyboard traversal reached an unobscured Reset in both browsers at 320 and 1,280 px. See the [review disposition](batch-12/reviews/root-cause-analysis.md#implementation-disposition).
