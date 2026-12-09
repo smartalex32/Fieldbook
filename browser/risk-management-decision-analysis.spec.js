@@ -1,6 +1,7 @@
 import { devices, expect, test } from '@playwright/test';
 import { catalog } from '../src/courses.js';
-import { courseHref } from '../src/catalog.js';
+import { assessmentHref, courseHref } from '../src/catalog.js';
+import { learningRecordKey } from '../src/learning.js';
 import { checkCourseExperience } from './fixtures/course-experience.js';
 
 const id = 'risk-management-decision-analysis';
@@ -82,7 +83,7 @@ test('the score switch and hard gate drive different mitigation changes', async 
   await expect(lab.getByRole('row', { name: /76.9231%/ })).toContainText('0.0000');
   await lab.getByRole('slider', { name: 'Residual risk weight' }).press('End');
   await expect(metrics).toContainText('Split feed');
-  const shared = lab.getByRole('slider', { name: 'Shared interruption probability' });
+  const shared = lab.getByRole('slider', { name: 'Baseline shared interruption probability' });
   for (let i = 0; i < 4; i++) await shared.press('ArrowRight');
   await expect(shared).toHaveAttribute('aria-valuetext', '3.00% per shift');
   await lab.getByText('Inspect the mitigation decision table').press('Enter');
@@ -92,6 +93,63 @@ test('the score switch and hard gate drive different mitigation changes', async 
   await shared.press('End');
   await expect(metrics).toContainText('No option passes');
 });
+
+test('keyboard reaches the final mitigation scores at 320px with enlarged text', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
+  const lab = await openLab(page, 'mitigation-comparison-and-sensitivity', 'Alder pump mitigation review');
+  await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
+  const label = 'Inspect the mitigation decision table';
+  await lab.getByText(label, { exact: true }).press('Enter');
+  await page.keyboard.press('Tab');
+  const evidence = lab.getByRole('region', { name: label, exact: true });
+  await expect(evidence).toBeFocused();
+  await expect(evidence).toHaveAccessibleDescription(/Home and End/);
+  await page.keyboard.press('ArrowRight');
+  const position = () => evidence.evaluate(region => region.scrollLeft);
+  await expect.poll(position).toBeGreaterThan(0);
+
+  await page.keyboard.press('End');
+  const header = evidence.getByRole('columnheader', { name: 'Weighted value' });
+  await expect.poll(() => header.evaluate(cell => {
+    const region = cell.closest('[role="region"]');
+    const { right, left } = cell.getBoundingClientRect();
+    const frame = region.getBoundingClientRect();
+    return left >= frame.left && right <= frame.right + 1;
+  })).toBe(true);
+  await expect(evidence.getByRole('row', { name: /Split feed/ }).getByRole('cell').last()).toHaveText('0.5806');
+  await expect(evidence).toBeFocused();
+  await page.keyboard.press('Home');
+  await expect.poll(position).toBe(0);
+});
+
+for (const [width, assessmentId, correctChoices, feedback] of [
+  [1280, 'decision-paths-review', [0, 2, 1, 0], '13 labour h'],
+  [320, 'mitigation-review', [1, 2, 0, 2], '2/3'],
+]) {
+  test(`revised ${assessmentId} reasoning scores and persists at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    const course = catalog.coursesById.get(id);
+    const records = { [id]: { scores: { [assessmentId]: { correct: 1, total: 4, revision: 2 } } } };
+    await page.addInitScript(({ key, records }) => {
+      if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(records));
+    }, { key: learningRecordKey, records });
+    await page.goto('/' + assessmentHref(course, course.assessments.get(assessmentId)));
+    const form = page.locator('.assessment-form');
+    await expect(form.getByText('Latest result: 1 of 4 correct.')).toBeVisible();
+    for (const [index, choice] of correctChoices.entries()) {
+      const radio = form.getByRole('group').nth(index).getByRole('radio').nth(choice);
+      await radio.press('Space');
+      await expect(radio).toBeChecked();
+    }
+    await form.getByRole('button', { name: 'Check answers' }).press('Enter');
+    await expect(form.getByRole('status')).toContainText('4 of 4 correct');
+    await expect(form.getByRole('status')).toBeFocused();
+    await expect(form.getByRole('group').last().locator('.assessment-feedback')).toContainText(feedback);
+    await page.reload();
+    await expect(form.getByText('Latest result: 4 of 4 correct.')).toBeVisible();
+  });
+}
 
 for (const width of [320, 1280]) {
   for (const colorScheme of ['light', 'dark']) {
@@ -158,7 +216,7 @@ test('display equations expose their model quantities', async ({ page }) => {
   const definitions = [
     ['conditional-probability-and-dependence', 'The condition used to restrict the reference population.'],
     ['expected-value-and-tail-risk', 'Loss in outcome i, in the same unit as X.'],
-    ['fault-trees-and-common-causes', 'Probability of shared feed interruption per shift.'],
+    ['fault-trees-and-common-causes', 'Probability per shift of a shared supply interruption that stops both pumps.'],
     ['weighted-trade-studies', 'Nonnegative dimensionless swing weight for criterion j'],
   ];
   for (const [lessonId, expected] of definitions) {
@@ -171,6 +229,17 @@ test('display equations expose their model quantities', async ({ page }) => {
     await page.keyboard.press('Escape');
     await expect(equation).toBeFocused();
   }
+});
+
+test('the conditional probability bridge shows each reference group at 320px', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto(base + 'conditional-probability-and-dependence');
+  await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
+  const ledger = page.getByRole('main').getByRole('table');
+  await expect(ledger.getByRole('row', { name: 'High 18 12 30' })).toBeVisible();
+  await expect(ledger.getByRole('row', { name: 'Ordinary 7 63 70' })).toBeVisible();
+  await expect(ledger.getByRole('row', { name: 'All loads 25 75 100' })).toBeVisible();
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
 });
 
 test.describe('touch operation', () => {

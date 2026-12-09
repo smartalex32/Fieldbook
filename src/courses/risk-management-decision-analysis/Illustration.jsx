@@ -45,18 +45,18 @@ function SamplingDiagram() {
 
 function FaultDiagram() {
   return <StaticFigure title="Two paths to loss of circulation"
-    caption="A shared feed interruption can stop circulation by itself. An intact feed plus both local pump failures provides the other, disjoint path."
-    viewBox="0 0 360 218">
-    <g fill="var(--text)" fontSize="14">
-      <path d="M180 48v57H84v23m96-23h86v23m0 37v16m-76 0h146m-146 0v11m76-11v11m70-11v11"
+    caption="Either pump supplies the required flow alone, with immediate switchover. A shared supply loss stops both pumps. The split-feed scenario assumes that this loss is one quarter as likely as under the baseline. With the feed intact, each local failure lasts for the rest of the shift. A second local failure in the same shift leaves both pumps unavailable. Either path invalidates the run."
+    viewBox="0 0 360 230">
+    <g fill="var(--text)" fontSize="13">
+      <path d="M180 48v57H84v23m96-23h86v23m0 37v16m-76 0h140m-140 0v11m76-11v11m64-11v11"
         fill="none" stroke="var(--chart-axis)" strokeWidth="2" />
       <Box x={95} y={11} width={170} lines={['Loss of circulation']} />
       <Box x={157} y={57} width={46} lines={['OR']} />
-      <Box x={24} y={128} width={120} lines={['Shared feed', 'interruption']} />
+      <Box x={24} y={128} width={120} lines={['Shared supply loss', 'stops both']} />
       <Box x={238} y={128} width={56} lines={['AND']} />
       <text x="190" y="209" textAnchor="middle">Feed intact</text>
-      <text x="266" y="209" textAnchor="middle">Local A</text>
-      <text x="336" y="209" textAnchor="middle">Local B</text>
+      <text x="266" y="209" textAnchor="middle">Local A<tspan x="266" dy="14">no repair</tspan></text>
+      <text x="330" y="209" textAnchor="middle">Local B<tspan x="330" dy="14">no repair</tspan></text>
     </g>
   </StaticFigure>;
 }

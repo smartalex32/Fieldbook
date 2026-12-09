@@ -14,19 +14,21 @@ export default function MitigationLab() {
   const start = feed.labourValue - pumps.labourValue;
   const end = feed.riskValue - pumps.riskValue;
   const tieLabel = switchWeight === null ? 'No tie from 0–100%' : percent(switchWeight, 2);
-  const comparison = pumps.eligible && feed.eligible ? 'Both mitigations pass' : 'Both mitigations must pass to use this comparison';
+  const comparison = pumps.eligible && feed.eligible
+    ? 'Both mitigations pass at the selected estimate'
+    : 'Use the score comparison when both mitigations pass the gate';
   const weights = [...new Set([0, weight / 100, switchWeight, 1].filter(value => value !== null))].sort((a, b) => a - b);
 
   return <div className="extra-lab risk-lab">
-    <p>Either pump can maintain circulation. A shared feed interruption stops both. Local failures are independent given an intact feed. Better pumps change each local probability from 10% to 5%. Split feed retains local performance and cuts the assumed shared chance to one quarter.</p>
+    <p>Either pump can maintain circulation alone and switchover is immediate. Any loss of required circulation invalidates the run. Each local failure lasts for the rest of the shift. With no shared supply loss, local failures are independent. Better pumps change each local probability from 10% to 5%. Split feed retains the 10% local probabilities and assumes the residual shared supply loss that stops both pumps occurs at one quarter of the baseline chance.</p>
     <div className="risk-controls">
-      <Slider name="Shared interruption probability" value={shared} min={0} max={10} step={0.25}
+      <Slider name="Baseline shared interruption probability" value={shared} min={0} max={10} step={0.25}
         onChange={setShared} format={value => value.toFixed(2) + '% per shift'} />
       <Slider name="Residual risk weight" value={weight} min={0} max={100} step={0.5}
         onChange={setWeight} format={value => value + '%'} />
     </div>
     <Metrics items={[
-      ['Highest eligible value', winners.length ? winners.map(option => option.label).join(' / ') : 'No option passes'],
+      ['Highest eligible value at this estimate', winners.length ? winners.map(option => option.label).join(' / ') : 'No option passes'],
       ['Hard gate', 'At most ' + percent(riskGate, 1) + ' per shift'],
       ['Risk + labour weights', weight + '% + ' + (100 - weight) + '% = 100%'],
       ['Split feed − better pumps', score(margin)],
@@ -43,7 +45,7 @@ export default function MitigationLab() {
         <circle cx={x(weight)} cy={y(margin)} r="4" fill="var(--chart-primary)" />
       </>}
     </Axes>
-    <p className="lab-caption">{comparison}. The open marker indicates a score tie when one exists. Raw risk governs eligibility. The risk value scale runs from 1 at 0% to 0 at 5%, and the labour scale from 1 at 20 h to 0 at 60 h. Values are capped at the anchors.</p>
+    <p className="lab-caption">{comparison}. The open marker indicates a score tie when one exists. Raw risk governs eligibility. To check acceptance across a credible range, test its upper end with the other model inputs fixed. The risk value scale runs from 1 at 0% to 0 at 5%, and the labour scale from 1 at 20 h to 0 at 60 h. Values are capped at the anchors.</p>
     <LabData label="Inspect the mitigation decision table"
       columns={['Option', 'Campaign labour (h)', 'Shared chance per shift', 'Local chance with intact feed', 'Residual risk per shift', 'Gate', 'Labour value', 'Risk value', 'Weighted value']}
       rows={options.map(option => [

@@ -1,6 +1,6 @@
 # Risk Management & Decision Analysis independent review
 
-Codex, 9 December 2026. Reviewed the registered `risk-management-decision-analysis` course at `a75fcbf6`. The technical and instructional passes were independent of the author. They used the course brief, authoring guide, Batch 12 design, course plan, registered learner routes, source publications and fresh calculations. All findings below are open for the integration lead. Human subject-matter approval is pending.
+Codex, 9 December 2026. Reviewed the registered `risk-management-decision-analysis` course at `a75fcbf6`. The technical and instructional passes were independent of the author. They used the course brief, authoring guide, Batch 12 design, course plan, registered learner routes, source publications and fresh calculations. See the [disposition](#disposition) for the changes made after review. Human subject-matter approval is pending.
 
 ## Technical review
 
@@ -52,3 +52,16 @@ The capstone is numerically solvable from its inputs and the laboratory's stated
 ## Human subject-matter review
 
 A reliability engineer should review the shared-feed mechanism, event and time definitions, assumptions about persistence, load, switching and local conditional independence, and the evidence needed to justify control credit. A decision analyst should validate the hard-gate policy and elicitation of the labour and risk swings, and challenge the perfect-information and unchanged-setup assumptions. Have an instructor solve the capstone from the displayed task, then confirm that the evidence rubric distinguishes a justified conditional recommendation from unconditional acceptance. Validate keyboard table access in actual Safari and VoiceOver alongside the reviewer browser emulation.
+
+## Disposition
+
+| Finding | Resolution |
+| --- | --- |
+| P2 · Fault-tree service and timing | The introduction, fault-tree lesson, figure, lab, reference and capstone define one shift, immediate switchover, sufficient flow from either pump, and a local loss that persists for the rest of the shift. A second local loss produces simultaneous unavailability. The residual split-feed event stops both pumps at one quarter of the baseline probability under the scenario assumptions. The 10% local probabilities are fixed for split feed. The FMEA alarm example specifies its own recovery window. |
+| P2 · Eligibility and acceptance | The lab identifies eligibility at a selected estimate. The lesson and capstone check the upper bound when the other factors are fixed. At 4%, split feed qualifies for verification with 1.99% risk. At 8% its risk is 2.98% and all options fail, so Alder’s rollout policy requires escalation or a revised control. Holding the local parameters fixed, the split-feed gate is inclusive at about 6.0606% baseline shared probability or 1.5152% direct post-change shared probability. |
+| P3 · Coverage and links | Formal event trees are deferred. The map lists simulation of jointly distributed values separately, with a conditional draw as a preview. The sensitivity lesson cites UK-M §6.2.14. The plan and lesson references link the NASA S3VI handbook, the publisher’s Cox abstract, the UK manual on its government asset host and the canonical MIT pages. Those destinations opened during the revision. |
+| P2 · Score rollback and weight switching | Four-question decision and mitigation reviews add one scored item each. The rollback witness averages 6 h and 18 h with 75% and 25% report chances and adds 4 h to get 13 h. The weight witness sets 0.25w = 0.50(1 − w), giving a tie at 2/3 that applies when both options pass. Both forms use revision 2. Existing course, lesson, assessment and item IDs are retained. Prior scores for those two forms require a new attempt. The capstone’s two scored keys still assess the same point-estimate calculation and keep revision 1. Its clarified project criteria are for self-review. |
+| P3 · Preparation and bridges | The registry fix at `9127c897` supplies one link to each preparation destination. The conditional bridge now renders the frequency ledger with reference-group totals. The expected-loss bounds refer to possible outcomes, and the scoring example gives raw risk and the anchors before mapping to value. |
+| Keyboard access to dense evidence | Reproduced on `738025ea` in headless WebKit at 320 px, dark theme and 200% root text. A focused 266 px region held a 1,613 px table. Five quick Right presses reached 40 px, and End returned to the left. Course-local evidence regions now handle Left, Right, Home and End when content overflows, using the existing focus and caption styles. |
+
+The course plan records validation for the revised checkout. [Course plan](../../risk-management-decision-analysis-course-plan.md#review-revision-validation)

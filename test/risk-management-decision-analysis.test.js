@@ -3,6 +3,8 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { indexCatalog } from '../src/catalog/manifest.js';
 import { catalog } from '../src/courses.js';
+import { progressKey } from '../src/catalog.js';
+import { learningRecordKey, passedUnitAssessment, readLearningRecords } from '../src/learning.js';
 import definition from '../src/courses/risk-management-decision-analysis/course.js';
 import { inspectionTree, leafLedger } from '../src/courses/risk-management-decision-analysis/labs/decision-model.js';
 import { simulateOutages } from '../src/courses/risk-management-decision-analysis/labs/sampling-model.js';
@@ -46,6 +48,40 @@ test('risk curriculum implements its planned sequence, sources and prerequisite-
   }
   assert.equal(course.lessons.reduce((sum, lesson) => sum + lesson.minutes, 0), 185);
   assert.equal(course.overview.minutes, 220);
+});
+
+test('new scored reasoning retires prior unit scores while retaining published items and other progress', () => {
+  const previousItems = {
+    'decision-paths-review': ['branch-product', 'tail-rule', 'adapt-order'],
+    'mitigation-review': ['shared-feed', 'check-control', 'option-status'],
+  };
+  const retained = new Map();
+  const scores = {};
+  const completed = ['frame-a-risk-decision', 'decision-tree-rollback'];
+  for (const [id, assessment] of course.assessments) {
+    const published = previousItems[id];
+    const total = published?.length ?? assessment.questions.length;
+    scores[id] = { correct: total, total, revision: 1 };
+    if (published) {
+      assert.deepEqual(assessment.questions.slice(0, total).map(question => question.id), published);
+      assert.equal(assessment.revision, 2);
+      assert.equal(assessment.questions.length, total + 1);
+      assert.equal(passedUnitAssessment(assessment, scores[id]), false);
+    } else {
+      assert.equal(assessment.revision ?? 1, 1);
+      retained.set(id, scores[id]);
+    }
+  }
+  const data = new Map([
+    [learningRecordKey, JSON.stringify({ [course.id]: { lastLesson: completed[1], scores } })],
+    [progressKey, JSON.stringify({ [course.id]: completed })],
+  ]);
+  const storage = { getItem: key => data.get(key) };
+  assert.deepEqual(readLearningRecords(storage, [course])[course.id], {
+    lastLesson: completed[1],
+    scores: Object.fromEntries(retained),
+  });
+  assert.deepEqual(catalog.readProgress(storage)[course.id], completed);
 });
 
 test('decision rollback agrees with independent policy arithmetic and normalized terminal paths', () => {
@@ -126,5 +162,20 @@ test('mitigation witnesses check the shared path, raw gates and additive switchi
   const sharedAtPumpGate = (riskGate - 0.05 ** 2) / (1 - 0.05 ** 2);
   assert.ok(mitigationTrade(sharedAtPumpGate, 0.5).options[1].eligible);
   assert.ok(!mitigationTrade(sharedAtPumpGate + 0.000001, 0.5).options[1].eligible);
-  close(mitigationTrade(0.04, 0.6).options[2].risk, 199 / 10000);
+});
+
+test('Alder capstone eligibility changes before the upper bound of the credible range', () => {
+  const atEstimate = mitigationTrade(0.04, 0.6);
+  const [feed] = atEstimate.options.filter(option => option.eligible);
+  assert.deepEqual(atEstimate.winners.map(option => option.id), ['feed']);
+  close(feed.risk, (100 + 99) / 10000);
+  const residualSharedAtGate = (riskGate - 0.01) / (1 - 0.01);
+  const baselineSharedAtGate = 4 * residualSharedAtGate;
+  close(baselineSharedAtGate, 2 / 33);
+  close(mitigationTrade(baselineSharedAtGate, 0.6).options[2].risk, riskGate);
+  assert.deepEqual(mitigationTrade(baselineSharedAtGate, 0.6).winners.map(option => option.id), ['feed']);
+  assert.deepEqual(mitigationTrade(baselineSharedAtGate + 0.000001, 0.6).winners, []);
+  const upperBound = mitigationTrade(0.08, 0.6);
+  close(upperBound.options[2].risk, 0.0298);
+  assert.ok(upperBound.options.every(option => !option.eligible));
 });
