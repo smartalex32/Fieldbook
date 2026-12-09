@@ -1,12 +1,11 @@
 import React, { Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Menu, X } from 'lucide-react';
 import { courseHref } from '../catalog.js';
-import ThemeButton from '../components/ThemeButton.jsx';
 import { LessonTextProvider } from '../components/lesson/LessonText.jsx';
 import { LearnerSession } from '../learning-store/LearnerSession.jsx';
 import { usePlatform } from '../learning-store/usePlatform.js';
 import {
-  AccountControl, AccountPage, GuestImport, SignInPage, readGuestPreferences, requestGuestImport, useFieldbookTheme,
+  AccountPage, GuestImport, SignInPage, readGuestPreferences, requestGuestImport, useFieldbookTheme,
 } from '../platform/account/index.jsx';
 import { AdminPage } from '../platform/admin/index.jsx';
 import FeedbackButton from '../platform/FeedbackButton.jsx';
@@ -16,12 +15,13 @@ import { AdminSidebar, GuestNote, PrimaryNav } from '../platform/Navigation.jsx'
 import { platformTitle, resolvePlatformRoute } from '../platform/routes.js';
 import Assessment from './Assessment.jsx';
 import { DomainIndex, DomainPage, DomainSidebar } from './Catalog.jsx';
-import Landing from './landing/Landing.jsx';
+import Landing, { landingReadingHref } from './landing/Landing.jsx';
 import { landingSection } from './landing/sections.js';
 import CourseOverview from './CourseOverview.jsx';
 import CourseReference from './CourseReference.jsx';
 import CourseSidebar from './CourseSidebar.jsx';
 import Lesson from './Lesson.jsx';
+import SiteHeader from './SiteHeader.jsx';
 import { completedLessons } from './navigation.jsx';
 
 const compactLayout = '(max-width: 800px)';
@@ -58,6 +58,7 @@ export default function App({ catalog, upcoming = [] }) {
   const needsSignIn = platform.configuration?.guestAccess === false && !platform.profile;
   const signingIn = needsSignIn || route.page === 'sign-in';
   const landing = !signingIn && route.page === 'catalog' && routeHash.current !== '#courses';
+  const readingHref = landing ? landingReadingHref(catalog, view) : undefined;
   const administrator = route.page.startsWith('admin-') && platform.profile?.roles.includes('admin');
   const paths = useCatalogPaths(platform, route.page === 'catalog' || route.page === 'overview');
   const { course, lesson, assessment } = route;
@@ -204,26 +205,17 @@ export default function App({ catalog, upcoming = [] }) {
       >
         Skip to content
       </a>
-      {landing ? <Landing {...{ catalog, upcoming, platform, theme, setThemePreference }} hash={routeHash.current}>
+      <SiteHeader {...{ platform, theme, setThemePreference, readingHref, signingIn }}
+        hash={routeHash.current} inert={drawerOpen} menuToggle={!landing && !needsSignIn && (
+          <button type="button" className="button button-large menu-toggle" ref={menuButton}
+            aria-label="Open navigation" aria-controls="course-sidebar" aria-expanded={drawerOpen}
+            onClick={() => setMenu(true)}>
+            <Menu size={22} aria-hidden="true" />
+          </button>
+        )} />
+      {landing ? <Landing {...{ catalog, upcoming, platform, readingHref, theme }}>
         {paths.length > 0 && <FeaturedPaths platform={learnerPlatform} catalog={catalog} paths={paths} />}
       </Landing> : <div className={'layout' + (drawerOpen ? ' menu-open' : '') + (needsSignIn ? ' platform-auth' : '')}>
-        <header className="workspace-bar" inert={drawerOpen}>
-          {!needsSignIn && <button
-            type="button"
-            className="menu-toggle"
-            ref={menuButton}
-            aria-label="Open navigation"
-            aria-controls="course-sidebar"
-            aria-expanded={drawerOpen}
-            onClick={() => setMenu(true)}
-          >
-            <Menu size={22} aria-hidden="true" />
-          </button>}
-          <div className="workspace-controls">
-            <ThemeButton {...{ theme, setThemePreference }} />
-            {!signingIn && <AccountControl platform={platform} hash={routeHash.current} />}
-          </div>
-        </header>
         <div className="sidebar-backdrop" aria-hidden="true" onClick={dismissMenu} />
         {!needsSignIn && <div className="sidebar-drawer" ref={drawer}
           role={drawerOpen ? 'dialog' : undefined} aria-modal={drawerOpen || undefined}

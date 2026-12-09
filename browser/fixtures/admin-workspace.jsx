@@ -47,7 +47,6 @@ function Fixture() {
   }, []);
 
   return <div className="layout">
-    <div className="workspace-bar" aria-hidden="true" />
     <div className="sidebar-drawer"><aside className="sidebar">
       <a href="#admin/paths">Manage paths</a>
       <a href="#admin/suggestions">Suggestions</a>

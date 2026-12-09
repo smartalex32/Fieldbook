@@ -43,7 +43,6 @@ export function SidebarBrand({ onSelect }) {
     <a className="brand" href="#" onClick={onSelect}>
       <FieldbookMark />
       <span>Fieldbook</span>
-      <span className="brand-domain" aria-hidden="true">fieldbooks.dev</span>
     </a>
   );
 }

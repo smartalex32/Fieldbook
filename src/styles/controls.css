@@ -1,49 +1,16 @@
 /* Shared interface elements */
 
 .brand-mark {
-  display: inline-grid;
+  display: inline-block;
   flex: none;
-  place-items: center;
   inline-size: var(--brand-mark-size, 2rem);
   block-size: var(--brand-mark-size, 2rem);
-  border-radius: var(--radius-sm);
   background: var(--accent);
-  color: var(--accent-ink);
+  mask: url("../assets/fieldbook.svg") center / contain no-repeat;
 }
 
-.brand-mark svg {
-  inline-size: var(--brand-mark-icon-size, 1.25rem);
-  block-size: var(--brand-mark-icon-size, 1.25rem);
-}
-
-.theme-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: .55rem;
-  min-width: var(--control-height-large);
-  min-height: var(--control-height-large);
-  padding: .6rem;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--surface);
-  color: var(--muted);
-  font: .71rem var(--mono);
-  white-space: nowrap;
-}
-
-.theme-button svg {
-  flex: none;
-}
-
-.theme-button:active {
-  background: var(--accent-soft);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .theme-button:hover {
-    border-color: var(--accent-border);
-  }
+@media (forced-colors: active) {
+  .brand-mark { background: CanvasText; forced-color-adjust: none; }
 }
 
 .button {

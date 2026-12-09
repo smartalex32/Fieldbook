@@ -35,7 +35,6 @@ dialog.account-dialog::backdrop {
 @media (max-width: 800px) {
   .account-toc-button,
   .auth-card .auth-guest,
-  .workspace-controls .sign-in-button,
   .sync-line button,
   .toast .icon-button {
     min-height: 44px;

@@ -1,18 +1,15 @@
-import React, { useLayoutEffect, useRef } from 'react';
+import React from 'react';
 import { Activity, ArrowDownRight, ArrowRight, BookOpen, Boxes, CircleDot, Compass, FlaskConical, GitBranch, Sigma } from 'lucide-react';
 import { courseHref } from '../../catalog.js';
-import FieldbookMark from '../../components/FieldbookMark.jsx';
-import ThemeButton from '../../components/ThemeButton.jsx';
 import { resumeLesson } from '../../learning.js';
-import { AccountControl } from '../../platform/account/index.jsx';
 import FeedbackButton from '../../platform/FeedbackButton.jsx';
 import { Banner } from '../../platform/learner/ui.jsx';
 import { completedLessons } from '../navigation.jsx';
 import ResumeCourses from '../ResumeCourses.jsx';
+import { SiteBrand } from '../SiteHeader.jsx';
 import LandingCatalog from './LandingCatalog.jsx';
 import LandingLabs from './LandingLabs.jsx';
 import LandingWorkspace from './LandingWorkspace.jsx';
-import { landingSections } from './sections.js';
 import '../../styles/landing.css';
 import '../../styles/landing-labs.css';
 
@@ -24,63 +21,17 @@ const methodology = [
   [CircleDot, 'Case study & checkpoints', 'Apply the model to an engineering problem and check your understanding.'],
 ];
 
-function LandingBrand() {
-  return (
-    <a className="landing-brand" href="#">
-      <FieldbookMark />
-      <strong>Fieldbook</strong>
-      <span className="landing-domain">fieldbooks.dev</span>
-    </a>
-  );
+export function landingReadingHref({ courses, coursesById }, { progress, records }) {
+  const course = coursesById.get('radar') ?? courses[0];
+  const lesson = course && resumeLesson(course, completedLessons(progress, course.id), records[course.id]?.lastLesson);
+  return lesson ? courseHref(course, lesson) : '#curriculum';
 }
 
-function LandingNavigation({ platform, hash, theme, setThemePreference, readingHref }) {
-  const header = useRef(null);
-  useLayoutEffect(() => {
-    const root = document.documentElement;
-    const navbar = header.current;
-    function measure() {
-      root.style.setProperty('--landing-nav-offset', navbar.offsetHeight + 'px');
-    }
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(navbar);
-    return () => {
-      observer.disconnect();
-      root.style.removeProperty('--landing-nav-offset');
-    };
-  }, []);
-  return (
-    <header className="landing-navbar" ref={header}>
-      <div className="landing-container landing-navbar-inner">
-        <LandingBrand />
-        <div className="landing-navbar-actions">
-          <a className="button button-primary button-large landing-navbar-cta" href={platform.profile ? '#learning' : readingHref}>
-            {platform.profile ? 'My learning' : 'Start reading'} <ArrowRight size={15} aria-hidden="true" />
-          </a>
-          <ThemeButton {...{ theme, setThemePreference }} />
-          <AccountControl platform={platform} hash={hash} />
-        </div>
-        <nav className="landing-navbar-links" aria-label="Landing page">
-          {landingSections.map(([id, label]) => (
-            <a key={id} href={'#' + id} aria-current={hash === '#' + id ? 'location' : undefined}>{label}</a>
-          ))}
-        </nav>
-      </div>
-    </header>
-  );
-}
-
-export default function Landing({ catalog, upcoming, platform, hash, theme, setThemePreference, children }) {
+export default function Landing({ catalog, upcoming, platform, readingHref, theme, children }) {
   const { courses, coursesById, domains } = catalog;
   const { view: { progress, records, snapshot }, sessionUnavailable } = platform;
   const radar = coursesById.get('radar');
   const sample = radar?.lessonsById.get('how-an-echo-measures-distance');
-  const readingCourse = radar ?? courses[0];
-  const readingLesson = readingCourse && resumeLesson(
-    readingCourse, completedLessons(progress, readingCourse.id), records[readingCourse.id]?.lastLesson,
-  );
-  const readingHref = readingLesson ? courseHref(readingCourse, readingLesson) : '#curriculum';
   const stats = [
     [courses.length, 'Monographs', BookOpen],
     [courses.reduce((count, course) => count + Object.keys(course.labs ?? {}).length, 0), 'Interactive labs', Activity],
@@ -89,16 +40,15 @@ export default function Landing({ catalog, upcoming, platform, hash, theme, setT
 
   return (
     <div className="landing">
-      <LandingNavigation {...{ platform, hash, theme, setThemePreference, readingHref }} />
       <main id="main-content" tabIndex={-1}>
-        {sessionUnavailable && <div className="landing-container landing-session">
+        {sessionUnavailable && <div className="site-container landing-session">
           <Banner title="Couldn’t verify your session" tone="warning"
             actions={<button className="button" type="button" onClick={platform.retry}>Retry</button>}>
             Your saved progress will be available when your session can be verified.
           </Banner>
         </div>}
         <div className="landing-hero">
-          <div className="landing-container landing-hero-inner">
+          <div className="site-container landing-hero-inner">
             <section className="landing-intro" aria-labelledby="landing-title">
               <p className="landing-eyebrow"><span /> Illustrated engineering monographs</p>
               <h1 id="landing-title">Learn engineering by <em>working the problem.</em></h1>
@@ -120,13 +70,13 @@ export default function Landing({ catalog, upcoming, platform, hash, theme, setT
             <LandingLabs radar={radar} ai={coursesById.get('ai-ml')} />
           </div>
         </div>
-        <div className="landing-container landing-content">
+        <div className="site-container landing-content">
           <ResumeCourses {...{ courses, progress, records, snapshot }} />
           <LandingCatalog {...{ catalog, upcoming, progress, records }} />
           {children}
         </div>
         <LandingWorkspace course={radar} lesson={sample} platform={platform} />
-        <section className="landing-container landing-methodology" id="methodology" tabIndex={-1} aria-labelledby="methodology-heading">
+        <section className="site-container landing-methodology" id="methodology" tabIndex={-1} aria-labelledby="methodology-heading">
           <p className="landing-eyebrow"><span /> Methodology</p>
           <h2 id="methodology-heading">How a Fieldbook works</h2>
           <ol>
@@ -141,8 +91,8 @@ export default function Landing({ catalog, upcoming, platform, hash, theme, setT
         </section>
       </main>
       <footer className="landing-footer">
-        <div className="landing-container landing-footer-inner">
-          <LandingBrand />
+        <div className="site-container landing-footer-inner">
+          <SiteBrand />
           <nav aria-label="Footer">
             <a href="#curriculum">Curriculum</a>
             <a href={repository}><GitBranch size={15} aria-hidden="true" />GitHub</a>

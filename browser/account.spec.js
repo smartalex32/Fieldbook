@@ -304,7 +304,7 @@ test('preferences keep versions, account export is scoped and reset and deletion
   await expect(page.locator('.save-state')).toHaveText('Saved');
   expect(state.preferences).toMatchObject({ version: 4, interests: ['sensors'], experienceLevel: 'Advanced' });
 
-  await page.getByRole('button', { name: 'Toggle theme' }).click();
+  await page.getByRole('switch', { name: 'Dark mode' }).click();
   await expect(page.getByRole('radio', { name: 'Dark' })).toBeChecked();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
 
@@ -365,11 +365,11 @@ test('landing uses the signed-in dashboard and curriculum feedback controls', as
 });
 
 for (const width of [1280, 390, 320]) {
-  test.describe(`landing navbar at ${width}px`, () => {
+  test.describe(`site header at ${width}px`, () => {
     const mobile = width < 1280;
     test.use({ viewport: { width, height: 844 }, hasTouch: mobile, isMobile: mobile, colorScheme: 'light' });
 
-    test('puts My learning, the theme switch, and Account in visual and keyboard order', async ({ page }) => {
+    test('keeps the landing and workspace controls in the same visual and keyboard order', async ({ page, browserName }) => {
       await api(page);
       await page.goto('/');
       const header = page.getByRole('banner');
@@ -377,26 +377,115 @@ for (const width of [1280, 390, 320]) {
       const theme = header.getByRole('switch', { name: 'Dark mode' });
       const account = header.getByRole('button', { name: /^Account:/ });
       const controls = [learning, theme, account];
+      const avatar = account.locator('.account-avatar');
+      const brand = header.getByRole('link', { name: 'Fieldbook' });
+      const mark = brand.locator('.brand-mark');
+      // WebKit on macOS uses Option+Tab to include links in sequential focus.
+      const tab = browserName === 'webkit' && process.platform === 'darwin' ? 'Alt+Tab' : 'Tab';
 
-      await expect(account).toBeVisible();
-      const [learningBox, themeBox, accountBox] = await Promise.all(controls.map(control => control.boundingBox()));
-      expect(learningBox.x + learningBox.width).toBeLessThan(themeBox.x);
-      expect(themeBox.x + themeBox.width).toBeLessThan(accountBox.x);
+      async function checkHeader() {
+        await expect(avatar).toHaveText('SR');
+        const boxes = await Promise.all(controls.map(control => control.boundingBox()));
+        const [learningBox, themeBox, accountBox] = boxes;
+        expect(learningBox.x + learningBox.width).toBeLessThan(themeBox.x);
+        expect(themeBox.x + themeBox.width).toBeLessThan(accountBox.x);
+        for (const box of boxes) {
+          expect(box.height).toBe(themeBox.height);
+          expect(box.height).toBeGreaterThanOrEqual(44);
+          expect(box.y).toBe(themeBox.y);
+        }
 
-      await header.getByRole('link', { name: /Fieldbook/ }).focus();
-      for (const control of controls) {
-        await page.keyboard.press('Tab');
-        await expect(control).toBeFocused();
+        await expect(brand.getByText('Fieldbook', { exact: true })).toBeVisible();
+        await brand.focus();
+        for (const control of controls) {
+          await page.keyboard.press(tab);
+          await expect(control).toBeFocused();
+        }
+        return avatar.evaluate(element => {
+          const style = getComputedStyle(element);
+          return [style.width, style.height, style.borderRadius];
+        });
       }
 
+      const appearance = await checkHeader();
+      await expect(mark).toHaveCSS('background-color', 'rgb(29, 78, 216)');
+      const themeWidth = (await theme.boundingBox()).width;
       await theme[mobile ? 'tap' : 'click']();
       await expect(theme).toBeChecked();
-      await account[mobile ? 'tap' : 'click']();
-      await expect(header.getByRole('menu', { name: 'Account options' })).toBeVisible();
-      await page.keyboard.press('Escape');
-      await expect(account).toBeFocused();
+      await expect(mark).toHaveCSS('background-color', 'rgb(255, 171, 118)');
+      expect((await theme.boundingBox()).width).toBe(themeWidth);
+      expect(await checkHeader()).toEqual(appearance);
+
       await learning[mobile ? 'tap' : 'click']();
       await expect(page).toHaveURL(/#learning$/);
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText('My learning');
+      await expect(learning).toHaveAttribute('aria-current', 'page');
+      expect(await checkHeader()).toEqual(appearance);
+
+      for (const route of ['#courses', '#domain/sensors', '#course/radar/overview', '#course/radar/what-is-radar']) {
+        await page.goto('/' + route);
+        await expect(theme).toBeChecked();
+        expect(await checkHeader()).toEqual(appearance);
+        await account[mobile ? 'tap' : 'click']();
+        await expect(header.getByRole('menu', { name: 'Account options' })).toBeVisible();
+        await page.keyboard.press('Escape');
+        await expect(account).toBeFocused();
+        await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+      }
+
+      await theme.press('Space');
+      await expect(theme).not.toBeChecked();
+      await expect(mark).toHaveCSS('background-color', 'rgb(29, 78, 216)');
+      expect(await checkHeader()).toEqual(appearance);
+      if (!mobile) {
+        await header.getByRole('link', { name: 'Curriculum', exact: true }).press('Enter');
+        await expect(page.getByRole('region', { name: 'Monograph catalog' })).toBeFocused();
+      }
+      await header.getByRole('link', { name: 'Fieldbook' }).press('Enter');
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText('Learn engineering by working the problem.');
+    });
+
+    test('keeps the account menu reachable with enlarged text and a long or missing name', async ({ page }) => {
+      const state = await api(page);
+      const name = '王'.repeat(100) + ' ' + 'محمد'.repeat(30);
+      const email = 'learner-without-a-display-name@example.test';
+      state.profile = { ...profile, user: { ...profile.user, name, email } };
+      const errors = [];
+      page.on('pageerror', error => errors.push(error.message));
+
+      const header = page.getByRole('banner');
+      const account = header.getByRole('button', { name: /^Account:/ });
+      const menu = header.getByRole('menu', { name: 'Account options' });
+
+      for (const route of ['/', '/#courses']) {
+        await page.goto(route);
+        await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
+        for (const dark of [false, true]) {
+          const theme = header.getByRole('switch', { name: 'Dark mode' });
+          if ((await theme.getAttribute('aria-checked') === 'true') !== dark) await theme.press('Space');
+          await account[mobile ? 'tap' : 'click']();
+          await expect(menu).toBeVisible();
+          const popover = header.locator('.menu-popover');
+          await expect(popover.getByText(name, { exact: true })).toBeVisible();
+          const box = await popover.boundingBox();
+          expect(box.x).toBeGreaterThanOrEqual(0);
+          expect(box.x + box.width).toBeLessThanOrEqual(width);
+          expect(box.y + box.height).toBeLessThanOrEqual(844);
+          await page.keyboard.press('End');
+          const signOut = menu.getByRole('menuitem', { name: 'Sign out' });
+          await expect(signOut).toBeFocused();
+          await expect(signOut).toBeInViewport();
+          await page.keyboard.press('Escape');
+          await expect(account).toBeFocused();
+          expect(await header.evaluate(element => element.scrollWidth)).toBe(width);
+        }
+      }
+
+      state.profile = { ...profile, user: { ...profile.user, name: '  ', email } };
+      await page.reload();
+      await expect(account).toHaveAccessibleName('Account: ' + email);
+      await expect(account.locator('.account-avatar')).toHaveText('L');
+      expect(errors).toEqual([]);
     });
   });
 }
