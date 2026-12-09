@@ -30,6 +30,7 @@ import generativeAI from './courses/generative-ai-agentic-systems/course.js';
 import guidanceNavigationControl from './courses/guidance-navigation-control/course.js';
 import humanComputerInteraction from './courses/human-computer-interaction/course.js';
 import infrastructureCloudArchitecture from './courses/infrastructure-cloud-architecture/course.js';
+import kubernetesOrchestration from './courses/kubernetes-orchestration/course.js';
 import mechanicalEngineeringMaterialsScience from './courses/mechanical-engineering-materials-science/course.js';
 import modelingSimulation from './courses/modeling-simulation/course.js';
 import numericalMethods from './courses/numerical-methods/course.js';
@@ -49,6 +50,7 @@ import radar from './courses/radar/course.js';
 import renewableEnergy from './courses/renewable-energy-engineering/course.js';
 import requirementsEngineering from './courses/requirements-engineering/course.js';
 import rfElectromagnetic from './courses/rf-electromagnetic-engineering/course.js';
+import riskManagementDecisionAnalysis from './courses/risk-management-decision-analysis/course.js';
 import roboticsAutonomousSystems from './courses/robotics-autonomous-systems/course.js';
 import rootCauseAnalysis from './courses/root-cause-analysis/course.js';
 import secureSoftwareEngineering from './courses/secure-software-engineering/course.js';
@@ -56,6 +58,7 @@ import securityPlus from './courses/security-plus/course.js';
 import sensorFusion from './courses/sensor-fusion-state-estimation/course.js';
 import softwareArchitecture from './courses/software-architecture-system-design/course.js';
 import softwareDesignPatterns from './courses/software-design-patterns/course.js';
+import softwareModernization from './courses/software-modernization/course.js';
 import softwarePerformance from './courses/software-performance-engineering/course.js';
 import softwareTesting from './courses/software-testing-quality-engineering/course.js';
 import systemsEngineering from './courses/systems-engineering/course.js';
@@ -63,6 +66,25 @@ import verificationValidationAccreditation from './courses/verification-validati
 
 // The full catalog resolves these links. Course manifests can also run in isolation.
 const preparation = {
+  'kubernetes-orchestration': [
+    { label: 'Containerization · What a container is', courseId: 'containerization', lessonId: 'what-is-a-container', note: 'Review the image and runtime boundary before entering the control plane.' },
+    { label: 'Containerization · Registries and platforms', courseId: 'containerization', lessonId: 'registry-and-platforms', note: 'Prepare to reason about image availability in restricted networks.' },
+    { label: 'Infrastructure & Cloud Architecture · Network topology', courseId: 'infrastructure-cloud-architecture', lessonId: 'cloud-network-topology', note: 'Refresh addressing and topology before tracing cluster traffic.' },
+    { label: 'Infrastructure & Cloud Architecture · Availability and failure domains', courseId: 'infrastructure-cloud-architecture', lessonId: 'ha-and-failure-domains', note: 'Review correlated failure when placing replicas.' },
+    { label: 'Infrastructure & Cloud Architecture · Infrastructure as code', courseId: 'infrastructure-cloud-architecture', lessonId: 'infrastructure-as-code', note: 'Connect declared configuration to a reviewed delivery process.' },
+    { label: 'Infrastructure & Cloud Architecture · Recovery objectives', courseId: 'infrastructure-cloud-architecture', lessonId: 'recovery-objectives', note: 'Use explicit recovery targets when evaluating stateful service restoration.' },
+  ],
+  'software-modernization': [
+    { label: 'Software Architecture & System Design · Modules and dependencies', courseId: 'software-architecture-system-design', lessonId: 'modules-and-dependencies', note: 'Review dependency direction before recovering an existing architecture.' },
+    { label: 'Software Testing & Quality Engineering · Partitions and boundaries', courseId: 'software-testing-quality-engineering', lessonId: 'partitions-boundaries', note: 'Choose cases that characterize behavior at an interface.' },
+    { label: 'DevSecOps & CI/CD · Deployment recovery', courseId: 'devsecops-ci-cd', lessonId: 'deployment-recovery', note: 'Review recovery evidence before evaluating a cutover.' },
+  ],
+  'risk-management-decision-analysis': [
+    { label: 'Probability, Statistics & Data Analysis · Describing data', courseId: 'probability-statistics-data-analysis', lessonId: 'describing-data', note: 'Review fractions, measured values and variation before classifying risks.' },
+    { label: 'Probability, Statistics & Data Analysis · Conditional probability', courseId: 'probability-statistics-data-analysis', lessonId: 'conditional-probability', note: 'Refresh what depends on a known event before comparing decision-tree paths.' },
+    { label: 'Systems Engineering · Trade studies', courseId: 'systems-engineering', lessonId: 'trade-studies', note: 'Place objectives, eligibility and preferences in the engineering decision.' },
+    { label: 'Engineering Economics · Sensitivity and switching values', courseId: 'engineering-economics', lessonId: 'sensitivity-and-switching', note: 'Review a switching comparison before testing a preferred mitigation.' },
+  ],
   'root-cause-analysis': [
     { label: 'Observability & Reliability Engineering · Structured logs and context', courseId: 'observability-reliability-engineering', lessonId: 'structured-logs-and-context', note: 'Refresh event identity and context before assembling evidence.' },
     { label: 'Software Testing & Quality Engineering · Test doubles and isolation', courseId: 'software-testing-quality-engineering', lessonId: 'doubles-and-isolation', note: 'Review how to isolate a dependency in a repeatable comparison.' },
@@ -457,11 +479,11 @@ export const definitions = [
   coordinateSystemsTransformations, dataEngineering, dataVisualizationAnalysis, databaseEngineering, devsecopsCiCd,
   digitalEngineeringMbse, digitalImageSignalCompression, digitalSignalProcessing, distributedSimulation, distributedSystems,
   electricalEngineering, electroOpticalInfrared, engineeringEconomics, environmentalModeling, gameSimulationEngineArchitecture, generativeAI, guidanceNavigationControl, humanComputerInteraction,
-  infrastructureCloudArchitecture, mechanicalEngineeringMaterialsScience, modelingSimulation,
+  infrastructureCloudArchitecture, kubernetesOrchestration, mechanicalEngineeringMaterialsScience, modelingSimulation,
   numericalMethods, gfx, gis, emb, hpc, observabilityReliability, operatingSystems, optimizationOperationsResearch, orbitalMechanics,
   physicsForEngineers, powerSystems, probabilityStatistics, compilerEngineering, radar, renewableEnergy, requirementsEngineering,
-  rfElectromagnetic, roboticsAutonomousSystems, rootCauseAnalysis, secureSoftwareEngineering, securityPlus, sensorFusion,
-  softwareArchitecture, softwareDesignPatterns, softwarePerformance, softwareTesting, systemsEngineering, verificationValidationAccreditation,
+  rfElectromagnetic, riskManagementDecisionAnalysis, roboticsAutonomousSystems, rootCauseAnalysis, secureSoftwareEngineering, securityPlus, sensorFusion,
+  softwareArchitecture, softwareDesignPatterns, softwareModernization, softwarePerformance, softwareTesting, systemsEngineering, verificationValidationAccreditation,
 ].map(course => {
   const links = preparation[course.id];
   if (!links) return course;

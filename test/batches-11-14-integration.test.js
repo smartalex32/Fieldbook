@@ -9,9 +9,12 @@ const added = {
   'computer-architecture': 'software',
   'digital-image-signal-compression': 'sensors',
   'engineering-economics': 'professional',
+  'kubernetes-orchestration': 'infrastructure',
   'mechanical-engineering-materials-science': 'sensors',
   'programming-languages-compiler-engineering': 'software',
+  'risk-management-decision-analysis': 'professional',
   'root-cause-analysis': 'professional',
+  'software-modernization': 'software',
 };
 
 function destination(route) {

@@ -27,12 +27,12 @@ test('domains group courses by discipline and resolve their own routes', () => {
   assert.deepEqual(software.domain.courses.map(course => course.id), [
     'algorithms-data-structures', 'computer-architecture', 'gfx', 'concurrency-parallel-programming', 'database-engineering',
     'distributed-systems', 'emb', 'game-simulation-engine-architecture', 'programming-languages-compiler-engineering',
-    'software-architecture-system-design', 'software-design-patterns', 'software-performance-engineering',
+    'software-architecture-system-design', 'software-design-patterns', 'software-modernization', 'software-performance-engineering',
     'software-testing-quality-engineering', 'human-computer-interaction',
   ]);
   const professional = catalog.resolveRoute('#domain/professional');
   assert.deepEqual(professional.domain.courses.map(course => course.id), [
-    'engineering-economics', 'requirements-engineering', 'root-cause-analysis', 'systems-engineering',
+    'engineering-economics', 'requirements-engineering', 'risk-management-decision-analysis', 'root-cause-analysis', 'systems-engineering',
   ]);
   const sensors = catalog.resolveRoute('#domain/sensors');
   assert.equal(sensors.page, 'domain');
