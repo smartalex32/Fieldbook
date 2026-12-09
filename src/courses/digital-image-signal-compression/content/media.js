@@ -12,6 +12,7 @@ export default [
   },
   {
     id: 'jpeg-transform-pipeline', title: 'Follow a baseline JPEG block', minutes: 23, illustration: true,
+    figureAfter: 'Transform each block and quantise the coefficients',
     summary: 'Explain which stages reorganise samples and which stages can discard image information.',
     prerequisites: ['why-pictures-compress', 'coefficient-quantisation', 'runs-and-dictionaries'],
     concepts: [

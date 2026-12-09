@@ -7,6 +7,8 @@ export const imageNames = ['Smooth gradient', 'Edge across blocks', 'Fine detail
 
 const clampPixel = value => Math.min(255, Math.max(0, Math.round(value)));
 const fixedIndex = (v, step) => Math.sign(v) * Math.round(Math.abs(v) / step);
+const sourceDistanceSquared = (x, y) => (x - 15) ** 2 + (y - 16) ** 2;
+const sourceBackground = x => 40 + x / 8;
 
 export function makeImage(name) {
   return Array.from({ length: imageSize ** 2 }, (_, index) => {
@@ -15,13 +17,19 @@ export function makeImage(name) {
     switch (name) {
       case 'Edge across blocks': return x >= 11 + y / 4 ? 210 : 40;
       case 'Fine detail': return clampPixel(52 + 3 * x + 2 * y + (x % 4 < 2 ? 28 : -28) * (y % 4 < 2 ? 1 : -1));
-      case 'Faint point source': {
-        const squaredDistance = (x - 15) ** 2 + (y - 16) ** 2;
-        return clampPixel(40 + x / 8 + 18 * Math.exp(-squaredDistance / 3));
-      }
+      case 'Faint point source': return clampPixel(sourceBackground(x) + 18 * Math.exp(-sourceDistanceSquared(x, y) / 3));
       default: return clampPixel(22 + 4 * x + 3 * y);
     }
   });
+}
+
+export function pointSourceAperture(pixels) {
+  return pixels.reduce((sum, value, index) => {
+    const x = index % imageSize;
+    const y = Math.floor(index / imageSize);
+    // The radius of three pixels and rounded background are fixed by this synthetic experiment.
+    return sourceDistanceSquared(x, y) <= 9 ? sum + value - clampPixel(sourceBackground(x)) : sum;
+  }, 0);
 }
 
 const zigzag = Array.from({ length: blockSize ** 2 }, (_, i) => i).sort((a, b) => {

@@ -10,6 +10,28 @@ test.describe.configure({ mode: 'parallel' });
 for (const id of courseIds) {
   checkCourseExperience(id, { checkConsole: true });
 
+  for (const [width, scheme] of [[320, 'dark'], [1280, 'light']]) {
+    test(`${id} follows unit preparation at ${width}px in ${scheme}`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 800 });
+      await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' });
+      const course = catalog.coursesById.get(id);
+      const main = page.getByRole('main');
+      for (const { lessons } of course.curriculum.flatMap(group => group.units)) {
+        const [intro] = lessons;
+        const practice = lessons.find(lesson => !lesson.intro);
+        await page.goto('/' + courseHref(course, practice));
+        const preparation = main.locator('.lesson-preparation').getByRole('link', { name: intro.title, exact: true });
+        await expect(preparation).toHaveAttribute('href', courseHref(course, intro));
+        await preparation.press('Enter');
+        await expect(main.getByRole('heading', { level: 1 })).toHaveText(intro.title);
+        for (const next of lessons.slice(1, lessons.indexOf(practice) + 1)) {
+          await main.getByRole('link', { name: 'Next lesson' }).press('Enter');
+          await expect(main.getByRole('heading', { level: 1 })).toHaveText(next.title);
+        }
+      }
+    });
+  }
+
   for (const [width, scheme] of [[320, 'light'], [320, 'dark'], [1280, 'light'], [1280, 'dark']]) {
     test(`${id} lab boundaries at ${width}px, ${scheme}, and 200% text`, async ({ page }) => {
       await page.setViewportSize({ width, height: 800 });

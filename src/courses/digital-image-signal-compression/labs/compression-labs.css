@@ -44,6 +44,13 @@
   padding: .35rem .6rem;
 }
 
+.compression-image {
+  display: grid;
+  align-content: start;
+  gap: .35rem;
+  min-width: 0;
+}
+
 .compression-table {
   display: grid;
   gap: 1rem;

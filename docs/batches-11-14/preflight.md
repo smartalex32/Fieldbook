@@ -38,3 +38,7 @@ The [Batch 6 retrospective](../batch-06/README.md#retrospective-and-suggested-ba
 | Production build | Passed. Catalog entry 7,747.51 kB minified and 2,611.59 kB gzip. Vite reported its existing large-entry warning. |
 | Chromium (541 cases discovered) | Running |
 | WebKit (541 cases discovered) | Running |
+
+The frozen compatibility replay covers 2,116 bookmarks and 1,200 saved assessments across all 54 original courses. The baseline also passed the four PostgreSQL-backed Chromium platform tests and all three runtime smoke checks. The local Worker smoke requires an explicit PostgreSQL username in its URL.
+
+Run `node docs/batches-11-14/measure-catalog.mjs <baseline-dist> <candidate-dist>` to compare local gzip transfer and cold catalog timings. The probe uses a loopback static server, five fresh Chromium contexts per build, a 1,280 px viewport and guest mode. It times the first visible catalog card, then counts additional JavaScript required to open the Radar pulse lab. Node zlib reports a different compressed size from the Vite reporter. Use within-method comparisons. On one trial set the baseline entry was 2,588,621 bytes with Node gzip, initial catalog JavaScript was 2,669,978 bytes, additional Radar JavaScript was 44,663 bytes, and median time to the first catalog card was 203 ms. Timing on this host is sensitive to background browser runs.

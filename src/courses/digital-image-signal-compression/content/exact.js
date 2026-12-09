@@ -33,6 +33,7 @@ export default [
   },
   {
     id: 'entropy-and-prefix-codes', title: 'Give frequent symbols short codewords', minutes: 22, illustration: true,
+    figureAfter: 'A prefix lets the decoder see where to stop',
     summary: 'Calculate sample entropy and trace a decodable Huffman code.',
     prerequisites: ['sample-representation'],
     concepts: [

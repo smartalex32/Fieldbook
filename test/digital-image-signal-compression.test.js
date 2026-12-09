@@ -6,7 +6,7 @@ import {
   haarForward, haarInverse, sampleSignals, signalTransform, symbolSequences,
 } from '../src/courses/digital-image-signal-compression/labs/representations.js';
 import {
-  compressImage, decodeImage, imageNames, imageSize, makeImage, quantisationSteps,
+  compressImage, decodeImage, imageNames, imageSize, makeImage, pointSourceAperture, quantisationSteps,
 } from '../src/courses/digital-image-signal-compression/labs/image-model.js';
 import { measurementAudit, motionEstimate } from '../src/courses/digital-image-signal-compression/labs/signal-model.js';
 
@@ -80,6 +80,15 @@ test('motion search includes both endpoints and retains an occlusion residual', 
     assert.equal(correct.candidateScore, 0);
     assert.ok(motionEstimate(shift, shift, true).candidateScore > 0);
   }
+});
+
+test('high global fidelity can conceal bias in a faint point-source aperture', () => {
+  const original = makeImage('Faint point source');
+  const decoded = compressImage(original, 20, 'Cosine blocks');
+  assert.equal(pointSourceAperture(original), 158);
+  assert.equal(pointSourceAperture(decoded.pixels), 115);
+  assert.ok(decoded.psnr > 45);
+  assert.ok(pointSourceAperture(decoded.pixels) / pointSourceAperture(original) < 0.75);
 });
 
 test('temperature rounding respects its error bound yet can change an alarm', () => {

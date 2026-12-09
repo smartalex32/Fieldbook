@@ -1,0 +1,16 @@
+# Batch 11 verification register
+
+The [expansion preflight](../batches-11-14/preflight.md) records the frozen target, database setup and append-only compatibility check. The [visual design](visual-design.md) records Gemini's primary recommendations, the accessibility contract and source-verification states. Each course plan is the source of truth for the curriculum map and assumptions implemented in the course.
+
+## Compression reference checks
+
+| Fixture | Independent check | Result |
+| --- | --- | --- |
+| Four symbols, eight repetitions apiece | Fixed table lengths 1, 2, 3 and 3 bits. Four run pairs cost 16 bits each. | Prefix payload 72 bits, runs 64 bits, raw 256 bits. The model excludes table transfer for the shared prefix table. |
+| Haar [6, 2] | Square `(6 + 2)/√2` and `(6 − 2)/√2` separately. | Coarse energy 32 and detail energy 8, total 40. Both coefficients reproduce the input. |
+| Flat image at 128 | Level shift makes all 1,024 coefficients zero. Five runs are required when a record can describe no more than 255 zeros. | Four header bytes and ten run bytes. The decoder recovers all 1,024 samples exactly. |
+| Synthetic point source | Sum background-subtracted codes within a three-pixel radius around column 15, row 16. Use the same fixed background in both sums. | Cosine blocks at step 20 use 0.4453 bits/pixel. Global PSNR is 45.53 dB, and the aperture sum falls from 158 to 115 level-pixels (−27.2%). |
+| One-dimensional shifted block | Directly subtract equal five-sample windows at the correct displacement. | All nine shifts from −4 to +4 produce zero matching error for the clean example. Occluding the middle sample leaves nonzero residual. |
+| Temperature alarm at 21.6 °C | List original and rounded values under the threshold. At 21.5 °C, rounding to 22 °C changes the decision. The same happens at a later sample. | A 0.1 °C quantiser preserves the fixture. A 1 °C quantiser changes two flags and reaches the 0.5 °C rounding bound. |
+
+The tests re-decode 72 complete image streams, check both endpoints of motion search, apply the coefficient energy identity across different signals, and test truncated or malformed image data. The default and extreme settings stay deterministic. Compression's image lab combines Gemini's original/reconstruction/error hierarchy, scanline and operating-point plot in one view. The measurement lab uses a threshold and a finite difference. Both record equivalent numerical values using expandable tables.

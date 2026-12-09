@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
-import { Axes, Legend, Metrics, Raster, Slider, interpolatePalette } from '../../../components/lab/PlotKit.jsx';
-import { compressImage, imageNames, imageSize, makeImage, quantisationSteps } from './image-model.js';
+import { Axes, Colorbar, Legend, Metrics, Raster, Slider, interpolatePalette } from '../../../components/lab/PlotKit.jsx';
+import { compressImage, imageNames, imageSize, makeImage, pointSourceAperture, quantisationSteps } from './image-model.js';
 import './compression-labs.css';
 
 const modes = ['Cosine blocks', 'Haar blocks'];
@@ -18,10 +18,13 @@ const pointList = (values, x, y) => values.map((value, i) => `${x(i)},${y(value)
 function Image({ label, values, error = false }) {
   const palette = error ? errorPalette : grayscale;
   const scale = error ? 48 : 255;
-  return <Raster width={imageSize} height={imageSize} label={label}
-    draw={(x, y) => interpolatePalette(palette, values[y * imageSize + x] / scale)}>
-    <figcaption>{label}</figcaption>
-  </Raster>;
+  return <div className="compression-image">
+    <Raster width={imageSize} height={imageSize} label={label}
+      draw={(x, y) => interpolatePalette(palette, values[y * imageSize + x] / scale)}>
+      <figcaption>{label}</figcaption>
+    </Raster>
+    {error && <Colorbar palette={errorPalette} labels={['0', '24', '48+ levels']} />}
+  </div>;
 }
 
 export default function ImageLab({ initialImage = 'Fine detail', initialStep = 12 }) {
@@ -36,6 +39,8 @@ export default function ImageLab({ initialImage = 'Fine detail', initialStep = 1
   const decodedRow = rowValues(result.pixels, row);
   const maxRate = Math.max(1, Math.ceil(Math.max(...curves.flat().map(point => point.bpp))));
   const maxError = Math.max(4, Math.ceil(Math.max(...curves.flat().map(point => Math.sqrt(point.mse))) / 4) * 4);
+  const referenceAperture = image === 'Faint point source' ? pointSourceAperture(original) : null;
+  const apertureShift = referenceAperture === null ? null : 100 * (pointSourceAperture(result.pixels) / referenceAperture - 1);
   return <div className="compression-lab">
     <div className="compression-controls">
       <label className="lab-control">Synthetic image
@@ -55,7 +60,9 @@ export default function ImageLab({ initialImage = 'Fine detail', initialStep = 1
     <Metrics items={[
       ['Stored size', `${result.bytes.length} bytes`], ['Rate', `${bitrate(result.bpp)} bits/pixel`],
       ['Peak signal-to-noise ratio', psnr(result.psnr)], ['Maximum pixel error', `${result.maxError} levels`],
+      ...(apertureShift === null ? [] : [['Point-source aperture change', `${apertureShift.toFixed(1)}%`]]),
     ]} />
+    {apertureShift !== null && <p>The aperture sums each reading above the known background within three pixels of column 15, row 16. A percentage measures the change relative to that same region in the original, with no calibration assumed.</p>}
     <div className="compression-images">
       <Image label="Original (0–255 levels)" values={original} />
       <Image label="Reconstruction (0–255 levels)" values={result.pixels} />

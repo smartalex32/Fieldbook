@@ -12,6 +12,7 @@ export default [
   },
   {
     id: 'cosines-and-wavelets', title: 'Compare cosine and wavelet representations', minutes: 25, illustration: true,
+    figureAfter: 'Wavelets compare neighbours at several scales',
     summary: 'Use weighted sums and compare how two invertible transforms represent a signal.',
     prerequisites: ['what-can-the-decoder-reconstruct', 'sample-representation'],
     concepts: [
@@ -49,7 +50,7 @@ export default [
       { title: 'One number can hide the failure mode', text: 'Structural similarity (SSIM) compares local image structure and contrast as well as brightness. A visual asset can use a viewing test and a perceptual measure. A measurement archive may instead require maximum absolute error, error near a threshold or preservation of a derived flow. The same small average can represent either many tiny errors or one consequential mistake.' },
     ],
     examples: [{ title: 'Check a small error ledger', text: 'Four pixel errors [0, −2, 2, 0] have mean squared error (0 + 4 + 4 + 0) / 4 = 2 squared levels. The root mean square error is √2 ≈ 1.41 levels. At an 8-bit full scale of 255 levels, PSNR is 10 log₁₀(255² / 2) ≈ 45.12 dB. The maximum absolute error is 2 levels, so this fails a one-level bound.' }],
-    lab: 'image-rate', labPrompt: 'On the Fine detail image, move the quantisation step from 8 to 48. Compare both errors and the storage ledger. Use the table to locate a setting that meets your stated limit.',
+    lab: 'image-rate', labPrompt: 'On the Fine detail image, move the quantisation step from 8 to 48. Compare both errors and the storage ledger. Then select Faint point source and use Cosine blocks at step 20. Compare peak signal-to-noise ratio with the aperture change.',
     labModelNote: 'The plot shows sampled settings for an educational recorder with an explicit coefficient payload and header, not a JPEG encoder. The reported errors refer to the rounded and clipped 8-bit reconstruction.',
     questions: [{ prompt: 'A file must use at most 3 bits per pixel and have maximum absolute error at most 4 levels. Setting A uses 2 bits per pixel with maximum error 7, while B uses 3 bits per pixel with maximum error 4. Which qualifies?', answer: 'Only B meets both limits. A saves more storage and exceeds the maximum error by three levels.' }],
     sources: [sources.stanford, sources.ssim],
