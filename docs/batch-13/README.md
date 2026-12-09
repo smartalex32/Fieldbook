@@ -20,8 +20,8 @@ Three Codex/Sol authors worked in separate worktrees while Claude and Gemini wer
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | [Technical Project Management](../technical-project-management-course-plan.md) | 2 | 4 | 18 | 5 | 3 | 5 | 17 | 28 |
 | [Engineering Process & CMMI](../engineering-process-cmmi-course-plan.md) | 3 | 4 | 16 | 3 | 2 | 5 | 14 | 32 |
-| [Technical Writing & Communication](../technical-writing-communication-course-plan.md) | 2 | 4 | 14 | 3 | 1 | 5 | 13 | 20 |
-| **Batch 13** | **7** | **12** | **48** | **11** | **6** | **15** | **44** | **80** |
+| [Technical Writing & Communication](../technical-writing-communication-course-plan.md) | 2 | 4 | 14 | 3 | 1 | 5 | 13 | 21 |
+| **Batch 13** | **7** | **12** | **48** | **11** | **6** | **15** | **44** | **81** |
 
 The batch includes 12 unit assessments, three capstones and 72 worked practice prompts. Its three original cases follow the Birch pilot's schedule and recovery, the Tarn service's process evidence and the Parkline qualification decision.
 
@@ -33,9 +33,24 @@ The Technical Project Management review located two defects outside those initia
 
 The frozen `d61b32c7` checkpoint with all three registrations and the Birch fixes passed type checking, the production build, 750 database-backed Node tests, four account and learning-path browser checks and three HTTP runtime checks. The 46 production checks passed across Chromium and WebKit. All 24 lab-scoped axe scans at desktop and mobile widths in both themes fit the viewport and returned zero findings. The rendered inventory confirmed all 11 figures.
 
-The full development Chromium suite passed all 728 cases on the frozen three-course registration checkpoint at `2e59c18`. The author’s earlier isolated Parkline run recorded one interrupted navigation in Sensor Fusion that passed twice on retry. The independent Tarn reviewer stopped a redundant full run after 323 passes and found a local Firefox profile-folder startup error.
+The full development Chromium suite passed all 728 cases at the three-course registration checkpoint `2e59c18`. It passed all 729 cases after the shared figure and ledger changes at `f5f7e24a`. The author’s earlier isolated Parkline run recorded one interrupted navigation in Sensor Fusion that passed twice on retry. The independent Tarn reviewer stopped a redundant full run after 323 passes and found a local Firefox profile-folder startup error.
 
 Engineering Process & CMMI now shows the reviewer's candidate decision separately from approval of an alternate recording channel. The ledger distinguishes confirmed rejection from missing acceptance evidence. The capstone links directly to the process and tailoring records. Both tables share the Birch focus correction and expose readable control labels at enlarged text sizes. Pilot feedback correctly reports a 15-point gain and a five-point margin. The course uses public CMMI terminology and original Tarn artifacts. Publisher review of the public-source usage and human subject-matter review remain open. [Independent review and disposition](reviews/engineering-process-cmmi.md#implementation-disposition)
+
+Technical Writing & Communication links the five original Parkline records from the capstone. Its worked method fixes replay conditions and the timing reference, and its proposal assigns a separate freshness check with a limit and coverage agreed before testing. The lab and seven worked examples pair the original and revised passages when space permits. The shared figure viewer supports keyboard panning, and the Parkline ledger keeps its caption visible under sticky navigation. [Independent review and disposition](reviews/technical-writing-communication.md#integration-disposition-for-case-and-comparison-content)
+
+## Final release validation
+
+| Check at `08d5e7ec` | Result |
+| --- | --- |
+| Type checking and production build | Passed. Vite reported its bundle size and dependency directive warnings. |
+| Node with disposable PostgreSQL | 750 passed, with no skips. |
+| Production course browser suite | 64 passed, 32 each in Chromium and WebKit. Covered 320 and 1,280 px, both themes, enlarged text, keyboard focus and scrolling, touch emulation, scored results, course progress and capstone entry. The revision lab comparison also covered 390 px. |
+| Platform browser and HTTP smoke checks | Four account and path cases and three runtime checks passed. |
+| Final accessibility scans | All 24 lab scans fit their viewports and returned zero findings. The earlier zoom correction also passed eight modal scans. |
+| Shared dialog regressions | The frozen figure correction passed the full 729-case Chromium development suite and the focused Radar and Human-Computer Interaction zoom cases in both production engines. |
+
+The integrated gate includes all three independent AI reviews and their dispositions. Human sign-off still covers the Birch assumptions and approval roles, Tarn's process and appraisal scope, and Parkline's measurement protocol and decision briefing. Physical-device and screen-reader checks remain open.
 
 ## Compatibility and catalog performance
 
@@ -48,15 +63,15 @@ Engineering Process & CMMI now shows the reviewer's candidate decision separatel
 
 The replay at `26fd2905` passed for all four inputs, preserving ordered lesson and lab IDs, bookmarked destinations, original and legacy Radar progress, and stored scores with their assessed questions and revisions. The platform's permanent identity fixture includes the three new courses.
 
-| Cold Chromium loopback metric | Batch 12 release | Batch 13 before final review |
+| Cold Chromium loopback metric | Batch 12 release | Batch 13 release candidate |
 | --- | ---: | ---: |
-| Entry JavaScript, uncompressed | 9,045,549 B | 9,244,628 B |
-| Entry JavaScript, Node gzip | 3,024,427 B | 3,086,321 B |
-| Initial catalog JavaScript, transferred | 3,105,790 B | 3,167,679 B |
-| Additional JavaScript after opening the Radar lab | 44,748 B | 44,776 B |
-| Median first catalog card | 197 ms | 200 ms |
+| Entry JavaScript, uncompressed | 9,045,549 B | 9,250,129 B |
+| Entry JavaScript, Node gzip | 3,024,427 B | 3,087,865 B |
+| Initial catalog JavaScript, transferred | 3,105,790 B | 3,169,222 B |
+| Additional JavaScript after opening the Radar lab | 44,748 B | 45,132 B |
+| Median first catalog card | 197 ms | 199 ms |
 
-The preliminary `642ed030` build adds 61,889 B of initial transferred JavaScript, or 2.0%. Median first-card timing comes from five fresh browser contexts per build on loopback. The primary course content contributes to the entry bundle, while figure and lab modules retain lazy loading. [Measurement probe](../batches-11-14/measure-catalog.mjs)
+The `08d5e7ec` build adds 63,432 B of initial transferred JavaScript, or 2.0%. Median first-card timing comes from five fresh browser contexts per build on loopback. The primary course content contributes to the entry bundle, while figure and lab modules retain lazy loading. [Measurement probe](../batches-11-14/measure-catalog.mjs)
 
 ## Independent reference checks for integration
 
@@ -65,3 +80,11 @@ The preliminary `642ed030` build adds 61,889 B of initial transferred JavaScript
 - MIT AeroAstro's Spring 2026 communication course provides figure design, presentation, paper structure and proposal references. Google's course series covers written organization and accessibility. Check their scope alongside the specific architecture and requirements conventions in Fieldbook. [MIT RES.16-9960](https://ocw.mit.edu/courses/res-16-9960-the-engineering-students-guide-to-effective-technical-communication-spring-2026/) · [Google Technical Writing](https://developers.google.com/tech-writing/overview)
 
 For technical review of a simple finish-to-start schedule, use a two-day predecessor followed by parallel tasks of four and three days, then a two-day task that needs both. The project finishes at day eight without a resource limit, and the three-day branch has one day of total float. If both branches need the same single-capacity role, sequential use pushes the finish to day eleven. If both branches last four days with no capacity constraint, both paths are critical. In a separate estimate witness, a status date with planned value 100, earned value 80 and actual cost 90 gives schedule variance −20, cost variance −10, SPI 0.8 and CPI about 0.889. These reference cases give the reviewers different checks for dependency arithmetic, resource feasibility and value measures.
+
+## Retrospective
+
+Direct capstone entry exposed missing links and approvals that were easy to infer after reading every lesson. Reviewers reconstructed each case from an empty session and separated the decision-maker, the evidence and the assumptions that make a forecast or trial usable. The corrected cases preserve all 44 scored answers.
+
+Horizontal panning checks initially missed table headings hidden by sticky navigation. Measuring hit targets after natural focus movement caught those defects. Birch, Tarn and Parkline now reuse the same focus correction. Parkline's zoom review also extended keyboard panning to the shared figure viewer and tested existing Radar and HCI figures.
+
+Requirements Engineering and Risk Management & Decision Analysis can lead into Technical Project Management for scope, risk and delivery evidence. Technical Writing & Communication and Engineering Process & CMMI develop complementary skills for communicating a decision and preserving its records. The course plans identify deferrals such as multi-calendar scheduling, formal appraisal, statistical process control and scholarly writing. [Birch plan](../technical-project-management-course-plan.md) · [Tarn plan](../engineering-process-cmmi-course-plan.md) · [Parkline plan](../technical-writing-communication-course-plan.md)
