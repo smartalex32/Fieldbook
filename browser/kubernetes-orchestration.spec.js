@@ -21,10 +21,19 @@ for (const width of [320, 1280]) {
         await page.goto(base + lesson.id);
         const lab = page.getByRole('region', { name: course.labs[lesson.lab].title, exact: true });
         await expect(lab.locator('.cedar-lab')).toBeVisible();
-        await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
+        await page.evaluate(async () => {
+          document.documentElement.style.fontSize = '200%';
+          await document.fonts.ready;
+        });
         await expect(page.locator('html')).toHaveAttribute('data-theme', colorScheme);
+        await expect.poll(() => page.evaluate(() => {
+          const header = document.querySelector('.site-header');
+          const tabs = document.querySelector('.lesson-tabs');
+          return parseInt(getComputedStyle(document.documentElement).getPropertyValue('--site-header-height'), 10) === header.offsetHeight
+            && parseInt(getComputedStyle(tabs.closest('main')).getPropertyValue('--lesson-tabs-height'), 10) === tabs.offsetHeight;
+        })).toBe(true);
         const disclosure = lab.locator('details > summary');
-        await disclosure.evaluate(element => element.scrollIntoView({ block: 'start' }));
+        await disclosure.evaluate(element => element.scrollIntoView({ block: 'start', behavior: 'instant' }));
         await disclosure.press('Enter');
         await expect.poll(() => disclosure.evaluate(element => {
           const rect = element.getBoundingClientRect();
@@ -37,6 +46,7 @@ for (const width of [320, 1280]) {
         await expect(ledger).toBeFocused();
         await ledger.press('ArrowRight');
         for (const slider of await lab.getByRole('slider').all()) {
+          expect((await slider.boundingBox()).height).toBeGreaterThanOrEqual(24);
           await slider.press('Home');
           await expect(slider).toHaveValue(await slider.getAttribute('min'));
           await slider.press('End');

@@ -18,11 +18,15 @@
   color: var(--text);
   background: var(--surface);
   max-width: 100%;
-  min-height: 2rem;
+  min-height: 44px;
 }
 
 .cedar-controls input {
   accent-color: var(--accent);
+}
+
+.cedar-controls input[type='range'] {
+  height: 28px;
 }
 
 .cedar-controls .extra-control {
@@ -97,6 +101,6 @@
   min-width: 10rem;
 }
 
-.cedar-lab :is(input, select, button, summary, [tabindex='0']) {
-  scroll-margin-block-start: calc(var(--lesson-tabs-height, 44px) + 0.5rem);
+.cedar-lab :is(input, select, button, summary, [tabindex='0']), .experiment:has(.cedar-lab) .lab-reset {
+  scroll-margin-block: calc(var(--lesson-tabs-height, 44px) + 12px) 12px;
 }

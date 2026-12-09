@@ -1,17 +1,17 @@
 # Batch 12 integration report
 
-Infrastructure & Engineering Analysis registers five courses on the integration branch. The catalog grows from **59 to 64 courses**, from **1,536 to 1,660 lessons**, and from **1,282 to 1,330 scored assessments**. The six reservations in Batches 13–14 bring the target to 70. Independent AI review and the final integration gate are in progress. Human subject-matter approval is pending for all five courses.
+Infrastructure & Engineering Analysis registers five courses on the integration branch. The catalog grows from **59 to 64 courses**, from **1,536 to 1,660 lessons**, and from **1,282 to 1,330 scored assessments**. The six reservations in Batches 13–14 bring the target to 70. The five independent AI reviews have implementation dispositions, and the final integration gate is in progress. Human subject-matter approval is pending for all five courses.
 
 | Course and plan | Groups | Units | Lessons | Figures | Labs | Scored assessments | Scored questions |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | [Kubernetes & Orchestration](../kubernetes-orchestration-course-plan.md) | 3 | 6 | 30 | 6 | 5 | 8 | 27 |
 | [Software Modernization](../software-modernization-course-plan.md) | 3 | 6 | 25 | 4 | 2 | 8 | 27 |
 | [Engineering Economics](../engineering-economics-course-plan.md) | 3 | 8 | 28 | 6 | 5 | 13 | 31 |
-| [Risk Management & Decision Analysis](../risk-management-decision-analysis-course-plan.md) | 3 | 4 | 15 | 4 | 3 | 6 | 14 |
+| [Risk Management & Decision Analysis](../risk-management-decision-analysis-course-plan.md) | 3 | 4 | 15 | 4 | 3 | 6 | 16 |
 | [Root Cause Analysis](../root-cause-analysis-course-plan.md) | 3 | 7 | 26 | 4 | 4 | 13 | 27 |
-| **Batch total** | **15** | **31** | **124** | **24** | **19** | **48** | **126** |
+| **Batch total** | **15** | **31** | **124** | **24** | **19** | **48** | **128** |
 
-The assessments include 31 unit reviews, 12 knowledge checks and five capstones. The courses add 170 glossary entries and 21 distinct optional preparation links. The 24 figures appear at 23 lesson placements because the software dependency comparison uses two panels together.
+The assessments include 31 unit reviews, 12 knowledge checks and five capstones. The courses add 170 glossary entries and 21 distinct optional preparation links. A production route inventory counted 24 rendered figures at 23 lesson placements because the software dependency comparison uses two panels together.
 
 ## Coverage and sources
 
@@ -36,7 +36,7 @@ The new labs use course-owned deterministic models with lazy renderers and exist
 - Kubernetes now exposes a reproducible evidence packet with pinned release and rollback digests, worker placement, backend membership and verified index responses. Learners can compare a valid restore against an HTTP 200 with stale content. The lab separates backend selection from request forwarding and states its rollout retirement policy. Expanded figures display and describe their original captions in the modal. [Kubernetes review and disposition](reviews/kubernetes-orchestration.md#course-local-implementation-disposition)
 - Software Modernization now requires an observed compatible write and fresh keyed comparison, then records distinct shadow and candidate cohort windows before rising traffic shares. The capstone links both executable cases and provides a recovery ledger. The integrated overview displays each optional refresher once. [Modernization review and disposition](reviews/software-modernization.md#implementation-disposition)
 - Economics now counts interim outflows in simple and discounted payback, distinguishes payments from conversion factors, names the equal-cost retention policy, and leads learners through complete two- and three-year ledgers. Three revised forms preserve identifiers and use revision 2. Narrow rate sliders and wide ledger keyboard control passed targeted tests. [Economics review and disposition](reviews/engineering-economics.md#implementation-disposition)
-- Risk Management review checked the Alder results and recommended an explicit persistence assumption and separate point-estimate and all-range acceptance criteria. Course-local fixes are in progress. Registration now renders each optional preparation link once. [Risk review](reviews/risk-management-decision-analysis.md)
+- Risk Management now states the persistence and common-supply assumptions, separates eligibility at one estimate from acceptance across a credible range, and assesses conditional rollback and weight switching. Narrow evidence tables support Arrow, Home and End navigation in both engines. [Risk review and disposition](reviews/risk-management-decision-analysis.md#disposition)
 - Root Cause Analysis now executes separate versioned parser and cache-key comparisons and exposes raw input, accepted values and payload identity. The revised capstone references exact records and keeps its solution behind a revealable practice answer. Keyboard and pointer probes reached Reset by the ordinary lesson interaction in both engines. [Root Cause Analysis review and disposition](reviews/root-cause-analysis.md#implementation-disposition)
 
 ## Integrated validation
@@ -52,7 +52,9 @@ The new labs use course-owned deterministic models with lazy renderers and exist
 | Full Chromium at the registration checkpoint | An isolated checkout passed 698 of 698. A live integration run passed 696 of 698 while sources changed. One test looked for the old duplicated preparation labels after registration deduplicated them. The other was a desktop capstone test locator that matched a sidebar and task link. The locator now scopes to the task area. The revised course browser checks passed against frozen build output. |
 | Full WebKit on the live integration checkout | 688 of 698 passed. Eight failures match the frozen baseline, covering two account flows, five curator flows and the narrow equation-legend interaction. Computational Geometry's desktop scoring check and the stale Risk preparation-label assertion failed in the live run. Both passed against frozen production output with the updated test checkout, alongside the related Geometry keyboard check. |
 | Reviewed-course production rehearsals | The updated Economics and Root Cause Analysis cases passed all 36 focused checks. The integrated Kubernetes update passed 36 checks, 18 per engine. The expanded diagram shared regression passed four touch checks and four separate keyboard probes. |
+| Software Modernization review revision | 28 production checks passed, 14 per engine, after the integration of the two fresh-evidence gate fixes and capstone links. |
 | Frozen review checkpoint | The archive at `1b1c601` passed 732 PostgreSQL-backed Node tests, type checking, production build, four platform browser cases and three runtime checks. Two course handoffs remained at this point. |
+| Draft assessment replay | The five-course registration snapshot keeps all lesson, assessment and previously scored item IDs. Forty-two draft scores still load. Six substantially revised forms use revision 2 and require a fresh attempt. These forms first appear in Batch 12. |
 
 ### Maintainability review
 
@@ -70,9 +72,17 @@ The individual plans record empty or indeterminate inputs, blocked progression, 
 
 The cold Chromium probe measured 3,104,477 bytes of compressed initial JavaScript at the registration checkpoint, up 137,257 bytes or 4.6% from Batch 11. Opening the existing Radar pulse lab added 44,706 bytes, within one byte of the prior build. Five fresh local contexts per build gave a median of 338 ms to the first catalog card versus 331 ms for Batch 11, with ranges of 308–356 ms and 321–379 ms. Browser suites shared the host during this run. The stable transfer sizes give a clearer comparison than the overlapping timings. [Probe and baseline](../batches-11-14/preflight.md#validation-setup)
 
+## Human review
+
+Human experts still need to evaluate Kubernetes controller and site recovery assumptions, Java and TypeScript migration evidence, replacement and accounting conventions, the reliability model's assumptions and acceptance criteria, and the incident evidence and corrective action scope. Instructors should attempt the capstones using the displayed evidence, project criteria and entry skills. Physical-device and screen-reader checks remain open.
+
 ## Optional cross-course sequences
 
 - Take Linux and Containerization into Kubernetes and carry a service's failure and recovery evidence into Observability.
 - Use Software Testing and Architecture to prepare for Software Modernization. Use Root Cause Analysis to investigate a divergence observed in the migrated route.
 - Start with Engineering Economics to produce defensible comparable costs, then use Risk & Decision Analysis to evaluate uncertain consequences and a mitigation. Return to Systems Engineering to frame the trade study and scope.
 - Pair VV&A with Root Cause Analysis for a simulation discrepancy. Use the verification claim, the exact reference and the isolation result to explain when a decision can resume.
+
+## Retrospective
+
+Independent reviewers distinguished the evidence a learner could reproduce from the observations a simulation supplied. The revised Cedar packets and modernization gates now identify a record, version or window wherever the lesson asks for evidence that supports a decision. Verifying exact, unique preparation destinations caught overlapping ownership between course manifests and the registry. Freezing the build and test manifests together protects evidence from changes during a long live browser run. Separate checks for sticky navigation and exposed hit targets make narrow-layout scan findings easier to reproduce.
