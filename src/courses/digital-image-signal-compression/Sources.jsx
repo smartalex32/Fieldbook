@@ -11,7 +11,7 @@ export default function Sources() {
     description="Curriculum references, technical specifications and provenance for the synthetic fixtures."
     documents={[
       ['Sources and curriculum coverage', plan.slice(sourceStart, outlineStart)],
-      ['Model boundaries', plan.slice(plan.indexOf('## Labs and model contracts'), plan.indexOf('## Review record'))],
+      ['Model boundaries', plan.slice(plan.indexOf('## Labs and model contracts'), plan.indexOf('## Design record'))],
     ]}
   />;
 }

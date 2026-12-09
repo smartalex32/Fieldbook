@@ -18,7 +18,8 @@ function PrefixTree() {
     </g>
     <g fill={text} fontSize="13" fontWeight="650" textAnchor="middle">
       <text x="180" y="16">Start</text>
-      {edges.map(([x1, y1, x2, y2, label]) => <text key={x2} x={(x1 + x2) / 2} y={(y1 + y2) / 2 - 5}>{label}</text>)}
+      {edges.map(([x1, y1, x2, y2, label]) => <text key={x2} x={(x1 + x2) / 2 + (label === '0' ? -8 : 8)}
+        y={(y1 + y2) / 2 - 6} paintOrder="stroke" stroke="var(--chart-halo)" strokeWidth="3">{label}</text>)}
       {leaves.map(([x, y, label, code]) => <g key={label}>
         <rect x={x - 26} y={y - 9} width="52" height="28" rx="5" fill={surface} stroke={secondary} />
         <text x={x} y={y + 9}>{label} · {code}</text>
@@ -32,12 +33,12 @@ function HaarSplit() {
     caption="Samples 6 and 2 produce a coarse coefficient of 8 / √2 and a detail coefficient of 4 / √2. Retaining both recovers the input. Removing the detail reconstructs 4 and 4.">
     <g fill={text} fontSize="16" fontWeight="650" textAnchor="middle">
       <text x="125" y="29">Sample 6</text><text x="295" y="29">Sample 2</text>
-      <path d="M125 45v17l-38 35m38-35 38 35M295 45v17l38 35m-38-35-38 35" fill="none" stroke={secondary} strokeWidth="2" />
-      <rect x="32" y="98" width="145" height="53" rx="7" fill={surface} stroke={primary} />
-      <rect x="243" y="98" width="145" height="53" rx="7" fill={surface} stroke={secondary} />
-      <text x="104" y="120">Coarse</text><text x="104" y="140">(6 + 2) / √2</text>
-      <text x="316" y="120">Detail</text><text x="316" y="140">(6 − 2) / √2</text>
-      <path d="M295 45 145 98M125 45 275 98" fill="none" stroke={secondary} strokeWidth="1.5" strokeDasharray="4 3" />
+      <path d="M125 44 86 98M295 44 132 98M125 44 285 98" fill="none" stroke={secondary} strokeWidth="2" />
+      <path d="M295 44 339 98" fill="none" stroke={warning} strokeWidth="2" strokeDasharray="4 3" />
+      <rect x="32" y="98" width="145" height="63" rx="7" fill={surface} stroke={primary} />
+      <rect x="243" y="98" width="145" height="63" rx="7" fill={surface} stroke={secondary} />
+      <text x="104" y="121">Coarse</text><text x="104" y="148">(6 + 2) / √2</text>
+      <text x="316" y="121">Detail</text><text x="316" y="148">(6 − 2) / √2</text>
     </g>
   </StaticFigure>;
 }
@@ -55,7 +56,7 @@ function CodecPipeline() {
     <g fill={text} fontSize="16" fontWeight="650" textAnchor="middle">
       {boxes.map(([x, first, second, tone]) => <g key={x}>
         <rect x={x} y="24" width="120" height="62" rx="7" fill={surface} stroke={tone} strokeWidth="2" />
-        <text x={x + 60} y="51">{first}</text><text x={x + 60} y="71">{second}</text>
+        <text x={x + 60} y="48">{first}</text><text x={x + 60} y="73">{second}</text>
       </g>)}
       <text x="360" y="114">Values change here</text>
     </g>
@@ -63,15 +64,15 @@ function CodecPipeline() {
 }
 
 function Threshold() {
-  return <StaticFigure title="A small numerical error can change an alarm" viewBox="0 0 420 155"
+  return <StaticFigure title="A small numerical error can change an alarm" viewBox="0 0 560 155"
     caption="At an inclusive threshold of 21.6 °C, a 21.5 °C reading does not trigger the alarm. Its reconstruction rounded to 22.0 °C does trigger it.">
-    <path d="M35 96H386M135 96v8m40-8v8m160-8v8" stroke={text} strokeWidth="2" fill="none" />
-    <path d="M175 30V104" stroke={warning} strokeWidth="2" strokeDasharray="4 4" />
-    <circle cx="135" cy="96" r="5" fill={secondary} />
-    <rect x="330" y="91" width="10" height="10" fill={primary} />
+    <path d="M35 96H525M110 96v8m60-8v8m240-8v8" stroke={text} strokeWidth="2" fill="none" />
+    <path d="M170 30V104" stroke={warning} strokeWidth="2" strokeDasharray="4 4" />
+    <circle cx="110" cy="96" r="5" fill={secondary} />
+    <rect x="405" y="91" width="10" height="10" fill={primary} />
     <g fill={text} fontSize="15" fontWeight="650" textAnchor="middle">
-      <text x="99" y="76">Recorded</text><text x="335" y="76">Decoded</text><text x="175" y="22">Alarm threshold</text>
-      <text x="123" y="126">21.5 °C</text><text x="199" y="126">21.6 °C</text><text x="335" y="126">22.0 °C</text>
+      <text x="110" y="76">Recorded</text><text x="410" y="76">Decoded</text><text x="170" y="22">Alarm threshold</text>
+      <text x="110" y="126">21.5 °C</text><text x="170" y="126">21.6 °C</text><text x="410" y="126">22.0 °C</text>
     </g>
   </StaticFigure>;
 }

@@ -152,3 +152,17 @@ All 15 URLs in [`src/courses/digital-image-signal-compression/content/sources.js
      - Set `font-size: max(1rem, 16px)` on mobile `.compression-lab .lab-control select` (currently `13px` at `320 px`) and add `scroll-margin-block: calc(var(--workspace-bar-height, 0px) + var(--lesson-tabs-height, 44px) + 12px) 12px` on interactive lab controls (`visual-design.md` §1.2 line 58).
      - Wrap multi-column `<details>` tables in `overflow-x: auto; max-width: 100%` containers (`tabIndex={0}`, `role="region"`, `aria-label`) with `table-layout: auto` rather than `table-layout: fixed; overflow-wrap: anywhere`, which currently squeezes `MeasurementLab`'s 5 columns to `53 px` each at `320 px` + `200%` zoom and breaks words/numbers mid-token.
   5. **Capstone choice-length balance (`assessment.js:79–84`):** Equalize choice lengths slightly on `capstone.archive` (`[39, 36, 52]`, ratio `1.44×`) and `capstone.retention` (`[42, 55, 42]`, ratio `1.31×`).
+
+## Integration disposition
+
+| Finding | Resolution |
+| --- | --- |
+| M1 · Equation rendering and notation | Escaped entropy delimiters and the quantiser symbol. Added typeset rate and peak signal-to-noise ratio formulas with explicit units and terms. The browser checks the three reference legends and the entropy lesson. |
+| M2 · Scored lesson coverage | Retained the stored-rate check added during integration and added checks for arithmetic-code termination, alternating-sequence back-references and JPEG scan order. The shared assessment flow passes. |
+| M3 · Transform response | Added the input and reconstruction plot, marked the selected energy point and labelled the coefficient count. The browser verifies that choosing Haar changes the reconstruction trace. |
+| M4 · Image lab evidence | The operating-point tables include stored bytes and maximum error. The raster shows the selected scanline and faint-source aperture. The plots use fixed comparison axes. The existing error colour bar is retained, and the lesson identifies the Haar model as block-based. |
+| M5 · Coding comparison | The lab compares two-bit fixed width with byte-packed input, run, prefix and back-reference sizes. The uniform and skewed cases use 72 and 55 prefix bits against the same 64-bit fixed-width baseline. |
+| M6 · Static figures | The prefix labels have halos, Haar connectors show one contribution from each sample to each result, and threshold labels align with their ticks. |
+| M7 · Sources and accessibility | Internal design notes are outside the learner source panels. The AVIF scope link uses the verified fragment. Course terminology and scored choices were clarified, and wide tables scroll in named, keyboard-focusable regions. |
+
+These dispositions are from Codex integration. The independent review above applies to its recorded snapshot. Human subject-matter expert approval is pending.

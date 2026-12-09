@@ -1,5 +1,6 @@
 export const symbolSequences = {
   'Long runs': 'AAAAAAAABBBBBBBBCCCCCCCCDDDDDDDD',
+  'Skewed symbols': 'AABAAACADAABABACABDAABAACBBACDAD',
   'Alternating pair': 'ABABABABABABABABABABABABABABABAB',
   'Mixed symbols': 'DCBADCABDACBBDCAADBCCDABBAACDBCD',
 };
@@ -33,7 +34,7 @@ export function exactRepresentations(sequence) {
   }
   const prefixBits = symbols.map(symbol => prefixCode[symbol]).join('');
   const referenceBits = 9 * tokens.length;
-  return { rawBits: 8 * symbols.length, runBits: 16 * runs.length, prefixBits, referenceBits, runs, tokens };
+  return { rawBits: 8 * symbols.length, fixedBits: 2 * symbols.length, runBits: 16 * runs.length, prefixBits, referenceBits, runs, tokens };
 }
 
 export function decodeReferences(tokens) {

@@ -17,11 +17,12 @@ export default [
     intuition: 'The camera sends a small thumbnail. Its sample values fit into 1,024 bytes. The file on disk is larger because it must also explain how to read them.',
     concepts: [
       { title: 'Choose the unit of reconstruction', text: 'A bit is a binary digit. An 8-bit unsigned sample represents one integer from 0 to 255. A grey pixel with one sample requires 8 bits, while a pixel with three 8-bit colour samples requires 24 bits before any header. An exact reconstruction guarantee may refer to pixel samples, metadata or the entire original file. Name the boundary explicitly.' },
-      { title: 'Keep the ledger at the same boundary', text: 'Divide the stored bit count by the number of original samples for bits per sample. Compare that with the original rate using the same sample count, channels and overhead policy. Small records can grow after compression because headers, model tables and padding use a fixed number of bytes.' },
+      { title: 'Keep the ledger at the same boundary', text: 'Divide the stored bit count by the number of original samples for bits per sample. \\[R = B/N\\] Here \\(R\\) is the rate in bits per sample, \\(B\\) is stored bits including overhead and \\(N\\) is the number of original samples. Compare that with the original rate using the same sample count, channels and overhead policy. Small records can grow after compression because headers, model tables and padding use a fixed number of bytes.' },
       { title: 'Find repeated structure', text: 'Redundancy means there is predictable information in the representation. A constant image repeats one value. A gradient changes but its neighbour differences are predictable. Both can be cheap to describe, even though counting distinct values alone makes the gradient look expensive.' },
     ],
     examples: [{ title: 'Account for a thumbnail', text: 'A 32 by 32 greyscale thumbnail has 1,024 samples. At 8 bits per sample it needs 8,192 bits. A 20-byte header and 310-byte payload make 330 bytes, or 2,640 bits. The stored rate is 2,640 / 1,024 = 2.58 bits per original sample.' }],
     questions: [{ prompt: 'An eight-sample record uses one byte per sample. Its compressed payload is two bytes and its header eight bytes. What is the stored rate?', answer: 'The total is 10 bytes or 80 bits. Dividing by eight samples gives 10 bits per sample, two more than the header-free raw representation.' }],
+    equationNotation: { R: 'Rate in bits per original sample.', B: 'Total stored bits including the agreed overhead.', N: 'Number of original samples.' },
     knowledgeCheck: {
       id: 'stored-rate-check', title: 'Check the stored rate', questions: [{
         id: 'same-boundary', prompt: 'A 100-pixel greyscale frame uses a 20-byte decoded header and a 25-byte stored payload. If the stored header is eight bytes, what is the stored rate?',
@@ -37,8 +38,8 @@ export default [
     summary: 'Calculate sample entropy and trace a decodable Huffman code.',
     prerequisites: ['sample-representation'],
     concepts: [
-      { title: 'Measure surprise after choosing a model', text: 'Predicting A correctly when A nearly always arrives tells you little. An unexpected D tells you more. For a probability model, \(-\log_2(p)\) is the information in an outcome with probability \(p\), measured in bits. The entropy \(H\) in bits per symbol is its expected value. Multiply each outcome’s information by its probability and add the products. Skip zero-probability symbols.' },
-      { title: 'A prefix lets the decoder see where to stop', text: 'A prefix code assigns bit strings such that no complete codeword begins another codeword. Huffman coding merges the two least-weighted subtrees until only one remains. The parent weight is their sum. Label each left and right edge 0 and 1. The path to each leaf is that symbol’s codeword. A canonical Huffman table specifies lengths and a tie ordering so both sides construct the same codes without transmitting the tree shape.' },
+      { title: 'Measure surprise after choosing a model', text: 'Predicting A correctly when A nearly always arrives tells you little. An unexpected D tells you more. For a probability model, \\(-\\log_2(p)\\) is the information in an outcome with probability \\(p\\), measured in bits. The entropy \\(H\\) in bits per symbol is its expected value. Multiply each outcome’s information by its probability and add the products. Skip zero-probability symbols.' },
+      { title: 'A prefix lets the decoder see where to stop', text: 'A prefix code assigns bit strings such that no complete codeword begins another codeword. Huffman coding merges the two least-weighted subtrees until only one remains. The parent weight is their sum. With weights A=4, B=2, C=1 and D=1, merge C and D into a weight-2 node. Merge that node with B, then join the result to A. Label each left and right edge 0 and 1. The path to each leaf is that symbol’s codeword. A canonical Huffman table specifies lengths and a tie ordering so both sides construct the same codes without transmitting the tree shape.' },
       { title: 'Expected length is a weighted average', text: 'Add the product of each symbol’s probability and its codeword length in bits. Huffman minimises expected length among binary prefix codes that encode one symbol at a time for the chosen probabilities. A measured file needs the table or a shared table contract, and correlations may require a richer model than independent samples.' },
     ],
     examples: [{ title: 'Use one consistent table', text: 'Suppose A, B, C and D occur with probabilities 1/2, 1/4, 1/8 and 1/8. The codes 0, 10, 110 and 111 yield 1.75 bits per symbol on average. The probability-weighted information is also 1.75 bits per symbol for this special distribution. The stream 011110 reads 0 | 111 | 10, so it represents A, D, B.' }],
@@ -57,6 +58,13 @@ export default [
     ],
     examples: [{ title: 'Trace AB with a fixed model', text: 'Set A to the lower three quarters and B to the upper quarter. A gives [0, 0.75). The B region within it is [0.5625, 0.75). The value 0.625 belongs to A first and B second. With a declared count of two, decoding stops there.' }],
     questions: [{ prompt: 'Using A in the lower three quarters and B in the upper quarter, what is the interval after B then A?', answer: 'B leaves [0.75, 1), width 0.25. The lower three quarters of that interval extend from 0.75 to 0.75 + 0.75 × 0.25 = 0.9375, with the upper endpoint excluded.' }],
+    knowledgeCheck: {
+      id: 'arithmetic-stopping-check', title: 'Check the decoding contract', questions: [{
+        id: 'stopping-rule', prompt: 'A code value lies in the interval for AB and in a narrower child interval for ABA. What tells the decoder when to finish?',
+        choices: ['The midpoint of the first interval', 'The probability of the rarest symbol', 'A declared count or an end symbol'], correct: 2,
+        explanation: 'A child interval stays within its parent. Both can contain the same code value, so the format supplies a separate stopping rule.',
+      }],
+    },
     sources: [sources.stanford, sources.brandeis],
   },
   {
@@ -64,13 +72,20 @@ export default [
     summary: 'Compare run-length, dictionary and prefix coding on data with different structure.',
     prerequisites: ['sample-representation', 'entropy-and-prefix-codes'],
     concepts: [
-      { title: 'Runs save bits when neighbours agree', text: 'Run-length encoding stores the value and length of each consecutive run. Four A values can be described as A repeated four times. Alternating values produce many one-item runs and the length fields can expand the stream. Some specialised codes use a quotient and remainder for small run lengths. Golomb codes are one family, and Rice codes use a power-of-two divisor.' },
-      { title: 'A dictionary spots repeated phrases', text: 'Lempel–Ziv 77 (LZ77) uses a recent window as an implicit dictionary. A back-reference gives the decoder a distance to move back and a length to copy. A design in the LZ78 family adds phrases to a dictionary as the sequence is decoded. Both sides need identical update rules. LZW is a related dictionary-building method.' },
+      { title: 'Runs save bits when neighbours agree', text: 'Run-length encoding stores the value and length of each consecutive run. Four A values can be described as A repeated four times. Alternating values produce many one-item runs and the length fields can expand the stream. Some specialised codes use a quotient and remainder for small run lengths. Golomb codes are one family, and Rice codes use a power-of-two divisor. For a run value of 13 and divisor 4, the quotient is 3 and the remainder is 1. The two remainder bits are 01.' },
+      { title: 'A dictionary spots repeated phrases', text: 'Lempel–Ziv 77 (LZ77) uses a recent window as an implicit dictionary. A back-reference gives the decoder a distance to move back and a length to copy. A design in the LZ78 family adds phrases to a dictionary as the sequence is decoded. Both sides need identical update rules. Lempel–Ziv–Welch (LZW) is a related dictionary-building method.' },
       { title: 'Combine methods rather than comparing names', text: 'The DEFLATE format uses LZ77-style length/distance pairs and Huffman coding to represent those tokens. An entropy coder can work on symbols, flags, lengths or residuals. The input to the entropy coder depends on the representation chosen in earlier stages.' },
     ],
-    lab: 'exact-coding', labPrompt: 'Compare the long runs with the alternating samples. Find a source where a run record grows but a repeating phrase can still be copied.',
+    lab: 'exact-coding', labPrompt: 'Compare Long runs and Skewed symbols against the 2-bit baseline. For Alternating pair, compare the run and back-reference payloads with the byte-packed input.',
     labModelNote: 'The lab uses an external four-symbol Huffman table and a bounded, explicitly priced reference format. Counts describe these teaching payloads.',
     questions: [{ prompt: 'With one byte for a run value and one byte for its count, which costs fewer bytes for AAAABBBB, literal bytes or run pairs?', answer: 'There are eight literal bytes. Two runs each cost two bytes, so the run representation costs four bytes before metadata.' }, { prompt: 'What does a length 4, distance 4 back-reference append after the decoder just produced ABCD?', answer: 'It starts four positions back and copies four symbols. The output expands to ABCDABCD.' }],
+    knowledgeCheck: {
+      id: 'runs-and-back-reference-check', title: 'Check which repeats a code can use', questions: [{
+        id: 'alternating-source', prompt: 'Which exact representation can exploit the pattern in ABABABAB despite having eight separate runs?',
+        choices: ['Eight one-symbol run pairs', 'Two literals and a copy from distance two', 'One literal and a copy from distance one'], correct: 1,
+        explanation: 'The decoder starts with AB and repeatedly copies a symbol from two positions back, recreating the alternating sequence.',
+      }],
+    },
     sources: [sources.brandeis, sources.stanford, sources.deflate],
   },
   {

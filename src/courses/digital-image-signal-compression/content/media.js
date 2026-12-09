@@ -16,12 +16,19 @@ export default [
     summary: 'Explain which stages reorganise samples and which stages can discard image information.',
     prerequisites: ['why-pictures-compress', 'coefficient-quantisation', 'runs-and-dictionaries'],
     concepts: [
-      { title: 'Prepare the components and partition into squares', text: 'A common colour JPEG workflow represents luma and two chroma components, separating brightness-like information from colour differences. Chroma subsampling can discard some colour detail before encoding. In a baseline 8-bit path, samples are level-shifted by subtracting 128, then processed in 8 by 8 blocks for each component.' },
+      { title: 'Prepare the components and partition into squares', text: 'The Joint Photographic Experts Group (JPEG) format commonly represents luma and two chroma components, separating brightness-like information from colour differences. Chroma subsampling can discard some colour detail before encoding. In a baseline 8-bit path, samples are level-shifted by subtracting 128, then processed in 8 by 8 blocks for each component.' },
       { title: 'Transform each block and quantise the coefficients', text: 'Applying a one-dimensional discrete cosine transform (DCT) across rows and columns gives a separable two-dimensional transform. The top-left coefficient represents the constant pattern. Moving across columns and down rows increases horizontal and vertical spatial frequency. A table gives quantisation steps by coefficient position.' },
-      { title: 'Reorder to make small detail cheap to represent', text: 'The JPEG scan orders coefficients roughly from low to high frequencies. Baseline entropy coding represents the difference from the previous block’s constant coefficient and uses run information for zeros in the other coefficients. The decoder reverses these lossless coding steps before multiplying by the step table and applying the inverse DCT. That reverses the arrangement and preserves the earlier rounding decision.' },
+      { title: 'Reorder to make small detail cheap to represent', text: 'The JPEG zigzag scan orders coefficients roughly from low to high frequencies. Baseline entropy coding represents the difference from the previous block’s constant coefficient and uses run information for zeros in the other coefficients. The decoder reverses these lossless coding steps before multiplying by the step table and applying the inverse DCT. That reverses the arrangement and preserves the earlier rounding decision.' },
     ],
     examples: [{ title: 'Check a flat block numerically', text: 'Every sample in an 8 by 8 grey block is 140. After subtracting 128 it is a flat 12. With orthonormal scaling the constant coefficient is 8 × 12 = 96, and the other coefficients are zero. A step of 20 makes the constant index 5. Inversely scaling its reconstructed value 100 gives 12.5 before the level offset and final integer rounding.' }],
     questions: [{ prompt: 'In an already prepared greyscale JPEG block, which stage deliberately combines nearby coefficient values?', answer: 'Quantisation combines them by mapping a range of input coefficients to one index. The DCT changes coordinates and the later entropy coding describes the indices.' }],
+    knowledgeCheck: {
+      id: 'jpeg-scan-check', title: 'Check the role of the zigzag scan', questions: [{
+        id: 'order-and-loss', prompt: 'For a smooth block with many high-frequency coefficients quantised to zero, what does zigzag ordering do?',
+        choices: ['Groups many zeros late in the scan', 'Restores the rounded coefficients', 'Reduces the number of block samples'], correct: 0,
+        explanation: 'The scan visits roughly lower frequencies first. It reorders the indices so zero runs near the end are more likely.',
+      }],
+    },
     sources: [sources.stanford, sources.jpeg],
   },
   {
@@ -35,8 +42,8 @@ export default [
     ],
     lab: 'image-rate', labOptions: { initialImage: 'Edge across blocks', initialStep: 36 },
     labPrompt: 'Start at step 36 on Edge across blocks. Compare the edges in the reconstruction and fixed-scale error map, then switch to Smooth gradient at the same step.',
-    labModelNote: 'Individual 8 × 8 grey blocks are independent. No chroma subsampling or deblocking filter is modelled.',
-    questions: [{ prompt: 'A reconstructed smooth wall has discontinuities at regular eight-pixel boundaries. Which mechanism does that pattern support?', answer: 'Independent block reconstruction can introduce blocking at the 8 × 8 grid. Ringing would instead follow a sharp edge. Compare the residual at grid boundaries with nearby interior values to test this diagnosis.' }],
+    labModelNote: 'Both the cosine and Haar models partition the image into independent 8 × 8 grey blocks. No chroma subsampling or deblocking filter is modelled.',
+    questions: [{ prompt: 'A reconstructed smooth wall has discontinuities at regular eight-pixel boundaries. Which mechanism does that pattern support?', answer: 'Independent block reconstruction can introduce blocking at the 8 × 8 grid. Ringing follows sharp edges. Compare the reconstruction error at grid boundaries with nearby interior values to test this diagnosis.' }],
     sources: [sources.stanford, sources.ssim],
   },
   {
@@ -58,7 +65,7 @@ export default [
     concepts: [
       { title: 'Move the block you already have', text: 'Interframe prediction finds an area in a decoded reference frame that resembles a target block. A motion vector tells the decoder where to read the predictor relative to the target. Send the vector, the reference choice and a coded residual. The vector optimises coding for that block. It is not necessarily the physical object’s velocity.' },
       { title: 'Search for a cheap predictor', text: 'Motion estimation is the encoder’s search. Start with a short candidate list and compare sum of absolute differences. A production encoder may also charge for vector and residual bits, search smaller blocks, use subpixel interpolation, or select a prediction from the current frame instead. Motion compensation is the decoder-visible construction of the prediction from the chosen data.' },
-      { title: 'Keep references reproducible and set entry points', text: 'Future predictions reference decoded frames, including any in-loop filtering the format requires. If the encoder and decoder disagree there, errors can propagate. Independent access points reduce the number of preceding frames needed after seeking, while more frequent independent pictures can increase rate. MPEG video, H.264 and AV1 offer different coding tools built around this hybrid pattern.' },
+      { title: 'Keep references reproducible and set entry points', text: 'Future predictions reference decoded frames, including any in-loop filtering the format requires. If the encoder and decoder disagree there, errors can propagate. Independent access points reduce the number of preceding frames needed after seeking, while more frequent independent pictures can increase rate. Moving Picture Experts Group (MPEG) video, H.264 Advanced Video Coding and AOMedia Video 1 (AV1) offer different coding tools built around this hybrid pattern.' },
     ],
     examples: [{ title: 'Compare two candidates', text: 'For a target block [3, 8, 5], candidate A [3, 7, 4] has absolute error sum 2 and candidate B [5, 8, 5] also has sum 2. A and B may need different vector bits and leave different residual distributions. Equal matching score does not prove equal stored rate.' }],
     lab: 'motion', labPrompt: 'Increase the scene shift, then change the candidate shift until the residual returns to zero for a clean block. Turn on occlusion and repeat the search.',

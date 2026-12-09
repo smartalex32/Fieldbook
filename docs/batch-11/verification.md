@@ -18,3 +18,14 @@ The tests re-decode 72 complete image streams, check both endpoints of motion se
 An independent Python implementation used a direct two-dimensional cosine projection rather than the separable JavaScript routine. It reproduced the aperture sums and the mean squared error of 1.5693359375 after specifying a common final tie policy. Before that correction, binary rounding near half-grey-level boundaries produced different global mean squared errors even though the aperture sum agreed. The model now treats a computed value within 1e-10 of a half level as an exact tie.
 
 The first registered course passed 624 PostgreSQL-backed Node cases with fresh fixture databases, type checking, and the production build. It passed 14 production checks per browser in Chromium and WebKit, covering responsive lessons, keyboard interaction, touch reset, the aperture witness and scoped scoring. The Chromium landing and Sensors & Aerospace regression run passed all 54 checks. The optional bundled Firefox attempt failed during browser startup because its headless profile was unavailable. No Firefox learner flow ran.
+
+## Independent compression review
+
+Gemini 4 Carbon (High) independently reviewed the course. See the [findings and integration disposition](reviews/digital-image-signal-compression.md) for the equation, assessment, lab, figure and source corrections. The release candidate retains the numerical witnesses above. The frozen-catalog replay still resolves all 2,116 original bookmarks and all 1,200 saved assessment records.
+
+- **Maintainability review.** The fixes remain inside the compression course and its tests. Lab views reuse the shared plotting controls, and the marker and aperture calculation use the same coordinates. The sources panel keeps the course bibliography and omits the internal design link. Existing route and assessment identifiers are preserved.
+- **Desktop acceptance.** The production Chromium and WebKit runs tested 1,280 px layouts in both themes, including keyboard-operated lesson navigation, reference equation legends, transform changes and assessment scoring.
+- **Mobile acceptance.** The production runs covered 320 px in both themes and reset using emulated Pixel 7 and iPhone 13 touch input. The scanline, byte counts and maximum error are available through labelled controls and tables.
+- **Adversarial UI testing.** Both engines exercised the lab limits with Home and End, opened data disclosures at 200% text, and checked page width and numerical readouts. The Node suite also checks malformed image payloads and exact round trips.
+
+For this disposition, 624 PostgreSQL-backed Node tests, type checking, the production build, and 32 production browser checks passed. The browser checks split evenly between Chromium and WebKit.

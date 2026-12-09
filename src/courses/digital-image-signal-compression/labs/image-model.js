@@ -4,12 +4,13 @@ export const imageSize = 32;
 const blockSize = 8;
 export const quantisationSteps = [2, 4, 8, 12, 20, 28, 36, 48, 64];
 export const imageNames = ['Smooth gradient', 'Edge across blocks', 'Fine detail', 'Faint point source'];
+export const pointSourceRegion = { column: 15, row: 16, radius: 3 };
 
 // Treat computed values within 1e-10 of a half level as exact ties in this bounded model.
 const roundLevel = value => Math.floor(value + 0.5 + 1e-10);
 const clampPixel = value => Math.min(255, Math.max(0, roundLevel(value)));
 const fixedIndex = (v, step) => Math.sign(v) * roundLevel(Math.abs(v) / step);
-const sourceDistanceSquared = (x, y) => (x - 15) ** 2 + (y - 16) ** 2;
+const sourceDistanceSquared = (x, y) => (x - pointSourceRegion.column) ** 2 + (y - pointSourceRegion.row) ** 2;
 const sourceBackground = x => 40 + x / 8;
 
 export function makeImage(name) {
@@ -30,7 +31,7 @@ export function pointSourceAperture(pixels) {
     const x = index % imageSize;
     const y = Math.floor(index / imageSize);
     // The radius of three pixels and rounded background are fixed by this synthetic experiment.
-    return sourceDistanceSquared(x, y) <= 9 ? sum + value - clampPixel(sourceBackground(x)) : sum;
+    return sourceDistanceSquared(x, y) <= pointSourceRegion.radius ** 2 ? sum + value - clampPixel(sourceBackground(x)) : sum;
   }, 0);
 }
 

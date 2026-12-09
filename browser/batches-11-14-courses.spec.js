@@ -119,6 +119,44 @@ test('compression contrasts display quality with aperture accuracy for the same 
   await expect(metrics.getByText('0.45 bits/pixel', { exact: true })).toBeVisible();
   await expect(metrics.getByText('46.17 dB', { exact: true })).toBeVisible();
   await expect(metrics.getByText('-27.2%', { exact: true })).toBeVisible();
+  const row = lab.getByRole('slider', { name: 'Scanline row' });
+  await row.press('End');
+  await expect(row).toHaveAttribute('aria-valuetext', 'Row 31');
+  await expect(lab.getByRole('img', { name: /Scanline at row 31/ })).toBeVisible();
+  await lab.getByText('Inspect the row and rate–distortion data').press('Enter');
+  const operatingPoints = lab.getByRole('table', { name: /Cosine blocks/ });
+  await expect(operatingPoints.getByRole('columnheader', { name: 'Bytes' })).toBeVisible();
+  await expect(operatingPoints.getByRole('columnheader', { name: 'Max error (levels)' })).toBeVisible();
   await lab.getByRole('button', { name: 'Reset lab parameters' }).press('Enter');
   await expect(metrics.getByText('Point-source aperture change')).toHaveCount(0);
+});
+
+test('compression equations explain their variables in lessons and the reference', async ({ page }) => {
+  await page.goto('/#course/digital-image-signal-compression/entropy-and-prefix-codes');
+  await expect(page.getByRole('button', { name: /Show equation terms/ }).first()).toBeVisible();
+  await page.goto('/#course/digital-image-signal-compression/reference');
+  for (const [entry, explanation] of [
+    ['Stored rate', 'Total stored bits including the agreed overhead.'],
+    ['Uniform quantiser bound', 'Quantiser step size in the units of the quantity being rounded.'],
+    ['Peak signal-to-noise ratio', 'Mean squared error in squared sample units.'],
+  ]) {
+    const expression = page.locator('.reference-list > div').filter({ has: page.getByText(entry, { exact: true }) });
+    await expression.getByRole('button', { name: /Show equation terms/ }).first().press('Enter');
+    const legend = page.getByRole('tooltip');
+    await expect(legend.getByText(explanation)).toBeVisible();
+    await expect(legend.getByText('Definition unavailable.')).toHaveCount(0);
+    await page.keyboard.press('Escape');
+  }
+});
+
+test('the selected transform changes the visible reconstructed samples', async ({ page }) => {
+  await page.goto('/#course/digital-image-signal-compression/cosines-and-wavelets');
+  const transform = page.getByRole('combobox', { name: 'Transform for reconstruction' });
+  const plot = page.getByRole('img', { name: /Input and reconstructed samples/ });
+  const trace = plot.locator('polyline[stroke-dasharray]');
+  await expect(trace).toBeVisible();
+  const before = await trace.getAttribute('points');
+  await transform.selectOption('Haar wavelet');
+  await expect(plot).toHaveAccessibleName(/Haar wavelet/);
+  await expect(trace).not.toHaveAttribute('points', before);
 });

@@ -77,10 +77,10 @@ export const capstone = {
       ['1.8 bits/pixel and 11 levels', '1.6 bits/pixel and 14 levels', '2.2 bits/pixel and 10 levels'], 0,
       'Only the first choice is at or below both limits.'),
     question('archive', 'scientific-data-compression', 'An encoded record has 0.1 °C maximum error and changes one alarm decision. The archive requires at most 0.2 °C error and no changes. What follows?',
-      ['It passes because the errors are small.', 'It passes if the mean value matches.', 'It fails because the alarm criterion is independent.'], 2,
+      ['It passes because the sample error is within tolerance.', 'It passes if the decoded and original means agree.', 'It fails because at least one alarm decision changed.'], 2,
       'The accepted record must meet both the numerical and decision requirements.'),
     question('retention', 'compression-resource-budget', 'A downstream team may need a new scientific calculation whose tolerance is unknown. What evidence supports keeping a reversible copy?',
-      ['A preview looks sharp under magnification.', 'The future error budget and observable are unspecified.', 'The lossy decode is faster on one machine.'], 1,
+      ['The preview still looks sharp under magnification.', 'The future calculation and error budget are unknown.', 'The lossy copy opens faster on the field computer.'], 1,
       'Visual fidelity and local speed do not establish an error contract for an unspecified use.'),
   ],
 };

@@ -21,8 +21,12 @@ test('exact encodings conserve samples for runs, repeated pairs and literal-heav
   }
   const runs = exactRepresentations(symbolSequences['Long runs']);
   assert.equal(runs.rawBits, 256);
+  assert.equal(runs.fixedBits, 64);
   assert.equal(runs.runBits, 64);
   assert.equal(runs.prefixBits.length, 72);
+  const skew = exactRepresentations(symbolSequences['Skewed symbols']);
+  assert.equal(skew.fixedBits, 64);
+  assert.equal(skew.prefixBits.length, 55);
   assert.ok(exactRepresentations(symbolSequences['Alternating pair']).referenceBits < 256);
 });
 

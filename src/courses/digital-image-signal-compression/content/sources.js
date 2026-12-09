@@ -6,7 +6,7 @@ export const sources = {
   jpeg2000: { label: 'JPEG Committee · JPEG 2000', url: 'https://jpeg.org/jpeg2000/' },
   jpegXL: { label: 'JPEG Committee · JPEG XL', url: 'https://jpeg.org/jpegxl/' },
   png: { label: 'W3C, PNG Third Edition · filtering', url: 'https://www.w3.org/TR/png-3/#9Filters' },
-  avif: { label: 'AOMedia, AV1 Image File Format 1.2.0 · scope', url: 'https://aomediacodec.github.io/av1-avif/v1.2.0.html#scope' },
+  avif: { label: 'AOMedia, AV1 Image File Format 1.2.0 · scope', url: 'https://aomediacodec.github.io/av1-avif/v1.2.0.html#general' },
   av1: { label: 'AOMedia, AV1 bitstream and decoding · section 7', url: 'https://aomediacodec.github.io/av1-spec/av1-spec.pdf' },
   ssim: { label: 'Wang et al., Image Quality Assessment · IEEE TIP 13(4), 600–612', url: 'https://eceweb.uwaterloo.ca/~z70wang/publications/ssim.html' },
   opus: { label: 'RFC 6716, Opus · section 2, codec overview', url: 'https://datatracker.ietf.org/doc/html/rfc6716#section-2' },

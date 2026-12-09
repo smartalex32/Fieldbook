@@ -36,7 +36,7 @@ export function MotionLab() {
     </Axes>
     <details>
       <summary>Inspect the residual and all candidate scores</summary>
-      <div className="compression-table">
+      <div className="compression-table" tabIndex={0} role="region" aria-label="Motion search data tables">
         <table><caption>Block sample levels</caption>
           <thead><tr><th scope="col">Index</th><th scope="col">Target</th><th scope="col">Predictor</th><th scope="col">Residual</th></tr></thead>
           <tbody>{model.target.map((value, i) => <tr key={i}><th scope="row">{i}</th><td>{value}</td>
@@ -77,7 +77,7 @@ export function MeasurementLab() {
     </Axes>
     <details>
       <summary>Inspect recorded values and alarm decisions</summary>
-      <div className="compression-table">
+      <div className="compression-table" tabIndex={0} role="region" aria-label="Measurement audit table">
         <table><caption>One sample per second. An alarm is active at or above the threshold.</caption>
           <thead><tr><th scope="col">Time (s)</th><th scope="col">Original (°C)</th><th scope="col">Decoded (°C)</th>
             <th scope="col">Original alarm</th><th scope="col">Decoded alarm</th></tr></thead>

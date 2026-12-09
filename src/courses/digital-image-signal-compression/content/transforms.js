@@ -37,7 +37,7 @@ export default [
     ],
     examples: [{ title: 'Round a signed coefficient', text: 'Take a coefficient of −11 grey-level units and a step of 6 grey-level units. The nearest index is −2, so the reconstruction is −12 units. The signed change, reconstructed minus original, is −1 unit. The magnitude of the change lies within 3 units.' }],
     questions: [{ prompt: 'For coefficient +17 and step 8 in the same units, what value does nearest-level reconstruction produce?', answer: 'Compute 17 / 8 = 2.125 and round to index 2. The decoded coefficient is 2 × 8 = 16 units.' }],
-    equationNotation: { '\Delta': 'Quantiser step size in the units of the quantity being rounded.' },
+    equationNotation: { '\\Delta': 'Quantiser step size in the units of the quantity being rounded.' },
     sources: [sources.brandeis, sources.stanford],
   },
   {
@@ -45,14 +45,15 @@ export default [
     summary: 'Compare size, average error and severe local errors against independent limits.',
     prerequisites: ['coefficient-quantisation', 'sample-representation'],
     concepts: [
-      { title: 'Compare choices against two limits', text: 'Rate is the stored bits for each original sample under a stated overhead policy. Distortion is a stated measure of how far reconstruction departs from the reference. Plot the actual rate and distortion for each encoder setting. A setting is dominated if another costs no more and has no greater distortion, with at least one strict improvement.' },
-      { title: 'Choose an error measure before maximising it away', text: 'Mean squared error (MSE) averages the squared sample errors. Its square root is root mean square error (RMSE), in the sample’s units. Peak signal-to-noise ratio (PSNR) reports the ratio of squared full-scale sample value to MSE in decibels. Its usual expression multiplies the base-10 logarithm of that ratio by 10. A zero error has unbounded PSNR. Compare PSNR across settings only for the same signal range and sampling convention.' },
+      { title: 'Compare choices against two limits', text: 'Rate is the stored bits for each original sample under a stated overhead policy. Distortion is a stated measure of how far reconstruction departs from the reference. A rate–distortion plot pairs these two measurements for every encoder setting. A setting is dominated if another costs no more and has no greater distortion, with at least one strict improvement.' },
+      { title: 'Choose an error measure before maximising it away', text: 'Mean squared error (MSE) averages the squared sample errors. Its square root is root mean square error (RMSE), in the sample’s units. Peak signal-to-noise ratio (PSNR) reports the ratio of squared full-scale sample value to MSE in decibels. \\[\\mathrm{PSNR} = 10\\log_{10}(L^2/D)\\] Here \\(L\\) is the full-scale peak in sample units, and \\(D\\) is the mean squared error in squared sample units. A zero error has unbounded PSNR. Compare PSNR across settings only for the same signal range and sampling convention.' },
       { title: 'One number can hide the failure mode', text: 'Structural similarity (SSIM) compares local image structure and contrast as well as brightness. A visual asset can use a viewing test and a perceptual measure. A measurement archive may instead require maximum absolute error, error near a threshold or preservation of a derived flow. The same small average can represent either many tiny errors or one consequential mistake.' },
     ],
     examples: [{ title: 'Check a small error ledger', text: 'Four pixel errors [0, −2, 2, 0] have mean squared error (0 + 4 + 4 + 0) / 4 = 2 squared levels. The root mean square error is √2 ≈ 1.41 levels. At an 8-bit full scale of 255 levels, PSNR is 10 log₁₀(255² / 2) ≈ 45.12 dB. The maximum absolute error is 2 levels, so this fails a one-level bound.' }],
-    lab: 'image-rate', labPrompt: 'On the Fine detail image, move the quantisation step from 8 to 48. Compare both errors and the storage ledger. Then select Faint point source and use Cosine blocks at step 20. Compare peak signal-to-noise ratio with the aperture change.',
+    lab: 'image-rate', labPrompt: 'On the Fine detail image, move the quantisation step from 8 to 48. Use the table to find a setting within a maximum error and byte budget. Then select Faint point source and use Cosine blocks at step 20. Compare peak signal-to-noise ratio with the aperture change.',
     labModelNote: 'The plot shows sampled settings for an educational recorder with an explicit coefficient payload and header, not a JPEG encoder. The reported errors refer to the rounded and clipped 8-bit reconstruction.',
     questions: [{ prompt: 'A file must use at most 3 bits per pixel and have maximum absolute error at most 4 levels. Setting A uses 2 bits per pixel with maximum error 7, while B uses 3 bits per pixel with maximum error 4. Which qualifies?', answer: 'Only B meets both limits. A saves more storage and exceeds the maximum error by three levels.' }],
+    equationNotation: { PSNR: 'Peak signal-to-noise ratio in decibels.', L: 'Full-scale peak in the sample units.', D: 'Mean squared error in squared sample units.' },
     sources: [sources.stanford, sources.ssim],
   },
 ];
