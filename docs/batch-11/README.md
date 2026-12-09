@@ -37,15 +37,17 @@ Gemini 4 Carbon (High) independently checked compression and surfaced issues in 
 
 The compiler review was completed in a separate Codex session after Gemini 4 Carbon reached its quota. The completion reproduced 29,984 differential comparisons with agreement and 32 bounded VM stops. All 37 sampled LLVM listings compiled in Clang. The integration changes correct loop classification, graph routing, the concrete parse tree, capstone setup and assessment cues. [Compiler review and disposition](reviews/programming-languages-compiler-engineering.md)
 
-Computer Architecture now shows separate datapath routes and names the supplying register in the forwarding trace. The revised assessment specifies the adjacent load and add. The capstone uses candidate measurements and records the preset lab examples separately. The repaired reference legends and Sources navigation passed narrow-screen browser checks. The antenna and mechanics review findings are in resolution. [Computer Architecture review and disposition](reviews/computer-architecture.md#implementation-disposition) · [Antenna review](reviews/antenna-microwave-engineering.md) · [Mechanics review](reviews/mechanical-engineering-materials-science.md)
+Computer Architecture now shows separate datapath routes and names the supplying register in the forwarding trace. The revised assessment specifies the adjacent load and add. The capstone uses candidate measurements and records the preset lab examples separately. The repaired reference legends and Sources navigation passed narrow-screen browser checks. [Computer Architecture review and disposition](reviews/computer-architecture.md#implementation-disposition)
+
+Mechanical Engineering & Materials Science now plots finite fatigue lives at their actual positions and identifies fit bounds and the elastic screening limit. The tensile state names the offset-proof comparison, the corrected figures show phase boundaries and physical support conditions, and the tapered-bar example assembles the equations and compares stresses at matching locations. The antenna review fixes are in progress. [Mechanics review and disposition](reviews/mechanical-engineering-materials-science.md#implementation-disposition) · [Antenna review](reviews/antenna-microwave-engineering.md)
 
 | Check | Integrated result |
 | --- | --- |
-| Node with fresh, dedicated PostgreSQL databases | 692 passed before the compiler and architecture corrections and 695 after both, with no skips. |
+| Node with fresh, dedicated PostgreSQL databases | 692 passed before the compiler, architecture and mechanics corrections and 696 after all three, with no skips. |
 | Type checking | Passed. |
 | Production build | Passed. Vite reports its existing large-entry warning. |
 | Five-course production browser matrix | 150 passed, with 75 each in Chromium and WebKit. |
-| Production checks after course corrections | The compiler and architecture suites passed 34 and 32 checks respectively across Chromium and WebKit. |
+| Production checks after course corrections | The compiler, architecture and mechanics suites passed 34, 32 and 40 checks respectively across Chromium and WebKit. |
 | Full browser matrix before review corrections | Chromium 625 of 625. WebKit 616 of 625, with eight reproduced baseline failures and one development-server reload. The reload case passed on retry. |
 | Automated accessibility | 152 axe-core scans across 38 labs at 320 px and 1,280 px in both themes. No violations were reported by the selected WCAG rules. |
 | Compatibility replay against the frozen 54-course checkout | 2,116 old bookmarks and 1,200 saved assessments resolve to the same records. |
