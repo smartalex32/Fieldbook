@@ -27,7 +27,7 @@ The linked plans document verified sources, coverage at lesson level, prerequisi
 
 ## Provider assignments and design
 
-Codex/Sol coordinated integration and authored compression. Gemini 4 Neon (High) produced the primary visual and lab specification. Claude started architecture, compilers, antenna and mechanics in isolated worktrees. Claude reached its usage limit, so four isolated Codex workstreams completed the inherited material using Gemini's saved specifications. The integration lead registered the courses, assigned preparation links and owns the release checks. [Visual design](visual-design.md) · [Handoff and model checks](verification.md#provider-handoff-and-inherited-model-checks)
+Codex/Sol coordinated integration and authored compression. Gemini 4 Neon (High) produced the primary visual and lab specification. Claude started architecture, compilers, antenna and mechanics in isolated worktrees. Claude reached its usage limit, so four isolated Codex workstreams completed the inherited material using Gemini's saved specifications. Gemini reviewed compression and began the four other reviews before its quota interrupted them. The independent review handoffs preserve Gemini's calculations and model findings for separate Codex reviewers. The integration lead registered the courses, assigned preparation links and owns the release checks. [Visual design](visual-design.md) · [Handoff and model checks](verification.md#provider-handoff-and-inherited-model-checks)
 
 The course-owned lab modules reuse Fieldbook's figure, plot, control, theme and assessment components. The processor trace advances by indexed cycle, and Calx presents labelled token spans, control flow and VM state. The antenna labs pair plots with reference-plane and sign conventions. The mechanics labs expose shear, moment and deflection separately. The compression lab places the original, reconstruction and error alongside a scanline and operating-point table. Controls expose numeric values and deterministic reset, and the labs can run with reduced motion. Design adaptations and theoretical assumptions live in the individual plans.
 
@@ -40,12 +40,31 @@ Gemini 4 Carbon (High) independently checked compression and surfaced issues in 
 | Node with fresh, dedicated PostgreSQL databases | 692 passed, 0 skipped. |
 | Type checking | Passed. |
 | Production build | Passed. Vite reports its existing large-entry warning. |
+| Five-course production browser matrix | 150 passed, with 75 each in Chromium and WebKit. |
+| Automated accessibility | 152 axe-core scans across 38 labs at 320 px and 1,280 px in both themes. No violations were reported by the selected WCAG rules. |
 | Compatibility replay against the frozen 54-course checkout | 2,116 old bookmarks and 1,200 saved assessments resolve to the same records. |
+| PostgreSQL-backed Chromium platform suite | Four passed, covering account isolation, guest progress transfer, curator updates and failed-service recovery. |
 | Local Node HTTP and public and private Worker runtime smoke | All three passed. |
 
 ### Maintainability review
 
 Registration adds five manifests and keeps cross-course preparation in the existing catalog map. Model code, media, lab controls and independent numerical tests stay with each course. Figure, lab, reference and source renderers retain lazy imports. The registration tests walk all new lesson, page and assessment routes, check the ordering of prerequisites, validate links in lesson prose and check for cycles through overview preparation.
+
+### Desktop acceptance
+
+Production Chromium and WebKit exercised the media and reference routes at 1,280 px in both themes, plus overview preparation, search, scoring and completion. Keyboard and pointer checks followed store and load instructions through the datapath, changed the optimization pipeline, read antenna calibration outputs and compared beam and compression traces.
+
+### Mobile acceptance
+
+The same engines exercised 320 px layouts and emulated Pixel 7 and iPhone 13 touch. The tests verify that headings, plots, tables, reset controls and numerical readouts stay reachable, including on routes with both a figure and a lab.
+
+### Adversarial UI testing
+
+Both engines exercised 200% root text, reduced motion, light and dark modes, keyboard slider limits and table disclosures. Dedicated cases include faulty Calx input, true pattern nulls and waveguide cutoff, processor dependency stalls, deformation limits and compression criteria with different fidelity thresholds. A Communications Engineering WebKit test lost its execution context when the development server reloaded the roadmap. The same case passed on the unchanged server in a focused rerun.
+
+### Catalog performance
+
+The production entry grew from 7,747.51 to 8,600.97 kB minified and from 2,611.59 to 2,902.22 kB gzip according to Vite. The initial catalog request group transferred 2,957,694 compressed JavaScript bytes versus 2,669,978 at baseline, an increase of 10.8%. Opening the existing Radar pulse lab subsequently added 44,706 bytes versus 44,663. The loopback probe used five fresh local Chromium contexts for each build and observed median first-card readiness at 272 ms versus 263 ms. The timing ranges overlap. Other browser suites were running on the same host, so the transfer figures establish the entry cost more reliably than the timings. [Probe and baseline](../batches-11-14/preflight.md#validation-setup)
 
 ## Human subject-matter review
 
