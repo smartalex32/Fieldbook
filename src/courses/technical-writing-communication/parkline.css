@@ -60,10 +60,13 @@
   border-collapse: collapse;
 }
 
-.parkline-ledger caption {
+.parkline-ledger-caption {
   padding: 0.4rem;
   font-weight: 650;
   text-align: start;
+  overflow-wrap: anywhere;
+  position: sticky;
+  inset-inline-start: 0;
 }
 
 .parkline-ledger :is(th, td) {
@@ -156,9 +159,12 @@
   position: absolute;
 }
 
-.parkline-lab :is(select, label, input, button),
-.parkline-table-scroll {
+.parkline-lab :is(select, label, input, button) {
   scroll-margin-block: 6rem 2rem;
+}
+
+.parkline-table-scroll {
+  scroll-margin-block: calc(var(--lesson-tabs-height, 44px) + 12px) 12px;
 }
 
 .parkline-lab :is(select, input, button):focus-visible,

@@ -24,9 +24,17 @@ async function checkLedgerKeyboard(ledger) {
   await expect.poll(position).toBeGreaterThan(0);
   await ledger.press('End');
   await expect.poll(() => ledger.getByRole('columnheader', { name: 'ID 44' }).evaluate(cell => {
-    const frame = cell.closest('[role="region"]').getBoundingClientRect();
+    const region = cell.closest('[role="region"]');
+    const frame = region.getBoundingClientRect();
     const rect = cell.getBoundingClientRect();
-    return rect.left >= frame.left && rect.right <= frame.right + 1;
+    const caption = region.querySelector('.parkline-ledger-caption');
+    const label = caption.getBoundingClientRect();
+    const tabs = document.querySelector('.lesson-tabs').getBoundingClientRect();
+    const hits = (node, rect) => node.contains(document.elementFromPoint(
+      (rect.left + rect.right) / 2, (rect.top + rect.bottom) / 2));
+    return rect.left >= frame.left && rect.right <= frame.right + 1 &&
+      label.left >= frame.left && label.right <= frame.right + 1 &&
+      label.top > tabs.bottom + 2 && hits(caption, label) && hits(cell, rect);
   })).toBe(true);
   await ledger.press('ArrowLeft');
   await expect.poll(() => ledger.evaluate(region => region.scrollLeft + region.clientWidth < region.scrollWidth)).toBe(true);
@@ -85,6 +93,26 @@ for (const width of [320, 1280]) {
         await expect(dialog.getByRole('img', { name: image })).toHaveAccessibleDescription(caption);
         await dialog.getByRole('button', { name: 'Zoom in on diagram' }).press('Enter');
         await expect(dialog.getByRole('button', { name: 'Fit diagram to screen' })).toBeFocused();
+        const zoom = dialog.getByRole('region', { name: 'Expanded diagram' });
+        await expect(zoom).toHaveAccessibleDescription(/Left and Right to pan/);
+        if (width === 320) {
+          const heading = dialog.locator('.figure-dialog-heading');
+          await expect.poll(() => heading.evaluate(element => {
+            const title = element.querySelector('strong').getBoundingClientRect();
+            const controls = element.querySelector('.figure-dialog-controls').getBoundingClientRect();
+            return controls.top >= title.bottom;
+          })).toBe(true);
+        }
+        await zoom.press('Home');
+        await expect.poll(() => zoom.evaluate(region => region.scrollLeft)).toBe(0);
+        await zoom.press('ArrowRight');
+        await expect.poll(() => zoom.evaluate(region => region.scrollLeft)).toBeGreaterThan(0);
+        await zoom.press('End');
+        await expect.poll(() => zoom.evaluate(region => region.scrollWidth - region.clientWidth - region.scrollLeft)).toBeLessThan(2);
+        await zoom.press('ArrowLeft');
+        await expect.poll(() => zoom.evaluate(region => region.scrollLeft + region.clientWidth < region.scrollWidth)).toBe(true);
+        await zoom.press('Home');
+        await expect.poll(() => zoom.evaluate(region => region.scrollLeft)).toBe(0);
         await page.keyboard.press('Escape');
         await expect(dialog).not.toBeVisible();
         await expect(open).toBeFocused();
@@ -129,6 +157,8 @@ for (const width of [320, 1280]) {
       if (width === 320) {
         expect(await ledger.evaluate(region => region.scrollWidth > region.clientWidth)).toBe(true);
       }
+      await reader.press('Tab');
+      await expect(ledger).toBeFocused();
       await checkLedgerKeyboard(ledger);
       await reader.selectOption('sponsor');
       const boundedChoice = lab.getByRole('radio', { name: /Hold the field pilot decision/ });

@@ -609,6 +609,7 @@ html:has(.figure-dialog[open]) {
   top: 0;
   z-index: 1;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
@@ -618,10 +619,16 @@ html:has(.figure-dialog[open]) {
   background: var(--surface);
 }
 
+.figure-dialog-heading > strong {
+  flex: 1 1 16rem;
+  min-width: 0;
+}
+
 .figure-dialog-controls {
   display: flex;
   flex: none;
   gap: 6px;
+  margin-inline-start: auto;
 }
 
 .figure-dialog-heading .button {
@@ -639,6 +646,11 @@ html:has(.figure-dialog[open]) {
   background-image: var(--drafting-grid);
   background-position: center;
   background-size: var(--drafting-grid-size) var(--drafting-grid-size);
+}
+
+.figure-zoom:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
 }
 
 .figure-zoom svg {
