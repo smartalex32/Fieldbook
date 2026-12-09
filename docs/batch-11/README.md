@@ -39,7 +39,7 @@ The compiler review was completed in a separate Codex session after Gemini 4 Car
 
 | Check | Integrated result |
 | --- | --- |
-| Node with fresh, dedicated PostgreSQL databases | 692 passed, 0 skipped. |
+| Node with fresh, dedicated PostgreSQL databases | 692 passed before review corrections and 693 after the compiler corrections, 0 skipped in both runs. |
 | Type checking | Passed. |
 | Production build | Passed. Vite reports its existing large-entry warning. |
 | Five-course production browser matrix | 150 passed, with 75 each in Chromium and WebKit. |
