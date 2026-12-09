@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import React, { useLayoutEffect, useRef, useState } from 'react';
 import { Axes, Legend, Metrics, color } from '../../../components/lab/PlotKit.jsx';
-import { advanceCutover, compareCutover, initialCutover, initialEvidence, phases, rollBackCutover } from './cutover.js';
+import { advanceCutover, changeCutoverEvidence, compareCutover, initialCutover, phases, recordCutoverWindow, rollBackCutover } from './cutover.js';
 import ScrollableTable from './ScrollableTable.jsx';
 import '../modernization.css';
 
@@ -25,14 +25,21 @@ function RoutePlot({ phase }) {
 
 export default function WorkshopCutover() {
   const [state, setState] = useState(initialCutover);
-  const [evidence, setEvidence] = useState(initialEvidence);
-  const set = (key, value) => setEvidence(previous => ({ ...previous, [key]: value }));
+  const advanceButton = useRef(null);
+  const rollbackButton = useRef(null);
+  const { evidence, windows } = state;
+  const set = (key, value) => setState(previous => changeCutoverEvidence(previous, key, value));
   const current = phases[state.phase];
   const next = phases[state.phase + 1];
-  const compare = compareCutover(state.phase, evidence);
+  const compare = compareCutover(state);
+
+  useLayoutEffect(() => {
+    if (state.decision === 'Rolled back') advanceButton.current.focus();
+    if (state.decision === 'Retirement approved') rollbackButton.current.focus();
+  }, [state.decision]);
 
   return <div className="modern-lab">
-    <p>Harbour Workshop starts with every request on the earlier path. Choose a case, start shadowing and see which evidence permits more live traffic.</p>
+    <p>Choose a case and start shadowing. Record observations for the shadow window before exposing the canary, then record a separate window for the live candidate cohort.</p>
     <div className="modern-lab-controls">
       <label>
         Candidate case
@@ -42,7 +49,7 @@ export default function WorkshopCutover() {
         </select>
       </label>
       <label>
-        Comparison evidence
+        Boundary observation
         <select value={evidence.observation} onChange={event => set('observation', event.target.value)} disabled={!next}>
           <option value="divergent">Divergent</option>
           <option value="missing">Missing</option>
@@ -54,35 +61,41 @@ export default function WorkshopCutover() {
         One compatible writer during overlap
       </label>
       <label className="modern-checkbox">
-        <input type="checkbox" checked={evidence.earlierReadable} onChange={event => set('earlierReadable', event.target.checked)} disabled={!next} />
-        Earlier path can read and safely write current data
+        <input type="checkbox" checked={evidence.earlierCompatible} onChange={event => set('earlierCompatible', event.target.checked)} disabled={!next} />
+        Supplied drill result says the earlier path can read and safely write current data
       </label>
       <label className="modern-checkbox">
-        <input type="checkbox" checked={evidence.retirementReady} onChange={event => set('retirementReady', event.target.checked)} disabled={!next} />
+        <input type="checkbox" checked={evidence.retirementReady} onChange={event => set('retirementReady', event.target.checked)} disabled={next?.label !== 'Retired'} />
         All consumers verified, window complete and new recovery rehearsed
       </label>
       <div className="modern-lab-actions">
-        <button type="button" className="button" disabled={!next} onClick={() => setState(previous => advanceCutover(previous, evidence))}>{next ? {
+        {current.window && <button type="button" className="button" onClick={() => setState(recordCutoverWindow)}>
+          Record {current.window.toLowerCase()}
+        </button>}
+        <button ref={advanceButton} type="button" className="button" disabled={!next} onClick={() => setState(advanceCutover)}>{next ? {
           Shadow: 'Start shadow',
           Canary: 'Attempt canary',
           Cutover: 'Attempt cutover',
           Retired: 'Attempt retirement',
         }[next.label] : 'Retirement complete'}</button>
-        <button type="button" className="button" disabled={state.phase < 2}
-          onClick={() => setState(previous => rollBackCutover(previous, evidence))}>Request rollback</button>
+        <button ref={rollbackButton} type="button" className="button" disabled={state.phase < 2}
+          onClick={() => setState(rollBackCutover)}>Request rollback</button>
       </div>
     </div>
     <Metrics items={[
       ['Current phase', current.label],
       ['Earlier live share', (100 - current.share) + '%'],
       ['Candidate live share', current.share + '%'],
+      ['Recorded windows', Object.keys(windows).filter(window => windows[window]).join(' · ') || 'None'],
     ]} />
     <p className="modern-decision" role="status"><strong>{state.decision}.</strong> {state.message}</p>
     <div className="modern-lab-results">
       <RoutePlot phase={state.phase} />
       <ScrollableTable label="Cutover comparison table">
         <table>
-          <caption>Evidence at {current.label}</caption>
+          <caption>{current.window
+            ? current.window + (windows[current.window] ? ' recorded' : ' awaiting record')
+            : 'Evidence at ' + current.label}</caption>
           <thead><tr><th scope="col">Check</th><th scope="col">Expected</th><th scope="col">Observed</th><th scope="col">Result</th></tr></thead>
           <tbody>{compare.map(row => <tr key={row.check}>
             <th scope="row">{row.check}</th>
@@ -93,6 +106,6 @@ export default function WorkshopCutover() {
         </table>
       </ScrollableTable>
     </div>
-    <p className="modern-limits">The graph shows a planned route and the current phase. The canary uses a fixed 10% of live requests. Inputs represent supplied observations for the current decision window. The model uses exact comparisons and a simplified writer and recovery drill. It does not estimate field exposure or exercise a production system.</p>
+    <p className="modern-limits">The canary uses a fixed 10% of live requests. Window records capture supplied observations from the controls. The drill checkbox supplies the earlier path’s current compatibility result. To rehearse reconciliation of individual writes, use the operation ledger in the recovery lesson.</p>
   </div>;
 }

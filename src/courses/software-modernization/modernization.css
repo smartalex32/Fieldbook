@@ -110,7 +110,8 @@
   border-radius: var(--radius-sm);
 }
 
-.modern-table:focus-visible {
+.modern-table:focus-visible,
+.modern-decision:focus {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }

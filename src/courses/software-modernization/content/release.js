@@ -24,8 +24,8 @@ export const release = [
     prerequisites: ['decide-before-switching', 'upgrade-the-java-runtime', 'upgrade-node-module-boundaries'],
     knowledgeCheck: readinessCheck,
     lab: 'workshop-cutover',
-    labPrompt: 'Start shadowing, then attempt the canary with Divergent evidence. Compare the result table with the actual candidate route share. Try Missing and Matching evidence, then inspect what a failed cutover leaves routed after the canary begins.',
-    labModelNote: 'Shadow traffic is evaluation only. The lab uses a fixed 10% canary and finite evidence rows. It leaves the current live routing in place on a rejected promotion, for the release owner to act on.',
+    labPrompt: 'Start shadowing, record the shadow window with Divergent selected, and attempt the canary. Record another window with Missing, then with Matching. Once the canary starts, try cutting over before recording a candidate cohort window. Record a divergent result for that cohort and compare the gate decision with the route share.',
+    labModelNote: 'Shadow runs privately and the canary serves a fixed 10% of live requests. Each gate needs observations recorded for its own window. The supplied read/write drill result stands for current compatibility. Rehearse individual write reconciliation in the next lesson, Recover after a cutover.',
     intuition: 'Shadow comparisons agreed, and the candidate now serves a small group. One required observation from that live group has failed.',
     concepts: [
       explanation('Set gates before collecting the results', 'In shadow, run a read-only or isolated comparison while the earlier path answers. A canary is a limited live rollout. Give it a stable cohort and a decision window, then compare candidate behaviour, effects and operational metrics within that cohort. Require independent checks for shape, meaning, authorisation, one writer, reconciliation and the return path. Restrict evidence to the matching candidate and run. See [Continuous integration and quality gates](#course/software-testing-quality-engineering/ci-quality-gates) for traceable review inputs.'),
@@ -57,7 +57,16 @@ export const release = [
       explanation('Rehearse the decision and verify return to service', 'Record the stop condition, owner, fallback artifact and configuration, write handling and evidence needed to reopen. Verify client tasks, the old and new ledger values, affected jobs and one owner for further writes. Measure elapsed recovery time and distinguish attempted operations from acknowledged ones in the final ledger.'),
     ],
     examples: [
-      explanation('Protect two saves after the restore point', 'At 09:00 there is a known-consistent backup. At 09:02 the candidate acknowledges K41 and K42 using a new representation, and K43 loses its reply. The earlier writer cannot handle that representation. Freeze the affected writer, inspect its ledger for all three identities and recover a compatible authoritative state or repair forward. Check that K41 and K42 remain committed once each, and determine K43’s durable outcome before replay. A restore to 09:00 by itself would lose the acknowledged saves.'),
+      explanation('Protect two saves after the restore point', [
+        'At 09:00 there is a known-consistent backup. At 09:02 the candidate acknowledges K41 and K42 using a new representation, and K43 loses its reply. The earlier writer cannot handle that representation. Freeze the affected writer and check the authoritative ledger for all three operation IDs. A restore to 09:00 by itself would lose the acknowledged saves.',
+        `| Operation | Durable evidence | Recovery action |
+| --- | --- | --- |
+| K41 | Acknowledged after 09:00 | Reconcile K41 into compatible state and verify one committed effect. |
+| K42 | Acknowledged after 09:00 | Reconcile K42 into compatible state and verify one committed effect. |
+| K43, commit found | The original ID has a committed effect despite the lost reply. | Preserve that effect and return the stored result on retry. |
+| K43, no commit | The authoritative lookup establishes absence after pending writes are resolved. | Replay with the original ID through a tested compatible writer and verify one committed effect. |`,
+        'Reopen only after the recovered records and their retries pass the read/write checks under a single write authority. If the earlier writer still cannot handle the recovered state, keep writes controlled and use a compatible bridge or a forward repair.',
+      ].join('\n\n')),
     ],
     questions: [
       practice('A router can return traffic to the old application in a second, but the old writer updates only the retired format. What condition prevents using that switch?', 'The earlier writer is incompatible with live state. Restore a verified compatible bridge or choose state recovery or a forward correction. Keep writes controlled while resolving the discrepancy.'),

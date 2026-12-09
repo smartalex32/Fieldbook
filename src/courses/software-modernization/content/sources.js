@@ -1,7 +1,7 @@
 const source = (label, url) => ({ label, url });
 
-export const maintenance = source('IEEE Computer Society · SWEBOK v4.0a, chapter 7, Software Maintenance', 'https://ieeecs-media.computer.org/media/education/swebok/swebok-v4.pdf');
-export const sei = (section) => source('Seacord, Plakosh and Lewis · Modernizing Legacy Systems, ' + section, 'https://www.informit.com/store/modernizing-legacy-systems-software-technologies-engineering-9780321118844');
+export const maintenance = source('IEEE Computer Society · SWEBOK v4.0a, August 2026, chapter 7, pp. 7-1–7-15', 'https://ieeecs-media.computer.org/media/education/swebok/swebok-v4.pdf');
+export const sei = (section) => source('Seacord, Plakosh and Lewis · Modernizing Legacy Systems (2003), contents for ' + section, 'https://www.informit.com/store/modernizing-legacy-systems-software-technologies-engineering-9780321118844#bss0f8fc8f7-6d8d-4816-9b68-458cbd7149e6');
 export const strangler = source('Martin Fowler · Strangler Fig', 'https://martinfowler.com/bliki/StranglerFigApplication.html');
 export const abstraction = source('Martin Fowler · Branch By Abstraction', 'https://martinfowler.com/bliki/BranchByAbstraction.html');
 export const overlap = source('Danilo Sato · Parallel Change', 'https://martinfowler.com/bliki/ParallelChange.html');

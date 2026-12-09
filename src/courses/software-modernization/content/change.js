@@ -124,8 +124,8 @@ export const coexistence = [
     minutes: 22,
     prerequisites: ['keep-two-versions-working', 'evolve-api-contracts'],
     lab: 'notice-data',
-    labPrompt: 'Advance to the completed copy. With Earlier writer selected, apply the late edit, compare by key and try to promote reads. Repeat the edit with the Compatible writer, compare again and retry promotion.',
-    labModelNote: 'The three-row store uses ordered events. Its matched row count does not certify values or writers, and the model assumes no concurrent database transactions.',
+    labPrompt: 'Expand, copy from text and compare by key. Select Compatible writer and try to promote reads before making an edit. Then switch to Earlier writer, apply the late edit and compare again. Inspect R2. Switch back to Compatible writer, apply a new edit, compare by key and retry promotion.',
+    labModelNote: 'The three-row store uses ordered events. Selecting a writer supplies a deployment assumption. A new edit under that assumption shows whether the selected writer changed both fields. Promotion also needs a current, matching comparison by key.',
     intuition: 'All three loan rows have been copied when the older writer edits one. Both columns still have three rows with values.',
     concepts: [
       explanation('Expand and control the writers first', 'Add a nullable integer `notice_days_new` beside the authoritative text field. In this storage example, text `"00"` and `"0"` both represent zero days. The stored format contract is distinct from the application input contract, which rejects JSON strings. A dual write updates both representations. When they share one database, update them in one transaction and confirm older writers cannot bypass the update rule. Independent stores can partially succeed. Keep one write authority and use durable change records, replay and reconciliation when atomic updates are unavailable.'),
@@ -134,7 +134,7 @@ export const coexistence = [
       explanation('Separate engine constraints from business checks', 'In PostgreSQL 17 an added check constraint marked `NOT VALID` checks new inserts and updates while deferring the verification scan of existing rows. A later `VALIDATE CONSTRAINT` checks the existing rows with a `SHARE UPDATE EXCLUSIVE` lock. Plan for lock acquisition and load for both operations. A check such as `notice_days_new BETWEEN 0 AND 30` permits nulls, and range validation cannot prove exact correspondence with the earlier text. Retire the old column only after readers, writers and recovery are ready.'),
     ],
     examples: [
-      explanation('Reconcile a late edit', 'Loans R1, R2 and R3 are copied as 0, 7 and 14 days. An older writer changes R2 from text `"7"` to `"9"`. There are still three old and three new values. The pointwise comparison finds R2 at 9 versus 7. Keep text authoritative. Route writers through the compatible update rule, repair R2 from the authoritative value and obtain a fresh observation.'),
+      explanation('Reconcile a late edit', 'Loans R1, R2 and R3 are copied as 0, 7 and 14 days. An older writer changes R2 from text `"7"` to `"9"`. There are still three old and three new values. The pointwise comparison finds R2 at 9 versus 7. Keep text authoritative and route writes through the compatible update rule. Repair R2 from text, or observe an authorised edit that changes both fields to a new value, as in the lab. Verify the active writer and repeat the keyed comparison before promotion.'),
     ],
     questions: [
       practice('The new column has a valid PostgreSQL range constraint, and counts match. R2 still contains a stale 7. Which check closes that gap?', 'Compare the old and new values by a stable key at the same logical point. A valid range permits both 7 and 9 and cannot tell which value matches the earlier record.'),
