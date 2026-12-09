@@ -976,7 +976,7 @@ fieldset.field legend { margin-bottom: 6px; padding: 0; }
 .overview-link-button:hover { background: var(--surface-muted); color: var(--danger); }
 @media (max-width: 800px) { .overview-link-button, .panel-paths a { min-height: 44px; } }
 @media (max-width: 1100px) { .overview-panel > .panel-block { grid-column: 1 / -1; } }
-.auth-mark { --brand-mark-size: 40px; --brand-mark-icon-size: 24px; }
+.auth-mark { --brand-mark-size: 2.5rem; }
 .auth-guest { width: 100%; margin-top: 14px; min-height: 42px; font-size: 13.5px; }
 
 /* ─────────────── Import comparison (feedback.css) ─────────────── */

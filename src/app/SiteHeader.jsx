@@ -7,10 +7,9 @@ import { landingSections } from './landing/sections.js';
 
 export function SiteBrand() {
   return (
-    <a className="site-brand" href="#" aria-label="Fieldbook">
+    <a className="site-brand" href="#">
       <FieldbookMark />
       <strong>Fieldbook</strong>
-      <span className="site-domain">fieldbooks.dev</span>
     </a>
   );
 }
