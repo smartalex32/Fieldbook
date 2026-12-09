@@ -25,7 +25,7 @@ export const glossary = [
   [['Working agreement'], 'An agreed way to handle a recurring situation, with a trigger, response and owner.'],
   [['Performance management'], 'The ongoing work of agreeing expectations, reviewing evidence and supporting and evaluating work under a local process.'],
   [['Formal process'], 'An approved organisational procedure that assigns authority and steps for consequential decisions or concerns.'],
-  [['Retaliation'], 'An adverse action in response to raising a concern. A report of retaliation needs the applicable authorised route.'],
+  [['Retaliation'], 'In the ordinary workplace sense used in Alder, punishing or threatening someone for raising a concern. The scope of legal protection depends on the activity, facts and jurisdiction. Route the report under the applicable process.'],
 ];
 
 export const reference = {

@@ -6,6 +6,22 @@ const base = '/#course/' + course.id + '/';
 const units = course.curriculum.flatMap(group => group.units);
 const lessons = units.flatMap(unit => unit.lessons);
 
+async function expectFeedbackInsideCard(lab) {
+  await expect.poll(() => lab.evaluate(card => {
+    const boundary = card.getBoundingClientRect();
+    const inside = rect => rect.left >= boundary.left - 1 && rect.right <= boundary.right + 1;
+    const controls = [...card.querySelectorAll('select')];
+    const paragraphs = [...card.querySelectorAll('.alder-result p')];
+    return controls.length === 2 && paragraphs.length > 0 &&
+      controls.every(control => inside(control.getBoundingClientRect())) &&
+      paragraphs.every(paragraph => {
+        const text = document.createRange();
+        text.selectNodeContents(paragraph);
+        return [...text.getClientRects()].every(inside);
+      });
+  })).toBe(true);
+}
+
 for (const width of [320, 1280]) {
   for (const theme of ['light', 'dark']) {
     test(`every Alder lesson and assessment reflows at ${width}px in ${theme} at 200% root text`, async ({ page }) => {
@@ -46,6 +62,9 @@ for (const width of [320, 1280]) {
           if (lesson.lab) {
             const lab = main.getByRole('region', { name: course.labs[lesson.lab].title });
             await expect(lab.getByRole('status', { name: /^(Feedback|Workload) result$/ })).toContainText('Next action');
+            if (lesson.id === 'write-observable-feedback') {
+              await expectFeedbackInsideCard(lab);
+            }
           }
           await fits();
         });
@@ -157,6 +176,7 @@ test('lab choices update the right evidence, retain focus and reset deterministi
   const record = feedback.getByLabel('Available record');
   const feedbackStatus = feedback.getByRole('status', { name: 'Feedback result' });
   await expect(feedbackStatus).toContainText('Keep verification open');
+  await expectFeedbackInsideCard(feedback);
   await page.keyboard.press(tab);
   await expect(feedback.getByRole('button', { name: 'Reset lab parameters' })).toBeFocused();
   await page.keyboard.press(tab);
@@ -165,15 +185,18 @@ test('lab choices update the right evidence, retain focus and reset deterministi
   await expect(opening).toBeFocused();
   await expect(feedbackStatus).toContainText('The opening names the gap');
   await expect(feedbackStatus).toContainText('Keep verification open');
+  await expectFeedbackInsideCard(feedback);
   await page.keyboard.press(tab);
   await expect(record).toBeFocused();
   await record.selectOption('alternate');
   await expect(record).toBeFocused();
   await expect(feedbackStatus).toContainText('the approved alternate satisfied verification');
+  await expectFeedbackInsideCard(feedback);
   const feedbackReset = feedback.getByRole('button', { name: 'Reset lab parameters' });
   await feedbackReset.press('Enter');
   await expect(feedbackReset).toBeFocused();
   await expect(feedbackStatus).toContainText('Keep verification open');
+  await expectFeedbackInsideCard(feedback);
 
   await page.goto(base + 'rebalance-a-workload');
   const workload = page.getByRole('region', { name: 'Alder weekly workload' });
@@ -181,6 +204,11 @@ test('lab choices update the right evidence, retain focus and reset deterministi
   const dashboard = workload.getByLabel('Dashboard polish');
   const recovery = workload.getByRole('slider', { name: 'Incident recovery' });
   await expect(metric('Shortage')).toHaveText('4 h');
+  const metricSize = () => metric('Shortage').evaluate(el => parseFloat(getComputedStyle(el).fontSize));
+  await page.evaluate(() => { document.documentElement.style.fontSize = ''; });
+  const defaultSize = await metricSize();
+  await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
+  await expect.poll(metricSize).toBeCloseTo(2 * defaultSize);
   await dashboard.selectOption('defer');
   await expect(metric('Headroom')).toHaveText('2 h');
   for (let i = 0; i < 2; i++) await recovery.press('ArrowRight');
@@ -208,6 +236,7 @@ test.describe('touch and narrow overflow', () => {
     await expect(main.getByRole('heading', { level: 1 })).toHaveText('Build a structured interview');
     await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
     const table = main.getByRole('group', { name: 'Scrollable lesson table' });
+    await expect(main.getByText('Insufficient evidence', { exact: true })).toBeVisible();
     const lastHeader = table.getByRole('columnheader').last();
     const precedingTerm = main.locator('#concepts .definition-term').last();
     await precedingTerm.focus();

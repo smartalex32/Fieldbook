@@ -17,8 +17,8 @@ export default function WorkloadLab() {
     nextAction = 'Mira can defer dashboard polish. Check the remaining demand after that change before asking Ari for a decision.';
   }
 
-  return <div className="extra-lab">
-    <p>Alder has {hours(workload.available)} after fixed duties this week. Release uses {hours(workload.release)}, support uses {hours(workload.support)}, and protected onboarding uses {hours(workload.onboarding)}. Mira can move dashboard polish. Ari owns shared scope or staffing changes.</p>
+  return <div className="extra-lab alder-lab">
+    <p>Alder’s experienced staff have {workload.available} person-hours after fixed duties this week. Release uses {hours(workload.release)}, support uses {hours(workload.support)}, and protected onboarding uses {hours(workload.onboarding)} of Devon’s time. Niko’s learning time is planned separately. Mira can move dashboard polish. Ari owns shared scope or staffing changes.</p>
     <div className="lab-controls alder-controls">
       <label className="lab-control">
         <span>Dashboard polish</span>

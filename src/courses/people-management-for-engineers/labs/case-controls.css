@@ -1,3 +1,20 @@
+.alder-lab {
+  grid-template-columns: minmax(0, 1fr);
+  overflow-wrap: anywhere;
+}
+
+.alder-lab .extra-metrics dt {
+  font-size: 0.65625rem;
+}
+
+.alder-lab .extra-metrics dd {
+  font-size: 0.96875rem;
+}
+
+.alder-lab .lab-caption {
+  font-size: 0.8rem;
+}
+
 .alder-controls select {
   width: 100%;
   min-width: 0;

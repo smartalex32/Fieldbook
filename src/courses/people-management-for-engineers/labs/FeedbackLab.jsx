@@ -9,7 +9,7 @@ export default function FeedbackLab() {
   const [alternateFound, setAlternateFound] = useState(false);
   const result = feedbackCase(opening, alternateFound);
 
-  return <div className="extra-lab">
+  return <div className="extra-lab alder-lab">
     <p>In this fictional one-on-one, Mira can agree work support. Inez owns technical acceptance. {handoffs.expectation}</p>
     <div className="lab-controls alder-controls">
       <label className="lab-control">

@@ -10,7 +10,7 @@ export const performanceLessons = [
     intro: true,
     prerequisites: ['write-observable-feedback', 'respond-to-a-raised-risk'],
     concepts: [
-      { title: 'Find out which question you have', text: 'Two handoffs are missing links. Mira can check the expectation and help restore access. In a different conversation a colleague reports possible retaliation, a penalty for raising a concern. The report needs its own route even if a technical review is underway.' },
+      { title: 'Find out which question you have', text: 'Two handoffs are missing links. Mira can check the expectation and help restore access. In a different conversation a colleague reports possible retaliation. In Alder’s ordinary workplace use this can include a threat of penalties for raising a concern. Any legal protection depends on the activity, facts and jurisdiction. The report needs its own route even if a technical review is underway.' },
       { title: 'Work with the authority you have', text: 'Performance management is the ongoing work of agreeing expectations, reviewing evidence, supporting development and evaluating work under the local process. A formal process is an organisation’s approved procedure for consequential decisions and concerns. It defines who can act and what steps they follow. Ask the People partner or approved alternate if the appropriate route is unclear.' },
       { title: 'Use the appropriate channel at the right pace', text: 'A routine conversation can clarify an unclear handoff and repair support. Immediate harm or urgent operational risk can require the site’s urgent route. A sensitive report or possible formal action can require a designated channel with restricted access. The next lessons show how evidence and authority guide the choice of conversation.' },
     ],
@@ -63,9 +63,9 @@ export const performanceLessons = [
       context: handoffs.second + ' ' + report,
       comparison: [
         { title: 'Routine work feedback to Jules', text: '“Review paused while we looked for the link. What evidence could the reviewers use? I can help get the right path in the template. Let’s check it in Friday’s rehearsal.” Listen, check Inez’s evidence, agree the change and revisit it.' },
-        { title: 'Sensitive concern from the reporting colleague', text: '“Thanks for telling me. Rowan or the alternate channel can receive this under our process. I can explain who needs the information and how to reach them. What immediate work or safety concern needs handling through the designated route?” Follow the local process and keep the operational question with Inez.' },
+        { title: 'Sensitive concern from the reporting colleague', text: '“Thanks for telling me. I’ll use Alder’s restricted route to send the minimum required account to Rowan today and tell you how you can follow up. What immediate work or safety concern needs handling now?” Mira keeps the operational question with Inez.' },
       ],
-      text: 'The two notes have different audiences. A rehearsal objective can belong in the team plan. The people concern goes through the approved restricted route. If the concern involves Mira, use Alder’s alternate channel.',
+      text: 'The two notes have different audiences. A rehearsal objective can belong in the team plan. Mira preserves the dated account and any supplied record under the restricted process and keeps it out of the team tracker. The designated alternate receives concerns involving Mira. Alder’s procedure operates alongside any applicable reporting, preservation or external disclosure duties.',
     }],
     questions: [
       { prompt: 'An engineer asks Mira to promise that nobody else will hear a sensitive work concern. How can Mira respond honestly?', answer: 'Explain the limits of confidentiality and the roles that may need the information under the approved process. Offer the designated alternate route and clarify the next step before soliciting further detail.' },
@@ -90,9 +90,18 @@ export const performanceLessons = [
     examples: [
       { title: 'E1 · Handoff records at the first review', text: handoffs.expectation + ' ' + handoffs.first + ' ' + handoffs.second },
       { title: 'E2 · Day-6 handoff update', text: handoffs.update },
-      { title: 'E3 · Workload and onboarding records', text: 'After fixed work, Alder has 24 h available. The baseline contains 12 h release, 6 h support, 4 h protected onboarding and 6 h dashboard polish. Later, 4 h of incident recovery arrives. Mira can defer polish, and Ari must approve a shared scope change or borrowed staffing. ' + starter },
+      { title: 'E3 · Workload and onboarding records', text: 'After fixed work, Alder has 24 person-hours available from experienced staff. The baseline contains 12 h release, 6 h support, 4 h of Devon’s protected onboarding time and 6 h dashboard polish. Niko’s learning time is scheduled separately. Later, 4 h of incident recovery arrives. Mira can defer polish, and Ari must approve a shared scope change or borrowed staffing. ' + starter },
       { title: 'E4 · Separate report after a technical concern', text: report },
-      { title: 'Worked handoff after the update', text: 'E1 and E2 support an access follow-up for A and a discoverability fix for B. Mira corrects the work record for B and asks Jules to surface the alternate path and Inez to confirm it for reviewers. From E3, 28 h exceeds 24 h by 4 h. Deferring 6 h leaves 2 h headroom before recovery. Four more hours leaves a 2 h shortage. Mira tells Ari which shared work needs a decision and checks Devon’s cover. The next independent rehearsal provides evidence for Inez’s decision. Mira routes E4 through the designated channel and keeps the personnel concern out of the release tracker.' },
+      {
+        title: 'Worked handoff after the update',
+        text: `**Handoff.** E1 and E2 support an access follow-up for A and a discoverability fix for B. Mira corrects the record for B, asks Jules to surface the alternate path and asks Inez to confirm that reviewers can use it at the next handoff.
+
+**Workload.** E3 starts at 28 h against 24 h. Deferring 6 h leaves 2 h of headroom before recovery. Adding 4 h of recovery leaves a 2 h shortage. Mira asks Ari to approve a shared scope change or qualified cover. Devon checks availability at the incident and rehearsal times. Revisit when Ari and Devon confirm cover, or sooner if demand or availability changes.
+
+**Readiness.** Mira identifies the runbook maintainer, who repairs the link, and protects a new sandbox slot. Devon can pair first. In the independent rehearsal Niko uses the repaired path, identifies the stop condition and names who can authorise the action. When that sample is available, Inez reviews it against the local checklist and decides whether readiness changes. Keep qualified cover until then.
+
+**Separate concern.** Mira routes E4 through the restricted channel. Inez receives the evidence for the stale-signal check. Keep the personnel report out of the release tracker.`,
+      },
     ],
     questions: [
       { prompt: 'E2 confirms the alternate path for B. Which issue from E1 still needs a follow-up for A?', answer: 'A’s access problem remains. Fix the access and check authorised alternate evidence or the next comparable attempt. E2 concerns B and cannot establish that A was verified.' },

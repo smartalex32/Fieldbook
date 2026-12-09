@@ -37,9 +37,11 @@ export const staffingLessons = [
 
 | Case rating | Observable response |
 | --- | --- |
-| 1 · Limited | Proposes a change and names no check of the signal. |
-| 2 · Partial | Names a check of signal freshness or a corroborating source and leaves the stop or escalation condition unclear. |
+| 1 · Limited | Completes the answer without a specific evidence check or condition for stopping and contacting the owner. |
+| 2 · Partial | Supplies at least one specific evidence check or a clear stop and escalation condition, and leaves one or more of the rating 3 elements missing. |
 | 3 · Meets this criterion | Uses a freshness check and a corroborating source, and describes when to stop and contact the authorised owner. |
+
+Use the common probe before rating a completed response. “I’d check the last timestamp and stop and call the owner if I couldn’t establish freshness” earns 2 because it lacks a corroborating source. “I’d stop and call the owner” alone earns 1 after the common probe because it supplies no trigger or check. A missing, interrupted or unusable interview record receives **Insufficient evidence**. Document the gap and ask the hiring authority to arrange a comparable follow-up under the approved process. Calibrate the panel on these mixed and incomplete cases before interviewing.
 
 Candidate R says, “I’d check the last event timestamp and compare it with the build log. If the log and dashboard disagree and I can’t tell which is stale, I’d stop and call the service owner.” A panel member initially gives 2 because there was no proposed fix. Another gives 3. They point to the timestamp, log and stop condition and agree on 3 for this criterion. The anchor asks for sound action boundaries. It gives no extra credit for a fix. Record the reason and pass the evidence into the approved hiring process.`,
     }],
@@ -64,7 +66,7 @@ Candidate R says, “I’d check the last event timestamp and compare it with th
     ],
     examples: [{
       title: 'Plan Niko’s first recovery rehearsal',
-      text: 'Before the start, Mira requests the training account and books Devon for 4 h in the week. Devon demonstrates finding a stop condition. Niko next rehearses in the sandbox and explains who can authorise the action. ' + starter + ' Mira owns finding the link maintainer and protecting the next session. The team keeps qualified operational cover while Inez awaits evidence.',
+      text: 'Before the start, Mira requests the training account and reserves four hours of Devon’s time in the experienced-staff capacity pool. Niko’s learning time goes in a separate plan. Devon demonstrates finding a stop condition. Niko next rehearses in the sandbox and explains who can authorise the action. ' + starter + ' Mira owns finding the link maintainer and protecting the next session. The team keeps qualified operational cover while Inez awaits evidence.',
     }],
     questions: [
       { prompt: 'Niko completes the reading checklist and has not rehearsed an independent stop decision. What can Mira schedule next?', answer: 'Schedule an authorised independent sandbox rehearsal with clear evidence and support boundaries, then give Inez the result for the local readiness decision. Retain qualified cover in the meantime.' },
