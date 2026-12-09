@@ -37,7 +37,7 @@ export const reference = {
     { title: 'Status and release', text: 'Preserve the approved baseline. Use one dated cutoff for actuals and remaining work, then check bookings and versioned trial evidence before authorising release.', lessonId: 'build-a-release-gate' },
   ],
   equations: [
-    { title: 'Classical PERT estimate', text: '\\(t_e=(O+4M+P)/6\\) and \\(s\\approx(P-O)/6\\). Durations O, M and P are optimistic, most likely and pessimistic under one set of activity conditions, in the same working-day units. The activity estimate alone gives no project deadline probability.', lessonId: 'three-point-estimates-and-pert' },
+    { title: 'Classical PERT estimate', text: '\\(t_e=(O+4M+P)/6\\) and \\(s\\approx(P-O)/6\\). Durations O, M and P are optimistic, most likely and pessimistic in working days. The spread convention treats O and P as model bounds under the same activity conditions. The activity estimate alone gives no project deadline probability.', lessonId: 'three-point-estimates-and-pert' },
     { title: 'Earned-value signals', text: '\\(SV=EV-PV\\) and \\(CV=EV-AC\\) are in currency units at one cutoff. \\(SPI=EV/PV\\) and \\(CPI=EV/AC\\) are dimensionless for positive denominators. PV is planned value, EV is earned value and AC is actual cost.', lessonId: 'measure-earned-value' },
     { title: 'Forecast total cost', text: '\\(EAC=AC+ETC\\). Actual cost AC and estimate to complete ETC have the same currency units and scope. When current cost efficiency is assumed to persist and CPI is positive, use \\(EAC=BAC/CPI\\) as a cross-check against the forecast. BAC is budget at completion.', lessonId: 'forecast-cost-to-complete' },
   ],

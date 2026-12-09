@@ -125,6 +125,11 @@ test('preparation, catalog search, glossary, answers and scored progress work th
   expect(completedBeforeScoring).toBe('5');
   for (const assessment of [units[0].assessment, course.capstone]) {
     await page.goto(base + 'assessment/' + assessment.id);
+    if (assessment === course.capstone) {
+      await expect(main.getByRole('link', { name: 'schedule lab' })).toHaveAttribute('href', base.slice(1) + 'critical-path-and-float');
+      await expect(main.getByRole('link', { name: 'readiness packet' })).toHaveAttribute('href', base.slice(1) + 'build-a-release-gate');
+      await expect(main.getByText(/conditional on a day-9 trial slot/)).toBeVisible();
+    }
     const form = main.locator('.assessment-form');
     for (const [index, question] of assessment.questions.entries()) {
       await form.locator('fieldset').nth(index).getByRole('radio').nth(question.correct).check();
@@ -142,6 +147,28 @@ test('preparation, catalog search, glossary, answers and scored progress work th
   await main.getByRole('button', { name: 'Mark complete' }).press('Enter');
   await page.reload();
   await expect(main.getByRole('button', { name: 'Completed', exact: true })).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('reference formula legends define complete earned-value symbols', async ({ page }) => {
+  await page.goto(base + 'reference');
+  const legends = page.locator('.reference-list > div');
+  const signals = legends.filter({ has: page.locator('dt', { hasText: 'Earned-value signals' }) });
+  const forecast = legends.filter({ has: page.locator('dt', { hasText: 'Forecast total cost' }) });
+  for (const [row, index, definition] of [
+    [signals, 0, 'Schedule variance'],
+    [signals, 1, 'Cost variance'],
+    [signals, 2, 'Schedule performance index'],
+    [signals, 3, 'Cost performance index'],
+    [forecast, 1, 'Cost performance index'],
+  ]) {
+    const equation = row.locator('.equation-trigger').nth(index);
+    await equation.press('Enter');
+    const tooltip = page.getByRole('tooltip');
+    await expect(tooltip).toContainText(definition);
+    await expect(tooltip).not.toContainText('Definition unavailable');
+    await page.keyboard.press('Escape');
+    await expect(equation).toBeFocused();
+  }
 });
 
 test('lab keyboard witnesses, section jump and the final ledger column remain reachable', async ({ page }) => {
@@ -175,16 +202,21 @@ test('lab keyboard witnesses, section jump and the final ledger column remain re
   await expect(metric(schedule, 'Critical path')).toHaveText('A → C → E → F → G');
   await expect(metric(schedule, 'Requirement comparison')).toHaveText('1 working day after requirement');
   const evidence = schedule.getByRole('region', { name: 'Scenario activity ledger' });
-  await evidence.focus();
+  await schedule.getByRole('slider', { name: 'Required finish' }).press('Tab');
+  await expect(evidence).toBeFocused();
   await evidence.press('ArrowRight');
   await expect.poll(() => evidence.evaluate(el => el.scrollLeft)).toBeGreaterThan(0);
   await evidence.press('ArrowLeft');
   await expect.poll(() => evidence.evaluate(el => el.scrollLeft)).toBe(0);
   await evidence.press('End');
   await expect.poll(() => evidence.evaluate(el => {
-    const last = el.querySelector('thead th:last-child').getBoundingClientRect();
+    const heading = el.querySelector('thead th:last-child');
+    const last = heading.getBoundingClientRect();
     const region = el.getBoundingClientRect();
-    return last.left >= region.left && last.right <= region.right + 1;
+    const header = document.querySelector('.lesson-tabs').getBoundingClientRect();
+    const center = document.elementFromPoint(last.left + last.width / 2, last.top + last.height / 2);
+    return last.left >= region.left && last.right <= region.right + 1 &&
+      last.top > header.bottom + 2 && heading.contains(center);
   })).toBe(true);
   await evidence.press('Home');
   await expect.poll(() => evidence.evaluate(el => el.scrollLeft)).toBe(0);

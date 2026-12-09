@@ -50,3 +50,12 @@ The schedule coverage map includes the ten GAO practices and maps the NASA sched
 ## Human subject-matter review
 
 A practitioner experienced in integrated scheduling and earned-value management should validate the 0/100 reporting boundary, the cost/accrual assumptions and the conditional fallback. Have a test or operations lead walk the versioned trial-entry and site-acceptance decisions, including who signs which evidence, whether the two qualification checks can run independently and what a missing witness booking does to the 24 h trial. Ask a human reviewer to reconstruct the brief from a direct capstone entry and assess the workload and decision criteria. This review verifies the synthetic classroom case. Human approval and disposition of the findings remain pending.
+
+## Implementation disposition
+
+1. On keyboard entry, the ledger repositions only if its top edge would sit behind the sticky navigation. The browser test tabs from Required finish, moves to the last column and checks that the header is below the sticky tabs and receives a hit at its centre.
+2. The orientation, readiness packet and capstone now assign trial entry to the trial lead, F results to the test lead, site acceptance to the operator, and expenditure and receipt of the handoff to the sponsor. The capstone links to the schedule, capacity, cost, status and release evidence. It requires confirmation of the fallback day-9 booking and updates to the uncompressed forecast if that booking or its cost changes.
+3. The Reference equations now define SV, CV, SPI and CPI as complete symbols. A keyboard test opens each affected legend and checks the definitions, dismissing the tooltip with Escape.
+4. The PERT lesson states that O and P are treated as model bounds for the spread approximation. Earned value distinguishes the single-cutoff example from the same-period condition for recurring 0/100 reporting.
+
+The eight focused development browser checks passed in Chromium, including the natural Tab reproduction at 320 px with 200% root text. The changes preserve lesson and assessment IDs, revisions and all 17 scored answers. Human approval remains open.

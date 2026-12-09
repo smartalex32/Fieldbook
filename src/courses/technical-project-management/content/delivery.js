@@ -63,7 +63,10 @@ export const deliveryLessons = [
 | Fixture v1 qualification | Fixture lead → trial lead | F start | E passes for both fixture configurations |
 | Station and independent witness | Site owner → trial lead | F start | Written booking covers the forecast window |
 | Signed 24 h trial | Test lead → operator | G start | F evidence matches the installed versions and all scoped checks |
-| Export handoff and fallback | Operator → sponsor | G finish | Operator can export records and continue the pre-pilot routine |
+| Export handoff and fallback | Project lead → operator | G finish | Operator demonstrates the export procedure, confirms the pre-pilot routine and signs site acceptance |
+| Signed site-acceptance record | Operator → sponsor | G finish | Sponsor receives the accepted handoff |
+
+The trial lead clears entry to F after matching the technical records to the installed setup and confirming the station and independent witness. The test lead signs the F results. The operator uses those results and the export demonstration to sign site acceptance during G. The sponsor authorises recovery expenditure and receives the signed handoff.
 
 If the fixture record names v1 but the installed fixture is v2, the trial lead requests qualified v2 evidence or confirms the installation can use the qualified v1 configuration. A date or successful firmware test alone cannot authorise the release.`,
     }],
@@ -89,11 +92,11 @@ If the fixture record names v1 but the installed fixture is v2, the trial lead r
     ],
     examples: [{
       title: 'Choose between the day-13 forecast and conditional recovery',
-      text: 'At day 6, without additional capacity the day-13 forecast costs €51k. With an approved second station and prequalified operator on day 7–8, E takes one day instead of two. D and E then finish together on day 8, leading to F finishing day 11 and G signing off day 12. Add €2k to ETC for an EAC of €53k, under the €54k ceiling. Ask the fixture lead to confirm the additional station and operator by day 7 and the trial lead to confirm its day-8 booking. Request conditional approval now. If either confirmation misses the trigger, escalate the day-13 forecast, rebook the witness and update any further booking and cost effects.',
+      text: 'At day 6 the uncompressed forecast is day 13 at €51k, assuming F can start on day 9 and the remaining costs stay as estimated. With an approved second station and prequalified operator on day 7–8, E takes one day instead of two. D and E then finish together on day 8, leading to F finishing day 11 and G signing off day 12. Add €2k to ETC for an EAC of €53k, under the €54k ceiling. Ask the fixture lead to confirm the additional station and operator by day 7 and the trial lead to confirm its day-8 booking. Request conditional approval now. If either confirmation misses the trigger, escalate the conditional day-13 forecast. Confirm a station and witness for day 9 before relying on it. If the next authorised window is later, recompute F and G, add any rebooking costs to ETC and seek approval for the revised plan.',
     }],
     questions: [
       { prompt: 'A firmware overtime option finishes D on day 7 instead of 8. The team leaves E at day 9. What finish does this option buy?', answer: 'F still waits until day 9 for E. F and G add four working days, giving day 13. A shorter D leaves the controlling fixture handoff unchanged.' },
-      { prompt: 'The added station and operator now cost €4k, giving EAC €55k. What should the project lead seek before booking them?', answer: 'Seek a new approval from the sponsor because the proposal exceeds the €54k decision ceiling. Keep the day-13 fallback visible and report any effect of waiting on the day-7 booking trigger.' },
+      { prompt: 'The added station and operator now cost €4k, giving EAC €55k. What should the project lead seek before booking them?', answer: 'Seek a new approval from the sponsor because the proposal exceeds the €54k decision ceiling. Keep the uncompressed forecast visible with its day-9 booking assumption and report any effect of waiting on the day-7 trigger.' },
     ],
     relevance: 'Optional refresher on conditions, events and consequences in [Risk Management & Decision Analysis](#course/risk-management-decision-analysis/identify-and-record-risks).',
     sources: [scheduleSource('Practices 8–10, Schedule Risk, Status and Baseline', 99), nasaSource('§§7.9–7.10 and 8.3–8.6, pp. 69–79', 69), compressionSource],

@@ -47,7 +47,7 @@
 }
 
 .tpm-lab :is(input, select, [tabindex]) {
-  scroll-margin-block: calc(var(--workspace-bar-height, 0px) + var(--lesson-tabs-height, 44px) + 12px) 12px;
+  scroll-margin-block: calc(var(--lesson-tabs-height, 44px) + 12px) 12px;
 }
 
 .tpm-lab :is(input, select, [tabindex]):focus-visible {

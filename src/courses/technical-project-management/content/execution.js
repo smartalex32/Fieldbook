@@ -58,10 +58,16 @@ export const executionLessons = [
     prerequisites: ['status-a-baseline'],
     figureAfter: 'Compare three quantities at one cutoff',
     concepts: [
-      { title: 'Budget and define how work earns credit', text: 'Earned value management (EVM) uses budgeted amounts to compare planned and accomplished work, then compares accomplished work with its actual cost. Plan the acceptance or progress rule before work starts. Birch credits each short activity at completion under a 0/100 rule. For longer work, use budget-weighted milestones with observable evidence so long periods of real progress do not go unrecognised.' },
+      { title: 'Budget and define how work earns credit', text: 'Earned value management (EVM) uses budgeted amounts to compare planned and accomplished work, then compares accomplished work with its actual cost. Plan the acceptance or progress rule before work starts. Birch uses a simplified single-cutoff illustration and gives each activity credit only on acceptance. In a recurring report, use this 0/100 rule for work scheduled to start and finish in the same reporting period. For work spanning periods, use a method such as budget-weighted milestones with observable evidence.' },
       { title: 'Compare three quantities at one cutoff', text: 'Planned value (PV) is the budget of work scheduled to qualify for credit by the status date. Earned value (EV) is the budget of work that actually qualifies for credit by that date. Actual cost (AC) is the cost incurred for the work performed by the date, including work in progress and accrued costs within the same reporting boundary. Each value here is in thousands of euros.' },
       { title: 'Use variance and ratios as signals', text: 'Schedule variance (SV) is EV − PV and cost variance (CV) is EV − AC. A negative SV shows a shortfall of budgeted accomplishment at the cutoff. A negative CV shows higher costs than the credited work budget. The schedule performance index (SPI) is EV/PV and the cost performance index (CPI) is EV/AC. These ratios are unitless and require positive denominators. Use activity dates and critical-path logic to explain the time impact. At eventual completion, SV can return to zero because all planned work has been credited, even for a late release.' },
     ],
+    equationNotation: {
+      SV: 'Schedule variance, the earned value minus planned value in currency units.',
+      CV: 'Cost variance, the earned value minus actual cost in currency units.',
+      SPI: 'Schedule performance index, a dimensionless ratio defined when planned value is positive.',
+      CPI: 'Cost performance index, a dimensionless ratio defined when actual cost is positive.',
+    },
     examples: [{
       title: 'Calculate the day-6 snapshot',
       text: 'A, B and C should have qualified by day 6, so PV = 4 + 12 + 8 = €24k. Evidence credits only A and B. EV = 4 + 12 = €16k. The incurred costs are €4k, €13k and €3k respectively, so AC = €20k. SV = 16 − 24 = −€8k, and CV = 16 − 20 = −€4k. SPI = 16/24 ≈ 0.667 and CPI = 16/20 = 0.8. The project earned €0.80 of budgeted work per euro incurred. Some costs have already accrued against C, whose credit is still pending under the rule. Investigate the activities before assuming that this efficiency persists.',
@@ -85,6 +91,9 @@ export const executionLessons = [
       { title: 'Rebuild the estimate from what remains', text: 'Ask owners for remaining quantities, productive hours, rates, commitments, risks and costs created by a moved date. Check the cutoff so an invoice accrued in actual cost is counted once. Use a dated cost and schedule projection that agrees about what is left, including the work done to complete handoff.' },
       { title: 'Compare a continuing-efficiency scenario', text: 'If remaining work is assumed to earn at the same cost efficiency as completed work so far, divide remaining budget (BAC − EV) by CPI to estimate ETC. Then EAC = AC + (BAC − EV)/CPI, equivalent to BAC/CPI for that same nonzero CPI. An early 0/100 snapshot and a temporarily high cost mix can make the persistent-CPI case too pessimistic. Document the scenario and investigate the gap against the work-based forecast.' },
     ],
+    equationNotation: {
+      CPI: 'Cost performance index, earned value divided by positive actual cost. The continuing-efficiency forecast requires a positive index.',
+    },
     examples: [{
       title: 'Explain a €51k forecast and a €62.5k cross-check',
       text: 'At day 6, add estimates of €5k for remaining C and €6k, €6k, €10k and €4k for D through G. ETC = €31k and EAC = €20k + €31k = €51k. With BAC €50k and CPI 0.8, the continuing-efficiency scenario gives €50k/0.8 = €62.5k. The bottom-up ledger assumes the fixture alignment issue is bounded and the rest of the work proceeds at the quoted rates. Confirm the remaining fixture quote and flag any trial rebooking cost before using €51k for a decision.',
