@@ -102,10 +102,6 @@ export default {
     audience: 'STEM professionals who can work with graphs, units and basic mechanics and want to understand how structures and materials behave.',
     prerequisites: [
       { label: 'Secondary-school algebra, graph reading, right-triangle trigonometry and scientific notation.' },
-      { label: 'Physics for Engineers · Forces and friction', courseId: 'physics-for-engineers', lessonId: 'forces-and-friction', note: 'Refresh free-body diagrams and Newton’s second law before statics and inertial loads.' },
-      { label: 'Applied Engineering Mathematics · Vectors and projections', courseId: 'applied-engineering-mathematics', lessonId: 'vectors-and-projections', note: 'Resolve forces into signed components before the truss exercise.' },
-      { label: 'Numerical Methods · Error and convergence', courseId: 'numerical-methods', lessonId: 'error-and-convergence', note: 'Optional preparation for the final unit’s mesh-refinement exercise.' },
-      { label: 'Verification, Validation & Accreditation · Numerical verification', courseId: 'verification-validation-accreditation', lessonId: 'numerical-verification', note: 'Optional preparation for deciding what a numerical comparison can establish.' },
     ],
     objectives: [
       'Draw load paths and use force and moment balance to calculate support reactions and internal loads.',

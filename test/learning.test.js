@@ -25,7 +25,7 @@ test('domains group courses by discipline and resolve their own routes', () => {
   const software = catalog.resolveRoute('#domain/software');
   assert.equal(software.page, 'domain');
   assert.deepEqual(software.domain.courses.map(course => course.id), [
-    'algorithms-data-structures', 'gfx', 'concurrency-parallel-programming', 'database-engineering',
+    'algorithms-data-structures', 'computer-architecture', 'gfx', 'concurrency-parallel-programming', 'database-engineering',
     'distributed-systems', 'emb', 'game-simulation-engine-architecture', 'programming-languages-compiler-engineering',
     'software-architecture-system-design', 'software-design-patterns', 'software-performance-engineering',
     'software-testing-quality-engineering', 'human-computer-interaction',
@@ -37,10 +37,10 @@ test('domains group courses by discipline and resolve their own routes', () => {
   const sensors = catalog.resolveRoute('#domain/sensors');
   assert.equal(sensors.page, 'domain');
   assert.deepEqual(sensors.domain.courses.map(course => course.id), [
-    'communications-engineering', 'computer-vision-image-processing', 'digital-image-signal-compression',
+    'antenna-microwave-engineering', 'communications-engineering', 'computer-vision-image-processing', 'digital-image-signal-compression',
     'digital-signal-processing', 'electrical-engineering-fundamentals',
     'electro-optical-infrared-engineering', 'gis', 'guidance-navigation-control',
-    'orbital-mechanics-space-systems', 'radar',
+    'mechanical-engineering-materials-science', 'orbital-mechanics-space-systems', 'radar',
     'rf-electromagnetic-engineering', 'robotics-autonomous-systems', 'sensor-fusion-state-estimation',
   ]);
   assert.equal(catalog.domainOf(radar), sensors.domain);

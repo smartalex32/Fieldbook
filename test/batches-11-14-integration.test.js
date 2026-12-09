@@ -5,7 +5,10 @@ import { assessmentHref, courseHref } from '../src/catalog.js';
 import { catalog } from '../src/courses.js';
 
 const added = {
+  'antenna-microwave-engineering': 'sensors',
+  'computer-architecture': 'software',
   'digital-image-signal-compression': 'sensors',
+  'mechanical-engineering-materials-science': 'sensors',
   'programming-languages-compiler-engineering': 'software',
 };
 

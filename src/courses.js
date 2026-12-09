@@ -1,9 +1,11 @@
 import { createCatalog } from './catalog.js';
 import aiMl from './courses/ai-ml/course.js';
 import algorithmsDataStructures from './courses/algorithms-data-structures/course.js';
+import antennaMicrowaveEngineering from './courses/antenna-microwave-engineering/course.js';
 import appliedCryptography from './courses/applied-cryptography/course.js';
 import appliedEngineeringMathematics from './courses/applied-engineering-mathematics/course.js';
 import communicationsEngineering from './courses/communications-engineering/course.js';
+import computerArchitecture from './courses/computer-architecture/course.js';
 import computerNetworking from './courses/computer-networking/course.js';
 import computerVisionImageProcessing from './courses/computer-vision-image-processing/course.js';
 import computationalGeometry from './courses/computational-geometry/course.js';
@@ -27,6 +29,7 @@ import generativeAI from './courses/generative-ai-agentic-systems/course.js';
 import guidanceNavigationControl from './courses/guidance-navigation-control/course.js';
 import humanComputerInteraction from './courses/human-computer-interaction/course.js';
 import infrastructureCloudArchitecture from './courses/infrastructure-cloud-architecture/course.js';
+import mechanicalEngineeringMaterialsScience from './courses/mechanical-engineering-materials-science/course.js';
 import modelingSimulation from './courses/modeling-simulation/course.js';
 import numericalMethods from './courses/numerical-methods/course.js';
 import observabilityReliability from './courses/observability-reliability-engineering/course.js';
@@ -58,6 +61,22 @@ import verificationValidationAccreditation from './courses/verification-validati
 
 // The full catalog resolves these links. Course manifests can also run in isolation.
 const preparation = {
+  'antenna-microwave-engineering': [
+    { label: 'RF & Electromagnetic Engineering · Wavelength, frequency and phase', courseId: 'rf-electromagnetic-engineering', lessonId: 'waves-and-phase', note: 'Refresh phase and free-space wavelength before reading radiation patterns.' },
+    { label: 'RF & Electromagnetic Engineering · Polarisation and alignment', courseId: 'rf-electromagnetic-engineering', lessonId: 'polarisation', note: 'Resolve the field into transverse components before reading a polarisation ellipse.' },
+    { label: 'RF & Electromagnetic Engineering · Read a Smith chart', courseId: 'rf-electromagnetic-engineering', lessonId: 'smith-chart', note: 'Review reflection and impedance before matching a microwave load.' },
+    { label: 'Communications Engineering · Read a decibel ledger', courseId: 'communications-engineering', lessonId: 'decibel-ledger', note: 'Refresh power ratios before accounting for gain and loss.' },
+  ],
+  'computer-architecture': [
+    { label: 'Electrical Engineering Fundamentals · Logic levels, gates and state', courseId: 'electrical-engineering-fundamentals', lessonId: 'digital-logic', note: 'Refresh gates and stored state before following a datapath.' },
+    { label: 'Applied Engineering Mathematics · Exponentials and logarithms', courseId: 'applied-engineering-mathematics', lessonId: 'exponentials-and-logarithms', note: 'Review powers of two before computing cache geometry.' },
+  ],
+  'mechanical-engineering-materials-science': [
+    { label: 'Physics for Engineers · Forces and friction', courseId: 'physics-for-engineers', lessonId: 'forces-and-friction', note: 'Refresh free-body diagrams and Newton’s second law before statics and inertial loads.' },
+    { label: 'Applied Engineering Mathematics · Vectors and projections', courseId: 'applied-engineering-mathematics', lessonId: 'vectors-and-projections', note: 'Resolve forces into signed components before the truss exercise.' },
+    { label: 'Numerical Methods · Error and convergence', courseId: 'numerical-methods', lessonId: 'error-and-convergence', note: 'Optional preparation for the final unit’s mesh-refinement exercise.' },
+    { label: 'Verification, Validation & Accreditation · Numerical verification', courseId: 'verification-validation-accreditation', lessonId: 'numerical-verification', note: 'Optional preparation for deciding what a numerical comparison can establish.' },
+  ],
   'programming-languages-compiler-engineering': [
     { label: 'Algorithms & Data Structures · Represent a directed graph', courseId: 'algorithms-data-structures', lessonId: 'graph-representations', note: 'Review nodes and edges before tracing compiler control flow.' },
   ],
@@ -418,12 +437,13 @@ const preparation = {
 };
 
 export const definitions = [
-  aiMl, algorithmsDataStructures, appliedCryptography, appliedEngineeringMathematics, communicationsEngineering, computerNetworking, computerVisionImageProcessing, computationalGeometry,
+  aiMl, algorithmsDataStructures, antennaMicrowaveEngineering, appliedCryptography, appliedEngineeringMathematics,
+  communicationsEngineering, computerArchitecture, computerNetworking, computerVisionImageProcessing, computationalGeometry,
   concurrencyParallelProgramming, containerization,
   coordinateSystemsTransformations, dataEngineering, dataVisualizationAnalysis, databaseEngineering, devsecopsCiCd,
   digitalEngineeringMbse, digitalImageSignalCompression, digitalSignalProcessing, distributedSimulation, distributedSystems,
   electricalEngineering, electroOpticalInfrared, environmentalModeling, gameSimulationEngineArchitecture, generativeAI, guidanceNavigationControl, humanComputerInteraction,
-  infrastructureCloudArchitecture, modelingSimulation,
+  infrastructureCloudArchitecture, mechanicalEngineeringMaterialsScience, modelingSimulation,
   numericalMethods, gfx, gis, emb, hpc, observabilityReliability, operatingSystems, optimizationOperationsResearch, orbitalMechanics,
   physicsForEngineers, powerSystems, probabilityStatistics, compilerEngineering, radar, renewableEnergy, requirementsEngineering,
   rfElectromagnetic, roboticsAutonomousSystems, secureSoftwareEngineering, securityPlus, sensorFusion,
