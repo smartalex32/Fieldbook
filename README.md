@@ -11,7 +11,7 @@ npm ci
 npm run dev
 ```
 
-Open the address printed by Vite. Filter the monograph catalog on the landing page and preview a syllabus, or browse by domain to open a course overview and its reference material. Worked exercises reveal answers. Optional knowledge checks, unit assessments and capstones provide scored feedback. Fieldbook saves guest completion and assessment results, theme, and landing-page scratchpad notes locally in the browser.
+Open the address printed by Vite. Filter the course catalog on the landing page and preview a syllabus, or browse by domain to open a course overview and its reference material. Worked exercises reveal answers. Optional knowledge checks, unit assessments and capstones provide scored feedback. Fieldbook saves guest completion, assessment results, and theme locally in the browser.
 
 ### Run the account platform
 

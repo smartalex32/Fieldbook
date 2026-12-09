@@ -1,7 +1,7 @@
 export const landingSections = [
   ['curriculum', 'Curriculum'],
   ['interactive-labs', 'Interactive Labs'],
-  ['workspace', 'Workspace'],
+  ['workspace', 'Lesson preview'],
   ['methodology', 'Methodology'],
 ];
 

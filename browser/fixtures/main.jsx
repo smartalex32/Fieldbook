@@ -17,7 +17,7 @@ const definitions = data === 'worst' || data === 'adversarial'
 const catalog = createCatalog(definitions, { legacyCourseId: 'radar' });
 const upcoming = data === 'planned' ? readUpcomingCourses(`
 ## Sensors, aerospace and physical systems
-| future-monograph | Field Measurements | P1 | Planned | Basic arithmetic | Applied cases in measurement and calibration | None | Unassigned | Pending |
+| future-course | Field Measurements | P1 | Planned | Basic arithmetic | Applied cases in measurement and calibration | None | Unassigned | Pending |
 `) : [];
 
 createRoot(document.getElementById('root')).render(<App catalog={catalog} upcoming={upcoming} />);

@@ -3,7 +3,6 @@ import { readFileSync } from 'node:fs';
 import { readUpcomingCourses } from '../src/app/landing/roadmap.js';
 import { catalog } from '../src/courses.js';
 
-const notesKey = 'fieldbook:landing:demo-notes';
 const landingPath = '/#curriculum';
 const fits = (page, width) => expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
 const upcoming = readUpcomingCourses(readFileSync(new URL('../docs/course-roadmap.md', import.meta.url), 'utf8'));
@@ -14,12 +13,18 @@ test('landing filters the real catalog and opens a keyboard-accessible resume sy
     localStorage.setItem('fieldbook-learning-records', JSON.stringify({ radar: { lastLesson: 'pulse-echo' } }));
   });
   await page.goto('/');
-  await expect(page.getByText(String(catalog.courses.length), { exact: true })).toBeVisible();
+  const stats = page.locator('.landing-stats');
+  await expect(stats.locator('dt')).toHaveText(['Available courses', 'Interactive labs', 'Disciplines']);
+  await expect(stats.locator('dd')).toHaveText([
+    String(catalog.courses.length),
+    String(catalog.courses.reduce((total, course) => total + Object.keys(course.labs ?? {}).length, 0)),
+    String(catalog.domains.length),
+  ]);
   await expect(page.getByRole('link', { name: 'Try a lesson' })).toHaveAttribute('href', '#course/radar/how-an-echo-measures-distance');
 
   await page.getByRole('link', { name: 'Browse curriculum', exact: true }).press('Enter');
   await expect(page).toHaveURL(/#curriculum$/);
-  const curriculum = page.getByRole('region', { name: 'Monograph catalog' });
+  const curriculum = page.getByRole('region', { name: 'Course catalog' });
   await expect(curriculum).toBeFocused();
   await expect(curriculum).toHaveCSS('outline-style', 'none');
   const domainLink = curriculum.getByRole('link', { name: 'Browse by domain' });
@@ -31,13 +36,13 @@ test('landing filters the real catalog and opens a keyboard-accessible resume sy
   await expect(filter).toHaveAttribute('aria-pressed', 'true');
   const sensorCount = catalog.resolveRoute('#domain/sensors').domain.courses.length +
     upcoming.filter(course => course.discipline === 'sensors' && !catalog.coursesById.has(course.id)).length;
-  await expect(curriculum.getByRole('status')).toHaveText(`Showing 6 of ${sensorCount} monographs`);
-  const more = curriculum.getByRole('button', { name: 'Show more monographs' });
+  await expect(curriculum.getByRole('status')).toHaveText(`Showing 6 of ${sensorCount} courses`);
+  const more = curriculum.getByRole('button', { name: 'Show more courses' });
   await more.press('Enter');
-  await expect(curriculum.getByRole('status')).toHaveText(`Showing ${Math.min(12, sensorCount)} of ${sensorCount} monographs`);
+  await expect(curriculum.getByRole('status')).toHaveText(`Showing ${Math.min(12, sensorCount)} of ${sensorCount} courses`);
   await expect(curriculum.getByRole('button', { name: 'Preview syllabus' }).nth(6)).toBeFocused();
   for (let shown = 12; shown < sensorCount; shown += 6) await more.press('Enter');
-  await expect(curriculum.getByRole('status')).toHaveText(`Showing ${sensorCount} of ${sensorCount} monographs`);
+  await expect(curriculum.getByRole('status')).toHaveText(`Showing ${sensorCount} of ${sensorCount} courses`);
 
   const card = curriculum.getByRole('article').filter({ has: page.getByRole('heading', { name: 'Radar', exact: true }) });
   const trigger = card.getByRole('button', { name: 'Preview syllabus' });
@@ -66,7 +71,7 @@ test('landing filters the real catalog and opens a keyboard-accessible resume sy
 
 test('planned scope comes from the roadmap and a landing hash supports browser history', async ({ page }) => {
   await page.goto('/browser/fixtures/?data=planned#curriculum');
-  const curriculum = page.getByRole('region', { name: 'Monograph catalog' });
+  const curriculum = page.getByRole('region', { name: 'Course catalog' });
   await expect(curriculum).toBeFocused();
   await curriculum.getByRole('button', { name: 'Sensors & aerospace' }).click();
   const card = curriculum.getByRole('article').filter({ has: page.getByRole('heading', { name: 'Field Measurements', exact: true }) });
@@ -74,10 +79,11 @@ test('planned scope comes from the roadmap and a landing hash supports browser h
   await card.getByRole('button', { name: 'View planned scope' }).click();
   const dialog = page.getByRole('dialog', { name: 'Field Measurements' });
   await expect(dialog.getByText('Applied cases in measurement and calibration')).toBeVisible();
+  await expect(dialog.getByText('The syllabus will be available when this course is published.')).toBeVisible();
   await expect(dialog.getByRole('link')).toHaveCount(0);
   await dialog.getByRole('button', { name: 'Close syllabus' }).click();
   const nav = page.getByRole('navigation', { name: 'Landing page' });
-  await nav.getByRole('link', { name: 'Workspace' }).click();
+  await nav.getByRole('link', { name: 'Lesson preview' }).click();
   await expect(page.locator('#workspace')).toBeFocused();
   await page.goBack();
   await expect(curriculum).toBeFocused();
@@ -211,7 +217,7 @@ test('instrument updates both physical models and suspends animation offscreen a
   await expect(echoStatus).toHaveCSS('text-transform', 'uppercase');
   await radar.getByRole('slider', { name: 'Target range' }).press('End');
   await expect(radar.getByText('30.02 µs')).toBeVisible();
-  await radar.getByRole('slider', { name: 'Noise floor (SNR)' }).press('Home');
+  await radar.getByRole('slider', { name: 'Echo SNR' }).press('Home');
   await expect(radar.getByText('8 dB', { exact: true }).last()).toBeVisible();
   await expect(radar.getByText('Echo below threshold', { exact: true })).toBeVisible();
   await radar.getByRole('slider', { name: 'Pulse width' }).press('End');
@@ -260,13 +266,21 @@ test('instrument updates both physical models and suspends animation offscreen a
   const stabilityStatus = descent.getByText('Marginal · α = 0.600', { exact: true });
   await expect(stabilityStatus).toBeVisible();
   await expect(stabilityStatus).toHaveCSS('text-transform', 'none');
+
+  await descent.getByRole('link', { name: 'Open optimization lesson' }).click();
+  await expect(page).toHaveURL(/#course\/ai-ml\/foundations-sup-opt$/);
+  const optimizer = page.getByRole('region', { name: 'Optimizers in a narrow loss ravine' });
+  await expect(optimizer.getByRole('slider').first()).toBeVisible();
 });
 
-test('touch reading preview checks answers and keeps notes through a theme change and reload', async ({ browser }) => {
+test('touch reading preview checks answers through a theme change and reload without a scratchpad', async ({ browser }) => {
   const context = await browser.newContext({ ...devices['iPhone 13'], defaultBrowserType: undefined, colorScheme: 'light' });
   const page = await context.newPage();
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
+  await page.addInitScript(() => {
+    localStorage.setItem('fieldbook:landing:demo-notes', 'existing-local-note');
+  });
   await page.goto('/');
   const nav = page.getByRole('navigation', { name: 'Landing page' });
   await nav.getByRole('link', { name: 'Interactive Labs' }).tap();
@@ -275,7 +289,7 @@ test('touch reading preview checks answers and keeps notes through a theme chang
   await lab.getByRole('button', { name: 'Step', exact: true }).tap();
   await expect(lab.getByText('01', { exact: true })).toBeVisible();
   await nav.getByRole('link', { name: 'Curriculum' }).tap();
-  const curriculum = page.getByRole('region', { name: 'Monograph catalog' });
+  const curriculum = page.getByRole('region', { name: 'Course catalog' });
   await expect(curriculum).toBeFocused();
   await expect(curriculum).toHaveCSS('outline-style', 'none');
   await page.getByRole('button', { name: 'Modeling & data science', exact: true }).tap();
@@ -285,8 +299,9 @@ test('touch reading preview checks answers and keeps notes through a theme chang
   await expect(dialog.getByRole('link', { name: 'Start lesson 1' })).toHaveAttribute('href', '#course/ai-ml/foundations-sup-framing');
   await dialog.getByRole('button', { name: 'Close syllabus' }).tap();
   await expect(card.getByRole('button', { name: 'Preview syllabus' })).toBeFocused();
-  await nav.getByRole('link', { name: 'Workspace' }).tap();
+  await nav.getByRole('link', { name: 'Lesson preview' }).tap();
   await expect(page.locator('#workspace math')).not.toHaveCount(0);
+  await expect(page.getByRole('textbox', { name: 'Preview scratchpad' })).toHaveCount(0);
   const check = page.getByRole('button', { name: 'Check answers' });
   await expect(check).toBeDisabled();
   await page.getByText('About 300 m', { exact: true }).tap();
@@ -297,36 +312,32 @@ test('touch reading preview checks answers and keeps notes through a theme chang
   await page.getByText('About 600 m', { exact: true }).tap();
   await check.tap();
   await expect(page.getByText('1 of 1 correct.')).toBeVisible();
-  const notes = page.getByRole('textbox', { name: 'Local notes' });
-  const text = '台灣 field notes — 4 µs → 600 m';
-  await notes.fill(text);
-  await expect(page.getByText('Saved locally in this browser')).toBeVisible();
   const theme = page.getByRole('switch', { name: 'Dark mode' });
   await theme.tap();
   await expect(theme).toBeChecked();
   await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', /^#0b1220$/i);
   await page.reload();
   await expect(theme).toBeChecked();
-  await expect(notes).toHaveValue(text);
   await expect(check).toBeDisabled();
-  expect(await page.evaluate(key => localStorage.getItem(key), notesKey)).toBe(text);
+  expect(await page.evaluate(() => localStorage.getItem('fieldbook:landing:demo-notes'))).toBe('existing-local-note');
   await fits(page, devices['iPhone 13'].viewport.width);
+  await page.getByRole('link', { name: 'Open full lesson' }).tap();
+  await expect(page.getByRole('heading', { name: 'How an echo measures distance', level: 1 })).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Pulse and echo', exact: true }).getByRole('slider').first()).toBeVisible();
+  await page.getByRole('banner').getByRole('link', { name: 'Fieldbook', exact: true }).tap();
+  await nav.getByRole('link', { name: 'Interactive Labs' }).tap();
+  await page.getByRole('link', { name: 'Open radar lesson' }).tap();
+  await expect(page.getByRole('heading', { name: 'Pulse radar & ranging', level: 1 })).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Pulse and echo', exact: true }).getByRole('slider').first()).toBeVisible();
   expect(errors).toEqual([]);
   await context.close();
 });
 
 for (const width of [320, 1440]) {
   for (const colorScheme of ['light', 'dark']) {
-    test(`large syllabus and blocked scratchpad at ${width}px in ${colorScheme} with enlarged text`, async ({ page }) => {
+    test(`large syllabus and lesson preview at ${width}px in ${colorScheme} with enlarged text`, async ({ page }) => {
       await page.setViewportSize({ width, height: 760 });
       await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
-      await page.addInitScript(key => {
-        const original = Storage.prototype.setItem;
-        Storage.prototype.setItem = function (name, value) {
-          if (name === key) throw new DOMException('Storage quota exceeded', 'QuotaExceededError');
-          return original.call(this, name, value);
-        };
-      }, notesKey);
       const errors = [];
       page.on('pageerror', error => errors.push(error.message));
       await page.goto('/browser/fixtures/?data=adversarial#curriculum');
@@ -341,11 +352,9 @@ for (const width of [320, 1440]) {
       await fits(page, width);
       await page.keyboard.press('Escape');
       await expect(trigger).toBeFocused();
-      await page.getByRole('navigation', { name: 'Landing page' }).getByRole('link', { name: 'Workspace' }).click();
-      const notes = page.getByRole('textbox', { name: 'Local notes' });
-      await notes.fill('漢字' + 'LongUnbrokenWord'.repeat(25));
-      await expect(page.getByText('Browser storage is unavailable.')).toBeVisible();
-      await expect(notes).toHaveValue(/LongUnbrokenWord/);
+      await page.getByRole('navigation', { name: 'Landing page' }).getByRole('link', { name: 'Lesson preview' }).click();
+      await expect(page.locator('#workspace')).toBeVisible();
+      await expect(page.getByRole('textbox', { name: 'Preview scratchpad' })).toHaveCount(0);
       await fits(page, width);
       expect(errors).toEqual([]);
     });

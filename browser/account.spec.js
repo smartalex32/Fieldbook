@@ -53,7 +53,7 @@ async function api(page, { guest = false, guestAccess = true, feedbackEnabled } 
   return state;
 }
 
-test('signed-in learners can request courses, suggest topics and report lesson errors', async ({ page }) => {
+test('signed-in learners can request courses, suggest topics and report lesson errors from the shared launcher', async ({ page }) => {
   await api(page, { feedbackEnabled: true });
   await page.setViewportSize({ width: 320, height: 720 });
   await page.emulateMedia({ colorScheme: 'dark' });
@@ -71,13 +71,26 @@ test('signed-in learners can request courses, suggest topics and report lesson e
   });
 
   await page.goto('/#courses');
-  const request = page.getByRole('button', { name: 'Request a course' });
-  await request.click();
+  const launcher = page.getByRole('button', { name: 'Feedback', exact: true });
+  const menu = page.getByRole('menu', { name: 'Feedback options' });
+  await expect(launcher).toBeVisible();
+  await expect(launcher.getByText('Feedback', { exact: true })).toBeVisible();
+  const tabBox = await launcher.boundingBox();
+  expect(Math.round(tabBox.x + tabBox.width)).toBe(320);
+
+  await launcher.click();
+  await expect(menu).toBeVisible();
+  await expect(menu.getByRole('menuitem', { name: 'Request a course', exact: true })).toBeFocused();
+  await expect(menu.getByRole('menuitem', { name: 'Suggest a lesson or topic', exact: true })).toBeVisible();
+  await expect(menu.getByRole('menuitem', { name: 'Report an error', exact: true })).toBeVisible();
+  await menu.getByRole('menuitem', { name: 'Request a course', exact: true }).click();
   const requestDialog = page.getByRole('dialog', { name: 'Request a course' });
   await expect(requestDialog.getByRole('heading')).toBeFocused();
   await expect(requestDialog).toBeInViewport();
   await page.keyboard.press('Escape');
-  await expect(request).toBeFocused();
+  await expect(launcher).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(menu.getByRole('menuitem', { name: 'Request a course', exact: true })).toBeFocused();
   await page.keyboard.press('Enter');
   await requestDialog.getByLabel('Proposed course title').fill('Optics 光学');
   const details = requestDialog.getByLabel('Details');
@@ -91,53 +104,119 @@ test('signed-in learners can request courses, suggest topics and report lesson e
     'href', 'https://github.com/smartalex32/Fieldbook/issues/17',
   );
   await requestDialog.getByRole('button', { name: 'Done' }).click();
-  await expect(request).toBeFocused();
+  await expect(launcher).toBeFocused();
   expect(submissions[1]).toEqual({
     kind: 'course-request', summary: 'Optics 光学', comment: 'Waveguides and integrated photonics.',
   });
 
+  // Generic route allows choosing a course and lesson explicitly.
+  await launcher.click();
+  await menu.getByRole('menuitem', { name: 'Report an error', exact: true }).click();
+  const genericReport = page.getByRole('dialog', { name: 'Report an error' });
+  await expect(genericReport.getByLabel('Course')).toHaveValue('');
+  await expect(genericReport.getByLabel('Lesson')).toBeDisabled();
+  await genericReport.getByLabel('Course').selectOption('radar');
+  await expect(genericReport.getByLabel('Lesson')).toBeEnabled();
+  await genericReport.getByLabel('Lesson').selectOption('how-an-echo-measures-distance');
+  await genericReport.getByLabel('Error summary').fill('Echo delay label');
+  await genericReport.getByLabel('Details').fill('Clarify round-trip delay notation.');
+  await genericReport.getByRole('button', { name: 'Submit feedback' }).click();
+  await expect(genericReport.getByRole('status')).toHaveText('Your feedback was added to an existing issue.');
+  expect(submissions[2]).toEqual({
+    kind: 'lesson-error', courseId: 'radar', lessonId: 'how-an-echo-measures-distance',
+    summary: 'Echo delay label', comment: 'Clarify round-trip delay notation.',
+  });
+  await genericReport.getByRole('button', { name: 'Done' }).click();
+  await expect(launcher).toBeFocused();
+
   await page.goto('/#course/radar/overview');
-  const suggest = page.getByRole('button', { name: 'Suggest a lesson or topic' });
-  await suggest.click();
+  await launcher.click();
+  await menu.getByRole('menuitem', { name: 'Suggest a lesson or topic', exact: true }).click();
   const suggestion = page.getByRole('dialog', { name: 'Suggest a lesson or topic' });
-  await expect(suggestion.getByText('Radar', { exact: true })).toBeVisible();
+  await expect(suggestion.getByLabel('Course')).toHaveValue('radar');
   await suggestion.getByLabel('Proposed lesson or topic').fill('Radar dwell time');
   await suggestion.getByLabel('Details').fill('Show how dwell time affects scan coverage.');
   await suggestion.getByRole('button', { name: 'Submit feedback' }).click();
   await expect(suggestion.getByRole('status')).toHaveText('Your feedback was added to an existing issue.');
-  expect(submissions[2]).toEqual({
+  expect(submissions[3]).toEqual({
     kind: 'course-topic', courseId: 'radar', summary: 'Radar dwell time',
     comment: 'Show how dwell time affects scan coverage.',
   });
   await suggestion.getByRole('button', { name: 'Done' }).click();
-  await expect(suggest).toBeFocused();
+  await expect(launcher).toBeFocused();
 
+  // Desktop circular ? launcher with keyboard navigation and route-defaulted lesson target.
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.emulateMedia({ colorScheme: 'light' });
   await page.goto('/#course/radar/what-is-radar');
-  await page.getByRole('button', { name: 'Report an error' }).click();
+  await expect(launcher).toBeVisible();
+  await expect(launcher.locator('.feedback-launcher-mark')).toHaveText('?');
+  const desktopBox = await launcher.boundingBox();
+  expect(desktopBox.width).toBeGreaterThanOrEqual(48);
+  expect(Math.round(desktopBox.width)).toBe(Math.round(desktopBox.height));
+  expect(desktopBox.x).toBeGreaterThan(1150);
+  expect(desktopBox.y).toBeGreaterThan(800);
+
+  await page.setViewportSize({ width: 1280, height: 300 });
+  const reportItem = menu.getByRole('menuitem', { name: 'Report an error', exact: true });
+  await launcher.focus();
+  await page.keyboard.press('ArrowDown');
+  await expect(menu.getByRole('menuitem', { name: 'Request a course', exact: true })).toBeFocused();
+  await page.keyboard.press('End');
+  await expect(reportItem).toBeFocused();
+  await expect(reportItem).toBeInViewport({ ratio: 1 });
+  await page.keyboard.press('Escape');
+  await expect(launcher).toBeFocused();
+  await expect(menu).toHaveCount(0);
+
+  await page.keyboard.press('ArrowUp');
+  await expect(reportItem).toBeFocused();
+  await expect(reportItem).toBeInViewport({ ratio: 1 });
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.keyboard.press('Enter');
   const report = page.getByRole('dialog', { name: 'Report an error' });
+  await expect(report.getByLabel('Course')).toHaveValue('radar');
+  await expect(report.getByLabel('Lesson')).toHaveValue('what-is-radar');
   await report.getByLabel('Error summary').fill('Units in equation');
   await report.getByLabel('Details').fill('The second term should be in metres.');
   await report.getByRole('button', { name: 'Submit feedback' }).click();
   await expect(report.getByRole('status')).toHaveText('Your feedback was added to an existing issue.');
-  expect(submissions[3]).toEqual({
+  expect(submissions[4]).toEqual({
     kind: 'lesson-error', courseId: 'radar', lessonId: 'what-is-radar',
     summary: 'Units in equation', comment: 'The second term should be in metres.',
   });
 });
 
-test('guests do not see feedback buttons on configured deployments', async ({ page }) => {
+test('guests only see a Sign in feedback entry on configured deployments and nothing when disabled', async ({ page }) => {
   await api(page, { guest: true, feedbackEnabled: true });
-  await page.goto('/#courses');
-  await expect(page.getByRole('link', { name: 'Sign in', exact: true }).first()).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Request a course' })).toHaveCount(0);
-  await page.goto('/#course/radar/overview');
-  await expect(page.getByRole('heading', { name: 'Curriculum' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Suggest a lesson or topic' })).toHaveCount(0);
-  await page.goto('/#course/radar/what-is-radar');
-  await expect(page.getByRole('navigation', { name: 'Lesson sections' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Report an error' })).toHaveCount(0);
+  const launcher = page.getByRole('button', { name: 'Feedback', exact: true });
+  const menu = page.getByRole('menu', { name: 'Feedback options' });
+
+  for (const [route, expectedReturn] of [
+    ['/#courses', '#courses'],
+    ['/#course/radar/overview', '#course/radar/overview'],
+    ['/#course/radar/what-is-radar', '#course/radar/what-is-radar'],
+  ]) {
+    await page.goto(route);
+    await expect(launcher).toBeVisible();
+    await launcher.click();
+    const signIn = menu.getByRole('menuitem', { name: 'Sign in', exact: true });
+    await expect(signIn).toBeVisible();
+    await expect(signIn).toHaveAttribute('href', '#sign-in?return=' + encodeURIComponent(expectedReturn));
+    await expect(menu.getByRole('menuitem', { name: 'Request a course' })).toHaveCount(0);
+    await expect(menu.getByRole('menuitem', { name: 'Suggest a lesson or topic' })).toHaveCount(0);
+    await expect(menu.getByRole('menuitem', { name: 'Report an error' })).toHaveCount(0);
+    await page.keyboard.press('Escape');
+    await expect(launcher).toBeFocused();
+  }
+
+  await page.unroute('**/api/**');
+  await api(page, { feedbackEnabled: false });
+  for (const route of ['/', '/#courses', '/#course/radar/overview', '/#course/radar/what-is-radar']) {
+    await page.goto(route);
+    await expect(page.getByRole('button', { name: /^Account:/ })).toBeVisible();
+    await expect(launcher).toHaveCount(0);
+  }
 });
 
 test('provider order, busy state and callback keep only validated internal destinations', async ({ page }) => {
@@ -346,23 +425,104 @@ test('preferences keep versions, account export is scoped and reset and deletion
   await expect(page).toHaveURL(/#courses$/);
 });
 
-test('landing uses the signed-in dashboard and curriculum feedback controls', async ({ page }) => {
-  await api(page, { feedbackEnabled: true });
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/');
-  const header = page.getByRole('banner');
-  await expect(header.getByRole('link', { name: 'My learning' })).toHaveAttribute('href', '#learning');
-  await expect(header.getByRole('link', { name: 'Start reading' })).toHaveCount(0);
-  await expect(page.getByRole('button', { name: 'Request a course' })).toBeVisible();
-  await header.getByRole('link', { name: 'Workspace' }).click();
-  await page.getByRole('button', { name: 'Report an error' }).click();
-  const dialog = page.getByRole('dialog', { name: 'Report an error' });
-  await expect(dialog.getByText('How an echo measures distance', { exact: true })).toBeVisible();
-  await page.keyboard.press('Escape');
-  await header.getByRole('link', { name: 'My learning' }).click();
-  await expect(page).toHaveURL(/#learning$/);
-  await expect(page.getByRole('heading', { name: 'My learning', exact: true })).toBeVisible();
+test.describe('mobile feedback launcher touch and responsive checks', () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+
+  test('landing uses the signed-in dashboard and shared touch feedback launcher without duplicate buttons', async ({ page }) => {
+    await api(page, { feedbackEnabled: true });
+    await page.goto('/');
+    const header = page.getByRole('banner');
+    await expect(header.getByRole('link', { name: 'My learning' })).toHaveAttribute('href', '#learning');
+    await expect(header.getByRole('link', { name: 'Start reading' })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Request a course' })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Report an error' })).toHaveCount(0);
+
+    const launcher = page.getByRole('button', { name: 'Feedback', exact: true });
+    const menu = page.getByRole('menu', { name: 'Feedback options' });
+    await expect(launcher.getByText('Feedback', { exact: true })).toBeVisible();
+    await launcher.tap();
+    await expect(menu).toBeVisible();
+    await menu.getByRole('menuitem', { name: 'Report an error', exact: true }).tap();
+    const dialog = page.getByRole('dialog', { name: 'Report an error' });
+    await expect(dialog.getByLabel('Course')).toHaveValue('');
+    await dialog.getByLabel('Course').selectOption('radar');
+    await expect(dialog.getByLabel('Lesson')).toBeEnabled();
+    await page.keyboard.press('Escape');
+    await expect(launcher).toBeFocused();
+
+    await header.getByRole('link', { name: 'My learning' }).tap();
+    await expect(page).toHaveURL(/#learning$/);
+    await expect(page.getByRole('heading', { name: 'My learning', exact: true })).toBeVisible();
+    await expect(launcher).toBeVisible();
+
+    // Mobile drawer dismisses an open feedback menu and marks the launcher inert.
+    await page.goto('/#course/radar/what-is-radar');
+    await launcher.tap();
+    await expect(menu).toBeVisible();
+    await page.getByRole('button', { name: 'Open navigation' }).tap();
+    await expect(menu).toHaveCount(0);
+    await expect(page.locator('.feedback-launcher')).toHaveAttribute('inert', '');
+    await page.getByRole('button', { name: 'Close navigation' }).tap();
+    await expect(page.locator('.feedback-launcher')).not.toHaveAttribute('inert', '');
+  });
 });
+
+for (const width of [320, 390, 1280]) {
+  test.describe(`feedback launcher geometry at ${width}px`, () => {
+    const mobile = width < 1280;
+    const height = mobile ? 720 : 844;
+    test.use({ viewport: { width, height }, hasTouch: mobile, isMobile: mobile });
+
+    test('fits both themes with enlarged text and hides on sign-in and admin routes', async ({ page }) => {
+      const state = await api(page, { feedbackEnabled: true });
+      state.profile = { ...profile, roles: ['admin'] };
+      const errors = [];
+      page.on('pageerror', error => errors.push(error.message));
+
+      await page.goto('/#courses');
+      await expect(page.getByRole('button', { name: /^Account:/ })).toBeVisible();
+      await page.goto('/#course/radar/what-is-radar');
+      await page.evaluate(() => { document.documentElement.style.fontSize = '150%'; });
+      const launcher = page.getByRole('button', { name: 'Feedback', exact: true });
+      const menu = page.getByRole('menu', { name: 'Feedback options' });
+      const popover = page.locator('.feedback-menu');
+
+      for (const dark of [false, true]) {
+        const theme = page.getByRole('switch', { name: 'Dark mode' });
+        if ((await theme.getAttribute('aria-checked') === 'true') !== dark) {
+          await theme[mobile ? 'tap' : 'click']();
+        }
+        await expect(launcher).toBeVisible();
+        await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+        await launcher[mobile ? 'tap' : 'click']();
+        await expect(menu).toBeVisible();
+        const box = await popover.boundingBox();
+        expect(box.x).toBeGreaterThanOrEqual(0);
+        expect(box.x + box.width).toBeLessThanOrEqual(width);
+        expect(box.y).toBeGreaterThanOrEqual(0);
+        expect(box.y + box.height).toBeLessThanOrEqual(height);
+        await page.keyboard.press('End');
+        const reportItem = menu.getByRole('menuitem', { name: 'Report an error', exact: true });
+        await expect(reportItem).toBeFocused();
+        await expect(reportItem).toBeInViewport();
+        await reportItem[mobile ? 'tap' : 'click']();
+        const dialog = page.getByRole('dialog', { name: 'Report an error' });
+        await expect(dialog).toBeVisible();
+        await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+        await page.keyboard.press('Escape');
+        await expect(launcher).toBeFocused();
+      }
+
+      await page.goto('/#sign-in');
+      await expect(page.getByRole('heading', { name: 'Sign in to Fieldbook' })).toBeVisible();
+      await expect(launcher).toHaveCount(0);
+
+      await page.goto('/#admin/paths');
+      await expect(launcher).toHaveCount(0);
+      expect(errors).toEqual([]);
+    });
+  });
+}
 
 for (const width of [1280, 390, 320]) {
   test.describe(`site header at ${width}px`, () => {
@@ -439,7 +599,7 @@ for (const width of [1280, 390, 320]) {
       expect(await checkHeader()).toEqual(appearance);
       if (!mobile) {
         await header.getByRole('link', { name: 'Curriculum', exact: true }).press('Enter');
-        await expect(page.getByRole('region', { name: 'Monograph catalog' })).toBeFocused();
+        await expect(page.getByRole('region', { name: 'Course catalog' })).toBeFocused();
       }
       await header.getByRole('link', { name: 'Fieldbook' }).press('Enter');
       await expect(page.getByRole('heading', { level: 1 })).toHaveText('Learn engineering by working the problem.');

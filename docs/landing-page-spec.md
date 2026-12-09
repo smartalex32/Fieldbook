@@ -4,10 +4,10 @@
 Fieldbook is an illustrated, interactive engineering learning platform for STEM professionals. It teaches unfamiliar engineering disciplines through:
 - Progressive intuition-first explanations paired with mathematical foundations
 - Interactive browser labs and simulations
-- Real-world engineering case studies
-- Local-first study notes and checkpoint assessments
+- Engineering examples, case studies, and practice exercises
+- Knowledge checks and course assessments
 
-**Tone:** Technical, crisp, editorial, and grounded—like a modern field manual or engineering monograph. Avoid generic SaaS hype, stock illustrations, or soft consumer-edtech gradients.
+**Tone:** Technical, crisp, editorial, and grounded like a modern field manual. Avoid generic SaaS hype, stock illustrations, or soft consumer-edtech gradients.
 
 ---
 
@@ -46,33 +46,33 @@ The [shared theme stylesheet](../src/styles/theme.css) defines the site palette.
 ## 3. Page Architecture (Section by Section)
 
 ### A. Sticky Navigation Bar
-- **Left:** Fieldbook wordmark + subtle monospace badge (`fieldbooks.dev`).
-- **Center:** Anchor links (`Curriculum`, `Interactive Labs`, `Workspace`, `Methodology`).
+- **Left:** Fieldbook wordmark.
+- **Center:** Anchor links (`Curriculum`, `Interactive Labs`, `Lesson preview`, `Methodology`).
 - **Right:**
   - Theme toggle (`Field Paper` / `Blueprint Dark`).
-  - Primary CTA (e.g., `Start Reading` or `Open Dashboard` if authenticated).
+  - Primary CTA (`Start reading` for guests and `My learning` for signed-in learners).
 
 ### B. Split Hero Section + Live Dual-Mode Mini-Lab
 - **Left Column (Value Prop):**
-  - Eyebrow badge (monospace): e.g., `ILLUSTRATED ENGINEERING MONOGRAPHS`
+  - Eyebrow badge (monospace) reads `Illustrated engineering courses`.
   - Headline: Clear, direct statement of what Fieldbook does for STEM professionals.
-  - Subheadline: Explains the progression (intuition -> math -> interactive lab -> case study).
-  - Primary CTA (`Browse Curriculum`) + Secondary CTA (`Try a Lesson`).
-  - Compact 3-stat strip (bound to real repo counts where possible: e.g., number of courses, interactive labs, local-first notes).
+  - Subheadline describes illustrated lessons, mathematical explanations, labs, and practice.
+  - Primary CTA (`Browse curriculum`) and secondary CTA (`Try a lesson`).
+  - Counts for available courses, interactive labs, and disciplines come from the course registry.
 - **Right Column (Interactive Hero Mini-Lab):**
   - Framed like a benchtop instrument with a tab switcher for two live simulations:
     1. **Radar Pulse-Echo & SNR Oscilloscope:**
        - Live HTML5 Canvas waveform showing transmitted pulse, target echo return, and noise floor.
-       - Sliders: `Target Range`, `Noise Floor / SNR`, `Pulse Width`.
+       - Sliders for target range, echo SNR, and pulse width.
        - Live monospace telemetry readout (calculated delay, SNR in dB, range resolution).
     2. **Gradient Descent Visualizer:**
        - Live HTML5 Canvas loss curve / contour with animated step trajectory.
-       - Sliders: `Learning Rate (α)`, `Momentum`, plus `Reset` / `Step` controls.
+       - Learning rate and momentum sliders, plus reset, step, play, and pause controls.
        - Live telemetry readout (current step, loss value, convergence/divergence state).
 
-### C. Filterable Monograph Catalog
-- **Header:** Section title + discipline filter pills (derived dynamically from real course categories/batches in the repo; e.g., `All`, `AI & ML`, `Systems`, `Signals & Radar`, `Graphics`, `Data & Architecture`).
-- **Grid:** Responsive 2- or 3-column grid of Monograph Cards.
+### C. Filterable Course Catalog
+- **Header** has the section title and filters for the disciplines in the course registry.
+- **Grid:** Responsive 1-, 2-, or 3-column grid of course cards.
 - **Each Card Displays:**
   - Monospace catalog code (e.g., `FB-01`) + Status badge (`Available`, `In Progress`, `Planned`).
   - Course title & 1–2 sentence technical summary.
@@ -83,26 +83,25 @@ The [shared theme stylesheet](../src/styles/theme.css) defines the site palette.
   - Highlights included interactive labs or assessments.
   - Primary CTA to jump directly into Lesson 1 (or the user's current lesson if progress exists).
 
-### D. Interactive Lesson Workspace Preview
-A live, self-contained miniature version of the Fieldbook reading experience showing how lessons work:
-- **Left/Main Pane:** Short technical excerpt with an inline mathematical formula and a working **Checkpoint Quiz** (multiple-choice with instant explanation feedback, not just a static mockup).
-- **Right/Side Pane:** Working **Local Notes** scratchpad persisted to `localStorage` (with a subtle indicator showing notes are saved locally in the browser).
-- **Feedback Hook:** Subtle footer note referencing GitHub Issues curriculum feedback for signed-in users (if applicable in the repo).
+### D. Interactive Lesson Preview
 
-### E. Instructional Architecture Strip ("How a Fieldbook Works")
-A clean 4-step horizontal progression illustrating the pedagogical loop:
+- **Reading Pane** presents a short radar example with inline math and a link to the full lesson.
+- **Knowledge Check Pane** pairs the excerpt with a sample knowledge check that uses the app’s assessment form.
+
+### E. Methodology ("How you’ll learn")
+Four approaches used across the courses.
 1. **Intuition** — Visual mental models before formal notation.
 2. **Foundations** — Mathematical derivations and edge cases.
-3. **Interactive Lab** — Parameter manipulation and live telemetry.
-4. **Case Study & Checkpoints** — Applied engineering scenarios + retention checks.
+3. **Interactive labs** — Change parameters and observe the results.
+4. **Applications & practice** — Engineering examples and practice questions.
 
-### F. Footer
-- Minimal technical footer: Fieldbook branding, key links (Curriculum, GitHub, Feedback/Issues), and theme/version metadata.
+### F. Footer & Shared Feedback Launcher
+- The footer includes Fieldbook branding, links to the curriculum and the GitHub repository and issue tracker, and the active theme name.
+- When a deployment enables GitHub Issues feedback (`FEEDBACK_GITHUB_TOKEN`), a shared feedback launcher floats across learner-facing routes (a circular `?` action button at the lower right on desktop, and a sticky right-edge `Feedback` tab on mobile). Opening it shows **Request a course**, **Suggest a lesson or topic**, and **Report an error** for signed-in learners, or a **Sign in** entry for guests when sign-in providers are configured.
 
 ---
 
 ## 4. Data Binding & Adaptation Rules
 1. **Source of Truth:** Always pull course lists, titles, descriptions, units, and lessons from the repository's existing data layer (Markdown frontmatter, JSON/TS registries, or database queries).
-2. **No Dead Links:** Every CTA and monograph card must route to a valid existing path or gracefully indicate upcoming content.
-3. **State & Persistence:** Namespace any preview `localStorage` keys (e.g., `fieldbook:landing:demo-notes`) so they never collide with real lesson notes.
-4. **Performance:** Pause Canvas `requestAnimationFrame` loops when the hero lab is scrolled out of view (`IntersectionObserver`) or when the tab is hidden.
+2. **No Dead Links:** Every CTA and course card must route to a valid existing path or show the planned scope for an upcoming course.
+3. **Performance:** Pause Canvas `requestAnimationFrame` loops when the hero lab is scrolled out of view (`IntersectionObserver`) or when the tab is hidden.

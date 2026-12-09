@@ -32,7 +32,7 @@ function CourseCard({ course, completed, record, headingLevel: Heading = 'h2' })
   );
 }
 
-export function DomainIndex({ domains, courses, progress, records, children, snapshot, feedbackAction }) {
+export function DomainIndex({ domains, courses, progress, records, children, snapshot }) {
   return (
     <>
       <header className="home-hero">
@@ -47,7 +47,6 @@ export function DomainIndex({ domains, courses, progress, records, children, sna
           <div><dt>Courses</dt><dd>{courses.length}</dd></div>
           <div><dt>Lessons</dt><dd>{lessonCount(courses)}</dd></div>
         </dl>
-        {feedbackAction}
       </header>
       <ResumeCourses {...{ courses, progress, records, snapshot }} />
       <section className="content-section" aria-labelledby="domains-heading">

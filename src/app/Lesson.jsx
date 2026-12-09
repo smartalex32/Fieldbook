@@ -29,7 +29,7 @@ function PracticeQuestion({ prompt, answer, markdown }) {
 }
 
 export default function Lesson({
-  course, lesson, initialSection, completed, setLessonComplete, theme, scores, onScore, canSave = true, feedbackAction,
+  course, lesson, initialSection, completed, setLessonComplete, theme, scores, onScore, canSave = true,
 }) {
   const { lessons } = course;
   const Illustration = lesson.illustration === false ? null : course.Illustration;
@@ -132,7 +132,6 @@ export default function Lesson({
           })}</p>
         )}
         {lesson.relevance && <LessonProse text={lesson.relevance} markdown={lesson.markdown} />}
-        {feedbackAction}
       </header>
       <nav className="lesson-tabs" aria-label="Lesson sections" ref={tabs}>
         {sections.map(({ id, name, icon: Icon }) => (

@@ -1,0 +1,281 @@
+/* Shared learner feedback launcher and floating menu. */
+
+.feedback-launcher {
+  position: fixed;
+  z-index: 7;
+  inset-inline-end: max(1.25rem, env(safe-area-inset-right, 0px));
+  bottom: max(1.25rem, env(safe-area-inset-bottom, 0px));
+}
+
+.feedback-launcher[data-open="true"] {
+  z-index: var(--z-popover);
+}
+
+.feedback-launcher-trigger {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: clamp(48px, 3rem, 60px);
+  height: clamp(48px, 3rem, 60px);
+  padding: 0;
+  border: 1.5px solid var(--accent);
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--accent-ink);
+  box-shadow: 0 0 0 2px var(--canvas), var(--shadow-drawer);
+  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease, transform 0.14s ease;
+}
+
+.feedback-launcher-trigger:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+
+.feedback-launcher-trigger[aria-expanded="true"] {
+  background: var(--surface);
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.feedback-launcher-mark {
+  display: inline-grid;
+  place-items: center;
+  font-size: clamp(22px, 1.4rem, 28px);
+  font-weight: 820;
+  line-height: 1;
+}
+
+.feedback-launcher-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.feedback-menu {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  inset-inline-end: 0;
+  width: min(19.5rem, calc(100vw - 2rem - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)));
+  max-height: calc(100dvh - var(--site-header-height, 0px) - 6.5rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-drawer);
+  color: var(--text);
+}
+
+.feedback-menu-header {
+  display: grid;
+  gap: 3px;
+  padding: 9px 10px 10px;
+  border-bottom: 1px solid var(--line-subtle);
+}
+
+.feedback-menu-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--accent);
+  font: 600 10.5px/1.4 var(--mono);
+  letter-spacing: var(--label-tracking);
+  text-transform: uppercase;
+}
+
+.feedback-menu-kicker > span {
+  display: block;
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border: 1px solid currentColor;
+  background: var(--accent-soft);
+}
+
+.feedback-menu-context {
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.feedback-menu-list {
+  display: grid;
+  gap: 2px;
+  margin: 6px 0 2px;
+  padding: 0;
+  list-style: none;
+}
+
+.feedback-menu-item {
+  align-items: flex-start;
+  min-height: 44px;
+  padding: 8px 10px;
+  gap: 10px;
+}
+
+.feedback-menu-icon {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  margin-top: 1px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface-raised);
+  color: var(--accent);
+}
+
+.feedback-menu-item:hover .feedback-menu-icon,
+.feedback-menu-item:focus-visible .feedback-menu-icon {
+  border-color: var(--accent-border);
+  background: var(--accent-soft);
+}
+
+.feedback-menu-copy {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.feedback-menu-title {
+  color: var(--text);
+  font-size: 13.5px;
+  font-weight: 720;
+  line-height: 1.3;
+}
+
+.feedback-menu-hint {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.feedback-menu-guest-note {
+  padding: 8px 10px 4px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.feedback-menu-signin {
+  align-items: center;
+  color: var(--accent);
+  font-weight: 750;
+}
+
+.feedback-menu-signin svg {
+  color: var(--accent);
+}
+
+.feedback-form .select {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .feedback-launcher-trigger:hover:not([aria-expanded="true"]) {
+    background: var(--accent-hover);
+    border-color: var(--accent-hover);
+    transform: translateY(-1px);
+  }
+
+  .feedback-launcher-trigger[aria-expanded="true"]:hover {
+    background: var(--accent-soft);
+  }
+}
+
+/* Keep bottom-right content and toasts clear of the desktop launcher. */
+@media (min-width: 801px) {
+  body:has(.feedback-launcher) .toast-region {
+    bottom: calc(5.25rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  body:has(.feedback-launcher) .main {
+    padding-bottom: max(5.5rem, 88px);
+  }
+
+  body:has(.feedback-launcher) .landing-footer {
+    padding-bottom: calc(4.25rem + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+/* Mobile: sticky right-edge tab visibly labeled Feedback. */
+@media (max-width: 800px) {
+  .feedback-launcher {
+    inset-inline-end: 0;
+    bottom: max(calc(env(safe-area-inset-bottom, 0px) + 12px), clamp(16px, 16dvh, 88px));
+  }
+
+  .feedback-launcher-trigger {
+    width: auto;
+    height: auto;
+    min-width: 34px;
+    max-width: 44px;
+    min-height: 92px;
+    padding: clamp(10px, 0.7rem, 14px) calc(clamp(7px, 0.45rem, 10px) + env(safe-area-inset-right, 0px)) clamp(10px, 0.7rem, 14px) clamp(8px, 0.5rem, 10px);
+    border-radius: var(--radius) 0 0 var(--radius);
+    border-inline-end: 0;
+    box-shadow: -2px 3px 12px rgb(15 20 26 / .2);
+  }
+
+  .feedback-launcher-trigger:focus-visible {
+    outline-offset: 2px;
+  }
+
+  .feedback-launcher-mark {
+    display: none;
+  }
+
+  .feedback-launcher-label {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+    white-space: nowrap;
+    writing-mode: vertical-rl;
+    font-size: clamp(12px, 0.78rem, 17px);
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    line-height: 1.1;
+  }
+
+  .feedback-menu {
+    bottom: 0;
+    inset-inline-end: calc(100% + 8px);
+    width: min(18rem, calc(100vw - 60px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)));
+    max-height: calc(100dvh - var(--site-header-height, 0px) - max(calc(env(safe-area-inset-bottom, 0px) + 12px), clamp(16px, 16dvh, 88px)) - 12px);
+  }
+
+  .feedback-form :is(.select, .text-input, .textarea) {
+    min-height: 44px;
+    font-size: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .feedback-launcher-trigger {
+    transition: none;
+  }
+
+  .feedback-launcher-trigger:hover:not([aria-expanded="true"]) {
+    transform: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .feedback-launcher-trigger {
+    border: 2px solid ButtonText;
+    box-shadow: none;
+  }
+}

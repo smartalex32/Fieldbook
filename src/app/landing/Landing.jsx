@@ -2,7 +2,6 @@ import React from 'react';
 import { Activity, ArrowDownRight, ArrowRight, BookOpen, Boxes, CircleDot, Compass, FlaskConical, GitBranch, Sigma } from 'lucide-react';
 import { courseHref } from '../../catalog.js';
 import { resumeLesson } from '../../learning.js';
-import FeedbackButton from '../../platform/FeedbackButton.jsx';
 import { Banner } from '../../platform/learner/ui.jsx';
 import { completedLessons } from '../navigation.jsx';
 import ResumeCourses from '../ResumeCourses.jsx';
@@ -17,8 +16,8 @@ const repository = 'https://github.com/smartalex32/Fieldbook';
 const methodology = [
   [Compass, 'Intuition', 'Build a visual mental model before reaching for notation.'],
   [Sigma, 'Foundations', 'Work through the math, its assumptions, and the cases where it breaks down.'],
-  [FlaskConical, 'Interactive lab', 'Change a parameter and read the result in the plot and telemetry.'],
-  [CircleDot, 'Case study & checkpoints', 'Apply the model to an engineering problem and check your understanding.'],
+  [FlaskConical, 'Interactive labs', 'Change a parameter and see how the results respond.'],
+  [CircleDot, 'Applications & practice', 'Work through engineering examples and check your understanding with practice questions.'],
 ];
 
 export function landingReadingHref({ courses, coursesById }, { progress, records }) {
@@ -33,7 +32,7 @@ export default function Landing({ catalog, upcoming, platform, readingHref, them
   const radar = coursesById.get('radar');
   const sample = radar?.lessonsById.get('how-an-echo-measures-distance');
   const stats = [
-    [courses.length, 'Monographs', BookOpen],
+    [courses.length, 'Available courses', BookOpen],
     [courses.reduce((count, course) => count + Object.keys(course.labs ?? {}).length, 0), 'Interactive labs', Activity],
     [domains.length, 'Disciplines', Boxes],
   ];
@@ -50,10 +49,10 @@ export default function Landing({ catalog, upcoming, platform, readingHref, them
         <div className="landing-hero">
           <div className="site-container landing-hero-inner">
             <section className="landing-intro" aria-labelledby="landing-title">
-              <p className="landing-eyebrow"><span /> Illustrated engineering monographs</p>
+              <p className="landing-eyebrow"><span /> Illustrated engineering courses</p>
               <h1 id="landing-title">Learn engineering by <em>working the problem.</em></h1>
-              <p className="landing-intro-copy">Fieldbook gives STEM professionals a way into unfamiliar disciplines.
-                Start with the intuition, work through the math, then test it in a browser lab and an engineering case study.</p>
+              <p className="landing-intro-copy">Fieldbook helps STEM professionals get started in unfamiliar disciplines.
+                Explore illustrated lessons, work through mathematical explanations, and apply what you learn in browser labs and practice exercises.</p>
               <div className="landing-actions">
                 <a className="button button-primary button-large" href="#curriculum">Browse curriculum <ArrowDownRight size={17} aria-hidden="true" /></a>
                 <a className="button button-large" href={sample ? courseHref(radar, sample) : readingHref}>Try a lesson <ArrowRight size={17} aria-hidden="true" /></a>
@@ -75,10 +74,10 @@ export default function Landing({ catalog, upcoming, platform, readingHref, them
           <LandingCatalog {...{ catalog, upcoming, progress, records }} />
           {children}
         </div>
-        <LandingWorkspace course={radar} lesson={sample} platform={platform} />
+        <LandingWorkspace course={radar} lesson={sample} />
         <section className="site-container landing-methodology" id="methodology" tabIndex={-1} aria-labelledby="methodology-heading">
           <p className="landing-eyebrow"><span /> Methodology</p>
-          <h2 id="methodology-heading">How a Fieldbook works</h2>
+          <h2 id="methodology-heading">How you’ll learn</h2>
           <ol>
             {methodology.map(([Icon, title, description], index) => (
               <li key={title}>
@@ -98,7 +97,6 @@ export default function Landing({ catalog, upcoming, platform, readingHref, them
             <a href={repository}><GitBranch size={15} aria-hidden="true" />GitHub</a>
             <a href={repository + '/issues'}>Issues</a>
           </nav>
-          <FeedbackButton platform={platform} />
           <span className="landing-theme-label">{theme === 'dark' ? 'Blueprint Dark' : 'Field Paper'}</span>
         </div>
       </footer>
