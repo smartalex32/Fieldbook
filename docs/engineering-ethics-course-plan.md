@@ -15,13 +15,13 @@ Defaults applied from the course brief are the STEM audience, a common introduct
 | Read a brief scenario, identify a claimant and compare stated conditions | `engineers-and-the-public` | Entry skill explained in the overview |
 | Name who benefits, who bears harm and who is absent from a decision | `duties-and-authority` | `engineers-and-the-public` |
 | Separate reasons, adoption mechanisms and applicable law | `declare-and-manage-conflicts` | `duties-and-authority` |
-| Distinguish hazard, evidence limits and authority to stop or release | `safety-release-decisions` | `evidence-before-release`; optional `risk-management-decision-analysis/identify-and-record-risks` |
-| Match operating conditions and acceptance criteria to observations | `safety-release-decisions` | `evidence-before-release`; optional `software-testing-quality-engineering/quality-claims` |
+| Distinguish hazard, evidence limits and authority to stop or release | `safety-release-decisions` | `evidence-before-release`. Optional `risk-management-decision-analysis/identify-and-record-risks` |
+| Match operating conditions and acceptance criteria to observations | `safety-release-decisions` | `evidence-before-release`. Optional `software-testing-quality-engineering/quality-claims` |
 | Preserve evidence and keep a bounded claim reviewable | `protect-research-participants` | `preserve-data-integrity` |
 | Map information holders, affected people, purposes and authority | `coordinate-a-disclosure` | `information-has-a-purpose` |
-| Compare equivalent service boundaries and look for shifted burdens | `compare-environmental-burdens` | `decisions-outlive-release`; the lesson teaches the comparison explicitly |
-| Read rates by subgroup, carry forward evidence limits and name who can intervene | `govern-ai-in-use` | `safety-release-decisions` and `decisions-outlive-release`; the lesson works the proportions |
-| Assign owner, conditions, dissent and a reopening trigger | `write-and-revisit-a-decision` | `safety-release-decisions` and `decisions-outlive-release`; optional `root-cause-analysis/write-the-investigation-record` |
+| Compare equivalent service boundaries and look for shifted burdens | `compare-environmental-burdens` | `decisions-outlive-release`. The lesson teaches the comparison explicitly |
+| Read rates by subgroup, carry forward evidence limits and name who can intervene | `govern-ai-in-use` | `safety-release-decisions` and `decisions-outlive-release`. The lesson works the proportions |
+| Assign owner, conditions, dissent and a reopening trigger | `write-and-revisit-a-decision` | `safety-release-decisions` and `decisions-outlive-release`. Optional `root-cause-analysis/write-the-investigation-record` |
 
 The three optional routes were checked against the published registry and their lesson content at `fd215e2e`. Integration owns formal cross-course overview links. Local bridges carry all required preparation, and practice lessons link to optional refreshers at first use.
 
@@ -36,10 +36,10 @@ Public reference inventory verified 9 December 2026. The first two references ar
 | Ohio State Board of Registration for Professional Engineers and Surveyors. *Ohio Administrative Code, Chapter 4733-35, Code of Ethics for Engineers and Surveyors*. [Ohio Laws](https://codes.ohio.gov/ohio-administrative-code/chapter-4733-35) | Rules 01, 03, and 05. Rule 01 identifies Ohio registrants. Rule 03 covers public responsibility, and Rule 05 covers conflicts. |
 | US Cybersecurity and Infrastructure Security Agency. *CISA Releases Joint Guidance to Help Software Manufacturers and Online Service Providers Build Effective Vulnerability Disclosure Programs*. 15 July 2026. [Agency bulletin](https://content.govdelivery.com/accounts/USDHSCISA/bulletins/420a485) | Coordinated reporting, responsible parties and remediation. |
 | US General Services Administration. *Vulnerability Disclosure Policy*. Updated 1 October 2026. [Agency policy](https://www.gsa.gov/website-information/vulnerability-disclosure-policy?gsaredirect=vulnerability-disclosure-policy) | Scope, submission and coordinated communication as an example of a policy applying only to identified systems. |
-| US Department of Health and Human Services, Office of Research Integrity. *Public Health Service Policies on Research Misconduct*. 42 CFR Part 93, 2024 revision. [eCFR](https://www.ecfr.gov/current/title-42/chapter-I/subchapter-H/part-93) | §§93.102–103, 93.212–213, 93.227 and 93.234. Applicability, findings and fabrication, falsification and plagiarism. |
+| US Department of Health and Human Services, Office of Research Integrity. *Public Health Service Policies on Research Misconduct*. 42 CFR Part 93, 2024 revision. [eCFR](https://www.ecfr.gov/current/title-42/chapter-I/subchapter-H/part-93) | §§93.102–103, 93.211–212, 93.227 and 93.234. Applicability, findings and fabrication, falsification and plagiarism. |
 | National Commission for the Protection of Human Subjects of Biomedical and Behavioral Research. *The Belmont Report*. 1979 Federal Register publication. [HHS text](https://www.hhs.gov/ohrp/regulations-and-policy/belmont-report/read-the-belmont-report/index.html) | Parts B and C. Respect for persons, beneficence and justice, applied to consent, risk and participant selection. |
 | US Department of Health and Human Services. *Basic HHS Policy for Protection of Human Research Subjects*. 45 CFR Part 46 Subpart A. [eCFR](https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-A/part-46/subpart-A) | §§46.101, 46.104, 46.109, 46.111 and 46.116. Applicability, exemptions, review and consent for covered research. |
-| European Parliament and Council. *Regulation (EU) 2016/679 (General Data Protection Regulation)*. 27 April 2016. [EUR-Lex](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A32016R0679) | Arts. 3–6, 25 and 33. Scope, pseudonymisation, processing principles, lawful basis, design and breach reporting. |
+| European Parliament and Council. *Regulation (EU) 2016/679 (General Data Protection Regulation)*. 27 April 2016. [EUR-Lex](https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng/) | Arts. 3–6, 25 and 33. Scope, pseudonymisation, processing principles, lawful basis, design and breach reporting. |
 | World Intellectual Property Organization. *What Is Intellectual Property?* [WIPO guide](https://www.wipo.int/en/web/about-ip) | Copyright, patents, trade secrets and the distinction between attribution, permission and confidentiality. |
 | US Environmental Protection Agency. *Sustainable Materials Management Basics*. [EPA guide](https://www.epa.gov/smm/sustainable-materials-management-basics) | Life-cycle perspective, reuse and burdens beyond operating costs. |
 | National Institute of Standards and Technology. *Artificial Intelligence Risk Management Framework (AI RMF 1.0)*. NIST AI 100-1, January 2023. [DOI](https://doi.org/10.6028/NIST.AI.100-1) | §§3 and 5. Trustworthiness characteristics, and Govern, Map, Measure and Manage as voluntary risk management. |
@@ -50,21 +50,21 @@ The rows track the complete top-level structures of the two core bodies of knowl
 
 | Topic | Reference | Destination |
 | --- | --- | --- |
-| Honesty and integrity, accountability, confidentiality, conflicts, improper influence and misrepresentation | EC/RAEng principle 1; NSPE preamble, I.3–6, II.3–5, III.1, III.3–5, III.7–9 | `duties-and-authority`, `declare-and-manage-conflicts`, `preserve-data-integrity`, `design-for-privacy`, `check-rights-before-reuse`, `write-and-revisit-a-decision` |
-| Responsibility to society, public safety, rights, risk, reporting, and trustworthy service | EC/RAEng principle 2; NSPE I.1, II.1, III.2 | `engineers-and-the-public`, `duties-and-authority`, `safety-release-decisions`, `protect-research-participants`, `coordinate-a-disclosure` |
-| Accuracy and rigour, competence, evidence, uncertainty and review | EC/RAEng principle 3; NSPE I.2–3, II.2–3, III.1 and III.3 | `evidence-before-release`, `preserve-data-integrity`, `govern-ai-in-use` |
-| Leadership and communication, dissent, fairness, inclusion and public engagement | EC/RAEng principle 4; NSPE I.3, I.6, II.3, III.1–3 and III.7 | `declare-and-manage-conflicts`, `safety-release-decisions`, `protect-research-participants`, `write-and-revisit-a-decision` |
-| Future technology, society, environment and transferred burdens | EC/RAEng principle 5; NSPE III.2.d sustainable development | `decisions-outlive-release`, `compare-environmental-burdens`, `govern-ai-in-use` |
-| Individual responsibility, acknowledgement of others' work and property interests | NSPE III.8–9 | `check-rights-before-reuse`, `write-and-revisit-a-decision`; indemnity and proprietary allocation deferred |
-| Commercial practice, public statements and professional employment particulars | NSPE II.3–5, III.3 and III.6–8, antitrust note | `declare-and-manage-conflicts`, `preserve-data-integrity`; bidding, employment restrictions, advertising and antitrust doctrine deferred |
-| Binding local requirements and adoption | Ohio 4733-35-01, -03, -05; EC/RAEng introduction; NSPE scope | `duties-and-authority`, `declare-and-manage-conflicts`, `safety-release-decisions` |
+| Honesty and integrity, accountability, confidentiality, conflicts, improper influence and misrepresentation | EC/RAEng principle 1 and NSPE preamble, I.3–6, II.3–5, III.1, III.3–5, III.7–9 | `duties-and-authority`, `declare-and-manage-conflicts`, `preserve-data-integrity`, `design-for-privacy`, `check-rights-before-reuse`, `write-and-revisit-a-decision` |
+| Responsibility to society, public safety, rights, risk, reporting, and trustworthy service | EC/RAEng principle 2 and NSPE I.1, II.1, III.2 | `engineers-and-the-public`, `duties-and-authority`, `safety-release-decisions`, `protect-research-participants`, `coordinate-a-disclosure` |
+| Accuracy and rigour, competence, evidence, uncertainty and review | EC/RAEng principle 3 and NSPE I.2–3, II.2–3, III.1 and III.3 | `evidence-before-release`, `preserve-data-integrity`, `govern-ai-in-use` |
+| Leadership and communication, dissent, fairness, inclusion and public engagement | EC/RAEng principle 4 and NSPE I.3, I.6, II.3, III.1–3 and III.7 | `declare-and-manage-conflicts`, `safety-release-decisions`, `protect-research-participants`, `write-and-revisit-a-decision` |
+| Future technology, society, environment and transferred burdens | EC/RAEng principle 5 and NSPE III.2.d sustainable development | `decisions-outlive-release`, `compare-environmental-burdens`, `govern-ai-in-use` |
+| Individual responsibility, acknowledgement of others' work and property interests | NSPE III.8–9 | `check-rights-before-reuse`, `write-and-revisit-a-decision`. Indemnity and proprietary allocation are deferred |
+| Commercial practice, public statements and professional employment particulars | NSPE II.3–5, III.3 and III.6–8, antitrust note | `declare-and-manage-conflicts`, `preserve-data-integrity`. Bidding, employment restrictions, advertising and antitrust doctrine are deferred |
+| Binding local requirements and adoption | Ohio 4733-35-01, -03, -05 and EC/RAEng introduction and NSPE scope | `duties-and-authority`, `declare-and-manage-conflicts`, `safety-release-decisions` |
 | Defensive reporting, triage, coordination, remediation and communication | CISA and GSA | `coordinate-a-disclosure` |
-| Evidence lineage, corrections, investigation and misconduct | 42 CFR Part 93; EC/RAEng principles 1 and 3 | `preserve-data-integrity` |
-| Participant protections and institutional review | Belmont B–C; 45 CFR Part 46 Subpart A | `protect-research-participants` |
+| Evidence lineage, corrections, investigation and misconduct | 42 CFR Part 93 and EC/RAEng principles 1 and 3 | `preserve-data-integrity` |
+| Participant protections and institutional review | Belmont B–C and 45 CFR Part 46 Subpart A | `protect-research-participants` |
 | Purpose, lawful basis, retention, access, and notification responsibilities | GDPR Arts. 3–6, 25, 33 | `information-has-a-purpose`, `design-for-privacy`, `coordinate-a-disclosure` |
 | Copyright, patents, licensing and confidential know-how | WIPO | `check-rights-before-reuse` |
-| Material life cycles, boundaries and affected communities | EPA; EC/RAEng principle 5 | `compare-environmental-burdens` |
-| AI outcomes by group, authority to intervene, monitoring and recourse | NIST AI RMF §§3 and 5; EC/RAEng principle 5 | `govern-ai-in-use`, `write-and-revisit-a-decision` |
+| Material life cycles, boundaries and affected communities | EPA and EC/RAEng principle 5 | `compare-environmental-burdens` |
+| AI outcomes by group, authority to intervene, monitoring and recourse | NIST AI RMF §§3 and 5 and EC/RAEng principle 5 | `govern-ai-in-use`, `write-and-revisit-a-decision` |
 
 ## Outline
 
@@ -123,7 +123,7 @@ Compare effects over time and build a decision record others can challenge and r
 | `govern-ai-in-use` — Decide whether an AI system is ready (19 min) | `decisions-outlive-release`, `design-for-privacy` | Intended use, subgroup error rates, meaningful human review, fallback, appeal and monitoring | None |
 | `write-and-revisit-a-decision` — Write a decision someone can revisit (19 min) | `declare-and-manage-conflicts`, `coordinate-a-disclosure`, `compare-environmental-burdens`, `govern-ai-in-use` | Bound the facts and constraints, compare feasible actions, record dissent and assign actions with review triggers | None |
 
-Unit assessment connects environmental impacts and AI evidence to decision reassessment. The direct-entry capstone supplies its fictional case data, candidate actions, authority and criteria in the task. A scored subset assesses bounded reasoning; the project asks for a decision memo, handoff and revision after new evidence. Allow roughly 30 minutes for the project and 5 minutes per unit review.
+Unit assessment connects environmental impacts and AI evidence to decision reassessment. The direct-entry capstone supplies its fictional case data, candidate actions, authority and criteria in the task. A scored subset assesses bounded reasoning. The project asks for a decision memo, handoff and revision after new evidence. Allow roughly 30 minutes for the project and 5 minutes per unit review.
 
 ## Labs
 
@@ -137,3 +137,29 @@ Comparative engineering licensure, enforcement, protected reporting and mandator
 
 - Exploit, intrusion and vulnerability reproduction.
 - Hazard construction and attack replication.
+
+## Implementation and review record
+
+The course includes three groups, four units and 15 lessons, including four introductory readings. Its 198 minutes of lessons, four 5-minute unit reviews and 30-minute project total 248 minutes. It has 11 worked examples, 22 revealable exercises, four unit assessments and one direct-entry capstone with 18 scored questions in total. The three original diagrams and one deterministic lab use Fieldbook's shared media wrappers. The reference has 30 glossary entries and 11 review cards. The learner Sources page shows the 12 public references and links the coverage map to its lessons.
+
+### Maintainability review
+
+Codex/Sol performed the author review on 9 December 2026. The plan, Node-importable manifest, lazy media, and lesson, assessment, source and reference links were traced through the catalog. Source checks corrected the 42 CFR references for fabrication and falsification during implementation. Spot checks of the arithmetic gave 7.5 GJ in site electricity savings over five years, 14 of 430 misrouted in the Amber replay, and 4 of 80 versus 8 of 20 misrouted in the Coldwater case. The release model keeps an evidence gap and an unenforceable boundary blocking regardless of sign-off. Its valid input matrix and unknown-evidence case pass.
+
+The temporary registry entry made the course visible to the full catalog. The focused Node suite, typecheck and production build passed with that entry. The full Node suite reported one expected integration mismatch, in the exact Engineering Practice course enumeration in [test/learning.test.js](../test/learning.test.js), and skipped three database tests. After the registry was restored, the full Node suite passed 729 checks and skipped the same three database tests. Integration owns the final registry entry, formal preparation list, shared expectations, published ID fixture and combined release validation.
+
+### Desktop acceptance
+
+The focused Playwright suite passed 10 tests each in Chromium and WebKit with temporary registration. Desktop checks used a 1,280 px viewport in both themes. It covered the release model by focused native keyboard controls and pointer, including scope changes, an enforceable boundary, clearing the old sign-off and reset. Routes opened through the domain, overview and curriculum and directly by hash. It checked unit introduction links, practice reveal and hide, glossary dismissal and focus, progress after reload, figure captions and expanded keyboard panning, Sources and Reference, and all three optional preparation targets.
+
+### Mobile acceptance
+
+Focused Playwright acceptance used Chromium and WebKit at 390 px and 320 px with touch emulation. It checked native controls and 44 px input targets, touch toggling and reset, and opening and closing an expanded diagram. It verified direct-entry capstone evidence and persisted scored results for that capstone and all four assessments at 320 px.
+
+### Adversarial UI testing
+
+Both browser engines exercised enlarged root text at 200%, reduced motion, dark and light themes, narrow and desktop layouts, a sign-off with insufficient evidence or a failed control, changing the evidence scope after sign-off, and reset. All 15 lesson routes were checked for page overflow at 320 and 1,280 px. The source tables opened at 320 px without page overflow. Expanded diagrams exposed a textual caption and restored focus when closed. Test coverage includes attempted submission before answering, score feedback and persistence on reload.
+
+### Remaining review
+
+Author checks validate the classroom material and technical integration within this worktree. Independent instructional and subject-matter review, including jurisdiction examples and professional escalation judgement, remains pending. Mobile evidence comes from browser emulation. The ethical cases use stated roles and synthetic evidence. The decision rehearsal models conditions for one fictional release and supplies no real-world safety authorisation. The section on deferred depth identifies topics needing specialist treatment.

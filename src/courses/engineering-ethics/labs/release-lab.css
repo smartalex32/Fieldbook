@@ -1,0 +1,56 @@
+.ethics-release-lab {
+  min-width: 0;
+}
+
+.ethics-release-controls {
+  display: grid;
+  justify-items: start;
+  gap: 0.6rem;
+  margin-block: 1rem;
+}
+
+.ethics-release-controls label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 44px;
+}
+
+.ethics-release-controls .ethics-evidence-choice {
+  align-items: start;
+  flex-direction: column;
+}
+
+.ethics-release-controls select {
+  max-width: 100%;
+  min-height: 44px;
+  padding: 0.4em;
+  border: 1px solid var(--chart-axis);
+  border-radius: 0.3rem;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+}
+
+.ethics-release-controls :is(select, input):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.ethics-release-record {
+  display: grid;
+  gap: 0.3em;
+  padding: 0.9rem;
+  background: var(--plot);
+  border-inline-start: 3px solid var(--chart-primary);
+}
+
+.ethics-release-record dt {
+  font-weight: 700;
+}
+
+.ethics-release-record dd {
+  margin: 0 0 0.6em;
+}
