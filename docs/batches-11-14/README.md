@@ -1,12 +1,12 @@
 # Fieldbook course expansion report
 
-The integration branch started with 54 registered courses. Batch 11 closed its release gate at 59 courses. All five Batch 12 courses are registered, bringing the current checkout to **64 courses**. Batch 12 review fixes and validation are in progress. Six authorized courses remain in Batches 13–14, for a target of **70**. The 20 proposed future courses are a separate set of reservations awaiting authorization. [Preflight and original baseline](preflight.md) · [Course roadmap](../course-roadmap.md)
+The integration branch started with 54 registered courses. Batch 11 closed its release gate at 59 courses, and Batch 12 closed its gate at **64 courses**. Six authorized courses remain in Batches 13–14, for a target of **70**. The 20 proposed future courses are a separate set of reservations awaiting authorization. [Preflight and original baseline](preflight.md) · [Course roadmap](../course-roadmap.md)
 
 | Batch | Integrated status | Courses added | Catalog count at this stage | Evidence |
 | --- | --- | ---: | ---: | --- |
 | 11 · Advanced Engineering | Release gate complete. Independent AI review and disposition complete. | 5 | 59 | [Batch 11 report](../batch-11/README.md) |
-| 12 · Infrastructure & Engineering Analysis | All five registered. Independent AI reviews complete, with implementation dispositions and final verification in progress. | 5 | 64 | [Batch 12 report](../batch-12/README.md) |
-| 13 · Engineering Execution | Authorized, awaiting the Batch 12 gate. | 3 planned | 67 projected | [Roadmap](../course-roadmap.md#engineering-management-and-professional-development) |
+| 12 · Infrastructure & Engineering Analysis | Release gate complete. Independent AI review and disposition complete. | 5 | 64 | [Batch 12 report](../batch-12/README.md) |
+| 13 · Engineering Execution | Authorized. | 3 planned | 67 projected | [Roadmap](../course-roadmap.md#engineering-management-and-professional-development) |
 | 14 · Engineering Leadership | Authorized, awaiting the Batch 13 gate. | 3 planned | 70 projected | [Roadmap](../course-roadmap.md#engineering-management-and-professional-development) |
 
 ## Registry baseline and course evidence
@@ -36,3 +36,5 @@ Independent AI review is separate from human subject-matter approval. Human expe
 ## Retrospectives
 
 Batch 11 preserved completed work through provider handoffs by separating course files, shared integration, model witnesses and design specifications. Independent reviews showed where numerical or media outputs need to match the quantity named in an exercise. The course plans and review dispositions make those checks reproducible. [Batch 11 retrospective](../batch-11/README.md#retrospective)
+
+Batch 12 distinguished observed evidence from configured assumptions in simulated rollout and investigation exercises. Freezing the site and test checkout together prevented course-link changes from invalidating long-running browser assertions. Exact route comparisons caught duplicate nonblocking preparation destinations. [Batch 12 retrospective](../batch-12/README.md#retrospective)

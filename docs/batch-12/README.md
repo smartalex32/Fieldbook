@@ -1,6 +1,6 @@
-# Batch 12 integration report
+# Batch 12 completion report
 
-Infrastructure & Engineering Analysis registers five courses on the integration branch. The catalog grows from **59 to 64 courses**, from **1,536 to 1,660 lessons**, and from **1,282 to 1,330 scored assessments**. The six reservations in Batches 13–14 bring the target to 70. The five independent AI reviews have implementation dispositions, and the final integration gate is in progress. Human subject-matter approval is pending for all five courses.
+Infrastructure & Engineering Analysis registers five courses on the integration branch. The catalog grows from **59 to 64 courses**, from **1,536 to 1,660 lessons**, and from **1,282 to 1,330 scored assessments**. The six reservations in Batches 13–14 bring the target to 70. The five independent AI reviews have implementation dispositions, and the final integration gate passed. Human subject-matter approval is pending for all five courses.
 
 | Course and plan | Groups | Units | Lessons | Figures | Labs | Scored assessments | Scored questions |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -41,8 +41,12 @@ The new labs use course-owned deterministic models with lazy renderers and exist
 
 ## Integrated validation
 
-| Registration checkpoint | Result |
+| Check | Result |
 | --- | --- |
+| Frozen release candidate | Commit `a7fc171` passed 734 PostgreSQL-backed Node tests without skips, type checking, the production build, four Chromium platform checks and three runtime checks. |
+| Frozen production browser matrix | 138 passed, 69 each in Chromium and WebKit. |
+| Final Chromium catalog and Sensors & Aerospace navigation | 60 passed. |
+| Final accessibility scan | All 76 scans fit their viewport. Four target-size findings came from partial sticky-header occlusion. Each flagged control passed nine-point hit testing and the repeated rule when centred in view. |
 | Node with fresh PostgreSQL databases | 728 passed, 0 skipped. |
 | Type checking and production build | Passed. Vite entry 9,047.80 kB minified and 3,049.47 kB gzip at registration. |
 | Five-course production browser matrix | 122 passed, 61 each in Chromium and WebKit. |
@@ -62,15 +66,23 @@ The integration keeps preparation in the catalog map and adds no shared lab comp
 
 ### Desktop and mobile acceptance
 
-Course rehearsals exercised 1,280 and 320 px viewports in both themes, keyboard interaction, enlarged text and emulated phone touch. The final release matrix and the outcomes of the integrated boundary checks will be recorded here after review fixes. The Kubernetes rehearsal's shared theme, font and guest-session warnings reproduced in its baseline checkout. The Root Cause Analysis rehearsal test now explicitly verifies that an open evidence disclosure persists as the learner changes replay stages.
+The frozen production matrix exercised 1,280 and 320 px viewports in both themes, keyboard interaction, 200% root text, reduced motion and emulated phone touch. Its workflows include advancing and recovering rollouts, refusing premature data and traffic promotion, opening the last ledger column, viewing a replacement tie, checking input provenance and following scoring and completion separately. The Kubernetes rehearsal's shared theme, font and guest-session warnings reproduced in its baseline checkout. Root Cause Analysis verifies that an open evidence disclosure persists as the learner changes replay stages.
 
 ### Adversarial UI testing
 
-The individual plans record empty or indeterminate inputs, blocked progression, missing shadow evidence, reversed ordering, rate and interval boundaries, and shared dependencies. The 76 registration scans exercised 19 labs in both themes at 320 and 1,280 px. All pages fit their viewport. The modernization findings affected six targets partially behind sticky navigation at the scan positions. Each was 44 px tall in view and passed nine-point hit testing and the repeated target-size rule. Six earlier Root Cause Analysis reset flags similarly depended on scrolling the whole card to the top. The Economics scan also identified a 16 px rate slider on the narrow pointer viewport. The course increases its target height to 28 px, with Fieldbook's existing 44 px minimum on touch devices.
+The individual plans record empty or indeterminate inputs, blocked progression, missing shadow evidence, reversed ordering, rate and interval boundaries, and shared dependencies. Earlier target scans identified 16 px pointer sliders in Economics and Kubernetes. These now expose 28 px targets for narrow pointer viewports and retain Fieldbook's 44 px touch minimum. One earlier Kubernetes browser attempt caught trace text under the adapting sticky navigation during a 200% layout change. The release test verifies that the header and lesson navigation report their resized heights before checking the disclosure's hit point. All eight browser permutations passed.
+
+The final scan exercised 19 labs in both themes at 320 and 1,280 px. The only rule flagged selected controls in the Economics and Modernization labs at two partially obscured 320 px scroll positions. Centred retests hit the full 28 px slider and 44 px button and produced no target-size violations. The Root Cause Analysis jump and keyboard path likewise reached Reset at both widths. Firefox's independent review attempts stopped before page load with a local profile-folder error.
 
 ### Catalog performance
 
-The cold Chromium probe measured 3,104,477 bytes of compressed initial JavaScript at the registration checkpoint, up 137,257 bytes or 4.6% from Batch 11. Opening the existing Radar pulse lab added 44,706 bytes, within one byte of the prior build. Five fresh local contexts per build gave a median of 338 ms to the first catalog card versus 331 ms for Batch 11, with ranges of 308–356 ms and 321–379 ms. Browser suites shared the host during this run. The stable transfer sizes give a clearer comparison than the overlapping timings. [Probe and baseline](../batches-11-14/preflight.md#validation-setup)
+| Frozen build | Initial compressed JavaScript | Additional Radar lab JavaScript | First-card median and range |
+| --- | ---: | ---: | --- |
+| Original 54-course catalog | 2,669,978 bytes | 44,663 bytes | 180 ms, 174–184 ms |
+| Batch 11 | 2,967,220 bytes | 44,705 bytes | 193 ms, 189–199 ms |
+| Batch 12 | 3,105,790 bytes | 44,748 bytes | 197 ms, 194–199 ms |
+
+The final Vite entry is 9,045.54 kB minified and 3,050.50 kB gzip. The loopback Chromium probe measured 138,570 additional compressed bytes in the initial catalog, up 4.7% from Batch 11. The existing Radar lab added 43 bytes in the same probe. The five-context timing ranges overlap and describe this local host. Vite retains its large-entry and dependency directive warnings. [Probe and baseline](../batches-11-14/preflight.md#validation-setup)
 
 ## Human review
 

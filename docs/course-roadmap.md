@@ -335,3 +335,7 @@ The Batch 10 integration branch registers five courses with 184 lessons, 43 figu
 ## Batch 11 expansion
 
 The integration branch registers all five Advanced Engineering courses. The catalog contains 59 courses and 1,536 lessons. The five independent AI reviews and integrated release checks are complete. Human subject-matter approval is pending. The 11 outstanding reservations across Batches 12–14 retain the 70-course projection. The [Batch 11 completion report](batch-11/README.md) records curriculum coverage, review dispositions and release validation.
+
+## Batch 12 expansion
+
+The integration branch registers all five Infrastructure & Engineering Analysis courses. The catalog contains 64 courses and 1,660 lessons. Independent AI reviews and integrated release checks are complete, and human subject-matter approval is pending. The six outstanding Batch 13 and 14 reservations retain the 70-course projection. The [Batch 12 completion report](batch-12/README.md) records review dispositions, compatibility checks and catalog measurements.
