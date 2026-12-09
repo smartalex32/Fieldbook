@@ -22,6 +22,13 @@ export default [
     ],
     examples: [{ title: 'Account for a thumbnail', text: 'A 32 by 32 greyscale thumbnail has 1,024 samples. At 8 bits per sample it needs 8,192 bits. A 20-byte header and 310-byte payload make 330 bytes, or 2,640 bits. The stored rate is 2,640 / 1,024 = 2.58 bits per original sample.' }],
     questions: [{ prompt: 'An eight-sample record uses one byte per sample. Its compressed payload is two bytes and its header eight bytes. What is the stored rate?', answer: 'The total is 10 bytes or 80 bits. Dividing by eight samples gives 10 bits per sample, two more than the header-free raw representation.' }],
+    knowledgeCheck: {
+      id: 'stored-rate-check', title: 'Check the stored rate', questions: [{
+        id: 'same-boundary', prompt: 'A 100-pixel greyscale frame uses a 20-byte decoded header and a 25-byte stored payload. If the stored header is eight bytes, what is the stored rate?',
+        choices: ['2.00 bits/pixel', '2.64 bits/pixel', '3.60 bits/pixel'], correct: 1,
+        explanation: 'The stored frame has 33 bytes, or 264 bits. Divide by 100 original pixels. The size of the decoded header is irrelevant to the stored rate.',
+      }],
+    },
     sources: [sources.brandeis, sources.stanford],
   },
   {

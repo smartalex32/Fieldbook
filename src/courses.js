@@ -15,6 +15,7 @@ import dataVisualizationAnalysis from './courses/data-visualization-analysis/cou
 import databaseEngineering from './courses/database-engineering/course.js';
 import devsecopsCiCd from './courses/devsecops-ci-cd/course.js';
 import digitalEngineeringMbse from './courses/digital-engineering-mbse/course.js';
+import digitalImageSignalCompression from './courses/digital-image-signal-compression/course.js';
 import digitalSignalProcessing from './courses/digital-signal-processing/course.js';
 import distributedSimulation from './courses/distributed-simulation/course.js';
 import distributedSystems from './courses/distributed-systems/course.js';
@@ -56,6 +57,15 @@ import verificationValidationAccreditation from './courses/verification-validati
 
 // The full catalog resolves these links. Course manifests can also run in isolation.
 const preparation = {
+  'digital-image-signal-compression': [
+    { label: 'Applied Engineering Mathematics · Exponentials and logarithms', courseId: 'applied-engineering-mathematics', lessonId: 'exponentials-and-logarithms', note: 'Read base-two logarithms before comparing symbol information and stored rate.' },
+    { label: 'Communications Engineering · Measure uncertainty and information', courseId: 'communications-engineering', lessonId: 'entropy-and-information', note: 'Refresh entropy and probability before constructing a symbol code.' },
+    { label: 'Digital Signal Processing · A spectrum from a short record', courseId: 'digital-signal-processing', lessonId: 'a-spectrum-from-a-short-record', note: 'Review frequency patterns before changing from samples to coefficients.' },
+    { label: 'Computer Vision & Image Processing · Spatial sampling and quantisation', courseId: 'computer-vision-image-processing', lessonId: 'sampling-and-quantization', note: 'Refresh the difference between the pixel grid and its discrete values.' },
+    { label: 'GIS · LiDAR and point clouds', courseId: 'gis', lessonId: 'gis-lidar-point-clouds', note: 'Review positions and attributes before choosing a point cloud representation.' },
+    { label: 'Scientific & High-Performance Computing · Parallel I/O and scientific array formats', courseId: 'hpc', lessonId: 'hpc-parallel-io-formats', note: 'Consider chunking, partial access and scientific array metadata.' },
+    { label: 'Software Performance Engineering · Reproducible benchmarks', courseId: 'software-performance-engineering', lessonId: 'reproducible-benchmarks', note: 'Select a representative workload before comparing encode and decode costs.' },
+  ],
   'algorithms-data-structures': [
     { label: 'Applied Engineering Mathematics · Exponentials and logarithms', courseId: 'applied-engineering-mathematics', lessonId: 'exponentials-and-logarithms', note: 'Refresh powers of two before comparing growth and recursive work.' },
     { label: 'Probability, Statistics & Data Analysis · Conditional probability', courseId: 'probability-statistics-data-analysis', lessonId: 'conditional-probability', note: 'Review how assumptions about an input distribution affect an expected result.' },
@@ -407,7 +417,7 @@ export const definitions = [
   aiMl, algorithmsDataStructures, appliedCryptography, appliedEngineeringMathematics, communicationsEngineering, computerNetworking, computerVisionImageProcessing, computationalGeometry,
   concurrencyParallelProgramming, containerization,
   coordinateSystemsTransformations, dataEngineering, dataVisualizationAnalysis, databaseEngineering, devsecopsCiCd,
-  digitalEngineeringMbse, digitalSignalProcessing, distributedSimulation, distributedSystems,
+  digitalEngineeringMbse, digitalImageSignalCompression, digitalSignalProcessing, distributedSimulation, distributedSystems,
   electricalEngineering, electroOpticalInfrared, environmentalModeling, gameSimulationEngineArchitecture, generativeAI, guidanceNavigationControl, humanComputerInteraction,
   infrastructureCloudArchitecture, modelingSimulation,
   numericalMethods, gfx, gis, emb, hpc, observabilityReliability, operatingSystems, optimizationOperationsResearch, orbitalMechanics,
