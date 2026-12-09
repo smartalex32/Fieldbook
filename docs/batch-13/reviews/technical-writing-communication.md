@@ -71,3 +71,12 @@ Independent AI review is complete. All six findings remain open on the reviewed 
 All 14 focused Chromium development checks and all 16 focused production browser checks passed on the keyboard correction. Physical-device and screen-reader review remain open.
 
 Eight additional scans of the zoomed threshold figure in Chromium and WebKit returned zero axe findings across both themes and both viewport widths at 200% text. The 24 lab-scoped scans across the batch fit their viewports and returned zero findings on the same build.
+
+### Integration disposition for case and comparison content
+
+- **1 · Capstone entry.** The project links REC-01 and V-01, the observation ledger, BR-01, ADR-07 and P-02 directly. It explains the normal-load requirement, the bench-only decision and the distinction between earlier Q2 data and the new matched pair.
+- **2 · Live freshness.** DD-04 defines freshness from live reading generation to matching acknowledgement. P-02 assigns the test engineer to record it and the sponsor to agree the limit, timing bound and coverage before testing, then review the per-ID records before considering a pilot. The briefing and capstone carry the same decision gate.
+- **5 · Comparable runs.** V-01 specifies matching bench inputs and an automatic restoration-triggered harness re-send for the baseline. The candidate uses its own restoration handler. BR-01 and the lab interpret the whole measured path, including how each replay starts.
+- **6 · Comparison layout.** The lab and all seven original-and-revised worked examples preserve passage order and show the pair side by side on desktop when space permits. The originals come first on phones and at 200% text. The context, method and longer follow-up stay outside the pair.
+
+All 13 scored questions and their revisions are unchanged. Human subject-matter approval remains open.

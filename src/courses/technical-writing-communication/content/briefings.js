@@ -43,11 +43,12 @@ export const briefingLessons = [
     ],
     examples: [{
       title: 'Proposal P-02 to the operations sponsor',
-      text: `**Original request.** “Approve the queue rollout because data recovery is faster.”
-
-**Decision requested.** Reserve one half-day of bench time and one test engineer to run a matched busy-load comparison this week. Keep field configuration unchanged during the test.
-
-**Evidence and alternatives.** BR-01 confirmed four of four normal-load acknowledgements for the queue candidate and two of four for the current design. In a candidate-only busy run one ID was unresolved at the deadline and another was absent through 30 s. Waiting avoids the bench cost and leaves the cause and workload limit open.
+      context: 'The operations sponsor needs to decide whether to reserve staff and bench time for the next comparison.',
+      comparison: [
+        { title: 'Original request', text: `“Approve the queue rollout because data recovery is faster.”` },
+        { title: 'Decision requested', text: `Reserve one half-day of bench time and one test engineer to run a matched busy-load comparison this week. Keep field configuration unchanged during the test.` },
+      ],
+      text: `**Evidence and alternatives.** BR-01 confirmed four of four normal-load acknowledgements for the queue candidate and two of four for the current design. In a candidate-only busy run one ID was unresolved at the deadline and another was absent through 30 s. Waiting avoids the bench cost and leaves the cause and workload limit open.
 
 **Recovery check.** The test engineer will repeat matched runs with the same V-01 inputs and the same five-message-per-second competing stream on both configurations. ${replayProcedure} Use the V-01 restoration-to-acknowledgement interval and inclusive 20 s criterion as a provisional busy bench screen.
 
@@ -89,15 +90,14 @@ The request commits time and a learning objective. A clean set of bench runs wou
     ],
     examples: [{
       title: 'Brief P-02 in three steps',
-      text: `**Original sequence.** “Queue overview → firmware log → test table → future work.” The sponsor has to infer what is up for approval.
-
-**Revised sequence.**
-
-1. **We request one half-day to compare both designs under busy load.** Say who will run the test and when the result comes back.
+      context: 'The sponsor needs to hear the decision request before reviewing the bench evidence.',
+      comparison: [
+        { title: 'Original sequence', text: `“Queue overview → firmware log → test table → future work.” The sponsor has to infer what is up for approval.` },
+        { title: 'Revised sequence', text: `1. **We request one half-day to compare both designs under busy load.** Say who will run the test and when the result comes back.
 2. **The queue met the criterion in one normal-load run.** Show B1 and Q1 as two of four and four of four confirmed by 20 s from restoration to dashboard acknowledgement. Add the candidate-only busy result and its two exceptions beside the comparison. Point to BR-01 for the raw records and the ±1 s timing rule.
-3. **Review a field pilot only after both bench checks pass.** Ask the sponsor for bench time and agreement with the test engineer on the live-freshness limit and coverage before testing. The engineer will report per-ID outage recovery and the separate generation-to-acknowledgement times for new readings. Ask the sponsor to review the BR-01 follow-up and hold advancement if any candidate result is missing, unresolved or late, or the planned observations are incomplete or invalid.
-
-**Question.** “Did the queue cause the busy-load gap?”
+3. **Review a field pilot only after both bench checks pass.** Ask the sponsor for bench time and agreement with the test engineer on the live-freshness limit and coverage before testing. The engineer will report per-ID outage recovery and the separate generation-to-acknowledgement times for new readings. Ask the sponsor to review the BR-01 follow-up and hold advancement if any candidate result is missing, unresolved or late, or the planned observations are incomplete or invalid.` },
+      ],
+      text: `**Question.** “Did the queue cause the busy-load gap?”
 
 **Spoken answer.** “We observed an absent acknowledgement for one ID in Q2. We have no matched busy-load baseline or diagnosis. The paired test and per-ID records will give us a way to investigate.”
 

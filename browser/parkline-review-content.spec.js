@@ -34,6 +34,31 @@ test('the direct Parkline capstone links its evidence before the scored question
   }
 });
 
+for (const width of [320, 1280]) {
+  test(`Parkline worked examples compare original and revised passages at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.emulateMedia({ colorScheme: width === 320 ? 'dark' : 'light', reducedMotion: 'reduce' });
+    for (const id of [
+      'audience-and-explanations', 'constructive-review', 'requirements-handoff', 'evidence-diagrams',
+      'reports-and-uncertainty', 'pilot-proposal', 'decision-presentation',
+    ]) {
+      await page.goto(base + id);
+      await page.evaluate(() => { document.documentElement.style.fontSize = ''; });
+      const pair = page.locator('.worked-comparison');
+      await expect(pair.getByRole('heading', { level: 4 })).toHaveCount(2);
+      await expect(pair.getByRole('heading', { level: 4 }).first()).toHaveText(/^(Original|Weak)/);
+      const placement = () => pair.evaluate(element => {
+        const [original, revision] = [...element.children].map(panel => panel.getBoundingClientRect());
+        return { sideBySide: original.top === revision.top && original.right <= revision.left,
+          inReadingOrder: original.bottom <= revision.top, pageWidth: document.documentElement.scrollWidth };
+      });
+      await expect.poll(placement).toEqual({ sideBySide: width === 1280, inReadingOrder: width === 320, pageWidth: width });
+      await enlargeText(page);
+      await expect.poll(placement).toEqual({ sideBySide: false, inReadingOrder: true, pageWidth: width });
+    }
+  });
+}
+
 for (const width of [320, 390, 1280]) {
   for (const theme of ['light', 'dark']) {
     test(`the checked Parkline comparison keeps the passages in order at ${width}px in ${theme}`, async ({ browser, baseURL }) => {

@@ -130,6 +130,8 @@ Synthetic ledger B1 (current design, normal load) is 9, 14, 22 and 27 s. Q1 (que
 
 Keep case state deterministic. Use native controls, retain focus after evaluation and reset to a reproducible initial state. Use the shared lab and figure cards. Compare the original and revised passages in the same reading order in a paired desktop grid and a single phone column. Put the audience and decision above the comparison. Give figures readable labels, captions and text equivalents. Each result table must fit, or use a named horizontal region with Left, Right, Home and End navigation. Verify 320 and 1,280 px, both themes, keyboard, touch, reduced motion, enlarged text, section jumps and zoomed figures.
 
+The seven original-and-revised worked examples use the same reading order as the lab. They pair short passages at desktop width and stack them on phones or with enlarged text. The shared case context comes first and the longer method, results or rationale follows the pair.
+
 ## Future candidates
 
 - Full developer tutorials, documentation information architecture, code-example design, Markdown syntax and punctuation conventions.

@@ -51,15 +51,14 @@ export const writingLessons = [
     ],
     examples: [{
       title: 'One gap, two actions',
-      text: `**Shared facts.** Live readings appear after reconnection. IDs 41 and 42 belong to the outage window and their dashboard acknowledgements are absent from the record.
+      context: `**Shared facts.** Live readings appear after reconnection. IDs 41 and 42 belong to the outage window and their dashboard acknowledgements are absent from the record.`,
+      comparison: [
+        { title: 'Original', text: `“Ingest is back in business. It synced, but two of them may need checking.”` },
+        { title: 'Revisions for two readers', text: `**Operator.** “Leave the outage window out of the daily summary for now. The dashboard shows new readings, and the record still lacks confirmation for outage readings 41 and 42. Ask station support to check those IDs before including that window.”
 
-**Original.** “Ingest is back in business. It synced, but two of them may need checking.”
-
-**Operator.** “Leave the outage window out of the daily summary for now. The dashboard shows new readings, and the record still lacks confirmation for outage readings 41 and 42. Ask station support to check those IDs before including that window.”
-
-**Service engineer.** “Compare gateway records and dashboard acknowledgements for outage IDs 41 and 42. The dashboard shows live readings after reconnection, and neither outage ID has a recorded acknowledgement. Report the first point in the path where each ID is missing.”
-
-The operator version puts the decision first. The engineer version identifies the two records to compare. Both preserve the same observation and leave the cause open.`,
+**Service engineer.** “Compare gateway records and dashboard acknowledgements for outage IDs 41 and 42. The dashboard shows live readings after reconnection, and neither outage ID has a recorded acknowledgement. Report the first point in the path where each ID is missing.”` },
+      ],
+      text: `The operator version puts the decision first. The engineer version identifies the two records to compare. Both preserve the same observation and leave the cause open.`,
     }],
     questions: [
       {
@@ -97,13 +96,12 @@ The operator version puts the decision first. The engineer version identifies th
     ],
     examples: [{
       title: 'Review the daily summary note',
-      text: `The note says “The station restored all data.” The operator will use it to decide whether to include the outage window.
-
-**Original comment.** “This is misleading. Fix it.”
-
-**Revised comment.** “Blocking for the daily summary. ‘Restored all data’ would lead operators to include the outage window, but the dashboard log has no acknowledgement for ID 42. Please name the outage window and say that ID 42 is still unconfirmed, or link the evidence that confirms it.”
-
-If the author finds an acknowledgement in a separate record, the resolution is to link that record and identify its scope in the note. If they cannot find it, revise the note to reflect the missing confirmation. Either path leaves evidence the next reader can inspect.`,
+      context: `The note says “The station restored all data.” The operator will use it to decide whether to include the outage window.`,
+      comparison: [
+        { title: 'Original comment', text: `“This is misleading. Fix it.”` },
+        { title: 'Revised comment', text: `“Blocking for the daily summary. ‘Restored all data’ would lead operators to include the outage window, but the dashboard log has no acknowledgement for ID 42. Please name the outage window and say that ID 42 is still unconfirmed, or link the evidence that confirms it.”` },
+      ],
+      text: `If the author finds an acknowledgement in a separate record, the resolution is to link that record and identify its scope in the note. If they cannot find it, revise the note to reflect the missing confirmation. Either path leaves evidence the next reader can inspect.`,
     }],
     questions: [
       {

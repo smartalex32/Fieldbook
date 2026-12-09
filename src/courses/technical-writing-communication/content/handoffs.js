@@ -48,13 +48,12 @@ export const handoffLessons = [
     ],
     examples: [{
       title: 'Parkline requirement handoff',
-      text: `**Need.** Operators need outage readings before they can complete the daily soil summary.
-
-**Original handoff.** “After reconnect, sync data quickly with a queue.”
-
-**REC-01.** “In the normal-load bench scenario with one station and four distinct buffered outage IDs, the Parkline system shall record a dashboard acknowledgement for each expected ID within 20 s of the gateway recording link restoration.”
-
-**Rationale.** A receipt at the dashboard service is a useful proxy for when the reading can be made available. Display rendering and higher load need their own evidence.
+      context: `**Need.** Operators need outage readings before they can complete the daily soil summary.`,
+      comparison: [
+        { title: 'Original handoff', text: `“After reconnect, sync data quickly with a queue.”` },
+        { title: 'REC-01', text: `“In the normal-load bench scenario with one station and four distinct buffered outage IDs, the Parkline system shall record a dashboard acknowledgement for each expected ID within 20 s of the gateway recording link restoration.”` },
+      ],
+      text: `**Rationale.** A receipt at the dashboard service is a useful proxy for when the reading can be made available. Display rendering and higher load need their own evidence.
 
 **Verification record V-01.** Reset the bench between runs. Use the same station, four expected IDs (41–44) and payloads, staging order, scripted outage and restoration, and upload workload for both configurations in a matched pair. Normal load has no competing uploads. Stage the outage readings in the harness for the baseline and in the gateway queue for the candidate.
 

@@ -190,6 +190,7 @@ Use the fields that help the learner. Keep the existing `concepts`, `questions`,
 - Set `figureAfter` to a concept title to place the lesson's registered figure immediately after that explanation. The `illustrations` anchor still hosts the lab if present.
 - Use a concept's `derivation` text for optional mathematical detail. Use a concept's `details` for optional implementation detail. Keep definitions, assumptions and the result in the main concept.
 - Add `examples` as `{ title, text }` entries for worked examples before the lab. Keep the existing revealable practice field for exercises.
+- For a worked comparison, add `context` for the shared setup and `comparison` as ordered `{ title, text }` passages. The passages sit together where space allows and stack in the same reading order on narrow screens. Use the example's `text` for the explanation after the comparison.
 - Add `labModelNote` to connect a prompt with observations, assumptions or limits that matter for the specific lesson.
 - Use `applications` as a prose string for implementation, decision trade-offs, common mistakes or a reproducible engineering exercise. Use Markdown within that string when the lesson enables it.
 - Use `takeaways` and `related` (lesson IDs) to aid review.

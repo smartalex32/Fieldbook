@@ -51,13 +51,12 @@ export const evidenceLessons = [
     ],
     examples: [{
       title: 'V-01 observation ledger for REC-01',
-      text: `**Reader task.** A verifier needs to compare the matched normal-load runs and find the busy-load exception. Each time is elapsed from gateway-recorded link restoration to the recorded dashboard acknowledgement. The acknowledgement log remained operational through ${observationEnd} s.
-
-**Weak caption.** “Sync time by ID.”
-
-**Revised caption.** “Dashboard acknowledgement elapsed time for four expected outage IDs. B1 and Q1 use the same normal-load scenario. Q2 introduces a competing stream and has no acknowledgement for ID 44 by ${observationEnd} s.”
-
-Read the observation ledger after the timing diagram. B1 is the baseline, the current design used for comparison. The harness automatically re-sent the four staged IDs when the gateway recorded restoration. Q1 and Q2 use the queue's own restoration handling to start replay. The table preserves what was recorded and lets a reader distinguish the normal pair from the additional busy run.`,
+      context: `**Reader task.** A verifier needs to compare the matched normal-load runs and find the busy-load exception. Each time is elapsed from gateway-recorded link restoration to the recorded dashboard acknowledgement. The acknowledgement log remained operational through ${observationEnd} s.`,
+      comparison: [
+        { title: 'Weak caption', text: `“Sync time by ID.”` },
+        { title: 'Revised caption', text: `“Dashboard acknowledgement elapsed time for four expected outage IDs. B1 and Q1 use the same normal-load scenario. Q2 introduces a competing stream and has no acknowledgement for ID 44 by ${observationEnd} s.”` },
+      ],
+      text: `Read the observation ledger after the timing diagram. B1 is the baseline, the current design used for comparison. The harness automatically re-sent the four staged IDs when the gateway recorded restoration. Q1 and Q2 use the queue's own restoration handling to start replay. The table preserves what was recorded and lets a reader distinguish the normal pair from the additional busy run.`,
     }],
     questions: [
       {
@@ -96,11 +95,12 @@ Read the observation ledger after the timing diagram. B1 is the baseline, the cu
     ],
     examples: [{
       title: 'Bench report BR-01',
-      text: `**Original summary.** “The queue fixed recovery. All observed results were on time.”
-
-**Question and revised summary.** Does the queue candidate support REC-01 in the normal-load bench exercise? Under the V-01 replay procedures, the candidate confirmed all four normal-load acknowledgements by 20 s. The current design confirmed two. Wider load coverage remains open.
-
-**Method.** Apply [V-01](#course/technical-writing-communication/requirements-handoff) to IDs 41–44. ${replayProcedure} Time from gateway-recorded restoration to the service's recorded acknowledgement for each ID, using one bench time reference and the stipulated ±1 s elapsed-time bound. Observe through 30 s. B1 and Q1 use the same station, outage fixture and inputs with no competing uploads. Q2 adds a five-message-per-second competing stream for the candidate only.
+      context: 'The verification engineer needs to decide what the normal-load bench comparison establishes and which conditions still need evidence.',
+      comparison: [
+        { title: 'Original summary', text: `“The queue fixed recovery. All observed results were on time.”` },
+        { title: 'Question and revised summary', text: `Does the queue candidate support REC-01 in the normal-load bench exercise? Under the V-01 replay procedures, the candidate confirmed all four normal-load acknowledgements by 20 s. The current design confirmed two. Wider load coverage remains open.` },
+      ],
+      text: `**Method.** Apply [V-01](#course/technical-writing-communication/requirements-handoff) to IDs 41–44. ${replayProcedure} Time from gateway-recorded restoration to the service's recorded acknowledgement for each ID, using one bench time reference and the stipulated ±1 s elapsed-time bound. Observe through 30 s. B1 and Q1 use the same station, outage fixture and inputs with no competing uploads. Q2 adds a five-message-per-second competing stream for the candidate only.
 
 **Raw result.** Q1 recorded 8 s, 11 s, 13 s and 15 s in ID order. Q2 recorded 12 s, 17 s, 20 s and no acknowledgement for ID 44 by 30 s. B1, Q1 and Q2 remain available in the V-01 ledger.
 
