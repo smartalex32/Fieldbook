@@ -1,0 +1,86 @@
+import { devices, expect, test } from '@playwright/test';
+import { checkCourseExperience } from './fixtures/course-experience.js';
+
+const id = 'root-cause-analysis';
+const path = lesson => `/#course/${id}/${lesson}`;
+const metric = (lab, title) => lab.getByText(title, { exact: true }).locator('xpath=following-sibling::dd');
+
+checkCourseExperience(id, { checkConsole: true });
+
+test('clock uncertainty and shared conditions change the supported conclusion', async ({ page }) => {
+  await page.goto(path('bound-event-order'));
+  const timeline = page.getByRole('region', { name: 'Compare two clock intervals' });
+  const clock = timeline.getByRole('slider', { name: 'Bound per clock' });
+  await expect(metric(timeline, 'A to B')).toHaveText('Both orders and coincidence are possible');
+  await clock.press('ArrowLeft');
+  await clock.press('ArrowLeft');
+  await expect(metric(timeline, 'A to B')).toHaveText('First precedes or coincides with second');
+  await clock.press('Home');
+  await expect(metric(timeline, 'A to B')).toHaveText('First strictly precedes second');
+  await timeline.locator('summary').press('Enter');
+  await expect(timeline.getByRole('row', { name: /A · Ingress/ })).toContainText('12–12 s');
+  await timeline.getByRole('button', { name: 'Reset lab parameters' }).press('Enter');
+  await expect(clock).toHaveValue('4');
+
+  await page.goto(path('build-a-fault-tree'));
+  const tree = page.getByRole('region', { name: 'Test fault-tree combinations' });
+  await tree.getByRole('checkbox', { name: /Primary queue blocked/ }).press('Space');
+  await expect(metric(tree, 'Top event')).toHaveText('Inactive');
+  await tree.getByRole('checkbox', { name: /Standby unavailable/ }).press('Space');
+  await expect(metric(tree, 'Top event')).toHaveText('Active');
+  await tree.getByRole('combobox', { name: 'Fault model' }).selectOption('shared');
+  await tree.getByRole('checkbox', { name: /Shared dependency/ }).press('Space');
+  await expect(metric(tree, 'Top event')).toHaveText('Active');
+  await tree.locator('summary').press('Enter');
+  await expect(tree.getByRole('row', { name: 'C Shared dependency unavailable' })).toBeVisible();
+});
+
+for (const [width, colorScheme] of [[320, 'dark'], [1280, 'light']]) {
+  test(`Cedar evidence and closure criteria stay readable at ${width}px in ${colorScheme}`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
+    await page.goto(path('isolate-a-software-change'));
+    const replay = page.getByRole('region', { name: 'Replay the Cedar evidence' });
+    await replay.getByRole('combobox', { name: 'Station sequence' }).selectOption('b');
+    await expect(metric(replay, 'Station A output')).toHaveText('31 µg/L');
+    const stage = replay.getByRole('slider', { name: 'Replay stage' });
+    await stage.press('ArrowRight');
+    await replay.locator('summary').press('Enter');
+    await expect(replay.getByRole('row', { name: 'B 2030-01-17 31' })).toBeVisible();
+    await stage.press('End');
+    await expect(metric(replay, 'Station A output')).toHaveText('23 µg/L');
+    // Keep the evidence disclosure open while moving between replay stages.
+    await expect(replay.getByRole('row', { name: /^A 23 / })).toContainText('Fill');
+    await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+
+    await page.goto(path('test-action-effectiveness'));
+    const effect = page.getByRole('region', { name: 'Check the follow-up window' });
+    await expect(metric(effect, 'Follow-up criteria')).toHaveText('Met in this comparison');
+    const window = effect.getByRole('combobox', { name: 'Follow-up window' });
+    await window.selectOption('short');
+    await expect(effect.getByText('Observation window has too few eligible runs')).toBeVisible();
+    await window.selectOption('changed');
+    await expect(effect.getByText('Workload does not match the baseline')).toBeVisible();
+    await window.selectOption('repeated');
+    await expect(effect.getByText('Observed failure rate exceeds the ceiling')).toBeVisible();
+    await effect.locator('summary').press('Enter');
+    await expect(effect.getByRole('row', { name: /^Recurring failures / })).toContainText('1.17%');
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+  });
+}
+
+test('fault condition selection and reset respond to emulated phone touch', async ({ browser, browserName, baseURL }) => {
+  const device = devices[browserName === 'webkit' ? 'iPhone 13' : 'Pixel 7'];
+  const page = await browser.newPage({ ...device, baseURL, colorScheme: 'dark', reducedMotion: 'reduce' });
+  try {
+    await page.goto(path('build-a-fault-tree'));
+    const tree = page.getByRole('region', { name: 'Test fault-tree combinations' });
+    await tree.getByText('C · Invalid configuration').tap();
+    await expect(metric(tree, 'Top event')).toHaveText('Active');
+    await tree.getByRole('button', { name: 'Reset lab parameters' }).tap();
+    await expect(metric(tree, 'Top event')).toHaveText('Inactive');
+  } finally {
+    await page.close();
+  }
+});

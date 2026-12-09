@@ -1,0 +1,122 @@
+.rca-lab {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.rca-controls {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+}
+
+.rca-lab select {
+  width: 100%;
+  min-height: 44px;
+  padding: 6px 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+}
+
+.rca-lab :is(input, select, summary, [tabindex]), .experiment:has(.rca-lab) .lab-reset {
+  scroll-margin-block: calc(var(--workspace-bar-height, 0px) + var(--lesson-tabs-height, 44px) + 12px) 12px;
+}
+
+.rca-conditions, .rca-disclosure {
+  min-width: 0;
+  margin: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.rca-conditions {
+  padding: 0 10px 6px;
+}
+
+.rca-conditions legend {
+  padding: 0 5px;
+}
+
+.rca-conditions label {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 9px;
+  cursor: pointer;
+}
+
+.rca-conditions input {
+  width: 20px;
+  height: 20px;
+  flex: 0 0 20px;
+  accent-color: var(--accent);
+}
+
+.rca-disclosure summary {
+  min-height: 44px;
+  padding: 9px 12px;
+  cursor: pointer;
+}
+
+.rca-table {
+  overflow-x: auto;
+  max-width: 100%;
+  padding: 0 8px 8px;
+}
+
+.rca-table table {
+  width: 100%;
+  text-align: start;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.rca-table caption {
+  margin: 0 0 6px;
+  text-align: start;
+}
+
+.rca-table :is(th, td) {
+  padding: 5px 7px;
+  border-block-end: 1px solid var(--line);
+  text-align: start;
+  vertical-align: top;
+}
+
+.rca-lab .extra-control > span {
+  flex-wrap: wrap;
+}
+
+.rca-state, .rca-inference {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+}
+
+.rca-state li, .rca-inference div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  justify-content: space-between;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.rca-inference dt {
+  font-weight: 650;
+}
+
+.rca-inference dd {
+  flex: 1 1 16rem;
+  margin: 0;
+}
+
+.rca-reasons {
+  margin-block: 8px 0;
+  padding-inline-start: 24px;
+}

@@ -1,0 +1,41 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { baseline, effectiveness, events, failureRate, faultModels, followUps, interval, minimalSets,
+  orderRelation, reportReplay, stationSamples } from '../src/courses/root-cause-analysis/labs/models.js';
+
+test('independent clock bounds distinguish overlap, touched endpoints and strict order', () => {
+  const [ingress, worker] = events;
+  const compare = bound => orderRelation(interval(ingress.time, bound), interval(worker.time, bound));
+  assert.equal(compare(4), 'Both orders and coincidence are possible');
+  assert.equal(compare(2), 'First precedes or coincides with second');
+  assert.equal(compare(1), 'First strictly precedes second');
+  assert.equal(orderRelation([14, 18], [10, 14]), 'Second precedes or coincides with first');
+  assert.equal(orderRelation([12, 12], [12, 12]), 'Times coincide');
+});
+
+test('fault tree enumerates sufficient sets once for a shared dependency', () => {
+  assert.deepEqual(minimalSets(faultModels.report), [['Q', 'R'], ['C']]);
+  assert.deepEqual(minimalSets(faultModels.shared), [['A', 'B'], ['C']]);
+  assert.ok(!faultModels.report.active({ Q: true, R: false, C: false }));
+  assert.ok(faultModels.report.active({ Q: true, R: true, C: false }));
+  assert.ok(faultModels.shared.active({ A: false, B: false, C: true }));
+});
+
+test('order reversal moves the wrong report row until the key includes station identity', () => {
+  const replay = (samples, stationAware) =>
+    reportReplay(samples, stationAware).map(row => [row.station, row.output, row.source, row.hit]);
+  assert.deepEqual(replay(stationSamples, false), [['A', 23, 'A', false], ['B', 23, 'A', true]]);
+  assert.deepEqual(replay(stationSamples.toReversed(), false), [['B', 31, 'B', false], ['A', 31, 'B', true]]);
+  assert.deepEqual(replay(stationSamples, true), [['A', 23, 'A', false], ['B', 31, 'B', false]]);
+  assert.deepEqual(replay(stationSamples.toReversed(), true), [['B', 31, 'B', false], ['A', 23, 'A', false]]);
+  const later = { ...stationSamples[1], date: '2030-01-18' };
+  assert.deepEqual(replay([stationSamples[0], later], false), [['A', 23, 'A', false], ['B', 31, 'B', false]]);
+});
+
+test('effectiveness screen requires matched exposure, a sufficient denominator and an inclusive ceiling', () => {
+  assert.equal(failureRate(baseline), 2);
+  assert.deepEqual(effectiveness(followUps.matched, 0.5), { rate: 0.5, passes: true, reasons: [] });
+  assert.equal(effectiveness(followUps.short, 1).reasons[0], 'Observation window has too few eligible runs');
+  assert.equal(effectiveness(followUps.changed, 1).reasons[0], 'Workload does not match the baseline');
+  assert.equal(effectiveness(followUps.repeated, 1).reasons[0], 'Observed failure rate exceeds the ceiling');
+});

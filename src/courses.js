@@ -50,6 +50,7 @@ import renewableEnergy from './courses/renewable-energy-engineering/course.js';
 import requirementsEngineering from './courses/requirements-engineering/course.js';
 import rfElectromagnetic from './courses/rf-electromagnetic-engineering/course.js';
 import roboticsAutonomousSystems from './courses/robotics-autonomous-systems/course.js';
+import rootCauseAnalysis from './courses/root-cause-analysis/course.js';
 import secureSoftwareEngineering from './courses/secure-software-engineering/course.js';
 import securityPlus from './courses/security-plus/course.js';
 import sensorFusion from './courses/sensor-fusion-state-estimation/course.js';
@@ -62,6 +63,12 @@ import verificationValidationAccreditation from './courses/verification-validati
 
 // The full catalog resolves these links. Course manifests can also run in isolation.
 const preparation = {
+  'root-cause-analysis': [
+    { label: 'Observability & Reliability Engineering · Structured logs and context', courseId: 'observability-reliability-engineering', lessonId: 'structured-logs-and-context', note: 'Refresh event identity and context before assembling evidence.' },
+    { label: 'Software Testing & Quality Engineering · Test doubles and isolation', courseId: 'software-testing-quality-engineering', lessonId: 'doubles-and-isolation', note: 'Review how to isolate a dependency in a repeatable comparison.' },
+    { label: 'Verification, Validation & Accreditation · Numerical verification', courseId: 'verification-validation-accreditation', lessonId: 'numerical-verification', note: 'Place a numerical witness and refinement study in the larger evidence plan.' },
+    { label: 'Probability, Statistics & Data Analysis · Variation and uncertainty', courseId: 'probability-statistics-data-analysis', lessonId: 'variation-and-uncertainty', note: 'Review variation and the limits of before-and-after comparisons.' },
+  ],
   'engineering-economics': [
     { label: 'Applied Engineering Mathematics · Exponentials and logarithmic ratios', courseId: 'applied-engineering-mathematics', lessonId: 'exponentials-and-logarithms', note: 'Refresh repeated growth and powers before moving money across years.' },
     { label: 'Systems Engineering · Trade studies and sensitivity', courseId: 'systems-engineering', lessonId: 'trade-studies', note: 'Place cost alongside service and other feasibility criteria.' },
@@ -453,7 +460,7 @@ export const definitions = [
   infrastructureCloudArchitecture, mechanicalEngineeringMaterialsScience, modelingSimulation,
   numericalMethods, gfx, gis, emb, hpc, observabilityReliability, operatingSystems, optimizationOperationsResearch, orbitalMechanics,
   physicsForEngineers, powerSystems, probabilityStatistics, compilerEngineering, radar, renewableEnergy, requirementsEngineering,
-  rfElectromagnetic, roboticsAutonomousSystems, secureSoftwareEngineering, securityPlus, sensorFusion,
+  rfElectromagnetic, roboticsAutonomousSystems, rootCauseAnalysis, secureSoftwareEngineering, securityPlus, sensorFusion,
   softwareArchitecture, softwareDesignPatterns, softwarePerformance, softwareTesting, systemsEngineering, verificationValidationAccreditation,
 ].map(course => {
   const links = preparation[course.id];

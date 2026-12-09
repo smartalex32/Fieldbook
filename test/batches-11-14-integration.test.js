@@ -11,6 +11,7 @@ const added = {
   'engineering-economics': 'professional',
   'mechanical-engineering-materials-science': 'sensors',
   'programming-languages-compiler-engineering': 'software',
+  'root-cause-analysis': 'professional',
 };
 
 function destination(route) {
