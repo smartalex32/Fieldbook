@@ -1,12 +1,10 @@
 import { expect, test } from '@playwright/test';
 import { catalog } from '../src/courses.js';
-import course from '../src/courses/people-management-for-engineers/course.js';
 
+const course = catalog.coursesById.get('people-management-for-engineers');
 const base = '/#course/' + course.id + '/';
 const units = course.curriculum.flatMap(group => group.units);
 const lessons = units.flatMap(unit => unit.lessons);
-
-test.skip(!catalog.coursesById.has(course.id), 'Requires People Management for Engineers in the catalog.');
 
 for (const width of [320, 1280]) {
   for (const theme of ['light', 'dark']) {

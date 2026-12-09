@@ -13,6 +13,7 @@ const added = {
   'engineering-process-cmmi': 'professional',
   'kubernetes-orchestration': 'infrastructure',
   'mechanical-engineering-materials-science': 'sensors',
+  'people-management-for-engineers': 'professional',
   'programming-languages-compiler-engineering': 'software',
   'risk-management-decision-analysis': 'professional',
   'root-cause-analysis': 'professional',

@@ -44,6 +44,7 @@ import gis from './courses/gis/course.js';
 import emb from './courses/emb/course.js';
 import hpc from './courses/hpc/course.js';
 import operatingSystems from './courses/os/course.js';
+import peopleManagementForEngineers from './courses/people-management-for-engineers/course.js';
 import physicsForEngineers from './courses/physics-for-engineers/course.js';
 import powerSystems from './courses/power-systems-engineering/course.js';
 import probabilityStatistics from './courses/probability-statistics-data-analysis/course.js';
@@ -70,6 +71,10 @@ import verificationValidationAccreditation from './courses/verification-validati
 
 // The full catalog resolves these links. Course manifests can also run in isolation.
 const preparation = {
+  'people-management-for-engineers': [
+    { label: 'Technical Writing & Communication · Write a comment the author can act on', courseId: 'technical-writing-communication', lessonId: 'constructive-review', note: 'Optional before feedback. Practise anchoring a comment in observable work and making the request actionable.' },
+    { label: 'Engineering Process & CMMI · Assign process ownership', courseId: 'engineering-process-cmmi', lessonId: 'assign-process-ownership', note: 'Optional before mapping authority. Review who owns a recurring process and who decides a specific case.' },
+  ],
   'engineering-ethics': [
     { label: 'Risk Management & Decision Analysis · Identify and record risks', courseId: 'risk-management-decision-analysis', lessonId: 'identify-and-record-risks', note: 'Optional. Refresh how to describe the conditions and consequences of a risk.' },
     { label: 'Software Testing & Quality Engineering · Quality claims', courseId: 'software-testing-quality-engineering', lessonId: 'quality-claims', note: 'Optional. Review how observations support a bounded engineering claim.' },
@@ -503,7 +508,7 @@ export const definitions = [
   electricalEngineering, electroOpticalInfrared, engineeringEconomics, engineeringEthics, engineeringProcessCmmi, environmentalModeling, gameSimulationEngineArchitecture, generativeAI, guidanceNavigationControl, humanComputerInteraction,
   infrastructureCloudArchitecture, kubernetesOrchestration, mechanicalEngineeringMaterialsScience, modelingSimulation,
   numericalMethods, gfx, gis, emb, hpc, observabilityReliability, operatingSystems, optimizationOperationsResearch, orbitalMechanics,
-  physicsForEngineers, powerSystems, probabilityStatistics, compilerEngineering, radar, renewableEnergy, requirementsEngineering,
+  peopleManagementForEngineers, physicsForEngineers, powerSystems, probabilityStatistics, compilerEngineering, radar, renewableEnergy, requirementsEngineering,
   rfElectromagnetic, riskManagementDecisionAnalysis, roboticsAutonomousSystems, rootCauseAnalysis, secureSoftwareEngineering, securityPlus, sensorFusion,
   softwareArchitecture, softwareDesignPatterns, softwareModernization, softwarePerformance, softwareTesting, systemsEngineering, technicalProjectManagement, technicalWritingCommunication, verificationValidationAccreditation,
 ].map(course => {

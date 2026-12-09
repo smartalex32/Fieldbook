@@ -19,8 +19,6 @@ export default {
     audience: 'STEM professionals who have contributed to a team and are considering or entering people management.',
     prerequisites: [
       { label: 'Team project experience', note: 'Bring experience reading a handoff or review note and comparing a weekly plan in hours. The course starts with no management or hiring background.' },
-      { label: 'Technical Writing & Communication · Write a comment the author can act on', courseId: 'technical-writing-communication', lessonId: 'constructive-review', note: 'Optional before feedback. Practise anchoring a comment in observable work and making the request actionable.' },
-      { label: 'Engineering Process & CMMI · Assign process ownership', courseId: 'engineering-process-cmmi', lessonId: 'assign-process-ownership', note: 'Optional before mapping authority. Review who owns a recurring process and who decides a specific case.' },
     ],
     objectives: [
       'Route technical, staffing and formal concerns to the roles authorised to handle them.',
