@@ -17,9 +17,10 @@ The original Parkline case follows a soil-monitoring station whose dashboard can
 | Distinguish a requested outcome, a requirement, a proposed design and a recorded decision | requirements-handoff | engineering-handoffs introduces the document roles. |
 | Identify timing start, stop, units and coverage in a requirement | design-docs | requirements-handoff teaches the handoff and test boundary. Optional published refresher at [Writing measurable, verifiable requirements](../src/courses/requirements-engineering/content/foundations.js), app route `#course/requirements-engineering/req-iso29148-gtwr-quality`. |
 | Trace a labelled event through boxes, arrows and a boundary | evidence-diagrams | design-docs traces the system first. |
-| Distinguish log reading, summary, interpretation and recommendation | reports-and-uncertainty | evidence-brief introduces the chain; evidence-diagrams preserves the raw rows and missing value. |
+| Distinguish log reading, summary, interpretation and recommendation | reports-and-uncertainty | evidence-brief introduces the chain. The ledger in evidence-diagrams preserves the raw rows and missing value. |
+| Read an observation interval and distinguish it from variation across runs | reports-and-uncertainty | evidence-brief introduces the distinction. Optional [Separate repeatability from measurement uncertainty](../src/courses/probability-statistics-data-analysis/content/inference.js) refresher at `#course/probability-statistics-data-analysis/variation-and-uncertainty`. |
 | Compare a bounded time reading to an inclusive deadline | revision-lab | reports-and-uncertainty teaches interval interpretation just before practice. |
-| Translate a bounded comparison into an approval request and a spoken briefing | pilot-proposal | decisions-in-practice introduces future work and asks; reports-and-uncertainty and revision-lab supply the available evidence. |
+| Translate a bounded comparison into an approval request and a spoken briefing | pilot-proposal | decisions-in-practice introduces future work and asks. The readings reports-and-uncertainty and revision-lab supply the available evidence. |
 | Brief a decision, preserve qualification and handle a question | decision-presentation | pilot-proposal develops the specific ask and conditions. |
 
 ## Sources
@@ -139,3 +140,26 @@ Keep case state deterministic. Use native controls, retain focus after evaluatio
 ## Excluded topics
 
 None. The fictitious case covers non-safety-critical environmental monitoring.
+
+## Validation and integration
+
+### Maintainability review
+
+- The Node-importable manifest owns the lesson order, glossary, reference sheet and assessment IDs. Fieldbook's lab and figure cards, source disclosures, assessment forms and navigation retain ownership of their shared behaviour. The lab and diagrams enter through lazy imports. The ledger shared by the reading and lab uses one set of synthetic records.
+- The two optional refreshers resolve from the lessons where they are useful. The integration registry can also surface the requirements refresher from the overview through its preparation map. No prerequisite gating or progress migrations are needed. The course and its lesson IDs remain the same throughout the implementation.
+- The author checked the matched and unmatched claims against the run ledger, the inclusive 20 s boundary against the timing figure, and the capstone counts against the given intervals. Node exercises both ends of the rule, the unresolved interval, a missing acknowledgement and the capstone runs. The assessment distinguishes scored interpretation from review of learner-authored artefacts. Independent technical and instructional review and human subject-matter approval remain pending.
+- The course registered in a disposable copy of the app. The shared professional-discipline membership assertion required adding the new ID in that copy. The integration lead owns the real registry, its preparation map and that shared assertion. With the disposable registration and expectation in place, `npm test` reported 713 passing and three database-gated skips. `npm run typecheck` and `npm run build` passed. The build emits the existing bundle size and dependency-directive warnings.
+
+### Desktop acceptance
+
+- Chromium and WebKit at 1,280 × 800 rendered the built app in both themes. The course-specific Playwright suite exercised the catalog, direct lesson routes, each unit's preparation flow, both published refreshers, curricular search, glossary, revealable practice, reference sheet, Sources, course completion and score persistence. The lab comparison displayed the two revisions beside each other at default text size.
+- Checked diagram names and descriptions both in the lesson and in the expanded dialog. Keyboard expansion, zoom and Escape returned focus to the trigger. The lab section jump focused the intended section. Radio selection, checking revisions, pointer activation on desktop and reset worked through the lab card.
+
+### Mobile acceptance
+
+- Chromium and WebKit at 320 × 800 wrapped the paired revisions in reading order. With 200% root text in both themes, page width stayed at 320 px. Both touch-emulated browsers selected and checked a revision, reset the result and opened and closed the design figure. Measured touch targets were at least 44 px high for the revision choice and action buttons.
+
+### Adversarial UI testing
+
+- Both engines passed the same seven course checks on the production build. The evidence ledger retained an absent acknowledgement with no fabricated time. With real keyboard focus, Left and Right scrolled the table and Home and End reached its edges. The last ID column was reachable even at 320 px with enlarged text.
+- The lab cleared stale feedback on changing evidence or audience. The overclaim and the bounded choice returned different feedback. Reset restored the normal-load records, initial reader and empty choice and retained keyboard focus. Exercises used reduced motion and checked page-level overflow and browser errors.
