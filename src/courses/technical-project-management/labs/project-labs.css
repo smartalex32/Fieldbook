@@ -1,0 +1,93 @@
+.tpm-lab {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.tpm-lab > *,
+.tpm-controls > * {
+  min-width: 0;
+}
+
+.tpm-lab p,
+.tpm-evidence h4 {
+  margin: 0;
+}
+
+.tpm-controls {
+  display: grid;
+  gap: .75rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+}
+
+.tpm-controls input,
+.tpm-controls select {
+  min-width: 0;
+  width: 100%;
+  margin-inline: 0;
+  accent-color: var(--accent);
+}
+
+.tpm-controls input[type="range"] {
+  min-height: 28px;
+}
+
+@media (any-pointer: coarse) {
+  .tpm-controls input[type="range"] {
+    min-height: 44px;
+  }
+}
+
+.tpm-controls select {
+  min-height: 44px;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  font: inherit;
+}
+
+.tpm-lab :is(input, select, [tabindex]) {
+  scroll-margin-block: calc(var(--workspace-bar-height, 0px) + var(--lesson-tabs-height, 44px) + 12px) 12px;
+}
+
+.tpm-lab :is(input, select, [tabindex]):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.tpm-lab .lab-metrics ul {
+  margin: 0;
+  padding-inline-start: 1.15em;
+}
+
+.tpm-evidence {
+  display: grid;
+  gap: .4rem;
+}
+
+.tpm-table-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.tpm-table-scroll table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.tpm-table-scroll :is(th, td) {
+  padding: .45rem .6rem;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: normal;
+}
+
+.tpm-table-scroll thead th {
+  min-width: 5ch;
+}
+
+.tpm-table-scroll tbody th {
+  min-width: 7ch;
+  font-weight: 600;
+}

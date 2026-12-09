@@ -4,7 +4,7 @@
 
 Batch 13 Engineering Execution. Manifest discipline is Professional Development (`professional`), difficulty Applied. Entry assumes experience contributing to a team project, reading rows and timeline scales, and adding, subtracting, multiplying and dividing quantities with units. Learners need no scheduling software or prior project management vocabulary. The default audience is STEM professionals, including software engineers new to combined hardware and software delivery. Use international English, hours for effort, working days for duration, kelvin differences for the logger acceptance tolerance, and fictional euro costs. Inputs supplied the course ID and scope, with public sources, no subject exclusions, and no checkpoint. A separate planning commit precedes authoring.
 
-Learners start with engineering scope and finish by making a delivery recommendation with reproducible schedule, capacity, cost and release evidence. Allow 228 minutes for readings, worked examples and lab practice, plus approximately 35 minutes for unit reviews and the capstone.
+Learners start with engineering scope and finish by making a delivery recommendation with reproducible schedule, capacity, cost and release evidence. Allow 230 minutes for readings, worked examples and lab practice, plus approximately 35 minutes for unit reviews and the capstone.
 
 ## Preparation by stage
 
@@ -28,11 +28,11 @@ The two external destinations are optional, published lesson routes. Integration
 
 Accessed 9 December 2026. GAO and NASA are independent core bodies of practice. The coverage map follows their scheduling contents and GAO's cost and EVM chapters. Supplemental sources narrow the treatment of PERT and adaptive work.
 
-- **GAO Schedule.** U.S. Government Accountability Office. *Schedule Assessment Guide: Best Practices for Project Schedules*. GAO-16-89G, December 2015. Contents and Best Practices 1–10, especially §§2–4 (pp. 19–68), §§6–7 (pp. 83–96), §§8–10 (pp. 99–145). [Full guide](https://www.gao.gov/assets/gao-16-89g.pdf)
-- **NASA Schedule.** National Aeronautics and Space Administration. *NASA Schedule Management Handbook*. NASA/SP-2010-3403, 2010. Contents and chapters 1–10, especially §§4.3–4.4, 5.3–5.8, 6.2–6.3 and 7.3–7.11. Use as a body of practice for schedule planning, analysis, maintenance, control and communication. [NASA Technical Reports Server](https://ntrs.nasa.gov/citations/20110012668) · [Full handbook](https://ntrs.nasa.gov/api/citations/20110012668/downloads/20110012668.pdf)
+- **GAO Schedule.** U.S. Government Accountability Office. *Schedule Assessment Guide: Best Practices for Project Schedules*. GAO-16-89G, December 2015. Contents and Best Practices 1–10, especially Practices 2–4 (pp. 27–68), 6–7 (pp. 75–96), and 8–10 (pp. 99–145). [Full guide](https://www.gao.gov/assets/gao-16-89g.pdf)
+- **NASA Schedule.** National Aeronautics and Space Administration. *NASA Schedule Management Handbook*. NASA/SP-2010-3403, March 2011. Contents and chapters 1–10, especially §§4.3–4.4, 5.3–5.8, 6.2–6.3 and 7.3–7.11. Use as a body of practice for schedule planning, analysis, maintenance, control and communication. [NASA Technical Reports Server](https://ntrs.nasa.gov/citations/20110012668) · [Full handbook](https://ntrs.nasa.gov/api/citations/20110012668/downloads/20110012668.pdf)
 - **GAO Cost.** U.S. Government Accountability Office. *Cost Estimating and Assessment Guide: Best Practices for Developing and Managing Program Costs*. GAO-20-195G, March 2020. Contents and chapters 1–20, with chapters 6–11 for technical scope, WBS, ground rules, estimating and sensitivity, and chapters 18–19 for progress methods, variance and forecast. [Full guide](https://www.gao.gov/assets/gao-20-195g.pdf)
 - **NASA Technical Planning.** National Aeronautics and Space Administration. *NASA Systems Engineering Handbook*, NASA/SP-2016-6105 Rev. 2, §6.1, Technical Planning. Establishes technical effort, inputs, resource constraints, WBS, interfaces and review planning. [Section 6.1](https://www.nasa.gov/reference/6-1-technical-planning/)
-- **CMU PERT.** Chris Hendrickson, with Tung Au. *Project Management for Construction: Fundamental Concepts for Owners, Engineers, Architects, and Builders*. Second edition prepared for web publication, 2008. Chapter 11, §§11.2–11.4. Supports PERT formula and its treatment of merge bias, correlation and compression. [Advanced Scheduling Techniques](https://www.cmu.edu/cee/projects/PMbook/11_Advanced_Scheduling_Techniques.html)
+- **CMU PERT.** Chris Hendrickson, with Tung Au. *Project Management for Construction: Fundamental Concepts for Owners, Engineers, Architects, and Builders*. Carnegie Mellon University web edition. Chapter 11, §§11.2–11.4. Supports PERT formula and its treatment of merge bias, correlation and compression. [Advanced Scheduling Techniques](https://www.cmu.edu/cee/projects/PMbook/11_Advanced_Scheduling_Techniques.html)
 - **Scrum Guide.** Ken Schwaber and Jeff Sutherland. *The Scrum Guide*, November 2020. Scrum Theory, Scrum Events and Scrum Artifacts. Supports inspection, adaptation, increments and the distinction between a review and release authorisation. [Official HTML edition](https://scrumguides.org/scrum-guide.html)
 
 ## Coverage map
@@ -78,11 +78,11 @@ Groups and ordered unit IDs are listed below. A figure or lab appears alongside 
 | | `build-a-release-gate` | `choose-a-delivery-approach` | Create a versioned handoff and hold or release on evidence. | 12 |
 | | `manage-risk-and-plan-recovery` | `build-a-release-gate`, `forecast-cost-to-complete` | Compare feasible corrective actions with an owner and review trigger. | 14 |
 
-The 18 lessons total 228 minutes. Allow another 35 minutes for reviews and the capstone, for 263 minutes in the overview. Introductions and the network bridge are explanation-only. The schedule unit's first hands-on problem is the estimate lab. It links to the unit introduction as well as the prior estimate lesson.
+The 18 lessons total 230 minutes. Allow another 35 minutes for reviews and the capstone, for 265 minutes in the overview. Introductions and the network bridge are explanation-only. The schedule unit's first hands-on problem is the estimate lab. It links to the unit introduction as well as the prior estimate lesson.
 
 ## Case and lab assumptions
 
-Birch is a fictional retrofit of a cold-room temperature logger for a single pilot site. It records and exports readings. Operators retain existing alarms and manual procedures. The team must demonstrate a signed 24 h run with every scheduled 60 s record exported, temperature readings within 0.5 K of a reference at specified checkpoints, and operator handoff. Versioned fixture interface and firmware bench tests are predecessors of the integrated trial. Pilot sign-off is recorded at the end of the handoff. Remote alarms, fleet rollout and redesigning refrigeration controls are outside authorised scope.
+Birch is a fictional retrofit of a cold-room temperature logger for a single pilot site. It records and exports readings. Operators retain existing alarms and manual procedures. The team must demonstrate a signed 24 h run with every scheduled 60 s record exported, temperature readings within 0.5 K of a reference at elapsed hours 0, 8 and 16, and operator handoff. F allows three working days for setup, a continuous 24 h observation and review. Versioned fixture interface and firmware bench tests are predecessors of the integrated trial. The operator signs site acceptance at the end of handoff. The sponsor owns scope, budget and recovery authorisation. Remote alarms, fleet rollout and redesigning refrigeration controls are outside authorised scope.
 
 | ID | Activity | Immediate predecessor | Working days | Budget (€k) |
 | --- | --- | --- | ---: | ---: |
@@ -109,3 +109,28 @@ Use shared StaticFigure, PlotKit and SourceDocuments. The network figure shows l
 ## Deferred and excluded topics
 
 Deferred depth includes procurement and contract administration, financial accounting, programme and portfolio controls, formal EVMS compliance, multi-calendar scheduling and constraint optimisation, Monte Carlo schedule and cost risk, earned schedule, full Scrum training, change-control governance and personnel leadership. No subject exclusions are needed for this benign engineering pilot.
+
+## Implementation and validation evidence
+
+Author check by Codex, 9 December 2026. The implementation contains two groups, four units, 18 lessons (four introductions and one network bridge), five figures, three labs, 26 worked practice answers, four unit assessments and one capstone. The assessments have 17 scored items in total. The reference contains 28 glossary entries. Independent instructional and subject-matter review remain integration gates.
+
+### Maintainability review
+
+The course manifest imports plain content modules and lazy-loads figures, the Sources page and labs. The schedule model supplies the activity timings to the schedule and capacity labs. The status model reuses the timing and budget ledger for the earned-value figure. Model and curriculum tests import the manifest without Vite and check the plan order, earlier prerequisite roles, named lab routes and external preparation lesson IDs. Source page links use the editions in the inventory. NASA, Carnegie Mellon and Scrum Guide URLs returned HTTP 200 from the local shell. The research browser opened both GAO PDFs and their official product pages. Direct shell requests to the GAO host returned HTTP 403.
+
+A disposable copy used the proposed registry entry, the two optional preparation links, and the expected sixth Professional Development course in the fixed catalog assertion in `test/learning.test.js`. The initial registered Node run identified that expected membership discrepancy. With the current catalog expectation in the validation copy, `npm run typecheck` and `npm run build` passed, and `npm test` reported 715 passed, 3 database-dependent skips and no failures. The unregistered worktree also passed the Node suite at 715 passed and 3 skipped. Permanent registry, release compatibility fixtures and the shared assertion belong to integration.
+
+### Desktop acceptance
+
+The course-scoped `npm run test:browser -- browser/technical-project-management.spec.js` passed seven Chromium checks against Vite. Production Playwright passed seven checks per engine in Chromium and WebKit. The 1,280 px light and dark routes exercised all lessons, figures and labs, reference, Sources and capstone at 200% root text with reduced motion. The learner flow exercised the Professional Development catalog, the introduction and preparation progression in every unit, concept search, expanded figure caption and Escape focus return, glossary keyboard interaction, reveal and hide, unit and capstone scored feedback on reload, and manual completion persistence. Visual inspection of the light dependency figure and dark earned-value figure confirmed readable labels, units, and distinct shapes and marks.
+
+### Mobile acceptance
+
+Both engines passed the full production route walk at 320 px in both themes at 200% root text with no horizontal page overflow. The dark-theme keyboard witness exercised the PERT equation definition, the Illustrations section jump, arrow and endpoint keys, focus after reset and all four horizontal ledger navigation keys. End exposed the final float column. Emulated touch verified a 44 px minimum slider target, a tap changing fixture deferral to four working days and a tap resetting it to zero. The narrow pointer check verified a 28 px slider target. Visual inspection of the dark, narrow tied-path exercise confirmed the two labelled drivers, readouts and horizontally scrollable ledger. Physical-device and screen-reader review remain open.
+
+### Adversarial UI testing and numerical witnesses
+
+- PERT input 2/3/4 returned mean 3 and spread 0.333 working days. Input 2/3/10 returned 4 and 1.333 working days. Equal endpoints yielded zero spread. The pure model rejects reversed, negative and nonfinite inputs.
+- In the 3-day fixture case, B–D drives day 12. C has one day total and zero free float. E has one day of each. At 4 days both paths drive day 12, and at 5 days C–E drives day 13. The comparison reports a one-day shortfall when required finish stays day 12. Tested the 1- and 9-working-day fixture limits.
+- At 4 h/day of bench capacity and no move, intervals starting on days 2, 3 and 4 each overload by 4 h; the UI withholds a feasible finish. Four days of fixture deferral resolves the conflict and yields day 15. Reset restores 8 h/day and day 12. At 8 h/day, a one-day fixture move uses float and keeps day 12.
+- Day 6 PV/EV/AC are €24k/€16k/€20k, with SV −€8k, CV −€4k, SPI 0.667 and CPI 0.8. The bottom-up forecast is day 13 at €51k and the persistent-CPI cross-check is €62.5k. Conditional parallel qualification restores day 12 at €53k with the operator and witness gates intact.
