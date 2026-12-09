@@ -77,4 +77,4 @@ A CMMI practitioner should confirm the scope of the public terminology and the a
 6. The appraisal lesson and source inventory use the public distinction between flexible Evaluation Appraisals and rated Benchmark Appraisals. [CMMI Institute appraisal types](https://cmmiinstitute.com/learning/appraisals/types)
 7. The worked-example heading fits at 320 px with 200% text. The overview now labels the three supplemental preparations as optional.
 
-The course and assessment IDs, revisions and all 14 scored answers are preserved.
+The course and assessment IDs, revisions and all 14 scored answers are preserved. All 16 Tarn and Birch development checks passed. The first production run passed the new lab checks in both engines and exposed a timing race between the assessment's deferred result focus and the test's continuation action. A two-Tab test workaround also failed under the WebKit focus preferences. Waiting for the result focus and then activating the continuation link by keyboard passed all 12 repeated production navigation checks across both engines and widths.
