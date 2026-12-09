@@ -1,0 +1,71 @@
+.compression-lab {
+  display: grid;
+  min-width: 0;
+  gap: 1rem;
+}
+
+.compression-lab code {
+  overflow-wrap: anywhere;
+}
+
+.compression-lab summary {
+  cursor: pointer;
+  padding-block: .55rem;
+}
+
+.compression-controls,
+.compression-images {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  gap: .75rem;
+}
+
+.compression-lab .lab-control select {
+  min-width: 0;
+  max-width: 100%;
+  min-height: 44px;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  font: inherit;
+}
+
+.compression-lab .extra-raster canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  image-rendering: pixelated;
+}
+
+.compression-lab figcaption {
+  color: var(--text);
+  background: var(--surface);
+  padding: .35rem .6rem;
+}
+
+.compression-table {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.compression-table table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  font-size: .85em;
+}
+
+.compression-table th,
+.compression-table td {
+  border-bottom: 1px solid var(--line);
+  padding: .35em .2em;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+
+.compression-table caption {
+  text-align: start;
+  font-weight: 650;
+}
