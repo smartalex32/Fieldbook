@@ -146,11 +146,21 @@ export const briefingCheck = {
   ],
 };
 
+const parklineRoute = '#course/technical-writing-communication/';
+
 export const capstone = {
   id: 'parkline-decision-packet',
   title: 'Capstone: Parkline decision packet',
   description: 'Prepare a revised report, a traceable decision and a sponsor briefing. The scored questions check interpretation. Use the criteria to review your own artefacts and rehearsal.',
-  task: `The team has run a matched busy-load bench pair with the same five-message-per-second competing stream and expected IDs 41–44. B2 refers to the current design and Q3 to the queue candidate. Use V-01 endpoints, the provisional inclusive 20 s screen and the stipulated ±1 s elapsed-time error bound. The acknowledgement log remained operational through 30 s.
+  task: `Write a decision packet using these Parkline records.
+
+- [Requirement REC-01 and verification method V-01](${parklineRoute}requirements-handoff). REC-01 requires all four normal-load bench acknowledgements by 20 s. V-01 starts at gateway-recorded restoration and stops at the dashboard service's logged acknowledgement for the matching ID. The current design uses a harness re-send triggered at recorded restoration and the candidate starts its own replay.
+- [B1, Q1 and Q2 observation ledger](${parklineRoute}evidence-diagrams). Look for the table after the timing diagram. B1 and Q1 form the normal-load pair. Q2 is earlier candidate-only busy evidence, with one unresolved timing and one acknowledgement absent through 30 s.
+- [Bench report BR-01](${parklineRoute}reports-and-uncertainty). This is the report to update with the new busy pair while retaining the earlier records.
+- [Architecture decision record ADR-07](${parklineRoute}decision-records). The accepted queue decision applies to the bench candidate.
+- [Proposal P-02](${parklineRoute}pilot-proposal). The request covers matched busy bench work with field configuration unchanged. Reviewing a pilot requires confirmed recovery and a separate live-freshness check, timed from generating a new reading to acknowledging it. The sponsor and test engineer agree on that limit before testing.
+
+The team has run one matched busy-load bench pair using the V-01 replay procedures, the same five-message-per-second competing stream and expected IDs 41–44. B2 refers to the current design and Q3 to the queue candidate. Use the provisional inclusive 20 s busy screen and the stipulated ±1 s elapsed-time error bound. The acknowledgement log remained operational through 30 s.
 
 Recorded elapsed times, in ID order 41, 42, 43 and 44.
 
@@ -159,15 +169,15 @@ Recorded elapsed times, in ID order 41, 42, 43 and 44.
 
 A draft states “Every candidate reading made the deadline and the busy-load problem has been solved. Approve field deployment.” The records contain no live-freshness measurements.
 
-- For the verifier, write a concise follow-up to BR-01 with the method reference, raw results, per-run counts and the interpretation. Retain Q2 as earlier candidate-only evidence and note what the new pair adds.
+- For the verifier, write a concise follow-up to BR-01 with the method reference, raw results, per-run counts and the interpretation. Retain Q2 as earlier candidate-only evidence and describe what the new end-to-end comparison adds under the two replay procedures.
 - Write a constructive review comment on the draft. Link your follow-up to REC-01 and ADR-07, identifying what the busy screen and the existing requirement each cover. Propose the next decision and say whether the current ADR status needs to change on this evidence.
-- Prepare a three-step sponsor briefing. Include a labelled small table or diagram, a caption or text equivalent, and a short answer to “What did the queue fix?”. End with a specific request and a condition for reconsideration.`,
+- Prepare a three-step sponsor briefing. Include a labelled small table or diagram, a caption or text equivalent, and a short answer to “What did the queue fix?”. End with a specific bench request and explain what separate live-freshness evidence the sponsor needs before reconsidering a pilot.`,
   criteria: [
     'The raw eight readings and their run conditions remain recoverable. Each timing class follows from the given bound and inclusive deadline.',
-    'The distinction between matched busy-load comparison, the earlier unmatched Q2 run and the approved normal-load requirement is explicit.',
+    'The report distinguishes the matched end-to-end busy comparison under V-01, the earlier unmatched Q2 run and the approved normal-load requirement.',
     'The review comment locates the overclaim, gives its decision consequence and asks for a repair grounded in the evidence.',
     'The recorded decision preserves the bench-only scope and explains what evidence would prompt reconsideration.',
-    'The briefing can be understood from its caption or text equivalent. It names who should act, what to do next and which uncertainty still matters.',
+    'The briefing can be understood from its caption or text equivalent. It names the next bench action and its owner. It holds pilot advancement until recovery is confirmed and the sponsor reviews a separate per-ID live-freshness check against the limit and coverage agreed with the test engineer before testing.',
   ],
   questions: [
     {

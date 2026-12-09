@@ -1,3 +1,4 @@
+import { replayProcedure } from './parkline.js';
 import { sources } from './sources.js';
 
 export const handoffLessons = [
@@ -55,7 +56,11 @@ export const handoffLessons = [
 
 **Rationale.** A receipt at the dashboard service is a useful proxy for when the reading can be made available. Display rendering and higher load need their own evidence.
 
-**Verification record V-01.** Load the four known IDs, introduce the outage and log its recovery. Use the gateway restoration event as time zero. Match dashboard acknowledgements to the four IDs in the shared test record, preserving the elapsed times, measurement bound and any missing IDs. Judge each ID against the same limit. The case uses normal load to mean one station replaying its four IDs with no competing upload.
+**Verification record V-01.** Reset the bench between runs. Use the same station, four expected IDs (41–44) and payloads, staging order, scripted outage and restoration, and upload workload for both configurations in a matched pair. Normal load has no competing uploads. Stage the outage readings in the harness for the baseline and in the gateway queue for the candidate.
+
+${replayProcedure}
+
+Use the gateway restoration event as time zero and the dashboard service's recorded acknowledgement for the matching ID as the endpoint. Use one bench time reference and observe through 30 s. Preserve the elapsed times, the stipulated ±1 s bound and any missing acknowledgements in the run record. Judge each ID against the inclusive 20 s limit. The timed interval includes each configuration's replay initiation, so the result compares the full paths under these procedures.
 
 The revised handoff lets a tester identify the denominator, the two timing events and the verdict rule. It leaves design choices to the review.`,
     }],
@@ -97,11 +102,11 @@ The revised handoff lets a tester identify the denominator, the two timing event
       title: 'Design note DD-04 for review',
       text: `**Context and goal.** Outage readings can remain missing after live uploads resume. Support REC-01 for a normal-load replay at one station. Dashboard display changes and busy-load qualification are outside this design review.
 
-**Current design.** Send readings directly. In the bench harness the operator can manually re-send the expected IDs after reconnection. The current gateway has no automatic local replay.
+**Current design.** Send readings directly. The current gateway has no automatic local replay. In V-01, the harness automatically re-sends the staged IDs at gateway-recorded link restoration, with no human response delay.
 
 **Candidate.** Hold each reading locally, retry after restoration and remove it when the gateway receives its matching dashboard acknowledgement. Use the unique reading ID to avoid counting a repeated arrival twice. Bound the queue and record when it fills. The added local state must remain inspectable.
 
-**Open review decision.** Should new live readings get priority over replayed readings when both are waiting? Check the effect on outage recovery and on live freshness using the same mixed-load workload before authorising wider use.
+**Open review decision.** Should new live readings get priority over replayed readings when both are waiting? Live freshness is how soon a reading generated after restoration is acknowledged, measured from its generation at the station to the dashboard service's recorded acknowledgement for that ID. Compare outage recovery and live freshness under the same mixed workload before authorising wider use.
 
 This is a proposal with a precise review question. V-01 will supply evidence about the normal-load criterion. A separate mixed-load run can expose a risk and guide the next design review.`,
     }],

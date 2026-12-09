@@ -11,6 +11,14 @@ export default function RevisionLab() {
   const choiceGroup = useId();
   const review = revisionCase(evidence, audience);
   const choice = review.choices.find(item => item.id === selected);
+  const isVerifier = audience === 'verifier';
+  const readerTask = <p><strong>{isVerifier ? 'Verifier' : 'Sponsor'}’s decision.</strong> {isVerifier
+    ? 'Decide which timing verdict the selected bench records support.'
+    : 'Decide whether to authorise the next bench test or consider a field pilot.'}</p>;
+  const original = <div className="parkline-passage">
+    <h4>Original claim</h4>
+    <p>{originalClaim}</p>
+  </div>;
 
   function changeContext(setValue, value) {
     setValue(value);
@@ -37,14 +45,9 @@ export default function RevisionLab() {
         </select>
       </label>
     </div>
-    <p><strong>Reader’s decision.</strong> {audience === 'verifier'
-      ? 'Decide which timing verdict the selected bench records support.'
-      : 'Decide whether to authorise the next bench test or consider a field pilot.'}</p>
+    {readerTask}
     <EvidenceLedger runs={review.runs} />
-    <div className="parkline-passage">
-      <h4>Original claim</h4>
-      <p>{originalClaim}</p>
-    </div>
+    {original}
     <fieldset className="parkline-choices">
       <legend>Choose a revision for this reader</legend>
       {review.choices.map(item => <label key={item.id}>
@@ -64,11 +67,15 @@ export default function RevisionLab() {
           <h4>Timing result from the selected records</h4>
           <p>{review.result}</p>
         </div>
-        <div className="parkline-pair">
-          <div className="parkline-passage">
-            <h4>Your revision</h4>
-            <p>{choice.text}</p>
-            <p>{choice.feedback}</p>
+        <div className="parkline-comparison">
+          {readerTask}
+          <div className="parkline-pair">
+            {original}
+            <div className="parkline-passage">
+              <h4>Your revision</h4>
+              <p>{choice.text}</p>
+              <p>{choice.feedback}</p>
+            </div>
           </div>
           <div className="parkline-passage parkline-example">
             <h4>Example for this reader</h4>

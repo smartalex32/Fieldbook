@@ -1,3 +1,4 @@
+import { replayProcedure } from './parkline.js';
 import { sources } from './sources.js';
 
 export const briefingLessons = [
@@ -48,9 +49,11 @@ export const briefingLessons = [
 
 **Evidence and alternatives.** BR-01 confirmed four of four normal-load acknowledgements for the queue candidate and two of four for the current design. In a candidate-only busy run one ID was unresolved at the deadline and another was absent through 30 s. Waiting avoids the bench cost and leaves the cause and workload limit open.
 
-**Work and deliverable.** The test engineer will replay the same four IDs on each configuration under the same five-message-per-second competing stream. Use the V-01 endpoints and 20 s criterion as a provisional screen for the busy bench case. Repeat matched runs, keep per-ID logs and write an updated report with the run conditions.
+**Recovery check.** The test engineer will repeat matched runs with the same V-01 inputs and the same five-message-per-second competing stream on both configurations. ${replayProcedure} Use the V-01 restoration-to-acknowledgement interval and inclusive 20 s criterion as a provisional busy bench screen.
 
-**Next decision.** Review a supervised one-station field pilot only if every candidate run confirms all four IDs by 20 s and live freshness meets an agreed limit. Pause pilot advancement and investigate if a candidate ID is missing, unresolved or late, or if either configuration has an invalid observation log.
+**Separate live-freshness check.** Include identifiable new readings in the competing stream from restoration so the observation covers the period when live uploads compete with outage replay. On each configuration, the test engineer logs when the station generates each expected live ID and when the dashboard service records its matching acknowledgement, using the same bench time reference. Before testing, the operations sponsor and test engineer agree and record the inclusive maximum delay, the timing bound for this method, the number of paired runs, the generation window relative to restoration and the expected live IDs on the same schedule. Keep the log running through the last agreed deadline.
+
+**Deliverable and next decision.** The sponsor reviews the BR-01 follow-up with the agreed test plan, run conditions, per-ID logs and separate verdicts for recovery and live freshness. Review a supervised one-station field pilot only when every candidate run confirms all four outage IDs by 20 s and the upper end of every expected live ID's timing interval is within the agreed limit. Pause advancement and investigate any missing, unresolved or late candidate reading, incomplete planned coverage or invalid log on either configuration.
 
 The request commits time and a learning objective. A clean set of bench runs would support reviewing a pilot, with field conditions and risks still to be considered.`,
     }],
@@ -92,7 +95,7 @@ The request commits time and a learning objective. A clean set of bench runs wou
 
 1. **We request one half-day to compare both designs under busy load.** Say who will run the test and when the result comes back.
 2. **The queue met the criterion in one normal-load run.** Show B1 and Q1 as two of four and four of four confirmed by 20 s from restoration to dashboard acknowledgement. Add the candidate-only busy result and its two exceptions beside the comparison. Point to BR-01 for the raw records and the ±1 s timing rule.
-3. **The busy comparison will determine whether to review a field pilot.** State the pause conditions. Ask the sponsor for a decision on bench time and name the test engineer as owner.
+3. **Review a field pilot only after both bench checks pass.** Ask the sponsor for bench time and agreement with the test engineer on the live-freshness limit and coverage before testing. The engineer will report per-ID outage recovery and the separate generation-to-acknowledgement times for new readings. Ask the sponsor to review the BR-01 follow-up and hold advancement if any candidate result is missing, unresolved or late, or the planned observations are incomplete or invalid.
 
 **Question.** “Did the queue cause the busy-load gap?”
 

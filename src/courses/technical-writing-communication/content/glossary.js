@@ -5,6 +5,7 @@ export const glossary = [
   [['Gateway'], 'A device or service that passes data between parts of a system.'],
   [['Dashboard acknowledgement'], 'In Parkline, a recorded confirmation that the dashboard service received a specific reading ID.'],
   [['Live reading', 'live readings'], 'In Parkline, a reading recorded after the link returned.'],
+  [['Live freshness'], 'In Parkline, the time from generating a new reading at the station to the dashboard service recording the acknowledgement for that ID.'],
   [['Recovered reading', 'recovered readings'], 'In Parkline, a reading recorded during the outage and received after the link returned.'],
   [['Blocking comment'], 'A review comment identifying an issue that must be resolved before the artefact can support its intended action.'],
   [['Testable requirement'], 'An obligation written so independent readers can use the same evidence to judge whether it is met.'],

@@ -16,6 +16,7 @@ export function summariseRun(run) {
 export const originalClaim = 'The queue fixed recovery. All readings now arrive within 20 seconds.';
 
 const match = `B1 confirmed ${summariseRun(runs.baseline).timely} of ${expectedIds.length} expected IDs by ${deadline} s and Q1 confirmed ${summariseRun(runs.normal).timely} of ${expectedIds.length}. Both were normal-load bench runs.`;
+const replayLimit = 'These are end-to-end results under V-01, from restoration to dashboard acknowledgement. They include the baseline’s restoration-triggered harness re-send and the candidate’s own replay initiation.';
 const busyCounts = summariseRun(runs.busy);
 const busyResult = `In Q2, ${busyCounts.timely} of ${expectedIds.length} were confirmed timely. ID 43 spans 19–21 s and its timing is unresolved. ID 44 has no acknowledgement through ${observationEnd} s.`;
 const busyLimit = busyResult + ' Q2 has no busy-load baseline.';
@@ -24,8 +25,8 @@ const revisions = {
   normal: {
     verifier: {
       choice: 'In the matched normal-load pair, B1 confirmed two of four IDs and Q1 confirmed four of four by 20 s.',
-      example: match + ' Compare any higher-load run separately.',
-      action: 'The verifier can reproduce the comparison from the named runs, observed count and declared deadline.',
+      example: `${match} ${replayLimit} Compare any higher-load run separately.`,
+      action: 'The verifier can reproduce the comparison from the named runs, V-01 procedure and declared deadline.',
     },
     sponsor: {
       choice: 'Authorise a busy-load bench test. The 20 s result covers a single normal-load run of each design.',
@@ -36,7 +37,7 @@ const revisions = {
   busy: {
     verifier: {
       choice: 'Report the matched normal-load counts. Record Q2 separately with one unresolved timing and one missing acknowledgement.',
-      example: match + ' ' + busyLimit,
+      example: `${match} ${replayLimit} ${busyLimit}`,
       action: 'The verifier can audit the normal-load comparison and investigate the busy-load exceptions with the original ID records.',
     },
     sponsor: {
