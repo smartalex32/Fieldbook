@@ -46,12 +46,7 @@ export default {
     minutes: curriculum.flatMap(group => group.units).flatMap(unit => unit.lessons)
       .reduce((total, lesson) => total + lesson.minutes, 85),
     audience: 'STEM professionals and software developers who can read a short function and want to evolve an existing service safely.',
-    prerequisites: [
-      { label: 'Required preparation · Trace inputs and outputs in one language, read tables and simple percentages, and follow a build or release in source control.' },
-      { label: 'Optional refresher · Decompose by responsibility and change', courseId: 'software-architecture-system-design', lessonId: 'modules-and-dependencies', note: 'Refresh how software modules depend on each other before recovering an existing architecture.' },
-      { label: 'Optional refresher · Equivalence partitions and boundaries', courseId: 'software-testing-quality-engineering', lessonId: 'partitions-boundaries', note: 'Refresh how to choose representative inputs and boundary values before recording earlier behaviour.' },
-      { label: 'Optional refresher · Choose a rollout that can recover', courseId: 'devsecops-ci-cd', lessonId: 'deployment-recovery', note: 'Refresh rollout and recovery strategies before planning a cutover with live data.' },
-    ],
+    prerequisites: [{ label: 'Start with tracing inputs and outputs in one language, reading tables and percentages, and following a build or release in source control.' }],
     objectives: [
       'Recover a dependency map and choose a bounded modernisation increment.',
       'Capture current behaviour and verify observable contracts and effects in Java and JavaScript/TypeScript.',

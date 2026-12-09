@@ -10,6 +10,10 @@
   gap: 12px;
 }
 
+.econ-lab input[type="range"] {
+  height: 28px;
+}
+
 .econ-controls select {
   width: 100%;
   min-height: 44px;

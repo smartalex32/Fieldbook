@@ -32,7 +32,17 @@ for (const [id, domain] of Object.entries(added)) {
     for (const page of ['overview', 'reference', 'sources']) {
       assert.equal(destination(courseHref(course) + '/' + page).page, page);
     }
-    assert.ok(course.overview.prerequisites.some(link => link.courseId && link.lessonId));
+    const optionalLessons = course.overview.prerequisites.filter(link => link.courseId && link.lessonId);
+    assert.ok(optionalLessons.length);
+    const preparationRoutes = new Set();
+    for (const { courseId, lessonId } of optionalLessons) {
+      const route = `#course/${courseId}/${lessonId}`;
+      assert.ok(!preparationRoutes.has(route), 'Duplicate preparation link ' + route);
+      const resolved = destination(route);
+      assert.equal(resolved.course.id, courseId);
+      assert.equal(resolved.lesson?.id, lessonId);
+      preparationRoutes.add(route);
+    }
     assert.ok(course.reference.sheet.length && course.glossary.length);
     assert.ok(course.capstone.task && course.capstone.criteria.length && course.capstone.questions.length);
     const plan = await readFile(new URL('../docs/' + id + '-course-plan.md', import.meta.url), 'utf8');

@@ -39,6 +39,8 @@ for (const [width, colorScheme] of [[320, 'dark'], [1280, 'light']]) {
     const lifecycle = page.getByRole('region', { name: 'Compare pump life-cycle ledgers' });
     await expect(metric(lifecycle, 'Standard present cost')).toHaveText('247.46');
     await expect(metric(lifecycle, 'Efficient present cost')).toHaveText('232.15');
+    const rate = lifecycle.getByRole('slider', { name: 'Annual discount rate' });
+    expect((await rate.boundingBox()).height).toBeGreaterThanOrEqual(24);
     await lifecycle.getByRole('combobox', { name: 'Detailed ledger' }).selectOption('efficient');
     await lifecycle.locator('summary').filter({ hasText: 'Inspect the efficient pump ledger' }).press('Enter');
     await expect(lifecycle.getByRole('table').getByRole('row', { name: /^6 / })).toContainText('17.00');
@@ -70,6 +72,7 @@ test('the replacement rate control and reset work with phone touch', async ({ br
     const slider = lab.getByRole('slider', { name: 'Annual discount rate' });
     await expect(metric(lab, 'Challenger annual cost')).toHaveText('22.36');
     const { width, height } = await slider.boundingBox();
+    expect(height).toBeGreaterThanOrEqual(44);
     await slider.tap({ position: { x: width - 3, y: height / 2 } });
     await expect(slider).toHaveValue('12');
     await expect(metric(lab, 'Challenger annual cost')).not.toHaveText('22.36');

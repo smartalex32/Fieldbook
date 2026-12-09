@@ -15,10 +15,7 @@ export default {
     difficulty: 'Applied',
     minutes: 220,
     audience: 'STEM professionals who read tables and work with proportions, percentages and means. The course builds from basic arithmetic to practical engineering decisions.',
-    prerequisites: [
-      { label: 'Probability, Statistics & Data Analysis', courseId: 'probability-statistics-data-analysis', lessonId: 'describing-data', note: 'Optional refresher on fractions and distributions before checking forecast evidence and interpreting sampling results.' },
-      { label: 'Systems Engineering', courseId: 'systems-engineering', lessonId: 'trade-studies', note: 'Optional context for setting decision criteria and evaluating alternatives. The required ideas are introduced in this course.' },
-    ],
+    prerequisites: [{ label: 'Start with reading tables, proportions and percentages, and calculating a mean.' }],
     objectives: [
       'Record a prospective risk with an exposure, consequence and an evidence plan.',
       'Evaluate conditional outcomes, roll back a decision tree and check a repeatable simulation.',
