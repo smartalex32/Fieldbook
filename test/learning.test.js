@@ -33,7 +33,7 @@ test('domains group courses by discipline and resolve their own routes', () => {
   const professional = catalog.resolveRoute('#domain/professional');
   assert.deepEqual(professional.domain.courses.map(course => course.id), [
     'engineering-economics', 'requirements-engineering', 'risk-management-decision-analysis', 'root-cause-analysis', 'systems-engineering',
-    'technical-project-management',
+    'technical-project-management', 'technical-writing-communication',
   ]);
   const sensors = catalog.resolveRoute('#domain/sensors');
   assert.equal(sensors.page, 'domain');

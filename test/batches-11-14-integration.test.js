@@ -16,6 +16,7 @@ const added = {
   'root-cause-analysis': 'professional',
   'software-modernization': 'software',
   'technical-project-management': 'professional',
+  'technical-writing-communication': 'professional',
 };
 
 function destination(route) {

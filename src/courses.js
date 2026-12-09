@@ -63,10 +63,15 @@ import softwarePerformance from './courses/software-performance-engineering/cour
 import softwareTesting from './courses/software-testing-quality-engineering/course.js';
 import systemsEngineering from './courses/systems-engineering/course.js';
 import technicalProjectManagement from './courses/technical-project-management/course.js';
+import technicalWritingCommunication from './courses/technical-writing-communication/course.js';
 import verificationValidationAccreditation from './courses/verification-validation-accreditation/course.js';
 
 // The full catalog resolves these links. Course manifests can also run in isolation.
 const preparation = {
+  'technical-writing-communication': [
+    { label: 'Requirements Engineering · Write measurable, verifiable requirements', courseId: 'requirements-engineering', lessonId: 'req-iso29148-gtwr-quality', note: 'Review how wording ties a handoff to a test.' },
+    { label: 'Probability, Statistics & Data Analysis · Repeatability and measurement uncertainty', courseId: 'probability-statistics-data-analysis', lessonId: 'variation-and-uncertainty', note: 'Refresh the distinction before writing a qualification report.' },
+  ],
   'technical-project-management': [
     { label: 'Requirements Engineering · Verification, validation and acceptance', courseId: 'requirements-engineering', lessonId: 'req-verification-validation-acceptance', note: 'Connect deliverables to observable acceptance evidence.' },
     { label: 'Risk Management & Decision Analysis · Identify and record risks', courseId: 'risk-management-decision-analysis', lessonId: 'identify-and-record-risks', note: 'Review triggers and uncertainty before setting recovery decisions.' },
@@ -488,7 +493,7 @@ export const definitions = [
   numericalMethods, gfx, gis, emb, hpc, observabilityReliability, operatingSystems, optimizationOperationsResearch, orbitalMechanics,
   physicsForEngineers, powerSystems, probabilityStatistics, compilerEngineering, radar, renewableEnergy, requirementsEngineering,
   rfElectromagnetic, riskManagementDecisionAnalysis, roboticsAutonomousSystems, rootCauseAnalysis, secureSoftwareEngineering, securityPlus, sensorFusion,
-  softwareArchitecture, softwareDesignPatterns, softwareModernization, softwarePerformance, softwareTesting, systemsEngineering, technicalProjectManagement, verificationValidationAccreditation,
+  softwareArchitecture, softwareDesignPatterns, softwareModernization, softwarePerformance, softwareTesting, systemsEngineering, technicalProjectManagement, technicalWritingCommunication, verificationValidationAccreditation,
 ].map(course => {
   const links = preparation[course.id];
   if (!links) return course;
