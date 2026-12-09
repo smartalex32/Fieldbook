@@ -6,6 +6,7 @@ export const initialReleaseConditions = {
 
 const hold = (finding, nextAction, reviewTrigger) => ({
   decision: 'Hold the change',
+  canSignOff: false,
   finding,
   nextAction,
   reviewTrigger,
@@ -32,6 +33,7 @@ export function evaluateRelease({ evidence, boundaryEnforceable, signOffRecorded
   if (!signOffRecorded) {
     return {
       decision: 'Ready for an authority review',
+      canSignOff: true,
       finding: evidence === 'staffed'
         ? 'The staffed scope is verified and enforceable.'
         : 'The full intended scope has independent verification.',
@@ -43,6 +45,7 @@ export function evaluateRelease({ evidence, boundaryEnforceable, signOffRecorded
   if (evidence === 'staffed') {
     return {
       decision: 'Proceed within the staffed scope',
+      canSignOff: true,
       finding: 'Staffed operation is independently verified, the boundary is enforceable and the duty lead signed this scope.',
       nextAction: 'Operations maintains staffing and keeps manual service available outside the approved scope.',
       reviewTrigger: 'Return to manual service and reopen review if staffing or boundary enforcement fails.',
@@ -51,6 +54,7 @@ export function evaluateRelease({ evidence, boundaryEnforceable, signOffRecorded
 
   return {
     decision: 'Proceed within the full verified scope',
+    canSignOff: true,
     finding: 'The intended operating conditions are independently verified and the duty lead signed this scope.',
     nextAction: 'Operations monitors those conditions and keeps the verified manual fallback available.',
     reviewTrigger: 'Return to manual service and reopen review if the version or operating conditions change.',

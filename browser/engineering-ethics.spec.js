@@ -28,10 +28,12 @@ for (const width of [320, 390, 1280]) {
         const signOff = lab.getByRole('checkbox', { name: 'Duty lead sign-off recorded' });
         const readout = lab.locator('[aria-live="polite"]');
         await expect(readout).toContainText('Hold the change');
+        await expect(signOff).toBeDisabled();
         await expect.poll(() => pageWidth(page)).toBe(width);
 
         await evidence.selectOption('staffed');
         await expect(readout).toContainText('The change could still reach an unstaffed landing');
+        await expect(signOff).toBeDisabled();
         if (mobile) {
           for (const target of [evidence, boundary.locator('..'), signOff.locator('..')]) {
             expect((await target.boundingBox()).height).toBeGreaterThanOrEqual(44);
@@ -49,6 +51,14 @@ for (const width of [320, 390, 1280]) {
         await expect(readout).toContainText('Proceed within the staffed scope');
         await activate(mobile ? boundary.locator('..') : boundary, 'Space');
         await expect(readout).toContainText('Hold the change');
+        await expect(signOff).toBeDisabled();
+        await expect(signOff).not.toBeChecked();
+        await activate(mobile ? boundary.locator('..') : boundary, 'Space');
+        await expect(readout).toContainText('Ready for an authority review');
+        await expect(signOff).toBeEnabled();
+        await expect(signOff).not.toBeChecked();
+        await activate(mobile ? signOff.locator('..') : signOff, 'Space');
+        await expect(readout).toContainText('Proceed within the staffed scope');
 
         await evidence.selectOption('full');
         await expect(signOff).not.toBeChecked();
@@ -71,11 +81,18 @@ for (const width of [320, 390, 1280]) {
           await dialog.getByRole('button', { name: 'Close expanded diagram' }).tap();
           await expect(dialog).not.toBeVisible();
           await page.goto(base + 'sources');
-          await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
+          await page.evaluate(() => { document.documentElement.style.fontSize = ''; });
           await page.getByText('Verified source inventory', { exact: true }).tap();
           await page.getByText('Curriculum coverage map', { exact: true }).tap();
-          await expect(page.getByRole('columnheader', { name: 'Destination' })).toBeVisible();
+          const heading = page.getByRole('columnheader', { name: 'Destination' });
+          await expect(heading).toBeVisible();
+          const fontSize = () => heading.evaluate(el => parseFloat(getComputedStyle(el).fontSize));
+          const defaultSize = await fontSize();
+          await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
+          await expect.poll(fontSize).toBeCloseTo(2 * defaultSize);
           await expect.poll(() => pageWidth(page)).toBe(width);
+          await page.getByRole('link', { name: 'safety-release-decisions', exact: true }).first().tap();
+          await expect(lessonHeading(page)).toHaveText('Hold or escalate a release');
         }
         expect(errors).toEqual([]);
       } finally {

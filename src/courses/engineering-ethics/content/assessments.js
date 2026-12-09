@@ -110,6 +110,7 @@ export const accountabilityAssessment = {
 
 export const capstone = {
   id: 'coldwater-decision-review',
+  revision: 2,
   title: 'Capstone · Coldwater cooling centres',
   description: 'Write and revise an accountable public-interest decision for a fictional municipal service. The scored questions check selected reasoning. Review your memo and revision against the project criteria.',
   task: `You are the advisory engineer for fictional Coldwater. During the coming heat alert the municipality needs to route residents to cooling centres. Write a brief for the duty service director using the case below. All evidence and rules are classroom fixtures.
@@ -132,18 +133,18 @@ The duty service director owns release and can require a hold. The independent s
 
 Methods are available in [Ethics, standards and legal duties](#course/engineering-ethics/duties-and-authority), [Hold or escalate a release](#course/engineering-ethics/safety-release-decisions), [Report and coordinate a security concern](#course/engineering-ethics/coordinate-a-disclosure), [Decide whether an AI system is ready](#course/engineering-ethics/govern-ai-in-use) and [Write a decision someone can revisit](#course/engineering-ethics/write-and-revisit-a-decision).`,
   criteria: [
-    'R-4 shows 4 of 80 (5%) and 8 of 20 (40%) misrouted. The record distinguishes replay from live evidence and names affected residents and likely service delays.',
-    'The memo compares schedule and service capacity with public safety, fairness and privacy. It identifies the missing live conditions and protects staffed manual service while the shadow conditions are incomplete.',
+    'Use R-4 to derive each group’s misrouting count and rate and explain what the pooled accuracy hides. Distinguish replay from live evidence and name the possible effect on residents.',
+    'The memo compares schedule and service capacity with public safety, fairness and privacy. Explain which conditions each alternative meets at the first decision and justify the service plan.',
     'The record names the director and independent reviewer, reassigns affected procurement judgement, keeps S-2 restricted, and gives the security and privacy owners a follow-up and escalation point.',
     'The memo identifies how to verify an adopted rule or applicable law, and asks for equivalent service and manufacturing, repair and end-of-use evidence for W-1.',
-    'The revision records privacy approval and the failed capacity condition separately, protects the manual queue, and gives a verified staffing trigger and reapproval owner. It tracks S-2 until remediation has an owner and follow-up.',
+    'Separate the changed evidence from the remaining constraints. Justify the new operating decision, identify what would reopen it and who owns that review, and give S-2 an accountable follow-up.',
   ],
   questions: [
     {
       id: 'explain-group-impact', lessonId: 'govern-ai-in-use',
       prompt: 'What limitation of the vendor’s 88% score matters most to the director’s release decision?',
-      choices: ['It averages 5% and 40% observed misrouting without showing that errors concentrate in a smaller group', 'It gives equal weight to groups even though the main-language group provided more replay cases', 'It leaves the main-language rate unknown because the total counts are for the whole trial'],
-      correct: 0, explanation: 'The subgroup error rates reveal unequal observed performance. Also preserve the small sample and offline trial limits when deciding what evidence is still needed.',
+      choices: ['It combines correct results across both groups and hides 4 of 80 main-language and 8 of 20 additional-language requests misrouted', 'It gives equal weight to groups even though the main-language group provided more replay cases', 'It leaves the main-language rate unknown because the total counts are for the whole trial'],
+      correct: 0, explanation: 'The pooled accuracy is (76 + 12)/100 = 88%. Misrouting is 4/80 = 5% and 8/20 = 40%, with 12/100 errors overall. Preserve the smaller group’s sample size and the offline trial limits when deciding what evidence is still needed.',
     },
     {
       id: 'decide-before-shift', lessonId: 'safety-release-decisions',

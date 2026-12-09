@@ -49,7 +49,7 @@ export const evidenceLessons = [
       },
       {
         title: 'Escalate to someone who can intervene',
-        text: 'Escalation means raising an unresolved concern to an authority able to act. Send the finding, evidence limits, possible harm and immediate recommendation to the named lead and safety reviewer. If the lead presses ahead and exposure remains, follow the safety escalation route to the next competent authority in time for it to act. The National Society of Professional Engineers code addresses overruling engineering judgement when life or property is endangered. Ohio rule 4733-35-03 sets specific duties for covered registrants where public safety, health and welfare lack protection, including notification of the proper authority when the registrant judges the situation sufficiently important. Determine which rules and reporting routes apply in context, and use emergency procedures when warranted.',
+        text: 'Escalation means raising an unresolved concern to an authority able to act. Send the finding, evidence limits, possible harm and immediate recommendation to the named lead and safety reviewer. If the lead presses ahead and exposure remains, follow the safety escalation route to the next competent authority in time for it to act. NSPE Rule II.1.a calls for notifying the employer or client and any other appropriate authority when a decision overrides engineering judgement and endangers life or property. Ohio rule 4733-35-03(A) separately directs covered engineers and surveyors facing a situation where public safety, health and welfare lack protection to end the employer or client relationship and decline responsibility for the design, report or statement. It also directs notification of the proper authority if the registrant judges the situation sufficiently important. Determine which rules and reporting routes apply in context, and use emergency procedures when warranted.',
       },
       {
         title: 'Require evidence of the control and a clear restart decision',
@@ -106,7 +106,7 @@ export const evidenceLessons = [
       { prompt: 'A reviewer confirms that two of the six warnings repeat the same valid failure. Four runs are still unresolved. What can the corrected summary say?', answer: 'Report 30 attempts, 24 passes, two valid failures and four unresolved runs. Among the 26 classifiable runs, 24 passed. State the repeat pattern and link the evidence. Reassess the release criterion using the failures and the remaining uncertainty.' },
       { prompt: 'The analyst says a filter setting accidentally excluded the warnings. What comes before naming the cause in the committee report?', answer: 'Preserve the filter version and ledger, check the explanation independently and state what has been confirmed. Correct the chart and notify the decision owner now. Use the designated integrity process if evidence warrants it.' },
     ],
-    sources: [engineeringCouncil('Principles 1 and 3'), nspe('II.3.a and III.3.a'), researchMisconduct('§§93.102–103, 93.211–212, 93.227 and 93.234')],
+    sources: [engineeringCouncil('Principles 1 and 3'), nspe('II.3.a and III.3.a'), researchMisconduct('§§93.75, 93.102–103, 93.211–212, 93.227 and 93.234')],
   },
   {
     id: 'protect-research-participants',
@@ -128,7 +128,7 @@ export const evidenceLessons = [
       },
       {
         title: 'Ask an independent office to determine the review path',
-        text: 'An institutional review board is an independent committee that reviews research involving people under applicable requirements. For covered US Department of Health and Human Services research, 45 Code of Federal Regulations (CFR) Part 46 Subpart A specifies when requirements apply and addresses exemptions, review and consent. Other settings have their own rules and institutional routes. Tell the designated office the purpose, methods, recruitment, data and funding. Ask the office for a determination before collecting data or recruiting, and resubmit material changes through the applicable process.',
+        text: 'An institutional review board is an independent committee that reviews research involving people under applicable requirements. For covered US Department of Health and Human Services research, 45 Code of Federal Regulations (CFR) Part 46 Subpart A §§46.101–102 help determine whether the policy applies. Is the activity a systematic investigation designed to produce knowledge beyond this operation? A study can serve that aim as well as local improvement. Will investigators interact with living people or use identifiable private information or specimens? The reviewer then checks coverage, exemptions and the applicable review and consent route. Other settings have their own rules. Tell the designated office the purpose, methods, recruitment, data and funding. Ask the office for a determination before collecting data or recruiting, and resubmit material changes through the applicable process.',
       },
     ],
     examples: [{
@@ -139,6 +139,6 @@ export const evidenceLessons = [
       { prompt: 'The supervisor says a signed form solves the concern if the study takes place at a mandatory meeting. What would you change?', answer: 'Separate the study from mandatory work and use an independent contact. Provide time to understand the task and an effective way to decline without a penalty. Ask the designated reviewer to assess the revised recruitment and consent plan before enrolment.' },
       { prompt: 'Mid-study the team wants to add audio recordings for a future research question. What should it do first?', answer: 'Pause the proposed addition and describe the new purpose, privacy exposure, storage and who will listen. Request an amendment or new determination through the applicable process and update consent or permissions as required before collecting the audio.' },
     ],
-    sources: [engineeringCouncil('Principles 1, 2 and 4'), belmont('Parts B and C'), commonRule('§§46.101, 46.104, 46.109, 46.111 and 46.116')],
+    sources: [engineeringCouncil('Principles 1, 2 and 4'), belmont('Parts B and C'), commonRule('§§46.101–102, 46.104, 46.109, 46.111 and 46.116')],
   },
 ];

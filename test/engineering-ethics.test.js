@@ -67,6 +67,7 @@ test('the release rehearsal holds when evidence or enforcement is missing even w
       for (const signOffRecorded of [false, true]) {
         const record = evaluateRelease({ evidence, boundaryEnforceable, signOffRecorded });
         const supported = evidence === 'full' || (evidence === 'staffed' && boundaryEnforceable);
+        assert.equal(record.canSignOff, supported);
         if (!supported) assert.equal(record.decision, 'Hold the change');
         else if (!signOffRecorded) assert.equal(record.decision, 'Ready for an authority review');
         else if (evidence === 'staffed') assert.match(record.decision, /staffed scope/);
