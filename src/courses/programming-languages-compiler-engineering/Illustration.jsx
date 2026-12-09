@@ -44,9 +44,9 @@ function Pipeline() {
 }
 
 function ExpressionTrees() {
-  const concrete = [[132, 49, 'E', -1], [51, 85, 'T', 0], [110, 85, '+', 0], [190, 85, 'T', 0],
-    [51, 121, 'F', 1], [144, 121, 'T', 3], [190, 121, '*', 3], [236, 121, 'F', 3],
-    [51, 157, '2', 4], [144, 157, 'F', 5], [236, 157, '4', 7], [144, 193, '3', 9]];
+  const concrete = [[132, 49, 'E', -1], [51, 85, 'E', 0], [110, 85, '+', 0], [190, 85, 'T', 0],
+    [51, 121, 'T', 1], [144, 121, 'T', 3], [190, 121, '*', 3], [236, 121, 'F', 3],
+    [51, 157, 'F', 4], [144, 157, 'F', 5], [236, 157, 'n:4', 7], [51, 193, 'n:2', 8], [144, 193, 'n:3', 9]];
   const abstract = [[408, 65, '+', -1], [347, 119, '2', 0], [467, 119, '*', 0], [430, 174, '3', 2], [505, 174, '4', 2]];
   return <>
     <Label x={135} y={24}>Concrete parse tree</Label>
@@ -55,7 +55,7 @@ function ExpressionTrees() {
       {nodes.map(([x, y, , parent], index) => parent >= 0 &&
         <Edge key={index} arrow={false} points={[[nodes[parent][0], nodes[parent][1] + 11], [x, y - 11]]} />)}
       {nodes.map(([x, y, label], index) => <g key={index}>
-        <circle cx={x} cy={y} r="12" fill="var(--surface)" stroke={group ? green : blue} strokeWidth="2" />
+        <circle cx={x} cy={y} r={label.length > 1 ? 15 : 12} fill="var(--surface)" stroke={group ? green : blue} strokeWidth="2" />
         <Label x={x} y={y + 4}>{label}</Label>
       </g>)}
     </g>)}
@@ -121,7 +121,7 @@ const pipeline = {
 };
 const expressionTrees = {
   title: 'Parse tree and abstract syntax tree for 2 + 3 × 4',
-  caption: 'The concrete tree expands expressions (E), terms (T) and factors (F). The abstract tree has five nodes. Addition has children 2 and multiplication, and multiplication has children 3 and 4. Both trees group multiplication first.',
+  caption: 'The concrete tree expands expressions (E), terms (T) and factors (F). A leaf such as n:2 is a number token with spelling 2. The abstract tree has five nodes. Addition has children 2 and multiplication, and multiplication has children 3 and 4. Both trees group multiplication first.',
   viewBox: '0 0 560 220',
   drawing: <ExpressionTrees />,
 };

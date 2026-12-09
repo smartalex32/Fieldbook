@@ -151,7 +151,12 @@ export function toLlvm(module) {
       }
     }
     lines.push('}');
-    if (traps) lines.push('; Calx traps on a zero divisor, but LLVM sdiv and srem by zero are undefined behaviour.', '; A real Calx front end would branch to a trap call before each division.');
+    if (traps) lines.push(
+      '; Calx traps on a zero divisor. LLVM sdiv and srem are undefined in that case.',
+      '; LLVM also leaves INT_MIN with divisor -1 undefined for both operations.',
+      '; For that pair Calx division must trap and Calx remainder must return zero.',
+      '; Production lowering needs explicit branches before the raw LLVM operations.',
+    );
   }
   return lines.join('\n');
 }

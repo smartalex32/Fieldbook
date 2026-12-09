@@ -6,6 +6,7 @@
 
 import { CalxTrap, binary as evaluateBinary } from './semantics.js';
 import { uses } from './ir.js';
+import { dominators } from './ssa.js';
 
 export const vmLimits = { fuel: 256, trace: 256, callDepth: 64, stack: 256, output: 100 };
 
@@ -89,7 +90,13 @@ function compileFunction(fn) {
   const code = [];
   const blockAddress = new Map();
   const patches = [];
+  const { dominates } = dominators(fn);
   const emit = (op, fields = {}, comment = '') => code.push({ op, ...fields, comment });
+
+  const emitJump = (op, from, label) => {
+    emit(op, { label, loopBackEdge: dominates(label, from) });
+    patches.push(code.length - 1);
+  };
 
   const push = (operand) => {
     if (typeof operand === 'number') emit('PUSH_CONST', { value: operand });
@@ -127,12 +134,11 @@ function compileFunction(fn) {
       if (term.a === null) emit('RET_NONE');
       else { push(term.a); emit('RET'); }
     } else if (term.op === 'jump') {
-      if (term.target !== next) { emit('JMP', { label: term.target }); patches.push(code.length - 1); }
+      if (term.target !== next || dominates(term.target, block.label)) emitJump('JMP', block.label, term.target);
     } else {
       push(term.cond);
-      emit('JZ', { label: term.else });
-      patches.push(code.length - 1);
-      if (term.then !== next) { emit('JMP', { label: term.then }); patches.push(code.length - 1); }
+      emitJump('JZ', block.label, term.else);
+      if (term.then !== next || dominates(term.then, block.label)) emitJump('JMP', block.label, term.then);
     }
   });
   for (const address of patches) code[address].target = blockAddress.get(code[address].label);
@@ -197,12 +203,12 @@ export function runBytecode(compiled, { inputs = {}, fuel = vmLimits.fuel, trace
         case 'NEG': stack.push((-pop()) | 0); break;
         case 'NOT': stack.push(pop() ? 0 : 1); break;
         case 'JMP':
-          if (instruction.target <= pc) backEdges[frame.fn] += 1;
+          if (instruction.loopBackEdge) backEdges[frame.fn] += 1;
           frame.pc = instruction.target;
           break;
         case 'JZ':
           if (pop() === 0) {
-            if (instruction.target <= pc) backEdges[frame.fn] += 1;
+            if (instruction.loopBackEdge) backEdges[frame.fn] += 1;
             frame.pc = instruction.target;
           }
           break;

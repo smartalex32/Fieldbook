@@ -239,6 +239,20 @@ test('generated targets retain typing, names, control flow and wrapping code', (
   assert.match(wat, /\(export "main"\)/);
 });
 
+test('VM profile counters distinguish natural loops from earlier bytecode addresses', () => {
+  const nested = 'if (n > 0) { if (n > 1) { print 1; } else { print 2; } } return n;';
+  const sum = presets['sum-loop'];
+  for (const passes of [null, allPasses]) {
+    const branch = runBytecode(bytecodeFor(nested, ['n'], passes).compiled, { inputs: { n: 3 } });
+    assert.deepEqual(outcome(branch), complete(3, ['1']));
+    assert.equal(branch.calls.main, 1);
+    assert.equal(branch.backEdges.main, 0);
+    const loop = runBytecode(bytecodeFor(sum.source, sum.inputs, passes).compiled, { inputs: { n: 8 } });
+    assert.deepEqual(outcome(loop), complete(36));
+    assert.equal(loop.backEdges.main, 8);
+  }
+});
+
 test('collector policies distinguish a cycle, a marked list and a remembered edge', () => {
   const cycle = heapScenarios.cycle;
   assert.ok(referenceCounting(cycle).freed.includes('A'));

@@ -10,7 +10,8 @@ export default function Sources() {
     description="Find the curricula behind the course, the specifications used for Calx’s targets and the limits of the lab models."
     documents={[
       ['Sources and curriculum coverage', section('## Verified sources', '## Outline')],
-      ['Calx lab models and limits', section('## Labs and model contracts', '## Design record')],
+      ['Calx lab models and limits', section('## Labs and model contracts', '## Local capstone setup')],
+      ['Local capstone setup', section('## Local capstone setup', '## Design record')],
     ]}
   />;
 }

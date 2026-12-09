@@ -1,6 +1,6 @@
 # Batch 11 integration report
 
-Advanced Engineering registers five courses. The catalog grows from **54 to 59 courses**, from **1,340 to 1,536 lessons**, and from **1,200 to 1,282 scored assessments**. The 11 reservations for Batches 12–14 would bring the registered total to 70. Independent AI review is complete for Digital Image & Signal Compression and underway for the other four courses. Human subject-matter approval remains pending for all five.
+Advanced Engineering registers five courses. The catalog grows from **54 to 59 courses**, from **1,340 to 1,536 lessons**, and from **1,200 to 1,282 scored assessments**. The 11 reservations for Batches 12–14 would bring the registered total to 70. Review dispositions are recorded below. Human subject-matter approval remains pending for all five.
 
 | Course and plan | Groups | Units | Lessons | Figure placements | Labs | Scored assessments | Scored questions |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -35,12 +35,15 @@ The course-owned lab modules reuse Fieldbook's figure, plot, control, theme and 
 
 Gemini 4 Carbon (High) independently checked compression and surfaced issues in math rendering, lesson checks, transform feedback, error plots, coding baselines, figures and reference links. The integration fixes preserve the course's deterministic numerical witnesses and add regression evidence. [Compression review and disposition](reviews/digital-image-signal-compression.md)
 
+The compiler review was completed in a separate Codex session after Gemini 4 Carbon reached its quota. The completion reproduced 29,984 differential comparisons with agreement and 32 bounded VM stops. All 37 sampled LLVM listings compiled in Clang. The integration changes correct loop classification, graph routing, the concrete parse tree, capstone setup and assessment cues. The independent architecture and mechanics reports have been received and their findings are being resolved. [Compiler review and disposition](reviews/programming-languages-compiler-engineering.md) · [Computer Architecture review](reviews/computer-architecture.md) · [Mechanics review](reviews/mechanical-engineering-materials-science.md)
+
 | Check | Integrated result |
 | --- | --- |
 | Node with fresh, dedicated PostgreSQL databases | 692 passed, 0 skipped. |
 | Type checking | Passed. |
 | Production build | Passed. Vite reports its existing large-entry warning. |
 | Five-course production browser matrix | 150 passed, with 75 each in Chromium and WebKit. |
+| Full browser matrix before review corrections | Chromium 625 of 625. WebKit 616 of 625, with eight reproduced baseline failures and one development-server reload. The reload case passed on retry. |
 | Automated accessibility | 152 axe-core scans across 38 labs at 320 px and 1,280 px in both themes. No violations were reported by the selected WCAG rules. |
 | Compatibility replay against the frozen 54-course checkout | 2,116 old bookmarks and 1,200 saved assessments resolve to the same records. |
 | PostgreSQL-backed Chromium platform suite | Four passed, covering account isolation, guest progress transfer, curator updates and failed-service recovery. |
@@ -61,6 +64,8 @@ The same engines exercised 320 px layouts and emulated Pixel 7 and iPhone 13 tou
 ### Adversarial UI testing
 
 Both engines exercised 200% root text, reduced motion, light and dark modes, keyboard slider limits and table disclosures. Dedicated cases include faulty Calx input, true pattern nulls and waveguide cutoff, processor dependency stalls, deformation limits and compression criteria with different fidelity thresholds. A Communications Engineering WebKit test lost its execution context when the development server reloaded the roadmap. The same case passed on the unchanged server in a focused rerun.
+
+The eight frozen-baseline WebKit failures reproduced in the expanded checkout. They affect signed-in feedback, guest merge focus, five curator flows and selection of a radio label beside a long equation at 320 px. [Frozen baseline](../batches-11-14/preflight.md#validation-setup)
 
 ### Catalog performance
 

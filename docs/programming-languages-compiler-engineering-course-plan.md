@@ -40,7 +40,7 @@ Additional opened sources and their use.
 - Carnegie Mellon University, *15-411/611 Compiler Design*, Spring 2023. The linked lecture index supports instruction selection, liveness, semantics, allocation and runtime topics. [CMU schedule](https://www.cs.cmu.edu/~janh/courses/411/23/schedule.html)
 - Robert Nystrom, *Crafting Interpreters*, Genever Benning, 2021, parts I–III. Tree-walk evaluation, parsing, lexical resolution, bytecode, call frames and collection. [Author’s contents](https://craftinginterpreters.com/contents.html)
 - Shriram Krishnamurthi, *Programming Languages: Application and Interpretation*, 3rd ed., v3.2.5, 2025. Paradigms, binding, evaluations, type systems and inference. [Author’s edition page](https://www.plai.org/)
-- LLVM Project, *LLVM Language Reference Manual*, function, integer arithmetic, poison and phi sections, and *My First Language Frontend with LLVM*, chapters 3–5 and 8. Use the language reference for semantics and the tutorial for emission, JIT and object files. [Language reference](https://llvm.org/docs/LangRef.html) · [LLVM tutorial](https://llvm.org/docs/tutorial/MyFirstLanguageFrontend/index.html)
+- LLVM Project, *LLVM Language Reference Manual*, function, integer arithmetic, poison, signed division and remainder, and phi sections, and *My First Language Frontend with LLVM*, chapters 3–5 and 8. Use the language reference for semantics and the tutorial for emission, JIT and object files. [Language reference](https://llvm.org/docs/LangRef.html) · [Signed division](https://llvm.org/docs/LangRef.html#sdiv-instruction) · [Signed remainder](https://llvm.org/docs/LangRef.html#srem-instruction) · [LLVM tutorial](https://llvm.org/docs/tutorial/MyFirstLanguageFrontend/index.html)
 - WebAssembly Community Group, *WebAssembly Core Specification*, release 3.0, validation, numerics, instructions and binary modules. Integer width, signed division, branch depth, typing and encoding. [Core specification](https://webassembly.github.io/spec/core/) · [Numerics](https://webassembly.github.io/spec/core/exec/numerics.html)
 - Lesson references credit individual algorithms and engineering systems. Calx outputs and budgets are verified against the checked-in models and tests, independently of the reference curricula.
 
@@ -236,19 +236,45 @@ Cumulative assessment **Review language engineering** (`engineering-review`).
 | `ir` | Compare three-address, SSA and LLVM-style views, toggle six passes, compare static and executed IR operations, and inspect before/after listings and pass logs. | Both IR runs use the same input (10 for each named parameter). Counts include block terminators and executed phis. Passes stop after at most six rounds. Timing and speed depend on the eventual target. |
 | `vm` | Change the same source or named input, toggle optimisation, step through instructions, read the local slots, operand stack and result. JIT mode also varies an illustrative hotness threshold. | 256 VM instructions, 64 nested calls, 256 operand values and 100 output lines. Budget stops are incomplete runs. Hotness is measured from a completed or bounded run; there is no native JIT in the lab. |
 | `registers` | Vary the register budget and view intervals, spill loads and stores, IR and simulated machine code; compare the result with the interpreter. | One conservative interval per name, private register file per frame, two scratch registers, fixed input 5, and a bounded simulator. |
-| `targets` | Compare WebAssembly text, transpiled JavaScript, and LLVM-style SSA before/after passes. | Lab renders text. Only fixed, terminating or promptly trapping WebAssembly fixtures run in Node, with two output-only imports. A mixed top-level return uses a WebAssembly presence flag and value. The LLVM sketch shows typed structure and identifies where production trap checks and an optional-return ABI would be required. |
+| `targets` | Compare WebAssembly text, transpiled JavaScript, and LLVM-style SSA before/after passes. | Lab renders text. Only fixed, terminating or promptly trapping WebAssembly fixtures run in Node, with two output-only imports. A mixed top-level return uses a WebAssembly presence flag and value. The LLVM sketch shows typed structure and identifies where production lowering needs trap checks for zero divisors and signed division overflow, a defined zero for the signed remainder corner case, and an optional-return ABI. |
 | `gc` | Change a synthetic reference graph, select counting, tracing, copying or minor collection, and step through reachability and reclamation. | Word sizes are fixture units. The model illustrates serial snapshots and a remembered set. It does not represent Calx allocations, write-barrier cost or collector pause times. |
 
 ### Calx behaviour and notation
 
 - Bare top-level code is the entry point. A preset can supply integer parameters. Statements may declare variables, assign, branch, loop, call, print or return. Named functions see their own parameters and locals. Type annotations can be omitted when constraints determine the type. All named functions must return on every path. A top-level path that falls through returns no value.
-- `int` wraps to a signed 32-bit result for addition, subtraction and multiplication. Division truncates towards zero. Remainder follows the dividend’s sign. Division and remainder trap on a zero divisor, and division traps at −2³¹ ÷ −1. Left-to-right evaluation and short circuiting preserve the order of printed output and traps.
+- `int` wraps to a signed 32-bit result for addition, subtraction and multiplication. Division truncates towards zero. Remainder follows the dividend’s sign. Division and remainder trap on a zero divisor, and division traps at −2³¹ ÷ −1. Write the minimum signed value in Calx as `-2147483647 - 1`, since the lexer reads the minus and unsigned literal separately. Left-to-right evaluation and short circuiting preserve the order of printed output and traps.
 - `m` and `n` count front ends and targets in the portability example. `n` is also the named input of the sum and invariant-loop specimens where stated. `b` is a basic block, `s` a graph successor in the dataflow equations or the running sum in the Calx source, and `k` a register budget in allocation (or a parameter in the factorial example). `φ` selects a value by predecessor. `Γ` is a typing environment; `e` is an expression and `τ` its type. Source examples use descriptive names when these symbols are not needed.
 - Witnesses include `2 + 3 * 4 = 14`, `(2 + 3) * 4 = 20`, `const-fold` returning 28 (5 → 1 static IR operations and 14 → 2 VM steps), and `sum-loop(5)` returning 15 in 75 unoptimised VM steps. At input 10 the invariant loop returns 485 both before and after passes and executes 77 → 66 IR operations; the loop-hoisting toggle accounts for 9 of the 11 removed dynamic operations.
 
 ### Capstone and evidence
 
 The capstone produces a feature specification and implementation, one trace from source to bytecode, register instructions and WebAssembly, and a table comparing exact output, return values and traps. Learners choose one extension, record grammar and typing rules, and compare five cases across at least three inputs. The four scored questions cover desugaring, evaluation order, folding and mismatch diagnosis. The implementation and evidence report use the six self-review criteria. The project can use the repository’s Calx toolchain and its fixed test fixtures.
+
+## Local capstone setup
+
+Get the source from the [Fieldbook repository](https://github.com/smartalex32/Fieldbook) and use a checkout containing this course. From the repository root, the pure JavaScript toolchain lives in `src/courses/programming-languages-compiler-engineering/calx/`. Copy it into your project or edit it in a branch. Use Node.js 24 or newer. Install development dependencies with `npm ci` to run the existing course tests.
+
+```sh
+node --test test/programming-languages-compiler-engineering.test.js
+```
+
+Run the control from the repository root before changing the grammar. This command uses Fieldbook's bounded teaching VM. The expected output is `[]`, `15`, and `75`, in that order.
+
+```sh
+node --input-type=module <<'JS'
+import { bytecodeFor } from './src/courses/programming-languages-compiler-engineering/calx/pipeline.js'
+import { presets } from './src/courses/programming-languages-compiler-engineering/calx/presets.js'
+import { runBytecode } from './src/courses/programming-languages-compiler-engineering/calx/bytecode.js'
+const specimen = presets['sum-loop']
+const { compiled } = bytecodeFor(specimen.source, specimen.inputs)
+const result = runBytecode(compiled, { inputs: { n: 5 }, fuel: 256 })
+console.log(result.output, result.result, result.steps)
+JS
+```
+
+For your evidence table, import `runEverywhere` from the same `pipeline.js` and call `runEverywhere(source, inputs)` with an input object such as `{ n: 5 }`. Collect `output`, `result` and `error` from each entry in `results`. The function runs the interpreter, lowered IR, SSA, optimized SSA, IR after SSA destruction, bytecode before and after optimization, and the simulated register machine. A step, stack, recursion or output limit means the run is incomplete. Log the observed limit separately and add a shorter case that completes across all eight paths.
+
+Use the [target comparison lab](#course/programming-languages-compiler-engineering/webassembly-and-transpilers) for WebAssembly text. Its listing describes generated structure. The course tests instantiate only fixed and bounded fixtures in the native engine. If you add a native run, execute it in a separate process with a wall-clock timeout and use input you can show terminates or traps promptly. Treat a timeout as incomplete. The LLVM listing documents its remaining semantic and ABI differences.
 
 ## Design record
 

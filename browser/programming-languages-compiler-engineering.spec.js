@@ -137,6 +137,31 @@ test('Calx IR and VM show observable results and changing execution costs', asyn
   await expect(vm.getByText(/Division by zero/)).toBeVisible();
 });
 
+test('Calx CFG routes large branch graphs and labels only natural loop edges', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 790 });
+  await page.goto(route('static-single-assignment'));
+  const ir = labOf(page, 'Inspect and optimise Calx intermediate code');
+  const editor = ir.getByRole('textbox', { name: 'Calx source' });
+  const graph = ir.getByRole('img', { name: /^Control-flow graph/ });
+  await editor.fill('if (x < 0) { if (x < -1) { print 1; } else { print 2; } } return x;');
+  await expect(graph).toHaveAccessibleName(/B5 to B2/);
+  await expect(graph).not.toHaveAccessibleName(/back edge/);
+  await ir.getByText('Inspect control-flow edges', { exact: true }).press('Enter');
+  await expect(ir.getByRole('row', { name: 'B5 B2 Unconditional No' })).toBeVisible();
+
+  await editor.fill('if (x < 0) { print x; }\n'.repeat(12) + 'return x;');
+  await expect(graph).toHaveAccessibleName(/25 basic blocks/);
+  expect(await graph.evaluate(svg => Array.from(svg.querySelectorAll('path[d]:not(defs path)')).every(path => {
+    const bounds = path.getBBox();
+    const view = svg.viewBox.baseVal;
+    return bounds.x >= view.x && bounds.x + bounds.width <= view.x + view.width;
+  }))).toBe(true);
+  await fits(page).toBe(320);
+
+  await ir.getByRole('combobox', { name: 'Program preset' }).selectOption('sum-loop');
+  await expect(graph).toHaveAccessibleName(/B2 to B1 \(back edge\)/);
+});
+
 test('Calx VM input and reset work with touch', async ({ browser, browserName, baseURL }) => {
   const device = devices[browserName === 'webkit' ? 'iPhone 13' : 'Pixel 7'];
   const page = await browser.newPage({ ...device, baseURL, colorScheme: 'dark', reducedMotion: 'reduce' });
