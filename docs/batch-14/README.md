@@ -35,6 +35,18 @@ The second registration passed type checking, the production build, 759 PostgreS
 
 Technical Leadership registers with five optional preparation links. The `796c9b25` checkpoint reaches **70 courses, 1,758 lessons and 1,362 assessments**. Independent review and integrated release validation follow.
 
+## Review integration
+
+- People Management for Engineers now keeps controls and result text inside the feedback card at 320 px and 200% text. The interview rubric handles limited, partial and insufficient evidence, and the capstone's worked handoff identifies workload and readiness review triggers. The case charges Devon's protected time to the experienced-staff capacity pool and records Niko's learning time separately. The sensitive handoff specifies the accountable recipient and restricted records. [Independent review and disposition](reviews/people-management-for-engineers.md#implementation-disposition)
+- Engineering Ethics now requires a fresh sign-off when a staffed release boundary fails. It maps the curriculum to independent teaching references, distinguishes the cited notification duties and corrects the Coldwater interpretation of pooled and group rates. The corrected unpublished capstone moves to revision 2 with stable IDs and answer slots. [Independent review and disposition](reviews/engineering-ethics.md#implementation-disposition)
+- The Technical Leadership review verified six replay dispositions, 24 debt comparisons and all 16 scored answers. Its failure injection identified a shared lazy-lab loading issue. Integration added a local recovery boundary that keeps the lesson open, preserves progress and offers an explicit reload. Both leadership lab readouts now scale with root text. [Independent review](reviews/technical-leadership.md)
+
+## Integrated checkpoints
+
+The frozen 70-course registration passed all 764 development Chromium cases. After the People Management and Engineering Ethics fixes, the `bc0d6817` checkpoint passed type checking, the production build, 765 PostgreSQL-backed Node tests, 52 focused production checks across Chromium and WebKit, four platform browser checks and three HTTP runtime checks. The 20 lab-scoped accessibility scans on the earlier Alder fix reported no findings or page-width overflow. A rendered route inventory counted all 10 figures.
+
+The registration replay retained all 70 course IDs, 1,758 lesson IDs and 2,714 bookmark routes. All 17 draft score records were checked after the Ethics review, with 16 retained and only the corrected Coldwater score superseded. The final replay will account for any further scoring revision.
+
 ## Independent integration references
 
 - For a technical leadership decision record, check whether another engineer can reproduce the recommendation from the criteria, alternatives, evaluation method and results, and identify who made the final decision. NASA's public decision analysis guidance names those evidence fields. Fieldbook's local case can assign different decision roles. [NASA Systems Engineering Handbook §6.8](https://www.nasa.gov/reference/6-8-decision-analysis/)

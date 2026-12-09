@@ -25,6 +25,8 @@ The original checkout contained 1,340 lessons and 1,200 scored assessments. Publ
 
 The batch reports give course-level counts, prerequisite preparations, curriculum maps, deferred topics and reviewed worked examples. They link independent checks to the implemented corrections and distinguish source sections directly consulted from the scope inferred from public publisher inventories.
 
+The documentation-only backlog commit reserves 20 distinct IDs in provisional Batches 15–18 and records prerequisite recommendations, dependencies, overlap boundaries and ten optional learning paths. All dependencies resolve to a current course or another reservation. The upcoming-course parser returns the same results with and without that section, so these proposals stay outside the app catalog. [Future backlog](../course-roadmap.md#future-technical-course-backlog) · [Provider guidance](../course-agent-brief.md#provider-roles-and-handoff)
+
 ## Provider and design continuity
 
 Gemini established the Batch 11 visual direction and validated the first compression review. Claude began architecture and course implementation for four Batch 11 courses. Codex/Sol coordinated the expansion and completed those implementations when Claude reached its limit. Separate Codex sessions finished independent reviews when Gemini reached its limit. Batches 12 and 13 extended the archived design in Codex-led development and review workstreams. The durable specifications cover responsive plots, non-color labels, keyboard controls, reduced motion and exact values in accessible tables. [Batch 11 visual contract](../batch-11/visual-design.md) · [Batch 12 visual direction](../batch-12/visual-design.md) · [Batch 13 visual direction](../batch-13/visual-design.md)
