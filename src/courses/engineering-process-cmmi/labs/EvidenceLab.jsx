@@ -4,7 +4,7 @@ import ScrollableTable from './ScrollableTable.jsx';
 import { buildLedger, scopes } from './evidence-model.js';
 
 function ReviewRecord({ row }) {
-  if (row.skip) return row.skip;
+  if (row.skip) return `${row.skip.confirmedAt} signed operator note confirms release without review.`;
   if (!row.review) return 'Unavailable';
   return <>
     {row.review.revision} at {row.review.time}. Qualified independent {row.exception ? 'substitute' : 'review'}.

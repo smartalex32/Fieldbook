@@ -18,7 +18,7 @@ const releases = [
   },
   {
     id: 45, variant: 'Routine', revision: 'r45', review: null, check: passedCheck('r45'),
-    skip: '15:55 signed operator note confirms release without review.',
+    skip: { confirmedAt: '16:05' },
   },
   { id: 46, variant: 'Routine', revision: 'r46', review: independentReview('r46'), check: passedCheck('r46') },
   {
@@ -43,7 +43,9 @@ function appliesBeforeRelease(record, release) {
 
 export function evaluateRelease(release, includeRecords) {
   if (!includeRecords) return { status: 'Unresolved', reason: 'Release index only' };
-  if (release.skip) return { status: 'Contradicted', reason: 'Documented review skip' };
+  if (release.skip?.confirmedAt >= release.time) {
+    return { status: 'Contradicted', reason: 'Documented review skip' };
+  }
 
   const { review, check, exception } = release;
   const hasMatchingCheck = check?.retained && appliesBeforeRelease(check, release);

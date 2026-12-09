@@ -106,8 +106,8 @@ test('release ledger reconciles every supplied witness under each evidence scope
   ]);
 });
 
-test('ledger requires corroboration before release and treats a documented failed check as contrary evidence', () => {
-  const [regular, , substitute] = buildLedger('all', true).rows;
+test('ledger checks event order and distinguishes planned actions from confirmed records', () => {
+  const [regular, , substitute, , skipped] = buildLedger('all', true).rows;
   const status = record => evaluateRelease(record, true).status;
   assert.equal(status({ ...regular, review: { ...regular.review, time: regular.time } }), 'Unresolved');
   assert.equal(status({ ...regular, review: { ...regular.review, independent: false } }), 'Unresolved');
@@ -115,4 +115,5 @@ test('ledger requires corroboration before release and treats a documented faile
   assert.equal(status({ ...regular, check: { ...regular.check, outcome: 'Failed' } }), 'Contradicted');
   assert.equal(status({ ...regular, review: null, check: { ...regular.check, outcome: 'Failed' } }), 'Contradicted');
   assert.equal(status({ ...substitute, exception: { ...substitute.exception, revision: 'r42' } }), 'Unresolved');
+  assert.equal(status({ ...skipped, skip: { confirmedAt: '15:55' } }), 'Unresolved');
 });
