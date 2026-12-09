@@ -52,7 +52,7 @@ export const mentoringLessons = [
     }],
     questions: [
       { prompt: 'The assigned bench slot stays open, but Ivo cannot provide the older importer output before the review pre-read. What should Sol bring to Mara?', answer: 'Report the missing receiver evidence and the time it can be obtained. Bring the available result and propose partial review, a new run date or an agreed equivalent test with Ivo. Keep technical entry pending until the required evidence is available and confirmed.' },
-      { prompt: 'Sol has delivered three observed, reproducible reconciliations. What change could give Sol more autonomy while keeping the review accountable?', answer: 'Move the checkpoint from choosing the test method to reviewing Sol’s versioned findings and recommendation. Keep the prior approval boundaries and early escalation for mismatches or new versions.' },
+      { prompt: 'Sol has delivered three observed, reproducible reconciliations. What change could give Sol more autonomy while keeping the review accountable?', answer: 'Move the checkpoint from the first reconciliation to a review of Sol’s finished, versioned packet and recommendation. Keep the prior approval boundaries and early escalation for mismatches or new versions.' },
     ],
     sources: [sources.teamwork, sources.planning],
   },

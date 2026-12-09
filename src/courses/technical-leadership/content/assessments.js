@@ -134,23 +134,24 @@ export const directionAssessment = {
 
 export const capstone = {
   id: 'alder-pilot-decision',
+  revision: 2,
   title: 'Capstone · Decide the next Alder pilot step',
   description: 'Build a decision packet a peer could use to reproduce your technical finding and check the next action. The scored questions check discrete decisions. Use the criteria to review your written packet.',
   task: `The museum wants the one-gallery pilot to proceed in the reserved window. Use the **new receiver build packet** E-19 and E-20. The follow-up rehearsal is a separate what-if packet in the lesson. The programme sponsor can move the slot if the evidence cannot be ready.
 
-1. **Write the disposition.** Cite the limit and both results in the [updated replay evidence](#course/technical-leadership/work-through-disagreement). Compare them with [the old decision and its review trigger](#course/technical-leadership/lead-the-design-review) and the [original test envelope](#course/technical-leadership/read-the-interface-evidence). Name which new observation could change each option’s status and identify remaining permissions.
-2. **Send a bounded request and draft the handoff.** Use the [pilot charter](#course/technical-leadership/map-decision-rights) and [A-04 handoff](#course/technical-leadership/coordinate-the-pilot) to write a request to a peer outside your authority. Specify when to hold, who receives and verifies the artefact, and which decision Ruth would need to make if the window slips. Include a delegated checkpoint for Sol and a question that checks Sol’s reasoning about record integrity.
+1. **Write the disposition.** Cite the limit and both results in the [updated replay evidence](#course/technical-leadership/work-through-disagreement). Compare them with [the old decision and its review trigger](#course/technical-leadership/lead-the-design-review) and the [original test envelope](#course/technical-leadership/read-the-interface-evidence). Name which new observation could change each option’s status, who can record technical entry for the exact build combination, and which permissions would still be needed.
+2. **Send a bounded request and draft the handoff.** Use the [pilot charter](#course/technical-leadership/map-decision-rights) and [A-04 handoff](#course/technical-leadership/coordinate-the-pilot) to write a request to a peer outside your authority. Specify when to hold, who receives and verifies the artefact, and which decision Ruth would need to make if the window slips. Set a checkpoint for Sol using the [delegation example](#course/technical-leadership/delegate-an-engineering-outcome). Use the [mentoring example](#course/technical-leadership/mentor-through-a-review) to ask a question that checks Sol’s reasoning about record integrity.
 3. **Address the standard.** The shared store is offline. Use [S-02](#course/technical-leadership/set-an-engineering-standard) to propose a storage exception for the current packet, with the evidence conditions still in force.
-4. **Recommend an adjacent debt plan.** ${capstoneCapacity} Use the [debt and capacity ledger](#course/technical-leadership/prioritise-technical-debt) to compare at least two feasible choices under one stated objective. Name uncertainty and a trigger for review. Debt savings are a forecast about future work.
+4. **Recommend an adjacent debt plan.** ${capstoneCapacity} Use the [debt and capacity ledger](#course/technical-leadership/prioritise-technical-debt) to compare at least two feasible choices under one stated objective. The mapping estimate assumes the adapter remains in use for all five onboardings. Name uncertainty and a trigger for review.
 
-Keep both IDs on the packet so a reader can tell which observations led to each holding decision. Write one paragraph reconsidering your recommendation under the optional E-21 and E-22 follow-up, with the approvals that would still apply.`,
+Keep both IDs on the packet so a reader can tell which observations led to each holding decision. Write one paragraph reconsidering your recommendation under the optional E-21 and E-22 follow-up, with the approvals that would still apply. If the chosen path retires the adapter, drop mappings from the debt comparison and recompute the plan.`,
   criteria: [
     'Cites E-19’s 16 min result and E-20’s missing rollback separately. Holds both on the updated packet and names a qualifying replay or build-specific rehearsal before technical entry.',
-    'Keeps A-04 and its tested version in the history. Places the technical recommendation with Mara, contract approval with Ivo, live activation with Nadia, scope or schedule with Ruth and capacity with Leena.',
+    'Keeps A-04 and its tested version in the history. Names Mara as the owner who can record technical entry for the exact build combination once its evidence qualifies. Names Ivo for any changed archive contract, Nadia for live activation, Ruth for scope or schedule and Leena for capacity.',
     'Names a peer’s constraint, asks for one verifiable commitment and includes an explicit fallback if the receipt misses the decision window. Gives Sol a bounded assignment and a follow-up question about one observable record mismatch.',
     'Limits the S-02 exception to storage for one review. States readable access, packet identity, receipt, expiry and who restores the approved copy.',
-    'Protects 8 h, computes the 10 h allowance and compares feasible costs and projected savings with units. Names an assumption that could change the result and a checkpoint for checking it.',
-    'Recognises that the optional follow-up makes both designs technically eligible within the tested envelope. Connects the choice to a preference, any outstanding approval and the operational release decision.',
+    'Protects 8 h, computes the 10 h allowance and compares feasible costs and projected savings with units. Ties the mapping savings to continued adapter use and names a checkpoint for checking the activity forecast.',
+    'Recognises that the optional follow-up makes both designs technically eligible within the tested envelope. Connects the choice to a preference and the required approvals. Rechecks debt costs and savings without mappings if the chosen path retires the adapter.',
   ],
   questions: [
     {
@@ -164,18 +165,18 @@ Keep both IDs on the packet so a reader can tell which observations led to each 
     {
       id: 'name-authority-for-recovery',
       lessonId: 'coordinate-the-pilot',
-      prompt: 'The technical evidence for a candidate is now complete. The proposed build changes the archive contract. What does live activation still require?',
+      prompt: 'Mara has reviewed the complete evidence and recorded technical entry for this exact build combination. The proposed build changes the archive contract. What does live activation still require?',
       choices: ['Ivo’s contract approval and Nadia’s activation permission.', 'Leena’s performance approval and Sol’s release permission.', 'Ruth’s technical recommendation and Mara’s operating approval.'],
       correct: 0,
-      explanation: 'Ivo owns the shared contract and Nadia owns live activation. Engineering evidence supports Mara’s technical recommendation.',
+      explanation: 'Mara has already approved technical entry for the tested combination. Ivo must approve the changed archive contract, and Nadia must authorise live activation.',
     },
     {
       id: 'allocate-reduced-capacity',
       lessonId: 'prioritise-technical-debt',
-      prompt: 'In the reduced branch-expansion window, 8 of 18 h are protected. Mappings cost 10 h and avoid 10 h, fixture costs 6 h and avoids 3 h, and archive links cost 8 h and avoid 3 h. Which plan maximises projected hours avoided?',
+      prompt: 'In the reduced branch-expansion window, 8 of 18 h are protected and the adapter stays in use for all five onboardings. Mappings cost 10 h and project 10 h avoided, fixture costs 6 h and projects 3 h avoided, and archive links cost 8 h and project 3 h avoided. Which plan maximises projected hours avoided?',
       choices: ['Fixture and archive links.', 'Mappings only.', 'Mappings and fixture.'],
       correct: 1,
-      explanation: 'There are 10 h available. Each pair exceeds capacity. Mappings alone uses 10 h and projects 10 h avoided versus 3 h from either other item.',
+      explanation: 'There are 10 h available. Each pair exceeds capacity. With the adapter in use, mappings alone uses 10 h and projects 10 h avoided versus 3 h from either other item.',
     },
     {
       id: 'preserve-the-standard',

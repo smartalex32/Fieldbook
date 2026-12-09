@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createCatalog } from '../src/catalog.js';
-import { scoreAssessment } from '../src/learning.js';
+import { readLearningRecords, scoreAssessment } from '../src/learning.js';
 import technicalLeadership from '../src/courses/technical-leadership/course.js';
 import systemsEngineering from '../src/courses/systems-engineering/course.js';
 import architecture from '../src/courses/software-architecture-system-design/course.js';
@@ -72,6 +72,8 @@ test('optional refreshers resolve to published lessons and capstone links reach 
     ['read-the-interface-evidence', 'E-17'],
     ['lead-the-design-review', 'Decision record A-04'],
     ['coordinate-the-pilot', 'A-04 handoff'],
+    ['delegate-an-engineering-outcome', 'Sol’s assignment for the next build'],
+    ['mentor-through-a-review', 'Review comments on Sol’s reconciliation'],
     ['set-an-engineering-standard', 'Alder evidence standard S-02'],
     ['prioritise-technical-debt', 'Alder debt and capacity ledger'],
     ['work-through-disagreement', 'E-20'],
@@ -102,8 +104,38 @@ test('the design review screens fixed, versioned records and distinguishes missi
   assert.equal(buildCombination(reviewPackets.change, reviewPackets.change.outcomes.direct), 'Direct 3.1 / Import 1.5 / View 2.0');
   const atLimit = reviewPackets.repeat.outcomes.adapter;
   assert.equal(reviewEvidence(atLimit).eligible, true);
+  assert.equal(reviewEvidence({ ...atLimit, archive: 199 }).eligible, false);
   assert.equal(reviewEvidence({ ...atLimit, dashboard: 199 }).eligible, false);
-  assert.equal(reviewEvidence({ ...atLimit, minutes: 16 }).eligible, false);
+});
+
+test('a qualifying E-21 receipt cannot substitute for observed replay timing or successful recovery', () => {
+  const { minutes, recovery, ...receipts } = reviewPackets.repeat.outcomes.adapter;
+  const timingCases = [
+    [undefined, 'Replay timing is missing.'],
+    [null, 'Replay timing is missing.'],
+    [NaN, 'Replay timing is invalid.'],
+    [Infinity, 'Replay timing is invalid.'],
+    ['15', 'Replay timing is invalid.'],
+    [-1, 'Replay timing is invalid.'],
+    [0, 'Replay timing is invalid.'],
+    [16, 'Replay exceeded the time limit.'],
+  ];
+  for (const [duration, evidence] of timingCases) {
+    const timedReceipts = duration === undefined ? receipts : { ...receipts, minutes: duration };
+    const result = reviewEvidence({ ...timedReceipts, recovery });
+    assert.equal(result.eligible, false, String(duration));
+    assert.deepEqual(result.findings.map(item => item.evidence), [evidence]);
+  }
+
+  for (const [status, evidence] of [
+    [undefined, 'Recovery evidence is missing.'],
+    ['missing', 'Recovery evidence is missing.'],
+    ['failed', 'The rollback rehearsal failed.'],
+  ]) {
+    const result = reviewEvidence({ ...receipts, minutes, recovery: status });
+    assert.equal(result.eligible, false, String(status));
+    assert.deepEqual(result.findings.map(item => item.evidence), [evidence]);
+  }
 });
 
 test('debt alternatives respect protected capacity and change optimum with the activity forecast', () => {
@@ -121,12 +153,23 @@ test('debt alternatives respect protected capacity and change optimum with the a
     assert.ok(plans.every(plan => plan.allowance === allowance));
     assert.deepEqual(plans.map(plan => plan.cost), [0, 10, 6, 8, 16, 18, 14, 24]);
     assert.deepEqual(plans.map(plan => plan.avoided), avoided);
-    assert.equal(plans[0].remaining, allowance);
-    assert.equal(plans.at(-1).remaining, allowance - 24);
+    assert.deepEqual(plans.map(plan => plan.remaining), [
+      allowance, allowance - 10, allowance - 6, allowance - 8,
+      allowance - 16, allowance - 18, allowance - 14, allowance - 24,
+    ]);
     const feasible = plans.filter(plan => plan.remaining >= 0).sort((a, b) => b.avoided - a.avoided);
     assert.deepEqual(feasible[0].selected, optimum);
     assert.ok(feasible[0].avoided > feasible[1].avoided);
   }
+});
+
+test('retiring the adapter leaves a tie between individual items in the reduced window', () => {
+  const fixture = compareDebt('reduced', ['fixture']);
+  const links = compareDebt('reduced', ['lookup']);
+  const pair = compareDebt('reduced', ['fixture', 'lookup']);
+  assert.deepEqual([fixture.cost, fixture.avoided, fixture.remaining], [6, 3, 4]);
+  assert.deepEqual([links.cost, links.avoided, links.remaining], [8, 3, 2]);
+  assert.deepEqual([pair.cost, pair.avoided, pair.remaining], [14, 6, -4]);
 });
 
 test('the independently checked case decisions match the scored choices', () => {
@@ -144,4 +187,20 @@ test('the independently checked case decisions match the scored choices', () => 
       assert.ok(explanation.length > 0 && course.lessonsById.has(lessonId));
     }
   }
+});
+
+test('the revised activation premise expires only the previous capstone score', () => {
+  const scores = Object.fromEntries(assessments.map(({ id, questions }) =>
+    [id, { correct: questions.length, total: questions.length, revision: 1 }],
+  ));
+  const lastLesson = 'coordinate-the-pilot';
+  const storage = {
+    getItem: () => JSON.stringify({ [course.id]: { lastLesson, scores } }),
+  };
+  const capstoneId = course.capstone.id;
+  const { [capstoneId]: previous, ...unitScores } = scores;
+  assert.deepEqual(readLearningRecords(storage, [course])[course.id], { lastLesson, scores: unitScores });
+
+  scores[capstoneId] = { ...previous, revision: 2 };
+  assert.deepEqual(readLearningRecords(storage, [course])[course.id], { lastLesson, scores });
 });

@@ -22,7 +22,7 @@ The course owns technical decision rights, engineering integrity, agreements bet
 | Design an observable standard and review its exception | `set-an-engineering-standard` | `when-a-pilot-becomes-a-precedent` introduces defaults and expiry; earlier review and interface evidence supply the test. Optional `engineering-process-cmmi/assign-process-ownership` expands upkeep and authority. |
 | Compare effort, evidenced recurring friction and capacity under operational obligations | `prioritise-technical-debt` | Advanced opening introduces debt, and prioritisation teaches effort subtraction, multiplication and limits before interpretation. |
 | Diagnose a disagreement and make a bounded request | `work-through-disagreement` | Practice follows authority, review, coordination and capacity. The lesson introduces the conflict method and decision routing. |
-| Combine role, evidence, exception and capacity into a revision | Capstone | Direct links in the project prompt lead to the exact role card, pilot evidence, change packet, default and debt ledger. |
+| Combine role, evidence, exception and capacity into a revision | Capstone | Direct links in the project prompt lead to the role card, pilot evidence, change packet, delegation and mentoring examples, evidence standard and debt ledger. |
 
 ## Sources
 
@@ -101,8 +101,8 @@ Capstone `alder-pilot-decision` uses a new evidence packet and capacity change. 
 
 ## Labs
 
-- **Alder design review** (`lead-the-design-review`). Select an option and a recorded evidence packet. Compare the fixed 200-record, 15-minute envelope, integrity across supported receivers and rollback rehearsal. Read the finding and action under the case charter separately. Cases include an observed failure, unavailable evidence, an exact-limit run and a compliant option. Input records are fixed fictional observations; the rule establishes technical eligibility for a scoped pilot, with independent operational approval still required.
-- **Alder debt planning** (`prioritise-technical-debt`). Select a planning window and toggle debt items. Compare combined repayment with capacity after protected duties. Inspect projected hours of recurring work avoided under explicit activity counts, ownership and uncertainty. Activities are fixed, benefits are assumed independent, costs are indivisible and capacity belongs to one compatible skill pool. Learners choose a plan under constraints and a stated objective.
+- **Alder design review** (`lead-the-design-review`). Select an option and a recorded evidence packet. Compare the fixed 200-record, 15-minute envelope, integrity across supported receivers and rollback rehearsal. The live result gives the evidence ID, disposition and reason. Cases include an observed failure, unavailable evidence, an exact-limit run and a compliant option. The fictional observations establish eligibility for Mara to record technical entry to a scoped pilot. Nadia still owns activation.
+- **Alder debt planning** (`prioritise-technical-debt`). Select a planning window and toggle debt items. Compare combined repayment with capacity after protected duties. Inspect projected hours of recurring work avoided under explicit activity counts, ownership and uncertainty. Activities are fixed, benefits are assumed independent, costs are indivisible and capacity belongs to one compatible skill pool. Mapping savings depend on the adapter remaining in use for the counted onboardings.
 
 ## Deferred depth
 
@@ -154,4 +154,23 @@ Exercised an empty debt selection, the exact allowance, all items over capacity,
 
 ### Review boundaries
 
-The assessments score discrete decisions under the Alder charter. The capstone criteria guide self-review of work samples and leave competing preferences and interpersonal judgment to reasoned interpretation. The author checked keys, sources and sequencing. Independent technical and instructional review and human subject-matter sign-off remain separate from this validation. Workplace adoption would require local authority and evidence arrangements.
+The assessments score discrete decisions under the Alder charter. The capstone criteria guide self-review of work samples and leave competing preferences and interpersonal judgment to reasoned interpretation. The author checked keys, sources and sequencing. Workplace adoption would require local authority and evidence arrangements.
+
+### Independent review dispositions
+
+Codex/Sol addressed the course-local findings on 2026-12-09. Integration owns the shared lab recovery and text sizing in findings 2 and 3. Human subject-matter approval remains pending. [Independent review of the registered course](batch-14/reviews/technical-leadership.md#ranked-findings)
+
+| Finding | Course disposition |
+| --- | --- |
+| 1 | The activation question starts after Mara records technical entry for the exact build combination. The packet criteria ask who can record it once the evidence qualifies. Ivo’s contract approval and Nadia’s live permission follow in the scored scenario. The changed premise advances the unpublished capstone to revision 2. IDs and keyed answer positions are preserved. A revision-1 capstone score is stale. Existing unit scores and the last-visited lesson still resolve. |
+| 4 | The mapping forecast assumes the adapter remains in use for all five onboardings in the reduced window. The lab and capstone require a fresh comparison if the adapter is retired. With the other estimates held fixed, the fixture (6 h cost) and archive links (8 h cost) each project 3 h avoided, and their 14 h combined cost exceeds the 10 h allowance. |
+| 5 | The live design-review status includes the reason alongside its evidence ID and disposition. E-19 gives the measured overrun reason and E-20 gives the missing recovery reason. |
+| 6 | The delegation practice now moves the checkpoint from the first reconciliation to review of Sol’s completed packet. Direct links from the capstone reach the delegation and mentoring examples. |
+| 7 | The replay screen requires a positive finite elapsed duration and accepts the exact 15 min limit. It reports missing timing, invalid timing and measured overrun separately. A recorded failed rehearsal and missing recovery evidence have different findings and follow-up actions. |
+
+#### Course-local validation after the fixes
+
+- **Maintainability review.** Compared the five assessment IDs, all 16 question IDs, choices and keyed positions with `1b2ec3cf`. The catalog contract and score tests verified the published routes and capstone-only revision. The eight focused Node tests, typecheck and production build passed.
+- **Desktop acceptance.** On the production build at 1,280 × 800, Chromium 159 and WebKit 27.2 followed all nine links from a fresh capstone, revealed the corrected practice answer, submitted the four scored choices and confirmed persistence after reload. Keyboard activation operated links, choices, reveals and resets. Each engine passed the eight-test course spec.
+- **Mobile acceptance.** The same production spec covered 390 and 320 px in both themes. At 320 × 800, dark theme and 200% root text, touch followed all nine links, revealed the answer, submitted the capstone, toggled debt items and reset both labs in both engines. The matrix used Playwright option selection for native selects.
+- **Adversarial UI testing.** The production sweep matched all six replay dispositions and all 24 debt comparisons in both engines at 1,280 and 320 px, with 200% root text. It verified the E-19 to E-20 reason change and E-17 reset in accessibility snapshots, focus on the selected control during changes and on the reset control after desktop keyboard activation, and no page overflow or uncaught errors in those flows. Node tests rejected missing or invalid durations and distinguished missing recovery from a failed rehearsal. Screen-reader speech, including reset announcements, and physical-device checks remain pending.

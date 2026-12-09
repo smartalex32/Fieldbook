@@ -14,7 +14,7 @@ export default function DebtPlanningLab() {
   }
 
   return <div className="extra-lab leadership-lab">
-    <p>Protect {protectedHours} working h for existing operational commitments. Each proposed debt item must be finished before its expected activities. The model assumes one skill pool, independent savings and no partial items.</p>
+    <p>Protect {protectedHours} working h for existing operational commitments. Each proposed debt item must be finished before its expected activities. The model assumes one skill pool, independent savings and no partial items. Mapping savings assume the counted onboardings use the adapter. If the chosen design retires it, leave mappings unchecked and compare the remaining work again.</p>
     <label className="lab-control extra-control">
       <span>Planning window</span>
       <select value={window} onChange={event => setWindow(event.target.value)}>

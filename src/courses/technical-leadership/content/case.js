@@ -72,7 +72,7 @@ export const debtItems = {
     cost: 10,
     avoidedPerUse: 2,
     activity: 'branch onboarding',
-    reason: 'Two separate mapping files require repeated reconciliation. Estimate from two walk-throughs with the integration lead.',
+    reason: 'Two separate adapter mapping files require repeated reconciliation. The estimate comes from two walk-throughs with the integration lead and applies while branch onboardings still use the adapter.',
   },
   fixture: {
     title: 'Automate the replay fixture',
