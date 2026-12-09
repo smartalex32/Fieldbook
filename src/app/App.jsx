@@ -8,7 +8,7 @@ import {
   AccountPage, GuestImport, SignInPage, readGuestPreferences, requestGuestImport, useFieldbookTheme,
 } from '../platform/account/index.jsx';
 import { AdminPage } from '../platform/admin/index.jsx';
-import FeedbackButton from '../platform/FeedbackButton.jsx';
+import FeedbackLauncher from '../platform/FeedbackLauncher.jsx';
 import { FeaturedPaths, LearningPage, PathDetail, PathPage, PathsPage, SuggestPathPage } from '../platform/learner/index.jsx';
 import { Banner } from '../platform/learner/ui.jsx';
 import { AdminSidebar, GuestNote, PrimaryNav } from '../platform/Navigation.jsx';
@@ -255,14 +255,13 @@ export default function App({ catalog, upcoming = [] }) {
             {route.page.startsWith('admin-') && <AdminPage platform={platform} catalog={catalog} route={route}
               renderPathPreview={path => <PathDetail platform={learnerPlatform} catalog={catalog} path={path} preview={{ banner: false }} />} />}
             {route.page === 'catalog' && <DomainIndex domains={domains} courses={courses} progress={progress} records={records}
-              snapshot={view.snapshot} feedbackAction={<FeedbackButton platform={platform} />}>
+              snapshot={view.snapshot}>
               {paths.length > 0 && <FeaturedPaths platform={learnerPlatform} catalog={catalog} paths={paths} />}
             </DomainIndex>}
             {route.page === 'domain' && <DomainPage key={domain.id} domain={domain} progress={progress} records={records} />}
             {route.page === 'overview' && <CourseOverview key={course.id} course={course} domain={domain} coursesById={coursesById}
               completed={completed} record={record} accountId={accountId} reset={canSave ? learning.reset : undefined}
-              paths={paths.filter(path => path.courseIds.includes(course.id))} snapshot={view.snapshot?.courses[course.id]}
-              feedbackAction={<FeedbackButton platform={platform} course={course} />} />}
+              paths={paths.filter(path => path.courseIds.includes(course.id))} snapshot={view.snapshot?.courses[course.id]} />}
             {route.page === 'reference' && <CourseReference key={course.id} course={course} />}
             {assessment && <Assessment key={course.id + '/' + assessment.id} course={course} assessment={assessment}
               score={record?.scores?.[assessment.id]} onScore={saveScore} canSave={canSave}
@@ -286,12 +285,14 @@ export default function App({ catalog, upcoming = [] }) {
                 scores={record?.scores}
                 onScore={saveScore}
                 canSave={canSave}
-                feedbackAction={<FeedbackButton platform={platform} course={course} lesson={lesson} />}
               />
             )}
           </LearnerSession>}
         </main>
       </div>}
+      {!signingIn && !route.page.startsWith('admin-') && (
+        <FeedbackLauncher platform={platform} catalog={catalog} route={route} hash={routeHash.current} inert={drawerOpen} />
+      )}
       <GuestImport platform={platform} />
     </>
   );

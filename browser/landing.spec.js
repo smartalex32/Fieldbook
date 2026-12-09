@@ -3,7 +3,6 @@ import { readFileSync } from 'node:fs';
 import { readUpcomingCourses } from '../src/app/landing/roadmap.js';
 import { catalog } from '../src/courses.js';
 
-const notesKey = 'fieldbook:landing:demo-notes';
 const landingPath = '/#curriculum';
 const fits = (page, width) => expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
 const upcoming = readUpcomingCourses(readFileSync(new URL('../docs/course-roadmap.md', import.meta.url), 'utf8'));
@@ -274,11 +273,14 @@ test('instrument updates both physical models and suspends animation offscreen a
   await expect(optimizer.getByRole('slider').first()).toBeVisible();
 });
 
-test('touch reading preview checks answers and keeps notes through a theme change and reload', async ({ browser }) => {
+test('touch reading preview checks answers through a theme change and reload without a scratchpad', async ({ browser }) => {
   const context = await browser.newContext({ ...devices['iPhone 13'], defaultBrowserType: undefined, colorScheme: 'light' });
   const page = await context.newPage();
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
+  await page.addInitScript(() => {
+    localStorage.setItem('fieldbook:landing:demo-notes', 'existing-local-note');
+  });
   await page.goto('/');
   const nav = page.getByRole('navigation', { name: 'Landing page' });
   await nav.getByRole('link', { name: 'Interactive Labs' }).tap();
@@ -299,6 +301,7 @@ test('touch reading preview checks answers and keeps notes through a theme chang
   await expect(card.getByRole('button', { name: 'Preview syllabus' })).toBeFocused();
   await nav.getByRole('link', { name: 'Lesson preview' }).tap();
   await expect(page.locator('#workspace math')).not.toHaveCount(0);
+  await expect(page.getByRole('textbox', { name: 'Preview scratchpad' })).toHaveCount(0);
   const check = page.getByRole('button', { name: 'Check answers' });
   await expect(check).toBeDisabled();
   await page.getByText('About 300 m', { exact: true }).tap();
@@ -309,24 +312,18 @@ test('touch reading preview checks answers and keeps notes through a theme chang
   await page.getByText('About 600 m', { exact: true }).tap();
   await check.tap();
   await expect(page.getByText('1 of 1 correct.')).toBeVisible();
-  const notes = page.getByRole('textbox', { name: 'Preview scratchpad' });
-  const text = '台灣 field notes — 4 µs → 600 m';
-  await notes.fill(text);
-  await expect(page.getByText('Saved locally in this browser')).toBeVisible();
   const theme = page.getByRole('switch', { name: 'Dark mode' });
   await theme.tap();
   await expect(theme).toBeChecked();
   await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', /^#0b1220$/i);
   await page.reload();
   await expect(theme).toBeChecked();
-  await expect(notes).toHaveValue(text);
   await expect(check).toBeDisabled();
-  expect(await page.evaluate(key => localStorage.getItem(key), notesKey)).toBe(text);
+  expect(await page.evaluate(() => localStorage.getItem('fieldbook:landing:demo-notes'))).toBe('existing-local-note');
   await fits(page, devices['iPhone 13'].viewport.width);
   await page.getByRole('link', { name: 'Open full lesson' }).tap();
   await expect(page.getByRole('heading', { name: 'How an echo measures distance', level: 1 })).toBeVisible();
   await expect(page.getByRole('region', { name: 'Pulse and echo', exact: true }).getByRole('slider').first()).toBeVisible();
-  await expect(notes).toHaveCount(0);
   await page.getByRole('banner').getByRole('link', { name: 'Fieldbook', exact: true }).tap();
   await nav.getByRole('link', { name: 'Interactive Labs' }).tap();
   await page.getByRole('link', { name: 'Open radar lesson' }).tap();
@@ -338,16 +335,9 @@ test('touch reading preview checks answers and keeps notes through a theme chang
 
 for (const width of [320, 1440]) {
   for (const colorScheme of ['light', 'dark']) {
-    test(`large syllabus and blocked scratchpad at ${width}px in ${colorScheme} with enlarged text`, async ({ page }) => {
+    test(`large syllabus and lesson preview at ${width}px in ${colorScheme} with enlarged text`, async ({ page }) => {
       await page.setViewportSize({ width, height: 760 });
       await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
-      await page.addInitScript(key => {
-        const original = Storage.prototype.setItem;
-        Storage.prototype.setItem = function (name, value) {
-          if (name === key) throw new DOMException('Storage quota exceeded', 'QuotaExceededError');
-          return original.call(this, name, value);
-        };
-      }, notesKey);
       const errors = [];
       page.on('pageerror', error => errors.push(error.message));
       await page.goto('/browser/fixtures/?data=adversarial#curriculum');
@@ -363,10 +353,8 @@ for (const width of [320, 1440]) {
       await page.keyboard.press('Escape');
       await expect(trigger).toBeFocused();
       await page.getByRole('navigation', { name: 'Landing page' }).getByRole('link', { name: 'Lesson preview' }).click();
-      const notes = page.getByRole('textbox', { name: 'Preview scratchpad' });
-      await notes.fill('漢字' + 'LongUnbrokenWord'.repeat(25));
-      await expect(page.getByText('Browser storage is unavailable.')).toBeVisible();
-      await expect(notes).toHaveValue(/LongUnbrokenWord/);
+      await expect(page.locator('#workspace')).toBeVisible();
+      await expect(page.getByRole('textbox', { name: 'Preview scratchpad' })).toHaveCount(0);
       await fits(page, width);
       expect(errors).toEqual([]);
     });

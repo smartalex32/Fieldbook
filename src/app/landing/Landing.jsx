@@ -2,7 +2,6 @@ import React from 'react';
 import { Activity, ArrowDownRight, ArrowRight, BookOpen, Boxes, CircleDot, Compass, FlaskConical, GitBranch, Sigma } from 'lucide-react';
 import { courseHref } from '../../catalog.js';
 import { resumeLesson } from '../../learning.js';
-import FeedbackButton from '../../platform/FeedbackButton.jsx';
 import { Banner } from '../../platform/learner/ui.jsx';
 import { completedLessons } from '../navigation.jsx';
 import ResumeCourses from '../ResumeCourses.jsx';
@@ -75,7 +74,7 @@ export default function Landing({ catalog, upcoming, platform, readingHref, them
           <LandingCatalog {...{ catalog, upcoming, progress, records }} />
           {children}
         </div>
-        <LandingWorkspace course={radar} lesson={sample} platform={platform} />
+        <LandingWorkspace course={radar} lesson={sample} />
         <section className="site-container landing-methodology" id="methodology" tabIndex={-1} aria-labelledby="methodology-heading">
           <p className="landing-eyebrow"><span /> Methodology</p>
           <h2 id="methodology-heading">How you’ll learn</h2>
@@ -98,7 +97,6 @@ export default function Landing({ catalog, upcoming, platform, readingHref, them
             <a href={repository}><GitBranch size={15} aria-hidden="true" />GitHub</a>
             <a href={repository + '/issues'}>Issues</a>
           </nav>
-          <FeedbackButton platform={platform} />
           <span className="landing-theme-label">{theme === 'dark' ? 'Blueprint Dark' : 'Field Paper'}</span>
         </div>
       </footer>

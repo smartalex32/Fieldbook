@@ -85,9 +85,8 @@ The [shared theme stylesheet](../src/styles/theme.css) defines the site palette.
 
 ### D. Interactive Lesson Preview
 
-- **Left/Main Pane** has a short radar example with inline math and a sample knowledge check that uses the app’s assessment form.
-- **Right/Side Pane** has a preview scratchpad that saves notes to `localStorage` for the landing page.
-- **Feedback** lets signed-in learners report an error in the sample lesson when the deployment enables GitHub Issues feedback.
+- **Reading Pane** presents a short radar example with inline math and a link to the full lesson.
+- **Knowledge Check Pane** pairs the excerpt with a sample knowledge check that uses the app’s assessment form.
 
 ### E. Methodology ("How you’ll learn")
 Four approaches used across the courses.
@@ -96,13 +95,13 @@ Four approaches used across the courses.
 3. **Interactive labs** — Change parameters and observe the results.
 4. **Applications & practice** — Engineering examples and practice questions.
 
-### F. Footer
-- The footer includes Fieldbook branding, links to the curriculum and the GitHub repository and issue tracker, and the active theme name. The course request button appears for signed-in learners when the deployment enables feedback.
+### F. Footer & Shared Feedback Launcher
+- The footer includes Fieldbook branding, links to the curriculum and the GitHub repository and issue tracker, and the active theme name.
+- When a deployment enables GitHub Issues feedback (`FEEDBACK_GITHUB_TOKEN`), a shared feedback launcher floats across learner-facing routes (a circular `?` action button at the lower right on desktop, and a sticky right-edge `Feedback` tab on mobile). Opening it shows **Request a course**, **Suggest a lesson or topic**, and **Report an error** for signed-in learners, or a **Sign in** entry for guests when sign-in providers are configured.
 
 ---
 
 ## 4. Data Binding & Adaptation Rules
 1. **Source of Truth:** Always pull course lists, titles, descriptions, units, and lessons from the repository's existing data layer (Markdown frontmatter, JSON/TS registries, or database queries).
 2. **No Dead Links:** Every CTA and course card must route to a valid existing path or show the planned scope for an upcoming course.
-3. **State & Persistence:** Namespace any preview `localStorage` keys (e.g., `fieldbook:landing:demo-notes`) so they never collide with real lesson notes.
-4. **Performance:** Pause Canvas `requestAnimationFrame` loops when the hero lab is scrolled out of view (`IntersectionObserver`) or when the tab is hidden.
+3. **Performance:** Pause Canvas `requestAnimationFrame` loops when the hero lab is scrolled out of view (`IntersectionObserver`) or when the tab is hidden.
