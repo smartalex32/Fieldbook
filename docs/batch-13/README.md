@@ -37,6 +37,27 @@ The full development Chromium suite passed all 728 cases on the frozen three-cou
 
 Engineering Process & CMMI now shows the reviewer's candidate decision separately from approval of an alternate recording channel. The ledger distinguishes confirmed rejection from missing acceptance evidence. The capstone links directly to the process and tailoring records. Both tables share the Birch focus correction and expose readable control labels at enlarged text sizes. Pilot feedback correctly reports a 15-point gain and a five-point margin. The course uses public CMMI terminology and original Tarn artifacts. Publisher review of the public-source usage and human subject-matter review remain open. [Independent review and disposition](reviews/engineering-process-cmmi.md#implementation-disposition)
 
+## Compatibility and catalog performance
+
+| Replayed checkout | Courses | Lessons | Bookmark routes | Saved assessments |
+| --- | ---: | ---: | ---: | ---: |
+| Original baseline | 54 | 1,340 | 2,116 | 1,200 |
+| Batch 11 release | 59 | 1,536 | 2,380 | 1,282 |
+| Batch 12 release | 64 | 1,660 | 2,560 | 1,330 |
+| Batch 13 registration | 67 | 1,708 | 2,635 | 1,345 |
+
+The replay at `26fd2905` passed for all four inputs, preserving ordered lesson and lab IDs, bookmarked destinations, original and legacy Radar progress, and stored scores with their assessed questions and revisions. The platform's permanent identity fixture includes the three new courses.
+
+| Cold Chromium loopback metric | Batch 12 release | Batch 13 before final review |
+| --- | ---: | ---: |
+| Entry JavaScript, uncompressed | 9,045,549 B | 9,244,628 B |
+| Entry JavaScript, Node gzip | 3,024,427 B | 3,086,321 B |
+| Initial catalog JavaScript, transferred | 3,105,790 B | 3,167,679 B |
+| Additional JavaScript after opening the Radar lab | 44,748 B | 44,776 B |
+| Median first catalog card | 197 ms | 200 ms |
+
+The preliminary `642ed030` build adds 61,889 B of initial transferred JavaScript, or 2.0%. Median first-card timing comes from five fresh browser contexts per build on loopback. The primary course content contributes to the entry bundle, while figure and lab modules retain lazy loading. [Measurement probe](../batches-11-14/measure-catalog.mjs)
+
 ## Independent reference checks for integration
 
 - GAO's *Schedule Assessment Guide* covers completeness, sequence, resource assignments, critical paths, float and schedule risk. NASA's planning and control collection treats work breakdown, baselines and earned value as connected evidence. Use these as checks on the scope and measurement assumptions of the engineering case. [GAO Schedule Assessment Guide](https://www.gao.gov/products/gao-16-89g) · [NASA planning and control guidance](https://www.nasa.gov/ocfo/ppc-corner/ppc-guidance-documents/)
