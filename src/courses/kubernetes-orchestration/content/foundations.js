@@ -1,6 +1,7 @@
 import { lesson } from './lesson.js';
 import { s } from './sources.js';
 import { openingCheck } from './assessments.js';
+import { cedarReleases } from '../cedar.js';
 
 export const desiredState = [
   lesson({
@@ -155,7 +156,7 @@ export const placement = [
     intuition: 'Cedar has two workers. One has the capacity for a replacement, but the release requires a particular location.',
     concepts: [
       ['Filter before ranking', 'The scheduler filters out nodes that cannot satisfy requirements. It scores eligible nodes using its policy, then records a binding. A Pod with no eligible node may remain Pending, a phase that includes waiting for assignment or for container setup after assignment. Events and Pod conditions help distinguish scheduling failure from startup after assignment.'],
-      ['Read required rules as filters', 'A node selector matches node labels. Required node affinity expresses harder placement conditions, while preferred affinity can influence scores. A **taint** marks a node to repel Pods without a matching **toleration** for the taint’s effect. A toleration permits consideration and leaves the other checks in place.'],
+      ['Read filters and preferences', 'A node selector matches node labels. Required node affinity filters nodes, while preferred affinity can influence scores. A **taint** with the NoSchedule effect rules out a new Pod without a matching **toleration**. PreferNoSchedule is a soft preference, so the scheduler may still use that node. A matching toleration leaves the other placement checks in place.'],
       ['Explain a result from the rejected nodes', 'Report the candidate request, each node’s remaining resources, and any constraint that fails there. Free capacity in the wrong location cannot satisfy the requirement. In this model central processing unit (CPU) and memory requests and a location rule are the only filters.'],
     ],
     examples: [['Check 750 mCPU and 512 MiB', 'East has 750 mCPU and 768 MiB free. West has 500 mCPU and 1,024 MiB free. East fits at equality on CPU and passes memory. A west-only rule excludes east. West then fails by 250 mCPU even though aggregate headroom is 1,250 mCPU.']],
@@ -163,7 +164,7 @@ export const placement = [
     labPrompt: 'Raise CPU request from 500 to 750 mCPU. Require west and explain why the Pod is Pending using each node’s exclusion reason.',
     practice: [
       ['East has 750 mCPU and 768 MiB free. West has 500 mCPU and 1,024 MiB free. With any location, where does a 500 mCPU, 1,024 MiB Pod pass the filters?', 'West only. West matches both values exactly. East has enough CPU but falls short of memory by 1,024 − 768 = 256 MiB.'],
-      ['A candidate tolerates an east-node taint but requires west. Does the toleration let it run on east?', 'No. It removes the taint as a barrier, and the required location still rules out east.'],
+      ['A candidate tolerates East’s NoSchedule taint but requires West. Does the toleration let it run on East?', 'No. The toleration clears the NoSchedule filter. The required location still rules out East.'],
     ],
     sources: [s.scheduler, s.affinity, s.taints, s.resources],
   }),
@@ -205,7 +206,7 @@ spec:
       automountServiceAccountToken: false
       containers:
         - name: catalogue
-          image: registry.example.test/cedar/catalogue@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+          image: ${cedarReleases.release.image}
           ports:
             - name: http
               containerPort: 8080
@@ -217,17 +218,31 @@ spec:
             requests:
               cpu: 500m
               memory: 512Mi
+          volumeMounts:
+            - name: index
+              mountPath: /srv/cedar/index
+              readOnly: true
+            - name: reader-credential
+              mountPath: /run/cedar/credentials
+              readOnly: true
+      volumes:
+        - name: index
+          persistentVolumeClaim:
+            claimName: cedar-index
+        - name: reader-credential
+          secret:
+            secretName: cedar-reader
 ~~~`,
-      'The selector must match the labels in the template. The app’s readiness handler at /ready must actually test readiness to serve. Changing the digest in the template gives the Deployment a new version to roll out.',
+      'The selector must match the labels in the template. The app’s readiness handler at /ready must actually test readiness to serve. Changing the digest in the template gives the Deployment a new version to roll out. This template assumes the site has prepared its index claim and reader Secret.',
     ].join('\n\n'),
     lab: 'rollout',
     labPrompt: 'Step the default update. Then fail replacement readiness and replay. Compare the last event with the zero-spare-slot case while the availability floor stays at three.',
-    labModelNote: 'The stepper keeps one rollout candidate at a time, with fixed replica bounds and no termination delay. Its event order is a teaching trace.',
+    labModelNote: 'The stepper keeps one candidate at a time and prefers retaining old copies while a candidate awaits readiness. The lab shows where Kubernetes v1.37 can use the relaxed availability budget differently.',
     practice: [
       ['Desired replicas are five. Both budgets are 25%. What is the planned availability floor?', '5 × 25% = 1.25 replicas. Unavailability rounds down to 1. The floor is 5 − 1 = 4 available replicas.'],
       ['Three copies are available, surge is one, unavailability is zero, and all physical slots are full. What stalls the rollout?', 'The new Pod can be requested under the surge budget, but it cannot get a slot. The availability floor prevents removal of a healthy old copy. Supply headroom or deliberately review a different availability budget.'],
     ],
-    sources: [s.deployment, s.deploymentApi, s.probes],
+    sources: [s.deployment, s.deploymentApi, s.rollingController, s.probes],
   }),
   lesson({
     id: 'scale-work-and-nodes', title: 'Scale replicas, requests and nodes',
@@ -235,15 +250,18 @@ spec:
     minutes: 14, prerequisites: ['requests-and-limits', 'roll-a-deployment'],
     intuition: 'Catalogue traffic doubles during a demonstration. Adding desired copies helps only if the application and workers can run them.',
     concepts: [
-      ['Work from a measured signal', 'The **Horizontal Pod Autoscaler** (HPA) adjusts the replica target of a workload. For central processing unit (CPU) utilisation as its resource metric, it needs a metrics application programming interface (API) and valid requests for the resource being measured. Kubernetes v1.37’s implementation divides total included usage by total included requests and expresses the result as a whole percent. For equal requests that is the mean of the individual utilisation ratios, before rounding.'],
-      ['Round a recommendation to whole copies', 'For a clean sample with all relevant Pods reporting, the basic recommendation is $$N_{rec}=\\left\\lceil N\\frac{u}{u_t}\\right\\rceil.$$ Here $N_{rec}$ is the uncapped recommended replica count, $N$ is the current replica count, $u$ is the observed mean CPU utilisation in percent of request and $u_t$ is the target in the same units. Actual HPA decisions account for tolerance, missing or unready metrics, bounds and scaling behaviour.'],
+      ['Work from a measured signal', 'The **Horizontal Pod Autoscaler** (HPA) adjusts the replica target of a workload. For central processing unit (CPU) utilisation as its resource metric, it needs a metrics application programming interface (API) and valid requests for the resource being measured. Kubernetes v1.37 expresses total included CPU use divided by total included CPU requests as a whole percent, truncating any fractional part. This is request-weighted utilisation. With equal requests, the ratios have equal weight.'],
+      ['Round a recommendation to whole copies', 'For a clean sample with all relevant Pods reporting, the basic recommendation is $$N_{rec}=\\left\\lceil N\\frac{u}{u_t}\\right\\rceil.$$ Here $N_{rec}$ is the uncapped recommended replica count, $N$ is the current replica count, $u$ is observed request-weighted CPU utilisation and $u_t$ is the target for that same percentage. Actual HPA decisions account for tolerance, missing or unready metrics, bounds and scaling behaviour.'],
       ['Choose the loop that addresses the bottleneck', 'Horizontal scaling changes how many copies should exist. Vertical scaling changes the requests for each copy, such as through a vertical autoscaling controller where installed. A node autoscaler changes the supply of node capacity. A higher replica target can produce Pending placements. Each added Pod still needs a feasible node, and changes to CPU requests also change the denominator for utilisation.'],
     ],
-    equationNotation: { 'N_{rec}': 'Uncapped recommendation in replicas.', N: 'Current replica count.', u: 'Observed mean CPU utilisation in percent of request.', 'u_t': 'Target mean CPU utilisation in percent of request.' },
-    examples: [['Size the next Cedar target', 'There are 3 replicas, each with a 500 mCPU request and 400 mCPU measured use. Mean utilisation is 80%. With a 60% target, 3 × 80% ÷ 60% = 4.0, so the clean recommendation is 4 replicas. A maximum of 3 prevents any increase. A maximum of 5 permits 4, provided the controller’s other checks allow it.']],
+    equationNotation: { 'N_{rec}': 'Uncapped recommendation in replicas.', N: 'Current replica count.', u: 'Observed request-weighted CPU utilisation as a percentage of total requests.', 'u_t': 'Target request-weighted CPU utilisation as a percentage of total requests.' },
+    examples: [
+      ['Size the next Cedar target', 'There are 3 replicas, each with a 500 mCPU request and 400 mCPU measured use. Request-weighted utilisation is 80%. With a 60% target, 3 × 80% ÷ 60% = 4.0, so the clean recommendation is 4 replicas. A maximum of 3 prevents any increase. A maximum of 5 permits 4, provided the controller’s other checks allow it.'],
+      ['Compare Pods with different requests', 'One Pod uses 100 mCPU of its 100 mCPU request. Another uses 450 mCPU of its 900 mCPU request. Request-weighted utilisation is (100 + 450) ÷ (100 + 900) = 55%. An arithmetic mean of the two per-Pod percentages would give (100% + 50%) ÷ 2 = 75%.'],
+    ],
     practice: [
       ['Three reporting Pods have equal requests and average 85% utilisation. The target is 60%, the maximum is seven and other checks pass. What is the new target?', 'Three × 85% ÷ 60% = 4.25 replicas. Round up to 5 replicas, within the maximum.'],
-      ['Four reporting Pods average 90% of CPU request. The target is 60%, the maximum is seven and other checks pass. What is the new target?', 'The ratio is 90% ÷ 60% = 1.5. Four × 1.5 = 6 replicas, below the maximum of seven.'],
+      ['Four reporting Pods use 90% of their total CPU requests. The target is 60%, the maximum is seven and other checks pass. What is the new target?', 'The ratio is 90% ÷ 60% = 1.5. Four × 1.5 = 6 replicas, below the maximum of seven.'],
       ['The HPA raises the target to six, but the new Pods have no node assignment because of memory. Which capacity evidence should you inspect next?', 'Inspect per-node memory headroom and the Pods’ placement constraints. Consider eligible node capacity or size requests against measured need before expecting the six copies to serve.'],
     ],
     sources: [s.hpa, s.hpaUtilisation, s.nodes, s.resources],

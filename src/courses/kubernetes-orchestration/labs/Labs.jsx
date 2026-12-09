@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import { Metrics, Slider } from '../../../components/lab/PlotKit.jsx';
+import { cedarReleases, cedarRequest } from '../cedar.js';
+import { advanceRecovery, startRecovery } from './recovery.js';
 import { placePod, traceRequest } from './topology.js';
-import { advanceRecovery, advanceRollout, reconcile, rolloutDesired, rolloutSurge,
-  startReconciliation, startRecovery, startRollout } from './steps.js';
+import { advanceRollout, reconcile, rolloutDesired, rolloutSurge, startReconciliation, startRollout } from './steps.js';
 import './labs.css';
 
 function Ledger({ label, headers, rows }) {
@@ -36,7 +37,7 @@ function useSteps(initial) {
 
 const unavailableCount = state => Math.max(0, state.desired - state.available);
 
-function StepReadout({ trace, state, extra, eventLabel = 'Last event' }) {
+function StepReadout({ trace, state, extra, evidence }) {
   return <>
     <Metrics items={[
       ['Simulated step', state.index],
@@ -45,9 +46,9 @@ function StepReadout({ trace, state, extra, eventLabel = 'Last event' }) {
       ['Unavailable replicas', unavailableCount(state)],
       ...extra,
     ]} />
-    <p role="status" className="cedar-status"><strong>{eventLabel}.</strong> {state.event}</p>
-    <Ledger label="Observed event trace" headers={['Step', 'Desired', 'Available', 'Unavailable', 'Event']}
-      rows={trace.map(step => [step.index, step.desired, step.available, unavailableCount(step), step.event])} />
+    <p role="status" className="cedar-status"><strong>Last event.</strong> {state.event}</p>
+    <Ledger label="Observed event trace" headers={['Step', 'Desired', 'Available', 'Unavailable', ...(evidence?.headers ?? []), 'Event']}
+      rows={trace.map(step => [step.index, step.desired, step.available, unavailableCount(step), ...(evidence?.cells(step) ?? []), step.event])} />
   </>;
 }
 
@@ -132,7 +133,7 @@ export function NetworkLab() {
   const [caseId, setCaseId] = useState('healthy');
   const route = traceRequest({ selectorMatches: caseId !== 'selector', podsReady: caseId !== 'unready' });
   return <div className="cedar-lab">
-    <p><strong>Cedar request routing.</strong> Start with two ready Pods behind one ordinary internal Service. Change the selected case and find the first failed hop.</p>
+    <p><strong>Cedar request routing.</strong> Start with two ready Pods behind one ordinary internal Service. Change the selected case and find the first failed check.</p>
     <div className="cedar-controls">
       <label>Request case{' '}
         <select value={caseId} onChange={event => setCaseId(event.target.value)}>
@@ -146,15 +147,15 @@ export function NetworkLab() {
       ['Matched Pods', route.matched],
       ['Ready backends', route.ready],
     ]} />
-    <p className="cedar-status" role="status">{route.firstStoppedHop
-      ? `First stopped hop: ${route.firstStoppedHop}.` : 'Request succeeds through a ready Pod.'}</p>
+    <p className="cedar-status" role="status">{route.firstFailedCheck
+      ? `First failed check: ${route.firstFailedCheck}.` : 'Request succeeds through a ready Pod.'}</p>
     <ol className="cedar-route" aria-label="Observed request path">
-      {route.hops.map(([hop, observation]) => <li key={hop}>
+      {route.path.map(([hop, observation]) => <li key={hop}>
         <strong>{hop}.</strong> {observation}
       </li>)}
     </ol>
-    <Ledger label="Request observation ledger" headers={['Hop', 'Observation']} rows={route.hops} />
-    <p className="lab-model-note">The cluster DNS view and ClusterIP are stable in all cases. The model uses ready-only forwarding and omits external traffic policies and special endpoint settings.</p>
+    <Ledger label="Backend configuration evidence" headers={['Check', 'Observation']} rows={route.configuration} />
+    <p className="lab-model-note">The Service selector matches Pods for EndpointSlice publication. The forwarding implementation watches Service and EndpointSlice state. Both faults leave DNS and ClusterIP stable and cause the same forwarding failure. This two-Pod example assumes ready-only forwarding.</p>
   </div>;
 }
 
@@ -177,6 +178,9 @@ export function RolloutLab() {
         onChange={event => changeCase({ passesReadiness: event.target.checked })} /> Replacement passes readiness</label>
       <button type="button" className="button" onClick={() => step.advance(state => advanceRollout(state, options))}>Advance one step</button>
     </div>
+    <p className="lab-model-note">This serial model gives the candidate a free slot first and retains old copies while that assigned candidate awaits readiness. Without a free slot it can retire an old copy within the selected availability budget.</p>
+    {options.spare === 1 && options.unavailable === 1 && !options.passesReadiness &&
+      <p><strong>Kubernetes v1.37 contrast.</strong> With a floor of two and one unready new replica, the controller may retire one healthy old replica. Four targeted − two required available − one unavailable new = one permitted retirement. This trace retains all three old copies.</p>}
     <StepReadout {...step} extra={[
       ['Availability floor', rolloutDesired - options.unavailable],
       ['Surge budget', rolloutSurge],
@@ -184,15 +188,26 @@ export function RolloutLab() {
       ['Old / new available', `${old} / ${updated}`],
       ['Candidate', candidate ?? 'None awaiting readiness'],
     ]} />
+    <p><strong>Baseline {cedarReleases.baseline.revision}.</strong> <code>{cedarReleases.baseline.image}</code></p>
+    <p><strong>Target {cedarReleases.release.revision}.</strong> <code>{cedarReleases.release.image}</code></p>
     <p className="lab-model-note">One candidate progresses at a time. A ready copy is immediately available. Pod termination is instantaneous here. Unavailable counts the shortfall from the target. An unready surge Pod can exist while that shortfall is zero. The trace retains the last 16 entries.</p>
   </div>;
 }
 
+const responseLabel = response => response ? `HTTP ${response.status} · ${response.record} · ${response.index} via ${response.backend}` : 'Untested';
+const endpointLabel = endpoint => `${endpoint.pod} ${endpoint.address} (${endpoint.ready ? 'ready' : 'unready'})`;
+const recoveryTraceEvidence = {
+  headers: ['Revision', 'EndpointSlice snapshot', 'Edge response'],
+  cells: step => [step.release.revision, step.endpoints.map(endpointLabel).join(', '), responseLabel(step.response)],
+};
+
 export function RecoveryLab() {
   const [fault, setFault] = useState('release');
   const [repair, setRepair] = useState('revert');
+  const [responseCase, setResponseCase] = useState('approved');
   const step = useSteps(startRecovery(fault));
-  const { diagnosed, repaired, request } = step.state;
+  const { diagnosed, repaired, response, release, endpoints } = step.state;
+  const request = response ? (response.passed ? 'Passed' : 'Failed') : 'Untested';
   const action = !diagnosed ? 'Inspect evidence' : repaired ? 'Verify request' : 'Apply selected repair';
   return <div className="cedar-lab">
     <p><strong>Cedar recovery rehearsal.</strong> Three replicas desired, two available. Gather evidence before applying the selected repair. Changing the fault starts a new trace.</p>
@@ -202,6 +217,7 @@ export function RecoveryLab() {
           const next = event.target.value;
           setFault(next);
           setRepair('revert');
+          setResponseCase('approved');
           step.restart(startRecovery(next));
         }}>
           <option value="release">Rejected readiness after release</option>
@@ -214,14 +230,25 @@ export function RecoveryLab() {
           <option value="capacity">Restore eligible capacity</option>
         </select>
       </label>
-      <button type="button" className="button" aria-disabled={request === 'Passed'} onClick={() => {
-        if (request !== 'Passed') step.advance(state => advanceRecovery(state, repair));
+      {repaired && <label>Simulated index response{' '}
+        <select value={responseCase} disabled={Boolean(response)} onChange={event => setResponseCase(event.target.value)}>
+          <option value="approved">Approved index</option>
+          <option value="stale">Stale index</option>
+        </select>
+      </label>}
+      <button type="button" className="button" aria-disabled={Boolean(response)} onClick={() => {
+        if (!response) step.advance(state => advanceRecovery(state, repair, responseCase));
       }}>{action}</button>
     </div>
-    <StepReadout {...step} extra={[
-      ['Decision', !diagnosed ? 'Observe' : !repaired ? 'Repair' : request === 'Passed' ? 'Verified' : 'Verify'],
+    <StepReadout {...step} evidence={recoveryTraceEvidence} extra={[
+      ['Decision', !diagnosed ? 'Observe' : !repaired ? 'Repair' : response ? (response.passed ? 'Verified' : 'Withhold') : 'Verify'],
       ['Representative request', request],
     ]} />
-    <p className="lab-model-note">One cause is active. The class of fault is known for the exercise. Real incidents may have several causes and stale evidence. A corrected replica count keeps the request untested until you verify it. The trace retains the last 16 entries.</p>
+    <p><strong>Observed revision {release.revision} ({release.version}).</strong> <code>{release.image}</code></p>
+    <ul aria-label="Current EndpointSlice snapshot">{endpoints.map(endpoint => <li key={endpoint.pod}>{endpointLabel(endpoint)}</li>)}</ul>
+    <p><strong>Representative request.</strong> <code>{cedarRequest.target}</code> {cedarRequest.route}</p>
+    <p><strong>Expected.</strong> HTTP {cedarRequest.status}, record {cedarRequest.record}, index {cedarRequest.index}.</p>
+    <p><strong>Observed response.</strong> {responseLabel(response)}</p>
+    <p className="lab-model-note">The selected repair jumps to the next settled snapshot. The synthetic storage, worker and request observations belong to this rehearsal. The trace retains the last 16 entries.</p>
   </div>;
 }

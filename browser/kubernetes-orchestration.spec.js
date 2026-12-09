@@ -77,7 +77,7 @@ for (const width of [320, 1280]) {
   });
 }
 
-test('reconciliation resumes after API loss and the topology distinguishes the failed hop', async ({ page }) => {
+test('reconciliation resumes after API loss and the topology explains a shared forwarding failure', async ({ page }) => {
   await page.goto(base + 'reconcile-replicas');
   const step = page.getByRole('button', { name: 'Advance one step' });
   await step.press('Enter');
@@ -96,11 +96,19 @@ test('reconciliation resumes after API loss and the topology distinguishes the f
 
   await page.goto(base + 'follow-a-service');
   const scenario = page.getByRole('combobox', { name: 'Request case' });
+  const path = page.getByRole('list', { name: 'Observed request path' });
   await scenario.selectOption('selector');
-  await expect(status).toContainText('First stopped hop: Service selector.');
-  await expect(page.getByRole('list', { name: 'Observed request path' })).toContainText('resolves to the Service');
+  await expect(status).toContainText('First failed check: Service selector match.');
+  await expect(path).toContainText('resolves to the Service');
+  await expect(path).toContainText('Forwarding fails');
+  await expect(path).not.toContainText('Service selector');
+  await page.getByText('Backend configuration evidence', { exact: true }).press('Enter');
+  const configuration = page.getByRole('region', { name: 'Backend configuration evidence' });
+  await expect(configuration).toContainText('app=cedr matches no Pods.');
   await scenario.selectOption('unready');
-  await expect(status).toContainText('First stopped hop: Endpoint readiness.');
+  await expect(status).toContainText('First failed check: Endpoint readiness.');
+  await expect(path).toContainText('Forwarding fails');
+  await expect(configuration).toContainText('Both matching addresses are unready.');
   await expect(page.locator('.lab-metrics')).toContainText('Matched Pods2');
   await page.getByRole('button', { name: 'Reset lab parameters' }).press('Enter');
   await expect(status).toContainText('Request succeeds');
@@ -127,6 +135,17 @@ test('placement and rollout explain physical and readiness blocks', async ({ pag
   await expect(status).toContainText('Blocked by readiness');
   await expect(page.locator('.lab-metrics')).toContainText('Occupied slots4 / 4');
   await expect(page.locator('.lab-metrics')).toContainText('Available replicas3');
+  await page.getByRole('slider', { name: 'Allowed unavailable' }).press('End');
+  for (let index = 0; index < 4; index++) await advance.press('Enter');
+  await expect(status).toContainText('Blocked by readiness');
+  await expect(page.locator('.lab-metrics')).toContainText('Availability floor2');
+  await expect(page.locator('.lab-metrics')).toContainText('Available replicas3');
+  await expect(page.getByText(/Four targeted − two required available/)).toBeVisible();
+  await page.getByRole('button', { name: 'Reset lab parameters' }).press('Enter');
+  for (let index = 0; index < 12; index++) await advance.press('Enter');
+  await expect(page.locator('.lab-metrics')).toContainText('Old / new available0 / 3');
+  await expect(page.locator('.lab-metrics')).toContainText('Available replicas3');
+  await expect(page.getByText(/Target cedar-r18/)).toBeVisible();
 });
 
 for (const colorScheme of ['light', 'dark']) {
@@ -144,16 +163,23 @@ for (const colorScheme of ['light', 'dark']) {
       await expect(status).toContainText('Still blocked');
       await repair.selectOption('revert');
       await page.getByRole('button', { name: 'Apply selected repair' }).tap();
+      await expect(page.getByText(/Observed revision cedar-r19/)).toBeVisible();
+      await expect(page.getByRole('list', { name: 'Current EndpointSlice snapshot' })).toContainText('192.0.2.33:8080 (ready)');
       await expect(page.locator('.lab-metrics')).toContainText('Representative requestUntested');
       await page.getByRole('button', { name: 'Verify request' }).tap();
       await expect(status).toContainText('Verified');
+      await expect(page.getByText(/Observed response.*HTTP 200.*index-042/)).toBeVisible();
       await page.getByRole('combobox', { name: 'Simulated fault' }).selectOption('worker');
+      await expect(status).toContainText('West is lost with Catalogue B and C');
       await page.getByRole('button', { name: 'Inspect evidence' }).tap();
       await expect(status).toContainText('no eligible capacity');
       await repair.selectOption('capacity');
       await page.getByRole('button', { name: 'Apply selected repair' }).tap();
+      await expect(status).toContainText('West-R');
+      await expect(page.getByText(/Observed revision cedar-r17/)).toBeVisible();
       await page.getByRole('button', { name: 'Verify request' }).tap();
       await expect(status).toContainText('Verified');
+      await expect(page.getByText(/Observed response.*HTTP 200.*index-042.*192.0.2.15/)).toBeVisible();
       await page.getByRole('button', { name: 'Reset lab parameters' }).tap();
       await expect(page.getByRole('combobox', { name: 'Simulated fault' })).toHaveValue('release');
       await expect(page.locator('.lab-metrics')).toContainText('Available replicas2');
@@ -164,10 +190,53 @@ for (const colorScheme of ['light', 'dark']) {
   });
 }
 
+for (const width of [320, 1280]) {
+  test(`direct capstone links support timed restore and a stale response at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.emulateMedia({ colorScheme: width === 320 ? 'dark' : 'light', reducedMotion: 'reduce' });
+    const path = base + 'assessment/cedar-release-rehearsal';
+    const main = page.getByRole('main');
+    await page.goto(path);
+    await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
+    for (const [label, lesson] of [['worker ledger', 'schedule-a-pod'], ['rollout lab', 'roll-a-deployment'], ['recovery lab', 'recover-a-release']]) {
+      await expect(main.getByRole('link', { name: label, exact: true })).toHaveAttribute('href', (base + lesson).slice(1));
+    }
+    await main.getByRole('link', { name: 'worked Cedar evidence packet' }).press('Enter');
+    await expect(main.getByText('Replay the Cedar evidence packet')).toBeVisible();
+    for (const record of [
+      /cedar-r18.*cedar-r19/,
+      /ReadOnlyMany.*West-R/,
+      /maintenance Pod on West.*250 mCPU and 768 MiB free/,
+      /Promotion observation.*192.0.2.23:8080.*index-042/,
+      /10:05 UTC.*10:12 UTC/,
+      /10:23 UTC.*7 min.*11 min/,
+    ]) {
+      await expect(main.getByText(record).last()).toBeVisible();
+    }
+    await fits(page, width);
+    await main.getByRole('link', { name: 'recovery lab', exact: true }).press('Enter');
+    await main.getByRole('button', { name: 'Inspect evidence' }).press('Enter');
+    await main.getByRole('button', { name: 'Apply selected repair' }).press('Enter');
+    await main.getByRole('combobox', { name: 'Simulated index response' }).selectOption('stale');
+    const verify = main.getByRole('button', { name: 'Verify request' });
+    await verify.press('Enter');
+    await expect(verify).toBeFocused();
+    await expect(verify).toBeDisabled();
+    await expect(main.locator('.cedar-status')).toContainText('Withhold recovery acceptance');
+    await expect(main.locator('.lab-metrics')).toContainText('Available replicas3');
+    await expect(main.getByText(/Observed response.*HTTP 200.*index-041/)).toBeVisible();
+    await main.getByText('Observed event trace', { exact: true }).press('Enter');
+    const ledger = main.getByRole('region', { name: 'Observed event trace' });
+    await expect(ledger.getByRole('row').last()).toContainText('cedar-r19');
+    await expect(ledger.getByRole('row').last()).toContainText('index-041');
+    await fits(page, width);
+  });
+}
+
 test('both equation tooltips define the quantities and units', async ({ page }) => {
   for (const [lesson, term] of [
     ['roll-a-deployment', 'Planned availability floor in replicas.'],
-    ['scale-work-and-nodes', 'Observed mean CPU utilisation in percent of request.'],
+    ['scale-work-and-nodes', 'Observed request-weighted CPU utilisation as a percentage of total requests.'],
   ]) {
     await page.goto(base + lesson);
     const equation = page.locator('#concepts').getByRole('button', { name: /Show equation terms/ }).first();

@@ -56,37 +56,3 @@ export function advanceRollout(state, { spare, unavailable, passesReadiness }) {
   }
   return { ...state, event: 'Rollout complete. All three available copies run v2.' };
 }
-
-export const recoveryEvidence = {
-  release: {
-    signal: 'New Pod assigned. Readiness check fails on v2. Node is healthy.',
-    correctAction: 'revert',
-    repair: 'Reviewed revert restores a compatible template. The replacement is now available.',
-  },
-  worker: {
-    signal: 'Replacement Pod unassigned. Scheduling event reports no eligible capacity after worker loss.',
-    correctAction: 'capacity',
-    repair: 'Eligible capacity returns. The replacement is assigned, starts and becomes available.',
-  },
-};
-
-export function startRecovery(fault) {
-  return { fault, desired: 3, available: 2, diagnosed: false, repaired: false, request: 'Untested',
-    event: 'One copy is unavailable. The catalogue alert is open.' };
-}
-
-export function advanceRecovery(state, intervention) {
-  if (!state.diagnosed) return { ...state, diagnosed: true, event: recoveryEvidence[state.fault].signal };
-  if (state.request === 'Passed') return state;
-  if (state.repaired) {
-    return { ...state, request: 'Passed', event: 'Verified. A normal catalogue request returns the approved index version.' };
-  }
-  const diagnosis = recoveryEvidence[state.fault];
-  if (intervention === diagnosis.correctAction) {
-    return { ...state, repaired: true, available: 3, request: 'Untested', event: diagnosis.repair };
-  }
-  const wrongBoundary = intervention === 'capacity'
-    ? 'Extra capacity cannot make the running v2 process ready.'
-    : 'The reviewed template still has no eligible worker.';
-  return { ...state, request: 'Untested', event: `Still blocked. ${wrongBoundary}` };
-}

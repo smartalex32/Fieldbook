@@ -21,7 +21,7 @@ export const accessAndData = [
     intuition: 'The Cedar name still resolves through the Domain Name System (DNS), but pages fail after a release. The name is only one link in the path.',
     concepts: [
       ['Start with Pod-to-Pod delivery', 'An ordinary Pod has an address on the cluster network. Its containers share the same network namespace, which means a process can reach a sibling container’s listener through localhost. The Pod network connects addresses across nodes subject to the cluster’s traffic policy. A direct connection to a Pod suits a controlled diagnostic because the destination is known. A Service gives callers a stable address while the Pod identities change.'],
-      ['Connect the name and port to a Service', 'An ordinary **ClusterIP** Service has a cluster-internal virtual Internet Protocol (IP) address. Cluster DNS, commonly CoreDNS, can resolve cedar.cedar.svc.cluster.local if that is the namespace and the cluster uses cluster.local. The Service listens on its declared port and forwards to the backend’s targetPort.'],
+      ['Connect the name and port to a Service', 'An ordinary **ClusterIP** Service has a cluster-internal virtual Internet Protocol (IP) address. Cluster DNS, commonly CoreDNS, can resolve cedar.cedar.svc.cluster.local if that is the namespace and the cluster uses cluster.local. Clients send to the declared Service port, and cluster forwarding delivers to the backend’s targetPort when an eligible backend exists.'],
       ['Use labels to find candidates and readiness to qualify them', 'A Service with a selector matches Pods by label. The cluster publishes backend addresses and conditions in **EndpointSlices**, which are objects listing subsets of the available endpoints. Normal Service routing uses ready backends. Address publication, readiness and successful application response are separate evidence. A Service without a selector can use separately managed EndpointSlices.'],
       ['Select reachability on purpose', 'A NodePort Service normally exposes a port on each node. A LoadBalancer Service requests external reachability from an installed implementation. The default implementation, kube-proxy, or a compatible substitute watches Service and EndpointSlice state and configures forwarding. A **headless Service**, configured with clusterIP set to None, can publish backend addresses instead of a virtual IP.'],
     ],
@@ -45,12 +45,12 @@ spec:
       'A namespace peer addresses cedar on port 80. Its chosen backend has port http mapped to 8080. Change the selector to app: cedr in the lab to compare the resulting endpoint evidence.',
     ].join('\n\n'),
     lab: 'network',
-    labPrompt: 'Trace the healthy request, then select the wrong Service selector. Compare DNS resolution with the Pod matches. Select All matched Pods unready to find the different broken hop.',
+    labPrompt: 'Trace the healthy request, then select the wrong Service selector. Compare DNS, forwarding and backend configuration evidence. Select All matched Pods unready and identify which check now explains the same forwarding failure.',
     practice: [
       ['The Service resolves and selects two Pods, but both are unready. Which evidence distinguishes this from a wrong selector?', 'EndpointSlice conditions can show matched addresses that are unready. A wrong selector has no matched Cedar Pods. Inspect the selector and Pod labels alongside the endpoint conditions.'],
       ['A Service uses port 80 and numeric targetPort 8080. Which port must the application accept on the Pod path?', 'Port 8080. Port 80 is the client-facing Service port, and the forwarding destination is 8080.'],
     ],
-    sources: [s.networkModel, s.services, s.dns, s.endpoints],
+    sources: [s.networkModel, s.services, s.dns, s.endpoints, s.virtualIPs],
   }),
   lesson({
     id: 'route-external-requests', title: 'Route a request from outside',
@@ -69,7 +69,7 @@ spec:
       ['The certificate works and the Cedar Service succeeds from inside, but the Gateway reports that the HTTPRoute was not accepted. Which boundary has the first failed evidence?', 'Route attachment at the Gateway listener. Check class, listener, allowed routes and parent references before changing the workload.'],
       ['The cluster stores an Ingress, but has no compatible controller. What implementation work remains?', 'Install or select a supported controller and bind the Ingress to the intended class. The saved rule alone does not establish a working listener or proxy path.'],
     ],
-    sources: [s.ingress, s.gateway, s.services, s.policy],
+    sources: [s.ingress, s.gateway, s.gatewayRelease, s.services, s.policy],
   }),
   lesson({
     id: 'bind-persistent-data', title: 'Bind durable storage to a workload',
@@ -80,6 +80,7 @@ spec:
     concepts: [
       ['Ask for storage through a claim', 'An emptyDir volume lives with the Pod and is useful for scratch space. A **PersistentVolume** (PV) represents storage that can outlive a Pod. A **PersistentVolumeClaim** (PVC) requests storage with a size and access mode. A Pod references the claim, and the cluster binds the claim to a suitable volume. A **StorageClass** describes provisioning parameters; a Container Storage Interface (CSI) driver can provision the volume dynamically.'],
       ['Consider the attachable location', 'A claim and volume can match on class, capacity and access mode and still constrain node placement. With a compatible driver, WaitForFirstConsumer delays binding or provisioning until placement requirements for a consuming Pod are considered. ReadWriteOnce means read-write from a single node, so multiple Pods on that node may share access where supported. ReadWriteOncePod restricts read-write use to one Pod for supported CSI volumes.'],
+      ['Plan for shared reads', 'ReadOnlyMany expresses read-only access from multiple nodes when the volume and storage implementation support it. Check that all intended workers can mount the volume. Use a read-only volume mount and storage-side permissions to protect the data after mounting. The access mode alone does not enforce write protection.'],
       ['Record reclaim and restore separately', 'The **reclaim policy** determines what happens after a claim is released. Retain leaves the backing storage for administrative handling. Delete can remove the backing storage when the driver supports that operation. Backups and tested application-level recovery are independent of those lifecycle choices.'],
     ],
     figure: true,
@@ -132,12 +133,12 @@ export const defensiveBoundaries = [
       ['Choose a reload boundary deliberately', 'Environment variables supplied by these objects are read when the container starts. A normal projected file can be updated eventually by kubelet, but the application must reread it. A file mounted with subPath does not get the automatic updates. An immutable object or named version makes the selected configuration easier to audit.'],
       ['Test the new credential before removing the old one', 'Check whether the backing service supports a period of overlap. Deliver the new credential, reload or replace copies and verify a representative read under the new credential without printing it. Revoke the old credential and record completion. If overlap is forbidden, design a bounded maintenance window with a recovery decision.'],
     ],
-    examples: [['Rotate across three copies', 'Two Pods were replaced after the credential change. The third reads the Secret through an environment variable and was not restarted. It keeps the earlier value. Verify all three use the new credential before revocation, or route away from the outstanding copy under an explicit availability decision.']],
+    examples: [['Rotate across three copies', 'Two Pods were replaced after the credential change. The third still runs the original container and uses the earlier environment value. Restart or replace that container or Pod. Verify all copies with an authorised operation under the new credential before revocation, or route away from the outstanding copy under an explicit availability decision.']],
     practice: [
-      ['A mounted Secret changed, but the app keeps an in-memory copy. What additional action is required?', 'Trigger the application’s supported reload or replace the process. Verify a successful read under the new credential before declaring rotation complete.'],
+      ['The projected Secret file has updated, but the app keeps an in-memory copy. What additional action is required?', 'Use the application’s supported reload or restart so it rereads the file. Verify an authorised operation under the new credential before declaring rotation complete.'],
       ['A reviewer sees a base64 string in a proposed Git commit. What treatment does it require if it represents a secret?', 'Treat it as the original credential. Keep raw secret material outside the configuration history and use the approved secret delivery path.'],
     ],
-    sources: [s.configs, s.secrets, s.protectSecrets],
+    sources: [s.configs, s.secrets, s.secretEnvironment, s.protectSecrets],
   }),
   lesson({
     id: 'authorise-identities', title: 'Authorise a narrowly scoped identity',

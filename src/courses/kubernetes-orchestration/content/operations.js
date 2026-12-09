@@ -1,5 +1,6 @@
 import { lesson } from './lesson.js';
 import { s } from './sources.js';
+import { cedarPacket, cedarRestoreRecord } from './cedar-evidence.js';
 
 export const delivery = [
   lesson({
@@ -108,9 +109,9 @@ export const recovery = [
       ['Match the intervention to evidence', 'If the failure follows a new template and the replacement is running but unready, review the failing readiness contract and a known-compatible prior revision. If the extra Pod is unassigned after a worker loss, restore eligible capacity. Reverting a template leaves a placement shortage in place. In a Git-owned deployment carry the template repair through reviewed desired state.'],
       ['Confirm the same path after recovery', 'A healthy replica summary means the observed workload has recovered that condition. Route a representative request through the normal Service and inspect its expected content and response. Record what data version was tested and how long the service met the required signal. Escalate to the appropriate data or infrastructure owner if the check fails.'],
     ],
-    examples: [['Read two traces with the same initial count', 'Desired replicas are 3 and available is 2. Cedar v2 is already assigned in trace A and repeatedly fails readiness. In trace B the target remains v1 and the third copy has no assignment because a worker is unavailable. A reviewed template revert addresses A if v1 is compatible. Restoring feasible placement addresses B. Both need the same request verification after repair.']],
+    examples: [['Read two traces with the same initial count', 'Desired replicas are 3 and available is 2. In trace A, one assigned v2 Pod fails readiness after a later restart. In trace B, West is lost with two v1 Pods. One replacement fits on East and the other remains unassigned. A reviewed template revert addresses A if v1 is compatible. Restoring feasible placement addresses B. Both need the same request verification after repair.']],
     lab: 'recovery',
-    labPrompt: 'Advance to diagnosis. Try restoring capacity for a rejected revision, then use the evidence to select the matching repair and verify a request. Switch to a lost worker and compare.',
+    labPrompt: 'Inspect the evidence and compare the wrong repair with the matching repair. Verify the approved response after each fault. Replay with a stale response to see when three ready endpoints still leave recovery unverified.',
     practice: [
       ['Three healthy replicas exist and the eviction budget prevents draining the next node. Can the rollout surge setting alone make that eviction eligible?', 'No. The eviction decision uses the disruption budget and observed availability. Review the remaining capacity and the applicable eviction policy before continuing maintenance.'],
       ['A revert restores three available copies, but the normal request still returns the wrong dataset version. Which recovery claim is supported?', 'The replica-count condition recovered. The service’s data contract still fails the representative request, so the incident is not verified as recovered.'],
@@ -130,7 +131,10 @@ export const recovery = [
     ],
     figure: true,
     figureAfter: 'Assign an owner to each infrastructure dependency',
-    examples: [['Exercise an approved disconnected interval', 'Cedar has a three-member etcd cluster split across three independent racks. One rack loses power. Two communicating members can keep quorum. On a different eligible worker with a cold image cache, verify that the Cedar rollback digest pulls from the local registry, the volume mounts, and catalogue requests pass. Check which status is still known when the central dashboard is unreachable.']],
+    examples: [
+      ['Exercise an approved disconnected interval', 'Cedar has a three-member etcd cluster split across three independent racks. One rack loses power. Two communicating members can keep quorum. On a different eligible worker with a cold image cache, verify that the Cedar rollback digest pulls from the local registry, the volume mounts, and catalogue requests pass. Check which status is still known when the central dashboard is unreachable.'],
+      ['Check a timed index restore', cedarRestoreRecord],
+    ],
     practice: [
       ['A three-member etcd cluster places two members on one rack. What does the loss of that rack do to quorum?', 'It leaves one voting member. A majority of three requires two, so the remaining member cannot provide quorum.'],
       ['A disconnected site can load its running web page but replacement Pods fail to pull the last approved image. What should a new readiness rehearsal prove?', 'Prove that a clean eligible worker can pull and verify the pinned release and recovery images from the local approved source. Then verify startup and a representative response without the uplink.'],
@@ -147,12 +151,12 @@ export const recovery = [
       ['Rehearse a success and a failure', 'Record the reviewed source revision and the local release and rollback digests. Capture a healthy rollout trace and a contrasting blocked trace, then carry out the matching repair in the synthetic stepper. If a node-loss case drops below the ordinary rollout floor, report that shortfall and the time or steps to recover.'],
       ['Separate proof of placement, health and recoverability', 'A placed copy is an input to readiness. A ready copy helps establish an available backend. A representative request tests the user outcome. For the stored index, cite the verified restore point and compare it with the allowed data-loss window. Mark locally verified facts and untested dependencies explicitly.'],
     ],
-    examples: [['Write a release decision with a bound', 'Three desired, zero unavailable and one surge mean a floor of 3 and one extra target slot. East has 750 mCPU and 768 MiB free and can fit a 500 mCPU, 512 MiB surge Pod if no stronger filter applies. With the update waiting on readiness, retain the three old copies. Promote only after the candidate passes readiness and the normal catalogue path returns the approved dataset version.']],
-    applications: 'Prepare the packet using the course capstone. Include the initial inputs and step sequence so a colleague can reproduce each observed outcome in the browser.',
+    examples: [['Replay the Cedar evidence packet', cedarPacket]],
+    applications: 'Use the [capstone](#course/kubernetes-orchestration/assessment/cedar-release-rehearsal) to prepare your own packet. Include the initial inputs and step sequence so a colleague can reproduce each observed outcome in the browser.',
     practice: [
       ['Your design requires 3 available copies during updates. East fits the surge request but the new Pod fails readiness. What does the packet need to show?', 'Show the three old copies still available, the extra Pod unready, the unchanged availability floor and the matched corrective action. Then record the normal request and data version after recovery.'],
       ['A prepared route, release and backup all look correct on paper. What independent evidence would you seek for the offline requirement?', 'Verify pull and startup from a clean eligible worker and read the approved data through the normal local route during a controlled disconnect. Record the actual release and data versions observed.'],
     ],
-    sources: [s.deployment, s.resources, s.endpoints, s.gitops, s.kubeadm, s.stateful],
+    sources: [s.deployment, s.resources, s.endpoints, s.storage, s.gitops, s.kubeadm],
   }),
 ];

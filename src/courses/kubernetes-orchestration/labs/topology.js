@@ -16,8 +16,8 @@ export const workers = [
   },
 ];
 
-export function placePod({ cpu, memory, location }) {
-  const nodes = workers.map(worker => {
+export function placePod({ cpu, memory, location }, ledger = workers) {
+  const nodes = ledger.map(worker => {
     const spareCpu = worker.cpu - worker.residents.reduce((sum, pod) => sum + pod.cpu, 0);
     const spareMemory = worker.memory - worker.residents.reduce((sum, pod) => sum + pod.memory, 0);
     const exclusions = [];
@@ -40,14 +40,17 @@ export function traceRequest({ selectorMatches, podsReady }) {
   return {
     matched,
     ready,
-    firstStoppedHop: !matched ? 'Service selector' : !ready ? 'Endpoint readiness' : null,
-    hops: [
+    firstFailedCheck: !matched ? 'Service selector match' : !ready ? 'Endpoint readiness' : null,
+    configuration: [
+      ['Service selector match', matched ? 'app=cedar matches two Cedar Pods.' : 'app=cedr matches no Pods.'],
+      ['EndpointSlice readiness', !matched ? 'No matching Pod addresses to mark ready.' :
+        ready ? 'Two matching addresses are ready.' : 'Both matching addresses are unready.'],
+    ],
+    path: [
       ['Cluster DNS', 'cedar.cedar.svc.cluster.local resolves to the Service.'],
-      ['Service port 80', 'The virtual address accepts traffic inside the cluster.'],
-      ['Service selector', matched ? 'app=cedar matches two Cedar Pods.' : 'app=cedr matches no Pods.'],
-      ['Endpoint readiness', !matched ? 'Skipped. No matched Pod address.' :
-        ready ? 'Two ready addresses are available.' : 'Both matched addresses are unready.'],
-      ['Pod port 8080', ready ? 'A ready Cedar Pod answers the synthetic request.' : 'No eligible backend for the request.'],
+      ['Service address and port 80', 'The configured ClusterIP and port are the request destination.'],
+      ['Eligible backend', ready ? 'Forwarding selects a ready backend.' : 'Forwarding fails. There are zero ready backends.'],
+      ['Pod listener on port 8080', ready ? 'The ready Cedar Pod answers the synthetic request.' : 'The request never reaches a Pod listener.'],
     ],
   };
 }

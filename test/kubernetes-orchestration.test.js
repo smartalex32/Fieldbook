@@ -5,8 +5,10 @@ import course from '../src/courses/kubernetes-orchestration/course.js';
 import containerization from '../src/courses/containerization/course.js';
 import cloud from '../src/courses/infrastructure-cloud-architecture/course.js';
 import { placePod, traceRequest } from '../src/courses/kubernetes-orchestration/labs/topology.js';
-import { advanceRecovery, advanceRollout, reconcile, startReconciliation,
-  startRecovery, startRollout } from '../src/courses/kubernetes-orchestration/labs/steps.js';
+import { advanceRollout, reconcile, startReconciliation, startRollout } from '../src/courses/kubernetes-orchestration/labs/steps.js';
+import { advanceRecovery, startRecovery } from '../src/courses/kubernetes-orchestration/labs/recovery.js';
+import { cedarReleases, cedarRequest, cedarRestore } from '../src/courses/kubernetes-orchestration/cedar.js';
+import { learningRecordKey, readLearningRecords, scoreAssessment } from '../src/learning.js';
 
 test('the course follows the planned order, preparation, media and assessment targets', () => {
   const plan = readFileSync(new URL('../docs/kubernetes-orchestration-course-plan.md', import.meta.url), 'utf8');
@@ -109,15 +111,20 @@ test('node ledger reconciles resource quantities and explains exact-fit and Pend
   ]);
 });
 
-test('DNS remains true through selector mismatch and readiness loss', () => {
+test('both backend configuration faults preserve DNS and cause the same forwarding failure', () => {
   const healthy = traceRequest({ selectorMatches: true, podsReady: true });
   const mismatch = traceRequest({ selectorMatches: false, podsReady: true });
   const notReady = traceRequest({ selectorMatches: true, podsReady: false });
-  assert.deepEqual([healthy.matched, healthy.ready, healthy.firstStoppedHop], [2, 2, null]);
-  assert.deepEqual([mismatch.matched, mismatch.ready, mismatch.firstStoppedHop], [0, 0, 'Service selector']);
-  assert.deepEqual([notReady.matched, notReady.ready, notReady.firstStoppedHop], [2, 0, 'Endpoint readiness']);
-  assert.deepEqual(healthy.hops[0], mismatch.hops[0]);
-  assert.deepEqual(healthy.hops[0], notReady.hops[0]);
+  assert.deepEqual([healthy.matched, healthy.ready, healthy.firstFailedCheck], [2, 2, null]);
+  assert.deepEqual([mismatch.matched, mismatch.ready, mismatch.firstFailedCheck], [0, 0, 'Service selector match']);
+  assert.deepEqual([notReady.matched, notReady.ready, notReady.firstFailedCheck], [2, 0, 'Endpoint readiness']);
+  assert.deepEqual(healthy.path.slice(0, 2), mismatch.path.slice(0, 2));
+  assert.deepEqual(mismatch.path, notReady.path);
+  assert.deepEqual(healthy.path.map(([stage]) => stage), [
+    'Cluster DNS', 'Service address and port 80', 'Eligible backend', 'Pod listener on port 8080',
+  ]);
+  assert.match(mismatch.path[2][1], /Forwarding fails/);
+  assert.notDeepEqual(mismatch.configuration, notReady.configuration);
 });
 
 test('replicas pass through placement and startup and stop advancing during loss of API', () => {
@@ -155,6 +162,7 @@ test('rollout distinguishes an unscheduled surge Pod, an unready surge Pod, and 
   const constrained = rolloutTrace({ spare: 0, unavailable: 0, passesReadiness: true }, 4);
   const unready = rolloutTrace({ spare: 1, unavailable: 0, passesReadiness: false }, 4);
   const relaxed = rolloutTrace({ spare: 0, unavailable: 1, passesReadiness: true }, 13);
+  const relaxedUnready = rolloutTrace({ spare: 1, unavailable: 1, passesReadiness: false }, 5);
   assert.equal(constrained.at(-1).candidate, 'Pending');
   assert.match(constrained.at(-1).event, /Blocked by placement/);
   assert.equal(unready.at(-1).candidate, 'Unready');
@@ -162,12 +170,13 @@ test('rollout distinguishes an unscheduled surge Pod, an unready surge Pod, and 
   assert.equal(unready.at(-1).available, 3);
   assert.deepEqual(relaxed.slice(0, 5).map(state => state.available), [3, 3, 2, 2, 3]);
   assert.deepEqual([relaxed.at(-1).old, relaxed.at(-1).updated], [0, 3]);
+  assert.deepEqual([relaxedUnready.at(-1).old, relaxedUnready.at(-1).candidate, relaxedUnready.at(-1).available], [3, 'Unready', 3]);
 });
 
-test('recovery trace shows a failed intervention and verifies the request separately', () => {
-  for (const [fault, evidence, incorrect, correct] of [
-    ['release', /Readiness check fails/, 'capacity', 'revert'],
-    ['worker', /no eligible capacity/, 'revert', 'capacity'],
+test('each repair changes the expected revision or placement and verifies a separate response', () => {
+  for (const [fault, evidence, incorrect, correct, initialRevision, repairedRevision, endpointAddresses] of [
+    ['release', /Readiness check fails/, 'capacity', 'revert', cedarReleases.release, cedarReleases.revert, [31, 32, 33]],
+    ['worker', /250 mCPU and 256 MiB.*no eligible capacity/, 'revert', 'capacity', cedarReleases.baseline, cedarReleases.baseline, [11, 14, 15]],
   ]) {
     const initial = startRecovery(fault);
     const observed = advanceRecovery(initial, incorrect);
@@ -176,9 +185,49 @@ test('recovery trace shows a failed intervention and verifies the request separa
     const verified = advanceRecovery(repaired, correct);
     assert.match(observed.event, evidence);
     assert.match(stalled.event, /Still blocked/);
-    assert.deepEqual([stalled.available, stalled.request], [2, 'Untested']);
-    assert.deepEqual([repaired.available, repaired.request], [3, 'Untested']);
-    assert.deepEqual([verified.available, verified.request], [3, 'Passed']);
+    assert.deepEqual([stalled.available, stalled.response, stalled.release], [2, null, initialRevision]);
+    assert.deepEqual([repaired.available, repaired.response, repaired.release], [3, null, repairedRevision]);
+    assert.deepEqual(repaired.endpoints.map(endpoint => endpoint.address), endpointAddresses.map(ip => `192.0.2.${ip}:8080`));
+    assert.ok(repaired.endpoints.every(endpoint => endpoint.ready));
+    assert.deepEqual(verified.response, {
+      status: cedarRequest.status, record: cedarRequest.record, index: cedarRequest.index,
+      backend: repaired.endpoints.at(-1).address, passed: true,
+    });
     assert.equal(advanceRecovery(verified, incorrect), verified);
+    const rejected = advanceRecovery(repaired, correct, 'stale');
+    assert.equal(rejected.available, 3);
+    assert.equal(rejected.response.status, 200);
+    assert.equal(rejected.response.index, 'index-041');
+    assert.equal(rejected.response.passed, false);
+    assert.match(rejected.event, /Withhold recovery acceptance/);
   }
+  assert.equal(cedarReleases.revert.image, cedarReleases.baseline.image);
+  assert.notEqual(cedarReleases.release.image, cedarReleases.baseline.image);
+  assert.match(startRecovery('worker').event, /West is lost with Catalogue B and C/);
+});
+
+test('the independent restore witness meets its data-age bound and records verification time', () => {
+  const difference = (after, before) => (Date.parse(after) - Date.parse(before)) / 60_000;
+  const age = difference(cedarRestore.failure, cedarRestore.point);
+  assert.equal(age, 7);
+  assert.ok(age <= cedarRestore.maxAgeMinutes);
+  assert.equal(difference(cedarRestore.verified, cedarRestore.failure), 11);
+  const reject = course.capstone.questions.find(question => question.id === 'check-backup-bound');
+  assert.equal(reject.correct, 2);
+  assert.match(reject.explanation, /12 min/);
+});
+
+test('only the credential grading revision invalidates earlier course scores', () => {
+  const units = course.curriculum.flatMap(group => group.units);
+  const lessons = units.flatMap(unit => unit.lessons);
+  const assessments = [...units.map(unit => unit.assessment), ...lessons.flatMap(lesson => lesson.knowledgeCheck ?? []), course.capstone];
+  const defensiveId = 'check-defensive-boundaries';
+  assert.deepEqual(assessments.filter(assessment => (assessment.revision ?? 1) !== 1).map(assessment => [assessment.id, assessment.revision]), [[defensiveId, 2]]);
+  const scores = Object.fromEntries(assessments.map(({ id, questions }) => [id, { correct: questions.length, total: questions.length, revision: 1 }]));
+  const records = readLearningRecords({ getItem: key => key === learningRecordKey ? JSON.stringify({
+    [course.id]: { lastLesson: 'deliver-settings-and-secrets', scores },
+  }) : null }, [{ ...course, assessments: new Map(assessments.map(assessment => [assessment.id, assessment])), lessonsById: new Map(lessons.map(lesson => [lesson.id, lesson])) }]);
+  assert.equal(records[course.id].lastLesson, 'deliver-settings-and-secrets');
+  assert.deepEqual(Object.keys(records[course.id].scores), Object.keys(scores).filter(id => id !== defensiveId));
+  assert.equal(scoreAssessment(course.capstone.questions, Object.fromEntries(course.capstone.questions.map(q => [q.id, q.correct]))), 6);
 });

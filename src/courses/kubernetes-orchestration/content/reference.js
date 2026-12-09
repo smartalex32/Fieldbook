@@ -17,7 +17,7 @@ export const glossary = [
   [['Mebibyte', 'MiB'], 'A binary memory unit equal to 1,048,576 bytes. Kubernetes resource quantities use the suffix Mi.'],
   [['Gibibyte', 'GiB'], 'A binary memory unit equal to 1,024 mebibytes. Kubernetes resource quantities use the suffix Gi.'],
   [['Node allocatable'], 'The node resources the scheduler treats as available for Pods after system reservations.'],
-  [['Taint', 'taints'], 'A node constraint that can repel Pods unless they carry a matching toleration for its effect.'],
+  [['Taint', 'taints'], 'A node setting whose effect can block placement, prefer another node or cause eviction when a Pod lacks a matching toleration.'],
   [['Toleration', 'tolerations'], 'A Pod setting allowing consideration for placement or continued execution despite a matching node taint. Other requirements still apply.'],
   [['maxUnavailable'], 'The Deployment rolling-update budget for the planned shortfall from desired availability. Percentages are rounded down.'],
   [['maxSurge'], 'The Deployment rolling-update budget for extra replicas above the desired count. Percentages are rounded up.'],
@@ -44,11 +44,11 @@ export const reference = {
   sheet: [
     { title: 'Place a Pod on one node', text: 'Subtract resident requests from allocatable capacity for each resource. Check all hard filters on the same node.', lessonId: 'schedule-a-pod' },
     { title: 'Read all three control boundaries', text: 'Check who the caller is, whether the action is permitted and whether the proposed object is admissible.', lessonId: 'authorise-identities' },
-    { title: 'Trace a Service path', text: 'Follow name resolution, Service port and selectors, EndpointSlice conditions and the Pod port and response.', lessonId: 'follow-a-service' },
+    { title: 'Trace a Service path', text: 'Follow name resolution, the Service address and port, the ready backend and the Pod listener. Use selectors and EndpointSlice conditions to explain which backends are eligible.', lessonId: 'follow-a-service' },
     { title: 'Verify recovery at the user path', text: 'Record the chosen revision, availability, eligible endpoints and a representative response with the expected data version.', lessonId: 'recover-a-release' },
   ],
   equations: [
     { title: 'Rolling update availability floor', text: 'Planned available replicas \\(A_{min}=D-U\\), with desired replicas \\(D\\) and resolved unavailable replicas \\(U\\). Round percentage unavailability down.', lessonId: 'roll-a-deployment' },
-    { title: 'Basic horizontal replica recommendation', text: '\\(N_{rec}=\\lceil N u/u_t\\rceil\\) for current replicas \\(N\\), observed utilisation \\(u\\) and target utilisation \\(u_t\\) in the same units. Apply bounds and scaling rules separately.', lessonId: 'scale-work-and-nodes' },
+    { title: 'Basic horizontal replica recommendation', text: '\\(N_{rec}=\\lceil N u/u_t\\rceil\\) for current replicas \\(N\\), observed request-weighted CPU utilisation \\(u\\) and target utilisation \\(u_t\\), both as percentages of total requests. Apply bounds and scaling rules separately.', lessonId: 'scale-work-and-nodes' },
   ],
 };

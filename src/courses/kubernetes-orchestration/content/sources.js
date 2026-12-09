@@ -1,4 +1,5 @@
 const docs = 'https://kubernetes.io/docs/';
+const v137Snapshot = 'https://github.com/kubernetes/website/blob/snapshot-initial-v1.37/content/en/';
 const k = (label, path) => ({ label: 'Kubernetes · ' + label, url: docs + path });
 const ref = (label, url) => ({ label, url });
 
@@ -13,6 +14,7 @@ export const s = {
   probes: k('Pod Lifecycle · Pod phase and container probes', 'concepts/workloads/pods/pod-lifecycle/#container-probes'),
   deployment: k('Deployments · strategy, status, and deployment failure', 'concepts/workloads/controllers/deployment/'),
   deploymentApi: k('Deployment v1 API · DeploymentSpec and DeploymentStatus', 'reference/kubernetes-api/apps/deployment-v1/'),
+  rollingController: ref('Kubernetes v1.37.0 · rolling update scale-down rules', 'https://github.com/kubernetes/kubernetes/blob/v1.37.0/pkg/controller/deployment/rolling.go#L70-L149'),
   resources: k('Resource Management · requests, limits, units and scheduling', 'concepts/configuration/manage-resources-containers/'),
   allocatable: k('Reserve Compute Resources · Node Allocatable', 'tasks/administer-cluster/reserve-compute-resources/#node-allocatable'),
   scheduler: k('Kubernetes Scheduler · filtering and scoring', 'concepts/scheduling-eviction/kube-scheduler/'),
@@ -25,14 +27,17 @@ export const s = {
   services: k('Service · defining a Service, EndpointSlices and Service types', 'concepts/services-networking/service/'),
   dns: k('DNS for Services and Pods · Services and namespaces', 'concepts/services-networking/dns-pod-service/'),
   endpoints: k('EndpointSlices · conditions', 'concepts/services-networking/endpoint-slices/#conditions'),
+  virtualIPs: k('Virtual IPs and Service Proxies · forwarding and endpoints', 'reference/networking/virtual-ips/'),
   ingress: k('Ingress · what is Ingress and prerequisites', 'concepts/services-networking/ingress/'),
   gateway: ref('Gateway API · API overview and role-oriented resources', 'https://gateway-api.sigs.k8s.io/docs/concepts/api-overview/'),
+  gatewayRelease: ref('Gateway API v1.5.1 · release and standard bundle', 'https://github.com/kubernetes-sigs/gateway-api/releases/tag/v1.5.1'),
   emptyDir: k('Volumes · emptyDir', 'concepts/storage/volumes/#emptydir'),
   storage: k('Persistent Volumes · lifecycle, access modes and reclaim', 'concepts/storage/persistent-volumes/'),
   classes: k('Storage Classes · volume binding mode', 'concepts/storage/storage-classes/#volume-binding-mode'),
   stateful: k('StatefulSets · limitations, Pod identity and claim retention', 'concepts/workloads/controllers/statefulset/'),
   configs: k('ConfigMaps · ConfigMaps and Pods, mounted updates', 'concepts/configuration/configmap/'),
   secrets: k('Secrets · uses and files', 'concepts/configuration/secret/'),
+  secretEnvironment: k('Distribute Credentials Securely · Secret-backed container environment variables', 'tasks/inject-data-application/distribute-credentials-secure/#define-container-environment-variables-using-secret-data'),
   protectSecrets: k('Good practices for Secrets · encryption and least privilege', 'concepts/security/secrets-good-practices/'),
   access: k('Controlling Access · authentication, authorisation and admission', 'concepts/security/controlling-access/'),
   roles: k('Using RBAC Authorization · roles and bindings', 'reference/access-authn-authz/rbac/'),
@@ -41,10 +46,10 @@ export const s = {
   context: k('Configure a Security Context · Pods and containers', 'tasks/configure-pod-container/security-context/'),
   standards: k('Pod Security Standards · baseline and restricted', 'concepts/security/pod-security-standards/'),
   admission: k('Pod Security Admission · modes and labels', 'concepts/security/pod-security-admission/'),
-  users: k('User Namespaces · feature state and requirements', 'concepts/workloads/pods/user-namespaces/'),
+  users: ref('Kubernetes v1.37 snapshot · Pod user namespace requirements', v137Snapshot + 'docs/concepts/workloads/pods/user-namespaces.md'),
   rootless: ref('Kubernetes v1.37 · KubeletInUserNamespace beta announcement', 'https://kubernetes.io/blog/2026/09/04/kubernetes-v1-37-rootless-beta/'),
-  charts: ref('Helm 4 · Charts, templates, values and custom resource definitions', 'https://docs.helm.sh/docs/topics/charts/'),
-  helm: ref('Helm 4 · Using Helm, concepts and releases', 'https://docs.helm.sh/docs/intro/using_helm/'),
+  charts: ref('Helm v3 · Charts, templates, values and custom resource definitions', 'https://helm.sh/docs/v3/topics/charts/'),
+  helm: ref('Helm v3 · Using Helm, concepts and releases', 'https://helm.sh/docs/v3/intro/using_helm/'),
   overlays: k('Kustomize · bases and overlays', 'tasks/manage-kubernetes-objects/kustomization/'),
   crds: k('Custom Resources · custom controllers and definitions', 'concepts/extend-kubernetes/api-extension/custom-resources/'),
   operators: k('Operator pattern · operators in Kubernetes and example', 'concepts/extend-kubernetes/operator/'),
@@ -58,6 +63,6 @@ export const s = {
   kubeadm: k('Creating a cluster with kubeadm · offline images and add-ons', 'setup/production-environment/tools/kubeadm/create-cluster-kubeadm/'),
   ha: k('Highly Available Clusters · prerequisites and stacked topology', 'setup/production-environment/tools/kubeadm/high-availability/'),
   etcd: k('Operating etcd clusters · backing up and restoring', 'tasks/administer-cluster/configure-upgrade-etcd/'),
-  skew: ref('Kubernetes · Version Skew Policy, supported skew and upgrade order', 'https://kubernetes.io/releases/version-skew-policy/'),
+  skew: ref('Kubernetes v1.37 snapshot · version skew and upgrade order', v137Snapshot + 'releases/version-skew-policy.md'),
   metal: ref('MetalLB · address allocation and external announcement', 'https://metallb.io/concepts/'),
 };

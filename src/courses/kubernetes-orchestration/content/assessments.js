@@ -1,3 +1,5 @@
+import { cedarLessons } from '../cedar.js';
+
 function check(id, lessonId, prompt, choices, correct, explanation) {
   return { id, lessonId, prompt, choices, correct, explanation };
 }
@@ -29,7 +31,7 @@ export const assessments = {
         ['Kubelet starts the process.', 'The scheduler records a binding.', 'The API client sets a Service port.'],
         1, 'Scheduling selects the worker and records the association through the API. Kubelet acts after it observes the assignment.'),
       check('repeat-comparison', 'reconcile-replicas', 'Three replicas are desired, two are ready and one is newly assigned. What is the next useful observation?',
-        ['The position of the next namespace', 'The identity of a new replica target', 'The startup state of the assigned Pod'],
+        ['Whether a third Pod object exists', 'The identity of a new replica target', 'The startup state of the assigned Pod'],
         2, 'All three Pod objects exist. The assigned Pod still needs to start and pass readiness before all three are available.'),
       check('nightly-completion', 'choose-workload', 'Which controller creates a Job for an index rebuild every night?',
         ['CronJob', 'DaemonSet', 'Deployment'],
@@ -45,7 +47,7 @@ export const assessments = {
       check('round-surge', 'roll-a-deployment', 'A Deployment targets three replicas with 25% surge. How many extra replicas does its surge budget allow?',
         ['Zero replicas', 'Two replicas', 'One replica'],
         2, 'Three × 25% = 0.75, which rounds up to one replica for surge.'),
-      check('recommend-scale', 'scale-work-and-nodes', 'Three reporting Pods average 80% utilisation and the target is 60%. What is the basic replica recommendation before other checks?',
+      check('recommend-scale', 'scale-work-and-nodes', 'Three reporting Pods request equal amounts of CPU and average 80% utilisation. The target is 60%. What is the basic replica recommendation before other checks?',
         ['Four replicas', 'Three replicas', 'Five replicas'],
         0, 'Three × 80% ÷ 60% = 4. The ceiling leaves it at four replicas.'),
     ],
@@ -53,9 +55,9 @@ export const assessments = {
   'access-and-data': {
     id: 'check-access-and-data', title: 'Review names, routes and storage',
     questions: [
-      check('name-and-readiness', 'follow-a-service', 'DNS succeeds and two addresses are listed, both unready. Which link first prevents ordinary Service traffic?',
+      check('name-and-readiness', 'follow-a-service', 'DNS succeeds and two matching endpoint addresses are listed, both unready. Which check explains why ordinary Service forwarding has no backend?',
         ['Cluster DNS name resolution', 'Endpoint readiness filtering', 'Service selector matching'],
-        1, 'The addresses matched and DNS resolved. Neither endpoint qualifies as ready for the ordinary Service path.'),
+        1, 'The Service selector matched both Pods and DNS resolved. Neither endpoint qualifies as ready for forwarding.'),
       check('choose-route-owner', 'route-external-requests', 'What turns a stored Ingress rule into the configured edge proxy path?',
         ['An Ingress controller', 'The container runtime', 'A Pod readiness probe'],
         0, 'The controller implements accepted Ingress rules in the data plane.'),
@@ -65,11 +67,11 @@ export const assessments = {
     ],
   },
   'defensive-boundaries': {
-    id: 'check-defensive-boundaries', title: 'Review credentials, identity and isolation',
+    id: 'check-defensive-boundaries', revision: 2, title: 'Review credentials, identity and isolation',
     questions: [
       check('refresh-credential', 'deliver-settings-and-secrets', 'A Pod reads its Secret by environment variable. What is needed to pick up a changed value?',
-        ['Restart the process with the new value.', 'Wait for the existing variable to refresh.', 'Restart the Service with its current port.'],
-        0, 'Environment values are injected at container startup. Verify the new value via a successful authorised operation.'),
+        ['Restart or replace each affected container or Pod.', 'Wait for the existing variable to refresh.', 'Restart the Service with its current port.'],
+        0, 'Kubernetes injects the Secret-backed environment at container startup. A subprocess restart inside that container can inherit the old value. Verify an authorised operation with the new credential.'),
       check('limit-a-grant', 'authorise-identities', 'Which binding grants the monitor Deployment read access in just cedar?',
         ['A ClusterRoleBinding granting a cluster-wide reader', 'A RoleBinding in cedar referencing a reader role', 'A RoleBinding in default referencing the cedar monitor'],
         1, 'A RoleBinding grants the referenced namespaced rights in its own namespace.'),
@@ -113,16 +115,16 @@ export const capstone = {
   title: 'Qualify Cedar’s disconnected release',
   description: 'The score checks six bounded operational decisions. Use the evidence criteria to review the reproducible design and rehearsal.',
   task: [
-    'Cedar serves a read-only approved index at a regional laboratory. Three copies must stay available during an ordinary update. Each new copy requests **500 mCPU and 512 MiB**. Start with the Cedar worker ledger. The update allows one surge copy and zero planned unavailable. The index restore point must be no more than **10 min** before failure. The site loses its external link during the maintenance window.',
+    `Cedar serves a read-only approved index at a regional laboratory. Three copies must stay available during an ordinary update. Each new copy requests **500 mCPU and 512 MiB**. Open the ${cedarLessons.scheduling} and the ${cedarLessons.packet}. The update allows one surge copy and zero planned unavailable. The index restore point must be at most **10 min** before failure. The site loses its external link during the maintenance window.`,
     'Submit a short configuration and decision record. Identify the deployment template, internal Service and external route, the index claim, the identity that can apply the approved change, and the source of release and rollback artefacts. Describe which conditions and request results you will observe.',
-    'Run the successful rollout and a contrast with blocked readiness or placement. Reproduce both fault cases from the recovery lab with the appropriate action. Include the lab inputs and step sequence, expected and observed counts, endpoint and request evidence, interpretation of the release decision, and the checks still required at a real disconnected site.',
+    `Open Illustrations in each linked lesson to use its lab. Use the ${cedarLessons.rollout} to reproduce a successful update and a blocked readiness or placement case. Reproduce both faults in the ${cedarLessons.recovery} with the matching repairs and replay one with a stale response. Record the inputs and step sequence, observed revisions and counts, endpoint and request evidence, and your decisions. Use the packet’s timestamped restore witness for the synthetic data recovery and list checks still required at a real disconnected site.`,
   ].join('\n\n'),
   criteria: [
     'Give per-node headroom, identify a feasible surge node and show the availability floor in replicas.',
-    'Trace a normal Cedar request from edge listener to ready Pod and specify a response and index-version check.',
+    'Trace the known Cedar request from edge listener to ready Pod. Compare the observed status, record and index version with the expected response.',
     'Name the approved revision and both pinned digests, the local sources, the least-privilege reader or writer and the Secret delivery path.',
-    'Use the recorded failing boundary to distinguish template repair from restored capacity and verify the normal request after each matched repair.',
-    'Show a restore point within 10 min of failure or withhold recovery acceptance. Record which cold-start, storage and local infrastructure checks remain real-site work.',
+    'Use the failing boundary, revision and ready endpoint set to distinguish template repair from restored capacity. Verify the normal request after each matched repair and explain the stale-response decision.',
+    'Compare the verified restore point with the failure timestamp and the 10 min bound. Record elapsed time to verification and the remaining site checks.',
   ],
   questions: [
     check('compute-floor', 'roll-a-deployment', 'Three replicas are desired and zero can be unavailable during an ordinary update. What is the floor?', ['Two available', 'Three available', 'Four available'], 1, 'The floor is desired minus allowed unavailable, so 3 − 0 = 3.'),
