@@ -36,11 +36,11 @@ export const evaluationLessons = [
     concepts: [
       {
         title: 'Set the claim and the evidence rule',
-        text: 'For each release Tarn wants a qualified, independent review of the released revision before deployment and a retrievable passing automated result for that same revision before deployment. The substitute review route additionally requires a matching prior exception approval. In this exercise the review records state whether the reviewer was qualified and independent. The evaluator joins those records to the release revision and time.',
+        text: 'For each release Tarn wants acceptance by a qualified independent reviewer before release and a retrievable passing automated result for the same revision. The substitute review route also requires prior approval of the recording channel. The evaluator checks the reviewer’s decision, qualification and independence against the release revision and time, then checks the channel approval separately.',
       },
       {
         title: 'Keep missing and contrary evidence separate',
-        text: 'Call the claim supported when the required records agree. Call it unresolved when the evidence is missing, stale, or unclear. Call it contradicted when a credible record confirms the local rule was broken. A documented decision to release without review contradicts the review claim. An expired artifact leaves the automated result unresolved. If records conflict, mark what is uncertain and pursue independent corroboration, such as a release log or retained reviewer decision.',
+        text: 'Call the claim supported when the required records agree. Call it unresolved when the evidence is missing, stale, or unclear. Call it contradicted when a credible record confirms the local rule was broken. A documented skip or a matching signed rejection contradicts release clearance. A decision missing from a matching review leaves acceptance unresolved. An expired artifact leaves the automated result unresolved. If records conflict, mark what is uncertain and pursue independent corroboration, such as a release log or retained reviewer decision.',
       },
       {
         title: 'Describe the selection and its blind spots',
@@ -49,7 +49,7 @@ export const evaluationLessons = [
     ],
     examples: [{
       title: 'Reconcile the eight releases',
-      text: 'With the linked records open, releases 41, 46 and 48 support the standard route. Release 43 supports the exception route because an approved substitute and the check both match r43 on time. Release 42 points to an earlier pipeline, release 44’s artifact expired, and release 47 has an exception request but no confirmed approval. Those three remain unresolved. Release 45 has a signed note that review was skipped and is contradicted. Report four supported, three unresolved, and one contradicted within the eight releases.',
+      text: 'With the linked records open, releases 41, 46 and 48 support the standard route. Release 43 supports the exception route because E-43 authorises the channel and the reviewer accepts r43. The passing check also matches r43. Each record predates release. Release 42 points to an earlier pipeline, release 44’s artifact expired, and release 47 has an exception request but no confirmed approval. Those three remain unresolved. Release 45 has a signed note that review was skipped and is contradicted. Report four supported, three unresolved, and one contradicted within the eight releases.',
     }],
     questions: [
       { prompt: 'The four easiest releases have complete supporting records. What can Tarn say from those four?', answer: 'Those four releases support the local claim. The selection favours accessible records, so the result gives no conclusion about the four unexamined releases or other periods.' },
@@ -82,7 +82,7 @@ export const evaluationLessons = [
     ],
     examples: [{
       title: 'A small reviewer coverage pilot',
-      text: 'Tarn adds a qualified backup for one participating release team. Before the trial, the process owner specifies at least 10 eligible cases per group, a fixed-mix on-time gain of at least 10 percentage points, and seven-day rework at or below 10%. Use the same intake trigger, compare workloads, and establish the complete follow-up window. The synthetic pilot clears the speed threshold by 15 percentage points but records 4/30, or 13.3%, rework. Investigate the four cases and repeat or revise the pilot before broadening it. The cut-offs are Tarn’s trial decisions, and the small cohorts give only descriptive evidence.',
+      text: 'Tarn adds a qualified backup for one participating release team. Before the trial, the process owner specifies at least 10 eligible cases per group, a fixed-mix on-time gain of at least 10 percentage points, and seven-day rework at or below 10%. Use the same intake trigger, compare workloads, and establish the complete follow-up window. The synthetic pilot gains 15 percentage points, five points above the threshold, and records 4/30, or 13.3%, rework. Investigate the four cases and repeat or revise the pilot before broadening it. The cut-offs are Tarn’s trial decisions, and the small cohorts give only descriptive evidence.',
     }],
     questions: [
       { prompt: 'The backup reviewer pilot ran during a week with unusually simple elevated changes. Which design change would help separate reviewer coverage from the type of elevated work?', answer: 'Compare cases with similar elevated complexity under the original and backup routes, for example using a comparable team or a planned alternating rollout where feasible. Record workload and availability so the comparison can be interpreted.' },
@@ -101,7 +101,7 @@ export const evaluationLessons = [
     concepts: [
       {
         title: 'Write what the evidence supports',
-        text: 'Include the scope and the rule before the result. State what was reviewed and when, how the sample was selected, which records supported the finding, which were unavailable, and which contradicted it. Describe the speed and rework results as separate observations under known definitions. Name claims you could test next, such as whether the extra rework was linked to the substitute reviewer route.',
+        text: 'Include the scope and the rule before the result. State what was reviewed and when, how the sample was selected, which records supported the finding, which were unavailable, and which contradicted it. Describe the speed and rework results as separate observations under known definitions. For the staffing pilot, compare rework with review timing, backup coverage and case complexity. Retain those records in a comparable follow-up cohort to test whether rework is associated with the intervention or with a change in the work.',
       },
       {
         title: 'Make the next decision possible',
@@ -113,8 +113,8 @@ export const evaluationLessons = [
       },
     ],
     examples: [{
-      title: 'An internal recommendation with an owner',
-      text: 'For Tarn releases 41–48, we required version-matched independent review and a retrievable passing automated result before release. Four releases supported the criterion, including one authorised substitute, three were unresolved, and one had a documented skip. We recommend retaining the pilot in a bounded trial while the configuration owner traces the missing artifacts and the process owner investigates the skip and rework cases before the next rollout decision. Review the following complete cohort using the same rule and record which actions changed the result.',
+      title: 'A next step for Tarn',
+      text: 'For Tarn releases 41–48, we required version-matched independent acceptance and a retrievable passing check, both before release. Four releases supported the criterion, including one authorised substitute, three were unresolved, and one had a documented skip. We recommend retaining the pilot in a bounded trial while the configuration owner traces the missing artifacts and the process owner investigates the skip and rework cases before the next rollout decision. Review the following complete cohort using the same rule and record which actions changed the result.',
     }],
     questions: [
       { prompt: 'A draft finding says “Tarn passed its process assessment.” What sentence conveys the demonstrated result?', answer: '“Four of releases 41–48 support Tarn’s local release criterion, three are unresolved and one is contradicted.” Include how the eight were identified and the criterion in the surrounding finding.' },

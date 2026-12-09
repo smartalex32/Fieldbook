@@ -128,13 +128,13 @@ export const capstone = {
   description: 'Combine a process map with ledger evidence and a comparison of operating results.',
   task: `Tarn plans to add another team to its release workflow. Write a decision note for the laboratory operations lead using the [Tarn turnaround experiment](#course/engineering-process-cmmi/compare-process-performance) and [release evidence ledger](#course/engineering-process-cmmi/evaluate-an-evidence-sample). Treat their synthetic cohorts as separate records. The turnaround trial calls for at least ten cases per group, at least a 10 percentage-point gain at the baseline mix, and seven-day rework at or below 10%. Your remit is a local process improvement decision.
 
-1. Map the handoff from a ready request to release. Identify one enduring obligation, an allowed elevated variant, and who can approve a substitute.
+1. Use the [process map](#course/engineering-process-cmmi/map-the-process) and [tailoring example](#course/engineering-process-cmmi/tailor-a-project-process) to map the handoff from a ready request to release. Identify one enduring obligation and the elevated variant. Tarn’s process owner approves any alternate recording channel. An independent reviewer decides whether to accept the candidate.
 2. Reconcile the eight releases and cite one supporting record, one unresolved record and one contradiction. Explain how the convenience sample gives a different picture.
 3. Compare baseline, work mix only, and pilot. Give the on-time counts, fixed-mix rates and rework. Evaluate each pilot rule and explain a potential rival cause.
 4. Recommend a bounded next action and assign an owner and a review point. Name the observation that could change your decision.`,
   criteria: [
     'The map connects roles, a version-specific decision, and the evidence left by release.',
-    'The finding reconciles 4 supported, 3 unresolved and 1 contradicted and identifies the approved substitute.',
+    'The finding reconciles the three result counts from the individual records and distinguishes channel approval from candidate acceptance.',
     'The comparison explains the mix-only result and judges the 4/30 pilot rework against the stated ceiling.',
     'The action has an owner, a review point, a check of the evidence, and a scope that matches an internal finding.',
   ],

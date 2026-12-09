@@ -8,8 +8,9 @@ function ReviewRecord({ row }) {
   if (!row.review) return 'Unavailable';
   return <>
     {row.review.revision} at {row.review.time}. Qualified independent {row.exception ? 'substitute' : 'review'}.
+    {' Candidate decision: '}{row.review.decision ?? 'Unavailable'}.
     {row.exception && <>
-      <br />{row.exception.id}, {row.exception.revision}. {row.exception.state}{row.exception.time && ' at ' + row.exception.time}.
+      <br />Channel exception {row.exception.id}, {row.exception.revision}. {row.exception.state}{row.exception.time && ' at ' + row.exception.time}.
     </>}
   </>;
 }
@@ -27,21 +28,21 @@ export default function EvidenceLab() {
   const { rows, counts } = buildLedger(scope, includeRecords);
 
   return <div className="process-lab">
-    <p>Use Tarn’s local rule. A qualified independent review and a retrievable passing check must match the candidate before release. An alternate review channel also needs prior approval. Each clock time is on the day of the corresponding release.</p>
+    <p>Use Tarn’s local rule. Before release, a qualified independent reviewer must accept the candidate and its automated check must pass on the same revision. The result must still be retrievable. An alternate review channel also needs prior approval. Each clock time is on the day of the corresponding release.</p>
     <div className="process-controls">
       <label>Release selection
         <select value={scope} onChange={event => setScope(event.target.value)}>
-          {Object.entries(scopes).map(([key, option]) => <option key={key} value={key}>{option.label}</option>)}
+          {Object.entries(scopes).map(([key, option]) => <option key={key} value={key}>{option.option}</option>)}
         </select>
       </label>
       <label>Evidence view
         <select value={recordView} onChange={event => setRecordView(event.target.value)}>
-          <option value="index">Release index only</option>
-          <option value="records">Corroborating records</option>
+          <option value="index">Index only</option>
+          <option value="records">Records</option>
         </select>
       </label>
     </div>
-    <p className="process-result" role="status">{scopes[scope].label}: {counts.Supported} supported, {counts.Unresolved} unresolved, {counts.Contradicted} contradicted.</p>
+    <p className="process-result" role="status">{scopes[scope].label} with {includeRecords ? 'corroborating records' : 'the release index only'} · {counts.Supported} supported, {counts.Unresolved} unresolved, {counts.Contradicted} contradicted.</p>
     <Metrics items={[
       ['Releases inspected', rows.length],
       ['Supported with exception', rows.filter(row => row.finding.status === 'Supported' && row.exception).length],

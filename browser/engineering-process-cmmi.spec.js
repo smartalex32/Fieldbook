@@ -13,9 +13,20 @@ async function assertPageWidth(page, width) {
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
 }
 
-async function assertKeyboardTable(region) {
+async function assertSelectedLabelFits(control) {
+  await expect.poll(() => control.evaluate(async element => {
+    await document.fonts.ready;
+    const style = getComputedStyle(element);
+    const context = document.createElement('canvas').getContext('2d');
+    context.font = [style.fontWeight, style.fontSize, style.fontFamily].join(' ');
+    const available = element.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+    return context.measureText(element.selectedOptions[0].label).width <= available;
+  })).toBe(true);
+}
+
+async function assertKeyboardTable(control, region) {
   const bounds = await region.evaluate(element => ({ viewport: element.clientWidth, total: element.scrollWidth }));
-  await region.focus();
+  await control.press('Tab');
   await expect(region).toBeFocused();
   if (bounds.total > bounds.viewport) {
     await region.press('ArrowRight');
@@ -23,10 +34,14 @@ async function assertKeyboardTable(region) {
     await region.press('End');
     await expect.poll(() => region.evaluate(element => Math.abs(element.scrollWidth - element.clientWidth - element.scrollLeft))).toBeLessThan(2);
     await expect.poll(() => region.evaluate(element => {
-      const column = element.querySelector('thead th:last-child').getBoundingClientRect();
+      const heading = element.querySelector('thead th:last-child');
+      const column = heading.getBoundingClientRect();
       const viewport = element.getBoundingClientRect();
-      return column.right - viewport.right;
-    })).toBeLessThan(2);
+      const tabs = document.querySelector('.lesson-tabs').getBoundingClientRect();
+      const visibleLeft = Math.max(column.left, viewport.left);
+      return column.right - viewport.right < 2 && column.top > tabs.bottom + 2 &&
+        heading.contains(document.elementFromPoint((visibleLeft + column.right) / 2, column.top + column.height / 2));
+    })).toBe(true);
     await region.press('ArrowLeft');
     await expect.poll(() => region.evaluate(element => element.scrollLeft)).toBeLessThan(bounds.total - bounds.viewport);
     await region.press('Home');
@@ -37,7 +52,7 @@ async function assertKeyboardTable(region) {
 for (const width of [320, 1280]) {
   for (const scheme of ['light', 'dark']) {
     test(`both lab witnesses work at ${width}px in ${scheme} with 200% text`, async ({ page }) => {
-      await page.setViewportSize({ width, height: 900 });
+      await page.setViewportSize({ width, height: 800 });
       await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' });
       const errors = [];
       page.on('pageerror', error => errors.push(error.message));
@@ -58,10 +73,13 @@ for (const width of [320, 1280]) {
         if (title === turnaroundTitle) {
           const cohort = lab.getByRole('combobox', { name: 'Comparison cohort' });
           await expect(cohort).toHaveValue('mix');
+          await assertSelectedLabelFits(cohort);
           await expect(lab.getByRole('row', { name: /Pooled on time/ })).toHaveText(/19\/30.*63\.3%.*23\/30.*76\.7%/);
           await cohort.selectOption('pilot');
           await expect(lab.getByRole('row', { name: /At baseline mix/ })).toHaveText(/63\.3%.*78\.3%/);
           await expect(lab.getByRole('row', { name: /Seven-day rework/ })).toHaveText(/3\/30.*10\.0%.*4\/30.*13\.3%/);
+          await assertSelectedLabelFits(cohort);
+          await assertKeyboardTable(cohort, region);
           await reset.press('Enter');
           await expect(reset).toBeFocused();
           await expect(cohort).toHaveValue('mix');
@@ -74,23 +92,31 @@ for (const width of [320, 1280]) {
           await expect(finding).toContainText('4 supported, 0 unresolved, 0 contradicted');
           await selection.selectOption('all');
           await expect(finding).toContainText('4 supported, 3 unresolved, 1 contradicted');
+          await assertSelectedLabelFits(selection);
+          await assertSelectedLabelFits(evidence);
           const ledger = region.getByRole('table');
+          await expect(ledger.getByRole('row', { name: /^41 / })).toHaveText(/Candidate decision: Accepted/);
           await expect(ledger.getByRole('row', { name: /^42 / })).toHaveText(/r42.*r41.*Unresolved/);
           await expect(ledger.getByRole('row', { name: /^43 / })).toHaveText(/E-43.*Approved.*Supported/);
           await expect(ledger.getByRole('row', { name: /^44 / })).toHaveText(/expired.*Unresolved/);
           await expect(ledger.getByRole('row', { name: /^45 / })).toHaveText(/without review.*Contradicted/);
           await expect(ledger.getByRole('row', { name: /^47 / })).toHaveText(/Pending.*Unresolved/);
+          await assertKeyboardTable(evidence, region);
           await selection.selectOption('elevated');
           await expect(finding).toContainText('2 supported, 2 unresolved, 0 contradicted');
+          await assertSelectedLabelFits(selection);
           await reset.press('Enter');
           await expect(reset).toBeFocused();
           await expect(selection).toHaveValue('convenience');
           await expect(evidence).toHaveValue('index');
         }
-        await assertKeyboardTable(region);
         await expect(lab).not.toContainText(/\b(?:NaN|Infinity|undefined)\b/);
         await assertPageWidth(page, width);
       }
+      await page.goto('/' + route + '/write-a-bounded-finding');
+      await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
+      await expect(page.getByText('A next step for Tarn', { exact: true })).toBeVisible();
+      await assertPageWidth(page, width);
       expect(errors).toEqual([]);
     });
   }
@@ -193,6 +219,8 @@ for (const width of [320, 1280]) {
     await expect(main.getByRole('heading', { level: 1 })).toHaveText(course.capstone.title);
     await expect(main.getByRole('link', { name: 'Tarn turnaround experiment' })).toHaveAttribute('href', route + '/compare-process-performance');
     await expect(main.getByRole('link', { name: 'release evidence ledger' })).toHaveAttribute('href', route + '/evaluate-an-evidence-sample');
+    await expect(main.getByRole('link', { name: 'process map' })).toHaveAttribute('href', route + '/map-the-process');
+    await expect(main.getByRole('link', { name: 'tailoring example' })).toHaveAttribute('href', route + '/tailor-a-project-process');
 
     const form = main.locator('.assessment-form');
     for (const [index, question] of course.capstone.questions.entries()) {

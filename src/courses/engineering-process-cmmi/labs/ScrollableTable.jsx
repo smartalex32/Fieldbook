@@ -1,4 +1,5 @@
 import React from 'react';
+import { revealFocusedTable } from '../../../components/lab/reveal-focused-table.js';
 import './process-labs.css';
 
 function scrollTable(event) {
@@ -16,7 +17,7 @@ function scrollTable(event) {
 }
 
 export default function ScrollableTable({ label, children }) {
-  return <div className="process-table" role="region" aria-label={label} tabIndex={0} onKeyDown={scrollTable}>
+  return <div className="process-table" role="region" aria-label={label} tabIndex={0} onFocus={revealFocusedTable} onKeyDown={scrollTable}>
     <table aria-label={label}>{children}</table>
   </div>;
 }

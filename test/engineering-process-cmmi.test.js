@@ -53,8 +53,8 @@ test('engineering process follows the committed outline, resolves preparation an
   for (const example of [...course.reference.sheet, ...course.reference.equations]) {
     assert.ok(course.lessonsById.has(example.lessonId));
   }
-  for (const [route] of course.capstone.task.matchAll(/#course\/[a-z0-9-]+\/[a-z0-9-]+/g)) {
-    assert.ok(catalog.resolveRoute(route).lesson?.lab, route);
+  for (const [route, id] of course.capstone.task.matchAll(/#course\/[a-z0-9-]+\/([a-z0-9-]+)/g)) {
+    assert.equal(catalog.resolveRoute(route).lesson?.id, id, route);
   }
 });
 
@@ -111,9 +111,13 @@ test('ledger checks event order and distinguishes planned actions from confirmed
   const status = record => evaluateRelease(record, true).status;
   assert.equal(status({ ...regular, review: { ...regular.review, time: regular.time } }), 'Unresolved');
   assert.equal(status({ ...regular, review: { ...regular.review, independent: false } }), 'Unresolved');
+  assert.equal(status({ ...regular, review: { ...regular.review, decision: 'Rejected' } }), 'Contradicted');
+  assert.equal(status({ ...regular, review: { ...regular.review, decision: 'Pending' } }), 'Unresolved');
+  assert.equal(status({ ...regular, review: { ...regular.review, revision: 'r40', decision: 'Rejected' } }), 'Unresolved');
   assert.equal(status({ ...regular, check: { ...regular.check, time: '16:01' } }), 'Unresolved');
   assert.equal(status({ ...regular, check: { ...regular.check, outcome: 'Failed' } }), 'Contradicted');
   assert.equal(status({ ...regular, review: null, check: { ...regular.check, outcome: 'Failed' } }), 'Contradicted');
   assert.equal(status({ ...substitute, exception: { ...substitute.exception, revision: 'r42' } }), 'Unresolved');
+  assert.equal(status({ ...substitute, review: { ...substitute.review, decision: undefined } }), 'Unresolved');
   assert.equal(status({ ...skipped, skip: { confirmedAt: '15:55' } }), 'Unresolved');
 });

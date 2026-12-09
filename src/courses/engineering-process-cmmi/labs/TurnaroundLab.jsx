@@ -36,7 +36,7 @@ export default function TurnaroundLab() {
     <div className="process-controls">
       <label>Comparison cohort
         <select value={scenario} onChange={event => setScenario(event.target.value)}>
-          <option value="mix">{cohorts.mix.label}</option>
+          <option value="mix">Mix only</option>
           <option value="pilot">{cohorts.pilot.label}</option>
         </select>
       </label>

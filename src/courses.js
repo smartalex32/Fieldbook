@@ -70,9 +70,9 @@ import verificationValidationAccreditation from './courses/verification-validati
 // The full catalog resolves these links. Course manifests can also run in isolation.
 const preparation = {
   'engineering-process-cmmi': [
-    { label: 'Systems Engineering · Configuration and change control', courseId: 'systems-engineering', lessonId: 'configuration-change', note: 'Review the evidence that ties a decision to a controlled version.' },
-    { label: 'Software Testing & Quality Engineering · Quality claims', courseId: 'software-testing-quality-engineering', lessonId: 'quality-claims', note: 'Connect a bounded claim to observations and decision criteria.' },
-    { label: 'DevSecOps & CI/CD · Release evidence', courseId: 'devsecops-ci-cd', lessonId: 'release-evidence', note: 'Follow the evidence trail from approval to the deployed version.' },
+    { label: 'Systems Engineering · Configuration and change control', courseId: 'systems-engineering', lessonId: 'configuration-change', note: 'Optional. Review the evidence that ties a decision to a controlled version.' },
+    { label: 'Software Testing & Quality Engineering · Quality claims', courseId: 'software-testing-quality-engineering', lessonId: 'quality-claims', note: 'Optional. Connect a bounded claim to observations and decision criteria.' },
+    { label: 'DevSecOps & CI/CD · Release evidence', courseId: 'devsecops-ci-cd', lessonId: 'release-evidence', note: 'Optional. Follow the evidence trail from approval to the deployed version.' },
   ],
   'technical-writing-communication': [
     { label: 'Requirements Engineering · Write measurable, verifiable requirements', courseId: 'requirements-engineering', lessonId: 'req-iso29148-gtwr-quality', note: 'Review how wording ties a handoff to a test.' },

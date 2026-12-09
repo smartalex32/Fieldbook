@@ -107,7 +107,7 @@ export const architectureLessons = [
       },
       {
         title: 'Check the method and organisational scope',
-        text: 'A CMMI appraisal uses an ISACA-defined method to evaluate processes against the model. A Benchmark Appraisal can produce ratings for its defined scope. A formal Evaluation Appraisal provides improvement findings without ratings. Tarn’s internal examination of releases asks whether sampled records support a local claim. Successful lab work and course scores describe the exercise and carry no appraisal rating or personal credential.',
+        text: 'A CMMI appraisal uses an ISACA-defined method to evaluate processes against the model. A Benchmark Appraisal can produce ratings for its defined scope. An Evaluation Appraisal is a flexible type in the defined method that provides improvement findings without ratings. Tarn’s internal examination of releases asks whether sampled records support a local claim. Successful lab work and course scores describe the exercise and carry no appraisal rating or personal credential.',
       },
     ],
     examples: [{

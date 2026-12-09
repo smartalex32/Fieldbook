@@ -66,3 +66,15 @@ A reproducible decision note begins with the ready request and expected report o
 ## Human subject-matter review
 
 A CMMI practitioner should confirm the scope of the public terminology and the appraisal wording with the current public references. The publisher should confirm the permitted use of publicly cited names and descriptions under its distribution terms. A release or quality-assurance lead should confirm Tarn's distinction between a review that happened, candidate acceptance, exception authorisation, and retention at the assurance date. They should also verify how a signed substitute would coexist with the actual merge gate and which role can retrieve historical artifacts. An engineering measurement reviewer should challenge the cohort selection, the comparability of rework observations, and what further evidence would justify widening the pilot. Have a human learner reproduce the handoff and decision from direct entry to check the 30-minute allowance and self-review criteria. Findings and human approval remain open.
+
+## Implementation disposition
+
+1. The ledger displays the technical candidate decision and alternate-channel authorisation separately. The model requires matching prior acceptance and tests rejection, pending and absent decisions, and rejection of an earlier revision. The eight supplied witnesses still reconcile to 4 supported, 3 unresolved and 1 contradicted.
+2. Both tables use the same keyboard focus correction as the Birch ledger. The narrow production test tabs from the final select, scrolls to End and checks that the heading remains visible below the sticky navigation in both themes.
+3. The dropdowns use shorter visible names for scope, evidence and work mix. The live findings and table labels retain the full context. The course browser spec compares selected label widths with the space available at 200% text in both engines.
+4. The capstone links directly to the process map and tailoring example, assigns channel authorisation and technical acceptance to separate roles, and leaves the exact tally for assessment feedback.
+5. The pilot example distinguishes the 15 percentage-point gain from the five-point margin and uses staffing, review and case evidence to pose a follow-up investigation. The unrelated exception example stays with the release ledger.
+6. The appraisal lesson and source inventory use the public distinction between flexible Evaluation Appraisals and rated Benchmark Appraisals. [CMMI Institute appraisal types](https://cmmiinstitute.com/learning/appraisals/types)
+7. The worked-example heading fits at 320 px with 200% text. The overview now labels the three supplemental preparations as optional.
+
+The course and assessment IDs, revisions and all 14 scored answers are preserved.

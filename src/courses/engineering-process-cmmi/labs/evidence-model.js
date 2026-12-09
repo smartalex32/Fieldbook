@@ -1,7 +1,7 @@
 // Times are local clock times on the same release day in each fictional record.
 // A missing link remains unresolved. A signed skip directly contradicts the claim.
 const operatorReleaseTime = '16:00';
-const independentReview = revision => ({ revision, time: '14:30', qualified: true, independent: true });
+const independentReview = revision => ({ revision, time: '14:30', qualified: true, independent: true, decision: 'Accepted' });
 const passedCheck = revision => ({ revision, time: '15:10', outcome: 'Passed', retained: true });
 
 const releases = [
@@ -32,9 +32,9 @@ const releases = [
 const convenienceIds = [41, 43, 46, 48];
 
 export const scopes = {
-  convenience: { label: 'Convenience sample', includes: release => convenienceIds.includes(release.id) },
-  all: { label: 'All eight releases', includes: () => true },
-  elevated: { label: 'Elevated releases', includes: release => release.variant === 'Elevated' },
+  convenience: { label: 'Convenience sample', option: 'Sample', includes: release => convenienceIds.includes(release.id) },
+  all: { label: 'All eight releases', option: 'All 8', includes: () => true },
+  elevated: { label: 'Elevated releases', option: 'Elevated', includes: release => release.variant === 'Elevated' },
 };
 
 function appliesBeforeRelease(record, release) {
@@ -49,14 +49,21 @@ export function evaluateRelease(release, includeRecords) {
 
   const { review, check, exception } = release;
   const hasMatchingCheck = check?.retained && appliesBeforeRelease(check, release);
+  const hasMatchingReview = review?.qualified && review.independent && appliesBeforeRelease(review, release);
   if (hasMatchingCheck && check.outcome === 'Failed') {
     return { status: 'Contradicted', reason: 'Matching automated check failed' };
+  }
+  if (hasMatchingReview && review.decision === 'Rejected') {
+    return { status: 'Contradicted', reason: 'Matching reviewer rejected the candidate' };
   }
   if (exception && !(exception.state === 'Approved' && appliesBeforeRelease(exception, release))) {
     return { status: 'Unresolved', reason: 'Prior exception approval unconfirmed' };
   }
-  if (!review?.qualified || !review.independent || !appliesBeforeRelease(review, release)) {
+  if (!hasMatchingReview) {
     return { status: 'Unresolved', reason: 'No matching prior independent review' };
+  }
+  if (review.decision !== 'Accepted') {
+    return { status: 'Unresolved', reason: 'Candidate acceptance unconfirmed' };
   }
   if (!check?.retained) return { status: 'Unresolved', reason: 'Required artifact unavailable' };
   if (!hasMatchingCheck) return { status: 'Unresolved', reason: 'No matching prior automated check' };

@@ -51,7 +51,7 @@ export const tailoringLessons = [
     ],
     examples: [{
       title: 'An approved alternate review channel',
-      text: 'A calculation fix with candidate r43 needs a qualified reviewer. The review interface is unavailable. Tarn’s process owner approves exception E-43 for this release alone before deployment. The process owner records the risk of losing the usual review trail and the location of a qualified reviewer’s signed decision tied to r43. The operator verifies that decision and the automated check on r43 before releasing. The next change follows the normal guide.',
+      text: 'A calculation fix with candidate r43 needs a qualified reviewer. The review interface is unavailable. Tarn’s process owner approves exception E-43 for this release alone before deployment. The process owner records the risk of losing the usual review trail and the location of a qualified reviewer’s signed decision tied to r43. The reviewer signs acceptance of r43. The operator verifies that decision, the channel approval and the automated check on r43 before releasing. The next change follows the normal guide.',
     }],
     questions: [
       { prompt: 'A change marked routine adds a unit conversion to the exported report. Which process asset or decision should the team update first?', answer: 'Update the variant selection against Review Guide v3 before release. The unit conversion triggers the elevated checklist and its qualified reviewer and reference case.' },
