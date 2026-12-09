@@ -47,6 +47,9 @@ test.describe('phone viewport and touch', () => {
     await expand.tap();
     const dialog = page.getByRole('dialog', { name: 'A unique shape versus a shape–shade conjunction' });
     const diagram = dialog.getByRole('region', { name: 'Expanded diagram' });
+    const caption = 'Both panels contain a filled triangle. On the left it is the only triangle. On the right several outlined triangles and filled circles share one of its features. Compare how you scan the two sets.';
+    await expect(diagram.getByRole('img')).toHaveAccessibleDescription(caption);
+    await expect(dialog.getByText(caption, { exact: true })).toBeVisible();
     const overflow = () => diagram.evaluate(el => el.scrollWidth - el.clientWidth);
     await expect.poll(overflow).toBe(0);
 

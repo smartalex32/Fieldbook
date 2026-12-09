@@ -5,6 +5,7 @@ import { LessonText } from './lesson/LessonText.jsx';
 export default function StaticFigure({ title, caption, viewBox = '0 0 560 190', children }) {
   const labelId = useId();
   const descriptionId = useId();
+  const expandedDescriptionId = descriptionId + '-large';
   const trigger = useRef(null);
   const dialog = useRef(null);
   const [expanded, setExpanded] = useState(false);
@@ -43,12 +44,15 @@ export default function StaticFigure({ title, caption, viewBox = '0 0 560 190', 
               onClick={() => dialog.current.close()}><span aria-hidden="true">×</span></button>
           </div>
         </div>
-        {expanded && (
+        {expanded && <>
           <div className="figure-zoom" data-zoomed={zoomed} tabIndex={zoomed ? 0 : undefined}
             role="region" aria-label="Expanded diagram">
-            <svg viewBox={viewBox} role="img" aria-labelledby={labelId + '-large'}>{children}</svg>
+            <svg viewBox={viewBox} role="img" aria-labelledby={labelId + '-large'} aria-describedby={expandedDescriptionId}>
+              {children}
+            </svg>
           </div>
-        )}
+          <p id={expandedDescriptionId} className="figure-dialog-caption"><LessonText definitions={false}>{caption}</LessonText></p>
+        </>}
       </dialog>
     </figure>
   );

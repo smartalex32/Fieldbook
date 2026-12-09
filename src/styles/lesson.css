@@ -652,6 +652,14 @@ html:has(.figure-dialog[open]) {
   width: max(150%, 540px);
 }
 
+.figure-dialog-caption {
+  margin: 0;
+  padding: 12px 14px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
 .experiment {
   border: 1px solid var(--line);
   border-radius: var(--radius-lg);
