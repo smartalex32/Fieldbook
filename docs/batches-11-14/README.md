@@ -1,12 +1,12 @@
 # Fieldbook course expansion report
 
-The integration branch started with 54 registered courses. Batch 11 closed its release gate at 59 courses, and Batch 12 closed its gate at **64 courses**. Six authorized courses remain in Batches 13–14, for a target of **70**. The 20 proposed future courses are a separate set of reservations awaiting authorization. [Preflight and original baseline](preflight.md) · [Course roadmap](../course-roadmap.md)
+The integration branch started with 54 registered courses. Batch 11 closed its release gate at 59 courses, and Batch 12 closed its gate at 64 courses. All three Batch 13 courses are registered, bringing the current count to **67**. The three remaining authorized courses in Batch 14 bring the target to **70**. The 20 future proposals await authorization. [Preflight and original baseline](preflight.md) · [Course roadmap](../course-roadmap.md)
 
 | Batch | Integrated status | Courses added | Catalog count at this stage | Evidence |
 | --- | --- | ---: | ---: | --- |
 | 11 · Advanced Engineering | Release gate complete. Independent AI review and disposition complete. | 5 | 59 | [Batch 11 report](../batch-11/README.md) |
 | 12 · Infrastructure & Engineering Analysis | Release gate complete. Independent AI review and disposition complete. | 5 | 64 | [Batch 12 report](../batch-12/README.md) |
-| 13 · Engineering Execution | Authorized. | 3 planned | 67 projected | [Roadmap](../course-roadmap.md#engineering-management-and-professional-development) |
+| 13 · Engineering Execution | Registered. Independent review and release checks underway. | 3 | 67 | [Batch 13 report](../batch-13/README.md) |
 | 14 · Engineering Leadership | Authorized, awaiting the Batch 13 gate. | 3 planned | 70 projected | [Roadmap](../course-roadmap.md#engineering-management-and-professional-development) |
 
 ## Registry baseline and course evidence

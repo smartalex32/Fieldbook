@@ -1,28 +1,37 @@
 # Batch 13 integration report
 
-Engineering Execution starts from the closed Batch 12 checkpoint at `1e148d1`. The baseline is **64 courses, 1,660 lessons and 1,330 assessments**. The compatibility replay covers 2,560 bookmark routes. The three existing reservations retain their IDs and target 67 registered courses. [Batch 12 release evidence](../batch-12/README.md) · [Course roadmap](../course-roadmap.md#engineering-management-and-professional-development)
+Engineering Execution adds three courses to the closed Batch 12 checkpoint at `1e148d1`. The registration checkpoint at `2e59c18` contains **67 courses, 1,708 lessons and 1,345 scored assessments**. Release validation follows the independent review and disposition for each course. [Batch 12 release evidence](../batch-12/README.md) · [Course roadmap](../course-roadmap.md#engineering-management-and-professional-development)
 
 ## Course ownership and preparation
 
-| Course reservation | Lesson boundaries and available preparation |
+| Course | Lesson boundaries and registered preparation |
 | --- | --- |
-| `technical-project-management` | Requirements Engineering supplies verifiable scope, and Systems Engineering supplies technical risk and trade context. Engineering Economics supplies dated cash flows, while Risk Management & Decision Analysis supplies prospective risk models. Project Management owns work breakdown, estimates, executable schedules, capacity, earned-value evidence and recovery decisions. Verified optional destinations include `requirements-engineering/req-needs-vs-requirements`, `systems-engineering/technical-risk`, `engineering-economics/cash-flow-ledger` and `risk-management-decision-analysis/identify-and-record-risks`. |
-| `engineering-process-cmmi` | Systems Engineering supplies change control. Software Testing supplies quality claims, corrective actions and versioned evidence. DevSecOps supplies pipeline design and release evidence. The new course owns organizational process architecture, tailoring, evaluation and improvement. Verified optional destinations include `systems-engineering/configuration-change`, `software-testing-quality-engineering/quality-claims`, `software-testing-quality-engineering/quality-improvement` and `devsecops-ci-cd/release-evidence`. |
-| `technical-writing-communication` | Architecture supplies design reasoning and ADR context. Requirements Engineering supplies measurable requirement quality. Data Visualization supplies quantitative presentation. Root Cause Analysis supplies an evidence-led investigation example. Writing & Communication owns how to structure, revise and deliver these artifacts for a particular audience. Verified optional destinations include `software-architecture-system-design/architecture-decisions`, `requirements-engineering/req-iso29148-gtwr-quality`, `data-visualization-analysis/communicate-evidence` and `root-cause-analysis/write-the-investigation-record`. |
+| `technical-project-management` | Requirements Engineering supplies verifiable scope, and Risk Management & Decision Analysis supplies prospective risk framing. Project Management owns work breakdown, estimates, executable schedules, capacity, earned-value evidence and recovery. Optional preparation links to `requirements-engineering/req-verification-validation-acceptance` and `risk-management-decision-analysis/identify-and-record-risks`. |
+| `engineering-process-cmmi` | Systems Engineering supplies change control, Software Testing supplies quality claims, and DevSecOps supplies versioned release evidence. The new course owns organisational process architecture, tailoring, evaluation and improvement. Optional preparation links to `systems-engineering/configuration-change`, `software-testing-quality-engineering/quality-claims` and `devsecops-ci-cd/release-evidence`. |
+| `technical-writing-communication` | Architecture supplies design reasoning and ADR context. Technical Writing & Communication owns how to structure, revise and deliver an artifact for a particular audience. Optional preparation links to `requirements-engineering/req-iso29148-gtwr-quality` and `probability-statistics-data-analysis/variation-and-uncertainty`. |
 
 ## Provider assignments and release evidence
 
-Three separate Codex/Sol worktrees develop the courses using the provider fallback. The integration owner keeps cross-course links and domain membership in the catalog and resolves shared review findings. The course plans will record the actual preparations used, authoritative sources, curriculum and case evidence before registration. [Batch 13 visual and interaction direction](visual-design.md)
+Three Codex/Sol authors worked in separate worktrees while Claude and Gemini were quota-limited. Three separate Codex/Sol reviewers examine the registered work independently of the authors. The integration owner maintains the registry, prerequisite links and shared fixtures. Course plans record the source inventories, coverage maps, preparation sequence, assumptions and case witnesses. [Batch 13 visual and interaction direction](visual-design.md)
 
 ## Registration progress
 
 | Course | Groups | Units | Lessons | Figures | Labs | Scored assessments | Scored items | Glossary terms |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | [Technical Project Management](../technical-project-management-course-plan.md) | 2 | 4 | 18 | 5 | 3 | 5 | 17 | 28 |
+| [Engineering Process & CMMI](../engineering-process-cmmi-course-plan.md) | 3 | 4 | 16 | 3 | 2 | 5 | 14 | 32 |
+| [Technical Writing & Communication](../technical-writing-communication-course-plan.md) | 2 | 4 | 14 | 3 | 1 | 5 | 13 | 20 |
+| **Batch 13** | **7** | **12** | **48** | **11** | **6** | **15** | **44** | **80** |
 
-Technical Project Management is registered in Professional Development with optional preparation in Requirements Engineering and Risk Management & Decision Analysis. The frozen registration checkpoint `c566315f` has 65 courses, 1,678 lessons and 1,335 assessments. It preserved all 2,560 bookmark routes and 1,330 assessments from the Batch 12 checkpoint. Type checking, the production build, 740 database-backed Node tests, four account and learning-path browser checks, and three HTTP runtime checks passed. Independent review is in progress.
+The batch includes 12 unit assessments, three capstones and 72 worked practice prompts. Its three original cases follow the Birch pilot's schedule and recovery, the Tarn service's process evidence and the Parkline qualification decision.
+
+The first registration checkpoint `c566315f` preserved all 2,560 bookmark routes and 1,330 assessments from Batch 12. Type checking, the production build, 740 database-backed Node tests, four account and learning-path browser checks, and three HTTP runtime checks passed.
 
 All 14 production course browser checks passed in Chromium and WebKit, covering 320 and 1,280 px, both themes, 200% root text, keyboard and emulated touch. The scored and manual progress flows passed on reload. All 12 lab-scoped axe scans fit their viewport and returned zero findings.
+
+The Technical Project Management review located two defects outside those initial automated checks. Natural Tab entry could hide ledger headers under the sticky navigation. The capstone also needed an explicit approval sequence and fallback booking assumption. Integration corrected both and clarified earned-value equation legends, PERT bounds and the reporting boundary for completion credit. [Independent review and disposition](reviews/technical-project-management.md#implementation-disposition)
+
+The frozen `d61b32c7` checkpoint with all three registrations and the Birch fixes passed type checking, the production build, 750 database-backed Node tests, four account and learning-path browser checks and three HTTP runtime checks. The 46 production checks passed across Chromium and WebKit. All 24 lab-scoped axe scans at desktop and mobile widths in both themes fit the viewport and returned zero findings. The rendered inventory confirmed all 11 figures.
 
 ## Independent reference checks for integration
 
