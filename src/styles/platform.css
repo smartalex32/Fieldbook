@@ -60,50 +60,37 @@
 
 .sidebar-note a { color: var(--accent); font-weight: 750; }
 
-/* ─────────────── Workspace bar: sign-in and account (shell.css) ─────────────── */
+/* ─────────────── Header account control ─────────────── */
 
-.sign-in-button {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: var(--toolbar-control-height);
-  padding: 0 12px 0 10px;
-  border: 1px solid var(--line-strong);
-  border-radius: 999px;
-  background: var(--surface);
-  color: var(--text);
-  font-size: 12.5px;
-  font-weight: 750;
+.account-button {
+  position: relative;
+  min-width: var(--control-height-large);
+  padding: 0;
 }
-
-.sign-in-button:hover { border-color: var(--accent-border); color: var(--accent); }
-
-.account-button[aria-haspopup] { cursor: pointer; position: relative; }
 
 .account-avatar {
   display: grid;
   place-items: center;
-  width: var(--toolbar-control-height);
-  height: var(--toolbar-control-height);
+  width: 1.75rem;
+  height: 1.75rem;
   border: 1px solid var(--accent-border);
   border-radius: 50%;
   background: var(--accent-soft);
   color: var(--accent);
-  font-size: 12px;
+  font-size: .75rem;
   font-weight: 800;
   letter-spacing: 0.02em;
 }
 
-.account-button[aria-expanded="true"] .account-avatar {
-  box-shadow: 0 0 0 3px var(--accent-soft);
+.account-button[aria-expanded="true"] {
   border-color: var(--accent);
 }
 
 /* Sync badge: icon shape carries the state; colour only reinforces it. */
 .sync-badge {
   position: absolute;
-  inset-inline-end: -3px;
-  bottom: -3px;
+  inset-inline-end: 0;
+  bottom: 0;
   display: grid;
   place-items: center;
   width: 16px;
@@ -127,14 +114,17 @@
 
 @keyframes fb-spin { to { rotate: 360deg; } }
 
-/* ─────────────── Account menu popover (shell.css) ─────────────── */
+/* ─────────────── Account menu popover ─────────────── */
 
 .menu-popover {
   position: absolute;
   top: calc(100% + 8px);
   inset-inline-end: 0;
   z-index: var(--z-popover);
-  width: min(300px, calc(100vw - 28px));
+  width: min(300px, calc(100vw - max(var(--site-gutter), env(safe-area-inset-left, 0px)) - max(var(--site-gutter), env(safe-area-inset-right, 0px))));
+  max-height: calc(100dvh - var(--site-header-height, 0px) - 1rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 6px;
   border: 1px solid var(--line);
   border-radius: var(--radius-lg);
@@ -266,7 +256,7 @@
   gap: 40px;
 }
 
-.page-layout > aside { display: grid; gap: 16px; position: sticky; top: 76px; }
+.page-layout > aside { display: grid; gap: 16px; position: sticky; top: calc(var(--site-header-height, 0px) + 24px); }
 
 .section-link {
   display: inline-flex;
@@ -742,7 +732,6 @@ fieldset.field legend { margin-bottom: 6px; padding: 0; }
 
 .platform-auth { grid-template-columns: minmax(0, 1fr); }
 .platform-auth .main { width: 100%; max-width: none; }
-.platform-auth .workspace-bar { justify-content: flex-end; }
 
 .auth-page {
   position: relative;
@@ -807,7 +796,7 @@ fieldset.field legend { margin-bottom: 6px; padding: 0; }
 
 .admin-header {
   position: sticky;
-  top: 0;
+  top: var(--site-header-height, 0px);
   z-index: 3;
   display: flex;
   flex-wrap: wrap;
@@ -816,7 +805,6 @@ fieldset.field legend { margin-bottom: 6px; padding: 0; }
   gap: 10px 16px;
   margin: 0 calc(-1 * clamp(22px, 4.2vw, 60px)) 20px;
   padding: 12px clamp(22px, 4.2vw, 60px);
-  padding-inline-end: calc(clamp(22px, 4.2vw, 60px) + var(--workspace-control-clearance, 0px));
   border-bottom: 1px solid var(--line);
   background: var(--canvas);
 }
@@ -832,7 +820,7 @@ fieldset.field legend { margin-bottom: 6px; padding: 0; }
   gap: 28px;
 }
 
-.editor-layout > aside { position: sticky; top: 76px; }
+.editor-layout > aside { position: sticky; top: calc(var(--site-header-height, 0px) + 76px); }
 
 .order-list { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; counter-reset: order; }
 
@@ -902,7 +890,7 @@ fieldset.field legend { margin-bottom: 6px; padding: 0; }
 
 .preview-banner {
   position: sticky;
-  top: 0;
+  top: var(--site-header-height, 0px);
   z-index: 5;
   display: flex;
   flex-wrap: wrap;
@@ -911,7 +899,6 @@ fieldset.field legend { margin-bottom: 6px; padding: 0; }
   gap: 10px 16px;
   margin: -24px calc(-1 * clamp(22px, 4.2vw, 60px)) 20px;
   padding: 10px clamp(22px, 4.2vw, 60px);
-  padding-inline-end: calc(clamp(22px, 4.2vw, 60px) + var(--workspace-control-clearance, 0px));
   border-bottom: 1px solid var(--warm-border);
   background: var(--warm-soft);
   font-size: 13.5px;
@@ -931,21 +918,18 @@ fieldset.field legend { margin-bottom: 6px; padding: 0; }
 @media (max-width: 920px) {
   .admin-header, .preview-banner {
     margin-inline: -22px;
-    padding-inline: 22px calc(22px + var(--workspace-control-clearance, 0px));
+    padding-inline: 22px;
   }
 }
 
 @media (max-width: 800px) {
   .primary-link, .menu-item, .save-toggle, .picker-result .button, .filter-chip { min-height: 44px; }
-  .sign-in-button { min-height: 44px; }
-  .menu-popover { position: fixed; top: calc(var(--workspace-bar-height) - 4px); inset-inline: 14px; width: auto; }
   .resume-hero { grid-template-columns: minmax(0, 1fr); padding: 18px; }
   .resume-hero .button-primary { width: 100%; min-height: 44px; }
   .stats-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .stats-strip div:nth-child(3) { border-inline-start: 0; padding-inline-start: 0; }
   .stats-strip div:nth-child(n + 3) { border-top: 1px solid var(--line-subtle); }
-  .admin-header { position: sticky; top: var(--workspace-bar-height); margin: -16px -14px 16px; padding: 10px 14px; }
-  .preview-banner { top: var(--workspace-bar-height); margin: -16px -14px 16px; padding: 10px 14px; }
+  .admin-header, .preview-banner { margin: -16px -14px 16px; padding: 10px 14px; }
   .admin-header .button-row { width: 100%; }
   .admin-header .button-row .button { flex: 1; min-height: 44px; }
   .order-item { grid-template-columns: 26px minmax(0, 1fr) auto; padding-inline-start: 8px; }
@@ -972,7 +956,6 @@ fieldset.field legend { margin-bottom: 6px; padding: 0; }
   .banner { grid-template-columns: 20px minmax(0, 1fr); }
   .banner > :is(.button-row, .button) { grid-column: 2; justify-self: start; }
   .banner > .button, .banner > .button-row .button { min-height: 44px; }
-  .sign-in-button .label-long { display: none; }
   .step-card { padding: 14px; }
   .path-step { grid-template-columns: 28px minmax(0, 1fr); gap: 10px; }
   .step-marker { width: 28px; height: 28px; font-size: 12px; }

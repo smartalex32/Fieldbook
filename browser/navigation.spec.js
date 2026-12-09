@@ -84,7 +84,8 @@ for (const { width, theme } of viewports) {
     await expect(heading).toHaveText('Sensors, aerospace and physical systems');
     await expect(main.getByRole('link', { name: 'Radar', exact: true })).toContainText('Continue');
     await openNavigation('Domain navigation');
-    await sidebar.getByRole('link', { name: 'Fieldbook', exact: true }).click();
+    const home = compact ? sidebar : page.getByRole('banner');
+    await home.getByRole('link', { name: 'Fieldbook', exact: true }).click();
     await expect(main.getByRole('heading', { name: 'Continue learning' })).toBeVisible();
     await expect(main.getByRole('link', { name: /Radar/ }).first()).toHaveAttribute('href', '#course/radar/listening-for-an-echo');
     await fits();

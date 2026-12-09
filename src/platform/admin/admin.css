@@ -48,7 +48,7 @@
   .admin-workspace .lesson-disclosure > summary { align-content: center; }
 
   .admin-workspace .editor-layout :is(input, textarea, button, summary) {
-    scroll-margin-block-start: calc(var(--workspace-bar-height, 56px) + 176px);
+    scroll-margin-block-start: 176px;
   }
 
   .admin-workspace .input-prefix .text-input { font-size: 16px; }

@@ -16,36 +16,6 @@
   block-size: var(--brand-mark-icon-size, 1.25rem);
 }
 
-.theme-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: .55rem;
-  min-width: var(--control-height-large);
-  min-height: var(--control-height-large);
-  padding: .6rem;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--surface);
-  color: var(--muted);
-  font: .71rem var(--mono);
-  white-space: nowrap;
-}
-
-.theme-button svg {
-  flex: none;
-}
-
-.theme-button:active {
-  background: var(--accent-soft);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .theme-button:hover {
-    border-color: var(--accent-border);
-  }
-}
-
 .button {
   display: inline-flex;
   justify-content: center;

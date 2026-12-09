@@ -7,11 +7,6 @@
   padding: 24px clamp(22px, 4.2vw, 60px) 68px;
 }
 
-.main > .lesson-breadcrumb,
-.main > .page-heading:first-child {
-  padding-inline-end: var(--workspace-control-clearance, 0px);
-}
-
 .lesson-breadcrumb {
   display: flex;
   flex-wrap: wrap;
@@ -112,7 +107,7 @@
 
 .lesson-tabs {
   position: sticky;
-  top: var(--workspace-bar-height, 0px);
+  top: var(--site-header-height, 0px);
   z-index: 3;
   display: flex;
   flex-wrap: wrap;
@@ -164,7 +159,7 @@
 }
 
 .section-anchor {
-  scroll-margin-top: calc(var(--workspace-bar-height, 0px) + var(--lesson-tabs-height, 44px) + 12px);
+  scroll-margin-top: calc(var(--lesson-tabs-height, 44px) + 12px);
 }
 
 /* ─────────────────────────── Content Sections ─────────────────────────── */

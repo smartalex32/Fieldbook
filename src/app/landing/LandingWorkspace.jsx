@@ -56,7 +56,7 @@ function LocalNotes() {
 export default function LandingWorkspace({ course, lesson, platform }) {
   return (
     <section className="landing-workspace" id="workspace" tabIndex={-1} aria-labelledby="landing-workspace-heading">
-      <div className="landing-container">
+      <div className="site-container">
         <header className="landing-section-heading">
           <div>
             <p className="landing-eyebrow"><span /> Lesson workspace</p>

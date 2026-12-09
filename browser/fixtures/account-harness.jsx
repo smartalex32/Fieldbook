@@ -1,9 +1,10 @@
 import React, { useSyncExternalStore } from 'react';
 import { createRoot } from 'react-dom/client';
 import '../../src/styles.css';
+import SiteHeader from '../../src/app/SiteHeader.jsx';
 import { usePlatform } from '../../src/learning-store/usePlatform.js';
 import {
-  AccountControl, AccountPage, GuestImport, SignInPage, useFieldbookTheme,
+  AccountPage, GuestImport, SignInPage, useFieldbookTheme,
 } from '../../src/platform/account/index.jsx';
 
 const course = {
@@ -27,12 +28,7 @@ function Harness() {
   const [route, query] = hash.split('?');
   return (
     <>
-      <div className="workspace-bar">
-        <div className="workspace-controls">
-          <button type="button" onClick={() => setThemePreference(theme === 'dark' ? 'light' : 'dark')}>Toggle theme</button>
-          <AccountControl platform={platform} hash={hash} />
-        </div>
-      </div>
+      <SiteHeader {...{ platform, hash, theme, setThemePreference }} signingIn={route === '#sign-in'} />
       <main className="main">
         {route === '#sign-in' ? <SignInPage platform={platform} returnHash={new URLSearchParams(query).get('return')} />
           : route === '#account' ? <AccountPage platform={platform} catalog={catalog} />

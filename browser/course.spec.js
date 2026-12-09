@@ -21,7 +21,7 @@ test('starts with beginner concepts, then static and interactive illustrations, 
   await expect(radarEntry).toContainText('0 / ' + lessons.length);
   await expect(radarEntry).not.toContainText('Lessons completed');
   await expect(page.locator('.topbar')).toHaveCount(0);
-  await expect(page.locator('.workspace-controls').getByRole('link', { name: 'Sign in' })).toHaveCount(0);
+  await expect(page.getByRole('banner').getByRole('link', { name: 'Sign in' })).toHaveCount(0);
   await radarEntry.click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Radar');
   await page.getByRole('link', { name: 'Start course' }).click();

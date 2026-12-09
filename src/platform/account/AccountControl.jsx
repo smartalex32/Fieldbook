@@ -116,7 +116,7 @@ export function AccountControl({ platform, hash }) {
   return profile
     ? <MemberControl key={profile.user.id} platform={platform} hash={hash} />
     : configuration?.guestAccess !== false && configuration?.providers.length > 0 && !/^#sign-in(?:\?|$)/.test(hash)
-      ? <a className="sign-in-button" href={signInHref(hash)}><UserRound size={16} aria-hidden="true" />Sign in</a>
+      ? <a className="button button-large sign-in-button" href={signInHref(hash)}><UserRound size={16} aria-hidden="true" />Sign in</a>
       : null;
 }
 
@@ -186,7 +186,7 @@ function MemberControl({ platform, hash }) {
 
   return (
     <div className="account-wrap" ref={ref}>
-      <button type="button" ref={toggle} className="account-button"
+      <button type="button" ref={toggle} className="button button-large account-button"
         aria-label={'Account: ' + name + (label ? ', ' + label : '')}
         aria-haspopup="menu" aria-controls={open ? menuId : undefined} aria-expanded={open}
         onClick={() => setOpen(value => !value)}

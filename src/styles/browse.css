@@ -401,7 +401,7 @@
   grid-column: 2;
   grid-row: 1;
   position: sticky;
-  top: 24px;
+  top: calc(var(--site-header-height, 0px) + 24px);
   display: grid;
   gap: 12px;
   padding: 18px;
