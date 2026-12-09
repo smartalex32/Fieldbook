@@ -1,4 +1,4 @@
-# Batch 11 integration report
+# Batch 11 completion report
 
 Advanced Engineering registers five courses. The catalog grows from **54 to 59 courses**, from **1,340 to 1,536 lessons**, and from **1,200 to 1,282 scored assessments**. The 11 reservations for Batches 12–14 would bring the registered total to 70. Review dispositions are recorded below. Human subject-matter approval remains pending for all five.
 
@@ -11,7 +11,7 @@ Advanced Engineering registers five courses. The catalog grows from **54 to 59 c
 | [Digital Image & Signal Compression](../digital-image-signal-compression-course-plan.md) | 3 | 4 | 20 | 4 | 5 | 9 | 19 |
 | **Batch total** | **17** | **43** | **196** | **51** | **38** | **82** | **194** |
 
-The assessments include 43 unit reviews, 34 knowledge checks and five capstones. There are 363 glossary entries and 74 lesson routes with labs. Course overviews link to 18 optional preparation lessons. Each unit opens with an explanation-only lesson before guided practice.
+The assessments include 43 unit reviews, 34 knowledge checks and five capstones. There are 364 glossary entries and 74 lesson routes with labs. Course overviews link to 18 optional preparation lessons. Each unit opens with an explanation-only lesson before guided practice.
 
 ## Coverage and sources
 
@@ -39,17 +39,19 @@ The compiler review was completed in a separate Codex session after Gemini 4 Car
 
 Computer Architecture now shows separate datapath routes and names the supplying register in the forwarding trace. The revised assessment specifies the adjacent load and add. The capstone uses candidate measurements and records the preset lab examples separately. The repaired reference legends and Sources navigation passed narrow-screen browser checks. [Computer Architecture review and disposition](reviews/computer-architecture.md#implementation-disposition)
 
-Mechanical Engineering & Materials Science now plots finite fatigue lives at their actual positions and identifies fit bounds and the elastic screening limit. The tensile state names the offset-proof comparison, the corrected figures show phase boundaries and physical support conditions, and the tapered-bar example assembles the equations and compares stresses at matching locations. The antenna review fixes are in progress. [Mechanics review and disposition](reviews/mechanical-engineering-materials-science.md#implementation-disposition) · [Antenna review](reviews/antenna-microwave-engineering.md)
+Mechanical Engineering & Materials Science now plots finite fatigue lives at their actual positions and identifies fit bounds and the elastic screening limit. The tensile state names the offset-proof comparison, the corrected figures show phase boundaries and physical support conditions, and the tapered-bar example assembles the equations and compares stresses at matching locations. [Mechanics review and disposition](reviews/mechanical-engineering-materials-science.md#implementation-disposition)
+
+Antenna & Microwave Engineering now separates the short electric current-element result from other small-source directivities, uses the sum and difference of fixed magnitudes for the leakage bound, and makes the range and VNA assumptions explicit. The arrays lab follows the intended beam when aliases tie it. The simulation lesson explains why a necessary passivity bound cannot certify the full network. Four revised assessments retain their IDs and use revision 2 so scores made against the earlier draft are not counted toward readiness. The published 54-course baseline is unaffected. [Antenna review and disposition](reviews/antenna-microwave-engineering.md#implementation-disposition)
 
 | Check | Integrated result |
 | --- | --- |
-| Node with fresh, dedicated PostgreSQL databases | 692 passed before the compiler, architecture and mechanics corrections and 696 after all three, with no skips. |
+| Node with fresh, dedicated PostgreSQL databases | 699 passed on the final candidate, with no skips. |
 | Type checking | Passed. |
 | Production build | Passed. Vite reports its existing large-entry warning. |
-| Five-course production browser matrix | 150 passed, with 75 each in Chromium and WebKit. |
-| Production checks after course corrections | The compiler, architecture and mechanics suites passed 34, 32 and 40 checks respectively across Chromium and WebKit. |
+| Final five-course production browser matrix | 174 passed, with 87 each in Chromium and WebKit. |
+| Final Chromium catalog and Sensors & Aerospace navigation | 60 passed. |
 | Full browser matrix before review corrections | Chromium 625 of 625. WebKit 616 of 625, with eight reproduced baseline failures and one development-server reload. The reload case passed on retry. |
-| Automated accessibility | 152 axe-core scans across 38 labs at 320 px and 1,280 px in both themes. No violations were reported by the selected WCAG rules. |
+| Automated accessibility | 152 final axe-core scans across 38 labs at 320 px and 1,280 px in both themes. Five partial-obscuration flags came from a sticky header at the scan's scroll position. Targeted rechecks verified the flagged controls with the buttons in view. |
 | Compatibility replay against the frozen 54-course checkout | 2,116 old bookmarks and 1,200 saved assessments resolve to the same records. |
 | PostgreSQL-backed Chromium platform suite | Four passed, covering account isolation, guest progress transfer, curator updates and failed-service recovery. |
 | Local Node HTTP and public and private Worker runtime smoke | All three passed. |
@@ -70,11 +72,13 @@ The same engines exercised 320 px layouts and emulated Pixel 7 and iPhone 13 tou
 
 Both engines exercised 200% root text, reduced motion, light and dark modes, keyboard slider limits and table disclosures. Dedicated cases include faulty Calx input, true pattern nulls and waveguide cutoff, processor dependency stalls, deformation limits and compression criteria with different fidelity thresholds. A Communications Engineering WebKit test lost its execution context when the development server reloaded the roadmap. The same case passed on the unchanged server in a focused rerun.
 
+For the five accessibility scan flags, the focused rechecks brought the flagged reset and datapath step buttons into view. Each tested button was 44 px high and at least 89 px wide. Hit testing covered nine points across each button, and enabled targets passed Playwright's pointer actionability check. The repeated target-size rule reported no violations at those positions.
+
 The eight frozen-baseline WebKit failures reproduced in the expanded checkout. They affect signed-in feedback, guest merge focus, five curator flows and selection of a radio label beside a long equation at 320 px. [Frozen baseline](../batches-11-14/preflight.md#validation-setup)
 
 ### Catalog performance
 
-The production entry grew from 7,747.51 to 8,600.97 kB minified and from 2,611.59 to 2,902.22 kB gzip according to Vite. The initial catalog request group transferred 2,957,694 compressed JavaScript bytes versus 2,669,978 at baseline, an increase of 10.8%. Opening the existing Radar pulse lab subsequently added 44,706 bytes versus 44,663. The loopback probe used five fresh local Chromium contexts for each build and observed median first-card readiness at 272 ms versus 263 ms. The timing ranges overlap. Other browser suites were running on the same host, so the transfer figures establish the entry cost more reliably than the timings. [Probe and baseline](../batches-11-14/preflight.md#validation-setup)
+The production entry grew from 7,747.51 to 8,628.07 kB minified and from 2,611.59 to 2,911.55 kB gzip according to Vite. The initial catalog request group transferred 2,967,220 compressed JavaScript bytes versus 2,669,978 at baseline, an increase of 11.1%. Opening the existing Radar pulse lab subsequently added 44,705 bytes versus 44,663. The loopback probe used five fresh local Chromium contexts for each build and observed median first-card readiness at 240 ms versus 216 ms, with ranges of 232–253 ms and 206–233 ms. Other browser suites were running on the same host, so the transfer figures establish the entry cost more reliably than the timings. [Probe and baseline](../batches-11-14/preflight.md#validation-setup)
 
 ## Human subject-matter review
 
