@@ -1,0 +1,66 @@
+import { cs61c, drepper, hp, intelSdm, mit6004, mit6823, ph, practice, reading, riscvPrivileged } from './lesson.js';
+
+export const virtualMemory = [
+  reading({
+    id: 'why-addresses-are-translated',
+    title: 'Why do programs not use physical addresses?',
+    summary: 'Explain how translated addresses give each program its own memory, protection and relocation, and why translation has to be fast.',
+    prerequisites: ['multilevel-caches-and-software'],
+    sources: [cs61c('lecture 36, Virtual Memory I'), mit6004('chapter 16, Virtual Memory'), mit6823('session L9, Virtual Memory Basics'), ph('chapter 5, Large and Fast: Exploiting Memory Hierarchy')],
+    concepts: [
+      ['Every program thinks it owns memory', 'Two programs may both use address 0x1000 for different data. If they used physical addresses directly, one would overwrite the other, and a bug in either could damage the operating system. With **virtual memory**, each program works with **virtual addresses**, and hardware translates them to **physical addresses**, the real locations in DRAM. The operating system decides the mapping, so each program sees a private address space that can also be larger than the installed memory.'],
+      ['A translation table in pages', 'Memory is divided into fixed-size **pages**, commonly 4 KiB. A **page table**, kept in memory by the operating system, records where each virtual page lives and what the program may do with it: read, write or execute. A page that is not mapped, or an access that breaks the permissions, raises an exception called a **page fault**, and the operating system decides what to do. The policy side of paging belongs to [Virtual addresses, page tables and the TLB](#course/os/os-virtual-memory-paging) in Linux & Operating Systems. This unit covers the hardware.'],
+      ['Translation must be fast', 'Every instruction fetch and every load or store needs a translation. If each one required reading a page table from memory first, the machine would be several times slower. Hardware therefore keeps a small cache of recent translations, the **translation lookaside buffer** (TLB). The next lessons show the walk of a two-level table, the TLB, the size of memory the TLB covers, and how caches and translation share the work.'],
+    ],
+  }),
+  practice({
+    id: 'page-tables-and-tlb',
+    title: 'Page tables and the TLB',
+    summary: 'Split a virtual address, walk a two-level RISC-V Sv32 page table, and explain TLB hits, misses and page faults.',
+    prerequisites: ['why-addresses-are-translated'],
+    illustration: true,
+    figureId: 'arch-virtual-to-physical-walk',
+    figureAfter: 'Walk a two-level table',
+    lab: 'translate',
+    labOptions: { initialPattern: 'thrash', initialEntries: 4 },
+    labPrompt: 'Choose Cycle through 6 pages with a 4-entry TLB: every access misses and each costs two page-table reads. Raise the TLB to 6 entries and compare the hit rate. Then change the mapping to one 4 MiB megapage and see a single TLB entry cover every address.',
+    labModelNote: 'The lab follows the RISC-V Sv32 layout with 4 KiB pages or one 4 MiB megapage, a fully associative LRU TLB and a fixed example page table. Faults end the access. Accessed and dirty bits, privilege modes and address-space identifiers are not modelled.',
+    sources: [riscvPrivileged, cs61c('lectures 36 and 37, Virtual Memory I and II'), mit6004('chapter 16, Virtual Memory'), hp('appendix B and appendix L, Advanced Concepts on Address Translation'), intelSdm],
+    relevance: 'Follow [Page faults, copy-on-write and mapped files](#course/os/os-page-faults-mmap-cow) for the operating-system response and [CPU scheduling and context switches](#course/os/os-cpu-scheduling-context-switch) for how the machine changes execution contexts.',
+    intuition: 'A virtual address is like a street address that the post office must convert into a building. The conversion follows two steps, a district and then a street, and it is worth remembering the answer.',
+    concepts: [
+      ['Split the virtual address', 'With 4 KiB pages ($2^{12}$ bytes), the low 12 bits of an address are the **offset** inside the page. The remaining high bits are the **virtual page number** (VPN). Translation replaces the VPN with a **physical page number** (PPN) and keeps the offset unchanged. In RISC-V Sv32 a virtual address has 32 bits: VPN[1] in bits 31 to 22, VPN[0] in bits 21 to 12 and the offset in bits 11 to 0. A page-table entry (PTE) is 4 bytes, with a valid bit, read, write and execute permission bits and a physical page number. Physical addresses can be wider than virtual ones: Sv32 supports 34-bit physical addresses.'],
+      ['Walk a two-level table', 'A single table for $2^{20}$ pages would need $2^{20} \\times 4 = 4$ MiB per program, even for a program that uses little memory. Sv32 uses two levels. A special register holds the address of the root table. Each table has 1024 entries of 4 bytes, so it fills exactly one page. Hardware reads the root entry at index VPN[1]. If it is valid and its read, write and execute bits are all zero, it points to a second table. Hardware reads that table at index VPN[0] to get the leaf entry, which holds the PPN. Two memory reads therefore translate one address. Unused regions need no second-level table. If the first-level entry has permission bits set, it is itself a leaf and maps a 4 MiB **megapage**, with one read.'],
+      ['The TLB and faults', 'The TLB stores recent VPN-to-PPN mappings with their permissions. A **TLB hit** returns the physical address in about one cycle with no table reads. A **TLB miss** triggers the page-table walk, which hardware or software performs depending on the processor, and the result is stored in the TLB. If an entry is invalid, or the access breaks its permissions, the walk ends in a **page fault**, an exception that transfers control to the operating system. The operating system may map a missing page and retry, or stop the program.'],
+    ],
+    example: ['Translate 0x00002010', 'In the lab\'s page table, 0x00002010 splits into VPN[1] = 0, VPN[0] = 2 and offset 0x010. The walk reads root entry 0, which points to the second-level table, then reads entry 2 of that table. The entry holds physical page number 0x206. The physical address is $0x206 \\times 4096 + 0x010 = 0x206010$. The result is placed in the TLB, so a second access anywhere in the same page needs no table reads.'],
+    questions: [
+      ['Split the Sv32 virtual address `0x00403ABC` into VPN[1], VPN[0] and offset.', 'The offset is the low 12 bits, `0xABC`. Shifting right by 12 gives `0x403`, which is 1027. VPN[0] is the low 10 bits, $1027 \\bmod 1024 = 3$. VPN[1] is the remaining high bits, $1027 \\div 1024 = 1$. So VPN[1] = 1, VPN[0] = 3 and offset = `0xABC`.'],
+      ['A program makes accesses that cycle through 6 pages with a 4-entry LRU TLB. What is the steady hit rate, and why?', 'The hit rate is 0%. Each access needs a page that was evicted just before, because a repeated access has five intervening distinct pages. Four LRU entries can only retain the four most recent pages. Raising the TLB to 6 entries makes every access after the first pass a hit.'],
+    ],
+    takeaways: 'Translation swaps the VPN for a PPN and keeps the offset. Sv32 reads two entries per walk. The TLB saves the walk. Invalid entries or violated permissions raise page faults.',
+  }),
+  practice({
+    id: 'tlb-reach-and-cache-indexing',
+    title: 'TLB reach, huge pages and cache indexing',
+    summary: 'Compute effective translation time and TLB reach, explain huge pages, and state the size limit for a virtually indexed physically tagged cache.',
+    prerequisites: ['page-tables-and-tlb'],
+    lab: 'memory',
+    labOptions: { initialIntensity: 1, initialPreset: 'random4k' },
+    labPrompt: 'Choose 4 KiB pages, random access and read the TLB reach and the effective bandwidth. Switch to 2 MiB huge pages and compare both readouts. Then choose 4 KiB streaming to see why sequential access suffers far fewer translation misses.',
+    labModelNote: 'The model assumes a 64-entry TLB, a 64 MiB random working set and a 40 ns page walk. Streaming misses the TLB once per page. Uniform random access is approximated by the uncovered fraction of the working set. All timings are illustrative.',
+    sources: [hp('appendix B and appendix L, Advanced Concepts on Address Translation'), ph('chapter 5, Large and Fast: Exploiting Memory Hierarchy'), riscvPrivileged, drepper, mit6823('session L10, Virtual Memory: Part Deux')],
+    intuition: 'A TLB with 64 entries remembers only 64 places. If a program roams over a large region at random, almost every access lands on a page the TLB does not remember.',
+    concepts: [
+      ['Effective translation time', 'Each access pays the TLB time, and the miss fraction pays the walk as well:\n\n$$t_\\text{trans} = t_\\text{TLB} + m_\\text{TLB} \\times t_\\text{walk}$$\n\nHere $t_\\text{trans}$ is the average translation time, $t_\\text{TLB}$ is the TLB lookup time, $m_\\text{TLB}$ is the TLB miss rate (a fraction) and $t_\\text{walk}$ is the page-walk time, in cycles or all in nanoseconds. With a 1-cycle TLB, a 2% miss rate and a walk of two memory reads at 50 cycles each ($t_\\text{walk} = 100$), the average is $1 + 0.02 \\times 100 = 3$ cycles, three times the hit time.'],
+      ['TLB reach and huge pages', 'The **reach** of a TLB is the memory it can cover without a miss: $\\text{reach} = \\text{entries} \\times \\text{page size}$. A 64-entry TLB with 4 KiB pages covers $64 \\times 4\\text{ KiB} = 256$ KiB. With 2 MiB pages the same TLB covers 128 MiB. A **huge page** is a larger page size offered by the processor, such as the 4 MiB megapage in Sv32 or 2 MiB pages on x86-64. Huge pages cut TLB misses for programs with big working sets. The cost is coarser memory management: a partly used huge page wastes memory, and the operating system must find contiguous physical memory.'],
+      ['Caches and translation', 'A cache can be indexed with a virtual or a physical address. Indexing with the physical address is simple, but translation must finish first, which lengthens the hit. A **virtually indexed, physically tagged** (VIPT) cache uses the virtual address to pick the set while the TLB translates in parallel, then compares the physical tag. This works without aliasing problems only if the index and offset bits all lie inside the page offset, which the translation does not change:\n\n$$\\frac{\\text{cache size}}{\\text{ways}} \\le \\text{page size}$$\n\nA 32 KiB, 8-way cache has 4 KiB per way, so it fits 4 KiB pages. A 64 KiB, 4-way cache has 16 KiB per way and would need more ways, larger pages or extra hardware to avoid aliases, where two virtual addresses name one physical line.'],
+    ],
+    example: ['Why huge pages help a random workload', 'A kernel touches a 64 MiB working set at random. With 4 KiB pages the TLB reach is 256 KiB, so the miss fraction is $1 - 256\\text{ KiB}/64\\text{ MiB} \\approx 99.6\\%$. Each access pays a 40 ns walk on top of a 50 ns row-miss, about 90 ns. With 2 MiB pages the reach is 128 MiB, larger than the working set, so almost no walks occur and the average is about 50 ns. With ten outstanding misses of 64 bytes, effective bandwidth rises from about 7.1 GB/s to 12.8 GB/s in the lab.'],
+    questions: [
+      ['A hypothetical second-level TLB holds 1536 entries of 4 KiB pages. What is its reach?', '$1536 \\times 4096 = 6{,}291{,}456$ bytes, which is 6 MiB. A program whose frequently used pages exceed 6 MiB will miss it often.'],
+      ['Can a 64 KiB, 4-way VIPT cache use 4 KiB pages without extra measures? What is the largest 8-way VIPT cache for 4 KiB pages?', 'No. Each way holds $64/4 = 16$ KiB, larger than a 4 KiB page, so the index would use virtual bits above the page offset and aliases could appear. For 8 ways, the largest size is $8 \\times 4\\text{ KiB} = 32$ KiB.'],
+    ],
+    takeaways: 'Average translation time is TLB time plus miss rate times walk time. Reach is entries times page size. Huge pages extend reach at the price of flexibility. VIPT caches need way size no larger than the page.',
+  }),
+];
