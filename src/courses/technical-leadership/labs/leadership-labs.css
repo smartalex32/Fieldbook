@@ -1,6 +1,19 @@
 .leadership-lab {
+  grid-template-columns: minmax(0, 1fr);
   min-width: 0;
   overflow-wrap: anywhere;
+}
+
+.leadership-lab .extra-metrics dt {
+  font-size: 0.65625rem;
+}
+
+.leadership-lab .extra-metrics dd {
+  font-size: 0.96875rem;
+}
+
+.leadership-lab .lab-caption {
+  font-size: 0.78125rem;
 }
 
 .leadership-controls {

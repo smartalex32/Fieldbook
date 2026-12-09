@@ -12,6 +12,21 @@ async function fits(page, width) {
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
 }
 
+async function expectReadableReadouts(card, enlarged) {
+  const scale = enlarged ? 2 : 1;
+  await expect(card.locator('.extra-metrics dt').first()).toHaveCSS('font-size', `${scale * 10.5}px`);
+  await expect(card.locator('.extra-metrics dd').first()).toHaveCSS('font-size', `${scale * 15.5}px`);
+  await expect(card.locator('.lab-caption').first()).toHaveCSS('font-size', `${scale * 12.5}px`);
+  await expect.poll(() => card.evaluate(element => {
+    const { left, right } = element.getBoundingClientRect();
+    return [...element.querySelectorAll('.extra-metrics dt, .extra-metrics dd, .lab-caption')].every(text => {
+      const range = document.createRange();
+      range.selectNodeContents(text);
+      return [...range.getClientRects()].every(rect => rect.left >= left - 1 && rect.right <= right + 1);
+    });
+  })).toBe(true);
+}
+
 test('catalog, unit transitions, preparation, concept search, practice and progress', async ({ page }) => {
   await page.goto('/#domain/professional');
   await main(page).getByRole('link', { name: course.title, exact: true }).click();
@@ -144,6 +159,7 @@ for (const width of [320, 390, 1280]) {
           }
           if (lesson.lab === 'alder-design-review') {
             const review = lab(page, 'Alder design review');
+            await expectReadableReadouts(review, width !== 390);
             const option = review.getByRole('combobox', { name: 'Proposed design' });
             const packet = review.getByRole('combobox', { name: 'Evidence packet' });
             const status = review.getByRole('status');
@@ -172,6 +188,7 @@ for (const width of [320, 390, 1280]) {
           }
           if (lesson.lab === 'alder-debt-planning') {
             const debt = lab(page, 'Alder debt planning');
+            await expectReadableReadouts(debt, width !== 390);
             const window = debt.getByRole('combobox', { name: 'Planning window' });
             const mappings = debt.getByRole('checkbox', { name: 'Consolidate adapter mappings' });
             const status = debt.getByRole('status');

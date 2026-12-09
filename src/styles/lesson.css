@@ -791,6 +791,20 @@ html:has(.figure-dialog[open]) {
   font-size: 13px;
 }
 
+.lab-load-error {
+  padding: 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+}
+
+.lab-load-error p {
+  margin: 0 0 0.5rem;
+}
+
+.lab-load-error button {
+  min-height: 44px;
+}
+
 /* 3. Practice & Sources */
 .practice-question,
 .source-document {
