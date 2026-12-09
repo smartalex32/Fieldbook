@@ -104,3 +104,7 @@ Accepted depth deferrals include live installation, upgrades and actual etcd res
 
 - At 320 and 1,280 px the browser tests exercised 200% root text, reduced motion, keyboard access to ledgers, boundary inputs, reset, empty backends and both rollout blocks. The stale-index case returned HTTP 200 with three available replicas and withheld recovery acceptance. The failed response stayed in the ledger and focus stayed on the verification control.
 - One initial three-worker Chromium run missed the visibility assertion for the reconciliation ledger disclosure at 320 px in dark mode. The serial course run passed, and the unchanged base passed six focused repetitions. The earlier review records the Firefox startup limitation.
+
+### Shared figure integration
+
+The expanded static figure now keeps the course caption visible inside the modal and supplies it as the expanded image's accessible description. Production Chromium and WebKit passed the shared Radar and UX touch cases. Separate keyboard probes verified the Kubernetes control-plane caption, zoom, Escape and focus return at 320 and 1,280 px. Live-site, physical-device and human SME evidence remains pending.
