@@ -29,3 +29,16 @@ Gemini 4 Carbon (High) independently reviewed the course. See the [findings and 
 - **Adversarial UI testing.** Both engines exercised the lab limits with Home and End, opened data disclosures at 200% text, and checked page width and numerical readouts. The Node suite also checks malformed image payloads and exact round trips.
 
 For this disposition, 624 PostgreSQL-backed Node tests, type checking, the production build, and 32 production browser checks passed. The browser checks split evenly between Chromium and WebKit.
+
+## Provider handoff and inherited model checks
+
+Claude's usage limit stopped all four remaining Batch 11 workstreams after the first implementations were written. Each course moved to a separate Codex worktree with the existing course-owned files. Gemini's saved visual design remains the common reference. The original worktrees were preserved for comparison.
+
+The following checks apply to the inherited model files. Final checks use the integrated course manifests and views.
+
+| Course | Independent integration check | Result |
+| --- | --- | --- |
+| Computer Architecture | Six RV32I instruction words, a direct-mapped address collision with a two-way control, and one ideal five-stage timeline | The six words match their expected encodings. The direct-mapped trace records two compulsory and two conflict misses. The two-way control records two compulsory misses and two hits. The five independent instructions complete in nine cycles. |
+| Programming Languages & Compiler Engineering | 59 preset inputs and 102 independently calculated arithmetic, loop-carried assignment, print-order and short-circuit cases | Interpreter, IR, SSA, optimized SSA, out-of-SSA IR, bytecode, optimized bytecode and the simulated machine agree. The four invalid presets produce front-end diagnostics. |
+| Antenna & Microwave Engineering | Empty WR-90 guide and circular-to-linear polarization witnesses | At 10 GHz the fundamental cutoff is 6.5571 GHz and guide wavelength is 39.707 mm. The normalized phase and group velocities multiply to one. The circular-to-linear power transfer is one-half. The inherited vertical receiver trace drew horizontally and the exact-cutoff label conflated cutoff with below-cutoff attenuation. Both findings went to the implementation workstream. |
+| Mechanical Engineering & Materials Science | Four analytical beam witnesses and 18 constant or tapered bar solutions | A 4 m beam at 10 kN and 1.6 MN·m² rigidity gives 8.333 and 5.208 mm for simple supports and 133.333 and 50.000 mm for cantilevers with point and uniform loading respectively. The tapered-bar series solution agrees with the assembled stiffness solve. |
