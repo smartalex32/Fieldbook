@@ -1,0 +1,316 @@
+import { ashbyData, ashbySelection, corrosionCost, corrosionForms, corrosionMarine, mit2001, mit3032, mit311, roylance, stressStrain, thermalExpansion, vv10 } from './sources.js';
+import { hoist, resultsText } from './case.js';
+
+export const serviceLessons = [
+  {
+    id: 'thermal-expansion-and-stress',
+    title: 'Thermal expansion and thermal stress',
+    summary: 'Predict how much a part grows with temperature and the stress that builds when it cannot.',
+    outcome: 'Calculate free thermal expansion and the stress in a fully restrained member.',
+    minutes: 12,
+    prerequisites: ['hookes-law-and-elastic-constants'],
+    intuition: 'Steel rails and bridge decks are laid with small gaps because they grow on a hot day. If the gaps close, the steel pushes on its neighbours with a force no engine could match. Heat makes strain without any load.',
+    concepts: [
+      {
+        title: 'Free expansion',
+        text: String.raw`Most solids lengthen when heated. For a small temperature change \(\Delta T\) (K, or °C since only a difference matters), the thermal strain is \[\varepsilon_{th}=\alpha\,\Delta T,\] where \(\alpha\) is the coefficient of linear thermal expansion in 1/K. A free bar of length \(L\) (m) grows by \(\Delta L=\alpha L\Delta T\). Typical values are about \(12\times10^{-6}\) /K for steel and \(24\times10^{-6}\) /K for aluminium, so aluminium grows about twice as much for the same heating.`,
+      },
+      {
+        title: 'Restraint turns strain into stress',
+        text: String.raw`If supports prevent the growth, the total strain is zero, so the elastic strain must cancel the thermal strain. For a fully restrained bar, \[\sigma=-E\alpha\,\Delta T.\] Heating gives compression and cooling gives tension. The stress does not depend on the length. Partial restraint, as in a frame or a bolted joint, gives less. Materials with a large \(\alpha\) and a large \(E\) are the most affected, as for the steel in the example.`,
+      },
+      {
+        title: 'Mismatch and gradients',
+        text: 'Different materials joined together expand differently, so a temperature change stresses the joint. A bimetallic strip bends because one side grows more. Temperature differences inside one part also produce stress, since hot and cold regions try to change length by different amounts. This thermal shock matters for ceramics and thick castings. Expansion gaps, sliding supports and flexible connections relieve the stress.',
+      },
+    ],
+    examples: [{
+      title: 'A 30 m girder heated by 40 K',
+      text: String.raw`Free steel: \(\Delta L=12\times10^{-6}(30)(40)=14.4\) mm. If both ends are rigidly held, \(\sigma=-200\times10^9(12\times10^{-6})(40)=-96\) MPa, compression. An aluminium girder would grow 28.8 mm, but its fully restrained stress is \(-69\times10^9(24\times10^{-6})(40)=-66\) MPa, smaller because its modulus is lower.`,
+    }],
+    questions: [
+      {
+        prompt: 'A 6 m aluminium bar warms by 60 K. How much does it grow if free, using α = 24 × 10⁻⁶ /K?',
+        answer: 'ΔL = αLΔT = 24 × 10⁻⁶ × 6 × 60 = 8.64 × 10⁻³ m = 8.6 mm.',
+      },
+      {
+        prompt: 'A steel rail is clamped so it cannot lengthen and heats by 30 K. Find the stress and the force if its area is 7000 mm². Use E = 200 GPa and α = 12 × 10⁻⁶ /K.',
+        answer: 'σ = Eα ΔT = 200 000 MPa × 12 × 10⁻⁶ × 30 = 72 MPa in compression. Force = 72 MPa × 7000 mm² = 504 000 N = 504 kN. Such a load can buckle the rail.',
+      },
+      {
+        prompt: 'A steel bolt fixes an aluminium plate to a steel frame. The assembly warms up. Does the bolt’s tension rise or fall, and why?',
+        answer: 'The aluminium plate grows more than the steel bolt, pushing the clamped faces apart and stretching the bolt more. The bolt’s tension rises. If the assembly cools, the plate shrinks more and the preload falls.',
+      },
+    ],
+    takeaways: ['εth = αΔT and a free length change is αLΔT.', 'Full restraint gives σ = −EαΔT.', 'Joints of different materials and temperature gradients cause stress.'],
+    related: ['corrosion-and-degradation', 'hoist-beam-design-review'],
+    sources: [thermalExpansion, ashbyData, stressStrain],
+  },
+  {
+    id: 'corrosion-and-degradation',
+    title: 'Corrosion and material degradation',
+    summary: 'Explain how metals corrode, how joining different metals speeds it up and how to defend against it.',
+    outcome: 'Identify the corrosion cell, name common corrosion forms and choose a defence for a given case.',
+    minutes: 12,
+    prerequisites: ['bonding-and-crystal-structures'],
+    intuition: 'A steel handrail by the sea rusts in a few years. An aluminium bolt in the same rail corrodes faster. A plastic cover on it cracks and fades. Each material is attacked by its environment in its own way.',
+    concepts: [
+      {
+        title: 'The corrosion cell',
+        text: 'Most metal corrosion is electrochemical. It needs four things: an anode where the metal dissolves, a cathode where a reaction consumes electrons, an electrolyte such as water with salts, and a metal path that joins anode and cathode. Remove any one and the corrosion stops. Paint breaks the electrolyte contact. A coating, a dry atmosphere or insulating the metals does the same.',
+      },
+      {
+        title: 'Common forms',
+        text: 'Uniform corrosion thins a surface evenly and can be allowed for with extra thickness. Galvanic corrosion occurs when two different metals touch in an electrolyte. The one lower in the galvanic series is the anode and corrodes faster. A small anode area against a large cathode area is especially bad. Pitting and crevice corrosion attack small spots and are hard to see. Stress-corrosion cracking needs tension, a susceptible alloy and a particular environment, and it can crack parts at stresses far below yield. Corrosion also interacts with fatigue. Polymers degrade by ultraviolet light, heat and solvents, and surfaces wear by contact.',
+      },
+      {
+        title: 'Defences and their limits',
+        text: 'Designers choose a resistant material, coat or paint the surface, add sacrificial anodes or cathodic protection, drain water away, avoid crevices, separate unlike metals with insulation, and allow a corrosion margin on thickness. Inspection catches problems early. A 2016 industry study reported that corrosion costs about US$2.5 trillion a year worldwide, roughly 3.4% of gross domestic product. Rates depend strongly on the environment, so a rate from one site does not transfer to another.',
+      },
+    ],
+    examples: [{
+      title: 'A corrosion allowance',
+      text: String.raw`A steel plate loses thickness at \(0.1\) mm per year on each face in a mild site. Over 25 years a surface loses \(0.1(25)=2.5\) mm, so a plate that must keep 6 mm of sound steel needs a starting thickness of \(6+2(2.5)=11\) mm if both faces are exposed. A 1 m² face at that rate loses \(7850(0.1\times10^{-3})(1)=0.785\) kg of steel per year.`,
+    }],
+    questions: [
+      {
+        prompt: 'A steel hoist trolley is bolted to an aluminium beam in a damp workshop. Which metal is likely to corrode faster at the joint, and what simple measures help?',
+        answer: 'Aluminium is lower in the galvanic series than steel, so it is the anode and corrodes faster where they touch in an electrolyte. Insulating washers and sleeves, a sealant or coating over the joint, and keeping water away reduce the risk.',
+      },
+      {
+        prompt: 'A pipe wall loses 0.2 mm per year uniformly. It is 8 mm thick and must keep at least 5 mm. How many years until it reaches the limit?',
+        answer: 'Allowed loss = 8 − 5 = 3 mm. Time = 3 mm / 0.2 mm per year = 15 years. A pit can penetrate further than the average loss, so the uniform model cannot establish service life.',
+      },
+    ],
+    takeaways: ['Corrosion needs an anode, a cathode, an electrolyte and a metal path.', 'Dissimilar metals in contact make galvanic cells.', 'Protection changes what the environment can reach. Loss of thickness and local damage require different evidence.'],
+    related: ['hoist-beam-design-review', 'manufacturing-processes'],
+    sources: [corrosionMarine, corrosionForms, corrosionCost],
+  },
+  {
+    id: 'material-selection-indices',
+    title: 'Material selection and performance indices',
+    summary: 'Rank candidate materials for a stiff, light or strong, light component with an index.',
+    outcome: 'Choose a performance index for a tie or beam and rank materials with it.',
+    minutes: 16,
+    prerequisites: ['metals-and-alloys', 'beam-deflection'],
+    lab: 'ashby',
+    labOptions: { index: 'stiff-beam' },
+    labPrompt: 'Start with the stiff-beam index. Slide the threshold up until only a few materials remain above the guide line. Switch to the stiff-tie index and see which materials change rank. Then choose a strength index and read the mass relative to A36 steel.',
+    labModelNote: 'The eight materials are representative single values, not property ranges, and the guide line shows one value of the index. Ranking uses one requirement. Real selection adds cost, joining, corrosion, availability and manufacture. The strength column is yield for metals, fibre-direction tensile strength for the composite, and flexural strength for alumina.',
+    concepts: [
+      {
+        title: 'Turn a requirement into an index',
+        text: String.raw`Selection begins with a function (carry a load), constraints (stiffness, strength, size), an objective (minimum mass) and free variables (section size). Write the objective in terms of material properties and eliminate the free variable with the constraint. What remains is a performance index to maximise. For a tie of fixed length and stiffness, mass \(m=A L\rho\) and stiffness \(AE/L\) give \(m\propto\rho/E\), so maximise \(E/\rho\). For a light, stiff beam with a free square section, maximise \(E^{1/2}/\rho\). For a light, strong beam, maximise \(\sigma_y^{2/3}/\rho\).`,
+        derivation: String.raw`For a beam of length \(L\) and stiffness \(S\) with a square section of area \(A\), \(I=A^2/12\) and \(S=CEI/L^3\) for a constant \(C\) set by the load case. Solve \(A=(12SL^3/CE)^{1/2}\). The mass is \(m=AL\rho=(12S/C)^{1/2}L^{5/2}\,\rho/E^{1/2}\), so the best material maximises \(E^{1/2}/\rho\). For strength, \(\sigma=M/S\) with \(S=A^{3/2}/6\) gives \(A=(6M/\sigma_f)^{2/3}\), so \(m\propto\rho/\sigma_f^{2/3}\).`,
+      },
+      {
+        title: 'Read the chart and rank',
+        text: String.raw`On log–log axes of modulus against density, a line of constant \(E/\rho\) has slope 1, and constant \(E^{1/2}/\rho\) has slope 2. Materials above a guide line have a larger index. The mass of a component that meets the requirement scales as 1 over the index, so the mass relative to a reference material is the ratio of the indices. For the lab values, a stiff, light beam in aluminium has \(0.586\) times the mass of the steel beam, and in the carbon–epoxy ply along its fibres \(0.238\) times.`,
+      },
+      {
+        title: 'The index is not the decision',
+        text: 'An index ranks one function. A composite that wins on stiffness may be weak across the fibres, expensive, and hard to join. Wood scores well for a stiff beam, but is variable and needs protection from moisture. Real choices screen out materials that fail hard constraints, such as maximum temperature, corrosion or cost. They then rank the survivors with one or more indices and check manufacture, joining and supply before settling on a short list.',
+      },
+    ],
+    examples: [{
+      title: 'A stiff, light beam',
+      text: String.raw`For \(E^{1/2}/\rho\), A36 gives \(\sqrt{200\times10^9}/7850=57\). Aluminium gives \(\sqrt{69\times10^9}/2700=97\), titanium 76 and magnesium 120. Relative to A36, aluminium has mass \(57/97=0.59\), titanium 0.75 and magnesium 0.48. Equal specific stiffness \(E/\rho\) for steel, aluminium and titanium does not mean equal beams, because the beam can be made deeper in the lighter material.`,
+    }],
+    questions: [
+      {
+        prompt: 'Compute E/ρ in MJ/kg for A36 (200 GPa, 7850 kg/m³) and for the carbon–epoxy ply along its fibres (139 GPa, 1560 kg/m³). Which tie is lighter at equal stiffness?',
+        answer: 'A36: 200 × 10⁹ / 7850 = 25.5 MJ/kg. Carbon–epoxy: 139 × 10⁹ / 1560 = 89.1 MJ/kg. The mass for equal tie stiffness scales as 1/index, so the composite tie has 25.5/89.1 = 0.29 of the steel mass.',
+      },
+      {
+        prompt: 'Rank A36 (250 MPa, 7850 kg/m³), 6061-T6 (276 MPa, 2700 kg/m³) and Ti-6Al-4V (828 MPa, 4430 kg/m³) by σ^(2/3)/ρ for a strong, light beam.',
+        answer: 'Using σ in Pa: A36 (250e6)^(2/3)/7850 = 50.6. 6061-T6: (276e6)^(2/3)/2700 = 157. Ti-6Al-4V: (828e6)^(2/3)/4430 = 199. The order is titanium, aluminium, steel, with relative masses 0.25, 0.32 and 1.00.',
+      },
+      {
+        prompt: 'A student picks the material with the highest index and stops. Name two checks still needed.',
+        answer: 'Any two of: the stiffness or strength constraint met by an allowed section size, cost, corrosion and temperature limits, joining and manufacturing route, fatigue, availability. An index ranks one function and cannot replace the checks.',
+      },
+    ],
+    takeaways: ['An index turns function, constraint and objective into one number to maximise.', 'Tie: E/ρ. Stiff beam: E^½/ρ. Strong beam: σ^⅔/ρ.', 'Rank first, then check cost, joining, corrosion and manufacture.'],
+    related: ['manufacturing-processes', 'hoist-beam-design-review'],
+    sources: [ashbySelection, ashbyData],
+  },
+  {
+    id: 'manufacturing-processes',
+    title: 'Manufacturing processes and material properties',
+    summary: 'See how casting, forming, machining, joining and additive manufacture change the properties of the finished part.',
+    outcome: 'Match a process to a part and explain how the process changes strength, defects and cost.',
+    minutes: 12,
+    prerequisites: ['steel-heat-treatment', 'material-selection-indices'],
+    concepts: [
+      {
+        title: 'Process families',
+        text: 'Casting pours liquid metal into a mould and suits complex shapes, but it can leave porosity and coarse grains. Forming such as rolling, forging and extrusion shapes solid metal with plastic flow, which refines the grain and can align it with the load. Machining cuts material away, with good accuracy and surface finish but more scrap. Joining by welding, bolting, riveting or adhesive makes assemblies. Additive manufacture builds a part layer by layer from powder or wire, and it can make shapes no other route can.',
+      },
+      {
+        title: 'The process sets the properties',
+        text: 'A material’s datasheet is for a specific condition. Rolled plate is stronger along the rolling direction than across it. Forged parts can resist fatigue better than castings because their flow lines follow the part. A weld melts a strip of metal and heats the metal beside it, creating a heat-affected zone with a changed microstructure and residual stress, and in heat-treated aluminium it can lower strength. Additive parts can have porosity, rough surfaces and different strength along and across the layers. Fatigue life is especially sensitive to these defects.',
+      },
+      {
+        title: 'Cost and volume',
+        text: String.raw`Processes differ in tooling cost and per-part cost. A die or mould is expensive but cheap per part, and machining from stock has no tooling but costs more per part. The break-even volume where the total costs match is \(N=\dfrac{C_{tool}}{c_{machine}-c_{cast}}\). Also check the buy-to-fly ratio, the mass of stock bought for each kilogram of finished part. High values mean waste.`,
+      },
+    ],
+    examples: [{
+      title: 'Machine it or cast it?',
+      text: String.raw`Machining from billet costs 50 cost units per part with no tooling. A die casting costs 5 per part after a 40 000 unit tool. Break-even is \(40\,000/(50-5)=889\) parts, so machining wins below about 900 parts. A 2 kg bracket cut from a 10 kg billet has a buy-to-fly ratio of 5, wasting 8 kg of material per part.`,
+    }],
+    questions: [
+      {
+        prompt: 'A die costs 60 000 units and makes parts at 8 units each. Machining costs 40 units each with no tooling. What is the break-even quantity?',
+        answer: 'N = 60 000 / (40 − 8) = 1875 parts. Above that, the die is cheaper in total.',
+      },
+      {
+        prompt: 'A welded 6061-T6 frame is checked using the T6 strength from the datasheet at the weld. What is the problem?',
+        answer: 'Welding heats a zone beside the weld and changes the precipitates that give T6 strength. The strength there can be much lower than the datasheet value, so the check must use weld-zone properties.',
+      },
+      {
+        prompt: 'Why might a forged crank be preferred to a cast crank of the same alloy for a fatigue-critical part?',
+        answer: 'Forging works the metal, closes pores and aligns the grain flow with the part’s loading. A casting can contain porosity and coarse grains that start fatigue cracks, so it usually has the lower fatigue strength.',
+      },
+    ],
+    takeaways: ['Casting, forming, machining, joining and additive manufacture each change structure and defects.', 'Datasheet properties apply to a specified condition.', 'Break-even volume trades tooling against unit cost.'],
+    related: ['hoist-beam-design-review', 'verification-and-validation-of-structures'],
+    sources: [mit3032, ashbyData, roylance],
+  },
+];
+
+export const validationLessons = [
+  {
+    id: 'finite-element-fundamentals',
+    title: 'Finite element analysis fundamentals',
+    summary: 'See how a structure becomes a set of elements and a linear system, and how refinement converges.',
+    outcome: 'Assemble and solve a small bar model, and read a mesh convergence plot.',
+    minutes: 16,
+    prerequisites: ['hookes-law-and-elastic-constants', 'beam-deflection', 'from-springs-to-a-mesh'],
+    lab: 'fem',
+    labPrompt: 'Start with one element for a tapered bar and read the tip displacement error. Double the element count several times and watch the error fall. Compare the error at 4 and 8 elements. Then steepen the taper and see how the first coarse result changes.',
+    labModelNote: 'The bar is one-dimensional with a linearly tapering area, linear elastic, loaded by an axial tip force. Each element uses the area at its middle. This is a teaching model of mesh refinement, not a general finite element program, and real two- and three-dimensional models can have stress singularities that never converge.',
+    figureAfter: 'Cut the structure into elements',
+    concepts: [
+      {
+        title: 'Cut the structure into elements',
+        text: String.raw`The finite element method divides a structure into small elements joined at nodes. Within each element the displacement is approximated by a simple function. For a straight bar element of length \(\ell\) with area \(A\) and modulus \(E\), the element acts like a spring of stiffness \(k=EA/\ell\) in N/m. Assembling all elements gives one equation set \[\mathbf K\mathbf u=\mathbf f,\] where \(\mathbf K\) is the global stiffness matrix, \(\mathbf u\) holds nodal displacements in m and \(\mathbf f\) holds nodal forces in N.`,
+      },
+      {
+        title: 'Boundary conditions and stress recovery',
+        text: 'Without supports the structure can move as a rigid body, and the equations have no unique answer. Fixing the support nodes removes those motions. The solver then finds displacements, and stress follows from the element strain, so stress is less accurate than displacement and often constant per element in simple elements. Always check that the reactions sum to the applied loads.',
+      },
+      {
+        title: 'Refinement and convergence',
+        text: String.raw`A finer mesh usually gives a result closer to the exact solution of the mathematical model. For smooth problems with linear elements, the error often falls with the square of the element size, so halving the size cuts the error about four times. Convergence concerns the model equations only. It does not show that the model matches reality. At a point load or a sharp re-entrant corner the exact stress is unbounded, and refining the mesh makes the computed peak stress keep rising, so a converged value there is not meaningful.`,
+      },
+    ],
+    examples: [{
+      title: 'A uniform bar, then a tapered bar',
+      text: String.raw`A bar with \(L=2\) m, \(A=400\) mm², \(E=200\) GPa and \(F=8\) kN has two elements of 1 m, each with \(k=(200\times10^9)(400\times10^{-6})/1=8\times10^7\) N/m. The middle node moves \(8000/8\times10^7=0.1\) mm and the tip 0.2 mm, equal to \(FL/AE\), so a uniform bar is exact on any mesh. A 1 m bar tapering from 1000 to 500 mm² under 10 kN has an exact tip movement \(FL\ln(A_0/A_1)/[E(A_0-A_1)]=0.0693\) mm. One element gives 0.0667 mm, 3.8% low. With 2, 4 and 8 elements, the errors are 1.07%, 0.28% and 0.07%, falling about fourfold at each doubling.`,
+    }],
+    questions: [
+      {
+        prompt: 'A bar element has E = 70 GPa, A = 300 mm² and length 0.5 m. What is its stiffness in N/m?',
+        answer: 'k = EA/ℓ = (70 × 10⁹)(300 × 10⁻⁶)/0.5 = 2.1 × 10⁷ / 0.5 = 4.2 × 10⁷ N/m.',
+      },
+      {
+        prompt: 'A mesh with 4 elements has an error of 0.28% in tip displacement. About what error should 16 elements give if convergence is second order?',
+        answer: 'Each doubling cuts the error by about 4. 4 to 8 elements gives 0.07% and 8 to 16 elements gives about 0.018%. This matches the lab model.',
+      },
+      {
+        prompt: 'A mesh study shows the peak stress at a sharp internal corner doubling each time the mesh is refined. What does that tell you?',
+        answer: 'The stress at the corner is a singularity in the model, so it has no finite converged value. The result is a mesh artefact. Use a rounded radius that matches the real part, or judge the part from stress away from the corner.',
+      },
+    ],
+    takeaways: ['Elements and nodes lead to Ku = f.', 'Fix enough nodes to remove rigid-body motion and check the reactions.', 'Convergence shows the maths is solved well, not that the model is right.'],
+    related: ['verification-and-validation-of-structures', 'hoist-beam-design-review'],
+    sources: [mit311, roylance, mit2001],
+  },
+  {
+    id: 'verification-and-validation-of-structures',
+    title: 'Verification, validation and margins of safety',
+    summary: 'Separate checking that the model is solved right from checking that it is the right model, and report a margin.',
+    outcome: 'Estimate the order of convergence from three meshes and compute a margin of safety.',
+    minutes: 14,
+    prerequisites: ['finite-element-fundamentals'],
+    concepts: [
+      {
+        title: 'Verification and validation are different questions',
+        text: 'Verification asks whether the model equations are solved correctly. Hand calculations, equilibrium and reaction checks, unit checks and mesh convergence belong here. Validation asks whether the model represents the real structure well enough for its intended use. It needs measurements, such as strain gauges or load tests, with their uncertainty, and a stated range of use. The ASME guide for computational solid mechanics sets out these ideas, and the Modeling & Simulation course gives the broader framework.',
+      },
+      {
+        title: 'Estimate the order of convergence',
+        text: String.raw`With three meshes whose element size halves each time, results \(f_1\), \(f_2\), \(f_3\) from coarse to fine give an observed order \(p=\ln[(f_2-f_1)/(f_3-f_2)]/\ln2\). An extrapolated estimate of the mesh-independent value is \(f_\infty\approx f_3+(f_3-f_2)/(2^p-1)\). If \(p\) is far from the theoretical order, suspect the model, the mesh quality or a singularity.`,
+      },
+      {
+        title: 'Margin of safety',
+        text: String.raw`After the stress is known, report how much capacity remains. Many industries use \[\text{MS}=\frac{\text{allowable}}{\text{applied}}-1,\] with the allowable already reduced by any required factor. A positive margin means the check passes and zero means it just does. The applied stress should come from verified results and should name the load case, the failure mode and the source of the allowable.`,
+      },
+    ],
+    examples: [{
+      title: 'Three meshes for a bracket deflection',
+      text: String.raw`Tip deflections are 6.40 mm, 6.71 mm and 6.79 mm for meshes of size \(h\), \(h/2\) and \(h/4\). Then \(p=\ln(0.31/0.08)/\ln2=1.95\), close to second order, and \(f_\infty\approx6.79+0.08/(2^{1.95}-1)=6.82\) mm. The fine mesh is within about 0.4% of the extrapolation. The hand beam formula gives 6.8 mm. Next, A36 with a factor of safety of 2 has an allowable stress of 125 MPa. With an applied stress of 83.1 MPa, \(\text{MS}=125/83.1-1=+0.50\).`,
+    }],
+    questions: [
+      {
+        prompt: 'A model’s maximum deflection is 6.8 mm, converged. A load test on the real part measures 8.9 mm. Does mesh refinement resolve the difference?',
+        answer: 'No. Refinement checks the numerical solution of the model. The 31% gap points to something in the model or the test: supports, joint stiffness, material properties, load application or measurement error. Investigate those and quote validation uncertainty.',
+      },
+      {
+        prompt: 'The applied stress is 150 MPa and the allowable, after a factor of safety, is 180 MPa. What is the margin of safety?',
+        answer: 'MS = 180/150 − 1 = +0.20. The check passes with 20% to spare for this load case and failure mode.',
+      },
+      {
+        prompt: 'Why is a colourful stress plot not evidence that a design is safe?',
+        answer: 'The plot shows only the results of one model. Its mesh, boundary conditions, materials and loads may be wrong, and the failure mode that governs may not be stress at all. The evidence is verification, validation and a load case matched to the use.',
+      },
+    ],
+    takeaways: ['Verification: right solution of the equations. Validation: right equations for the use.', 'p = ln[(f2 − f1)/(f3 − f2)]/ln 2 for three halved meshes.', 'MS = allowable/applied − 1, with the allowable already reduced by the factor.'],
+    related: ['hoist-beam-design-review'],
+    sources: [vv10, mit2001, mit311],
+  },
+  {
+    id: 'hoist-beam-design-review',
+    title: 'Review a workshop hoist beam',
+    summary: 'Screen three beam options against stress, stiffness, mass and fatigue and decide which to take forward.',
+    outcome: 'Run a screening review of steel and aluminium beam options and state what evidence is still missing.',
+    minutes: 20,
+    prerequisites: ['material-selection-indices', 'fatigue-life-and-sn-curves', 'verification-and-validation-of-structures', 'beam-deflection'],
+    concepts: [
+      {
+        title: 'The case',
+        text: `A workshop needs a simply supported hoist beam with a span of ${hoist.span} m. It must lift a ${hoist.rated} kg rated load at mid-span, with a ${hoist.hoistFactor} factor for hoist motion, so the design load is ${hoist.rated} × ${hoist.gravity} × ${hoist.hoistFactor} = ${Math.round(hoist.designLoad)} N. Beam weight is added as a uniform load. The screen asks for a factor of safety on yield of at least ${hoist.minimumFactor}, a mid-span deflection of at most span/${hoist.deflectionDivisor}, a mass of at most ${hoist.massLimit} kg and a fatigue life of at least ${hoist.requiredCycles.toLocaleString('en-GB')} lifts. The three square-tube options are A36 steel 100 × 100 × 5 mm, 6061-T6 aluminium of the same section, and 6061-T6 aluminium 120 × 120 × 8 mm. The limits are illustrative project values, not code values.`,
+      },
+      {
+        title: 'The checks',
+        text: String.raw`For each option find the mid-span moment \(M=PL/4+wL^2/8\) with \(w=\rho Ag\), the peak stress \(\sigma=Mc/I\) and the factor \(\text{FS}=\sigma_y/\sigma\). Deflection is \(PL^3/(48EI)+5wL^4/(384EI)\). For fatigue, treat each lift as a cycle from the beam’s own-weight stress up to the peak. Find the amplitude and mean, apply \(K_f=${hoist.notchFactor}\) to the amplitude for the end connection and use the Goodman correction and the lab S–N model. The reference calculation in the next section gives each result.`,
+      },
+      {
+        title: 'What a pass does not show',
+        text: 'A passed screen only shows that an option is worth developing. The beam still needs local checks at the trolley wheels and end connections, lateral stability, weld and bolt design, a check of the real hoist load and its dynamic behaviour, tests and a competent review against the governing standards. The aluminium option also needs a plan for the steel trolley contact, since the pairing can corrode, and for welds, which weaken 6061-T6.',
+      },
+    ],
+    examples: [{
+      title: 'Reference results',
+      text: resultsText,
+    }],
+    questions: [
+      {
+        prompt: 'Which option passes all four screens, and which screen decides each of the others?',
+        answer: 'Only option C passes all four. Option A is stiff and strong but its mass of 44.7 kg exceeds the 35 kg limit. Option B is the same section in aluminium, light and with a factor of safety of 3.4, but its deflection of 17.7 mm is about span/169 and misses span/360.',
+      },
+      {
+        prompt: 'A colleague says option B can be saved by choosing a stronger aluminium alloy. Is that right?',
+        answer: 'No. The failing check is stiffness, which depends on E and I. Other aluminium alloys have nearly the same modulus, so a stronger alloy gives almost the same deflection. Increase I, for example with a deeper or thicker section, as option C does.',
+      },
+      {
+        prompt: 'Name two pieces of evidence needed before option C is built.',
+        answer: 'Any two of: local checks at the trolley wheels and end connections, lateral stability, weld or bolt design, a measured load test, hoist dynamic behaviour, a corrosion plan for the aluminium and steel contact, and review against the governing standard.',
+      },
+    ],
+    takeaways: ['Screen strength, stiffness, mass and fatigue together. One failed screen is enough to reject an option.', 'Swapping a material into the same section changes stiffness by the ratio of moduli.', 'A passed screen lists what must still be tested.'],
+    related: [],
+    sources: [mit2001, ashbySelection, vv10],
+  },
+];
