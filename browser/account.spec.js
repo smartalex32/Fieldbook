@@ -395,6 +395,7 @@ for (const width of [1280, 390, 320]) {
 
         const brand = header.getByRole('link', { name: 'Fieldbook' });
         await expect(brand.getByText('Fieldbook', { exact: true })).toBeVisible();
+        await expect.poll(() => brand.locator('img').evaluate(icon => icon.naturalWidth)).toBeGreaterThan(0);
         await brand.focus();
         for (const control of controls) {
           await page.keyboard.press(tab);

@@ -5,12 +5,7 @@
   flex: none;
   inline-size: var(--brand-mark-size, 2rem);
   block-size: var(--brand-mark-size, 2rem);
-  background: var(--accent);
-  mask: url("../assets/fieldbook.svg") center / contain no-repeat;
-}
-
-@media (forced-colors: active) {
-  .brand-mark { background: CanvasText; forced-color-adjust: none; }
+  object-fit: contain;
 }
 
 .button {
