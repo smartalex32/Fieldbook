@@ -47,6 +47,8 @@ The frozen 70-course registration passed all 764 development Chromium cases. Aft
 
 The registration replay retained all 70 course IDs, 1,758 lesson IDs and 2,714 bookmark routes. All 17 draft score records were checked after the Ethics review, with 16 retained and only the corrected Coldwater score superseded. The final replay will account for any further scoring revision.
 
+The first production run of the shared lab recovery passed 55 of 56 checks. Both injected lab failures recovered in both engines. One Chromium interview-table check found the header covered during keyboard entry. The shared Markdown table now uses the same focus and panning handlers as the course evidence ledgers. All eight repeated production checks of natural Tab entry and panning passed after that change, four in each engine.
+
 ## Independent integration references
 
 - For a technical leadership decision record, check whether another engineer can reproduce the recommendation from the criteria, alternatives, evaluation method and results, and identify who made the final decision. NASA's public decision analysis guidance names those evidence fields. Fieldbook's local case can assign different decision roles. [NASA Systems Engineering Handbook §6.8](https://www.nasa.gov/reference/6-8-decision-analysis/)
