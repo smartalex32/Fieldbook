@@ -1,0 +1,10 @@
+export const framing = { label: 'NASA Risk-Informed Decision Making Handbook · §§2–3.1, pp. 9–45', url: 'https://ntrs.nasa.gov/api/citations/20100021361/downloads/20100021361.pdf' };
+export const credibility = { label: 'NASA Risk-Informed Decision Making Handbook · §§3.2.2–3.3, pp. 56–93', url: 'https://ntrs.nasa.gov/api/citations/20100021361/downloads/20100021361.pdf' };
+export const decisionLecture = { label: 'MIT IDS.333 · Lecture notes, Units 8–9 (decision trees and information)', url: 'https://www.ocw.mit.edu/courses/ids-333-risk-and-decision-analysis-fall-2021/pages/lecture-notes/' };
+export const probability = { label: 'MIT 22.38 · Calendar, Parts II–III (probability and distributions)', url: 'https://www.ocw.mit.edu/courses/22-38-probability-and-its-applications-to-reliability-quality-control-and-risk-assessment-fall-2005/pages/calendar/' };
+export const simulation = { label: 'MIT 22.38 · Calendar, Part XI (Monte Carlo Simulation)', url: probability.url };
+export const reliability = { label: 'ECMWF Forecast User Guide · §12.B, The Reliability Diagram', url: 'https://confluence.ecmwf.int/pages/viewpage.action?navigatingVersions=true&pageId=255088621' };
+export const matrix = { label: 'Cox · What’s Wrong with Risk Matrices?, Risk Analysis 28(2), pp. 497–512 (abstract)', url: 'https://pubmed.ncbi.nlm.nih.gov/18419665/?dopt=Abstract' };
+export const fault = { label: 'NASA Fault Tree Handbook with Aerospace Applications · chs. 1 and 5, especially §5.2', url: 'https://extapps.ksc.nasa.gov/Reliability/Documents/Fault_Tree_Handbook_with_Aerospace_Applications_August_2002.pdf' };
+export const fmea = { label: 'NASA GSFC-HDBK-8004 · §§3.2 and 4.3.2, including worksheet on pp. 23–24', url: 'https://standards.nasa.gov/standard/GSFC/GSFC-HDBK-8004' };
+export const trades = { label: 'Multi-Criteria Analysis: A Manual · ch. 6, especially §§6.2.7–6.2.13', url: 'https://www.gov.uk/government/uploads/system/uploads/attachment_data/file/7612/1132618.pdf' };

@@ -1,0 +1,66 @@
+.risk-lab { min-width: 0; overflow-wrap: anywhere; }
+.risk-lab > * { min-width: 0; }
+.risk-lab p { margin: 0; }
+.risk-controls {
+  display: grid;
+  gap: .75rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+}
+.risk-controls > * { min-width: 0; }
+.risk-controls input[type='range'] {
+  min-width: 0;
+  width: 100%;
+  margin-inline: 0;
+  accent-color: var(--accent);
+}
+.risk-select, .risk-checkbox {
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: .625rem;
+}
+.risk-select { display: grid; gap: .25rem; }
+.risk-select select {
+  min-width: 0;
+  min-height: 2.75rem;
+  width: 100%;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  font: inherit;
+  font-size: max(1rem, 16px);
+}
+.risk-checkbox { display: flex; gap: .5rem; align-items: center; min-height: 2.75rem; }
+.risk-checkbox input { margin: 0; flex: 0 0 auto; accent-color: var(--accent); }
+.risk-step-controls { display: flex; flex-wrap: wrap; gap: .5rem; }
+.risk-step-controls button { min-height: 2.75rem; max-width: 100%; }
+.risk-step-controls button[aria-disabled='true'] { color: var(--muted); }
+.risk-lab :is(button, input, select, summary, [tabindex]) {
+  scroll-margin-block: calc(var(--workspace-bar-height, 0px) + var(--lesson-tabs-height, 44px) + 12px) 12px;
+}
+.risk-lab :is(button, input, select, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.risk-lab summary { cursor: pointer; min-height: 2.75rem; }
+.risk-table-scroll { max-width: 100%; overflow-x: auto; }
+.risk-table-scroll table { width: 100%; border-collapse: collapse; }
+.risk-table-scroll :is(th, td) {
+  padding: .45rem .6rem;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: normal;
+}
+.risk-table-scroll tbody th { font-weight: 500; min-width: 10rem; }
+.risk-tree-branches { list-style: none; margin: .25rem 0 .5rem; padding-inline-start: .5rem; }
+.risk-tree-branches li {
+  border-inline-start: 2px solid var(--line-strong);
+  padding: .2rem 0 .2rem .5rem;
+}
+.risk-tree-edge { display: block; font-weight: 700; }
+.risk-tree-edge[data-rejected='true'] { border-bottom: 1px dashed var(--line-strong); }
+.risk-node-label { color: var(--text); }
+.risk-lab .extra-plot text { fill: var(--text); }

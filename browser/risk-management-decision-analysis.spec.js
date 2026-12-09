@@ -1,0 +1,190 @@
+import { devices, expect, test } from '@playwright/test';
+import { catalog } from '../src/courses.js';
+import { courseHref } from '../src/catalog.js';
+import { checkCourseExperience } from './fixtures/course-experience.js';
+
+const id = 'risk-management-decision-analysis';
+const base = '/#course/' + id + '/';
+
+test.describe.configure({ mode: 'parallel' });
+checkCourseExperience(id, { checkConsole: true });
+
+async function openLab(page, lessonId, name) {
+  await page.goto(base + lessonId);
+  const lab = page.getByRole('region', { name, exact: true });
+  await expect(lab.locator('.risk-lab')).toBeVisible();
+  return lab;
+}
+
+async function advanceRollback(lab, steps) {
+  const next = lab.getByRole('button', { name: 'Next rollback step' });
+  for (let step = 0; step < steps; step++) await next.press('Enter');
+}
+
+test('conditional and independent rollback reach different starting actions', async ({ page }) => {
+  const lab = await openLab(page, 'decision-tree-rollback', 'Alder pre-shift inspection');
+  const metrics = lab.locator('.lab-metrics');
+  const status = lab.getByRole('status').filter({ hasText: /^Step/ });
+  await expect(status).toContainText('Step 1 of 5');
+  await expect(lab.getByText('Terminal · 126.0 labour h').first()).toBeVisible();
+  await expect(metrics).toHaveCount(0);
+  await advanceRollback(lab, 1);
+  await expect(lab.getByText('Chance · Failure outcome · 36.0 labour h', { exact: true })).toBeVisible();
+  await advanceRollback(lab, 1);
+  await expect(lab.getByText('Decision · Choose setup after inspection · 36.0 labour h')).toBeVisible();
+  await advanceRollback(lab, 2);
+  await expect(metrics.locator('dd').filter({ hasText: /^Inspect first$/ })).toBeVisible();
+  await expect(metrics.getByText('23.4 labour h', { exact: true })).toBeVisible();
+  await lab.getByText('Inspect terminal paths', { exact: true }).press('Enter');
+  const ledger = lab.getByRole('table');
+  await expect(ledger.getByRole('row')).toHaveCount(17);
+  const failure = ledger.getByRole('row', { name: /Inspect first → High load → Reinforced → Failure/ });
+  await expect(failure).toContainText('3.00%');
+  await expect(failure).toContainText('Included');
+  await lab.getByRole('checkbox', { name: 'Use load–failure independence' }).press('Space');
+  await expect(metrics.locator('dd').filter({ hasText: /^Reinforced now$/ })).toBeVisible();
+  await expect(metrics.getByText('32.5 labour h', { exact: true })).toHaveCount(2);
+  await lab.getByRole('slider', { name: 'High-load probability' }).press('Home');
+  await expect(ledger.getByRole('row', { name: /Inspect first → High load → Reinforced → Failure/ })).toContainText('Unreachable');
+  await lab.getByRole('button', { name: 'Reset lab parameters' }).press('Enter');
+  await expect(status).toContainText('Step 1 of 5');
+  await expect(lab.getByRole('checkbox')).not.toBeChecked();
+});
+
+test('sampling preserves the replay prefix and distinguishes a rare miss from zero probability', async ({ page }) => {
+  const lab = await openLab(page, 'monte-carlo-replay', 'Alder outage rehearsal');
+  const metrics = lab.locator('.lab-metrics');
+  await expect(metrics).toContainText('0.00% / 5.00%');
+  const summary = lab.getByText('Inspect the first eight draws', { exact: true });
+  await summary.press('Enter');
+  const trace = lab.getByRole('region', { name: 'Inspect the first eight draws' }).getByRole('table');
+  const prefix = await trace.innerText();
+  await lab.getByRole('combobox', { name: 'Trial count' }).selectOption('2000');
+  await expect(metrics).toContainText('93 of 2000 windows');
+  await expect.poll(() => trace.innerText()).toBe(prefix);
+  await lab.getByRole('slider', { name: 'Replay seed' }).press('ArrowRight');
+  await expect.poll(() => trace.innerText()).not.toBe(prefix);
+  await lab.getByRole('slider', { name: 'Severe-loss probability' }).press('Home');
+  await expect(metrics).toContainText('0.00% / 0.00%');
+  await expect(lab.getByRole('img', { name: /0 severe samples in 2000 windows/ })).toBeVisible();
+  await lab.getByRole('button', { name: 'Reset lab parameters' }).press('Enter');
+  await summary.press('Enter');
+  await expect.poll(() => trace.innerText()).toBe(prefix);
+});
+
+test('the score switch and hard gate drive different mitigation changes', async ({ page }) => {
+  const lab = await openLab(page, 'mitigation-comparison-and-sensitivity', 'Alder pump mitigation review');
+  const metrics = lab.locator('.lab-metrics');
+  await expect(metrics).toContainText('Better pumps');
+  await expect(metrics).toContainText('76.92%');
+  await expect(metrics).toContainText('-0.1100');
+  await lab.getByText('Inspect the score margin by weight').press('Enter');
+  await expect(lab.getByRole('row', { name: /76.9231%/ })).toContainText('0.0000');
+  await lab.getByRole('slider', { name: 'Residual risk weight' }).press('End');
+  await expect(metrics).toContainText('Split feed');
+  const shared = lab.getByRole('slider', { name: 'Shared interruption probability' });
+  for (let i = 0; i < 4; i++) await shared.press('ArrowRight');
+  await expect(shared).toHaveAttribute('aria-valuetext', '3.00% per shift');
+  await lab.getByText('Inspect the mitigation decision table').press('Enter');
+  await expect(lab.getByRole('row', { name: /Better pumps/ })).toContainText('3.2425%');
+  await expect(lab.getByRole('row', { name: /Better pumps/ })).toContainText('Over limit');
+  await expect(lab.getByRole('row', { name: /Split feed/ }).first()).toBeVisible();
+  await shared.press('End');
+  await expect(metrics).toContainText('No option passes');
+});
+
+for (const width of [320, 1280]) {
+  for (const colorScheme of ['light', 'dark']) {
+    test(`risk controls and expanded evidence fit at ${width}px in ${colorScheme} with enlarged text`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 800 });
+      await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
+      const course = catalog.coursesById.get(id);
+      const errors = [];
+      page.on('pageerror', error => errors.push(error.message));
+      for (const lesson of course.lessons.filter(item => item.lab)) {
+        const lab = await openLab(page, lesson.id, course.labs[lesson.lab].title);
+        await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
+        if (lesson.lab === 'decision-rollback') await advanceRollback(lab, 4);
+        for (const slider of await lab.getByRole('slider').all()) {
+          const initial = await slider.inputValue();
+          const [min, max] = await slider.evaluate(control => [control.min, control.max]);
+          await expect(slider).toHaveAccessibleName(/\S/);
+          for (const [key, limit] of [['Home', min], ['End', max]]) {
+            await slider.press(key);
+            await expect(slider).toHaveValue(limit);
+            await expect(slider).toBeFocused();
+            await expect(slider).toHaveAttribute('aria-valuetext', /\S/);
+            await expect(lab.locator('.lab-metrics')).not.toContainText(/NaN|Infinity|undefined/);
+          }
+          await lab.getByRole('button', { name: 'Reset lab parameters' }).press('Enter');
+          await expect(slider).toHaveValue(initial);
+        }
+        const closedDisclosures = lab.locator('details:not([open]) > summary');
+        for (let remaining = await closedDisclosures.count(); remaining > 0; remaining--) {
+          await closedDisclosures.first().press('Enter');
+        }
+        for (const table of await lab.getByRole('table').all()) {
+          await expect(table).toBeVisible();
+          const widthIsBounded = await table.locator('..').evaluate(region =>
+            region.getBoundingClientRect().right <= document.documentElement.clientWidth,
+          );
+          expect(widthIsBounded).toBe(true);
+        }
+        await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+      }
+      expect(errors).toEqual([]);
+    });
+  }
+}
+
+test('first practice opens its introduction before continuing at 320px', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  const course = catalog.coursesById.get(id);
+  const heading = page.getByRole('main').getByRole('heading', { level: 1 });
+  for (const { lessons } of course.curriculum.flatMap(group => group.units)) {
+    const practice = lessons.find(lesson => !lesson.intro);
+    await page.goto('/' + courseHref(course, practice));
+    const intro = page.locator('.lesson-preparation').getByRole('link', { name: lessons[0].title, exact: true });
+    await intro.press('Enter');
+    await expect(heading).toHaveText(lessons[0].title);
+    for (const next of lessons.slice(1, lessons.indexOf(practice) + 1)) {
+      await page.getByRole('link', { name: 'Next lesson' }).press('Enter');
+      await expect(heading).toHaveText(next.title);
+    }
+  }
+});
+
+test('display equations expose their model quantities', async ({ page }) => {
+  const definitions = [
+    ['conditional-probability-and-dependence', 'The condition used to restrict the reference population.'],
+    ['expected-value-and-tail-risk', 'Loss in outcome i, in the same unit as X.'],
+    ['fault-trees-and-common-causes', 'Probability of shared feed interruption per shift.'],
+    ['weighted-trade-studies', 'Nonnegative dimensionless swing weight for criterion j'],
+  ];
+  for (const [lessonId, expected] of definitions) {
+    await page.goto(base + lessonId);
+    const equation = page.locator('button.equation-display').first();
+    await equation.press('Enter');
+    const tooltip = page.getByRole('tooltip');
+    await expect(tooltip).toContainText(expected);
+    await expect(tooltip).not.toContainText('Definition unavailable');
+    await page.keyboard.press('Escape');
+    await expect(equation).toBeFocused();
+  }
+});
+
+test.describe('touch operation', () => {
+  const { viewport, deviceScaleFactor, hasTouch, isMobile, userAgent } = devices['iPhone 13'];
+  test.use({ viewport, deviceScaleFactor, hasTouch, isMobile, userAgent });
+  test('taps advance, inspect and reset without horizontal overflow', async ({ page }) => {
+    const lab = await openLab(page, 'decision-tree-rollback', 'Alder pre-shift inspection');
+    const next = lab.getByRole('button', { name: 'Next rollback step' });
+    for (let i = 0; i < 4; i++) await next.tap();
+    await expect(lab.locator('.lab-metrics')).toContainText('23.4 labour h');
+    await lab.getByText('Inspect terminal paths', { exact: true }).tap();
+    await expect(lab.getByRole('table')).toBeVisible();
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+    await lab.getByRole('button', { name: 'Reset lab parameters' }).tap();
+    await expect(lab.getByRole('status').filter({ hasText: /^Step/ })).toContainText('Step 1 of 5');
+  });
+});
