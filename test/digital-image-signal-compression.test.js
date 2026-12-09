@@ -87,7 +87,8 @@ test('high global fidelity can conceal bias in a faint point-source aperture', (
   const decoded = compressImage(original, 20, 'Cosine blocks');
   assert.equal(pointSourceAperture(original), 158);
   assert.equal(pointSourceAperture(decoded.pixels), 115);
-  assert.ok(decoded.psnr > 45);
+  assert.equal(decoded.mse, 1.5693359375);
+  closeTo(decoded.psnr, 46.17364440744378);
   assert.ok(pointSourceAperture(decoded.pixels) / pointSourceAperture(original) < 0.75);
 });
 

@@ -106,3 +106,19 @@ for (const colorScheme of ['light', 'dark']) {
     }
   });
 }
+
+test('compression contrasts display quality with aperture accuracy for the same reconstruction', async ({ page }) => {
+  await page.goto('/#course/digital-image-signal-compression/rate-distortion-and-metrics');
+  const lab = page.getByRole('region', { name: 'Inspect reconstructed images and stored rate' });
+  await lab.getByRole('combobox', { name: 'Synthetic image' }).selectOption('Faint point source');
+  const quantisation = lab.getByRole('slider', { name: 'Quantisation step' });
+  await quantisation.press('Home');
+  for (let i = 0; i < 4; i++) await quantisation.press('ArrowRight');
+  await expect(quantisation).toHaveAttribute('aria-valuetext', '20 coefficient levels');
+  const metrics = lab.locator('.lab-metrics');
+  await expect(metrics.getByText('0.45 bits/pixel', { exact: true })).toBeVisible();
+  await expect(metrics.getByText('46.17 dB', { exact: true })).toBeVisible();
+  await expect(metrics.getByText('-27.2%', { exact: true })).toBeVisible();
+  await lab.getByRole('button', { name: 'Reset lab parameters' }).press('Enter');
+  await expect(metrics.getByText('Point-source aperture change')).toHaveCount(0);
+});

@@ -5,8 +5,10 @@ const blockSize = 8;
 export const quantisationSteps = [2, 4, 8, 12, 20, 28, 36, 48, 64];
 export const imageNames = ['Smooth gradient', 'Edge across blocks', 'Fine detail', 'Faint point source'];
 
-const clampPixel = value => Math.min(255, Math.max(0, Math.round(value)));
-const fixedIndex = (v, step) => Math.sign(v) * Math.round(Math.abs(v) / step);
+// Treat computed values within 1e-10 of a half level as exact ties in this bounded model.
+const roundLevel = value => Math.floor(value + 0.5 + 1e-10);
+const clampPixel = value => Math.min(255, Math.max(0, roundLevel(value)));
+const fixedIndex = (v, step) => Math.sign(v) * roundLevel(Math.abs(v) / step);
 const sourceDistanceSquared = (x, y) => (x - 15) ** 2 + (y - 16) ** 2;
 const sourceBackground = x => 40 + x / 8;
 

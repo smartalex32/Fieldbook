@@ -37,7 +37,8 @@ test('domains group courses by discipline and resolve their own routes', () => {
   const sensors = catalog.resolveRoute('#domain/sensors');
   assert.equal(sensors.page, 'domain');
   assert.deepEqual(sensors.domain.courses.map(course => course.id), [
-    'communications-engineering', 'computer-vision-image-processing', 'digital-signal-processing', 'electrical-engineering-fundamentals',
+    'communications-engineering', 'computer-vision-image-processing', 'digital-image-signal-compression',
+    'digital-signal-processing', 'electrical-engineering-fundamentals',
     'electro-optical-infrared-engineering', 'gis', 'guidance-navigation-control',
     'orbital-mechanics-space-systems', 'radar',
     'rf-electromagnetic-engineering', 'robotics-autonomous-systems', 'sensor-fusion-state-estimation',

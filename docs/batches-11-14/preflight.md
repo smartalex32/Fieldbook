@@ -29,14 +29,14 @@ The [Batch 6 retrospective](../batch-06/README.md#retrospective-and-suggested-ba
 
 ## Validation setup
 
-`npm test`, `npm run typecheck`, `npm run build` and Playwright follow the [README](../../README.md#develop-and-validate). The baseline uses Node 26.14.0, Playwright 1.65.2 and a disposable local PostgreSQL 17 instance with dedicated test databases. No local app credentials or deployed systems are used. Browser tests include full Chromium and WebKit runs. A frozen production build supplies the catalog bundle comparison. The first concurrent WebKit attempt encountered a Vite process lock. A separate configured WebKit process with the documented Vite lock bypass starts successfully.
+`npm test`, `npm run typecheck`, `npm run build` and Playwright follow the [README](../../README.md#develop-and-validate). The baseline uses Node 26.14.0, Playwright 1.65.2 and a disposable local PostgreSQL 17 instance with dedicated test databases. No local app credentials or deployed systems are used. Browser tests include full Chromium and WebKit runs. A frozen production build supplies the catalog bundle comparison. The first concurrent WebKit attempt encountered a Vite process lock. A separate configured WebKit process with Vite’s documented lock bypass started successfully. The initial live-checkout Chromium run overlapped with roadmap edits and exposed a landing test’s dependence on one backlog item and a hard-coded result count. The frozen run supplies the baseline. A 320 px account-header focus failure from the live run did not reproduce in the frozen Chromium run.
 
 | Baseline check | Result |
 | --- | --- |
 | Node with local PostgreSQL | 615 passed, 0 skipped |
 | Type checking | Passed |
 | Production build | Passed. Catalog entry 7,747.51 kB minified and 2,611.59 kB gzip. Vite reported its existing large-entry warning. |
-| Chromium (541 cases discovered) | Running |
+| Chromium, frozen source | 541 of 541 passed |
 | WebKit (541 cases discovered) | Running |
 
 The frozen compatibility replay covers 2,116 bookmarks and 1,200 saved assessments across all 54 original courses. The baseline also passed the four PostgreSQL-backed Chromium platform tests and all three runtime smoke checks. The local Worker smoke requires an explicit PostgreSQL username in its URL.
