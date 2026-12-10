@@ -4,7 +4,7 @@ export const plannedCourses = [
     id: 'graph-theory-network-science',
     title: 'Graph Theory & Network Science',
     discipline: 'applied-mathematics',
-    status: 'Planned',
+    status: 'In development',
     summary: 'Study connectivity, centrality, spectral methods, and how complex networks grow and change.',
   },
   {
@@ -39,7 +39,7 @@ export const plannedCourses = [
     id: 'synthetic-aperture-radar-imaging',
     title: 'Synthetic Aperture Radar (SAR) & Radar Imaging',
     discipline: 'electromagnetics-photonics',
-    status: 'Planned',
+    status: 'In development',
     summary: 'Study coherent image formation, imaging geometry and the interpretation of civilian Earth observation products.',
   },
   {
@@ -53,14 +53,14 @@ export const plannedCourses = [
     id: 'lidar-engineering-point-cloud-processing',
     title: 'LiDAR Engineering & Point Cloud Processing',
     discipline: 'signal-processing-sensing',
-    status: 'Planned',
+    status: 'In development',
     summary: 'Follow laser range measurements through point cloud registration, terrain reconstruction and uncertainty analysis.',
   },
   {
     id: 'sonar-underwater-acoustics',
     title: 'Sonar & Underwater Acoustics',
     discipline: 'signal-processing-sensing',
-    status: 'Planned',
+    status: 'In development',
     summary: 'Study underwater sound propagation, acoustic transducers, bathymetry and oceanographic measurement.',
   },
   {
@@ -130,7 +130,7 @@ export const plannedCourses = [
     id: 'messaging-protocols-event-driven-architecture',
     title: 'Messaging Protocols & Event-Driven Architecture',
     discipline: 'software-development',
-    status: 'Planned',
+    status: 'In development',
     summary: 'Compare messaging protocols and broker designs by ordering, delivery, backpressure and durability.',
   },
   {
