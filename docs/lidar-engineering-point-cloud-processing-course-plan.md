@@ -256,6 +256,8 @@ One course `Illustration.jsx`, lazy, using `StaticFigure`, theme tokens, halos a
 | `what-lidar-measures` | Aircraft with laser, scanner, GNSS and IMU; pulse to canopy and ground |
 | `pulsed-time-of-flight` | Timeline of outgoing pulse (accent) and echoes (green) with Δt |
 | `light-on-the-way` | Beam cone, footprint and Lambertian versus specular reflection |
+| `from-echo-to-returns` | Canopy profile and separate waveform peaks |
+| `mechanical-and-solid-state-scanners` | Four scanner architectures |
 | `intensity-and-radiometric-calibration` | Same target at two ranges and incidence angles |
 | `direct-georeferencing` | Frames chain: scanner → body → map with lever arm |
 | `point-records-and-las` | Point record fields and integer × scale + offset |
@@ -297,7 +299,7 @@ Its proposed four labs map onto this curriculum as follows. The finer split keep
 | 1C ICP convergence and local minima | `icp` (L-corner and corridor scenes, point-to-point, trimmed, point-to-plane, iteration stepper) |
 | 1D 3D explorer and error budget | `cloud3d` (azimuth, elevation, slice, class and return encodings) and `uncertainty` (σxy and σz against scan angle with the QL guide) |
 
-The spec's Section 8 witnesses are asserted in the course test: Δt = 4.0 µs gives 599.585 m; H = 1000 m, γ = 0.5 mrad, θ = 20° gives slant range 1064.18 m and footprint 0.532 m × 0.566 m; σR = 0.02 m, σθ = 0.2 mrad gives σxy = 0.2001 m and σz = 0.0752 m (0.0810 m with 0.03 m GNSS); a rotated, shifted L-corner converges to the applied pose and identical clouds stop at iteration 0 with zero RMSE. Static figures cover the spec's four concepts (time of flight and returns, scanner architectures, georeferencing frames, LAS classes with DSM/DTM/CHM) plus the course-specific figures listed above.
+The spec's Section 8 witnesses are asserted in the course test: Δt = 4.0 µs gives 599.585 m; H = 1000 m, γ = 0.5 mrad, θ = 20° gives slant range 1064.18 m and footprint 0.532 m × 0.566 m; σR = 0.02 m, σθ = 0.2 mrad gives σxy = 0.2001 m and σz = 0.0752 m (0.0810 m with 0.03 m GNSS); fixed corresponding points recover the applied pose. Reassigned nearest-neighbour matches can settle at a local minimum and identical clouds stop at iteration 0 with zero RMSE. Static figures cover the spec's four concepts (time of flight and returns, scanner architectures, georeferencing frames, LAS classes with DSM/DTM/CHM) plus the course-specific figures listed above.
 
 ## Misconceptions targeted
 

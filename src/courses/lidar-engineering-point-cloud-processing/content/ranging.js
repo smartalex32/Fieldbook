@@ -38,6 +38,7 @@ export const ranging = [
   }),
   practice({
     id: 'phase-and-fmcw-ranging',
+    relevance: 'Optional refresher · [Radar · IQ, phasors and spectra](#course/radar/iq-phasors-spectra).',
     title: 'Range from phase and from frequency',
     summary: 'Resolve phase wraps with a coarse distance and estimate range from a swept optical frequency.',
     prerequisites: ['pulsed-time-of-flight'],
@@ -58,6 +59,7 @@ export const ranging = [
   }),
   practice({
     id: 'light-on-the-way',
+    relevance: 'Optional refresher · [EO/IR · Radiometric quantities](#course/electro-optical-infrared-engineering/radiometric-quantities).',
     title: 'Beam, reflection and atmosphere',
     summary: 'Predict how footprint, reflectance and atmospheric loss affect a lidar echo.',
     prerequisites: ['pulsed-time-of-flight'],
@@ -135,6 +137,7 @@ export const returns = [
   }),
   practice({
     id: 'accuracy-precision-resolution',
+    relevance: 'Optional refresher · [Probability & Statistics · Variation and uncertainty](#course/probability-statistics-data-analysis/variation-and-uncertainty).',
     title: 'Accuracy, precision and resolution',
     summary: 'Use repeat observations and independent reference heights to separate bias, scatter and sample spacing.',
     prerequisites: ['multiple-and-full-waveform-returns'],

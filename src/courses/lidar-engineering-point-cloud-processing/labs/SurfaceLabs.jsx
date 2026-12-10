@@ -73,7 +73,7 @@ function segments(cells, field) {
 
 export function TerrainLab({ initialSurface = 'terrain' }) {
   const [windowM, setWindow] = useState(8);
-  const [slope, setSlope] = useState(0.15);
+  const [slope, setSlope] = useState(0.05);
   const [thresholdM, setThreshold] = useState(0.5);
   const [cellM, setCell] = useState(1);
   const [surface, setSurface] = useState(initialSurface);

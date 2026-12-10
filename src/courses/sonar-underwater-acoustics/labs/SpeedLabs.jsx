@@ -63,7 +63,7 @@ export function RayLab({ initialPreset = 'summer' }) {
       <Select name="Ocean profile" value={preset} options={Object.entries(rayPresets).map(([key, { label }]) => [key, label])}
         onChange={next => { setPreset(next); setSourceDepth(rayPresets[next].sourceDepth); }} />
       <Slider name="Source depth" min={1} max={settings.depth - 1} value={sourceDepth} onChange={setSourceDepth} format={units('m depth')} />
-      {preset !== 'constant' && preset !== 'channel' && <Slider name="Surface temperature parameter" min={9} max={26}
+      {preset !== 'constant' && preset !== 'channel' && <Slider name="Surface temperature" min={9} max={26}
         value={surfaceTemperature} onChange={setSurfaceTemperature} format={units('°C')} />}
       <Slider name="Launch grazing spread" min={5} max={25} step={5} value={spreadDeg} onChange={setSpreadDeg} format={value => '±' + value + '°'} />
     </div>
@@ -96,6 +96,6 @@ export function RayLab({ initialPreset = 'summer' }) {
     <DataTable title="Inspect ray launches" columns={['Grazing (°)', 'Shallowest (m)', 'Deepest (m)', 'Surface contacts', 'Bottom contacts', 'First turn or bottom (m)']}
       rows={traced.map(({ angle, events }) => [fixed(angle, 1), fixed(events.minDepth), fixed(events.maxDepth),
         events.surface, events.bottom, events.firstTurnOrBottom == null ? '—' : fixed(events.firstTurnOrBottom, 0)])} />
-    <p className="lab-caption">Snell refraction through constant-speed horizontal layers. Surface and bottom reflections are specular. Hatching counts gaps in a denser 61-ray fan before a bottom reflection, not silence. Diffraction and along-range water changes are omitted.</p>
+    <p className="lab-caption">Rays curve towards slower water as the speed changes smoothly with depth. The integrator advances in small range steps and reflects rays at the surface and seabed. Hatching shows cells missed by the 61-ray sample before a bottom reflection. Diffraction and changes along range are outside this model.</p>
   </div>;
 }

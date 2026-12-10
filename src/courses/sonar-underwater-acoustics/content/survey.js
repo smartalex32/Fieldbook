@@ -20,7 +20,7 @@ const datum = lesson({
   summary: 'Apply signed corrections and place a sounding in the survey’s chart frame.',
   prerequisites: [correctionsOpening.id], figureAfter: 'Choose the vertical signs', lab: 'swath-refraction',
   labOptions: { initialError: 'no-cast' },
-  labPrompt: 'First inspect beam depths obtained without a cast. Restore the true profile to isolate the sound-speed part of the correction chain.',
+  labPrompt: 'First inspect beam depths obtained without a cast. Choose “Profile bias” and set it to 0 m/s to isolate the sound-speed part of the correction chain.',
   labModelNote: 'The plot shows the sound-speed step only. Work the signed draft, heave and water-level reduction in the example.',
   concepts: [
     ['Choose the vertical signs', math`A sounding near Kestrel Bay’s harbour entrance comes from the pulse time and its direction. Write $d_m$ for the resulting depth below the head, $D$ for static draft, $q$ for extra draft from settlement and squat as the vessel moves, $h$ for heave positive up, and $\eta$ for measured water level above chart datum. All are in metres. The depth positive down below chart datum is $d=d_m+D+q-h-\eta$. Adding draft carries the head measurement up to the surface. Subtracting high water carries the reference down to chart datum.`],
@@ -49,7 +49,7 @@ Compare with unrounded values. Special Order’s horizontal limit is 2 m and Ord
   ],
   examples: [['Screen one reduced channel sounding', 'At 20 m, one-standard-deviation vertical contributions of 0.04 m for speed, 0.10 m for heave, 0.08 m for water level, 0.03 m for draft and 0.04 m for detection give √0.0205 ≈ 0.1432 m. Multiply by 1.96 for 0.281 m at 95%. This is below both limits at 20 m, for this sounding’s vertical uncertainty alone.']],
   practice: [['At 10 m, independent standard uncertainties contribute 0.12 m and 0.09 m vertically. Compare the 95% total with the Special Order vertical limit.', 'The standard total is √(0.12² + 0.09²) = 0.15 m. The 95% estimate is 0.294 m. The limit is √(0.25² + (0.0075 × 10)²) ≈ 0.261 m. The estimate exceeds this vertical limit.']],
-  check: ['A vertical uncertainty estimate at one standard deviation is 0.15 m. What value enters the two-sided 95% comparison under the stated model?', ['0.15 m', '0.294 m', '0.368 m'], 1, 'Multiply the combined vertical standard uncertainty by 1.96. The 2.45 factor is for the specified circular horizontal case.'],
+  check: ['A vertical uncertainty estimate at one standard deviation is 0.15 m. What value enters the two-sided 95% comparison under the stated model?', ['0.15 m', '0.368 m', '0.294 m'], 2, 'Multiply the combined vertical standard uncertainty by 1.96. The 2.45 factor is for the specified circular horizontal case.'],
   sources: [s.s44('§§2.6–2.7, §3.2.3 and Table 1'), s.hssd('§5.8')],
 });
 
@@ -63,7 +63,7 @@ const bathymetry = lesson({
   ],
   examples: [['Investigate a channel crossline', 'On a flat patch the main line gives 18.60 m and the independently processed crossline gives 18.82 m. Their difference is +0.22 m (crossline minus main). If each has independent 95% uncertainty 0.15 m with the same coverage factor, the difference has about √(0.15² + 0.15²) = 0.212 m uncertainty at 95%. Inspect the casts, timing and water-level reductions in the area before accepting agreement. A shared datum error can cancel in the difference.']],
   practice: [['A 1 m grid proposal covers data from beams leaving 4 m gaps across track. What concern belongs in the report?', 'The finer cell spacing does not add observations. Report gaps and support for each populated cell. Avoid interpolation that hides unmeasured features and acquire more coverage if the survey requires it.']],
-  check: ['What makes a crossline useful?', ['It samples across the mainscheme and tests agreement at common locations.', 'It guarantees every systematic error will be found.', 'It can be substituted for all missing soundings.'], 0, 'It tests repeatability between passes, though common errors may remain.'],
+  check: ['What makes a crossline useful?', ['It guarantees every systematic error will be found.', 'It can be substituted for all missing soundings.', 'It samples across the mainscheme and tests agreement at common locations.'], 2, 'It tests repeatability between passes, though common errors may remain.'],
   sources: [s.hssd('§§5.7–5.8 and crosslines'), s.fpm('§2.5.2.3'), s.s44('Annex D')],
 });
 
@@ -88,7 +88,7 @@ const marineLife = lesson({
     ['Listen in an appropriate band', 'Passive acoustic monitoring records sound without transmitting a survey pulse. Baleen whale calls can occur in low-frequency bands also occupied by vessels. Toothed-whale clicks may require much higher sample rates. Choose hydrophone sensitivity, sample rate and deployment duration for the sounds of interest. Use calibration, recording effort and detector review to compare sites or seasons.'],
     ['Account for what the recorder could hear', 'Use a passive level budget to compare expected received level against local in-band noise and a detection requirement. Call levels and paths vary, so any model range depends on the assumptions and habitat. A missed call can reflect noise, directionality, a silent animal or a path with extra loss. Survey teams can monitor background noise, plan work windows and follow locally applicable environmental requirements.'],
   ],
-  examples: [['Screen a synthetic low-frequency call', 'A call is modelled at 160 dB re 1 µPa·m. In-band noise is 80 dB re 1 µPa, the required margin is 6 dB, and receive directivity gain is zero. The one-way loss allowance is 160 − 80 − 6 = 74 dB. In the illustrative spherical-only model, 20 log₁₀(r / 1 m) = 74 gives about 5.0 km. Wind, absorption and refraction can alter that range. Two rising tracks in the synthetic record are call candidates, while a continuous 150 Hz track suggests machinery.']],
+  examples: [['Screen a synthetic low-frequency call', 'A call is modelled at 160 decibels (dB) re 1 µPa·m. In-band noise is 80 dB re 1 µPa, the required margin is 6 dB, and receive directivity gain is zero. The one-way loss allowance is 160 − 80 − 6 = 74 dB. In the illustrative spherical-only model, 20 log₁₀(r / 1 m) = 74 gives about 5.0 km. Wind, absorption and refraction can alter that range. Two rising tracks in the synthetic record are call candidates, while a continuous 150 Hz track suggests machinery.']],
   practice: [['In the same spherical model, how does a 6.02 dB rise in noise affect the call range at fixed source level and detection margin?', 'The allowed loss falls by 6.02 dB. Since 20 log₁₀(2) is 6.02 dB, the range halves in this simplified model. A real propagation check may give a different change.']],
   check: ['Most expected calls disappear during a vessel pass. What can the recording support by itself?', ['Masking may have reduced detectability.', 'The animals definitely left.', 'No signals in the band reached the receiver.'], 0, 'Raised noise can conceal calls. Compare noise, detection performance and independent observations.'],
   sources: [s.passiveMonitoring, s.mit2682, s.oceanExplorer],
@@ -104,7 +104,7 @@ const fisheries = lesson({
   ],
   examples: [['Convert a synthetic reef volume return', 'Take volume backscatter coefficient 10⁻⁵ m⁻¹ and a representative fish backscattering cross-section 10⁻⁴ m². Using consistent conventions and independent contributions, divide to estimate 0.10 fish/m³. For 2000 m³ of comparable water that implies 200 fish under the assumed cross-section. A different size or tilt distribution can change the result.']],
   practice: [['A second volume has 2 × 10⁻⁵ m⁻¹ backscatter and the same 10⁻⁴ m² fish cross-section. Estimate density.', 'Divide the coefficient by cross-section to obtain 0.20 fish/m³. The calculation assumes the relevant return is from the same fish population.']],
-  check: ['What does calibration with a known sphere help establish?', ['The instrument response at the measured settings.', 'The species composition of a school.', 'The chart datum for all fish echoes.'], 0, 'A known return allows the measured response to be tied to a reproducible acoustic reference.'],
+  check: ['What does calibration with a known sphere help establish?', ['The species composition of a school.', 'The instrument response at the measured settings.', 'The chart datum for all fish echoes.'], 1, 'A known return allows the measured response to be tied to a reproducible acoustic reference.'],
   sources: [s.s5a('H2.4a(viii) and H2.5'), s.fisheriesCalibration, s.mit2682],
 });
 
@@ -118,7 +118,7 @@ const archaeology = lesson({
   ],
   examples: [['Revisit the channel wreck', 'A towfish at 12 m altitude sees a 6 m shadow ending at 24 m ground range. Estimate a protrusion of 12 × 6 / 24 = 3 m above flat bed. A cross-angle pass checks the geometry. A multibeam depth of 15.4 m at the highest confirmed point is the separate least-depth observation, reported with datum and uncertainty.']],
   practice: [['A side-scan mosaic shows no exposed cable for 30 m, with a weak nadir band across part of that length. What can you report?', 'Report the absence of a visible exposed cable only in the interpretable image area. The weak band leaves a coverage gap. Re-run from an offset line to cover it, and use a method sensitive to burial for any estimate below the bed.']],
-  check: ['Which observation can establish a charted least depth over a wreck?', ['A datum-reduced sounding with verified coverage and uncertainty.', 'A side-scan brightness value alone.', 'A single slant-range shadow length.'], 0, 'The least depth depends on measured geometry and a chart reference, with sufficient search and quality evidence.'],
+  check: ['Which observation can establish a charted least depth over a wreck?', ['A side-scan brightness value alone.', 'A datum-reduced sounding with verified coverage and uncertainty.', 'A single slant-range shadow length.'], 1, 'The least depth depends on measured geometry and a chart reference, with sufficient search and quality evidence.'],
   sources: [s.oceanExplorer, s.s5a('H2.3 and H4.3'), s.s44('chapter 3')],
 });
 

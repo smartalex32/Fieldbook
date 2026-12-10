@@ -39,7 +39,7 @@ export function impedance(density = SEAWATER_DENSITY, soundSpeed = NOMINAL_SOUND
 
 /** Plane-wave intensity I = p_rms² / (ρc) in W/m². */
 export function planeWaveIntensity(pressureRms, density = SEAWATER_DENSITY, soundSpeed = NOMINAL_SOUND_SPEED) {
-  return pressureRms ** 2 / impedance(density, soundSpeed);
+  return density > 0 && soundSpeed > 0 ? pressureRms ** 2 / impedance(density, soundSpeed) : null;
 }
 
 /** Particle velocity amplitude u = p / (ρc) for a plane wave, m/s. */
@@ -58,7 +58,7 @@ export function phaseDifference(separation, frequencyHz, soundSpeed = NOMINAL_SO
 
 /** Sound pressure level in dB re the given reference pressure (default 1 µPa). */
 export function soundPressureLevel(pressureRms, reference = REFERENCE_PRESSURE_WATER) {
-  return 20 * log10(pressureRms / reference);
+  return pressureRms > 0 && reference > 0 ? 20 * Math.log10(pressureRms / reference) : null;
 }
 
 export function pressureFromLevel(level, reference = REFERENCE_PRESSURE_WATER) {
@@ -76,7 +76,7 @@ export function sourceLevelFromPower(watts, density = SEAWATER_DENSITY, soundSpe
 
 /** Incoherent sum of levels in dB. */
 export function addLevels(levels) {
-  return 10 * log10(levels.reduce((sum, level) => sum + 10 ** (level / 10), 0));
+  return levels.length ? 10 * log10(levels.reduce((sum, level) => sum + 10 ** (level / 10), 0)) : null;
 }
 
 // ---------- Unit 2: sound speed, profiles and rays ----------
@@ -126,7 +126,7 @@ export function harmonicMeanSpeed(rows) {
     const thickness = rows[i].z - rows[i - 1].z;
     time += thickness * 2 / (rows[i].c + rows[i - 1].c);
   }
-  return (rows.at(-1).z - rows[0].z) / time;
+  return time > 0 ? (rows.at(-1).z - rows[0].z) / time : null;
 }
 
 /** Vertical depth below the transducer from two-way travel time t and a mean speed. */
@@ -164,13 +164,13 @@ export const rayPresets = {
 export function presetSoundSpeed(preset, z, { surfaceTemperature = 16 } = {}) {
   if (preset === 'constant') return NOMINAL_SOUND_SPEED;
   if (preset === 'channel') return munkSoundSpeed(z);
-  if (preset === 'mixed') return mackenzieSoundSpeed(surfaceTemperature - 6, 35, z);
+  if (preset === 'mixed') return mackenzieSoundSpeed(surfaceTemperature, 35, z);
   if (preset === 'summer') {
     const T = surfaceTemperature + (surfaceTemperature - 7 - surfaceTemperature) * transition(z, 12, 3);
     return mackenzieSoundSpeed(T, 35, z);
   }
-  // Surface duct: isothermal 60 m mixed layer, then cooling to 8 °C below 90 m.
-  const T = surfaceTemperature - 3 + (8 - (surfaceTemperature - 3)) * transition(z, 85, 12);
+  // Surface duct: mixed upper layer grading to 8 °C at depth.
+  const T = surfaceTemperature + (8 - surfaceTemperature) * transition(z, 85, 12);
   return mackenzieSoundSpeed(T, 35, z);
 }
 
@@ -262,6 +262,62 @@ export function splitAtFirstBottom(points, waterDepth) {
   return { refracted: points.slice(0, index + 1), reflected: points.slice(index) };
 }
 
+/** Integrate the smooth-profile ray equations dz/dx = tan θ and dθ/dx = −(dc/dz)/c. */
+export function traceProfileRay({ speedAt, sourceDepth, waterDepth, launchAngleDeg, maxRange }) {
+  const step = maxRange / 800;
+  const probe = waterDepth / 8000;
+  const gradientRate = depth => {
+    const z = clamp(depth, 0, waterDepth);
+    const shallow = Math.max(0, z - probe);
+    const deep = Math.min(waterDepth, z + probe);
+    return -(speedAt(deep) - speedAt(shallow)) / ((deep - shallow) * speedAt(z));
+  };
+  const points = [[0, sourceDepth]];
+  const events = { surface: 0, bottom: 0, turns: 0, minDepth: sourceDepth, maxDepth: sourceDepth, hitBottom: false };
+  let x = 0;
+  let z = sourceDepth;
+  let theta = radians(launchAngleDeg);
+  for (let i = 0; x < maxRange && i < 1600; i++) {
+    const dx = Math.min(step, maxRange - x);
+    const k1z = Math.tan(theta);
+    const k1a = gradientRate(z);
+    const k2z = Math.tan(theta + dx * k1a / 2);
+    const k2a = gradientRate(z + dx * k1z / 2);
+    const k3z = Math.tan(theta + dx * k2a / 2);
+    const k3a = gradientRate(z + dx * k2z / 2);
+    const k4z = Math.tan(theta + dx * k3a);
+    const k4a = gradientRate(z + dx * k3z);
+    const nextZ = z + dx * (k1z + 2 * k2z + 2 * k3z + k4z) / 6;
+    const nextTheta = theta + dx * (k1a + 2 * k2a + 2 * k3a + k4a) / 6;
+    if (theta * nextTheta < 0 && Math.abs(theta - nextTheta) > 1e-7) {
+      events.turns++;
+      events.firstTurnOrBottom ??= x + dx * theta / (theta - nextTheta);
+    }
+    if (nextZ < 0 || nextZ > waterDepth) {
+      const boundary = nextZ < 0 ? 0 : waterDepth;
+      const fraction = (boundary - z) / (nextZ - z);
+      x += dx * fraction;
+      z = boundary;
+      theta = -(theta + fraction * (nextTheta - theta));
+      if (boundary === 0) {
+        events.surface++;
+      } else {
+        events.bottom++;
+        events.hitBottom = true;
+        events.firstTurnOrBottom ??= x;
+      }
+    } else {
+      x += dx;
+      z = nextZ;
+      theta = nextTheta;
+    }
+    points.push([x, z]);
+    events.minDepth = Math.min(events.minDepth, z);
+    events.maxDepth = Math.max(events.maxDepth, z);
+  }
+  return { points, events };
+}
+
 /**
  * Fan of rays for the ray lab. Seven rays are drawn. Coverage uses 61 rays across the same spread
  * on a 20 × 10 range–depth grid. A far cell (beyond half the range) that no ray reaches before its
@@ -274,20 +330,23 @@ export function rayFan({ preset = 'summer', sourceDepth, spreadDeg = 15, rays = 
   const speedAt = z => presetSoundSpeed(preset, z, { surfaceTemperature });
   const layers = buildLayers(speedAt, depth, preset === 'channel' ? 400 : 200);
   const fan = count => Array.from({ length: count }, (_, i) => -spreadDeg + 2 * spreadDeg * i / Math.max(1, count - 1));
-  const trace = angle => ({ angle, ...traceRay({ layers, sourceDepth: source, launchAngleDeg: angle, maxRange: settings.range, maxSteps: 60000 }) });
+  const trace = angle => ({ angle, ...traceProfileRay({ speedAt, sourceDepth: source, waterDepth: depth,
+    launchAngleDeg: angle, maxRange: settings.range }) });
   const traced = fan(rays).map(trace).map(ray => ({ ...ray, ...splitAtFirstBottom(ray.points, depth) }));
   const columns = 20;
   const rowsCount = 10;
-  const reached = new Set();
+  const reached = new Uint8Array(columns * rowsCount);
   for (const ray of fan(61).map(trace)) {
     const { refracted } = splitAtFirstBottom(ray.points, depth);
     for (let i = 1; i < refracted.length; i++) {
       const [x1, z1] = refracted[i - 1];
       const [x2, z2] = refracted[i];
-      for (let k = 0; k <= 8; k++) {
-        const x = x1 + (x2 - x1) * k / 8;
-        const z = z1 + (z2 - z1) * k / 8;
-        reached.add(Math.min(columns - 1, Math.floor(x / settings.range * columns)) + ',' + Math.min(rowsCount - 1, Math.floor(z / depth * rowsCount)));
+      for (const fraction of [0, 0.5, 1]) {
+        const x = x1 + (x2 - x1) * fraction;
+        const z = z1 + (z2 - z1) * fraction;
+        const column = Math.min(columns - 1, Math.floor(x / settings.range * columns));
+        const row = Math.min(rowsCount - 1, Math.floor(z / depth * rowsCount));
+        reached[column * rowsCount + row] = 1;
       }
     }
   }
@@ -297,7 +356,7 @@ export function rayFan({ preset = 'summer', sourceDepth, spreadDeg = 15, rays = 
   for (let column = columns / 2; column < columns; column++) {
     for (let row = 0; row < rowsCount; row++) {
       farCells++;
-      if (!reached.has(column + ',' + row)) {
+      if (!reached[column * rowsCount + row]) {
         shadowCells++;
         shadow.push([column * settings.range / columns, row * depth / rowsCount, settings.range / columns, depth / rowsCount]);
       }
@@ -305,7 +364,7 @@ export function rayFan({ preset = 'summer', sourceDepth, spreadDeg = 15, rays = 
   }
   const speeds = layers.map(layer => [(layer.top + layer.bottom) / 2, layer.c]);
   const minimum = speeds.reduce((best, row) => (row[1] < best[1] ? row : best), speeds[0]);
-  const sourceSpeed = layers[clamp(Math.floor(source / (depth / layers.length)), 0, layers.length - 1)].c;
+  const sourceSpeed = speedAt(source);
   return { settings, source, layers, speeds, minimum, sourceSpeed, traced, shadow, shadowFraction: shadowCells / farCells };
 }
 
@@ -350,7 +409,8 @@ export function rayleighReflection({ density1 = SEAWATER_DENSITY, speed1 = NOMIN
     real = (a ** 2 - root ** 2) / denominator;
     imaginary = -2 * a * root / denominator;
   }
-  const magnitude = Math.hypot(real, imaginary);
+  const amplitude = Math.hypot(real, imaginary);
+  const magnitude = amplitude < 1e-12 ? 0 : amplitude;
   const criticalDeg = speed2 > speed1 ? degrees(Math.acos(n)) : null;
   return {
     magnitude,
@@ -473,7 +533,7 @@ export function monostaticDoppler(radialSpeed, frequencyHz, soundSpeed = NOMINAL
 
 /** One-way received frequency from a moving source (positive closing speed). */
 export function oneWayReceivedFrequency(radialSpeed, frequencyHz, soundSpeed = NOMINAL_SOUND_SPEED) {
-  return frequencyHz * soundSpeed / (soundSpeed - radialSpeed);
+  return soundSpeed > 0 && Math.abs(radialSpeed) < soundSpeed ? frequencyHz * soundSpeed / (soundSpeed - radialSpeed) : null;
 }
 
 /** Delay of a single-bounce path relative to the direct path, by the image method. */
@@ -501,7 +561,7 @@ export function echoTrace({ depth = 20, trueSpeed = 1500, assumedSpeed = 1500, p
   const schoolDepth = depth * 0.4;
   const schoolTime = 2 * schoolDepth / trueSpeed;
   const duration = bottomTime * 1.35 + pulse;
-  const count = Math.min(4000, Math.ceil(duration / step));
+  const count = Math.min(6000, Math.ceil(duration / step));
   const captureEnd = (count - 1) * step;
   const bottomCaptured = bottomTime + pulse <= captureEnd;
   const noise = normalSource(seed);
@@ -575,14 +635,12 @@ export const SPECTROGRAM_SECONDS = 4;
  * Synthetic hydrophone record for the Kestrel Bay mooring.
  * harbour: a moored workboat's 150 Hz tonal and 300 Hz harmonic plus a broadband burst 2.0–2.6 s.
  * marine-life: two baleen-whale-like upsweeps (100→200 Hz over 1 s) at 0.8 s and 2.6 s plus a faint 150 Hz tonal.
- * passing: a 300 Hz tonal from a vessel passing at 5 m/s with closest approach 150 m at 2 s (one-way Doppler).
  */
 export function hydrophoneRecord({ scene = 'harbour', noiseRms = 0.5, seed = 7 }) {
   const fs = SPECTROGRAM_RATE;
   const count = fs * SPECTROGRAM_SECONDS;
   const noise = normalSource(seed);
   const samples = new Float64Array(count);
-  let passingPhase = 0;
   for (let i = 0; i < count; i++) {
     const t = i / fs;
     let value = noiseRms * noise();
@@ -598,12 +656,6 @@ export function hydrophoneRecord({ scene = 'harbour', noiseRms = 0.5, seed = 7 }
           value += 0.8 * taper * Math.sin(2 * Math.PI * (100 * local + 50 * local ** 2));
         }
       }
-    } else {
-      const along = 5 * (t - 2);
-      const radialSpeed = -5 * along / Math.hypot(along, 150);
-      const frequency = oneWayReceivedFrequency(radialSpeed, 300);
-      passingPhase += 2 * Math.PI * frequency / fs;
-      value += 0.7 * Math.sin(passingPhase);
     }
     samples[i] = value;
   }
@@ -677,7 +729,7 @@ export function tonalSnr({ frames, binSpacing }, frequency, low = 20, high = 190
 // ---------- Unit 6: seafloor mapping geometry ----------
 
 export function swathWidth(depth, halfAngleDeg) {
-  return 2 * depth * Math.tan(radians(halfAngleDeg));
+  return depth >= 0 && halfAngleDeg >= 0 && halfAngleDeg < 90 ? 2 * depth * Math.tan(radians(halfAngleDeg)) : null;
 }
 
 /** Across-track sounding positions for equiangular beams over a flat seabed. */

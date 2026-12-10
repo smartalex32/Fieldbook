@@ -1,4 +1,6 @@
 import React from 'react';
+import { revealFocusedTable } from '../../../components/lab/reveal-focused-table.js';
+import { scrollHorizontally } from '../../../components/scroll-horizontal.js';
 import './sonar-labs.css';
 
 export function Select({ name, value, options, onChange }) {
@@ -13,7 +15,8 @@ export function Select({ name, value, options, onChange }) {
 export function DataTable({ title, columns, rows }) {
   return <details className="sonar-data">
     <summary>{title}</summary>
-    <div className="sonar-table-scroll" role="region" aria-label={title} tabIndex={0}>
+    <div className="sonar-table-scroll" role="region" aria-label={title} tabIndex={0}
+      onFocus={revealFocusedTable} onKeyDown={scrollHorizontally}>
       <table>
         <thead><tr>{columns.map(column => <th key={column} scope="col">{column}</th>)}</tr></thead>
         <tbody>{rows.map(([first, ...values]) => <tr key={first}>

@@ -24,7 +24,7 @@ export default function Optical({ initialView = 'flood' }) {
     return interpolatePalette(SEQUENTIAL, ((after ? pixel.afterDb : pixel.beforeDb) + 30) / 32);
   };
   return <Lab frame="Shared 64 × 48 local grid · level reference surface · c = 299,792,458 m/s"
-    assumptions="Synthetic watershed with known flood cells. This experiment has no Sentinel-1 pixels. The radar change rule uses after-event darkness and a minimum 5 dB drop and excludes permanent water and shadow. Optical sightings require illumination, cloud clearance and unobscured water. The fixture illustrates mechanisms instead of predicting measured backscatter or flooded area.">
+    assumptions="Synthetic watershed with known flood cells and a dry harvested patch whose radar return falls after the first observation. This experiment has no Sentinel-1 pixels. The radar change rule uses after-event darkness and a minimum 5 dB drop and excludes permanent water and shadow. Optical sightings require illumination, cloud clearance and unobscured water. The fixture illustrates mechanisms instead of predicting measured backscatter or flooded area.">
     <div className="sar-controls">
       <Select name="Scene view" value={view} onChange={setView} options={[['flood', 'Before and after radar'], ['sensors', 'After-event radar and optical']]} />
       <Range name="Radar darkness threshold" min={-28} max={-8} value={threshold} unit="dB" onChange={setThreshold} />

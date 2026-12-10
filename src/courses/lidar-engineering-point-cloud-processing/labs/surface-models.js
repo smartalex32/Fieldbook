@@ -48,7 +48,7 @@ export function filterTerrain({ points, windowM, slope, thresholdM, cellM, y = 2
     for (let i = 0; i < points.length; i++) {
       const { x, z } = points[i];
       const local = opened[Math.floor(x / 0.5)];
-      if (local === null || z - local > thresholdM + slope * radius * 0.5) ground[i] = false;
+      if (local == null || z - local > thresholdM + slope * radius * 0.5) ground[i] = false;
     }
     if (radius === maxRadius) break;
   }

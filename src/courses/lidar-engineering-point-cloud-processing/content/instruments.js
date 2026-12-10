@@ -46,7 +46,7 @@ export const scanners = [
     labPrompt: 'Start with the Wren Hollow aircraft. Raise altitude and compare mean pulse density. Compare the off-nadir footprint with the dashed nadir circle.',
     questions: [
       question('What is the swath at 500 m above flat ground with a full scan angle of 60°?', '2 × 500 m × tan(30°) ≈ 577 m.'),
-      question('Two tiles measure 8.5 pulses/m² and 0.13 m non-vegetated vertical RMSE. Do those checks meet QL1?', 'The density meets its 8 pulses/m² threshold. The 0.13 m root-mean-square error exceeds the 0.10 m limit, so the checks do not establish QL1.'),
+      question('Two tiles measure 8.5 pulses/m² and 0.13 m non-vegetated vertical root-mean-square error (RMSE). Do those checks meet QL1?', 'The density meets its 8 pulses/m² threshold. The 0.13 m root-mean-square error exceeds the 0.10 m limit, so the checks do not establish QL1.'),
     ],
     sources: [s.baltsavias, s.usgs, s.lbs],
   }),
@@ -85,6 +85,7 @@ export const calibration = [
   }),
   practice({
     id: 'direct-georeferencing', title: 'Georeference a single return',
+    relevance: 'Optional refresher · [Coordinate Systems · Coordinates and frames](#course/coordinate-systems-transformations/coordinates-and-frames).',
     summary: 'Rotate the beam into aircraft axes, add the lever arm and map the point at the pulse time.',
     prerequisites: ['from-range-to-map-coordinates'], illustration: true,
     intuition: 'A pulse is timed and its look direction is known. The map point still needs the scanner position and the body attitude at that instant.',
@@ -141,7 +142,7 @@ export const calibration = [
       concept('Combine independent scatter along the chosen axis', math`For small independent errors in this flat-ground cross-track model, $\sigma_z=\sqrt{(\sigma_R\cos\theta)^2+(R\sigma_\theta\sin\theta)^2+\sigma_{\mathrm{GNSS},z}^2}$. The result $\sigma_z$ and vertical global navigation satellite system (GNSS) term $\sigma_{\mathrm{GNSS},z}$ are in metres. Swap sine and cosine for the cross-track components and add the relevant horizontal GNSS variance if known. Treat a fixed boresight error separately. For correlated inputs, use the full covariance and retain its cross terms.`),
       concept('Check the real product', 'A horizontal offset on a slope creates a height discrepancy when comparing at the wrong horizontal location. Under canopy, classification or interpolation errors can dominate. Compare the predicted scatter with independent checkpoints and overlap data. The U.S. Geological Survey quality-level guide uses measured vertical root-mean-square error (RMSE) against a reference. The model output provides a planning comparison.'),
     ],
-    examples: [example('Budget one off-nadir point', 'For height 1,000 m and angle 20°, R ≈ 1,064.18 m. With σR = 0.02 m, angular σ = 0.2 mrad and GNSS vertical σ = 0.03 m, the vertical terms are 0.0188, 0.0728 and 0.0300 m. Their squared sum is about 0.00655 m², giving 0.0810 m. If the angle is zero, the result drops to √(0.02² + 0.03²) = 0.0361 m.')],
+    examples: [example('Budget one off-nadir point', math`For height 1,000 m and angle 20°, R ≈ 1,064.18 m. With $\sigma_R=0.02$ m, angular σ = 0.2 mrad and GNSS vertical σ = 0.03 m, the vertical terms are 0.0188, 0.0728 and 0.0300 m. Their squared sum is about 0.00655 m², giving 0.081 m. If the angle is zero, the result drops to √(0.02² + 0.03²) = 0.0361 m.`)],
     lab: 'uncertainty',
     labPrompt: 'Increase the altitude with angular scatter fixed and compare the vertical terms. Return the scan to nadir and observe which term drops to zero.',
     questions: [

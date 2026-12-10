@@ -231,7 +231,7 @@ function Water() {
 }
 
 const figures = {
-  'what-lidar-measures': ['An airborne measurement chain', 'The scanner supplies a look direction, the pulse supplies range, and navigation provides the aircraft pose. Gold arrows leave the scanner. Dashed returns show where enough reflected light reaches the receiver.', System],
+  'what-lidar-measures': ['An airborne measurement chain', 'The scanner supplies a look direction, the pulse supplies range, and navigation provides the aircraft pose. Solid arrows leave the scanner. Dashed arrows show where enough reflected light reaches the receiver.', System],
   'pulsed-time-of-flight': ['A pulse and its echo', 'Time is measured at the instrument. The echo at 4.00 μs represents a one-way range of 599.585 m using vacuum light speed.', Timing],
   'light-on-the-way': ['Beam footprint and reflection direction', 'The spreading beam lights a widening patch. The diffuse target scatters light over several directions and the tilted mirror mainly sends it away from the receiver.', Beam],
   'from-echo-to-returns': ['Three layers in one pulse', 'The dashed horizontal line is the detection threshold. The three peaks are ordered by arrival time. Closer layers or broader peaks can merge, and a ground echo can be absent.', Returns],

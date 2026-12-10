@@ -58,7 +58,7 @@ export function EchoLab({ initialMethod = 'matched' }) {
     ]} />
     <DataTable title="Inspect echo times" columns={['Event', 'Time (ms)', 'Interpretation']}
       rows={rows.map(([name, seconds, description]) => [name, seconds == null ? '—' : fixed(1000 * seconds, 3), description])} />
-    <p className="lab-caption">True speed is 1500 m/s over a flat bottom. Samples are spaced 0.05 ms apart, with at most 4000 samples. Seeded noise and a rectangular envelope approximate the returns. Both detectors ignore the first 2 ms. A clipped capture can contain earlier echoes with no valid bottom sounding.</p>
+    <p className="lab-caption">True speed is 1500 m/s over a flat bottom. Samples are spaced 0.05 ms apart, with at most 6000 samples. Seeded noise and a rectangular envelope approximate the returns. Both detectors ignore the first 2 ms. A clipped capture can contain earlier echoes with no valid bottom sounding.</p>
   </div>;
 }
 

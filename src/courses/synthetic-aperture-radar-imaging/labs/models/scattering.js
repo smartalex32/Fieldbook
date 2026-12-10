@@ -34,12 +34,13 @@ export function floodScene({ wind, vegetation, threshold, cloud, night, seed = 6
     const zone = Math.floor(x / 16);
     const water = zone === 0;
     const flooded = !water && ((x - 31) / 19) ** 2 + ((y - 25) / 15) ** 2 < 1;
+    const harvested = !flooded && x >= 19 && x <= 27 && y >= 3 && y <= 10;
     const shadow = !water && x > 55 && y > 5 && y < 15;
     const scatter = (random() - 0.5) * 5;
     const change = (random() - 0.5) * 3;
     const beforeDb = (water ? -23 : [-23, -11, -9, -3][zone]) + scatter;
     const nominal = flooded ? -23 + 9 * wind + (zone === 2 ? 17 * vegetation : 0)
-      : water ? -23 + 9 * wind : beforeDb;
+      : water ? -23 + 9 * wind : beforeDb - (harvested ? 6.5 : 0);
     const afterDb = powerToDb(dbToPower(nominal + (flooded || water ? scatter : 0) + change), -30);
     const cloudy = 100 * (0.69 * x / (FLOOD_WIDTH - 1) + 0.25 * y / (FLOOD_HEIGHT - 1) + 0.06 * random()) < cloud;
     const opticalValid = !cloudy && !night;
@@ -54,8 +55,9 @@ export function floodScene({ wind, vegetation, threshold, cloud, night, seed = 6
       else misses++;
     }
     if (!flooded && detected) extras++;
-    const optical = night ? [17, 22, 40] : cloudy ? [193, 196, 203] : (flooded && zone !== 2) || water ? optWater : optDry[zone];
-    return { x, y, zone, water, flooded, shadow, opticalValid, opticalDetected, optical, beforeDb, afterDb, detected };
+    const groundColor = harvested ? [180, 149, 107] : optDry[zone];
+    const optical = night ? [17, 22, 40] : cloudy ? [193, 196, 203] : (flooded && zone !== 2) || water ? optWater : groundColor;
+    return { x, y, zone, water, flooded, harvested, shadow, opticalValid, opticalDetected, optical, beforeDb, afterDb, detected };
   });
   return { values, hits, misses, extras, visible, permanent, jointlyObserved, optDetections };
 }

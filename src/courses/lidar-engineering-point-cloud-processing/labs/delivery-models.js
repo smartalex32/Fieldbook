@@ -2,12 +2,15 @@ import { mulberry32, normal } from './ranging-models.js';
 
 /** LAS signed 32-bit storage with an offset at the lower bound, scale and extent in metres. */
 export function quantisation(scaleM, extentM) {
+  if (!(Number.isFinite(scaleM) && scaleM > 0 && Number.isFinite(extentM) && extentM >= 0)) return null;
   const count = Math.round(extentM / scaleM);
   return { count, maxError: scaleM / 2, span: (2 ** 31 - 1) * scaleM, fits: count <= 2 ** 31 - 1 };
 }
 
 /** Perspective teaching model, spacing starts at 4 m, view vertical field of view in degrees. */
 export function detailAt({ level, distanceM, heightPx, fieldDeg }) {
+  if (!Number.isInteger(level) || level < 0 || !Number.isFinite(distanceM) || distanceM <= 0
+    || !Number.isFinite(heightPx) || heightPx <= 0 || !(fieldDeg > 0 && fieldDeg < 180)) return null;
   const spacing = 4 / 2 ** level;
   const pixels = spacing * heightPx / (2 * distanceM * Math.tan(fieldDeg * Math.PI / 360));
   return { spacing, pixels };

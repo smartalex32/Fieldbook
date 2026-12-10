@@ -5,8 +5,9 @@ import { lineArrayPattern } from './labs/models.js';
 
 const rose = 'var(--chart-rose, var(--chart-warning))';
 
-function Label({ x, y, children, anchor = 'start', tone = 'var(--text)' }) {
-  return <text x={x} y={y} fill={tone} fontSize="13" textAnchor={anchor}>{children}</text>;
+function Label({ x, y, children, anchor = 'start' }) {
+  return <text x={x} y={y} fill="var(--text)" fontSize="13" textAnchor={anchor}
+    paintOrder="stroke" stroke="var(--chart-halo, var(--plot))" strokeWidth="2.5" strokeLinejoin="round">{children}</text>;
 }
 
 function Path({ d, tone = color.muted, dash, width = 2 }) {
@@ -73,10 +74,10 @@ function Decibels() {
     <Path d="M205 41v24m0 0H103v26m102-26h102v26" />
     <Label x={103} y={111} anchor="middle">Water reference</Label>
     <Label x={103} y={132} anchor="middle">20 log₁₀(40 / 1)</Label>
-    <Label x={103} y={152} anchor="middle" tone={color.lime}>32.04 dB re 1 µPa</Label>
+    <Label x={103} y={152} anchor="middle">32.04 dB re 1 µPa</Label>
     <Label x={307} y={111} anchor="middle">Air reference</Label>
     <Label x={307} y={132} anchor="middle">20 log₁₀(40 / 20)</Label>
-    <Label x={307} y={152} anchor="middle" tone={color.teal}>6.02 dB re 20 µPa</Label>
+    <Label x={307} y={152} anchor="middle">6.02 dB re 20 µPa</Label>
   </>;
 }
 
@@ -87,7 +88,7 @@ function Snell() {
     <Label x={310} y={172}>Range (m →)</Label>
     <Label x={273} y={62}>Layer 1 · 1500 m/s</Label>
     <Label x={273} y={108}>Layer 2 · 1530 m/s</Label>
-    <Path d="M62 42L135 87L226 135" tone={color.lime} />
+    <Path d="M62 42L135 87L219.02 135" tone={color.lime} />
     <Path d="M68 87H228M135 49V145" dash="3 4" width={1} />
     <Path d="M108 87Q109 79 113 74M161 87Q162 94 158 99" tone={color.amber} width={1.5} />
     <Label x={89} y={78}>θ₁</Label><Label x={170} y={104}>θ₂</Label>
@@ -185,8 +186,8 @@ function Multipath() {
     <Path d="M26 32H387M26 142H387" />
     <Label x={26} y={20}>Surface</Label><Label x={26} y={161}>Seabed</Label>
     <Path d="M72 76L337 96" tone={color.lime} />
-    <Path d="M72 76L190 32L337 96" tone={color.blue} dash="6 4" />
-    <Path d="M72 76L222 142L337 96" tone={color.teal} dash="2 4" />
+    <Path d="M72 76L179.96 32L337 96" tone={color.blue} dash="6 4" />
+    <Path d="M72 76L228.16 142L337 96" tone={color.teal} dash="2 4" />
     <Dot x={72} y={76} /><Dot x={337} y={96} tone={color.teal} />
     <Label x={34} y={66}>Source</Label><Label x={313} y={117}>Receiver</Label>
     <Label x={205} y={53}>Surface bounce</Label><Label x={150} y={85}>Direct</Label><Label x={157} y={134}>Bottom bounce</Label>
@@ -210,12 +211,13 @@ function SideScan() {
     <Path d="M26 130H384" />
     <Dot x={90} y={38} /><Label x={105} y={39}>Towfish</Label>
     <Path d="M90 39V130" dash="4 3" />
-    <Path d="M90 38L212 111 298 130" tone={color.lime} />
+    <Path d="M90 38L212 111" tone={color.lime} />
+    <Path d="M212 111L243.75 130" tone={color.lime} dash="4 3" />
     <Path d="M205 130l7-19 12 19Z" tone={color.teal} />
-    <Path d="M212 144v7H298v-7" tone={color.amber} />
-    <Label x={224} y={169}>Shadow Lₛ</Label><Label x={39} y={89}>Altitude</Label>
+    <Path d="M212 144v7H243.75v-7" tone={color.amber} />
+    <Label x={228} y={169} anchor="middle">Shadow Lₛ</Label><Label x={39} y={89}>Altitude</Label>
     <Label x={141} y={77}>Slant ray</Label>
-    <Label x={300} y={121}>Shadow end</Label>
+    <Label x={252} y={121}>Shadow end</Label>
   </>;
 }
 

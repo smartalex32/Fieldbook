@@ -156,29 +156,39 @@ export function runIcp({ source, target, method = 'point', maxIterations = 20, t
       pairs = pairs.slice().sort((a, b) => a.distance - b.distance).slice(0, Math.max(3, Math.round(0.8 * pairs.length)));
     }
     const rmse = pairs.length ? Math.sqrt(pairs.reduce((sum, pair) => sum + pair.distance ** 2, 0) / pairs.length) : null;
+    const residuals = normals ? pairs.map(({ point: [x, y], index }) => {
+      const [nx, ny] = normals[index];
+      const [qx, qy] = target[index];
+      return (x - qx) * nx + (y - qy) * ny;
+    }) : [];
+    const planeRmse = residuals.length
+      ? Math.sqrt(residuals.reduce((sum, residual) => sum + residual ** 2, 0) / residuals.length)
+      : null;
+    const objective = planeRmse ?? rmse;
     const previous = history[history.length - 1];
     let status = 'Iterating';
     if (pairs.length < 3) status = 'Too few pairs';
     else if (rmse < 1e-9) status = 'Exact match';
-    else if (previous && Math.abs(previous.rmse - rmse) < tolerance) status = 'Residual stabilised';
+    else if (previous && Math.abs((previous.planeRmse ?? previous.rmse) - objective) < tolerance) status = 'Residual stabilised';
     else if (iteration === limit) status = 'Iteration limit';
-    history.push({ iteration, pose, rmse, used: pairs.length, rejected: all - pairs.length, pairs, status });
+    history.push({ iteration, pose, rmse, planeRmse, used: pairs.length, rejected: all - pairs.length, pairs, status });
     if (status !== 'Iterating') break;
     let step;
     if (method === 'plane') {
       const a = [[0, 0, 0], [0, 0, 0], [0, 0, 0]];
       const b = [0, 0, 0];
-      for (const { point: [x, y], index } of pairs) {
+      for (const [pairIndex, { point: [x, y], index }] of pairs.entries()) {
         const [nx, ny] = normals[index];
-        const [qx, qy] = target[index];
         const row = [x * ny - y * nx, nx, ny];
-        const residual = (x - qx) * nx + (y - qy) * ny;
+        const residual = residuals[pairIndex];
         for (let i = 0; i < 3; i++) {
           b[i] -= row[i] * residual;
           for (let j = 0; j < 3; j++) a[i][j] += row[i] * row[j];
         }
       }
-      for (let i = 0; i < 3; i++) a[i][i] += 1e-6;
+      // Suppress the amplification of noisy normals in weakly observed directions.
+      const damping = 0.005 * Math.max(a[0][0], a[1][1], a[2][2]);
+      for (let i = 0; i < 3; i++) a[i][i] += damping;
       const solution = solve3(a, b) ?? [0, 0, 0];
       step = { theta: solution[0], tx: solution[1], ty: solution[2] };
     } else {

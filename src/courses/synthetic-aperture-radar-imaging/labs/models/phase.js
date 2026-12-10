@@ -8,10 +8,13 @@ export const motionPhase = (displacement, wavelength) => -4 * Math.PI * displace
 export const phaseDisplacement = (phase, wavelength) => -phase * wavelength / (4 * Math.PI);
 
 export function heightOfAmbiguity({ wavelength, baseline, range = PHASE_RANGE, incidence = PHASE_INCIDENCE }) {
-  return baseline === 0 ? null : wavelength * range * Math.sin(toRadians(incidence)) / (2 * Math.abs(baseline));
+  if (![wavelength, baseline, range, incidence].every(Number.isFinite)
+    || wavelength <= 0 || baseline === 0 || range <= 0 || incidence <= 0 || incidence >= 90) return null;
+  return wavelength * range * Math.sin(toRadians(incidence)) / (2 * Math.abs(baseline));
 }
 
 export function phaseScene({ wavelength, displacement, baseline, heightError, reference = 'edge', width = 64, height = 48 }) {
+  if (!Number.isFinite(wavelength) || wavelength <= 0 || ![displacement, baseline, heightError].every(Number.isFinite)) return null;
   const ambiguity = heightOfAmbiguity({ wavelength, baseline });
   const phasePerMetre = ambiguity === null ? 0 : Math.sign(baseline) * 2 * Math.PI / ambiguity;
   const row = Math.floor(height / 2);
@@ -59,10 +62,13 @@ export function estimateCoherence(first, second) {
 }
 
 export function phaseNoise(coherence, looks) {
-  return coherence > 0 && looks > 0 ? Math.sqrt(1 - coherence ** 2) / (coherence * Math.sqrt(2 * looks)) : null;
+  return coherence > 0 && coherence <= 1 && Number.isFinite(looks) && looks > 0
+    ? Math.sqrt(1 - coherence ** 2) / (coherence * Math.sqrt(2 * looks)) : null;
 }
 
 export function coherenceWindows({ coherence, looks, count = 64, seed = 1515, phase = 0.7 }) {
+  if (!(coherence >= 0 && coherence <= 1) || !Number.isFinite(phase)
+    || !Number.isInteger(looks) || looks < 1 || !Number.isInteger(count) || count < 1) return null;
   const random = mulberry32(seed);
   const independentScale = Math.sqrt(1 - coherence ** 2);
   const cos = Math.cos(phase);

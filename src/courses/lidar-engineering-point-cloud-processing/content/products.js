@@ -35,6 +35,7 @@ export const terrain = [
   }),
   practice({
     id: 'dtm-dsm-and-chm', title: 'Grid terrain, surface and canopy height',
+    relevance: 'Optional refresher · [Computer Vision · Sampling and quantization](#course/computer-vision-image-processing/sampling-and-quantization), [GIS · DEMs and terrain analysis](#course/gis/gis-dems-terrain-analysis).',
     summary: 'Choose cell size and interpolation rules and preserve coverage limits in derived height products.',
     prerequisites: ['ground-filtering'],
     intuition: 'The Wren Hollow team traces a ditch from classified ground points. Some cells contain points on both sides of the ditch, and others have no ground return.',
@@ -131,6 +132,7 @@ export const delivery = [
 export const applications = [
   reading({
     id: 'where-lidar-earns-its-keep', title: 'Where lidar earns its keep',
+    relevance: 'Optional refresher · [GIS · Lidar point clouds](#course/gis/gis-lidar-point-clouds).',
     summary: 'Choose a measurement and product for four different questions in the same valley.',
     intuition: 'Four teams need to know different things about Wren Hollow. One asks where a buried earthwork might run, while another needs the depth of a reservoir.',
     concepts: [

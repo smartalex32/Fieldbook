@@ -19,7 +19,7 @@ export default function Polarimetry() {
     ['Pauli cross term · HV', result.pauli[2], color.blue],
   ];
   return <Lab frame="Local east, north and up · level reference patch · c = 299,792,458 m/s"
-    assumptions="This is a reciprocal power mixture of independent ideal surface, corner and randomly oriented volume returns, not a classification of an observed scene. The band changes teaching weights for corner and volume response. Actual gains depend on structure, roughness, moisture and look direction.">
+    assumptions="This is a reciprocal power mixture of independent ideal surface, corner and randomly oriented volume returns, not a classification of an observed scene. The band changes teaching weights for corner and volume response. Equal co- and cross-polarised power in the pure volume basis is an ideal limit. Actual ratios depend on structure, roughness, moisture and look direction.">
     <div className="sar-controls">
       <Select name="Radar band" value={band} onChange={setBand} options={Object.entries(BANDS).map(([key, entry]) => [key, entry.label])} />
       <Range name="Surface power weight" value={surface} min={0} max={100} unit="%" onChange={setSurface} />

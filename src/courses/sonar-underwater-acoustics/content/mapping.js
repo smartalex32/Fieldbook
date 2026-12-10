@@ -61,7 +61,7 @@ For a flat bed and a straight path, towfish altitude $H$ and slant range $r$ giv
   ],
   examples: [['Read the Kestrel Bay wreck shadow', 'At 12 m altitude an echo at 20 m slant range plots at √(400 − 144) = 16 m ground range. In a nearby image row a shadow starts 18 m from track and ends at 24 m. Its length is 6 m, so under the flat-bed model the object stands 12 × 6 / 24 = 3 m high. State that estimate separately from the surveyed least depth.']],
   practice: [['A towfish at 8 m altitude records a shadow with length 5 m and end ground range 20 m. Estimate object height.', 'Use 8 × 5 / 20 = 2 m. Sloping seabed or uncertain altitude would change the result.']],
-  check: ['Two patches have the same brightness. What additional evidence is useful before assigning them the same material?', ['Incidence angle, range corrections and samples.', 'A colour scale with more labels.', 'Only the frequency of the tow vessel’s engine.'], 0, 'Brightness depends on geometry and roughness as well as material.'],
+  check: ['Two patches have the same brightness. What additional evidence is useful before assigning them the same material?', ['A colour scale with more labels.', 'Incidence angle, range corrections and samples.', 'Only the frequency of the tow vessel’s engine.'], 1, 'Brightness depends on geometry and roughness as well as material.'],
   sources: [s.s5a('H2.3, H2.5 and H4.3'), s.oceanExplorer],
 });
 
@@ -90,7 +90,7 @@ const current = lesson({
   ],
   examples: [['Recover a current at the channel entrance', 'At 30° from vertical, an east–west beam pair reads +0.30 and −0.30 m/s away from the head. The difference 0.60 m/s divided by 2 sin(30°) = 1 gives an eastward 0.60 m/s current. The sum is zero, giving no vertical motion in this pair. If the north–south pair also gives zero vertical velocity, the error velocity is zero. That agreement leaves other errors, such as heading bias, possible.']],
   practice: [['At 30° a north–south pair reads +0.10 and −0.20 m/s, positive away from the head. What are the northward and downward components?', 'Subtract −0.20 from +0.10 and divide by 2 sin(30°) to get 0.30 m/s northward. Their sum is −0.10 m/s. Divide by 2 cos(30°) ≈ 1.732 to get −0.058 m/s downward, or about 0.058 m/s upward.']],
-  check: ['What can a growing error velocity indicate?', ['The two beam pairs see different water or a contaminated beam.', 'The chart datum is defined by the current.', 'The emitted frequency is a direct measure of water depth.'], 0, 'A difference between paired vertical estimates flags disagreement with the common-flow approximation.'],
+  check: ['What can a growing error velocity indicate?', ['The chart datum is defined by the current.', 'The emitted frequency is a direct measure of water depth.', 'The two beam pairs see different water or a contaminated beam.'], 2, 'A difference between paired vertical estimates flags disagreement with the common-flow approximation.'],
   sources: [s.s5a('H5.5'), s.mit2011('lecture 17'), s.s44('§4.4')],
 });
 
@@ -108,7 +108,7 @@ const positioning = lesson({
     ['Check a long-baseline fix in a level test area', 'Place three beacons at east–north coordinates (0, 0), (10, 0) and (0, 10) m. The measured ranges are 5 m, √65 m and √45 m. The first two range circles meet at (3, 4) and (3, −4) m. The point north of the baseline is √(3² + (4 − 10)²) = √45 m from the third beacon, matching the observation.'],
   ],
   practice: [['At the same 0.2° bearing uncertainty, how large is the angular lateral uncertainty at 600 m?', '600 × (0.2π/180) ≈ 2.09 m. Doubling range doubles this part of the error.']],
-  check: ['Which term should be removed from the elapsed time before computing travel distance?', ['Known transponder turnaround delay.', 'The observed phase of the received tone.', 'The chart water level in metres.'], 0, 'Time spent waiting for the reply is not time spent travelling through water.'],
+  check: ['Which term should be removed from the elapsed time before computing travel distance?', ['The observed phase of the received tone.', 'Known transponder turnaround delay.', 'The chart water level in metres.'], 1, 'Time spent waiting for the reply is not time spent travelling through water.'],
   sources: [s.s5a('H1.5')],
 });
 

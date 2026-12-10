@@ -9,7 +9,7 @@ import {
   phaseTrials, pulsedTrials, rangeFromDelay, rangeResolution, receivedPower, unambiguousRange, unwrapTwoTone,
 } from '../src/courses/lidar-engineering-point-cloud-processing/labs/ranging-models.js';
 import {
-  bathymetricDepth, boresightRollError, densityQualityLevel, errorBudget, footprint, patternPoints, scanDensity,
+  bathymetricDepth, boresightRollError, densityQualityLevel, errorBudget, footprint, normaliseIntensity, patternPoints, scanDensity,
 } from '../src/courses/lidar-engineering-point-cloud-processing/labs/scanning-models.js';
 import {
   applyTransform, localGeometry, multiply4, projectPoints, radiusOutliers, ransacTrials, scoreFlags,
@@ -217,6 +217,29 @@ test('fixed pairs recover the analytical pose while ICP honors gate, local fitti
   const problem = icpProblem('embankment', 5, 0.5);
   const fitted = runIcp({ ...problem, method: 'trimmed', maxDistance: 3, maxIterations: 100 });
   assert.ok(fitted.at(-1).rejected > 0 && fitted.length <= 21);
+  const corridor = icpProblem('corridor', 15, 2);
+  const wallFit = runIcp({ ...corridor, method: 'plane', maxDistance: 3 }).at(-1);
+  assert.equal(wallFit.used, corridor.source.length);
+  assert.ok(wallFit.planeRmse < 0.02);
+  assert.ok(poseError(wallFit.pose, corridor.truth).shift > 1.5);
+});
+
+test('LiDAR teaching presets reveal cycle slips, terrain loss and unsupported model inputs', () => {
+  const options = { rangeM: 51.5, modulationHz: 30e6, phaseNoiseDeg: 0.5 };
+  const close = phaseTrials({ ...options, coarseModulationHz: 1e6 });
+  assert.ok(close.rmse < 0.008 && close.cycleSlips === 0);
+  const far = phaseTrials({ ...options, coarseModulationHz: 0.1e6 });
+  assert.ok(far.cycleRisk && far.cycleSlips > 0);
+  const terrain = { points: terrainTransect(20, 41), slope: 0.05, thresholdM: 0.5, cellM: 1 };
+  assert.ok(filterTerrain({ ...terrain, windowM: 18 }).rejectGround > filterTerrain({ ...terrain, windowM: 8 }).rejectGround);
+  const edge = filterTerrain({ ...terrain, windowM: 8, points: [{ x: 40, z: 10, cls: 5 }] });
+  assert.equal(edge.classified[0].ground, false);
+  assert.equal(scanDensity({ heightM: 1000, fullAngleDeg: 0, prfHz: 400e3, speedMs: 60, scanHz: 60 }), null);
+  assert.equal(footprint(1000, 0.5, 90), null);
+  assert.equal(normaliseIntensity(100, 200, 100, 90), null);
+  assert.equal(bathymetricDepth({ inWaterDelayNs: 40, incidenceDeg: 45, refractiveIndex: 0.5 }), null);
+  assert.equal(quantisation(0, 20_000), null);
+  assert.equal(detailAt({ level: 3, distanceM: 0, heightPx: 800, fieldDeg: 60 }), null);
 });
 
 test('loop closure removes endpoint drift while retaining error in intermediate poses', () => {

@@ -36,7 +36,7 @@ export function TilesLab({ initialMode = 'scale' }) {
     {mode === 'scale' ? <>
       <Axes responsive label="Required integer span and signed storage limit, in powers of ten"
         xLabel="Decimal digits per metre" yLabel="log₁₀ counts" xDomain={[0, 7]} yDomain={[0, 14]}
-        xTicks={[0, 1, 2, 3, 4, 5, 6, 7]} yTicks={[0, 3, 6, 9, 12, 14]}>
+        xTicks={[0, 1, 2, 3, 4, 5, 6, 7]} compactXTicks={[0, 2, 4, 7]} yTicks={[0, 3, 6, 9, 12, 14]}>
         {(x, y) => <>
           <Trace values={[[0, Math.log10(extent * 1000)], [7, Math.log10(extent * 1e10)]]} x={x} y={y} />
           <Trace values={[[0, Math.log10(2 ** 31 - 1)], [7, Math.log10(2 ** 31 - 1)]]} x={x} y={y} tone={warning} dash="5 4" />

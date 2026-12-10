@@ -33,6 +33,7 @@ export const pointData = [
   }),
   practice({
     id: 'frames-and-rigid-transforms', title: 'Transform points between frames',
+    relevance: 'Optional refresher · [Coordinate Systems · Geodetic and ECEF](#course/coordinate-systems-transformations/geodetic-and-ecef).',
     summary: 'Compose rotation and translation in order and distinguish ellipsoidal and physical heights.',
     prerequisites: ['point-records-and-las', 'direct-georeferencing'],
     intuition: 'The wall scans use local tripod coordinates. Each scan needs a known rotation and shift before the points can share the Wren Hollow map.',
@@ -53,6 +54,7 @@ export const pointData = [
   }),
   practice({
     id: 'density-spacing-and-indexing', title: 'Measure density and index points',
+    relevance: 'Optional refresher · [Computational Geometry · Nearest and range queries](#course/computational-geometry/nearest-and-range-queries).',
     summary: 'Choose an area or volume measure and use a spatial index to find nearby samples.',
     prerequisites: ['frames-and-rigid-transforms'], illustration: true,
     intuition: 'A wall patch is dense in the scan while the stream bank is sparse. A single count per tile hides this contrast. Neighbourhood searches will behave differently in the two places.',
@@ -146,7 +148,7 @@ export const cleaning = [
     ],
     examples: [example('Set a plane trial budget', 'If half the points belong to the plane, a random triple is all inliers with chance 0.5³ = 0.125. The chance of missing the plane in n independent draws is 0.875ⁿ. For at most 0.01 miss probability, take the ceiling of log(0.01)/log(0.875) = 35 trials. This budget assumes usable triples and a correct inlier fraction.')],
     lab: 'cloud3d',
-    labPrompt: 'Compare class and return encodings, then move the slice through a roof and a tree. Use the exact table to find points where first return and class tell different stories.',
+    labPrompt: 'Compare class and return encodings, then move the slice across a building return and a cluster of tree returns. Use the exact table to find points where first return and class tell different stories.',
     questions: [
       question('Why should a large isolated horizontal plane 3 m above the local ground not automatically get class 2?', 'The fit finds a plane. Its height and isolation can indicate a roof, and class assignment needs that context.'),
       question('What happens to the RANSAC trial count as the fraction of plane inliers falls, at fixed confidence and sample size?', 'A random triple is less likely to contain only inliers, so the required count rises.'),
@@ -170,6 +172,7 @@ export const registration = [
   }),
   practice({
     id: 'icp-registration', title: 'Align scans with ICP',
+    relevance: 'Optional refresher · [Probability & Statistics · Least squares](#course/probability-statistics-data-analysis/least-squares).',
     summary: 'Alternate correspondence search with a rigid fit and interpret the residual and match fraction.',
     prerequisites: ['aligning-overlapping-scans', 'normals-and-local-geometry'],
     intuition: 'The far wall scan starts close to the map scan but is shifted. A program can pair nearby points and estimate a correction.',
@@ -192,7 +195,7 @@ export const registration = [
     id: 'when-icp-fails', title: 'Diagnose ICP failure',
     summary: 'Use constraints and independent checks to find incorrect but low-residual alignments.',
     prerequisites: ['icp-registration'],
-    intuition: 'Two corridor scans have a small final residual. A painted target shows the moving scan still lies about a metre too far down the wall.',
+    intuition: 'A corridor fit brings the scans close across the wall while leaving metres of possible movement along it. A painted target could resolve that remaining shift.',
     concepts: [
       concept('A local search starts from the pose you give it', 'Iterative closest point (ICP) can settle into a local minimum where nearby pose changes fail to improve the fit. The basin of convergence is the range of starting conditions that lead to a particular solution. Large initial shifts, repeated features and symmetric rooms can lead to incorrect pairings.'),
       concept('Ask which directions the data constrain', 'Parallel walls resist shifts perpendicular to them. Sliding along them can leave nearly the same point-to-plane error. A corner, an end wall or a target can constrain that direction. With partial overlap, reject implausible pairs using a distance gate or trim large residuals, then check how many pairs remain. Trimming can also remove informative but difficult areas.'),
@@ -200,7 +203,7 @@ export const registration = [
     ],
     examples: [example('Read a small error with poor evidence', 'Fit A has pair error 0.04 m over 180 of 200 source samples and a held-out target error 0.07 m. Fit B has 0.02 m over 60 of 200 and a held-out error of 0.95 m. The match fractions are 90% and 30%. Prefer A if the check target and overlap are representative, and inspect the rejected samples before accepting it.')],
     lab: 'icp', labOptions: { initialScene: 'corridor', initialMethod: 'plane', initialShift: 2 },
-    labPrompt: 'Inspect the final corridor iteration and compare pair RMSE with the known pose error. Switch to the corner and see which movement directions its geometry constrains.',
+    labPrompt: 'Inspect the final corridor iteration. Compare the point-to-plane root-mean-square error with the straight-line pair gaps and the known pose error. Switch to the corner and see which movement directions its geometry constrains.',
     questions: [
       question('A scan pair sees only flat pavement. Which translation is weakly constrained by point-to-plane fitting?', 'Translation parallel to the pavement changes point-to-plane distances very little. Add vertical features or external control.'),
       question('What independent measurement would reveal a one-bay slide along a wall of repeated doors?', 'Check a unique surveyed target or distinctive endpoint that was withheld from the fit.'),
@@ -209,6 +212,7 @@ export const registration = [
   }),
   practice({
     id: 'lidar-slam-and-loop-closure', title: 'Build a map while moving',
+    relevance: 'Optional refresher · [Robotics · SLAM](#course/robotics-autonomous-systems/slam), [Robotics · Frames and transforms](#course/robotics-autonomous-systems/frames-and-transforms).',
     summary: 'Explain scan-to-map motion estimation, deskew and the effect of loop closure on drift.',
     prerequisites: ['when-icp-fails'],
     intuition: 'A survey cart circles Wren Hollow’s bridge. Its estimated track misses the point where it started, although it parks against the same marker.',

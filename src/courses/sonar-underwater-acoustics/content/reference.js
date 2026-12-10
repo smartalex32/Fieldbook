@@ -13,7 +13,7 @@ export const glossary = [
   [['Sound pressure level'], 'Twenty times the base-10 logarithm of root-mean-square pressure divided by the stated reference pressure. The underwater reference is 1 µPa.'],
   [['Source level', 'SL'], 'Directional source emission described by the equivalent far-field pressure–distance factor, in dB re 1 µPa·m.'],
   [['Conductivity, temperature and depth', 'CTD'], 'An instrument that measures conductivity, temperature and pressure to build a water-column profile.'],
-  [['Sound speed profile'], 'Sound speed as a function of depth at a location and time.'],
+  [['Sound speed profile', 'sound-speed profile'], 'Sound speed as a function of depth at a location and time.'],
   [['Thermocline', 'Halocline'], 'Layers in which temperature or salinity, respectively, changes rapidly with depth.'],
   [['Harmonic mean'], 'A mean formed from reciprocal values. A travel-time average of speeds weights their reciprocals by the layer thicknesses.'],
   [['Grazing angle'], 'Angle of an acoustic ray measured relative to horizontal in a horizontally layered medium.'],
@@ -53,7 +53,7 @@ export const glossary = [
   [['Total vertical uncertainty', 'TVU'], 'Vertical component of sounding uncertainty at a stated confidence level.'],
   [['Total horizontal uncertainty', 'THU'], 'Horizontal component of sounding uncertainty at a stated confidence level.'],
   [['Crossline'], 'A survey line crossing the main lines to check consistency between passes.'],
-  [['Bathymetry'], 'The measurement or mapped representation of water depth.'],
+  [['Bathymetry', 'bathymetric'], 'The measurement or mapped representation of water depth.'],
   [['Passive acoustic monitoring'], 'Recording sound over time to study sources or the acoustic environment without transmitting a measurement pulse.'],
   [['Echo integration'], 'Combining linear backscatter measurements over sampled volumes to estimate an aggregate quantity such as fish density.'],
 ];
@@ -117,6 +117,7 @@ export const equationNotation = {
     'θ_c': 'Critical grazing angle.', c_1: 'Speed in the incident fluid.', c_2: 'Speed in the other fluid.',
   },
   'spreading-and-absorption': { r: range, H: 'Transition range in metres.', 'α': 'Absorption coefficient in decibels per kilometre.' },
+  'transducers-hydrophones-and-calibration': { M: 'Receive sensitivity in volts per micropascal.' },
   'beams-and-arrays': { 'β': 'Full half-power angular width.', 'λ': 'Wavelength in metres.', L: 'Line aperture length in metres.', z: 'Depth below transducer in metres.' },
   'passive-and-active-sonar-equations': {
     SL: 'Source level in dB re 1 µPa·m.', TL: 'One-way transmission loss in decibels.', RL: 'Received level in dB re 1 µPa.',

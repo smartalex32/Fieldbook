@@ -16,7 +16,7 @@ import {
   monostaticDoppler, multipathDelay, oneWayReceivedFrequency, phaseDifference, planeWaveIntensity,
   profileSummary, pulseRangeResolution, rangeFromEchoTime, rayFan, rayleighReflection, rayPresets,
   reduceSounding, shadowHeight, sonarBudget, soundPressureLevel, sourceLevelFromPower, spectrogram,
-  sphereTargetStrength, swathReconstruction, tonalSnr, traceRay, transmissionLoss, tvuBudget, usblFix,
+  sphereTargetStrength, swathReconstruction, tonalSnr, traceProfileRay, traceRay, transmissionLoss, tvuBudget, usblFix,
   wavelength, withinMackenzieRange,
 } from '../src/courses/sonar-underwater-acoustics/labs/models.js';
 
@@ -222,7 +222,10 @@ test('array, echo and Doppler witnesses reproduce limits and seeded traces', () 
   near(trace.reportedDepth, 20, 0.04);
   assert.deepEqual(echoTrace({}), echoTrace({}));
   for (const method of ['threshold', 'matched']) {
-    const clipped = echoTrace({ depth: 200, method });
+    const deep = echoTrace({ depth: 200, noiseRms: 0, school: false, method });
+    assert.equal(deep.bottomCaptured, true);
+    near(deep.reportedDepth, 200, 0.04);
+    const clipped = echoTrace({ depth: 250, method });
     assert.ok(clipped.schoolTime < clipped.captureEnd && clipped.bottomTime > clipped.captureEnd);
     assert.equal(clipped.bottomCaptured, false);
     assert.equal(clipped.reportedDepth, null);
@@ -232,6 +235,20 @@ test('array, echo and Doppler witnesses reproduce limits and seeded traces', () 
   near(oneWayReceivedFrequency(3, 100000), 100200.4008016, 1e-6);
   near(multipathDelay({ horizontalRange: 40, sourceDepth: 15, receiverDepth: 15, waterDepth: 40, path: 'surface' }).delay,
     (50 - 40) / 1500);
+});
+
+test('a horizontal launch in a linear sound-speed gradient follows the analytic circular arc', () => {
+  const launch = { sourceDepth: 12, waterDepth: 40, launchAngleDeg: 0, maxRange: 400 };
+  const ray = traceProfileRay({ ...launch, speedAt: depth => 1500 - depth });
+  const radius = 1488;
+  const drop = launch.waterDepth - launch.sourceDepth;
+  near(ray.events.firstTurnOrBottom, Math.sqrt(2 * radius * drop - drop ** 2), 0.002);
+  assert.ok(ray.events.hitBottom);
+  const straight = traceProfileRay({ ...launch, speedAt: () => 1500 });
+  assert.equal(straight.events.minDepth, launch.sourceDepth);
+  assert.equal(straight.events.maxDepth, launch.sourceDepth);
+  const channel = rayFan({ preset: 'channel', sourceDepth: 500 }).traced[3];
+  assert.ok(channel.events.turns > 0 && channel.events.maxDepth > 1300);
 });
 
 test('short-time spectra locate a known tone and handle absent displayed bins', () => {

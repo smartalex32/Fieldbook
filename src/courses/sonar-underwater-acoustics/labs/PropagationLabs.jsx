@@ -47,7 +47,7 @@ export function ReflectionLab() {
     <DataTable title="Compare interfaces at the selected angle" columns={['Interface', 'Impedance (MRayl)', 'Pressure magnitude', 'Phase (°)']}
       rows={Object.values(seabeds).map(material => [material.label, fixed(impedance(material.density, material.soundSpeed) / 1e6, 6),
         fixed(reflectionAt(material, angle).magnitude, 4), reflectionAt(material, angle).phaseDeg?.toFixed(1) ?? '—'])} />
-    <p className="lab-caption">Plane waves in two lossless fluids. Water uses 1025 kg/m³ and 1500 m/s. The presets are illustrative, with no roughness, absorption or shear-wave transmission.</p>
+    <p className="lab-caption">Plane waves in two lossless fluids. Water uses 1025 kg/m³ and 1500 m/s. The presets are illustrative, with no roughness, absorption or shear-wave transmission. Near 10.2° the soft-mud model has an angle of intromission. Its reflected pressure approaches zero at that incidence. Real sediment can soften or erase the notch.</p>
   </div>;
 }
 

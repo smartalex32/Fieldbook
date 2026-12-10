@@ -28,7 +28,7 @@ Intensity $I$ is the average power crossing one square metre perpendicular to th
   ],
   examples: [['The Kestrel Bay hydrophone', 'Take water density 1025 kg/m³ and sound speed 1500 m/s. The product gives 1,537,500 rayls. At 1 Pa root-mean-square, particle speed on the same basis is 1 / 1,537,500 = 0.650 µm/s and intensity is 0.650 µW/m². Across 2 m² that is 1.30 µW. Air at 1.2 kg/m³ and 343 m/s gives 412 rayls, so the same 1 Pa gives about 2.43 mW/m² in a travelling wave.']],
   practice: [['In water of impedance 1.50 million rayls, what intensity does a 3 Pa root-mean-square travelling wave carry?', 'Square 3 Pa and divide by 1.50 million. The intensity is 6.00 µW/m². Tripling pressure multiplies intensity by nine in the same water.']],
-  check: ['What happens to intensity when pressure doubles in the same travelling plane wave?', ['It doubles.', 'It quadruples.', 'It stays the same.'], 1, 'Impedance stays fixed and the pressure is squared.'],
+  check: ['What happens to intensity when pressure doubles in the same travelling plane wave?', ['It doubles.', 'It stays the same.', 'It quadruples.'], 2, 'Impedance stays fixed and the pressure is squared.'],
   sources: [s.s5a('B3.4 and H2.1d'), s.lurton('chapter 2')],
 });
 
@@ -103,7 +103,7 @@ For a vertical path through layers of thickness $h_i$ metres and speed $c_i$ m/s
   ],
   examples: [['A simplified Kestrel Bay cast', 'At 15 °C, salinity 35 and 0 m, the salinity and depth terms vanish. The temperature polynomial gives 1506.69 m/s. For a two-layer sounding, round the upper 10 m to 1507 m/s and the lower 10 m to 1480 m/s. Add 10 / 1507 + 10 / 1480 = 0.01339 s one way. The effective speed is about 1493.38 m/s and the echo takes 26.79 ms.']],
   practice: [['A vertical path crosses 5 m at 1500 m/s and 15 m at 1470 m/s. What effective speed would you use?', 'The one-way time is 5 / 1500 + 15 / 1470 ≈ 0.01354 s. Divide 20 m by the unrounded time to get 1477.39 m/s. The thicker and slower lower layer contributes most of the time.']],
-  check: ['Which measurement lets you estimate the depth-dependent speed in a river plume?', ['The water depth alone.', 'The surface temperature alone.', 'Temperature, salinity and depth from a cast.'], 2, 'Salinity and temperature can both vary quickly near the surface. A profile is needed to capture their combined effect.'],
+  check: ['Which measurement lets you estimate the depth-dependent speed in a river plume?', ['The water depth alone.', 'Temperature, salinity and depth from a cast.', 'The surface temperature alone.'], 1, 'Salinity and temperature can both vary quickly near the surface. A profile is needed to capture their combined effect.'],
   sources: [s.soundSpeed, s.mackenzie, s.teos],
 });
 
@@ -114,7 +114,7 @@ const refraction = lesson({
   summary: 'Trace a slant beam using a consistent grazing angle and check when it turns.',
   figureAfter: 'Keep one angle convention', lab: 'ray-paths',
   labPrompt: 'Compare the straight-water baseline and summer profile. Choose the same launch and source depth and follow the change in slope.',
-  labModelNote: 'A turn may resemble a bend between plotted samples. Use the launch table to compare the maximum depth and bottom contact count.',
+  labModelNote: 'The lab uses a smooth speed profile. A turn can occur between plotted samples. Use the launch table to compare the maximum depth and bottom contact count.',
   concepts: [
     ['Keep one angle convention', math`A beam sent across the Kestrel Bay channel crosses the summer thermocline. In the ray approximation, draw a line tangent to the direction the wave is travelling. Its grazing angle $\theta$ is measured from horizontal. Its angle $\phi$ from vertical has magnitude $90^\circ-|\theta|$ in the downward half-plane. Across each horizontal layer, Snell’s law keeps $\cos\theta/c$ fixed. This ratio is the ray parameter, in seconds per metre, with sound speed $c$ in m/s. In the vertical-angle convention it is $\sin\phi/c$.
 
@@ -123,7 +123,7 @@ Entering slower water increases the magnitude of the grazing angle. The ray stee
   ],
   examples: [['Trace a two-layer training cast', 'Use 20 m at 1480 m/s over 30 m at 1520 m/s, with a 30° launch from vertical. The invariant is sin(30°) / 1480. In the second layer sin φ = 1520 × 0.5 / 1480 = 0.51351, giving φ = 30.90° from vertical. Summing 20 tan(30°) + 30 tan(30.90°) gives 29.50 m horizontally. Sum the layer lengths divided by their speeds to get 38.61 ms one way, or 77.21 ms for the corresponding reciprocal path.']],
   practice: [['A ray at 10° grazing travels from 1480 m/s into a layer at 1520 m/s. Can it cross?', 'The required cosine is cos(10°) × 1520 / 1480 ≈ 1.0114. There is no real transmitted angle for a propagating ray, so the path turns in the layered ray model.']],
-  check: ['A downward ray enters colder, slower water. What happens to its angle measured from horizontal?', ['It grows.', 'It shrinks.', 'It stays fixed.'], 0, 'The same ray parameter times a smaller speed gives a smaller cosine, hence a steeper angle.'],
+  check: ['A downward ray enters colder, slower water. What happens to its angle measured from horizontal?', ['It shrinks.', 'It stays fixed.', 'It grows.'], 2, 'The same ray parameter times a smaller speed gives a smaller cosine, hence a steeper angle.'],
   sources: [s.s5a('H1.4 and H2.1e'), s.mit2011('lecture 6')],
 });
 
@@ -140,7 +140,7 @@ const ducts = lesson({
   ],
   examples: [['A surface duct in a training profile', 'Use 1500 m/s at the shallow source and 1503 m/s just below the warm layer. At 3° grazing the required cosine at the faster depth is cos(3°) × 1503 / 1500 ≈ 1.00063. The shallow ray turns before it penetrates the faster layer. At 10° the cosine is about 0.9868, so the ray can pass that depth. The duct traps only some launch angles.']],
   practice: [['Why might a receiver in a ray-model shadow still hear a later pulse after a storm?', 'A surface- or bottom-reflected path can arrive later along a longer route. A storm can also change the profile or surface scattering, so the dry ray calculation should be compared with measured arrivals and conditions.']],
-  check: ['Where are shallow-angle rays in a deep sound channel bent back towards?', ['The deepest seabed.', 'The sound-speed minimum.', 'The nearest warm front.'], 1, 'Speed increases away from the minimum on either side, bending shallow rays towards the channel axis.'],
+  check: ['Where are shallow-angle rays in a deep sound channel bent back towards?', ['The sound-speed minimum.', 'The deepest seabed.', 'The nearest warm front.'], 0, 'Speed increases away from the minimum on either side, bending shallow rays towards the channel axis.'],
   sources: [s.mit2011('lecture 6'), s.mit2682, s.munk],
 });
 
@@ -168,7 +168,7 @@ const reflection = lesson({
   ],
   examples: [['A normal return from an illustrative sand patch', 'Use 1.5 million rayls for water and 3.0 million for sand. The pressure ratio is (3.0 − 1.5) / (3.0 + 1.5) = 1/3. Reflected power is 1/9 or 11.1%. The loss of the reflected component is 9.54 dB. The remaining 88.9% goes into the lower fluid in this ideal case.']],
   practice: [['Equal-impedance fluids meet at normal incidence. What fraction of power is reflected?', 'The numerator of the pressure coefficient is zero, so the reflected power is zero. The incident power is transmitted in the lossless model.']],
-  check: ['What does a reflection coefficient near −1 at the sea surface indicate?', ['Nearly all power reflects, with pressure inverted.', 'Nearly all power enters the air.', 'The reflection loses one decibel.'], 0, 'The magnitude determines how much power reflects. The negative sign gives the phase reversal.'],
+  check: ['What does a reflection coefficient near −1 at the sea surface indicate?', ['Nearly all power enters the air.', 'Nearly all power reflects, with pressure inverted.', 'The reflection loses one decibel.'], 1, 'The magnitude determines how much power reflects. The negative sign gives the phase reversal.'],
   sources: [s.s5a('H2.1d'), s.lurton('chapter 3')],
 });
 
@@ -182,11 +182,11 @@ const propagation = lesson({
   labModelNote: 'At fixed frequency the absorption coefficient stays constant. Its contribution to loss grows with distance.',
   concepts: [
     ['Account for geometry first', math`To choose a frequency for the channel, estimate how much acoustic level the path takes away. With spherical spreading, the same power crosses a sphere with area proportional to range squared. From a 1 m reference the geometric loss is $20\log_{10}[r/(1\,\mathrm m)]$, with range $r$ in metres. An ideal duct that limits vertical spreading can be approximated by cylindrical spreading. Beyond transition range $H$ metres, add $10\log_{10}(r/H)$ to the spherical loss at $H$.`],
-    ['Add absorption along the path', math`Absorption converts acoustic energy into heat. In seawater, Ainslie–McColm adds three terms for boric acid, magnesium sulphate and pure-water viscosity. Their relative contributions depend on frequency, temperature, salinity, depth and acidity. Evaluate the coefficient $\alpha$ in dB/km at those conditions. Multiply by $r/1000$ for range in metres, then add to spreading to get one-way transmission loss. At 1 dB/km, the remaining energy fraction from absorption alone after 1 km is $10^{-1/10}\approx 0.794$.`],
+    ['Add absorption along the path', math`Absorption converts acoustic energy into heat. In seawater, Ainslie–McColm adds three terms for boric acid, magnesium sulphate and pure-water viscosity. Their relative contributions depend on frequency, temperature, salinity, depth and acidity. Evaluate the coefficient $\alpha$ in decibels per kilometre (dB/km) at those conditions. Multiply by $r/1000$ for range in metres, then add to spreading to get one-way transmission loss. At 1 dB/km, the remaining energy fraction from absorption alone after 1 km is $10^{-1/10}\approx 0.794$.`],
   ],
   examples: [['A 10 kHz leg across Kestrel Bay', 'At 10 °C, salinity 35, pH 8 and nominal surface pressure, the model gives about 0.99 dB/km. At 1 km the spherical part is 20 log₁₀(1000) = 60 dB, giving about 61 dB total. A cylindrical approximation beyond 100 m gives 40 + 10 = 50 dB of spreading, and about 51 dB total. Either estimate needs evidence about the actual paths before it is used in the field.']],
   practice: [['A 2 km spherical path has absorption 4 dB/km. What loss should go into a one-way budget?', 'Add 20 log₁₀(2000) = 66.02 dB to 4 × 2 = 8 dB, giving 74.02 dB. The outbound and return losses together would be 148.04 dB if the paths were reciprocal.']],
-  check: ['What changes when frequency rises in this model and geometry stays fixed?', ['Only the spreading term.', 'The absorption coefficient, which often rises.', 'The 1 µPa pressure reference.'], 1, 'Geometric spreading depends on range and assumed geometry. The absorption fit depends on frequency and water properties.'],
+  check: ['What changes when frequency rises in this model and geometry stays fixed?', ['The absorption coefficient, which often rises.', 'Only the spreading term.', 'The 1 µPa pressure reference.'], 0, 'Geometric spreading depends on range and assumed geometry. The absorption fit depends on frequency and water properties.'],
   sources: [s.absorption, s.ainslie, s.s5a('H2.1a(iv–v)')],
 });
 
@@ -201,7 +201,7 @@ const scattering = lesson({
   ],
   examples: [['Diagnose a busy channel recording', 'In the chosen band a vessel raises the noise level from 62 to 72 dB re 1 µPa while the echo stays at 85 dB re 1 µPa. The signal-to-noise ratio falls from 23 to 13 dB. If background also rises immediately after transmission and drops as echoes fade, examine reverberation separately using the recorded ping timing.']],
   practice: [['In the same pressure reference and bandwidth, a 75 dB echo is surrounded by 67 dB noise. What is the ratio in decibels and what happens if the background rises by 5 dB?', 'The ratio is 8 dB. The new noise level is 72 dB, so the ratio drops to 3 dB. The echo level is unchanged.']],
-  check: ['Which observation suggests reverberation?', ['A tone continues unchanged with the transmitter off.', 'The background rises after each ping and then fades.', 'The recorder clips with the input disconnected.'], 1, 'Reverberation follows the outgoing ping because it is made from many returned copies.'],
+  check: ['Which observation suggests reverberation?', ['A tone continues unchanged with the transmitter off.', 'The recorder clips with the input disconnected.', 'The background rises after each ping and then fades.'], 2, 'Reverberation follows the outgoing ping because it is made from many returned copies.'],
   sources: [s.s5a('H2.1c–d'), s.mit2682],
 });
 

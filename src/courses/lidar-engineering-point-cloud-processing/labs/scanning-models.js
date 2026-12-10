@@ -1,6 +1,7 @@
 // Scan geometry, footprint, density, georeferencing error and bathymetric refraction. Flat ground unless stated.
 
 const DEG = Math.PI / 180;
+const positive = value => Number.isFinite(value) && value > 0;
 
 /** Swath width in metres from height above ground and full scan angle in degrees: W = 2 H tan(Θ/2). */
 export const swathWidth = (heightM, fullAngleDeg) => 2 * heightM * Math.tan(fullAngleDeg * DEG / 2);
@@ -13,6 +14,7 @@ export const slantRange = (heightM, scanAngleDeg) => heightM / Math.cos(scanAngl
  * The design control floors divergence at 0.2 mrad. The along-track axis is Rγ. The across-track axis stretches to Rγ / cos θ.
  */
 export function footprint(heightM, divergenceMrad, scanAngleDeg) {
+  if (!positive(heightM) || !Number.isFinite(divergenceMrad) || divergenceMrad < 0 || !(Math.abs(scanAngleDeg) < 90)) return null;
   const range = slantRange(heightM, scanAngleDeg);
   const minor = range * Math.max(0.2, divergenceMrad) / 1000;
   return { range, minor, major: minor / Math.cos(scanAngleDeg * DEG) };
@@ -31,6 +33,7 @@ export const scanPatterns = {
  * and density is pulses per square metre for one pass. The UI limits height, angles and speed to positive values.
  */
 export function scanDensity({ heightM, fullAngleDeg, prfHz, speedMs, scanHz, pattern = 'zigzag' }) {
+  if (![heightM, fullAngleDeg, prfHz, speedMs, scanHz].every(positive) || fullAngleDeg >= 180) return null;
   const width = swathWidth(heightM, fullAngleDeg);
   const linesPerSecond = scanHz * (scanPatterns[pattern]?.linesPerCycle ?? 1);
   const pointsPerLine = prfHz / linesPerSecond;
@@ -120,6 +123,8 @@ export function boresightRollError(heightM, scanAngleDeg, rollMrad) {
  * Snell's law bends the beam towards the vertical and light travels at c/n in water.
  */
 export function bathymetricDepth({ inWaterDelayNs, incidenceDeg, refractiveIndex = 1.33, speedOfLight = 299792458 }) {
+  if (!Number.isFinite(inWaterDelayNs) || inWaterDelayNs < 0 || !(Math.abs(incidenceDeg) < 90)
+    || !Number.isFinite(refractiveIndex) || refractiveIndex < 1 || !positive(speedOfLight)) return null;
   const waterAngle = Math.asin(Math.sin(incidenceDeg * DEG) / refractiveIndex);
   const slantPath = speedOfLight / refractiveIndex * inWaterDelayNs * 1e-9 / 2;
   const depth = slantPath * Math.cos(waterAngle);
@@ -128,5 +133,8 @@ export function bathymetricDepth({ inWaterDelayNs, incidenceDeg, refractiveIndex
 }
 
 /** Range normalisation of intensity to a reference range, with an optional Lambertian incidence correction. */
-export const normaliseIntensity = (intensity, rangeM, referenceRangeM, incidenceDeg = 0) =>
-  intensity * (rangeM / referenceRangeM) ** 2 / Math.cos(incidenceDeg * DEG);
+export function normaliseIntensity(intensity, rangeM, referenceRangeM, incidenceDeg = 0) {
+  if (!Number.isFinite(intensity) || intensity < 0 || !positive(rangeM) || !positive(referenceRangeM)
+    || !(Math.abs(incidenceDeg) < 90)) return null;
+  return intensity * (rangeM / referenceRangeM) ** 2 / Math.cos(incidenceDeg * DEG);
+}

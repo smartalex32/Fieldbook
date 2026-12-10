@@ -14,7 +14,7 @@ export default function Sources() {
     documents={[
       ['Bibliography', section('## Sources', '## Coverage map')],
       ['Curriculum coverage', '## Coverage map\n\n' + section('## Coverage map', '## Outline')],
-      ['Technical verification', section('## Technical verification register', '## Misconceptions addressed')],
+      ['Technical verification', section('## Technical verification register', '## Misconceptions addressed').split('\n').filter(line => !line.startsWith('Each witness')).join('\n')],
       ['Further study', section('## Future candidates', '## Excluded topics')],
     ]}
   />;

@@ -15,21 +15,23 @@ export function RangingLab({ initialMode = 'pulse', initialRange = 600 }) {
   const [bias, setBias] = useState(0);
   const [bin, setBin] = useState(100);
   const [fine, setFine] = useState(30);
+  const [coarse, setCoarse] = useState('near');
   const [phaseNoise, setPhaseNoise] = useState(0.5);
   const [bandwidth, setBandwidth] = useState(1);
   const pulsed = mode === 'pulse';
   const swept = mode === 'sweep';
   const rate = prf * 1000;
   const modulation = fine * 1e6;
+  const coarseModulation = coarse === 'near' ? 1e6 : 0.1e6;
   const results = pulsed
     ? pulsedTrials({ rangeM: range, jitterPs: jitter, biasPs: bias, binPs: bin })
-    : phaseTrials({ rangeM: range, modulationHz: modulation, coarseModulationHz: 0.1e6, phaseNoiseDeg: phaseNoise });
+    : phaseTrials({ rangeM: range, modulationHz: modulation, coarseModulationHz: coarseModulation, phaseNoiseDeg: phaseNoise });
   const readings = pulsed ? results.readings : results.unwrapped;
   const deviations = readings.map((reading, i) => [i + 1, (reading - range) * 100]);
   const bound = Math.max(1, Math.ceil(Math.max(...deviations.map(pair => Math.abs(pair[1])))));
   const fmcw = fmcwBeat(range, bandwidth * 1e9, 0.001);
   return <Lab frame="Sensor line of sight · one-way range from the instrument"
-    note="Synthetic hard target. Uses vacuum light speed and seeded noise. Pulsed trials assume the echo is assigned correctly, while the folded readout shows the result without pulse identity. The phase branch uses a 0.1 MHz coarse tone and can choose the wrong wrap near its boundary. The sweep assumes a stationary target.">
+    note="Synthetic hard target with vacuum light speed and seeded noise. Pulsed trials assume the correct echo assignment. The coarse phase tone has a finite range interval. A lower coarse frequency widens that interval and increases range noise for the same phase noise. The sweep assumes a stationary target.">
     <Controls>
       <Choice label="Ranging mode" value={mode} set={setMode} options={{ pulse: 'Pulsed time of flight', phase: 'Two-tone phase', sweep: 'Frequency sweep' }} />
       <Range label="True range" value={range} set={setRange} min={0} max={1200} step={0.5} unit="m" />
@@ -40,6 +42,7 @@ export function RangingLab({ initialMode = 'pulse', initialRange = 600 }) {
         <Range label="Timing bin" value={bin} set={setBin} min={0} max={400} step={25} unit="ps" />
       </> : swept ? <Range label="Optical bandwidth in 1 ms" value={bandwidth} set={setBandwidth} min={0.25} max={4} step={0.25} unit="GHz" /> : <>
         <Range label="Fine modulation frequency" value={fine} set={setFine} min={10} max={100} step={5} unit="MHz" />
+        <Choice label="Coarse modulation frequency" value={coarse} set={setCoarse} options={{ near: '1 MHz', far: '0.1 MHz' }} />
         <Range label="Phase noise" value={phaseNoise} set={setPhaseNoise} min={0} max={5} step={0.25} unit="°" />
       </>}
     </Controls>
@@ -71,7 +74,10 @@ export function RangingLab({ initialMode = 'pulse', initialRange = 600 }) {
           ['Range bin', metres(rangeFromDelay(bin * 1e-12))],
         ] : [
           ['Fine interval', metres(phaseAmbiguity(modulation))],
-          ['Coarse tone', results.coarseStatus],
+          ['Coarse interval', metres(phaseAmbiguity(coarseModulation))],
+          ['Coarse wrap', results.coarseStatus],
+          ['Fine-cycle risk', results.cycleRisk ? 'Three standard deviations reach half a fine interval' : 'Below the three-standard-deviation screen'],
+          ['Wrong-cycle trials', results.cycleSlips + ' of ' + readings.length],
           ['First folded trial', metres(results.wrapped[0])],
           ['First two-tone trial', metres(readings[0])],
         ]),
@@ -152,7 +158,7 @@ export function ReturnsLab() {
       <Range label="Receiver dead time" value={deadTime} set={setDeadTime} min={0} max={30} unit="ns" />
     </Controls>
     <Axes responsive label="Echo waveform with dashed threshold and diamonds at detected peaks" xLabel="Time from gate start (ns)" yLabel="Relative echo"
-      xDomain={[0, 190]} yDomain={[0, 1.2]} xTicks={[0, 40, 80, 120, 160, 190]} yTicks={[0, 0.4, 0.8, 1.2]}>
+      xDomain={[0, 190]} yDomain={[0, 1.2]} xTicks={[0, 40, 80, 120, 160, 190]} compactXTicks={[0, 80, 160, 190]} yTicks={[0, 0.4, 0.8, 1.2]}>
       {(x, y) => <>
         <Trace values={surfaces.samples} x={x} y={y} />
         <Trace values={[[0, threshold], [190, threshold]]} x={x} y={y} tone={warning} dash="5 4" />

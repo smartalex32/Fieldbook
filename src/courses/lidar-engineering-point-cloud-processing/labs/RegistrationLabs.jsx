@@ -23,7 +23,7 @@ export function IcpLab({ initialScene = 'corner', initialMethod = 'point', initi
   const valid = history.filter(row => row.rmse !== null);
   const iterationText = current.iteration === iteration ? String(iteration) : iteration + ' (last result ' + current.iteration + ')';
   return <Lab frame="Local east/north plan view in metres · fixed target defines the reference"
-    note="Two-dimensional rigid fit with deterministic noise and at most 20 iterations. Trimming keeps about 80% of gated pairs. Point-to-plane uses a small-motion approximation. The chart always reports Euclidean pair RMSE. A stable residual can still hide a pose error.">
+    note="Two-dimensional rigid fit with deterministic noise and at most 20 iterations. Trimming keeps about 80% of gated pairs. Point-to-plane uses a damped small-motion fit to limit steps driven by noisy normals. The chart shows straight-line gaps between pairs. The plane residual measures only the component across the wall.">
     <Controls>
       <Choice label="Scene geometry" value={scene} set={setScene} options={names} />
       <Choice label="Fit method" value={method} set={setMethod} options={{ point: 'Point-to-point', trimmed: 'Point-to-point, 20% trim', plane: 'Point-to-plane' }} />
@@ -61,6 +61,7 @@ export function IcpLab({ initialScene = 'corner', initialMethod = 'point', initi
     </Axes>
     <Metrics items={[
       ['Iteration', iterationText], ['Pair RMSE', current.rmse === null ? 'No inlier pairs' : metres(current.rmse)],
+      ...(method === 'plane' ? [['Point-to-plane RMSE', current.planeRmse === null ? 'No inlier pairs' : metres(current.planeRmse)]] : []),
       ['Matched / rejected', current.used + ' / ' + current.rejected],
       ['Estimated translation', current.pose.tx.toFixed(2) + ', ' + current.pose.ty.toFixed(2) + ' m'],
       ['Estimated yaw', (current.pose.theta * 180 / Math.PI).toFixed(1) + '°'],

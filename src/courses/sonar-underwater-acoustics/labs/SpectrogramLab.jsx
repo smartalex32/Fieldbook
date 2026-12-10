@@ -15,14 +15,14 @@ const duration = SPECTROGRAM_SECONDS;
 
 export default function SpectrogramLab({ initialScene = 'harbour' }) {
   const [scene, setScene] = useState(initialScene);
-  const [windowIndex, setWindowIndex] = useState(3);
+  const [windowIndex, setWindowIndex] = useState(initialScene === 'doppler-passive' ? 4 : 3);
   const [noiseRms, setNoiseRms] = useState(0.3);
   const [low, setLow] = useState(20);
   const [high, setHigh] = useState(850);
   const [activeCarrier, setActiveCarrier] = useState(100);
-  const [passiveCarrier, setPassiveCarrier] = useState(300);
+  const [passiveCarrier, setPassiveCarrier] = useState(750);
   const [closingSpeed, setClosingSpeed] = useState(3);
-  const [passiveSpeed, setPassiveSpeed] = useState(3);
+  const [passiveSpeed, setPassiveSpeed] = useState(8);
   const [time, setTime] = useState(1);
   const active = scene === 'doppler-active';
   const doppler = active || scene === 'doppler-passive';

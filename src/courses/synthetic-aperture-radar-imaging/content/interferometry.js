@@ -32,7 +32,7 @@ export const interferometry = [
     example: worked('A centimetre of increased range', 'A point moves 0.010 m away from the radar relative to a stable reference. Its line-of-sight displacement is −0.010 m. At a wavelength of 0.05547 m, the phase is −4π × (−0.010) ÷ 0.05547 = +2.27 radians, already inside the wrapped interval. At 0.02773 m away, the phase increases by roughly +2π and wraps to the original colour.'),
     lab: 'interferogram',
     labPrompt: 'Compare C-band and L-band at the same peak motion. Change the reference from the edge to the centre and watch the phase at that point become zero while relative phase differences remain.',
-    questions: [practice('At 0.24 m wavelength a reliable unwrapped phase difference is +π radians after DEM and geometry correction. What displacement does the motion-only assumption give?', 'Use −λΔφ/(4π) with λ = 0.24 m and Δφ = +π. The result is −0.060 m, or 6 cm away from the radar relative to the reference.')],
+    questions: [practice('At 0.24 m wavelength a reliable unwrapped phase difference is +π radians after digital elevation model (DEM) and geometry correction. What displacement does the motion-only assumption give?', 'Use −λΔφ/(4π) with λ = 0.24 m and Δφ = +π. The result is −0.060 m, or 6 cm away from the radar relative to the reference.')],
     sources: [phase, s.insar, s.mission, s.nisarHandbook],
   }),
   lesson({

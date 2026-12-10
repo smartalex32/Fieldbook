@@ -89,10 +89,14 @@ export function phaseTrials({ rangeM, modulationHz, coarseModulationHz, phaseNoi
     unwrapped.push(unwrapTwoTone(fine, coarse, modulationHz));
   }
   const coarseInterval = phaseAmbiguity(coarseModulationHz);
+  const fineInterval = phaseAmbiguity(modulationHz);
   const coarseNoiseM = coarseInterval * phaseNoiseDeg / 360;
   const coarseStatus = rangeM >= coarseInterval ? 'Outside coarse interval'
     : Math.min(rangeM, coarseInterval - rangeM) <= 3 * coarseNoiseM ? 'Near coarse wrap' : 'Within coarse interval';
-  return { wrapped, unwrapped, coarseStatus, ...statistics(unwrapped, rangeM) };
+  const relativeNoiseM = Math.hypot(coarseInterval, fineInterval) * phaseNoiseDeg / 360;
+  const cycleRisk = 3 * relativeNoiseM >= fineInterval / 2;
+  const cycleSlips = unwrapped.filter(reading => Math.abs(reading - rangeM) > fineInterval / 2).length;
+  return { wrapped, unwrapped, coarseStatus, cycleRisk, cycleSlips, ...statistics(unwrapped, rangeM) };
 }
 
 function wrapPhase(phase) {
