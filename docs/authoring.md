@@ -174,7 +174,7 @@ The reference page at `#course/<id>/reference` reuses the glossary and searches 
 
 ## Implement the lesson sequence
 
-Use the [planned sequence](course-agent-brief.md#3-design-the-sequence) to order the manifest. Follow the [plain-English standard](course-expectations.md#plain-english-at-every-level) when writing or revising lesson text. The [Sensors & Aerospace concept maps](sensors-aerospace-lesson-flow.md) show unit openings and additional bridges in published courses.
+Use the [planned sequence](course-agent-brief.md#3-design-the-sequence) to order the manifest. Apply the [plain-English standard](course-expectations.md#plain-english-at-every-level) in the first draft, and use the [publication check](course-expectations.md#before-publication) when reviewing new or revised lessons. The [Sensors & Aerospace concept maps](sensors-aerospace-lesson-flow.md) show unit openings and additional bridges in published courses.
 
 1. State entry skills in `overview.prerequisites`. Use `note` to say when a skill becomes useful and `lessonId` to link a specific refresher. Keep later or reciprocal material in lesson-level relevance or further-study links if a course overview link would create a cycle.
 2. Start every unit with an explanation-only lesson. Use `intro: true`, `concepts`, a study time, and sources. Set `questions: []`. A static figure can help. Put worked examples, labs, applications, and scored checks in the lessons that use those ideas. Use the same structure for a bridge within a unit.

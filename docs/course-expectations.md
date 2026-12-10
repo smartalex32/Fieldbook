@@ -10,7 +10,7 @@ Write for someone with a STEM degree who is learning outside their specialty or 
 
 ## Plain English at every level
 
-Write every course and lesson in clear, concise English, from introductions through advanced material. Use familiar words, short sentences and concrete verbs. Keep the technical terms learners need and define them in ordinary words when they first appear.
+Apply this standard from the outline and first draft of every lesson, from introductions through advanced material. It applies to new courses and to lessons you add, revise or review in published courses. Use familiar words, short sentences and concrete verbs. Keep the technical terms learners need and define them in ordinary words when they first appear. Spell out each abbreviation at first use in each lesson.
 
 Explain what the idea does and show it in a small example before adding formal detail. “Dependency injection means giving code something it needs from outside. A function that checks how old a reading is can receive the real clock in the app and a fixed clock in a test.” The lesson should give a reader with the stated preparation enough to understand the idea and follow the example before opening the references.
 
@@ -24,6 +24,8 @@ Write the explanation in your own words and preserve what the sources establish.
 - Ask learners to apply the same reasoning to a fresh case. Explain the answer and its assumptions. A revealed answer should reinforce a method the lesson has already demonstrated.
 
 ## Before publication
+
+Check every lesson when preparing a new course or reviewing a whole course. For other work on published courses, check every lesson you add, revise or review. Read each lesson with only its stated preparation. Check that you can explain the main idea, find the meaning of terms and abbreviations at first use, and follow the worked example or required task. Fix gaps during the same change. Record which courses and how many lessons you checked in the existing review notes or pull request.
 
 Read the overview, first lesson, transitions into later units, and assessments as a qualified learner from another STEM discipline. For each required step, identify where the skill was taught, refreshed or named as preparation. Check that the linked lesson actually teaches that skill and that required dependencies have no cycles. Preserve existing course and lesson IDs when revising published content.
 
