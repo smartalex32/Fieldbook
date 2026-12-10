@@ -256,7 +256,7 @@ Each unit assessment has three scored questions linked to lessons in that unit. 
 | Curved-Earth incidence | H = 693 km, look 35° | incidence 39.49°, slant range 869.9 km |
 | Range resolution | B = 14.1 MHz, θᵢ = 32.9° | 10.63 m slant, 19.57 m ground |
 | Gemini geometry witness | B = 50 MHz, θᵢ = 35°, L_a = 12 m, α = +20° | 2.998 m, 5.227 m, 6.00 m, compression 0.4512 |
-| PRF bound | v = 7.51 km/s, L_a = 12.3 m | PRF ≥ 1.221 kHz, window ≤ 122.7 km |
+| PRF bound | v = 7.51 km/s, L_a = 12.3 m | PRF ≥ 1.221 kHz, window ≤ 122.8 km in the simplified single-channel model |
 | Real aperture footprint | λ = 0.05547 m, L_a = 12.3 m, R = 850 km | 3.83 km |
 | Roughness criterion | λ = 0.05547 m, θᵢ = 39° | 2.23 mm |
 | γ⁰ from σ⁰ | −15 dB at 39° | −13.9 dB |

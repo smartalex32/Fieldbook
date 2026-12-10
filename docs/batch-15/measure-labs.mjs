@@ -35,7 +35,7 @@ try {
         await lab.waitFor();
         await lab.getByRole('button', { name: 'Reset lab parameters' }).waitFor();
         await lab.getByText('Loading lab…').waitFor({ state: 'detached' });
-        if (await lab.getByRole('alert').count()) {
+        if (await lab.getByText('This lab could not load.', { exact: true }).count()) {
           throw new Error('Lab failed to load for ' + course.id + '/' + lesson.id);
         }
         const routeToReadyMs = Math.round(performance.now() - loadStart);

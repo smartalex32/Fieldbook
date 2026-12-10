@@ -13,7 +13,10 @@ const courseIds = [
 test.describe.configure({ mode: 'parallel' });
 
 for (const id of courseIds) {
-  checkCourseExperience(id, { checkConsole: true });
+  checkCourseExperience(id, {
+    checkConsole: true,
+    archivalFigures: id === 'synthetic-aperture-radar-imaging' ? { 'flood-mapping-with-sentinel-1': 2 } : {},
+  });
 
   for (const width of [320, 1280]) {
     for (const colorScheme of ['light', 'dark']) {

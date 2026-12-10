@@ -8,7 +8,7 @@ const previews = [before, after];
 export default function CaseBrowse() {
   return <section className="sar-browse" aria-label="Real Sentinel-1 images of Emilia-Romagna">
     <h3>Sentinel-1 over Emilia-Romagna</h3>
-    <p>29 April acquisition · 16 May flood event · 23 May acquisition</p>
+    <p>29 April acquisition · 2 May and 16–17 May floods · 23 May acquisition</p>
     <div className="sar-panels">
       {caseScene.products.slice(0, 2).map((product, i) => <figure key={product.id}>
         <img src={previews[i]} alt={`Sentinel-1 archive preview for ${product.day}, showing textured land and the dark Adriatic Sea on the right.`}

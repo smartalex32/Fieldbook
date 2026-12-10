@@ -366,7 +366,7 @@ Ten unit assessments, each three or four single-best-answer questions linked to 
 | Phase ambiguity \(c/(2f_m)\); 10 MHz → 14.99 m | `wehrLohr`; arithmetic | Verified, tested |
 | FMCW \(f_b = 2RS/c\), resolution \(c/(2B)\) | Standard derivation; arithmetic | Verified, tested |
 | Extended-target lidar equation \(P_r = P_t\rho\cos\alpha_i A_r\eta T^2/(\pi R^2)\) | `wagner` radar-equation form specialised to a Lambertian extended target; `baltsavias` | Verified by derivation, tested for \(1/R^2\) scaling |
-| Swath, spacing and density for oscillating mirror | `baltsavias`; Wren Hollow numbers 873.5 m swath and 7.63 pts/m² | Verified, tested |
+| Swath, spacing and density for oscillating mirror | `baltsavias`; Wren Hollow numbers 873.5 m swath and 7.63 pulses/m² | Verified, tested |
 | LBS 2025 rev. A Tables 1, 2, 4, 5, 6 values | `usgsLbs` tables page | Inspected |
 | QL0 density with QL1 accuracy is classed QL1 | `usgsQl` | Search extract |
 | ICESat-2 0.7 m along-track from 7 km/s ÷ 10 kHz | `icesat2` search extract; arithmetic | Verified |
