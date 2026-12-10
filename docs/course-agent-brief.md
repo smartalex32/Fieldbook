@@ -84,6 +84,8 @@ While mapping coverage, record what the intended audience can already do on entr
 
 Work **prerequisite-first**. For each planned lesson, list the ideas and terms it relies on. Each one must be taught in an earlier lesson or in the same lesson before its first use. The first lesson assumes only the audience's background.
 
+Apply the [plain-English standard](course-expectations.md#plain-english-at-every-level) in the outline. Name the concrete problem each lesson opens with and mark where new terms will be defined.
+
 Map the reading order from foundations through applied work to advanced decisions, using group names appropriate to the subject.
 
 - Open every unit with a short, explanation-only reading. Start with a concrete problem, name the new ideas in everyday language, and show how they lead to the unit's practice.
@@ -99,7 +101,7 @@ Write the course plan to `docs/<course-id>-course-plan.md` using the template be
 
 ### 4. Author the lessons
 
-Write lessons in the planned order, using the [manifest lesson sequence](authoring.md#implement-the-lesson-sequence). Put the agreed entry skills in the overview and the later preparation where learners first need it. Add glossary entries as you define new terms. Give direct arrivals a brief reminder or a lesson link where needed.
+Write each first draft in plain English, in the planned order, using the [manifest lesson sequence](authoring.md#implement-the-lesson-sequence). Put the agreed entry skills in the overview and the later preparation where learners first need it. Add glossary entries as you define new terms. Give direct arrivals a brief reminder or a lesson link where needed.
 
 **Done when** every lesson in the outline exists in course order, every introduction and bridge is implemented, the first practice lesson in each unit links back to its introduction, and every lesson passes the applicable rubric items.
 
@@ -163,7 +165,7 @@ One entry per source with a full citation, URL, access date, and the topics it s
 
 ## Outline
 For each group, give its title and one-line description. For each unit, list lessons in reading order, starting with its introduction and ending with the topic of its cumulative assessment.
-For each lesson, give its ID, title, concepts in teaching order, prerequisites, and planned figure or lab. Mark explanation-only introductions and bridges. Name the introduction in the first practice lesson's prerequisites.
+For each lesson, give its ID, title, opening problem, concepts in teaching order, first-use terms, prerequisites, and planned figure or lab. Mark explanation-only introductions and bridges. Name the introduction in the first practice lesson's prerequisites.
 
 ## Labs
 For each lab, its title, the relationship it shows, its controls, the lessons that use it, and its model assumptions and limits.
@@ -195,7 +197,7 @@ Apply every item to every lesson it touches.
 
 ### Teaching sequence
 
-- Review every lesson against the [plain-English standard](course-expectations.md#plain-english-at-every-level). Check that a reader with the stated preparation can explain the main idea and follow the example from the lesson itself.
+- Apply the [plain-English publication check](course-expectations.md#before-publication) to every lesson in scope and record the coverage with the review findings.
 - Each lesson uses only ideas taught earlier or within itself. A reader who follows the course in order meets no undefined idea.
 - Concepts move from the concrete case to the general rule. An everyday example or a small worked number comes before abstraction.
 - Each unit introduces its problem and vocabulary in plain language before practice. Check readiness at each jump in depth and follow the unit through its cumulative assessment.
