@@ -1,26 +1,7 @@
-import React, { Component as ReactComponent, Suspense, useState } from 'react';
+import React, { Suspense, useState } from 'react';
 import { Activity, RotateCcw } from 'lucide-react';
 import { LessonText } from '../components/lesson/LessonText.jsx';
-
-class LabBoundary extends ReactComponent {
-  state = { failed: false };
-
-  static getDerivedStateFromError() {
-    return { failed: true };
-  }
-
-  componentDidCatch() {
-    this.props.onFailure();
-  }
-
-  render() {
-    if (!this.state.failed) return this.props.children;
-    return <div className="lab-load-error">
-      <p role="alert">This lab could not load.</p>
-      <button className="button" type="button" onClick={() => window.location.reload()}>Reload lesson</button>
-    </div>;
-  }
-}
+import LoadBoundary from './LoadBoundary.js';
 
 export default function LabCard({ lab: { title, Component }, theme, prompt, modelNote, options }) {
   const [revision, setRevision] = useState(0);
@@ -42,11 +23,16 @@ export default function LabCard({ lab: { title, Component }, theme, prompt, mode
       </div>
       <div className="experiment-body">
         {prompt && <p className="lab-prompt"><LessonText>{prompt}</LessonText></p>}
-        <LabBoundary onFailure={() => setFailed(true)}>
+        <LoadBoundary onFailure={() => setFailed(true)} fallback={
+          <div className="lab-load-error">
+            <p role="alert">This lab could not load.</p>
+            <button className="button" type="button" onClick={() => window.location.reload()}>Reload lesson</button>
+          </div>
+        }>
           <Suspense fallback={<p className="lab-loading" role="status">Loading lab…</p>}>
             <Component key={revision} {...options} theme={theme} />
           </Suspense>
-        </LabBoundary>
+        </LoadBoundary>
         {modelNote && <p className="lab-model-note"><LessonText>{modelNote}</LessonText></p>}
       </div>
     </section>
