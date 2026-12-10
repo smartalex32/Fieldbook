@@ -25,6 +25,8 @@ Figures include the two separately captioned archive observations on one SAR les
 
 The plans identify inspected sources, unverified references, excluded or deferred topics, and the exact lesson destinations for their curriculum maps. They explain which facts the case studies take from observations and which values are synthetic or model assumptions. Integration evaluated independent timing, geometry, uncertainty, graph and messaging witnesses. [Technical verification](verification.md)
 
+Wren Hollow is a synthetic forested terrain survey and Kestrel Bay a synthetic coastal hydrography survey. Graph Theory uses synthetic dependencies, grid, and habitat examples. Saltmarsh Bay provides the Messaging sensor, simulation, processing and visualization scenario. The SAR case uses the public Sentinel-1 archive and Copernicus emergency mapping chronology. Its interactive flood image has separately generated, labeled ground truth. [Dataset provenance and hashes](verification.md#public-sar-browse-provenance)
+
 The course plans record the depth boundary for future work. LiDAR treats point-cloud classification, local registration and terrain products, with learned classification and full pose-graph optimization reserved for deeper study. SAR teaches the interpretation of polarimetry and interferometry, with full polarimetric inversion, tomography and detailed focusing implementations left to specialist study. Sonar uses layered rays and civilian hydrographic instruments, with full-wave propagation, seabed inversion and operational uncertainty models left for advanced hydrography. Graph Theory develops mathematical foundations through dynamic network behavior, with signed and overlapping networks, fast spectral solvers and graph transformers left for later study. Messaging compares standard mechanisms and failure contracts, with broker benchmark certification, dedicated event-processing languages and fleet operations left to system-specific work.
 
 ## Provider and design ownership
@@ -66,7 +68,7 @@ The frozen application candidate at `3c80eafd` passed 831 Node tests against fre
 
 The production browser matrix exercises all five courses through their regular routes at 1280 CSS px in both themes. It checks overview and prerequisite navigation, concept search, scored answers, completion and reload, each lesson and its media, glossary and diagram focus, reference and source pages, and both decoded archive images.
 
-All 48 Batch 15 checks passed on the production build in both Chromium 159.0.8154.6 and WebKit 27.2. A preview check also operated the LiDAR range lab by keyboard and switched the Sonar refraction lesson to Blueprint Dark without horizontal overflow at 320 px.
+The full 831-test Chromium regression passed on the frozen candidate. All 48 Batch 15 checks passed on the production build in both Chromium 159.0.8154.6 and WebKit 27.2. A preview check also operated the LiDAR range lab by keyboard and switched the Sonar refraction lesson to Blueprint Dark without horizontal overflow at 320 px.
 
 ## Mobile acceptance
 
@@ -118,3 +120,5 @@ The course models and numerical checks support instruction. Operational measurem
 ## Retrospective
 
 The plans and model drafts survived the provider limit because each workstream had a stable course ID, a committed plan, and an isolated checkout. The visual specification stayed with the integration branch and transferred independently of model providers. Taking strong analytical checks from the planned case before reading its implementation exposed differences between instrument precision and actual measurement uncertainty, between geolocation and terrain correction, and between broker acknowledgment and an application effect. These distinctions belong in figure captions and lab readouts as well as in the prose.
+
+The first browser run used the changing integration checkout. Mid-run edits produced stale preparation assertions and development reloads. The release rerun used a frozen checkout. Checking the array of published IDs, running database fixtures on clean schemas, and retaining a fixed build make the regressions reproducible. The realistic archive-photo fixture, long glossary term and dark raster bezel exposed issues that independent model tests could not see.
