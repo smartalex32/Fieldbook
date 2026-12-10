@@ -1,13 +1,6 @@
 // The course roadmap records the detailed scope and proposed batch for each listing.
 export const plannedCourses = [
   {
-    id: 'graph-theory-network-science',
-    title: 'Graph Theory & Network Science',
-    discipline: 'applied-mathematics',
-    status: 'In development',
-    summary: 'Study connectivity, centrality, spectral methods, and how complex networks grow and change.',
-  },
-  {
     id: 'fluid-dynamics-computational-fluid-dynamics',
     title: 'Fluid Dynamics & Computational Fluid Dynamics',
     discipline: 'physics-materials',
@@ -36,32 +29,11 @@ export const plannedCourses = [
     summary: 'Choose characterization and testing methods, then use specimen evidence to investigate failures.',
   },
   {
-    id: 'synthetic-aperture-radar-imaging',
-    title: 'Synthetic Aperture Radar (SAR) & Radar Imaging',
-    discipline: 'electromagnetics-photonics',
-    status: 'In development',
-    summary: 'Study coherent image formation, imaging geometry and the interpretation of civilian Earth observation products.',
-  },
-  {
     id: 'photonics-laser-engineering',
     title: 'Photonics & Laser Engineering',
     discipline: 'electromagnetics-photonics',
     status: 'Planned',
     summary: 'Explore laser physics, optical cavities, fiber optics, interferometry and integrated photonics.',
-  },
-  {
-    id: 'lidar-engineering-point-cloud-processing',
-    title: 'LiDAR Engineering & Point Cloud Processing',
-    discipline: 'signal-processing-sensing',
-    status: 'In development',
-    summary: 'Follow laser range measurements through point cloud registration, terrain reconstruction and uncertainty analysis.',
-  },
-  {
-    id: 'sonar-underwater-acoustics',
-    title: 'Sonar & Underwater Acoustics',
-    discipline: 'signal-processing-sensing',
-    status: 'In development',
-    summary: 'Study underwater sound propagation, acoustic transducers, bathymetry and oceanographic measurement.',
   },
   {
     id: 'instrumentation-measurement-science',
@@ -125,13 +97,6 @@ export const plannedCourses = [
     discipline: 'ai-data',
     status: 'Planned',
     summary: 'Compare agent workflow patterns and design recovery, tool contracts and evaluation for durable execution.',
-  },
-  {
-    id: 'messaging-protocols-event-driven-architecture',
-    title: 'Messaging Protocols & Event-Driven Architecture',
-    discipline: 'software-development',
-    status: 'In development',
-    summary: 'Compare messaging protocols and broker designs by ordering, delivery, backpressure and durability.',
   },
   {
     id: 'edge-computing-iot-architecture',

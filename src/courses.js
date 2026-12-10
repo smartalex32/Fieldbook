@@ -30,11 +30,14 @@ import engineeringProcessCmmi from './courses/engineering-process-cmmi/course.js
 import environmentalModeling from './courses/environmental-modeling/course.js';
 import gameSimulationEngineArchitecture from './courses/game-simulation-engine-architecture/course.js';
 import generativeAI from './courses/generative-ai-agentic-systems/course.js';
+import graphTheory from './courses/graph-theory-network-science/course.js';
 import guidanceNavigationControl from './courses/guidance-navigation-control/course.js';
 import humanComputerInteraction from './courses/human-computer-interaction/course.js';
 import infrastructureCloudArchitecture from './courses/infrastructure-cloud-architecture/course.js';
 import kubernetesOrchestration from './courses/kubernetes-orchestration/course.js';
+import lidarEngineering from './courses/lidar-engineering-point-cloud-processing/course.js';
 import mechanicalEngineeringMaterialsScience from './courses/mechanical-engineering-materials-science/course.js';
+import messagingProtocols from './courses/messaging-protocols-event-driven-architecture/course.js';
 import modelingSimulation from './courses/modeling-simulation/course.js';
 import numericalMethods from './courses/numerical-methods/course.js';
 import observabilityReliability from './courses/observability-reliability-engineering/course.js';
@@ -65,6 +68,8 @@ import softwareDesignPatterns from './courses/software-design-patterns/course.js
 import softwareModernization from './courses/software-modernization/course.js';
 import softwarePerformance from './courses/software-performance-engineering/course.js';
 import softwareTesting from './courses/software-testing-quality-engineering/course.js';
+import sonarUnderwaterAcoustics from './courses/sonar-underwater-acoustics/course.js';
+import syntheticApertureRadar from './courses/synthetic-aperture-radar-imaging/course.js';
 import systemsEngineering from './courses/systems-engineering/course.js';
 import technicalLeadership from './courses/technical-leadership/course.js';
 import technicalProjectManagement from './courses/technical-project-management/course.js';
@@ -93,9 +98,6 @@ const preparation = {
     { label: 'Further study · Sampling and quantization', courseId: 'computer-vision-image-processing', lessonId: 'sampling-and-quantization', note: 'Compare pixel spacing and measurable detail when looking at optical and microwave products.' },
   ],
   'sonar-underwater-acoustics': [
-    { label: 'Optional refresher · Waves and phase', courseId: 'physics-for-engineers', lessonId: 'waves-and-phase', note: 'Read wavelength and phase on a wave before tracing an underwater path.' },
-    { label: 'Optional refresher · Exponentials and logarithms', courseId: 'applied-engineering-mathematics', lessonId: 'exponentials-and-logarithms', note: 'Evaluate a base-ten logarithm before comparing sound pressure levels.' },
-    { label: 'Optional refresher · A spectrum from a short record', courseId: 'digital-signal-processing', lessonId: 'a-spectrum-from-a-short-record', note: 'Read frequency bins and units before interpreting a spectrogram.' },
     { label: 'Optional refresher · Put measurements in the same frame', courseId: 'sensor-fusion-state-estimation', lessonId: 'frames-and-transforms', note: 'Check frame conventions before combining vessel motion and beam positions.' },
     { label: 'Further study · Telemetry and connected sensors', courseId: 'communications-engineering', lessonId: 'telemetry-and-iot', note: 'Compare link and reporting constraints when a sensor cannot send its full record.' },
     { label: 'Further study · Globe and coordinate grids', courseId: 'gis', lessonId: 'gis-from-globe-to-coordinate-grid', note: 'Check horizontal coordinates and projection when publishing survey observations.' },
@@ -557,7 +559,7 @@ const preparation = {
 export const definitions = [
   // Applied Mathematics
   appliedEngineeringMathematics, probabilityStatistics, numericalMethods, optimizationOperationsResearch,
-  coordinateSystemsTransformations, computationalGeometry,
+  coordinateSystemsTransformations, computationalGeometry, graphTheory,
 
   // Physics & Materials
   physicsForEngineers, mechanicalEngineeringMaterialsScience, electricalEngineering,
@@ -566,10 +568,10 @@ export const definitions = [
   powerSystems, renewableEnergy, environmentalModeling,
 
   // RF & Photonics
-  rfElectromagnetic, antennaMicrowaveEngineering, communicationsEngineering, radar, electroOpticalInfrared,
+  rfElectromagnetic, antennaMicrowaveEngineering, communicationsEngineering, radar, electroOpticalInfrared, syntheticApertureRadar,
 
   // Signals, Sensing & Imaging
-  digitalSignalProcessing, computerVisionImageProcessing, digitalImageSignalCompression, gis,
+  digitalSignalProcessing, computerVisionImageProcessing, digitalImageSignalCompression, gis, lidarEngineering, sonarUnderwaterAcoustics,
 
   // Space Systems
   orbitalMechanics,
@@ -587,6 +589,7 @@ export const definitions = [
   softwareArchitecture, softwareDesignPatterns, algorithmsDataStructures, distributedSystems,
   concurrencyParallelProgramming, databaseEngineering, softwareTesting, softwarePerformance,
   softwareModernization, compilerEngineering, gfx, gameSimulationEngineArchitecture, humanComputerInteraction,
+  messagingProtocols,
 
   // Computer Systems & Networks
   computerArchitecture, emb, operatingSystems, computerNetworking,
