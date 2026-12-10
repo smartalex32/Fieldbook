@@ -12,7 +12,7 @@ export const stressStrainLessons = [
     concepts: [
       {
         title: 'Stress is force per area',
-        text: String.raw`Cut a bar across its section. The internal force \(F\) (N) on the cut, divided by the cut’s area \(A\) (m²), is the average normal stress \[\sigma=\frac{F}{A}.\] Its unit is the pascal (Pa), one newton per square metre. Engineers use the megapascal, \(1\ \text{MPa}=10^6\ \text{Pa}=1\ \text{N/mm}^2\). Tension counts as positive and compression as negative. The simple division holds when the force acts through the centroid, far from where the load is applied. Near a hole or a pin the stress is not uniform, as the fracture unit shows.`,
+        text: String.raw`Cut a bar across its section. The internal force \(F\) (N) on the cut, divided by the cut’s area \(A\) (m²), is the average normal stress \[\sigma=\frac{F}{A}.\] Its unit is the pascal (Pa), one newton per square metre. Engineers use the megapascal, \(1\ \text{MPa}=10^6\ \text{Pa}=1\ \text{N/mm}^2\). Tension counts as positive and compression as negative. The simple division holds when the force acts through the centroid, the centre of the section, at a cut well away from where the load is applied. Near a hole or a pin the stress varies across the section, as the fracture unit shows.`,
       },
       {
         title: 'Strain is relative stretch',
@@ -56,11 +56,11 @@ export const stressStrainLessons = [
     concepts: [
       {
         title: 'Young’s modulus links stress and strain',
-        text: String.raw`For small loads, most solids return to their original size when unloaded. That behaviour is elastic. For linear elastic behaviour, stress is proportional to strain: \[\sigma=E\varepsilon.\] The constant \(E\) is Young’s modulus, in pascals, and is usually quoted in gigapascals (GPa). Steel has \(E\approx200\) GPa and aluminium about 70 GPa. A stiffer material strains less under the same stress. For a bar of length \(L\) and area \(A\), the extension is \(\delta=FL/(AE)\) in metres, so the bar’s stiffness is \(k=AE/L\) in N/m.`,
+        text: String.raw`For small loads, most solids return to their original size when unloaded. That behaviour is elastic. For linear elastic behaviour, stress is proportional to strain. \[\sigma=E\varepsilon.\] The constant \(E\) is Young’s modulus, in pascals, and is usually quoted in gigapascals (GPa). Steel has \(E\approx200\) GPa and aluminium about 70 GPa. A stiffer material strains less under the same stress. For a bar of length \(L\) and area \(A\), the extension is \(\delta=FL/(AE)\) in metres, so the bar’s stiffness is \(k=AE/L\) in N/m.`,
       },
       {
         title: 'Poisson’s ratio and the shear modulus',
-        text: String.raw`A bar pulled along its axis also narrows. Poisson’s ratio \(\nu\) is the ratio of lateral contraction to axial extension, \(\nu=-\varepsilon_{lat}/\varepsilon_{axial}\), and is dimensionless. Many metals have \(\nu\approx0.3\), and rubbery solids approach 0.5. Shear stress tends to slide adjacent layers past one another. Shear strain is the resulting change in angle between lines that started at right angles. The shear modulus \(G\), which links shear stress to shear strain, is tied to the other two for an isotropic material, one with the same properties in every direction: \[G=\frac{E}{2(1+\nu)}.\] Two independent constants then describe elastic behaviour.`,
+        text: String.raw`A bar pulled along its axis also narrows. Poisson’s ratio \(\nu\) is the ratio of lateral contraction to axial extension, \(\nu=-\varepsilon_{lat}/\varepsilon_{axial}\), and is dimensionless. Many metals have \(\nu\approx0.3\), and rubbery solids approach 0.5. Shear stress tends to slide adjacent layers past one another. Shear strain is the resulting change in angle between lines that started at right angles. The shear modulus \(G\), which links shear stress to shear strain, is tied to the other two for an isotropic material, one with the same properties in every direction. \[G=\frac{E}{2(1+\nu)}.\] Two independent constants then describe elastic behaviour.`,
       },
       {
         title: 'Stiffness is not strength',
@@ -81,7 +81,7 @@ export const stressStrainLessons = [
         answer: 'G = E / [2(1 + ν)] = 200 / 2.6 = 76.9 GPa. This is close to the tabulated shear modulus of steel, about 75–80 GPa.',
       },
       {
-        prompt: 'A designer says "6061-T6 yields at 276 MPa and A36 steel at 250 MPa, so the aluminium part is just as stiff". Where is the error?',
+        prompt: 'A designer says "6061-T6 aluminium yields at 276 MPa and A36 structural steel at 250 MPa, so the aluminium part is just as stiff". Where is the error?',
         answer: 'The quoted yield strengths describe resistance to permanent deformation. Stiffness is set by E. Aluminium has E about 69 GPa and steel 200 GPa, so under the same load the aluminium part deflects about 2.9 times as much, even though its yield strength is similar.',
       },
     ],
@@ -104,7 +104,7 @@ export const stressStrainLessons = [
     concepts: [
       {
         title: 'What the test does',
-        text: String.raw`In a tensile test a machined specimen is pulled at a controlled rate while force and extension are recorded. ASTM E8/E8M defines how for metals. The engineering stress is \(\sigma=F/A_0\) with the original area \(A_0\) (m²), and the engineering strain is \(\varepsilon=\Delta L/L_0\) with original gauge length \(L_0\) (m). Using the original dimensions keeps the calculation simple, even though the specimen narrows as it stretches.`,
+        text: String.raw`In a tensile test a machined specimen is pulled at a controlled rate while force and extension are recorded. For metals the procedure is set by ASTM E8/E8M, a standard from ASTM International, formerly the American Society for Testing and Materials. The engineering stress is \(\sigma=F/A_0\) with the original area \(A_0\) (m²), and the engineering strain is \(\varepsilon=\Delta L/L_0\) with original gauge length \(L_0\) (m). The specimen narrows as it stretches. Using the original dimensions keeps the calculation simple.`,
       },
       {
         title: 'Read the curve',
@@ -117,7 +117,7 @@ export const stressStrainLessons = [
     ],
     examples: [{
       title: 'Reading A36 steel',
-      text: String.raw`ASTM A36 structural steel has a minimum yield strength of 250 MPa (36 ksi) and a tensile strength range of 400–550 MPa (58–80 ksi). For a 100 mm² specimen, a synthetic 250 MPa proof stress gives a proof load of \(250\ \text{MPa}\times100\ \text{mm}^2=25\) kN. A peak force of 45 kN gives \(\sigma_u=450\) MPa. If a 50 mm gauge length is 62 mm at fracture, the elongation is \(12/50=24\%\). The lab’s synthetic A36 curve absorbs about 96 MJ/m³ before it fractures, while its 6061-T6 curve absorbs about 35 MJ/m³ despite a similar yield strength.`,
+      text: String.raw`ASTM A36 structural steel has a minimum yield strength of 250 MPa (36 ksi, thousand pounds per square inch) and a tensile strength range of 400–550 MPa (58–80 ksi). For a 100 mm² specimen, a synthetic 250 MPa proof stress gives a proof load of \(250\ \text{MPa}\times100\ \text{mm}^2=25\) kN. A peak force of 45 kN gives \(\sigma_u=450\) MPa. If a 50 mm gauge length is 62 mm at fracture, the elongation is \(12/50=24\%\). The lab’s synthetic A36 curve absorbs about 96 MJ/m³ before it fractures, while its 6061-T6 curve absorbs about 35 MJ/m³ despite a similar yield strength.`,
     }],
     questions: [
       {
@@ -126,7 +126,7 @@ export const stressStrainLessons = [
       },
       {
         prompt: 'Why can steel with a lower yield strength than a ceramic still absorb more impact energy?',
-        answer: 'Impact energy relates to the area under the stress–strain curve, not to the height of its first knee. The steel strains to roughly 24% before fracture while the ceramic breaks near 0.1%. The enclosed area, the toughness, is far larger for the steel.',
+        answer: 'Impact energy relates to the area under the stress–strain curve. The height where the curve first bends says little about it. The steel strains to roughly 24% before fracture while the ceramic breaks near 0.1%. The enclosed area, the toughness, is far larger for the steel.',
       },
       {
         prompt: 'The specimen narrows as it stretches. Why do engineers often still compute stress from the original area?',
@@ -151,11 +151,11 @@ export const stressStrainLessons = [
     concepts: [
       {
         title: 'Elastic recovery and permanent set',
-        text: String.raw`Load a ductile metal past yield, then release it. The stress returns to zero along a line parallel to the original elastic slope. The strain that comes back is \(\sigma/E\). The rest is permanent plastic strain: \[\varepsilon_p=\varepsilon-\frac{\sigma}{E}.\] A design that must return to its shape must keep stress below yield, with margin. A forming process such as bending a strip uses plastic strain on purpose.`,
+        text: String.raw`Load a ductile metal past yield, then release it. The stress returns to zero along a line parallel to the original elastic slope. The strain that comes back is \(\sigma/E\). The rest is permanent plastic strain. \[\varepsilon_p=\varepsilon-\frac{\sigma}{E}.\] A design that must return to its shape must keep stress below yield, with margin. A forming process such as bending a strip uses plastic strain on purpose.`,
       },
       {
         title: 'Strain hardening',
-        text: 'Plastic flow in a metal makes it stronger as it goes. Unload a specimen from a high stress and reload it, and it yields near the stress it reached before, not at the original yield strength. This is strain hardening, or work hardening. A cold-rolled sheet is stronger than the same alloy annealed, but it has used up part of its ductility. The mechanism, the movement and tangling of dislocations, is in the microstructure unit.',
+        text: 'Plastic flow in a metal makes it stronger as it goes. Unload a specimen from a high stress and reload it, and it yields near the stress it reached before. That stress is higher than the original yield strength. This is strain hardening, or work hardening. A cold-rolled sheet is stronger than the same alloy in the annealed, or heat-softened, state. It has also used up part of its ductility. The mechanism is the movement and tangling of dislocations, line defects in the crystal that the microstructure unit explains.',
       },
       {
         title: 'True stress, true strain and necking',
@@ -206,7 +206,7 @@ export const shearLessons = [
       },
       {
         title: 'Bearing stress',
-        text: String.raw`The bolt also presses on the plate’s hole. The bearing stress is the force divided by the projected area, the hole diameter \(d\) (m) times the plate thickness \(t\) (m): \(\sigma_b=F/(dt)\). It is a contact stress, not a stress in the bolt. A connection can fail by bolt shear, plate bearing or plate tearing near an edge. Each needs its own check, and codes add detailing rules for spacing and edge distance.`,
+        text: String.raw`The bolt also presses on the plate’s hole. The bearing stress is the force divided by the projected area, the hole diameter \(d\) (m) times the plate thickness \(t\) (m): \(\sigma_b=F/(dt)\). It is a contact stress between bolt and plate. A connection can fail by bolt shear, plate bearing or plate tearing near an edge. Each needs its own check, and codes add detailing rules for spacing and edge distance.`,
       },
     ],
     examples: [{
@@ -285,7 +285,7 @@ export const shearLessons = [
     concepts: [
       {
         title: 'Stress depends on the plane you cut',
-        text: String.raw`A small element in plane stress has normal stresses \(\sigma_x\) and \(\sigma_y\) and a shear stress \(\tau_{xy}\), all in MPa. Rotating the element anticlockwise by \(\theta\) gives different values on the new faces. Two special orientations matter. The principal stresses are the largest and smallest normal stresses, and there the shear is zero: \[\sigma_{1,2}=\frac{\sigma_x+\sigma_y}{2}\pm\sqrt{\left(\frac{\sigma_x-\sigma_y}{2}\right)^2+\tau_{xy}^2}.\] The maximum in-plane shear equals the square-root term. Mohr’s circle plots every plane’s \((\sigma,\tau)\) on one circle with this centre and radius.`,
+        text: String.raw`A small element in plane stress has normal stresses \(\sigma_x\) and \(\sigma_y\) and a shear stress \(\tau_{xy}\), all in MPa. Rotating the element anticlockwise by \(\theta\) gives different values on the new faces. One orientation matters most. On its faces the normal stresses reach their largest and smallest values and the shear is zero. These are the principal stresses. \[\sigma_{1,2}=\frac{\sigma_x+\sigma_y}{2}\pm\sqrt{\left(\frac{\sigma_x-\sigma_y}{2}\right)^2+\tau_{xy}^2}.\] The maximum in-plane shear equals the square-root term. Mohr’s circle plots every plane’s \((\sigma,\tau)\) on one circle with this centre and radius.`,
       },
       {
         title: 'Comparing with yield',

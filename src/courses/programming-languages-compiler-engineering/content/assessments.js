@@ -30,7 +30,7 @@ export const checks = {
     question('pressure', 'register-allocation', 'Six live values must each occupy a distinct location at one instruction. If 4 registers and stack slots are the available locations, what must the allocator do?', ['Reuse two registers for overlapping live values', 'Split the block immediately before the instruction', 'Keep at least two values in memory at that point'], 2, 'Each live value needs its own location at that point. With 4 registers, at least 2 must be spilled to stack slots.'),
   ]),
   tricolour: check('tricolour-check', 'Check the tricolour invariant', [
-    question('done', 'tracing-collection', 'Marking has finished: the grey worklist is empty. What does a white object mean now?', ['It is unreachable and can be freed', 'It is reachable but has not been scanned', 'It is old and is skipped'], 0, 'Every object reachable from a root is shaded grey when found and black when scanned. With no grey objects left, white objects were never reached.'),
+    question('done', 'tracing-collection', 'Marking has finished and the grey worklist is empty. What does a white object mean now?', ['It is unreachable and can be freed', 'It is reachable but has not been scanned', 'It is old and is skipped'], 0, 'Every object reachable from a root is shaded grey when found and black when scanned. With no grey objects left, white objects were never reached.'),
   ]),
   differential: check('differential-check', 'Check a differential test', [
     question('oracle', 'testing-compilers', 'The optimised build prints `5` and the reference interpreter prints `6` for the same Calx program and input. What can you conclude?', ['The mismatch proves the optimiser changed correct output', 'The input is outside the defined behaviour of Calx', 'At least one engine is wrong, so check both against the rules'], 2, 'For a well-typed program that ran within both engines’ limits, differing output signals a discrepancy. Compare both engines against the language’s semantics.'),
@@ -44,7 +44,7 @@ export const reviews = {
     question('stage', 'compiler-pipeline', '`let x: int = 3 +;` fails to build. Which stage reports the error?', ['The parser', 'The lexer', 'The type checker'], 0, 'Every character forms a valid token. The token sequence does not match the grammar, which is the parser’s concern.'),
   ]),
   scanning: review('scanning-review', 'Review tokens and grammars', [
-    question('longest', 'lexical-analysis', 'How many tokens does the Calx lexer produce for `x>=10`?', ['3', '4', '5'], 0, 'Longest match gives `x`, `>=` and `10`: three tokens.'),
+    question('longest', 'lexical-analysis', 'How many tokens does the Calx lexer produce for `x>=10`?', ['3', '4', '5'], 0, 'Longest match gives the three tokens `x`, `>=` and `10`.'),
     question('ambiguous', 'context-free-grammars', 'Why is `E → E - E | n` ambiguous?', ['It is left-recursive', '`n - n - n` has two parse trees', 'It has no start symbol'], 1, 'The string can group as (n − n) − n or n − (n − n), two different trees.'),
     question('ll', 'top-down-parsing', 'Why is `E → E + T | T` not LL(1)?', ['The two FIRST sets overlap, so one token cannot choose', 'The lookahead must come from FOLLOW(E) in this production', 'The parser cannot decide whether T consumes an empty input'], 0, 'Both alternatives begin with whatever T begins with, so both land in the same table cells.'),
   ]),
@@ -101,7 +101,14 @@ export const capstone = {
     '2. A ternary expression `c ? x : y`, lowered with control flow like `&&`, so only the chosen side is evaluated.',
     '3. A unary bitwise-not `~` on `int`, with folding and a WebAssembly lowering (`i32.xor` with −1).',
     '',
-    'Deliver a short report with the grammar change and its precedence; the AST node or desugaring; the type rule written as a judgement; the IR lowering; any optimiser rule you added and why it preserves traps; and the bytecode, register-machine and WebAssembly output for one example.',
+    'Deliver a short report that covers these points.',
+    '',
+    '- The grammar change and its precedence.',
+    '- The AST node or desugaring.',
+    '- The type rule written as a judgement.',
+    '- The IR lowering.',
+    '- Any optimiser rule you added and why it preserves traps.',
+    '- The bytecode, register-machine and WebAssembly output for one example.',
     '',
     'Use the existing sum-loop as a control case before adding your feature. With input 5 it prints nothing and returns 15. The unoptimised VM executes 75 instructions. Record the preset or full source text, inputs, configuration, printed lines, return value and any trap so someone else can reproduce each row.',
     '',

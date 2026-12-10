@@ -39,19 +39,19 @@ const curriculum = [
 export default {
   id: 'software-modernization',
   title: 'Software Modernization',
-  summary: 'Learn how to recover the architecture of a live system, migrate it in steps and use evidence to switch, recover and retire earlier software.',
+  summary: 'Learn how to find out how an existing service works, replace it one part at a time and verify that people can still do their work.',
   overview: {
     discipline: 'software-development',
     difficulty: 'Applied',
     minutes: curriculum.flatMap(group => group.units).flatMap(unit => unit.lessons)
       .reduce((total, lesson) => total + lesson.minutes, 85),
     audience: 'STEM professionals and software developers who can read a short function and want to evolve an existing service safely.',
-    prerequisites: [{ label: 'Start with tracing inputs and outputs in one language, reading tables and percentages, and following a build or release in source control.' }],
+    prerequisites: [{ label: 'Required preparation', note: 'Trace a function’s inputs and outputs in one programming language, read tables and percentages, and find the version used for a build or release in source control.' }],
     objectives: [
-      'Recover a dependency map and choose a bounded modernisation increment.',
-      'Capture current behaviour and verify observable contracts and effects in Java and JavaScript/TypeScript.',
-      'Sequence API, data, frontend and runtime changes through a period of coexistence.',
-      'Apply cutover, recovery and retirement criteria using reconciled evidence.',
+      'Map which parts of a system rely on each other and choose one change you can check on its own.',
+      'Use Java, JavaScript and TypeScript examples to compare what programs return and what they change.',
+      'Plan changes to the application programming interface (API), stored data, screens and runtime while old and new versions run together.',
+      'Use the results to decide when to switch to the new version, recover from a failure and remove the old version.',
     ],
   },
   curriculum,

@@ -1,4 +1,4 @@
-export const authority = 'At Alder, Mira manages work assignments and support. Inez owns technical acceptance and operational readiness. Ari owns shared delivery commitments and approves borrowed staffing. Rowan is the People partner who helps route formal concerns. The approved hiring authority owns selection and offers. A separate reporting channel handles concerns involving the manager.';
+export const authority = 'At Alder, Mira manages work assignments and support. Inez owns technical acceptance and operational readiness. Ari owns shared delivery commitments and approves borrowed staffing. Rowan is the People partner, a human resources adviser who helps route formal concerns. The approved hiring authority owns selection and offers. A separate reporting channel handles concerns involving the manager.';
 
 export const handoffs = {
   expectation: 'The day-1 work agreement requires a verification link in each handoff before review. Inez can approve an alternate evidence path.',

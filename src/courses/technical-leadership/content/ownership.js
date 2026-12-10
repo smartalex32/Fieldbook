@@ -35,7 +35,7 @@ export const ownershipLessons = [
     minutes: 11,
     markdown: true,
     prerequisites: ['who-keeps-the-decision'],
-    intuition: 'A gallery operator asks Sol to turn on the new pipeline. Sol can deploy the code. Who can authorise the change, and who responds if its effects cross the archive boundary?',
+    intuition: 'A gallery operator asks Sol to turn on the new pipeline, the chain of software that carries readings to the archive and dashboard. Sol can deploy the code. Who can authorise the change, and who responds if its effects cross the archive boundary?',
     figureAfter: 'Alder pilot charter',
     concepts: [
       {
@@ -44,7 +44,7 @@ export const ownershipLessons = [
       },
       {
         title: 'Name the type of participation',
-        text: 'A decision owner makes a named choice within their remit and keeps the rationale and follow-up current. Reviewers challenge the reasoning or evidence. An approval allows a specified action or change to a shared obligation. An implementer carries out the agreed work and reports results. Ivo may both review a proposal and approve an archive contract change. Give each required approver something specific to accept, and tell them what occurs if their approval is pending.',
+        text: 'A decision owner makes a named choice within their remit, the area they are authorised to decide, and keeps the rationale and follow-up current. Reviewers challenge the reasoning or evidence. An approval allows a specified action or change to a shared obligation. An implementer carries out the agreed work and reports results. Ivo may both review a proposal and approve an archive contract change. Give each required approver something specific to accept, and tell them what occurs if their approval is pending.',
       },
       {
         title: 'Route a choice beyond the charter',

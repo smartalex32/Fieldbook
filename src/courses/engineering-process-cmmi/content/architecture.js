@@ -15,7 +15,7 @@ export const architectureLessons = [
       },
       {
         title: 'Leave a trace at each handoff',
-        text: 'An engineering process is a repeatable way to turn a need into an outcome. A handoff occurs when one person or system passes work to the next. The request gives the developer a failing example. The reviewer records a decision about a particular revision. The release record says which version went live. These records can later help someone reconstruct what happened.',
+        text: 'An engineering process is a repeatable way to turn a need into an outcome. A handoff occurs when one person or system passes work to the next. The request gives the developer a failing example. The reviewer records a decision about a particular revision, one saved and numbered version of the code. The release record says which version went live. These records can later help someone reconstruct what happened.',
       },
     ],
     questions: [],
@@ -37,7 +37,7 @@ export const architectureLessons = [
       },
       {
         title: 'Specify what moves across each boundary',
-        text: 'A trigger is an event that starts a process instance, such as receiving a change request. An entry condition describes what must be ready to start work. An input is what the process uses. Tarn requires a reproducible example and expected output before implementation. An exit condition describes when work can move on. Tarn requires a decision about the candidate revision and a check of that revision before release. The released report version is an output. Restoring the intended display is the outcome that matters to the laboratory.',
+        text: 'A trigger is an event that starts one run of the process, such as receiving a change request. An entry condition describes what must be ready to start work. An input is what the process uses. Tarn requires a reproducible example and expected output before implementation. An exit condition describes when work can move on. Tarn requires a decision about the candidate revision and a check of that revision before release. The released report version is an output. Restoring the intended display is the outcome that matters to the laboratory.',
       },
       {
         title: 'Show the return path',
@@ -46,7 +46,7 @@ export const architectureLessons = [
     ],
     examples: [{
       title: 'A reproducible request becomes a release',
-      text: 'A request supplies one input value, 2.50 MPa, and shows that the displayed summary says 2.5 MPa. Tarn wants two decimal places while keeping the same stored measurement. The developer changes the formatter. The reviewer and automated check exercise the example on the candidate revision. The operator publishes the checked version and records an observed display of 2.50 MPa. The next request can use the same sequence with a different example.',
+      text: 'A request supplies one input value, 2.50 megapascals (MPa), a unit of stress, and shows that the displayed summary says 2.5 MPa. Tarn wants two decimal places while keeping the same stored measurement. The developer changes the formatter. The reviewer and automated check exercise the example on the candidate revision. The operator publishes the checked version and records an observed display of 2.50 MPa. The next request can use the same sequence with a different example.',
     }],
     questions: [
       { prompt: 'A release decision accepts candidate r21 but the implementation team supplies r22. Which exit condition should the release step check?', answer: 'It should check that the decision and the automated check apply to the candidate being released. Send r22 back for a decision and check, or release r21 if it is still the intended approved candidate.' },
@@ -90,7 +90,7 @@ export const architectureLessons = [
   {
     id: 'read-cmmi-claims',
     title: 'Read a CMMI capability or maturity claim',
-    summary: 'Interpret the public model vocabulary and identify the scope a rating would describe.',
+    summary: 'Read a rating from the Capability Maturity Model Integration (CMMI) framework and identify which teams, practices or parts of the organisation it covers.',
     minutes: 14,
     prerequisites: ['assign-process-ownership'],
     markdown: true,
@@ -99,7 +99,7 @@ export const architectureLessons = [
     concepts: [
       {
         title: 'Locate the term in the model',
-        text: 'Capability Maturity Model Integration (CMMI) is ISACA’s model for improving organisational capabilities and performance. A domain places the model in a context such as Development. A Capability Area groups related Practice Areas, which organise practices around a particular topic. Within a Practice Area, a practice group collects practices at one level.\n\nThe public version 3.0 names help you find a topic. For instance, look at Configuration Management when discussing versioned releases, Process Quality Assurance for adherence to agreed work, and Managing Performance & Measurement for the use of metrics. Tarn’s checklist is a local process asset, a reusable resource for carrying out the work.',
+        text: 'Capability Maturity Model Integration (CMMI) is a published model for improving how organisations work. ISACA, the professional association that owns it, maintains the model and its appraisal method. A domain places the model in a context such as Development. A Capability Area groups related Practice Areas, which organise practices around a particular topic. Within a Practice Area, a practice group collects practices at one level.\n\nThe public version 3.0 names help you find a topic. For instance, look at Configuration Management when discussing versioned releases, Process Quality Assurance for adherence to agreed work, and Managing Performance & Measurement for the use of metrics. Tarn’s checklist is a local process asset, a reusable resource for carrying out the work.',
       },
       {
         title: 'Read two scales with two scopes',

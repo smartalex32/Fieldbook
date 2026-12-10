@@ -73,7 +73,7 @@ export const accountabilityLessons = [
     minutes: 19,
     prerequisites: ['decisions-outlive-release', 'design-for-privacy'],
     illustration: false,
-    intuition: 'Fictional Amber Library evaluates artificial intelligence (AI) to route parcel assistance requests. In a replay, people who use the main language often reach the right queue. Errors for a smaller language group may cause missed collection windows. Staff want the time savings so they can handle the backlog.',
+    intuition: 'Fictional Amber Library evaluates artificial intelligence (AI) to route parcel assistance requests. In a replay, a test that runs past requests through the tool, people who use the main language often reach the right queue. Errors for a smaller language group may cause missed collection windows. Staff want the time savings so they can handle the backlog.',
     concepts: [
       {
         title: 'Define the action and its consequences',
@@ -81,7 +81,7 @@ export const accountabilityLessons = [
       },
       {
         title: 'Compare outcomes for the people exposed',
-        text: 'A subgroup is a subset with a shared characteristic relevant to the question. Compare an error count with the number of cases checked in that group. Report both counts and rates. A pooled rate can hide concentration of error, and a small sample can leave the true operating rate uncertain. Check the reliability of the human-labelled comparison and use only the group data authorised for evaluation.',
+        text: 'A subgroup is a subset with a shared characteristic relevant to the question. Compare an error count with the number of cases checked in that group. Report both counts and rates. A pooled rate can hide concentration of error, and a small sample can leave the true operating rate uncertain. Check the reliability of the human-labelled comparison, the staff judgements of the correct queue that the model is scored against, and use only the group data authorised for evaluation.',
       },
       {
         title: 'Specify intervention, appeal and review before rollout',
@@ -108,7 +108,7 @@ export const accountabilityLessons = [
     illustration: false,
     markdown: true,
     relevance: 'Optional preparation. Read [how to write a reviewable investigation record and reopening rule](#course/root-cause-analysis/write-the-investigation-record). A causal finding explains what the evidence supports. This lesson uses that finding to decide what should happen next.',
-    intuition: 'Amber Library has an AI routing replay and a locker replacement estimate. The service director needs two separate decisions. A small shadow evaluation might help resolve uncertainty about the routing tool, while the capital decision depends on maintenance and end-of-use evidence.',
+    intuition: 'Amber Library has an artificial intelligence (AI) routing replay and a locker replacement estimate. The service director needs two separate decisions. A small shadow evaluation might help resolve uncertainty about the routing tool, while the capital decision depends on maintenance and end-of-use evidence.',
     concepts: [
       {
         title: 'Write the finding and decision as separate claims',
@@ -120,7 +120,7 @@ export const accountabilityLessons = [
       },
       {
         title: 'Define when to stop, revisit or close',
-        text: 'For each condition state a signal, who observes it, what to do and when to tell the decision owner. Keep prior versions to show why action changed. Record which finding a new observation undermines and what still holds. If the evidence changes during a trial, use the agreed fallback and reopen the appropriate part rather than silently widening the authority.',
+        text: 'For each condition state a signal, who observes it, what to do and when to tell the decision owner. Keep prior versions to show why action changed. Record which finding a new observation undermines and what still holds. If the evidence changes during a trial, use the agreed fallback, reopen the appropriate part and keep the authority within its signed limits.',
       },
     ],
     examples: [{

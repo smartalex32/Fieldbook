@@ -34,7 +34,7 @@ export const informationLessons = [
     outcome: 'Write a defensive handoff, name escalation and communication owners, and describe how remediation is confirmed.',
     minutes: 16,
     prerequisites: ['information-has-a-purpose', 'evidence-before-release'],
-    intuition: 'During an authorised records review, the fictional Moss County team receives a redacted internal summary R-17. It indicates that a resident notice may have reached an unintended audience. The summary omits identities and system details. Scope and cause are unknown. Residents may need timely advice, and the team needs time to confirm what happened.',
+    intuition: 'During an authorised records review, the fictional Moss County team receives a redacted internal summary R-17, with sensitive details removed. It indicates that a resident notice may have reached an unintended audience. The summary omits identities and system details. Scope and cause are unknown. Residents may need timely advice, and the team needs time to confirm what happened.',
     concepts: [
       {
         title: 'Send the minimum evidence to a responsible recipient',
@@ -46,7 +46,7 @@ export const informationLessons = [
       },
       {
         title: 'Plan remediation and communication together',
-        text: 'Remediation means correcting the problem or reducing its effects. Ask an authorised reviewer to confirm the corrective change and monitor for recurrence. Plan an advisory that explains impact, protective actions, remaining uncertainty and next updates. Coordinate with the operator, affected parties and appropriate authorities as applicable. Where the European Union’s General Data Protection Regulation applies, article 33 requires the controller, the organisation or person deciding the purposes and means of processing, to notify the competent supervisory authority unless a personal data breach is unlikely to pose a risk to people’s rights and freedoms. The controller must act without undue delay and, where feasible, within 72 hours of becoming aware of the breach. Article 34 addresses a separate recipient. When the breach is likely to pose a high risk to people’s rights and freedoms, the controller must communicate with affected people without undue delay, subject to that article’s exceptions. The privacy lead checks scope, risk and the two notification decisions while the security owner assesses exposure and tracks remediation.',
+        text: 'Remediation means correcting the problem or reducing its effects. Ask an authorised reviewer to confirm the corrective change and monitor for recurrence. Plan an advisory that explains impact, protective actions, remaining uncertainty and next updates. Coordinate with the operator, affected parties and appropriate authorities as applicable. Where the European Union’s General Data Protection Regulation (GDPR) applies, article 33 requires the controller, the organisation or person deciding the purposes and means of processing, to notify the competent supervisory authority, the data protection regulator responsible for the case, unless a personal data breach is unlikely to pose a risk to people’s rights and freedoms. The controller must act without undue delay and, where feasible, within 72 hours of becoming aware of the breach. Article 34 covers a second notice, to the affected people themselves. When the breach is likely to pose a high risk to people’s rights and freedoms, the controller must communicate with affected people without undue delay, subject to that article’s exceptions. The privacy lead checks scope, risk and the two notification decisions while the security owner assesses exposure and tracks remediation.',
       },
     ],
     figureAfter: 'Plan remediation and communication together',
@@ -76,7 +76,7 @@ export const informationLessons = [
       },
       {
         title: 'Check what can still identify a person',
-        text: 'Pseudonymisation replaces direct identifiers with coded values while keeping separately protected information that can restore the link. A separately mapped identifier can still be personal data, and timing or location may also make an individual recognisable. Use aggregation, access restrictions and controlled retention together. In a small group, one appointment may still imply who sought help.',
+        text: 'Pseudonymisation replaces direct identifiers with coded values while keeping separately protected information that can restore the link. A separately mapped identifier can still be personal data, and timing or location may also make an individual recognisable. Use aggregation, which reports totals for groups in place of individual records, together with access restrictions and controlled retention. In a small group, one appointment may still imply who sought help.',
       },
       {
         title: 'Apply the relevant rules and record the decision',

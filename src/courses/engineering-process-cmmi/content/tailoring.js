@@ -42,11 +42,11 @@ export const tailoringLessons = [
       },
       {
         title: 'Handle an exception with a time limit',
-        text: 'An exception is an authorised departure from the applicable process rule. Tarn sometimes allows a signed, independent review outside the normal tool when that tool is unavailable. Approval must precede release and name the candidate revision, reason, residual risk, substitute evidence, owner, and end of the exception. An exception to the recording channel preserves the independent review. A postponed review would require a different decision under Tarn’s rules.',
+        text: 'An exception is an authorised departure from the applicable process rule. Tarn sometimes allows a signed, independent review outside the normal tool when that tool is unavailable. Approval must precede release and name the candidate revision, reason, residual risk (the risk that remains after the substitute is in place), substitute evidence, owner, and end of the exception. An exception to the recording channel preserves the independent review. A postponed review would require a different decision under Tarn’s rules.',
       },
       {
         title: 'Translate the decision into the tool',
-        text: 'A branch is a named line of development in Git. In GitLab, a merge request proposes integrating changes from a branch and gives reviewers a place to discuss and record a decision. Free-tier approvals are optional in GitLab. Premium and Ultimate can enforce configured approval rules. A team using optional approvals still needs a reliable way to apply its review policy, such as a designated release authority checking the evidence before authorising release.',
+        text: 'Git is a version control system, a tool that records each saved change to a set of files. A branch is a named line of development in Git. GitLab is a service that hosts Git projects. In GitLab, a merge request proposes integrating changes from a branch and gives reviewers a place to discuss and record a decision. On GitLab’s Free tier, approvals are optional. The paid Premium and Ultimate tiers can enforce configured approval rules. A team using optional approvals still needs a reliable way to apply its review policy, such as a designated release authority checking the evidence before authorising release.',
       },
     ],
     examples: [{
@@ -76,11 +76,11 @@ export const tailoringLessons = [
       },
       {
         title: 'Join the records on a version',
-        text: 'A commit identifies a specific state of the tracked source. A pipeline runs a configured sequence of automated jobs. A continuous integration (CI) job can store an artifact, a file produced during the job, such as test results or a package. Compare the revision on the review decision and pipeline to the released revision. Tarn uses a simplified workflow where all three cite the same candidate commit. When a merge or packaging step creates a different revision, record the relationship and verify the actual release candidate under the applicable policy. An approval on an earlier draft does not by itself cover the changed contents.',
+        text: 'A commit identifies a specific state of the tracked source. A pipeline runs a configured sequence of automated jobs. A continuous integration (CI) job can store an artifact, a file produced during the job, such as test results or a package. Compare the revision on the review decision and pipeline to the released revision. Tarn uses a simplified workflow where all three cite the same candidate commit. When a merge or packaging step creates a different revision, record the relationship and verify the actual release candidate under the applicable policy. An approval on an earlier draft covers only that draft’s contents.',
       },
       {
         title: 'Keep the approved state retrievable',
-        text: 'Status accounting is keeping a record of configuration versions and decisions, including what was approved, what changed, and what was delivered. In this example the operator controls merges into the protected release branch and direct push is explicitly disabled. Verify all effective GitLab branch rules and roles. A GitLab artifact can expire under its configured retention policy, with exceptions such as retained jobs or recent pipelines depending on settings. Keep the required release evidence through the review period and test retrieval from a historical release. The branch, retention period and approval rules are local settings.',
+        text: 'Status accounting is keeping a record of configuration versions and decisions, including what was approved, what changed, and what was delivered. In this example the operator controls merges into the protected release branch. Direct push, sending commits straight to the branch without a merge request, is explicitly disabled. Verify all effective GitLab branch rules and roles. A GitLab artifact can expire under its configured retention policy, with exceptions such as retained jobs or recent pipelines depending on settings. Keep the required release evidence through the review period and test retrieval from a historical release. The branch, retention period and approval rules are local settings.',
       },
     ],
     examples: [

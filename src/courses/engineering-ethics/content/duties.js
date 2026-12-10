@@ -46,7 +46,7 @@ export const dutiesLessons = [
       },
       {
         title: 'Check the source of legal authority',
-        text: 'A legal duty is a requirement imposed by applicable law or regulation. The National Society of Professional Engineers code is a professional source. Its public-safety and truthful-reporting canons help frame a choice. Ohio Administrative Code rule 4733-35-01 identifies Ohio registrants as bound by the chapter, and rule 4733-35-03 sets out duties to protect the public. For a real decision, establish jurisdiction, role and activity and have the appropriate legal, regulatory or licensing specialist confirm the applicable duties.',
+        text: 'A legal duty is a requirement imposed by applicable law or regulation. The National Society of Professional Engineers code is a professional source. Its canons, the numbered core rules of the code, on public safety and truthful reporting help frame a choice. Ohio Administrative Code rule 4733-35-01 says the chapter binds registrants, the engineers and surveyors registered with the Ohio board, and rule 4733-35-03 sets out duties to protect the public. For a real decision, establish jurisdiction, role and activity and have the appropriate legal, regulatory or licensing specialist confirm the applicable duties.',
       },
     ],
     figureAfter: 'Check the source of legal authority',
@@ -81,7 +81,7 @@ export const dutiesLessons = [
       },
       {
         title: 'Disclose early enough for someone else to act',
-        text: 'Tell the designated decision owner or procurement lead what the interest is, how it relates to the work and which steps you have already taken. Keep private details proportionate to the decision. Check the adopted rule and applicable law before continuing. For example, Ohio rule 4733-35-05 includes disclosure requirements for covered engineers and surveyors and restrictions on certain supplier considerations. Disclosure gives an authority information to act on. Separate controls may still be required.',
+        text: 'Tell the designated decision owner or procurement lead, the person running the purchase, what the interest is, how it relates to the work and which steps you have already taken. Keep private details proportionate to the decision. Check the adopted rule and applicable law before continuing. For example, Ohio rule 4733-35-05 includes disclosure requirements for covered engineers and surveyors and restrictions on certain supplier considerations. Disclosure gives an authority information to act on. Separate controls may still be required.',
       },
       {
         title: 'Move the affected judgement',

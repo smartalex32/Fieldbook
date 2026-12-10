@@ -11,7 +11,7 @@ export const writingLessons = [
     concepts: [
       {
         title: 'Two readers see the same blank',
-        text: 'At the fictional Parkline soil-monitoring station, a sensor records readings and a gateway, the device that forwards them, sends them over a link to a service. The service shows received readings on a dashboard. After the link returns from an outage, the screen starts filling with new readings, but gaps remain for the outage. The operator needs to know whether the earlier readings are available for the daily summary. The service engineer needs to know which part of the system to investigate.',
+        text: 'At the fictional Parkline soil-monitoring station, a sensor records readings and a gateway, the device that forwards them, sends them over a network link to a service, a program running on a remote server. The service shows received readings on a dashboard. After the link returns from an outage, the screen starts filling with new readings, but gaps remain for the outage. The operator needs to know whether the earlier readings are available for the daily summary. The service engineer needs to know which part of the system to investigate.',
       },
       {
         title: 'Start with what the reader must do',

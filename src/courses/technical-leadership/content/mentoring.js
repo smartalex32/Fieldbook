@@ -48,7 +48,7 @@ export const mentoringLessons = [
     ],
     examples: [{
       title: 'Sol’s assignment for the next build',
-      text: 'By the review pre-read, send Mara and Ivo a versioned replay packet for both receivers. Include expected and observed identifiers, field comparisons, elapsed replay and a record of the rehearsal to be confirmed by Nadia. Sol may choose the comparison method and bench test order. Meet after the first reconciliation to examine one unexpected record. Stop and bring the evidence back if either receiver changes versions, a record fails integrity, or Operations cannot confirm the rehearsal.',
+      text: 'By the review pre-read, the papers circulated before the meeting, send Mara and Ivo a versioned replay packet for both receivers. Include expected and observed identifiers, field comparisons, elapsed replay and a record of the rehearsal to be confirmed by Nadia. Sol may choose the comparison method and bench test order. Meet after the first reconciliation to examine one unexpected record. Stop and bring the evidence back if either receiver changes versions, a record fails integrity, or Operations cannot confirm the rehearsal.',
     }],
     questions: [
       { prompt: 'The assigned bench slot stays open, but Ivo cannot provide the older importer output before the review pre-read. What should Sol bring to Mara?', answer: 'Report the missing receiver evidence and the time it can be obtained. Bring the available result and propose partial review, a new run date or an agreed equivalent test with Ivo. Keep technical entry pending until the required evidence is available and confirmed.' },

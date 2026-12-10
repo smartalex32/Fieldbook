@@ -38,7 +38,7 @@ export const evidenceLessons = [
     concepts: [
       {
         title: 'Choose the view that answers the question',
-        text: 'A process diagram is useful when order, direction or responsibility matters. For REC-01, the verifier asks where timing starts and stops. A comparison table is useful when the reader needs exact values, conditions and exceptions. Begin with a sentence that the visual and its caption must support. Include the labels a reader will need to reach it without hearing your explanation.',
+        text: 'A process diagram is useful when order, direction or responsibility matters. For REC-01, the Parkline requirement that each outage reading be acknowledged within 20 seconds (s), the verifier asks where timing starts and stops. A comparison table is useful when the reader needs exact values, conditions and exceptions. Begin with a sentence that the visual and its caption must support. Include the labels a reader will need to reach it without hearing your explanation.',
       },
       {
         title: 'Draw the event boundary',
@@ -82,11 +82,11 @@ export const evidenceLessons = [
     concepts: [
       {
         title: 'Make the report inspectable',
-        text: 'Lead with the test question and a summary that states the main finding and its reach. In the body give the method, results, interpretation and limitations. A method supplies the configuration, input, timing endpoints and decision rule. Keep raw times by run or link an identified record, then report any derived totals. This lets a second reader audit a claim without relying on your interpretation.',
+        text: 'Lead with the test question and a summary that states the main finding and its reach. In the body give the method, results, interpretation and limitations. A method supplies the configuration, input, timing endpoints and decision rule. Keep raw times by run or link an identified record, then report any derived totals. This lets a second reader check a claim without relying on your interpretation.',
       },
       {
         title: 'Compare the full interval with the limit',
-        text: `The case stipulates an elapsed-time error bound of ±${timingBound} s for each observed time, measured against one bench time reference. A displayed 15 s therefore means an interval from 14 s to 16 s. Confirm arrival by the inclusive ${deadline} s deadline when the upper end is at or below ${deadline} s. Call it definitely late when the lower end exceeds ${deadline} s. When the interval crosses the deadline, classify the timing as unresolved. An operational log with no acknowledgement by ${observationEnd} s supplies an observed absence, which prevents confirming the four-ID criterion.`,
+        text: `The case sets an agreed elapsed-time error bound of ±${timingBound} s for each observed time, measured against one bench time reference. A displayed 15 s therefore means an interval from 14 s to 16 s. Confirm arrival by the inclusive ${deadline} s deadline when the upper end is at or below ${deadline} s. Call it definitely late when the lower end exceeds ${deadline} s. When the interval crosses the deadline, classify the timing as unresolved. An operational log with no acknowledgement by ${observationEnd} s supplies an observed absence, which prevents confirming the four-ID criterion.`,
       },
       {
         title: 'Name the reason the claim could change',
@@ -100,7 +100,7 @@ export const evidenceLessons = [
         { title: 'Original summary', text: `“The queue fixed recovery. All observed results were on time.”` },
         { title: 'Question and revised summary', text: `Does the queue candidate support REC-01 in the normal-load bench exercise? Under the V-01 replay procedures, the candidate confirmed all four normal-load acknowledgements by 20 s. The current design confirmed two. Wider load coverage remains open.` },
       ],
-      text: `**Method.** Apply [V-01](#course/technical-writing-communication/requirements-handoff) to IDs 41–44. ${replayProcedure} Time from gateway-recorded restoration to the service's recorded acknowledgement for each ID, using one bench time reference and the stipulated ±1 s elapsed-time bound. Observe through 30 s. B1 and Q1 use the same station, outage fixture and inputs with no competing uploads. Q2 adds a five-message-per-second competing stream for the candidate only.
+      text: `**Method.** Apply [V-01](#course/technical-writing-communication/requirements-handoff) to IDs 41–44. ${replayProcedure} Time from gateway-recorded restoration to the service's recorded acknowledgement for each ID, using one bench time reference and the agreed ±1 s elapsed-time bound. Observe through 30 s. B1 and Q1 use the same station, outage fixture and inputs with no competing uploads. Q2 adds a five-message-per-second competing stream for the candidate only.
 
 **Raw result.** Q1 recorded 8 s, 11 s, 13 s and 15 s in ID order. Q2 recorded 12 s, 17 s, 20 s and no acknowledgement for ID 44 by 30 s. B1, Q1 and Q2 remain available in the V-01 ledger.
 
@@ -142,12 +142,12 @@ export const evidenceLessons = [
       },
       {
         title: 'Rewrite the implication when the scope changes',
-        text: 'Adding a stress run changes what you must report about the candidate and what you can responsibly recommend. Check whether it adds the same comparison as before or a different operating condition. After reviewing an example revision, explain which words delimit the evidence and which words request an action.',
+        text: 'Adding a stress run changes what you must report about the candidate and what you can responsibly recommend. Check whether it adds the same comparison as before or a different operating condition. After reviewing an example revision, explain which words set the limits of the evidence and which words request an action.',
       },
     ],
     questions: [
       {
-        prompt: 'With Q2 visible, write an engineering note for ID 43. The elapsed time is 20 s, the stipulated bound is ±1 s and the deadline is inclusive at 20 s.',
+        prompt: 'With Q2 visible, write an engineering note for ID 43. The elapsed time is 20 s, the agreed bound is ±1 s and the deadline is inclusive at 20 s.',
         answer: '“Q2 ID 43 was recorded at 20 s from restoration to dashboard acknowledgement. With the ±1 s elapsed-time bound, timing spans 19–21 s and its deadline verdict is unresolved.” The interval and the verdict are both available for review.',
       },
       {

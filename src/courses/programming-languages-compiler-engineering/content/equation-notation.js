@@ -1,6 +1,6 @@
 const wrapping = {
   '2^{32}': 'Two to the power 32, the number of distinct 32-bit values.',
-  '2^{31}': 'Two to the power 31; Calx int values run from −2^31 to 2^31 − 1.',
+  '2^{31}': 'Two to the power 31. Calx int values run from −2^31 to 2^31 − 1.',
   '-2^{31}': 'The smallest Calx int, −2147483648, called INT_MIN.',
 };
 
@@ -16,7 +16,7 @@ export default {
   },
   'webassembly-and-transpilers': wrapping,
   'type-checking': {
-    '\\Gamma': 'Type environment: the types of the names in scope.',
+    '\\Gamma': 'Type environment, which gives the types of the names in scope.',
     '\\vdash': 'Turnstile, read “proves” or “gives”.',
     '\\tau': 'A type, such as int or bool.',
     e: 'An expression.',

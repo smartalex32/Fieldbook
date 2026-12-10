@@ -5,18 +5,18 @@ import { cedarPacket, cedarRestoreRecord } from './cedar-evidence.js';
 export const delivery = [
   lesson({
     id: 'who-owns-desired-state', title: 'Who owns the next version?',
-    summary: 'Distinguish the version record, the object description and the program that keeps applying it.',
+    summary: 'Explain where the team records the next release, how it describes that release and what keeps the cluster in step.',
     intro: true, minutes: 6, prerequisites: ['authorise-identities', 'roll-a-deployment'],
     intuition: 'A team edits the running Cedar Deployment for a quick fix. Overnight, a program restores a different image value. Two actors thought they owned the same decision.',
     concepts: [
-      ['Separate inputs and running objects', 'One team reviews a versioned description of the desired state. A rendering tool can turn reusable templates and inputs into object descriptions. Those descriptions still need a tool or controller to apply them through an application programming interface (API) server.'],
+      ['Separate inputs and running objects', 'One team reviews a versioned description of the desired state. A rendering tool fills in the values in a reusable template to produce complete object descriptions. Those descriptions still need a tool or controller to apply them through an application programming interface (API) server.'],
       ['Decide who keeps the live state in line', 'A release process can apply once, or a controller can observe live state and repeatedly try to match it to a reviewed description. **Drift** is a difference between the intended declaration and live state. Agree which actor owns a field, especially when another controller changes it as part of running the workload.'],
     ],
     sources: [s.controllers, s.charts, s.gitops],
   }),
   lesson({
     id: 'package-a-release', title: 'Package and inspect a release',
-    summary: 'Trace package inputs to rendered objects before authorising an installation.',
+    summary: 'Check what a release package would send to each cluster before allowing the installation.',
     minutes: 14, prerequisites: ['who-owns-desired-state', 'read-api-objects'],
     relevance: 'Refresh [Infrastructure as code](#course/infrastructure-cloud-architecture/infrastructure-as-code) to connect reviewed inputs with the running system.',
     intuition: 'Two sites use the same Cedar package, with different ingress names and resources. The reviewer needs to see what each site will actually submit.',
@@ -34,11 +34,11 @@ export const delivery = [
   }),
   lesson({
     id: 'extend-with-operators', title: 'Decide where an operator belongs',
-    summary: 'Separate a custom API type from the controller that acts on it.',
+    summary: 'Explain how Kubernetes can accept a new kind of request and how a controller can act on it.',
     minutes: 14, prerequisites: ['package-a-release', 'reconcile-replicas'],
     intuition: 'The Cedar team wants the cluster to take verified, versioned backups according to a declaration and expose the last successful recovery point.',
     concepts: [
-      ['Extend the vocabulary of the API', 'A **CustomResourceDefinition** (CRD) registers a new application programming interface (API) type and schema. A **custom resource** is an object of that type. The API can validate and store an object after registration. Domain behaviour needs a program to act on that desired state.'],
+      ['Extend the vocabulary of the API', 'A **CustomResourceDefinition** (CRD) tells the application programming interface (API) about a new type of object. It also gives the schema, the rules for which fields that object can contain. A **custom resource** is an object of that type. The API can validate and store an object after registration. A program still has to read the object and carry out the requested work, such as making a backup.'],
       ['Put repeated operational knowledge in a controller', 'An **operator** uses a controller to manage application-specific steps from custom resources. For Cedar it can request a backup job, observe whether it completed, and record an application-level result. Use stable operation identities so repeating a reconcile after an interruption can find existing work instead of creating duplicate backups.'],
       ['Review ownership and deleting with data present', 'Identify who installs the CRD, who upgrades its schema and who gives the controller permission to act. Check status and reconcile errors separately from the resource spec. Test repeated requests, interrupted work and recovery on synthetic data before granting write powers. Understand the effect of deleting a CRD or an object that owns other resources.'],
     ],
@@ -51,13 +51,13 @@ export const delivery = [
   }),
   lesson({
     id: 'reconcile-from-git', title: 'Reconcile reviewed declarations from Git',
-    summary: 'Distinguish render, sync and application health and choose a durable way to repair drift.',
+    summary: 'Check what Git asks for, what the delivery tool applied and whether the catalogue works.',
     minutes: 14, prerequisites: ['extend-with-operators', 'roll-a-deployment'],
     intuition: 'An emergency edit changes the running Cedar image. The Git repository still asks for the earlier version. The delivery controller needs a clear policy for which version to keep.',
     concepts: [
-      ['Pull a version that can be identified later', 'OpenGitOps describes declarative, versioned and immutable desired state that is pulled automatically and continuously reconciled. Record the reviewed revision and pinned dependencies. The delivery agent compares the rendered target with what it observes from the Kubernetes application programming interface (API).'],
-      ['Distinguish sync, drift repair and health', 'In the Argo continuous delivery project (Argo CD), automated sync can apply a new desired revision. Automatic pruning of removed resources and self-healing after live edits are separately controlled. A synced representation indicates alignment with the controller’s comparison rules. Verify Deployment health and representative requests separately. Argo CD can render Helm charts while Argo CD owns the live sync lifecycle.'],
-      ['Recover where the desired version is owned', 'Commit a reviewed revert or correction when delivery is owned through Git. Coordinate any emergency override with reconciliation policy and record an expiry and ownership transfer. Avoid continuous conflicts on fields such as replica count when an autoscaler owns them. Check data compatibility before restoring an earlier workload revision.'],
+      ['Pull a version that can be identified later', 'In the OpenGitOps model, the repository says what should run. A reviewed version stays fixed. The delivery agent fetches it automatically and keeps comparing it with the running system so it can bring the two into line. Record the reviewed revision and pinned dependencies. The delivery agent compares the rendered target with what it observes from the Kubernetes application programming interface (API).'],
+      ['Distinguish sync, drift repair and health', 'In the Argo continuous delivery project (Argo CD), automated sync can apply a new desired revision. You can configure it to remove resources that disappear from Git, a step called **pruning**. A separate **self-healing** setting controls whether it repairs changes made directly to the cluster. A synced representation indicates alignment with the controller’s comparison rules. Verify Deployment health and representative requests separately. Argo CD can render Helm charts while Argo CD owns the live sync lifecycle.'],
+      ['Recover where the desired version is owned', 'Commit a reviewed revert or correction when delivery is owned through Git. If someone must make an emergency edit directly, agree on how the delivery controller should handle it. Record when the edit expires and who takes responsibility for it. Avoid continuous conflicts on fields such as replica count when an autoscaler owns them. Check data compatibility before restoring an earlier workload revision.'],
     ],
     figure: true,
     figureAfter: 'Pull a version that can be identified later',
@@ -73,7 +73,7 @@ export const delivery = [
 export const recovery = [
   lesson({
     id: 'when-the-dashboard-turns-red', title: 'What changed when a request began to fail?',
-    summary: 'Separate the user’s symptom, the first failed observation and the recovery decision.',
+    summary: 'Record what the reader sees, find the first step that fails and decide which repair fits the evidence.',
     intro: true, minutes: 6, prerequisites: ['follow-a-service', 'reconcile-from-git'],
     intuition: 'Cedar reports a saved release, but readers see errors. At the same time a platform worker has gone quiet. Which event should guide the next check?',
     concepts: [
@@ -84,13 +84,13 @@ export const recovery = [
   }),
   lesson({
     id: 'read-cluster-evidence', title: 'Trace a symptom to its failing boundary',
-    summary: 'Choose the next observation based on context, object conditions, events and signals.',
+    summary: 'Use the cluster and application records to decide what to check after a catalogue request fails.',
     minutes: 15, prerequisites: ['when-the-dashboard-turns-red', 'follow-a-service', 'schedule-a-pod'],
     intuition: 'A client receives an error five minutes after a release. Changing the app, scheduler or gateway before finding the failed boundary can introduce a second problem.',
     concepts: [
       ['Scope the observation and read the state', 'Confirm the context, namespace, time window and expected version. Inspect the Deployment and its Pod status, then recent events. A Pod with no node and a scheduling failure has a different next check from an assigned Pod with an image pull failure. Conditions describe observations and may be stale when the component that reports them is unavailable.'],
       ['Use outputs that answer different questions', 'Container logs record output written by a process. Previous container output can help after a restart if still present. Events describe cluster actions or observed issues and have limited retention. Resource metrics such as those from Metrics Server serve current resource views and autoscaling. Service error and latency trends need an application or ingress metrics path and historical storage.'],
-      ['Test a boundary and keep the time window', 'In a known environment, use read-focused commands such as kubectl get pods, kubectl describe pod, kubectl logs and kubectl get endpointslices in the intended namespace. Compare a known healthy version or replica against the failed one. Check selectivity, readiness, port and application response in order once Domain Name System (DNS) resolution succeeds.'],
+      ['Test a boundary and keep the time window', 'In a known environment, use read-focused commands such as kubectl get pods, kubectl describe pod, kubectl logs and kubectl get endpointslices in the intended namespace. Compare a known healthy version or replica against the failed one. Once the Domain Name System (DNS) resolves the name, check which Pods the Service selects. Then check whether they are ready, which port the Service uses and what the application returns.'],
     ],
     examples: [['Distinguish absence from an image error', 'Pod cedar-a has no node and reports FailedScheduling due to memory on eligible nodes. Pod cedar-b is assigned and reports ImagePullBackOff. For cedar-a inspect assigned requests and filters. For cedar-b inspect the image digest, registry reachability and authorised pull access. A registry change cannot fix a node budget.']],
     practice: [
@@ -120,19 +120,19 @@ export const recovery = [
   }),
   lesson({
     id: 'operate-a-restricted-site', title: 'Operate a cluster with restricted connectivity',
-    summary: 'Plan local dependencies, a supported cluster lifecycle and evidence for disconnected recovery.',
+    summary: 'Plan what Cedar needs on site to keep serving requests and recover when its outside connection goes down.',
     minutes: 17, prerequisites: ['protect-stateful-data', 'recover-a-release', 'run-with-less-privilege'],
     relevance: 'Review [location constraints and disconnected sites](#course/infrastructure-cloud-architecture/restricted-and-hybrid) and [recovery objectives](#course/infrastructure-cloud-architecture/recovery-objectives) before setting a recovery target. For rack and site choices, review [availability and failure domains](#course/infrastructure-cloud-architecture/ha-and-failure-domains).',
     intuition: 'The Cedar laboratory must serve requests when its uplink is down. The people operating on-premises infrastructure also own the load-balancer path, the data and the cluster lifecycle.',
     concepts: [
-      ['List which artefacts and services must be local', 'Inventory approved image digests for the Kubernetes components, add-ons and applications, including rollback versions. Stage packages, charts, dependencies and trust material through the site’s approved transfer path. A private mirror can serve that material inside the boundary. Verify resolved content and access using a clean eligible worker. A cached image on one existing node is insufficient evidence about recovery.'],
-      ['Assign an owner to each infrastructure dependency', 'With kubeadm, the operators bootstrap the control plane and nodes and install the Pod network add-on. Check the published version skew and supported upgrade order for the actual release. A bare-metal LoadBalancer Service needs an implementation that allocates and announces addresses, such as MetalLB. Identify local name, time, identity, storage and routing services and test the platform’s actual rootless or non-root settings.'],
-      ['Plan for control-plane and data recovery', 'A highly available application programming interface (API) needs a reachable listener and a healthy backing store. In a three-member etcd cluster a voting majority is two, so one member failure can be tolerated if the others still communicate. Place members across independent failure domains. Test restoration of an etcd backup separately from application data. If the local registry or approved Git mirror fails, existing workloads may keep serving while cold starts or changes fail.'],
+      ['List which artefacts and services must be local', 'List the approved image identifiers, or digests, for Kubernetes itself, its add-ons and Cedar. Include the versions you would return to if a release fails. Use the approved transfer process to bring packages, charts, dependencies and the material used to verify trust onto the site. A private mirror can serve that material inside the boundary. Verify resolved content and access using a clean eligible worker. A cached image on one existing node is insufficient evidence about recovery.'],
+      ['Assign an owner to each infrastructure dependency', 'With kubeadm, the operators bootstrap the control plane and nodes and install the Pod network add-on. The difference between component versions is called **version skew**. Check which differences Kubernetes supports and follow the upgrade order for the release. A bare-metal LoadBalancer Service needs an implementation that allocates and announces addresses, such as MetalLB. Identify local name, time, identity, storage and routing services and test the platform’s actual rootless or non-root settings.'],
+      ['Plan for control-plane and data recovery', 'A highly available application programming interface (API) needs a reachable listener and a healthy backing store. In a three-member etcd cluster a voting majority is two, so one member failure can be tolerated if the others still communicate. Place members where one failure, such as a rack losing power, is unlikely to take down more than one member. The parts that can fail together make up a **failure domain**. Test restoration of an etcd backup separately from application data. If the local registry or approved Git mirror fails, existing workloads may keep serving while cold starts or changes fail.'],
     ],
     figure: true,
     figureAfter: 'Assign an owner to each infrastructure dependency',
     examples: [
-      ['Exercise an approved disconnected interval', 'Cedar has a three-member etcd cluster split across three independent racks. One rack loses power. Two communicating members can keep quorum. On a different eligible worker with a cold image cache, verify that the Cedar rollback digest pulls from the local registry, the volume mounts, and catalogue requests pass. Check which status is still known when the central dashboard is unreachable.'],
+      ['Exercise an approved disconnected interval', 'Cedar has a three-member etcd cluster split across three independent racks. One rack loses power. Two members that can still talk to each other have a **quorum**, the majority needed to make decisions. On a different eligible worker with a cold image cache, verify that the Cedar rollback digest pulls from the local registry, the volume mounts, and catalogue requests pass. Check which status is still known when the central dashboard is unreachable.'],
       ['Check a timed index restore', cedarRestoreRecord],
     ],
     practice: [
@@ -143,11 +143,11 @@ export const recovery = [
   }),
   lesson({
     id: 'rehearse-cedar', title: 'Rehearse a release for the Cedar catalogue',
-    summary: 'Assemble an evidence packet that supports a release decision and a recovery claim.',
+    summary: 'Collect what a colleague needs to decide whether Cedar is ready to release and verify that it can recover.',
     minutes: 18, prerequisites: ['operate-a-restricted-site', 'scale-work-and-nodes', 'recover-a-release'],
     intuition: 'Cedar has a maintenance window to publish a new index reader. The release must hold three available copies during an ordinary update and recover a verified response after one simulated failure.',
     concepts: [
-      ['Make the release claim falsifiable', 'Specify desired copies, requests, old/new overlap, a readiness contract and what the representative response must contain. Use a per-node resource ledger to show where a surge candidate can fit. Record the normal edge-to-Pod route, what persistent backing is read and which identity can edit the declaration.'],
+      ['Make the release claim falsifiable', 'Record the number of copies, the resources each needs and how many old and new copies may run together. Say what each copy must do before it can receive traffic and what a normal request should return. List the resources available on each node to show where the extra copy can run. Record the normal edge-to-Pod route, what persistent backing is read and which identity can edit the declaration.'],
       ['Rehearse a success and a failure', 'Record the reviewed source revision and the local release and rollback digests. Capture a healthy rollout trace and a contrasting blocked trace, then carry out the matching repair in the synthetic stepper. If a node-loss case drops below the ordinary rollout floor, report that shortfall and the time or steps to recover.'],
       ['Separate proof of placement, health and recoverability', 'A placed copy is an input to readiness. A ready copy helps establish an available backend. A representative request tests the user outcome. For the stored index, cite the verified restore point and compare it with the allowed data-loss window. Mark locally verified facts and untested dependencies explicitly.'],
     ],

@@ -48,7 +48,7 @@ export const briefingLessons = [
         { title: 'Original request', text: `“Approve the queue rollout because data recovery is faster.”` },
         { title: 'Decision requested', text: `Reserve one half-day of bench time and one test engineer to run a matched busy-load comparison this week. Keep field configuration unchanged during the test.` },
       ],
-      text: `**Evidence and alternatives.** BR-01 confirmed four of four normal-load acknowledgements for the queue candidate and two of four for the current design. In a candidate-only busy run one ID was unresolved at the deadline and another was absent through 30 s. Waiting avoids the bench cost and leaves the cause and workload limit open.
+      text: `**Evidence and alternatives.** Bench report BR-01 confirmed four of four normal-load acknowledgements for the queue candidate and two of four for the current design. In a candidate-only busy run one ID was unresolved at the deadline and another was absent through 30 s. Waiting avoids the bench cost and leaves the cause and workload limit open.
 
 **Recovery check.** The test engineer will repeat matched runs with the same V-01 inputs and the same five-message-per-second competing stream on both configurations. ${replayProcedure} Use the V-01 restoration-to-acknowledgement interval and inclusive 20 s criterion as a provisional busy bench screen.
 
