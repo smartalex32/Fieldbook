@@ -10,7 +10,7 @@ import {
 import { AdminPage } from '../platform/admin/index.jsx';
 import FeedbackLauncher from '../platform/FeedbackLauncher.jsx';
 import { FeaturedPaths, LearningPage, PathDetail, PathPage, PathsPage, SuggestPathPage } from '../platform/learner/index.jsx';
-import { Banner } from '../platform/learner/ui.jsx';
+import { Banner, Heading } from '../platform/learner/ui.jsx';
 import { AdminSidebar, GuestNote, PrimaryNav } from '../platform/Navigation.jsx';
 import { platformTitle, resolvePlatformRoute } from '../platform/routes.js';
 import Assessment from './Assessment.jsx';
@@ -21,6 +21,7 @@ import CourseOverview from './CourseOverview.jsx';
 import CourseReference from './CourseReference.jsx';
 import CourseSidebar from './CourseSidebar.jsx';
 import Lesson from './Lesson.jsx';
+import LoadBoundary from './LoadBoundary.js';
 import SiteHeader from './SiteHeader.jsx';
 import { completedLessons } from './navigation.jsx';
 
@@ -274,18 +275,23 @@ export default function App({ catalog }) {
               </LessonTextProvider>
             )}
             {lesson && (
-              <Lesson
-                key={courseHref(course, lesson)}
-                course={course}
-                lesson={lesson}
-                initialSection={route.section}
-                completed={completed.includes(lesson.id)}
-                setLessonComplete={setLessonComplete}
-                theme={theme}
-                scores={record?.scores}
-                onScore={saveScore}
-                canSave={canSave}
-              />
+              <LoadBoundary key={courseHref(course, lesson)} fallback={<>
+                <Heading title={lesson.title} />
+                <Banner title="This lesson could not load." tone="error"
+                  actions={<button className="button" type="button" onClick={() => window.location.reload()}>Reload lesson</button>} />
+              </>}>
+                <Lesson
+                  course={course}
+                  lesson={lesson}
+                  initialSection={route.section}
+                  completed={completed.includes(lesson.id)}
+                  setLessonComplete={setLessonComplete}
+                  theme={theme}
+                  scores={record?.scores}
+                  onScore={saveScore}
+                  canSave={canSave}
+                />
+              </LoadBoundary>
             )}
           </LearnerSession>}
         </main>
