@@ -80,6 +80,7 @@ const preparation = {
     { label: 'Optional refresher · Nearest and range queries', courseId: 'computational-geometry', lessonId: 'nearest-and-range-queries', note: 'Refresh the difference between nearest and radius searches before filtering and aligning point clouds.' },
     { label: 'Further study · Sampling and quantization', courseId: 'computer-vision-image-processing', lessonId: 'sampling-and-quantization', note: 'Compare spatial sampling in a regular image grid with sampling in a point cloud.' },
     { label: 'Further study · Robot frames and transforms', courseId: 'robotics-autonomous-systems', lessonId: 'frames-and-transforms', note: 'Place a moving sensor within the robot frame hierarchy.' },
+    { label: 'Further study · Photonics & Laser Engineering', comingSoon: true, note: 'Study how the light source and optical hardware shape a ranging instrument.' },
   ],
   'synthetic-aperture-radar-imaging': [
     { label: 'Optional refresher · Radar echo timing', courseId: 'radar', lessonId: 'how-an-echo-measures-distance', note: 'Calculate a slant range from an echo delay before reading imaging geometry.' },
@@ -98,6 +99,8 @@ const preparation = {
     { label: 'Optional refresher · Put measurements in the same frame', courseId: 'sensor-fusion-state-estimation', lessonId: 'frames-and-transforms', note: 'Check frame conventions before combining vessel motion and beam positions.' },
     { label: 'Further study · Telemetry and connected sensors', courseId: 'communications-engineering', lessonId: 'telemetry-and-iot', note: 'Compare link and reporting constraints when a sensor cannot send its full record.' },
     { label: 'Further study · Globe and coordinate grids', courseId: 'gis', lessonId: 'gis-from-globe-to-coordinate-grid', note: 'Check horizontal coordinates and projection when publishing survey observations.' },
+    { label: 'Further study · Hydrostatics, Buoyancy & Floating Structures', comingSoon: true, note: 'Connect vessel loading and attitude to the survey platform.' },
+    { label: 'Further study · Fluid Dynamics & Computational Fluid Dynamics', comingSoon: true, note: 'Study the water motion that acoustic measurements sample.' },
   ],
   'graph-theory-network-science': [
     { label: 'Optional refresher · Represent a directed graph', courseId: 'algorithms-data-structures', lessonId: 'graph-representations', note: 'Read an adjacency list before proving a property of the graph it represents.' },
@@ -105,6 +108,7 @@ const preparation = {
     { label: 'Optional refresher · Conditional probability', courseId: 'probability-statistics-data-analysis', lessonId: 'conditional-probability', note: 'Distinguish independence from conditioning before building a random network.' },
     { label: 'Further study · Network flow', courseId: 'optimization-operations-research', lessonId: 'network-flow', note: 'Connect flow conservation and capacity to an optimization model.' },
     { label: 'Further study · Queues, streams and publish-subscribe', courseId: 'distributed-systems', lessonId: 'queues-streams-pubsub', note: 'Inspect what a service dependency represents before drawing a distributed architecture as a graph.' },
+    { label: 'Further study · Knowledge Graphs & Semantic Engineering', comingSoon: true, note: 'Represent named relationships and their meanings after studying graphs as mathematical objects.' },
   ],
   'messaging-protocols-event-driven-architecture': [
     { label: 'Optional refresher · Layers and encapsulation', courseId: 'computer-networking', lessonId: 'layering', note: 'Separate transport delivery from the application contract before choosing a protocol.' },
@@ -113,6 +117,7 @@ const preparation = {
     { label: 'Optional refresher · Event time, windows and watermarks', courseId: 'data-engineering', lessonId: 'de-event-time', note: 'Place a delayed measurement in a time window before designing replay.' },
     { label: 'Further study · Real-time requirements and RTOS primitives', courseId: 'emb', lessonId: 'emb-rtos-real-time-taxonomy', note: 'Use the sensor’s timing and memory constraints to bound local buffering.' },
     { label: 'Further study · Structured logs and context', courseId: 'observability-reliability-engineering', lessonId: 'structured-logs-and-context', note: 'Trace a correlation identifier across asynchronous handoffs.' },
+    { label: 'Further study · Edge Computing & IoT Architecture', comingSoon: true, note: 'Place filtering, buffering and device recovery at gateways and intermittently connected sites.' },
   ],
   'technical-leadership': [
     { label: 'Systems Engineering · Interface contracts', courseId: 'systems-engineering', lessonId: 'interface-contracts', note: 'Optional. Read a versioned exchange before evaluating results.' },
