@@ -30,11 +30,14 @@ import engineeringProcessCmmi from './courses/engineering-process-cmmi/course.js
 import environmentalModeling from './courses/environmental-modeling/course.js';
 import gameSimulationEngineArchitecture from './courses/game-simulation-engine-architecture/course.js';
 import generativeAI from './courses/generative-ai-agentic-systems/course.js';
+import graphTheory from './courses/graph-theory-network-science/course.js';
 import guidanceNavigationControl from './courses/guidance-navigation-control/course.js';
 import humanComputerInteraction from './courses/human-computer-interaction/course.js';
 import infrastructureCloudArchitecture from './courses/infrastructure-cloud-architecture/course.js';
 import kubernetesOrchestration from './courses/kubernetes-orchestration/course.js';
+import lidarEngineering from './courses/lidar-engineering-point-cloud-processing/course.js';
 import mechanicalEngineeringMaterialsScience from './courses/mechanical-engineering-materials-science/course.js';
+import messagingProtocols from './courses/messaging-protocols-event-driven-architecture/course.js';
 import modelingSimulation from './courses/modeling-simulation/course.js';
 import numericalMethods from './courses/numerical-methods/course.js';
 import observabilityReliability from './courses/observability-reliability-engineering/course.js';
@@ -65,6 +68,8 @@ import softwareDesignPatterns from './courses/software-design-patterns/course.js
 import softwareModernization from './courses/software-modernization/course.js';
 import softwarePerformance from './courses/software-performance-engineering/course.js';
 import softwareTesting from './courses/software-testing-quality-engineering/course.js';
+import sonarUnderwaterAcoustics from './courses/sonar-underwater-acoustics/course.js';
+import syntheticApertureRadar from './courses/synthetic-aperture-radar-imaging/course.js';
 import systemsEngineering from './courses/systems-engineering/course.js';
 import technicalLeadership from './courses/technical-leadership/course.js';
 import technicalProjectManagement from './courses/technical-project-management/course.js';
@@ -73,6 +78,49 @@ import verificationValidationAccreditation from './courses/verification-validati
 
 // The full catalog resolves these links. Course manifests can also run in isolation.
 const preparation = {
+  'lidar-engineering-point-cloud-processing': [
+    { label: 'Optional refresher · Radiometric quantities', courseId: 'electro-optical-infrared-engineering', lessonId: 'radiometric-quantities', note: 'Distinguish optical power from power per unit area before comparing return strength.' },
+    { label: 'Optional refresher · Coordinates, origins and frames', courseId: 'coordinate-systems-transformations', lessonId: 'coordinates-and-frames', note: 'Name a frame and its origin before placing a return on a map.' },
+    { label: 'Optional refresher · LiDAR and point clouds', courseId: 'gis', lessonId: 'gis-lidar-point-clouds', note: 'Read point attributes and recognize a terrain product before classifying terrain.' },
+    { label: 'Optional refresher · Nearest and range queries', courseId: 'computational-geometry', lessonId: 'nearest-and-range-queries', note: 'Refresh the difference between nearest and radius searches before filtering and aligning point clouds.' },
+    { label: 'Further study · Sampling and quantization', courseId: 'computer-vision-image-processing', lessonId: 'sampling-and-quantization', note: 'Compare spatial sampling in a regular image grid with sampling in a point cloud.' },
+    { label: 'Further study · Robot frames and transforms', courseId: 'robotics-autonomous-systems', lessonId: 'frames-and-transforms', note: 'Place a moving sensor within the robot frame hierarchy.' },
+    { label: 'Further study · Photonics & Laser Engineering', comingSoon: true, note: 'Study how the light source and optical hardware shape a ranging instrument.' },
+  ],
+  'synthetic-aperture-radar-imaging': [
+    { label: 'Optional refresher · Radar echo timing', courseId: 'radar', lessonId: 'how-an-echo-measures-distance', note: 'Calculate a slant range from an echo delay before reading imaging geometry.' },
+    { label: 'Optional refresher · In-phase and quadrature signals', courseId: 'radar', lessonId: 'iq-phasors-spectra', note: 'Read a complex sample as a length and angle before summing coherent returns.' },
+    { label: 'Optional refresher · A spectrum from a short record', courseId: 'digital-signal-processing', lessonId: 'a-spectrum-from-a-short-record', note: 'Review discrete frequency bins before studying aperture processing and image resolution.' },
+    { label: 'Optional refresher · Wavelength, frequency and phase', courseId: 'rf-electromagnetic-engineering', lessonId: 'waves-and-phase', note: 'Connect a path length to phase before deriving a repeat-pass relationship.' },
+    { label: 'Optional refresher · Coordinates, origins and frames', courseId: 'coordinate-systems-transformations', lessonId: 'coordinates-and-frames', note: 'Label local axes before projecting a slant-range sample onto a map.' },
+    { label: 'Optional refresher · Globe and coordinate grids', courseId: 'gis', lessonId: 'gis-from-globe-to-coordinate-grid', note: 'Review map projection before checking geocoded products.' },
+    { label: 'Further study · Antenna ranges and pattern tests', courseId: 'antenna-microwave-engineering', lessonId: 'antenna-ranges-and-pattern-tests', note: 'Review calibration evidence for an aperture measurement.' },
+    { label: 'Further study · Sampling and quantization', courseId: 'computer-vision-image-processing', lessonId: 'sampling-and-quantization', note: 'Compare pixel spacing and measurable detail when looking at optical and microwave products.' },
+  ],
+  'sonar-underwater-acoustics': [
+    { label: 'Optional refresher · Put measurements in the same frame', courseId: 'sensor-fusion-state-estimation', lessonId: 'frames-and-transforms', note: 'Check frame conventions before combining vessel motion and beam positions.' },
+    { label: 'Further study · Telemetry and connected sensors', courseId: 'communications-engineering', lessonId: 'telemetry-and-iot', note: 'Compare link and reporting constraints when a sensor cannot send its full record.' },
+    { label: 'Further study · Globe and coordinate grids', courseId: 'gis', lessonId: 'gis-from-globe-to-coordinate-grid', note: 'Check horizontal coordinates and projection when publishing survey observations.' },
+    { label: 'Further study · Hydrostatics, Buoyancy & Floating Structures', comingSoon: true, note: 'Connect vessel loading and attitude to the survey platform.' },
+    { label: 'Further study · Fluid Dynamics & Computational Fluid Dynamics', comingSoon: true, note: 'Study the water motion that acoustic measurements sample.' },
+  ],
+  'graph-theory-network-science': [
+    { label: 'Optional refresher · Represent a directed graph', courseId: 'algorithms-data-structures', lessonId: 'graph-representations', note: 'Read an adjacency list before proving a property of the graph it represents.' },
+    { label: 'Optional refresher · Eigenvectors and modes', courseId: 'applied-engineering-mathematics', lessonId: 'eigenvectors-and-modes', note: 'Check a candidate eigenvector before studying Laplacian modes.' },
+    { label: 'Optional refresher · Conditional probability', courseId: 'probability-statistics-data-analysis', lessonId: 'conditional-probability', note: 'Distinguish independence from conditioning before building a random network.' },
+    { label: 'Further study · Network flow', courseId: 'optimization-operations-research', lessonId: 'network-flow', note: 'Connect flow conservation and capacity to an optimization model.' },
+    { label: 'Further study · Queues, streams and publish-subscribe', courseId: 'distributed-systems', lessonId: 'queues-streams-pubsub', note: 'Inspect what a service dependency represents before drawing a distributed architecture as a graph.' },
+    { label: 'Further study · Knowledge Graphs & Semantic Engineering', comingSoon: true, note: 'Represent named relationships and their meanings after studying graphs as mathematical objects.' },
+  ],
+  'messaging-protocols-event-driven-architecture': [
+    { label: 'Optional refresher · Layers and encapsulation', courseId: 'computer-networking', lessonId: 'layering', note: 'Separate transport delivery from the application contract before choosing a protocol.' },
+    { label: 'Optional refresher · Queues, streams and publish-subscribe', courseId: 'distributed-systems', lessonId: 'queues-streams-pubsub', note: 'Review what a receiver can recover after an interruption.' },
+    { label: 'Optional refresher · Simulation time, wall time and causal order', courseId: 'distributed-simulation', lessonId: 'simulation-clocks', note: 'Separate logical simulation order from message arrival in the environmental case.' },
+    { label: 'Optional refresher · Event time, windows and watermarks', courseId: 'data-engineering', lessonId: 'de-event-time', note: 'Place a delayed measurement in a time window before designing replay.' },
+    { label: 'Further study · Real-time requirements and RTOS primitives', courseId: 'emb', lessonId: 'emb-rtos-real-time-taxonomy', note: 'Use the sensor’s timing and memory constraints to bound local buffering.' },
+    { label: 'Further study · Structured logs and context', courseId: 'observability-reliability-engineering', lessonId: 'structured-logs-and-context', note: 'Trace a correlation identifier across asynchronous handoffs.' },
+    { label: 'Further study · Edge Computing & IoT Architecture', comingSoon: true, note: 'Place filtering, buffering and device recovery at gateways and intermittently connected sites.' },
+  ],
   'technical-leadership': [
     { label: 'Systems Engineering · Interface contracts', courseId: 'systems-engineering', lessonId: 'interface-contracts', note: 'Optional. Read a versioned exchange before evaluating results.' },
     { label: 'Technical Writing & Communication · Write a comment the author can act on', courseId: 'technical-writing-communication', lessonId: 'constructive-review', note: 'Optional. Practise explaining a finding and a proposed repair.' },
@@ -511,7 +559,7 @@ const preparation = {
 export const definitions = [
   // Applied Mathematics
   appliedEngineeringMathematics, probabilityStatistics, numericalMethods, optimizationOperationsResearch,
-  coordinateSystemsTransformations, computationalGeometry,
+  coordinateSystemsTransformations, computationalGeometry, graphTheory,
 
   // Physics & Materials
   physicsForEngineers, mechanicalEngineeringMaterialsScience, electricalEngineering,
@@ -520,10 +568,10 @@ export const definitions = [
   powerSystems, renewableEnergy, environmentalModeling,
 
   // RF & Photonics
-  rfElectromagnetic, antennaMicrowaveEngineering, communicationsEngineering, radar, electroOpticalInfrared,
+  rfElectromagnetic, antennaMicrowaveEngineering, communicationsEngineering, radar, electroOpticalInfrared, syntheticApertureRadar,
 
   // Signals, Sensing & Imaging
-  digitalSignalProcessing, computerVisionImageProcessing, digitalImageSignalCompression, gis,
+  digitalSignalProcessing, computerVisionImageProcessing, digitalImageSignalCompression, gis, lidarEngineering, sonarUnderwaterAcoustics,
 
   // Space Systems
   orbitalMechanics,
@@ -541,6 +589,7 @@ export const definitions = [
   softwareArchitecture, softwareDesignPatterns, algorithmsDataStructures, distributedSystems,
   concurrencyParallelProgramming, databaseEngineering, softwareTesting, softwarePerformance,
   softwareModernization, compilerEngineering, gfx, gameSimulationEngineArchitecture, humanComputerInteraction,
+  messagingProtocols,
 
   // Computer Systems & Networks
   computerArchitecture, emb, operatingSystems, computerNetworking,

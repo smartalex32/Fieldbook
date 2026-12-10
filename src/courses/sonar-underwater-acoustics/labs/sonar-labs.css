@@ -1,0 +1,58 @@
+.sonar-controls {
+  display: grid;
+  gap: .6rem 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+}
+
+.sonar-controls select {
+  width: 100%;
+  min-width: 0;
+  padding: .35rem;
+  font: inherit;
+}
+
+.sonar-plot-pair {
+  display: grid;
+  gap: .5rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+}
+
+.sonar-data summary {
+  cursor: pointer;
+  overflow-wrap: anywhere;
+  padding: .4rem 0;
+}
+
+.sonar-table-scroll {
+  max-width: 100%;
+  overflow: auto;
+}
+
+.sonar-table-scroll table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: .875rem;
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+}
+
+.sonar-table-scroll th,
+.sonar-table-scroll td {
+  border-bottom: 1px solid var(--line);
+  padding: .3rem .5rem;
+}
+
+.sonar-raster-labels {
+  background: var(--plot);
+  color: var(--text);
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .25rem;
+  padding: .25rem .5rem;
+  font-size: .875rem;
+}
+
+.sonar-raster-labels span {
+  white-space: nowrap;
+}
