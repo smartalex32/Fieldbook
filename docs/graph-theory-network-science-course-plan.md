@@ -344,15 +344,18 @@ Static figures (`StaticFigure`, theme tokens): one relationship in five encoding
 | 4A layout invariance, centrality comparison, inspect-node slider, full centrality table | `centrality` lab: layout select (fixed, circular, radial by score) with an invariance readout, measure select, inspect-vertex slider, sorted bar chart and table |
 | 4B Fiedler bisection, spectrum with $\lambda_2$ marker, normalized toggle, cut edges dashed rose | `spectral` lab |
 | 4B greedy modularity partition, shape-coded communities | `community` lab (shape plus tone per community, adjacency raster) |
-| 4C ER giant-component sweep with threshold at $\langle kangle = 1$, WS $C/C_0$ and $L/L_0$ sweep, BA CCDF against Poisson, seed select | `random-graph` lab |
+| 4C ER giant-component sweep with threshold at $\langle k
+angle = 1$, WS $C/C_0$ and $L/L_0$ sweep, BA CCDF against Poisson, seed select | `random-graph` lab |
 | 4D SIR with S/I/R shape and text tags, step slider | `process` lab (plus walks, consensus, cascades and Kuramoto) |
-| 4D random versus targeted removal, dual curves, $\langle k^2angle/\langle kangle$ | `resilience` lab |
+| 4D random versus targeted removal, dual curves, $\langle k^2
+angle/\langle k
+angle$ | `resilience` lab |
 | Figure `graph-representations-invariants` | adjacency-and-incidence figure (graph, $A$ and $L$ side by side) |
 | Figure `graph-centrality-contrast` | path-centralities figure (degree, betweenness and closeness winners differ) |
 | Figure `graph-fiedler-spectral-cut` | spectral-partitioning figure |
 | Figure `graph-model-families` | network-models figure on `erdos-renyi` |
 
-Section 8 witnesses adopted as Node tests: path $P_4$ has $\lambda_2 = 2-\sqrt2 pprox 0.5858$; the barbell of two $K_4$ joined by one edge has two-cluster modularity $11/26 pprox 0.4231$; the ER threshold at $n = 20$ is $p_c = 1/(n-1) pprox 0.0526$; zero bridges give $\lambda_2 = 0$ and two components; an empty graph reports path length as not defined.
+Section 8 witnesses adopted as Node tests: path $P_4$ has $\lambda_2 = 2-\sqrt2 \approx 0.5858$; the barbell of two $K_4$ joined by one edge has two-cluster modularity $11/26 \approx 0.4231$; the ER threshold at $n = 20$ is $p_c = 1/(n-1) \approx 0.0526$; zero bridges give $\lambda_2 = 0$ and two components; an empty graph reports path length as not defined.
 
 Layouts are fixed coordinates for fixtures and circular or ring coordinates for generated graphs; no force simulation runs in the browser. Communities beyond three use additional marker shapes (triangle, cross).
 
