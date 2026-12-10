@@ -1,4 +1,4 @@
-import { adjacency, degreeAssortativity, makeGraph, modularity, seededRandom } from './graph-core.js';
+import { clustering, degreeAssortativity, makeGraph, modularity, seededRandom } from './graph-core.js';
 
 // Planted partition (stochastic block model): blocks of equal size, link probability
 // pIn inside a block and pOut between blocks.
@@ -117,13 +117,9 @@ export function randIndex(nodes, first, second) {
   return pairs ? agree / pairs : 1;
 }
 
-// Triangles per vertex, used with the null-model comparison in the motif lesson.
+// Count triangles after collapsing direction and multiplicity and dropping loops.
 export function triangleCount(graph) {
-  const { out } = adjacency(graph);
-  const sets = new Map(graph.nodes.map(node => [node, new Set(out.get(node).map(([v]) => v))]));
-  let count = 0;
-  for (const [u, v] of graph.edges) for (const w of sets.get(u)) if (sets.get(v).has(w)) count += 1;
-  return count / 3;
+  return clustering(graph).triangles;
 }
 
 export function communityLab({ pIn, pOut, resolution, seed }) {

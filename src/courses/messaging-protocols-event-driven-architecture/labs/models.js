@@ -9,13 +9,18 @@
 // last and matches the parent level and any number of child levels. Wildcards at
 // the first level do not match topics that start with "$" (§4.7.2).
 export function matchMqtt(filter, topic) {
+  if (!filter || !topic || /[+#\0]/.test(topic) || filter.includes('\0')) return false;
   const shared = /^\$share\/[^/+#]+\/(.+)$/.exec(filter);
+  if (filter.startsWith('$share/') && !shared) return false;
   const pattern = (shared ? shared[1] : filter).split('/');
+  if (pattern.some((level, index) => (level.includes('#') && (level !== '#' || index !== pattern.length - 1))
+    || (level.includes('+') && level !== '+'))) return false;
+
   const levels = topic.split('/');
   if (topic.startsWith('$') && (pattern[0] === '+' || pattern[0] === '#')) return false;
   for (let index = 0; index < pattern.length; index += 1) {
     const part = pattern[index];
-    if (part === '#') return index === pattern.length - 1;
+    if (part === '#') return true;
     if (index >= levels.length) return false;
     if (part !== '+' && part !== levels[index]) return false;
   }
@@ -23,29 +28,41 @@ export function matchMqtt(filter, topic) {
 }
 
 // AMQP 0-9-1 topic exchange: words split on ".". "*" matches exactly one word,
-// "#" matches zero or more words.
+// "#" matches zero or more words. Each row records matches after that part of
+// the pattern so consecutive "#" wildcards do not repeat the same search.
 export function matchAmqpTopic(binding, routingKey) {
-  const pattern = binding.split('.');
-  const words = routingKey.split('.');
-  const match = (p, w) => {
-    if (p === pattern.length) return w === words.length;
-    if (pattern[p] === '#') {
-      for (let skip = w; skip <= words.length; skip += 1) if (match(p + 1, skip)) return true;
-      return false;
+  const pattern = binding ? binding.split('.') : [];
+  const words = routingKey ? routingKey.split('.') : [];
+  let suffix = Array(words.length + 1).fill(false);
+  suffix[words.length] = true;
+  for (const token of pattern.reverse()) {
+    const matches = Array(words.length + 1).fill(false);
+    if (token === '#') {
+      matches[words.length] = suffix[words.length];
+      for (let index = words.length - 1; index >= 0; index -= 1) {
+        matches[index] = suffix[index] || matches[index + 1];
+      }
+    } else {
+      for (let index = words.length - 1; index >= 0; index -= 1) {
+        matches[index] = (token === '*' || token === words[index]) && suffix[index + 1];
+      }
     }
-    if (w === words.length) return false;
-    return (pattern[p] === '*' || pattern[p] === words[w]) && match(p + 1, w + 1);
-  };
-  return match(0, 0);
+    suffix = matches;
+  }
+  return suffix[0];
 }
 
-// NATS subjects: tokens split on ".". "*" matches one token, ">" must be last and
-// matches one or more remaining tokens.
+// NATS subjects use nonempty, dot-separated tokens. "*" matches one token and
+// a terminal ">" matches one or more remaining tokens.
 export function matchNats(filter, subject) {
+  if (/[*>\s\0]/.test(subject) || /[\s\0]/.test(filter)) return false;
   const pattern = filter.split('.');
   const tokens = subject.split('.');
+  if (tokens.some(token => !token) || pattern.some((token, index) => !token
+    || (token.includes('*') && token !== '*')
+    || (token.includes('>') && (token !== '>' || index !== pattern.length - 1)))) return false;
   for (let index = 0; index < pattern.length; index += 1) {
-    if (pattern[index] === '>') return index === pattern.length - 1 && tokens.length > index;
+    if (pattern[index] === '>') return tokens.length > index;
     if (index >= tokens.length) return false;
     if (pattern[index] !== '*' && pattern[index] !== tokens[index]) return false;
   }
@@ -216,96 +233,100 @@ export function partitionScenario({ partitions = 6, consumers = 4, keyStrategy =
 // ---------------------------------------------------------------------------
 
 export const deliveryContracts = {
-  qos0: 'At most once (QoS 0)',
-  qos1: 'At least once (QoS 1, consumer ack)',
-  dedup: 'At least once + idempotent store',
-  qos2: 'QoS 2 hop handshake',
+  qos0: 'At most once (no retry)',
+  qos1: 'At least once (application acknowledgement)',
+  dedup: 'At least once + transactional inbox',
+  qos2: 'MQTT QoS 2 on the subscriber hop',
 };
 
 export const deliveryFailures = {
   none: 'None (healthy)',
-  frame: 'Lose a frame for #2',
-  crash: 'Consumer crashes after applying #2, before acknowledging',
-  reorder: 'Parallel path delivers #3 before #2',
+  frame: 'Lose a frame for message 2',
+  crash: 'Application crashes after applying message 2',
+  reorder: 'Parallel paths deliver 3 before 2',
 };
 
-// Lanes: 0 Producer, 1 Broker, 2 Consumer, 3 Store (application effects).
+// One bounded teaching run, with no real network. In the QoS 2 case the
+// subscriber session survives a lost protocol frame, but its application
+// ledger and the broker have no shared transaction.
 export function deliveryTrace(contract = 'qos1', failure = 'none') {
   const steps = [];
-  const applied = [];
+  const applied = new Set();
   const keys = new Set();
-  const delivered = [];
-  let lost = 0;
-  let duplicates = 0;
-  const push = (event, from, to, tags = []) => steps.push({ event, from, to, tags, ledger: applied.length, keys: [...keys].join(', ') || '—' });
-  const deliver = (id, retry = false) => {
-    delivered.push(id);
-    push((retry ? 'Redeliver #' : 'Deliver #') + id, 1, 2, retry ? ['DUP'] : []);
+  const metrics = { published: 0, deliveryAttempts: 0, lost: 0, duplicateEffects: 0, outOfOrder: 0, effects: 0 };
+  let highest = 0;
+  let id = 0;
+  const record = (event, from, to, tags = []) => {
+    steps.push({ id, event, from, to, tags, metrics: { ...metrics }, keys: [...keys] });
+  };
+  const deliver = (retry = false) => {
+    metrics.deliveryAttempts += 1;
+    if (id < highest) metrics.outOfOrder += 1;
+    highest = Math.max(highest, id);
+    record('Offer to application', 'Broker', 'Consumer', retry ? ['REPEAT'] : []);
     if (contract === 'dedup' && keys.has(id)) {
-      push('Skip #' + id + ' · key already stored', 2, 3, ['SKIPPED']);
+      record('Identity already committed', 'Consumer', 'Store', ['SKIPPED']);
       return;
     }
-    if (applied.includes(id)) duplicates += 1;
-    applied.push(id);
+    const duplicate = applied.has(id);
+    if (duplicate) metrics.duplicateEffects += 1;
+    metrics.effects += 1;
+    applied.add(id);
     if (contract === 'dedup') keys.add(id);
-    push('Apply #' + id + (contract === 'dedup' ? ' and store key in one transaction' : ''), 2, 3, applied.filter(x => x === id).length > 1 ? ['DUP EFFECT'] : []);
+    record(contract === 'dedup' ? 'Commit effect and inbox key' : 'Commit effect',
+      'Consumer', 'Store', duplicate ? ['DUP EFFECT'] : []);
+  };
+  const mqttExchange = (loseReceipt, freshPublish = false) => {
+    record(freshPublish ? 'PUBLISH with a fresh packet identity for the same event' : 'PUBLISH', 'Broker', 'Consumer');
+    if (loseReceipt) {
+      record('PUBREC lost before broker receives it', 'Consumer', 'Broker', ['LOST FRAME']);
+      record('Reconnect and resume the persistent session', 'Consumer', 'Broker');
+      record('Resend PUBLISH with the same packet identity', 'Broker', 'Consumer', ['DUP PACKET']);
+      record('Receiver recognises the in-progress exchange', 'Consumer', 'Consumer', ['HELD']);
+    }
+    record('PUBREC', 'Consumer', 'Broker');
+    record('PUBREL', 'Broker', 'Consumer');
+    deliver(freshPublish);
+    record('PUBCOMP', 'Consumer', 'Broker');
   };
   const order = failure === 'reorder' ? [1, 3, 2, 4] : [1, 2, 3, 4];
-  for (const id of order) {
-    const lossHere = failure === 'frame' && id === 2;
+  for (const nextId of order) {
+    id = nextId;
+    const loseFrame = id === 2 && failure === 'frame';
+    const crash = id === 2 && failure === 'crash';
+    metrics.published += 1;
+    if (contract === 'qos0' && loseFrame) {
+      metrics.lost += 1;
+      record('Publication lost', 'Producer', 'Broker', ['LOST MESSAGE']);
+      continue;
+    }
+    record('Publish event', 'Producer', 'Broker');
     if (contract === 'qos0') {
-      if (lossHere) {
-        push('Publish #' + id + ' · lost in transit', 0, 1, ['LOST']);
-        lost += 1;
-        continue;
-      }
-      push('Publish #' + id, 0, 1);
-      deliver(id);
+      deliver();
+      if (crash) record('Application stops after committing', 'Consumer', 'Consumer', ['CRASH']);
       continue;
     }
-    push('Publish #' + id, 0, 1);
-    push('Broker stores #' + id + ' and confirms', 1, 0);
+    record(contract === 'qos2' ? 'Broker accepts on upstream hop (abstracted)' : 'Publisher confirm',
+      'Broker', 'Producer');
     if (contract === 'qos2') {
-      deliver(id);
-      if (lossHere) {
-        push('PUBREC for #' + id + ' lost', 2, 1, ['LOST']);
-        push('Resend PUBLISH #' + id + ' [DUP]', 1, 2, ['DUP']);
-        push('Packet ID already held · not delivered again', 2, 2, ['SKIPPED']);
+      mqttExchange(loseFrame);
+      if (crash) {
+        record('Application stops after committing; upstream job has no effect receipt', 'Consumer', 'Consumer', ['CRASH']);
+        record('Upstream job resubmits the same event as a new publication', 'Producer', 'Broker', ['REPEAT']);
+        mqttExchange(false, true);
       }
-      if (failure === 'crash' && id === 2) {
-        push('Consumer crashes · session state lost', 2, 2, ['CRASH']);
-        deliver(id, true);
-      }
-      push('PUBREC → PUBREL → PUBCOMP for #' + id, 2, 1);
       continue;
     }
-    deliver(id);
-    if (lossHere) {
-      push('Ack for #' + id + ' lost', 2, 1, ['LOST']);
-      deliver(id, true);
-    } else if (failure === 'crash' && id === 2) {
-      push('Consumer crashes before ack', 2, 2, ['CRASH']);
-      deliver(id, true);
+    deliver();
+    if (loseFrame || crash) {
+      if (crash) record('Application crashes before acknowledging', 'Consumer', 'Consumer', ['CRASH']);
+      else record('Application acknowledgement lost', 'Consumer', 'Broker', ['LOST FRAME']);
+      record('Broker makes work eligible for redelivery', 'Broker', 'Broker');
+      deliver(true);
     }
-    push('Ack #' + id, 2, 1);
+    record('Application acknowledgement', 'Consumer', 'Broker');
   }
-  let highest = 0;
-  let outOfOrder = 0;
-  for (const id of delivered) {
-    if (id < highest) outOfOrder += 1;
-    highest = Math.max(highest, id);
-  }
-  return {
-    steps,
-    metrics: {
-      published: 4,
-      deliveredFrames: delivered.length,
-      lost,
-      duplicateEffects: duplicates,
-      outOfOrder,
-      effects: applied.length,
-    },
-  };
+  return { steps, metrics };
 }
 
 // ---------------------------------------------------------------------------
@@ -320,7 +341,7 @@ export function timeToSaturation(producerRate, consumerRate, cap) {
 // A sender limited to W unacknowledged messages and a round trip of rtt seconds
 // can sustain at most W / rtt messages per second.
 export function windowThroughput(window, rttSeconds) {
-  if (!(rttSeconds > 0)) return Infinity;
+  if (!(rttSeconds > 0)) return null;
   return window / rttSeconds;
 }
 
@@ -331,62 +352,74 @@ export function catchUpTime(backlog, producerRate, consumerRate) {
 }
 
 export const flowPolicies = {
-  drop: 'Drop at cap (ZeroMQ PUB, MQTT QoS 0 queue)',
-  throttle: 'Throttle sender (credit, Receive Maximum)',
-  log: 'Durable log (retain and replay from offset)',
+  drop: 'Drop when the queue is full',
+  throttle: 'Throttle upstream admission',
+  log: 'Retain and replay from a log',
 };
 
+// Offsets here count records in one contiguous, zero-based log. Real log
+// positions can have gaps. 'committed' is the next recorded position to read.
+export function replayPositions(logEnd, committed, retained) {
+  const floor = Math.max(0, logEnd - retained);
+  return { floor, committed, cursor: Math.max(floor, committed), logEnd,
+    expired: Math.max(0, floor - committed) };
+}
+
 export function backpressureHistory({
-  scenario = 'mismatch', policy = 'drop', producerRate = 120, consumerRate = 80, cap = 200, offSeconds = 6, duration = 30,
+  scenario = 'mismatch', policy = 'drop', producerRate = 120, consumerRate = 80,
+  cap = 200, offSeconds = 6, duration = 30, retained = 2000,
 } = {}) {
   const offStart = 5;
-  const rows = [{ t: 0, produced: 0, delivered: 0, throttled: 0, dropped: 0, depth: 0, offline: false }];
+  const log = policy === 'log';
+  const rows = [{ t: 0, produced: 0, delivered: 0, throttled: 0, dropped: 0, depth: 0, offline: false,
+    ...(log ? { positions: replayPositions(0, 0, retained) } : {}) }];
   let depth = 0;
   let dropped = 0;
   let throttled = 0;
   let delivered = 0;
   let peak = 0;
   let reconnectBacklog = null;
+  let firstFull = null;
+  let elapsedToClear = null;
+  let committed = 0;
   for (let t = 1; t <= duration; t += 1) {
     const offline = scenario === 'disconnect' && t > offStart && t <= offStart + offSeconds;
     const capacity = offline ? 0 : consumerRate;
-    let offered = producerRate;
-    let accepted = offered;
-    let stepThrottled = 0;
-    let stepDropped = 0;
-    if (policy === 'throttle') {
-      accepted = Math.max(0, Math.min(offered, cap - depth + capacity));
-      stepThrottled = offered - accepted;
-    }
-    const available = depth + accepted;
+    const accepted = policy === 'throttle' ? Math.min(producerRate, cap - depth + capacity) : producerRate;
+    const stepThrottled = producerRate - accepted;
+    const positions = log ? replayPositions(t * producerRate, committed, retained) : null;
+    const previousFloor = rows.at(-1).positions?.floor ?? 0;
+    const expired = positions ? Math.max(0, positions.floor - Math.max(committed, previousFloor)) : 0;
+    const available = positions ? positions.logEnd - positions.cursor : depth + accepted;
     const served = Math.min(capacity, available);
     depth = available - served;
-    if (policy === 'drop' && depth > cap) {
-      stepDropped = depth - cap;
-      depth = cap;
-    }
+    const overflow = policy === 'drop' ? Math.max(0, depth - cap) : 0;
+    depth -= overflow;
+    const stepDropped = expired + overflow;
+    // The during-tick replay cursor shows where the read would start.
+    // Buffer retention can pass the committed position while the reader is offline.
+    if (log) committed = served ? positions.cursor + served : committed;
     dropped += stepDropped;
     throttled += stepThrottled;
     delivered += served;
     peak = Math.max(peak, depth);
-    if (scenario === 'disconnect' && t === offStart + offSeconds) reconnectBacklog = depth;
-    rows.push({ t, produced: offered, delivered: served, throttled: stepThrottled, dropped: stepDropped, depth, offline });
+    if (!log && depth === cap && firstFull === null) firstFull = t;
+    if (scenario === 'disconnect') {
+      const reconnect = offStart + offSeconds;
+      if (t === reconnect) reconnectBacklog = depth;
+      if (t >= reconnect && elapsedToClear === null && depth === 0) elapsedToClear = t - reconnect;
+    }
+    rows.push({ t, produced: producerRate, delivered: served, throttled: stepThrottled,
+      dropped: stepDropped, cumulativeDropped: dropped, depth, offline, positions });
   }
-  const bounded = policy !== 'log';
-  const saturation = bounded ? timeToSaturation(producerRate, consumerRate, cap) : 'No cap (lag grows)';
-  let catchUp = null;
-  if (scenario === 'disconnect') {
-    catchUp = offSeconds === 0 ? 0 : catchUpTime(reconnectBacklog ?? 0, policy === 'throttle' ? 0 : producerRate, consumerRate);
-  }
+  const saturation = log ? 'Log retention applies'
+    : scenario === 'disconnect' ? firstFull ?? 'Below cap in this run'
+      : timeToSaturation(producerRate, consumerRate, cap);
   return {
     rows,
     metrics: {
-      saturation,
-      peak,
-      dropped,
-      throttled,
-      throughput: delivered / duration,
-      catchUp,
+      saturation, peak, dropped, throttled, throughput: duration > 0 ? delivered / duration : 0, reconnectBacklog, elapsedToClear,
+      catchUp: scenario === 'disconnect' ? catchUpTime(offSeconds === 0 ? 0 : reconnectBacklog ?? 0, producerRate, consumerRate) : null,
     },
   };
 }
@@ -401,25 +434,32 @@ export function linkMessageRate(linkKbps, messageBytes = coastal.messageBytes) {
   return (linkKbps * 1000) / (8 * messageBytes);
 }
 
+// Hours are nonnegative. Payload service is a fluid rate in messages/s.
+// The same drop-new policy and fixed spool capacity apply before and after reconnect.
 export function recoveryPlan({ outageHours = 6, bufferHours = 12, linkKbps = 1000 } = {}) {
   const { rate, messageBytes } = coastal;
+  const capacity = rate * bufferHours * 3600;
   const produced = rate * outageHours * 3600;
-  const stored = rate * Math.min(outageHours, bufferHours) * 3600;
+  const stored = Math.min(produced, capacity);
   const lost = produced - stored;
   const linkRate = linkMessageRate(linkKbps, messageBytes);
   const spare = linkRate - rate;
-  const drainSeconds = stored === 0 ? 0 : spare > 0 ? stored / spare : Infinity;
-  const utilisation = rate / linkRate;
-  const series = [];
-  const end = Math.min(48, outageHours + (Number.isFinite(drainSeconds) ? drainSeconds / 3600 : 48) + 1);
-  for (let hour = 0; hour <= end + 1e-9 && series.length < 120; hour += 0.5) {
-    let backlog;
-    if (hour <= outageHours) backlog = rate * Math.min(hour, bufferHours) * 3600;
-    else backlog = spare > 0 ? Math.max(0, stored - spare * (hour - outageHours) * 3600) : stored + Math.max(0, -spare) * (hour - outageHours) * 3600;
-    series.push({ hour, backlog });
-  }
+  const drainSeconds = stored === 0 ? 0 : spare > 0 ? stored / spare : null;
+  const drainHour = drainSeconds === null ? null : outageHours + drainSeconds / 3600;
+  const end = spare < 0 || drainHour === null ? 48 : Math.min(48, drainHour + 1);
+  const points = new Set([end, outageHours]);
+  for (let hour = 0; hour < end; hour += 0.5) points.add(hour);
+  if (drainHour !== null && drainHour <= end) points.add(drainHour);
+  const series = [...points].sort((a, b) => a - b).map(hour => {
+    if (hour <= outageHours) {
+      return { hour, backlog: Math.min(capacity, rate * hour * 3600), reconnectLoss: 0 };
+    }
+    const demand = hour === drainHour ? 0 : Math.max(0, stored - spare * (hour - outageHours) * 3600);
+    return { hour, backlog: Math.min(capacity, demand), reconnectLoss: Math.max(0, demand - capacity) };
+  });
   return {
-    produced, stored, lost, linkRate, spare, drainSeconds, utilisation, series,
+    produced, capacity, stored, lost, linkRate, spare, drainSeconds, series,
+    lostAfterReconnect: series.at(-1).reconnectLoss,
     storedBytes: stored * messageBytes,
   };
 }
@@ -454,7 +494,7 @@ const schemaRules = {
   },
   protobuf: {
     add: [true, true, 'A new field number is skipped by old readers. New readers see the default when it is absent.'],
-    remove: [true, true, 'Wire-compatible, but old readers silently see the default value. Reserve the number and name.'],
+    remove: [true, false, 'Old readers can decode the binary message and see the default or an absent field. Their application requires the removed value. Reserve the number and name.'],
     rename: [true, true, 'Binary encoding uses the field number, so names can change. JSON and text formats break.'],
     widen: [true, 'conditional', 'int32 and int64 share a wire type. Old readers truncate values above the int32 range.'],
     retype: [false, false, 'A length-delimited string and a varint number are different wire types.'],
@@ -463,7 +503,7 @@ const schemaRules = {
     add: [true, true, 'Readers with an open content model ignore unknown properties and treat the optional one as absent.'],
     remove: [true, false, 'New readers no longer require it. Old readers still list it as required and reject new data.'],
     rename: [false, false, 'Each side finds its required property missing.'],
-    widen: [true, false, 'New readers accept old values. Old readers with a 32-bit maximum reject larger values.'],
+    widen: [true, false, 'Old readers with a 32-bit maximum reject larger values. JavaScript Number readers also lose integer precision beyond 9,007,199,254,740,991. Use a separately specified string representation or exact integer handling for the full range.'],
     retype: [false, false, 'The declared type no longer validates in either direction.'],
   },
 };
@@ -483,7 +523,8 @@ export function schemaVerdict(format = 'avro', change = 'add', rollout = 'mixed'
         : change === 'widen' ? 'Upgrade consumers first and bound values until they finish'
           : 'Publish a new field or a new topic version';
   }
-  return { backward, forward, reason, needs, verdict, affected, mitigation };
+  const wireForward = format === 'protobuf' && change === 'remove' ? true : forward;
+  return { backward, forward, wireForward, reason, needs, verdict, affected, mitigation };
 }
 
 // ---------------------------------------------------------------------------
@@ -497,8 +538,8 @@ export const requirements = {
   fanout: 'Fan out to many independent receivers',
   requestReply: 'Request–reply',
   browser: 'Deliver directly to a browser',
-  httpOnly: 'Receiver accepts only HTTPS',
-  brokerless: 'No central server or broker',
+  httpOnly: 'Receiver accepts HTTPS callbacks only',
+  brokerless: 'Direct peers without a central broker',
   realtimeQos: 'Deadline and liveliness QoS between peers',
 };
 
@@ -507,7 +548,9 @@ const capability = {
   'MQTT 5': [2, 2, 0, 2, 2, 1, 0, 0, 0],
   CoAP: [2, 0, 0, 1, 2, 0, 0, 2, 0],
   DDS: [1, 1, 1, 2, 1, 0, 0, 2, 2],
-  'AMQP / RabbitMQ': [0, 2, 1, 2, 2, 1, 0, 1, 0],
+  'AMQP 1.0': [0, 1, 1, 1, 2, 0, 0, 1, 0],
+  'RabbitMQ (AMQP 0-9-1)': [0, 2, 1, 2, 2, 0, 0, 0, 0],
+  'Core NATS': [1, 0, 0, 2, 2, 1, 0, 0, 0],
   'Apache Kafka': [0, 2, 2, 2, 1, 0, 0, 0, 0],
   'NATS JetStream': [1, 2, 2, 2, 2, 1, 0, 0, 0],
   ZeroMQ: [1, 0, 0, 2, 2, 0, 0, 2, 0],
@@ -515,20 +558,26 @@ const capability = {
   'Server-sent events': [0, 0, 1, 1, 0, 2, 1, 2, 0],
   gRPC: [0, 0, 0, 0, 2, 1, 1, 2, 0],
   'HTTP webhooks': [0, 1, 0, 1, 0, 0, 2, 2, 0],
+  'Redis Streams': [0, 2, 2, 2, 1, 0, 0, 0, 0],
+  STOMP: [0, 1, 0, 1, 1, 1, 0, 0, 0],
 };
 
 export const caveats = {
-  'MQTT 5': 'Retained message keeps the last value only; history needs another store.',
-  CoAP: 'Client–server over UDP; Observe gives updates, not durable queues.',
+  'MQTT 5': 'Session state can cover receiver outages. An offline sender needs its own spool, and a retained value is only the latest.',
+  CoAP: 'Observe gives resource updates over a client–server exchange. Add a store for history.',
   DDS: 'Peer discovery usually needs multicast on one network; not for browsers.',
-  'AMQP / RabbitMQ': 'Broker-based; replay needs a RabbitMQ stream rather than a queue.',
+  'AMQP 1.0': 'Links carry transfers. Retention and fan-out depend on the addressed endpoint.',
+  'RabbitMQ (AMQP 0-9-1)': 'Route to queues with exchange bindings. Replay requires a stream.',
+  'Core NATS': 'Live subjects and request–reply. Use JetStream or an application store for history.',
   'Apache Kafka': 'Heavyweight clients; not for devices or browsers.',
   'NATS JetStream': 'Core NATS alone is at-most-once; durability needs JetStream.',
   ZeroMQ: 'Brokerless library: no durable log, PUB drops at the high-water mark.',
   WebSocket: 'Transport only: no broker, acknowledgement or replay unless you build it.',
   'Server-sent events': 'Server-to-browser only; resume needs the server to keep events by ID.',
   gRPC: 'Point-to-point calls and streams; no fan-out or retention.',
-  'HTTP webhooks': 'Sender retries over HTTPS; receiver must verify signatures and deduplicate.',
+  'HTTP webhooks': 'Add a durable sender retry queue. The receiver verifies signatures and deduplicates.',
+  'Redis Streams': 'Budget memory, configure persistence and test trimming and pending entries.',
+  STOMP: 'Destinations and persistence depend on the broker. Browser access requires a compatible gateway or WebSocket transport.',
 };
 
 export const hopPresets = {
@@ -540,14 +589,16 @@ export const hopPresets = {
   partner: ['Centre → partner agency', ['httpOnly', 'offline']],
 };
 
-export function rankProtocols(selected = []) {
+export function rankProtocols(selected = [], primary = null) {
   const keys = Object.keys(requirements);
-  const indexes = selected.map(key => keys.indexOf(key)).filter(index => index >= 0);
+  const primaryIndex = keys.indexOf(primary);
+  const indexes = [...new Set(selected)].map(key => keys.indexOf(key)).filter(index => index >= 0);
   return Object.entries(capability).map(([name, scores], order) => {
     const missing = indexes.filter(index => scores[index] === 0).map(index => keys[index]);
     const score = indexes.reduce((sum, index) => sum + scores[index], 0);
-    return { name, score, max: indexes.length * 2, missing, disqualified: missing.length > 0, caveat: caveats[name], order };
-  }).sort((a, b) => (a.disqualified - b.disqualified) || (b.score - a.score) || (a.order - b.order));
+    return { name, score, max: indexes.length * 2, primaryFit: scores[primaryIndex] ?? 0, missing,
+      disqualified: missing.length > 0, caveat: caveats[name], order };
+  }).sort((a, b) => (a.disqualified - b.disqualified) || (b.score - a.score) || (b.primaryFit - a.primaryFit) || (a.order - b.order));
 }
 
 export function capabilityTable() {

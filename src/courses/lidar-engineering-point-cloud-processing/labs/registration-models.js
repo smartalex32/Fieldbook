@@ -52,10 +52,16 @@ export function rigidFit2D(source, target, weights) {
 
 function sampleSegments(segments, spacing, offset) {
   const points = [];
+  const seen = new Set();
   for (const [[x1, y1], [x2, y2]] of segments) {
     const length = Math.hypot(x2 - x1, y2 - y1);
     for (let d = offset; d <= length + 1e-9; d += spacing) {
-      points.push([x1 + (x2 - x1) * d / length, y1 + (y2 - y1) * d / length]);
+      const x = x1 + (x2 - x1) * d / length;
+      const y = y1 + (y2 - y1) * d / length;
+      const key = x.toFixed(9) + "," + y.toFixed(9);
+      if (seen.has(key)) continue;
+      seen.add(key);
+      points.push([x, y]);
     }
   }
   return points;
@@ -129,27 +135,35 @@ function solve3(a, b) {
 /**
  * Run ICP for up to maxIterations (capped at 20).
  * method: 'point' (point-to-point), 'trimmed' (point-to-point keeping the closest 80 % of pairs) or 'plane' (linearised point-to-plane).
- * Returns the history from iteration 0, each with the accumulated pose, RMS pair distance and pair counts.
+ * Pairs beyond maxDistance (metres) are rejected before trimming.
+ * Returns pose, Euclidean RMS pair distance, pairs and status for each step starting at iteration 0.
  */
-export function runIcp({ source, target, method = 'point', maxIterations = 20, tolerance = 1e-5 }) {
+export function runIcp({ source, target, method = 'point', maxIterations = 20, tolerance = 1e-5, maxDistance = Infinity }) {
+  if (!source.length || !target.length || (method === 'plane' && target.length < 3)) return [];
   const normals = method === 'plane' ? targetNormals(target) : null;
   let pose = { theta: 0, tx: 0, ty: 0 };
   const history = [];
   const limit = Math.min(20, maxIterations);
   for (let iteration = 0; iteration <= limit; iteration++) {
     const moved = applyPose(source, pose);
-    let pairs = moved.map(point => {
+    const candidates = moved.map((point, sourceIndex) => {
       const [index, distance] = nearest(point, target);
-      return { point, index, distance };
+      return { point, index, distance, sourceIndex };
     });
-    const all = pairs.length;
+    const all = candidates.length;
+    let pairs = candidates.filter(pair => pair.distance <= maxDistance);
     if (method === 'trimmed') {
-      pairs = pairs.slice().sort((a, b) => a.distance - b.distance).slice(0, Math.max(3, Math.round(0.8 * all)));
+      pairs = pairs.slice().sort((a, b) => a.distance - b.distance).slice(0, Math.max(3, Math.round(0.8 * pairs.length)));
     }
-    const rmse = Math.sqrt(pairs.reduce((sum, pair) => sum + pair.distance ** 2, 0) / pairs.length);
+    const rmse = pairs.length ? Math.sqrt(pairs.reduce((sum, pair) => sum + pair.distance ** 2, 0) / pairs.length) : null;
     const previous = history[history.length - 1];
-    history.push({ iteration, pose, rmse, used: pairs.length, rejected: all - pairs.length });
-    if (iteration === limit || rmse < 1e-9 || (previous && Math.abs(previous.rmse - rmse) < tolerance)) break;
+    let status = 'Iterating';
+    if (pairs.length < 3) status = 'Too few pairs';
+    else if (rmse < 1e-9) status = 'Exact match';
+    else if (previous && Math.abs(previous.rmse - rmse) < tolerance) status = 'Residual stabilised';
+    else if (iteration === limit) status = 'Iteration limit';
+    history.push({ iteration, pose, rmse, used: pairs.length, rejected: all - pairs.length, pairs, status });
+    if (status !== 'Iterating') break;
     let step;
     if (method === 'plane') {
       const a = [[0, 0, 0], [0, 0, 0], [0, 0, 0]];
@@ -188,7 +202,8 @@ export function poseError(estimate, truth) {
  * and adds headingBiasDeg each step. Loop closure measures the final gap and removes it in proportion to distance travelled.
  */
 export function loopDrift({ sideM = 40, stepM = 2, headingBiasDeg, scaleErrorPct, closeLoop }) {
-  const stepsPerSide = Math.round(sideM / stepM);
+  const stepsPerSide = Math.max(1, Math.round(sideM / stepM));
+  const stepLength = sideM / stepsPerSide;
   const truth = [[0, 0]];
   const estimate = [[0, 0]];
   let heading = 0;
@@ -196,10 +211,10 @@ export function loopDrift({ sideM = 40, stepM = 2, headingBiasDeg, scaleErrorPct
   for (let side = 0; side < 4; side++) {
     for (let i = 0; i < stepsPerSide; i++) {
       const [x, y] = truth[truth.length - 1];
-      truth.push([x + stepM * Math.cos(trueHeading), y + stepM * Math.sin(trueHeading)]);
+      truth.push([x + stepLength * Math.cos(trueHeading), y + stepLength * Math.sin(trueHeading)]);
       heading += headingBiasDeg * DEG;
       const [ex, ey] = estimate[estimate.length - 1];
-      const distance = stepM * (1 + scaleErrorPct / 100);
+      const distance = stepLength * (1 + scaleErrorPct / 100);
       estimate.push([ex + distance * Math.cos(heading), ey + distance * Math.sin(heading)]);
     }
     trueHeading += Math.PI / 2;
@@ -215,6 +230,6 @@ export function loopDrift({ sideM = 40, stepM = 2, headingBiasDeg, scaleErrorPct
     gap: Math.hypot(gap[0], gap[1]),
     maxError: Math.max(...errors),
     meanError: errors.reduce((sum, e) => sum + e, 0) / errors.length,
-    pathLength: steps * stepM,
+    pathLength: steps * stepLength,
   };
 }

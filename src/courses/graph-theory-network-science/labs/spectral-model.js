@@ -51,7 +51,12 @@ export function spectralGraph({ family, size = 4, bridges = 1 }) {
 export function spectralSummary(graph, normalized = false) {
   const { values, vectors } = symmetricEigen(laplacian(graph, normalized));
   const zeroCount = values.filter(value => Math.abs(value) < 1e-8).length;
-  const fiedler = vectors[1] ?? graph.nodes.map(() => 0);
+  const groups = components(graph);
+  const lambda2 = values[1] ?? 0;
+  if (groups.length !== 1 || graph.nodes.length < 2) {
+    return { values, lambda2, zeroCount, groups, vector: null, side: null, cutEdges: null, conductance: null, modularity: null };
+  }
+  const fiedler = vectors[1];
   // Fix the sign so the first vertex is on the negative side; the split itself does not depend on sign.
   const flip = fiedler[0] > 0 ? -1 : 1;
   const vector = fiedler.map(x => x * flip);
@@ -63,9 +68,9 @@ export function spectralSummary(graph, normalized = false) {
   const conductance = Math.min(...volume) > 0 ? cutEdges.length / Math.min(...volume) : null;
   return {
     values,
-    lambda2: values[1] ?? 0,
+    lambda2,
     zeroCount,
-    components: components(graph).length,
+    groups,
     vector,
     side,
     cutEdges,

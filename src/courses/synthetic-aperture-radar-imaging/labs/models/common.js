@@ -9,10 +9,10 @@ export const EARTH_RADIUS = 6_371_000;
 /** Sentinel-1 C-SAR centre frequency (ESA SentiWiki), hertz. */
 export const SENTINEL1_FREQUENCY = 5.405e9;
 
-/** Wavelength presets in metres. NISAR L-band is quoted as 24 cm by NASA. */
+/** Wavelength presets in metres. NISAR uses the nominal 1.257 GHz handbook frequency. */
 export const BANDS = {
   c: { label: 'Sentinel-1 C-band (λ ≈ 5.55 cm)', wavelength: SPEED_OF_LIGHT / SENTINEL1_FREQUENCY },
-  l: { label: 'NISAR L-band (λ ≈ 24 cm)', wavelength: 0.24 },
+  l: { label: 'NISAR L-band (λ ≈ 23.85 cm)', wavelength: SPEED_OF_LIGHT / 1.257e9 },
 };
 
 export const toRadians = degrees => degrees * Math.PI / 180;

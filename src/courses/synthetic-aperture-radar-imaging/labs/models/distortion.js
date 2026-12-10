@@ -5,7 +5,9 @@ import { toRadians } from './common.js';
  * slopeDeg is positive when the slope faces the radar and negative when it faces away.
  */
 export function classifySlope({ incidenceDeg, slopeDeg }) {
-  if (slopeDeg >= incidenceDeg) return 'Layover';
+  if (!(incidenceDeg > 0 && incidenceDeg < 90) || !(Math.abs(slopeDeg) < 90)) return null;
+  if (slopeDeg === incidenceDeg) return 'Zero span';
+  if (slopeDeg > incidenceDeg) return 'Layover';
   if (slopeDeg <= -(90 - incidenceDeg)) return 'Shadow';
   if (slopeDeg > 0) return 'Foreshortening';
   if (slopeDeg < 0) return 'Stretching';
@@ -18,6 +20,7 @@ export function classifySlope({ incidenceDeg, slopeDeg }) {
  * and negative values reverse the order of its points (layover).
  */
 export function slopeCompression({ incidenceDeg, slopeDeg }) {
+  if (!(incidenceDeg > 0 && incidenceDeg < 90) || !(Math.abs(slopeDeg) < 90)) return null;
   return Math.sin(toRadians(incidenceDeg - slopeDeg)) / Math.sin(toRadians(incidenceDeg));
 }
 
@@ -30,10 +33,11 @@ export const localIncidence = ({ incidenceDeg, slopeDeg }) => incidenceDeg - slo
  * Returns ground points with slant-range coordinate (distance along the look direction) and shadow flags.
  */
 export function ridgeProjection({ incidenceDeg, frontSlopeDeg, backSlopeDeg, height = 1000, samples = 121 }) {
-  const front = Math.max(1, frontSlopeDeg);
-  const back = Math.max(1, backSlopeDeg);
-  const frontRun = height / Math.tan(toRadians(front));
-  const backRun = height / Math.tan(toRadians(back));
+  if (!(incidenceDeg > 0 && incidenceDeg < 90) || !(frontSlopeDeg >= 1 && frontSlopeDeg <= 85)
+    || !(backSlopeDeg >= 1 && backSlopeDeg <= 85) || !Number.isFinite(height) || height <= 0
+    || !Number.isInteger(samples) || samples < 2) return null;
+  const frontRun = height / Math.tan(toRadians(frontSlopeDeg));
+  const backRun = height / Math.tan(toRadians(backSlopeDeg));
   const margin = 800;
   const start = 0;
   const footLeft = margin;
@@ -50,14 +54,22 @@ export function ridgeProjection({ incidenceDeg, frontSlopeDeg, backSlopeDeg, hei
     const z = elevation(x);
     return { x, z, slant: x * Math.sin(theta) - z * Math.cos(theta) };
   });
+  // A nearby point blocks the ray to a farther point if it rises above that ray.
+  // Include the exact crest so the horizon does not depend on the sampling grid.
+  const footSlant = footLeft * Math.sin(theta);
+  const crestSlant = peakX * Math.sin(theta) - height * Math.cos(theta);
+  const folds = frontSlopeDeg > incidenceDeg;
+  let highestHorizon = -Infinity;
   for (const point of points) {
-    // A point is shadowed when terrain nearer the radar rises above the ray that would reach it.
-    point.shadow = points.some(other => other.x < point.x
-      && other.z > point.z + (point.x - other.x) / Math.tan(theta) + 1e-6);
+    if (point.x > peakX) {
+      highestHorizon = Math.max(highestHorizon, height + peakX / Math.tan(theta));
+    }
+    const horizon = point.z + point.x / Math.tan(theta);
+    point.shadow = point.x > peakX && highestHorizon > horizon + 1e-6;
+    point.reversed = folds && point.x > footLeft && point.x < peakX;
+    // Every illuminated branch intersecting the folded range interval contributes to mixed returns.
+    point.layover = folds && !point.shadow && point.slant >= crestSlant - 1e-9 && point.slant <= footSlant + 1e-9;
+    highestHorizon = Math.max(highestHorizon, horizon);
   }
-  points.forEach((point, i) => {
-    const previous = points[i - 1];
-    point.layover = Boolean(previous && point.slant < previous.slant - 1e-9 && !point.shadow);
-  });
   return { points, peakX, footLeft, footRight, end, height };
 }

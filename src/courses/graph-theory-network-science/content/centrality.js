@@ -1,0 +1,81 @@
+import { barabasi, cornell, math, opening, practice } from './lessons.js';
+
+export const ranking = [
+  opening({
+    id: 'centrality-ranking-introduction', title: 'Important for which job?',
+    summary: 'Choose a meaning for importance before assigning scores to vertices.',
+    prerequisites: ['random-walks-markov'],
+    intuition: 'A network operator wants to find the best place to distribute an update. The same operator wants to find the cable junction that connects two isolated teams.',
+    ideas: [
+      ['A score answers a question', 'A **centrality** is a score intended to describe a role in a graph. Counting immediate neighbours answers a local question. Counting shortest routes through a vertex answers a question about brokerage, the role of connecting other vertices. Walking along links repeatedly can give a ranking influenced by neighbours’ own scores.'],
+      ['Say where things can travel', 'The relationship and its direction matter. A citation points from the citing page to the cited one. A traffic counter can measure one direction or combine both. A ranking can change when the question changes from who can send to who can receive.'],
+      ['Inspect the ranking before acting', 'A **tie** means multiple vertices have the same score under the chosen rule. Check a few scores by hand. For measured data, record which links were sampled and whether lower-ranked vertices could simply be missing observations.'],
+    ],
+    sources: [cornell('§§3.6, 14.2–14.6'), barabasi('chapter 2')],
+  }),
+  practice({
+    id: 'path-centralities', title: 'Compare hubs, nearby sites and brokers',
+    summary: 'Calculate degree, distance and path-based scores and choose a score for the decision.',
+    prerequisites: ['centrality-ranking-introduction'],
+    intuition: 'One dispatcher has many nearby contacts. Another sits between teams that rarely talk. Degree and betweenness make these separate roles visible.',
+    ideas: [
+      ['Count neighbours or distance', math`**Degree centrality** here is the raw degree $k_v$ of vertex $v$. **Closeness centrality** on a connected graph is $(n-1)/\sum_{u\ne v}d(v,u)$. Here $v$ is the vertex scored, $u$ ranges over other vertices, $n$ counts vertices and $d$ measures hops, so closeness is the inverse mean hop distance. For the lab’s disconnected graphs, compute the reciprocal mean among reachable vertices and multiply by their fraction among all other vertices. A vertex reaching nobody scores zero.`],
+      ['Include unreachable pairs explicitly', math`**Harmonic centrality** adds reciprocal distances, $\sum_{u\ne v}1/d(v,u)$, counting an unreachable vertex as zero. The displayed equations are for undirected graphs. In a directed graph this lab uses incoming distances for both harmonic and closeness, following NetworkX. The Degree option shows in-degree. Document the direction and scaling when comparing results.`],
+      ['Count a share of shortest routes', 'Raw **betweenness centrality** sums, over pairs other than the vertex itself, the fraction of their shortest paths that pass through the vertex. Unreachable pairs contribute zero. Count unordered pairs in an undirected graph and ordered pairs for arrows. A **weak tie** may connect otherwise separate groups. The gap between groups is sometimes called a **structural hole**. Brokerage inferred from shortest paths depends on whether actual messages use such paths.'],
+    ],
+    figure: 'Count neighbours or distance',
+    lab: 'centrality', labOptions: { initialFixture: 'hub', initialMeasure: 'degree' },
+    labPrompt: 'Switch among Degree, Closeness and Betweenness on Hub, broker and centre. Then change layouts and check that the score table stays fixed.',
+    worked: ['The mesh’s broker', 'D–E is the only bridge between two sets of four vertices. All shortest routes from A, B or C to E, F, G or H pass through D. This adds 3×4=12 to D’s betweenness. Within the left cluster each other pair is already adjacent. No other pairs contribute, so the total is 12.'],
+    transfer: ['A tie across a square', 'For a four-cycle A–B–C–D–A, B and D are one hop from A, and C is two. A’s closeness is 3/4 and harmonic centrality is 1+1+1/2=2.5. Of the pairs excluding A, only B and D have a shortest path through A. One of their two shortest paths uses A, giving betweenness 0.5.'],
+    exercises: [
+      ['In a star with four leaves, what is the raw betweenness of the hub?', 'Every pair of distinct leaves contributes one. There are 4×3/2 = 6 pairs.'],
+      ['In an undirected graph, a vertex is 1 and 2 hops from two vertices. All other vertices are unreachable. What is its harmonic score?', 'The reachable vertices contribute 1 and 1/2. All others add zero, so the score is 1.5.'],
+    ],
+    check: ['Which score best screens for a broker when traffic follows shortest paths?', ['Raw degree', 'Raw betweenness', 'Mean neighbour degree'], 1, 'Betweenness counts the share of shortest routes between each pair that use the broker.'],
+    sources: [cornell('§3.6, paths and betweenness'), barabasi('chapter 2')],
+  }),
+  practice({
+    id: 'spectral-centralities', title: 'Rank pages by where their links lead',
+    summary: 'Contrast recursive rankings and calculate how PageRank handles damping and dangling pages.',
+    prerequisites: ['path-centralities'],
+    intuition: 'A citation from a widely cited page might matter more than a citation from a page no one visits. A ranking can give those two citations different influence.',
+    ideas: [
+      ['Recursive scores use neighbours’ scores', math`**Eigenvector centrality** gives a vertex a score proportional to the sum of its neighbours’ scores. In a connected undirected graph it uses the nonnegative eigenvector of $A$ for the largest eigenvalue. For directed incoming scores use $A^T$ under the course’s outgoing-row convention. Disconnected or reducible graphs can yield zero scores or nonunique choices. **Katz centrality** adds a positive baseline and sums walks with length penalties, using an attenuation factor below the reciprocal of the adjacency spectral radius, the maximum absolute eigenvalue.`],
+      ['A surfer sometimes starts over', math`**PageRank** is a stationary distribution of a walk that follows links with probability $\alpha$ and jumps to a page drawn from a chosen distribution with probability $1-\alpha$. Here $\alpha$ is the dimensionless **damping factor**. A **dangling page** has no outgoing link. Give it a row equal to the jump distribution to keep every row summing to one. A positive jump distribution and $0\le\alpha<1$ give a unique convergent ranking.`],
+      ['Hubs and authorities are separate roles', 'Hyperlink-Induced Topic Search (HITS) assigns two scores. A good **hub** points to good authorities, while a good **authority** receives links from good hubs. Repeatedly summing the other score on the appropriate links and rescaling produces the ranking. The score still depends on the subset of pages examined.'],
+    ],
+    figure: 'A surfer sometimes starts over',
+    lab: 'centrality', labOptions: { initialFixture: 'web', initialMeasure: 'pagerank' },
+    labPrompt: 'On the five-page web, set Damping to 0, then 0.85. Compare the top score and inspect the dangling page E.',
+    worked: ['One step with a dangling page', 'Page A links only to B, and B is dangling. Start with probability 0.5 at each. A contributes its 0.5 link-following mass to B and B splits its 0.5 equally. The follow-link distribution is (0.25,0.75). With damping 0.8 the next row is 0.8×(0.25,0.75)+0.2×(0.5,0.5) = (0.30,0.70). This is one iteration. At the fixed point, A receives 0.4 times B’s score plus 0.1, giving A = 5/14 and B = 9/14.'],
+    transfer: ['Rank the eight-vertex mesh', 'With uniform jumps and damping 0.85, B, C, F and G each score about 0.1355, above D and E at about 0.1333. Degree ties those six vertices at 3. The link-following walk weights each contribution by the sender’s degree and the sender’s own score.'],
+    exercises: [
+      ['What PageRank does each of five pages get with zero damping and uniform jumps?', 'Each gets 1/5 = 0.2 because all steps are jumps.'],
+      ['A page has no outgoing links. How is its probability propagated in this model?', 'Send its mass according to the jump distribution. The row must still sum to one.'],
+    ],
+    check: ['What can give equal-in-degree pages different PageRank scores?', ['The state of the drawing’s axes', 'The order of the vertex names', 'The scores and out-degrees of linking pages'], 2, 'A linking page contributes its own probability divided among outgoing links, before damping.'],
+    sources: [cornell('§§14.2–14.6'), { label: 'NetworkX, PageRank and dangling distribution', url: 'https://networkx.org/documentation/stable/reference/algorithms/generated/networkx.algorithms.link_analysis.pagerank_alg.pagerank.html' }],
+  }),
+  practice({
+    id: 'network-statistics', title: 'Measure how a graph is wired',
+    summary: 'Compute clustering and reachability summaries and report what edge sampling can change.',
+    prerequisites: ['spectral-centralities'],
+    intuition: 'Two meshes have the same density. One has many tightly linked teams, while the other spreads links across the whole fleet.',
+    ideas: [
+      ['Count closed neighbour pairs', math`A vertex’s **local clustering coefficient** $C_v$ is the fraction of pairs of its neighbours joined by an edge. Here vertices of degree 0 or 1 contribute zero. $C$ is the average of the vertex coefficients. **Transitivity** weights by the number of neighbour pairs. It is three times the triangle count divided by the total number of centre-and-neighbour-pair triples.`],
+      ['Report who can reach whom', 'A **degree distribution** reports the fraction of vertices at each degree. A mean can conceal hubs or isolates. **Mean path length** averages shortest distances. For a disconnected graph, report which distances are included. The random graph lab uses unordered reachable pairs and reports their share. Averaging only within the largest component answers a different question.'],
+      ['Keep the sampling rule with the result', 'A partial crawl misses vertices and edges. Missing a cross-team edge can increase measured distances, and dropping a disconnected group can make the surviving sample look more connected. A statistic is exact for a recorded graph. A claim about the system requires a sampling argument and a baseline.'],
+    ],
+    lab: 'random-graph',
+    labPrompt: 'Reduce Mean degree to 0 in the Erdős–Rényi model. Check Clustering, Reachable pairs and whether Mean distance is defined.',
+    worked: ['Local versus global closure', 'In the eight-vertex mesh, A and H have clustering 1. B, C, F and G have 2/3, and D and E have 1/3. Their average is 2/3. There are 4 triangles and 20 centre-and-neighbour-pair triples, giving transitivity 12/20 = 0.6.'],
+    transfer: ['One isolated site changes the summary', 'On a four-vertex graph with A–B–C and isolated D, A–B, B–C and A–C have distances 1, 1 and 2. There are three reachable pairs of six total. Report a reachable-pair mean of 4/3 hops and coverage 1/2.'],
+    exercises: [
+      ['A site has four neighbours and three edges between those neighbours. What is its clustering?', 'Four neighbours give six pairs. Three pairs are linked, so clustering is 3/6=0.5.'],
+      ['A graph with five vertices has no edges. What is the mean over reachable distinct pairs?', 'There are no reachable distinct pairs, so the mean is undefined.'],
+    ],
+    check: ['Which report makes a mean of two hops interpretable for a disconnected graph?', ['The reachability rule and the share of pairs included', 'The layout and the colour of each component', 'The overall mean degree and plot order'], 0, 'The mean needs a denominator and a policy for unreachable pairs.'],
+    sources: [barabasi('§§2.3, 2.8–2.10 and 3.8'), cornell('§3.1')],
+  }),
+];

@@ -1,9 +1,19 @@
-import { clustering, components, distanceSummary, makeGraph, seededRandom } from './graph-core.js';
+import { clustering, components, distanceSummary, largestComponentFraction, makeGraph, seededRandom } from './graph-core.js';
 
-const names = n => Array.from({ length: n }, (_, i) => 'v' + i);
+const names = n => {
+  if (!Number.isInteger(n) || n < 1 || n > 200) {
+    throw new RangeError('Use an integer graph size between 1 and 200 vertices.');
+  }
+  return Array.from({ length: n }, (_, i) => 'v' + i);
+};
+
+function checkProbability(p) {
+  if (!Number.isFinite(p) || p < 0 || p > 1) throw new RangeError('Use a probability from zero to one.');
+}
 
 // G(n, p): each of the n(n−1)/2 pairs is linked independently with probability p.
 export function erdosRenyi(n, p, seed) {
+  checkProbability(p);
   const random = seededRandom(seed);
   const nodes = names(n);
   const edges = [];
@@ -14,6 +24,10 @@ export function erdosRenyi(n, p, seed) {
 // Watts–Strogatz: ring lattice with k neighbours per vertex (k even), then each clockwise
 // edge is rewired with probability p to a uniformly chosen vertex, avoiding loops and duplicates.
 export function wattsStrogatz(n, k, p, seed) {
+  checkProbability(p);
+  if (!Number.isInteger(k) || k % 2 !== 0 || k < 2 || k >= n) {
+    throw new RangeError('Use an even ring degree of at least two and smaller than the graph size.');
+  }
   const random = seededRandom(seed);
   const nodes = names(n);
   const key = (a, b) => (a < b ? a + ',' + b : b + ',' + a);
@@ -46,6 +60,8 @@ export function wattsStrogatz(n, k, p, seed) {
 // Barabási–Albert: start from a star on m + 1 vertices (m edges), then each new vertex links
 // to m distinct existing vertices chosen with probability proportional to degree.
 export function barabasiAlbert(n, m, seed) {
+  if (!Number.isInteger(m) || m < 1 || m >= n) throw new RangeError('Use at least one new edge and fewer than the graph size.');
+
   const random = seededRandom(seed);
   const nodes = names(n);
   const edges = [];
@@ -78,8 +94,7 @@ export function measure(graph) {
   const meanSquare = values.reduce((s, x) => s + x * x, 0) / n;
   const groups = components(graph).sort((a, b) => b.length - a.length);
   const giant = groups[0];
-  const giantGraph = { ...graph, nodes: giant, edges: graph.edges.filter(([u]) => giant.includes(u)) };
-  const { averagePath } = graph.edges.length ? distanceSummary(giantGraph) : { averagePath: null };
+  const { averagePath, reachablePairs } = distanceSummary(graph);
   const histogram = [];
   for (const d of values) histogram[d] = (histogram[d] ?? 0) + 1;
   return {
@@ -91,7 +106,8 @@ export function measure(graph) {
     giantFraction: giant.length / n,
     componentCount: groups.length,
     clustering: clustering(graph).average,
-    averagePath: giant.length > 1 ? averagePath : null,
+    averagePath,
+    reachableFraction: n > 1 ? reachablePairs / (n * (n - 1)) : 0,
     histogram: Array.from(histogram, count => count ?? 0),
     degree,
   };
@@ -101,7 +117,7 @@ export function measure(graph) {
 export function erSweep(n, seed) {
   return [0, 0.25, 0.5, 0.75, 1, 1.25, 1.5, 2, 2.5, 3, 4, 5].map(meanDegree => {
     const p = meanDegree / (n - 1);
-    const fraction = [0, 1, 2].reduce((sum, s) => sum + measure(erdosRenyi(n, p, seed * 7 + s)).giantFraction, 0) / 3;
+    const fraction = [0, 1, 2].reduce((sum, s) => sum + largestComponentFraction(erdosRenyi(n, p, seed * 7 + s)), 0) / 3;
     return [meanDegree, fraction];
   });
 }

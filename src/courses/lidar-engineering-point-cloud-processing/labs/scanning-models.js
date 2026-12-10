@@ -10,24 +10,25 @@ export const slantRange = (heightM, scanAngleDeg) => heightM / Math.cos(scanAngl
 
 /**
  * Footprint on flat ground for a beam of full divergence γ (mrad).
- * The along-track axis is Rγ. The across-track axis stretches to Rγ / cos θ.
+ * The design control floors divergence at 0.2 mrad. The along-track axis is Rγ. The across-track axis stretches to Rγ / cos θ.
  */
 export function footprint(heightM, divergenceMrad, scanAngleDeg) {
   const range = slantRange(heightM, scanAngleDeg);
-  const minor = range * divergenceMrad / 1000;
+  const minor = range * Math.max(0.2, divergenceMrad) / 1000;
   return { range, minor, major: minor / Math.cos(scanAngleDeg * DEG) };
 }
 
 export const scanPatterns = {
   zigzag: { name: 'Oscillating mirror (zigzag)', linesPerCycle: 2 },
   parallel: { name: 'Rotating polygon (parallel lines)', linesPerCycle: 1 },
-  elliptical: { name: 'Palmer scanner (ellipses)', linesPerCycle: 1 },
+  elliptical: { name: 'Palmer scanner (ellipses)', linesPerCycle: 2 },
 };
 
 /**
  * Spacing and density for a line scanner on flat ground.
  * scanHz is the mirror frequency; an oscillating mirror draws two lines per cycle.
- * Spacings are mean values at mid-swath, and density is pulses per square metre for a single pass.
+ * Palmer forward and backward arcs count as two sweeps. Spacings are equivalent mean values,
+ * and density is pulses per square metre for one pass. The UI limits height, angles and speed to positive values.
  */
 export function scanDensity({ heightM, fullAngleDeg, prfHz, speedMs, scanHz, pattern = 'zigzag' }) {
   const width = swathWidth(heightM, fullAngleDeg);
@@ -91,10 +92,10 @@ export function errorBudget({ heightM, scanAngleDeg, sigmaRangeM, sigmaAngleMrad
   const range = slantRange(heightM, scanAngleDeg);
   const pointing = range * sigmaAngleMrad / 1000;
   const terms = {
-    rangeHorizontal: sigmaRangeM * Math.sin(theta),
+    rangeHorizontal: Math.abs(sigmaRangeM * Math.sin(theta)),
     rangeVertical: sigmaRangeM * Math.cos(theta),
     pointingHorizontal: pointing * Math.cos(theta),
-    pointingVertical: pointing * Math.sin(theta),
+    pointingVertical: Math.abs(pointing * Math.sin(theta)),
     gnssHorizontal: sigmaGnssXYM,
     gnssVertical: sigmaGnssZM,
   };

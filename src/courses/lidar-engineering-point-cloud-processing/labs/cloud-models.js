@@ -8,6 +8,7 @@ export const lasClasses = {
   1: { name: 'Unclassified', tag: 'UNC', shape: 'circle', tone: 'var(--muted)' },
   2: { name: 'Ground', tag: 'GND', shape: 'triangle', tone: 'var(--chart-secondary)' },
   3: { name: 'Low vegetation', tag: 'VEG', shape: 'circle', tone: 'var(--chart-violet)' },
+  4: { name: 'Medium vegetation', tag: 'VEG', shape: 'circle', tone: 'var(--chart-violet)' },
   5: { name: 'High vegetation', tag: 'VEG', shape: 'circle', tone: 'var(--chart-violet)' },
   6: { name: 'Building', tag: 'BLD', shape: 'square', tone: 'var(--chart-blue)' },
   7: { name: 'Low noise', tag: 'NOISE', shape: 'cross', tone: 'var(--chart-rose)' },
@@ -49,8 +50,10 @@ export function wrenScene(seed = 3) {
       } else if (x > 26 && x < 32 && y > 16 && y < 22) {
         points.push({ x, y, z: ground + 3.1, cls: 6, ret: 1, of: 1 });
       } else {
-        points.push({ x, y, z: ground + 0.02 * normal(random), cls: water ? 9 : 2, ret: 1, of: 1 });
-        if (random() < 0.12) points.push({ x: x + 0.5, y: y - 0.4, z: ground + 0.6, cls: 3, ret: 1, of: 2 });
+        const groundZ = ground + 0.02 * normal(random);
+        const underShrub = !water && random() < 0.12;
+        if (underShrub) points.push({ x: x + 0.5, y: y - 0.4, z: ground + 0.6, cls: 3, ret: 1, of: 2 });
+        points.push({ x, y, z: groundZ, cls: water ? 9 : 2, ret: underShrub ? 2 : 1, of: underShrub ? 2 : 1 });
       }
     }
   }
@@ -158,8 +161,9 @@ export function localGeometry(neighbourhood) {
   const l3 = Math.max(third.value, 0);
   const sum = l1 + l2 + l3;
   const normal = third.vector[2] < 0 ? third.vector.map(value => -value) : third.vector;
+  const normalReliable = l1 > 0 && (l2 - l3) / l1 > 1e-6;
   return {
-    eigenvalues: [l1, l2, l3], normal,
+    eigenvalues: [l1, l2, l3], normal, normalReliable,
     surfaceVariation: sum > 0 ? l3 / sum : 0,
     linearity: l1 > 0 ? (l1 - l2) / l1 : 0,
     planarity: l1 > 0 ? (l2 - l3) / l1 : 0,
@@ -191,6 +195,8 @@ export function sceneGeometry(scene, k = 8) {
 
 /** RANSAC trials needed to draw at least one all-inlier sample with probability p, inlier fraction w and sample size s. */
 export function ransacTrials(confidence, inlierFraction, sampleSize) {
+  if (confidence <= 0) return 0;
+  if (sampleSize < 1) return null;
   if (inlierFraction >= 1) return 1;
   if (inlierFraction <= 0) return Infinity;
   return Math.ceil(Math.log(1 - confidence) / Math.log(1 - inlierFraction ** sampleSize));
@@ -216,6 +222,9 @@ export function wallSection(seed = 5) {
 
 /** Statistical outlier removal: flag points whose mean distance to k neighbours exceeds μ̄ + multiplier·σ. */
 export function statisticalOutliers(points, k, multiplier) {
+  if (points.length < 2 || k < 1) {
+    return { flagged: points.map(() => false), threshold: 0, mean: 0, std: 0, meanDistances: points.map(() => 0) };
+  }
   const xy = points.map(p => [p.x, p.z]);
   const meanDistances = xy.map((p, i) => {
     const neighbours = nearestIndices(xy, i, k, 2);
@@ -237,6 +246,7 @@ export function radiusOutliers(points, radius, minNeighbours) {
 
 /** Voxel (here pixel) downsampling: one centroid per occupied square cell of the given size in metres. */
 export function voxelDownsample(points, cell) {
+  if (!(cell > 0)) return [];
   const cells = new Map();
   for (const p of points) {
     const key = Math.floor(p.x / cell) + ',' + Math.floor(p.z / cell);

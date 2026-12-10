@@ -47,8 +47,10 @@ export function closeness(graph) {
 }
 
 export function harmonic(graph) {
+  // Follow incoming paths on directed graphs, as in NetworkX.
+  const reversed = graph.directed ? { ...graph, edges: graph.edges.map(([u, v, w]) => [v, u, w]) } : graph;
   return Object.fromEntries(graph.nodes.map(u => {
-    const distance = bfsDistances(graph, u);
+    const distance = bfsDistances(reversed, u);
     return [u, graph.nodes.reduce((sum, v) => (v === u || distance[v] === Infinity ? sum : sum + 1 / distance[v]), 0)];
   }));
 }
@@ -95,7 +97,7 @@ export function eigenvector(graph, tolerance = 1e-12) {
 
 export const measures = {
   degree: { label: 'Degree', question: 'How many direct contacts?', score: graph => Object.fromEntries(Object.entries(degrees(graph)).map(([k, d]) => [k, graph.directed ? d.in : d.total])) },
-  closeness: { label: 'Closeness', question: 'How few steps to reach everyone?', score: closeness },
+  closeness: { label: 'Closeness', question: 'How few steps connect this vertex with others?', score: closeness },
   harmonic: { label: 'Harmonic closeness', question: 'Closeness that tolerates unreachable vertices', score: harmonic },
   betweenness: { label: 'Betweenness', question: 'How many shortest routes pass through?', score: betweenness },
   eigenvector: { label: 'Eigenvector', question: 'Connected to well-connected vertices?', score: eigenvector },

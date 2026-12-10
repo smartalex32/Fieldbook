@@ -1,0 +1,213 @@
+.messaging-diagram-node {
+  fill: var(--surface);
+  stroke: var(--line);
+  stroke-width: 1.5;
+}
+
+.messaging-diagram-title,
+.messaging-diagram-label {
+  fill: var(--text);
+  font-size: 16px;
+  paint-order: stroke;
+  stroke: var(--chart-halo);
+  stroke-width: 2px;
+  stroke-linejoin: round;
+}
+
+.messaging-diagram-title {
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.messaging-arrow {
+  fill: none;
+  stroke: var(--chart-secondary);
+  stroke-width: 2;
+}
+
+.messaging-arrow-link {
+  stroke: var(--chart-warning);
+}
+
+.messaging-arrow-link line,
+.messaging-lifeline {
+  stroke-dasharray: 4 3;
+}
+
+.messaging-lifeline {
+  stroke: var(--muted);
+  opacity: .65;
+}
+
+.messaging-lab,
+.messaging-details {
+  min-width: 0;
+}
+
+.messaging-lab {
+  display: grid;
+  gap: 1rem;
+  overflow-wrap: anywhere;
+}
+
+.messaging-lab .lab-metrics {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr));
+}
+
+.messaging-controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: .8rem 1rem;
+}
+
+.messaging-controls select {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: .35rem;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: .4rem;
+  font: inherit;
+}
+
+.messaging-check {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  gap: .55rem;
+}
+
+.messaging-check input {
+  width: 1.25em;
+  height: 1.25em;
+  flex: none;
+  accent-color: var(--accent);
+}
+
+.messaging-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+}
+
+.messaging-steps button {
+  min-height: 44px;
+}
+
+.messaging-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: .65rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.messaging-cards > li,
+.messaging-status {
+  padding: .7rem;
+  border: 1px solid var(--line);
+  border-radius: .5rem;
+}
+
+.messaging-cards > li[data-status="DELIVERED"] {
+  border-inline-start: .25rem solid var(--chart-secondary);
+}
+
+.messaging-cards > li[data-status="NO MATCH"] {
+  border-style: dashed;
+}
+
+.messaging-cards p {
+  margin: .25rem 0 0;
+}
+
+.messaging-details summary {
+  cursor: pointer;
+  padding: .5rem 0;
+  min-height: 44px;
+  font-weight: 650;
+}
+
+.messaging-table {
+  max-width: 100%;
+  overflow-x: auto;
+  scroll-margin-top: 6rem;
+}
+
+.messaging-table table {
+  width: 100%;
+  min-width: max-content;
+  border-collapse: collapse;
+  font-size: .9em;
+}
+
+.messaging-table th,
+.messaging-table td {
+  padding: .45rem .6rem;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+  white-space: normal;
+  max-width: 22rem;
+}
+
+.messaging-table tbody tr[data-active="true"] {
+  background: var(--accent-soft);
+}
+
+.messaging-bars {
+  display: grid;
+  gap: .7rem;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.messaging-bars li {
+  display: grid;
+  gap: .15rem;
+}
+
+.messaging-bars meter {
+  width: 100%;
+  max-width: 26rem;
+  accent-color: var(--chart-secondary);
+}
+
+.messaging-lab .extra-plot {
+  min-width: 0;
+}
+
+.messaging-ledger {
+  color: var(--muted);
+  font-size: .92em;
+  margin: 0;
+}
+
+.messaging-lifelines {
+  display: grid;
+  padding: .5rem;
+  border: 1px solid var(--line);
+  border-radius: .5rem;
+}
+
+.messaging-lifelines svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.messaging-requirements {
+  min-inline-size: 0;
+  border: 1px solid var(--line);
+  border-radius: .5rem;
+  margin: 0;
+  padding: .7rem;
+}
+
+.messaging-requirements legend {
+  padding: 0 .25rem;
+}

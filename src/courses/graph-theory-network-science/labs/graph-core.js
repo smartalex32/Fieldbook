@@ -255,12 +255,12 @@ export function laplacian(graph, normalized = false) {
   const d = a.map(row => row.reduce((sum, value) => sum + value, 0));
   return a.map((row, i) => row.map((value, j) => {
     if (!normalized) return (i === j ? d[i] : 0) - value;
-    if (i === j) return d[i] > 0 ? 1 : 0;
+    if (i === j) return d[i] > 0 ? 1 - value / d[i] : 0;
     return d[i] > 0 && d[j] > 0 ? -value / Math.sqrt(d[i] * d[j]) : 0;
   }));
 }
 
-// Modularity Q = (1/2m) Σ_ij [A_ij − γ k_i k_j / 2m] δ(c_i, c_j) for an undirected graph.
+// Unweighted, loopless undirected input. Modularity Q = (1/2m) Σ_ij [A_ij − γ k_i k_j / 2m] δ(c_i, c_j) for an undirected graph.
 export function modularity(graph, community, resolution = 1) {
   const m = graph.edges.length;
   if (m === 0) return 0;
@@ -272,10 +272,10 @@ export function modularity(graph, community, resolution = 1) {
   return Object.keys(degreeSum).reduce((q, c) => q + (inside[c] ?? 0) / m - resolution * (degreeSum[c] / (2 * m)) ** 2, 0);
 }
 
-// Local clustering and transitivity for the undirected simple reading.
+// Local clustering and transitivity for the simple undirected projection.
 export function clustering(graph) {
   const { out } = adjacency({ ...graph, directed: false });
-  const neighbours = new Map(graph.nodes.map(node => [node, new Set(out.get(node).map(([v]) => v))]));
+  const neighbours = new Map(graph.nodes.map(node => [node, new Set(out.get(node).map(([v]) => v).filter(v => v !== node))]));
   const local = {};
   let triangles = 0;
   let triples = 0;

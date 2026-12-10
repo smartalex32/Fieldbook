@@ -88,7 +88,11 @@ export function phaseTrials({ rangeM, modulationHz, coarseModulationHz, phaseNoi
     wrapped.push(fine);
     unwrapped.push(unwrapTwoTone(fine, coarse, modulationHz));
   }
-  return { wrapped, unwrapped, ...statistics(unwrapped, rangeM) };
+  const coarseInterval = phaseAmbiguity(coarseModulationHz);
+  const coarseNoiseM = coarseInterval * phaseNoiseDeg / 360;
+  const coarseStatus = rangeM >= coarseInterval ? 'Outside coarse interval'
+    : Math.min(rangeM, coarseInterval - rangeM) <= 3 * coarseNoiseM ? 'Near coarse wrap' : 'Within coarse interval';
+  return { wrapped, unwrapped, coarseStatus, ...statistics(unwrapped, rangeM) };
 }
 
 function wrapPhase(phase) {
@@ -112,7 +116,7 @@ export function receivedPower({ peakPowerW, reflectance, apertureDiameterM, rang
   const area = Math.PI * apertureDiameterM ** 2 / 4;
   const transmission = Math.exp(-extinctionPerKm * rangeM / 1000);
   const range = Math.max(rangeM, 1e-3);
-  return peakPowerW * reflectance * Math.cos(incidenceDeg * Math.PI / 180) * area * efficiency * transmission ** 2 / (Math.PI * range ** 2);
+  return peakPowerW * reflectance * Math.max(0, Math.cos(incidenceDeg * Math.PI / 180)) * area * efficiency * transmission ** 2 / (Math.PI * range ** 2);
 }
 
 /** Complementary error function (Abramowitz and Stegun 7.1.26, absolute error below 1.5e-7). */
@@ -133,18 +137,19 @@ export function detection({ signalW, darkNoiseW, backgroundNoiseW, thresholdFact
   const threshold = thresholdFactor * noise;
   return {
     noise, threshold,
-    snr: noise > 0 ? signalW / noise : Infinity,
+    snr: noise > 0 ? signalW / noise : null,
     falseAlarm: 0.5 * erfc(thresholdFactor / Math.SQRT2),
-    detected: signalW >= threshold,
+    probability: noise > 0 ? 0.5 * erfc((threshold - signalW) / (noise * Math.SQRT2)) : Number(signalW > 0),
+    detected: signalW > 0 && signalW >= threshold,
   };
 }
 
-/** Largest range in metres at which the echo still reaches the threshold, by bisection on [1 m, maxRangeM]. */
+/** Largest range in metres at which the echo still reaches the threshold, by bisection on [0.001 m, maxRangeM]. */
 export function maxDetectableRange(params, thresholdW, maxRangeM = 20000) {
   const power = rangeM => receivedPower({ ...params, rangeM });
-  if (power(1) < thresholdW) return 0;
+  if (power(0.001) < thresholdW) return 0;
   if (power(maxRangeM) >= thresholdW) return maxRangeM;
-  let low = 1;
+  let low = 0.001;
   let high = maxRangeM;
   for (let i = 0; i < 60; i++) {
     const mid = (low + high) / 2;
@@ -167,9 +172,10 @@ export function forestWaveform({ pulseWidthNs, understoreyHeightM, canopyHeightM
     { name: 'Understorey', height: understoreyHeightM, amplitude: understoreyAmplitude },
     { name: 'Ground', height: 0, amplitude: groundAmplitude },
   ].map(surface => ({ ...surface, timeNs: startNs + (canopyHeightM - surface.height) * nsPerMetre }));
-  const sigma = fwhmToSigma(pulseWidthNs);
+  const sigma = fwhmToSigma(Math.max(0.1, pulseWidthNs));
+  const durationNs = Math.max(spanNs, Math.ceil(Math.max(...surfaces.map(surface => surface.timeNs)) + 4 * sigma));
   const samples = [];
-  for (let i = 0; i <= spanNs * 10; i++) {
+  for (let i = 0; i <= durationNs * 10; i++) {
     const t = i / 10;
     const value = surfaces.reduce((sum, s) => sum + s.amplitude * Math.exp(-((t - s.timeNs) ** 2) / (2 * sigma * sigma)), 0);
     samples.push([t, value]);

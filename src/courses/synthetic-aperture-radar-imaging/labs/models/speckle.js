@@ -5,6 +5,7 @@ import { complexGaussian, dbToPower, mulberry32 } from './common.js';
  * normalised so the expected intensity is 1. With many scatterers this is fully developed speckle.
  */
 export function cellIntensity(random, scatterers) {
+  if (!Number.isInteger(scatterers) || scatterers < 1) return null;
   let re = 0;
   let im = 0;
   for (let k = 0; k < scatterers; k++) {
@@ -17,6 +18,7 @@ export function cellIntensity(random, scatterers) {
 
 /** Average of L independent single-look intensities (an L-look intensity with unit mean). */
 export function multilookIntensity(random, looks, scatterers) {
+  if (!Number.isInteger(looks) || looks < 1 || !Number.isInteger(scatterers) || scatterers < 1) return null;
   let sum = 0;
   for (let l = 0; l < looks; l++) sum += cellIntensity(random, scatterers);
   return sum / looks;
@@ -25,6 +27,7 @@ export function multilookIntensity(random, looks, scatterers) {
 /** Sample mean, standard deviation, coefficient of variation and equivalent number of looks (ENL). */
 export function speckleStatistics(values) {
   const n = values.length;
+  if (!n) return { mean: null, std: null, cv: null, enl: null };
   const mean = values.reduce((a, b) => a + b, 0) / n;
   const variance = values.reduce((a, b) => a + (b - mean) ** 2, 0) / Math.max(1, n - 1);
   const std = Math.sqrt(variance);
@@ -32,7 +35,7 @@ export function speckleStatistics(values) {
 }
 
 /** Theoretical coefficient of variation of an L-look intensity in fully developed speckle: 1/√L. */
-export const theoreticalContrast = looks => 1 / Math.sqrt(looks);
+export const theoreticalContrast = looks => Number.isInteger(looks) && looks >= 1 ? 1 / Math.sqrt(looks) : null;
 
 function logGamma(z) {
   // Lanczos approximation, adequate for the small positive integers used for looks.
@@ -49,6 +52,7 @@ function logGamma(z) {
 
 /** Probability density of a unit-mean L-look intensity (gamma distribution with shape L). */
 export function multilookDensity(intensity, looks) {
+  if (!Number.isInteger(looks) || looks < 1 || !Number.isFinite(intensity)) return null;
   if (intensity < 0) return 0;
   if (intensity === 0) return looks === 1 ? 1 : 0;
   return Math.exp(looks * Math.log(looks) + (looks - 1) * Math.log(intensity) - looks * intensity - logGamma(looks));
@@ -89,21 +93,25 @@ function boxcar(grid, width, height) {
 
 /**
  * Speckled scene of width × height linear σ⁰ values with a fixed seed.
+ * Use exponential looks for fully developed speckle. Finite-scatterer sums are a separate sample.
  * filter: 'none' or 'boxcar' (3 × 3 moving average applied after multilooking).
  */
-export function speckleScene({ looks = 1, scatterers = 30, filter = 'none', width = 60, height = 40, seed = 1515 }) {
-  const random = mulberry32(seed);
+export function speckleScene({ looks = 1, filter = 'none', width = 60, height = 40, seed = 1515 }) {
   const grid = Array.from({ length: width * height }, (_, index) => {
     const col = index % width;
-    return dbToPower(sceneClass(col, width).sigmaDb) * multilookIntensity(random, looks, scatterers);
+    const random = mulberry32(seed + index);
+    let total = 0;
+    for (let look = 0; look < looks; look++) total -= Math.log(Math.max(random(), 1e-12));
+    return dbToPower(sceneClass(col, width).sigmaDb) * total / looks;
   });
   const values = filter === 'boxcar' ? boxcar(grid, width, height) : grid;
   const byClass = SCENE_CLASSES.map(cls => {
     // Use interior columns so the 3 × 3 filter never mixes classes in the statistics.
     const members = values.filter((_, index) => {
       const col = index % width;
-      const inside = sceneClass(col, width) === cls
-        && sceneClass(Math.max(0, col - 1), width) === cls && sceneClass(Math.min(width - 1, col + 1), width) === cls;
+      const row = Math.floor(index / width);
+      const inside = col > 0 && col < width - 1 && row > 0 && row < height - 1
+        && sceneClass(col, width) === cls && sceneClass(col - 1, width) === cls && sceneClass(col + 1, width) === cls;
       return inside;
     });
     return { ...cls, ...speckleStatistics(members) };

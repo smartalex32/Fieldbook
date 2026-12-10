@@ -9,13 +9,20 @@ export const flowNetwork = {
 };
 
 export function maxFlow(nodes, arcs, source = 'S', sink = 'T') {
+  // This bounded teaching solver gives per-arc flows for one arc per unordered pair.
+  if (source === sink || !nodes.includes(source) || !nodes.includes(sink)) {
+    throw new RangeError('Choose two distinct vertices as source and sink.');
+  }
   const residual = new Map(nodes.map(node => [node, new Map()]));
   for (const [u, v, c] of arcs) {
-    residual.get(u).set(v, (residual.get(u).get(v) ?? 0) + c);
-    if (!residual.get(v).has(u)) residual.get(v).set(u, 0);
+    if (!residual.has(u) || !residual.has(v) || u === v || residual.get(u).has(v) || !Number.isSafeInteger(c) || c < 0) {
+      throw new RangeError('Use loopless, non-parallel, non-antiparallel arcs with nonnegative integer capacities.');
+    }
+    residual.get(u).set(v, c);
+    residual.get(v).set(u, 0);
   }
   let value = 0;
-  for (let round = 0; round < 100; round++) {
+  for (;;) {
     const parent = new Map([[source, null]]);
     const queue = [source];
     for (let head = 0; head < queue.length && !parent.has(sink); head++) {
