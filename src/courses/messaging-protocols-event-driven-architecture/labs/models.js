@@ -152,8 +152,8 @@ export function routeMessage(model, messageId) {
 // 32-bit FNV-1a. A stable teaching hash; real clients use their own partitioners.
 export function hashKey(key) {
   let hash = 0x811c9dc5;
-  for (const char of String(key)) {
-    hash ^= char.codePointAt(0);
+  for (const byte of new TextEncoder().encode(String(key))) {
+    hash ^= byte;
     hash = Math.imul(hash, 0x01000193) >>> 0;
   }
   return hash >>> 0;

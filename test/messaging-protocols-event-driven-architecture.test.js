@@ -6,7 +6,7 @@ import { indexCatalog } from '../src/catalog/manifest.js';
 import manifest from '../src/courses/messaging-protocols-event-driven-architecture/course.js';
 import {
   assignRange, backpressureHistory, capabilityTable, catchUpTime, deliveryContracts,
-  deliveryFailures, deliveryTrace, matchAmqpTopic, matchMqtt, matchNats, partitionScenario,
+  deliveryFailures, deliveryTrace, hashKey, matchAmqpTopic, matchMqtt, matchNats, partitionScenario,
   rankProtocols, recoveryPlan, replayPositions, routeMessage, schemaVerdict, timeToSaturation,
   windowThroughput,
 } from '../src/courses/messaging-protocols-event-driven-architecture/labs/models.js';
@@ -90,6 +90,7 @@ test('routing applies distinct wildcard boundaries and serves one shared recipie
 });
 
 test('six partitions bound group concurrency and a station key keeps its records together', () => {
+  assert.equal(hashKey('Forlì'), 0xe7e795db);
   assert.deepEqual(assignRange(6, 4), [[0, 1], [2, 3], [4], [5]]);
   const crowded = partitionScenario({ consumers: 8 });
   assert.equal(crowded.active, 6);

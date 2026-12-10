@@ -1,6 +1,6 @@
 // Pure models for the Sonar & Underwater Acoustics labs and worked examples.
 // Units: metres, seconds, hertz, kilograms, pascals and decibels unless a name says otherwise.
-// Every function returns finite numbers for the full range of its lab controls.
+// Lab results use finite readings or an explicit missing value where a reading is unavailable.
 
 export const SEAWATER_DENSITY = 1025; // kg/m³, representative near-surface coastal seawater
 export const NOMINAL_SOUND_SPEED = 1500; // m/s, round value used only where a lesson says so
@@ -153,6 +153,7 @@ export function munkSoundSpeed(z, axisDepth = 1300, scale = 1300, epsilon = 0.00
 }
 
 export const rayPresets = {
+  constant: { label: 'Constant sound speed (1500 m/s)', depth: 40, range: 1200, sourceDepth: 5 },
   mixed: { label: 'Well-mixed winter water (coastal)', depth: 40, range: 1200, sourceDepth: 5 },
   summer: { label: 'Summer thermocline (coastal)', depth: 40, range: 1200, sourceDepth: 5 },
   duct: { label: 'Surface duct over a thermocline', depth: 300, range: 8000, sourceDepth: 20 },
@@ -161,6 +162,7 @@ export const rayPresets = {
 
 /** Sound speed (m/s) at depth z for a named preset. Coastal presets use Mackenzie with salinity 35. */
 export function presetSoundSpeed(preset, z, { surfaceTemperature = 16 } = {}) {
+  if (preset === 'constant') return NOMINAL_SOUND_SPEED;
   if (preset === 'channel') return munkSoundSpeed(z);
   if (preset === 'mixed') return mackenzieSoundSpeed(surfaceTemperature - 6, 35, z);
   if (preset === 'summer') {
@@ -185,34 +187,30 @@ export function buildLayers(speedAt, waterDepth, layerCount = 200) {
  * Trace one ray through constant-speed layers using Snell's law in grazing-angle form,
  * cos θ / c = constant. A positive launch angle points downward. The surface and seabed reflect
  * specularly. A ray turns where cos θ would exceed 1. Tracing stops at maxRange, at maxTime
- * (one-way travel time), at the first seabed hit when stopAtBottom is set, or after maxSteps.
+ * (one-way travel time), at the first seabed hit or turn when requested, or after maxSteps.
  */
-export function traceRay({ layers, sourceDepth, launchAngleDeg, maxRange = Infinity, maxTime = Infinity, stopAtBottom = false, maxSteps = 20000 }) {
+export function traceRay({ layers, sourceDepth, launchAngleDeg, maxRange = Infinity, maxTime = Infinity, stopAtBottom = false, stopAtTurn = false, maxSteps = 20000 }) {
   const waterDepth = layers.at(-1).bottom;
-  const thickness = layers[0].bottom - layers[0].top;
-  const layerIndex = z => clamp(Math.floor(z / thickness), 0, layers.length - 1);
-  let index = layerIndex(sourceDepth);
-  const sourceSpeed = layers[index].c;
-  const launch = radians(Math.abs(launchAngleDeg) < 0.01 ? 0.01 : launchAngleDeg);
-  const rayParameter = Math.cos(launch) / sourceSpeed;
+  const launch = radians(launchAngleDeg);
   let direction = launch >= 0 ? 1 : -1;
+  let index = layers.findIndex(layer => direction > 0 ? sourceDepth < layer.bottom : sourceDepth <= layer.bottom);
+  if (index < 0) index = layers.length - 1;
+  const sourceSpeed = layers[index].c;
+  const rayParameter = Math.abs(launchAngleDeg) === 90 ? 0 : Math.cos(launch) / sourceSpeed;
   let x = 0;
   let z = sourceDepth;
   let time = 0;
   const points = [[0, z]];
   const events = { surface: 0, bottom: 0, turns: 0, minDepth: z, maxDepth: z, hitBottom: false };
-  if (Math.abs(launchAngleDeg) < 1e-9) direction = 1;
+  if (launchAngleDeg === 0) {
+    const distance = Math.min(maxRange, maxTime * sourceSpeed);
+    if (Number.isFinite(distance)) points.push([distance, z]);
+    return { points, time: Number.isFinite(distance) ? distance / sourceSpeed : 0,
+      x: Number.isFinite(distance) ? distance : 0, z, events, rayParameter };
+  }
   for (let step = 0; step < maxSteps; step++) {
     const c = layers[index].c;
     const cosine = rayParameter * c;
-    if (cosine >= 1) {
-      // Ray is horizontal at this speed: it turns back toward slower water.
-      direction = -direction;
-      events.turns++;
-      index = clamp(index + direction, 0, layers.length - 1);
-      if (step > 0 && events.turns > layers.length * 4) break;
-      continue;
-    }
     const sine = Math.sqrt(1 - cosine ** 2);
     const boundary = direction > 0 ? layers[index].bottom : layers[index].top;
     const dz = Math.abs(boundary - z);
@@ -223,7 +221,7 @@ export function traceRay({ layers, sourceDepth, launchAngleDeg, maxRange = Infin
     if (x + dx > maxRange) fraction = Math.min(fraction, (maxRange - x) / dx);
     if (time + dt > maxTime) fraction = Math.min(fraction, (maxTime - time) / dt);
     x += dx * fraction;
-    z += direction * dz * fraction;
+    z = fraction === 1 ? boundary : z + direction * dz * fraction;
     time += dt * fraction;
     points.push([x, z]);
     events.minDepth = Math.min(events.minDepth, z);
@@ -232,6 +230,7 @@ export function traceRay({ layers, sourceDepth, launchAngleDeg, maxRange = Infin
     if (direction > 0 && index === layers.length - 1) {
       events.hitBottom = true;
       events.bottom++;
+      events.firstTurnOrBottom ??= x;
       if (stopAtBottom) break;
       direction = -1;
       continue;
@@ -246,6 +245,8 @@ export function traceRay({ layers, sourceDepth, launchAngleDeg, maxRange = Infin
     if (rayParameter * next.c >= 1) {
       direction = -direction;
       events.turns++;
+      events.firstTurnOrBottom ??= x;
+      if (stopAtTurn) break;
       continue;
     }
     index += direction;
@@ -269,7 +270,8 @@ export function rayFan({ preset = 'summer', sourceDepth, spreadDeg = 15, rays = 
   const settings = rayPresets[preset] ?? rayPresets.summer;
   const depth = settings.depth;
   const source = clamp(sourceDepth ?? settings.sourceDepth, 1, depth - 1);
-  const layers = buildLayers(z => presetSoundSpeed(preset, z, { surfaceTemperature }), depth, preset === 'channel' ? 400 : 200);
+  const speedAt = z => presetSoundSpeed(preset, z, { surfaceTemperature });
+  const layers = buildLayers(speedAt, depth, preset === 'channel' ? 400 : 200);
   const fan = count => Array.from({ length: count }, (_, i) => -spreadDeg + 2 * spreadDeg * i / Math.max(1, count - 1));
   const trace = angle => ({ angle, ...traceRay({ layers, sourceDepth: source, launchAngleDeg: angle, maxRange: settings.range, maxSteps: 60000 }) });
   const traced = fan(rays).map(trace).map(ray => ({ ...ray, ...splitAtFirstBottom(ray.points, depth) }));
@@ -333,7 +335,7 @@ export function rayleighReflection({ density1 = SEAWATER_DENSITY, speed1 = NOMIN
     const root = Math.sqrt(radicand);
     const numerator = m * sine - root;
     const denominator = m * sine + root;
-    real = denominator === 0 ? -1 : numerator / denominator;
+    real = denominator === 0 ? 0 : numerator / denominator;
     imaginary = 0;
   } else {
     // Beyond the critical angle the transmitted wave is evanescent and |R| = 1.
@@ -347,9 +349,9 @@ export function rayleighReflection({ density1 = SEAWATER_DENSITY, speed1 = NOMIN
   const criticalDeg = speed2 > speed1 ? degrees(Math.acos(n)) : null;
   return {
     magnitude,
-    phaseDeg: degrees(Math.atan2(imaginary, real)),
+    phaseDeg: magnitude === 0 ? null : degrees(Math.atan2(imaginary || 0, real)),
     signed: imaginary === 0 ? real : null,
-    bottomLossDb: magnitude > 0 ? -20 * log10(magnitude) : Infinity,
+    bottomLossDb: magnitude > 0 ? -20 * log10(magnitude) : null,
     criticalDeg,
   };
 }
@@ -359,6 +361,10 @@ export function rayleighReflection({ density1 = SEAWATER_DENSITY, speed1 = NOMIN
  * f in kHz, T in °C, S practical salinity, depth in km, pH.
  */
 export function absorptionCoefficient({ frequencyKHz, temperature = 10, salinity = 35, depthKm = 0, pH = 8 }) {
+  if (![frequencyKHz, temperature, salinity, depthKm, pH].every(Number.isFinite) || frequencyKHz < 0 || salinity < 0 || depthKm < 0) {
+    throw new RangeError('Absorption needs finite water properties with non-negative frequency, salinity and depth.');
+  }
+  if (frequencyKHz === 0) return { total: 0, boric: 0, magnesium: 0, water: 0 };
   const f2 = frequencyKHz ** 2;
   const boricRelaxation = 0.78 * Math.sqrt(salinity / 35) * Math.exp(temperature / 26);
   const magnesiumRelaxation = 42 * Math.exp(temperature / 17);
@@ -373,6 +379,9 @@ export function absorptionCoefficient({ frequencyKHz, temperature = 10, salinity
  * beyond `transitionRange` (often the water depth): 20 log H + 10 log(r/H). Absorption α r / 1000.
  */
 export function transmissionLoss({ range, frequencyKHz, spreading = 'spherical', transitionRange = 100, temperature = 10, salinity = 35, depthKm = 0, pH = 8 }) {
+  if (!Number.isFinite(range) || range < 0 || !Number.isFinite(transitionRange) || transitionRange < 1) {
+    throw new RangeError('Spreading needs a non-negative finite range and a transition of at least 1 m.');
+  }
   const r = Math.max(range, 1);
   const alpha = absorptionCoefficient({ frequencyKHz, temperature, salinity, depthKm, pH }).total;
   const spreadingDb = spreading === 'cylindrical' && r > transitionRange
@@ -476,7 +485,11 @@ export function multipathDelay({ horizontalRange, sourceDepth, receiverDepth, wa
  * pulse length. Noise is seeded and has the requested RMS. Detection uses either the first threshold
  * crossing (0.5) after a 2 ms blanking interval, or the peak of a matched (moving-average) filter.
  */
-export function echoTrace({ depth = 20, trueSpeed = 1500, assumedSpeed = 1500, pulseMs = 0.5, noiseRms = 0.08, school = true, method = 'matched', seed = 11 }) {
+export function echoTrace({ depth = 20, trueSpeed = 1500, assumedSpeed = 1500, pulseMs = 0.5, noiseRms = 0.08, school = true, method = 'matched', seed = 11 } = {}) {
+  if (![depth, trueSpeed, assumedSpeed, pulseMs].every(value => Number.isFinite(value) && value > 0) ||
+      !Number.isFinite(noiseRms) || noiseRms < 0) {
+    throw new RangeError('Echo inputs need finite positive depth, speeds and pulse duration, with non-negative noise.');
+  }
   const step = 0.05e-3;
   const pulse = pulseMs * 1e-3;
   const bottomTime = 2 * depth / trueSpeed;
@@ -484,6 +497,8 @@ export function echoTrace({ depth = 20, trueSpeed = 1500, assumedSpeed = 1500, p
   const schoolTime = 2 * schoolDepth / trueSpeed;
   const duration = bottomTime * 1.35 + pulse;
   const count = Math.min(4000, Math.ceil(duration / step));
+  const captureEnd = (count - 1) * step;
+  const bottomCaptured = bottomTime + pulse <= captureEnd;
   const noise = normalSource(seed);
   const envelope = Array.from({ length: count }, (_, i) => {
     const t = i * step;
@@ -493,16 +508,14 @@ export function echoTrace({ depth = 20, trueSpeed = 1500, assumedSpeed = 1500, p
     return Math.abs(value + noiseRms * noise());
   });
   const window = Math.max(1, Math.round(pulse / step));
-  const filtered = envelope.map((_, i) => {
-    let sum = 0;
-    for (let k = 0; k < window && i + k < count; k++) sum += envelope[i + k];
-    return sum / window;
-  });
+  let sum = 0;
+  const totals = envelope.map(value => { sum += value; return sum; });
+  const filtered = envelope.map((_, i) => (totals[Math.min(i + window, count) - 1] - (totals[i - 1] ?? 0)) / window);
   const blank = Math.round(2e-3 / step);
   let detectedIndex = -1;
-  if (method === 'threshold') {
+  if (bottomCaptured && method === 'threshold') {
     detectedIndex = envelope.findIndex((value, i) => i >= blank && value >= 0.5);
-  } else {
+  } else if (bottomCaptured) {
     let best = -Infinity;
     filtered.forEach((value, i) => {
       if (i >= blank && value > best) { best = value; detectedIndex = i; }
@@ -512,7 +525,7 @@ export function echoTrace({ depth = 20, trueSpeed = 1500, assumedSpeed = 1500, p
   const reportedDepth = detectedTime === null ? null : rangeFromEchoTime(detectedTime, assumedSpeed);
   const resolution = pulseRangeResolution(pulse, trueSpeed);
   return {
-    step, envelope, filtered, bottomTime, schoolTime, detectedTime, reportedDepth,
+    step, envelope, filtered, bottomTime, schoolTime, captureEnd, bottomCaptured, detectedTime, reportedDepth,
     depthError: reportedDepth === null ? null : reportedDepth - depth,
     resolution, separated: depth - schoolDepth > resolution,
     snrDb: 20 * log10(1 / Math.max(noiseRms, 1e-6)),
@@ -592,6 +605,30 @@ export function hydrophoneRecord({ scene = 'harbour', noiseRms = 0.5, seed = 7 }
   return samples;
 }
 
+/** Synthetic real-valued record and frequency-coordinate conversion for the Doppler scenes. */
+export function dopplerRecord({ mode = 'active', frequencyHz = 100000, speed = 3, noiseRms = 0.3, seed = 7 } = {}) {
+  const active = mode === 'active';
+  const sampleRate = active ? 16000 : SPECTROGRAM_RATE;
+  const mixer = active ? frequencyHz - 4000 : 0;
+  const noise = normalSource(seed);
+  const samples = new Float64Array(sampleRate * SPECTROGRAM_SECONDS);
+  const observation = time => {
+    const along = Math.abs(speed) * (time - SPECTROGRAM_SECONDS / 2);
+    const range = Math.hypot(along, 6);
+    const radial = active ? speed : -speed * along / range;
+    const received = active
+      ? frequencyHz + monostaticDoppler(radial, frequencyHz)
+      : oneWayReceivedFrequency(radial, frequencyHz);
+    return { time, range: active ? null : range, radial, received, shift: received - frequencyHz };
+  };
+  let phase = 0;
+  for (let i = 0; i < samples.length; i++) {
+    phase += 2 * Math.PI * (observation(i / sampleRate).received - mixer) / sampleRate;
+    samples[i] = 0.7 * Math.sin(phase) + noiseRms * noise();
+  }
+  return { samples, sampleRate, mixer, observation };
+}
+
 /** Short-time Fourier transform with a Hann window and 50% overlap. Returns power in dB per frame and bin. */
 export function spectrogram(samples, { fftLength = 512, sampleRate = SPECTROGRAM_RATE } = {}) {
   const hop = fftLength / 2;
@@ -615,12 +652,15 @@ export function spectrogram(samples, { fftLength = 512, sampleRate = SPECTROGRAM
 /** Peak-to-median ratio (dB) for a tonal near `frequency`, using bins within [low, high] Hz. */
 export function tonalSnr({ frames, binSpacing }, frequency, low = 20, high = 1900) {
   const target = Math.round(frequency / binSpacing);
-  const first = Math.max(1, Math.floor(low / binSpacing));
-  const last = Math.min(frames[0].bins.length - 1, Math.ceil(high / binSpacing));
+  if (!frames.length || low > high) return null;
+  const first = Math.max(1, Math.ceil(low / binSpacing));
+  const last = Math.min(frames[0].bins.length - 1, Math.floor(high / binSpacing));
+  const nearBins = [target - 1, target, target + 1].filter(bin => bin >= first && bin <= last);
+  if (!nearBins.length || frequency < low || frequency > high) return null;
   const peaks = [];
   const medians = [];
   for (const { bins } of frames) {
-    const neighbourhood = [bins[target - 1], bins[target], bins[target + 1]].filter(Number.isFinite);
+    const neighbourhood = nearBins.map(bin => bins[bin]);
     peaks.push(Math.max(...neighbourhood));
     const band = Array.from(bins.slice(first, last + 1)).sort((a, b) => a - b);
     medians.push(band[Math.floor(band.length / 2)]);
@@ -660,13 +700,14 @@ export const surveyOrders = {
   order2: { label: 'Order 2', a: 1.0, b: 0.023 },
 };
 
-/** IHO S-44 Ed. 6.1.0 maximum allowable TVU at 95% confidence: √(a² + (b·d)²). */
+/** IHO S-44 Ed. 6.2.0 maximum allowable TVU at 95% confidence: √(a² + (b·d)²). */
 export function maximumTvu(order, depth) {
   const { a, b } = surveyOrders[order] ?? surveyOrders.order1a;
   return Math.sqrt(a ** 2 + (b * depth) ** 2);
 }
 
 export const swathErrors = {
+  'uniform': 'Uniform speed: timing and steering biased',
   profile: 'Whole profile biased by Δc',
   probe: 'Surface probe at the array biased by Δc',
   'no-cast': 'No cast: surface speed used throughout',
@@ -675,6 +716,7 @@ export const swathErrors = {
 /**
  * Multibeam reconstruction over a flat seabed. The true path is traced to the seabed and its one-way
  * time is then traced through the processing assumptions:
+ * - uniform: constant true speed, with the same biased value used for beam steering and processing;
  * - profile: processing speeds are the true speeds plus a uniform bias Δc;
  * - probe: the array steers with a surface speed biased by Δc, so sin φ_true = sin φ_nominal · c_s / (c_s + Δc),
  *   while processing uses the true profile and the nominal angle;
@@ -682,52 +724,66 @@ export const swathErrors = {
  * Beam angles φ are measured from vertical, positive to starboard.
  */
 export function swathReconstruction({ depth = 20, speedBias = 15, halfAngleDeg = 55, preset = 'summer', errorType = 'probe', order = 'order1a', beams = 13, surfaceTemperature = 16 }) {
-  const trueLayers = buildLayers(z => presetSoundSpeed(preset, z, { surfaceTemperature }), depth, 100);
+  if (!Number.isFinite(depth) || depth <= 0 || !Number.isFinite(speedBias) ||
+      !Number.isFinite(halfAngleDeg) || halfAngleDeg <= 0 || halfAngleDeg >= 90 ||
+      !Number.isInteger(beams) || beams < 3 || beams > 181 || beams % 2 === 0) {
+    throw new RangeError('Swath geometry needs positive depth, a finite speed bias, an angle below 90° and an odd beam count from 3 to 181.');
+  }
+  const profile = errorType === 'uniform' ? 'constant' : preset;
+  const trueLayers = buildLayers(z => presetSoundSpeed(profile, z, { surfaceTemperature }), depth, 100);
   const surfaceSpeed = trueLayers[0].c;
-  const processingLayers = errorType === 'profile'
+  const processingLayers = errorType === 'profile' || errorType === 'uniform'
     ? trueLayers.map(layer => ({ ...layer, c: layer.c + speedBias }))
     : errorType === 'no-cast' ? trueLayers.map(layer => ({ ...layer, c: surfaceSpeed })) : trueLayers;
   const allowed = maximumTvu(order, depth);
   const transducerDepth = Math.min(1, depth / 10);
+  const biasedSteering = errorType === 'probe' || errorType === 'uniform';
+  const maxProcessingSpeed = Math.max(...processingLayers.map(layer => layer.c));
+  if (processingLayers.some(layer => layer.c <= 0 || !Number.isFinite(layer.c)) ||
+      (biasedSteering && surfaceSpeed + speedBias <= 0)) {
+    throw new RangeError('Sound speeds must remain positive and finite.');
+  }
   const rows = Array.from({ length: beams }, (_, i) => {
-    const beam = -halfAngleDeg + 2 * halfAngleDeg * i / Math.max(1, beams - 1);
+    const beam = -halfAngleDeg + 2 * halfAngleDeg * i / (beams - 1);
     const nominal = Math.abs(beam);
-    const steeredSine = errorType === 'probe' ? Math.sin(radians(nominal)) * surfaceSpeed / (surfaceSpeed + speedBias) : Math.sin(radians(nominal));
-    const actual = degrees(Math.asin(clamp(steeredSine, 0, 0.999)));
-    const truth = traceRay({ layers: trueLayers, sourceDepth: transducerDepth, launchAngleDeg: 90 - actual, stopAtBottom: true });
-    const processed = traceRay({ layers: processingLayers.concat(extraLayers(processingLayers, depth)), sourceDepth: transducerDepth, launchAngleDeg: 90 - nominal, maxTime: truth.time });
+    const steeredSine = biasedSteering ? Math.sin(radians(nominal)) * surfaceSpeed / (surfaceSpeed + speedBias) : Math.sin(radians(nominal));
+    const missing = { beam, actualBeam: null, twoWayTime: null, trueAcross: null, estimatedAcross: null,
+      estimatedDepth: null, error: null, hitBottom: false, pass: false };
+    if (steeredSine >= 1) return { ...missing, reason: 'Beam cannot steer at this speed' };
+    const actual = biasedSteering ? degrees(Math.asin(steeredSine)) : nominal;
     const sign = beam < 0 ? -1 : 1;
-    const error = processed.z - depth;
-    return {
-      beam, actualBeam: sign * actual, twoWayTime: 2 * truth.time,
-      trueAcross: sign * truth.x, estimatedAcross: sign * processed.x,
-      estimatedDepth: processed.z, error, pass: Math.abs(error) <= allowed,
-    };
+    const truth = traceRay({ layers: trueLayers, sourceDepth: transducerDepth, launchAngleDeg: 90 - actual,
+      stopAtBottom: true, stopAtTurn: true });
+    if (!truth.events.hitBottom) return { ...missing, actualBeam: sign * actual, reason: 'Ray turns before the bed' };
+    const observed = { ...missing, actualBeam: sign * actual, twoWayTime: 2 * truth.time, trueAcross: sign * truth.x, hitBottom: true };
+    // Extend the last assumed speed below the actual bed beyond any distance the ray
+    // could travel during the measured time.
+    const last = processingLayers.at(-1);
+    const extension = { top: last.bottom, bottom: last.bottom + maxProcessingSpeed * truth.time + 1, c: last.c };
+    const processed = traceRay({ layers: [...processingLayers, extension], sourceDepth: transducerDepth,
+      launchAngleDeg: 90 - nominal, maxTime: truth.time, stopAtTurn: true });
+    if (processed.time < truth.time - 1e-10) return { ...observed, reason: 'Assumed ray turns before the echo time' };
+    const error = Math.abs(processed.z - depth) < 1e-9 ? 0 : processed.z - depth;
+    return { ...observed, estimatedAcross: sign * processed.x, estimatedDepth: processed.z, error, pass: Math.abs(error) <= allowed };
   });
-  const outer = rows.reduce((worst, row) => (Math.abs(row.error) > Math.abs(worst.error) ? row : worst), rows[0]);
   const nadir = rows[Math.floor(rows.length / 2)];
-  return { rows, allowed, outer, nadir, surfaceSpeed, pass: rows.every(row => row.pass) };
-}
-
-// Extend the processing profile below the true seabed so a slow assumed speed can be reconstructed deeper.
-function extraLayers(layers, depth) {
-  const last = layers.at(-1);
-  const thickness = last.bottom - last.top;
-  return Array.from({ length: Math.ceil(depth * 0.3 / thickness) }, (_, i) => ({
-    top: depth + i * thickness, bottom: depth + (i + 1) * thickness, c: last.c,
-  }));
+  const worst = rows.reduce((largest, row) => row.error != null && Math.abs(row.error) > Math.abs(largest.error) ? row : largest, nadir);
+  return { rows, allowed, outer: rows.at(-1), worst, nadir, surfaceSpeed, pass: rows.every(row => row.pass) };
 }
 
 // ---------- Unit 7: currents and positioning ----------
 
 /**
  * Four-beam downward-looking ADCP over a 20 m water column, 1 m cells from 2 m below the head.
- * Current speed follows a one-seventh power law from zero at the seabed to `surfaceSpeed` at the
+ * Current speed follows a one-seventh power law from `nearBedSpeed` at the seabed to `surfaceSpeed` at the
  * surface, in the compass direction `directionDeg` (towards). `shear` adds a horizontal gradient of
  * eastward current (s⁻¹) so opposite beams sample different water. Beams 1/2 lie in the east–west
  * plane and beams 3/4 in the north–south plane. Radial velocity is positive away from the transducer.
  */
-export function adcpProfile({ surfaceSpeed = 0.8, directionDeg = 60, beamAngleDeg = 20, frequencyKHz = 600, shear = 0, waterDepth = 20, soundSpeed = NOMINAL_SOUND_SPEED }) {
+export function adcpProfile({ surfaceSpeed = 0.8, nearBedSpeed = 0, directionDeg = 60, beamAngleDeg = 20, frequencyKHz = 600, shear = 0, waterDepth = 20, soundSpeed = NOMINAL_SOUND_SPEED } = {}) {
+  if (!Number.isFinite(beamAngleDeg) || beamAngleDeg < 5 || beamAngleDeg > 60) {
+    throw new RangeError('Beam tilt from vertical must be between 5° and 60°.');
+  }
   const theta = radians(beamAngleDeg);
   const sine = Math.sin(theta);
   const cosine = Math.cos(theta);
@@ -736,7 +792,7 @@ export function adcpProfile({ surfaceSpeed = 0.8, directionDeg = 60, beamAngleDe
   for (let range = 2; range <= waterDepth - 2; range += 1) {
     const depth = range;
     const height = Math.max(0, waterDepth - depth);
-    const speed = surfaceSpeed * (height / waterDepth) ** (1 / 7);
+    const speed = nearBedSpeed + (surfaceSpeed - nearBedSpeed) * (height / waterDepth) ** (1 / 7);
     const east = speed * Math.sin(heading);
     const north = speed * Math.cos(heading);
     const vertical = 0;
@@ -764,7 +820,11 @@ export function adcpProfile({ surfaceSpeed = 0.8, directionDeg = 60, beamAngleDe
   return { cells, footprintSeparation: 2 * (waterDepth - 2) * Math.tan(theta) };
 }
 
-/** USBL fix from slant range, bearing (from north) and depression angle below horizontal. */
+/**
+ * USBL fix from slant range, bearing from north and depression below horizontal.
+ * The lateral uncertainty combines an angular displacement proxy with the horizontal
+ * projection of independent range uncertainty.
+ */
 export function usblFix({ slantRange, bearingDeg, depressionDeg, angleSigmaDeg = 0.2, rangeSigma = 0.1 }) {
   const depression = radians(depressionDeg);
   const horizontal = slantRange * Math.cos(depression);
@@ -773,7 +833,7 @@ export function usblFix({ slantRange, bearingDeg, depressionDeg, angleSigmaDeg =
     east: horizontal * Math.sin(bearing),
     north: horizontal * Math.cos(bearing),
     depth: slantRange * Math.sin(depression),
-    lateralSigma: Math.hypot(slantRange * radians(angleSigmaDeg), rangeSigma),
+    lateralSigma: Math.hypot(slantRange * radians(angleSigmaDeg), rangeSigma * Math.cos(depression)),
   };
 }
 

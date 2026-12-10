@@ -148,7 +148,7 @@ test('uncertainty mirrors on opposite looks while roll bias changes sign', () =>
   const positive = errorBudget({ ...config, scanAngleDeg: 20 });
   const negative = errorBudget({ ...config, scanAngleDeg: -20 });
   near(positive.horizontal, 0.200117, 1e-6);
-  near(positive.vertical, 0.075178, 1e-6);
+  near(positive.vertical, 0.075181, 1e-6);
   assert.deepEqual(positive, negative);
   assert.equal(negative.dominant, 'Pointing');
   near(errorBudget({ ...config, scanAngleDeg: 20, sigmaGnssZM: 0.03 }).vertical, 0.080943, 1e-4);

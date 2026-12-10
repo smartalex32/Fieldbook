@@ -107,7 +107,7 @@ The progressive case follows the May 2023 Emilia-Romagna floods (Copernicus EMS 
 
 Footprint (frame 143): latitude 43.94°–45.84° N, longitude 9.89°–13.56° E, which contains the EMSR664 areas of interest around Forlì, Lugo and Ravenna. Processor (IPF) 003.61. Between the two dates the absolute orbit advances by 350 = 2 × 175, so the pair spans exactly two 12-day cycles (24 days). Sentinel-1B had stopped delivering data in December 2021, so a single satellite gave 12-day repeats on this track in 2023 (S1).
 
-**Real and synthetic material.** The course quotes only metadata, product structure and published event facts from the real products. It does not embed Sentinel-1 pixels. Every image-like raster in the labs and figures is a **synthetic teaching scene**, labelled as such on screen, with backscatter values chosen to be typical of the classes described in S7, S9 and S11. Learners reproduce the real analysis themselves in the capstone.
+**Real and synthetic material.** The course includes two original Alaska Satellite Facility Sentinel-1 browse JPEGs for scene orientation, credited as modified Copernicus Sentinel data 2023. They have unspecified display scaling and channel composition, so quantitative conclusions use calibrated measurement products. The interactive rasters are labelled **synthetic teaching scenes** with backscatter values chosen to be typical of the classes described in S7, S9 and S11. The April-to-May pair spans both May floods. The capstone offers the same-track 11 May acquisition as a sensitivity check and asks learners to account for residual water from the first event. Learners reproduce the real analysis themselves in the capstone.
 
 ## Coverage map
 
