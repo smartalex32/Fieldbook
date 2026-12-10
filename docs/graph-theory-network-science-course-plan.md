@@ -344,12 +344,9 @@ Static figures (`StaticFigure`, theme tokens): one relationship in five encoding
 | 4A layout invariance, centrality comparison, inspect-node slider, full centrality table | `centrality` lab: layout select (fixed, circular, radial by score) with an invariance readout, measure select, inspect-vertex slider, sorted bar chart and table |
 | 4B Fiedler bisection, spectrum with $\lambda_2$ marker, normalized toggle, cut edges dashed rose | `spectral` lab |
 | 4B greedy modularity partition, shape-coded communities | `community` lab (shape plus tone per community, adjacency raster) |
-| 4C ER giant-component sweep with threshold at $\langle k
-angle = 1$, WS $C/C_0$ and $L/L_0$ sweep, BA CCDF against Poisson, seed select | `random-graph` lab |
+| 4C ER giant-component sweep with threshold at $\langle k\rangle = 1$, WS $C/C_0$ and $L/L_0$ sweep, BA CCDF against Poisson, seed select | `random-graph` lab |
 | 4D SIR with S/I/R shape and text tags, step slider | `process` lab (plus walks, consensus, cascades and Kuramoto) |
-| 4D random versus targeted removal, dual curves, $\langle k^2
-angle/\langle k
-angle$ | `resilience` lab |
+| 4D random versus targeted removal, dual curves, $\langle k^2\rangle/\langle k\rangle$ | `resilience` lab |
 | Figure `graph-representations-invariants` | adjacency-and-incidence figure (graph, $A$ and $L$ side by side) |
 | Figure `graph-centrality-contrast` | path-centralities figure (degree, betweenness and closeness winners differ) |
 | Figure `graph-fiedler-spectral-cut` | spectral-partitioning figure |
