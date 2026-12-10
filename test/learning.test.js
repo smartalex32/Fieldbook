@@ -57,15 +57,16 @@ test('domains group courses by discipline and resolve their own routes', () => {
 
 test('planned listings match roadmap reservations and stay out of the playable registry', () => {
   const roadmap = readFileSync(new URL('../docs/course-roadmap.md', import.meta.url), 'utf8');
-  const reservations = new Map([...roadmap.matchAll(/^\| `([a-z0-9-]+)` \| ([^|]+) \| ([^|]+) \|.*Future backlog · awaiting authorization \|$/gm)]
-    .map(([, id, title, discipline]) => [id, { title, discipline }]));
+  const reservations = new Map([...roadmap.matchAll(/^\| `([a-z0-9-]+)` \| ([^|]+) \| ([^|]+) \|.* (Future backlog · awaiting authorization|Authorized · in development) \|$/gm)]
+    .map(([, id, title, discipline, status]) => [id, {
+      title, discipline, status: status.startsWith('Authorized') ? 'In development' : 'Planned',
+    }]));
   const planned = catalog.domains.flatMap(domain => domain.planned);
   assert.equal(planned.length, reservations.size);
   for (const domain of catalog.domains) {
     for (const course of domain.planned) {
-      assert.deepEqual(reservations.get(course.id), { title: course.title, discipline: domain.title });
+      assert.deepEqual(reservations.get(course.id), { title: course.title, discipline: domain.title, status: course.status });
       reservations.delete(course.id);
-      assert.equal(course.status, 'Planned');
       assert.equal(catalog.coursesById.has(course.id), false);
       assert.equal(catalog.resolveRoute(courseOverviewHref(course)).page, 'catalog');
     }

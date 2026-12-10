@@ -123,7 +123,7 @@ The [lesson concept maps](sensors-aerospace-lesson-flow.md) track the revised or
 
 ## Future technical course backlog
 
-The 20 proposals below reserve course IDs and record preliminary scope. Batch assignments are provisional and may be reprioritized before development. Prerequisites recommend entry skills. Dependencies identify Fieldbook courses to draw on for preparation, examples, or scope boundaries. All preparation is optional, including for dependencies that are themselves reservations.
+The proposals below reserve course IDs and record scope. Batch 15 is authorized. Batch assignments for the remaining proposals are provisional and may be reprioritized before development. Prerequisites recommend entry skills. Dependencies identify Fieldbook courses to draw on for preparation, examples, or scope boundaries. All preparation is optional, including for dependencies that are themselves reservations.
 
 | Catalog reconciliation | Courses |
 | --- | ---: |
@@ -133,7 +133,7 @@ The 20 proposals below reserve course IDs and record preliminary scope. Batch as
 | New proposals in Batches 15–18 | 20 |
 | Projected after both expansions, subject to authorization and registration | **90** |
 
-The [registry](../src/courses.js) includes all 16 courses from Batches 11–14. The [catalog listings](../src/catalog/planned.js) surface all 20 proposals as Planned. Update the listing when development begins. A proposal becomes a registered course when its manifest enters the registry.
+The [registry](../src/courses.js) includes all 16 courses from Batches 11–14. The [catalog listings](../src/catalog/planned.js) mark the five Batch 15 reservations In development and the other 15 Planned. A proposal becomes a registered course when its manifest enters the registry.
 
 ### Batch 15 — Advanced Sensing & Networks
 
@@ -441,4 +441,4 @@ The integration branch registers all three Engineering Execution courses. The ca
 
 ## Batch 14 expansion
 
-The integration branch registers all three Engineering Leadership courses and all 16 courses authorized for Batches 11–14. The catalog contains 70 courses, 1,758 lessons and 1,362 scored assessments. Independent AI review and integrated release validation are complete. Human subject-matter approval remains pending. The 20 provisional [future backlog](#future-technical-course-backlog) reservations are awaiting authorization. [Batch 14 report](batch-14/README.md) · [Consolidated expansion report](batches-11-14/README.md)
+The integration branch registers all three Engineering Leadership courses and all 16 courses authorized for Batches 11–14. The catalog contains 70 courses, 1,758 lessons and 1,362 scored assessments. Independent AI review and integrated release validation are complete. Human subject-matter approval remains pending. This checkpoint originally carried 20 [future course reservations](#future-technical-course-backlog). [Batch 14 report](batch-14/README.md) · [Consolidated expansion report](batches-11-14/README.md)
