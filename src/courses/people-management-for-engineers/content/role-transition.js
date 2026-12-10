@@ -63,7 +63,7 @@ export const roleLessons = [
       text: 'Mira and Devon walk through the next routine triage item together. Devon agrees to check the queue on Thursday and route acceptance questions to Inez. Mira gives Devon time by moving one lower-priority item and uses the recovered slot to meet the team. At Friday’s check, they confirm who took the scheduled review and where the next unusual request goes.',
     }],
     questions: [
-      { prompt: 'A former peer asks to skip the cover rota because Mira has always approved their changes directly. What should Mira clarify?', answer: 'Explain the current engineering review and cover routes, ask what the established route is missing, and agree a visible next handoff. Direct friendship provides no evidence that an exception is warranted.' },
+      { prompt: 'A former peer asks to skip the cover rota, the schedule of who covers reviews, because Mira has always approved their changes directly. What should Mira clarify?', answer: 'Explain the current engineering review and cover routes, ask what the established route is missing, and agree a visible next handoff. Direct friendship provides no evidence that an exception is warranted.' },
       { prompt: 'What would show that Mira’s queue handoff is working on Thursday?', answer: 'Devon can identify and route the next item with the required access and a named person for an acceptance question. If Devon lacks capacity, Mira reprioritises or seeks support instead of leaving a hidden obligation.' },
     ],
     sources: [sources.management, sources.managers],

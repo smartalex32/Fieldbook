@@ -16,20 +16,20 @@ function lab(title, name) {
 export default {
   id: 'kubernetes-orchestration',
   title: 'Kubernetes & Orchestration',
-  summary: 'Learn to place, deploy and recover container workloads while keeping cluster changes, traffic and data under control.',
+  summary: 'Learn how Kubernetes chooses where containers run, sends requests to them and keeps their data available through updates and failures.',
   overview: {
     discipline: 'cloud-devops',
     difficulty: 'Applied',
     minutes: 413,
     audience: 'STEM professionals and software engineers operating containerised applications on shared infrastructure.',
     objectives: [
-      'Trace a desired-state change from the Kubernetes API to a worker and verify its effect on the workload.',
-      'Use per-node requests, readiness and rollout budgets to predict placement, release and scaling decisions.',
-      'Trace traffic and storage paths and choose defensive boundaries for identities, credentials and workloads.',
-      'Rehearse a versioned release and verify service and data recovery at a restricted site.',
+      'Trace a change from the Kubernetes application programming interface (API) to a worker machine and check what happens to the running workload.',
+      'Check which machines have room for a new copy. Predict how many copies are needed as demand changes and how many can serve requests during an update.',
+      'Follow requests and storage through the cluster and choose which workloads can access each resource.',
+      'Rehearse a release while the site is offline. Verify that people can reach the service after a failure and check which data you recovered.',
     ],
     prerequisites: [
-      { label: 'Be ready to distinguish an image from its running process, read an indented configuration, follow a web request by name and port, and work with proportions and small tables.' },
+      { label: 'Required preparation', note: 'Tell a container image from a running process, read an indented configuration file, follow a web request by name and port, and read small tables and proportions.' },
       { label: 'The Cedar cases run entirely in the browser. No Kubernetes installation or account is needed.' },
     ],
   },
@@ -37,7 +37,7 @@ export default {
     {
       id: 'cluster-foundations',
       title: 'Cluster foundations',
-      description: 'Follow desired state into a workload and keep placement and deployment within clear budgets.',
+      description: 'Describe what should run, then check where it fits and how many copies can stay available during an update.',
       units: [
         unit('desired-state', 'Desired state and workloads', desiredState),
         unit('placement-and-change', 'Placement and change', placement),

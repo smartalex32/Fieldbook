@@ -136,7 +136,7 @@ export const reviews = {
 
 export const capstone = {
   id: 'cedar-investigation', title: 'Investigate the Cedar report discrepancy',
-  description: 'Build an evidence ledger, compare causal accounts and specify action and follow-up criteria.', minutes: 55,
+  description: 'List the records you used. Compare possible causes, propose a fix and say what would convince you the fix worked.', minutes: 55,
   task: `Investigate the Cedar daily report. The report checks row count. Use the synthetic records below, retaining each identifier in your evidence ledger.
 
 | Evidence ID | Recorded observation or run condition |

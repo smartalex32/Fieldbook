@@ -49,7 +49,7 @@ export const evidenceLessons = [
       },
       {
         title: 'Escalate to someone who can intervene',
-        text: 'Escalation means raising an unresolved concern to an authority able to act. Send the finding, evidence limits, possible harm and immediate recommendation to the named lead and safety reviewer. If the lead presses ahead and exposure remains, follow the safety escalation route to the next competent authority in time for it to act. NSPE Rule II.1.a calls for notifying the employer or client and any other appropriate authority when a decision overrides engineering judgement and endangers life or property. Ohio rule 4733-35-03(A) separately directs covered engineers and surveyors facing a situation where public safety, health and welfare lack protection to end the employer or client relationship and decline responsibility for the design, report or statement. It also directs notification of the proper authority if the registrant judges the situation sufficiently important. Determine which rules and reporting routes apply in context, and use emergency procedures when warranted.',
+        text: 'Escalation means raising an unresolved concern to an authority able to act. Send the finding, evidence limits, possible harm and immediate recommendation to the named lead and safety reviewer. If the lead presses ahead and exposure remains, follow the safety escalation route to the next competent authority in time for it to act. The National Society of Professional Engineers (NSPE) code, in Rule II.1.a, calls for notifying the employer or client and any other appropriate authority when a decision overrides engineering judgement and endangers life or property. Ohio rule 4733-35-03(A) separately directs covered engineers and surveyors facing a situation where public safety, health and welfare lack protection to end the employer or client relationship and decline responsibility for the design, report or statement. It also directs notification of the proper authority if the engineer or surveyor judges the situation sufficiently important. Determine which rules and reporting routes apply in context, and use emergency procedures when warranted.',
       },
       {
         title: 'Require evidence of the control and a clear restart decision',
@@ -124,7 +124,7 @@ export const evidenceLessons = [
       },
       {
         title: 'Reduce harm and distribute burdens fairly',
-        text: 'Beneficence means protecting people from harm while seeking useful benefits. Justice asks whether the burdens and benefits of research fall fairly. Use a synthetic task rather than a live operational event when it answers the research question. Recruit for relevant experience across work groups, offer accessible participation and limit supervisor access. Consider scheduling and career risk as well as immediate physical risk.',
+        text: 'Beneficence means protecting people from harm while seeking useful benefits. Justice asks whether the burdens and benefits of research fall fairly. Use a simulated task in place of a live operational event when it answers the research question. Recruit for relevant experience across work groups, offer accessible participation and limit supervisor access. Consider scheduling and career risk as well as immediate physical risk.',
       },
       {
         title: 'Ask an independent office to determine the review path',
@@ -133,7 +133,7 @@ export const evidenceLessons = [
     ],
     examples: [{
       title: 'Redesign the maintenance study for independent review',
-      text: 'Use a simulated handover with experienced staff and apprentices. Ask a neutral coordinator to invite participants and give an accessible explanation of recording, access and withdrawal. Keep performance linked to a coded study record accessible only to authorised study staff. Provide managers with group findings, taking care about small groups. Document how voluntary refusal works, why each group is needed, the retention plan and the risk of linking scores back to people. Send the revised protocol to the designated office before recruiting.',
+      text: 'Use a simulated handover with experienced staff and apprentices. Ask a neutral coordinator to invite participants and give an accessible explanation of recording, access and withdrawal. Keep performance linked to a coded study record accessible only to authorised study staff. Provide managers with group findings, taking care about small groups. Document how voluntary refusal works, why each group is needed, the retention plan and the risk of linking scores back to people. Send the revised protocol, the written plan for the study, to the designated office before recruiting.',
     }],
     questions: [
       { prompt: 'The supervisor says a signed form solves the concern if the study takes place at a mandatory meeting. What would you change?', answer: 'Separate the study from mandatory work and use an independent contact. Provide time to understand the task and an effective way to decline without a penalty. Ask the designated reviewer to assess the revised recruitment and consent plan before enrolment.' },

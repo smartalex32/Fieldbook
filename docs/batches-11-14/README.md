@@ -39,6 +39,34 @@ The final loopback measurements show 3,250,070 B of initial compressed JavaScrip
 
 Independent AI review is separate from human subject-matter approval. Human experts still need to assess the courses' disciplinary assumptions, model scope, examples and learner evidence. Physical-device and screen-reader sign-off remains open. The course plans identify where field measurements or production evidence are necessary to carry a model into an operational decision.
 
+## Plain-English publication review
+
+On 9 December 2026, Codex and Claude Opus 5.5 reviewed the 16 courses added in this release against the [plain-English publication check](../course-expectations.md#before-publication). We read the lessons in course order from their stated preparation, from the first unit introductions through the advanced lessons and assessments. We revised 341 of the 418 lessons. Counts include changes to shared explanations that appear in more than one lesson.
+
+| Course | Lessons reviewed | Lessons revised |
+| --- | ---: | ---: |
+| Antenna & Microwave Engineering | 45 | 40 |
+| Computer Architecture | 41 | 36 |
+| Digital Image & Signal Compression | 20 | 15 |
+| Mechanical Engineering & Materials Science | 47 | 38 |
+| Programming Languages & Compiler Engineering | 43 | 35 |
+| Engineering Economics | 28 | 26 |
+| Kubernetes & Orchestration | 30 | 27 |
+| Risk Management & Decision Analysis | 15 | 15 |
+| Root Cause Analysis | 26 | 25 |
+| Software Modernization | 25 | 25 |
+| Engineering Process & CMMI | 16 | 10 |
+| Technical Project Management | 18 | 14 |
+| Technical Writing & Communication | 14 | 6 |
+| Engineering Ethics | 15 | 8 |
+| People Management for Engineers | 21 | 14 |
+| Technical Leadership | 14 | 7 |
+| **Total** | **418** | **341** |
+
+We expanded abbreviations and defined technical terms where learners need them. Worked examples now show intermediate steps where the original text jumped to a result. The risk course shows how the two load groups contribute 18% and 7% to the overall interruption rate. The economics course shows when the station pays for a renewal and when it receives a sale credit. The software modernization course explains why equal replies can still hide a different number of saved records.
+
+Claude Sonnet 5.5 independently reviewed the Kubernetes, Software Modernization, Engineering Economics and Root Cause Analysis changes. It recalculated changed examples and checked assessment keys, prerequisites and figure headings. We applied its wording corrections, including the conditions for creating a storage volume, the labels for the pump replacement amounts and the limits of a simulator refinement check. Human subject-matter approval remains pending as recorded for the original release.
+
 ## Optional cross-course paths
 
 - Computer Architecture, Embedded Systems and Software Performance Engineering form a hardware-to-application performance sequence. Add Concurrency and HPC for execution and memory scaling.

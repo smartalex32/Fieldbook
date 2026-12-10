@@ -16,7 +16,7 @@ export const evaluationLessons = [
       },
       {
         title: 'Look for records that agree',
-        text: 'The index gives a release identifier. The review record names the candidate and decision. The pipeline evidence names the revision it checked. Corroboration means comparing records or observations that support the same claim from different parts of the work. A missing record may leave the claim unresolved. A credible record explicitly saying the check was skipped is evidence against it.',
+        text: 'The index gives a release identifier. The review record names the candidate and decision. The pipeline evidence, the record of the automated check run, names the revision it checked. Corroboration means comparing records or observations that support the same claim from different parts of the work. A missing record may leave the claim unresolved. A credible record explicitly saying the check was skipped is evidence against it.',
       },
     ],
     questions: [],
@@ -40,7 +40,7 @@ export const evaluationLessons = [
       },
       {
         title: 'Keep missing and contrary evidence separate',
-        text: 'Call the claim supported when the required records agree. Call it unresolved when the evidence is missing, stale, or unclear. Call it contradicted when a credible record confirms the local rule was broken. A documented skip or a matching signed rejection contradicts release clearance. A decision missing from a matching review leaves acceptance unresolved. An expired artifact leaves the automated result unresolved. If records conflict, mark what is uncertain and pursue independent corroboration, such as a release log or retained reviewer decision.',
+        text: 'Call the claim supported when the required records agree. Call it unresolved when the evidence is missing, stale, or unclear. Call it contradicted when a credible record confirms the local rule was broken. A documented skip or a matching signed rejection contradicts release clearance. A decision missing from a matching review leaves acceptance unresolved. An expired artifact, a stored check output that the system has deleted, leaves the automated result unresolved. If records conflict, mark what is uncertain and pursue independent corroboration, such as a release log or retained reviewer decision.',
       },
       {
         title: 'Describe the selection and its blind spots',
@@ -73,7 +73,7 @@ export const evaluationLessons = [
       },
       {
         title: 'Put a decision at the end of the cycle',
-        text: 'Plan–do–check–act is an improvement cycle. Plan a limited trial with an owner, a comparison, a measure and a decision rule. Do the trial and record deviations. Check the outcome, balancing measure, and supporting records. Act on what you learn by adopting, revising, or withdrawing the change. Record the reason and follow-up. Iteration retrospectives can supply observations and candidate actions for this cycle.',
+        text: 'Plan–do–check–act is an improvement cycle. Plan a limited trial with an owner, a comparison, a measure and a decision rule. Do the trial and record deviations. Check the outcome, balancing measure, and supporting records. Act on what you learn by adopting, revising, or withdrawing the change. Record the reason and follow-up. A retrospective is a regular team meeting that reviews how a recent stretch of work went. Retrospectives can supply observations and candidate actions for this cycle.',
       },
       {
         title: 'Make an adopted change usable',

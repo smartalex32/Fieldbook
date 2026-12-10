@@ -26,7 +26,7 @@ export const serviceLessons = [
     ],
     examples: [{
       title: 'A 30 m girder heated by 40 K',
-      text: String.raw`Free steel: \(\Delta L=12\times10^{-6}(30)(40)=14.4\) mm. If both ends are rigidly held, \(\sigma=-200\times10^9(12\times10^{-6})(40)=-96\) MPa, compression. An aluminium girder would grow 28.8 mm, but its fully restrained stress is \(-69\times10^9(24\times10^{-6})(40)=-66\) MPa, smaller because its modulus is lower.`,
+      text: String.raw`A free steel girder grows by \(\Delta L=12\times10^{-6}(30)(40)=14.4\) mm. If both ends are rigidly held, \(\sigma=-200\times10^9(12\times10^{-6})(40)=-96\) MPa, compression. An aluminium girder would grow 28.8 mm. Its fully restrained stress is \(-69\times10^9(24\times10^{-6})(40)=-66\) MPa, smaller because its modulus is lower.`,
     }],
     questions: [
       {
@@ -57,15 +57,15 @@ export const serviceLessons = [
     concepts: [
       {
         title: 'The corrosion cell',
-        text: 'Most metal corrosion is electrochemical. It needs four things: an anode where the metal dissolves, a cathode where a reaction consumes electrons, an electrolyte such as water with salts, and a metal path that joins anode and cathode. Remove any one and the corrosion stops. Paint breaks the electrolyte contact. A coating, a dry atmosphere or insulating the metals does the same.',
+        text: 'Most metal corrosion is electrochemical. It needs four things. There must be an anode where the metal dissolves, a cathode where a reaction consumes electrons, an electrolyte such as water with salts, and a metal path that joins anode and cathode. Remove any one and the corrosion stops. Paint, a coating or a dry atmosphere keeps the electrolyte away. Insulating two metals from each other breaks the metal path.',
       },
       {
         title: 'Common forms',
-        text: 'Uniform corrosion thins a surface evenly and can be allowed for with extra thickness. Galvanic corrosion occurs when two different metals touch in an electrolyte. The one lower in the galvanic series is the anode and corrodes faster. A small anode area against a large cathode area is especially bad. Pitting and crevice corrosion attack small spots and are hard to see. Stress-corrosion cracking needs tension, a susceptible alloy and a particular environment, and it can crack parts at stresses far below yield. Corrosion also interacts with fatigue. Polymers degrade by ultraviolet light, heat and solvents, and surfaces wear by contact.',
+        text: 'Uniform corrosion thins a surface evenly and can be allowed for with extra thickness. Galvanic corrosion occurs when two different metals touch in an electrolyte. The galvanic series lists metals in order of how readily they corrode in a given environment, such as sea water. The one lower in the series is the anode and corrodes faster. A small anode area against a large cathode area is especially bad. Pitting and crevice corrosion attack small spots and are hard to see. Stress-corrosion cracking needs tension, a susceptible alloy and a particular environment, and it can crack parts at stresses far below yield. Corrosion also interacts with fatigue. Polymers degrade by ultraviolet light, heat and solvents, and surfaces wear by contact.',
       },
       {
         title: 'Defences and their limits',
-        text: 'Designers choose a resistant material, coat or paint the surface, add sacrificial anodes or cathodic protection, drain water away, avoid crevices, separate unlike metals with insulation, and allow a corrosion margin on thickness. Inspection catches problems early. A 2016 industry study reported that corrosion costs about US$2.5 trillion a year worldwide, roughly 3.4% of gross domestic product. Rates depend strongly on the environment, so a rate from one site does not transfer to another.',
+        text: 'Designers choose a resistant material, coat or paint the surface, drain water away, avoid crevices, separate unlike metals with insulation, and allow a corrosion margin on thickness. Cathodic protection makes the part the cathode of the cell. One way is to attach a sacrificial anode, a block of a more reactive metal such as zinc that corrodes in the part’s place. Inspection catches problems early. A 2016 industry study reported that corrosion costs about US$2.5 trillion a year worldwide, roughly 3.4% of gross domestic product. Rates depend strongly on the environment, so a rate from one site does not transfer to another.',
       },
     ],
     examples: [{
@@ -100,7 +100,7 @@ export const serviceLessons = [
     concepts: [
       {
         title: 'Turn a requirement into an index',
-        text: String.raw`Selection begins with a function (carry a load), constraints (stiffness, strength, size), an objective (minimum mass) and free variables (section size). Write the objective in terms of material properties and eliminate the free variable with the constraint. What remains is a performance index to maximise. For a tie of fixed length and stiffness, mass \(m=A L\rho\) and stiffness \(AE/L\) give \(m\propto\rho/E\), so maximise \(E/\rho\). For a light, stiff beam with a free square section, maximise \(E^{1/2}/\rho\). For a light, strong beam, maximise \(\sigma_y^{2/3}/\rho\).`,
+        text: String.raw`Selection begins with four items. The function is what the part does, such as carry a load. The constraints are limits it must meet, such as stiffness, strength or size. The objective is what to minimise, such as mass. The free variables are dimensions the designer may choose, such as section size. Write the objective in terms of material properties and eliminate the free variable with the constraint. What remains is a performance index to maximise. For a tie of fixed length and stiffness, mass \(m=A L\rho\) and stiffness \(AE/L\) give \(m\propto\rho/E\), so maximise \(E/\rho\). For a light, stiff beam with a free square section, maximise \(E^{1/2}/\rho\). For a light, strong beam, maximise \(\sigma_y^{2/3}/\rho\).`,
         derivation: String.raw`For a beam of length \(L\) and stiffness \(S\) with a square section of area \(A\), \(I=A^2/12\) and \(S=CEI/L^3\) for a constant \(C\) set by the load case. Solve \(A=(12SL^3/CE)^{1/2}\). The mass is \(m=AL\rho=(12S/C)^{1/2}L^{5/2}\,\rho/E^{1/2}\), so the best material maximises \(E^{1/2}/\rho\). For strength, \(\sigma=M/S\) with \(S=A^{3/2}/6\) gives \(A=(6M/\sigma_f)^{2/3}\), so \(m\propto\rho/\sigma_f^{2/3}\).`,
       },
       {
@@ -109,7 +109,7 @@ export const serviceLessons = [
       },
       {
         title: 'The index is not the decision',
-        text: 'An index ranks one function. A composite that wins on stiffness may be weak across the fibres, expensive, and hard to join. Wood scores well for a stiff beam, but is variable and needs protection from moisture. Real choices screen out materials that fail hard constraints, such as maximum temperature, corrosion or cost. They then rank the survivors with one or more indices and check manufacture, joining and supply before settling on a short list.',
+        text: 'An index ranks one function. A composite that wins on stiffness may be weak across the fibres, expensive, and hard to join. Wood scores well for a stiff beam. It also varies from piece to piece and needs protection from moisture. Real choices screen out materials that fail hard constraints, such as maximum temperature, corrosion or cost. They then rank the survivors with one or more indices and check manufacture, joining and supply before settling on a short list.',
       },
     ],
     examples: [{
@@ -127,10 +127,10 @@ export const serviceLessons = [
       },
       {
         prompt: 'A student picks the material with the highest index and stops. Name two checks still needed.',
-        answer: 'Any two of: the stiffness or strength constraint met by an allowed section size, cost, corrosion and temperature limits, joining and manufacturing route, fatigue, availability. An index ranks one function and cannot replace the checks.',
+        answer: 'Any two of these would do. Check that an allowed section size meets the stiffness or strength constraint. Check cost, corrosion and temperature limits, the joining and manufacturing route, fatigue and availability. An index ranks one function and cannot replace the checks.',
       },
     ],
-    takeaways: ['An index turns function, constraint and objective into one number to maximise.', 'Tie: E/ρ. Stiff beam: E^½/ρ. Strong beam: σ^⅔/ρ.', 'Rank first, then check cost, joining, corrosion and manufacture.'],
+    takeaways: ['An index turns function, constraint and objective into one number to maximise.', 'Use E/ρ for a tie, E^½/ρ for a stiff beam and σ^⅔/ρ for a strong beam.', 'Rank first, then check cost, joining, corrosion and manufacture.'],
     related: ['manufacturing-processes', 'hoist-beam-design-review'],
     sources: [ashbySelection, ashbyIndexLines, ashbyData],
   },
@@ -144,7 +144,7 @@ export const serviceLessons = [
     concepts: [
       {
         title: 'Process families',
-        text: 'Casting pours liquid metal into a mould and suits complex shapes, but it can leave porosity and coarse grains. Forming such as rolling, forging and extrusion shapes solid metal with plastic flow, which refines the grain and can align it with the load. Machining cuts material away, with good accuracy and surface finish but more scrap. Joining by welding, bolting, riveting or adhesive makes assemblies. Additive manufacture builds a part layer by layer from powder or wire, and it can make shapes no other route can.',
+        text: 'Casting pours liquid metal into a mould and suits complex shapes. It can leave porosity, small trapped holes, and coarse grains. Forming such as rolling, forging and extrusion shapes solid metal with plastic flow, which refines the grain and can align it with the load. Machining cuts material away. It gives good accuracy and surface finish and produces more scrap. Joining by welding, bolting, riveting or adhesive makes assemblies. Additive manufacture builds a part layer by layer from powder or wire, and it can make shapes no other route can.',
       },
       {
         title: 'The process sets the properties',
@@ -152,7 +152,7 @@ export const serviceLessons = [
       },
       {
         title: 'Cost and volume',
-        text: String.raw`Processes differ in tooling cost and per-part cost. A die or mould is expensive but cheap per part, and machining from stock has no tooling but costs more per part. The break-even volume where the total costs match is \(N=\dfrac{C_{tool}}{c_{machine}-c_{cast}}\). Also check the buy-to-fly ratio, the mass of stock bought for each kilogram of finished part. High values mean waste.`,
+        text: String.raw`Processes differ in tooling cost and per-part cost. A die or mould costs a lot to make and little per part. Machining from stock needs no tooling and costs more per part. The break-even volume where the total costs match is \(N=\dfrac{C_{tool}}{c_{machine}-c_{cast}}\). Also check the buy-to-fly ratio, the mass of stock bought for each kilogram of finished part. High values mean waste.`,
       },
     ],
     examples: [{
@@ -202,7 +202,7 @@ export const validationLessons = [
       },
       {
         title: 'Refinement and convergence',
-        text: String.raw`A finer mesh usually gives a result closer to the exact solution of the mathematical model. In this smooth tapered-bar example, sufficiently fine meshes enter the asymptotic range, where one leading error term dominates. The tip-displacement error then scales approximately with the square of the element size, so halving that size cuts the error by about four. Coarse meshes and other outputs may behave differently. Convergence concerns the model equations only. It does not show that the model matches reality. At a point load or a sharp re-entrant corner the exact stress is unbounded, and refining the mesh makes the computed peak stress keep rising, so a converged value there is not meaningful.`,
+        text: String.raw`A finer mesh usually gives a result closer to the exact solution of the mathematical model. In this smooth tapered-bar example, sufficiently fine meshes enter the asymptotic range, where one leading error term dominates. The tip-displacement error then scales approximately with the square of the element size, so halving that size cuts the error by about four. Coarse meshes and other outputs may behave differently. Convergence concerns the model equations only. Whether the model matches reality is a separate question for validation. At a point load or a sharp re-entrant corner the exact stress is unbounded, and refining the mesh makes the computed peak stress keep rising, so a converged value there is not meaningful.`,
       },
     ],
     examples: [{
@@ -234,7 +234,7 @@ The first row gives \(u_2=2u_1\). The second gives \(u_1=F/k=(8000\ \mathrm{N})/
         answer: 'The stress at the corner is a singularity in the model, so it has no finite converged value. The result is a mesh artefact. Use a rounded radius that matches the real part, or judge the part from stress away from the corner.',
       },
     ],
-    takeaways: ['Elements and nodes lead to Ku = f.', 'Fix enough nodes to remove rigid-body motion and check the reactions.', 'Convergence shows the maths is solved well, not that the model is right.'],
+    takeaways: ['Elements and nodes lead to Ku = f.', 'Fix enough nodes to remove rigid-body motion and check the reactions.', 'Convergence shows the maths is solved well. Validation tests whether the model is right.'],
     related: ['verification-and-validation-of-structures', 'hoist-beam-design-review'],
     sources: [finiteElementAssembly, gridConvergence],
   },
@@ -248,7 +248,7 @@ The first row gives \(u_2=2u_1\). The second gives \(u_1=F/k=(8000\ \mathrm{N})/
     concepts: [
       {
         title: 'Verification and validation are different questions',
-        text: 'Verification asks whether the model equations are solved correctly. Hand calculations, equilibrium and reaction checks, unit checks and mesh convergence belong here. Validation asks whether the model represents the real structure well enough for its intended use. It needs measurements, such as strain gauges or load tests, with their uncertainty, and a stated range of use. The ASME guide for computational solid mechanics sets out these ideas, and the Modeling & Simulation course gives the broader framework.',
+        text: 'Verification asks whether the model equations are solved correctly. Hand calculations, equilibrium and reaction checks, unit checks and mesh convergence belong here. Validation asks whether the model represents the real structure well enough for its intended use. It needs measurements, such as strain gauges or load tests, with their uncertainty, and a stated range of use. The American Society of Mechanical Engineers (ASME) guide for computational solid mechanics sets out these ideas, and the Modeling & Simulation course gives the broader framework.',
       },
       {
         title: 'Estimate the order of convergence',
@@ -277,7 +277,7 @@ The first row gives \(u_2=2u_1\). The second gives \(u_1=F/k=(8000\ \mathrm{N})/
         answer: 'The plot shows only the results of one model. Its mesh, boundary conditions, materials and loads may be wrong, and the failure mode that governs may not be stress at all. The evidence is verification, validation and a load case matched to the use.',
       },
     ],
-    takeaways: ['Verification: right solution of the equations. Validation: right equations for the use.', 'Estimate order from three equally refined meshes only once a leading error term dominates.', 'MS = allowable/applied − 1, with the allowable already reduced by the factor.'],
+    takeaways: ['Verification checks that the equations are solved right. Validation checks that they are the right equations for the use.', 'Estimate order from three equally refined meshes only once a leading error term dominates.', 'MS = allowable/applied − 1, with the allowable already reduced by the factor.'],
     related: ['hoist-beam-design-review'],
     sources: [vv10, gridConvergence],
   },
@@ -317,7 +317,7 @@ The first row gives \(u_2=2u_1\). The second gives \(u_1=F/k=(8000\ \mathrm{N})/
       },
       {
         prompt: 'Name two pieces of evidence needed before option C is built.',
-        answer: 'Any two of: local checks at the trolley wheels and end connections, lateral stability, weld or bolt design, a measured load test, hoist dynamic behaviour, a corrosion plan for the aluminium and steel contact, and review against the governing standard.',
+        answer: 'Any two of these would do. Local checks at the trolley wheels and end connections, lateral stability, weld or bolt design, a measured load test, hoist dynamic behaviour, a corrosion plan for the aluminium and steel contact, and review against the governing standard.',
       },
     ],
     takeaways: ['Screen strength, stiffness, mass and fatigue together. One failed screen is enough to reject an option.', 'Swapping a material into the same section changes stiffness by the ratio of moduli.', 'A passed screen lists what must still be tested.'],

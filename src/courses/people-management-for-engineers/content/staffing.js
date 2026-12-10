@@ -28,12 +28,12 @@ export const staffingLessons = [
     intuition: 'Alder needs coverage for stale build-status signals. The panel has limited time and wants to assess how applicants decide whether a recovery action is safe.',
     concepts: [
       { title: 'Trace the question back to a job task', text: 'Job analysis identifies real tasks and the skills they require. A competency is a capability the person can show, such as explaining the evidence and authority for a recovery step. Identify what must be present on entry and what can be taught. Ask the same prompt and use neutral follow-up prompts that ask for comparable detail. Use an approved accessibility route if a candidate needs a different delivery format.' },
-      { title: 'Write anchors before seeing responses', text: 'A behavioural anchor describes the work evidence that supports a rating. Plan what counts as partial or stronger evidence, and how to handle a response with too little evidence to rate. Rehearse the question and rubric with the panel to see whether each interviewer interprets the same sample similarly. Keep candidate notes tied to criteria and limit access through the approved system.' },
-      { title: 'Compare independent ratings to the evidence', text: 'Record reasons independently before discussion so each panel member brings their own evidence to the debrief. In the debrief, locate the evidence that explains any difference. A gap in the interview may need an authorised, comparable follow-up. The approved hiring authority acts on the full selection process. The U.S. Office of Personnel Management’s guidance describes U.S. federal practice. The example borrows the structure and uses Alder’s own fictional criteria.' },
+      { title: 'Write anchors before seeing responses', text: 'A behavioural anchor describes the work evidence that supports a rating. Plan what counts as partial or stronger evidence, and how to handle a response with too little evidence to rate. Rehearse the question and rubric, the written scoring guide, with the panel to see whether each interviewer interprets the same sample similarly. Keep candidate notes tied to criteria and limit access through the approved system.' },
+      { title: 'Compare independent ratings to the evidence', text: 'Record reasons independently before discussion so each panel member brings their own evidence to the debrief, the panel meeting after the interview. In the debrief, locate the evidence that explains any difference. A gap in the interview may need an authorised, comparable follow-up. The approved hiring authority acts on the full selection process. The U.S. Office of Personnel Management’s guidance describes U.S. federal practice. The example borrows the structure and uses Alder’s own fictional criteria.' },
     ],
     examples: [{
       title: 'Rate one response using pre-written anchors',
-      text: `The job task is to decide whether to act on a stale status signal. Ask every candidate, “How would you check the signal and decide your next step?” Use “What would make you stop and involve the owner?” as the common probe.
+      text: `The job task is to decide whether to act on a stale status signal. Ask every candidate, “How would you check the signal and decide your next step?” Use “What would make you stop and involve the owner?” as the common probe, the follow-up question every candidate hears.
 
 | Case rating | Observable response |
 | --- | --- |
@@ -58,7 +58,7 @@ Candidate R says, “I’d check the last event timestamp and compare it with th
     minutes: 13,
     prerequisites: ['build-a-structured-interview', 'delegate-with-guardrails'],
     illustration: false,
-    intuition: 'Niko joins Alder separately from the sample interview. On the first week’s rehearsal, the runbook link fails. The team needs to learn what Niko can do when preparation is in place.',
+    intuition: 'Niko joins Alder separately from the sample interview. On the first week’s rehearsal, the link to the runbook, the step-by-step operating instructions, fails. The team needs to learn what Niko can do when preparation is in place.',
     concepts: [
       { title: 'Plan entry conditions before the first assignment', text: 'Name the tools, trusted instructions, people and access to request through approved channels. A buddy is a named colleague who helps someone find their way through the team’s work. Mira protects Devon’s time to pair. Start with a small safe task so the buddy can observe how the starter reasons and where the team’s instructions let them down.' },
       { title: 'Choose milestones someone can show', text: 'A learning milestone is an observable demonstration, such as finding a stop rule and identifying the owner in a sandbox. Plan a demonstration, a supported attempt and an independent rehearsal when appropriate. The technical readiness owner can compare the evidence against the local checklist before approving operational access or responsibility.' },

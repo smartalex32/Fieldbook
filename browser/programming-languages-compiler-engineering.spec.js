@@ -199,7 +199,7 @@ test('Calx collector compares the same cycle after dropping the root', async ({ 
 
 test('Calx explains its typing and dataflow notation in the rendered equations', async ({ page }) => {
   for (const [lesson, definition] of [
-    ['type-checking', 'Type environment: the types of the names in scope.'],
+    ['type-checking', 'Type environment, which gives the types of the names in scope.'],
     ['dataflow-analysis', 'Variables live on entry to the block.'],
   ]) {
     await page.goto(route(lesson));

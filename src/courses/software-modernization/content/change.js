@@ -5,7 +5,7 @@ export const strategy = [
   reading({
     id: 'move-one-part-at-a-time',
     title: 'Move one part at a time',
-    summary: 'Describe a small independently verifiable move from one implementation to another.',
+    summary: 'Choose one part of a system to move and explain how to tell whether the move worked.',
     minutes: 5,
     prerequisites: ['recover-architecture', 'compare-behaviour'],
     intuition: 'The fee quote can change without moving the operator’s whole workflow. A loan remains open after the quote is shown and the nightly report still relies on it.',
@@ -18,7 +18,7 @@ export const strategy = [
   lesson({
     id: 'choose-a-migration-slice',
     title: 'Choose an incremental slice',
-    summary: 'Choose a transition slice using evidence, operational cost and reversibility.',
+    summary: 'Choose a part to move based on what it costs to run both versions and how you could switch back.',
     minutes: 15,
     prerequisites: ['move-one-part-at-a-time', 'prioritise-debt'],
     intuition: 'The team can move quote calculation now or wait until it can move all loan writes together. Each option has a different cost during the transition.',
@@ -39,14 +39,14 @@ export const strategy = [
   lesson({
     id: 'route-by-capability',
     title: 'Route by capability with Strangler Fig',
-    summary: 'Design an external routing seam whose scope, cohort and fallback can be verified.',
+    summary: 'Choose which requests reach the new implementation and explain how to test the route and the way back.',
     minutes: 16,
     prerequisites: ['choose-a-migration-slice'],
     illustration: true,
     figureAfter: 'Move one capability from the outside',
     intuition: 'A training desk can try the new quote path while the main desk and its pending loans continue on the earlier application.',
     concepts: [
-      explanation('Move one capability from the outside', 'Strangler Fig introduces a routing or integration boundary so capabilities can move out of a legacy system piece by piece. First route requests through the boundary to the earlier handlers. Add the new quote handler, route a limited group to it and leave loan acceptance with the established writer. Treat the router as part of the service. Its error handling and availability matter to every path it fronts.'),
+      explanation('Move one capability from the outside', 'Imagine adding a router in front of the old booking system. It becomes the **routing boundary**, where the team chooses which implementation handles each kind of request. The **Strangler Fig** pattern uses a boundary like this to move one capability at a time. First route requests through the boundary to the earlier handlers. Add the new quote handler, route a limited group to it and leave loan acceptance with the established writer. Treat the router as part of the service. Its error handling and availability matter to every path it fronts.'),
       explanation('Separate shadowing, flags and live routes', 'A feature flag is a setting that selects behaviour without a new deployment. A cohort is a defined group of requests, people or records. Shadow traffic runs a comparison in an isolated or side-effect-free path while the earlier system still answers. Live routing sends the selected cohort to the candidate for the real result. A routing decision or flag does not synchronise stored formats or give a second handler write authority.'),
       explanation('Account for callers that bypass the seam', 'Keep cohort assignment stable where one user interaction spans several calls. Identify batch jobs and direct consumers that do not traverse the router. An earlier service can still have an active downstream job at the end of a successful route migration. Count every path and keep an owner for the overlap.'),
     ],
@@ -62,12 +62,12 @@ export const strategy = [
   lesson({
     id: 'switch-behind-an-interface',
     title: 'Switch suppliers with branch by abstraction',
-    summary: 'Sequence an internal supplier swap behind a stable interface.',
+    summary: 'Plan how to switch calculators without changing how their callers ask for a quote.',
     minutes: 15,
     prerequisites: ['route-by-capability'],
     intuition: 'The calculator sits inside the booking process. The team wants to change suppliers without moving the booking request to a second process.',
     concepts: [
-      explanation('Introduce a small calling shape', 'Branch by abstraction inserts an interface inside the system so clients can use either of two implementations. The abstraction is the common way to describe the input, output and errors. First make callers use it with the existing implementation and verify unchanged behaviour. Leave the replacement inactive until its own evidence is ready.'),
+      explanation('Introduce a small calling shape', 'Branch by abstraction inserts an interface inside the system so clients can use either of two implementations. For example, both calculators can accept the same decimal text and return the fee the same way. This shared agreement about inputs, results and errors is the **abstraction**. First make callers use it with the existing implementation and verify unchanged behaviour. Leave the replacement inactive until its own evidence is ready.'),
       explanation('Switch on a meaningful test boundary', 'Adapt the old calculator to a fee interface taking exact decimal text and returning two-place text. The new calculator can implement the same method in the same deployable application. Use comparison fixtures to challenge both suppliers. Select the old or new supplier for the affected scope through configuration that has a known fallback.'),
       explanation('Budget for removing temporary structure', 'This approach can avoid a new network hop, but a careless interface can lock in every quirk of the original supplier. Start with the client’s required result. A newly extracted service also adds deployment and network responsibilities. Keep the useful fee contract and remove the old binding and temporary switch after retirement evidence is complete.'),
     ],
@@ -91,7 +91,7 @@ export const coexistence = [
     prerequisites: ['route-by-capability'],
     intuition: 'The old loan screen stores days as text, while the next revision would like to store them as integers. A report still reads the text from yesterday’s loans.',
     concepts: [
-      explanation('Give each value an authority', 'During coexistence, different versions operate at the same time. A source of truth is the agreed authority for a value. Keep a named owner for writes and say which copy readers should trust in each phase. A transaction groups related changes so a database can commit the group as a unit. See [Transactions and isolation anomalies](#course/database-engineering/db-acid-isolation-anomalies) for how other transactions can observe concurrent work.'),
+      explanation('Give each value an authority', 'During coexistence, different versions operate at the same time. A **source of truth** is the record or system the team agrees to trust if copies of a value disagree. Keep a named owner for writes and say which copy readers should trust in each phase. A transaction groups related changes so a database can commit the group as a unit. See [Transactions and isolation anomalies](#course/database-engineering/db-acid-isolation-anomalies) for how other transactions can observe concurrent work.'),
       explanation('Expand, migrate, then contract', 'Expand-and-contract introduces a compatible new representation, moves clients and existing data while both representations can work, and removes the old form after the move and recovery window. A reader is code that consumes the value. A writer is code that creates or updates it. Test these roles independently because deploying a new reader says little about earlier writers.'),
     ],
     sources: [overlap, sei('chapters 8, 10 and 13')],
@@ -99,14 +99,14 @@ export const coexistence = [
   lesson({
     id: 'evolve-api-contracts',
     title: 'Evolve an API contract',
-    summary: 'Test client and provider version pairs and plan how a new interface can coexist with the old one.',
+    summary: 'Check which callers can still use the service after its application programming interface (API) changes.',
     minutes: 17,
     prerequisites: ['keep-two-versions-working', 'read-a-behaviour-contract'],
     intuition: 'The new provider adds a field for the notice policy. An older desk client refuses to display the response.',
     concepts: [
       explanation('Give compatibility a direction', 'A provider implements the application programming interface (API). A client calls it. A compatible change lets a specified client and provider pair still fulfil its promises. Test old and new on both sides. Keep error codes, amount units, null rules, ordering and retry behaviour in view. Adding a field can break a client that rejects unknown fields.'),
       explanation('Use explicit translation when meaning changes', 'An adapter translates between interfaces or representations. A new quote might return integer minor currency units. The old receipt still expects decimal text such as `12.30`. Keep an old endpoint that adapts the new internal value to the old meaning, or publish a separately negotiated version and migrate clients with an owner and deadline. When adding fields, verify what the new reader does if an older provider omits them.'),
-      explanation('Test from real consumer expectations', 'A consumer contract test represents what a caller relies on. Ideally it checks the actual serialiser, loader and client path at least once outside the mock. Include strict readers, mixed deployed versions, error states and the support window. Record which pairs the rollout requires. If an unsupported pairing can occur during rollback, change the rollout or supply an adapter.'),
+      explanation('Test from real consumer expectations', 'A consumer contract test represents what a caller relies on. When you can, run the code that writes the response, loads it and uses it in a real client at least once. A **mock** stands in for a dependency and can miss a mismatch between those steps. Include strict readers, mixed deployed versions, error states and the support window. Record which pairs the rollout requires. If an unsupported pairing can occur during rollback, change the rollout or supply an adapter.'),
     ],
     examples: [
       explanation('Review four pairs for the notice response', 'Version 1 returns `{"noticeDays":0}`. Version 2 adds optional `"policy":"same-day"` and preserves `noticeDays`. The old client is strict about extra fields. The new client works without `policy`.\n\n| Client | Version 1 provider | Version 2 provider |\n| --- | --- | --- |\n| Old strict client | Works | Rejects extra field |\n| New tolerant client | Works with absent policy | Works |\n\nDeploy and verify the tolerant reader first or keep the original response shape for old callers through an adapter. A passing new/new test cannot justify serving version 2 to the earlier client.'),
@@ -120,7 +120,7 @@ export const coexistence = [
   lesson({
     id: 'migrate-data-formats',
     title: 'Move stored data without losing writes',
-    summary: 'Sequence compatible writes, resumable copying and reconciliation before changing the read path.',
+    summary: 'Keep edits safe while you copy old records. Compare the two versions of each record before switching where readers get their data.',
     minutes: 22,
     prerequisites: ['keep-two-versions-working', 'evolve-api-contracts'],
     lab: 'notice-data',
@@ -129,12 +129,12 @@ export const coexistence = [
     intuition: 'All three loan rows have been copied when the older writer edits one. Both columns still have three rows with values.',
     concepts: [
       explanation('Expand and control the writers first', 'Add a nullable integer `notice_days_new` beside the authoritative text field. In this storage example, text `"00"` and `"0"` both represent zero days. The stored format contract is distinct from the application input contract, which rejects JSON strings. A dual write updates both representations. When they share one database, update them in one transaction and confirm older writers cannot bypass the update rule. Independent stores can partially succeed. Keep one write authority and use durable change records, replay and reconciliation when atomic updates are unavailable.'),
-      explanation('Copy history so retries can converge', 'A backfill copies or derives the new representation for existing records. Work in bounded batches and record progress by a stable key. Idempotent here means repeating the same copy has the same intended effect. Use the current source value at update time, or a version check, so absent or stale derived rows can be repaired without replacing a newer authorised value. Quarantine unparseable values for a policy decision and count them.'),
+      explanation('Copy history so retries can converge', 'A **backfill** fills in the new field for records that already exist. Work in small batches and track how far you got with a stable record identifier so you can resume after an interruption. Idempotent here means repeating the same copy has the same intended effect. Use the current source value at update time, or a version check, so absent or stale derived rows can be repaired without replacing a newer authorised value. Quarantine unparseable values for a policy decision and count them.'),
       explanation('Compare values under a common point of reference', 'A dual read uses both forms to compare or sometimes to fall back. Before promoting, compare normalised values by key, check unmatched keys and confirm that writes made during the copy are covered by a shared snapshot or catch-up record. Equal counts can coexist with a stale value. Fallback can conceal missing target rows, so meter fallback and require an explicit exit criterion.'),
       explanation('Separate engine constraints from business checks', 'In PostgreSQL 17 an added check constraint marked `NOT VALID` checks new inserts and updates while deferring the verification scan of existing rows. A later `VALIDATE CONSTRAINT` checks the existing rows with a `SHARE UPDATE EXCLUSIVE` lock. Plan for lock acquisition and load for both operations. A check such as `notice_days_new BETWEEN 0 AND 30` permits nulls, and range validation cannot prove exact correspondence with the earlier text. Retire the old column only after readers, writers and recovery are ready.'),
     ],
     examples: [
-      explanation('Reconcile a late edit', 'Loans R1, R2 and R3 are copied as 0, 7 and 14 days. An older writer changes R2 from text `"7"` to `"9"`. There are still three old and three new values. The pointwise comparison finds R2 at 9 versus 7. Keep text authoritative and route writes through the compatible update rule. Repair R2 from text, or observe an authorised edit that changes both fields to a new value, as in the lab. Verify the active writer and repeat the keyed comparison before promotion.'),
+      explanation('Reconcile a late edit', 'Loans R1, R2 and R3 are copied as 0, 7 and 14 days. An older writer changes R2 from text `"7"` to `"9"`. There are still three old and three new values. Comparing the values loan by loan reveals the mismatch. R2 has 9 days in the text field and 7 in the new field. Keep text authoritative and route writes through the compatible update rule. Repair R2 from text, or observe an authorised edit that changes both fields to a new value, as in the lab. Verify the active writer and repeat the keyed comparison before promotion.'),
     ],
     questions: [
       practice('The new column has a valid PostgreSQL range constraint, and counts match. R2 still contains a stale 7. Which check closes that gap?', 'Compare the old and new values by a stable key at the same logical point. A valid range permits both 7 and 9 and cannot tell which value matches the earlier record.'),
@@ -145,7 +145,7 @@ export const coexistence = [
   lesson({
     id: 'replace-a-frontend-route',
     title: 'Replace a frontend route',
-    summary: 'Preserve a complete operator task through a staged user interface rollout.',
+    summary: 'Roll out a replacement screen and verify that an operator can complete the same task on both versions.',
     minutes: 16,
     prerequisites: ['route-by-capability', 'evolve-api-contracts'],
     relevance: 'Refresh keyboard, focus and status evidence in [UI, end-to-end and accessibility checks](#course/software-testing-quality-engineering/ui-and-accessibility).',
@@ -153,7 +153,7 @@ export const coexistence = [
     concepts: [
       explanation('Begin with a complete task', 'A frontend is the part the user interacts with. Route one useful task, such as checking and amending a renewal notice, through a new screen with the same back-end writer. Keep deep links, keyboard navigation, focus after errors and success announcements in the acceptance contract. Record the draft and saved state the screen has to preserve.'),
       explanation('Coordinate state across releases', 'A saved browser bookmark or an already open tab can live longer than a deployment. Test older and newer assets against supported providers, including the route opened directly and a refresh during an edit. A feature flag can select the frontend, while the application programming interface (API) adapter keeps its contract distinct. Decide whether unsaved drafts can be transferred or need a safe prompt before switching.'),
-      explanation('Check authorisation and effects at their owner', 'Move only the routes for which authentication, authorisation and input handling have comparable evidence. Check access at the service boundary as well as presentation of permitted actions. Test an authorised save, a denied save, a failed reply after a commit and a successful repeat. Record the lasting result and the feedback the user can perceive.'),
+      explanation('Check authorisation and effects at their owner', 'Move a route when you have checked identity, permissions and input handling for both versions. Check access at the service boundary as well as presentation of permitted actions. Test an authorised save, a denied save, a failed reply after a commit and a successful repeat. Record the lasting result and the feedback the user can perceive.'),
     ],
     examples: [
       explanation('Verify the zero-day edit from both frontends', 'A keyboard-only operator opens a loan by its saved link, enters 0 days, saves, reloads and hears a confirmation that says “Notice on the due date”. Inspect the saved record and repeat the request under the same identity. Compare both screens’ observable outcomes with a single write authority. Include an expired session and a retry after reconnecting.'),

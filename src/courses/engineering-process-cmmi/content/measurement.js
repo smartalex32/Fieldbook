@@ -47,7 +47,7 @@ export const measurementLessons = [
       },
       {
         title: 'Collect a balancing measure',
-        text: 'A balancing measure looks for harm that could accompany improvement on the target metric. Tarn counts requests that lead to corrective work within seven days of release. The lab uses closed observation cohorts in which all requests eventually ship and have the full follow-up, so the counts share the same denominator there. In live reporting, publish how many released changes have seven days of follow-up, and keep open or partially observed cases visible. Use the dashboard to plan process changes. Individual rankings can reward delaying the “ready” timestamp or avoiding elevated work.',
+        text: 'A balancing measure looks for harm that could accompany improvement on the target metric. Tarn counts requests that lead to corrective work within seven days of release. A cohort is a group of requests that became ready in the same window. The lab uses closed cohorts in which all requests eventually ship and have the full follow-up, so the counts share the same denominator there. In live reporting, publish how many released changes have seven days of follow-up, and keep open or partially observed cases visible. Use the dashboard to plan process changes. Individual rankings can reward delaying the “ready” timestamp or avoiding elevated work.',
       },
     ],
     examples: [{
@@ -103,7 +103,7 @@ export const measurementLessons = [
     concepts: [
       {
         title: 'Pool counts, inspect the groups',
-        text: 'Split requests into routine and elevated groups by the recorded classification at intake. Tarn’s baseline is 9/10 routine and 10/20 elevated. Pool counts to obtain $(9+10)/(10+20)=19/30$, or 63.3%. With the same rates and 20 routine plus 10 elevated requests, the pooled result rises to $(18+5)/(20+10)=23/30$, or 76.7%. A larger share of cases now comes from the faster group on the same route.',
+        text: 'Split requests into routine and elevated groups by the recorded classification at intake. Tarn’s baseline has 9 of 10 routine requests on time and 10 of 20 elevated requests on time, written 9/10 and 10/20. Pool counts to obtain $(9+10)/(10+20)=19/30$, or 63.3%. With the same rates and 20 routine plus 10 elevated requests, the pooled result rises to $(18+5)/(20+10)=23/30$, or 76.7%. A larger share of cases now comes from the faster group on the same route.',
       },
       {
         title: 'Hold the weights fixed',

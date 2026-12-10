@@ -15,7 +15,7 @@ export default {
     summary: 'See why a moving, dropped or vibrating load is more demanding than the same weight at rest.',
     preparation: 'Use work and energy from [Work, energy and power](#course/physics-for-engineers/work-energy-power) and the spring–mass response from [Driven response and damping](#course/physics-for-engineers/oscillator-response).',
     concepts: [
-      ['Acceleration adds load', 'A cable holding a load at rest carries its weight. Start the lift and the cable must also accelerate the load, so it pulls harder. A spinning part with a little extra mass on one side tugs on its bearings every turn. These are inertial loads, and they come from motion rather than from weight.'],
+      ['Acceleration adds load', 'A cable holding a load at rest carries its weight. Start the lift and the cable must also accelerate the load, so it pulls harder. A spinning part with a little extra mass on one side tugs on its bearings every turn. These are inertial loads. They come from changes in motion, and they add to the weight.'],
       ['Sudden and repeated loads', 'Set a crate on a shelf gently, then drop it from a hand\'s height. The shelf bends further the second time because it must absorb the crate\'s motion. A regular push near a structure\'s natural rhythm can make it shake far more than the same push held steady. Both ideas turn up again in fatigue.'],
     ],
   },
@@ -33,7 +33,7 @@ export default {
     summary: 'Extend stress to forces that slide material and to states with several stresses at once.',
     preparation: 'Torque and power come from [Rigid-body rotation](#course/physics-for-engineers/rigid-body-rotation). The rotation of an element uses the trigonometry and components in [Vectors and projections](#course/applied-engineering-mathematics/vectors-and-projections).',
     concepts: [
-      ['Not all stress pulls', 'A bolt joining two plates is not stretched. The plates try to slide it across, so it is cut like paper in scissors. That kind of stress is shear. A shaft carrying a motor\'s torque is also loaded in shear, with the outside of the shaft most stressed.'],
+      ['Not all stress pulls', 'A bolt joining two plates that pull apart sideways feels the plates trying to slide past each other across it. It is loaded like paper between the blades of scissors. That kind of stress is shear. A shaft carrying a motor\'s torque is also loaded in shear, with the outside of the shaft most stressed.'],
       ['Many stresses at one point', 'Real parts carry pressure, bending and torque together. At a small piece of material the stress depends on the direction you look. One orientation has the largest pull and no shear. Finding it lets you compare a complicated state with the single yield strength a tensile test gives.'],
     ],
   },
@@ -43,7 +43,7 @@ export default {
     preparation: 'Areas under diagrams are integrals. Review them in [Accumulation and balance](#course/applied-engineering-mathematics/accumulation-and-balance). Bring the equilibrium skills from the Statics unit.',
     concepts: [
       ['Where a beam is stressed most', 'A plank across a gap sags and is most likely to break at the middle. The bending effect changes along the length, and a diagram of it shows where to look. The unit starts by drawing that diagram, then turns it into stress and sag.'],
-      ['Shape counts as much as material', 'Stand a plank on its edge and it barely bends. A deep, hollow section carries load with little material. A long, thin strut loaded along its length does something different: it bows sideways and fails suddenly, though the material is not near crushing. The last lesson explains that stability limit.'],
+      ['Shape counts as much as material', 'Stand a plank on its edge and it barely bends. A deep, hollow section carries load with little material. A long, thin strut loaded along its length can fail another way. It bows sideways and collapses suddenly while the material is still far from crushing. The last lesson explains that stability limit.'],
     ],
   },
   'fracture-fatigue-creep': {
@@ -60,7 +60,7 @@ export default {
     summary: 'Connect atom stacking, defects and phases to the properties seen in the tensile test.',
     preparation: 'You need school-level atomic structure and the idea of a mixture. The MIT [3.091SC syllabus](https://ocw.mit.edu/courses/3-091sc-introduction-to-solid-state-chemistry-fall-2010/pages/syllabus/) lists a fuller treatment of bonding and crystals.',
     concepts: [
-      ['Structure sets property', 'Aluminium and steel are both metals, yet one is far lighter and the other far stiffer. The reasons lie in the atoms, how strongly they bond and how they stack. Heat treatment and alloying change the stacking and the defects inside, which is why the same steel can be soft or hard.'],
+      ['Structure sets property', 'Aluminium and steel are both metals. Aluminium is far lighter, and steel is far stiffer. The reasons lie in the atoms, how strongly they bond and how they stack. Heat treatment and alloying change the stacking and the defects inside, which is why the same steel can be soft or hard.'],
       ['Maps of what forms', 'A phase is a physically uniform form of a material, such as a liquid alloy or a solid solution with a particular crystal structure. A phase diagram shows which phases coexist at equilibrium for a given composition and temperature. Metallurgists use it to plan casting, solders and heat treatment.'],
     ],
   },
@@ -69,8 +69,8 @@ export default {
     summary: 'Compare the four main material classes before choosing among them.',
     preparation: 'The unit uses bonding, defects and the stress–strain curve from earlier units. Fracture toughness from the failure unit is needed for ceramics.',
     concepts: [
-      ['Four families, four personalities', 'Metals are strong and tough and can be shaped. Polymers are light and easy to form, but soft and sensitive to temperature and time. Ceramics are hard and heat-resistant but crack without warning. Composites combine two materials to get a mix none has alone.'],
-      ['Compare per kilogram', 'Parts that move or fly cost more when heavy. Dividing a property by density shows which material gives the most stiffness or strength per kilogram. The answer often surprises people: steel, aluminium and titanium have almost the same stiffness per kilogram.'],
+      ['Four families, four personalities', 'Metals are strong and tough and can be shaped. Polymers are light and easy to form. They are also soft and sensitive to temperature and time. Ceramics are hard and heat-resistant, and they crack without warning. Composites combine two materials to get a mix none has alone.'],
+      ['Compare per kilogram', 'Parts that move or fly cost more when heavy. Dividing a property by density shows which material gives the most stiffness or strength per kilogram. The answer often surprises people. Steel, aluminium and titanium have almost the same stiffness per kilogram.'],
     ],
   },
   'selection-and-service': {

@@ -59,7 +59,7 @@ export const developmentLessons = [
     ],
     examples: [{
       title: 'Practise leading one review',
-      text: 'Jules wants to practise leading technical discussions. Mira and Jules choose one change in the next two weeks and agree that Jules will state the alternatives, invite a reviewer’s concern and record what Inez decided. Devon pairs on the agenda. A review note and a short conversation supply evidence. When the first review records a decision but omits a concern raised asynchronously, Jules adds a written input period for the next trial. Mira protects prep time and shares a way for teammates to volunteer for future trials.',
+      text: 'Jules wants to practise leading technical discussions. Mira and Jules choose one change in the next two weeks and agree that Jules will state the alternatives, invite a reviewer’s concern and record what Inez decided. Devon pairs on the agenda. A review note and a short conversation supply evidence. When the first review records a decision but omits a concern raised in writing outside the meeting, Jules adds a written input period for the next trial. Mira protects prep time and shares a way for teammates to volunteer for future trials.',
     }],
     questions: [
       { prompt: 'Only colleagues on one shift can attend a visible review. What change would expand access while preserving the practice goal?', answer: 'Offer an equivalent review with suitable coverage or give people a written input window and the chance to lead a later review. Use the same criteria for what they demonstrate.' },
