@@ -66,6 +66,9 @@ test('course matches the planned order, assessments and lazy interfaces', () => 
 });
 
 test('lesson math parses independently of the browser', () => {
+  const degree = lessons.find(lesson => lesson.id === 'degree-and-handshake');
+  assert.ok(degree.concepts[0].text.includes(String.raw`\sum_{v\in V}`));
+  assert.ok(degree.examples[0].text.includes(String.raw`\approx`));
   let formulas = 0;
   for (const lesson of lessons) {
     const texts = [
@@ -81,6 +84,18 @@ test('lesson math parses independently of the browser', () => {
     }
   }
   assert.ok(formulas > 100);
+});
+
+test('only one scored pair in the capstone dependencies is mutually reachable', () => {
+  const entries = course.capstone.task.match(/\*\*Dependency arrows\.\*\* (.+)\./)[1].split(', ');
+  const edges = entries.map(entry => entry.split('→'));
+  const graph = makeGraph([...new Set(edges.flat())], edges, true);
+  const question = course.capstone.questions.find(item => item.id === 'cycles');
+  const valid = question.choices.filter(choice => {
+    const [from, to] = choice.split(' and ');
+    return Number.isFinite(bfsDistances(graph, from)[to]) && Number.isFinite(bfsDistances(graph, to)[from]);
+  });
+  assert.deepEqual(valid, [question.choices[question.correct]]);
 });
 
 test('synthetic mesh conserves edge ends and confirms shortest paths, cut vertices and triangle counts', () => {
@@ -198,6 +213,12 @@ test('centrality distinguishes hub, centre and broker and ranks the mesh with un
 });
 
 test('random models are seeded, bounded and distinguish theoretical counts from observations', () => {
+  const emptyGraph = measure(makeGraph([], []));
+  assert.equal(emptyGraph.meanDegree, null);
+  assert.equal(emptyGraph.giantFraction, 0);
+  assert.deepEqual(erSweep(1, 9), [[0, 1]]);
+  assert.deepEqual(erSweep(4, 1).at(-1), [3, 1]);
+  assert.throws(() => expectedEdges('ws', { n: 10, k: 3 }), RangeError);
   assert.deepEqual(erdosRenyi(20, 0.2, 42), erdosRenyi(20, 0.2, 42));
   assert.equal(expectedEdges('er', { n: 20, p: 0.2 }), 38);
   assert.equal(expectedEdges('er', { n: 20, p: 1 / 19 }), 10);
@@ -239,6 +260,7 @@ test('community search respects seeds, empty graphs and the singleton baseline',
 });
 
 test('process witnesses distinguish mixing, conserved readings, seeded spread and phase alignment', () => {
+  assert.equal(orderParameter([]), null);
   const fixture = processFixtures.find(entry => entry.id === 'path');
   const walk = processSeries({ fixture, mode: 'walk' });
   assert.deepEqual(walk.history[1], [0, 1, 0, 0]);

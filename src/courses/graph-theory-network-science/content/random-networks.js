@@ -3,6 +3,7 @@ import { barabasi, cornell, math, opening, paper, practice } from './lessons.js'
 export const randomNetworks = [
   opening({
     id: 'network-models-introduction', title: 'What would chance produce?',
+    relevance: 'Review [conditional probability](#course/probability-statistics-data-analysis/conditional-probability) before drawing independent links and conditioning a null model.',
     summary: 'Use a random graph as a baseline and refresh the probability behind its link counts.',
     prerequisites: ['network-statistics'],
     intuition: 'A mesh has many triangles. To decide whether that is unusual, compare it with graphs drawn under a stated chance rule.',

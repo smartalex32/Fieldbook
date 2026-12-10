@@ -25,7 +25,7 @@ export const dynamics = [
     ],
     lab: 'process', labOptions: { initialMode: 'consensus' },
     labPrompt: 'Advance Time step and compare the reported mean and spread. Switch between the path and mesh and inspect the readings.',
-    worked: ['Two sensors reach a shared value', 'Begin at 10 °C and 14 °C. A gossip update on their only link replaces both readings by (10+14)/2 = 12 °C. Under continuous coupling at 1 per second, the difference shrinks as 4 exp(−2t) °C, since each end changes in the opposite direction and the laplacian eigenvalue is 2.'],
+    worked: ['Two sensors reach a shared value', 'Begin at 10 °C and 14 °C. A gossip update on their only link replaces both readings by (10+14)/2 = 12 °C. Under continuous coupling at 1 per second, the difference shrinks as 4 exp(−2t) °C, since each end changes in the opposite direction and the Laplacian eigenvalue is 2.'],
     transfer: ['A slower mesh mode', 'For the example mesh the second Laplacian eigenvalue is about 0.2907. At coupling 1 per second, the slow-mode time constant is 1/0.2907 ≈ 3.44 seconds. A partition that disconnects it gives a second zero eigenvalue, allowing different means on each side.'],
     exercises: [
       ['Three connected sensors start at 8 °C, 10 °C and 15 °C. What value does symmetric continuous diffusion approach?', 'The sum stays 33 °C and there are three sensors, so each approaches 11 °C.'],

@@ -68,7 +68,7 @@ Accessed 2026-12-09. **Inspected** means the author opened the source in this se
 | MCS | Lehman, Leighton and Meyer, *Mathematics for Computer Science*, MIT, revised 6 June 2018, chapters 10 (Directed graphs and partial orders), 12 (Simple graphs), 13 (Planar graphs) and 21.2 (Random walks on graphs). [PDF](https://courses.csail.mit.edu/6.042/spring18/mcs.pdf). Printed page = PDF page − 8. | Inspected: full outline; passages for Euler's formula (§13.3, p. 586), matchings (§12.5), colouring (§12.6) and trees (§12.11) | Foundations group, random walks |
 | NS | Barabási, *Network Science*, Cambridge University Press, 2016, open online edition, chapters 2–10. [networksciencebook.com](https://networksciencebook.com/) | Inspected: section lists for chapters 1–10; passages on the evolution of a random network (§3.6), critical threshold under node removal (§8.2) and the vanishing epidemic threshold (§10.3–10.6) | Applied and Advanced groups |
 | EK | Easley and Kleinberg, *Networks, Crowds, and Markets*, Cambridge University Press, 2010, pre-publication draft. [Book site](https://www.cs.cornell.edu/home/kleinber/networks-book/) | Inspected: full table of contents | Weak ties and betweenness (§3.6), structural balance (ch. 5), bipartite matching (ch. 10), PageRank and HITS (ch. 14), cascades (ch. 19), small worlds (ch. 20), epidemics and synchronisation (ch. 21) |
-| SGT | Spielman, *Spectral Graph Theory*, Yale AMTH 561 / CPSC 662, Fall 2015, lecture notes. [Course page](https://www.cs.yale.edu/homes/spielman/561/) | Inspected: lecture schedule | Laplacian and spectral drawing (lectures 1–2), adjacency and colouring (3), Cheeger's inequality and the normalized Laplacian (6), random walks and diffusion (10), block-model partitioning |
+| SGT | Spielman, *Spectral Graph Theory*, Yale AMTH 561 / CPSC 669, Fall 2015, lecture notes. [Course page](https://www.cs.yale.edu/homes/spielman/561/) | Inspected: lecture schedule | Laplacian and spectral drawing (lectures 1–2), adjacency and colouring (3), Cheeger's inequality and the normalized Laplacian (6), random walks and diffusion (10), block-model partitioning |
 | NX | NetworkX 3.7 reference. [Documentation](https://networkx.org/documentation/stable/reference/index.html) | Inspected: installed 3.7 package signatures for every function the course calls (`pagerank` default `alpha=0.85`, `louvain_communities(seed=…)`, `modularity(resolution=1)`, `algebraic_connectivity`, `number_of_spanning_trees`, and others in the register below) | Python snippets |
 | CS224W | Leskovec, *CS224W: Machine Learning with Graphs*, Stanford. [Course page](https://web.stanford.edu/class/cs224w/) | Inspected: course page and scope statement | Graph neural network foundations, node embeddings |
 
@@ -212,7 +212,7 @@ Further study (identified, not cited for specific claims): Diestel, *Graph Theor
 
 ## Outline
 
-Planned course time: 44 lessons totalling 563 minutes of lesson work, nine 6-minute unit checks and a 45-minute capstone, about 662 minutes. Each introduction is 5 minutes; practice lessons are 12–16 minutes.
+Planned course time: 44 lessons totalling 570 minutes of lesson work, nine 6-minute unit checks and a 45-minute capstone, about 669 minutes. Each introduction is 5 minutes; practice lessons are 12–16 minutes.
 
 ### Curriculum and prerequisites
 
@@ -236,16 +236,16 @@ Planned course time: 44 lessons totalling 563 minutes of lesson work, nine 6-min
 | | `flow-cut-duality` | connectivity-and-cuts | Certify a maximum flow with a matching cut and reduce matching to flow | cut and flow lab |
 | | `graph-optimization` | flow-cut-duality | Classify graph optimisation problems by tractability and choose exact, approximate or heuristic evidence | reading |
 | Applied / Matrices of a graph | `graph-matrices-introduction` | graph-optimization | Introduction and bridge: matrices, eigenvalues and probability vectors | reading |
-| | `adjacency-and-incidence` | graph-matrices-introduction | Build adjacency, incidence and degree matrices and count walks and triangles | reading |
+| | `adjacency-and-incidence` | graph-matrices-introduction | Build adjacency, incidence and degree matrices and count walks and triangles | figure |
 | | `laplacian-matrix` | adjacency-and-incidence | Use the Laplacian quadratic form to count components and spanning trees | spectral lab |
-| | `spectral-partitioning` | laplacian-matrix | Partition with the Fiedler vector and bound conductance with Cheeger's inequality | spectral lab |
+| | `spectral-partitioning` | laplacian-matrix | Partition with the Fiedler vector and bound conductance with Cheeger's inequality | figure, spectral lab |
 | | `random-walks-markov` | spectral-partitioning | Compute a stationary distribution and explain periodicity and mixing | process lab |
 | Applied / Centrality and ranking | `centrality-ranking-introduction` | random-walks-markov | Introduction: which question does an importance score answer? | reading |
-| | `path-centralities` | centrality-ranking-introduction | Compute degree, closeness and betweenness and match each to a question | centrality lab |
+| | `path-centralities` | centrality-ranking-introduction | Compute degree, closeness and betweenness and match each to a question | figure, centrality lab |
 | | `spectral-centralities` | path-centralities | Compute eigenvector, Katz and PageRank scores and explain damping | figure, centrality lab |
 | | `network-statistics` | spectral-centralities | Measure clustering, path lengths and degree distributions and state sampling limits | random graph lab |
 | Applied / Random network models | `network-models-introduction` | network-statistics | Introduction and bridge: random graphs as null models; expectation, binomial and Poisson | reading |
-| | `erdos-renyi` | network-models-introduction | Predict mean degree, giant component and connectivity in G(n, p) | random graph lab |
+| | `erdos-renyi` | network-models-introduction | Predict mean degree, giant component and connectivity in G(n, p) | figure, random graph lab |
 | | `small-world` | erdos-renyi | Explain how a few shortcuts shrink paths while clustering stays high | random graph lab |
 | | `preferential-attachment` | small-world | Derive the edge count and heavy tail of preferential attachment | random graph lab |
 | | `model-fit-limits` | preferential-attachment | Compare a network with a configuration-model null and judge a power-law claim | reading |

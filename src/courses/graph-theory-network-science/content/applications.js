@@ -56,6 +56,7 @@ export const applications = [
   }),
   practice({
     id: 'network-practice', title: 'Build a network study another person can check',
+    relevance: 'Review [queues, streams and publish–subscribe](#course/distributed-systems/queues-streams-pubsub) before choosing what a communication edge represents.',
     summary: 'Specify a graph boundary, reproduce a measurement and explain where model evidence stops.',
     prerequisites: ['graph-neural-networks'],
     intuition: 'A cluster map is going into a deployment review. The team needs to reproduce the edge list and know which operational decision the map supports.',

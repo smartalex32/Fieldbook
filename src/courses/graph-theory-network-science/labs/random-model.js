@@ -11,6 +11,12 @@ function checkProbability(p) {
   if (!Number.isFinite(p) || p < 0 || p > 1) throw new RangeError('Use a probability from zero to one.');
 }
 
+function checkRingDegree(n, k) {
+  if (!Number.isInteger(k) || k % 2 !== 0 || k < 2 || k >= n) {
+    throw new RangeError('Use an even ring degree of at least two and smaller than the graph size.');
+  }
+}
+
 // G(n, p): each of the n(n−1)/2 pairs is linked independently with probability p.
 export function erdosRenyi(n, p, seed) {
   checkProbability(p);
@@ -25,9 +31,7 @@ export function erdosRenyi(n, p, seed) {
 // edge is rewired with probability p to a uniformly chosen vertex, avoiding loops and duplicates.
 export function wattsStrogatz(n, k, p, seed) {
   checkProbability(p);
-  if (!Number.isInteger(k) || k % 2 !== 0 || k < 2 || k >= n) {
-    throw new RangeError('Use an even ring degree of at least two and smaller than the graph size.');
-  }
+  checkRingDegree(n, k);
   const random = seededRandom(seed);
   const nodes = names(n);
   const key = (a, b) => (a < b ? a + ',' + b : b + ',' + a);
@@ -77,7 +81,10 @@ export function barabasiAlbert(n, m, seed) {
 
 export function expectedEdges(model, { n, p, k, m }) {
   if (model === 'er') return (p * n * (n - 1)) / 2;
-  if (model === 'ws') return (n * k) / 2;
+  if (model === 'ws') {
+    checkRingDegree(n, k);
+    return (n * k) / 2;
+  }
   return m + m * (n - m - 1);
 }
 
@@ -90,10 +97,9 @@ export function measure(graph) {
   const degree = Object.fromEntries(graph.nodes.map(node => [node, 0]));
   for (const [u, v] of graph.edges) { degree[u] += 1; degree[v] += 1; }
   const values = Object.values(degree);
-  const mean = values.reduce((s, x) => s + x, 0) / n;
-  const meanSquare = values.reduce((s, x) => s + x * x, 0) / n;
+  const mean = n ? values.reduce((s, x) => s + x, 0) / n : null;
+  const meanSquare = n ? values.reduce((s, x) => s + x * x, 0) / n : null;
   const groups = components(graph).sort((a, b) => b.length - a.length);
-  const giant = groups[0];
   const { averagePath, reachablePairs } = distanceSummary(graph);
   const histogram = [];
   for (const d of values) histogram[d] = (histogram[d] ?? 0) + 1;
@@ -102,8 +108,8 @@ export function measure(graph) {
     m: graph.edges.length,
     meanDegree: mean,
     meanSquareDegree: meanSquare,
-    maxDegree: Math.max(...values),
-    giantFraction: giant.length / n,
+    maxDegree: n ? Math.max(...values) : null,
+    giantFraction: n ? groups[0].length / n : 0,
     componentCount: groups.length,
     clustering: clustering(graph).average,
     averagePath,
@@ -115,11 +121,13 @@ export function measure(graph) {
 
 // Sweeps for the diagnostic chart. Each point averages three seeds to tame finite-size noise.
 export function erSweep(n, seed) {
-  return [0, 0.25, 0.5, 0.75, 1, 1.25, 1.5, 2, 2.5, 3, 4, 5].map(meanDegree => {
-    const p = meanDegree / (n - 1);
-    const fraction = [0, 1, 2].reduce((sum, s) => sum + largestComponentFraction(erdosRenyi(n, p, seed * 7 + s)), 0) / 3;
-    return [meanDegree, fraction];
-  });
+  return [0, 0.25, 0.5, 0.75, 1, 1.25, 1.5, 2, 2.5, 3, 4, 5]
+    .filter(meanDegree => meanDegree <= n - 1)
+    .map(meanDegree => {
+      const p = n === 1 ? 0 : meanDegree / (n - 1);
+      const fraction = [0, 1, 2].reduce((sum, s) => sum + largestComponentFraction(erdosRenyi(n, p, seed * 7 + s)), 0) / 3;
+      return [meanDegree, fraction];
+    });
 }
 
 export const rewiringSteps = [0, 0.01, 0.03, 0.1, 0.3, 1];

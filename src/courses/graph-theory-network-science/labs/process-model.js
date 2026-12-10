@@ -15,6 +15,7 @@ export const processModes = {
 };
 
 export function orderParameter(phases) {
+  if (!phases.length) return null;
   const meanCos = phases.reduce((sum, phase) => sum + Math.cos(phase), 0) / phases.length;
   const meanSin = phases.reduce((sum, phase) => sum + Math.sin(phase), 0) / phases.length;
   return Math.min(1, Math.hypot(meanCos, meanSin));

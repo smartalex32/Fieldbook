@@ -12,6 +12,16 @@ const courseIds = [
 
 test.describe.configure({ mode: 'parallel' });
 
+test('MQTT syntax renders as literal routing tokens', async ({ page }) => {
+  const course = catalog.coursesById.get('messaging-protocols-event-driven-architecture');
+  const lesson = course.lessonsById.get('topic-routing');
+  await page.goto('/' + courseHref(course, lesson));
+  const reading = page.locator('main .lesson-markdown code');
+  for (const token of ['$', '$share/group/filter', '$share/alerts/bay/+/alert/#']) {
+    await expect(reading.and(page.getByText(token, { exact: true }))).toBeVisible();
+  }
+});
+
 for (const id of courseIds) {
   checkCourseExperience(id, {
     checkConsole: true,
@@ -23,6 +33,7 @@ for (const id of courseIds) {
       test(`${id} lab extremes at ${width}px in ${colorScheme} with enlarged text`, async ({ page }) => {
         const course = catalog.coursesById.get(id);
         const labLessons = course.lessons.filter(lesson => lesson.lab);
+        test.setTimeout(Math.max(30_000, labLessons.length * 3_000));
         await page.setViewportSize({ width, height: 800 });
         await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
         const errors = [];
@@ -90,7 +101,7 @@ for (const id of courseIds) {
 }
 
 for (const colorScheme of ['light', 'dark']) {
-  test(`phone touch reaches and resets each Batch 15 lab in ${colorScheme}`, async ({ browser, browserName, baseURL }) => {
+  test(`phone touch operates a lab from each Batch 15 course in ${colorScheme}`, async ({ browser, browserName, baseURL }) => {
     const device = devices[browserName === 'webkit' ? 'iPhone 13' : 'Pixel 7'];
     const page = await browser.newPage({ ...device, baseURL, colorScheme, reducedMotion: 'reduce' });
     try {

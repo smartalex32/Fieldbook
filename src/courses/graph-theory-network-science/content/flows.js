@@ -76,6 +76,7 @@ export const flows = [
   }),
   practice({
     id: 'flow-cut-duality', title: 'Prove a shipment rate is maximum',
+    relevance: 'Review [flows and cuts](#course/algorithms-data-structures/flows-and-cuts) for the algorithm and [network flow](#course/optimization-operations-research/network-flow) for the optimization model.',
     summary: 'Check capacity and conservation, then certify the optimum with a cut of equal capacity.',
     prerequisites: ['connectivity-and-cuts'],
     intuition: 'A depot can load nine crates per hour, but intermediate roads can constrain how much reaches the destination.',

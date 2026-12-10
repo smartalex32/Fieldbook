@@ -97,7 +97,7 @@ export function Recovery() {
   const [bufferHours, setBuffer] = useState(12);
   const [linkKbps, setLink] = useState(1000);
   const result = recoveryPlan({ outageHours, bufferHours, linkKbps });
-  const end = Math.max(1, result.series.at(-1).hour);
+  const end = Math.max(1, Math.ceil(result.series.at(-1).hour));
   return <>
     <div className="messaging-controls">
       <Slider name="Outage duration" value={outageHours} min={0} max={24} onChange={setOutage} format={v => `${v} h`} />

@@ -50,6 +50,15 @@ test('Batch 15 preparation links lead to distinct, previously published destinat
 test('Batch 15 media, practice and cumulative assessments have reachable indexed owners', () => {
   for (const id of Object.keys(disciplines)) {
     const course = catalog.coursesById.get(id);
+    const lessonOrder = new Map(course.lessons.map((lesson, index) => [lesson.id, index]));
+    for (const [index, lesson] of course.lessons.entries()) {
+      for (const prerequisite of lesson.prerequisites ?? []) {
+        assert.ok(lessonOrder.get(prerequisite) < index, lesson.id + ' requires ' + prerequisite);
+      }
+      if (!lesson.intro) {
+        assert.ok(lesson.examples.length && lesson.questions.length && lesson.sources.length, lesson.id);
+      }
+    }
     for (const { units } of course.curriculum) {
       for (const { lessons, assessment } of units) {
         const [opening] = lessons;

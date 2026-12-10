@@ -3,6 +3,7 @@ import { barabasi, math, mit, opening, practice, spielman } from './lessons.js';
 export const matrices = [
   opening({
     id: 'graph-matrices-introduction', title: 'Turn a map of links into a table',
+    relevance: 'Refresh [eigenvectors and modes](#course/applied-engineering-mathematics/eigenvectors-and-modes) and [conditional probability](#course/probability-statistics-data-analysis/conditional-probability) before studying spectral partitions and random walks.',
     summary: 'Refresh the matrix and probability ideas used to measure connections and movement.',
     prerequisites: ['graph-optimization'],
     intuition: 'A spreadsheet lists which sensor hears which. Filling it with link counts makes it possible to count routes and predict how readings spread.',

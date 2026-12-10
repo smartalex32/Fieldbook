@@ -384,7 +384,7 @@ The Gemini Batch 15 visual and lab specification (design `15970f96`, integrated 
 - Bounded rendering and readable numeric equivalents: every figure has a caption that states its content in words; every lab has a `<details>` table of exact values.
 - Messaging figures separate application routes and contracts from transport links.
 
-Static figures (`Illustration.jsx`, data in `content/diagrams.js`):
+Static figures (in `Illustration.jsx`):
 
 | Lesson | Figure | Gemini source |
 | --- | --- | --- |

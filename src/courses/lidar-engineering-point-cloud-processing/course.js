@@ -58,7 +58,6 @@ export default {
       { label: 'Required preparation · Right triangles and vectors', note: 'Use sine, cosine and tangent, add vectors and multiply a 3×3 matrix by a vector by the scanner and map lessons.' },
       { label: 'Required preparation · Basic statistics and short code snippets', note: 'Compute a mean and standard deviation. Read simple Python or JSON when you reach software workflows. Running them is optional.' },
       { label: 'Optional refresher · Coordinate frames, spatial queries and radiometry', note: 'Use equivalent preparation. Each idea has a local introduction at its first use.' },
-      { label: 'Further study · Photonics and instrumentation', comingSoon: true, note: 'Study optical hardware and measurement chains in more depth after the course.' },
     ],
     objectives: [
       'Convert time and phase measurements to range and explain echo detection and ambiguity.',

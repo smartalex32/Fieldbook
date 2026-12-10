@@ -41,13 +41,13 @@ export const graphModels = [
     prerequisites: ['graph-kinds'],
     intuition: 'A mesh inventory lists the link count at each device. Summing those counts gives 22 cable ends. To get the number of cables, account for the two ends on each cable.',
     ideas: [
-      ['Each edge has two ends', math`The **degree** $k_v$ counts edge ends at vertex $v$. An undirected loop contributes 2 ends at its vertex. Counting ends by vertices and by edges gives the **handshake lemma** $sum_{vin V} k_v=2m$. Here $V$ is the vertex set and $m$ is the number of edges. The sum is even, so an even number of vertices must have odd degree.`],
+      ['Each edge has two ends', math`The **degree** $k_v$ counts edge ends at vertex $v$. An undirected loop contributes 2 ends at its vertex. Counting ends by vertices and by edges gives the **handshake lemma** $\sum_{v\in V} k_v=2m$. Here $V$ is the vertex set and $m$ is the number of edges. The sum is even, so an even number of vertices must have odd degree.`],
       ['Arrows and density', math`For arrows, **in-degree** counts edges arriving and **out-degree** counts edges leaving. Each sum equals $m$. In a simple undirected graph on $n$ vertices, the maximum edge count is $n(n-1)/2$, since each unordered pair allows one edge. **Density** is the actual edge count divided by this maximum. A family is often called **sparse** when its edge count grows roughly in proportion to its vertex count.`],
       ['Check a proposed sequence', 'A **degree sequence** is the list of degrees. An even sum is a quick check for a simple graph. To test fully, sort the list, remove its largest entry and subtract one from that many largest remaining entries. Repeat. All zeroes mean success. A negative entry or too few entries means failure. This is the Havel–Hakimi test.'],
     ],
     lab: 'graph-explorer',
     labPrompt: 'Add A–H to the mesh and compare the edge count, degree sum and the degrees of A and H.',
-    worked: ['Inventory the mesh', math`The eight-vertex mesh has six vertices of degree 3 and two of degree 2. The sum is $6(3)+2(2)=22$ ends, so $m=11$ edges. There are $8(7)/2=28$ possible edges, giving density $11/28approx0.393$.`],
+    worked: ['Inventory the mesh', math`The eight-vertex mesh has six vertices of degree 3 and two of degree 2. The sum is $6(3)+2(2)=22$ ends, so $m=11$ edges. There are $8(7)/2=28$ possible edges, giving density $11/28\approx 0.393$.`],
     transfer: ['Check a different sequence', 'For (3,3,1,1), removing the first 3 and decrementing the others leaves (2,0,0). Removing 2 would require two positive entries. The sequence is impossible for a simple graph although its sum is even.'],
     exercises: [
       ['A simple undirected graph on 5 vertices has degrees 3, 2, 2, 2, 1. What is its density?', 'The degree sum is 10, giving 5 edges. There are 5×4/2 = 10 possible edges, so density is 0.5.'],
@@ -58,6 +58,7 @@ export const graphModels = [
   }),
   practice({
     id: 'walks-and-distance', title: 'Trace routes and measure distance',
+    relevance: 'Refresh [graph representations](#course/algorithms-data-structures/graph-representations) and [breadth-first and depth-first traversal](#course/algorithms-data-structures/traversals-and-dependencies) before tracing a route.',
     summary: 'Distinguish routes with repeats from shortest paths and report distance with an explicit unreachable policy.',
     prerequisites: ['degree-and-handshake'],
     intuition: 'A message can loop through the same relay several times. The route still describes what happened, while the shortest possible route uses fewer links.',
@@ -79,6 +80,7 @@ export const graphModels = [
   }),
   practice({
     id: 'components-and-scc', title: 'Find islands and dependency cycles',
+    relevance: 'Review [dependency traversal and order](#course/algorithms-data-structures/traversals-and-dependencies) before reading the contracted dependency graph.',
     summary: 'Group mutually reachable vertices and reduce a directed graph to its acyclic component structure.',
     prerequisites: ['walks-and-distance'],
     intuition: 'A build cannot assign a clean order to packages that require one another. Grouping those packages shows which parts of the build can still be ordered.',

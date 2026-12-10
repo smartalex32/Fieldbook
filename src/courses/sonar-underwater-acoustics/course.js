@@ -19,11 +19,11 @@ export default {
     minutes: 654,
     audience: 'STEM professionals who work with hydrographic, ocean robotics or environmental acoustic data.',
     prerequisites: [
-      { label: 'Read line graphs and tables, rearrange equations, use scientific notation and calculate base-10 logarithms and right-triangle ratios.' },
-      { label: 'Waves and phase', courseId: 'physics-for-engineers', lessonId: 'waves-and-phase', note: 'Optional refresher on frequency, amplitude and phase before the first practice lesson.' },
-      { label: 'Exponents and logarithms', courseId: 'applied-engineering-mathematics', lessonId: 'exponentials-and-logarithms', note: 'Optional refresher before the decibel lesson.' },
-      { label: 'A spectrum from a short record', courseId: 'digital-signal-processing', lessonId: 'a-spectrum-from-a-short-record', note: 'Optional refresher before the spectrogram lesson.' },
-      { label: 'Variation and uncertainty', courseId: 'probability-statistics-data-analysis', lessonId: 'variation-and-uncertainty', note: 'Optional refresher before the survey uncertainty budget.' },
+      { label: 'Required preparation · Read graphs and use algebra and right triangles', note: 'Read line graphs and tables, rearrange equations, use scientific notation and calculate base-10 logarithms and right-triangle ratios.' },
+      { label: 'Optional refresher · Waves and phase', courseId: 'physics-for-engineers', lessonId: 'waves-and-phase', note: 'Review frequency, amplitude and phase before the first practice lesson.' },
+      { label: 'Optional refresher · Exponents and logarithms', courseId: 'applied-engineering-mathematics', lessonId: 'exponentials-and-logarithms', note: 'Review base-10 logs before the decibel lesson.' },
+      { label: 'Optional refresher · A spectrum from a short record', courseId: 'digital-signal-processing', lessonId: 'a-spectrum-from-a-short-record', note: 'Review frequency bins before the spectrogram lesson.' },
+      { label: 'Optional refresher · Variation and uncertainty', courseId: 'probability-statistics-data-analysis', lessonId: 'variation-and-uncertainty', note: 'Review dispersion and units before the survey uncertainty budget.' },
     ],
     objectives: [
       'Relate pressure, particle motion, wavelength and acoustic levels using the appropriate references.',
