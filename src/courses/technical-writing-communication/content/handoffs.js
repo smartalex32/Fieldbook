@@ -35,7 +35,7 @@ export const handoffLessons = [
     concepts: [
       {
         title: 'Make two readers test the same thing',
-        text: 'A **testable requirement** gives independent readers the same basis for judging whether a system meets an obligation. A bench test exercises the system in a controlled setup. Name the responsible system, its observable behaviour, a trigger, a completion event and the operating conditions. “Within 20 s” is an inclusive deadline here, meaning elapsed time of exactly 20 s is allowed. Say which population is covered. “Each of four readings” gives a different test from a deadline on the first or average reading.',
+        text: 'A **testable requirement** gives independent readers the same basis for judging whether a system meets an obligation. A bench test exercises the system in a controlled setup. Name the responsible system, its observable behaviour, a trigger, a completion event and the operating conditions. “Within 20 seconds (s)” is an inclusive deadline here, meaning elapsed time of exactly 20 s is allowed. Say which population is covered. “Each of four readings” gives a different test from a deadline on the first or average reading.',
       },
       {
         title: 'Give the obligation an address',
@@ -53,15 +53,15 @@ export const handoffLessons = [
         { title: 'Original handoff', text: `“After reconnect, sync data quickly with a queue.”` },
         { title: 'REC-01', text: `“In the normal-load bench scenario with one station and four distinct buffered outage IDs, the Parkline system shall record a dashboard acknowledgement for each expected ID within 20 s of the gateway recording link restoration.”` },
       ],
-      text: `**Rationale.** A receipt at the dashboard service is a useful proxy for when the reading can be made available. Display rendering and higher load need their own evidence.
+      text: `**Rationale.** A receipt at the dashboard service is a useful proxy, a stand-in measurement, for when the reading can be made available. Display rendering and higher load need their own evidence.
 
 **Verification record V-01.** Reset the bench between runs. Use the same station, four expected IDs (41–44) and payloads, staging order, scripted outage and restoration, and upload workload for both configurations in a matched pair. Normal load has no competing uploads. Stage the outage readings in the harness for the baseline and in the gateway queue for the candidate.
 
 ${replayProcedure}
 
-Use the gateway restoration event as time zero and the dashboard service's recorded acknowledgement for the matching ID as the endpoint. Use one bench time reference and observe through 30 s. Preserve the elapsed times, the stipulated ±1 s bound and any missing acknowledgements in the run record. Judge each ID against the inclusive 20 s limit. The timed interval includes each configuration's replay initiation, so the result compares the full paths under these procedures.
+Use the gateway restoration event as time zero and the dashboard service's recorded acknowledgement for the matching ID as the endpoint. Use one bench time reference and observe through 30 s. Preserve the elapsed times, the agreed ±1 s timing error bound and any missing acknowledgements in the run record. Judge each ID against the inclusive 20 s limit. The timed interval includes each configuration's replay initiation, so the result compares the full paths under these procedures.
 
-The revised handoff lets a tester identify the denominator, the two timing events and the verdict rule. It leaves design choices to the review.`,
+The revised handoff lets a tester identify the denominator, meaning the four expected IDs that every verdict counts against, the two timing events and the verdict rule. It leaves design choices to the review.`,
     }],
     questions: [
       {

@@ -113,7 +113,7 @@ export const assessments = {
 export const capstone = {
   id: 'cedar-release-rehearsal',
   title: 'Qualify Cedar’s disconnected release',
-  description: 'The score checks six bounded operational decisions. Use the evidence criteria to review the reproducible design and rehearsal.',
+  description: 'The six questions check decisions about running and recovering Cedar. Use the checklist to review what you designed and whether someone else could repeat your rehearsal.',
   task: [
     `Cedar serves a read-only approved index at a regional laboratory. Three copies must stay available during an ordinary update. Each new copy requests **500 mCPU and 512 MiB**. Open the ${cedarLessons.scheduling} and the ${cedarLessons.packet}. The update allows one surge copy and zero planned unavailable. The index restore point must be at most **10 min** before failure. The site loses its external link during the maintenance window.`,
     'Submit a short configuration and decision record. Identify the deployment template, internal Service and external route, the index claim, the identity that can apply the approved change, and the source of release and rollback artefacts. Describe which conditions and request results you will observe.',

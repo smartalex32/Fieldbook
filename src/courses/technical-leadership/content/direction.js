@@ -50,7 +50,7 @@ export const directionLessons = [
       },
       {
         title: 'Alder evidence standard S-02',
-        text: `Every change proposed for live use on the Alder return-from-outage path must link one versioned release packet. The packet identifies recorder and receiver builds, expected readings, both reconciliations, replay time and the rollback rehearsal. The packet normally lives in the shared evidence store. Sol prepares it, Ivo checks the archive receipt and Nadia confirms recovery. Mara maintains the standard and reviews it after the first two pilots with the affected owners.
+        text: `Every change proposed for live use on the Alder return-from-outage path must link one versioned release packet. The packet identifies recorder and receiver builds, expected readings, both reconciliations (the record-by-record checks that each receiver got every expected reading), replay time and the rollback rehearsal. The packet normally lives in the shared evidence store. Sol prepares it, Ivo checks the archive receipt and Nadia confirms recovery. Mara maintains the standard and reviews it after the first two pilots with the affected owners.
 
 For one review, Mara may approve an exception to the storage location if both reviewers can read the alternate copy and the file’s identity and age are clear. Record who moves the packet back, the expiry and the required receipt. A request to omit reconciliation or rollback changes the pilot conditions. It goes back through the charter and the applicable owners before any live use.`,
       },
@@ -82,7 +82,7 @@ For one review, Mara may approve an exception to the storage location if both re
     concepts: [
       {
         title: 'Name the compromise and how it costs time',
-        text: 'Record the design choice, affected users, recurring friction and cost to remove or reduce it. The principal is the work needed to change the implementation. Interest is the additional effort or exposure that arises as people operate or change it. In this exercise the model compares only hours of recurring effort avoided. A lost archive receipt is an immediate gate concern. The time spent setting up every future replay is part of the debt comparison.',
+        text: 'Record the design choice, affected users, recurring friction and cost to remove or reduce it. The principal is the work needed to change the implementation. Interest is the additional effort or exposure that arises as people operate or change it. In this exercise the model compares only hours of recurring effort avoided. A lost archive receipt is an immediate gate concern, a problem that blocks the pilot from going live until it is fixed. The time spent setting up every future replay is part of the debt comparison.',
       },
       {
         title: 'Alder debt and capacity ledger',
@@ -159,7 +159,7 @@ The record keeps Operations’ recovery concern attached to the decision. After 
     }],
     questions: [
       { prompt: 'Sol argues that the adapter’s 16 min result is close enough. Nadia says the museum cannot rely on the proposed direct rollback. What action belongs in a joint record now?', answer: 'Record a technical hold for both on this packet. E-19 exceeds a mandatory limit and E-20 lacks the rehearsal. Ask Sol for an in-envelope retest or Nadia for a direct rollback rehearsal, with Ivo reviewing the applicable contract and archive receipt. If the necessary checks will miss the window, bring timing options to Ruth.' },
-      { prompt: 'Ivo disputes the cost of maintaining the adapter rather than its measured behaviour. What request would help resolve that dispute?', answer: 'Ask Ivo and Sol to time the same mapping change for a branch, specify which work counts and record the result with its scope. Agree when Mara will revisit the estimate and alternative. The discussion can continue in parallel with the mandatory pilot checks.' },
+      { prompt: 'Ivo accepts the adapter’s measured behaviour and disputes the cost of maintaining it. What request would help resolve that dispute?', answer: 'Ask Ivo and Sol to time the same mapping change for a branch, specify which work counts and record the result with its scope. Agree when Mara will revisit the estimate and alternative. The discussion can continue in parallel with the mandatory pilot checks.' },
     ],
     sources: [sources.conflict, sources.teamwork, sources.decision],
   },

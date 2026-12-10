@@ -11,7 +11,7 @@ export const release = [
     prerequisites: ['compare-behaviour', 'migrate-data-formats'],
     intuition: 'The workshop has two handlers available. The release owner must decide whether to start using the new one, what to measure and how to respond if a loan looks wrong.',
     concepts: [
-      explanation('Bind a claim to a candidate', 'A release candidate is an identified version being evaluated for use. A verification gate is a decision rule with evidence that can permit, stop or postpone a change. Say what behaviours, version pairs and stored effects matter before seeing the results. Bind the observations to the candidate, input scope and conditions.'),
+      explanation('Say what the proposed release must prove', 'A release candidate is an identified version being evaluated for use. A **verification gate** says which evidence must be in hand before the team can go ahead. For example, the team might require the new fee calculator to match an agreed result before it can serve live quotes. Say what behaviours, version pairs and stored effects matter before seeing the results. Bind the observations to the candidate, input scope and conditions.'),
       explanation('Give each step its own decision', 'A cutover changes who delivers the live service or owns its records. An early comparison can observe the candidate privately. A later step can expose a small group and give it a defined observation window. Each step has an owner and a decision. Routing back is useful when the earlier path can still read and safely write the state created since the switch.'),
     ],
     sources: [maintenance, sei('chapters 3, 13 and 16'), strangler],
@@ -19,7 +19,7 @@ export const release = [
   lesson({
     id: 'gate-the-cutover',
     title: 'Gate a cutover on current evidence',
-    summary: 'Apply a staged release rule and stop promotion when a required comparison diverges or remains indeterminate.',
+    summary: 'Use the release rules to decide when a small rollout can grow and when a failed or missing check must stop it.',
     minutes: 21,
     prerequisites: ['decide-before-switching', 'upgrade-the-java-runtime', 'upgrade-node-module-boundaries'],
     knowledgeCheck: readinessCheck,
@@ -28,9 +28,9 @@ export const release = [
     labModelNote: 'Shadow runs privately and the canary serves a fixed 10% of live requests. Each gate needs observations recorded for its own window. The supplied read/write drill result stands for current compatibility. Rehearse individual write reconciliation in the next lesson, Recover after a cutover.',
     intuition: 'Shadow comparisons agreed, and the candidate now serves a small group. One required observation from that live group has failed.',
     concepts: [
-      explanation('Set gates before collecting the results', 'In shadow, run a read-only or isolated comparison while the earlier path answers. A canary is a limited live rollout. Give it a stable cohort and a decision window, then compare candidate behaviour, effects and operational metrics within that cohort. Require independent checks for shape, meaning, authorisation, one writer, reconciliation and the return path. Restrict evidence to the matching candidate and run. See [Continuous integration and quality gates](#course/software-testing-quality-engineering/ci-quality-gates) for traceable review inputs.'),
+      explanation('Set gates before collecting the results', 'During a **shadow comparison**, the older version answers users while the new one runs against read-only or isolated data for comparison. During a **canary**, the new version answers a small group of live requests. Give it a stable cohort and a decision window, then compare candidate behaviour, effects and operational metrics within that cohort. Require independent checks for shape, meaning, authorisation, one writer, reconciliation and the return path. Restrict evidence to the matching candidate and run. See [Continuous integration and quality gates](#course/software-testing-quality-engineering/ci-quality-gates) for traceable review inputs.'),
       explanation('Separate failure and lack of evidence', 'A hard divergence such as `12.34` for the expected `12.35` blocks promotion. A missing result also prevents promotion under the workshop policy. Keep it visible as a separate indeterminate outcome and obtain the missing observation. Record the decision with its reason and owner. The next action may be to halt widening, stop candidate exposure, regain comparable data or enter recovery.'),
-      explanation('Look at the exposed cohort itself', 'A small cohort can conceal a high candidate error fraction in the combined numbers. Also include coverage of infrequent but consequential cases. A threshold such as 0 divergences in a particular fixture set establishes a claim about those cases. A canary decision needs an observation plan for real traffic mix, elapsed time, errors, latency, integrity and feedback.'),
+      explanation('Look at the exposed cohort itself', 'Check the error rate for requests the new version actually served. If it handles few requests, its errors can be easy to miss in the total. Also include coverage of infrequent but consequential cases. A threshold such as 0 divergences in a particular fixture set establishes a claim about those cases. A canary decision needs an observation plan for real traffic mix, elapsed time, errors, latency, integrity and feedback.'),
     ],
     examples: [
       explanation('Decide from the canary record', 'Of 100 quote attempts, 10 go to the candidate. Two of those candidate attempts return an error. The earlier path has zero errors in 90 attempts. Combined error fraction is 2/100 = 2%. The candidate fraction is 2/10 = 20%. The synthetic gate permits at most 3% candidate errors and requires all mandatory cases. Reject the cutover, record both denominators and restore the earlier route if its recovery checks allow. The fraction is an observation of this window. It does not establish the long-run rate.'),
@@ -44,7 +44,7 @@ export const release = [
   lesson({
     id: 'recover-after-cutover',
     title: 'Recover after a cutover',
-    summary: 'Choose between traffic reversal, state recovery and a forward correction after inspecting acknowledged writes.',
+    summary: 'Use the record of successful saves to decide whether to switch back, recover data or fix the running version.',
     minutes: 19,
     prerequisites: ['gate-the-cutover', 'migrate-data-formats'],
     illustration: true,
@@ -52,7 +52,7 @@ export const release = [
     relevance: 'Review deployment and state restoration in [Choose a rollout that can recover](#course/devsecops-ci-cd/deployment-recovery).',
     intuition: 'The team wants to reverse the route. Two successful saves have arrived since the backup, and the earlier writer cannot read their values.',
     concepts: [
-      explanation('Start with what the system has acknowledged', 'An acknowledged write is a change the service already reported as successful. Capture the last known consistent point and list later operations by durable identity. Freeze or isolate affected writes when the procedure requires it, and distinguish confirmed records from uncertain replies. A reverted deployment still has to handle every value the new deployment saved.'),
+      explanation('Start with what the system has acknowledged', 'An acknowledged write is a change the service already reported as successful. Find the last point where you know the records agree. List later operations using identifiers that survive restarts and retries. Freeze or isolate affected writes when the procedure requires it, and distinguish confirmed records from uncertain replies. A reverted deployment still has to handle every value the new deployment saved.'),
       explanation('Choose a safe route for the current state', 'Rollback restores an earlier version or configuration. A routing reversal is safe only where the earlier path can read and safely write the current data and still enforce its contract. If compatibility has been lost, recover a compatible state without discarding acknowledged work, or apply a forward correction such as restoring an adapter. Test replay and conflicts before opening writes. A backup is a recovery input whose age and successful restore matter.'),
       explanation('Rehearse the decision and verify return to service', 'Record the stop condition, owner, fallback artifact and configuration, write handling and evidence needed to reopen. Verify client tasks, the old and new ledger values, affected jobs and one owner for further writes. Measure elapsed recovery time and distinguish attempted operations from acknowledged ones in the final ledger.'),
     ],
@@ -82,7 +82,7 @@ export const release = [
     prerequisites: ['recover-after-cutover', 'evolve-api-contracts'],
     intuition: 'The candidate now answers every daytime quote request. The day-end and month-end reporting jobs have different schedules and may use older data.',
     concepts: [
-      explanation('Show who has actually moved', 'Retirement removes an earlier capability and its operational obligations. Review the dependency ledger for scheduled, regional or intermittently connected consumers. Measure both old route use and fallback use over a window that covers named cycles. A deprecation announcement tells clients a resource is or will be deprecated. Request for Comments (RFC) 9745 specifies a Deprecation response field for Hypertext Transfer Protocol (HTTP) and describes how a separate Sunset field can signal expected unavailability. Owners must still migrate and test.'),
+      explanation('Show who has actually moved', 'Retirement removes an earlier capability and its operational obligations. Check the dependency list for jobs that run on a schedule, callers from other regions and clients that connect only occasionally. Measure both old route use and fallback use over a window that covers named cycles. A deprecation announcement tells clients a resource is or will be deprecated. Request for Comments (RFC) 9745 specifies a Deprecation response field for Hypertext Transfer Protocol (HTTP) and describes how a separate Sunset field can signal expected unavailability. Owners must still migrate and test.'),
       explanation('Treat irreversible steps as separate decisions', 'Plan when to close the compatibility window. Keep a tested recovery route through that deadline, and approve a new recovery plan for the contracted system. Freeze changes that rely on the old assumptions during the retirement check. Remove unused endpoints, flags, jobs and access in reversible stages where possible. Rehearse backups and restores before removing an earlier stored representation.'),
       explanation('Assign ownership after removal', 'Update the current architecture and runbook with the route, data owner and support expectations. Record the last consumers, their sign-off and the observed window. Preserve only records required by the organisation’s retention policy and confirm responsibility for authorised archival access or disposal. Retire credentials, schedules and alerts with the infrastructure that used them.'),
     ],

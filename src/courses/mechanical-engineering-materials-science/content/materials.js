@@ -21,7 +21,7 @@ export const structureLessons = [
       },
       {
         title: 'Density from the lattice',
-        text: String.raw`The density of a crystal follows from its cell: \[\rho=\frac{nA}{V_cN_A}.\] Here \(n\) is atoms per cell, \(A\) is the atomic mass in g/mol, \(V_c=a^3\) is the cubic cell volume in cm³ with lattice parameter \(a\), and \(N_A=6.022\times10^{23}\) per mole. The result is in g/cm³. The same cell sizes explain why two metals of similar atoms can differ in density by packing.`,
+        text: String.raw`The density of a crystal follows from its cell. \[\rho=\frac{nA}{V_cN_A}.\] Here \(n\) is atoms per cell, \(A\) is the atomic mass in g/mol, \(V_c=a^3\) is the cubic cell volume in cm³ with lattice parameter \(a\), and \(N_A=6.022\times10^{23}\) per mole. The result is in g/cm³. The formula shows why two metals with atoms of similar mass can still differ in density if they pack differently.`,
       },
     ],
     examples: [{
@@ -54,7 +54,7 @@ export const structureLessons = [
     minutes: 14,
     prerequisites: ['bonding-and-crystal-structures', 'yield-hardening-and-necking'],
     figureAfter: 'Dislocations let planes slide one row at a time',
-    intuition: 'Moving a rug is easier if you push a wrinkle along it than if you drag the whole rug at once. A crystal does the same. It slips by moving a line of extra atoms, a dislocation, not by shearing a whole plane of bonds together.',
+    intuition: 'Moving a rug is easier if you push a wrinkle along it than if you drag the whole rug at once. A crystal does the same. It slips by moving a line defect called a dislocation, which breaks and remakes one row of bonds at a time. Shearing a whole plane of bonds at once would take far more force.',
     concepts: [
       {
         title: 'Real crystals have defects',
@@ -62,11 +62,11 @@ export const structureLessons = [
       },
       {
         title: 'Dislocations let planes slide one row at a time',
-        text: 'Estimates for shearing a perfect crystal give a stress of the order of a tenth of the shear modulus. Annealed metals yield at a tiny fraction of that. Plastic flow happens by dislocation motion on close-packed planes, one row of bonds at a time, much like the wrinkle moving along a rug. FCC metals have many such slip systems, so they are usually ductile. Ceramics have strong directional bonds and few mobile dislocations at room temperature, so they crack instead.',
+        text: 'Estimates for shearing a perfect crystal give a stress of the order of a tenth of the shear modulus. Annealed metals yield at a tiny fraction of that. Plastic flow happens by dislocation motion on close-packed planes, one row of bonds at a time, much like the wrinkle moving along a rug. FCC metals have many such slip systems, so they are usually ductile. Ceramics have strong directional bonds and few mobile dislocations at room temperature, so they crack before they can flow.',
       },
       {
         title: 'Four ways to strengthen a metal',
-        text: String.raw`To strengthen a metal, block dislocations. Smaller grains add boundaries, giving the Hall–Petch relation \[\sigma_y=\sigma_0+\frac{k_y}{\sqrt d},\] with the friction stress \(\sigma_0\) in MPa, a constant \(k_y\) in MPa·m½ and the grain diameter \(d\) in metres. Dissolved solute atoms distort the lattice (solid-solution strengthening). Cold work multiplies dislocations that tangle (strain hardening). Fine precipitates, as in 6061-T6, pin dislocations. Each method trades some ductility or toughness, apart from grain refinement, which often raises both.`,
+        text: String.raw`To strengthen a metal, block dislocations. Smaller grains add boundaries, giving the Hall–Petch relation \[\sigma_y=\sigma_0+\frac{k_y}{\sqrt d},\] with the friction stress \(\sigma_0\) in MPa, a constant \(k_y\) in MPa·m½ and the grain diameter \(d\) in metres. Solute atoms are atoms of another element dissolved in the crystal. They distort the lattice and hinder dislocations, which is called solid-solution strengthening. Cold work multiplies dislocations that tangle (strain hardening). Precipitates are tiny particles of a second phase that form inside the grains during heat treatment. Fine precipitates, as in 6061-T6, pin dislocations. Each method trades some ductility or toughness, apart from grain refinement, which often raises both.`,
       },
     ],
     examples: [{
@@ -103,7 +103,7 @@ export const structureLessons = [
     concepts: [
       {
         title: 'Phases and composition',
-        text: 'A phase is a region of uniform structure and composition, such as liquid, a particular solid solution or a compound. A binary phase diagram plots temperature against the composition of two components, here as weight percent. At equilibrium, a point on the diagram tells the phases present. A eutectic is the composition where one liquid freezes at a single temperature into two solids. A eutectoid is the same change within a solid.',
+        text: 'A phase is a region of uniform structure and composition, such as liquid, a particular solid solution or a compound. A binary phase diagram plots temperature against the composition of a two-element alloy, here as weight percent (wt%). At equilibrium, a point on the diagram tells the phases present. A eutectic is the composition where one liquid freezes at a single temperature into two solids. A eutectoid is the same change within a solid.',
       },
       {
         title: 'A tie line gives compositions and a lever gives amounts',
@@ -111,7 +111,7 @@ export const structureLessons = [
       },
       {
         title: 'Two diagrams to know',
-        text: String.raw`In the lead–tin system the eutectic is at 183 °C and 61.9 wt% Sn. At that temperature the two solid solutions hold 18.3 wt% Sn (alpha) and 97.8 wt% Sn (beta). In the iron–carbon system the eutectoid is at 727 °C and 0.76 wt% C. Ferrite, the BCC solid solution of carbon in iron, holds at most 0.022 wt% C. Cementite, Fe₃C, holds 6.70 wt% C. On slow cooling, the austenite that fills the eutectoid composition turns into pearlite, thin alternating layers of ferrite and cementite. Phase diagrams show equilibrium, which needs slow cooling.`,
+        text: String.raw`In the lead–tin (Pb–Sn) system the eutectic is at 183 °C and 61.9 wt% Sn. At that temperature the two solid solutions hold 18.3 wt% Sn (alpha) and 97.8 wt% Sn (beta). In the iron–carbon (Fe–C) system the eutectoid is at 727 °C and 0.76 wt% C. Austenite is the high-temperature face-centred cubic form of iron, which dissolves more carbon. Ferrite, the BCC solid solution of carbon in iron, holds at most 0.022 wt% C. Cementite, Fe₃C, holds 6.70 wt% C. On slow cooling, austenite of the eutectoid composition turns into pearlite, thin alternating layers of ferrite and cementite. Phase diagrams show equilibrium, which needs slow cooling.`,
       },
     ],
     examples: [
@@ -121,7 +121,7 @@ export const structureLessons = [
       },
       {
         title: 'A 0.40 wt% C steel',
-        text: String.raw`Just above 727 °C the structure is ferrite and austenite, with ends at 0.022 and 0.76 wt% C. Ferrite is \((0.76-0.40)/(0.76-0.022)=0.488\) and austenite is 0.512. The austenite becomes pearlite on cooling, so the slow-cooled steel is 49% proeutectoid ferrite and 51% pearlite.`,
+        text: String.raw`Just above 727 °C the structure is ferrite and austenite, with ends at 0.022 and 0.76 wt% C. Ferrite is \((0.76-0.40)/(0.76-0.022)=0.488\) and austenite is 0.512. The austenite becomes pearlite on cooling, so the slow-cooled steel is 49% proeutectoid ferrite and 51% pearlite. Proeutectoid ferrite is the ferrite that formed before the eutectoid temperature was reached.`,
       },
     ],
     questions: [
@@ -135,7 +135,7 @@ export const structureLessons = [
       },
       {
         prompt: 'A phase diagram says a casting should be fully solid at 150 °C. Does it say what the microstructure is after a fast quench?',
-        answer: 'No. A phase diagram gives the equilibrium state. A fast quench may trap non-equilibrium structures, such as martensite in steel. Cooling rate and time need separate diagrams.',
+        answer: 'No. A phase diagram gives the equilibrium state. A fast quench may trap non-equilibrium structures, such as the hard martensite in steel that the next lesson describes. Cooling rate and time need separate diagrams.',
       },
     ],
     takeaways: ['A tie line gives phase compositions and the lever rule gives mass fractions.', 'Pb–Sn eutectic: 183 °C, 61.9 wt% Sn. Fe–C eutectoid: 727 °C, 0.76 wt% C.', 'Phase diagrams assume equilibrium.'],
@@ -171,11 +171,11 @@ export const structureLessons = [
     questions: [
       {
         prompt: 'A steel gear must be hard on its teeth and tough in its core. Which treatment idea helps?',
-        answer: 'Surface hardening: quench or case-harden so the outer layer becomes hard martensite while the core stays tougher, typically then tempered. The gradient exists because the surface cools faster or is enriched in carbon.',
+        answer: 'Use surface hardening. Quench the surface or case-harden it, which adds carbon to the outer layer, so the outer layer becomes hard martensite and the core stays tougher. The part is then usually tempered. The gradient exists because the surface cools faster or is enriched in carbon.',
       },
       {
         prompt: 'A quenched tool is hard but chips when dropped. What does tempering change?',
-        answer: 'Tempering lets carbon form fine carbides and relieves internal stress. Hardness and strength fall somewhat but toughness rises, so the tool chips less.',
+        answer: 'Tempering lets carbon form fine carbides and relieves internal stress. Hardness and strength fall somewhat and toughness rises, so the tool chips less.',
       },
     ],
     takeaways: ['Slow cooling gives pearlite. A fast quench gives martensite.', 'Tempering trades hardness for toughness.', 'Section size limits how deep a quench hardens.'],
@@ -195,11 +195,11 @@ export const classLessons = [
     concepts: [
       {
         title: 'Why use alloys',
-        text: 'Pure metals are usually soft. Alloying adds other elements to raise strength, resist corrosion or tune density. Steels are iron with carbon and other elements. Stainless steels hold enough chromium, at least about 10.5%, to form a protective oxide. Aluminium alloys are light, and heat-treatable grades such as 6061-T6 gain strength from fine precipitates after solution treatment and ageing. Titanium alloys combine strength with corrosion resistance and moderate density. Copper alloys conduct well, and magnesium alloys are the lightest structural metals in common use.',
+        text: 'Pure metals are usually soft. Alloying adds other elements to raise strength, resist corrosion or tune density. Steels are iron with carbon and other elements. Stainless steels hold enough chromium, at least about 10.5%, to form a protective oxide. Aluminium alloys are light. Heat-treatable grades such as 6061-T6 are first heated to dissolve the alloying elements, then quenched and held at a moderate temperature, called ageing. Fine precipitates form during ageing and add strength. Titanium alloys combine strength with corrosion resistance and moderate density. Copper alloys conduct well, and magnesium alloys are the lightest structural metals in common use.',
       },
       {
         title: 'Compare per unit mass',
-        text: String.raw`When weight matters, divide a property by density. Specific stiffness is \(E/\rho\), with \(E\) in Pa and \(\rho\) in kg/m³, in J/kg. Specific strength is \(\sigma_y/\rho\). For the lab values, A36 steel has \(E/\rho=25.5\) MJ/kg, aluminium 25.6 and titanium 25.7. The three have nearly the same specific stiffness. Titanium’s advantage is specific strength: 187 kJ/kg against 32 for A36 and 102 for 6061-T6.`,
+        text: String.raw`When weight matters, divide a property by density. Specific stiffness is \(E/\rho\), with \(E\) in Pa and \(\rho\) in kg/m³, in J/kg. Specific strength is \(\sigma_y/\rho\). For the lab values, A36 steel has \(E/\rho=25.5\) MJ/kg, aluminium 25.6 and titanium 25.7. The three have nearly the same specific stiffness. Titanium’s advantage is specific strength, 187 kJ/kg against 32 for A36 and 102 for 6061-T6.`,
       },
       {
         title: 'Treat the table as typical, not guaranteed',
@@ -234,15 +234,15 @@ export const classLessons = [
     concepts: [
       {
         title: 'Long chains and three families',
-        text: 'A polymer is made of long chain molecules. In a thermoplastic the chains are held by weak bonds and the material softens on heating, so it can be remelted and moulded. A thermoset has chains joined by cross-links that form while it cures, so it chars rather than melts. An elastomer has lightly cross-linked chains that straighten and recoil, giving large reversible strain. Typical glassy polymers have a modulus of 1–3 GPa, about one hundredth that of steel.',
+        text: 'A polymer is made of long chain molecules. In a thermoplastic the chains are held by weak bonds and the material softens on heating, so it can be remelted and moulded. A thermoset has chains joined by cross-links, chemical bonds between chains that form while it cures. On heating it chars and never melts. An elastomer has lightly cross-linked chains that straighten and recoil, giving large reversible strain. Typical glassy polymers have a modulus of 1–3 GPa, about one hundredth that of steel.',
       },
       {
         title: 'The glass transition and temperature',
-        text: 'Below its glass transition temperature Tg a polymer is stiff and glassy, and above it the chains move easily and it becomes soft or rubbery. A part must work well away from Tg. A plastic that is tough in summer can be brittle in a cold store, and a part that is stiff at room temperature can sag under load in a warm room.',
+        text: 'Below its glass transition temperature (Tg) a polymer is stiff and glassy. Above Tg the chains move easily and it becomes soft or rubbery. A part must work well away from Tg. A plastic that is tough in summer can be brittle in a cold store, and a part that is stiff at room temperature can sag under load in a warm room.',
       },
       {
         title: 'Viscoelastic response',
-        text: String.raw`A viscoelastic material shows both spring-like and flowing behaviour, so its response depends on time. Held at a fixed strain, its stress relaxes: \(\sigma(t)=\sigma_0e^{-t/\tau}\), where \(\tau\) (s) is the relaxation time. Under a fixed stress, strain creeps up toward a limit in a simple model: \(\varepsilon(t)=\varepsilon_\infty(1-e^{-t/\tau})\). Real polymers have many relaxation times, so these single-term forms are a first approximation.`,
+        text: String.raw`A viscoelastic material shows both spring-like and flowing behaviour, so its response depends on time. Held at a fixed strain, its stress relaxes as \(\sigma(t)=\sigma_0e^{-t/\tau}\), where \(\tau\) (s) is the relaxation time. Under a fixed stress, strain creeps up toward a limit. A simple model is \(\varepsilon(t)=\varepsilon_\infty(1-e^{-t/\tau})\). Real polymers have many relaxation times, so these single-term forms are a first approximation.`,
       },
     ],
     examples: [{
@@ -252,7 +252,7 @@ export const classLessons = [
     questions: [
       {
         prompt: 'A plastic bracket carries a steady load for a year and its sag keeps growing, though the load is far below the yield stress. What is happening?',
-        answer: 'Creep. Viscoelastic flow lets strain accumulate under steady stress. The designer should use the creep modulus at the service time and temperature, not the short-term modulus from a quick test.',
+        answer: 'Creep. Viscoelastic flow lets strain accumulate under steady stress. The designer should use the creep modulus for the service time and temperature. A short-term modulus from a quick test overstates the stiffness.',
       },
       {
         prompt: 'A tensioned polymer strap has a relaxation time of 200 h. What fraction of its tension remains after 400 h?',
@@ -277,11 +277,11 @@ export const classLessons = [
       },
       {
         title: 'Flaws set the strength',
-        text: String.raw`A ceramic contains flaws from processing, such as pores and scratches. The largest one in the stressed region sets the strength. Using fracture mechanics, \(\sigma_f=K_{Ic}/(Y\sqrt{\pi a})\), with flaw size \(a\) in metres. Strength therefore scatters from part to part and falls with size, since larger parts contain larger flaws. Designers use statistical methods, such as Weibull analysis, and proof-test parts.`,
+        text: String.raw`A ceramic contains flaws from processing, such as pores and scratches. The largest one in the stressed region sets the strength. Using fracture mechanics, \(\sigma_f=K_{Ic}/(Y\sqrt{\pi a})\), with flaw size \(a\) in metres. Strength therefore scatters from part to part and falls with size, since larger parts contain larger flaws. Designers use statistical methods such as Weibull analysis, which gives the probability of failure at each stress. They also proof-test parts by loading each one above its service stress.`,
       },
       {
         title: 'Loaded in compression or cooled quickly',
-        text: 'Cracks close under compression, so ceramics are much stronger in compression than in tension. Brittle parts are best loaded so that tension is avoided. Sudden temperature change causes thermal shock, because the surface and core change length by different amounts. Glass is an amorphous ceramic, with no grains. Tempering puts the surface of glass in compression, which closes small surface cracks and raises its practical tensile strength.',
+        text: 'Cracks close under compression, so ceramics are much stronger in compression than in tension. Brittle parts are best loaded so that tension is avoided. Sudden temperature change causes thermal shock, because the surface and core change length by different amounts. Glass is an amorphous ceramic, meaning its atoms have no regular crystal order and it has no grains. Tempering puts the surface of glass in compression, which closes small surface cracks and raises its practical tensile strength.',
       },
     ],
     examples: [{

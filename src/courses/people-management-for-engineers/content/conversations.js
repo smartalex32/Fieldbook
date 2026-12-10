@@ -60,7 +60,7 @@ export const conversationLessons = [
     concepts: [
       { title: 'Ask what the colleague wants to practise', text: 'Coaching is a focused conversation that helps someone reason about a goal and try a way forward. Agree on the outcome and ask a question that gives the other person room to think. “What should the reviewer be able to find in the first minute?” invites a usable criterion. Leave time before offering a suggestion.' },
       { title: 'Choose help based on the gap', text: 'Mentoring brings someone’s experience to a longer development relationship. A demonstration suits a skill the person has never seen. A direct instruction tells someone what to do when an approved safety or process requirement is clear. Coaching can help a colleague choose between viable methods once the requirements and resources are in place.' },
-      { title: 'Agree how the conversation will be used', text: 'Mira explains that the conversation is for rehearsal practice and says which work agreements she will record and who can see them. Jules may choose an approved independent coach when discussing difficulties with the person who evaluates their work would limit candour. A mentor outside the line can offer another technical or career perspective. Agree confidentiality limits before sharing sensitive details.' },
+      { title: 'Agree how the conversation will be used', text: 'Mira explains that the conversation is for rehearsal practice and says which work agreements she will record and who can see them. Jules may choose an approved independent coach when discussing difficulties with the person who evaluates their work would limit candour. A mentor outside the reporting line, the chain of who manages whom, can offer another technical or career perspective. Agree confidentiality limits before sharing sensitive details.' },
       { title: 'Check what practice changed', text: 'Agree an experiment small enough to repeat. Have the colleague explain the aim and choose a method. Set a checkpoint and a visible result. When a system permission blocks practice, the manager can arrange access or pair with an authorised colleague before asking the learner to try again.' },
     ],
     examples: [{
@@ -73,7 +73,7 @@ export const conversationLessons = [
       text: 'At Friday’s check, Jules compares what Devon found unaided with the intended reading order. If Devon still needs a hint, they can move the evidence ahead of the narrative and repeat the check.',
     }],
     questions: [
-      { prompt: 'A new engineer has never seen a recovery checklist. Choose the first kind of help and explain what could follow it.', answer: 'Demonstrate one safe rehearsal and explain its stop conditions. When the engineer can follow those conditions, coach them to compare two plausible ways of finding the evidence in a sandbox.' },
+      { prompt: 'A new engineer has never seen a recovery checklist. Choose the first kind of help and explain what could follow it.', answer: 'Demonstrate one safe rehearsal and explain its stop conditions. When the engineer can follow those conditions, coach them to compare two plausible ways of finding the evidence in a sandbox, a safe practice copy of the system.' },
       { prompt: 'Jules agrees to “get better at reviews”. What single observable check could replace that commitment?', answer: 'Have Devon locate the verification link and rollback owner in Jules’s next rehearsal handoff without a hint. Review what Devon found at the agreed checkpoint.' },
     ],
     sources: [sources.coaching, sources.managers],
@@ -93,7 +93,7 @@ export const conversationLessons = [
     ],
     examples: [{
       title: 'Close an access issue and protect the development slot',
-      text: 'Mira opens with “I was due to check access. The ticket is still waiting for an approver, and I own finding one.” Jules asks to keep Friday’s rehearsal. They agree Mira will check the approved request route by Thursday, Devon will bring an authorised sandbox fallback on Friday and Jules will try the handoff there if needed. At their next meeting they check whether the access ticket and rehearsal are complete.',
+      text: 'Mira opens with “I was due to check access. The ticket is still waiting for an approver, and I own finding one.” Jules asks to keep Friday’s rehearsal. They agree Mira will check the approved request route by Thursday, Devon will bring an authorised sandbox, a safe practice copy of the system, as the fallback on Friday and Jules will try the handoff there if needed. At their next meeting they check whether the access ticket and rehearsal are complete.',
     }],
     questions: [
       { prompt: 'Mira must cancel a one-on-one with a work blocker due before the next regular meeting. What should happen to the blocker?', answer: 'Agree an earlier or alternate way to handle the blocker, record the owner and date as needed, and reschedule the longer conversation. An urgent work issue stays visible even when the meeting moves.' },

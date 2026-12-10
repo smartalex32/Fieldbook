@@ -153,10 +153,10 @@ for (const id of courseIds) {
 }
 
 for (const [width, colorScheme] of [[320, 'dark'], [1280, 'light']]) {
-  test(`Batch 10 landing syllabus and direct lesson preparation at ${width}px in ${colorScheme}`, async ({ page }) => {
-    await page.setViewportSize({ width, height: 800 });
-    await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
-    for (const id of courseIds) {
+  for (const id of courseIds) {
+    test(`${id} landing syllabus and direct lesson preparation at ${width}px in ${colorScheme}`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 800 });
+      await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
       const course = catalog.coursesById.get(id);
       await page.goto('/#curriculum');
       const curriculum = page.getByRole('region', { name: 'Course catalog' });
@@ -192,8 +192,8 @@ for (const [width, colorScheme] of [[320, 'dark'], [1280, 'light']]) {
           await expect(main.getByRole('heading', { level: 1 })).toHaveText(next.title);
         }
       }
-    }
-  });
+    });
+  }
 }
 
 test('Batch 10 replay of saved course and capstone progress stays course-scoped', async ({ page }) => {

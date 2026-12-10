@@ -113,7 +113,7 @@ export const readinessCheck = {
 export const capstone = {
   id: 'workshop-migration-capstone',
   title: 'Plan and evaluate the Harbour Workshop migration',
-  description: 'Produce a migration decision package. The closed questions score your reading of the supplied evidence. Review the package itself against the project criteria.',
+  description: 'Write a plan for moving the service and deciding when to switch. The scored questions check how you read the supplied evidence. Use the project checklist to review your plan.',
   task: [
     'Harbour Workshop plans two independently releasable increments. The fee quote will move behind a stable supplier interface while still returning two-place currency text. The renewal desk will move to a typed frontend, retain the same write authority, and introduce integer notice days beside the older text.',
     'The required quote cases include 12.345 → 12.35 and 12.3 → 12.30. The notice contract retains 0 days as same-day, defaults missing or null to 7 and rejects strings. The month-end export still reads both the old notice column and the fee text. The verified baseline predates both proposed increments.',

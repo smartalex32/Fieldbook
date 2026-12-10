@@ -92,7 +92,7 @@ export const reviews = {
 export const capstone = {
   id: 'amberwater-pump-renewal',
   title: 'Recommend an Amberwater pump renewal',
-  description: 'Compare service-equivalent pump options and report the evidence that could change the recommendation.',
+  description: 'Compare two pumps that must deliver the same service. Show which evidence or changes in cost would lead you to choose the other pump.',
   minutes: 50,
   revision: 2,
   task: `Compare the standard and efficient pump cases in [Build a life-cycle ledger](#course/engineering-economics/build-life-cycle-cost). The station needs the same flow, head and availability from both designs. Initial costs at time zero are 90 and 115. Record annual base-date energy costs of 18 and 12, and maintenance of 4 and 5, at each year end. At the end of year six, renewal costs of 25 and 17 enable years seven and eight. Credits at the end of the eight-year study are 5 and 8. Money is in thousands of synthetic currency units. Use a constant-dollar ledger at 5% real and record any additional scope assumption.

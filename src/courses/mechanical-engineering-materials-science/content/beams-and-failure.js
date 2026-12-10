@@ -17,7 +17,7 @@ export const beamLessons = [
       },
       {
         title: 'The area rules',
-        text: String.raw`With a distributed load \(w(x)\) (N/m) pushing downward, the slopes of the diagrams follow from equilibrium: \[\frac{dV}{dx}=-w,\qquad \frac{dM}{dx}=V.\] Between loads a flat shear diagram gives a straight sloping moment. The change in \(M\) between two points is the area under the shear diagram between them. An interior moment extremum can occur where \(V\) crosses zero. A point load makes a jump in \(V\), and a point moment makes a jump in \(M\).`,
+        text: String.raw`With a distributed load \(w(x)\) (N/m) pushing downward, the slopes of the diagrams follow from equilibrium. \[\frac{dV}{dx}=-w,\qquad \frac{dM}{dx}=V.\] Between loads a flat shear diagram gives a straight sloping moment. The change in \(M\) between two points is the area under the shear diagram between them. Inside the span, the moment reaches a peak or a trough where \(V\) crosses zero. A point load makes a jump in \(V\), and a point moment makes a jump in \(M\).`,
       },
       {
         title: 'Build a diagram from the left',
@@ -35,7 +35,7 @@ export const beamLessons = [
       },
       {
         prompt: 'A cantilever of length 2 m carries a 3 kN tip load. What is the bending moment at the wall, and is it sagging or hogging?',
-        answer: 'The moment at the wall is (3 kN)(2 m) = 6 kN·m. Under the sign convention here it is negative (hogging): the top of the beam is in tension and the bottom in compression. The moment falls to zero at the free end.',
+        answer: 'The moment at the wall is (3 kN)(2 m) = 6 kN·m. Under the sign convention here it is negative, which is called hogging. The top of the beam is in tension and the bottom in compression. The moment falls to zero at the free end.',
       },
     ],
     takeaways: ['dV/dx = −w and dM/dx = V.', 'Check support ends, concentrated moments and locations where shear changes sign for peak moment.', 'Check that the moment returns to zero at a free or pinned end.'],
@@ -53,7 +53,7 @@ export const beamLessons = [
     concepts: [
       {
         title: 'Strain varies linearly across the depth',
-        text: String.raw`When a beam bends, planes of material stay flat. The top fibres shorten and the bottom ones lengthen, and one plane in between keeps its length. That is the neutral axis, at the centroid of a symmetric section in elastic bending. The strain at height \(y\) (m) above it is proportional to \(y\). With \(\sigma=E\varepsilon\), the stress also varies linearly. The bending stress is \[\sigma=-\frac{My}{I},\] with \(M\) in N·m, \(y\) in m and the second moment of area \(I\) in m⁴. The negative sign says a sagging moment compresses the top.`,
+        text: String.raw`When a beam bends, planes of material stay flat. The top fibres shorten and the bottom ones lengthen, and one plane in between keeps its length. That plane is the neutral axis. In elastic bending it passes through the centroid of the section. The strain at height \(y\) (m) above it is proportional to \(y\). With \(\sigma=E\varepsilon\), the stress also varies linearly. The bending stress is \[\sigma=-\frac{My}{I},\] with \(M\) in N·m, \(y\) in m and the second moment of area \(I\) in m⁴. The negative sign says a sagging moment compresses the top.`,
       },
       {
         title: 'The second moment of area',
@@ -61,12 +61,12 @@ export const beamLessons = [
       },
       {
         title: 'Efficient shapes and their limits',
-        text: 'Material near the neutral axis carries little stress, so beams place their material far from it. An I-beam puts most area in two flanges, a box tube spreads it round the rim, and a solid square wastes the centre. At equal area, the deep shape bends far less. The formula assumes elastic bending of a straight prismatic beam. Thin flanges can buckle locally and thin webs can fail in shear, which section tables and codes check.',
+        text: 'Material near the neutral axis carries little stress, so beams place their material far from it. An I-beam puts most area in two flanges, a box tube spreads it round the rim, and a solid square wastes the centre. At equal area, the deep shape bends far less. The formula assumes elastic bending of a straight prismatic beam, one with the same cross-section along its length. Thin flanges can buckle locally and thin webs can fail in shear, which section tables and codes check.',
       },
     ],
     examples: [{
       title: 'A 100 mm × 200 mm timber-shaped section',
-      text: String.raw`With \(b=100\) mm and \(h=200\) mm, \(I=100(200)^3/12=6.667\times10^7\) mm⁴ and \(S=I/100=6.667\times10^5\) mm³. A moment of 25 kN·m gives \(\sigma_{max}=25\times10^6\ \text{N·mm}/6.667\times10^5\ \text{mm}^3=37.5\) MPa. Lay the member flat, so \(h=100\) and \(b=200\): \(I=1.667\times10^7\) mm⁴, \(S=3.333\times10^5\) mm³ and the stress is 75 MPa, twice as large, and its deflection is four times as great.`,
+      text: String.raw`With \(b=100\) mm and \(h=200\) mm, \(I=100(200)^3/12=6.667\times10^7\) mm⁴ and \(S=I/100=6.667\times10^5\) mm³. A moment of 25 kN·m gives \(\sigma_{max}=25\times10^6\ \text{N·mm}/6.667\times10^5\ \text{mm}^3=37.5\) MPa. Lay the member flat, so \(h=100\) and \(b=200\). Then \(I=1.667\times10^7\) mm⁴, \(S=3.333\times10^5\) mm³ and the stress is 75 MPa, twice as large, and its deflection is four times as great.`,
     }],
     questions: [
       {
@@ -101,20 +101,20 @@ export const beamLessons = [
     concepts: [
       {
         title: 'Moment makes curvature',
-        text: String.raw`The curvature of a bent beam is the moment divided by its bending stiffness: \[EI\,\frac{d^2w}{dx^2}=-M(x),\] where \(w\) (m) is the downward-positive deflection, \(x\) is position in m, \(M\) is sagging-positive moment in N·m, \(E\) is Young’s modulus in Pa and \(I\) is the second moment of area in m⁴. Their product \(EI\) (N·m²) is the flexural rigidity. Integrating twice, with the support conditions, gives \(w(x)\). Deflection is proportional to load and inversely proportional to \(EI\) in the elastic range.`,
+        text: String.raw`Curvature measures how sharply the beam bends. It equals the moment divided by the bending stiffness. \[EI\,\frac{d^2w}{dx^2}=-M(x),\] where \(w\) (m) is the downward-positive deflection, \(x\) is position in m, \(M\) is sagging-positive moment in N·m, \(E\) is Young’s modulus in Pa and \(I\) is the second moment of area in m⁴. Their product \(EI\) (N·m²) is the flexural rigidity. Integrating twice, with the support conditions, gives \(w(x)\). Deflection is proportional to load and inversely proportional to \(EI\) in the elastic range.`,
       },
       {
         title: 'Standard cases',
-        text: String.raw`Tables list the results. For a beam of length \(L\) (m): a simply supported beam with a central point load \(P\) deflects \(PL^3/(48EI)\) at mid-span. With uniform intensity \(q\) (N/m), the mid-span deflection is \(5qL^4/(384EI)\). A cantilever with a tip load deflects \(PL^3/(3EI)\) at the tip, and with a uniform load \(qL^4/(8EI)\). Span enters through its cube or fourth power, so doubling the span multiplies the sag of a centrally loaded beam by 8. Combine loads by superposition, since the response is linear.`,
+        text: String.raw`Tables list the results for common cases. For a beam of length \(L\) (m), a simply supported beam with a central point load \(P\) deflects \(PL^3/(48EI)\) at mid-span. With uniform intensity \(q\) (N/m), the mid-span deflection is \(5qL^4/(384EI)\). A cantilever with a tip load deflects \(PL^3/(3EI)\) at the tip, and with a uniform load \(qL^4/(8EI)\). Span enters through its cube or fourth power, so doubling the span multiplies the sag of a centrally loaded beam by 8. Because the response is linear, the deflections from separate loads simply add. This is called superposition.`,
       },
       {
         title: 'Serviceability limits',
-        text: 'Beams can be strong enough and still sag too much. Floors crack plaster, shafts misalign gears and machine tables lose accuracy. Limits are therefore stated as a fraction of span, such as span/360 for some floor members, or as an absolute value. The governing standard or the machine specification sets the limit. This course uses span/360 as an illustration. Stiffness depends on E and I, not on strength, so a stronger alloy with the same E does not help.',
+        text: 'Beams can be strong enough and still sag too much. Floors crack plaster, shafts misalign gears and machine tables lose accuracy. Limits are therefore stated as a fraction of span, such as span/360 for some floor members, or as an absolute value. The governing standard or the machine specification sets the limit. This course uses span/360 as an illustration. Stiffness depends on E and I. A stronger alloy with the same E sags just as much.',
       },
     ],
     examples: [{
       title: 'A central load on a 4 m span',
-      text: String.raw`Take \(P=10\) kN, \(L=4\) m, \(E=200\) GPa and \(I=2\times10^{-5}\) m⁴. Then \(M_{max}=PL/4=10\) kN·m and \(w_{max}=PL^3/(48EI)=10\,000(64)/[48(200\times10^9)(2\times10^{-5})]=3.33\) mm, which is span/1200. With aluminium at \(E=69\) GPa the same section deflects \(3.33(200/69)=9.66\) mm, span/414. The bending stress is unchanged because stress depends on \(M\) and the section, not on \(E\).`,
+      text: String.raw`Take \(P=10\) kN, \(L=4\) m, \(E=200\) GPa and \(I=2\times10^{-5}\) m⁴. Then \(M_{max}=PL/4=10\) kN·m and \(w_{max}=PL^3/(48EI)=10\,000(64)/[48(200\times10^9)(2\times10^{-5})]=3.33\) mm, which is span/1200. With aluminium at \(E=69\) GPa the same section deflects \(3.33(200/69)=9.66\) mm, span/414. The bending stress is unchanged because it depends only on \(M\) and the section.`,
     }],
     questions: [
       {
@@ -146,7 +146,7 @@ export const beamLessons = [
     concepts: [
       {
         title: 'Failure by instability',
-        text: 'A short, stocky column fails by crushing when stress reaches the yield strength. A slender one fails earlier, by buckling. At a critical load a straight column can stay straight, but a small sideways nudge grows into a large bow. The failure is sudden and can happen well below the yield stress. Buckling is a stability limit, a property of the member’s length, section and end supports.',
+        text: 'A short, stocky column fails by crushing when stress reaches the yield strength. A slender one fails earlier, by buckling. At the critical load the column is on a knife edge. It can stay straight, and a small sideways nudge grows into a large bow. The failure is sudden and can happen well below the yield stress. Buckling is a stability limit, a property of the member’s length, section and end supports.',
       },
       {
         title: 'Euler’s critical load',
@@ -172,7 +172,7 @@ export const beamLessons = [
       },
       {
         prompt: 'A designer raises a slender column’s steel from 250 MPa to 450 MPa yield strength. Does Euler’s buckling load rise?',
-        answer: 'No. Euler’s load depends on E, I and the effective length, and the stiffness E is the same for these steels. Only columns short enough to fail by yielding gain from a stronger alloy.',
+        answer: 'No. Euler’s load depends on E, I and the effective length. All these steels have the same stiffness E. Only columns short enough to fail by yielding gain from a stronger alloy.',
       },
     ],
     takeaways: ['Pcr = π²EI/(KL)² for an ideal elastic column.', 'Use K = 1, 0.5, 0.7 or 2 for common end conditions.', 'Compare Euler’s stress with yield to decide which limit governs.'],
@@ -197,15 +197,15 @@ export const failureLessons = [
     concepts: [
       {
         title: 'Notches raise local stress',
-        text: String.raw`Stress is not uniform near a hole, notch or sharp corner. The stress concentration factor is \(K_t=\sigma_{max}/\sigma_{nom}\), the peak local stress divided by the nominal stress without the feature, dimensionless. A small circular hole in a wide plate in tension has \(K_t=3\). A sharper notch gives more. The peak is local, so it can start a crack long before the average stress is high, especially in brittle materials and under repeated load. Smooth fillets and generous radii reduce \(K_t\).`,
+        text: String.raw`Stress piles up near a hole, notch or sharp corner. The stress concentration factor is \(K_t=\sigma_{max}/\sigma_{nom}\), the peak local stress divided by the nominal stress without the feature, dimensionless. A small circular hole in a wide plate in tension has \(K_t=3\). A sharper notch gives more. The peak is local, so it can start a crack long before the average stress is high, especially in brittle materials and under repeated load. Smooth fillets and generous radii reduce \(K_t\).`,
       },
       {
         title: 'A crack concentrates stress',
-        text: String.raw`A sharp crack concentrates stress without bound at its tip, so the ordinary stress value no longer describes the danger. Fracture mechanics uses the stress intensity factor \[K_I=Y\sigma\sqrt{\pi a},\] with the remote stress \(\sigma\) in MPa, crack length \(a\) in m (half-length for a central crack) and a geometry factor \(Y\) near 1 to 1.12 (dimensionless). The unit is MPa√m. Mode I means opening the crack by tension.`,
+        text: String.raw`In the elastic model, the stress at the tip of a perfectly sharp crack grows without limit. A peak stress value can no longer describe the danger, so fracture mechanics uses a different measure. Fracture mechanics uses the stress intensity factor \[K_I=Y\sigma\sqrt{\pi a},\] with the remote stress \(\sigma\) in MPa, crack length \(a\) in m (half-length for a central crack) and a geometry factor \(Y\) near 1 to 1.12 (dimensionless). The unit is MPa√m. The subscript I stands for mode I, where tension pulls the crack faces apart.`,
       },
       {
         title: 'Fracture toughness and critical crack length',
-        text: String.raw`A material resists fracture up to a critical value \(K_{Ic}\), the plane-strain fracture toughness measured by a test such as ASTM E399. Fracture happens when \(K_I\ge K_{Ic}\), so a crack of length \[a_c=\frac{1}{\pi}\left(\frac{K_{Ic}}{Y\sigma}\right)^2\] is critical at stress \(\sigma\). Tough alloys tolerate long cracks. Glass and ceramics, with \(K_{Ic}\) of order 1–5 MPa√m, fail from flaws a fraction of a millimetre long. Some steels become brittle when cold, so one toughness value does not cover every temperature.`,
+        text: String.raw`A material resists fracture up to a critical value \(K_{Ic}\), the fracture toughness. It is measured on specimens thick enough that the material cannot thin at the crack tip, a condition called plane strain, by a test such as ASTM E399. Fracture happens when \(K_I\ge K_{Ic}\), so a crack of length \[a_c=\frac{1}{\pi}\left(\frac{K_{Ic}}{Y\sigma}\right)^2\] is critical at stress \(\sigma\). Tough alloys tolerate long cracks. Glass and ceramics, with \(K_{Ic}\) of order 1–5 MPa√m, fail from flaws a fraction of a millimetre long. Some steels become brittle when cold, so one toughness value does not cover every temperature.`,
       },
     ],
     examples: [{
@@ -245,15 +245,15 @@ export const failureLessons = [
     concepts: [
       {
         title: 'Cycles, amplitude and the S–N curve',
-        text: String.raw`Repeated stress can break a part below its static strength. In a cycle the stress ranges between a maximum and a minimum. The amplitude is \(\sigma_a=(\sigma_{max}-\sigma_{min})/2\) and the mean is \(\sigma_m=(\sigma_{max}+\sigma_{min})/2\), both in MPa. An S–N curve plots amplitude \(S\) against the number of cycles to failure \(N\) on logarithmic axes. ASTM E466 covers force-controlled, constant-amplitude tests in the predominantly elastic regime. Over the finite-life range, a power law (Basquin) fits it: \(\sigma_a=\sigma_f\,N^{b}\), where \(\sigma_f\) is a fitted stress scale in MPa and \(b\) is a negative dimensionless exponent.`,
+        text: String.raw`Repeated stress can break a part below its static strength. In a cycle the stress ranges between a maximum and a minimum. The amplitude is \(\sigma_a=(\sigma_{max}-\sigma_{min})/2\) and the mean is \(\sigma_m=(\sigma_{max}+\sigma_{min})/2\), both in MPa. An S–N curve plots amplitude \(S\) against the number of cycles to failure \(N\) on logarithmic axes. ASTM E466 covers force-controlled, constant-amplitude tests in the predominantly elastic regime. Over the finite-life range, a power law called Basquin’s relation fits it, \(\sigma_a=\sigma_f\,N^{b}\), where \(\sigma_f\) is a fitted stress scale in MPa and \(b\) is a negative dimensionless exponent.`,
       },
       {
         title: 'Endurance limit, mean stress and notches',
-        text: String.raw`Some steels show a plateau in constant-amplitude tests over the observed range. The synthetic steel curve adopts such a plateau. Synthetic aluminium keeps declining, so compare its amplitude at a stated life such as \(10^8\) cycles. A tensile mean stress shortens life, and the Goodman line gives the equivalent fully reversed amplitude: \[\sigma_{ar}=\frac{\sigma_a}{1-\sigma_m/\sigma_u}.\] Here \(\sigma_{ar}\) is the equivalent amplitude and \(\sigma_u\) is ultimate tensile strength, both in MPa. The dimensionless fatigue notch factor \(K_f\) multiplies the nominal amplitude for the fatigue calculation. To assess local yielding, use a separate stress or strain check based on the geometry and load. Welds, holes and threads often govern the life of a structure.`,
+        text: String.raw`Some steels show a plateau in constant-amplitude tests over the observed range. Below that amplitude, called the endurance limit, they did not fail in testing. The synthetic steel curve adopts such a plateau and calls its start the knee. Synthetic aluminium keeps declining, so compare its amplitude at a stated life such as \(10^8\) cycles. A tensile mean stress shortens life, A fully reversed cycle swings equally either side of zero. The Goodman line converts a cycle with a mean stress into the fully reversed amplitude that does the same damage. \[\sigma_{ar}=\frac{\sigma_a}{1-\sigma_m/\sigma_u}.\] Here \(\sigma_{ar}\) is the equivalent amplitude and \(\sigma_u\) is ultimate tensile strength, both in MPa. The dimensionless fatigue notch factor \(K_f\) multiplies the nominal amplitude for the fatigue calculation. To assess local yielding, use a separate stress or strain check based on the geometry and load. Welds, holes and threads often govern the life of a structure.`,
       },
       {
         title: 'Variable loading and Miner’s rule',
-        text: String.raw`Real parts see several load levels. Miner’s rule assigns each level a damage fraction \(n_i/N_i\), cycles applied over cycles to failure at that level, and predicts failure when the sum reaches one: \[D=\sum \frac{n_i}{N_i}.\] It ignores load order and gives a modelled damage index. The case study applies this kind of simplification only to interpret a synthetic screen.`,
+        text: String.raw`Real parts see several load levels. Miner’s rule assigns each level a damage fraction \(n_i/N_i\), cycles applied over cycles to failure at that level, and predicts failure when the sum reaches one. \[D=\sum \frac{n_i}{N_i}.\] It ignores load order and gives a modelled damage index. The case study applies this kind of simplification only to interpret a synthetic screen.`,
       },
     ],
     examples: [{
@@ -292,11 +292,11 @@ export const failureLessons = [
     concepts: [
       {
         title: 'Cracks grow a little each cycle',
-        text: String.raw`The stress-life method treats a part as intact until it breaks. Real structures contain flaws, so damage-tolerant design assumes a small crack and asks how long it takes to grow. In the steady range the growth per cycle follows the Paris law: \[\frac{da}{dN}=C(\Delta K)^m,\qquad \Delta K=Y\Delta\sigma\sqrt{\pi a}.\] \(\Delta K\) is the range of stress intensity in MPa√m, \(\Delta\sigma\) the stress range in MPa, and \(C\) and \(m\) are the fitted coefficient and the dimensionless exponent. With growth in metres per cycle, \(C\) has units of \((\mathrm{m}/\text{cycle})/(\mathrm{MPa}\sqrt{\mathrm{m}})^m\). The fitted parameters can depend on material, environment and stress ratio. Growth accelerates because \(\Delta K\) rises with \(a\).`,
+        text: String.raw`The stress-life method treats a part as intact until it breaks. Real structures contain flaws, so damage-tolerant design assumes a small crack and asks how long it takes to grow. In the steady range the growth per cycle follows the Paris law. \[\frac{da}{dN}=C(\Delta K)^m,\qquad \Delta K=Y\Delta\sigma\sqrt{\pi a}.\] \(\Delta K\) is the range of stress intensity in MPa√m, \(\Delta\sigma\) the stress range in MPa, and \(C\) and \(m\) are the fitted coefficient and the dimensionless exponent. With growth in metres per cycle, \(C\) has units of \((\mathrm{m}/\text{cycle})/(\mathrm{MPa}\sqrt{\mathrm{m}})^m\). The fitted parameters can depend on material, environment and stress ratio. Growth accelerates because \(\Delta K\) rises with \(a\).`,
       },
       {
         title: 'Cycles to grow from a0 to ac',
-        text: String.raw`For constant \(\Delta\sigma\) and \(m\ne2\), integration gives the cycles to grow from \(a_0\) to \(a_f\), in metres: \[N=\frac{a_f^{1-m/2}-a_0^{1-m/2}}{C\,(1-m/2)\,(Y\Delta\sigma\sqrt\pi)^m}.\] The final length \(a_f\) in the worked example is the critical length for the peak stress, from the fracture lesson. The lab also caps the stopping length at 50 mm. With the start and end lengths held fixed, doubling \(\Delta\sigma\) cuts the life by \(2^m\), eightfold for \(m=3\). Most of the life is spent while the crack is small, so detecting small cracks buys the most.`,
+        text: String.raw`For constant \(\Delta\sigma\) and \(m\ne2\), integration gives the cycles to grow from \(a_0\) to \(a_f\), both in metres. \[N=\frac{a_f^{1-m/2}-a_0^{1-m/2}}{C\,(1-m/2)\,(Y\Delta\sigma\sqrt\pi)^m}.\] The final length \(a_f\) in the worked example is the critical length for the peak stress, from the fracture lesson. The lab also caps the stopping length at 50 mm. With the start and end lengths held fixed, doubling \(\Delta\sigma\) cuts the life by \(2^m\), eightfold for \(m=3\). Most of the life is spent while the crack is small, so detecting small cracks buys the most.`,
       },
       {
         title: 'Inspection intervals',
@@ -332,15 +332,15 @@ export const failureLessons = [
     concepts: [
       {
         title: 'What creep is',
-        text: String.raw`Creep is slow permanent deformation under constant stress. It matters at high homologous temperature, the temperature divided by the melting temperature in kelvin, above about 0.4 for metals. Lead creeps at room temperature, while steel needs several hundred degrees. Polymers creep near room temperature, since their softening temperatures are low. Creep strain keeps rising until the part stretches too far or ruptures.`,
+        text: String.raw`Creep is slow permanent deformation under constant stress. It matters at high homologous temperature, the temperature divided by the melting temperature in kelvin, above about 0.4 for metals. Lead creeps at room temperature. Steel needs several hundred degrees. Polymers creep near room temperature, since their softening temperatures are low. Creep strain keeps rising until the part stretches too far or ruptures.`,
       },
       {
         title: 'Three stages and relaxation',
-        text: 'A constant-load creep curve has a primary stage where the rate falls, a long secondary stage with a nearly steady rate, and a tertiary stage where the rate accelerates to rupture. Designers often limit the secondary-stage rate or the time to a strain such as 1%. Stress relaxation is the same flow under fixed strain: a bolt tightened at high temperature loses preload as its elastic strain converts into creep strain, and a gasket seal can fall below its sealing stress.',
+        text: 'A constant-load creep curve has a primary stage where the rate falls, a long secondary stage with a nearly steady rate, and a tertiary stage where the rate accelerates to rupture. Designers often limit the secondary-stage rate or the time to a strain such as 1%. Stress relaxation is the same flow under fixed strain. A bolt tightened at high temperature loses preload as its elastic strain converts into creep strain, and a gasket seal can fall below its sealing stress.',
       },
       {
         title: 'Time–temperature trade-off',
-        text: String.raw`Creep rupture life shortens sharply with temperature and stress. The Larson–Miller parameter combines them: \(P=T(C+\log_{10}t_r)\), with absolute temperature \(T\) in kelvin, rupture time \(t_r\) in hours and a constant \(C\), often taken near 20 as a first estimate. Data at one stress then fall on one value of \(P\), so a short test at high temperature predicts a long life at a lower temperature. The assumed \(C\) and the extrapolation both carry uncertainty.`,
+        text: String.raw`Creep rupture life shortens sharply with temperature and stress. The Larson–Miller parameter combines them as \(P=T(C+\log_{10}t_r)\), with absolute temperature \(T\) in kelvin, rupture time \(t_r\) in hours and a constant \(C\), often taken near 20 as a first estimate. Data at one stress then fall on one value of \(P\), so a short test at high temperature predicts a long life at a lower temperature. The assumed \(C\) and the extrapolation both carry uncertainty.`,
       },
     ],
     examples: [{

@@ -44,7 +44,7 @@ export const architectureLessons = [
     concepts: [
       {
         title: 'Check that the same records arrived',
-        text: 'A stable identifier follows a reading every time it is sent. A test team can reconcile, or compare and account for, the expected list against the contents of each receiver. A match requires one occurrence for each expected identifier and the original timestamp, value and unit. A count of 200 alone could hide a duplicate and a missing reading. Each row in this case reports matched records after reconciliation and also checks for unexpected entries. The synthetic runs report no unexpected entries.',
+        text: 'A stable identifier follows a reading every time it is sent. A test team can reconcile, or compare and account for, the expected list against the contents of each receiver. A match requires one occurrence for each expected identifier and the original timestamp, value and unit. A count of 200 alone could hide a duplicate and a missing reading. Each row in this case reports matched records after reconciliation and also checks for unexpected entries. The fictional runs in this case report no unexpected entries.',
       },
       {
         title: 'Read the boundary of a test',
@@ -74,7 +74,7 @@ export const architectureLessons = [
     concepts: [
       {
         title: 'Set the decision and review criteria in advance',
-        text: 'A technical review is a structured examination of a proposed design or result. Name the question for the meeting and the evidence people should receive before it. For Alder, entry needs the exact build combination, the expected replay set and both receipts. Success depends on the 200-record integrity requirement, the 15 min limit and a recorded rollback rehearsal. Reviewers can triage an incomplete submission and identify missing work before the decision meeting.',
+        text: 'A technical review is a structured examination of a proposed design or result. Name the question for the meeting and the evidence people should receive before it. For Alder, entry needs the exact build combination, the expected replay set and both receipts. Success depends on the 200-record integrity requirement, the 15 min limit and a recorded rollback rehearsal. Reviewers can triage an incomplete submission, sorting what is missing by urgency, and identify missing work before the decision meeting.',
       },
       {
         title: 'Turn a challenge into a finding',

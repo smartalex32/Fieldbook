@@ -16,7 +16,7 @@ export const staticsLessons = [
       },
       {
         title: 'Balance forces and moments',
-        text: String.raw`A body that is not accelerating is in static equilibrium. In a flat (two-dimensional) problem three conditions must hold: \[\sum F_x=0,\qquad \sum F_y=0,\qquad \sum M_A=0.\] Here \(F_x\) and \(F_y\) are force components in newtons (N), and \(M_A\) is the moment in newton-metres (N·m) about any point \(A\). A moment is force times the perpendicular distance from the point to the force's line of action. Take moments about a point where an unknown force acts. That force then has zero arm and drops out of the equation.`,
+        text: String.raw`A body that is not accelerating is in static equilibrium. In a flat (two-dimensional) problem three conditions must hold. \[\sum F_x=0,\qquad \sum F_y=0,\qquad \sum M_A=0.\] Here \(F_x\) and \(F_y\) are force components in newtons (N), and \(M_A\) is the moment in newton-metres (N·m) about any point \(A\). A moment is force times the perpendicular distance from the point to the force's line of action. Take moments about a point where an unknown force acts. That force then has zero arm and drops out of the equation.`,
       },
       {
         title: 'Replace distributed loads and know the limits',
@@ -60,7 +60,7 @@ export const staticsLessons = [
       },
       {
         title: 'Combine loads, then keep a margin',
-        text: String.raw`Loads rarely peak together, so a designer checks combinations. In limit-state design, each load type is multiplied by a factor chosen for its uncertainty. The classroom example uses the illustrative combination \(1.2D+1.6L\), with dead load \(D\) and live load \(L\) in the same force or force-per-length units. ASCE 7 and the Eurocodes are references for how real jurisdictions define actions and combinations. The factor of safety compares capacity with demand: \[\text{FS}=\frac{\text{capacity}}{\text{demand}}.\] Both must be in the same unit and be at the same failure mode, for example yield force against applied force.`,
+        text: String.raw`Loads rarely peak together, so a designer checks combinations. In limit-state design, each load type is multiplied by a factor chosen for its uncertainty. The classroom example uses the illustrative combination \(1.2D+1.6L\), with dead load \(D\) and live load \(L\) in the same force or force-per-length units. ASCE 7, the American Society of Civil Engineers load standard, and the European structural codes called the Eurocodes show how real jurisdictions define loads and combinations. The factor of safety (FS) compares capacity, the load a part can carry, with demand, the load it must carry. \[\text{FS}=\frac{\text{capacity}}{\text{demand}}.\] Both must be in the same unit and refer to the same failure mode, for example yield force against applied force.`,
       },
       {
         title: 'Where this course stops',
@@ -122,8 +122,8 @@ export const staticsLessons = [
         answer: 'Each reaction is still 6 kN. Member AC now has length sqrt(2² + 3²) = 3.606 m, so sinθ = 3/3.606 = 0.832. Joint A gives F_AC = 6 / 0.832 = 7.21 kN in compression. A taller truss has less compression in the sloping members and less tension in the base (4.0 kN).',
       },
       {
-        prompt: 'A 10 kN load is placed at the middle of a truss member between two joints, rather than at a joint. Why does the two-force-member model fail for that member?',
-        answer: 'A load along the span means the member has forces at three places, not two. It no longer needs only axial force. It bends like a beam, so its axial force alone does not describe its stress. The usual fix is to move the load to joints in the model or treat that member as a beam.',
+        prompt: 'A 10 kN load is placed at the middle of a truss member, halfway between two joints. Why does the two-force-member model fail for that member?',
+        answer: 'A load along the span means the member has forces at three places. The two-force argument no longer applies. It bends like a beam, so its axial force alone does not describe its stress. The usual fix is to move the load to joints in the model or treat that member as a beam.',
       },
     ],
     takeaways: ['Truss members carry only tension or compression when loads act at pins.', 'Use method of joints for a few members and method of sections for a single member.', 'Positive means tension and negative means compression in the sign convention used here.'],
@@ -144,7 +144,7 @@ export const dynamicsLessons = [
     concepts: [
       {
         title: 'Newton’s law with moving parts',
-        text: String.raw`For a body of mass \(m\) in kilograms, net force equals mass times acceleration: \(\sum F=ma\). Lifting a load upward with acceleration \(a\) (m/s², upward positive) needs cable tension \(T=m(g+a)\) in newtons, where \(g=9.81\) m/s² is the gravitational acceleration. At constant speed \(a=0\) and the tension equals the weight. Accelerating upward raises it. Braking while moving up has a negative \(a\) and lowers it.`,
+        text: String.raw`For a body of mass \(m\) in kilograms, net force equals mass times acceleration, \(\sum F=ma\). Lifting a load upward with acceleration \(a\) (m/s², upward positive) needs cable tension \(T=m(g+a)\) in newtons, where \(g=9.81\) m/s² is the gravitational acceleration. At constant speed \(a=0\) and the tension equals the weight. Accelerating upward raises it. Braking while moving up has a negative \(a\) and lowers it.`,
       },
       {
         title: 'Rotating unbalance',
@@ -152,12 +152,12 @@ export const dynamicsLessons = [
       },
       {
         title: 'Torque, power and speed',
-        text: String.raw`A rotating machine part transmits power \(P=T\omega\), with torque \(T\) in N·m and power \(P\) in watts (W). Power and speed together give the torque the shaft must carry: \(T=P/\omega\). The torque, not the power, loads the shaft. A slower shaft carrying the same power carries more torque.`,
+        text: String.raw`A rotating machine part transmits power \(P=T\omega\), with torque \(T\) in N·m and power \(P\) in watts (W). Power and speed together give the torque the shaft must carry, \(T=P/\omega\). Torque is what twists and stresses the shaft. A slower shaft carrying the same power carries more torque.`,
       },
     ],
     examples: [{
       title: 'Hoist start-up and rotor unbalance',
-      text: String.raw`A 500 kg load has static weight \(500(9.81)=4905\) N. Lifting with \(a=0.8\) m/s² needs \(T=500(9.81+0.8)=5305\) N, which is 8% more. A rotor carries a 2 kg off-centre mass at \(r=0.05\) m and turns at 3000 rpm. Then \(\omega=2\pi(3000)/60=314.2\) rad/s and \(F=2(0.05)(314.2)^2=9870\) N. The mass weighs only 19.6 N, so the spinning force is about 500 times its weight.`,
+      text: String.raw`A 500 kg load has static weight \(500(9.81)=4905\) N. Lifting with \(a=0.8\) m/s² needs \(T=500(9.81+0.8)=5305\) N, which is 8% more. A rotor carries a 2 kg off-centre mass at \(r=0.05\) m and turns at 3000 revolutions per minute (rpm). Then \(\omega=2\pi(3000)/60=314.2\) rad/s and \(F=2(0.05)(314.2)^2=9870\) N. The mass weighs only 19.6 N, so the spinning force is about 500 times its weight.`,
     }],
     questions: [
       {
@@ -184,11 +184,11 @@ export const dynamicsLessons = [
     outcome: 'Calculate idealised sudden-load and falling-weight responses and compare a forcing frequency with the natural frequency.',
     minutes: 14,
     prerequisites: ['inertial-and-rotating-loads'],
-    intuition: 'Lower a crate onto a shelf slowly and the shelf bends a little. Drop it from a hand’s height and the shelf bends much more and may crack. The weight is the same, but the shelf has to stop the crate’s motion as well as hold it.',
+    intuition: 'Lower a crate onto a shelf slowly and the shelf bends a little. Drop it from a hand’s height and the shelf bends much more and may crack. The weight is the same. The difference is that the shelf has to stop the crate’s motion as well as hold it.',
     concepts: [
       {
         title: 'A suddenly applied load doubles the deflection',
-        text: String.raw`Model the structure as a linear spring of stiffness \(k\) (N/m). A weight \(W\) (N) placed gently deflects it by \(\delta_{st}=W/k\) (m). If the same weight is released from contact with zero speed, energy balance gives a peak deflection of \(2\delta_{st}\). The structure briefly carries about twice the weight, then swings back and forth about the static position. In practice damping settles it there.`,
+        text: String.raw`Model the structure as a linear spring of stiffness \(k\) (N/m), so its deflection grows in proportion to the force. A weight \(W\) (N) placed gently deflects it by \(\delta_{st}=W/k\) (m). If the same weight is released from contact with zero speed, energy balance gives a peak deflection of \(2\delta_{st}\). The structure briefly carries about twice the weight, then swings back and forth about the static position. In practice damping settles it there.`,
       },
       {
         title: 'A falling weight and the impact factor',
@@ -196,7 +196,7 @@ export const dynamicsLessons = [
       },
       {
         title: 'Natural frequency and resonance',
-        text: String.raw`A mass \(m\) (kg) on a spring of stiffness \(k\) (N/m) swings freely at the natural frequency \(f_n=\dfrac{1}{2\pi}\sqrt{k/m}\) in hertz. A periodic load whose frequency is near \(f_n\) drives large motion, called resonance. In a lightly damped linear system the peak gain is about \(1/(2\zeta)\) times the static deflection, where the damping ratio \(\zeta\) is dimensionless. The first remedy is to move \(f_n\) or the forcing frequency away from each other.`,
+        text: String.raw`A mass \(m\) (kg) on a spring of stiffness \(k\) (N/m) swings freely at the natural frequency \(f_n=\dfrac{1}{2\pi}\sqrt{k/m}\) in hertz. A periodic load whose frequency is near \(f_n\) drives large motion, called resonance. Damping is anything that drains energy from the motion, such as friction. The damping ratio \(\zeta\) is a dimensionless measure of it, with 1 meaning just enough to stop oscillation. In a lightly damped linear system the peak motion at resonance is about \(1/(2\zeta)\) times the static deflection. The first remedy is to move \(f_n\) or the forcing frequency away from each other.`,
       },
     ],
     examples: [{
