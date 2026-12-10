@@ -344,4 +344,5 @@ Titles only. These fall outside the civilian Earth-observation scope of the cour
 
 | Date | Reviewer | Scope | Findings | Disposition |
 | --- | --- | --- | --- | --- |
-| 2026-12-09 | Claude (author self-check) | Plan, witnesses and source inspection | Witnesses recomputed in Node; Gemini witnesses reproduced | Pending independent AI review and human SME approval |
+| 2026-12-09 | Claude (author self-check) | Plan, witnesses and source inspection | Witnesses recomputed in Node; Gemini witnesses reproduced | Author self-check completed. |
+| 2026-12-09 | Gemini, independent AI review | All registered lessons, figures, models and assessments | [Technical and instructional review](batch-15/reviews/lidar-and-sar.md) | Integration applied the findings. Human subject-matter approval is pending. |

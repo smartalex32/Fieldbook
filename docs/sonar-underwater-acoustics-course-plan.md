@@ -338,6 +338,7 @@ The nine lesson-level panels implement the four visual-design lab families. The 
 | --- | --- | --- | --- |
 | 9 December 2026 | Claude (author) | Plan, coverage map and verification register | Draft. Independent technical and instructional reviews are owned by integration. |
 | 9 December 2026 | Codex (implementation) | 36 lessons, nine unit reviews, capstone, 16 diagrams and nine lab panels | Verified lesson order and preparation, worked and keyed answers, coverage destinations, equation parsing and lab witnesses. Applied the Batch 15 review corrections for turning beams, clipped echo windows, zero reflection, USBL range projection and S-44 terminology. |
+| 9 December 2026 | Gemini, independent AI review | All 36 lessons, 16 figures, nine labs and scored assessments | [Findings](batch-15/reviews/sonar.md) addressed in integration. Human subject-matter approval pending. |
 
 ### Maintainability review
 

@@ -35,6 +35,16 @@ The integration calculation used Python standard math, simple exact arithmetic a
 
 The numerical fixtures use homogeneous or piecewise homogeneous propagation, idealized aperture geometry, synthetic graph structure and deterministic message traces. Their checks establish behavior under those assumptions. Field validation calls for observed survey repeatability, terrain or water context, real network measurement, and service-specific configuration and failure evidence.
 
+### Verification after independent review
+
+| Course | Reproducible check |
+| --- | --- |
+| LiDAR | At 51.5 m with 30 MHz fine modulation and 0.5° noise, a 1 MHz coarse tone gives no cycle slips over the 40 seeded trials. At 0.1 MHz the coarse range uncertainty alone is about 2.08 m, close to half a fine interval. The toy corridor at 15° yaw and 2 m initial shift retains all 36 pairs. Its 0.01368 m point-to-plane error and 2.1475 m pose error answer different questions. |
+| SAR | A narrow flood threshold at −24 dB finds 241 true cells and no false alarms in the default calm, bare-water version of the synthetic experiment. At −17 dB it finds all 846 true cells and 44 false alarms on the harvested patch. A 4 mm eastward displacement projects to −2 mm and +2 mm for opposite headings at 30° incidence and zero vertical motion. |
+| Sonar | For a linear profile `c(z) = 1500 − z` in m/s with depth in metres, a horizontal launch at 12 m curves toward a 40 m bed. The constant-gradient circle has radius 1,488 m. The analytic first-contact range is `sqrt(2 × 1488 × 28 − 28²)`, or 287.304716 m. The bounded integrator gives 287.304609 m. A noiseless echo at 200 m is captured and picked by both methods within one 0.05 ms sample interval. At a 250 m test depth the capture reports an unavailable bottom return. |
+| Graph Theory | Rebuild the directed graph from the capstone's 14 dependency arrows. Both Jobs–Queue and Search–Index are strong components. The revised choices include one mutually reachable pair. The one-vertex Erdős–Rényi sweep gives zero expected degree and a largest-component share of one. Empty phases have no defined mean direction or order parameter. |
+| Messaging | A separate byte loop verifies FNV-1a on UTF-8 `Forlì` as `0xe7e795db`. Playwright checks that MQTT's reserved leading dollar sign and shared filter syntax render as literal code. The course examples compile under Java 21 and strict TypeScript and the local replay program reproduces the 5,132.7 s catch-up estimate. |
+
 ## Cross-implementation checks
 
 - A synthetic LAS 1.4 point-format 6 file with centimetre scale and offsets (500,000, 4,500,000, 0) m preserved the integer x values [1, 1, 24], elevations [105.25, 100.02, 99.98] m, return numbers [1, 2, 1] and classes [5, 2, 2] through LAS and LAZ round trips using laspy 2.7.0 and lazrs 0.9.0. This fixture distinguishes return order from ground classification.

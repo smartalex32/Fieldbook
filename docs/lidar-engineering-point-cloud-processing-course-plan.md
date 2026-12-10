@@ -391,7 +391,8 @@ Values not traceable to an inspected source are presented as synthetic case inpu
 
 | Date | Reviewer | Scope | Findings | Disposition |
 | --- | --- | --- | --- | --- |
-| 2026-12-09 | Claude Opus 5.5 (author self-check) | Plan, all lessons, models | Self-check only | Independent AI review and human SME approval pending; integration to assign |
+| 2026-12-09 | Claude Opus 5.5 (author self-check) | Plan, all lessons, models | Self-check only | Author self-check completed. |
+| 2026-12-09 | Gemini, independent AI review | All registered lessons, figures, models and assessments | [Technical and instructional review](batch-15/reviews/lidar-and-sar.md) | Integration applied the findings. Human subject-matter approval is pending. |
 
 ## Future candidates
 

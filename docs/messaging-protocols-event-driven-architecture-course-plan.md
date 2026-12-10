@@ -498,5 +498,5 @@ Product behaviour changes by version and configuration. Lessons name the version
 | Date | Reviewer | Scope | Findings and disposition |
 | --- | --- | --- | --- |
 | 9 December 2026 | Claude Opus 5.5 (author) | Plan, source register and verification register | Initial plan committed before authoring. |
-| Pending | Independent reviewer | Lessons, labs, assessments | To be assigned by integration. |
+| 9 December 2026 | Gemini, independent AI review | All 47 lessons, labs, figures and scored assessments | [Findings](batch-15/reviews/graph-and-messaging.md) addressed in integration. |
 | Pending | Human subject-matter expert | Whole course | Not yet requested. |
