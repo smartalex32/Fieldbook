@@ -20,7 +20,7 @@ const datum = lesson({
   summary: 'Apply signed corrections and place a sounding in the survey’s chart frame.',
   prerequisites: [correctionsOpening.id], figureAfter: 'Choose the vertical signs', lab: 'swath-refraction',
   labOptions: { initialError: 'no-cast' },
-  labPrompt: 'First inspect beam depths obtained without a cast. Choose “Profile bias” and set it to 0 m/s to isolate the sound-speed part of the correction chain.',
+  labPrompt: 'First inspect beam depths obtained without a cast. Choose “Whole profile biased by Δc” and set the bias to 0 m/s to isolate the sound-speed part of the correction chain.',
   labModelNote: 'The plot shows the sound-speed step only. Work the signed draft, heave and water-level reduction in the example.',
   concepts: [
     ['Choose the vertical signs', math`A sounding near Kestrel Bay’s harbour entrance comes from the pulse time and its direction. Write $d_m$ for the resulting depth below the head, $D$ for static draft, $q$ for extra draft from settlement and squat as the vessel moves, $h$ for heave positive up, and $\eta$ for measured water level above chart datum. All are in metres. The depth positive down below chart datum is $d=d_m+D+q-h-\eta$. Adding draft carries the head measurement up to the surface. Subtracting high water carries the reference down to chart datum.`],
