@@ -11,7 +11,9 @@ const phaseTwoIds = [
   'systems-engineering',
 ];
 
-test('the five courses are reachable through the catalog and prerequisite links', async ({ page }) => {
+const courseTags = phaseTwoIds.map(id => `@course:${id}`);
+
+test('the five courses are reachable through the catalog and prerequisite links', { tag: courseTags }, async ({ page }) => {
   const main = page.getByRole('main');
   for (const id of phaseTwoIds) {
     await page.goto('/#domain/' + catalog.domainOf(catalog.coursesById.get(id)).id);

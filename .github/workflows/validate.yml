@@ -27,7 +27,7 @@ jobs:
   # Decide which suites this revision needs. Pull requests skip suites their changed
   # paths cannot affect (see scripts/ci-scope.mjs). A push to main skips the Chromium
   # suite when it has the same tree as a merged PR head that passed `static`, since
-  # strict status checks already ran it on that exact content.
+  # strict status checks already validated the scope for that exact tree.
   scope:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -38,6 +38,8 @@ jobs:
     outputs:
       code: ${{ steps.scope.outputs.code }}
       browser: ${{ steps.scope.outputs.browser }}
+      browser_specs: ${{ steps.scope.outputs.browser_specs }}
+      preview_courses: ${{ steps.scope.outputs.preview_courses }}
       platform: ${{ steps.scope.outputs.platform }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -52,12 +54,11 @@ jobs:
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
-            git diff --name-only --no-renames "$BASE_SHA...$HEAD_SHA" | tee "$RUNNER_TEMP/changed.txt"
-            node scripts/ci-scope.mjs < "$RUNNER_TEMP/changed.txt"
+            git diff --name-only --no-renames -z "$BASE_SHA...$HEAD_SHA" | node scripts/ci-scope.mjs
             exit 0
           fi
           # Fall back to the full suite whenever the lookup fails or finds no match.
-          browser=true
+          browser=full
           if [[ "$GITHUB_EVENT_NAME" == push ]]; then
             tree=$(git rev-parse "$GITHUB_SHA^{tree}")
             heads=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/pulls" \
@@ -69,11 +70,11 @@ jobs:
               echo "PR head $head: tree $head_tree, static $static"
               if [[ "$head_tree" == "$tree" && "$static" == success ]]; then
                 echo "Tree $tree passed validation as PR head $head. Reusing its Chromium results."
-                browser=false
+                browser=skip
               fi
             done
           fi
-          printf 'code=true\nbrowser=%s\nplatform=true\n' "$browser" | tee -a "$GITHUB_OUTPUT"
+          printf 'code=true\nbrowser=%s\nbrowser_specs=[]\npreview_courses=[]\nplatform=true\n' "$browser" | tee -a "$GITHUB_OUTPUT"
 
   checks:
     runs-on: ubuntu-24.04
@@ -112,16 +113,18 @@ jobs:
 
   browser:
     needs: scope
-    if: needs.scope.outputs.browser == 'true'
+    if: needs.scope.outputs.browser == 'full' || needs.scope.outputs.browser == 'specs'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     outputs:
       shard_1: ${{ matrix.shard == 1 && steps.browser_tests.outcome || '' }}
       shard_2: ${{ matrix.shard == 2 && steps.browser_tests.outcome || '' }}
+      shard_3: ${{ matrix.shard == 3 && steps.browser_tests.outcome || '' }}
+      shard_4: ${{ matrix.shard == 4 && steps.browser_tests.outcome || '' }}
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2]
+        shard: ${{ fromJSON(needs.scope.outputs.browser == 'specs' && '[1]' || '[1,2,3,4]') }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -135,11 +138,40 @@ jobs:
       # The suite mostly waits on the browser, so 4 workers keep a 4-vCPU runner busy.
       # Measured on CI: 2 workers took 438s and 544s per shard, 4 took 341s and 366s,
       # and 6 overloaded the runner and timed out tests.
-      - name: Run Chromium test shard
+      - name: Run Chromium tests
         id: browser_tests
         env:
+          BROWSER_MODE: ${{ needs.scope.outputs.browser }}
+          BROWSER_SPECS: ${{ needs.scope.outputs.browser_specs }}
           SHARD: ${{ matrix.shard }}
-        run: npm run test:browser -- --fully-parallel --shard="$SHARD/2" --workers=4
+          SHARD_TOTAL: ${{ strategy.job-total }}
+        run: |
+          if [[ "$BROWSER_MODE" == specs ]]; then
+            node scripts/ci-browser.mjs specs "$BROWSER_SPECS"
+          else
+            npm run test:browser -- --fully-parallel --shard="$SHARD/$SHARD_TOTAL" --workers=4
+          fi
+
+  browser-preview:
+    name: Course browser preview
+    needs: scope
+    if: github.event_name == 'pull_request' && needs.scope.outputs.browser == 'full' && needs.scope.outputs.preview_courses != '[]'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install chromium --only-shell --with-deps
+      - name: Preview course-specific browser coverage
+        env:
+          PREVIEW_COURSES: ${{ needs.scope.outputs.preview_courses }}
+        run: node scripts/ci-browser.mjs preview "$PREVIEW_COURSES"
 
   static:
     needs: [scope, checks, browser, codeql]
@@ -152,25 +184,40 @@ jobs:
         # A suite may be skipped only when the scope job succeeded and excluded it.
         env:
           SCOPE_RESULT: ${{ needs.scope.result }}
-          NEED_BROWSER: ${{ needs.scope.outputs.browser }}
+          BROWSER_MODE: ${{ needs.scope.outputs.browser }}
           NEED_CODEQL: ${{ inputs.publish_build || needs.scope.outputs.code == 'true' }}
           CHECKS_RESULT: ${{ needs.checks.result }}
           BROWSER_RESULT: ${{ needs.browser.result }}
           BROWSER_SHARD_1: ${{ needs.browser.outputs.shard_1 }}
           BROWSER_SHARD_2: ${{ needs.browser.outputs.shard_2 }}
+          BROWSER_SHARD_3: ${{ needs.browser.outputs.shard_3 }}
+          BROWSER_SHARD_4: ${{ needs.browser.outputs.shard_4 }}
           CODEQL_RESULT: ${{ needs.codeql.result }}
           CODEQL_JAVASCRIPT: ${{ needs.codeql.outputs.javascript_typescript }}
           CODEQL_ACTIONS: ${{ needs.codeql.outputs.actions }}
         run: |
-          printf 'Scope: %s (browser: %s, CodeQL: %s)\nChecks: %s\nBrowser: %s (shards: %s, %s)\nCodeQL: %s (JS/TS: %s, Actions: %s)\n' \
-            "$SCOPE_RESULT" "$NEED_BROWSER" "$NEED_CODEQL" "$CHECKS_RESULT" "$BROWSER_RESULT" "$BROWSER_SHARD_1" "$BROWSER_SHARD_2" \
+          printf 'Scope: %s (browser: %s, CodeQL: %s)\nChecks: %s\nBrowser: %s (shards: %s, %s, %s, %s)\nCodeQL: %s (JS/TS: %s, Actions: %s)\n' \
+            "$SCOPE_RESULT" "$BROWSER_MODE" "$NEED_CODEQL" "$CHECKS_RESULT" "$BROWSER_RESULT" \
+            "$BROWSER_SHARD_1" "$BROWSER_SHARD_2" "$BROWSER_SHARD_3" "$BROWSER_SHARD_4" \
             "$CODEQL_RESULT" "$CODEQL_JAVASCRIPT" "$CODEQL_ACTIONS"
           [[ "$SCOPE_RESULT" == success && "$CHECKS_RESULT" == success ]]
-          if [[ "$NEED_BROWSER" == true ]]; then
-            [[ "$BROWSER_RESULT" == success && "$BROWSER_SHARD_1" == success && "$BROWSER_SHARD_2" == success ]]
-          else
-            [[ "$NEED_BROWSER" == false && "$BROWSER_RESULT" == skipped ]]
-          fi
+          case "$BROWSER_MODE" in
+            full)
+              [[ "$BROWSER_RESULT" == success ]]
+              for shard in "$BROWSER_SHARD_1" "$BROWSER_SHARD_2" "$BROWSER_SHARD_3" "$BROWSER_SHARD_4"; do
+                [[ "$shard" == success ]]
+              done
+              ;;
+            specs)
+              [[ "$BROWSER_RESULT" == success && "$BROWSER_SHARD_1" == success ]]
+              ;;
+            skip)
+              [[ "$BROWSER_RESULT" == skipped ]]
+              ;;
+            *)
+              exit 1
+              ;;
+          esac
           if [[ "$NEED_CODEQL" == true ]]; then
             [[ "$CODEQL_RESULT" == success && "$CODEQL_JAVASCRIPT" == success && "$CODEQL_ACTIONS" == success ]]
           else
