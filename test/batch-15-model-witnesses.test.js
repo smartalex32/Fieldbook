@@ -81,6 +81,9 @@ test('combinatorial graph spectrum and max-flow claims agree with independent wi
     });
     assert.equal(values.filter(value => Math.abs(value) < 1e-8).length, new Set(componentStart).size);
     for (const [i, vector] of vectors.entries()) {
+      for (const [j, other] of vectors.slice(0, i + 1).entries()) {
+        close(vector.reduce((sum, value, index) => sum + value * other[index], 0), i === j ? 1 : 0);
+      }
       for (const [row, coefficients] of matrix.entries()) {
         close(coefficients.reduce((sum, value, col) => sum + value * vector[col], 0), values[i] * vector[row]);
       }
@@ -92,7 +95,13 @@ test('combinatorial graph spectrum and max-flow claims agree with independent wi
   for (let capacity = 0; capacity <= 9; capacity++) {
     const varied = arcs.map(([u, v, limit]) => [u, v, u === 'C' && v === 'T' ? capacity : limit]);
     const expected = Math.min(...cuts.map(side => cutCapacity(varied, side)));
-    assert.equal(maxFlow(nodes, varied).value, expected);
+    const { value, flow } = maxFlow(nodes, varied);
+    assert.equal(value, expected);
+    for (const [, , limit, load] of flow) assert.ok(load >= 0 && load <= limit);
+    for (const node of middle) {
+      const net = flow.reduce((sum, [from, to, , load]) => sum + (to === node ? load : 0) - (from === node ? load : 0), 0);
+      assert.equal(net, 0, node + ' conserves flow');
+    }
   }
 });
 
