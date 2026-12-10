@@ -21,11 +21,13 @@ export default function SpectrogramLab({ initialScene = 'harbour' }) {
   const [high, setHigh] = useState(850);
   const [activeCarrier, setActiveCarrier] = useState(100);
   const [passiveCarrier, setPassiveCarrier] = useState(300);
-  const [speed, setSpeed] = useState(3);
+  const [closingSpeed, setClosingSpeed] = useState(3);
+  const [passiveSpeed, setPassiveSpeed] = useState(3);
   const [time, setTime] = useState(1);
   const active = scene === 'doppler-active';
   const doppler = active || scene === 'doppler-passive';
   const carrier = active ? activeCarrier * 1000 : passiveCarrier;
+  const speed = active ? closingSpeed : passiveSpeed;
   const scale = active ? 4 : 1;
   const fftLength = fftSizes[windowIndex] * scale;
   const record = useMemo(() => doppler
@@ -69,8 +71,11 @@ export default function SpectrogramLab({ initialScene = 'harbour' }) {
         {active
           ? <Slider name="Active carrier frequency" min={20} max={200} step={10} value={activeCarrier} onChange={setActiveCarrier} format={units('kHz')} />
           : <Slider name="Passive emitted tone" min={100} max={800} step={50} value={passiveCarrier} onChange={setPassiveCarrier} format={units('Hz')} />}
-        <Slider name={active ? 'Closing radial speed' : 'Signed vessel speed'} min={-10} max={10} step={0.5}
-          value={speed} onChange={setSpeed} format={units('m/s')} />
+        {active
+          ? <Slider name="Closing radial speed" min={-10} max={10} step={0.5}
+            value={closingSpeed} onChange={setClosingSpeed} format={units('m/s')} />
+          : <Slider name="Vessel speed along track" min={0} max={10} step={0.5}
+            value={passiveSpeed} onChange={setPassiveSpeed} format={units('m/s')} />}
       </> : <>
         <Slider name="Lower band edge" min={0} max={Math.min(800, high - 20)} step={10} value={low} onChange={setLow} format={units('Hz')} />
         <Slider name="Upper band edge" min={low + 20} max={1000} step={10} value={high} onChange={setHigh} format={units('Hz')} />

@@ -104,7 +104,7 @@ const spectra = lesson({
   summary: 'Choose a sampling rate and window and distinguish a steady tone from a short burst.',
   lab: 'spectrogram',
   labPrompt: 'Switch between short and long windows, then move the frequency band. Compare the two tones with the start of the burst.',
-  labModelNote: 'The display uses a Hann window and 50% overlap. Band limits mask bins for inspection and the tonal contrast compares a peak with the typical bin level, in uncalibrated units.',
+  labModelNote: 'Look for vessel tones that keep the same frequency throughout, then compare the apparent width of the burst when you change window length.',
   concepts: [
     ['View sound against frequency', math`The harbour recorder contains a steady hum and a short broadband burst. Sampling measures pressure at evenly spaced times. With sample rate $f_s$ in samples per second, the highest unaliased frequency must be below $f_s/2$. An analogue low-pass filter before sampling removes content that would otherwise fold into the band.
 
@@ -123,7 +123,7 @@ const doppler = lesson({
   summary: 'Explain a shifted echo frequency and decide why a second peak can arrive late.',
   figureAfter: 'Check for a second route', lab: 'spectrogram', labOptions: { initialScene: 'doppler-active' },
   labPrompt: 'Try positive, zero and negative radial speed in the Doppler scenes. Use a longer window to compare small shifts.',
-  labModelNote: 'The active view samples the demodulated return around the carrier. The passive vessel example uses a stylised crossing track at constant speed.',
+  labModelNote: 'Compare the predicted shift with the bin spacing. A shift can be real even when the peak stays in the same bin.',
   concepts: [
     ['Check for a second route', 'The Kestrel Bay crew sends a known pulse and sees two peaks when cross-correlating it with the recorded samples. Cross-correlation measures similarity over a series of time offsets, called lags. An echo creates a peak near its arrival lag. Multipath occurs when sound arrives by more than one route, for example directly and after reflection at the surface. The second lag can be a longer route from the same source.'],
     ['Use the speed along the path', math`Doppler shift is the change in received frequency caused by motion along the acoustic path. Let $v$ be radial speed in m/s, positive for closing, $f_0$ be transmitted frequency in hertz, and $c$ the sound speed in m/s. For a moving source with a stationary receiver, $f_r=f_0/(1-v/c)$. For a monostatic echo, with transmit and receive at the same place, $\Delta f \approx 2vf_0/c$ when $|v|\ll c$. The return involves two changes, one on reception by the moving scatterer and one on the way back.`],

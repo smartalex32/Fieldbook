@@ -84,7 +84,7 @@ const temperature = lesson({
   summary: 'Turn a conductivity, temperature and depth cast into speeds and a travel-time average.',
   prerequisites: [speedOpening.id], lab: 'ts-profile',
   labPrompt: 'Lower surface salinity to model a river plume, then change bottom temperature. Which change moves the vertical travel-time average most?',
-  labModelNote: 'This cast uses smooth synthetic transitions and Mackenzie’s stated limits. Near a strong front, use casts that sample each water mass.',
+  labModelNote: 'Compare the effective speed and the minimum speed before deciding which value belongs in a vertical range calculation.',
   concepts: [
     ['Measure the layers', 'At the Kestrel Bay river mouth a cast from a conductivity, temperature and depth instrument (CTD) gives temperature, salinity inferred from conductivity, and depth inferred from pressure. A thermocline is a layer where temperature changes quickly with depth. A halocline is a layer where salinity changes quickly. Sound generally travels faster in warmer, saltier or higher-pressure water within ocean ranges. Stiffness as well as density affects the wave speed.'],
     ['Calculate speed and then travel time', math`In the Mackenzie fit, temperature $T$ is in °C, salinity $S$ is a numerical salinity value near 35, and depth $z$ is in metres. The fitted speed $c$ is in m/s.
@@ -114,7 +114,7 @@ const refraction = lesson({
   summary: 'Trace a slant beam using a consistent grazing angle and check when it turns.',
   figureAfter: 'Keep one angle convention', lab: 'ray-paths',
   labPrompt: 'Compare the straight-water baseline and summer profile. Choose the same launch and source depth and follow the change in slope.',
-  labModelNote: 'Layers have constant speed and straight ray segments. The chart joins the segments, with idealised reflections at horizontal boundaries.',
+  labModelNote: 'A turn may resemble a bend between plotted samples. Use the launch table to compare the maximum depth and bottom contact count.',
   concepts: [
     ['Keep one angle convention', math`A beam sent across the Kestrel Bay channel crosses the summer thermocline. In the ray approximation, draw a line tangent to the direction the wave is travelling. Its grazing angle $\theta$ is measured from horizontal. Its angle $\phi$ from vertical has magnitude $90^\circ-|\theta|$ in the downward half-plane. Across each horizontal layer, Snell’s law keeps $\cos\theta/c$ fixed. This ratio is the ray parameter, in seconds per metre, with sound speed $c$ in m/s. In the vertical-angle convention it is $\sin\phi/c$.
 
@@ -133,7 +133,7 @@ const ducts = lesson({
   summary: 'Use the shape of a speed profile to explain why two receivers hear different sounds.',
   figureAfter: 'Look for a speed minimum', lab: 'ray-paths', labOptions: { initialPreset: 'duct' },
   labPrompt: 'Compare the surface duct and deep channel. Move the source away from the local speed minimum and inspect the turning depths.',
-  labModelNote: 'Shading shows cells sampled by no pre-bottom ray in this launch fan. It is a geometric indication and depends on source depth, launch angles and the horizontal-layer approximation.',
+  labModelNote: 'A receiver in a hatched cell could still hear a reflected arrival. Compare the solid and dashed paths near the receiver.',
   concepts: [
     ['Look for a speed minimum', 'A shallow hydrophone hears a workboat that a deeper receiver misses. In a surface duct, speed increases below the surface and shallow rays can turn upward and reflect from the surface repeatedly. In a deep sound channel, rays are bent back towards a speed minimum from above and below. The sound fixing and ranging (SOFAR) channel commonly forms where cooling with depth stops outweighing the pressure increase. Its axis varies by location.'],
     ['An empty ray plot is evidence about paths', 'A shadow zone is a region where few or no direct rays reach a receiver in the model. Diffraction, scattering and reflected paths can still bring sound there. A river front or an internal wave, a moving disturbance between layers, can change the profile along the path or over time. Long-path travel times can also constrain average ocean temperature. Inferring temperatures from several such paths is acoustic tomography.'],
@@ -161,7 +161,7 @@ const reflection = lesson({
   summary: 'Use impedance and angle to interpret a pressure reflection and the energy that continues across a boundary.',
   prerequisites: [boundariesOpening.id], lab: 'boundary-reflection',
   labPrompt: 'Compare the sand and air interfaces at 90° grazing, then move sand below its critical grazing angle.',
-  labModelNote: 'Both sides are ideal lossless fluids. The sediment and rock settings represent illustrative impedances, with no shear waves, roughness or sediment attenuation.',
+  labModelNote: 'The magnitude and phase readouts answer different questions. Compare the fraction returned by mud and air as well as the sign at normal incidence.',
   concepts: [
     ['Compare the two impedances', math`A downward ping in Kestrel Bay reflects at both sand and mud. The pressure jump depends on the contrast in how strongly each medium resists acoustic motion. At normal incidence (straight into the boundary), the reflected-to-incident pressure ratio is $\mathcal{R}=(Z_2-Z_1)/(Z_2+Z_1)$. The impedances $Z_1$ and $Z_2$ are in rayls. Negative $\mathcal{R}$ means the reflected pressure changes sign. The reflected fraction of power is $|\mathcal{R}|^2$. At normal incidence in this lossless fluid model, the transmitted fraction is $1-|\mathcal{R}|^2$.`],
     ['Change the grazing angle', math`At the sea surface the second impedance is very small, so the pressure-release approximation sets $\mathcal R\approx -1$. For a faster lower fluid, the critical grazing angle is $\theta_c=\cos^{-1}(c_1/c_2)$. Below this angle the ideal fluid model has total reflection in power. A real bottom can scatter, absorb or carry shear waves. Reflection loss, in decibels, is $-20\log_{10}|\mathcal R|$.`],
@@ -179,7 +179,7 @@ const propagation = lesson({
   summary: 'Separate the loss caused by geometry from the loss caused by the water.',
   figureAfter: 'Account for geometry first', lab: 'propagation-loss',
   labPrompt: 'Compare 10 and 100 kHz at 1 km, then select cylindrical spreading. Which contribution changes in each comparison?',
-  labModelNote: 'The absorption fit uses Ainslie–McColm. The cylindrical option is matched to spherical spreading at 100 m. Boundaries and coherent interference are outside this loss estimate.',
+  labModelNote: 'At fixed frequency the absorption coefficient stays constant. Its contribution to loss grows with distance.',
   concepts: [
     ['Account for geometry first', math`To choose a frequency for the channel, estimate how much acoustic level the path takes away. With spherical spreading, the same power crosses a sphere with area proportional to range squared. From a 1 m reference the geometric loss is $20\log_{10}[r/(1\,\mathrm m)]$, with range $r$ in metres. An ideal duct that limits vertical spreading can be approximated by cylindrical spreading. Beyond transition range $H$ metres, add $10\log_{10}(r/H)$ to the spherical loss at $H$.`],
     ['Add absorption along the path', math`Absorption converts acoustic energy into heat. In seawater, Ainslie–McColm adds three terms for boric acid, magnesium sulphate and pure-water viscosity. Their relative contributions depend on frequency, temperature, salinity, depth and acidity. Evaluate the coefficient $\alpha$ in dB/km at those conditions. Multiply by $r/1000$ for range in metres, then add to spreading to get one-way transmission loss. At 1 dB/km, the remaining energy fraction from absorption alone after 1 km is $10^{-1/10}\approx 0.794$.`],

@@ -91,7 +91,7 @@ const marineLife = lesson({
   examples: [['Screen a synthetic low-frequency call', 'A call is modelled at 160 dB re 1 µPa·m. In-band noise is 80 dB re 1 µPa, the required margin is 6 dB, and receive directivity gain is zero. The one-way loss allowance is 160 − 80 − 6 = 74 dB. In the illustrative spherical-only model, 20 log₁₀(r / 1 m) = 74 gives about 5.0 km. Wind, absorption and refraction can alter that range. Two rising tracks in the synthetic record are call candidates, while a continuous 150 Hz track suggests machinery.']],
   practice: [['In the same spherical model, how does a 6.02 dB rise in noise affect the call range at fixed source level and detection margin?', 'The allowed loss falls by 6.02 dB. Since 20 log₁₀(2) is 6.02 dB, the range halves in this simplified model. A real propagation check may give a different change.']],
   check: ['Most expected calls disappear during a vessel pass. What can the recording support by itself?', ['Masking may have reduced detectability.', 'The animals definitely left.', 'No signals in the band reached the receiver.'], 0, 'Raised noise can conceal calls. Compare noise, detection performance and independent observations.'],
-  sources: [s.dosits('marine life and passive listening'), s.mit2682, s.oceanExplorer],
+  sources: [s.passiveMonitoring, s.mit2682, s.oceanExplorer],
 });
 
 const fisheries = lesson({
@@ -105,7 +105,7 @@ const fisheries = lesson({
   examples: [['Convert a synthetic reef volume return', 'Take volume backscatter coefficient 10⁻⁵ m⁻¹ and a representative fish backscattering cross-section 10⁻⁴ m². Using consistent conventions and independent contributions, divide to estimate 0.10 fish/m³. For 2000 m³ of comparable water that implies 200 fish under the assumed cross-section. A different size or tilt distribution can change the result.']],
   practice: [['A second volume has 2 × 10⁻⁵ m⁻¹ backscatter and the same 10⁻⁴ m² fish cross-section. Estimate density.', 'Divide the coefficient by cross-section to obtain 0.20 fish/m³. The calculation assumes the relevant return is from the same fish population.']],
   check: ['What does calibration with a known sphere help establish?', ['The instrument response at the measured settings.', 'The species composition of a school.', 'The chart datum for all fish echoes.'], 0, 'A known return allows the measured response to be tied to a reproducible acoustic reference.'],
-  sources: [s.s5a('H2.4a(viii) and H2.5'), s.mit2682],
+  sources: [s.s5a('H2.4a(viii) and H2.5'), s.fisheriesCalibration, s.mit2682],
 });
 
 const archaeology = lesson({

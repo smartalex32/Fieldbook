@@ -196,13 +196,14 @@ export function traceRay({ layers, sourceDepth, launchAngleDeg, maxRange = Infin
   let index = layers.findIndex(layer => direction > 0 ? sourceDepth < layer.bottom : sourceDepth <= layer.bottom);
   if (index < 0) index = layers.length - 1;
   const sourceSpeed = layers[index].c;
-  const rayParameter = Math.abs(launchAngleDeg) === 90 ? 0 : Math.cos(launch) / sourceSpeed;
+  const launchCosine = Math.abs(launchAngleDeg) === 90 ? 0 : Math.cos(launch);
+  const rayParameter = launchCosine / sourceSpeed;
   let x = 0;
   let z = sourceDepth;
   let time = 0;
   const points = [[0, z]];
   const events = { surface: 0, bottom: 0, turns: 0, minDepth: z, maxDepth: z, hitBottom: false };
-  if (launchAngleDeg === 0) {
+  if (launchCosine === 1) {
     const distance = Math.min(maxRange, maxTime * sourceSpeed);
     if (Number.isFinite(distance)) points.push([distance, z]);
     return { points, time: Number.isFinite(distance) ? distance / sourceSpeed : 0,
@@ -331,7 +332,11 @@ export function rayleighReflection({ density1 = SEAWATER_DENSITY, speed1 = NOMIN
   const radicand = n ** 2 - cosineSquared;
   let real;
   let imaginary;
-  if (radicand >= 0) {
+  if (n === 1) {
+    // As grazing goes to zero, the common sine factor cancels.
+    real = (m - 1) / (m + 1);
+    imaginary = 0;
+  } else if (radicand >= 0) {
     const root = Math.sqrt(radicand);
     const numerator = m * sine - root;
     const denominator = m * sine + root;
@@ -615,7 +620,7 @@ export function dopplerRecord({ mode = 'active', frequencyHz = 100000, speed = 3
   const observation = time => {
     const along = Math.abs(speed) * (time - SPECTROGRAM_SECONDS / 2);
     const range = Math.hypot(along, 6);
-    const radial = active ? speed : -speed * along / range;
+    const radial = active ? speed : -Math.abs(speed) * along / range;
     const received = active
       ? frequencyHz + monostaticDoppler(radial, frequencyHz)
       : oneWayReceivedFrequency(radial, frequencyHz);
@@ -731,12 +736,12 @@ export function swathReconstruction({ depth = 20, speedBias = 15, halfAngleDeg =
   }
   const profile = errorType === 'uniform' ? 'constant' : preset;
   const trueLayers = buildLayers(z => presetSoundSpeed(profile, z, { surfaceTemperature }), depth, 100);
-  const surfaceSpeed = trueLayers[0].c;
+  const transducerDepth = Math.min(1, depth / 10);
+  const surfaceSpeed = trueLayers.find(layer => transducerDepth < layer.bottom).c;
   const processingLayers = errorType === 'profile' || errorType === 'uniform'
     ? trueLayers.map(layer => ({ ...layer, c: layer.c + speedBias }))
     : errorType === 'no-cast' ? trueLayers.map(layer => ({ ...layer, c: surfaceSpeed })) : trueLayers;
   const allowed = maximumTvu(order, depth);
-  const transducerDepth = Math.min(1, depth / 10);
   const biasedSteering = errorType === 'probe' || errorType === 'uniform';
   const maxProcessingSpeed = Math.max(...processingLayers.map(layer => layer.c));
   if (processingLayers.some(layer => layer.c <= 0 || !Number.isFinite(layer.c)) ||
