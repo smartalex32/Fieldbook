@@ -1,0 +1,153 @@
+.sar-lab {
+  overflow-wrap: anywhere;
+}
+
+.sar-frame,
+.sar-legend {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.sar-frame strong {
+  color: var(--text);
+}
+
+.sar-controls,
+.sar-panels {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  align-items: start;
+  gap: 12px;
+}
+
+.sar-controls > *,
+.sar-panels > * {
+  min-width: 0;
+}
+
+.sar-select {
+  display: grid;
+  min-width: 0;
+  gap: 0.35rem;
+  color: var(--text);
+}
+
+.sar-select select {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding-inline: 8px;
+  background: var(--plot);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  font: inherit;
+}
+
+.sar-lab :is(input, select, summary, [tabindex]) {
+  scroll-margin-block: 5rem 1rem;
+}
+
+.sar-lab :focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.sar-data {
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.sar-data summary {
+  padding: 10px 12px;
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.sar-table {
+  max-width: 100%;
+  overflow: auto;
+  padding: 0 8px 8px;
+}
+
+.sar-table table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 0.8rem;
+}
+
+.sar-table th,
+.sar-table td {
+  text-align: left;
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--line);
+}
+
+.sar-strips {
+  display: grid;
+  gap: 8px;
+}
+
+.sar-strips > div {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 3px 8px;
+}
+
+.sar-bar {
+  grid-column: 1 / -1;
+  background: var(--surface-muted);
+  border: 1px solid var(--line);
+  min-height: 9px;
+}
+
+.sar-bar i {
+  display: block;
+  min-height: 7px;
+}
+
+.sar-diagram {
+  margin: 0;
+  background: var(--plot);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.sar-diagram svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.sar-diagram text,
+.sar-figure-labels {
+  fill: var(--text);
+  font: 15px var(--mono);
+  paint-order: stroke;
+  stroke: var(--chart-halo, var(--plot));
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+
+.sar-browse {
+  margin: 1rem 0;
+}
+
+.sar-browse figure {
+  margin: 0;
+  min-width: 0;
+}
+
+.sar-browse img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius);
+}
+
+.sar-browse p,
+.sar-browse figcaption {
+  overflow-wrap: anywhere;
+}

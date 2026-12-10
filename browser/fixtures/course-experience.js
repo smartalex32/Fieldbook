@@ -17,7 +17,7 @@ async function answerAssessment(form, assessment) {
   return result;
 }
 
-export function checkCourseExperience(courseId, { checkConsole = false } = {}) {
+export function checkCourseExperience(courseId, { checkConsole = false, archivalFigures = {} } = {}) {
   test.describe(courseId, () => {
     test('domain, preparation, concept search, scoring and completion', async ({ page }) => {
       const course = catalog.coursesById.get(courseId);
@@ -133,7 +133,16 @@ export function checkCourseExperience(courseId, { checkConsole = false } = {}) {
                 await expect(main.locator('#concepts article .lesson-markdown').first()).toBeVisible();
               }
               // Wait for the lazy figure first: it can render above the glossary term and push it out of view.
-              if (course.Illustration && lesson.illustration !== false) {
+              const archivalCount = archivalFigures[lesson.id];
+              if (archivalCount) {
+                const images = main.locator('figure > img');
+                await expect(images).toHaveCount(archivalCount);
+                for (const image of await images.all()) {
+                  await expect(image).toHaveAccessibleName(/\S/);
+                  await image.scrollIntoViewIfNeeded();
+                  await expect.poll(() => image.evaluate(element => element.naturalWidth)).toBeGreaterThan(0);
+                }
+              } else if (course.Illustration && lesson.illustration !== false) {
                 const figure = main.locator('.static-illustration').first();
                 await expect(figure.getByRole('img').first()).toBeVisible();
                 if (!checkedFigureZoom) {

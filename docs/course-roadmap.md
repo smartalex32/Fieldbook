@@ -123,27 +123,29 @@ The [lesson concept maps](sensors-aerospace-lesson-flow.md) track the revised or
 
 ## Future technical course backlog
 
-The 20 proposals below reserve course IDs and record preliminary scope. Batch assignments are provisional and may be reprioritized before development. Prerequisites recommend entry skills. Dependencies identify Fieldbook courses to draw on for preparation, examples, or scope boundaries. All preparation is optional, including for dependencies that are themselves reservations.
+The proposals below reserve course IDs and record scope. Batch 15 is authorized. Batch assignments for the remaining proposals are provisional and may be reprioritized before development. Prerequisites recommend entry skills. Dependencies identify Fieldbook courses to draw on for preparation, examples, or scope boundaries. All preparation is optional, including for dependencies that are themselves reservations.
 
 | Catalog reconciliation | Courses |
 | --- | ---: |
-| Registered on the Batches 11–14 integration checkout | 70 |
-| Existing authorised course reservations still outside that registry | 0 |
-| Projected after the preceding roadmap | **70** |
-| New proposals in Batches 15–18 | 20 |
-| Projected after both expansions, subject to authorization and registration | **90** |
+| Registered at the end of Batch 14 | 70 |
+| Registered in Batch 15 | 5 |
+| **Registered after Batch 15** | **75** |
+| Reserved proposals in Batches 16–18 | 15 |
+| Projected after the remaining proposals, subject to authorization and registration | **90** |
 
-The [registry](../src/courses.js) includes all 16 courses from Batches 11–14. The [catalog listings](../src/catalog/planned.js) surface all 20 proposals as Planned. Update the listing when development begins. A proposal becomes a registered course when its manifest enters the registry.
+The [registry](../src/courses.js) contains the five Batch 15 courses. The [catalog listings](../src/catalog/planned.js) show the other 15 as Planned.
 
 ### Batch 15 — Advanced Sensing & Networks
 
+Authorized on 9 December 2026 and integrated at 75 registered courses. [Preflight and course boundaries](batch-15/preflight.md) · [Completion report](batch-15/README.md)
+
 | Proposed ID | Course | Recommended discipline | Recommended entry skills | Preliminary scope | Dependencies (course IDs) | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| `lidar-engineering-point-cloud-processing` | LiDAR Engineering & Point Cloud Processing | Signal Processing, Sensing & Imaging | Basic optics and sampling, vectors, coordinate frames and programming | Laser ranging and time of flight, scanning architectures, point cloud processing, registration with iterative closest point (ICP), simultaneous localization and mapping (SLAM), terrain reconstruction and measurement uncertainty | `electro-optical-infrared-engineering`, `gis`, `computer-vision-image-processing`, `coordinate-systems-transformations`, `computational-geometry`, `robotics-autonomous-systems` | Future backlog · awaiting authorization |
-| `synthetic-aperture-radar-imaging` | Synthetic Aperture Radar (SAR) & Radar Imaging | Electromagnetics, RF & Photonics | Radar range and Doppler, complex phase, Fourier transforms and coordinate geometry | Civilian coherent imaging, aperture synthesis, imaging geometry and resolution, speckle, polarimetry, interferometry and Earth observation products | `radar`, `digital-signal-processing`, `rf-electromagnetic-engineering`, `coordinate-systems-transformations`, `gis` | Future backlog · awaiting authorization |
-| `sonar-underwater-acoustics` | Sonar & Underwater Acoustics | Signal Processing, Sensing & Imaging | Wave physics, decibels, basic trigonometry and signal processing | Underwater propagation, sound speed profiles, reflection and refraction, acoustic transducers, passive and active sensing principles, bathymetry and oceanographic measurement | `physics-for-engineers`, `applied-engineering-mathematics`, `digital-signal-processing`, `probability-statistics-data-analysis` | Future backlog · awaiting authorization |
-| `graph-theory-network-science` | Graph Theory & Network Science | Applied Mathematics & Quantitative Methods | Discrete mathematics, basic graph traversal, linear algebra and probability | Graph mathematics, connectivity, centrality, graph Laplacians and spectral methods, random graphs, complex networks, community detection, diffusion and resilience | `algorithms-data-structures`, `applied-engineering-mathematics`, `probability-statistics-data-analysis` | Future backlog · awaiting authorization |
-| `messaging-protocols-event-driven-architecture` | Messaging Protocols & Event-Driven Architecture | Software Architecture & Development | Application networking, interface contracts and distributed failure basics | MQTT, AMQP, DDS, NATS, Kafka, ZeroMQ and WebSockets, comparing publish–subscribe, request–reply, ordering, delivery semantics, backpressure, durability, serialization and protocol selection | `computer-networking`, `distributed-systems`, `distributed-simulation`, `data-engineering`, `software-architecture-system-design` | Future backlog · awaiting authorization |
+| `lidar-engineering-point-cloud-processing` | [LiDAR Engineering & Point Cloud Processing](lidar-engineering-point-cloud-processing-course-plan.md) | Signal Processing, Sensing & Imaging | Basic optics and sampling, vectors, coordinate frames and programming | Laser ranging and time of flight, scanning architectures, point cloud processing, registration with iterative closest point (ICP), simultaneous localization and mapping (SLAM), terrain reconstruction and measurement uncertainty | `electro-optical-infrared-engineering`, `gis`, `computer-vision-image-processing`, `coordinate-systems-transformations`, `computational-geometry`, `robotics-autonomous-systems` | Registered · independent AI review addressed · human SME pending |
+| `synthetic-aperture-radar-imaging` | [Synthetic Aperture Radar (SAR) & Radar Imaging](synthetic-aperture-radar-imaging-course-plan.md) | Electromagnetics, RF & Photonics | Radar range and Doppler, complex phase, Fourier transforms and coordinate geometry | Civilian coherent imaging, aperture synthesis, imaging geometry and resolution, speckle, polarimetry, interferometry and Earth observation products | `radar`, `digital-signal-processing`, `rf-electromagnetic-engineering`, `coordinate-systems-transformations`, `gis` | Registered · independent AI review addressed · human SME pending |
+| `sonar-underwater-acoustics` | [Sonar & Underwater Acoustics](sonar-underwater-acoustics-course-plan.md) | Signal Processing, Sensing & Imaging | Wave physics, decibels, basic trigonometry and signal processing | Underwater propagation, sound speed profiles, reflection and refraction, acoustic transducers, passive and active sensing principles, bathymetry and oceanographic measurement | `physics-for-engineers`, `applied-engineering-mathematics`, `digital-signal-processing`, `probability-statistics-data-analysis` | Registered · independent AI review addressed · human SME pending |
+| `graph-theory-network-science` | [Graph Theory & Network Science](graph-theory-network-science-course-plan.md) | Applied Mathematics & Quantitative Methods | Discrete mathematics, basic graph traversal, linear algebra and probability | Graph mathematics, connectivity, centrality, graph Laplacians and spectral methods, random graphs, complex networks, community detection, diffusion and resilience | `algorithms-data-structures`, `applied-engineering-mathematics`, `probability-statistics-data-analysis` | Registered · independent AI review addressed · human SME pending |
+| `messaging-protocols-event-driven-architecture` | [Messaging Protocols & Event-Driven Architecture](messaging-protocols-event-driven-architecture-course-plan.md) | Software Architecture & Development | Application networking, interface contracts and distributed failure basics | MQTT, AMQP, DDS, NATS, Kafka, ZeroMQ and WebSockets, comparing publish–subscribe, request–reply, ordering, delivery semantics, backpressure, durability, serialization and protocol selection | `computer-networking`, `distributed-systems`, `distributed-simulation`, `data-engineering`, `software-architecture-system-design` | Registered · independent AI review addressed · human SME pending |
 
 ### Batch 16 — Space & Distributed Intelligence
 
@@ -439,4 +441,8 @@ The integration branch registers all three Engineering Execution courses. The ca
 
 ## Batch 14 expansion
 
-The integration branch registers all three Engineering Leadership courses and all 16 courses authorized for Batches 11–14. The catalog contains 70 courses, 1,758 lessons and 1,362 scored assessments. Independent AI review and integrated release validation are complete. Human subject-matter approval remains pending. The 20 provisional [future backlog](#future-technical-course-backlog) reservations are awaiting authorization. [Batch 14 report](batch-14/README.md) · [Consolidated expansion report](batches-11-14/README.md)
+The integration branch registers all three Engineering Leadership courses and all 16 courses authorized for Batches 11–14. The catalog contains 70 courses, 1,758 lessons and 1,362 scored assessments. Independent AI review and integrated release validation are complete. Human subject-matter approval remains pending. This checkpoint originally carried 20 [future course reservations](#future-technical-course-backlog). [Batch 14 report](batch-14/README.md) · [Consolidated expansion report](batches-11-14/README.md)
+
+## Batch 15 expansion
+
+The five Advanced Sensing & Networks courses add 206 lessons, 63 figures, 45 unique labs and 159 scored assessments. Fieldbook has 75 registered courses, 1,964 lessons and 1,521 scored assessments. Independent AI technical and instructional reviews are complete and the integration branch addresses their material findings. Human subject-matter approval is pending. [Batch 15 completion report](batch-15/README.md)

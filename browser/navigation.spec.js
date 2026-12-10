@@ -39,7 +39,7 @@ for (const { width, theme } of viewports) {
     await expect(heading).toHaveText('Electromagnetics, RF & Photonics');
     await expect(page).toHaveTitle('Electromagnetics, RF & Photonics | Fieldbook');
     await expect(main.locator('.course-card')).toHaveCount(catalog.resolveRoute('#domain/electromagnetics-photonics').domain.courses.length);
-    await expect(main.getByText('5 registered · 2 planned · 7 total', { exact: false })).toBeVisible();
+    await expect(main.getByText('6 registered · 1 planned · 7 total', { exact: false })).toBeVisible();
     const planned = main.getByRole('article').filter({ has: page.getByRole('heading', { name: 'Photonics & Laser Engineering' }) });
     await expect(planned.getByText('Planned', { exact: true })).toBeVisible();
     await expect(planned.getByRole('link')).toHaveCount(0);
@@ -144,11 +144,11 @@ for (const { width, theme } of viewports) {
     const main = page.getByRole('main');
     const fits = () => expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
     const software = main.getByRole('link', { name: 'Software Architecture & Development', exact: true });
-    await expect(software).toContainText('13 registered · 1 planned · 14 total');
+    await expect(software).toContainText('14 registered · 0 planned · 14 total');
     await fits();
     await software.press('Enter');
-    await expect(main.locator('.course-card')).toHaveCount(13);
-    await expect(main.getByRole('heading', { name: 'Messaging Protocols & Event-Driven Architecture' })).toBeVisible();
+    await expect(main.locator('.course-card')).toHaveCount(14);
+    await expect(main.getByRole('link', { name: 'Messaging Protocols & Event-Driven Architecture', exact: true })).toBeVisible();
     await fits();
 
     await page.goto('/browser/fixtures/?data=adversarial#courses');

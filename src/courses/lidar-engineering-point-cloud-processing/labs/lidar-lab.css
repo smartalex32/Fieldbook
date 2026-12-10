@@ -1,0 +1,82 @@
+.lidar-lab .lab-controls {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 185px), 1fr));
+}
+
+.lidar-lab .lab-control, .lidar-lab .lab-control select {
+  min-width: 0;
+}
+
+.lidar-lab .lab-control select {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 4px;
+  padding: 0.35rem;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  font: inherit;
+}
+
+.lidar-lab :is(input, select, button, summary, [tabindex]) {
+  scroll-margin-block: 110px 20px;
+}
+
+.lidar-frame, .lidar-lab .lab-caption {
+  margin: 0;
+}
+
+.lidar-frame {
+  padding: 0.5em 0.8em;
+  border-inline-start: 3px solid var(--chart-secondary);
+  background: var(--surface-muted);
+}
+
+.lidar-data {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.lidar-data summary {
+  padding: 0.5rem;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+.lidar-table {
+  max-width: 100%;
+  max-height: 22rem;
+  overflow: auto;
+}
+
+.lidar-table table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875em;
+  font-variant-numeric: tabular-nums;
+}
+
+.lidar-table :is(th, td) {
+  padding: 0.4em 0.6em;
+  border-block-end: 1px solid var(--line);
+  text-align: left;
+}
+
+.lidar-table th {
+  background: var(--surface-muted);
+}
+
+.lidar-lab svg .lidar-label, .lidar-static text {
+  fill: var(--text);
+  paint-order: stroke;
+  stroke: var(--chart-halo, var(--plot));
+  stroke-width: 2.5px;
+  stroke-linejoin: round;
+}
+
+.lidar-lab .lidar-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}

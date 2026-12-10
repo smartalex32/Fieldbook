@@ -23,16 +23,16 @@ test('overview navigation preserves bare course routes and existing Radar aliase
 
 test('domains group courses by discipline and resolve their own routes', () => {
   assert.deepEqual(catalog.domains.map(domain => [domain.id, domain.courses.length, domain.planned.length]), [
-    ['applied-mathematics', 6, 1],
+    ['applied-mathematics', 7, 0],
     ['physics-materials', 3, 4],
     ['energy', 3, 0],
-    ['electromagnetics-photonics', 5, 2],
-    ['signal-processing-sensing', 4, 3],
+    ['electromagnetics-photonics', 6, 1],
+    ['signal-processing-sensing', 6, 1],
     ['space-systems', 1, 4],
     ['robotics-autonomy', 3, 0],
     ['simulation-computing', 4, 1],
     ['ai-data', 4, 3],
-    ['software-development', 13, 1],
+    ['software-development', 14, 0],
     ['computer-systems-networking', 4, 1],
     ['cloud-devops', 4, 0],
     ['cybersecurity', 4, 0],
@@ -47,7 +47,7 @@ test('domains group courses by discipline and resolve their own routes', () => {
   }
   assert.deepEqual(catalog.domainOf(radar).courses.map(course => course.title), [
     'RF & Electromagnetic Engineering', 'Antenna & Microwave Engineering', 'Communications Engineering',
-    'Radar Engineering', 'Electro-Optical & Infrared Engineering',
+    'Radar Engineering', 'Electro-Optical & Infrared Engineering', 'Synthetic Aperture Radar (SAR) & Radar Imaging',
   ]);
   assert.equal(ai.title, 'AI & Machine Learning');
   assert.equal(catalog.resolveRoute('#courses').page, 'catalog');
@@ -57,15 +57,16 @@ test('domains group courses by discipline and resolve their own routes', () => {
 
 test('planned listings match roadmap reservations and stay out of the playable registry', () => {
   const roadmap = readFileSync(new URL('../docs/course-roadmap.md', import.meta.url), 'utf8');
-  const reservations = new Map([...roadmap.matchAll(/^\| `([a-z0-9-]+)` \| ([^|]+) \| ([^|]+) \|.*Future backlog · awaiting authorization \|$/gm)]
-    .map(([, id, title, discipline]) => [id, { title, discipline }]));
+  const reservations = new Map([...roadmap.matchAll(/^\| `([a-z0-9-]+)` \| ([^|]+) \| ([^|]+) \|.* (Future backlog · awaiting authorization|Authorized · in development) \|$/gm)]
+    .map(([, id, title, discipline, status]) => [id, {
+      title, discipline, status: status.startsWith('Authorized') ? 'In development' : 'Planned',
+    }]));
   const planned = catalog.domains.flatMap(domain => domain.planned);
   assert.equal(planned.length, reservations.size);
   for (const domain of catalog.domains) {
     for (const course of domain.planned) {
-      assert.deepEqual(reservations.get(course.id), { title: course.title, discipline: domain.title });
+      assert.deepEqual(reservations.get(course.id), { title: course.title, discipline: domain.title, status: course.status });
       reservations.delete(course.id);
-      assert.equal(course.status, 'Planned');
       assert.equal(catalog.coursesById.has(course.id), false);
       assert.equal(catalog.resolveRoute(courseOverviewHref(course)).page, 'catalog');
     }
@@ -81,7 +82,7 @@ test('legacy domain bookmarks retain their original collections', () => {
   assert.equal(software.page, 'domain');
   assert.deepEqual(software.domain.courses.map(course => course.id), [
     'algorithms-data-structures', 'computer-architecture', 'gfx', 'concurrency-parallel-programming', 'database-engineering',
-    'distributed-systems', 'emb', 'game-simulation-engine-architecture', 'programming-languages-compiler-engineering',
+    'distributed-systems', 'emb', 'game-simulation-engine-architecture', 'messaging-protocols-event-driven-architecture', 'programming-languages-compiler-engineering',
     'software-architecture-system-design', 'software-design-patterns', 'software-modernization', 'software-performance-engineering',
     'software-testing-quality-engineering', 'human-computer-interaction',
   ]);
@@ -95,9 +96,10 @@ test('legacy domain bookmarks retain their original collections', () => {
   assert.deepEqual(sensors.domain.courses.map(course => course.id), [
     'antenna-microwave-engineering', 'communications-engineering', 'computer-vision-image-processing', 'digital-image-signal-compression',
     'digital-signal-processing', 'electrical-engineering-fundamentals',
-    'electro-optical-infrared-engineering', 'gis', 'guidance-navigation-control',
+    'electro-optical-infrared-engineering', 'gis', 'guidance-navigation-control', 'lidar-engineering-point-cloud-processing',
     'mechanical-engineering-materials-science', 'orbital-mechanics-space-systems', 'radar',
     'rf-electromagnetic-engineering', 'robotics-autonomous-systems', 'sensor-fusion-state-estimation',
+    'sonar-underwater-acoustics', 'synthetic-aperture-radar-imaging',
   ]);
   assert.ok(sensors.domain.courses.includes(radar));
   const energy = catalog.resolveRoute('#domain/energy');

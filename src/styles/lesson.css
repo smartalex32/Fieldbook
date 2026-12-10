@@ -422,6 +422,7 @@
   font: inherit;
   letter-spacing: inherit;
   text-align: inherit;
+  overflow-wrap: anywhere;
   text-decoration: underline dotted;
   text-decoration-color: color-mix(in srgb, var(--accent) 55%, var(--accent-border));
   text-underline-offset: 0.19em;

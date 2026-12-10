@@ -28,6 +28,7 @@
 
 /* Raw-RGB heatmap canvases and light SVG crosshairs stay framed in a dark scope bezel */
 .extra-raster {
+  --raster-label: #edf4f2;
   position: relative;
   width: 100%;
   max-width: 480px;
@@ -155,7 +156,7 @@
 
 .extra-raster text {
   font-size: 4px;
-  fill: #edf4f2;
+  fill: var(--raster-label);
   paint-order: stroke;
   stroke: #0b1416;
   stroke-width: 1.5px;
@@ -176,6 +177,11 @@
   margin-bottom: 4px;
   border-radius: 999px;
   border: 1px solid var(--line);
+}
+
+.extra-raster .extra-scale {
+  padding: 0 0.5rem 0.35rem;
+  color: var(--raster-label);
 }
 
 .extra-scale div {
