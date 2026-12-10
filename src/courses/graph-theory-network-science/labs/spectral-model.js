@@ -1,0 +1,75 @@
+import { components, laplacian, makeGraph, modularity, symmetricEigen } from './graph-core.js';
+
+// Spectral family generators. Every graph has at most 14 vertices.
+export const families = {
+  barbell: { label: 'Two cliques joined by bridge edges' },
+  three: { label: 'Three 4-vertex clusters in a ring' },
+  path: { label: 'Path' },
+  cycle: { label: 'Cycle' },
+};
+
+export function spectralGraph({ family, size = 4, bridges = 1 }) {
+  if (family === 'path' || family === 'cycle') {
+    const n = Math.max(2, Math.min(14, 2 * size));
+    const nodes = Array.from({ length: n }, (_, i) => String(i + 1));
+    const edges = nodes.slice(1).map((node, i) => [nodes[i], node]);
+    if (family === 'cycle' && n > 2) edges.push([nodes[n - 1], nodes[0]]);
+    const positions = Object.fromEntries(nodes.map((node, i) => {
+      if (family === 'path') return [node, [40 + (480 * i) / (n - 1), 130]];
+      const angle = -Math.PI / 2 + (2 * Math.PI * i) / n;
+      return [node, [280 + 190 * Math.cos(angle), 130 + 100 * Math.sin(angle)]];
+    }));
+    return { ...makeGraph(nodes, edges), positions, planted: Object.fromEntries(nodes.map((node, i) => [node, i < n / 2 ? 0 : 1])) };
+  }
+  const blocks = family === 'three' ? 3 : 2;
+  const k = family === 'three' ? 4 : Math.max(3, Math.min(7, size));
+  const nodes = [];
+  const edges = [];
+  const planted = {};
+  const positions = {};
+  for (let b = 0; b < blocks; b++) {
+    const centre = blocks === 2 ? [b === 0 ? 150 : 410, 130] : [[110, 170], [280, 70], [450, 170]][b];
+    for (let i = 0; i < k; i++) {
+      const name = String.fromCharCode(65 + b) + (i + 1);
+      nodes.push(name);
+      planted[name] = b;
+      const angle = (2 * Math.PI * i) / k + (b === 0 ? 0 : Math.PI);
+      positions[name] = [centre[0] + 70 * Math.cos(angle), centre[1] + 70 * Math.sin(angle) * 0.85];
+      for (let j = 0; j < i; j++) edges.push([String.fromCharCode(65 + b) + (j + 1), name]);
+    }
+  }
+  // Bridge edges join vertex i of one block to vertex i of the next, so every count is reproducible.
+  const pairs = blocks === 2 ? [[0, 1]] : [[0, 1], [1, 2], [2, 0]];
+  for (const [b, c] of pairs) {
+    for (let i = 0; i < Math.min(bridges, k); i++) {
+      edges.push([String.fromCharCode(65 + b) + (i + 1), String.fromCharCode(65 + c) + (i + 1)]);
+    }
+  }
+  return { ...makeGraph(nodes, edges), positions, planted };
+}
+
+export function spectralSummary(graph, normalized = false) {
+  const { values, vectors } = symmetricEigen(laplacian(graph, normalized));
+  const zeroCount = values.filter(value => Math.abs(value) < 1e-8).length;
+  const fiedler = vectors[1] ?? graph.nodes.map(() => 0);
+  // Fix the sign so the first vertex is on the negative side; the split itself does not depend on sign.
+  const flip = fiedler[0] > 0 ? -1 : 1;
+  const vector = fiedler.map(x => x * flip);
+  const side = Object.fromEntries(graph.nodes.map((node, i) => [node, vector[i] < 0 ? 0 : 1]));
+  const cutEdges = graph.edges.filter(([u, v]) => side[u] !== side[v]);
+  const degree = Object.fromEntries(graph.nodes.map(node => [node, 0]));
+  for (const [u, v] of graph.edges) { degree[u] += 1; degree[v] += 1; }
+  const volume = [0, 1].map(s => graph.nodes.filter(node => side[node] === s).reduce((sum, node) => sum + degree[node], 0));
+  const conductance = Math.min(...volume) > 0 ? cutEdges.length / Math.min(...volume) : null;
+  return {
+    values,
+    lambda2: values[1] ?? 0,
+    zeroCount,
+    components: components(graph).length,
+    vector,
+    side,
+    cutEdges,
+    conductance,
+    modularity: modularity(graph, side),
+  };
+}
