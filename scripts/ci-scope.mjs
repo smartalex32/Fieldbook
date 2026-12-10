@@ -1,14 +1,18 @@
-// Decide which validation jobs a pull request needs from the paths it changes.
-// Each list names paths that cannot affect a suite. Any path not listed runs it,
-// so a new file or folder is validated until it is added here.
+// Classify a PR by the application and test surfaces its paths can affect.
+import { existsSync } from 'node:fs';
 import { appendFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 
-// Prose, agent notes and repository settings that only the checks job reads.
+const publishedDocuments = [
+  /^docs\/[a-z0-9-]+-course-plan\.md$/,
+  /^docs\/(ai-ml-course-review|curriculum-crosscheck|renewable-storage-source-notes|security-plus-coverage|source-audit)\.md$/,
+];
+
+// Course Sources pages also load Markdown from docs/, so check those paths first.
 const documentation = [
   /^docs\//,
   /^\.agents\//,
-  /^(?!src\/|shared\/|server\/|data\/|browser\/|platform-test\/).*\.md$/,
+  /^(AGENTS|GLOSSARY|README)\.md$/,
   /^\.impeccable$/,
   /^skills-lock\.json$/,
   /^\.gitignore$/,
@@ -17,7 +21,7 @@ const documentation = [
   /^\.github\/dependabot\.yml$/,
 ];
 
-// Server, database and deployment files that the Vite-served Chromium suite never loads.
+// Server, database and deployment files that the Vite-served browser suite never loads.
 const outsideBrowserSuite = [
   /^server\//,
   /^platform-test\//,
@@ -29,34 +33,50 @@ const outsideBrowserSuite = [
   /^\.containerignore$/,
   /^drizzle\.config\.ts$/,
   /^wrangler\.jsonc$/,
-  /^tsconfig\.json$/,
   /^\.github\/workflows\/(deploy-public|pr-evidence)\.yml$/,
-  /^scripts\/(check-pr-review|ci-scope)\.mjs$/,
+  /^scripts\/check-pr-review\.mjs$/,
 ];
 
-// Chromium suite files that the PostgreSQL, runtime and platform checks never load.
+// These files cannot affect the application or tests run by the postgres job.
 const outsidePlatformChecks = [
   /^browser\//,
   /^playwright\.config\.js$/,
+  /^test\/ci-scope\.test\.js$/,
 ];
 
+const browserSpec = /^browser\/[a-z0-9-]+\.spec\.js$/;
+const coursePath = /^src\/courses\/([a-z0-9-]+)\//;
 const matches = (patterns, path) => patterns.some(pattern => pattern.test(path));
+const uniqueSorted = values => [...new Set(values)].sort();
 
-export function classify(paths) {
-  const changed = paths.filter(path => !matches(documentation, path));
+export function classify(paths, specExists = existsSync) {
+  const changed = paths.filter(path => matches(publishedDocuments, path) || !matches(documentation, path));
+  const browserPaths = changed.filter(path => !matches(outsideBrowserSuite, path));
+  const onlySpecs = browserPaths.length > 0 && browserPaths.every(path => browserSpec.test(path) && specExists(path));
+  const courseIds = browserPaths.map(path => coursePath.exec(path)?.[1]);
+
   return {
     code: changed.length > 0,
-    browser: changed.some(path => !matches(outsideBrowserSuite, path)),
+    browser: onlySpecs ? 'specs' : browserPaths.length ? 'full' : 'skip',
+    browserSpecs: onlySpecs ? uniqueSorted(browserPaths) : [],
+    previewCourses: courseIds.every(Boolean) ? uniqueSorted(courseIds) : [],
     platform: changed.some(path => !matches(outsidePlatformChecks, path)),
   };
 }
 
-// Read changed paths, one per line, and write the scope as step outputs.
-if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+// Use NUL-delimited input from git diff so unusual names cannot split into paths.
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   let input = '';
+  process.stdin.setEncoding('utf8');
   for await (const chunk of process.stdin) input += chunk;
-  const scope = classify(input.split('\n').map(line => line.trim()).filter(Boolean));
-  const lines = Object.entries(scope).map(([name, value]) => name + '=' + value).join('\n') + '\n';
+  const { code, browser, browserSpecs, previewCourses, platform } = classify(input.split('\0').filter(Boolean));
+  const lines = [
+    `code=${code}`,
+    `browser=${browser}`,
+    `browser_specs=${JSON.stringify(browserSpecs)}`,
+    `preview_courses=${JSON.stringify(previewCourses)}`,
+    `platform=${platform}`,
+  ].join('\n') + '\n';
   process.stdout.write(lines);
   if (process.env.GITHUB_OUTPUT) await appendFile(process.env.GITHUB_OUTPUT, lines);
 }
