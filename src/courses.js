@@ -1,5 +1,6 @@
 import { createCatalog } from './catalog.js';
 import { plannedCourses } from './catalog/planned.js';
+import agenticWorkflow from './courses/agentic-design-patterns-workflow-engineering/course.js';
 import aiMl from './courses/ai-ml/course.js';
 import algorithmsDataStructures from './courses/algorithms-data-structures/course.js';
 import antennaMicrowaveEngineering from './courses/antenna-microwave-engineering/course.js';
@@ -78,6 +79,13 @@ import verificationValidationAccreditation from './courses/verification-validati
 
 // The full catalog resolves these links. Course manifests can also run in isolation.
 const preparation = {
+  'agentic-design-patterns-workflow-engineering': [
+    { label: 'Optional refresher · Review tool inputs and results', courseId: 'generative-ai-agentic-systems', lessonId: 'tool-contracts', note: 'Refresh the contract before tracing a bounded loop.' },
+    { label: 'Optional refresher · Trace a state invariant', courseId: 'software-architecture-system-design', lessonId: 'state-and-invariants', note: 'Review state rules before writing a transition table.' },
+    { label: 'Optional refresher · Review ranking and retrieval', courseId: 'generative-ai-agentic-systems', lessonId: 'ranking-and-retrieval', note: 'Review how ranking selects the evidence a worker can use.' },
+    { label: 'Optional refresher · Review delivery and duplicate handling', courseId: 'distributed-systems', lessonId: 'delivery-and-idempotency', note: 'Refresh what can happen when a request commits before it is acknowledged.' },
+    { label: 'Optional refresher · Follow a trace across tasks', courseId: 'observability-reliability-engineering', lessonId: 'traces-and-dependencies', note: 'Read parent and child operations before comparing workflow evidence.' },
+  ],
   'lidar-engineering-point-cloud-processing': [
     { label: 'Optional refresher · Radiometric quantities', courseId: 'electro-optical-infrared-engineering', lessonId: 'radiometric-quantities', note: 'Distinguish optical power from power per unit area before comparing return strength.' },
     { label: 'Optional refresher · Coordinates, origins and frames', courseId: 'coordinate-systems-transformations', lessonId: 'coordinates-and-frames', note: 'Name a frame and its origin before placing a return on a map.' },
@@ -583,7 +591,7 @@ export const definitions = [
   modelingSimulation, distributedSimulation, verificationValidationAccreditation, hpc,
 
   // AI & Data Systems
-  aiMl, generativeAI, dataEngineering, dataVisualizationAnalysis,
+  aiMl, generativeAI, dataEngineering, dataVisualizationAnalysis, agenticWorkflow,
 
   // Software Development
   softwareArchitecture, softwareDesignPatterns, algorithmsDataStructures, distributedSystems,

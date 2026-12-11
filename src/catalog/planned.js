@@ -92,13 +92,6 @@ export const plannedCourses = [
     summary: 'Design representative evaluations for AI systems and use test results to assess reliability across releases.',
   },
   {
-    id: 'agentic-design-patterns-workflow-engineering',
-    title: 'Agentic Design Patterns & Workflow Engineering',
-    discipline: 'ai-data',
-    status: 'Planned',
-    summary: 'Compare agent workflow patterns and design recovery, tool contracts and evaluation for durable execution.',
-  },
-  {
     id: 'edge-computing-iot-architecture',
     title: 'Edge Computing & IoT Architecture',
     discipline: 'computer-systems-networking',
