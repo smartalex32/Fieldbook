@@ -1,0 +1,112 @@
+# Agentic Design Patterns & Workflow Engineering
+
+Fieldbook course ID `agentic-design-patterns-workflow-engineering`. Artificial Intelligence & Data Systems. Applied entry with foundational refreshers and advanced work on recovery and governance. Use international English and seconds for runtime examples. Dollar costs and token counts are invented teaching inputs. The course assumes familiarity with a tool-using model and a short program, including a function call, a JSON record and a test assertion. Learners need no paid model, provider account or service credentials.
+
+The case follows a fictional watershed science software team. A change to a rainfall aggregation function needs a plan, a source-backed definition of missing data, an implementation in a disposable checkout, an independent test and an integration decision. The browser labs make no network calls and generate no model responses. A fixture supplies outcomes such as provider unavailability, a rejected tool call or a passed test.
+
+## Entry and later preparation
+
+| When | Concrete readiness | Preparation |
+| --- | --- | --- |
+| Before the first unit | Trace a function call and name its input and output. Distinguish a tool request from the tool result. | Refresh the published [Tool contracts](../src/courses/generative-ai-agentic-systems/content/advanced.js) lesson at `generative-ai-agentic-systems/tool-contracts`. |
+| State transitions | Read a record, change one field and explain why a rejected result should leave the record unchanged. | Refresh `software-architecture-system-design/state-and-invariants`. The lesson teaches state transition tables. |
+| Evidence selection | Find which note supports a claim and save its identifier. | Refresh `generative-ai-agentic-systems/ranking-and-retrieval`. The course teaches how selection and origin records survive handoffs. |
+| Failure after a write | Trace send, commit and acknowledgement in that order. | Refresh `distributed-systems/delivery-and-idempotency`. The course provides a local hand trace before durable execution exercises. |
+| Trace interpretation | Identify a parent and child operation and compare durations. | Refresh `observability-reliability-engineering/traces-and-dependencies`. The lesson distinguishes recorded evidence from hidden reasoning. |
+
+Generative AI supplies models, inference, retrieval and basic model loops. Software Architecture supplies interface and state reasoning. Workflow Engineering extends those subjects into coordination, resource ownership, crash recovery and bounded decisions. The separate AI Evaluation course owns representative datasets, uncertainty of measurements and release assurance.
+
+## Authoritative source inventory
+
+Inspected 11 December 2026. Stable section names identify the scope used. The case records and numerical lab fixtures are original synthetic material.
+
+| Source | Evidence used |
+| --- | --- |
+| [UC Berkeley, CS 194/294-196 Large Language Model Agents, Fall 2024 syllabus](https://rdi.berkeley.edu/llm-agents/f24) | Weekly syllabus for reasoning, tool use, software engineering, enterprise workflows, multi-agent work and evaluation. Curriculum benchmark. |
+| [Hugging Face, Agents Course, syllabus and prerequisites](https://huggingface.co/learn/agents-course/unit0/introduction) | Units 1–4 and bonus topics on tooling, frameworks, agent retrieval, capstone and observation. Independent curriculum benchmark. |
+| [Anthropic, Building effective AI agents, 19 December 2024, §2–5 and Appendix 2](https://www.anthropic.com/research/building-effective-agents) | Code-defined paths and agent-directed selection, five composable patterns, tool design and conditions favouring simpler systems. The article's tooling notes describe its publication period. |
+| [Anthropic, Effective context engineering for AI agents, 29 September 2025, §3–4](https://www.anthropic.com/research/effective-context-engineering-for-ai-agents) | Progressive disclosure, retrieval, compaction and separate worker contexts. |
+| [Temporal, Workflow](https://docs.temporal.io/workflows) and [Retry Policies](https://docs.temporal.io/encyclopedia/retry-policies) | Execution state and replay, workflow/activity separation and bounded activity retries. Example of a runtime with its own semantics. |
+| [Model Context Protocol, 2025-11-25 Tools specification](https://modelcontextprotocol.io/specification/2025-11-25/server/tools) | Tool discovery, invocation, schemas, untrusted annotations and human-facing controls. Dated protocol snapshot. |
+| [OWASP, MCP Security Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/MCP_Security_Cheat_Sheet) | Defensive execution checks, scoped credentials, data handling and control enforcement at tool boundaries. |
+| [W3C, PROV Overview, 30 April 2013](https://www.w3.org/TR/prov-overview/) | Origin evidence in terms of what was used, what was produced, who acted and how provenance supports interpretation. |
+| [OpenTelemetry, Traces](https://opentelemetry.io/docs/concepts/signals/traces/) | Span and trace relationships, attributes and timestamped events. |
+
+Further candidates identified for later verification are distributed workflow version migration frameworks and formal verification of concurrent approval protocols. No claim or intended exercise relies on these candidates.
+
+## Curriculum coverage map
+
+| Independent curriculum | Topic | Destination |
+| --- | --- | --- |
+| Berkeley Fall 2024 | Introduction and tuning of language models | Prerequisite and further study in Generative AI. Model training is outside this course. |
+| Berkeley Fall 2024 | Reasoning, planning, and neural/symbolic decisions | `bounded-agent-loop`, `planner-executor`. Treat the model as a proposal source and a code-defined invariant as an execution constraint. Defer search algorithm development to Algorithms. |
+| Berkeley Fall 2024 | Personal and domain-specific assistants | `context-selection`, `repository-workflow`. Specialise a scientific software assistant around evidence the domain requires. |
+| Berkeley Fall 2024 | Computer interaction, use of tools and software engineering | `tool-contracts-and-mcp`, `repository-workflow`, `approval-and-isolation`. |
+| Berkeley Fall 2024 | Enterprise workflows | `chains-and-routes`, `events-and-reconciliation`, `provider-fallback`. |
+| Berkeley Fall 2024 | Embodied and robotics agents | Further study in Robotics. Excluded from the browser case because it has no physical control surface. |
+| Berkeley Fall 2024 | Multi-agent systems | `orchestrator-and-supervisor`, `shared-work-board`, `handoff-with-provenance`. |
+| Berkeley Fall 2024 | Benchmarking, safety and research questions | `approval-and-isolation`, `untrusted-evidence`, `trace-and-evaluate`. Broader statistical assurance belongs in AI Evaluation. |
+| Hugging Face Units 0–1 | Onboarding, agent tools and actions | `workflow-or-agent`, `bounded-agent-loop`, `tool-contracts-and-mcp`. Use supplied fixtures and a local interpreter for optional examples. |
+| Hugging Face Units 2.1–2.3 | Agent frameworks and graph execution | `state-transition-table`, `planner-executor`, `checkpoint-and-resume`. Defer product-specific framework setup to their own tutorials. |
+| Hugging Face Unit 3 | Agentic retrieval | `context-selection`, `memory-and-compression`, `handoff-with-provenance`. |
+| Hugging Face Unit 4 | Create, test and certify an agent | `artifact-verification`, `trace-and-evaluate`, `reviewable-workflow` capstone. This course uses reproducible criteria and makes no certification claim. |
+| Hugging Face bonus | Function calling, observability and games | `tool-contracts-and-mcp` and `trace-and-evaluate`. Function-calling model training and game agents are deferred. |
+
+## Sequence and case
+
+Each unit starts with a reading and ends with a cumulative assessment. The worked sequence follows one repository change. Transfer questions use fresh records and numbers. The three levels move from picking the smallest control surface to coordinating separate contributions to recovering and reviewing a partially executed run.
+
+| Unit | Lesson ID | Opening decision, first-use terms and prerequisite |
+| --- | --- | --- |
+| Foundations · Who decides the next step? | `who-decides-next` (reading) | Send three rainfall files through one repeatable check. Introduce workflow and agent using who chooses the next action. |
+| | `workflow-or-agent` | Compare a file-format check with a request to investigate a changed schema. Define deterministic execution and explain how tool choice changes the evidence required. After `who-decides-next`. |
+| | `state-transition-table` (bridge) | A job appears ready after its only input was rejected. Introduce state, event and transition. After `who-decides-next`. |
+| | `bounded-agent-loop` | Stop a worker that keeps asking for the same missing input. Define step limit, terminal state and external observation. After `state-transition-table` and `workflow-or-agent`. |
+| Foundations · Choose an execution pattern | `separate-the-work` (reading) | A check needs both a schema note and an example; one can start before the other. Introduce dependency and independent work. |
+| | `chains-and-routes` | Check a table before explaining it, then route a known documentation change. Define chaining, routing and a default lane. After `separate-the-work`. |
+| | `parallel-join` | Calculate report completion after two independent checks. Define fan-out, join and elapsed time. After `separate-the-work`. |
+| | `bounded-review-loop` | Revise one numerical claim until its fixture passes or an explicit review cap is reached. Explain generator–reviewer and evaluator–optimizer. After `bounded-agent-loop` and `parallel-join`. |
+| Applied · Coordinate contributors | `assign-the-parts` (reading) | Split a request across a requirements reader and test writer. Introduce ownership and shared results. |
+| | `orchestrator-and-supervisor` | Compare one manager that creates tasks with a hierarchy that owns separate areas. Define orchestration, delegation and supervision. After `assign-the-parts`. |
+| | `planner-executor` | A test can run after the plan and fixture are ready. Define execution plan, replan trigger and dependency graph. After `orchestrator-and-supervisor`. |
+| | `shared-work-board` | Two workers propose incompatible revisions to one record. Define blackboard and compare-and-set. After `orchestrator-and-supervisor`. |
+| | `events-and-reconciliation` | A review event arrives twice and one completion message is missing. Define event id, reconciliation and transition guard. After `shared-work-board`. |
+| Applied · Pass evidence across boundaries | `carry-the-source` (reading) | Someone hands off “tests passed” without a commit or command. Define artifact, provenance and handoff. |
+| | `context-selection` | Fit source snippets into a request with limited room. Define context budget and retrieval. After `carry-the-source`. |
+| | `memory-and-compression` | Reopen a long task after a break using a decision summary and pinned sources. Define working memory, persistent memory and context isolation. After `context-selection`. |
+| | `handoff-with-provenance` | Review a worker patch without inheriting its prompt history. Define immutable revision and skill composition. After `memory-and-compression`. |
+| | `tool-contracts-and-mcp` | Ask a local service for one fixture result under a schema. Explain structured output, invocation, application authorization and Model Context Protocol. After `carry-the-source`. |
+| Advanced · Recover an interrupted run | `what-survives-a-crash` (reading) | The test artifact was saved when the runner disappeared. Introduce durable state and external effect. |
+| | `checkpoint-and-resume` | Choose which step to resume after a worker restart. Define checkpoint, replay and captured outcome. After `what-survives-a-crash`. |
+| | `idempotency-and-backoff` | A request timed out after the result was recorded. Define idempotency key, retry budget, backoff and jitter. After `checkpoint-and-resume`. |
+| | `provider-fallback` | Send a drafting request somewhere compatible when the first provider is unavailable. Define fallback, capability routing and adapter. After `idempotency-and-backoff` and `tool-contracts-and-mcp`. |
+| | `admission-and-resource-budgets` | Admit two tasks to two worker slots while keeping room for a retry. Define concurrency, cost reservation and deadline. After `provider-fallback`. |
+| Advanced · Verify before integration | `make-the-run-reviewable` (reading) | Ask a reviewer to decide whether one proposed change can be brought into the science repository. Introduce decision record and review boundary. |
+| | `approval-and-isolation` | A change approved at revision A is replaced with revision B. Define approval scope, sandbox and least privilege. After `make-the-run-reviewable` and `tool-contracts-and-mcp`. |
+| | `untrusted-evidence` | A fixture contains a request outside the tool's permission. Define prompt injection defensively and preserve the document as evidence. After `approval-and-isolation`. |
+| | `artifact-verification` | A patch claims a numeric test passed but the reported version differs. Match test evidence to a revision and run an independent reference case. After `handoff-with-provenance` and `make-the-run-reviewable`. |
+| | `repository-workflow` | Walk a synthetic change from requirements through a local worker and independent review to integration. Define adapter ownership and merge criteria. After `artifact-verification` and `untrusted-evidence`. |
+| | `trace-and-evaluate` | Explain a long run using recorded operation times and compare it with its deterministic baseline on fixed tasks. Define span, trace and controlled comparison. After `repository-workflow` and `admission-and-resource-budgets`. |
+
+## Planned visuals, labs and verification
+
+| Visual or lab | Lesson and decision | Independent witness and limitation |
+| --- | --- | --- |
+| Workflow and state figures | `who-decides-next`, `state-transition-table` and `assign-the-parts`. Show allowed state changes, task dependencies and a path to manual review. | Check each direction against the prose and give labels for statuses. |
+| Pattern lab | `parallel-join`, `chains-and-routes`. Compare serial and parallel clocks, then select a route with a declared default. | Starting at zero, validated work of 4 s and 6 s plus 2 s integration costs 12 s serial or 8 s parallel. For one worker, parallel requests serialize. Durations are synthetic estimates, without queue overhead. |
+| Context lab | `context-selection` and `memory-and-compression`. Inspect budget, selection and withheld evidence on each handoff. | From 1,000 tokens reserve 300 for output, 100 for instructions and 100 for the task, leaving 500 for evidence. A 501-token item cannot fit. Scores and token counts are fixtures, with no claim about real retrieval quality. |
+| Evidence flow figure | `carry-the-source` and `handoff-with-provenance`. Trace issue, source revision, patch and test result. | Spot evidence from a mismatched revision. A content hash identifies bytes and says nothing about correctness. |
+| Recovery lab | `checkpoint-and-resume`, `idempotency-and-backoff`, `provider-fallback`. Compare identical recovery after interruption with a destination that lacks a duplicate check. | A write followed by a lost acknowledgement and one retry gives one recorded effect under a stable key, two in the deliberately weak fixture. A fitted fallback must match permissions and contract. No real providers or writes. |
+| Review gate diagram and trace exercise | `make-the-run-reviewable`, `approval-and-isolation`, `trace-and-evaluate`. Connect approval and test evidence to the artifact revision and show selected run events. | Replacing revision A with B invalidates evidence bound to A. Verify counts and durations from synthetic events. |
+
+Teach choices with the default path first and explore one change at a time. Use existing semantic colours, plain readout labels, keyboard controls and course-local state. The simulations display the limit of each scenario and show a stopped or held outcome when capacity, permissions or budget run out.
+
+## Assessment and capstone
+
+The unit reviews check pattern selection and state, dependency timing and bounded review, coordination, evidence and permissions, crash recovery and resource budgets, then review and comparative observation. Keyed answers use explicit givens. The capstone asks for a state table, two reproducible run traces including one partial failure, a source-and-revision manifest, a baseline and a justified integration decision. The score covers the closed items. Peer or self review uses the project criteria.
+
+## Misconceptions and review status
+
+Keep plan, execution records and external effects distinct. Highlight that a timed-out call may have committed, that structured output is subject to policy, that two reviewers can share an error, and that an available provider may have the wrong capabilities or data handling. Show the deterministic baseline where inputs and rules are already specified. Evaluation and scientific verification require evidence beyond a successful run.
+
+The synthetic reference cases are preimplementation checks. Automated implementation and author-independent technical and instructional review results are pending. Human subject-matter approval remains open.
