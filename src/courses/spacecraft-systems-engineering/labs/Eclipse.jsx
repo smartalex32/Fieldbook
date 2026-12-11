@@ -29,7 +29,7 @@ export function OrbitView({ altitudeKm, betaDeg, fraction }) {
         <line x1="232" x2="253" y1="93" y2="93" stroke={color.amber} strokeWidth="3" strokeDasharray="6 3" />
         <text x="260" y="97">Eclipse</text>
       </> : <text x="232" y="97">No eclipse</text>}
-      <text x="22" y="176">Sunward ← · Orbit plane · β {betaDeg}°</text>
+      <text x="22" y="176">Sunward ← · β {betaDeg}°</text>
     </svg>
   </figure>;
 }

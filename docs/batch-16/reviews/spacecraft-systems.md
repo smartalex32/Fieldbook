@@ -1,5 +1,16 @@
 # Batch 16 Independent Full-Course Review — Spacecraft Systems Engineering
 
+## Integration disposition
+
+| Finding | Resolution |
+| --- | --- |
+| SSE-1 | The redundancy lab passes the common-cause rate in inverse hours. The learner route verifies shared-path survival falls to 95.7% at the default rate and returns to 100.0% at zero. |
+| SSE-2 | Replaced the flagged off-topic alternatives with plausible misconceptions. The correct answer is now strictly longest in 29 of 86 items, down from 46. |
+| SSE-3, SSE-5 | The communications lesson derives the receiver noise and bit-energy ledger and gives units for each input. The course adds primary source references for communications and mass-properties verification, and an open derivation for compound inertia. |
+| SSE-4 | The coupled-resource label column and failing bars have separate space. The eclipse and sensor charts use shorter labels within the existing geometry. |
+| SSE-6 | The structure lab presents the composite estimate with an ultimate strength and factor of 1.5, distinct from the illustrative metal yield factor of 1.25. The model and browser checks exercise the strength basis and the course states the limits of its scalar comparison. |
+| SSE-7 | Aligned units and worked rounding, reconciled the mass baseline, corrected wording and documented battery, torque and slew boundaries. Unit reviews sample cumulative reasoning, with separate scored checks for each of the 44 practice lessons. Takeaways remain optional by lesson. |
+
 **Review status:** Independent technical, instructional, model-to-UI, provenance, and assessment review complete on isolated checkout base `e05c89a2` (`t3/review-spacecraft-systems`). **Human subject-matter expert approval outstanding.**
 
 - **Reviewed date:** 11 December 2026

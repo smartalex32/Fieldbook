@@ -1,5 +1,9 @@
 # Batch 16 independent review — Space Mission Operations & Ground Systems
 
+## Integration disposition
+
+The revision at `6b844840` fixes all ten request bars and separates overlapping unserved requests. It aligns the recorder lesson with net-flow accounting and gives the 34 practice lessons distinct outcomes. It clarifies captions, data validity, link limits and observation times. It adds the missing preparatory links and expands first-use terms. The assessment keys occur 24 times in each position. The score revision refreshes any recorded results for this candidate while retaining progress and resume state. [Course plan](../../space-mission-operations-ground-systems-course-plan.md#review-record)
+
 **Review status:** Independent AI technical, mathematical, curriculum, visual-spec, and editorial review complete on Fieldbook HEAD `3859697109e8e44b9945db4150121079ab1a24d5` (`t3/review-space-mission-operations`, matching `course/batch-16`). **Human subject-matter expert approval outstanding.** Full catalog registration (`src/courses.js`), integrated `npm test`, `npm run build`, and combined Batch 16 Playwright acceptance remain owned by integration (this review worktree has no `node_modules`; all 11 pure-model tests in `test/space-mission-operations-ground-systems-models.test.js` pass under Node `v26.14.0`).
 
 - **Reviewed date:** 11 December 2026
