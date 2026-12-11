@@ -71,6 +71,6 @@ export const reference = {
     { title: 'Step-index fibre cutoff', text: '\\[V=2\\pi a\\,\\mathrm{NA}/\\lambda_0\\] Dimensionless for core radius and vacuum wavelength in m. In weak guidance the first higher spatial family cuts on above about 2.405. Cable cutoff is a separate measured specification.', lessonId: 'guided-modes' },
     { title: 'Chromatic spread', text: '\\[\\Delta t\\simeq|D|L\\Delta\\lambda_0\\] Spread in ps for D in ps/(nm·km), span in km and spectrum width in nm. Use for a narrow band with nearly constant dispersion.', lessonId: 'fibre-loss-and-dispersion' },
     { title: 'Photodiode response and shot noise', text: '\\[I=\\mathcal RP,\\quad i_\\mathrm{sh}=\\sqrt{2q_e(I+I_d)B}\\] Currents in A, responsivity in A/W, power in W, charge in C and equivalent bandwidth in Hz. Applies to a linear unity-gain detector with independent arrivals.', lessonId: 'detector-noise' },
-    { title: 'Michelson displacement per fringe', text: '\\[x=\\lambda_0 N/(2n)\\] Mirror displacement in m from signed fringe count N, vacuum wavelength in m and constant phase index n. Track full turns and fractional fringes.', lessonId: 'interferometric-displacement' },
+    { title: 'Mirror displacement from a signed fringe count', text: '\\[x=\\lambda_0 N/(2n)\\] Mirror displacement in m from signed fringe count N, vacuum wavelength in m and constant phase index n. Track full turns and fractional fringes.', lessonId: 'interferometric-displacement' },
   ],
 };

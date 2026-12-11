@@ -12,7 +12,7 @@ export default function LinkBudgetLab() {
   const result = fibreLink(span, width);
   const low = fibreLink(0, width);
   const high = fibreLink(spanMax, width);
-  return <Lab caption="The synthetic 1550 nm link launches at −4 dBm, with 3 dB fixed loss, 0.25 dB/km attenuation and dispersion of 17 ps/(nm·km). These coefficients describe the example. Actual receiver and cable response require measurements."
+  return <Lab caption="The synthetic 1550 nm link launches at −4 dBm, with 3 dB fixed loss, 0.25 dB/km attenuation and dispersion of 17 ps/(nm·km). Here dB means decibels and dBm means decibels relative to one milliwatt. Use the source’s full wavelength width at half peak power for both timing comparisons. Actual receiver and cable response require measurements."
     controls={<>
       <Slider name="Fibre span" value={span} onChange={setSpan} min={0} max={spanMax} step={1} format={format('km', 0)} />
       <Slider name="Source spectral width" value={width} onChange={setWidth} min={.05} max={1} step={.05} format={format('nm', 2)} />

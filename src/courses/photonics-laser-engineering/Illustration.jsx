@@ -21,11 +21,12 @@ function Box({ x, y, width = 92, children }) {
 const figures = {
   'wave-phase-bridge': {
     title: 'Two field contributions',
-    caption: 'The solid arrows show equal fields at the same reference. In step, their sum is twice the length of one arrow. With opposite phases their sum vanishes. The dashed baselines and end marker show the displacement along the common direction.',
+    caption: 'Each arrow has the same length. In step, the second starts at the first tip and continues in the same direction. With opposite phases, the dashed return arrow starts at the first tip and ends at the original starting point.',
     draw: () => <>
       <path d="M28 78H252M302 78H532" stroke={frame} strokeDasharray="4 5" />
-      <path d="M54 67H135l-10-6m10 6-10 6M135 67H216l-10-6m10 6-10 6M340 62H448l-10-6m10 6-10 6M448 95H340l10-6m-10 6 10 6"
+      <path d="M54 67H135l-10-6m10 6-10 6M135 67H216l-10-6m10 6-10 6M340 67H421l-10-6m10 6-10 6"
         fill="none" stroke={reference} strokeWidth="3" />
+      <path d="M421 67H340l10-6m-10 6 10 6" fill="none" stroke={model} strokeWidth="3" strokeDasharray="6 4" />
       <Label x={140} y={35}>In step</Label>
       <Label x={415} y={35}>Half cycle apart</Label>
       <circle cx="216" cy="78" r="4" fill={model} />
@@ -77,7 +78,8 @@ const figures = {
     title: 'A signal along a fibre link',
     caption: 'The solid guide connects a transmitter to a receiver. Compare the sharp launch pulse at the left with the wider, lower dashed pulse at the right. The traces show model shapes rather than recorded measurements.',
     draw: () => <>
-      <path d="M36 69h32v-36h25v36h35M374 69c24 0 40-20 62-20s41 20 88 20" fill="none" stroke={model} strokeWidth="3" strokeDasharray="7 4" />
+      <path d="M36 69h32v-36h25v36h35" fill="none" stroke={model} strokeWidth="3" />
+      <path d="M374 69c24 0 40-20 62-20s41 20 88 20" fill="none" stroke={model} strokeWidth="3" strokeDasharray="7 4" />
       <path d="M114 112H447m-15-6 15 6-15 6" fill="none" stroke={reference} strokeWidth="3" />
       <Box x={21} y={93}>Transmit</Box>
       <Box x={447} y={93}>Receive</Box>

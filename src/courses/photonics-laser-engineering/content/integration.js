@@ -30,7 +30,7 @@ export const integration = [
       ['The packaged device measures 7 dB loss and the chip path was predicted to contribute 2 dB. What comparison could help localise the missing 2 dB in a 5 dB total model?', 'Measure or bound input and output coupling independently, then compare with a test structure that isolates the on-chip path. Total loss alone does not identify the individual terms.'],
     ],
     check: ['The ring circumference grows while group index stays fixed. What happens to resonance spacing?', ['It grows linearly.', 'It stays fixed.', 'It shrinks as the inverse of circumference.', 'It doubles for every increase in circumference.'], 2, 'A longer loop takes more time to traverse, so the inverse round-trip time decreases.'],
-    equationNotation: { '\\Delta\\nu_\\mathrm{FSR}': 'Frequency spacing between adjacent ring resonances, in hertz.', c: 'Vacuum light speed in metres per second.', n_g: 'Group index, dimensionless.', L: 'Full ring circumference in metres.' },
+    equationNotation: { 'Δν_FSR': 'Frequency spacing between adjacent ring resonances, in hertz.', c: 'Vacuum light speed in metres per second.', n_g: 'Group index, dimensionless.', L: 'Full ring circumference in metres.' },
     sources: [source.rings, source.waves],
   }),
   lesson({

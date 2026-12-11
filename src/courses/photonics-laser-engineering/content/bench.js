@@ -30,7 +30,7 @@ export const passiveBench = [
       ['What is the normal-incidence reflectance if the glass of index 1.50 touches a liquid of index 1.40?', 'The power fraction is (0.10/2.90)² ≈ 0.00119, or 0.119%. Matching the indices reduces the reflection.'],
     ],
     check: ['Light enters glass from air at 30° from the normal. Which angle is smaller?', ['The incident angle', 'Both angles are equal.', 'The transmitted angle', 'The normal is 30° from both rays.'], 2, 'The higher index on the transmitted side requires a smaller sine and a smaller angle in this case.'],
-    equationNotation: { n_1: 'Phase index of the incident medium, dimensionless.', n_2: 'Phase index of the transmitted medium, dimensionless.', '\\theta_1': 'Angle of incidence from the normal, in radians.', '\\theta_2': 'Angle of transmission from the normal, in radians.', R: 'Reflected optical power fraction.' },
+    equationNotation: { n_1: 'Phase index of the incident medium, dimensionless.', n_2: 'Phase index of the transmitted medium, dimensionless.', 'θ_1': 'Angle of incidence from the normal, in radians.', 'θ_2': 'Angle of transmission from the normal, in radians.', R: 'Reflected optical power fraction.' },
     sources: [source.waves, source.optics],
   }),
   lesson({
@@ -50,7 +50,7 @@ export const passiveBench = [
       ['The first dark ring lies 0.40 mrad from the centre. What angular diameter does it mark?', 'The diameter runs from one side to the opposite side through the centre. It is 0.80 mrad.'],
     ],
     check: ['An evenly lit 1 mm stop is replaced by a 2 mm stop at the same wavelength. What happens to the first dark ring angle?', ['It doubles.', 'It halves.', 'It stays fixed.', 'It becomes zero.'], 1, 'At fixed wavelength the angular radius is inversely proportional to the diameter of the opening.'],
-    equationNotation: { '\\theta_\\mathrm{A}': 'Angle in radians from the optical axis to the first dark Airy ring.', '\\lambda': 'Wavelength in the propagation medium, in metres.', 'D_\\mathrm{ap}': 'Circular aperture diameter in metres.' },
+    equationNotation: { 'θ_A': 'Angle in radians from the optical axis to the first dark Airy ring.', '\\lambda': 'Wavelength in the propagation medium, in metres.', 'D_\\mathrm{ap}': 'Circular aperture diameter in metres.' },
     sources: [source.waves, source.optics, source.gaussian],
   }),
   lesson({
@@ -71,7 +71,7 @@ export const passiveBench = [
     lab: 'gaussian',
     labPrompt: 'Keep the wavelength at 632.8 nm. Move the distance to 1.24 m to check the radius, then reduce the waist and compare the divergence half-angle.',
     check: ['At the Gaussian radius, which fraction of on-axis intensity remains?', ['1/2', '1/e', '1/e²', 'Zero'], 2, 'The Gaussian width convention in this course is the intensity 1/e² radius. At that radius the electric field amplitude retains 1/e.'],
-    equationNotation: { z_R: 'Rayleigh length in metres.', w_0: 'Minimum 1/e² intensity radius in metres.', 'w(z)': '1/e² intensity radius at z, in metres.', z: 'Axial distance from the waist in metres.', '\\lambda_0': 'Vacuum wavelength in metres.', '\\theta_\\mathrm{div}': 'Divergence half-angle in radians.' },
+    equationNotation: { z_R: 'Rayleigh length in metres.', w_0: 'Minimum 1/e² intensity radius in metres.', w: '1/e² intensity radius at z, in metres.', z: 'Axial distance from the waist in metres.', 'λ_0': 'Vacuum wavelength in metres.', 'θ_div': 'Divergence half-angle in radians.' },
     sources: [source.gaussian, source.waves],
   }),
   lesson({
@@ -90,7 +90,7 @@ export const passiveBench = [
       ['The ideal circular aperture is stopped down from 5 mm to 2.5 mm at the same focal length and wavelength. What happens to the diffraction spot radius?', 'It doubles, even if stopping down happens to reduce aberrations in a real lens.'],
     ],
     check: ['A lens is in focus but a point still appears as a finite disk in the ideal wave model. What explains the disk?', ['The sensor must be behind the image plane.', 'Diffraction from the finite opening spreads the point image.', 'The optical frequency changes at the lens.', 'Every real image must shrink to a mathematical point.'], 1, 'Ray geometry locates the focus. The wave model gives the finite diffraction pattern around it.'],
-    equationNotation: { f: 'Focal length in metres.', s: 'Object distance in metres.', s_i: 'Image distance in metres, positive for this real image.', w_0: 'Focused Gaussian waist radius in metres.', 'w_\\mathrm{in}': 'Input Gaussian 1/e² intensity radius in metres.', '\\lambda_0': 'Vacuum wavelength in metres.', '\\theta_\\mathrm{A}': 'Angle from the optical axis to the first dark Airy ring, in radians.' },
+    equationNotation: { f: 'Focal length in metres.', s: 'Object distance in metres.', s_i: 'Image distance in metres, positive for this real image.', w_0: 'Focused Gaussian waist radius in metres.', 'w_\\mathrm{in}': 'Input Gaussian 1/e² intensity radius in metres.', 'λ_0': 'Vacuum wavelength in metres.', 'θ_A': 'Angle from the optical axis to the first dark Airy ring, in radians.' },
     sources: [source.optics, source.gaussian, source.waves],
   }),
 ];

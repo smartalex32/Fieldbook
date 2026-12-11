@@ -43,6 +43,7 @@ export const lightSources = [
       ['Repeated copies must return in step', 'A virtual scan through a two-mirror cavity shows narrow peaks. This Fabry–Pérot resonator is a space between two reflecting surfaces. A transmitted field is built from copies that have made different numbers of round trips. When the accumulated phase is an integer number of turns, those copies add. Longitudinal modes differ in how many half-wavelengths fit along the cavity. Transverse modes differ in their pattern across the beam. A practical curved-mirror cavity also has to reproduce the transverse field after each trip. Transverse stability asks whether nearby paraxial rays remain confined over successive trips. The passive transmission model assumes overlap and leaves transverse stability outside the calculation.'],
       ['Spacing is the inverse of the trip time', 'Adjacent longitudinal resonances differ by one phase turn per round trip. For a vacuum cavity of one-way length $L$, $$\\Delta\\nu_{\\mathrm{FSR}}=c/(2L).$$ The free spectral range $\\Delta\\nu_{\\mathrm{FSR}}$ is the peak spacing in hertz, $c$ is vacuum light speed in m/s and $L$ is in metres. The denominator is the round-trip distance. For a uniform dispersive filling, use the round-trip group delay to estimate the local spacing. Group delay is the travel time of the envelope of a narrowband signal.'],
       ['Higher reflectance sharpens the peaks', 'At fixed length, more reflective mirrors let the different copies build over more trips. The linewidth is the width of a peak at half its maximum power. Finesse is spacing divided by linewidth. For identical lossless mirrors with power reflectance $R$, the ideal transmission at detuning $d$ in units of one free spectral range is $$T=\\frac{1}{1+\\frac{4R}{(1-R)^2}\\sin^2(\\pi d)}.$$ The power fractions $T$ and $R$ and detuning ratio $d$ are dimensionless. Scanning a passive resonator shows its transmission, while the emitted spectrum of a laser also depends on gain, loss and which modes compete successfully.'],
+      ['Find both half-power crossings', 'At the centre of the synthetic lossless peak, transmission is one. To halve it at 90% reflectance, set the denominator to two. This gives $360\\sin^2(\\pi d)=1$. Take the inverse sine of $1/\\sqrt{360}$ in radians and divide by $\\pi$. The two crossings lie about 0.01678 spacings either side of the peak. At 999.3 MHz per spacing, each crossing lies 16.77 MHz from the centre, so the full linewidth is 33.55 MHz and the finesse is about 29.79.'],
     ],
     example: ['Predict spacing and the valley between peaks', 'The mirrors in a synthetic vacuum cavity are 0.150 m apart. The light travels 0.300 m per trip, so the spacing is $299{,}792{,}458\\,\\mathrm{m/s}/(0.300\\,\\mathrm m)=999.3$ MHz. With $R=0.90$, the Airy coefficient is $4(0.90)/(0.10)^2=360$. At a detuning of half a spacing, the sine squared is one, so $T=1/361\\approx0.00277$. At each resonance the ideal transmission is one.'],
     practice: [
@@ -50,10 +51,10 @@ export const lightSources = [
       ['Identical mirror reflectances rise at fixed cavity length. Which changes more directly, the peak spacing or the linewidth?', 'The linewidth narrows. The peak spacing is set by the round-trip delay, which is fixed here.'],
     ],
     lab: 'resonator',
-    labPrompt: 'Compare valleys and peak widths at 90% and 60% reflectance. Then double the cavity length and track the spacing in megahertz.',
+    labPrompt: 'Compare valleys and peak widths at 90% and 60% reflectance. Open the central peak detail and subtract the two half-power detunings to check the linewidth. Then double the length and track the spacing in megahertz.',
     check: ['A 0.30 m vacuum cavity has which approximate longitudinal spacing?', ['250 MHz', '500 MHz', '1,000 MHz', '2,000 MHz'], 1, 'Divide the vacuum light speed by the 0.60 m round trip to get about 500 MHz.'],
-    equationNotation: { '\\Delta\\nu_{\\mathrm{FSR}}': 'Free spectral range, the frequency spacing of longitudinal peaks, in hertz.', c: 'Vacuum speed of light in metres per second.', L: 'One-way cavity length in metres.', d: 'Frequency detuning expressed as a dimensionless number of resonance spacings.', T: 'Transmitted power fraction.', R: 'Single-mirror power reflectance.' },
-    sources: [source.waves, source.lasers],
+    equationNotation: { 'Δν_FSR': 'Free spectral range, the frequency spacing of longitudinal peaks, in hertz.', c: 'Vacuum speed of light in metres per second.', L: 'One-way cavity length in metres.', d: 'Frequency detuning expressed as a dimensionless number of resonance spacings.', T: 'Transmitted power fraction.', R: 'Single-mirror power reflectance.' },
+    sources: [source.passiveResonator],
   }),
   lesson({
     id: 'laser-families-and-pulses',
@@ -71,7 +72,7 @@ export const lightSources = [
       ['A source specification gives only average power and repetition frequency. Which further property is needed to estimate peak power for a rectangular pulse?', 'Pulse duration. Average power divided by repetition gives pulse energy, and energy divided by duration gives the peak.'],
     ],
     check: ['Which source property directly tells you how much energy arrives in one pulse?', ['Repetition frequency', 'Cavity length', 'Pulse energy', 'Gain bandwidth'], 2, 'Pulse energy is the integral of optical power over the pulse.'],
-    equationNotation: { 'P_\\mathrm{avg}': 'Time-averaged optical power in watts.', E_p: 'Energy per pulse in joules.', 'f_\\mathrm{rep}': 'Pulse repetition frequency in hertz.', '\\tau_p': 'Pulse duration in seconds.', 'P_\\mathrm{pk}': 'Peak optical power in watts.' },
+    equationNotation: { 'P_\\mathrm{avg}': 'Time-averaged optical power in watts.', E_p: 'Energy per pulse in joules.', 'f_\\mathrm{rep}': 'Pulse repetition frequency in hertz.', 'τ_p': 'Pulse duration in seconds.', 'P_\\mathrm{pk}': 'Peak optical power in watts.' },
     sources: [source.lasers, source.communications, source.nistLength],
   }),
   lesson({
@@ -92,6 +93,6 @@ export const lightSources = [
       ['A manufacturer labels a contained laser product for normal use. What must you check before relying on that classification following enclosure damage?', 'Stop and have the laboratory verify accessible exposure and the state of its safeguards. The normal-use classification applies under defined conditions.'],
     ],
     check: ['An enclosed scientific instrument reports an interlock fault. What is the appropriate disposition?', ['Continue if the optical signal still looks correct.', 'Use a camera as proof that the beam is absent.', 'Disable the notification so the simulation continues.', 'Stop use and report the fault for approved verification.'], 3, 'A valid-looking measurement does not establish that an enclosure still controls accessible radiation.'],
-    sources: [source.safety, source.iecProduct, source.iecFibre, source.hazardTerms],
+    sources: [source.safety, source.iecProduct, source.iecFibre, source.ansiSafety, source.hazardTerms],
   }),
 ];

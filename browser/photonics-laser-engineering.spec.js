@@ -57,7 +57,9 @@ test.describe('Photonics', () => {
           const equation = main.locator('#concepts .equation-trigger.equation-display').first();
           if (await equation.count()) {
             await equation.press('Enter');
-            await expect(page.getByRole('tooltip').getByRole('term').first()).toBeVisible();
+            const definitions = page.getByRole('tooltip');
+            await expect(definitions.getByRole('term').first()).toBeVisible();
+            await expect(definitions).not.toContainText('Definition unavailable.');
             await page.keyboard.press('Escape');
             await expect(equation).toBeFocused();
           }
@@ -66,6 +68,34 @@ test.describe('Photonics', () => {
       });
     }
   }
+
+  test('every concept and reference equation defines its symbols', async ({ page }) => {
+    test.setTimeout(60_000);
+    const main = page.getByRole('main');
+    for (const lesson of course.lessons.filter(entry => entry.equationNotation)) {
+      await page.goto(route(lesson.id));
+      const equations = main.locator('#concepts .equation-trigger.equation-display');
+      for (const equation of await equations.all()) {
+        await equation.press('Enter');
+        const definitions = page.getByRole('tooltip');
+        await expect(definitions.getByRole('term').first()).toBeVisible();
+        await expect(definitions, lesson.id).not.toContainText('Definition unavailable.');
+        await page.keyboard.press('Escape');
+        await expect(equation).toBeFocused();
+      }
+    }
+    await page.goto(route('reference'));
+    const equations = main.locator('.equation-trigger.equation-display');
+    await expect(equations).toHaveCount(course.reference.equations.length);
+    for (const equation of await equations.all()) {
+      await equation.press('Enter');
+      const definitions = page.getByRole('tooltip');
+      await expect(definitions.getByRole('term').first()).toBeVisible();
+      await expect(definitions).not.toContainText('Definition unavailable.');
+      await page.keyboard.press('Escape');
+      await expect(equation).toBeFocused();
+    }
+  });
 
   test('visible model traces agree with independent witnesses', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
@@ -95,6 +125,12 @@ test.describe('Photonics', () => {
     await expect(cavity.locator('dl').getByText('0.00277', { exact: true })).toBeVisible();
     await cavity.locator('summary').press('Enter');
     await expect(cavity.getByRole('row', { name: '0.0 0 1.00000' })).toBeVisible();
+    await expect(cavity.getByRole('row', { name: '-16.77 -0.01678 0.50000' })).toBeVisible();
+    await expect(cavity.getByRole('row', { name: '16.77 0.01678 0.50000' })).toBeVisible();
+    await cavity.getByRole('slider', { name: 'Mirror power reflectance' }).press('End');
+    await cavity.getByRole('checkbox', { name: 'Show central peak detail' }).press('Space');
+    const peak = cavity.getByRole('img', { name: 'Central passive resonance with both half-power crossings' });
+    await expect(peak.locator('[data-plot-point]')).toHaveCount(2);
 
     await page.goto(route('guided-modes'));
     const fibre = page.getByRole('region', { name: 'Find the fibre mode cutoff' });
@@ -116,6 +152,8 @@ test.describe('Photonics', () => {
     await expect(detector.locator('dl').getByText('0.40 µA', { exact: true })).toBeVisible();
     await incident.press('Home');
     await expect(detector.locator('dl').getByText('0 · no signal', { exact: true })).toBeVisible();
+    await incident.fill('25');
+    await expect(detector.locator('dl').getByText('Unresolved at the readout ceiling', { exact: true })).toBeVisible();
     await incident.press('End');
     await expect(detector.locator('dl').getByText('10.00 µA', { exact: true })).toBeVisible();
     await expect(detector.locator('dl').getByText('Unavailable while clipped', { exact: true })).toBeVisible();

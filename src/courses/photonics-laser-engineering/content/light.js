@@ -32,7 +32,7 @@ export const describingLight = [
     summary: 'Convert vacuum wavelength into frequency, photon energy and expected photon arrivals.',
     prerequisites: ['light-as-evidence'],
     concepts: [
-      ['A wavelength is a distance', 'The red channel on a spectrometer and its violet channel report equal power. They need not deliver equal numbers of photons. Light is an electromagnetic wave, a travelling change in electric and magnetic fields. Wavelength is the distance between matching points on successive cycles, such as crests. Frequency is how many cycles pass a fixed point each second. In vacuum, a short wavelength means more cycles pass per second.'],
+      ['A wavelength is a distance', 'A spectrometer separates light by wavelength. Its red and violet channels report equal power. They need not deliver equal numbers of photons. Light is an electromagnetic wave, a travelling change in electric and magnetic fields. Wavelength is the distance between matching points on successive cycles, such as crests. Frequency is how many cycles pass a fixed point each second. In vacuum, a short wavelength means more cycles pass per second.'],
       ['Energy in one event', 'Each photon transfers an energy that grows with frequency. $$\\nu=c/\\lambda_0,\\qquad E_\\gamma=h\\nu$$ Here $\\nu$ is frequency in hertz (cycles per second), $c$ is vacuum light speed in metres per second, $\\lambda_0$ is vacuum wavelength in metres, $E_\\gamma$ is one photon’s energy in joules, and $h$ is Planck’s constant in joule seconds. The vacuum speed is exactly 299,792,458 m/s and $h$ is exactly 6.62607015 × 10⁻³⁴ J·s.'],
       ['From optical power to arrivals', 'Power is energy per second. Divide the optical power by the energy per photon to estimate the photon flux, the average number crossing a surface each second. Real detectors record a fraction of those photons. A broad spectrum, which contains a range of frequencies, needs a contribution from each band because each has a different photon energy.'],
     ],
@@ -42,7 +42,7 @@ export const describingLight = [
       ['A filter passes half the power from a narrow 632.8 nm line. What happens to its photon energy?', 'The photon energy stays about 3.14 × 10⁻¹⁹ J because the frequency stays the same. The transmitted photon rate halves.'],
     ],
     check: ['The wavelength of a narrow line in vacuum doubles at fixed power. What doubles?', ['Energy per photon', 'Incident photons per second', 'Optical frequency', 'The speed of light'], 1, 'Doubling wavelength halves frequency and photon energy. Fixed power therefore requires twice the photon rate.'],
-    equationNotation: { '\\nu': 'Optical frequency in hertz.', c: 'Speed of light in vacuum, in metres per second.', '\\lambda_0': 'Vacuum wavelength in metres.', 'E_\\gamma': 'Energy per photon in joules.', h: 'Planck’s constant in joule seconds.' },
+    equationNotation: { '\\nu': 'Optical frequency in hertz.', c: 'Speed of light in vacuum, in metres per second.', 'λ_0': 'Vacuum wavelength in metres.', 'E_\\gamma': 'Energy per photon in joules.', h: 'Planck’s constant in joule seconds.' },
     sources: [source.syllabus, source.constants],
   }),
   lesson({
@@ -64,8 +64,8 @@ export const describingLight = [
     lab: 'interference',
     labPrompt: 'Move the optical path from 0 to 0.5 waves. Then reduce coherence to 0.40 and compare the minimum and maximum port powers.',
     check: ['One arm adds one full vacuum wavelength of optical path. What happens to the ideal port reading?', ['It stays at the same point in the fringe.', 'It becomes a minimum for any starting phase.', 'The coherence falls to zero.', 'The phase changes by π radians.'], 0, 'One vacuum wavelength of optical path adds 2π rad. The cosine repeats.'],
-    equationNotation: { '\\phi': 'Phase difference in radians.', '\\Delta\\ell': 'Difference between the two optical path lengths in metres.', '\\lambda_0': 'Vacuum wavelength in metres.', P: 'Power at the selected port in watts.', 'P_\\mathrm{in}': 'Total input power in watts.', '\\gamma': 'Dimensionless coherence magnitude from zero to one.' },
-    sources: [source.waves, source.optics],
+    equationNotation: { '\\phi': 'Phase difference in radians.', '\\Delta\\ell': 'Difference between the two optical path lengths in metres.', 'λ_0': 'Vacuum wavelength in metres.', P: 'Power at the selected port in watts.', 'P_\\mathrm{in}': 'Total input power in watts.', '\\gamma': 'Dimensionless coherence magnitude from zero to one.' },
+    sources: [source.coherence, source.optics],
   }),
   lesson({
     id: 'polarization-of-light',
