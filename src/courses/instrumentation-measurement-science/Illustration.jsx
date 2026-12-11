@@ -132,7 +132,7 @@ function OpticalPath() {
   return <Flow stages={[
     ['Source', 'wavelength'],
     ['Plane', 'geometry'],
-    ['Photodiode', 'light/dark'],
+    ['Detector', 'light/dark'],
     ['Power', 'inferred', true],
   ]} />;
 }
@@ -165,7 +165,7 @@ const figures = {
   'condition-a-signal': ['Where gain and filtering enter', 'The amplifier and low-pass filter change the signal before conversion. Leave enough voltage headroom and check the filter response where important events occur.', Conditioning],
   'design-data-acquisition': ['A shared scan can contain different sample times', 'Pressure circles precede the matching temperature squares by 25 milliseconds in this synthetic schedule. The spacing between scans is schematic.', Timing],
   'read-measurement-distributions': ['One centre, two spreads', 'Modelled group means are more concentrated than individual readings under the stated independent-reading model. The curves are schematic.', DistributionComparison],
-  'compare-field-and-bench-evidence': ['From incident light to reported power', 'Define the detector plane, capture light and dark current, and convert their difference using matched responsivity. The dashed box is the inferred optical power.', OpticalPath],
+  'compare-field-and-bench-evidence': ['From incident light to reported power', 'At the detector plane, capture the photodiode’s light and dark current and convert their difference using matched responsivity. The dashed box is the inferred optical power.', OpticalPath],
   'validate-and-report': ['Apply a stated upper-end rule', 'The dashed intervals represent three modelled results. The first interval ends below the selected limit, the second spans it, and the third lies above. The project uses the first pattern to report “below”.', DecisionIntervals],
 };
 
