@@ -530,9 +530,9 @@ Static figures (in `Illustration.jsx`):
 
 The course module, lesson references and focused tests are local to this workstream. Integration connects the course to the live catalog and adds the four linked overview refreshers named in the preparation map.
 
-- EC-3 remaining model checks cover direct-call duty fractions above 100%, input validation and consistent year conversion. The lab’s control ranges stay within schedulable duty cycles.
-- EC-4 remaining model checks cover an unknown strategy and selecting offset evidence from replayed provenance. The learner uses fixed, named policies and the seven audited edits.
-- EC-5 remaining model checks cover direct calls with saturated queues, zero-size payloads, degenerate quantization inputs, undefined availability and unknown inference devices. The lesson controls use bounded inputs and the fixed quantization vector.
+- EC-3 now weights sleep current by the remaining time, rejects duty cycles that exceed the available time and uses 365.25 days per year for both capacity and endurance projections.
+- EC-4 validates the strategy and selects observed offset evidence from replayed provenance. Add-wins flags preserve the seven edits’ relevant assertions for review. They describe the merged record and can differ from conditions at the sensor.
+- EC-5 covers saturated queues, zero-size payloads, degenerate quantization inputs, undefined availability and unknown inference devices. The lesson controls use bounded inputs and the fixed quantization vector. The latency chart uses load below one because the selected queue approximation has no finite mean wait at saturation.
 
 #### Maintainability review
 

@@ -24,11 +24,11 @@ function NodeBudget({ settings, set }) {
   const result = nodeEnergy(settings);
   const activities = [
     ['Sensing', 'sensing', color.teal], ['Transmit', 'transmit', color.blue],
-    ['Receive', 'receive', color.amber], ['Sleep baseline', 'sleep', color.muted],
+    ['Receive', 'receive', color.amber], ['Sleep', 'sleep', color.muted],
   ];
   const current = value => quantity(value, 'mA', 4);
   return <>
-    <Scope input={`Synthetic ${nodeCurrents.sleepMa} mA sleep baseline, sensing and radio currents, and 10,400 mAh usable capacity.`}
+    <Scope input={`Synthetic ${nodeCurrents.sleepMa} mA current during sleep, sensing and radio currents, and 10,400 mAh usable capacity.`}
       model="Weight normal and storm duty cycles by time. The displayed ±15% is an illustrative usable-capacity sensitivity, with no allowance for retries."
       choice="Adjust upload intervals until life has enough margin for field conditions." />
     <div className="lab-controls">
