@@ -1,5 +1,9 @@
 # Batch 16 independent review — Edge Computing & IoT Architecture
 
+## Integration disposition
+
+The course revision at `6d08036a` aligns the worked current and lab figures, gives each practice lesson a distinct outcome and corrects the provisioning, fleet and feedback diagrams. It adds inspected production references, separates the equation symbols, and links to the documented refreshers at first use. It guards invalid model inputs and exposes both the local deadline and the age of retained records during outages. The correct choice is strictly longest in 20 of 76 items, down from 47. The score revision refreshes any assessment scores from the candidate while retaining its completion and resume state. [Course plan and verification](../../edge-computing-iot-architecture-course-plan.md#review-record)
+
 **Review status:** Independent AI technical, curriculum, visual-spec, plain-English, and security review complete on Fieldbook HEAD `6aa7a3e48c08e9dccff5be9dcf8788c3e42d7f05` (`t3/review-edge-computing`). **Human subject-matter expert approval outstanding.** No assumptions of broader validation are made: this review worktree has no `node_modules` installed, `edge-computing-iot-architecture` is not yet registered in [`src/courses.js`](../../../src/courses.js), and full `npm test`, `npm run typecheck`, `npm run build`, and Playwright desktop/mobile/adversarial browser suites were **not** executed in this review session (owned by integration).
 
 - **Reviewed date:** 11 December 2026
