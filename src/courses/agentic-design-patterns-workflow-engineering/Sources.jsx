@@ -6,13 +6,16 @@ import recoveryExample from './examples/recover.py?raw';
 import reviewFile from './examples/review.ts?url&no-inline';
 import recoveryFile from './examples/recover.py?url&no-inline';
 
+const learnerPlan = plan.replace(/^# [^\n]*\n\n/, '')
+  .replace(/\[([^\]]+)\]\((?:\.\.\/|batch-16\/)[^)]+\)/g, '$1');
+
 export default function Sources() {
   return <>
     <SourceDocuments
       heading="Agentic Design Patterns & Workflow Engineering sources"
       description="Read the curriculum references and run the self-contained examples on a local machine."
       documents={[
-        ['Curriculum and verification', plan.replace(/^# [^\n]*\n\n/, '')],
+        ['Curriculum and verification', learnerPlan],
         ['TypeScript · Review a candidate', '```ts\n' + reviewExample + '\n```'],
         ['Python · Recover a fixture write', '```python\n' + recoveryExample + '\n```'],
       ]}

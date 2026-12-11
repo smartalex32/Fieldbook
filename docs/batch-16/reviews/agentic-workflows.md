@@ -217,3 +217,20 @@ Every lesson was read in full with only its stated preparation, and every worked
 2. **Catalog registration & shared validation:** Register course in `src/courses.js`, remove planned stub from `src/catalog/planned.js`, run `npm run catalog:index`, `npm test` (including `test/catalog.test.js` and Batch 16 integration tests), `npm run typecheck` (`tsc --noEmit`), and `npm run build`.
 3. **Browser & accessibility acceptance (`npm run test:browser`):** Verify 320 px and 1,280 px viewports, Field Paper light and Blueprint Dark themes, `fontSize: 200%`, `reducedMotion: 'reduce'`, 44 px checkbox targets, `Home`/`End` slider sweeps, `Expand diagram` on all 6 figures, glossary tooltips + Escape dismissal, `Sources` download links and hash routes, and progress/score persistence on a frozen build.
 4. **Live URL & human SME verification:** Confirm external `https://` source URLs resolve cleanly and obtain human subject-matter expert sign-off.
+
+## Integration disposition
+
+Codex applied these changes after the independent review of `5505526`. The review document records the original snapshot. Results below describe the revised candidate.
+
+| Finding | Resolution |
+| --- | --- |
+| AW-1 | Added focused tests for models and the planned sequence. The model rejects invalid times, counts and probabilities. The context path withholds evidence if required reservations exceed the window. Recovery shows a timed retry and rejects a new fixture under the same key. Integration checks the requested target and approved action. |
+| AW-2 | Applied shared lab layout and touch targets. Added a context-use meter, recovery event stepper, trace waterfall, and explicit simulated outcomes. The schedule names work segments by letter and colour. Test failures and target changes can hold the revision. Aligned the state figure with lesson terminology and limited dashed encoding to the variable path. |
+| AW-3 | Removed duplicate header sentences. Kept repo file references in the source plan for maintainers and removed their links from the browser rendering. Both downloadable examples retain their independent sources. |
+| AW-4 | Added published preparation routes at the point of use for tool calls, state, retrieval, duplicate handling and traces. The catalog overview also includes the links when registered. |
+| AW-5 | Reworked close alternatives and distributed keyed positions in the capstone before publication. |
+| AW-6 | Added the three inspected sources to the inventory, reconciled figure placements, gave a 470-minute planning basis, and documented symbols and scope boundaries. |
+| AW-7 | Added the missing terminology and a typeset schedule equation with its variable definitions. The trace lesson introduces the same term used in the glossary. |
+| AW-8 | Expanded JavaScript Object Notation at first use and used “identifier” in lesson prose and questions. |
+| AW-9 | Added the retry reservation and token price example, follow-up application and review prompts, and taught the assumptions behind the independent-round model. |
+| AW-10 | The TypeScript example now checks the requested action at runtime along with target and revision. It passes all four witnesses and standalone strict type checking. |
