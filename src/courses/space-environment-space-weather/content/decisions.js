@@ -13,7 +13,7 @@ export const forecasting = [
     concepts: [
       ['Match instrument to quantity', 'A coronagraph blocks the bright solar disk so it can see the faint surrounding corona. Sequences help estimate ejection speed and direction. Geostationary Operational Environmental Satellites (GOES) monitor X-rays and particles near Earth. Ground magnetometers measure magnetic disturbances that contribute to indices.'],
       ['Use a local sample of the oncoming flow', 'A monitor near the Sun–Earth first Lagrange point (L1) measures density, speed and field in the solar wind about 1.5 million km sunward of Earth. Lead time is distance divided by speed, before processing delays and errors from the shape and orientation of the passing front.'],
-      ['Add a different view', 'An observing position near the fifth Lagrange point (L5), such as the one planned for ESA’s Vigil mission, sees the Sun from an angle relative to the Sun–Earth line. A view from the side can help resolve the projected motion seen from Earth.'],
+      ['Add a different view', 'An observing position near the fifth Lagrange point (L5), such as the one planned for the European Space Agency’s Vigil mission, sees the Sun from an angle relative to the Sun–Earth line. A view from the side can help resolve the projected motion seen from Earth.'],
     ],
     example: ['An upstream shock in fast wind', 'Physics estimate. At 800 km/s, divide 1.5 million km by 800 km/s to get 1,875 s, or 31.3 min. Treat this as the interval available before accounting for processing, distribution and timing errors.'],
     practice: [['How much nominal warning is available at 400 km/s over the same distance?', 'Divide 1.5 million km by 400 km/s to get 3,750 s, or 62.5 min.']],

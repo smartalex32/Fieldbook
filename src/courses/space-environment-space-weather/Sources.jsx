@@ -19,7 +19,7 @@ const documents = [
   ].join('\n')],
   ['Standards and evidence', bibliography([standard('clauses 4–11 and Annexes A–J'), sources.test, sources.charging])],
   ['Solar observations and forecasts', bibliography([sources.sun, sources.cycle, sources.f107, sources.xray, sources.scales, sources.wind, sources.cme, sources.sep, sources.storm, sources.g5, sources.enlil, sources.vigil, sources.riley])],
-  ['Magnetic field, plasma and radiation', bibliography([sources.igrf, sources.coefficients, sources.shue, sources.burton, sources.belts, sources.gcr, sources.radiation])],
+  ['Magnetic field, plasma and radiation', bibliography([sources.igrf, sources.coefficients, sources.shue, sources.burton, sources.belts, sources.beltSlot, sources.gcr, sources.radiation])],
   ['Atmosphere, materials and debris', bibliography([sources.drag, sources.fang, sources.density, sources.pymsis, sources.tec, sources.ao, sources.thermal, sources.outgassing, sources.debris, sources.master, sources.ordem])],
   ['Teaching model provenance', [
     'Kittiwake, the driver scenarios, dose-depth curves and heavy-ion spectra are synthetic. The radiation lab shows sensitivity and a design-factor comparison. It requires flight-specific spectra, transport and part tests before a qualification decision.',

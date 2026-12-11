@@ -17,15 +17,19 @@ function near(actual, expected, tolerance) {
 
 test('the course follows the recovered outline and keeps its preparation, scoring and support routes coherent', () => {
   const plan = readFileSync(new URL('../docs/space-environment-space-weather-course-plan.md', import.meta.url), 'utf8');
-  const orderedIds = [...plan.matchAll(/^[0-9]+\. \x60([a-z-]+)\x60/gm)].map(match => match[1]);
+  const outline = [...plan.matchAll(/^[0-9]+\. \x60([a-z-]+)\x60(.*)$/gm)];
   const units = course.curriculum.flatMap(group => group.units);
   const lessons = units.flatMap(unit => unit.lessons);
   assert.equal(units.length, 12);
   assert.equal(lessons.length, 49);
-  assert.deepEqual(lessons.map(lesson => lesson.id), orderedIds);
+  assert.deepEqual(lessons.map(lesson => lesson.id), outline.map(([, id]) => id));
   assert.equal(lessons.reduce((sum, lesson) => sum + lesson.minutes, 0) + 6 * units.length + 60, course.overview.minutes);
   assert.equal(lessons.filter(lesson => lesson.knowledgeCheck).length, 37);
-  assert.equal(lessons.filter(lesson => lesson.illustration).length, 25);
+  assert.equal(lessons.filter(lesson => lesson.illustration).length, 24);
+  assert.deepEqual(lessons.filter(lesson => lesson.illustration).map(lesson => lesson.id),
+    outline.filter(([, , description]) => description.includes('Figure:')).map(([, id]) => id));
+  const sourceRegister = plan.slice(plan.indexOf('## Sources'), plan.indexOf('### Cited, not retrieved'));
+  const symbolTable = plan.slice(plan.indexOf('## Symbols'), plan.indexOf('## Visual direction'));
   const seen = new Set();
   for (const unit of units) {
     const [intro, first] = unit.lessons;
@@ -45,6 +49,10 @@ test('the course follows the recovered outline and keeps its preparation, scorin
       }
       if (lesson.lab) assert.ok(course.labs[lesson.lab].Component);
       assert.ok(lesson.sources.length && lesson.sources.every(source => source.url.startsWith('https://')));
+      for (const source of lesson.sources) assert.ok(sourceRegister.includes(source.url + ')'), `${lesson.id} source missing from plan: ${source.label}`);
+      for (const symbol of Object.keys(lesson.equationNotation ?? {})) {
+        assert.ok(symbolTable.includes(`\\(${symbol}\\)`), `${lesson.id} symbol missing from plan: ${symbol}`);
+      }
       seen.add(lesson.id);
     }
   }
@@ -70,6 +78,7 @@ test('all lesson and reference TeX parses without HTML rendering', () => {
   ]);
   const expressions = [
     ...text.flatMap(body => Array.from(body.matchAll(/\$([^$\n]+)\$/g), match => match[1])),
+    ...lessons.flatMap(lesson => Object.keys(lesson.equationNotation ?? {})),
     ...course.reference.equations.flatMap(equation => Array.from(equation.text.matchAll(/\\\((.*?)\\\)/g), match => match[1])),
   ];
   assert.ok(expressions.length > 40);
@@ -164,6 +173,7 @@ test('pressure balance, ECSS and Shue expose their separate witnesses', () => {
   near(p * 1e9, 1.3381, .0001);
   near(m.pressureBalanceStandoff(p), 10.084, .002);
   near(m.pressureBalanceStandoff(64 * p), 5.042, .001);
+  near(m.ecssStandoff(5, 400), 11.147, .001);
   near(m.ecssStandoff(8, 450), 9.910, .001);
   const shape = m.shueMagnetopause(0, p * 1e9);
   near(shape.r0, 10.895, .002);

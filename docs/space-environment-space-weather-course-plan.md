@@ -73,7 +73,7 @@ Access date for every source: 11 December 2026 unless stated otherwise.
 
 | Key | Citation | Topics supported |
 | --- | --- | --- |
-| ECSS | ECSS Secretariat, *ECSS-E-ST-10-04C Rev.1 Space engineering — Space environment*, 15 June 2020. [ecss.nl](https://ecss.nl/standard/ecss-e-st-10-04c-rev-1-space-environment-15-june-2020/). Full text inspected: clauses 4–11 and Annexes A–J, Tables 6-1 to 6-4, 8-1, 8-2, Eq. E-2. | Coverage map curriculum B. TSI 1361 W/m² (Table 6-2); reference F10.7 and Ap levels (Table 6-3); Kp–ap conversion (Table 6-1); NRLMSISE-00 required for density (7.2); worst-case GEO charging plasma (Table 8-1); solar wind mean and range (Table 8-2); L1 lead time 30–90 min (8.2.6); radiation belts 100–65 000 km and South Atlantic Anomaly (9.1.2.1); GCR flux of a few particles cm⁻² s⁻¹ and anticorrelation with activity (9.1.2.3); ion westward and electron eastward drift (5.1); magnetopause expression E-2; debris impact speeds 10 km/s LEO, 5 km/s GEO, 20 km/s meteoroids (10.2); nominal debris models without added margin (10.2.6); contamination interactions (11.2). |
+| ECSS | ECSS Secretariat, *ECSS-E-ST-10-04C Rev.1 Space engineering — Space environment*, 15 June 2020. [ecss.nl](https://ecss.nl/standard/ecss-e-st-10-04c-rev-1-space-environment-15-june-2020/). Full text inspected: clauses 4–11 and Annexes A–J, Tables 6-1 to 6-4, 8-1, 8-2, and Eq. E-2 in Annex E (§E.4). | Coverage map curriculum B. TSI 1361 W/m² (Table 6-2); reference F10.7 and Ap levels (Table 6-3); Kp–ap conversion (Table 6-1); NRLMSISE-00 required for density (7.2); worst-case GEO charging plasma (Table 8-1); solar wind mean and range (Table 8-2); L1 lead time 30–90 min (8.2.6); radiation belts 100–65 000 km and South Atlantic Anomaly (9.1.2.1); GCR flux of a few particles cm⁻² s⁻¹ and anticorrelation with activity (9.1.2.3); ion westward and electron eastward drift (5.1); magnetopause expression E-2; debris impact speeds 10 km/s LEO, 5 km/s GEO, 20 km/s meteoroids (10.2); nominal debris models without added margin (10.2.6); contamination interactions (11.2). |
 | ASEN | University of Colorado Boulder, *ASEN 5335 Aerospace Environment, Fall 2023 syllabus*. [colorado.edu](https://www.colorado.edu/aerospace/sites/default/files/attached-files/asen_5335_fall_2023-syllabus.pdf). Modules 0–7 and reading list inspected. | Coverage map curriculum A. Reading list names Knipp (2011), Tascione (2010), Tribble (2003) and Pisacane (2016). |
 | SWPC-scales | NOAA Space Weather Prediction Center, *NOAA Space Weather Scales*. [spaceweather.gov](https://www.spaceweather.gov/noaa-scales-explanation) | R1–R5 thresholds M1, M5, X1, X10, X20; S1–S5 at 10¹–10⁵ pfu ≥10 MeV; G1–G5 at Kp 5, 6, 7, 8 (including 9−), 9. |
 | SWPC-F107 | NOAA SWPC, *F10.7 cm Radio Emissions*. [spaceweather.gov](https://www.spaceweather.gov/phenomena/f107-cm-radio-emissions) | 2800 MHz flux, 1 sfu = 10⁻²² W m⁻² Hz⁻¹, range from below 50 to above 300 sfu. |
@@ -82,6 +82,7 @@ Access date for every source: 11 December 2026 unless stated otherwise.
 | SWPC-wind | NOAA SWPC, *Solar Wind*. [spaceweather.gov](https://www.spaceweather.gov/phenomena/solar-wind) | Slow wind about 400 km/s; coronal-hole streams 500–800 km/s. |
 | SWPC-storm | NOAA SWPC, *Geomagnetic Storms*. [spaceweather.gov](https://www.spaceweather.gov/phenomena/geomagnetic-storms) | Southward IMF, CMEs and co-rotating interaction regions; Dst and Kp. |
 | SWPC-SEP | NOAA SWPC, *Solar Radiation Storm*. [spaceweather.gov](https://www.spaceweather.gov/phenomena/solar-radiation-storm) | ≥10 MeV protons, 10 pfu threshold, polar access, damage to circuits. |
+| SWPC-drag | NOAA Space Weather Prediction Center, *Satellite Drag*. [spaceweather.gov](https://www.spaceweather.gov/impacts/satellite-drag) | Drag in low Earth orbit and how solar and geomagnetic heating change density and orbital decay. |
 | SWPC-G5 | NOAA SWPC, *G5 Conditions Observed*, 10 May 2024. [spaceweather.gov](https://www.spaceweather.gov/news/g5-conditions-observed) | Observation: G5 first observed 10 May 2024 18:54 EDT. |
 | USGS-G5 | USGS Geomagnetism Program, *Space Weather Events of May 10, 2024*. [usgs.gov](https://www.usgs.gov/programs/geomagnetism/science/may-10-2024-magnetic-disturbance) | Previous G5 storm on 31 October 2003 (search summary of the page; see register). |
 | SWPC-glossary | NOAA SWPC, *Space Weather Glossary*, radiation belts entry. [spaceweather.gov](https://www.spaceweather.gov/content/space-weather-glossary) | Belts roughly 1.2–6 Earth radii above the equator; inner-belt 10–50 MeV protons. |
@@ -93,18 +94,21 @@ Access date for every source: 11 December 2026 unless stated otherwise.
 | NCEI-IGRF | NOAA NCEI, *International Geomagnetic Reference Field* and IGRF-14 coefficient file. [ncei.noaa.gov](https://www.ncei.noaa.gov/products/international-geomagnetic-reference-field), [igrf14coeffs.txt](https://www.ngdc.noaa.gov/IAGA/vmod/coeffs/igrf14coeffs.txt) | 2025 dipole coefficients g₁⁰ = −29 350.0, g₁¹ = −1410.3, h₁¹ = 4545.5 nT, giving \(B_0=29\,733\) nT and a 9.21° tilt. |
 | NCEI-poles | NOAA NCEI, *Wandering of the Geomagnetic Poles*. [ncei.noaa.gov](https://www.ncei.noaa.gov/products/wandering-geomagnetic-poles) | Dipole axis inclined 9.21° (WMM2025). |
 | Burton | UC Berkeley Space Sciences Laboratory, *Dst index estimate* (Burton, McPherron and Russell 1975 model). [ssl.berkeley.edu](https://sprg.ssl.berkeley.edu/dst_index/estimate.html) | \(d=-1.5\times10^{-3}\) nT s⁻¹ (mV/m)⁻¹, threshold 0.5 mV/m, \(a=3.6\times10^{-5}\) s⁻¹ (7.7 h), \(b=0.20\) nT (eV cm⁻³)^−½, \(c=20\) nT. |
-| deGroh | de Groh, K. K. and Banks, B. A., *Space Environmental Exposure of the MISSE 9–15 Polymers and Composites Experiment 1–4*, NASA/TM-20240000755/REV1, April 2025. [ntrs.nasa.gov](https://ntrs.nasa.gov/api/citations/20240000755/downloads/TM-20240000755REV1.pdf) | Kapton H erosion yield 3.0 × 10⁻²⁴ cm³/atom, density 1.4273 g/cm³; AO most abundant species from 180 to 650 km; LEO threats list. |
+| deGroh | de Groh, K. K. and Banks, B. A., *Space Environmental Exposure of the MISSE 9–15 Polymers and Composites Experiment 1–4*, NASA/TM-20240000755/REV1, April 2025. [NASA Technical Reports Server](https://ntrs.nasa.gov/citations/20240000755) (linked report PDF inspected) | Kapton H erosion yield 3.0 × 10⁻²⁴ cm³/atom, density 1.4273 g/cm³; AO most abundant species from 180 to 650 km; LEO threats list. |
 | Klingenstein | Klingenstein, M. et al., *Annales Geophysicae* 43, 835 (2025). [angeo.copernicus.org](https://angeo.copernicus.org/articles/43/835/2025/) | Reproduces the Shue et al. (1998) standoff \(r_0=(10.22+1.29\tanh(0.184(B_z+8.14)))\,D_p^{-1/6.6}\) and flaring \(\alpha=(0.58-0.007B_z)(1+0.024\ln D_p)\), inspected in §1, Eqs. 2–3. |
-| Riley | Riley, P. et al., *Forecasting the Arrival Time of Coronal Mass Ejections: Analysis of the CCMC CME Scoreboard*, Space Weather 16, 1245 (2018). [arXiv:1810.07289](https://arxiv.org/abs/1810.07289) | Best models: mean error −1 h, mean absolute error 13 h, standard deviation 15 h; typical ±10 h with standard deviations often above 20 h (search summary of abstract). |
+| Riley | Riley, P. et al., *Forecasting the Arrival Time of Coronal Mass Ejections: Analysis of the CCMC CME Scoreboard*, Space Weather 16, 1245 (2018). [arXiv:1810.07289](https://arxiv.org/abs/1810.07289) | Best models: mean error −1 h, mean absolute error 13 h, standard deviation 15 h; typical mean errors within 10 h with standard deviations often above 20 h (author abstract inspected). |
 | Fang | Fang, T.-W. et al., *Space Weather Environment During the SpaceX Starlink Satellite Loss in February 2022*, Space Weather (2022). [NOAA repository](https://repository.library.noaa.gov/view/noaa/53091) | Observation: 38 of 49 satellites launched 3 February 2022 lost after insertion during a geomagnetic disturbance, with enhanced density identified as the cause by the published study. NOAA repository description inspected. |
 | GSFC-outgas | NASA GSFC, *Outgassing Database* and KSC preferred practice 1410. [etd.gsfc.nasa.gov](https://etd.gsfc.nasa.gov/capabilities/outgassing-database/), [extapps.ksc.nasa.gov](https://extapps.ksc.nasa.gov/Reliability/Documents/Preferred_Practices/1410.pdf) | ASTM E595 screening at TML < 1.0 % and CVCM < 0.10 %, 125 °C for 24 h with a 25 °C collector (search summary). |
 | NASA-GCR | NASA GSFC Imagine the Universe, *Cosmic Rays*. [imagine.gsfc.nasa.gov](https://imagine.gsfc.nasa.gov/science/toolbox/cosmic_rays1.html) | About 90 % protons, 9 % helium, 1 % heavier nuclei by number (search summary). |
 | FCC | US Federal Register 89 (154), *Space Innovation; Mitigation of Orbital Debris in the New Space Age*, 9 August 2024; FCC 22-74. [govinfo.gov](https://www.govinfo.gov/content/pkg/FR-2024-08-09/html/2024-17093.htm) | Five-year post-mission disposal for FCC-authorized spacecraft ending below 2000 km (adopted 29 September 2022). |
-| pymsis | Lucas, G. et al., *pymsis 0.13.0* (NRLMSIS 2.1 wrapper) and Emmert, J. T. et al., *NRLMSIS 2.0*, Earth and Space Science 8 (2021). [pymsis docs](https://swxtrec.github.io/pymsis/), [doi:10.1029/2020EA001321](https://doi.org/10.1029/2020EA001321) | Frozen density and atomic-oxygen table, regenerated locally (script below). |
+| pymsis | Lucas, G. et al., *pymsis 0.13.0* (NRLMSIS 2.1 wrapper) and Emmert, J. T. et al., *NRLMSIS 2.0*, Earth and Space Science 8 (2021). [pymsis docs](https://swxtrec.github.io/pymsis/), [doi:10.1029/2020EA001321](https://doi.org/10.1029/2020EA001321) | The paper documents the preceding 2.0 model. The frozen density and atomic-oxygen table was regenerated locally with pymsis and NRLMSIS 2.1 (script below). |
 | NASA-HDBK-4002B | NASA, *Mitigating In-Space Charging Effects*. [NASA Standards](https://standards.nasa.gov/standard/nasa/nasa-hdbk-4002) | Surface and internal charging mechanisms and mitigation, read with ECSS §8.2.5. |
 | NASA avionics | NASA Small Spacecraft Technology, *Small Spacecraft Avionics*, §8.2.1. [NASA](https://www.nasa.gov/smallsat-institute/sst-soa/small-spacecraft-avionics/) | Cumulative dose, displacement damage and single-event outcomes in electronics. |
-| IRENE | AFRL, *IRENE-AE9/AP9/SPM*. [Model documentation](https://www.vdl.afrl.af.mil/programs/ae9ap9/) | Empirical trapped-particle spectra and statistical uncertainty. Solar particles require separate modelling. |
+| NASA thermal | NASA Small Spacecraft Technology, *Thermal Control*, §§7.1–7.2. [NASA](https://www.nasa.gov/smallsat-institute/sst-soa/thermal-control/) | Heat balance, optical properties, coatings and small spacecraft thermal response. |
+| IRENE | AFRL, *International Radiation Environment Near Earth (IRENE)*. [Model documentation](https://www.vdl.afrl.af.mil/programs/ae9ap9/) | Empirical trapped-particle spectra and statistical uncertainty. Solar particles require separate modelling. |
+| Belt slot | Fung, S. F., Shao, X., and Tan, L. C., *Long-Term Variations of the Electron Slot Region and Global Radiation Belt Structure*. [NASA Technical Reports Server](https://ntrs.nasa.gov/api/citations/20060004825/downloads/20060004825.pdf), abstract and introduction. | Observed shifts in the quiet-time slot. The figure uses a representative crossing near \(L=2.5\). |
 | ESA TEC | Sanz Subirana et al., *Ionospheric Delay*. [ESA Navipedia](https://gssc.esa.int/navipedia/index.php/Ionospheric_Delay) | First-order group delay, electron content and frequency dependence. |
+| ESA debris | European Space Agency, *Space debris by the numbers*. [ESA](https://www.esa.int/articles/space-debris-by-the-numbers) | Counts of catalogued objects and statistical population estimates. |
 | Debris models | ESA [Space Debris User Portal](https://sdup.esoc.esa.int/) and NASA [Orbital Debris Program Office, Modeling](https://orbitaldebris.jsc.nasa.gov/modeling/) | Statistical flux sources for micro-particle exposure. |
 | GEVS | NASA GSFC, *General Environmental Verification Standard*. [NASA Standards](https://standards.nasa.gov/standard/gsfc/gsfc-std-7000) | Environmental verification framework, used with mission-specific conditions. |
 
@@ -180,14 +184,14 @@ Follow energy and matter from the Sun to near-Earth space.
 **Unit 1 · Space environment orientation (`environment-orientation`)** — review `orientation-review`
 
 1. `space-environment-introduction` *Explanation only.* "What does a spacecraft meet after launch?" Kittiwake leaves the rideshare adapter. Names drivers, environments, effects and decisions. Terms: space environment, space weather. Figure: driver-to-decision chain.
-2. `drivers-environments-and-effects` "Drivers, environments and effects." Opening: one solar event produces four different problems on Kittiwake. Concepts: the four drivers; particle energy in eV; flux and fluence. Terms: electronvolt, flux, fluence. Prerequisite: introduction. Figure: chain diagram.
+2. `drivers-environments-and-effects` "Drivers, environments and effects." Opening: one solar event produces four different problems on Kittiwake. Concepts: the four drivers; particle energy in eV; flux and fluence. Terms: electronvolt, flux, fluence. Prerequisite: introduction. Figure: four parallel paths from the Sun.
 3. `observations-models-and-decisions` "Observations, models and decisions." Opening: three different numbers for the same density. Concepts: provenance classes; model inputs and validity ranges; margins as decisions. Terms: empirical model, physics-based model, margin. Figure: provenance triad.
 
 **Unit 2 · Solar structure and activity (`solar-activity`)** — review `solar-activity-review`
 
 4. `solar-activity-introduction` *Explanation only.* "Why does the Sun's output change?" Terms: photosphere, corona, sunspot.
 5. `solar-structure-and-radiation` "Solar structure and radiant output." Opening: Kittiwake's solar array and the 1361 W/m² standard value. Concepts: layers; inverse square; spectral variability larger in EUV and X-ray. Terms: total solar irradiance, extreme ultraviolet. Figure: layered Sun.
-6. `sunspots-and-the-solar-cycle` "Sunspots, magnetic activity and the solar cycle." Opening: choosing a launch year for a drag-sensitive orbit. Concepts: sunspot number, 11- and 22-year cycles, F10.7 in sfu, Cycle 25. Terms: solar cycle, F10.7, solar flux unit. Figure: cycle schematic with ECSS activity levels.
+6. `sunspots-and-the-solar-cycle` "Sunspots, magnetic activity and the solar cycle." Opening: choosing a launch year for a drag-sensitive orbit. Concepts: sunspot number, 11- and 22-year cycles, F10.7 in sfu, Cycle 25. Terms: solar cycle, F10.7, solar flux unit. Figure: schematic activity peaks and polarity reversal.
 7. `flares-and-radio-blackouts` "Solar flares and radio blackouts." Opening: an M5 flare during a ground pass. Concepts: GOES class scale, R scale, light-time and D-region absorption. Terms: flare, X-ray class, radio blackout. Figure: logarithmic class ladder.
 
 **Unit 3 · Solar wind, eruptions and energetic particles (`solar-wind-and-eruptions`)** — review `solar-wind-review`
@@ -204,10 +208,10 @@ Explain how charged particles move and how Earth's field organises them.
 **Unit 4 · Space plasma and charged-particle motion (`plasma-and-particle-motion`)** — review `particle-motion-review`
 
 12. `plasma-and-particles-introduction` *Explanation only.* "How does a magnetic field steer a particle?" Reminds learners of the Lorentz force with a link to RF `electric-and-magnetic-fields`.
-13. `plasma-fundamentals` "Plasma density, temperature and shielding." Concepts: quasi-neutrality, temperature in eV, Debye length, plasma frequency, plasma beta and frozen-in field. Terms: plasma, Debye length, plasma frequency, plasma beta. Figure: plasma regimes on log axes.
+13. `plasma-fundamentals` "Plasma density, temperature and shielding." Concepts: quasi-neutrality, temperature in eV, Debye length, plasma frequency, plasma beta and frozen-in field. Terms: plasma, Debye length, plasma frequency, plasma beta.
 14. `gyration-and-pitch-angle` "Gyration, gyroradius and pitch angle." Concepts: Lorentz factor bridge, gyroradius, gyrofrequency, pitch angle. Lab `particle-motion` (uniform field). Prerequisite: introduction.
-15. `magnetic-mirrors-and-loss-cones` "Magnetic mirrors and the loss cone." Concepts: first adiabatic invariant, mirror condition, dipole field line, loss cone. Lab `particle-motion` (dipole bounce).
-16. `drift-shells-and-trapping` "Bounce, drift and trapped populations." Concepts: time-scale hierarchy, gradient-curvature drift and its direction, drift period, ring current. Lab `particle-motion` (dipole drift).
+15. `magnetic-mirrors-and-loss-cones` "Magnetic mirrors and the loss cone." Concepts: first adiabatic invariant, mirror condition, L as the equator-crossing distance in Earth radii, loss cone. Lab `particle-motion` (dipole bounce).
+16. `drift-shells-and-trapping` "Bounce, drift and trapped populations." Concepts: time-scale hierarchy, gradient-curvature drift and its direction, drift period, ring current. Lab `particle-motion` (dipole drift). Figure: gyration, bounce and projected drift.
 
 **Unit 5 · Earth's magnetosphere (`magnetosphere`)** — review `magnetosphere-review`
 
@@ -220,7 +224,7 @@ Explain how charged particles move and how Earth's field organises them.
 
 21. `storms-introduction` *Explanation only.* "What happens to geospace during a storm?"
 22. `geomagnetic-storms-and-indices` "Geomagnetic storms and their indices." Concepts: Kp, ap and the G scale, Dst and storm phases, ring-current energy, Burton model. Lab `magnetosphere` (storm). Prerequisite: introduction.
-23. `radiation-belts-and-the-south-atlantic-anomaly` "Radiation belts and the South Atlantic Anomaly." Concepts: belt structure, sources and losses, storm-time variability, AE8/AP8 and AE9/AP9 models, LEO passes through the anomaly. Figure: belts with orbits.
+23. `radiation-belts-and-the-south-atlantic-anomaly` "Radiation belts and the South Atlantic Anomaly." Concepts: belt structure, sources and losses, storm-time variability, AE8/AP8 and AE9/AP9 models, LEO passes through the anomaly. Figure: representative dipole lines through the belts and slot.
 
 ### Group 3 · Atmosphere, radiation and materials effects (`exposure-and-effects`)
 
@@ -228,7 +232,7 @@ Turn environments into exposure for the Kittiwake design.
 
 **Unit 7 · Thermosphere, ionosphere and drag (`upper-atmosphere`)** — review `upper-atmosphere-review`
 
-24. `upper-atmosphere-introduction` *Explanation only.* "Why does an orbit decay faster at solar maximum?" Figure: atmosphere layers and composition.
+24. `upper-atmosphere-introduction` *Explanation only.* "Why does an orbit decay faster at solar maximum?" Figure: cool and warm neutral-density profiles and a sensitivity band.
 25. `thermosphere-structure-and-scale-height` "Thermosphere structure and scale height." Concepts: hydrostatic balance, scale height, composition change with height, exospheric temperature. Lab `drag-decay` (profiles).
 26. `thermospheric-variability` "Solar and geomagnetic density variability." Concepts: EUV heating, storm Joule heating, model inputs F10.7, F10.7 81-day mean and Ap, the February 2022 Starlink loss. Terms: Joule heating, NRLMSIS.
 27. `drag-and-orbital-decay` "Drag, ballistic coefficient and orbital decay." Concepts: decay rate for a circular orbit, lifetime integration, attitude and area. Lab `drag-decay` (lifetime).
@@ -269,7 +273,7 @@ Use observations and models with their uncertainty to specify and verify a desig
 **Unit 12 · Environment specification and qualification (`environmental-qualification`)** — review `qualification-review`
 
 45. `qualification-introduction` *Explanation only.* "How do we show a design will survive?"
-46. `environments-across-orbital-regimes` "Environments across orbital regimes." Concepts: LEO, polar LEO, MEO, GEO, HEO and interplanetary hazards. Lab `exposure` (regimes). Prerequisite: introduction.
+46. `environments-across-orbital-regimes` "Environments across orbital regimes." Concepts: LEO, polar LEO, MEO, GEO, HEO and interplanetary hazards. Lab `exposure` (regimes). Prerequisite: introduction. Figure: qualitative hazard screening by orbit.
 47. `environment-specification` "Writing an environment specification." Concepts: phases and durations, model choices, margins, handoffs to subsystems and operations. Figure: specification flow.
 48. `environmental-testing-and-evidence` "Environmental testing and evidence." Concepts: radiation tests, thermal vacuum and cycling, charging and AO tests, flight evidence, test limits.
 49. `kittiwake-exposure-review` "Review Kittiwake's exposure." Integrates the course into an orbit recommendation.
@@ -283,7 +287,7 @@ All labs use React views over pure course-specific functions. Native controls pr
 | Lab ID | Views | Controls and model limits |
 | --- | --- | --- |
 | particle-motion | Uniform gyration, dipole mirror and equatorial drift | Species, energy, pitch, field or shell. Centred dipole and 100 km loss boundary. Uniform traces use Boris integration. Bounce uses the adiabatic mirror and field-ratio sensitivity. The proton drift trace is bounded at 60,000 steps, and electron drift uses the analytical estimate. Finite gyro-orbits and launch phase can differ from the guiding-centre estimate. |
-| magnetosphere | Standoff and storm | Standoff varies density, speed, north–south field and a separately entered synthetic Kp. Compare pressure-only estimates with the Shue fit and a ±0.8 Earth-radius sensitivity band. Storm mode varies speed, cloud field and duration in the Burton model. The NOAA scale gives independent reference thresholds. |
+| magnetosphere | Standoff and storm | Standoff varies density, speed, north–south field and a separately entered synthetic Kp. The readouts compare the dipole balance, ECSS pressure-only fit and Shue fit, which has a ±0.8 Earth-radius sensitivity band. Storm mode varies speed, cloud field and duration in the Burton model. The NOAA scale gives independent reference thresholds. |
 | drag-decay | Density profiles and circular lifetime | Quiet, moderate and active table cases, a lifetime cycle option, altitude, ballistic coefficient and density factor. Log-density interpolation uses synthetic activity nodes and frozen global means for one date. It omits local time and seasonal variation. Lifetime stops at 150 km or the 100-year horizon. |
 | exposure | Dose, single-event effects, oxygen erosion and orbital regimes | Compare shielding thickness, exposure time, rating and design factor. The nominal curve, factor-of-two model sensitivity and chosen design allowance have distinct encodings. Other views vary the device threshold, atomic oxygen ram fraction, altitude and solar activity. Highly elliptical exposure uses qualitative guidance for time-resolved analysis. |
 | uncertainty | Arrival and lifetime ensembles | Seed, threshold, mean speed and speed spread, or start altitude and ballistic-coefficient spread. Arrival uses constant speed. Lifetime holds sampled activity fixed in the lab and records horizon-censored runs. The pure cycle option uses sampled F10.7 as the cycle centre, with bounded amplitude and a random phase. |
@@ -314,7 +318,7 @@ ECSS-E-ST-10-04C Rev.1 §7.2 names NRLMSISE-00. NRLMSIS 2.x is its successor. Th
 
 ## Static figures
 
-The 25 lesson illustrations use StaticFigure. The core set covers the Sun–magnetosphere geometry with geostationary radius, dipole geometry and the three particle time scales, thermospheric density and material exposure, and a labelled LEO through highly elliptical hazard matrix. Supporting figures show the driver chain, provenance, solar layers, cycle, flare class ladder, Parker spiral, ejection anatomy, particle sources, reconnection, the ionosphere, charge deposition, contamination, thermal cycling, an impact bumper, the observing chain and specification handoff. Some geometry appears in two lessons with different teaching goals.
+The 24 lesson illustrations use StaticFigure. The core set covers the Sun–magnetosphere geometry with geostationary radius, dipole geometry and the three particle time scales, thermospheric density and material exposure, and a labelled LEO through highly elliptical hazard matrix. Supporting figures show the driver chain, provenance, solar layers, cycle, flare class ladder, Parker spiral, ejection anatomy, particle sources, reconnection, the ionosphere, charge deposition, contamination, thermal cycling, an impact bumper, the observing chain and specification handoff. The scale-height lesson uses the interactive density profiles for its quantitative comparison.
 
 ## Technical verification register
 
@@ -371,31 +375,24 @@ Witnesses are computed from stated inputs in `test/space-environment-space-weath
 
 | Symbol | Meaning | Unit |
 | --- | --- | --- |
-| \(B\), \(B_0\) | Magnetic flux density; equatorial surface dipole value | T (nT) |
-| \(R_E\) | Earth radius, 6371 km | m |
-| \(L\) | Dipole shell parameter | Earth radii |
-| \(\lambda\) | Magnetic latitude | ° |
-| \(\alpha\) | Pitch angle | ° |
-| \(r_g\), \(f_g\) | Gyroradius; gyrofrequency | m; Hz |
-| \(\gamma\), \(p\) | Lorentz factor; momentum | —; kg m/s |
-| \(W\) | Particle kinetic energy | eV |
-| \(n\), \(T\) | Number density; temperature | m⁻³ (cm⁻³); K or eV |
-| \(\lambda_D\), \(f_p\) | Debye length; electron plasma frequency | m; Hz |
-| \(\beta\) | Plasma beta | — |
-| \(P_{dyn}\) | Dynamic pressure | Pa (nPa) |
-| \(r_{mp}\) | Magnetopause standoff distance | \(R_E\) |
-| \(\rho\) | Mass density | kg/m³ |
-| \(H\) | Scale height | m |
-| \(C_D\), \(A\), \(m\), \(C_b\) | Drag coefficient; area; mass; ballistic coefficient \(m/(C_DA)\) | —; m²; kg; kg/m² |
-| \(a\), \(h\), \(\mu\) | Semi-major axis; altitude; Earth's gravitational parameter | m; m; m³/s² |
-| \(D\) | Absorbed dose | Gy (rad) |
-| \(\Phi\), \(\phi\) | Fluence; flux | cm⁻²; cm⁻² s⁻¹ |
-| LET | Linear energy transfer | MeV cm²/mg |
-| \(\sigma\) | Single-event cross-section | cm² |
-| \(Y\) | Atomic-oxygen erosion yield | cm³/atom |
-| \(Dst\), \(Q\), \(\tau\) | Storm index; injection rate; decay time | nT; nT/h; h |
-| \(E_y\) | Dawn–dusk electric field \(v B_s\) | mV/m |
-| \(\alpha_s\), \(\varepsilon\) | Solar absorptance; infrared emissivity | — |
+| \(\phi\), \(\Phi\), \(t\) | Particle flux; fluence; elapsed time | particles/(cm² s); particles/cm²; s (years in the impact model) |
+| \(S\), \(S_1\), \(d\) | Total irradiance; irradiance at one astronomical unit; distance from the Sun | W/m²; W/m²; astronomical units |
+| \(P_{dyn}\), \(n\), \(m_p\), \(v\) | Solar-wind dynamic pressure; proton number density; proton mass; wind speed | Pa (nPa); m⁻³; kg; m/s |
+| \(n_e\), \(T_e\), \(m_e\), \(q\) | Electron number density, temperature and mass; particle charge (magnitude in the plasma-frequency formula) | m⁻³; K; kg; C |
+| \(\lambda _D\), \(f_p\), \(\epsilon _0\), \(k\) | Debye length; electron plasma frequency; vacuum permittivity; Boltzmann’s constant | m; Hz; F/m; J/K |
+| \(r_g\), \(f_g\), \(p\), \(\gamma\), \(\alpha\) | Gyroradius; gyrofrequency; momentum; Lorentz factor; pitch angle | m; Hz; kg m/s; —; ° |
+| \(B\), \(B_0\), \(B_m\), \(B_{eq}\) | Magnetic flux density; equatorial surface dipole field; mirror field; field at the shell’s equatorial crossing | T (nT) |
+| \(r\), \(R_E\), \(L\), \(\lambda\), \(\alpha _{eq}\) | Radius from Earth’s centre; Earth radius (6,371 km); equator-crossing radius divided by Earth radius; magnetic latitude; equatorial pitch angle | m; m; —; °; ° |
+| \(r_{mp}\), \(\mu _0\) | Sunward magnetopause standoff distance; vacuum permeability | m (shown in Earth radii in the lab); N/A² |
+| \(H\), \(T\), \(m\), \(g\) | Scale height; neutral gas temperature; particle mass (spacecraft mass in drag); gravitational acceleration | m; K; kg; m/s² |
+| \(C_D\), \(A\), \(C_b\) | Drag coefficient; projected area (effective encounter area for impacts); ballistic coefficient \(m/(C_DA)\) | —; m²; kg/m² |
+| \(a\), \(\rho\), \(\mu\) | Circular orbital radius; neutral mass density; Earth’s gravitational parameter | m; kg/m³; m³/s² |
+| \(\Delta s\), \(N_e\), \(f\) | Excess group path; electron column density; radio frequency | m; electrons/m²; Hz |
+| \(E_s\), \(J\), \(\rho _e\), \(\epsilon\), \(\tau\) | Steady electric field; deposition current density; electrical resistivity; material permittivity; leakage time constant | V/m; A/m²; Ω m; F/m; s |
+| \(\sigma _{\mathrm{th}}\), \(E\), \(\Delta\alpha _{\mathrm{th}}\), \(\Delta T\) | Uniaxial thermal stress; Young’s modulus; thermal expansion mismatch; temperature change | Pa; Pa; K⁻¹; K |
+| \(\bar{N}\), \(F\), \(e\) | Expected number of impacts; impact flux; base of the natural logarithm | —; particles/(m² year); — |
+
+In the model verification above, \(\sigma _{sat}\) is the saturation cross-section for a single-event effect (cm² per device). The Burton storm equation uses \(\tau\) for storm recovery time in hours. The Shue fit uses \(\alpha\) for its dimensionless flaring exponent, and the standoff witness uses \(f\) for the dimensionless magnetic compression factor.
 
 ## Visual direction
 
@@ -420,7 +417,7 @@ The course follows the [Batch 16 visual design](batch-16/visual-design.md#4-cour
 
 Gemini 4 Neon independently reviewed the recovered pure models on 11 December 2026 (review commit 5af7352c in the integration checkout). The course workstream addressed SE-1 through SE-3 with the focused Node suite, corrected gyro and mirror witnesses, explicit finite-gyroradius caveats, finite degenerate traces, an interpolated lifetime time cap and cycle sampling that retains solar activity variation. The integration lead retained the remaining review findings.
 
-The author checked all 49 lessons against the sequence, plain-English standard and source map. The focused suite checks lesson order and links, all scored routes, TeX, physical reference values and limits. Independent instructional review and human subject-matter review remain pending.
+The author checked all 49 lessons against the sequence, plain-English standard and source map. The integration change `cda28155` covered the remaining SE-4 and SE-5 model findings. The independent full-course instructional and technical review at `9a8bb291` identified SER-1 through SER-9. The follow-up corrected figure geometry and meaning, exposed all three standoff distances, improved first-use explanations and choice balance, aligned citations and notation, removed one duplicate figure and put the uncertainty plots before their readouts. Human subject-matter review remains pending.
 
 ### Maintainability review
 
@@ -439,3 +436,9 @@ Chromium phone emulation at 390 × 820 and 320 × 820 passed with touch and keyb
 The same fixture used reduced motion, minimum and maximum slider settings, alternate select options and five viewport/theme/text combinations across all lessons. Readouts stayed finite, pages had no horizontal overflow, and figure and table focus checks passed. A simulated HTTP 503 on a lazy lab chunk showed the recovery action. Reloading after restoring the asset loaded the lab. A separate sweep exercised 24 combinations of particle, drag and standoff control limits.
 
 The 15 focused Node tests, type check, production build and whitespace check passed. The PostgreSQL-backed repository suite passed 882 tests and failed the planned-listing reservation check in test/learning.test.js. The same 15-listings-versus-zero-reservations failure reproduced on the unmodified handoff base ac253bf6. Final registered browser checks and pull request evidence remain with integration.
+
+### Registered course follow-up
+
+- **Maintainability.** The focused tests check figure placements, cited source URLs, equation symbols and rendered TeX against the plan. The registry supplies four preparation links. The closing lesson links both Batch 16 sibling space courses under Further study. The course, lesson and assessment IDs and answer keys retain their existing values.
+- **Desktop.** The registered public course was checked in Chromium at 1,280 px in both themes. The check measured text bounds on all 24 static figures and exercised the standoff controls with pointer and keyboard input. Changing only the wind’s magnetic direction moved the Shue nose; the two pressure-only readouts stayed fixed.
+- **Mobile and adversarial.** The course was checked at 390 px and 320 px, including 200% root text size. The figure expansion dialog returned focus on Escape, the standoff table was keyboard-reachable, and reset restored the quiet preset. The standoff plot kept the full band inside its frame in weak-wind and high-pressure cases. The course-specific Playwright matrix also exercised both themes, reduced motion, native slider endpoints, touch and score persistence.

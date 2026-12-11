@@ -28,7 +28,7 @@ export const orientation = [
       ['Ask what supports the estimate', 'An empirical model fits a relationship to observations, then estimates conditions for other inputs. A physics estimate applies a law under stated assumptions, such as circular motion. Both can be useful. Record the model version, inputs, domain and what kind of uncertainty the result carries.'],
       ['Write the choice on its own line', 'A decision applies a requirement or threshold to evidence. A margin is extra allowance for uncertainty or degradation. The team can choose to size against higher density without changing what the instrument observed.'],
     ],
-    example: ['Three statements about a dense pass', 'Synthetic observation record. A demo instrument reports 4 × 10⁻¹² kg/m³ at 450 km at 12:00 UTC. An empirical model predicts 3 × 10⁻¹² kg/m³ for the same hour. The team selects 6 × 10⁻¹² kg/m³ as a sizing case by applying a factor of two to the model. The observation remains the datum available to check the prediction.'],
+    example: ['Three statements about a dense pass', 'Synthetic observation record. A demo instrument reports 4 × 10⁻¹² kg/m³ at 450 km at 12:00 Coordinated Universal Time (UTC). An empirical model predicts 3 × 10⁻¹² kg/m³ for the same hour. The team selects 6 × 10⁻¹² kg/m³ as a sizing case by applying a factor of two to the model. The observation remains the datum available to check the prediction.'],
     practice: [['A model gives an orbit life of 4 years. The team sets a 5-year disposal limit. How should the team label the 5-year value?', 'Label it as a requirement or decision threshold. The four-year value is the model result and needs its inputs and uncertainty.']],
     check: ['What information makes a model estimate reproducible?', ['Version, input values and assumptions', 'Decision threshold and responsible team', 'Instrument name and calibration date'], 0, 'Another analyst needs to run the same model under the same conditions.'],
     sources: [standard('§§7.2, 9.3 and 10.2')],
@@ -64,7 +64,7 @@ export const solarActivity = [
     ],
     example: ['Convert a model input', 'Synthetic input. The daily value is 150 sfu and the 81-day mean is 120 sfu. The daily flux density is $150\\times10^{-22}=1.50\\times10^{-20}$ W/(m² Hz). Supply both values if the model accepts both.'],
     practice: [['A daily reading is 190 sfu and its 81-day mean is 125 sfu. How far above the mean is today’s value?', '$190-125=65$ sfu, or $6.5\\times10^{-21}$ W/(m² Hz). The difference describes radio flux density.']],
-    check: ['What role does F10.7 play in a density model?', ['It predicts the magnetic orientation of a CME', 'It measures the local mass density directly', 'It supplies a proxy for solar activity'], 2, 'The observed 10.7 cm radio signal traces activity that affects heating.'],
+    check: ['What role does F10.7 play in a density model?', ['It predicts when a solar eruption will occur', 'It measures the local mass density directly', 'It supplies a proxy for solar activity'], 2, 'The observed 10.7 cm radio signal traces activity that affects heating.'],
     sources: [s.f107, s.cycle, standard('§6.1 and Annex A')],
   }),
   lesson({
@@ -77,7 +77,7 @@ export const solarActivity = [
     ],
     example: ['A dayside HF link during an M5 flare', 'Synthetic irradiance. A peak of $5\\times10^{-5}$ W/m² divided by $10^{-5}$ W/m² gives 5 in the M band. The flare is M5 and reaches the R2 threshold. The team would check a dayside HF path for loss of signal and use its local link evidence.'],
     practice: [['A peak reaches 2 × 10⁻⁴ W/m² in the GOES class band. What is its flare class?', 'Divide by the X-class base of $10^{-4}$ W/m². The multiplier is 2, so the flare is X2.']],
-    check: ['A flare reaches X1. Which impact does R3 describe?', ['Dayside radio absorption linked to X-rays', 'Global magnetic disturbance derived from Kp', 'Energetic proton flux above 10 MeV'], 0, 'The R scale is tied to X-rays and radio blackouts. The G and S scales track other measurements.'],
+    check: ['A flare reaches X1. Which impact does R3 describe?', ['Dayside radio absorption linked to X-rays', 'Disturbance of Earth’s magnetic field', 'Exposure to fast particles from the Sun'], 0, 'R3 describes radio effects on the sunlit side based on the flare’s peak X-ray irradiance.'],
     sources: [s.xray, s.scales],
   }),
 ];
@@ -92,8 +92,8 @@ export const solarWind = [
     prerequisites: ['solar-wind-introduction'], figure: true,
     concepts: [
       ['Use the flow that arrives at Earth', 'Slow solar wind often travels near 400 km/s. Fast streams from coronal holes can travel around 500–800 km/s. A fast stream can catch up with slow wind and compress it. When the compression pattern turns around with the Sun, it is called a co-rotating interaction region.'],
-      ['Count momentum arriving per second', 'The dynamic pressure is momentum flow per unit area. For proton number density $n$ in m⁻³, proton mass $m_p$ in kg and speed $v$ in m/s, the proton-only estimate is $P_{dyn}=nm_pv^2$ in pascals. One cm⁻³ is $10^6$ m⁻³. A nanapascal (nPa) is $10^{-9}$ Pa.'],
-      ['Track the field direction separately', 'The Sun turns while the wind moves outward. Successive parts of a magnetic field line leave from different longitudes, giving a spiral pattern called the Parker spiral. Near Earth, the north–south component of the interplanetary magnetic field helps determine how readily the wind transfers energy to Earth’s magnetic environment.'],
+      ['Count momentum arriving per second', 'The dynamic pressure is momentum flow per unit area. For proton number density $n$ in m⁻³, proton mass $m_p$ in kg and speed $v$ in m/s, the proton-only estimate is $P_{dyn}=nm_pv^2$ in pascals. One cm⁻³ is $10^6$ m⁻³. A nanopascal (nPa) is $10^{-9}$ Pa.'],
+      ['Track the field direction separately', 'The Sun turns while the wind moves outward. Successive parts of a magnetic field line leave from different longitudes, giving a spiral pattern called the Parker spiral. Near Earth, the north–south component of the interplanetary magnetic field (IMF) helps determine how readily the wind transfers energy to Earth’s magnetic environment.'],
     ],
     example: ['Quiet-wind pressure', 'Synthetic inputs. At 5 protons/cm³ and 400 km/s, substitute $5\\times10^6$ m⁻³, $1.67\\times10^{-27}$ kg and $4.0\\times10^5$ m/s. The product is $1.34\\times10^{-9}$ Pa, or 1.34 nPa.'],
     practice: [['What pressure follows if speed doubles to 800 km/s while density stays at 5 protons/cm³?', 'The square of speed gives a factor of four. The pressure is approximately $4\\times1.34=5.36$ nPa.']],
@@ -118,7 +118,7 @@ export const solarWind = [
     prerequisites: ['coronal-mass-ejections'], figure: true,
     concepts: [
       ['Watch the event population', 'Solar energetic particles (SEPs) include protons, electrons and heavier ions. They can be accelerated near a flare and at shocks driven by an ejection. A magnetic connection to the source affects when particles reach Earth. At Earth, high-latitude orbits can give particles greater access to the spacecraft.'],
-      ['Read the proton threshold with its energy band', 'The solar radiation storm scale, S1 through S5, uses integral proton flux at energies of at least 10 MeV, measured in proton flux units (pfu). One pfu is one proton per cm² per second per steradian, or 10,000 per m² per second per steradian. The five lower boundaries are 10, 100, 1,000, 10,000 and 100,000 pfu.'],
+      ['Read the proton threshold with its energy band', 'The National Oceanic and Atmospheric Administration (NOAA) solar radiation storm scale, S1 through S5, counts protons with energies of at least 10 megaelectronvolts (MeV). One MeV is one million electronvolts. The scale uses the flux of those protons, measured in proton flux units (pfu). One pfu is one proton per cm² per second per steradian, a unit of solid angle. That is 10,000 protons per m² per second per steradian. The five lower boundaries are 10, 100, 1,000, 10,000 and 100,000 pfu.'],
       ['Keep the background spectrum in the analysis', 'Galactic cosmic rays (GCRs) are energetic particles arriving from outside the solar system, mostly protons with helium and heavier nuclei. Changes in the solar wind and its magnetic field modulate their intensity, often reducing it near solar maximum. Earth’s field also screens particles according to their momentum per charge and access direction.'],
     ],
     example: ['Classify a synthetic proton reading', 'A reading of 420 pfu above 10 MeV exceeds the 100 pfu S2 threshold and stays below 1,000 pfu. It qualifies as S2 for this exercise. To estimate electronics effects, the analyst still needs the particle spectrum, exposure geometry and part response.'],

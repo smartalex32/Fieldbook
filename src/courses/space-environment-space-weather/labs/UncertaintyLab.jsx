@@ -5,7 +5,7 @@ import { chart, Controls, ExactValues, Metrics, ModelNote, number, Plot, Slider,
 const sampleSize = 160;
 const display = (value, maximum) => value >= maximum ? '≥' + maximum : number(value);
 
-function EnsemblePlot({ result, horizon, threshold, timeUnit }) {
+function EnsemblePlot({ result, threshold, timeUnit }) {
   const minimum = Math.min(result.sorted[0], threshold);
   const maximum = Math.max(result.sorted.at(-1), threshold);
   const step = timeUnit === 'years' ? 10 : 24;
@@ -28,7 +28,11 @@ function EnsemblePlot({ result, horizon, threshold, timeUnit }) {
       </g>}
     </Plot>
     <p>Shaded region · 10th–90th percentiles. Dashed line · median. Dotted line · decision threshold.</p>
-    <ExactValues title="Inspect model percentiles and counts" columns={['Measure', 'Value']}
+  </>;
+}
+
+function EnsembleValues({ result, horizon, timeUnit }) {
+  return <ExactValues title="Inspect model percentiles and counts" columns={['Measure', 'Value']}
       rows={[
         ['10th percentile (' + timeUnit + ')', display(result.p10, horizon)],
         ['50th percentile (' + timeUnit + ')', display(result.p50, horizon)],
@@ -37,7 +41,6 @@ function EnsemblePlot({ result, horizon, threshold, timeUnit }) {
         ['Members meeting threshold rule', Math.round(result.samples.length * result.probability)],
         ...(horizon ? [['Members stopped at horizon', result.capped]] : []),
       ]} />
-  </>;
 }
 
 function Arrival() {
@@ -53,13 +56,14 @@ function Arrival() {
       <Slider name="Arrival deadline" value={windowHours} onChange={setWindow} min={12} max={120} step={1} format={unit('h')} />
       <Slider name="Random seed" value={seed} onChange={setSeed} min={2020} max={2050} />
     </Controls>
+    <EnsemblePlot result={result} threshold={windowHours} timeUnit="hours" />
     <Metrics items={[
       ['Model · median arrival', number(result.p50) + ' h'],
       ['Model · middle 80%', number(result.p10) + '–' + number(result.p90) + ' h'],
       ['Decision threshold · arrives before ' + windowHours + ' h', Math.round(100 * result.probability) + '% of model members'],
     ]} />
-    <EnsemblePlot result={result} threshold={windowHours} timeUnit="hours" />
     <ModelNote>Synthetic draws from a normal speed distribution, clipped to 250–3,000 km/s. Each Earth-directed cloud travels one astronomical unit at fixed speed. Direction, surrounding wind and magnetic field can change impact or severity.</ModelNote>
+    <EnsembleValues result={result} timeUnit="hours" />
   </>;
 }
 
@@ -78,14 +82,15 @@ function Lifetime() {
       <Slider name="Lifetime threshold" value={limitYears} onChange={setLimit} min={2} max={25} format={unit('years')} />
       <Slider name="Random seed" value={seed} onChange={setSeed} min={2020} max={2050} />
     </Controls>
+    <EnsemblePlot result={ensemble} threshold={limitYears} timeUnit="years" />
     <Metrics items={[
       ['Model · median time to 150 km', display(ensemble.p50, 100) + ' y'],
       ['Model · middle 80%', display(ensemble.p10, 100) + ' to ' + display(ensemble.p90, 100) + ' y'],
       ['Decision threshold · exceeds ' + limitYears + ' y', Math.round(100 * ensemble.probability) + '% of model members'],
       ['Model horizon · members stopped at 100 y', ensemble.capped + ' of ' + sampleSize],
     ]} />
-    <EnsemblePlot result={ensemble} threshold={limitYears} timeUnit="years" horizon={100} />
     <ModelNote>Each member holds its sampled solar and geomagnetic activity fixed. The frozen density table averages one date. The model reports censored members at 100 years. Values near the horizon and the exceedance fraction are conditional on these teaching inputs.</ModelNote>
+    <EnsembleValues result={ensemble} timeUnit="years" horizon={100} />
   </>;
 }
 

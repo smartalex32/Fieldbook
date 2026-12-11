@@ -7,53 +7,54 @@ const teal = 'var(--chart-secondary)';
 const amber = 'var(--chart-warning)';
 const accent = 'var(--chart-primary)';
 const plot = 'var(--plot)';
+const halo = { paintOrder: 'stroke', stroke: 'var(--chart-halo)', strokeWidth: 3, strokeLinejoin: 'round' };
+const boxStyles = { model: { stroke: blue, strokeDasharray: '6 4' }, decision: { stroke: amber } };
 
 const sequences = {
   'space-environment-introduction': ['From a driver to a design choice', 'The spacecraft meets a changed environment. The team estimates its effect before deciding how to respond.', [
-    ['Driver', 'Solar heating'], ['Environment', 'Denser gas'], ['Effect', 'More drag'], ['Decision', 'Plan orbit hold'],
+    ['Driver', 'Solar heating'], ['Environment', 'Denser gas'], ['Effect', 'More drag'], ['Decision', 'Plan orbit hold', 'decision'],
   ]],
   'drivers-environments-and-effects': ['Four paths from solar activity', 'These schematic paths can overlap. Each path has a different travel time, interaction and spacecraft effect.', [
-    ['Light', 'Dayside absorption'], ['Wind', 'Pressure on field'], ['Cloud', 'Changing field'], ['Fast particles', 'Energy in circuits'],
-  ]],
+    ['Light', 'Dayside heating'], ['Wind', 'Field pressure'], ['Cloud', 'Changing field'], ['Fast particles', 'Circuit effects'],
+  ], false],
   'observations-models-and-decisions': ['Three lines in the density record', 'Synthetic example. A dated observation has an instrument context. A model has input assumptions. An engineering decision states what requirement or margin applies.', [
-    ['Observation', 'Instrument reading'], ['Model', 'Density estimate'], ['Decision', 'Sizing allowance'],
+    ['Observation', 'Instrument reading'], ['Model', 'Density estimate', 'model'], ['Decision', 'Sizing allowance', 'decision'],
   ]],
   'coronal-mass-ejections': ['A disturbance passes a monitor', 'Schematic passage order. A shock can arrive before its compressed sheath. The ejecta field can change direction through the event.', [
-    ['Upstream wind', 'Before arrival'], ['Shock', 'Flow jumps'], ['Sheath', 'Compressed wind'], ['Ejecta', 'Magnetic cloud'],
+    ['Solar wind', 'Before arrival'], ['Shock', 'Flow jumps'], ['Sheath', 'Compressed wind'], ['Ejecta', 'Magnetic cloud'],
   ]],
-  'energetic-particles-and-cosmic-rays': ['Two sources of energetic particles', 'Solar events can give a brief rise. The galactic background persists and varies with solar activity and geomagnetic access.', [
-    ['Solar particles', 'Event spectrum'], ['Galactic rays', 'Background spectrum'], ['Spacecraft', 'Combined exposure'],
-  ]],
+  'energetic-particles-and-cosmic-rays': ['Two sources of energetic particles', 'Both sources can contribute to spacecraft exposure. Solar events can give a brief rise. The galactic background persists and varies with solar activity and geomagnetic access.', [
+    ['Solar particles', 'Event spectrum'], ['Galactic cosmic rays', 'Background spectrum'],
+  ], false],
   'reconnection-and-energy-input': ['The Dungey cycle', 'A schematic sequence. Dayside reconnection changes connections. Flux travels to the tail, reconnects there and can return to the dayside.', [
     ['Dayside', 'Connect flux'], ['Solar wind', 'Carry tailward'], ['Tail', 'Reconnect'], ['Inner flow', 'Return flux'],
   ]],
-  'spacecraft-charging': ['Two ways charge reaches spacecraft materials', 'Surface charge depends on current balance at an exposed boundary. Penetrating electrons can deposit charge deep inside insulation.', [
-    ['Surface', 'Collect & emit'], ['Insulation', 'Deposit inside'], ['Discharge', 'Local field rises'],
-  ]],
+  'spacecraft-charging': ['Two ways charge reaches spacecraft materials', 'Surface charge depends on current balance at an exposed boundary. Penetrating electrons can deposit charge deep inside insulation. A strong local electric field can cause discharge in either case.', [
+    ['Surface', 'Collects and emits charge'], ['Insulation', 'Charge builds inside'],
+  ], false],
   'vacuum-outgassing-and-contamination': ['An outgassing path to an optical surface', 'Released molecules travel through the thin gas. A cold surface can retain a film that changes the instrument’s transmission.', [
     ['Adhesive', 'Releases gas'], ['Vacuum path', 'Molecules travel'], ['Cold optic', 'Film forms'],
   ]],
   'thermal-cycling-and-material-degradation': ['A thermal cycle loads a bonded joint', 'Two bonded materials expand by different amounts. Repeated changes can strain the joint as its temperature swings.', [
-    ['Sunlight', 'Joint warms'], ['Bond', 'Expansion differs'], ['Eclipse', 'Joint cools'], ['Repeat', 'Strain cycles'],
+    ['Sunlight', 'Joint warms'], ['Bond', 'Unequal growth'], ['Eclipse', 'Joint cools'], ['Repeat', 'Strain cycles'],
   ]],
   'forecasting-introduction': ['Observe a disturbance along the Sun–Earth line', 'Schematically from left to right. Imaging gives earlier notice with uncertain arrival. In-situ sampling upstream refines the near-term expectation. Earth observations record what arrived.', [
-    ['Sun', 'Image eruption'], ['Heliosphere', 'Predict arrival'], ['L1 monitor', 'Sample wind'], ['Earth', 'Observe response'],
+    ['Sun', 'Image eruption'], ['Heliosphere', 'Predict arrival'], ['L1 monitor', 'Sample wind'], ['Earth', 'Track response'],
   ]],
   'environment-specification': ['From orbit inputs to verification evidence', 'Each handoff carries the phase, conditions and units. Record how the estimate becomes a requirement and what supports closure.', [
-    ['Mission phase', 'Orbit & duration'], ['Model case', 'Exposure range'], ['Requirement', 'Design allowance'], ['Evidence', 'Test or analysis'],
+    ['Mission phase', 'Orbit and time'], ['Model case', 'Exposure range', 'model'], ['Requirement', 'Design limit', 'decision'], ['Evidence', 'Test or analysis'],
   ]],
 };
 
-function Flow({ data: [title, caption, entries] }) {
+function Flow({ data: [title, caption, entries, connected = true] }) {
   const width = 520 / entries.length;
   return <StaticFigure title={title} caption={caption} viewBox="0 0 560 128">
     <g fontFamily="inherit" textAnchor="middle">
-      {entries.map(([label, detail], i) => {
+      {entries.map(([label, detail, role], i) => {
         const x = 20 + i * width;
         return <g key={label}>
-          <rect x={x} y="26" width={width - 14} height="74" rx="7" fill={plot} stroke={i === entries.length - 1 ? amber : blue}
-            strokeWidth="2" strokeDasharray={i === 1 ? '6 4' : undefined} />
-          {i < entries.length - 1 && <path d={'M' + (x + width - 13) + ' 63h9l-4 -4m4 4-4 4'} stroke={foreground} fill="none" />}
+          <rect x={x} y="26" width={width - 14} height="74" rx="7" fill={plot} stroke={blue} strokeWidth="2" {...boxStyles[role]} />
+          {connected && i < entries.length - 1 && <path d={'M' + (x + width - 12) + ' 63h10l-4 -4m4 4-4 4'} stroke={foreground} fill="none" />}
           <text x={x + (width - 14) / 2} y="55" fill={foreground} fontSize="15" fontWeight="700">{label}</text>
           <text x={x + (width - 14) / 2} y="78" fill={foreground} fontSize="13">{detail}</text>
         </g>;
@@ -82,25 +83,32 @@ function Cycle() {
   return <StaticFigure title="Two activity peaks and a polarity cycle" caption="Schematic, with time in years from a minimum. The Sun’s large-scale polarity reverses near each activity maximum. Real cycles vary in length, amplitude and timing." viewBox="0 0 560 195">
     <path d="M48 28v115h470" fill="none" stroke={foreground} />
     <path d="M48 134C111 134 99 49 165 49S217 134 283 134 334 61 400 61 451 134 518 134" fill="none" stroke={accent} strokeWidth="3" strokeDasharray="6 4" />
-    <g fill={foreground} fontSize="15">
-      <text x="58" y="30">Relative activity</text><text x="124" y="40">Polarity flips</text><text x="358" y="51">Polarity flips</text>
-      <text x="43" y="165">0</text><text x="271" y="165">11</text><text x="499" y="165">22</text><text x="259" y="187">Years</text>
+    <g fill={foreground} fontSize="15" textAnchor="middle">
+      <text x="23" y="90" transform="rotate(-90 23 90)">Relative activity</text>
+      <text x="165" y="38">Polarity flips</text><text x="400" y="50">Polarity flips</text>
+      <text x="48" y="165">0</text><text x="283" y="165">11</text><text x="518" y="165">22</text><text x="283" y="187">Years</text>
     </g>
   </StaticFigure>;
 }
 
 function FlareScale() {
-  return <StaticFigure title="GOES flare class and NOAA radio blackout thresholds" caption="The base of each X-ray class is ten times the previous one. The NOAA R scale uses specific points on that physical scale. The S and G scales have separate inputs." viewBox="0 0 560 182">
-    <path d="M50 92H523" stroke={blue} strokeWidth="3" />
+  const fluxX = (flux) => 38 + (Math.log10(flux) + 8) * 88;
+  return <StaticFigure title="X-ray flare class and radio blackout thresholds" caption="The base of each X-ray class is ten times the previous one. The amber ticks mark the radio blackout thresholds from M1 (R1) to X20 (R5)." viewBox="0 0 560 182">
+    <path d="M38 92H505" stroke={blue} strokeWidth="3" />
     {[['A1', '10⁻⁸'], ['B1', '10⁻⁷'], ['C1', '10⁻⁶'], ['M1', '10⁻⁵'], ['X1', '10⁻⁴'], ['X10', '10⁻³']].map(([label, flux], i) => (
-      <g key={label} transform={'translate(' + (50 + i * 88) + ' 92)'} fill={foreground} textAnchor="middle" fontSize="15">
-        <path d="M0 -5v10" stroke={blue} strokeWidth="2" /><text y="-16">{label}</text><text y="25">{flux}</text>
+      <g key={label} transform={'translate(' + fluxX(10 ** (i - 8)) + ' 92)'} fill={foreground} textAnchor="middle" fontSize="15">
+        <path d="M0 0v6" stroke={blue} strokeWidth="2" /><text y="25">{label}</text><text y="45">{flux}</text>
       </g>
     ))}
-    <g fill={amber} fontSize="15" fontWeight="700" textAnchor="middle">
-      <text x="313" y="46">R1</text><text x="375" y="46">R2</text><text x="401" y="31">R3</text><text x="490" y="46">R4</text><text x="518" y="31">R5</text>
-    </g>
-    <text x="280" y="155" fill={foreground} textAnchor="middle" fontSize="16">Peak X-ray irradiance (W/m²)</text>
+    {[1e-5, 5e-5, 1e-4, 1e-3, 2e-3].map((flux, i) => {
+      const x = fluxX(flux);
+      const y = i === 2 || i === 4 ? 34 : 59;
+      return <g key={flux}>
+        <path d={`M${x} ${y + 6}V92`} stroke={amber} strokeWidth="2" />
+        <text x={x} y={y} fill={foreground} fontSize="15" fontWeight="700" textAnchor="middle">R{i + 1}</text>
+      </g>;
+    })}
+    <text x="280" y="164" fill={foreground} textAnchor="middle" fontSize="16">Peak X-ray irradiance (W/m², log scale)</text>
   </StaticFigure>;
 }
 
@@ -126,52 +134,76 @@ function Magnetosphere() {
     <circle cx="244" cy="114" r="89" fill="none" stroke={teal} strokeDasharray="2 4" strokeWidth="2" />
     <circle cx="244" cy="114" r="13.5" fill={blue} />
     <path d="M8 105h48l-8 -5m8 5-8 5" fill="none" stroke={foreground} strokeWidth="2" />
-    <g fill={foreground} fontSize="15">
+    <g fill={foreground} fontSize="15" {...halo}>
       <text x="8" y="88">Wind</text><text x="22" y="24">Bow shock</text><text x="53" y="180">Sheath</text>
-      <text x="198" y="147">GEO 6.6 R<tspan baselineShift="sub">E</tspan></text>
-      <text x="350" y="89">Magnetotail</text><text x="362" y="218">Solid quiet · dashed compressed</text>
+      <text x="244" y="149" textAnchor="middle">Geostationary orbit</text>
+      <text x="350" y="100">Magnetotail</text><text x="548" y="218" textAnchor="end">Solid quiet · dashed compressed</text>
     </g>
   </StaticFigure>;
 }
 
 function Belts({ motion = false, showShells = false }) {
-  function shell(radius) {
+  const earthX = 155;
+  const earthY = 110;
+  const earthRadius = 22;
+  const showRegions = !showShells && !motion;
+  const shells = [
+    { l: showRegions ? 1.6 : 2, stroke: amber, label: 'Inner proton region' },
+    { l: showRegions ? 2.5 : 4, stroke: teal, dash: '2 4', label: 'Slot between belts' },
+    { l: showRegions ? 4.5 : 6, stroke: blue, dash: '6 4', label: 'Outer electron region' },
+  ];
+  function shell(l, start = 0, end = 2 * Math.PI) {
     return Array.from({ length: 91 }, (_, i) => {
-      const angle = 2 * Math.PI * i / 90;
-      const r = radius * Math.cos(angle) ** 2;
-      return (177 + r * Math.cos(angle)) + ',' + (110 - r * Math.sin(angle));
+      const angle = start + (end - start) * i / 90;
+      const r = l * earthRadius * Math.cos(angle) ** 2;
+      return (earthX + r * Math.cos(angle)) + ',' + (earthY - r * Math.sin(angle));
     }).join(' ');
   }
   return <StaticFigure title={motion ? 'Gyration, bounce and drift' : showShells ? 'L labels the equatorial crossing' : 'Dipole shells and trapped populations'}
-    caption={motion ? 'Particles gyrate locally, bounce between mirror regions and drift around Earth. The bounce follows a field line in this cross-section. Drift moves around the planet in longitude, out of the plane of this figure.' : showShells ? 'Schematic dipole cross-section. The magnetic equator is the dotted horizontal line. Each L digit labels the crossing radius in Earth radii.' : 'Schematic dipole cross-section. Inner-belt protons and outer-belt electrons occupy broad, changing regions separated by a lower-flux slot. A real field and orbit model are needed to locate exposure.'} viewBox="0 0 560 220">
-    {[50, 100, 150].map((radius, i) => <polyline key={radius} points={shell(radius)} fill="none" stroke={[amber, teal, blue][i]}
-      strokeWidth={i === 1 ? 2 : 3} strokeDasharray={['', '2 4', '6 4'][i]} />)}
-    <circle cx="177" cy="110" r="25" fill={plot} stroke={foreground} strokeWidth="2" />
-    <path d="M42 110H311" stroke={foreground} strokeDasharray="2 5" />
-    {showShells && [2, 4, 6].map(label => <g key={label} fill={foreground}>
-      <circle cx={177 + label * 25} cy="110" r="4" />
-      <text x={177 + label * 25} y="133" textAnchor="middle" fontSize="15">{label}</text>
-    </g>)}
-    {motion && <>
-      <path d="M263 146q39-35 0-72" fill="none" stroke={accent} strokeWidth="4" />
-      <path d="M284 95q-15-14-10 4t12-4q-6 17 1 15t-3-14" fill="none" stroke={amber} strokeWidth="2" />
-      <ellipse cx="177" cy="110" rx="108" ry="18" fill="none" stroke={teal} strokeDasharray="3 3" />
+    caption={motion ? 'Particles gyrate locally and bounce along a field line between mirror regions. The dotted ellipse projects the drift around Earth in longitude onto this cross-section.' : showShells ? 'Schematic dipole cross-section. The magnetic equator is the dotted horizontal line. Each number marks where a field line crosses the equator, measured from Earth’s centre in Earth radii.' : 'Schematic dipole cross-section. The three lines illustrate locations in broad, changing regions. Inner-belt protons and outer-belt electrons are separated by a lower-flux slot. A real field and orbit model are needed to locate exposure.'} viewBox="0 0 560 220">
+    {shells.map(({ l, stroke, dash }) => <polyline key={l} points={shell(l)} fill="none" stroke={stroke}
+      strokeWidth={2.5} strokeDasharray={dash} />)}
+    <circle cx={earthX} cy={earthY} r={earthRadius} fill={plot} stroke={foreground} strokeWidth="2" />
+    {showShells && <>
+      <path d="M14 110H296" stroke={foreground} strokeDasharray="2 5" />
+      {shells.map(({ l }) => <g key={l} fill={foreground}>
+        <circle cx={earthX + l * earthRadius} cy={earthY} r="4" />
+        <text x={earthX + l * earthRadius} y="136" textAnchor="middle" fontSize="15" {...halo}>{l}</text>
+      </g>)}
+      <g fill={foreground} fontSize="16">
+        <text x="329" y="86">Dotted · magnetic equator</text>
+        <text x="329" y="116">Crossings in Earth radii</text>
+      </g>
     </>}
-    <g fill={foreground} fontSize="17">
-      {(motion ? ['Small circle · gyration', 'Curved path · bounce', 'Dotted ellipse · drift'] : showShells ? ['Dotted line · magnetic equator', 'Digits mark L-shell crossings', 'Earth radius sets the scale'] : ['Inner proton region', 'Slot between belts', 'Outer electron region']).map((label, i) => <text key={label} x="323" y={66 + i * 42}>{label}</text>)}
-    </g>
+    {motion && <>
+      <polyline points={shell(6, -.62, .62)} fill="none" stroke={accent} strokeWidth="4" />
+      <ellipse cx="275" cy="80" rx="7" ry="5" fill="none" stroke={amber} strokeWidth="2" />
+      <ellipse cx={earthX} cy={earthY} rx="132" ry="18" fill="none" stroke={foreground} strokeWidth="2" strokeDasharray="2 4" />
+      <ellipse cx="325" cy="61" rx="7" ry="5" fill="none" stroke={amber} strokeWidth="2" />
+      <path d="M314 105h23" stroke={accent} strokeWidth="4" />
+      <ellipse cx="325" cy="147" rx="12" ry="5" fill="none" stroke={foreground} strokeWidth="2" strokeDasharray="2 4" />
+      <g fill={foreground} fontSize="16">
+        <text x="348" y="66">Gyration around the line</text>
+        <text x="348" y="110">Bounce along the line</text>
+        <text x="348" y="152">Drift around Earth</text>
+      </g>
+    </>}
+    {showRegions && shells.map(({ l, stroke, dash, label }, i) => <g key={l}>
+      <path d={'M309 ' + (61 + i * 42) + 'h28'} stroke={stroke} strokeWidth="2.5" strokeDasharray={dash} />
+      <text x="348" y={66 + i * 42} fill={foreground} fontSize="16">{label}</text>
+    </g>)}
   </StaticFigure>;
 }
 
 function Atmosphere() {
   return <StaticFigure title="Neutral density falls with height and changes with heating" caption="Schematic logarithmic profile. The dashed warm profile falls more slowly with height. The shaded band shows sensitivity to density, with no assigned probability. Atomic oxygen exposure depends on neutral composition, ram direction and time. Ultraviolet exposure and thermal cycling depend on illumination and spacecraft geometry." viewBox="0 0 560 215">
     <path d="M69 24v151h233" fill="none" stroke={foreground} />
-    <path d="M112 30L167 30 281 174 220 174Z" fill={accent} fillOpacity=".16" stroke={accent} strokeDasharray="2 4" />
-    <path d="M140 30Q207 133 249 174" fill="none" stroke={accent} strokeDasharray="6 4" strokeWidth="3" />
-    <path d="M86 30Q114 108 188 174" fill="none" stroke={blue} strokeWidth="3" />
+    <path d="M139 30H190L269 174H238Z" fill={accent} fillOpacity=".16" stroke={accent} strokeDasharray="2 4" />
+    <path d="M164 30L253 174" fill="none" stroke={accent} strokeDasharray="6 4" strokeWidth="3" />
+    <path d="M88 30L253 174" fill="none" stroke={blue} strokeWidth="3" />
     <g fill={foreground} fontSize="15">
       <text x="28" y="36">800</text><text x="28" y="174">200</text><text x="22" y="115" transform="rotate(-90 22 115)">km</text>
-      <text x="78" y="202">Mass density increases →</text><text x="315" y="51">Dashed · warmer model</text>
+      <text x="78" y="202">Mass density increases (log scale) →</text><text x="315" y="51">Dashed · warmer model</text>
       <text x="315" y="79">Solid · cooler model</text><text x="315" y="119">Drag · neutral mass density</text>
       <text x="315" y="147">Erosion · atomic oxygen</text><text x="315" y="175">Aging · UV and thermal cycles</text>
     </g>
@@ -180,7 +212,7 @@ function Atmosphere() {
 
 function Hazards() {
   const ratings = [
-    ['Drag and atomic O', ['●', '●', '○', '○', '◐']],
+    ['Drag and atomic oxygen', ['●', '●', '○', '○', '◐']],
     ['Trapped protons', ['◐', '◐', '◐', '○', '●']],
     ['Electrons and charging', ['○', '◐', '●', '●', '●']],
     ['Solar / galactic particles', ['◐', '●', '●', '●', '●']],
@@ -193,7 +225,7 @@ function Hazards() {
       {ratings.map(([label, row], index) => <g key={label} transform={'translate(0 ' + (49 + index * 28) + ')'}>
         <path d="M15 12h518" stroke="var(--chart-grid, var(--muted))" strokeOpacity=".35" />
         <text x="15" y="4">{label}</text>
-        {row.map((rating, i) => <text key={i} x={231 + i * 70} y="4" textAnchor="middle" fill={rating === '●' ? amber : foreground}>{rating}</text>)}
+        {row.map((rating, i) => <text key={i} x={231 + i * 70} y="4" textAnchor="middle">{rating}</text>)}
       </g>)}
       <text x="15" y="228">● Investigate early   ◐ Check details   ○ Lower priority</text>
     </g>
@@ -205,7 +237,7 @@ function Mechanism({ kind }) {
     <path d="M28 172Q280 119 532 172" fill="none" stroke={foreground} strokeWidth="3" />
     {['D', 'E', 'F'].map((label, i) => <g key={label}>
       <path d={'M31 ' + (150 - 36 * i) + 'Q280 ' + (91 - 36 * i) + ' 530 ' + (150 - 36 * i)} fill="none" stroke={[amber, teal, blue][i]} strokeWidth="3" strokeDasharray={i === 2 ? '6 4' : '2 3'} />
-      <text x="481" y={135 - i * 36} fontSize="17" fill={foreground}>{label} region</text>
+      <text x="480" y={135 - i * 36} fontSize="16" fill={foreground} {...halo}>{label} region</text>
     </g>)}
     <path d="M159 150L355 25" stroke={foreground} strokeWidth="3" /><circle cx="159" cy="150" r="6" fill={blue} />
     <text x="371" y="33" fill={foreground} fontSize="17">Radio ray</text>
@@ -239,7 +271,6 @@ const figures = {
   'radiation-belts-and-the-south-atlantic-anomaly': <Belts />,
   'drift-shells-and-trapping': <Belts motion />,
   'upper-atmosphere-introduction': <Atmosphere />,
-  'thermosphere-structure-and-scale-height': <Atmosphere />,
   'ionosphere-and-radio-propagation': <Mechanism kind="ionosphere" />,
   'single-event-effects': <Mechanism kind="track" />,
   'impact-protection-and-debris-mitigation': <Mechanism kind="impact" />,

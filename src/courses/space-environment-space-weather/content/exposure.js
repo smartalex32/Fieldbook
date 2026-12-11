@@ -9,7 +9,7 @@ export const atmosphere = [
   ], [standard('§§7–8'), s.drag], true),
   lesson({
     id: 'thermosphere-structure-and-scale-height', title: 'Thermosphere structure and scale height', summary: 'Use an exponential profile locally and explain why scale height changes.',
-    prerequisites: ['upper-atmosphere-introduction'], minutes: 20, figure: true,
+    prerequisites: ['upper-atmosphere-introduction'], minutes: 20,
     lab: 'drag-decay', mode: 'profile', labPrompt: 'Find the density near 450 km in the moderate profile. Switch to the active case and compare the slope higher up.',
     concepts: [
       ['Start from the weight of the overlying gas', 'In hydrostatic balance the pressure decreases upward because each level supports the weight above it. For a gas of fixed temperature, molecular mass and gravity, mass density falls exponentially. The scale height is the height gain that reduces density by a factor of e, about 2.72.'],
@@ -100,7 +100,7 @@ export const radiation = [
   lesson({
     id: 'single-event-effects', title: 'Single-event effects', summary: 'Compute an event rate from a tested cross-section and a particle spectrum.',
     prerequisites: ['total-ionizing-dose-and-displacement-damage'], minutes: 20, figure: true,
-    lab: 'exposure', mode: 'events', labPrompt: 'Raise the part’s linear energy transfer threshold. Compare the area under the rate contributions and the resulting rate while keeping the orbit fixed.',
+    lab: 'exposure', mode: 'events', labPrompt: 'Keep the orbit fixed and raise the part’s linear energy transfer threshold. See which bins still contribute to the total event rate and how the total changes.',
     concepts: [
       ['Compare track charge with a circuit threshold', 'A single-event effect (SEE) occurs when a particle or secondary track deposits enough charge to disturb a device. The charge needed to change a stored state is its critical charge. A single-event upset changes a bit or state. A transient is a momentary pulse. Latchup creates a sustained high-current path and can damage a part without protection.'],
       ['Use testing to measure susceptibility', 'Linear energy transfer (LET) describes energy deposited along a track per material mass thickness, commonly in MeV cm²/mg. Tests report an effective cross-section for a defined outcome, in cm² per device or per bit. A Weibull curve often describes an onset, rising response and saturation.'],
@@ -108,7 +108,7 @@ export const radiation = [
     ],
     example: ['Two bins for one device', 'Synthetic inputs. A flux of 5/(cm² day) below threshold contributes zero. A second bin at 0.20/(cm² day) and 2.0 × 10⁻⁴ cm²/device contributes 4.0 × 10⁻⁵ events/(device day), or about 0.015 events per device-year.'],
     practice: [['What rate contribution comes from 0.50 particles/(cm² day) and 4 × 10⁻⁵ cm²/device?', 'Multiply the flux and cross-section to get $2\\times10^{-5}$ events/(device day).']],
-    check: ['Which independent evidence supports a modeled single-event upset rate?', ['The part’s total dose rating alone', 'Upset cross-section over relevant particle conditions', 'The launch orbit’s altitude alone'], 1, 'A single-event rate combines the susceptibility of a part with the particle exposure.'],
+    check: ['Which independent evidence supports a modelled single-event upset rate?', ['The part’s total dose rating at a stated bias', 'Upset cross-section for the relevant particles', 'The altitude and inclination of the launch orbit'], 1, 'A single-event rate combines the susceptibility of a part with the particle exposure.'],
     sources: [s.radiation, standard('§9.3')],
   }),
 ];
@@ -123,13 +123,14 @@ export const materials = [
     prerequisites: ['materials-introduction', 'plasma-fundamentals'], minutes: 20, figure: true,
     concepts: [
       ['Balance currents at a surface', 'When more negative charge arrives than leaves, the surface potential can become negative relative to the plasma. Ions, electrons, photoelectrons released by sunlight and secondary electrons all contribute. In eclipse the photoelectron current disappears. Different materials can reach different potentials and discharge across a gap.'],
-      ['Trace penetrating electrons', 'Energetic electrons can stop inside a dielectric, a material through which charge moves poorly. In a simple uniform layer with charge deposition current density J and resistivity ρ, the field approaches Jρ. The leakage time constant is permittivity times resistivity. Time-dependent deposition, material temperature and local defects can change the result.'],
+      ['Trace penetrating electrons', 'Energetic electrons can stop inside a dielectric, a material through which charge moves poorly. In a uniform layer with constant deposition, the electric field approaches a steady value $E_s=J\\rho_e$ in volts per metre. Here $J$ is the deposited current per unit area in amperes per square metre and $\\rho_e$ is electrical resistivity in ohm metres. The leakage time constant is $\\tau=\\epsilon\\rho_e$ in seconds, where $\\epsilon$ is the material’s permittivity in farads per metre. After that time, the field has made about 63% of its change from its starting value. Time-dependent deposition, material temperature and local defects can change the result.'],
       ['Match protection to the mechanism', 'Bond conductive surfaces and avoid isolated conductors to limit potential differences at accessible surfaces. For internal charging, examine shielding, dielectric thickness, conductivity and deep electron flux. A single surface-potential reading provides limited evidence about buried charge.'],
     ],
-    example: ['Charge a simple insulating layer', 'Physics estimate. Let resistivity be 10¹⁴ Ω m and permittivity 2.66 × 10⁻¹¹ F/m. Their product is 2,660 s, about 44 min. At a deposition current density of 10⁻⁹ A/m² the steady field is 10⁵ V/m. After one time constant it has reached about 63,000 V/m.'],
+    example: ['Charge a simple insulating layer', 'Physics estimate. Let resistivity be 10¹⁴ Ω m and permittivity 2.66 × 10⁻¹¹ F/m. Their product is 2,660 s, about 44 min. At a deposition current density of 10⁻⁹ A/m² the steady field is 10⁵ V/m. Starting from zero field, it reaches about 63,000 V/m after one time constant.'],
     practice: [['If resistivity doubles at fixed permittivity and deposition current, how does charging time change?', 'The leakage time constant doubles because it is proportional to resistivity at fixed permittivity.']],
     check: ['What directly drives internal dielectric charging?', ['Energetic electrons stopping within insulation', 'Slow ions collecting only at a conducting surface', 'An X-ray peak converted to an R-scale level'], 0, 'Internal charging involves deposition below the surface and leakage through the material.'],
     sources: [s.charging, standard('§8.2.5 and Annex I.1.6')],
+    equationNotation: { E_s: 'Steady electric field in volts per metre.', J: 'Charge deposition current density in amperes per square metre.', '\\rho _e': 'Electrical resistivity in ohm metres.', '\\tau': 'Leakage time constant in seconds.', '\\epsilon': 'Material permittivity in farads per metre.' },
   }),
   lesson({
     id: 'vacuum-outgassing-and-contamination', title: 'Vacuum, outgassing and contamination', summary: 'Interpret a materials screening result and trace how a film reaches an optic.',
@@ -164,13 +165,13 @@ export const materials = [
     relevance: 'Review [thermal expansion and stress](#course/mechanical-engineering-materials-science/thermal-expansion-and-stress) for the mechanics of a constrained joint.',
     concepts: [
       ['Follow a joint from sunlight to eclipse', 'A thermal cycle is a repeated swing in temperature. A board and its attached hardware can expand by different amounts. The coefficient of thermal expansion gives fractional length change per kelvin. When the two parts are bonded, mismatch can strain solder, adhesive or coatings.'],
-      ['Estimate an elastic upper-scale stress', 'For a fully constrained uniaxial elastic layer, stress magnitude is $\\sigma=E\\Delta\\alpha\\Delta T$. Here $\\sigma$ and Young’s modulus $E$ are in pascals, $\\Delta\\alpha$ is the magnitude of expansion mismatch per kelvin and $\\Delta T$ is the temperature swing in kelvins. Joint compliance, plasticity and temperature gradients change the result.'],
+      ['Estimate an elastic upper-scale stress', 'For a fully constrained uniaxial elastic layer, stress magnitude is $\\sigma_{\\mathrm{th}}=E\\Delta\\alpha_{\\mathrm{th}}\\Delta T$. Here $\\sigma_{\\mathrm{th}}$ and Young’s modulus $E$ are in pascals, $\\Delta\\alpha_{\\mathrm{th}}$ is the magnitude of expansion mismatch per kelvin and $\\Delta T$ is the temperature swing in kelvins. Joint compliance, plasticity and temperature gradients change the result.'],
       ['Choose test cycles with a purpose', 'Temperature extremes, ramp rate, dwell time and the number of cycles matter. An orbital count is an upper-scale starting point for once-per-orbit cycles. The local temperature history and the hardware’s damage mechanism determine the test profile.'],
     ],
     example: ['A bonded layer during eclipse entry', 'Synthetic inputs. With a 3 GPa modulus, 20 × 10⁻⁶/K mismatch and a 50 K change, strain is 0.001. Full constraint gives $3\\times10^9\\times0.001=3$ MPa. A compliant joint can redistribute the strain.'],
     practice: [['At the same modulus and mismatch, what full-constraint stress follows a 100 K swing?', 'The temperature change doubles, giving twice the stress, or 6 MPa.']],
     check: ['Which test input best represents how a joint experiences orbital heating changes?', ['Total ionising dose', 'Thermal ramp, dwell and swing', 'Dayside magnetopause distance'], 1, 'Thermal-cycle damage depends on the actual temperature history of the joint.'],
-    sources: [s.thermal, s.ao, s.test], equationNotation: { '\\sigma': 'Estimated uniaxial stress in pascals.', E: 'Young’s modulus in pascals.', '\\Delta\\alpha': 'Magnitude of thermal expansion coefficient mismatch per kelvin.', '\\Delta T': 'Temperature change in kelvins.' },
+    sources: [s.thermal, s.ao, s.test], equationNotation: { '\\sigma _{\\mathrm{th}}': 'Estimated uniaxial stress in pascals.', E: 'Young’s modulus in pascals.', '\\Delta\\alpha _{\\mathrm{th}}': 'Magnitude of thermal expansion coefficient mismatch per kelvin.', '\\Delta T': 'Temperature change in kelvins.' },
   }),
 ];
 
@@ -183,14 +184,14 @@ export const debris = [
     id: 'meteoroid-and-debris-flux', title: 'Meteoroid and debris flux', summary: 'Use a flux model to estimate the probability of at least one impact.',
     prerequisites: ['debris-introduction'],
     concepts: [
-      ['Read the size cut and orbit', 'Environmental flux models describe particles meeting a specified size, speed or direction condition at a location. The European Space Agency’s Meteoroid and Space Debris Terrestrial Environment Reference (MASTER) and NASA’s Orbital Debris Engineering Model (ORDEM) support statistical exposure estimates. Trackable conjunctions need a different analysis based on orbit data.'],
-      ['Turn an expected count into a probability', 'For independent impacts with constant rate, the mean count is $\\lambda=FAt$ and the probability of at least one is $1-e^{-\\lambda}$. Here $F$ is flux per m² per year, $A$ is effective area in m², $t$ is duration in years and $\\lambda$ is the expected number of impacts. At small expected count, probability is approximately the count.'],
+      ['Read the size cut and orbit', 'Environmental flux models describe particles meeting a specified size, speed or direction condition at a location. The European Space Agency’s Meteoroid and Space Debris Terrestrial Environment Reference (MASTER) and the National Aeronautics and Space Administration’s Orbital Debris Engineering Model (ORDEM) support statistical exposure estimates. Trackable conjunctions need a different analysis based on orbit data.'],
+      ['Turn an expected count into a probability', 'For independent impacts with constant rate, the mean count is $\\bar{N}=FAt$ and the probability of at least one is $1-e^{-\\bar{N}}$. Here $F$ is flux per m² per year, $A$ is effective area in m², $t$ is duration in years and $\\bar{N}$ is the expected number of impacts. The constant $e$ is approximately 2.718. At small expected count, probability is approximately the count.'],
       ['Preserve direction and model scope', 'Relative encounter speeds and directions depend on the populations and orbit. A surface’s projected area changes with orientation. A nominal flux from one orbit, size cut or direction model cannot represent all hardware vulnerabilities.'],
     ],
     example: ['A low-probability exposure', 'Synthetic input. For 0.002/(m² year), 0.90 m² and 3 years, the mean count is 0.0054. The chance of at least one is $1-e^{-0.0054}=0.00539$, or 0.539%. This counts impacts from the stated population.'],
     practice: [['At fixed flux and area, what is the new expected count if exposure grows from three to six years in the example?', 'The duration doubles. The new mean count is $2\\times0.0054=0.0108$.']],
     check: ['What is the probability of at least one impact if the expected count is 1?', ['About 37%', 'About 63%', 'Exactly 100%'], 1, 'The model gives one minus the probability of no impacts, or one minus exp(−1).'],
-    sources: [s.master, s.ordem, standard('§10.2')], equationNotation: { '\\lambda': 'Expected impact count, dimensionless.', F: 'Particle flux per square metre per year.', A: 'Effective area in square metres.', t: 'Exposure duration in years.', e: 'Base of the natural logarithm.' },
+    sources: [s.master, s.ordem, standard('§10.2')], equationNotation: { '\\bar{N}': 'Expected impact count, dimensionless.', F: 'Particle flux per square metre per year.', A: 'Effective area in square metres.', t: 'Exposure duration in years.', e: 'Base of the natural logarithm.' },
   }),
   lesson({
     id: 'impact-protection-and-debris-mitigation', title: 'Impact protection and debris mitigation', summary: 'Relate encounter energy to test conditions and distinguish protection from prevention.',

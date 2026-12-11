@@ -16,25 +16,28 @@ const scale = [['G1', 'Kp 5', 'Geomagnetic storm'], ['G2', 'Kp 6', 'Geomagnetic 
   ['S1–S5', '10 to 100,000 pfu', 'Protons ≥10 MeV'], ['R1–R5', 'M1 to X20', 'Peak X-ray irradiance']];
 
 function NosePlot({ shape, low, high }) {
-  const x = (value) => 182 + 8.8 * value;
-  const y = (value) => 121 - 8.8 * value;
+  // Keep the full band in view at the weakest wind settings.
+  const scale = 5.5;
+  const x = (value) => 182 + scale * value;
+  const y = (value) => 130 - scale * value;
   const points = (offset) => indexed(65, i => {
     const theta = (i - 32) * 2.65 * Math.PI / 180;
     const radius = shape.radiusAt(theta) + offset;
     return [-radius * Math.cos(theta), radius * Math.sin(theta)];
   });
   return <figure className="lab-figure extra-plot square-plot">
-    <svg viewBox="0 0 340 245" role="img" aria-label="Sunward magnetopause with Earth, geostationary orbit and a shaded boundary sensitivity band">
+    <svg viewBox="0 0 320 260" role="img" aria-label="Sunward magnetopause with Earth, geostationary orbit and a shaded boundary sensitivity band">
       <Band lower={points(low - shape.r0)} upper={points(high - shape.r0)} x={x} y={y} />
       <Curve points={points(0)} x={x} y={y} />
-      <circle cx={x(0)} cy={y(0)} r={8.8 * GEOSTATIONARY_RE} fill="none" stroke={chart.physical} strokeWidth="2" />
-      <circle cx={x(0)} cy={y(0)} r="8.8" fill={chart.physical} />
-      <path d={'M' + x(-shape.r0) + ' 121H173'} stroke={chart.nominal} strokeDasharray="2 4" />
-      <path d="M17 124h25l-5-4m5 4-5 4" fill="none" stroke="currentColor" />
-      <text x="17" y="110">Wind</text><text x="197" y="126">Earth</text>
-      <text x="179" y="184">Geostationary orbit</text>
-      <text x="28" y="222">Dashed model · shaded ±0.8 Earth radii</text>
+      <circle cx={x(0)} cy={y(0)} r={scale * GEOSTATIONARY_RE} fill="none" stroke={chart.physical} strokeWidth="2" />
+      <circle cx={x(0)} cy={y(0)} r={scale} fill={chart.physical} />
+      <path d={'M' + x(-shape.r0) + ' ' + y(0) + 'H' + x(-1)} stroke={chart.nominal} strokeDasharray="2 4" />
+      <path d="M17 130h40l-5-4m5 4-5 4" fill="none" stroke="currentColor" />
+      <text x="17" y="118">Wind</text><text x="195" y="134">Earth</text>
+      <path d="M215 146l13 10h12" stroke={chart.physical} fill="none" />
+      <text x="244" y="160">GEO orbit</text>
     </svg>
+    <figcaption>Dashed line · Shue boundary. Shaded band · ±0.8 Earth radii.</figcaption>
   </figure>;
 }
 
@@ -46,6 +49,8 @@ function Standoff() {
     setWind(wind => wind.with(index, value));
   };
   const pressure = dynamicPressure(density, speed);
+  const dipoleNose = number(pressureBalanceStandoff(pressure)) + ' Earth radii';
+  const ecssNose = number(ecssStandoff(density, speed)) + ' Earth radii';
   const shape = shueMagnetopause(bz, pressure * 1e9);
   const low = shape.r0 - .8;
   const high = shape.r0 + .8;
@@ -64,15 +69,16 @@ function Standoff() {
     <NosePlot shape={shape} low={low} high={high} />
     <Metrics items={[
       ['Physics · dynamic pressure', number(pressure * 1e9) + ' nPa'],
+      ['Physics · dipole pressure balance', dipoleNose],
+      ['ECSS · pressure-only fit', ecssNose],
       ['Empirical · Shue nose', number(shape.r0) + ' ± 0.8 Earth radii'],
-      ['Scale reference · synthetic Kp', g],
       ['Decision screen', exposure],
     ]} />
-    <p><strong>NOAA G scale</strong> {['Below G1', 'G1', 'G2', 'G3', 'G4', 'G5'].map(item => <React.Fragment key={item}>{item === g ? <strong> [{item}] </strong> : ' ' + item + ' '}</React.Fragment>)}</p>
-    <ModelNote>The shaded band is an illustrative sensitivity allowance around the Shue fit. Local time and boundary shape matter for a crossing. Kp is a separate scenario input. Pressure and the fitted nose do not determine a NOAA level.</ModelNote>
-    <ExactValues title="Inspect standoff estimates and NOAA scale inputs" columns={['Quantity', 'Input or result', 'Basis']} rows={[
-      ['Dipole balance', number(pressureBalanceStandoff(pressure)) + ' Earth radii', 'Physics approximation'],
-      ['ECSS balance', number(ecssStandoff(density, speed)) + ' Earth radii', 'Pressure-only fit'],
+    <p><strong>Geomagnetic storm scale for synthetic Kp</strong> {['Below G1', 'G1', 'G2', 'G3', 'G4', 'G5'].map(item => <React.Fragment key={item}>{item === g ? <strong> [{item}] </strong> : ' ' + item + ' '}</React.Fragment>)}</p>
+    <ModelNote>The shaded band is an illustrative sensitivity allowance around the Shue fit. Local time and boundary shape matter for a crossing. Kp is a separate scenario input. Pressure and the fitted nose do not determine a geomagnetic storm level.</ModelNote>
+    <ExactValues title="Inspect standoff estimates and space weather scale inputs" columns={['Quantity', 'Input or result', 'Basis']} rows={[
+      ['Dipole balance', dipoleNose, 'Physics approximation'],
+      ['ECSS balance', ecssNose, 'Pressure-only fit'],
       ['Shue band', number(low) + '–' + number(high) + ' Earth radii', 'Empirical fit and teaching allowance'],
       ['GEO orbit radius', number(GEOSTATIONARY_RE, 4) + ' Earth radii', 'Reference geometry'],
       ...scale,

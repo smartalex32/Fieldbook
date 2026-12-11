@@ -19,7 +19,8 @@ export const sources = {
   g5: { label: 'NOAA SWPC, G5 Conditions Observed, 10 May 2024', url: swpc + '/news/g5-conditions-observed' },
   burton: { label: 'UC Berkeley Space Sciences Laboratory, Dst index estimate and Burton coefficients', url: 'https://sprg.ssl.berkeley.edu/dst_index/estimate.html' },
   belts: { label: 'AFRL, IRENE AE9/AP9/SPM radiation and plasma models', url: 'https://www.vdl.afrl.af.mil/programs/ae9ap9/' },
-  density: { label: 'Emmert et al. (2021), NRLMSIS 2.0, §§2–3', url: 'https://doi.org/10.1029/2020EA001321' },
+  beltSlot: { label: 'Fung, Shao and Tan, Long-Term Variations of the Electron Slot Region and Global Radiation Belt Structure', url: 'https://ntrs.nasa.gov/api/citations/20060004825/downloads/20060004825.pdf' },
+  density: { label: 'Emmert et al. (2021), NRLMSIS 2.0', url: 'https://doi.org/10.1029/2020EA001321' },
   pymsis: { label: 'pymsis documentation, NRLMSIS versions and example inputs', url: 'https://swxtrec.github.io/pymsis/' },
   drag: { label: 'NOAA SWPC, Satellite Drag', url: swpc + '/impacts/satellite-drag' },
   fang: { label: 'Fang et al. (2022), Space Weather Environment During the SpaceX Starlink Satellite Loss in February 2022', url: 'https://repository.library.noaa.gov/view/noaa/53091' },
@@ -33,7 +34,7 @@ export const sources = {
   master: { label: 'ESA, Meteoroid and Space Debris Terrestrial Environment Reference (MASTER)', url: 'https://sdup.esoc.esa.int/' },
   ordem: { label: 'NASA Orbital Debris Program Office, Modeling', url: 'https://orbitaldebris.jsc.nasa.gov/modeling/' },
   enlil: { label: 'NOAA SWPC, WSA–Enlil Solar Wind Prediction', url: swpc + '/products/wsa-enlil-solar-wind-prediction' },
-  riley: { label: 'Riley et al. (2018), Forecasting the Arrival Time of Coronal Mass Ejections, abstract and §3', url: 'https://arxiv.org/abs/1810.07289' },
+  riley: { label: 'Riley et al. (2018), Forecasting the Arrival Time of Coronal Mass Ejections, abstract', url: 'https://arxiv.org/abs/1810.07289' },
   vigil: { label: 'ESA, Vigil mission, viewing the Sun from L5', url: 'https://www.esa.int/missions/about-us/directorates/operations/space-safety/vigil' },
   test: { label: 'NASA GSFC, General Environmental Verification Standard (GSFC-STD-7000)', url: 'https://standards.nasa.gov/standard/gsfc/gsfc-std-7000' },
 };
