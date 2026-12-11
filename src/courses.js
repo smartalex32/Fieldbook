@@ -2,6 +2,7 @@ import { createCatalog } from './catalog.js';
 import { plannedCourses } from './catalog/planned.js';
 import advancedMaterials from './courses/advanced-materials-nanotechnology/course.js';
 import agenticWorkflow from './courses/agentic-design-patterns-workflow-engineering/course.js';
+import aiEvaluation from './courses/ai-evaluation-assurance-reliability/course.js';
 import aiMl from './courses/ai-ml/course.js';
 import algorithmsDataStructures from './courses/algorithms-data-structures/course.js';
 import antennaMicrowaveEngineering from './courses/antenna-microwave-engineering/course.js';
@@ -40,8 +41,10 @@ import humanComputerInteraction from './courses/human-computer-interaction/cours
 import hydrostatics from './courses/hydrostatics-buoyancy-floating-structures/course.js';
 import infrastructureCloudArchitecture from './courses/infrastructure-cloud-architecture/course.js';
 import instrumentation from './courses/instrumentation-measurement-science/course.js';
+import knowledgeGraphs from './courses/knowledge-graphs-semantic-engineering/course.js';
 import kubernetesOrchestration from './courses/kubernetes-orchestration/course.js';
 import lidarEngineering from './courses/lidar-engineering-point-cloud-processing/course.js';
+import materialsCharacterization from './courses/materials-characterization-failure-analysis/course.js';
 import mechanicalEngineeringMaterialsScience from './courses/mechanical-engineering-materials-science/course.js';
 import messagingProtocols from './courses/messaging-protocols-event-driven-architecture/course.js';
 import modelingSimulation from './courses/modeling-simulation/course.js';
@@ -67,6 +70,8 @@ import rfElectromagnetic from './courses/rf-electromagnetic-engineering/course.j
 import riskManagementDecisionAnalysis from './courses/risk-management-decision-analysis/course.js';
 import roboticsAutonomousSystems from './courses/robotics-autonomous-systems/course.js';
 import rootCauseAnalysis from './courses/root-cause-analysis/course.js';
+import satelliteNavigation from './courses/satellite-navigation-precision-timing/course.js';
+import scientificMachineLearning from './courses/scientific-machine-learning-physics-informed-modeling/course.js';
 import secureSoftwareEngineering from './courses/secure-software-engineering/course.js';
 import securityPlus from './courses/security-plus/course.js';
 import sensorFusion from './courses/sensor-fusion-state-estimation/course.js';
@@ -592,7 +597,7 @@ export const definitions = [
 
   // Physics & Materials
   physicsForEngineers, mechanicalEngineeringMaterialsScience, electricalEngineering,
-  hydrostatics, fluidDynamics, advancedMaterials,
+  hydrostatics, fluidDynamics, advancedMaterials, materialsCharacterization,
 
   // Energy & Environment
   powerSystems, renewableEnergy, environmentalModeling,
@@ -604,16 +609,16 @@ export const definitions = [
   digitalSignalProcessing, computerVisionImageProcessing, digitalImageSignalCompression, gis, lidarEngineering, sonarUnderwaterAcoustics, instrumentation,
 
   // Space Systems
-  orbitalMechanics, spaceMissionOperations, spacecraftSystems, spaceEnvironment,
+  orbitalMechanics, spaceMissionOperations, spacecraftSystems, spaceEnvironment, satelliteNavigation,
 
   // Robotics & Control
   roboticsAutonomousSystems, guidanceNavigationControl, sensorFusion,
 
   // Simulation & HPC
-  modelingSimulation, distributedSimulation, verificationValidationAccreditation, hpc,
+  modelingSimulation, distributedSimulation, verificationValidationAccreditation, hpc, scientificMachineLearning,
 
   // AI & Data Systems
-  aiMl, generativeAI, dataEngineering, dataVisualizationAnalysis, agenticWorkflow,
+  aiMl, generativeAI, dataEngineering, dataVisualizationAnalysis, agenticWorkflow, knowledgeGraphs, aiEvaluation,
 
   // Software Development
   softwareArchitecture, softwareDesignPatterns, algorithmsDataStructures, distributedSystems,

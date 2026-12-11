@@ -1,0 +1,6 @@
+PREFIX st: <https://station.example/id/>
+
+SELECT ?component WHERE {
+  ?component a st:Component .
+}
+ORDER BY ?component

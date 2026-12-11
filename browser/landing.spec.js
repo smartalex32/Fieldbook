@@ -169,6 +169,7 @@ test('both lab plots and landing accents follow the selected theme at 320 pixels
     await expect(curriculum).toHaveCSS('background-color', 'rgb(29, 78, 216)');
     await expect(lesson).toHaveCSS('color', 'rgb(37, 71, 208)');
     await expect.poll(brightness).toBeGreaterThan(180);
+    await plot.scrollIntoViewIfNeeded();
     await expect.poll(pixels).not.toBe('');
     const lightPlot = await pixels();
 
@@ -177,7 +178,12 @@ test('both lab plots and landing accents follow the selected theme at 320 pixels
     await expect(curriculum).toHaveCSS('background-color', 'rgb(255, 171, 118)');
     await expect(lesson).toHaveCSS('color', 'rgb(255, 171, 118)');
     await expect.poll(brightness).toBeLessThan(100);
-    await expect.poll(pixels).not.toBe(lightPlot);
+    // The theme control can scroll the plot out of view, where canvas painting pauses.
+    await plot.scrollIntoViewIfNeeded();
+    await expect.poll(async () => {
+      const darkPlot = await pixels();
+      return darkPlot !== '' && darkPlot !== lightPlot;
+    }).toBe(true);
     await fits(page, 320);
     await theme.click();
   }

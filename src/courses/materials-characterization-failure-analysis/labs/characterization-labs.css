@@ -1,0 +1,71 @@
+.characterization-lab { grid-template-columns: minmax(0, 1fr); min-width: 0; }
+
+.characterization-controls,
+.characterization-pair {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  min-width: 0;
+}
+
+.characterization-select {
+  display: grid;
+  align-content: start;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.characterization-select select {
+  width: 100%;
+  min-width: 0;
+  min-height: 2.75rem;
+  padding-inline: 0.45rem;
+  color: var(--text);
+  background: var(--plot);
+  border: 1px solid var(--chart-axis);
+  border-radius: 0.4rem;
+  font: inherit;
+}
+
+.characterization-lab :is(select, input, summary, .characterization-table) {
+  scroll-margin-block: calc(var(--site-header-height, 0px) + var(--lesson-tabs-height, 44px) + 12px) 12px;
+}
+
+.characterization-lab :is(select, input, summary, .characterization-table):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.characterization-lab :is(summary, input[type="range"]) { min-height: 2.75rem; }
+.characterization-lab summary { align-content: center; width: fit-content; cursor: pointer; }
+.characterization-lab .lab-metrics dd { overflow-wrap: anywhere; }
+
+.characterization-table { max-width: 100%; overflow-x: auto; margin-block: 0.4rem; }
+.characterization-table table { width: 100%; border-collapse: collapse; text-align: left; }
+.characterization-table :is(th, td) {
+  padding: 0.35em 0.65em;
+  border-bottom: 1px solid var(--chart-axis);
+}
+.characterization-table td { font-variant-numeric: tabular-nums; }
+.characterization-table th[scope="row"] { overflow-wrap: anywhere; }
+.characterization-table td:last-child { min-width: 3.5ch; }
+.characterization-lab .evidence-record { border-inline-start: 3px solid var(--chart-primary); padding-inline-start: 0.65rem; }
+.characterization-lab .evidence-record :is(h3, p) { margin-block: 0.3em; }
+.characterization-lab .lab-caption { margin: 0; }
+.characterization-lab .characterization-status { margin: 0; }
+.characterization-plot { min-width: 0; display: grid; gap: 0.3rem; }
+.characterization-plot .axis-title { font-size: 14px; }
+.characterization-lab .characterization-schematic {
+  width: min(100%, 29rem);
+  display: block;
+  margin-inline: auto;
+  background: var(--plot);
+}
+
+.characterization-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-height: 2.75rem;
+  min-width: 0;
+}

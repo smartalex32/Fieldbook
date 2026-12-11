@@ -20,6 +20,14 @@ async function expectNoOverflow(page, width) {
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
 }
 
+export async function reloadLabAfterFailure(page, lab, moduleUrl) {
+  const [response] = await Promise.all([
+    page.waitForResponse(moduleUrl),
+    lab.getByRole('button', { name: 'Reload lesson' }).press('Enter'),
+  ]);
+  expect(response.ok(), 'The retried lab module loaded successfully').toBe(true);
+}
+
 export function checkLabAcceptance(courseId) {
   for (const width of [320, 1280]) {
     for (const colorScheme of ['light', 'dark']) {
@@ -130,6 +138,7 @@ export function checkLabAcceptance(courseId) {
           await expect(reset).toBeEnabled();
           const checkbox = lab.getByRole('checkbox').first();
           const slider = lab.getByRole('slider').first();
+          await expect(checkbox.or(slider).first()).toBeVisible();
           if (await checkbox.count() && await checkbox.isEnabled()) {
             const initial = await checkbox.isChecked();
             await checkbox.tap();

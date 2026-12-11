@@ -1,0 +1,240 @@
+.kg-graph-content,
+.kg-lab,
+.kg-comparison {
+  display: grid;
+  gap: .8rem;
+  min-width: 0;
+}
+.concept-list article:has(> .kg-illustration) {
+  grid-column: 1 / -1;
+}
+.concept-list article > .kg-illustration {
+  margin-top: 1rem;
+}
+.kg-illustration {
+  container-type: inline-size;
+  grid-template-columns: minmax(0, 1fr);
+}
+.kg-illustration .static-illustration {
+  grid-template-columns: minmax(0, 1fr);
+  margin: 0;
+  background: var(--plot);
+}
+.kg-illustration .static-illustration > svg {
+  max-width: 34rem;
+  justify-self: center;
+  border: 0;
+}
+.kg-illustration .static-illustration figcaption {
+  border-top: 1px solid var(--line);
+}
+.kg-illustration .static-illustration figcaption strong {
+  font-size: 1rem;
+}
+.kg-illustration .static-illustration figcaption p {
+  font-size: .875rem;
+}
+.kg-narrow-relationships {
+  display: none;
+}
+@container (min-width: 710px) {
+  .kg-illustration .static-illustration {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    align-items: center;
+  }
+  .kg-illustration .static-illustration figcaption {
+    align-self: stretch;
+    border-top: 0;
+    border-left: 1px solid var(--line);
+  }
+}
+@container (max-width: 379px) {
+  .kg-illustration > .kg-table {
+    display: none;
+  }
+  .kg-narrow-relationships {
+    display: grid;
+    gap: .6em;
+    margin: 0;
+    padding: .65em 1em .65em 2em;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    font-size: .875rem;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+}
+.kg-comparison {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  align-items: start;
+}
+.kg-controls,
+.kg-checks {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  align-items: start;
+  gap: .5rem 1rem;
+  min-width: 0;
+}
+.kg-checks {
+  margin: 0;
+  padding: .5rem .75rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.kg-select,
+.kg-checkbox {
+  color: var(--text);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.kg-select {
+  display: grid;
+  gap: .25rem;
+  font-weight: 650;
+}
+.kg-select select {
+  min-width: 0;
+  width: 100%;
+  min-height: max(44px, var(--control-height-large));
+  padding: .25rem .45rem;
+  font: inherit;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+}
+.kg-checkbox {
+  display: flex;
+  gap: .5rem;
+  align-items: center;
+  min-height: 44px;
+}
+.kg-checkbox input {
+  width: 1em;
+  height: 1em;
+  flex: 0 0 auto;
+  margin: 0;
+  accent-color: var(--accent);
+}
+.kg-lab button {
+  overflow-wrap: anywhere;
+  white-space: normal;
+  min-height: 44px;
+}
+.kg-lab :focus-visible,
+.kg-table:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.kg-table {
+  overflow-x: auto;
+  min-width: 0;
+  max-width: 100%;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.kg-table table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+.kg-table caption,
+.kg-table th,
+.kg-table td {
+  padding: .35rem .6rem;
+}
+.kg-table caption {
+  text-align: left;
+  font-weight: 750;
+}
+.kg-table thead th {
+  background: var(--surface-muted);
+}
+.kg-table td,
+.kg-table tbody th {
+  border-top: 1px solid var(--line);
+  vertical-align: top;
+}
+.kg-lab p,
+.kg-lab h3 {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.kg-lab-graph {
+  margin: 0;
+  min-width: 0;
+}
+.kg-lab-graph svg {
+  display: block;
+  width: 100%;
+  max-width: 36rem;
+  height: auto;
+  background: var(--plot);
+  border-radius: var(--radius);
+}
+.kg-lab-graph figcaption {
+  margin-top: .35rem;
+}
+.kg-node rect {
+  stroke: var(--accent);
+  stroke-width: 1.5;
+  fill: var(--surface-raised);
+}
+.kg-node[data-selected] rect {
+  stroke-width: 3;
+  fill: var(--accent-soft);
+}
+.kg-node[data-inactive] rect {
+  stroke: var(--quiet);
+  stroke-dasharray: 3 3;
+}
+.kg-node text,
+.kg-edge text,
+.kg-derived-edge text {
+  font: 650 11px var(--font-sans);
+  fill: var(--text);
+}
+.kg-edge path,
+.kg-derived-edge path {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.5;
+}
+.kg-derived-edge path {
+  stroke: var(--green);
+  stroke-dasharray: 4 3;
+}
+.kg-edge polygon {
+  fill: var(--accent);
+}
+.kg-derived-edge polygon {
+  fill: var(--green);
+}
+.kg-edge text,
+.kg-derived-edge text {
+  paint-order: stroke;
+  stroke: var(--plot);
+  stroke-width: 4;
+  stroke-linejoin: round;
+}
+.kg-note {
+  padding: .65rem .75rem;
+  background: var(--surface-raised);
+  border-left: 3px solid var(--accent);
+}
+.kg-passage {
+  background: var(--surface-raised);
+  padding: .6rem .8rem;
+  border-radius: var(--radius);
+  min-width: 0;
+}
+.kg-lab-code {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: inherit;
+  font-family: var(--mono);
+  padding: .6rem .8rem;
+  background: var(--surface-muted);
+  border-radius: var(--radius);
+}

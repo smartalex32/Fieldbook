@@ -1,0 +1,32 @@
+@prefix st: <https://station.example/id/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+
+st:CleanFilter12V st:voltageVolts 12.0 ; st:filterState "clean" .
+st:CloggedFilter12V st:voltageVolts 12.0 ; st:filterState "clogged" .
+
+st:R17 a st:Requirement ;
+    st:minimumFlowLitresPerSecond 0.40 ;
+    st:condition st:CleanFilter12V ;
+    st:concerns st:Pump17 ;
+    prov:wasDerivedFrom st:RequirementsV1 .
+st:Pump17 a st:CirculationPump ;
+    st:hasTest st:Test17, st:Test17Clogged ;
+    st:hasSimulation st:Sim17 .
+st:CirculationPump rdfs:subClassOf st:Pump .
+st:Pump rdfs:subClassOf st:Component .
+st:Test17 a st:TestRun ;
+    st:flowLitresPerSecond 0.43 ;
+    st:condition st:CleanFilter12V ;
+    st:hasReport st:Report17 ;
+    st:usedProcedure st:Procedure1 .
+st:Report17 a prov:Entity ;
+    prov:wasGeneratedBy st:Test17 .
+st:Test17 a prov:Activity .
+st:Test17Clogged a st:TestRun ;
+    st:flowLitresPerSecond 0.43 ;
+    st:condition st:CloggedFilter12V .
+st:Sim17 a st:SimulationRun ;
+    st:flowLitresPerSecond 0.46 ;
+    st:hasModel st:Model17 .
+st:Procedure1 st:references st:Guide4 .

@@ -1,0 +1,28 @@
+.station-diagram {
+  fill: var(--text);
+  font-family: system-ui, sans-serif;
+  font-size: 12px;
+}
+
+.station-diagram-box {
+  fill: var(--surface);
+  stroke: var(--line);
+  stroke-width: 1.5;
+}
+
+.station-diagram-arrow,
+.station-diagram-line,
+.station-diagram-model {
+  stroke: var(--chart-primary);
+  stroke-width: 1.6;
+  fill: none;
+}
+
+.station-diagram-model {
+  stroke: var(--chart-blue);
+  stroke-dasharray: 5 3;
+}
+
+.station-diagram-point {
+  fill: var(--chart-blue);
+}

@@ -1,0 +1,3 @@
+# Source: INS-17-v1#serial, recorded 5 May 2026 in the capstone packet.
+<https://station.example/id/Pump17>
+    <https://station.example/id/serialNumber> "P-017" .

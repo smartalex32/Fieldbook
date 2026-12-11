@@ -1,0 +1,137 @@
+.station-lab .lab-controls {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+}
+
+.station-lab :is(input, select, summary) {
+  min-height: 2.75rem;
+  scroll-margin-block: calc(var(--site-header-height, 0px) + var(--lesson-tabs-height, 0px) + 12px) 12px;
+}
+
+.station-lab :is(input, select, summary, .station-values):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.station-lab select {
+  max-width: 100%;
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: .25rem;
+  padding: .25rem .4rem;
+  color: var(--text);
+  background: var(--surface);
+  font: inherit;
+}
+
+.station-checkbox {
+  display: flex;
+  align-items: center;
+  gap: .4rem;
+  color: var(--text);
+}
+
+.station-checkbox input {
+  accent-color: var(--accent);
+}
+
+.station-lab [role="status"]:empty {
+  display: none;
+}
+
+.station-values {
+  max-width: 100%;
+  overflow-x: auto;
+  scroll-margin-block: calc(var(--site-header-height, 0px) + var(--lesson-tabs-height, 0px) + 12px) 12px;
+}
+
+.station-values table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.station-values :is(th, td) {
+  padding: .4rem .55rem;
+  border-bottom: 1px solid var(--line);
+  text-align: start;
+}
+
+.station-values td {
+  font-variant-numeric: tabular-nums;
+}
+
+.station-sky {
+  display: grid;
+  align-items: center;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  margin: 0;
+}
+
+.station-sky svg {
+  display: block;
+  justify-self: center;
+  width: min(100%, 23rem);
+  background: var(--plot);
+}
+
+.station-sky figcaption {
+  color: var(--muted);
+}
+
+.station-ring {
+  fill: none;
+  stroke: var(--line);
+}
+
+.station-axis-label {
+  fill: var(--text);
+  font: 700 14px system-ui, sans-serif;
+}
+
+.station-reference, .station-model-line, .station-limit {
+  stroke-width: 2.2;
+}
+
+.station-reference {
+  stroke: var(--chart-blue);
+}
+
+.station-model-line, .station-model-bar {
+  stroke: var(--chart-primary);
+  stroke-dasharray: 6 4;
+  fill: none;
+}
+
+.station-limit {
+  stroke: var(--chart-warning);
+  stroke-dasharray: 7 3 2 3;
+}
+
+.station-model-point {
+  stroke: var(--chart-primary);
+  stroke-width: 2;
+  fill: var(--plot);
+}
+
+.station-sky .station-model-point {
+  fill: none;
+}
+
+.station-observation {
+  fill: var(--chart-blue);
+  stroke: var(--chart-halo);
+}
+
+.station-lab .compact-axes .axis-title {
+  font-size: 15px;
+}
+
+@media (max-width: 600px) {
+  .station-lab .lab-control {
+    font-size: max(1rem, 16px);
+  }
+
+  .station-lab .lab-control output {
+    font-size: .8em;
+  }
+}
