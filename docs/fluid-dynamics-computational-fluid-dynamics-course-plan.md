@@ -12,7 +12,7 @@ The cases share a civilian water research station. First predict the pressure lo
 
 | Skill | First use | Preparation |
 | --- | --- | --- |
-| Convert length and pressure, interpret density and gauge pressure | `water-as-a-continuum` | Optional Physics for Engineers, `pressure-and-buoyancy`. Revisit the published lesson before reading the pipe taps. Static equilibrium of floating systems belongs to the planned Hydrostatics course for further study. |
+| Convert length and pressure, interpret density and gauge pressure | `water-as-a-continuum` | Optional Physics for Engineers, `pressure-and-buoyancy`. Revisit the published lesson before reading the pipe taps. Hydrostatics `balance-and-displacement` extends the static case to floating equilibrium as further study. |
 | Follow one component of a vector, distinguish slope from change over time | `describing-flow`, `material-derivative` | Applied Engineering Mathematics, `rates-and-derivatives`. Refresh partial derivatives and the chain rule in the lesson. |
 | Balance mass, force and power over a region | `mass-and-continuity`, `momentum-and-energy` | Start with the control-volume reading, then apply the sign convention. Newton's second law and work per time are refreshed beside the worked examples. |
 | Compare dimensionless ratios and square roots | `reynolds-and-similarity`, `wall-layers-and-separation` | Refresh diameter versus radius and the difference between viscosity and kinematic viscosity in the pipe example. |

@@ -37,7 +37,6 @@ export default {
       { label: 'Optional refresher · Numerical Methods', courseId: 'numerical-methods', lessonId: 'error-and-convergence', note: 'Review numerical error before comparing grids.' },
       { label: 'Optional refresher · Verification, Validation & Accreditation', courseId: 'verification-validation-accreditation', lessonId: 'numerical-verification', note: 'Review numerical verification before assessing a result.' },
       { label: 'Further study · Scientific & High-Performance Computing', courseId: 'hpc', lessonId: 'hpc-strong-weak-scaling', note: 'Use scaling evidence after measuring the cost of a baseline run.' },
-      { label: 'Further study · Hydrostatics, Buoyancy & Floating Structures', comingSoon: true, note: 'Extend the static case to displacement and stable floating equilibrium.' },
     ],
   },
   curriculum: [

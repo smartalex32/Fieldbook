@@ -20,7 +20,7 @@ export const describeFlow = [
     title: 'Density, viscosity and pressure in water',
     summary: 'Choose useful fluid properties and recognise when a continuous description applies.',
     prerequisites: ['flow-case-briefing'],
-    relevance: 'Refresh [pressure and buoyancy](' + routes.physics + ') if gauge pressure or density is unfamiliar. The planned Hydrostatics course extends the static case to floating equilibrium.',
+    relevance: 'Refresh [pressure and buoyancy](' + routes.physics + ') if gauge pressure or density is unfamiliar. For further study, [Balance a floating body](#course/hydrostatics-buoyancy-floating-structures/balance-and-displacement) extends the static case to displacement and floating equilibrium.',
     intuition: 'To interpret a pressure tap, treat its reading as the effect of many molecules passing over a tiny opening.',
     concepts: [
       ['Average over many molecules', 'The **continuum assumption** treats each small region as having a smooth average pressure, temperature and density. The region must be much larger than the molecular spacing or mean free path and much smaller than the length over which the flow changes. Ordinary water in a 10 mm tube fits this picture. For gases, the Knudsen number compares molecular mean free path with the smallest relevant flow length. If the ratio is no longer small, as in a dilute gas in a narrow passage, check whether continuum equations and wall conditions still apply.'],
