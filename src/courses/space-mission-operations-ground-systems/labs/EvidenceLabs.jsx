@@ -14,6 +14,7 @@ const packetExamples = {
 const sequences = {
   wrap: ['Wrap and missing count', [16382, 16383, 0, 2]],
   repeat: ['Duplicate count', [40, 41, 41, 42]],
+  reordered: ['Out-of-order count', [40, 39, 41, 42]],
   ordered: ['Ordered arrival', [40, 41, 42, 43]],
 };
 

@@ -22,7 +22,7 @@ export const stations = Object.freeze({
 
 /** Orbital period in seconds for a circular orbit at altitude h (km). */
 export function orbitalPeriod(altitudeKm) {
-  if (!Number.isFinite(altitudeKm) || altitudeKm < 0) throw new RangeError('Use a nonnegative orbital altitude.');
+  if (!Number.isFinite(altitudeKm) || altitudeKm <= 0) throw new RangeError('Use a positive finite orbital altitude.');
   const r = EARTH_RADIUS_KM + altitudeKm;
   return 2 * Math.PI * Math.sqrt(r ** 3 / MU_KM3_S2);
 }
@@ -212,9 +212,13 @@ export const scheduleRequests = Object.freeze([
 
 export const priorityWeight = Object.freeze({ 1: 3, 2: 2, 3: 1 });
 
+function validateTurnaround(turnaroundMin) {
+  if (!Number.isFinite(turnaroundMin) || turnaroundMin < 0) throw new RangeError('Turnaround time must be nonnegative.');
+}
+
 /** Two requests conflict if they share a spacecraft and overlap, or share a station within the turnaround time. */
 export function requestsConflict(a, b, turnaroundMin = 0) {
-  if (!Number.isFinite(turnaroundMin) || turnaroundMin < 0) throw new RangeError('Turnaround time must be nonnegative.');
+  validateTurnaround(turnaroundMin);
   if (a.mission === b.mission && a.start < b.end && b.start < a.end) return true;
   if (a.station !== b.station) return false;
   const [first, second] = a.start <= b.start ? [a, b] : [b, a];
@@ -244,6 +248,7 @@ function summarise(chosen, requests) {
 /** Allocate requests with a greedy ordering or an exhaustive search (≤ 16 requests). */
 export function scheduleStations({ policy = 'priority', turnaroundMin = 5, requests = scheduleRequests } = {}) {
   if (!Object.hasOwn(schedulePolicies, policy)) throw new RangeError('Choose a defined scheduling policy.');
+  validateTurnaround(turnaroundMin);
   if (policy === 'optimal') {
     if (requests.length > 16) throw new RangeError('Exhaustive search is limited to 16 requests.');
     let best = null;
@@ -313,7 +318,10 @@ export const larkspurPower = Object.freeze({
 
 const wrapSeconds = (time, period) => ((time % period) + period) % period;
 
-/** Integrate constant loads between event boundaries, with recurring activity across orbit wrap. */
+/**
+ * Integrate constant loads between event boundaries, with recurring activity across orbit wrap.
+ * spilledWh is battery-side surplus after charge efficiency. unservedWh is unmet bus-side demand.
+ */
 export function energyTimeline({
   betaDeg = 30, imagingMin = 6, imagingPhase = 0.2, arrayW = larkspurPower.arrayW, orbits = 3,
   power: powerOverrides, altitudeKm = larkspurOrbit.altitudeKm,
@@ -521,12 +529,14 @@ export function dailyAverageTemperatures(seed = 11) {
 
 /** Least-squares fit and a slope sensitivity pivoting about the mean of the included data. */
 export function fitTrend(values, { days = 30, limit = 26 } = {}) {
+  if (!Number.isFinite(days) || !Number.isFinite(limit)) throw new RangeError('Use a finite fit window and temperature limit.');
   if (values.length < 3) {
     return { status: 'insufficient-data', crossingDay: null, earliestDay: null, latestDay: null };
   }
   const n = clamp(Math.round(days), 3, values.length);
   const xs = Array.from({ length: n }, (_, k) => values.length - n + k);
   const ys = values.slice(values.length - n);
+  if (ys.some(value => !Number.isFinite(value))) throw new RangeError('Fit only finite temperature readings.');
   const meanX = xs.reduce((a, b) => a + b, 0) / n;
   const meanY = ys.reduce((a, b) => a + b, 0) / n;
   const sxx = xs.reduce((sum, x) => sum + (x - meanX) ** 2, 0);

@@ -9,7 +9,7 @@ const fault = 'var(--chart-rose)';
 
 function Label({ x, y, children, muted = false, align = 'middle' }) {
   return <text x={x} y={y} textAnchor={align} fill={muted ? 'var(--muted)' : 'var(--text)'}
-    fontFamily="var(--mono)" fontSize="16" stroke="var(--chart-halo)" strokeWidth="3" paintOrder="stroke" strokeLinejoin="round">
+    fontFamily="var(--mono)" fontSize="14" stroke="var(--chart-halo)" strokeWidth="3" paintOrder="stroke" strokeLinejoin="round">
     {children}
   </text>;
 }
@@ -89,7 +89,7 @@ function Frames() {
     <Box x={420} y={38} w={122} labels={['Error check', 'if used']} />
     <path d="M173 88L46 141M408 88l114 53" fill="none" stroke={primary} strokeWidth="1.6" strokeDasharray="6 4" />
     <Label x={280} y={116}>Example: a packet fits in the data field</Label>
-    <Box x={45} y={141} w={185} h={46} labels={['6-octet packet header']} tone={returned} />
+    <Box x={45} y={141} w={185} h={46} labels={['6-octet', 'packet header']} tone={returned} />
     <Box x={230} y={141} w={291} h={46} labels={['Optional time header + data']} tone={returned} />
     <Label x={280} y={209}>Application unit · space packet</Label>
   </>;
@@ -152,7 +152,7 @@ const figures = {
     'A pointing prediction guides the antenna. The feed collects the signal, the low-noise amplifier strengthens it and a receiver extracts data for the station network.',
     <Flow w={120} rows={[
       { label: 'OBSERVED · Incoming radio signal', blocks: [['Antenna'], ['Feed'], ['Amplifier'], ['Receiver']], tone: returned },
-      { label: 'MODEL · Pointing and timing', blocks: [['Orbit estimate'], ['Pointing plan'], ['Antenna drive']], tone: primary, dash: '6 4' },
+      { label: 'MODEL · Pointing and timing', blocks: [['Orbit', 'estimate'], ['Pointing', 'plan'], ['Antenna', 'drive']], tone: primary, dash: '6 4' },
     ]} />],
   'contact-orientation': ['Elevation is measured from local horizontal',
     'The station sees the model spacecraft above the selected elevation mask. The mask is a planning choice for this station. Acquisition still needs observed radio evidence.',

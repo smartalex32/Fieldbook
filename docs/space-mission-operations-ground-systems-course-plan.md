@@ -8,7 +8,7 @@ The course owns the **ground segment, operational planning and mission execution
 
 ### The case
 
-One synthetic case runs through the course. **Larkspur Operations** is a synthetic civilian Earth observation satellite, called Larkspur in its daily logs. This larger operational configuration has its own vehicle and contact assumptions. The conceptual Larkspur design in Spacecraft Systems Engineering has different science objectives, orbit and budgets. A multispectral imager maps flood extent and wetland water along river floodplains for a public hydrology agency. Every number below is a teaching value. None describes a real spacecraft, station or agency.
+One synthetic case runs through the course. **Larkspur Operations** is a synthetic civilian Earth observation satellite, called Larkspur in its daily logs. Its multispectral imager maps flood extent and wetland water along river floodplains for a public hydrology agency. **Larkspur Concept**, the smaller lake-monitoring design in Spacecraft Systems Engineering, has its own science objectives, orbit and budgets. Every number below is a teaching value. None describes a real spacecraft, station or agency.
 
 | Item | Teaching value |
 | --- | --- |
@@ -273,7 +273,7 @@ Command the spacecraft, read what it reports, decode the standard data units and
 | Lesson | Opening problem, concepts in order, first-use terms, prerequisites, media |
 | --- | --- |
 | `time-orientation` — Whose clock is right? (*intro*) | An image is geolocated 50 m off because its time tag is 7 ms off. Time scale, TAI, UTC, leap second, onboard time, epoch, correlation. |
-| `time-systems-and-correlation` — Correlating onboard time with UTC | Larkspur's clock gains 3 microseconds per second. Onboard counter, CUC and CDS codes, propagation and station delay, linear correlation, drift, residual, extrapolation error. Prereq `time-orientation`. Lab: time-correlation. |
+| `time-systems-and-correlation` — Correlating onboard time with civil time | The reference clock gains 3 microseconds for each second counted onboard. Onboard counter, CUC and CDS codes, propagation and station delay, linear correlation, drift, residual, extrapolation error. Prereq `time-orientation`. Lab: time-correlation. |
 | `data-processing-levels` — From raw frames to science products | Hydrologists need water extent, not frames. Level 0 to Level 4, ancillary data, latency, completeness, reprocessing. Prereq `time-systems-and-correlation`. Figure: processing levels. |
 | `archive-and-distribution` — Archiving and distributing products | A product is delivered twice and once not at all. Archive, catalogue, provenance, outbox, inbox, delivery report, retention. Prereq `data-processing-levels`. |
 | Review | Time and product flow |
@@ -338,9 +338,9 @@ The manifest lazy-loads three groups of lab components (orbit, planning, evidenc
 | --- | --- | --- | --- | --- |
 | `ground-track` | Track spacing and footprint grow with altitude; a station sees only tracks inside its footprint | Altitude, inclination, orbits shown, elevation mask, station | `ground-tracks-for-operations` | Circular orbit, spherical rotating Earth, node drift as a constant rate, equirectangular map |
 | `contact-windows` | Mask and latitude set the number and length of passes | Mask, station set, hours shown | `contact-windows` | As above; 10 s sampling refined by bisection, endpoints clipped to the horizon. No terrain or refraction. |
-| `pass-link` | Slant range changes the margin through a pass; fixed and adaptive rates deliver different volumes | Pass, mask, data-rate policy, fixed rate, G/T | `link-during-a-pass` | Free-space loss plus a fixed 3 dB loss; ±1.5 dB illustrative sensitivity around the nominal budget. The transfer calculation assumes ideal rates capped at 150 Mbit/s and omits lock and payload overhead. |
+| `pass-link` | Slant range changes the margin through a pass; fixed and adaptive rates deliver different volumes | Pass, mask, data-rate policy, fixed rate, G/T | `link-during-a-pass` | Free-space loss plus a fixed 3 dB loss. The ±1.5 dB band is illustrative. The adaptive estimate holds required energy per bit relative to noise density constant across rates, caps at 150 Mbit/s and counts no transfer below 1 Mbit/s. Acquisition, handover and payload overhead are omitted. |
 | `schedule` | Ordering policy and turnaround change which requests are served | Policy, turnaround | `station-scheduling` | Ten fixed requests; one spacecraft per antenna and one antenna per spacecraft; value weights 3, 2, 1 for priorities 1–3 |
-| `recorder` | Generation minus drain sets recorder fill; overflow loses data | Imaging minutes per orbit, downlink rate, stations, capacity, initial fill, skip longest pass | `onboard-storage-and-downlink` | 10 s steps over 24 h; imaging once per orbit at a fixed phase; downlink whenever any selected station is in contact |
+| `recorder` | Generation minus drain sets recorder fill; overflow loses data | Imaging minutes per orbit, downlink rate, stations, capacity, initial fill, skip longest pass | `onboard-storage-and-downlink` | 10 s steps over 24 h. The model images once per orbit at a fixed phase and downlinks whenever any selected station is in contact. It applies both flows before counting any fill above capacity as loss. |
 | `energy` | Eclipse load and imaging placement set the battery minimum | Beta angle, imaging minutes, imaging phase, array output, orbits | `operational-resource-budgets` | Inputs from the spacecraft team. Constant loads integrated between events, cylindrical shadow, activity wrap at orbit boundaries, separate unmet demand after depletion and 90% efficiency on charge and discharge. |
 | `packet-decoder` | Header bits identify source, order and length; counts reveal gaps | Header preset or hexadecimal entry, sequence preset | `space-packets` | Primary header only; secondary headers and data fields are not decoded |
 | `time-correlation` | Correcting delay and fitting drift reduce time-tag error | Delay correction, number of pairs, extrapolation hours | `time-systems-and-correlation` | Linear clock model; deterministic synthetic pairs; fixed station delay |
@@ -490,8 +490,21 @@ Fifteen static figures cover the mission and ground paths, phases, contacts, pla
 | Date | Reviewer | Scope | Findings and disposition |
 | --- | --- | --- | --- |
 | 11 December 2026 | Claude Opus 5.5 (author) | Plan, source register, verification register and baseline reference cases | Committed before authoring. |
-| 11 December 2026 | Gemini 4 Neon (independent technical review) | Pure models and planning witnesses | MO-1 corrected the mean-pivoted slope sensitivity and short/above-limit cases. MO-2 corrected charge, discharge efficiency, wrap and horizon bounds. This work also corrected horizon/zenith and malformed hexadecimal findings. The integration lead owns the remaining recorder and link findings. |
-| 11 December 2026 | Codex (implementation and author verification) | Completed lessons, media, source routes and focused checks | Instructional review of the completed course and human subject-matter expert approval remain for integration. |
+| 11 December 2026 | Gemini 4 Neon (independent technical review) | Pure models and planning witnesses | MO-1 corrected the mean-pivoted slope sensitivity and short/above-limit cases. MO-2 corrected charge, discharge efficiency, wrap and horizon bounds. MO-3 corrected truncated passes, zenith footprint and recorder net flow, phase wrap and orbit input. MO-4 corrected packet validation and count interpretation, persistence, link closure and model guards across the handoff and follow-up changes. |
+| 11 December 2026 | Gemini 4 Neon (independent full-course review, `7c9cc08`) | All 45 lessons, 72 scored items, worked practice, models, figures, labs and plan | Completed technical, mathematical, instructional, visual and editorial review. Findings SMO-1 through SMO-9 are tracked below. Human subject-matter expert approval remains open. |
+| 11 December 2026 | Codex (implementation and author verification) | Full-course review fixes on the registered course | Verified the corrected learner flow and model boundaries. Human subject-matter expert approval remains open. |
+
+| Finding | Disposition |
+| --- | --- |
+| SMO-1 | The schedule draws all ten requests in their station lanes. Overlapping unserved requests have separate rows. Browser regression tests verify booked and unserved bars, turnaround bands and reset. |
+| SMO-2 | The recorder explanation follows the net-flow model from `c1d8d095`. It names the 10-second step, explains the equal-rate case and leaves overwrite or acquisition-stop policy to the mission. |
+| SMO-3 | All 34 practice lessons have a distinct, observable learning outcome. |
+| SMO-4 | Figure labels fit within their boxes. The contact-window legend describes the plotted windows and the control shows the active mask. |
+| SMO-5 | Reworked choices and redistributed keys across all 72 items. The key is the unique longest choice in 20 items and shares the maximum length in another seven. Key positions are 11, 11 and 12 for knowledge checks and 24 each across the full set. Revision 2 prevents old choice indexes or scores from being used with the new items. Existing completion and resume records still load. |
+| SMO-6 | Retained the 1 Mbit/s adaptive closure floor from `a219b1bf` and disclosed the fixed energy-per-bit requirement. Tightened altitude, turnaround and trend guards, checked inherited link and policy guards, documented the sides of the energy balance and exercised the existing reorder caption with a new packet preset. |
+| SMO-7 | Added orbital period, resource scheduling, alerting and least-squares links where each method first matters. The later trend lesson retains its least-squares refresher. |
+| SMO-8 | Expanded the cited abbreviations in the relevant lessons, named time correlation in context, and clarified the distinction between the two Larkspur cases. |
+| SMO-9 | Reconciled this record and the lab assumptions with the recorder, link and course follow-ups already implemented. |
 
 ## Workstream acceptance evidence
 
@@ -500,18 +513,21 @@ Fifteen static figures cover the mission and ground paths, phases, contacts, pla
 - Imported the manifest using Node and indexed it alongside the published courses. Checked the 5 groups, 11 units, 45 lessons, 46 scored assessments, 925 study minutes, coverage map, prerequisite routes, lesson sources, and lazy media registration.
 - Reviewed the authored sequence for concrete openings, defined terms, worked examples, fresh practice questions and assessment feedback. Checked units and assumptions against the model witnesses and kept the independent model review separate from the author review.
 - Ran the 14 focused Node tests, production build, typecheck and `git diff --check`. The build reported the existing large-chunk and dependency directive warnings. The full Node run with isolated PostgreSQL databases passed 871 tests and failed the planned-reservations comparison in `test/learning.test.js` (15 actual versus zero parsed reservations). The same assertion failed in an exported copy of the untouched handoff commit `ac253bf6`.
+- For the full-course review fixes, checked ownership, the public route and IDs, refreshed preparation links, lazy media integration and score revision behavior. All 16 focused Node tests passed. The registered checkout passed typecheck, production build and `npm test` (882 passed, three PostgreSQL suites skipped without test database URLs). The build retained its existing bundler warnings.
 
 ### Desktop acceptance
 
 - Used Chromium in Playwright 1.65.2 at 1,280 px in Field Paper and Blueprint Dark. A temporary production build supplied this course through an in-memory registration. Walked all 45 lesson routes, including recommended earlier readings, and verified diagrams, glossary dismissal and focus, the reference and source views, capstone scoring and persisted completion.
 - Exercised Start, Next lesson, concept search, worked-answer reveal, and the first unit review with a saved score after reload. Confirmed the lab media chunks were lazy-loaded after navigation to a lab.
+- For the review fixes, used Chromium in Playwright 1.65.2 at 1,280 × 800 on the registered route in both themes. Checked all ten schedule bars, policy changes from five to six bookings, keyboard turnaround changes and hatched intervals. The production build also rendered all 15 static figures within their label bounds and opened the time correlation glossary tooltip.
 
 ### Mobile acceptance
 
 - Used Chromium at 320 px in both themes and tested all 45 lesson routes for document overflow. At 390 px with touch emulation, exercised the 11 labs, including the missed-contact toggle and touch reset. Inspected the narrow lifecycle figure and battery lab directly.
+- For the review fixes, reran the registered course routes at 320 px in both themes. At 320 and 390 px with touch emulation, moved the schedule turnaround to both endpoints, opened the ten-request ledger and reset the lab. The page stayed within the viewport. The production build passed the same 15 figure label bounds at 320 px.
 
 ### Adversarial UI testing
 
 - At 320 px and 1,280 px in both themes with enlarged root text and reduced motion, exercised every slider at Home and End, reset defaults, checked finite readouts and opened the data ledgers. The ledgers scrolled horizontally by keyboard within the page.
 - Exercised malformed packet input, contradictory anomaly evidence, a depleted battery, and a reached trend threshold. Checked the corrected battery minimum and trend crossing bounds in the browser. Deliberately failed the lazy orbit-lab request and confirmed that Reload lesson recovered it.
-- Final Batch 16 registration and acceptance across the combined changes belong to integration. The remaining recorder and link follow-ups from the technical review, independent instructional review of the completed course and human subject-matter expert approval are still open.
+- The registered course passed 14 focused Chromium tests. At 320 and 1,280 px in both themes, checked 200% root text, slider extrema, control focus, resets and finite lab readouts. At 15 minutes of turnaround the overlapping Highmoor requests are in separate unserved rows. Production checks also exercised the contact plot with no visible windows and the reordered packet counter. Human subject-matter expert approval remains open.

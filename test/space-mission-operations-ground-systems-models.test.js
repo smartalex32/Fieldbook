@@ -4,7 +4,7 @@ import {
   anomalyScenarios, batteryTemperatureDay, carrierToNoiseDensity, clockCorrelation, contactPlan, dailyAverageTemperatures,
   dailyVolume, decodePrimaryHeader, diagnose, eclipseMinutes, energyTimeline, findPasses, fitTrend, footprint,
   freeSpaceLoss, groundTrack, limitEvents, limitReport, look, mulberry32, orbitalPeriod, passLinkProfile, recorderTimeline,
-  scheduleStations, sequenceGaps, slantRange, stations, supportedRate, trackShift,
+  requestsConflict, scheduleRequests, scheduleStations, sequenceGaps, slantRange, stations, supportedRate, trackShift,
 } from '../src/courses/space-mission-operations-ground-systems/labs/models.js';
 
 // Witnesses were computed with an independent Python script before these models were written.
@@ -213,6 +213,20 @@ test('limit persistence and trend projection match the seeded witnesses', () => 
   assert.deepEqual(fitTrend([20, 21]), {
     status: 'insufficient-data', crossingDay: null, earliestDay: null, latestDay: null,
   });
+});
+
+test('orbit, link, schedule and trend models reject invalid domains', () => {
+  for (const altitudeKm of [-1, 0, NaN, Infinity]) {
+    assert.throws(() => orbitalPeriod(altitudeKm), RangeError);
+  }
+  assert.throws(() => freeSpaceLoss(600, Infinity), RangeError);
+  assert.throws(() => requestsConflict(scheduleRequests[0], scheduleRequests[1], -5), RangeError);
+  for (const policy of ['priority', 'optimal']) {
+    assert.throws(() => scheduleStations({ policy, turnaroundMin: -5, requests: [] }), RangeError);
+  }
+  assert.throws(() => fitTrend([20, 21, 22], { days: NaN }), RangeError);
+  assert.throws(() => fitTrend([20, 21, 22], { limit: Infinity }), RangeError);
+  assert.throws(() => fitTrend([20, NaN, 22]), RangeError);
 });
 
 test('anomaly diagnosis removes inconsistent hypotheses and proposes the most discriminating test', () => {

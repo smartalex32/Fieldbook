@@ -15,29 +15,33 @@ const scheduleX = minute => 120 + 6.8 * minute;
 function SchedulePlot({ served, turnaround }) {
   const hatch = useId();
   const ticks = [0, 15, 30, 45, 60];
-  return <SectionPlot height={222} label="Station schedule, with booked requests on top and unserved requests below each station lane.">
+  return <SectionPlot height={271} label="Station schedule, with booked requests on top and unserved requests below each station lane.">
     <defs>
       <pattern id={hatch} width="5" height="5" patternUnits="userSpaceOnUse">
         <path d="M0 5L5 0" stroke={limit} />
       </pattern>
     </defs>
     {ticks.map(tick => <g key={tick}>
-      <line x1={scheduleX(tick)} x2={scheduleX(tick)} y1="12" y2="188" stroke="var(--chart-axis)" />
-      <text x={scheduleX(tick)} y="212" textAnchor="middle">{tick} m</text>
+      <line x1={scheduleX(tick)} x2={scheduleX(tick)} y1="12" y2="241" stroke="var(--chart-axis)" />
+      <text x={scheduleX(tick)} y="261" textAnchor="middle">{tick} m</text>
     </g>)}
     {stationOptions.map(([id, name], index) => {
-      const y = 17 + 56 * index;
+      const y = 17 + 76 * index;
+      // The fixture has at most two overlapping requests per station.
+      let firstUnservedRowEnds = 0;
       return <g key={id}>
         <text x="12" y={y + 17}>{name}</text>
-        <line x1={scheduleX(0)} x2={scheduleX(60)} y1={y + 48} y2={y + 48} stroke="var(--chart-axis)" />
-        {scheduleRequests.filter(request => request.station === id).map(request => {
+        <line x1={scheduleX(0)} x2={scheduleX(60)} y1={y + 71} y2={y + 71} stroke="var(--chart-axis)" />
+        {scheduleRequests.filter(request => request.station === name).sort((a, b) => a.start - b.start).map(request => {
           const booked = served.has(request.id);
-          const row = booked ? y : y + 23;
+          const fitsFirstUnservedRow = request.start >= firstUnservedRowEnds;
+          const row = booked ? y : y + (fitsFirstUnservedRow ? 23 : 46);
+          if (!booked && fitsFirstUnservedRow) firstUnservedRowEnds = request.end;
           return <g key={request.id}>
             <rect x={scheduleX(request.start)} y={row} width={6.8 * (request.end - request.start)} height="20"
               fill={booked ? alternate : 'none'} fillOpacity=".18" stroke={booked ? alternate : alert}
               strokeDasharray={booked ? undefined : '4 3'} />
-            {booked && turnaround > 0 && <rect x={scheduleX(request.end)} y={row}
+            {booked && turnaround > 0 && request.end < 60 && <rect x={scheduleX(request.end)} y={row}
               width={6.8 * Math.min(turnaround, 60 - request.end)} height="20" fill={`url(#${hatch})`} />}
             <text x={scheduleX(request.start) + 4} y={row + 16}>{request.id}</text>
           </g>;

@@ -4,6 +4,8 @@ export function source(label, url) {
 
 const concepts = entries => entries.map(([title, text, extra = {}]) => ({ title, text, ...extra }));
 const course = 'space-mission-operations-ground-systems';
+// The revised choices can change which answer a saved choice index denotes.
+const assessmentRevision = 2;
 export const refresher = (courseId, lessonId, why) => `${why} [Open the refresher](#course/${courseId}/${lessonId}).`;
 
 /** Explanation-only unit opening. */
@@ -21,14 +23,14 @@ function item(id, [prompt, choices, correct, explanation], lessonId) {
  * one scored knowledge check and one unit-review item.
  */
 export function practice(id, title, summary, {
-  teach, examples, questions, check, review, sources, lab, labOptions, labPrompt, labModelNote, minutes, ...fields
+  outcome, teach, examples, questions, check, review, sources, lab, labOptions, labPrompt, labModelNote, minutes, ...fields
 }) {
   return {
     lesson: {
-      id, title, summary, outcome: summary, minutes: minutes ?? (lab ? 22 : 18), markdown: true, illustration: false,
+      id, title, summary, outcome, minutes: minutes ?? (lab ? 22 : 18), markdown: true, illustration: false,
       concepts: concepts(teach), examples: examples.map(([exampleTitle, text]) => ({ title: exampleTitle, text })),
       questions: questions.map(([prompt, answer]) => ({ prompt, answer })),
-      knowledgeCheck: { id: `${id}-check`, title: 'Check your understanding', questions: [item('apply', check, id)] },
+      knowledgeCheck: { id: `${id}-check`, revision: assessmentRevision, title: 'Check your understanding', questions: [item('apply', check, id)] },
       ...(lab ? { lab, labOptions, labPrompt, labModelNote } : {}),
       sources, ...fields,
     },
@@ -46,6 +48,7 @@ export function unit(id, title, description, opening, ...practiceLessons) {
     }))],
     assessment: {
       id: `${id}-review`, title: `${title} review`,
+      revision: assessmentRevision,
       description: 'Apply the unit’s decisions to new Larkspur situations. Each answer links to the lesson that teaches the reasoning.',
       questions: practiceLessons.map(entry => entry.review),
     },

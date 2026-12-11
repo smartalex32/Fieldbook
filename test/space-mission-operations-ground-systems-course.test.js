@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { createCatalog } from '../src/catalog.js';
 import { definitions } from '../src/courses.js';
+import { createGuestStore } from '../src/learning-store/guest.js';
 import course from '../src/courses/space-mission-operations-ground-systems/course.js';
 
 const plan = readFileSync(new URL('../docs/space-mission-operations-ground-systems-course-plan.md', import.meta.url), 'utf8');
@@ -40,6 +41,8 @@ test('Larkspur course follows the approved syllabus in order and accounts for st
       assert.ok(lesson.concepts.length >= 3 && lesson.examples.length >= 1, lesson.id);
       assert.ok(lesson.questions.length >= 2 && lesson.questions.length <= 4, lesson.id);
       assert.equal(lesson.knowledgeCheck.questions.length, 1);
+      assert.ok(lesson.outcome?.trim(), lesson.id);
+      assert.notEqual(lesson.outcome, lesson.summary, lesson.id);
     }
     assert.deepEqual(unit.assessment.questions.map(question => question.lessonId), practice.map(lesson => lesson.id));
   }
@@ -71,6 +74,22 @@ test('Larkspur assessments and published preparation resolve alongside the catal
     }
     assert.ok(lesson.sources.length > 0 && lesson.sources.every(source => new URL(source.url).protocol === 'https:'), lesson.id);
   }
+});
+
+test('revised choice indexes invalidate prior scores and retain lesson completion', () => {
+  const entries = new Map();
+  const storage = { getItem: key => entries.get(key) ?? null, setItem: (key, value) => entries.set(key, value) };
+  const saved = createGuestStore(storage, catalog);
+  const indexed = catalog.coursesById.get(course.id);
+  const lessonId = 'station-scheduling';
+  const assessment = indexed.lessonsById.get(lessonId).knowledgeCheck;
+  assert.ok([...indexed.assessments.values()].every(assessment => assessment.revision === 2));
+  saved.setComplete(course.id, lessonId, true);
+  saved.visit(course.id, lessonId);
+  saved.saveScore(course.id, assessment.id, { correct: 1, total: 1, revision: 1 });
+  const reloaded = createGuestStore(storage, catalog).getSnapshot();
+  assert.deepEqual(reloaded.progress[course.id], [lessonId]);
+  assert.deepEqual(reloaded.records[course.id], { lastLesson: lessonId, scores: {} });
 });
 
 test('course media follows the outline and lazy-loads away from the catalog', () => {
