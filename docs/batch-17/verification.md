@@ -2,6 +2,8 @@
 
 All witness inputs below are synthetic civilian scientific benchmarks computed independently in Node (`v26.14.0`, IEEE-754 double precision) on 11 December 2026. Parallel Batch 17 course teams should lift these witnesses and limiting-case guards directly into pure-JS model unit tests (`test/<course-id>.test.js`) and surface matching exact-value tables inside learner lab views. Compare any browser simulator to a witness only when its stated physical assumptions, units, and constants match. [Batch 17 preflight](preflight.md) · [Batch 17 visual design](visual-design.md)
 
+Lab names and controls in the planning tables identify proposed experiments and independent analytical cases. Each linked course plan records the delivery, supported input ranges, and which cases appear in the app, in worked examples or only in verification. The Photonics table records the delivered experiments explicitly.
+
 ## Shared Reference Constants (Portable Defaults)
 
 | Quantity | Symbol | Value | Notes |
