@@ -192,3 +192,20 @@ The 22 production Playwright cases passed, 11 per engine. Every lab passed at 32
 The geometric area and one-carrier confinement models are separate labs to keep the two causes visible. The transport lab compares electrical and thermal series paths, while the aerogel lesson uses an independent parallel-path calculation. The material map uses three synthetic enclosure designs and a geometry index guide. The screening decision uses actual case mass, directional stiffness and wet retention. The composite envelope is an ideal bounds illustration and the separate process curve uses explicitly synthetic factors without a manufactured uncertainty claim. The design and findings record use Gemini’s corrected Batch 17 guidance from `e858f090`.
 
 Typecheck, the production build and eight focused Node checks passed with the local course registration. The broader run with temporary registration encountered three existing fixed-list integration assertions for domain order, planned reservations and legacy domain membership in `test/learning.test.js`. Those shared expectations belong to Batch 17 integration. The temporary registry and planned-list edits were restored before committing the course deliverables. With the baseline registry restored, `npm test` passed 892 cases and skipped the three PostgreSQL suites that require dedicated databases.
+
+### Independent review and integration response
+
+The independent [technical and instructional review](batch-17/reviews/advanced-materials.md) audited every lesson, worked calculation and scored question at `fbccd49b`. It confirmed the arithmetic, answer keys, physical evidence and approved scope. The following changes address the recorded findings.
+
+| Finding | Disposition |
+| --- | --- |
+| AMR-1 | Rewrote choices with plausible errors, varied knowledge-check key positions and added a carbon-unit transfer item about why flake overlap matters even when individual flakes conduct. All practice lessons are represented in unit reviews. The course has 53 scored items, with key positions 18, 18 and 17. The correct answer is uniquely longest in 12 items, compared with 33 of 52 at review. |
+| AMR-2 | Explained the coating support, a single-layer carbon specimen and the optical temperature measurement before using the specialist terms. Rephrased the structural limit, bonding and specimen terms at first use, expanded the battery units and occupational-health organisation, and enabled the full ballistic-transport phrase in the glossary. |
+| AMR-3 | Kept the process model to 0–60% fibre in the browser. Marked estimates below the ideal bonded-solid comparison as outside its assumptions and withheld the material screen in that state. The pure phase endpoint now returns the supplied directional modulus without a matrix transfer factor. Node tests exercise invalid domains and the low-transfer and pure-phase cases. |
+| AMR-4 | Redrew the tensile specimen with symmetric grips and a narrower gauge section. |
+| AMR-5 | Used logarithmic width and energy axes so the two levels remain distinguishable up to 10,000 nm. Both markers move with the selected width and carrier mass. The lesson states the boundary assumptions and the lab displays untransformed energies in the readouts and table. |
+| AMR-6 | Linked the publisher identifiers alongside inspected copies of Bae and Yeh. Identified Ashby’s formulation and attributed the quantitative indices to Revfi et al., Table 1. |
+| AMR-7 | Aligned international spelling and optical transmittance terminology in learner prose. |
+| AMR-8 | Added both index equations to the reference, prompted the panel-versus-tie comparison, verified indices with the displayed conservative moduli, and tested containment of all ten static figures at 320 CSS px and 200% text. |
+
+Nine focused Node cases passed. The registered Batch 17 candidate passed the full Node suite, type checking, the production build and the five new courses’ Chromium checks. The targeted learner flow confirmed the weak-interface flag at 2.60 GPa and both energy markers at the wide end of the confinement model. Human materials subject-matter approval remains pending.
