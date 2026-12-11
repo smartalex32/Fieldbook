@@ -26,11 +26,11 @@ function Sky({ observations }) {
         const x = centre + radius * Math.sin(angle);
         const y = centre - radius * Math.cos(angle);
         return id === 'H'
-          ? <path key={id} className="station-model-point" d={`M${x} ${y - 7}l7 7-7 7-7-7Z`} />
+          ? <path key={id} className="station-model-point" d={`M${x} ${y - 10}l10 10-10 10-10-10Z`} />
           : <circle key={id} className="station-observation" cx={x} cy={y} r="4.5" />;
       })}
     </svg>
-    <figcaption>Cardinal observations are filled circles. The fifth direction, H, is a hollow diamond. Its mark overlaps north when both have the same elevation. The table gives each direction separately.</figcaption>
+    <figcaption>Cardinal observations are filled circles. Satellite H is a hollow diamond. When H and north share an elevation, the outline surrounds the north circle. The table gives each direction separately.</figcaption>
   </figure>;
 }
 
@@ -60,7 +60,7 @@ export default function GeometryLab({ mode = 'fit', elevationDeg = 90, observati
       ['Root-mean-square residual', result.rmsResidualM.toFixed(3) + ' m']);
   }
   return <Lab controls={<>
-    {showGeometry && <Slider name="Fifth satellite elevation" value={elevation} onChange={setElevation}
+    {showGeometry && <Slider name="Satellite H elevation" value={elevation} onChange={setElevation}
       min={30} max={90} step={5} format={unit('°')} />}
     {integrity && <Select name="Observation count" value={set} onChange={setObservationSet}
       options={ [['redundant', 'Five observations'], ['minimum', 'Four observations']] } />}

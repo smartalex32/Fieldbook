@@ -154,8 +154,13 @@ export function timingDecision(elapsedS, ratePpb, receiverReport) {
     ...observation,
     withinBound: Math.abs(observation.offsetNs) <= holdoverBudget(observation.elapsedS, ratePpb).allowanceNs,
   }));
-  const boundDisagrees = checked.some(point => point.elapsedS <= elapsedS && !point.withinBound);
-  const status = receiverReport === 'inconsistent' || !budget.usable || boundDisagrees ? 'withhold'
-    : elapsedS === 0 && receiverReport === 'valid' ? 'accepted' : 'holdover';
-  return { ...budget, status, checked };
+  const result = { ...budget, checked };
+  if (receiverReport === 'inconsistent') return { ...result, status: 'withhold', reason: 'inconsistent-report' };
+  if (!budget.usable) return { ...result, status: 'withhold', reason: 'allowance-exceeded' };
+  if (checked.some(point => point.elapsedS <= elapsedS && !point.withinBound)) {
+    return { ...result, status: 'withhold', reason: 'independent-disagreement' };
+  }
+  if (receiverReport === 'unavailable') return { ...result, status: 'holdover', reason: 'report-unavailable' };
+  if (elapsedS === 0) return { ...result, status: 'accepted', reason: 'valid-at-acceptance' };
+  return { ...result, status: 'holdover', reason: 'earlier-valid-report' };
 }

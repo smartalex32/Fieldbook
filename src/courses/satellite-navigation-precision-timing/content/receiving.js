@@ -59,7 +59,7 @@ export const receiving = [
   lesson({
     id: 'pseudorange-and-clock',
     title: 'Turn travel time and clock bias into metres',
-    summary: 'A fast receiver clock makes the measured trip seem longer.',
+    summary: 'A receiver clock ahead at reception makes the measured trip seem longer.',
     outcome: 'Convert one-way time to distance and keep the receiver and satellite clock signs straight.',
     prerequisites: ['signal-to-observable'],
     sources: [s.measurements, s.constants, s.gpsSpec],
@@ -70,7 +70,7 @@ export const receiving = [
     labPrompt: 'Keep flight time at 70 ms. Move receiver offset from +100 ns through zero to −100 ns. Read the clock contribution in metres and compare the two apparent ranges.',
     concepts: [
       ['One trip and two time labels', 'A signal travels from satellite to receiver once. Multiply the elapsed time in seconds by the speed of light in vacuum, 299,792,458 metres per second. In this ideal model the product is geometric range, the distance between the antennas. Each millisecond (ms) is one thousandth of a second and each nanosecond (ns) is one billionth.'],
-      ['A clock reading adds a signed offset', 'Clock offset means the clock reading minus the system time at the same instant. A fast receiver labels reception late in its own time, so the difference between reception and transmission appears longer. A fast satellite clock labels transmission late, so the difference appears shorter. The code observation is called a pseudorange because its apparent distance includes these offsets and other effects.'],
+      ['A clock reading adds a signed offset', 'Clock offset means the clock reading minus the system time at the same instant. A receiver clock ahead at reception gives a later time label and makes the difference appear longer. A satellite clock ahead at transmission gives a later starting label and makes the difference appear shorter. These effects depend on the offsets at those instants, even when both clocks tick at the same rate. The code observation is called a pseudorange because its apparent distance includes these offsets and other effects.'],
       ['Put the time offsets in range units', String.raw`Let \(P\) be code pseudorange, \(\rho\) geometric range, and \(c\) light speed. Let \(\delta t_r\) and \(\delta t_s\) be receiver and satellite clock offsets in seconds. The clock-only model is \(P=\rho+c(\delta t_r-\delta t_s)\), in metres. A single receiver offset adds the same number to each code observation at one reception epoch within this one-system model. The lab holds satellite clock and other effects at zero.`],
     ],
     example: ['A 70 millisecond path', 'Convert 70 ms to 0.070 s. Multiplication gives 20,985,472.06 m geometric range. The receiver is +100 ns ahead, so 299,792,458 m/s × 0.000000100 s adds 29.9792458 m. With a zero satellite offset the pseudorange is 20,985,502.0392458 m.'],

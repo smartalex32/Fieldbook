@@ -35,7 +35,7 @@ export const corrections = [
       ['The base estimate is −3 m and the rover raw reading is 1 m below reference. What remains if the estimate is subtracted?', 'The raw error is −1 m. Compute −1 − (−3) = +2 m. It now lies above reference.'],
       ['Would a regional broadcast guarantee removal of a nearby fence reflection?', 'A regional network estimates shared, modelled effects and sends integrity information for its service. The local reflection needs local measurement or mitigation.'],
     ],
-    check: ['Which evidence most directly supports applying the local differential correction?', ['A rover and base observe matching satellites at similar times in compatible frames.', 'The rover alone records a small residual.', 'The base used the same satellite yesterday.', 'The rover is connected to an unrelated time server.'], 0, 'The method depends on contemporaneous, comparable observations and shared errors.'],
+    check: ['Which base record supports a local differential correction for the rover’s current reading?', ['The same satellite in the same frame, recorded before the correction’s validity window', 'The same satellite at the same time, with a base position in an unaligned frame', 'The same satellite at the same epoch, with coordinates in a compatible frame', 'A different satellite at the same epoch, with coordinates in a compatible frame'], 2, 'Use a timely comparison for the same satellite with a compatible base position. These conditions support estimating the shared error on that path.'],
   }),
   lesson({
     id: 'phase-and-ambiguity',

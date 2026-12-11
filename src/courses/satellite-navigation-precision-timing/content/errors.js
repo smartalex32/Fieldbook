@@ -35,7 +35,7 @@ export const errors = [
       ['A satellite clock contributes −2 m to raw code. The receiver estimates that contribution exactly. What numerical correction does it add?', 'Add +2 m. Subtracting the signed estimate, −(−2 m), removes the contribution.'],
       ['A metal roof reflects the signal beside the rover while its reference antenna is in an open field. Will the same correction remove that effect?', 'The reflection is local to the rover. A shared estimate based on the open reference site offers no direct measurement of that reflection.'],
     ],
-    check: ['Which first-order term has opposite signs in code and phase expressed in metres?', ['Neutral-atmosphere delay', 'Receiver clock offset', 'Ionospheric effect', 'Geometric distance'], 2, 'Free electrons delay the code and advance the carrier phase in the observation model. The neutral atmosphere delays both.'],
+    check: ['Which first-order term has opposite signs in code and phase expressed in metres?', ['Neutral-atmosphere delay', 'Ionospheric effect', 'Receiver clock offset', 'Geometric distance'], 1, 'Free electrons delay the code and advance the carrier phase in the observation model. The neutral atmosphere delays both.'],
   }),
   lesson({
     id: 'uncertainty-budget',
@@ -50,6 +50,7 @@ export const errors = [
     labPrompt: 'Sweep the signed correction estimate through +6 m. Notice that the modelled standard uncertainty stays at 13 m while the remaining signed error changes.',
     concepts: [
       ['Read the units before adding', 'Standard deviation measures typical scatter around a mean. Variance is its square. For independent random contributions to one range, add their variances and take a square root to return to metres. This operation is called root-sum-square. It applies to the random parts after the model handles known offsets.'],
+      ['Give noisier observations less weight', 'The position lab gave every range the same weight. If independent range observations have different variances, a weighted fit divides each squared residual by that observation’s variance. For example, standard deviations of 1 m and 2 m give variances of 1 m² and 4 m². An equal-sized residual contributes one quarter as much to the fit’s objective for the noisier observation. When errors vary together, those separate weights alone miss the shared variation.'],
       ['Shared errors need extra care', 'If two contributions move together, include covariance, the measure of their joint variation. Two perfectly shared uncertainties add coherently when their signs match. An unknown common bias can shift the fitted receiver clock without leaving conspicuous residuals. Report any plausible unmodelled bias separately and explain how it was bounded or checked.'],
       ['Predicted spread and measured agreement answer different questions', 'With equal independent range scatter, position dilution of precision (PDOP) multiplies range standard deviation to predict the root-sum-square of position spread. An accuracy claim against a survey control needs measured errors from a compatible reference. A bound for an integrity decision needs assumptions about faults and a stated alert requirement as well.'],
     ],
@@ -58,7 +59,7 @@ export const errors = [
       ['Two independent terms have 6 m and 8 m standard deviation. What is their combined standard deviation?', 'Add 36 + 64 = 100 m² and take the square root to obtain 10 m.'],
       ['The same 6 m uncertainty enters twice with identical variation and sign. What is the combined standard deviation?', 'The same quantity is doubled. Its standard deviation therefore doubles to 12 m. The independent formula would misrepresent the shared contribution.'],
     ],
-    check: ['A model with zero-mean independent range noise gives a position spread of 1 m. A surveyed mark reveals a persistent 3 m east shift. What belongs in the report?', ['The 1 m predicted spread and the measured 3 m east shift', 'A single 1 m bound on all errors', 'A 4 m signed error for every observation', 'A revised reference coordinate shifted by 3 m'], 0, 'The reference reveals a signed disagreement the modeled random spread did not describe. Retain both quantities.'],
+    check: ['A model with zero-mean independent range noise gives a position spread of 1 m. A surveyed mark reveals a persistent 3 m east shift. What belongs in the report?', ['Use the 1 m spread as the uncertainty and omit the reference comparison.', 'Report the 1 m predicted spread and the measured 3 m east shift.', 'Add the predicted spread to the east shift and report a 4 m bias.', 'Replace the predicted position spread with the measured 3 m east shift.'], 1, 'The reference reveals a signed disagreement the modeled random spread did not describe. Retain both quantities.'],
   }),
   lesson({
     id: 'residuals-and-integrity',
@@ -80,6 +81,6 @@ export const errors = [
       ['In a different sky geometry, only four independent observations remain. All residuals are zero. What can the team conclude?', 'The four values fit their four observations. There is no spare observation for the residual check, so the team needs another check on accuracy or integrity.'],
       ['A common +3 m enters every range. What happens in this single-system local fit?', 'The clock range can rise by +3 m while the position and fitted residuals stay essentially unchanged. Compare this clock with an independent timing reference.'],
     ],
-    check: ['Five full-rank rows yield a peak residual of 2.0 m against the lab’s 1.50 m screen. What can you report?', ['The position is wrong by exactly 2.0 m.', 'The north satellite is proven faulty.', 'The timed output is assured.', 'The observations triggered an inconsistency warning.'], 3, 'A large residual merits investigation. One threshold cannot establish position error magnitude, fault identity or timing integrity.'],
+    check: ['Five rows that can determine all four unknowns yield a peak residual of 2.0 m against the lab’s 1.50 m screen. What can you report?', ['The reported position is 2.0 m from the independent control.', 'The satellite with the largest residual caused the discrepancy.', 'The receiver clock offset alone explains the pattern of disagreement.', 'The observations triggered an inconsistency warning.'], 3, 'A large residual merits investigation. One threshold cannot establish position error magnitude, fault identity or timing integrity.'],
   }),
 ];

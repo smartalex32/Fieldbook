@@ -8,6 +8,15 @@ const statuses = {
   withhold: 'Withhold synchronized timestamps or use qualified fallback.',
 };
 
+const reasons = {
+  'inconsistent-report': 'The recorded receiver report is inconsistent.',
+  'allowance-exceeded': 'The magnitude allowance exceeds the timestamp requirement.',
+  'independent-disagreement': 'An independent check already recorded exceeds its model allowance.',
+  'report-unavailable': 'A receiver update is unavailable.',
+  'valid-at-acceptance': 'The receiver report is valid at the starting epoch.',
+  'earlier-valid-report': 'The valid receiver report is from the starting epoch.',
+};
+
 export default function HoldoverLab({ elapsedS = 30, ratePpb = 2, receiverReport = 'unavailable' }) {
   const initial = timingDecision(elapsedS, ratePpb, receiverReport);
   const [elapsed, setElapsed] = useState(initial ? elapsedS : 30);
@@ -19,9 +28,7 @@ export default function HoldoverLab({ elapsedS = 30, ratePpb = 2, receiverReport
   const initialNs = timing.initialNs;
   const yTicks = [0, extent / 3, 2 * extent / 3, extent].map(Math.round);
   const first = timing.checked[0].elapsedS;
-  const comparisonNote = timing.checked.every(point => point.withinBound)
-    ? 'Both frozen checks are inside the displayed bound at their measurement times.'
-    : 'A frozen check exceeds the displayed bound at its measurement time. Once that check is reached, the station withholds synchronized output until it verifies the model or uses a qualified fallback.';
+  const futureDisagreement = timing.checked.find(point => point.elapsedS > elapsed && !point.withinBound);
   return <Lab controls={<>
     <Slider name="Time since last accepted update" value={elapsed} onChange={setElapsed}
       min={0} max={120} format={unit('s')} />
@@ -30,7 +37,7 @@ export default function HoldoverLab({ elapsedS = 30, ratePpb = 2, receiverReport
     <Select name="Recorded receiver report" value={report} onChange={setReport}
       options={ [['valid', 'Valid'], ['unavailable', 'Unavailable'], ['inconsistent', 'Inconsistent']] } />
   </>}>
-    <p role="status">{statuses[timing.status]}</p>
+    <p role="status">{statuses[timing.status]} {reasons[timing.reason]}</p>
     <Metrics items={[
       ['Last accepted update', elapsed === 0 ? 'At the starting epoch' : elapsed + ' s ago'],
       ['Initial magnitude allowance', initialNs + ' ns'],
@@ -56,8 +63,10 @@ export default function HoldoverLab({ elapsedS = 30, ratePpb = 2, receiverReport
       ['Model allowance', timing.allowanceNs + ' ns'],
       ['Requirement', TIMESTAMP_REQUIREMENT_NS + ' ns'],
     ]} />
+    {futureDisagreement && <p className="lab-caption">The {futureDisagreement.elapsedS} s check exceeds the model allowance at that check’s time. It is still in the future for the selected time.</p>}
     <ExactValues title="Read the frozen independent clock checks" columns={['Elapsed time', 'Observed offset', 'Comparison with the model']}
-      rows={timing.checked.map(point => [point.elapsedS + ' s', signed(point.offsetNs) + ' ns', point.withinBound ? 'Inside or at bound' : 'Exceeds bound'])} />
-    <p className="lab-caption">The dashed line and hollow point show a magnitude allowance under a bounded rate error. The dash-dot line marks the inclusive timestamp requirement. The two filled squares are magnitudes of fixed synthetic observations from an independent clock. {comparisonNote} This example needs comparable independent evidence to confirm performance at any other time.</p>
+      rows={timing.checked.map(point => [point.elapsedS + ' s', signed(point.offsetNs) + ' ns',
+        (point.elapsedS > elapsed ? 'Future check. ' : '') + (point.withinBound ? 'Inside or at bound' : 'Exceeds bound')])} />
+    <p className="lab-caption">The dashed line and hollow point show a magnitude allowance under a bounded rate error. The dash-dot line marks the inclusive timestamp requirement. The two filled squares are magnitudes of fixed synthetic observations from an independent clock. This example needs comparable independent evidence to confirm performance at any other time.</p>
   </Lab>;
 }

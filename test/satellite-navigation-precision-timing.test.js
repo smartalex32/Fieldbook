@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { createCatalog } from '../src/catalog.js';
-import { courses } from '../src/courses.js';
+import { catalog } from '../src/courses.js';
+import { passedUnitAssessment, readLearningRecords } from '../src/learning.js';
 import course from '../src/courses/satellite-navigation-precision-timing/course.js';
 import {
   correctionBudget, holdoverBudget, positionEstimate, rangeReading, timingDecision,
@@ -15,7 +15,7 @@ test('satellite navigation follows its plan and prerequisites through the catalo
   const plan = readFileSync(new URL('../docs/satellite-navigation-precision-timing-course-plan.md', import.meta.url), 'utf8');
   const outline = plan.split('## Lesson sequence')[1].split('## Lab design')[0];
   const plannedRows = outline.split('\n').filter(line => line.startsWith('|') && line.includes('`'));
-  const { coursesById, resolveRoute } = createCatalog([...courses.filter(entry => entry.id !== course.id), course]);
+  const { coursesById, resolveRoute } = catalog;
   const indexed = coursesById.get(course.id);
   const visited = new Set();
   let index = 0;
@@ -40,7 +40,7 @@ test('satellite navigation follows its plan and prerequisites through the catalo
           assert.equal(lesson.lab, undefined);
         } else {
           assert.equal(lesson.examples.length, 1);
-          assert.equal(lesson.questions.length, 2);
+          assert.equal(lesson.questions.length, lesson.id === 'station-acceptance' ? 3 : 2);
           assert.equal(lesson.knowledgeCheck.questions[0].lessonId, lesson.id);
         }
         if (lesson.lab) assert.ok(Object.keys(lesson.labOptions).length);
@@ -64,6 +64,30 @@ test('satellite navigation follows its plan and prerequisites through the catalo
   for (const { courseId, lessonId } of course.overview.prerequisites.filter(item => item.courseId)) {
     assert.equal(resolveRoute('#course/' + courseId + '/' + lessonId).lesson.id, lessonId);
   }
+});
+
+test('the registered assessment keys match the intended choices and preserve saved score totals', () => {
+  const indexed = catalog.coursesById.get(course.id);
+  const answerLedger = {
+    'receiving-review': ['Control', 'South at 12°', 'About +15 m'],
+    'position-review': ['38 m', '−1.5 m', 'Up and clock'],
+    'errors-review': ['+5 m', '13 m', 'An extra observation or independent constraint'],
+    'corrections-review': ['+2 m', '+0.60 m', 'Current carrier observations from a compatible surveyed base'],
+    'timing-review': ['+6 ns', '+25 ns', '16 s'],
+    'assurance-review': ['It grows ninefold.', 'Sustained agreement with an approved independent time reference', 'A false alert'],
+    'river-station-capstone': ['1.0 m', 'Keep it provisional and investigate the repeat’s consistency warning.',
+      '102 ns', '125 ns', 'Compare recorded event times with an approved independent clock.',
+      'Compatible precise orbit and clock products covering the session'],
+  };
+  const records = { [course.id]: { lastLesson: 'station-acceptance', scores: {} } };
+  for (const [id, choices] of Object.entries(answerLedger)) {
+    const assessment = indexed.assessments.get(id);
+    assert.deepEqual(assessment.questions.map(question => question.choices[question.correct]), choices);
+    records[course.id].scores[id] = { correct: choices.length, total: choices.length, revision: 1 };
+  }
+  const restored = readLearningRecords({ getItem: () => JSON.stringify(records) }, [indexed]);
+  assert.deepEqual(restored, records);
+  assert.ok(passedUnitAssessment(indexed.assessments.get('position-review'), restored[course.id].scores['position-review']));
 });
 
 test('one-way range uses SI seconds and a positive receiver bias increases the observation', () => {
@@ -116,6 +140,13 @@ test('a redundant north observation can trigger a consistency warning without pr
   warning.stateM.forEach((value, index) => near(value, [12, -12.6188021535, 9, 33.9792458][index]));
   warning.observations.forEach(({ residualM }, index) => near(residualM, [2, -2, 2, -2, 0][index]));
   near(warning.rmsResidualM, 1.7888543819998317);
+  // Independently fit the lesson's symmetric fixture from measured differences.
+  const a = Math.sqrt(3) / 2;
+  const [n, e, s, w, h] = [42.40744903027551, 17.086940954586738, 20.55104256972449, 37.871550645413264, 24.9792458];
+  const up = 2 * ((n + e + s + w) / 4 - h);
+  const state = [(w - e) / (2 * a), (s - n) / (2 * a), up, h + up];
+  state.forEach((value, index) => near(value, warning.stateM[index]));
+  near(n - (-a * state[1] - 0.5 * state[2] + state[3]), warning.observations[0].residualM);
   assert.equal(positionEstimate(90, 'redundant', 6).status, 'within-example-threshold');
   assert.equal(positionEstimate(90, 'redundant', 7).status, 'warning');
   const minimum = positionEstimate(90, 'minimum', 8);
@@ -158,10 +189,15 @@ test('holdover counts the inclusive limit and passive discrepancies without chan
   assert.equal(holdoverBudget(120, 0).allowanceNs, 20);
   assert.equal(holdoverBudget(120, 10).allowanceNs, 1220);
   assert.equal(timingDecision(0, 2, 'valid').status, 'accepted');
+  assert.equal(timingDecision(0, 2, 'valid').reason, 'valid-at-acceptance');
   assert.equal(timingDecision(1, 2, 'valid').status, 'holdover');
+  assert.equal(timingDecision(1, 2, 'valid').reason, 'earlier-valid-report');
   assert.equal(timingDecision(0, 2, 'unavailable').status, 'holdover');
+  assert.equal(timingDecision(0, 2, 'unavailable').reason, 'report-unavailable');
   assert.equal(timingDecision(41, 2, 'unavailable').status, 'withhold');
+  assert.equal(timingDecision(41, 2, 'unavailable').reason, 'allowance-exceeded');
   assert.equal(timingDecision(0, 2, 'inconsistent').status, 'withhold');
+  assert.equal(timingDecision(41, 2, 'inconsistent').reason, 'inconsistent-report');
   assert.deepEqual(timingDecision(30, 0, 'unavailable').checked, [
     { elapsedS: 0, offsetNs: 10, withinBound: true },
     { elapsedS: 30, offsetNs: 62, withinBound: false },
@@ -169,6 +205,7 @@ test('holdover counts the inclusive limit and passive discrepancies without chan
   assert.equal(timingDecision(30, 2, 'unavailable').checked[1].withinBound, true);
   assert.equal(timingDecision(29, 0, 'unavailable').status, 'holdover');
   assert.equal(timingDecision(30, 0, 'unavailable').status, 'withhold');
+  assert.equal(timingDecision(30, 0, 'unavailable').reason, 'independent-disagreement');
   for (const [time, rate] of [[-1, 2], [121, 2], [0, -1], [0, 11], [NaN, 2], [0, Infinity]]) {
     assert.equal(holdoverBudget(time, rate), null);
   }

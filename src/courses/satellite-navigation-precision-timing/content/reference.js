@@ -8,7 +8,7 @@ export const glossary = [
   [['Observable', 'Observables'], 'A measurement given to the analysis, such as code pseudorange, carrier phase or Doppler.'],
   [['Pseudorange', 'Pseudoranges'], 'An apparent one-way range inferred from the navigation code. It includes clock offsets and other effects in addition to geometric distance.'],
   [['Geometric range'], 'The distance between the satellite antenna at transmission and the receiver antenna at reception when both are expressed in consistent coordinates.'],
-  [['Clock offset', 'Clock bias'], 'The clock reading minus the reference time at the same instant. A fast receiver adds positive clock range to code.'],
+  [['Clock offset', 'Clock bias'], 'The clock reading minus the reference time at the same instant. A receiver clock ahead at reception adds positive clock range to code.'],
   [['Clock range', 'Clock-range bias'], 'A clock offset expressed in metres by multiplying seconds of offset by the speed of light.'],
   [['Carrier phase'], 'Position within a cycle of the received radio wave and its accumulated changes during tracking. The initial whole-cycle offset is unknown.'],
   [['Doppler'], 'A measured frequency shift that contains information about range rate and clock rates.'],

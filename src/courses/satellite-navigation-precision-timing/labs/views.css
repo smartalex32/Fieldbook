@@ -113,6 +113,10 @@
   fill: var(--plot);
 }
 
+.station-sky .station-model-point {
+  fill: none;
+}
+
 .station-observation {
   fill: var(--chart-blue);
   stroke: var(--chart-halo);

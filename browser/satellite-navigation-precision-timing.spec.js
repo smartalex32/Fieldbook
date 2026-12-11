@@ -37,10 +37,84 @@ test.describe('Satellite Navigation & Precision Timing', () => {
     await page.goto(route('least-squares-fix'));
     await expect(main.locator('.lesson-preparation').getByRole('link', { name: 'Predict a small range change' }))
       .toHaveAttribute('href', route('range-rows').slice(1));
+    await page.goto(route('synchronize-stations'));
+    const uncertainty = course.lessons.find(lesson => lesson.id === 'uncertainty-budget');
+    await main.locator('.lesson-preparation').getByRole('link', { name: uncertainty.title }).press('Enter');
+    await expect(page).toHaveURL(route(uncertainty.id));
+  });
+
+  test('the worked fit, optional geometry calculation and broadcast metadata are readable', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 800 });
+    await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
+    await page.goto(route('frames-and-epochs'));
+    await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
+    const main = page.getByRole('main');
+    const table = main.getByRole('table');
+    await expect(table.getByRole('row', { name: /GPS.*WGS 84.*GPS Time/ })).toBeVisible();
+    await expect(table.getByRole('row', { name: /Galileo.*GTRF.*GST/ })).toBeVisible();
+    await expect(table.getByRole('row', { name: /GLONASS.*PZ-90.11.*UTC\(SU\)/ })).toBeVisible();
+    await expect(table.getByRole('row', { name: /BeiDou.*BDCS.*BDT/ })).toBeVisible();
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+
+    await page.goto(route('least-squares-fix'));
+    await expect(main.getByText(/42.4074 m, so observed minus fitted is \+2.0 m/)).toBeVisible();
+    await page.goto(route('geometry-and-dop'));
+    await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
+    await expect(main.getByText(/squared-slope sum, 2 × cos² 30° = 1.5/)).toBeVisible();
+    const details = main.locator('article').filter({
+      has: page.getByRole('heading', { name: 'Find the Up and clock multipliers together' }),
+    }).locator('details');
+    await expect(details.getByText(/The inverse has rows/)).toBeHidden();
+    await details.locator('summary').press('Enter');
+    await expect(details.getByText(/The inverse has rows/)).toBeVisible();
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
   });
 
   for (const width of [320, 1280]) {
     for (const colorScheme of ['light', 'dark']) {
+      test('capstone evidence stays neutral until review, ' + width + 'px ' + colorScheme, async ({ page }) => {
+        await page.setViewportSize({ width, height: 820 });
+        await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
+        await page.goto(route('assessment/river-station-capstone'));
+        await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
+        const main = page.getByRole('main');
+        const project = main.locator('section').filter({ has: page.getByRole('heading', { name: 'Evidence to include' }) });
+        await expect(project.getByText(/documented horizontal uncertainty bound/)).toBeVisible();
+        await expect(project).not.toContainText(/1\.0 m|102 ns|one missed|keep the location provisional|precise orbit and clock products/i);
+        await expect(main.locator('.assessment-feedback')).toHaveCount(0);
+        const submit = main.getByRole('button', { name: 'Check answers' });
+        await expect(submit).toBeDisabled();
+        for (const name of [
+          '1.0 m', 'Keep it provisional and investigate the repeat’s consistency warning.', '102 ns',
+          '125 ns', 'Compare recorded event times with an approved independent clock.',
+          'Compatible precise orbit and clock products covering the session',
+        ]) {
+          const choice = main.getByRole('radio', { name, exact: true });
+          if (width === 320) await choice.press('Space');
+          else await choice.check();
+          await expect(choice).toBeChecked();
+        }
+        await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+        await submit.press('Enter');
+        await expect(main.getByRole('status').filter({ hasText: '6 of 6 correct.' })).toBeFocused();
+        await expect(main.locator('.assessment-feedback')).toHaveCount(6);
+        await page.reload();
+        await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
+        await expect(main.getByText('Latest result: 6 of 6 correct.')).toBeVisible();
+
+        await project.getByRole('link', { name: 'final lesson' }).press('Enter');
+        await expect(page).toHaveURL(route('station-acceptance'));
+        const memo = main.locator('.practice-question').filter({ hasText: 'Worked capstone memo' });
+        const reveal = memo.getByRole('button', { name: 'Reveal answer' });
+        await expect(reveal).toHaveAttribute('aria-expanded', 'false');
+        await expect(memo.getByText('Survey. Keep the location provisional.')).toBeHidden();
+        await reveal.press('Enter');
+        await expect(memo.getByText('Survey. Keep the location provisional.')).toBeVisible();
+        await expect(memo.getByText(/inside the tested 120 s interval/)).toContainText('102 ns');
+        await expect(memo.getByText(/repeat passes the screen/)).toContainText('at most 1.5 m');
+        await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+      });
+
       test('diagram marks and controls fit at 200% text, ' + width + 'px ' + colorScheme, async ({ page }) => {
         await page.setViewportSize({ width, height: 820 });
         await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
@@ -89,11 +163,17 @@ test.describe('Satellite Navigation & Precision Timing', () => {
       .toContainText('+2.000000');
     await geometry.getByRole('combobox', { name: 'Observation count' }).selectOption('minimum');
     await expect(geometry.locator('p[role="status"]')).toContainText('no extra observation');
-    await geometry.getByRole('slider', { name: 'Fifth satellite elevation' }).press('Home');
+    await geometry.getByRole('slider', { name: 'Satellite H elevation' }).press('Home');
     await expect(geometry.locator('p[role="status"]')).toContainText('unresolved');
     await expect(geometry.locator('dl').getByText('3 of 4')).toBeVisible();
     await expect(geometry.getByText('Position DOP')).toHaveCount(0);
     await expect(geometry.getByRole('columnheader', { name: 'Residual (m)' })).toHaveCount(0);
+    const north = sky.locator('circle.station-observation').first();
+    const satelliteH = sky.locator('.station-model-point');
+    await expect(north).toHaveAttribute('cy', '66');
+    await expect(satelliteH).toHaveAttribute('d', 'M130 56l10 10-10 10-10-10Z');
+    await expect(satelliteH).toHaveCSS('fill', 'none');
+    await expect(geometry.getByRole('rowheader', { name: 'H', exact: true }).locator('..')).toContainText('30°');
   });
 
   test('correction and holdover keep unavailable evidence and the inclusive boundary distinct', async ({ page }) => {
@@ -110,21 +190,33 @@ test.describe('Satellite Navigation & Precision Timing', () => {
     await page.goto(route('clock-holdover'));
     const timing = page.getByRole('region', { name: labNames.timing });
     const elapsed = timing.getByRole('slider', { name: 'Time since last accepted update' });
+    const report = timing.getByRole('combobox', { name: 'Recorded receiver report' });
+    const status = timing.locator('p[role="status"]');
+    await expect(status).toContainText('A receiver update is unavailable.');
     await elapsed.fill('40');
-    await expect(timing.locator('p[role="status"]')).toContainText('within');
+    await expect(status).toContainText('Holdover within');
     await elapsed.press('ArrowRight');
-    await expect(timing.locator('p[role="status"]')).toContainText('Withhold');
+    await expect(status).toContainText('The magnitude allowance exceeds the timestamp requirement.');
     await expect(timing.locator('dl').getByText('102 ns', { exact: true })).toBeVisible();
     await timing.locator('summary').filter({ hasText: 'Read the frozen independent clock checks' }).press('Enter');
     await expect(timing.getByRole('row', { name: '30 s +62 ns Inside or at bound' })).toBeVisible();
+    await report.selectOption('valid');
+    await elapsed.press('Home');
+    await expect(status).toContainText('Use the fresh accepted update.');
+    await elapsed.fill('29');
     await timing.getByRole('slider', { name: 'Maximum rate error' }).press('Home');
+    await expect(status).toContainText('The valid receiver report is from the starting epoch.');
+    await expect(timing.getByRole('row', { name: '30 s +62 ns Future check. Exceeds bound' })).toBeVisible();
+    await expect(timing.getByText(/still in the future for the selected time/)).toBeVisible();
+    await elapsed.press('ArrowRight');
     await expect(timing.getByRole('row', { name: '30 s +62 ns Exceeds bound' })).toBeVisible();
-    await timing.getByRole('combobox', { name: 'Recorded receiver report' }).selectOption('inconsistent');
-    await expect(timing.locator('p[role="status"]')).toContainText('Withhold');
+    await expect(status).toContainText('An independent check already recorded exceeds its model allowance.');
+    await report.selectOption('inconsistent');
+    await expect(status).toContainText('The recorded receiver report is inconsistent.');
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
   });
 
-  test('touch changes the correction and resets it on a phone', async ({ browser, baseURL }) => {
+  test('touch restores correction and holdover defaults on a phone', async ({ browser, baseURL }) => {
     const context = await browser.newContext({
       ...devices['iPhone 13'], baseURL, colorScheme: 'dark', reducedMotion: 'reduce',
     });
@@ -141,6 +233,18 @@ test.describe('Satellite Navigation & Precision Timing', () => {
       await correction.getByRole('button', { name: 'Reset lab parameters' }).tap();
       await expect(apply).toBeChecked();
       await expect(correction.locator('dl').getByText('+2 m', { exact: true })).toBeVisible();
+      await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+
+      await page.goto(route('clock-holdover'));
+      await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
+      const timing = page.getByRole('region', { name: labNames.timing });
+      const report = timing.getByRole('combobox', { name: 'Recorded receiver report' });
+      const status = timing.locator('p[role="status"]');
+      await report.selectOption('inconsistent');
+      await expect(status).toContainText('The recorded receiver report is inconsistent.');
+      await timing.getByRole('button', { name: 'Reset lab parameters' }).tap();
+      await expect(report).toHaveValue('unavailable');
+      await expect(status).toContainText('A receiver update is unavailable.');
       await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
     } finally {
       await context.close();
