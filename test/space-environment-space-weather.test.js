@@ -265,6 +265,11 @@ test('dose, event rate, recession, charging and impact models preserve units and
   const dose = m.annualDose('leo-polar', 2.5);
   const expected = 15 * Math.exp(-2.5 / .6) + 1.6 / (1 + 2.5 / 1.5) + .02;
   near(dose.total, expected, 1e-12);
+  assert.equal(dose.secondaryXRay, 0);
+  assert.equal(m.annualDose('meo', 0).secondaryXRay, 0);
+  const thick = m.annualDose('meo', 10);
+  near(thick.secondaryXRay, 35 * (1 - Math.exp(-10 / 0.9)) * Math.exp(-10 / 18), 1e-12);
+  assert.ok(thick.secondaryXRay > 10 && thick.electron < 1);
   const margin = m.doseMargin({ regime: 'leo-polar', shieldMm: 2.5, years: 3 });
   near(margin.required, 6 * expected, 1e-12);
   near(margin.arealDensityGcm2, .675, 1e-12);
@@ -273,6 +278,8 @@ test('dose, event rate, recession, charging and impact models preserve units and
   near(m.weibullCrossSection(1000, {}), 1e-4, 1e-12);
   const events = m.singleEventRate({ device: { threshold: 100 } });
   assert.equal(events.perDay, 0);
+  const tail = events.bins.slice(-2);
+  assert.ok(tail[1].flux > 0 && tail[1].flux < tail[0].flux);
   assert.ok(m.singleEventRate({ regime: 'leo-polar' }).perYear > m.singleEventRate({ regime: 'leo-low' }).perYear);
   const ox = m.atomicOxygen({ altitudeKm: 400 });
   near(ox.density, 1.342e14, 1);
@@ -286,6 +293,10 @@ test('dose, event rate, recession, charging and impact models preserve units and
   near(m.impactProbability(1e-18, 1, 1), 1e-18, 1e-32);
   near(m.impactEnergy({ diameterM: .001, speedMs: 1e4 }).energy, 70.686, .01);
   near(m.ionosphericDelay(10, 1e9), 4.03, 1e-12);
+  assert.equal(m.ringCurrentEnergy(20), 0);
+  assert.throws(() => m.debyeLength(0, 1), RangeError);
+  assert.throws(() => m.plasmaBeta(1e6, 1, 0), RangeError);
+  assert.throws(() => m.ionosphericDelay(10, 0), RangeError);
 });
 
 test('forecast transit and seeded ensembles match deterministic, percentile and censoring limits', () => {

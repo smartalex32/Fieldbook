@@ -257,16 +257,20 @@ export function traceParticle({
 // Plasma scales
 
 /** Debye length (m) for electron density `densityM3` and electron temperature `temperatureEv`. */
-export const debyeLength = (densityM3, temperatureEv) =>
-  Math.sqrt(CONSTANTS.vacuumPermittivity * temperatureEv / (densityM3 * q0));
+export function debyeLength(densityM3, temperatureEv) {
+  if (!(densityM3 > 0) || !(temperatureEv >= 0)) throw new RangeError('Use positive electron density and nonnegative temperature.');
+  return Math.sqrt(CONSTANTS.vacuumPermittivity * temperatureEv / (densityM3 * q0));
+}
 
 /** Electron plasma frequency (Hz). */
 export const plasmaFrequency = densityM3 =>
   Math.sqrt(densityM3 * q0 * q0 / (CONSTANTS.vacuumPermittivity * electronMass)) / (2 * Math.PI);
 
 /** Plasma beta: thermal pressure n k (Te + Ti) over magnetic pressure B²/2μ0. */
-export const plasmaBeta = (densityM3, temperatureEv, fieldT) =>
-  densityM3 * 2 * temperatureEv * q0 / (fieldT * fieldT / (2 * CONSTANTS.vacuumPermeability));
+export function plasmaBeta(densityM3, temperatureEv, fieldT) {
+  if (!(fieldT > 0)) throw new RangeError('Use a positive magnetic field magnitude.');
+  return densityM3 * 2 * temperatureEv * q0 / (fieldT * fieldT / (2 * CONSTANTS.vacuumPermeability));
+}
 
 /** Solar wind dynamic pressure (Pa) for a proton density in cm⁻³ and speed in km/s. */
 export const dynamicPressure = (densityCm3, speedKmS) => densityCm3 * 1e6 * protonMass * (speedKmS * 1e3) ** 2;
@@ -326,18 +330,21 @@ export function syntheticCmeDriver({ cmeSpeedKmS = 800, sheathBz = -5, cloudBz =
  * d(Dst*) / dt = Q(E_y) − Dst* / τ and Dst = Dst* + b√P − c.
  */
 export function burtonStorm({ driver, hours = 72, stepHours = 0.1, initialDstStar = 0, decayHours = BURTON.decayHours }) {
+  if (!(stepHours > 0 && stepHours <= decayHours / 2) || !(hours >= 0) || !Number.isFinite(hours)) {
+    throw new RangeError('Use a finite simulation horizon and a step of at most half the positive decay time.');
+  }
   const series = [];
   let dstStar = initialDstStar;
-  const steps = Math.round(hours / stepHours);
+  const steps = Math.ceil(hours / stepHours);
   for (let i = 0; i <= steps; i += 1) {
-    const hour = i * stepHours;
+    const hour = Math.min(hours, i * stepHours);
     const wind = driver(hour);
     const field = dawnDuskField(wind.speed, wind.bz);
     const injection = field > BURTON.thresholdMvPerM ? BURTON.injectionPerHour * (field - BURTON.thresholdMvPerM) : 0;
     const pressureNpa = dynamicPressure(wind.density, wind.speed) * 1e9;
     const dst = dstStar + BURTON.pressureCoefficient * Math.sqrt(npaToEvPerCm3(pressureNpa)) - BURTON.quietOffset;
     series.push({ hour, dst, dstStar, field, injection, pressureNpa, standoff: shueMagnetopause(wind.bz, pressureNpa).r0, phase: wind.phase });
-    dstStar += stepHours * (injection - dstStar / decayHours);
+    dstStar += Math.min(stepHours, hours - hour) * (injection - dstStar / decayHours);
   }
   const minimum = series.reduce((low, point) => (point.dst < low.dst ? point : low), series[0]);
   const closest = series.reduce((low, point) => (point.standoff < low.standoff ? point : low), series[0]);
@@ -352,10 +359,10 @@ export function stormClass(minimumDst) {
   return 'Below storm level (> −50 nT)';
 }
 
-/** Ring-current energy (J) implied by a Dst depression via the dipole-energy proportionality. */
-export function ringCurrentEnergy(dstNt) {
+/** Ring-current energy (J) in the dipole estimate for a pressure-corrected Dst depression. */
+export function ringCurrentEnergy(dstStarNt) {
   const dipoleEnergy = 4 * Math.PI / (3 * CONSTANTS.vacuumPermeability) * CONSTANTS.dipoleSurfaceField ** 2 * RE ** 3;
-  return -1.5 * dipoleEnergy * (dstNt * 1e-9) / CONSTANTS.dipoleSurfaceField;
+  return Math.max(0, -1.5 * dipoleEnergy * (dstStarNt * 1e-9) / CONSTANTS.dipoleSurfaceField);
 }
 
 // ---------------------------------------------------------------------------
@@ -459,22 +466,25 @@ export function orbitalLifetime({
 // Ionosphere
 
 /** First-order ionospheric group delay (m) for total electron content in TECU and frequency in Hz. */
-export const ionosphericDelay = (tecu, frequencyHz) => 40.3 * tecu * 1e16 / (frequencyHz * frequencyHz);
+export function ionosphericDelay(tecu, frequencyHz) {
+  if (!(frequencyHz > 0)) throw new RangeError('Use a positive radio frequency.');
+  return 40.3 * tecu * 1e16 / (frequencyHz * frequencyHz);
+}
 
 // ---------------------------------------------------------------------------
 // Radiation exposure (synthetic teaching curves)
 
 /**
  * Synthetic one-year dose–depth curves, in krad(Si) per year behind a solid aluminium sphere of
- * thickness t (mm): D(t) = Ae·exp(−t/te) + Ap/(1 + t/tp)^kp + Ag. Shapes imitate published curves:
- * trapped and solar electrons fall fast, protons slowly and the cosmic-ray floor not at all.
- * These are teaching inputs, not predictions for any mission.
+ * thickness t (mm). Direct electron dose falls quickly, the proton term falls more slowly,
+ * and the cosmic-ray component is fixed. The MEO and GEO examples add a slowly attenuated
+ * secondary X-ray term with synthetic coefficients. The curves illustrate those relationships.
  */
 export const REGIMES = Object.freeze({
   'leo-low': { label: 'LEO 450 km, 51.6° (option A)', electrons: 3, electronScale: 0.55, protons: 0.6, protonScale: 1.5, protonPower: 1, floor: 0.01, letFlux: 3, aoExposed: true, hazards: 'Drag, atomic oxygen, South Atlantic Anomaly protons, debris' },
   'leo-polar': { label: 'LEO 700 km sun-synchronous (option B)', electrons: 15, electronScale: 0.6, protons: 1.6, protonScale: 1.5, protonPower: 1, floor: 0.02, letFlux: 10, aoExposed: true, hazards: 'Polar-cap solar particles, auroral charging, South Atlantic Anomaly, densest debris band' },
-  meo: { label: 'MEO 20 200 km, 55°', electrons: 6000, electronScale: 0.85, protons: 3, protonScale: 2, protonPower: 1.2, floor: 0.02, letFlux: 25, aoExposed: false, hazards: 'Outer-belt electrons, internal charging, high total dose' },
-  geo: { label: 'GEO 35 786 km', electrons: 1500, electronScale: 0.7, protons: 0.5, protonScale: 2, protonPower: 1.2, floor: 0.02, letFlux: 28, aoExposed: false, hazards: 'Surface and internal charging, outer-belt electrons, solar particles, magnetopause crossings' },
+  meo: { label: 'MEO 20 200 km, 55°', electrons: 6000, electronScale: 0.85, protons: 3, protonScale: 2, protonPower: 1.2, secondaryXRayScale: 35, floor: 0.02, letFlux: 25, aoExposed: false, hazards: 'Outer-belt electrons, internal charging, high total dose' },
+  geo: { label: 'GEO 35 786 km', electrons: 1500, electronScale: 0.7, protons: 0.5, protonScale: 2, protonPower: 1.2, secondaryXRayScale: 18, floor: 0.02, letFlux: 28, aoExposed: false, hazards: 'Surface and internal charging, outer-belt electrons, solar particles, magnetopause crossings' },
   interplanetary: { label: 'Interplanetary near 1 au', electrons: 0, electronScale: 1, protons: 4, protonScale: 1, protonPower: 1.3, floor: 0.02, letFlux: 30, aoExposed: false, hazards: 'Unshielded solar particle events and galactic cosmic rays' },
 });
 
@@ -484,7 +494,8 @@ export function annualDose(regimeKey, shieldMm) {
   const t = Math.max(0, shieldMm);
   const electron = r.electrons * Math.exp(-t / r.electronScale);
   const proton = r.protons / (1 + t / r.protonScale) ** r.protonPower;
-  return { total: electron + proton + r.floor, electron, proton, floor: r.floor };
+  const secondaryXRay = (r.secondaryXRayScale ?? 0) * (1 - Math.exp(-t / 0.9)) * Math.exp(-t / 18);
+  return { total: electron + proton + secondaryXRay + r.floor, electron, proton, secondaryXRay, floor: r.floor };
 }
 
 /** Mission dose with a radiation design margin compared with a part rating (krad(Si)). */
@@ -506,10 +517,11 @@ export function weibullCrossSection(let_, { saturation = 1e-4, threshold = 5, wi
 
 /**
  * Event rate (per day) = Σ σ(LET) × (heavy-ion flux in each LET bin). The integral spectrum is synthetic:
- * Φ(>LET) = letFlux × LET^(−2) per cm² per day for LET from 1 to 100 MeV cm²/mg, zero above 100.
+ * Φ(>LET) = letFlux × (LET^(−2) − 100^(−2)) per cm² per day from 1 to 100 MeV cm²/mg.
+ * The shifted integral reaches zero smoothly at the upper cutoff.
  */
 export function singleEventRate({ regime = 'leo-low', device = {} }) {
-  const integral = let_ => (let_ >= 100 ? 0 : REGIMES[regime].letFlux * let_ ** -2);
+  const integral = let_ => REGIMES[regime].letFlux * Math.max(0, let_ ** -2 - 100 ** -2);
   const edges = Array.from({ length: 121 }, (_, i) => 10 ** (i / 60)); // 1 to 100, log spaced
   let rate = 0;
   const bins = [];
@@ -542,6 +554,7 @@ export function aoErosion({ fluxM2s, years, yieldCm3 = KAPTON.erosionYieldCm3 })
 
 /** Radiative-equilibrium temperature (K) of a plate absorbing on `absorbingArea` and emitting on `emittingArea`. */
 export function equilibriumTemperature({ absorptance, emissivity, irradiance = CONSTANTS.totalSolarIrradiance, areaRatio = 1 }) {
+  if (!(emissivity > 0 && areaRatio > 0)) throw new RangeError('Use positive emissivity and emitting area ratio.');
   return (absorptance * irradiance / (emissivity * CONSTANTS.stefanBoltzmann * areaRatio)) ** 0.25;
 }
 
@@ -605,6 +618,7 @@ export function percentile(sorted, p) {
 
 /** Counts `values` into `count` equal bins between `min` and `max`. */
 export function histogram(values, min, max, count = 20) {
+  if (!Number.isInteger(count) || count < 1) throw new RangeError('Choose at least one histogram bin.');
   const width = (max - min) / count || 1;
   const bins = Array.from({ length: count }, (_, i) => ({ start: min + i * width, end: min + (i + 1) * width, count: 0 }));
   for (const value of values) bins[clamp(Math.floor((value - min) / width), 0, count - 1)].count += 1;

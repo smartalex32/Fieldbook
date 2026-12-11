@@ -60,14 +60,14 @@ function Dose({ comparison = false }) {
       ['Additional particle priority', secondary],
     ]} />
     <p>Dashed curve · nominal dose. Shaded band · divide or multiply by two. Dot-dash curve · design allowance. Solid line · part tolerance.</p>
-    <ModelNote>Synthetic dose-depth curve through equivalent aluminium. The spread is an illustrative sensitivity range. The design factor is a separate decision. Real spectra, transport, geometry and part testing are needed for qualification.</ModelNote>
+    <ModelNote>Synthetic dose-depth curve through equivalent aluminium. The medium and geostationary orbit examples include secondary X-rays from electrons slowing in the shield. Their contribution can make the dose curve flatten. The spread is an illustrative sensitivity range and the design factor is a separate decision. Real spectra, transport, geometry and part testing are needed for qualification.</ModelNote>
     {comparison ? <ExactValues title="Inspect orbital regime and charging priorities" columns={['Regime', 'Nominal dose (krad(Si))', 'Surface charging', 'Internal charging', 'Other exposure']}
       rows={[...orbitOptions.map(([key, label]) => [label, number(annualDose(key, shieldMm).total * years), ...hazards[key].slice(0, 2), REGIMES[key].hazards]),
         ['Highly elliptical orbit', 'Needs time-resolved spectrum', 'Check by orbit phase', 'Check belt crossings', 'Drag near low perigee, hours in changing radiation regions']]} />
-      : <ExactValues title="Inspect shielding and dose" columns={['Aluminium (mm)', 'Electron (krad(Si))', 'Proton (krad(Si))', 'Mission dose (krad(Si))', 'With design factor (krad(Si))']}
+      : <ExactValues title="Inspect shielding and dose" columns={['Aluminium (mm)', 'Electron (krad(Si))', 'Proton (krad(Si))', 'Secondary X-ray (krad(Si))', 'Mission dose (krad(Si))', 'With design factor (krad(Si))']}
         rows={[...new Set([1, 2, 2.5, 4, 6, 8, 10, shieldMm])].sort((a, b) => a - b).map(depth => {
           const dose = annualDose(regime, depth);
-          return [depth, number(dose.electron * years), number(dose.proton * years), number(dose.total * years), number(dose.total * years * designMargin)];
+          return [depth, number(dose.electron * years), number(dose.proton * years), number(dose.secondaryXRay * years), number(dose.total * years), number(dose.total * years * designMargin)];
         })} />}
   </>;
 }
@@ -132,7 +132,7 @@ function Oxygen() {
       ['Model · Kapton H recession', number(recession.recessionUm) + ' µm'],
       ['Sensitivity · recession', number(recession.recessionUm / 2) + ' to ' + number(recession.recessionUm * 2) + ' µm'],
     ]} />
-    <ModelNote>Frozen global density and a fixed 7.6 km/s ram speed at ap 15. The band divides and multiplies oxygen density by two as a sensitivity exercise. Real fluence needs density along the trajectory, surface orientation and a measured material erosion yield.</ModelNote>
+    <ModelNote>The density is a frozen global average for the March equinox. It averages over differences between day and night and across latitude. The model uses a fixed 7.6 km/s ram speed at ap 15. The band divides and multiplies density by two as a sensitivity exercise. Real fluence needs density along the trajectory, surface orientation and a measured material erosion yield.</ModelNote>
     <ExactValues title="Inspect oxygen exposure over time" columns={['Years', 'Fluence (atoms/cm²)', 'Recession (µm)']}
       rows={rows.map(([t, depth]) => [t, (recession.fluence * t / years).toExponential(2), number(depth)])} />
   </>;

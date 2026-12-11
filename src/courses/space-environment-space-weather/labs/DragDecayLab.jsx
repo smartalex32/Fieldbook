@@ -97,7 +97,7 @@ export default function DragDecayLab({ mode = 'profile' }) {
       profile ? ['Model · local scale height', number(densityScaleHeight({ altitudeKm, f107, ap })) + ' km']
         : ['Physics · initial altitude rate', number(rate) + ' m/day'],
     ]} />
-    <ModelNote>Frozen global means from NRLMSIS 2.1 for one date. The band divides or multiplies density by the selected factor. Lifetime assumes a circular orbit and fixed coefficient, without atmospheric rotation or orbit maintenance. The 150 km stop and 100-year horizon are model boundaries.{cycle ? ' The ideal cycle starts at ' + cycleF107(0) + ' sfu and repeats every 11 years.' : ''}</ModelNote>
+    <ModelNote>The density table uses NRLMSIS 2.1 global means for the March equinox. It averages over differences between day and night and across latitude, and does not represent different seasons. The band divides or multiplies density by the selected factor. Lifetime assumes a circular orbit and fixed coefficient, without atmospheric rotation or orbit maintenance. The 150 km stop and 100-year horizon are model boundaries.{cycle ? ' The ideal cycle starts at ' + cycleF107(0) + ' sfu and repeats every 11 years.' : ''}</ModelNote>
     {profile && <ExactValues title="Inspect profile reference values" columns={['Altitude (km)', 'Quiet (kg/m³)', 'Selected (kg/m³)', 'High sensitivity (kg/m³)']}
       rows={[150, 300, 400, 450, 600, 700, 800].map(h => {
         const selected = thermosphereDensity({ altitudeKm: h, f107, ap }).value;
