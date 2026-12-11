@@ -88,7 +88,7 @@ export function checkLabAcceptance(courseId) {
                 await reset.press('Enter');
                 await expect(select).toHaveValue(initial);
               }
-              for (const details of await lab.locator('details').all()) {
+              for (const details of await lab.locator('details:visible').all()) {
                 if (!await details.evaluate(element => element.open)) await details.locator('summary').first().press('Enter');
                 await expect(details).toHaveJSProperty('open', true);
               }
