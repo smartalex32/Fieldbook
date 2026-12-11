@@ -32,7 +32,11 @@ test('course navigation, preparation, maths, sources and assessment survive dire
     await expect(page).toHaveURL(route + next.id);
     await page.goto(route + practice.id);
     await expect(main.locator('.lesson-preparation').getByRole('link', { name: intro.title })).toBeVisible();
-    await main.getByRole('button', { name: 'Reveal answer' }).first().press('Enter');
+    await main.getByRole('button', { name: 'Practice', exact: true }).click();
+    const reveal = main.getByRole('button', { name: 'Reveal answer' }).first();
+    await reveal.focus();
+    await expect(reveal).toBeFocused();
+    await page.keyboard.press('Enter');
     await expect(main.getByRole('button', { name: 'Hide answer' })).toBeVisible();
   }
   for (const lesson of lessons) {
@@ -205,6 +209,25 @@ for (const width of [320, 390, 1280]) {
     }
   });
 }
+
+test.describe('touch control', () => {
+  test.use({ viewport: { width: 390, height: 800 }, isMobile: true, hasTouch: true });
+
+  test('touch changes diffusivity and reset restores the initial comparison', async ({ page }) => {
+    await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
+    await page.goto(route + 'heat-baselines');
+    const lab = labAt(page, 'heat-reference');
+    const diffusivity = lab.getByRole('slider', { name: 'Thermal diffusivity' });
+    await diffusivity.scrollIntoViewIfNeeded();
+    const { width, height } = await diffusivity.boundingBox();
+    await diffusivity.tap({ position: { x: width - 2, y: height / 2 } });
+    await expect(diffusivity).toHaveValue('0.2');
+    await expect(findValue(lab, 'Exact midpoint')).toHaveText('0.372708 K');
+    await lab.getByRole('button', { name: 'Reset lab parameters' }).tap();
+    await expect(findValue(lab, 'Exact midpoint')).toHaveText('0.610498 K');
+    await noOverflow(page, 390);
+  });
+});
 
 test('failed lazy media keeps the lesson usable and reload restores the lab', async ({ page }) => {
   const asset = /\/(?:assets\/InverseLab-[^/]+\.js|src\/courses\/scientific-machine-learning-physics-informed-modeling\/labs\/InverseLab\.jsx)(?:\?.*)?$/;

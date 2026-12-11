@@ -19,7 +19,7 @@ export default function InverseLab() {
     <div className="lab-controls">
       <Slider name="Observation time" min={0} max={1.1} step={0.05} value={time} onChange={setTime} format={value => decimal(value, 2) + ' s'} />
       <Slider name="Noise bound" min={0} max={0.08} step={0.01} value={noise} onChange={setNoise} format={value => decimal(value, 2) + ' K'} />
-      <LabSelect name="Starting amplitude" value={fitAmplitude ? 'fit' : 'known'} choices={[['known', 'Known, 1 K'], ['fit', 'Fit from observations']]}
+      <LabSelect name="Starting amplitude" value={fitAmplitude ? 'fit' : 'known'} choices={[['known', 'Known, 1 K'], ['fit', 'Fit amplitude']]}
         onChange={value => setFitAmplitude(value === 'fit')} />
       <LabSelect name="Number of samples" value={secondSample ? 'two' : 'one'} choices={[['one', 'One sample'], ['two', 'Two samples']]}
         onChange={value => setSecondSample(value === 'two')} />

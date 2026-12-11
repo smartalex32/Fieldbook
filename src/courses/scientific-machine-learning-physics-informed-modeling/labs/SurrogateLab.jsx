@@ -20,7 +20,7 @@ export default function SurrogateLab({ includeUncertainty = false }) {
       <Slider name="Thermal diffusivity" value={alpha} min={0.02} max={0.25} step={0.01} onChange={setAlpha} format={value => decimal(value, 2) + ' m²/s'} />
       <Slider name="Elapsed time" value={time} min={0.1} max={1} step={0.1} onChange={setTime} format={value => decimal(value, 1) + ' s'} />
       <LabSelect name="Retained modes" value={rank} choices={[[1, 'One'], [2, 'Two']]} onChange={value => setRank(Number(value))} />
-      <LabSelect name="Starting profile" value={shifted ? 'shifted' : 'nominal'} choices={[['nominal', 'Two training shapes'], ['shifted', 'Add unseen third mode']]}
+      <LabSelect name="Starting profile" value={shifted ? 'shifted' : 'nominal'} choices={[['nominal', 'Two modes'], ['shifted', 'Add third mode']]}
         onChange={value => setShifted(value === 'shifted')} />
     </div>
     <p className="sciml-state" role="status">{shifted ? 'Unseen starting shape. ' : 'Training shape family. '}

@@ -51,7 +51,7 @@ u(x,t)=A\sin(\pi x/L)\exp[-\alpha t(\pi/L)^2].
 $$
 
 Here $A$ is initial midpoint excess in K, $x$ is position in m, $t$ is time in s, $L$ is the length in m and $\alpha$ is diffusivity in m²/s. The exponential's input is dimensionless. This analytic baseline follows the given equation exactly. Whether the equation represents a real mount requires separate measurements.`),
-      concept('Advance one row of samples', math`A finite difference replaces a derivative with differences between values sampled on a grid. Evaluate the curvature from three values in the old row. Multiply it by diffusivity and a short time step, then add the change to the old centre. Repeat for every interior point before replacing the row.
+      concept('Advance one row of samples', math`A finite difference replaces a derivative with differences between values sampled on a grid. Evaluate the curvature from three values in the old row. The forward Euler step multiplies this rate, curvature times diffusivity, by a short step duration and adds the change to the old centre. Repeat for every interior point before replacing the row.
 
 $$
 u_i^{n+1}=u_i^n+\mathrm{Fo}(u_{i-1}^n-2u_i^n+u_{i+1}^n),\qquad \mathrm{Fo}=\alpha\Delta t/\Delta x^2.

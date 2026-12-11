@@ -4,9 +4,9 @@ import { fitConstraints } from './constraint-model.js';
 import { curve, decimal, ExactTable, kelvin, LabSelect, PhysicalPlot } from './LabParts.jsx';
 
 const conditions = [
-  ['soft', 'Soft initial and end penalties'],
-  ['hard', 'Exactly prescribed initial and end values'],
-  ['zero', 'Zero field witness'],
+  ['soft', 'Soft penalties'],
+  ['hard', 'Hard constraints'],
+  ['zero', 'Zero field'],
 ];
 
 export default function ConstraintLab() {

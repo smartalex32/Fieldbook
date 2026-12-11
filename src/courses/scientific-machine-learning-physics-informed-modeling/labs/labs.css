@@ -6,6 +6,15 @@
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
 }
 
+.sciml-lab .lab-control,
+.sciml-lab .lab-caption {
+  font-size: 0.82rem;
+}
+
+.sciml-lab .extra-control output {
+  font-size: 0.78rem;
+}
+
 .sciml-lab select {
   min-block-size: 2.75rem;
   max-inline-size: 100%;
@@ -106,8 +115,12 @@
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
 }
 
+.sciml-lab .lab-metrics dt {
+  font-size: 0.73rem;
+}
+
 .sciml-lab .lab-metrics dd {
-  overflow-wrap: anywhere;
+  font-size: 0.95rem;
 }
 
 .sciml-state {
