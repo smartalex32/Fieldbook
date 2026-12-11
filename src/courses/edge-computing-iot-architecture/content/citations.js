@@ -31,4 +31,5 @@ export const rfc8576 = source('IETF RFC 8576, IoT Security: State of the Art and
 export const brski = source('IETF RFC 8995, Bootstrapping Remote Secure Key Infrastructure (BRSKI), §§1.2–2.3', 'https://www.rfc-editor.org/rfc/rfc8995');
 export const suit = source('IETF RFC 9019, A Firmware Update Architecture for Internet of Things, §§1–3', 'https://www.rfc-editor.org/rfc/rfc9019');
 export const rats = source('IETF RFC 9334, Remote ATtestation procedureS (RATS) Architecture, §4', 'https://www.rfc-editor.org/rfc/rfc9334');
-export const bundle = source('IETF RFC 9171, Bundle Protocol Version 7, §§1 and 4.2.6', 'https://www.rfc-editor.org/rfc/rfc9171');
+export const bundle = source('IETF RFC 9171, Bundle Protocol Version 7, §§1 and 4.3.1', 'https://www.rfc-editor.org/rfc/rfc9171');
+export const mlOperations = source('Janapa Reddi et al., Machine Learning Systems, Vol. I, ch. 14 ML Operations', 'https://mlsysbook.ai/vol1/14_ml_ops/14_ml_ops.html');
