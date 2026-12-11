@@ -1,5 +1,23 @@
 # Batch 16 independent pure-model review — Space & Edge Computing
 
+## Integration disposition
+
+The review below records the recovered model snapshot. The integrated courses have focused regression tests for the changed calculations. The separate full-course reviews record any teaching or visual issues found after the models were wired into lessons.
+
+| Findings | Integrated behavior |
+| --- | --- |
+| XC-1 | Larkspur Operations and Larkspur Concept have separate case parameters. The spacecraft trade matches its 83.355 kg itemised baseline. The two vehicle courses label the WGS 84 equatorial radius, and Space Environment specifies the mean Earth radius and the IGRF-14 dipole strength used for its models. |
+| MO-1, MO-2 | Temperature slopes pivot at the mean of the fit window. The displayed crossing cases distinguish insufficient data, already above the limit and a future crossing. The battery trace respects capacity, wraps activities in time, accounts for discharge loss and reports unserved demand. |
+| MO-3, MO-4 | A contact crossing the plan horizon is truncated at the horizon. A zenith-only pass has zero duration. The recorder considers simultaneous gain and drain before clipping its remaining contents. The independent link and capacity checks describe their acquisition and payload overhead. The adaptive rate respects a synthetic modem floor and reports closure. Packet parsing rejects malformed hex, counter checks separate gaps from reordering, and alarm persistence has a positive minimum. |
+| SC-1, SC-2 | Array and battery checks share the same direct, charge and discharge efficiencies. Out-of-domain coupled cases report a rejected input. Slew overshoot and time use the target direction consistently for either sign. |
+| SC-3, SC-4 | The shared failure path uses a per-hour rate in the model and the interface converts per-million-hour controls. Structural models distinguish metal yield from composite ultimate strength. The thermal integrator subdivides stiff intervals. Projection at grazing incidence, torque magnitude and inadmissible success rules have bounded outputs. |
+| SE-1, SE-2, SE-3 | The environmental test suite checks analytic and boundary witnesses. The revised interpretation distinguishes the adiabatic mirror angle from finite-gyroradius traces. Zero uniform pitch and nonphysical field or energy inputs are handled explicitly. Lifetime runs preserve sampled solar-cycle effects and stop the final altitude step at the time cap. |
+| SE-4, SE-5 | The synthetic outer-orbit dose curves show a secondary photon contribution. The event spectrum has a continuous high-LET tail up to its stated numerical cutoff and no terminal impulse. Guarded inputs and the density assumptions state the applicable domain, time and global averaging limits. |
+| EC-1, EC-2 | The outage interrupts remote processing and delivery and reports stale inputs and pending transfer. Retention policies preserve different contiguous parts of an outage. The continuous byte model separates capacity loss from delivered time coverage. |
+| EC-3, EC-4, EC-5 | Device energy weights mutually exclusive states. Synchronization output separates merge convergence from physical condition and rejects unknown strategies. The queue, inference, quantization and availability models distinguish saturation, zero work and invalid configurations. Signed update and rollback states use a separate synthetic state model. |
+
+## Recovered model review
+
 **Review status:** Independent technical, mathematical, provenance, and boundary review complete on Fieldbook snapshot `49d8894f` (`t3/review-space-edge-models`). **Human subject-matter expert approval outstanding.**
 
 - **Reviewed date:** 11 December 2026
