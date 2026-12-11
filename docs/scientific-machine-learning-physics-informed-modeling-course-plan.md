@@ -144,3 +144,12 @@ Distributed training and machine profiling internals belong to HPC. Large stiff,
 ## Excluded topics
 
 No special exclusions apply to the synthetic civilian engineering scope.
+
+## Design handoff and fixture decisions
+
+Compared the parent visual specification at `c0f127d7` with the implementation. Its Figure S appears as the compact strip, evidence-route diagram, distinct neural operator panels and assigned cost figure. The operator lab shows starting and resulting profiles at the same physical settings. One metre, fixed ends and the synthetic station remain the shared case.
+
+- S1 spans the heat reference and surrogate labs. The heat reference uses even interval choices so the exact midpoint comparison is a grid node in every preset. It retains the shared half-second refinement witnesses and uses a separate numerical-error plot. The surrogate extension uses two spatial modes in training, an unseen third mode and an interpolated, data-fitted reduced model. A second lesson reveals Gaussian process latent and new-observation uncertainty as distinct readouts.
+- S2 fits a quadratic-in-time heat trial family in a small least-squares solve instead of inspecting stipulated linear decay coefficients. Estimated curves, an independent interior residual, initial and endpoint errors and an exact profile comparison are all visible. The zero field gives zero residual and fails the initial profile. The runnable CPU neural example supplies the separate automatic-differentiation case.
+- S3 keeps the independently verified 0.50 K at 0.70 s example in the reading, and a seeded probe around the same setting in the lab. The lab can switch between known and fitted amplitude and use a second sample at twice the first time. It profiles the amplitude for each trial diffusivity and counts equivalent grid fits within `1e-12 K²`. Seed 42 with zero noise, first sample 0.70 s and one unknown-amplitude reading gives 91 equal fits on the grid. Two readings give 1 K and 0.10 m²/s, and time zero gives no diffusivity estimate. Independent sensitivity and assimilation witnesses remain in the reading.
+- The preparation bridges are explanation-only, with worked reasoning inside the concepts. Each technical lesson has a worked example and independent revealable practice. The Sources view uses navigable course links and exposes runnable code, with repository-relative planning links kept in this plan.

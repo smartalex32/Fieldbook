@@ -1,0 +1,116 @@
+.sciml-lab {
+  min-inline-size: 0;
+}
+
+.sciml-lab .lab-controls {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+}
+
+.sciml-lab select {
+  min-block-size: 2.75rem;
+  max-inline-size: 100%;
+  padding: 0.4rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm, 4px);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+}
+
+.sciml-lab select:focus-visible,
+.sciml-values summary:focus-visible,
+.sciml-scroll:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.sciml-chart h3 {
+  margin-block: 0 0.35rem;
+  font-size: 1rem;
+}
+
+.sciml-axis-label {
+  margin: 0 0 0.4rem;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.sciml-charts {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+}
+
+.sciml-charts > * {
+  min-inline-size: 0;
+}
+
+.sciml-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem 0.8rem;
+  margin: 0 0 0.55rem;
+  padding: 0;
+  list-style: none;
+  color: var(--muted);
+}
+
+.sciml-key li {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.82rem;
+}
+
+.sciml-key svg {
+  flex: 0 0 auto;
+}
+
+.sciml-values {
+  min-inline-size: 0;
+}
+
+.sciml-values summary {
+  display: list-item;
+  cursor: pointer;
+  color: var(--accent);
+  padding: 0.5rem 0.25rem;
+}
+
+.sciml-scroll {
+  max-inline-size: 100%;
+  overflow-x: auto;
+  scroll-margin-top: calc(var(--site-header-height, 0px) + var(--lesson-tabs-height, 0px) + 12px);
+}
+
+.sciml-scroll table {
+  border-collapse: collapse;
+  inline-size: 100%;
+  font-variant-numeric: tabular-nums;
+}
+
+.sciml-scroll caption {
+  text-align: start;
+  padding-block: 0.5rem;
+  color: var(--muted);
+}
+
+.sciml-scroll th,
+.sciml-scroll td {
+  border-block-end: 1px solid var(--line);
+  padding: 0.45rem 0.6rem;
+  text-align: start;
+}
+
+.sciml-lab .lab-metrics {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+}
+
+.sciml-lab .lab-metrics dd {
+  overflow-wrap: anywhere;
+}
+
+.sciml-state {
+  margin-block: 0.25rem;
+  font-weight: 600;
+}

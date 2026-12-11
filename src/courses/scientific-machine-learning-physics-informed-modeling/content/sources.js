@@ -1,0 +1,15 @@
+export const sources = {
+  mit: { label: 'Chris Rackauckas, MIT 18.337J/6.338J lecture notes, SciML, solvers and derivative chapters', url: 'https://book.sciml.ai/' },
+  eth: { label: 'Siddhartha Mishra and Ben Moseley, ETH 401-4656-21L (2023), differentiable physics II and course timeline', url: 'https://ethz.ch/content/dam/ethz/special-interest/math/applied-mathematics/camlab-dam/documents/DLSC2023/DLSC23_13_introduction_to_differentiable_physics_part2.pdf#page=2' },
+  pod: { label: 'Lawrence Sirovich, Turbulence and the Dynamics of Coherent Structures I (1987), covariance and snapshot modes', url: 'https://www.ams.org/qam/1987-45-03/S0033-569X-1987-0910462-6/S0033-569X-1987-0910462-6.pdf' },
+  gp: { label: 'Carl Edward Rasmussen and Christopher K. I. Williams, Gaussian Processes for Machine Learning (2006), §2.2 and Algorithm 2.1', url: 'https://gaussianprocess.org/gpml/chapters/RW2.pdf' },
+  pinn: { label: 'Maziar Raissi, Paris Perdikaris and George Em Karniadakis, Physics Informed Deep Learning Part I (2017), continuous-time formulation', url: 'https://arxiv.org/abs/1711.10561' },
+  inverse: { label: 'Maziar Raissi, Paris Perdikaris and George Em Karniadakis, Physics Informed Deep Learning Part II (2017), continuous-time inverse formulation', url: 'https://arxiv.org/abs/1711.10566' },
+  ode: { label: 'Ricky T. Q. Chen, Yulia Rubanova, Jesse Bettencourt and David Duvenaud, Neural Ordinary Differential Equations (2018), §§1–2', url: 'https://arxiv.org/abs/1806.07366' },
+  deep: { label: 'Lu Lu, Pengzhan Jin and George Em Karniadakis, DeepONet (2019 preprint), branch and trunk networks', url: 'https://arxiv.org/abs/1910.03193' },
+  fourier: { label: 'Zongyi Li and colleagues, Fourier Neural Operator for Parametric Partial Differential Equations (2021), §§3–4', url: 'https://arxiv.org/abs/2010.08895' },
+  numpy: { label: 'NumPy reference, numpy.linalg.svd', url: 'https://numpy.org/doc/stable/reference/generated/numpy.linalg.svd.html' },
+  torch: { label: 'PyTorch documentation, Automatic differentiation package', url: 'https://docs.pytorch.org/docs/stable/autograd.html' },
+  jax: { label: 'JAX documentation, Transformations: grad and vmap', url: 'https://docs.jax.dev/en/latest/101/transformations.html' },
+  deepxde: { label: 'DeepXDE documentation, methods and computational backends', url: 'https://deepxde.readthedocs.io/en/latest/' },
+};

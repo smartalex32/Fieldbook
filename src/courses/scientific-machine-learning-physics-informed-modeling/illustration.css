@@ -1,0 +1,109 @@
+.sciml-figure text {
+  fill: var(--text);
+  text-anchor: middle;
+  font-size: 14px;
+}
+
+.sciml-figure rect {
+  fill: var(--surface);
+  stroke: var(--line);
+  stroke-width: 1.5;
+}
+
+.sciml-figure path {
+  fill: none;
+  stroke-width: 2;
+}
+
+.sciml-figure .sciml-rod {
+  stroke: var(--chart-primary);
+  stroke-width: 16;
+  stroke-linecap: round;
+  opacity: 0.65;
+}
+
+.sciml-fixed-end,
+.sciml-arrow {
+  stroke: var(--text);
+}
+
+.sciml-probe {
+  fill: var(--chart-warning);
+  stroke: var(--text);
+}
+
+.sciml-profile {
+  stroke: var(--chart-secondary);
+}
+
+.sciml-fitted {
+  stroke: var(--chart-violet);
+  stroke-dasharray: 5 4;
+}
+
+.sciml-guide {
+  stroke: var(--muted);
+  stroke-dasharray: 2 4;
+}
+
+.sciml-illustrations {
+  display: grid;
+  gap: 1rem;
+  min-inline-size: 0;
+  container-type: inline-size;
+}
+
+.concept-list article:has(> .sciml-illustrations) {
+  grid-column: 1 / -1;
+}
+
+.concept-list article > .sciml-illustrations {
+  margin-block-start: 1rem;
+}
+
+.sciml-marker-layer,
+.sciml-marker-key {
+  display: none;
+}
+
+.sciml-marker-layer circle {
+  fill: var(--surface);
+  stroke: var(--text);
+  stroke-width: 1.5;
+}
+
+.sciml-marker-layer text {
+  fill: var(--text);
+  text-anchor: middle;
+  font-weight: 700;
+  font-size: 22px;
+}
+
+@container (width < 820px) {
+  .sciml-diagram .static-illustration {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sciml-diagram .static-illustration > svg {
+    border-inline-end: 0;
+    border-block-end: 1px solid var(--line);
+  }
+}
+
+@container (width < 470px) {
+  .sciml-diagram .static-illustration > svg .sciml-figure text {
+    display: none;
+  }
+
+  .sciml-diagram .static-illustration > svg .sciml-marker-layer {
+    display: block;
+  }
+
+  .sciml-marker-key {
+    display: grid;
+    gap: 0.35rem;
+    padding: 0 0.75rem;
+    font-size: 1rem;
+    list-style: none;
+  }
+}
