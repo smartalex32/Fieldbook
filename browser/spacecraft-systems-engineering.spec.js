@@ -4,8 +4,6 @@ import { catalog, courseHref } from '../src/courses.js';
 const course = catalog.coursesById.get('spacecraft-systems-engineering');
 
 test.describe('Spacecraft Systems Engineering interactions', () => {
-  test.skip(!course, 'The Batch 16 integration branch registers this course.');
-
   async function openLab(page, lessonId) {
     const lesson = course.lessonsById.get(lessonId);
     await page.goto('/' + courseHref(course, lesson));
