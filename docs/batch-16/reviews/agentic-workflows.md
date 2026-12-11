@@ -234,3 +234,7 @@ Codex applied these changes after the independent review of `5505526`. The revie
 | AW-8 | Expanded JavaScript Object Notation at first use and used “identifier” in lesson prose and questions. |
 | AW-9 | Added the retry reservation and token price example, follow-up application and review prompts, and taught the assumptions behind the independent-round model. |
 | AW-10 | The TypeScript example now checks the requested action at runtime along with target and revision. It passes all four witnesses and standalone strict type checking. |
+
+The registered course has three groups, six units, 29 lessons, six static figures, four labs across 11 lesson placements, and 29 scored assessments with 43 items. All seven focused Node tests passed. The production candidate passed all 14 focused checks in Chromium and all 14 in WebKit, covering catalog and preparation routes, lesson order, search, scores, completion, source downloads, 320 px and 1,280 px layouts, both themes, keyboard, touch emulation and reset. The automated axe check found no WCAG 2.2 A or AA violations at the 44 lab placements across four viewport and theme combinations. Playwright’s Firefox process exited before loading a page with “Could not find profile folder,” including when given an explicit disposable profile.
+
+The isolated registration preserved all 75 baseline courses, 1,964 lesson IDs, 1,521 assessment records and 2,993 bookmark destinations in the catalog replay. The batch report will record the frozen five-course integration pass separately.
