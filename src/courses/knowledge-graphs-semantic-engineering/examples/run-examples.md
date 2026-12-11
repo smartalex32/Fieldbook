@@ -1,6 +1,6 @@
 ## Run the station evidence checks
 
-The station, run results and records are synthetic. The minimum flow is 0.40 litres per second at 12.0 V with a clean filter. Test17 reports 0.43 under that condition. The simulation predicts 0.46. The repair string comes from this exercise’s synthetic inspection record.
+The station, run results and records are synthetic. Both projections use one verified condition identifier per requirement or run. `CleanFilter12V` means 12.0 V with a clean filter. Test17 measures 0.43 litres per second under that condition and meets the 0.40 minimum. Test17Clogged uses the same equipment and measures the same flow with a clogged filter. Both queries exclude it. The simulation predicts 0.46. Use the Capstone evidence packet to find the dated report versions and inspection behind these checks.
 
 Save the code blocks below in one directory using their displayed filenames. Use the stated tool versions if you want to reproduce the examples exactly. The Fieldbook labs replay small, fixed cases in the browser and require no external software.
 
@@ -18,6 +18,7 @@ The script checks the asserted graph, materialises only superclass types using t
 Asserted components 0. Derived components 1. Broken chain 0.
 Serial violations: missing 1, integer 1, repaired 0.
 Test17, 0.43 L/s, Report17. With no report link: Test17, 0.43 L/s, unbound.
+Test17Clogged has the same flow and is excluded. Wrong or missing Test17 condition: 0 rows.
 ~~~
 
 ### Apache Jena · query and validate the same data
@@ -38,10 +39,20 @@ The first Component query has zero rows. The evidence query returns Test17, 0.43
 
 ### Neo4j · query a property-graph projection
 
-Run the statements in `station.cypher` once in an empty Neo4j Community 2025.12.1 database using Cypher 5. Use the configured local database and your own session credentials when prompted. The fixture creates six nodes in a small projection of the evidence trace. Run the query portion again to repeat the measurement selection without creating new records.
+Run the statements in `station.cypher` once in an empty Neo4j Community 2025.12.1 database using Cypher 5. Use the configured local database and your own session credentials when prompted. The fixture creates seven nodes in a small projection of the evidence trace. Run the query portion again to repeat the measurement selection without creating new records.
 
 ~~~sh
 cypher-shell --format plain -f station.cypher
 ~~~
 
-The selected row is `"Test17", 0.43, "Report17"`. The Component label is explicitly stored in the projection. A missing optional report returns null. In the Resource Description Framework (RDF) example, a missing optional report leads to an unbound variable. The exact filter and diagnostic run assume that the test record uses the requirement’s stated condition. Always check those conditions in the source before deciding a real release.
+The selected row is `"Test17", 0.43, "Report17"`. Both queries exclude runs with a missing or different condition identifier. The Component label is explicitly stored in the Cypher projection. A missing optional report returns null. In the Resource Description Framework (RDF) example, a missing optional report leads to an unbound variable. Check the equipment association, condition and value against the dated passages and run the serial check before deciding release.
+
+### Revision and candidate queries
+
+Open **Fixed query example** in the [provenance lab](#course/knowledge-graphs-semantic-engineering/provenance-time) or the [identity lab](#course/knowledge-graphs-semantic-engineering/entity-resolution). Copy the query and the matching **Runnable projection** for the selected language. For SPARQL save the projection as `projection.ttl`, the query as `projection.rq`, and run `arq --data projection.ttl --query projection.rq`. For Cypher save both blocks in order as `projection.cypher`, leave a semicolon after each statement, and run `cypher-shell --format plain -f projection.cypher` on a separate empty database. Use a fresh database when switching the projection.
+
+At two hops on day 2, the report query returns T1 → D1 and T2 → D1. On day 3 it returns T2 → D1 and T1 → D2 in report order. These are valid-day projections of the latest ledger. The browser skips the report pattern at one hop. The raw identity query returns REG-A → Pump17 and REG-B → Pump22, even when the review view groups both rows under one asset.
+
+### Learn a relation offset
+
+Run `python3 learn-offset.py`. The script uses fixed entity coordinates and tries small changes to one relation offset. It starts with two distances of 2 and a margin loss of 1. After one step the distances are 1 to the observed destination and 3 to the comparison destination, giving a loss of 0. This small training exercise is independent of the fixed vectors used for retrieval in Fieldbook.

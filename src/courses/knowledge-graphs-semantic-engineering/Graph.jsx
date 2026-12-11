@@ -19,10 +19,12 @@ export function GraphDrawing({ nodes, edges }) {
       const x2 = finish.x - dx / scale + cross;
       const y2 = finish.y - dy / scale;
       const angle = Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI;
+      // Center sloped-edge labels between the nodes. Lift horizontal labels above the arrow.
+      const labelOffset = Math.abs(dy) > HEIGHT ? 2 : -6;
       return <g key={from + to + text} className={dashed ? 'kg-derived-edge' : 'kg-edge'}>
         <path d={`M ${x1} ${y1} Q ${(x1 + x2) / 2 + bend} ${(y1 + y2) / 2} ${x2} ${y2}`} />
         <polygon points="0,0 -7,-4 -7,4" transform={`translate(${x2} ${y2}) rotate(${angle})`} />
-        {text && <text x={(x1 + x2) / 2 + bend / 2} y={(y1 + y2) / 2 - 6} textAnchor="middle">{text}</text>}
+        {text && <text x={(x1 + x2) / 2 + bend / 2} y={(y1 + y2) / 2 + labelOffset} textAnchor="middle">{text}</text>}
       </g>;
     })}
     {nodes.map(({ id, label = id, x, y, selected, inactive }) =>

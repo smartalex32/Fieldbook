@@ -6,14 +6,14 @@ import { createCatalog } from '../src/catalog.js';
 import course from '../src/courses/knowledge-graphs-semantic-engineering/course.js';
 import { constructionState, typesFromSubclasses } from '../src/courses/knowledge-graphs-semantic-engineering/labs/construction-model.js';
 import { candidateScore, identityView, revisionPaths } from '../src/courses/knowledge-graphs-semantic-engineering/labs/revision-model.js';
+import { candidateProjection, dayProjection } from '../src/courses/knowledge-graphs-semantic-engineering/labs/revision-queries.js';
 import { cosineSimilarity, retrievalMetrics, retrievalState } from '../src/courses/knowledge-graphs-semantic-engineering/labs/retrieval-model.js';
 
 test('lesson order and cumulative practice match the published course plan', () => {
   const plan = readFileSync(new URL('../docs/knowledge-graphs-semantic-engineering-course-plan.md', import.meta.url), 'utf8');
   const outline = plan.split('## Outline')[1].split('## Labs')[0];
   const plannedIds = [...outline.matchAll(/\(`([\w-]+)`\)/g)].map(match => match[1]);
-  const localDefinitions = [...definitions.filter(entry => entry.id !== course.id), course];
-  const registered = createCatalog(localDefinitions).coursesById.get(course.id);
+  const registered = createCatalog(definitions).coursesById.get(course.id);
   const seen = new Set();
   for (const { units } of course.curriculum) {
     for (const { lessons, assessment } of units) {
@@ -86,6 +86,34 @@ test('record linkage retains both source keys and refuses unsupported confirmati
   }
   assert.equal(identityView('same', false).rows.length, 2);
   assert.deepEqual(identityView('same', true).rows, [{ asset: 'Pump17', sourceIds: ['REG-A', 'REG-B'] }]);
+});
+
+test('copyable projections use the selected revision and preserve raw identity', () => {
+  const dayTwo = dayProjection(revisionPaths({ day: 2, depth: 1 }), 'sparql');
+  assert.match(dayTwo, /st:T1 st:hasReport st:D1/);
+  assert.match(dayTwo, /st:T2 st:hasReport st:D1/);
+  assert.match(dayTwo, /rdf:subject st:T1 ; rdf:predicate st:hasReport ; rdf:object st:D1 ;\n   st:source "Report ledger v1" ; st:validFrom 1 ; st:validUntil 3 ; st:recordedDay 1/);
+  assert.doesNotMatch(dayTwo, /st:D2|st:seeAlso/);
+  const dayThree = dayProjection(revisionPaths({ day: 3, cycle: true }), 'cypher');
+  assert.match(dayThree, /\(T1\)-\[:HAS_REPORT \{source: "Report ledger v2", from: 3, until: 5, logged: 4\}\]->\(D2\)/);
+  assert.match(dayThree, /\(D1\)-\[:SEE_ALSO .*\]->\(R17\)/);
+
+  const { candidates } = identityView('same', true);
+  assert.deepEqual(candidates.map(({ source, asset, assetKey }) => [source, asset, assetKey]), [
+    ['REG-A', 'Pump17', 'NS-044'], ['REG-B', 'Pump22', 'NS-044'],
+  ]);
+  assert.match(candidateProjection(candidates, 'sparql'), /st:REG-B .*st:candidateAsset st:Pump22/);
+  assert.match(candidateProjection(candidates, 'cypher'), /id: "REG-B".*verifiedInventoryKey: "NS-044".*id: "Pump22"/);
+});
+
+test('lesson query blocks match the scripts available in Sources', () => {
+  const lessons = course.curriculum.flatMap(group => group.units.flatMap(unit => unit.lessons));
+  const code = id => lessons.find(lesson => lesson.id === id).examples[0].text.match(/~~~\w+\n([\s\S]+?)\n~~~/)[1];
+  const file = name => readFileSync(new URL(
+    '../src/courses/knowledge-graphs-semantic-engineering/examples/' + name, import.meta.url
+  ), 'utf8').trim();
+  assert.equal(code('sparql-queries').replace(/\n\n/, '\n'), file('test-evidence.rq').replace(/\n\n/, '\n'));
+  assert.equal(code('cypher-queries') + ';', file('station.cypher').split(';\n\n')[1]);
 });
 
 test('rank witnesses agree across lexical, cosine and graph-assisted retrieval', () => {

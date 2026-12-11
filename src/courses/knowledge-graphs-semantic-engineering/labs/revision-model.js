@@ -30,6 +30,7 @@ export function revisionPaths(options = {}) {
   const tests = walks.filter(path => path.length === 1).map(path => path[0]);
   const reports = walks.filter(path => path.at(-1).predicate === 'hasReport');
   return {
+    day,
     edges: inScope,
     walks,
     tests,
@@ -49,12 +50,17 @@ export function identityView(inventory, requested) {
   const canConfirm = evidence === 'same';
   const confirmed = canConfirm && requested === true;
   const sourceIds = ['REG-A', 'REG-B'];
+  const assetKeys = { missing: [null, null], same: ['NS-044', 'NS-044'], conflicting: ['NS-044', 'NS-052'] }[evidence];
+  const candidates = sourceIds.map((source, index) => ({
+    source, asset: ['Pump17', 'Pump22'][index], label: 'North pump', assetKey: assetKeys[index],
+  }));
   return {
     confirmed,
     canConfirm,
+    candidates,
     rows: confirmed
       ? [{ asset: 'Pump17', sourceIds }]
-      : sourceIds.map((id, index) => ({ asset: ['Pump17', 'Pump22'][index], sourceIds: [id] })),
+      : candidates.map(({ source, asset }) => ({ asset, sourceIds: [source] })),
     explanation: confirmed
       ? 'The verified shared inventory key supports one asset. Both source rows remain available.'
       : {

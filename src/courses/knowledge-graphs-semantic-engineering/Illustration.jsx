@@ -6,16 +6,16 @@ import { ExactTable } from './labs/views.jsx';
 const station = {
   title: 'Station evidence paths',
   caption: 'R-17 concerns Pump17. The measured branch reaches Report17 through Test17. The prediction reaches Model17 through Sim17. Procedure1 points to Guide4 for technical background.',
-  viewBox: '0 0 320 290',
+  viewBox: '0 0 320 310',
   nodes: [
     { id: 'R-17', x: 160, y: 23 },
     { id: 'Pump17', x: 160, y: 81 },
-    { id: 'Test17', x: 70, y: 143 },
-    { id: 'Sim17', x: 243, y: 143 },
-    { id: 'Report17', x: 70, y: 204 },
-    { id: 'Model17', x: 243, y: 204 },
-    { id: 'Procedure1', x: 160, y: 210 },
-    { id: 'Guide4', x: 160, y: 267 },
+    { id: 'Test17', x: 55, y: 143 },
+    { id: 'Sim17', x: 265, y: 143 },
+    { id: 'Report17', x: 55, y: 210 },
+    { id: 'Model17', x: 265, y: 210 },
+    { id: 'Procedure1', x: 160, y: 229 },
+    { id: 'Guide4', x: 160, y: 286 },
   ],
   edges: [
     ['R-17', 'Pump17', 'concerns'],
@@ -30,7 +30,7 @@ const station = {
 
 const modelComparison = {
   title: 'One link in two graph models',
-  caption: 'A property-graph link can carry a source property. In Resource Description Framework (RDF) 1.1, give the assertion an identifier and describe its subject, predicate, object and source. Write the original domain triple separately when the graph should assert it.',
+  caption: 'The property-graph link carries a source property. In Resource Description Framework (RDF) 1.1, A17 identifies a separate assertion record. In the list, rdf:Statement marks it as a record about a statement. The next three relationships say who the statement is about, what relationship it names and what it points to. prov:wasDerivedFrom links A17 to its source, RequirementsV1. Include the original R-17 concerns Pump17 statement to assert it in the graph.',
   viewBox: '0 0 320 250',
   nodes: [
     { id: 'R-17', x: 60, y: 28 }, { id: 'Pump17', x: 252, y: 28 },
@@ -75,12 +75,12 @@ const vocabulary = {
 const provenance = {
   title: 'One test, two recorded versions',
   caption: 'Both report versions describe the test of 3 May. The 4 May registry entry supports the 6 May answer. The correction entered on 10 May and reports 0.43 litres per second.',
-  viewBox: '0 0 320 158',
+  viewBox: '0 0 320 179',
   nodes: [
     { id: 'Test17', label: 'Test · 3 May', x: 160, y: 24 },
-    { id: 'Report17-v1', label: 'Initial · 4 May', x: 61, y: 80 },
-    { id: 'Report17', label: 'Corr. · 10 May', x: 255, y: 80 },
-    { id: '0.41 L/s', x: 61, y: 135 }, { id: '0.43 L/s', x: 255, y: 135 },
+    { id: 'Report17-v1', label: 'Initial · 4 May', x: 55, y: 92 },
+    { id: 'Report17', label: 'Corr. · 10 May', x: 265, y: 92 },
+    { id: '0.41 L/s', x: 55, y: 154 }, { id: '0.43 L/s', x: 265, y: 154 },
   ],
   edges: [
     ['Report17-v1', 'Test17', 'describes'],
@@ -114,14 +114,14 @@ const reasoning = {
 const retrieval = {
   title: 'Follow a question to a supported claim',
   caption: 'Resolve the question’s scope and retrieve the current requirement and measured report. The answer cites passages from those versions. Verify claim support against those passages after retrieval.',
-  viewBox: '0 0 320 265',
+  viewBox: '0 0 320 298',
   nodes: [
     { id: 'Question', x: 160, y: 22 },
-    { id: 'Resolve R-17', x: 160, y: 76 },
-    { id: 'Requirement', x: 65, y: 137 },
-    { id: 'Report17', x: 255, y: 137 },
-    { id: 'Draft claim', x: 160, y: 199 },
-    { id: 'Audit support', x: 160, y: 247 },
+    { id: 'Resolve R-17', x: 160, y: 83 },
+    { id: 'Requirement', x: 65, y: 147 },
+    { id: 'Report17', x: 255, y: 147 },
+    { id: 'Draft claim', x: 160, y: 211 },
+    { id: 'Audit support', x: 160, y: 275 },
   ],
   edges: [
     ['Question', 'Resolve R-17', 'identify'],
@@ -146,7 +146,8 @@ export default function Illustration({ lesson }) {
   const figure = visuals[lesson.id];
   if (!figure) return null;
   const { title, caption, viewBox, nodes, edges, rows } = figure;
-  return <div className="kg-graph-content">
+  const relationships = rows ?? edges.map(([from, to, text]) => ['', from, text, to, '']);
+  return <div className="kg-graph-content kg-illustration">
     <StaticFigure title={title} caption={caption} viewBox={viewBox}>
       <GraphDrawing nodes={nodes} edges={edges.map(([from, to, text, bend, dashed]) => ({ from, to, text, bend, dashed }))} />
     </StaticFigure>
@@ -154,5 +155,12 @@ export default function Illustration({ lesson }) {
       columns={rows ? ['Representation', 'Subject', 'Relationship', 'Object', 'Edge property'] : ['From', 'Relationship', 'To']}
       rows={rows ? rows.map(row => [row[0], ...row])
         : edges.map(([from, to, text]) => [from + to + text, from, text, to])} />
+    <ul className="kg-narrow-relationships" aria-label={rows ? 'Statements and source property' : 'Diagram relationships'}>
+      {relationships.map(([kind, subject, relation, object, property]) =>
+        <li key={subject + relation + object}>
+          {kind && <strong>{kind}<br /></strong>}
+          {subject} → {relation} → {object}{property && <> ({property})</>}
+        </li>)}
+    </ul>
   </div>;
 }

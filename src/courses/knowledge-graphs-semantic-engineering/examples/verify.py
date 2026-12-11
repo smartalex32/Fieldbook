@@ -46,6 +46,16 @@ assert list(asserted.query(components)) == []
 assert [(run, str(flow), report) for run, flow, report in asserted.query(evidence)] == [
     (station.Test17, "0.43", station.Report17)
 ]
+assert asserted.value(station.Test17Clogged, station.flowLitresPerSecond) == asserted.value(
+    station.Test17, station.flowLitresPerSecond
+)
+assert (station.Pump17, station.hasTest, station.Test17Clogged) in asserted
+wrong_condition = Graph() + asserted
+wrong_condition.set((station.Test17, station.condition, station.CloggedFilter12V))
+assert list(wrong_condition.query(evidence)) == []
+missing_condition = Graph() + asserted
+missing_condition.remove((station.Test17, station.condition, None))
+assert list(missing_condition.query(evidence)) == []
 assert [tuple(row) for row in add_superclass_types(Graph() + asserted).query(components)] == [
     (station.Pump17,)
 ]
@@ -72,3 +82,4 @@ assert [(run, str(flow), report) for run, flow, report in no_report.query(eviden
 print("Asserted components 0. Derived components 1. Broken chain 0.")
 print("Serial violations: missing 1, integer 1, repaired 0.")
 print("Test17, 0.43 L/s, Report17. With no report link: Test17, 0.43 L/s, unbound.")
+print("Test17Clogged has the same flow and is excluded. Wrong or missing Test17 condition: 0 rows.")

@@ -14,7 +14,7 @@ export const queries = [
     concepts: [
       {
         title: 'Follow links from a known start',
-        text: 'Start with R-17. Follow “concerns” to a pump, “has test” to a test run, and “has report” to a document. A traversal follows one or more links. The same pump can lead to several runs. Plan which kinds and directions of links are acceptable before looking for matches.',
+        text: 'Start with R-17. Follow “concerns” to a pump, “has test” to a test run, and “has report” to a document. A traversal follows one or more links. Each link followed counts as one hop. The same pump can lead to several runs. Plan which kinds and directions of links are acceptable before looking for matches.',
       },
       {
         title: 'Leave a blank for each unknown',
@@ -32,7 +32,7 @@ export const queries = [
     minutes: 20,
     prerequisites: ['questions-as-patterns', 'rdfs-inference'],
     markdown: true,
-    intuition: 'The reviewer wants passing measured runs for R-17 and needs to see which of them still lack a linked report.',
+    intuition: 'The reviewer wants measured runs for R-17 that used its required test condition and reached its flow minimum. Some qualifying runs may still lack a linked report.',
     relevance: 'Optional refresher · [Walks and distance](#course/graph-theory-network-science/walks-and-distance). The [course sources](#course/knowledge-graphs-semantic-engineering/sources) include a runnable fixture.',
     concepts: [
       {
@@ -49,33 +49,38 @@ export const queries = [
       },
     ],
     examples: [{
-      title: 'Find measured runs that reach the minimum',
-      text: `~~~sparql
+      title: 'Match the condition and compare the measured flow',
+      text: `The fixture uses one verified condition identifier per requirement and run. CleanFilter12V means 12.0 V with a clean filter. Sharing the variable \`?condition\` requires that both records supply the same identifier.
+
+~~~sparql
 PREFIX st: <https://station.example/id/>
 SELECT DISTINCT ?run ?flow ?report WHERE {
   st:R17 st:concerns/st:hasTest ?run ;
-         st:minimumFlowLitresPerSecond ?minimum .
-  ?run st:flowLitresPerSecond ?flow .
+         st:minimumFlowLitresPerSecond ?minimum ;
+         st:condition ?condition .
+  ?run a st:TestRun ;
+       st:flowLitresPerSecond ?flow ;
+       st:condition ?condition .
   OPTIONAL { ?run st:hasReport ?report }
   FILTER (?flow >= ?minimum)
 }
 ORDER BY ?run ?flow ?report
 ~~~
 
-R-17 names Pump17, whose measured run is Test17. The decimal comparison keeps it because 0.43 litres per second is at least 0.40 litres per second. The row binds Test17, 0.43, and Report17 in that order. Sim17 predicts 0.46 litres per second and is outside the requested test path.`,
+R-17 concerns Pump17. Test17 matches the condition and its 0.43 litres per second reaches the 0.40 minimum. The row binds Test17, 0.43 and Report17. Test17Clogged measures the same flow on the same pump with a clogged filter and is excluded. A run missing a condition is also excluded. Sim17 predicts 0.46 litres per second and is outside the measured path. Before making a release decision, verify the equipment link and test condition against the cited version and check the serial rule separately.`,
     }],
     questions: [
       { prompt: 'Test17 still has a recorded flow of 0.43 litres per second, but its report link is removed. What does the query return?', answer: 'It still returns Test17 and 0.43. The report column is unbound because the report pattern is optional. If the query required that pattern, the row would disappear.' },
-      { prompt: 'If the requirement minimum becomes 0.44 litres per second, what measured rows survive?', answer: 'Zero. The only linked test has 0.43 litres per second. Sim17 remains outside the test pattern.' },
+      { prompt: 'If the requirement minimum becomes 0.44 litres per second, what measured rows survive?', answer: 'Zero. Both linked tests measured 0.43 litres per second. Sim17 remains outside the test pattern.' },
     ],
     applications: 'The Apache Jena ARQ query engine and Python’s RDFLib can both parse the supplied Turtle graph and execute the query. Neo4j holds the example property-graph projection and accepts Cypher. Run the two clients with the same fixture and compare returned identifiers before comparing query plans.',
-    sources: [sources.sparql, sources.rdflib, sources.arq],
+    sources: [sources.sparql, sources.solutionModifiers, sources.entailment, sources.rdflib, sources.arq],
   },
   {
     id: 'cypher-queries',
     lab: 'query-a-revision',
     labOptions: { stage: 'query' },
-    labPrompt: 'At two hops, count the paths to D1 and the distinct reports. Reduce the budget to one hop. Compare the fixed query in both dialects.',
+    labPrompt: 'Each link followed is one hop. At two hops, count the paths to D1 and the distinct reports. Reduce the budget to one hop and see what happens to the report query.',
     title: 'Match property graphs with Cypher',
     summary: 'Express the test evidence query over explicitly labelled nodes and typed edges.',
     outcome: 'Write a directed property-graph pattern and compare its result contract with the triple query.',
@@ -94,21 +99,25 @@ R-17 names Pump17, whose measured run is Test17. The decimal comparison keeps it
       },
       {
         title: 'Check the missing-value contract',
-        text: 'Use `OPTIONAL MATCH` to keep a qualifying test with no report. The report expression then returns null. An unbound variable in a SPARQL result serves a similar purpose, and each query system has its own expression and filtering rules. Compare selected identifiers, units, optional fields and row multiplicities before treating two queries as equivalent.',
+        text: 'Use `OPTIONAL MATCH` to keep a qualifying test with no report. The report expression then returns null. An unbound variable in a SPARQL result on the Resource Description Framework (RDF) graph serves a similar purpose. Compare identifiers, units, conditions, optional fields and counts of repeated rows before treating two queries as equivalent.',
       },
     ],
     examples: [{
       title: 'Repeat the measured-run lookup',
-      text: `~~~cypher
+      text: `The projection stores one verified condition identifier on each requirement and run. CleanFilter12V means 12.0 V with a clean filter. The \`WHERE\` clause requires both the matching identifier and sufficient measured flow.
+
+~~~cypher
+CYPHER 5
 MATCH (r:Requirement {id: 'R-17'})-[:CONCERNS]->(:Component)
       -[:HAS_TEST]->(t:TestRun)
 WHERE t.flowLitresPerSecond >= r.minimumFlowLitresPerSecond
+  AND t.conditionId = r.conditionId
 OPTIONAL MATCH (t)-[:HAS_REPORT]->(d:Report)
 RETURN DISTINCT t.id AS run, t.flowLitresPerSecond AS flow, d.id AS report
 ORDER BY run, flow, report
 ~~~
 
-Load the projection in the [runnable examples](#course/knowledge-graphs-semantic-engineering/sources). The expected row is Test17, 0.43, Report17. Bind the requirement key as a parameter when issuing this query from an application.`,
+Load the projection in the [runnable examples](#course/knowledge-graphs-semantic-engineering/sources). The expected row is Test17, 0.43, Report17. Test17Clogged is linked to the same pump and measures 0.43 with a clogged filter, so it fails the condition check. A missing condition also excludes the run. The row answers the measured-run lookup. Review the underlying report, identity and serial evidence separately for release. Bind the requirement key as a parameter when issuing this query from an application.`,
     }],
     questions: [
       { prompt: 'What changes if you reverse the HAS_TEST arrow while using the same stored graph?', answer: 'The match fails. The projected HAS_TEST edge runs from Pump17 to Test17. Reversing the arrow asks for it from the test back to the pump.' },

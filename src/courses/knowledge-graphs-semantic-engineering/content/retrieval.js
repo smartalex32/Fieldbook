@@ -75,7 +75,7 @@ This score is unitless in the teaching coordinates. Suppose $h=(1,0)$ and $r=(0,
       },
       {
         title: 'See what a trainer learns from',
-        text: 'A training loop can take a recorded test link as a positive example and replace its destination to make a comparison candidate. It adjusts the vectors to place the observed destination closer than the comparison by a chosen margin. For example, with distances 0 and 3, the observed link is already closer by 3 and meets a margin of 1. With distances 2 and 2, there is no separation and the example still contributes training error. A randomly replaced destination could also be a true but unrecorded link. Keep that uncertainty in mind when sampling and setting aside evidence for evaluation.',
+        text: 'A training loop can take a recorded test link as a positive example and replace its destination to make a comparison candidate. It adjusts the vectors to place the observed destination closer than the comparison by a chosen margin. With distances 2 and 2 and a margin of 1, the model falls one unit short. In the [offline learning example](#course/knowledge-graphs-semantic-engineering/sources), move one relation coordinate to get distances 1 and 3. The observed link is now two units closer and meets the margin. This trains one offset on one observed link and one comparison. In larger graphs a replaced destination could be a true but unrecorded link. Keep that uncertainty in mind when sampling and setting aside evidence for evaluation.',
       },
       {
         title: 'Use text and graph scores for different purposes',
@@ -154,7 +154,7 @@ The dot is the dot product and each pair of bars gives a vector length. Combine 
     concepts: [
       {
         title: 'Use the same corpus, questions and relevance judgments',
-        text: 'Before running a comparison, freeze the question set, graph and document versions, allowed sources and passage boundaries. Label supporting passages against each question. Compare a text-only baseline, graph-based retrieval and a hybrid under an equal item budget. Include alias questions, questions with missing graph edges and questions that require several passages. Separate examples used to tune retrieval from held-out questions used to judge it.',
+        text: 'Before running a comparison, freeze the question set, graph and document versions, allowed sources and passage boundaries. Judge each passage against the question. The current fixture judges all four passages. A and B are relevant and C and D are irrelevant. Compare the methods under an equal item budget. Include alias questions, questions with missing graph edges and questions that require several passages. Separate examples used to tune retrieval from held-out questions used to judge it.',
       },
       {
         title: 'Count what you found and what you missed',
@@ -162,7 +162,9 @@ The dot is the dot product and each pair of bars gives a vector length. Combine 
 
 $$P_k = \frac{h_k}{r_k},\qquad R_k = \frac{h_k}{g}.$$
 
-Precision measures the relevant share of what came back. Recall measures the share recovered from all judged relevant passages. Use the actual number returned in the denominator here and report it with the requested cutoff. A zero denominator makes that fraction undefined. Reciprocal rank is one divided by the rank of the first relevant result. For an answerable question with no hit in the returned list, it is zero. Incomplete judgments can bias both comparisons.`,
+Precision measures the relevant share of what came back. Recall measures the share recovered from all judged relevant passages. Use the actual number returned in the denominator here and report it with the requested cutoff. A zero denominator makes that fraction undefined. Reciprocal rank is one divided by the rank of the first relevant result. For an answerable question with no hit in the returned list, it is zero.
+
+For an incomplete judging pool, one policy is to give unjudged passages zero hit credit while keeping them in the returned count and at their original ranks. Report scores as provisional and give coverage for the pool and returned items. For example, suppose only A, B and D are judged. With lexical results C, A at cutoff two, precision is 1/2 under this policy, recall is 1/2 of judged relevant items and reciprocal rank is 1/2. Pool coverage is 3/4 and returned coverage is 1/2. C’s relevance is unknown in this example. Score comparisons may change as judgments are added.`,
       },
       {
         title: 'Check whether the answer uses the evidence correctly',

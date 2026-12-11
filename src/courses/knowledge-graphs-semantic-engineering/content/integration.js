@@ -45,7 +45,7 @@ export const integration = [
       },
       {
         title: 'Score evidence and check conflicts',
-        text: 'For this synthetic policy, compare four cues. Add 0.30 for the same normalised name, 0.20 for the same station, 0.40 for the same model and 0.10 for the same verified serial within the manufacturer’s identifier scope. Each comparison contributes its full weight or zero. A confirmed conflicting serial within that scope vetoes automatic acceptance. A missing serial contributes zero and leaves the contradiction check unresolved. These design weights give a unitless score, not a calibrated probability.',
+        text: 'For this synthetic policy, compare four cues. Add 0.30 for the same normalised name, 0.20 for the same station, 0.40 for the same model and 0.10 for the same verified serial in the maker’s register. Each comparison contributes its full weight or zero. A confirmed serial conflict within that register rules out the match. A missing comparable serial scores zero and always defers automatic acceptance under this policy. These weights give a unitless score for deciding what to review.',
       },
       {
         title: 'Make a decision that can be audited',
@@ -54,14 +54,14 @@ export const integration = [
     ],
     examples: [{
       title: 'Find an ambiguous pair',
-      text: 'Two candidates match by name, station and model but both lack a comparable serial. Each score is 0.30 + 0.20 + 0.40 = 0.90. With a threshold of 0.80, both scores qualify. The tie requires review. If a confirmed serial conflicts for one candidate, drop it from automatic consideration. Retain the conflicting evidence so the operator can check the source.',
+      text: 'The [capstone packet](#course/knowledge-graphs-semantic-engineering/sources) gives IMPORT-17 serial P-017 in the Northline maker register. REG-A and REG-B match by name, station and model, with missing serials. Each scores 0.30 + 0.20 + 0.40 = 0.90. Both clear the 0.80 score threshold and the tie goes to review. A later plate check verifies P-022 for REG-B. Exclude it because the serial conflicts in the same maker register. Leave REG-A unresolved at 0.90 because its serial remains missing. Keep both source keys and the dated check. The lab below uses a separate authority, the North Station inventory. Missing keys defer, equal verified keys such as NS-044 and NS-044 permit confirmation, and verified NS-044 and NS-052 establish two assets within that inventory.',
     }],
     questions: [
       { prompt: 'A candidate shares only the normalised name. With the stated weights and a threshold of 0.80, what should happen?', answer: 'Its score is 0.30. Keep the record unresolved because it falls below the threshold. A shared display name is weak evidence for identity.' },
       { prompt: 'Two registry records match by model, station and label. Both have different, confirmed serials in the same maker’s unique identifier scheme. Is an automatic merge allowed?', answer: 'The conflict veto blocks it even though the three agreeing cues score 0.90. Preserve the source records and route the conflict to review.' },
     ],
     takeaways: 'Preserve unresolved records. Record a mapping decision separately before treating two identifiers as strictly identical in an ontology.',
-    sources: [sources.stanford, sources.owl],
+    sources: [sources.stanford, sources.owlIdentity],
   },
   {
     id: 'provenance-time',
@@ -85,7 +85,7 @@ export const integration = [
       },
       {
         title: 'Choose a unit for grouping statements',
-        text: 'A Resource Description Framework (RDF) dataset contains a default graph and can contain named graphs. Each named graph has a graph name and a collection of triples. One design uses graph names for import batches and stores batch provenance in another graph. In a SPARQL query, `GRAPH st:Import10` limits that pattern to the graph with this name. A graph name serves as a handle. Record its relationship to the source, import and version explicitly.',
+        text: 'A Resource Description Framework (RDF) dataset contains a default graph and can contain named graphs. Each named graph has a graph name and a collection of triples. One design uses graph names for import batches and stores batch provenance in another graph. In SPARQL (SPARQL Protocol and RDF Query Language), `GRAPH st:Import10` limits that pattern to the graph with this name. Record how the name identifies the source, import and version.',
       },
       {
         title: 'Keep both kinds of time',

@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Metrics, Slider } from '../../../components/lab/PlotKit.jsx';
 import { Checkbox, ExactTable, LabGraph, Select } from './views.jsx';
 import { candidateScore, identityView, revisionDefaults, revisionPaths } from './revision-model.js';
-import { projectedQueries } from './revision-queries.js';
+import { candidateProjection, dayProjection, projectedQueries } from './revision-queries.js';
 
 const nodes = [
   { id: 'R-17', x: 160, y: 22 },
@@ -28,6 +28,7 @@ export default function RevisionLab({ stage }) {
   const [confirm, setConfirm] = useState(false);
   const identity = query === 'candidates';
   const reportQuery = query === 'reports';
+  const depthBlocked = reportQuery && depth < 2;
   const paths = revisionPaths({ day, depth: reportQuery ? depth : 1, cycle: reportQuery && cycle });
   const association = identityView(inventory, confirm);
   const pathCount = reportQuery ? paths.reports.length : paths.tests.length;
@@ -68,14 +69,16 @@ export default function RevisionLab({ stage }) {
       <Metrics items={[[ 'Source records', 2 ], [ 'Asset identifiers in this view', association.rows.length ]]} />
       <ExactTable title="Identity review" columns={['Asset', 'Retained source keys', 'Submitted label']}
         rows={association.rows.map(row => [row.asset, row.asset, row.sourceIds.join(', '), 'North pump'])} />
-      <p>On the separate weighted rubric, the label alone scores {candidateScore({ name: true }).toFixed(2)}. The verified key check supplies the authority for a confirmed association in this exercise.</p>
+      <p>Verified North Station inventory keys by source record: {association.candidates.map(({ source, assetKey }) =>
+        source + ' = ' + (assetKey ?? 'missing')).join(', ')}. The register assigns one key per physical asset.
+        On the separate weighted rubric, the label alone scores {candidateScore({ name: true }).toFixed(2)}.</p>
     </> : <>
       <Metrics items={[
         ['Matching paths', pathCount],
         ['Distinct ' + (reportQuery ? 'reports' : 'tests'), distinct],
         ...(cycle && reportQuery ? [['Traversed paths through selected depth', paths.walks.length]] : []),
       ]} />
-      {pathCount === 0 && <p className="kg-note" role="status">No report is reachable at this depth. A report needs two hops.</p>}
+      {depthBlocked && <p className="kg-note" role="status">No report is reachable at this depth. The report pattern needs two hops and was skipped.</p>}
       <LabGraph label="Requirement test and report graph"
         caption="Solid arrows mark paths examined within the budget. Dashed arrows mark valid links beyond the budget."
         nodes={nodes.map(node => ({ ...node, inactive: !activeNodes.has(node.id) }))}
@@ -91,19 +94,31 @@ export default function RevisionLab({ stage }) {
           ...(revision ? ['Valid days', 'Recorded day'] : []),
         ]}
         rows={revision ? rows : rows.map(row => row.slice(0, -2))} />
-      {revision && <p>Validity includes the first day and excludes the last day in each interval. The selected projection uses all currently available revisions. D2 is valid on day 3 and entered the registry on day 4. A query about what the registry knew at the time would also filter by recorded day.</p>}
+      {revision && <p>Validity includes the first day and excludes the last day in each interval. This projection uses the latest ledger. The day 4 entry both added D2 and shortened the validity of T1’s D1 link from day 5 to day 3. An as-known replay for day 3 needs the earlier interval from ledger v1 as well as the recorded time of D2.</p>}
       {cycle && reportQuery && <p>The back link can revisit R-17 in three hops. The walk stops at the budget and the returned report rows still follow the test-and-report pattern.</p>}
     </>}
 
     <details>
       <summary>Fixed query example</summary>
-      <pre className="kg-lab-code">{projectedQueries[query][method]}</pre>
+      {depthBlocked
+        ? <p>Raise the budget to two hops to see the report query. Running that two-edge pattern on this projection would return rows.</p>
+        : <pre className="kg-lab-code" aria-label="Query">{projectedQueries[query][method]}</pre>}
       <p>{identity
-        ? 'This pattern returns one row per source. When the verified association is confirmed, the view groups by asset and lists both source keys.'
-        : reportQuery
-          ? 'This pattern queries the selected day’s projected graph for two-hop rows. The depth control can exclude the pattern. To return only distinct reports, select the report column alone with DISTINCT.'
-          : 'This pattern queries tests in the selected graph. Each returned test uses one hop.'}</p>
+        ? 'The raw query always returns REG-A / Pump17 and REG-B / Pump22. These are candidates. After confirmation, the review table groups them under one asset and retains both source keys.'
+        : 'The query runs on the selected valid-day projection. The projection has no recorded-day filter.'}</p>
+      {!depthBlocked && reportQuery && <p>To return only distinct reports, select the report column alone with DISTINCT.</p>}
+      <details>
+        <summary>Runnable projection</summary>
+        <p>{method === 'sparql'
+          ? 'Save this as projection.ttl and run the query against that file as the default graph.'
+          : 'Run this seed once in a disposable, empty Neo4j database, then run the query above.'}</p>
+        {!identity && <p>{method === 'sparql'
+          ? 'Each link has a separate statement record with its source and dates.'
+          : 'Each link carries source and date properties.'}</p>}
+        <pre className="kg-lab-code" aria-label="Projection">{identity
+          ? candidateProjection(association.candidates, method) : dayProjection(paths, method)}</pre>
+      </details>
     </details>
-    <p>The browser replays these fixed cases in small arrays. The runnable examples in Sources use query engines.</p>
+    <p>The browser replays these cases in small arrays. Sources has engine setup instructions and a separate station fixture.</p>
   </div>;
 }

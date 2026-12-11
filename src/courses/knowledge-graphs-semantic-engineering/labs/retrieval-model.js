@@ -1,8 +1,8 @@
 export const documents = [
-  { id: 'A', name: 'RequirementsV1', revision: 'Current', passage: 'R-17 requires at least 0.40 L/s at 12.0 V with a clean filter.', lexical: 2, vector: [1, 0] },
-  { id: 'B', name: 'Report17', revision: 'Corrected', passage: 'Test17 measured 0.43 L/s at 12.0 V with a clean filter.', lexical: 0, vector: [0, 1] },
-  { id: 'C', name: 'RequirementsV0', revision: 'Superseded', passage: 'R-17 previously required a minimum of 0.38 L/s.', lexical: 3, vector: [3, 4] },
-  { id: 'D', name: 'Guide4', revision: 'Reference', passage: 'The station circulation pump supplies the sampling loop.', lexical: 1, vector: [-1, 0] },
+  { id: 'A', name: 'RequirementsV1', passageKey: 'RequirementsV1#limit', revision: 'Current', passage: 'R-17 requires at least 0.40 L/s at 12.0 V with a clean filter.', lexical: 2, vector: [1, 0] },
+  { id: 'B', name: 'Report17', passageKey: 'Report17#flow', revision: 'Corrected', passage: 'Test17 on Pump17 measured 0.43 L/s at 12.0 V with a clean filter.', lexical: 0, vector: [0, 1] },
+  { id: 'C', name: 'RequirementsV0', passageKey: 'RequirementsV0#limit', revision: 'Superseded', passage: 'R-17 previously required a minimum of 0.38 L/s.', lexical: 3, vector: [3, 4] },
+  { id: 'D', name: 'Guide4', passageKey: 'Guide4#loop', revision: 'Reference', passage: 'The station circulation pump supplies the sampling loop.', lexical: 1, vector: [-1, 0] },
 ];
 export const relevantPassages = ['A', 'B'];
 export const retrievalDefaults = { method: 'lexical', k: 2, question: 'current' };

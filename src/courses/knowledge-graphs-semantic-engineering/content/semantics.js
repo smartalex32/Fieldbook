@@ -37,7 +37,7 @@ export const semantics = [
     concepts: [
       {
         title: 'Follow each subclass step',
-        text: 'Resource Description Framework Schema (RDFS) describes classes and properties. A subclass is a smaller category whose members all belong to a larger one. Given `Pump17 a CirculationPump` and `CirculationPump rdfs:subClassOf Pump`, infer that Pump17 is a Pump. If Pump is a subclass of Component, infer Component as well. Entailment means a statement must hold whenever the premises hold under the chosen semantics.',
+        text: 'Resource Description Framework Schema (RDFS) describes classes and properties. Every member of a subclass also belongs to its superclass. Given `Pump17 a CirculationPump` and `CirculationPump rdfs:subClassOf Pump`, infer that Pump17 is a Pump. If Pump is a subclass of Component, infer Component as well. Entailment means a statement must hold whenever the premises hold under the chosen semantics.',
       },
       {
         title: 'Follow the vocabulary for relationships',
@@ -101,7 +101,7 @@ export const semantics = [
       },
       {
         title: 'Read a restriction in both directions',
-        text: 'A restriction describes membership by a relationship. If Loop1 is a SamplingLoop and hasPart Pump17, and Pump17 belongs to Pump, the definition is sufficient to classify Loop1 as a PumpedLoop. If the ontology only asserts that Loop2 belongs to PumpedLoop, the same definition requires a pump part for Loop2. The premises leave the pump’s identifier unspecified. With `hasPart only Pump`, every part must be a Pump. This universal condition does not require Loop2 to have any parts.',
+        text: 'A restriction describes membership by a relationship. If Loop1 is a SamplingLoop and hasPart Pump17, and Pump17 belongs to Pump, the definition is sufficient to classify Loop1 as a PumpedLoop. If the ontology only asserts that Loop2 belongs to PumpedLoop, the same definition requires a pump part for Loop2. The premises leave the pump’s identifier unspecified. Consider a separate Loop3 with only the restriction `hasPart only Pump`. Every part of Loop3 must be a Pump, and Loop3 may have zero parts.',
       },
       {
         title: 'Use strong relationships deliberately',
@@ -137,7 +137,7 @@ export const semantics = [
       },
       {
         title: 'Give searchers a controlled vocabulary',
-        text: 'A controlled vocabulary is a maintained list of approved concepts and terms. The Simple Knowledge Organization System (SKOS) represents concepts with preferred labels, alternative labels and broader links. A station can prefer “circulation pump” and keep “recirculation pump” as an alternate search label. A broader link from a circulation-pump concept to an equipment concept helps people browse. A subclass axiom has the separate meaning that every member of a narrower class also belongs to the wider class.',
+        text: 'A controlled vocabulary is a maintained list of approved concepts and terms. The Simple Knowledge Organization System (SKOS) represents concepts with preferred labels, alternative labels and broader links. A station can prefer “circulation pump” and keep “recirculation pump” as an alternate search label. A broader link from a circulation-pump concept to an equipment concept helps people browse. A subclass axiom says that every member of one class also belongs to the other class.',
       },
       {
         title: 'Start design with questions people ask',

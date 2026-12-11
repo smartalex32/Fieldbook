@@ -66,7 +66,7 @@ Apply the shape to a snapshot with no serial. The report has one result for Pump
       { prompt: 'Instead of a string, the only serial value is the integer 17. What does the given shape report?', answer: 'The minimum count passes because a value exists. The datatype check fails because 17 is an integer in this Turtle file. Correct the representation from the source.' },
       { prompt: 'Two different string serials occur. Do these two constraints raise a violation?', answer: 'They conform because the count is at least one and both values are strings. If the release requires exactly one string, also set the maximum count to one and verify which value is supported.' },
     ],
-    sources: [sources.shacl, sources.jena],
+    sources: [sources.shacl, sources.targets, sources.jena],
   },
   {
     id: 'compare-three-views',
@@ -85,7 +85,7 @@ Apply the shape to a snapshot with no serial. The report has one result for Pump
     concepts: [
       {
         title: 'Write each tool’s question down',
-        text: 'A stored-only query asks what matches the asserted graph. An entailment check asks what follows from the asserted facts under selected rules. Shapes Constraint Language (SHACL) asks whether focus nodes satisfy the stated conditions on the supplied graph. Write the snapshot, rules and focus policy alongside the results. A query match can expose an inference only if it queries a view that makes the inference available or expresses the required path.',
+        text: 'SPARQL (SPARQL Protocol and RDF Query Language) can match the asserted statements in a Resource Description Framework (RDF) graph. An entailment check asks what follows from those facts under selected rules. Shapes Constraint Language (SHACL) asks whether focus nodes satisfy the stated conditions on the supplied graph. Write the snapshot, rules and focus policy alongside the results. To expose an inference in a query, supply a view with the inferred facts or express the required path.',
       },
       {
         title: 'Explain the effect of one changed premise',
@@ -112,6 +112,6 @@ The shape still sees the same target after removing the subclass link. In this c
       { prompt: 'Can you conclude there are no physical components when the stored Component pattern returns zero rows?', answer: 'The query only shows that the asserted graph contains no matching type statements. Under the original subclass premises, Pump17 is an inferred Component.' },
       { prompt: 'If a release operator switches to an asserted graph, does the explicit serial target disappear?', answer: 'Pump17 is named in the shape, so it remains a focus node. The checker still reports the minimum-count failure when the supplied graph has no serial.' },
     ],
-    sources: [sources.sparql, sources.rdfs, sources.shacl],
+    sources: [sources.sparql, sources.entailment, sources.rdfs, sources.targets],
   },
 ];
