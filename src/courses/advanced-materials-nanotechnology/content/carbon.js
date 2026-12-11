@@ -1,0 +1,138 @@
+import { lesson, math, reading } from './lesson.js';
+import { sources as s } from './sources.js';
+
+export const carbonMaterials = [
+  reading({
+    id: 'which-carbon-did-you-test', title: 'What kind of carbon sheet is it?',
+    summary: 'Identify the material and the level of evidence behind a property claim.',
+    prerequisites: ['bonds-and-repeat-cells'],
+    concepts: [
+      ['A sheet and a stack', 'Three samples arrive marked carbon sheet. **Graphene** is a single sheet of carbon atoms bonded into a honeycomb. A **monolayer** is one structural layer. **Graphite** contains many stacked graphene-like layers. Bonds hold strongly within each layer and weaker attractions hold the layers together, so the stack can slide along some planes.'],
+      ['Read the label and ask for the test', 'An ideal sheet calculation predicts under selected assumptions. A **specimen** is the actual piece used in an experiment. Its geometry, support and test conditions travel with the result. Manufactured parts need evidence from the intended process, size, environment and production lots. A product claim can cover only the performance that the evidence actually establishes.'],
+      ['Match the question to the sample', 'A perfect sheet is a useful baseline for asking what the bonds can do. A tested sheet can show how a specific specimen behaves. A material package for the station must transfer force, heat or charge through real interfaces. In this unit you will ask what changes from a sheet to a tube, from a single layer to a stack, and from a sample to a manufactured film.'],
+    ], sources: [s.mit, s.lee, s.dikin],
+  }),
+  lesson({
+    id: 'graphene-mechanics-evidence', title: 'What a graphene strength test tells you',
+    summary: 'Interpret ideal tensile predictions, measured indentation and the limits of part-level claims.',
+    prerequisites: ['which-carbon-did-you-test', 'grains-defects-and-interfaces'],
+    figureAfter: 'The tip and the rim set the loading',
+    concepts: [
+      ['Separate stretching from breaking', 'A bracket spreadsheet compares a very large graphene value with a metal value. First ask what was compared. **Strain** is the fractional change in length. **Elastic modulus** measures the initial resistance of a material to elastic stretching, where it recovers after unloading. **Strength** describes the stress at a stated limit, such as failure. In a bulk tensile specimen mechanical stress is force divided by the loaded cross-section. For a one-atom sheet, reporting an in-plane force per unit width avoids first assigning a thickness.'],
+      ['An ideal sheet under pull', 'Liu, Ming and Li calculated defect-free, flat graphene at 0 K. They stretched it along one direction at a time and looked for loss of stability in the atomic vibrations. The calculations gave 1,050 GPa initial modulus and predicted instability at 110 and 121 GPa in two directions, using a conventional effective thickness. This is an ideal calculation with specific loading assumptions and no measured specimen uncertainty.'],
+      ['The tip and the rim set the loading', 'Lee and colleagues indented monolayers at the centre of circular 1.0 and 1.5 µm diameter wells using diamond tips on an atomic force microscope, an instrument that measures the force on a tiny tip. A model fit to force versus deflection gave 340 ± 50 N/m elastic stiffness. Nonlinear analysis of the breaking forces gave 42 ± 4 N/m in-plane breaking strength. The standard deviation of the fitted stiffness values was 30 N/m. The authors distinguished that scatter from overall uncertainty. Tip loading concentrates stress in a small area and differs from uniform uniaxial tension.'],
+      ['Then test what you will actually build', 'Wrinkles, grain boundaries, transfer damage, fibre interfaces and fasteners can govern a large panel. A component decision needs representative material, geometry and loading. A sheet result remains relevant to the sheet even when the part is governed somewhere else.'],
+    ],
+    example: ['Convert a reporting convention', 'Divide 340 N/m by 0.335 × 10⁻⁹ m, the graphite layer spacing the authors used, to get about 1.01 TPa. Dividing 42 N/m by the same spacing gives about 125 GPa. The paper rounds the latter to 130 ± 10 GPa. This gives an equivalent in-plane stress scale. A different thickness changes the number in pascals.'],
+    practice: [['A team divides 340 N/m by a hypothetical 0.50 nm thickness. What happens to the equivalent modulus?', 'It becomes 680 GPa. The original sheet stiffness in N/m stays the same. Choosing a thickness changes the bulk-style representation.']],
+    check: ['Which result can support a design allowable for a full composite bracket?', ['A defect-free calculation at 0 K', 'A suspended monolayer indentation result alone', 'Representative bracket and material-system evidence under relevant conditions'], 2, 'Part allowables must reflect the manufactured system, geometry, load path and conditions.'],
+    sources: [s.lee, s.liu, s.cmh],
+  }),
+  lesson({
+    id: 'carbon-forms-and-oxide', title: 'Carbon tubes, sheets and printable flakes',
+    summary: 'Compare topology, surface chemistry and the paths that conduct through an assembly.',
+    prerequisites: ['graphene-mechanics-evidence', 'heat-and-charge-paths'],
+    lab: 'carbon-forms',
+    labPrompt: 'Compare a sheet with a tube, then select oxidised and reduced sheets. Look for features that change between the two sketches.',
+    labModelNote: 'The positions of oxygen groups and missing sites are illustrative. The sketches do not specify composition, diameter, twist or transport coefficients.',
+    concepts: [
+      ['Same element, different topology', 'A sensor team needs flakes it can spread evenly and a dry film that lets current through. A **fullerene** is a closed carbon cage. A **carbon nanotube** is a cylinder of honeycomb carbon. It can have one wall or several nested walls. The direction in which a honeycomb wraps around a single-wall tube changes its electronic structure. This wrapping direction, called **chirality**, helps determine whether it behaves like a metal or a semiconductor.'],
+      ['What was carrying the tension?', 'Yu and colleagues stretched 19 individual multiwalled tubes held at their ends. Their inferred outer-wall strength ranged from 11 to 63 GPa using the load-bearing area of the outer shell. In those tests the outer wall could fail while inner walls pulled out. The range describes specimen variation, and the assumed wall area matters when relating force to stress. A bundle can also slip between tubes.'],
+      ['Modify the sheet for the process', '**Graphene oxide** contains oxygen-bearing groups attached to carbon sheets. These groups can help flakes spread through water, but they interrupt parts of the electronic network. **Reduced graphene oxide** is made by removing some oxygen. Reduction can reconnect parts of the conducting network while leaving residual oxygen, holes or other defects. The final film also depends on flake junctions, overlap and how much of the exposed area remains accessible.'],
+    ],
+    example: ['Choose an ink for an early screen', 'Start with the requirement that the ink deposits without visible clumps. Compare identical film geometries prepared from an oxidised dispersion and from a reduced variant. Next measure resistance at the same humidity and contact spacing. Better wet dispersion can help deposition while the reduced sample may conduct better after drying. Test both steps before choosing.'],
+    practice: [['A dried film made with conductive flakes still reads a high resistance. Which microstructural feature would you check?', 'Look for gaps and poor overlaps between flakes. Current needs a connected path, and high-resistance contacts can dominate even if individual flakes conduct.']],
+    check: ['Which statement is justified after partially removing oxygen from graphene oxide?', ['The sheet necessarily becomes pristine graphene', 'Residual damage can remain even when conductivity improves', 'Each flake now has the same resistance as a four-layer transferred film'], 1, 'Removing some oxygen can restore conducting paths without repairing every disrupted site or junction.'],
+    sources: [s.iit, s.yu, s.dikin, s.dean],
+  }),
+  lesson({
+    id: 'layered-semiconductors', title: 'Layers that insulate, switch or emit light',
+    summary: 'Select electronic materials by energy gap, layer count, support and device conditions.',
+    prerequisites: ['carbon-forms-and-oxide', 'quantum-confinement'],
+    concepts: [
+      ['A short list for a detector', 'A detector needs a controllable current and a stable support. Ideal graphene has touching electronic bands and no ordinary switching gap. **Hexagonal boron nitride** has a similar layered geometry with alternating boron and nitrogen atoms, and in common device structures acts as an insulator. Dean and colleagues measured improved charge mobility, how readily charge moves under an electric field, for graphene on this support compared with silicon dioxide in their devices. The support is part of the electrical evidence.'],
+      ['Thickness can change how light is emitted', 'Molybdenum disulfide is a layered semiconductor with each layer built from a molybdenum plane between two sulfur planes. A **direct gap** lets an electron and the absence of another electron recombine by emitting light without needing a lattice vibration to take up a momentum difference. An **indirect gap** generally needs that additional step. Mak and colleagues compared exfoliated layers on supports and across small holes at room temperature. A suspended monolayer emitted near 1.90 eV with about 50 meV spectral width. Width describes the peak, while its central energy locates it. Absorption and light-induced current also supported the layer-dependent gap interpretation.'],
+      ['Choose a wide gap for a different job', 'Silicon carbide and gallium nitride are **wide-band-gap semiconductors**, meaning their gap is larger than silicon’s. They can support demanding electric fields in suitable power devices. A design for the station’s renewable-power converter still compares switching losses, heat removal, packaging reliability and the actual voltage and current requirements. The larger gap is one material-level input.'],
+    ],
+    example: ['Choose two materials for two functions', 'For a proof-of-concept light-emitting channel, an exfoliated molybdenum disulfide monolayer is a candidate because of the observed direct optical transition. For the insulating support, compare hexagonal boron nitride and the existing oxide while holding device geometry fixed. Measure the complete supported stack before adopting it.'],
+    practice: [['The supported detector emits less light than the suspended test flake. What would isolate the support as a candidate explanation?', 'Compare otherwise matched layer counts and excitation on a supported and suspended region. Check signal collection and strain as well as support. The matched comparison limits other explanations.']],
+    check: ['What is the approximately 50 meV value in the suspended monolayer result?', ['The width of the emission feature', 'The monolayer thickness expressed as energy', 'Guaranteed uncertainty of the measured centre'], 0, 'The observed emission feature spans a range of energies around its centre. Its width is a spectral property.'],
+    sources: [s.dean, s.mak, s.power, s.mit],
+  }),
+  lesson({
+    id: 'from-flakes-to-film', title: 'What survives the step up to a sheet?',
+    summary: 'Distinguish a large-area process demonstration from production performance.',
+    prerequisites: ['layered-semiconductors', 'graphene-mechanics-evidence'],
+    figureAfter: 'Scale changes the load and current paths',
+    concepts: [
+      ['Scale changes the load and current paths', 'The window supplier proposes a sheet made from overlapping flakes. A force carried through a stack must pass from flake to flake. Alignment, wrinkles, voids and sliding all affect it. Dikin and colleagues measured dried, filtration-assembled graphene oxide papers approximately 1–30 µm thick. Tensile modulus averaged 32 GPa over 31 samples. Their highest reported modulus was 42 ± 2 GPa. The highest value gives neither the spread of production nor an uncertainty for the mean.'],
+      ['Film-scale electrical evidence', 'Bae and colleagues demonstrated roll transfer of large graphene films. For a chemically doped four-layer specimen, they reported sheet resistance around 30 Ω per square at roughly 90% optical transmittance at 550 nm. **Sheet resistance** is the resistance of a uniform square of film measured between opposite full-width edges, independent of that square’s size under the model assumptions. Transmittance is the fraction of incident light passing through. The reported point describes a demonstration and does not provide a guaranteed lot-to-lot range or field lifetime.'],
+      ['Write the missing production questions', 'Specify layer count, the type of substrate, contact spacing, uniformity across each sheet and the response after damp cycling. Then sample multiple runs. An attractive point on a laboratory curve warrants a trial alongside a baseline film. Cost, yield and reliability require separate evidence before making a commercial comparison.'],
+    ],
+    example: ['Let shape change the result', 'For a uniform rectangular film with negligible contact resistance and contacts along the whole ends, current flows through a series of square regions. A 30 Ω per square film 30 mm long and 10 mm wide has three squares, giving about 90 Ω. An actual transferred window can have local tears or poor contacts, which the calculation omits.'],
+    practice: [['A supplier repeats the 90% transmittance figure for a finished window. What evidence would you request first?', 'Request transmittance of the complete window over the required wavelength range and angle, across representative lots and after service conditioning. Ask what reference substrate the result used.']],
+    check: ['A published four-layer point meets the optical and electrical targets. What evidence is still needed to approve repeated production?', ['Another ideal single-layer calculation', 'Distribution and ageing data from representative lots of the integrated design', 'The same specimen’s best point at a second wavelength only'], 1, 'Acceptance concerns repeated manufactured windows under service conditions. One demonstration is evidence for feasibility.'],
+    sources: [s.dikin, s.bae, s.cmh],
+  }),
+];
+
+export const lightweightStructures = [
+  reading({
+    id: 'carrying-load-with-less-mass', title: 'Where should a lightweight part put its material?',
+    summary: 'Follow force and heat through parts made from more than one constituent.',
+    prerequisites: ['from-flakes-to-film'],
+    concepts: [
+      ['Follow the load', 'The coastal instrument is carried on a civilian research aircraft before moving to its shore mast. Its mounting plate has to keep the optical window aligned. Alignment can be lost when the plate flexes, long before it breaks. Stiffness describes how much a structure resists movement under a load. Strength describes a load or stress limit under stated conditions.'],
+      ['Give each material a role', 'In a **composite**, deliberately combined materials each contribute to the response. The **reinforcement** carries part of the load. The **matrix** is the surrounding material that holds it in place and passes load to it. A fibre pointing along the pull can carry more of that load than one pointing across it. A porous material can be useful elsewhere in the enclosure when the main job is to slow heat loss.'],
+    ],
+    sources: [s.cmh, s.aerogel],
+  }),
+  lesson({
+    id: 'composite-load-sharing', title: 'How a fibre and a matrix share load',
+    summary: 'Calculate ideal equal-strain and equal-stress stiffness estimates and plan the next measurement.',
+    prerequisites: ['carrying-load-with-less-mass'],
+    relevance: 'Optional refresher [Composites](#course/mechanical-engineering-materials-science/composites).',
+    figureAfter: 'Two load-sharing pictures',
+    lab: 'composite',
+    labPrompt: 'Start at 40% fibre and compare the two moduli. Set fibre volume to 0%, then 100%, and check where the estimates meet.',
+    labModelNote: 'The ideal limits use small elastic strains and perfect load transfer. A stacked laminate needs a model or data for its actual architecture.',
+    equationNotation: { E_p: 'Equal-strain elastic modulus in gigapascals.', E_s: 'Equal-stress elastic modulus in gigapascals.', E_f: 'Fibre elastic modulus in gigapascals.', E_m: 'Matrix elastic modulus in gigapascals.', f: 'Fibre volume fraction, from 0 to 1.' },
+    concepts: [
+      ['Two load-sharing pictures', 'Imagine pulling a strong strip and a soft strip tied side by side between rigid plates. They stretch by the same fraction, so the strong strip carries more force. Put the strips end to end with the same cross-section and pull again. Each sees the same stress, and much of the stretch sits in the soft strip. These are ideal **equal-strain** and **equal-stress** models.'],
+      ['Work with a volume fraction', math`With both phases linear elastic, the first case gives $E_p=fE_f+(1-f)E_m$. In the second case, the stretches add and $E_s=1/[f/E_f+(1-f)/E_m]$. The symbol $f$ is fibre volume fraction from 0 to 1. The symbols $E_p$ and $E_s$ are the two model moduli, and $E_f$ and $E_m$ are fibre and matrix moduli, all in GPa. The equal-strain expression is useful for aligned continuous fibres pulled along their length. Real transverse behaviour depends on the fibre shape, matrix and interfaces, so use the equal-stress result as an ideal comparison.`],
+      ['Orient the layers and protect them', '**Anisotropy** means a property changes with direction. A **laminate** stacks layers, called plies, which can be oriented to support different loads. A lay-up specifies that sequence and orientation. Fibre direction can improve in-plane stiffness but interfaces between plies can still separate, a failure called **delamination**. Fasteners, impact and moisture can make that failure important in the aircraft mount.'],
+    ],
+    example: ['Compare the model extremes', 'Use the synthetic 120 GPa fibre and 3 GPa matrix at 40% fibre. Equal strain gives 0.40 × 120 + 0.60 × 3 = 49.8 GPa. Equal stress gives 1 ÷ (0.40/120 + 0.60/3) = about 4.92 GPa. The two values differ because the soft phase deforms more in the second model.'],
+    practice: [['The same phases are present at 50% each. What does the equal-strain model predict?', 'The arithmetic average is 0.50 × 120 GPa + 0.50 × 3 GPa = 61.5 GPa, for aligned ideal load sharing.']],
+    check: ['What should determine the design modulus across the plies of a manufactured panel?', ['The highest fibre modulus in a supplier table', 'A relevant transverse test or validated laminate model for the lay-up', 'The ideal axial result at the same fibre fraction'], 1, 'The transverse response depends on the matrix, architecture and interfaces. Use evidence covering that direction.'],
+    sources: [s.cmh, s.nasa, s.iit],
+  }),
+  lesson({
+    id: 'porous-aerogels', title: 'Keep heat in with a porous solid',
+    summary: 'Compare the thermal benefit of aerogel with the mechanical demands of packaging it.',
+    prerequisites: ['composite-load-sharing', 'heat-and-charge-paths'],
+    concepts: [
+      ['Keep the skeleton while removing liquid', 'The battery cools too quickly in the shore instrument. An **aerogel** is a very porous solid made by removing liquid from a gel while keeping much of its solid framework. A **sol–gel** process starts with a dispersed or dissolved precursor that forms a connected solid network around liquid. Drying must preserve the small pores if they are needed for insulation.'],
+      ['Three ways heat can cross the layer', 'Heat travels through the connected solid, gas in the pores and thermal radiation across the structure. Narrow pores can restrict gas transport. The result depends on density, pressure, humidity and temperature. A highly porous silica block can crack when handled. A supported blanket or a fibre-reinforced form can survive handling better, with its own conductivity and mass.'],
+      ['A fastener can bypass the insulator', 'Parallel paths share the same temperature difference, so their heat flows add. Contacts, a compressed edge or a metal fastener can carry a large fraction of the overall flow. Compare a representative assembly at the relevant compression and surroundings.'],
+    ],
+    example: ['Find the dominant heat path', 'In a synthetic assembly, the dry insulating area has a thermal conductance of 0.020 W/K. Two supports provide another 0.015 W/K each. The assembled conductance is 0.050 W/K. Across 20 K the loss is 1.00 W, of which 0.60 W goes through the supports.'],
+    practice: [['If each support falls to 0.005 W/K while the insulation stays the same, what is the heat loss across 20 K?', 'Add 0.020 + 2 × 0.005 = 0.030 W/K. Multiply by 20 K to get 0.60 W.']],
+    check: ['Which condition matters when applying a dry blanket test to the shore mast?', ['Compression and moisture in the installed package', 'The catalogue colour of the blanket', 'The name of the mounting plate alloy alone'], 0, 'Compression and wetting can alter heat paths, so compare the packaged blanket under the expected conditions.'],
+    sources: [s.aerogel, s.iit],
+  }),
+  lesson({
+    id: 'multi-element-alloys', title: 'Design a durable alloy with several main elements',
+    summary: 'Explain what a high-entropy composition can suggest and what still needs proof.',
+    prerequisites: ['porous-aerogels', 'grains-defects-and-interfaces'],
+    concepts: [
+      ['Look beyond a dominant element', 'The window hinge must survive temperature cycles and salt spray. Traditional alloys often start with one main element and smaller additions. A **high-entropy alloy** belongs to a family designed around several principal elements, often in comparable proportions. **Configurational entropy** describes the contribution from the number of ways atoms can occupy sites. A large number of arrangements can help stabilise a mixed phase, depending on temperature and how strongly the elements favour particular neighbours.'],
+      ['Processing chooses among possible structures', 'A fast-cooled sample can keep a different set of phases from a long heat-treated one. A **precipitate** is a small second-phase region that forms from a solid as its constituents separate. Fine precipitates can impede dislocation motion. Coarse or brittle regions can instead weaken a hinge or create preferred corrosion sites. Several principal elements do not guarantee a single phase or superior performance.'],
+      ['Write a comparison that can be tested', 'Compare a new composition and a proven alloy at the same hinge geometry, surface finish and heat-treatment state. Measure mass, wear, corrosion and retained motion over repeated cycles. Inspect separately for chemical release when choosing a material near water. A pass on one property only supports that property.'],
+    ],
+    example: ['Read a two-property screen', 'In a synthetic screen, a reference hinge weighs 48 g and still opens after 100 wet cycles. The new alloy hinge weighs 56 g and also opens after 100 cycles. With a 50 g limit and the same geometry, only the reference passes both gates. Longer corrosion data could justify a different design study.'],
+    practice: [['Two hinges have the same multi-element composition but only the slow-cooled one shows brittle particles along grain boundaries. What should the purchase specification record?', 'Record the heat treatment and a condition or verification that captures the relevant microstructure. Composition alone allowed both outcomes.']],
+    check: ['What does the label high-entropy alloy establish by itself?', ['A minimum usable corrosion life', 'A guaranteed single-phase structure', 'A composition design family with several principal elements'], 2, 'Performance and phase constitution still depend on the elements, processing and service conditions.'],
+    sources: [s.yeh, s.mit],
+  }),
+];
