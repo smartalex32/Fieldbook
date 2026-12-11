@@ -78,5 +78,6 @@ export const reference = {
     { title: 'Infinite-well level', lessonId: 'quantum-confinement', text: String.raw`\(E_n = n^2h^2/(8m_e L^2)\) in J for an ideal one-dimensional well. \(n\) is the positive level index, \(h\) is in J·s, \(m_e\) is in kg and \(L\) is in m.` },
     { title: 'Series strip paths', lessonId: 'heat-and-charge-paths', text: String.raw`\(R_e=\rho_e L/A\) in Ω and \(R_t=L/(kA)\) in K/W for the strip. \(\rho_e\) is resistivity in Ω·m, \(k\) is thermal conductivity in W/(m·K), \(L\) is length in m and \(A\) is area in m². Add the contacts to each model in its own units.` },
     { title: 'Ideal composite estimates', lessonId: 'composite-load-sharing', text: String.raw`\(E_p=fE_f+(1-f)E_m\) and \(E_s=1/[f/E_f+(1-f)/E_m]\) in GPa. \(E_f\) and \(E_m\) are the moduli in GPa and \(f\) is fibre volume fraction. The first assumes equal strain and the second equal stress.` },
+    { title: 'Stiffness indices for minimum mass', lessonId: 'screen-material-options', text: String.raw`\(M=E/\rho\) for a fixed-length tension tie with adjustable area. \(M=E^{1/3}/\rho\) for a bending panel with fixed plan dimensions and adjustable thickness. Use directional modulus \(E\) in GPa and density \(\rho\) in Mg/m³ for comparisons within the same geometry.` },
   ],
 };

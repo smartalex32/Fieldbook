@@ -40,6 +40,6 @@ export default function Transport() {
     ]}
   >
     <ModelPlot axes={axes} series={series}
-      active={{ label: 'Selected thermal total ' + t(result.thermalTotal), x: length, y: result.thermalTotal }} />
+      active={[{ label: 'Selected thermal total ' + t(result.thermalTotal), x: length, y: result.thermalTotal }]} />
   </Lab>;
 }

@@ -140,7 +140,7 @@ const diagrams = {
     title: 'Use representative evidence at each step',
     caption: 'Three evidence steps. Measure a property on a coupon, test transfer of load at a joint, then test the assembly with representative supports and service conditions. Sample repeated lots when the decision also concerns production variation.',
     draw: () => <>
-      <path d="M37 124h58l17 -18h42l17 18h23v23h-23l-17 18h-42l-17 -18H37z" fill={blue} fillOpacity=".12" stroke={axis} />
+      <path d="M38 108H76Q85 108 90 123H140Q145 108 154 108H192V162H154Q145 162 140 147H90Q85 162 76 162H38Z" fill={blue} fillOpacity=".12" stroke={axis} />
       <path d="M214 108h91v35h-91zm37 24h91v24h-91z" fill={secondary} fillOpacity=".2" stroke={axis} />
       <circle cx="268" cy="136" r="7" fill={paper} stroke={axis} strokeWidth="2" />
       <path d="M386 94h120v76H386zm17 20h86v34h-86z" fill={blue} fillOpacity=".18" fillRule="evenodd" stroke={axis} />

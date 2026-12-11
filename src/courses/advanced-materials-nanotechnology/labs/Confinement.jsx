@@ -12,27 +12,26 @@ export default function Confinement() {
   const [mass, setMass] = useState('1');
   const width = widths[index];
   const result = wellLevels(width, Number(mass));
-  const max = mass === '1' ? 1.6 : 12;
   const samples = Array.from({ length: 41 }, (_, step) => {
     const logWidth = step / 10;
     return [logWidth, wellLevels(10 ** logWidth, Number(mass))];
   });
   const axes = {
-    label: 'Confinement energy against width on a logarithmic horizontal scale',
-    xLabel: 'log₁₀ width (nm)', yLabel: 'Energy (eV)',
-    xDomain: [0, 4], yDomain: [0, max], xTicks: [0, 1, 2, 3, 4], compactXTicks: [0, 2, 4],
-    yTicks: [0, max / 2, max],
+    label: 'Confinement energy against width on logarithmic scales',
+    xLabel: 'log₁₀ width (nm)', yLabel: 'log₁₀ energy (eV)',
+    xDomain: [0, 4], yDomain: [-9, 2], xTicks: [0, 1, 2, 3, 4], compactXTicks: [0, 2, 4],
+    yTicks: [-9, -6, -3, 0, 2],
   };
   const series = [
-    { label: 'Ideal level 1, dotted', tone: blue, dash: '2 3', values: samples.map(([x, levels]) => [x, levels.first]) },
-    { label: 'Ideal level 2, dashed', tone: primary, values: samples.map(([x, levels]) => [x, levels.second]) },
+    { label: 'Ideal level 1, dotted', tone: blue, dash: '2 3', values: samples.map(([x, levels]) => [x, Math.log10(levels.first)]) },
+    { label: 'Ideal level 2, dashed', tone: primary, values: samples.map(([x, levels]) => [x, Math.log10(levels.second)]) },
   ];
   return <Lab
     controls={<>
       <Slider name="Well width" value={index} onChange={setIndex} min={0} max={widths.length - 1} format={i => widths[i] + ' nm'} />
       <Select name="Carrier mass" value={mass} onChange={setMass} options={masses} />
     </>}
-    scope="Physical constants and a selected carrier mass enter the ideal one-dimensional hard-wall model. It shows confinement energies for one carrier. Finite barriers and electron–hole interactions are outside this model."
+    scope="The ideal hard-wall model gives confinement energies for one carrier of the selected mass. On either axis, one step of one unit means a factor of ten. Read the energy and spacing in electronvolts below the plot. Finite barriers and electron–hole interactions are outside this model."
     metrics={[
       ['Ideal level 1', fmt(result.first) + ' eV'], ['Ideal level 2', fmt(result.second) + ' eV'],
       ['Ideal level spacing', fmt(result.spacing) + ' eV'],
@@ -44,6 +43,8 @@ export default function Confinement() {
     })}
   >
     <ModelPlot axes={axes} series={series}
-      active={{ label: 'Selected level 2 at ' + fmt(result.second) + ' eV', x: Math.log10(width), y: result.second }} />
+      active={[result.first, result.second].map((energy, index) => ({
+        label: 'Selected level ' + (index + 1) + ' at ' + fmt(energy) + ' eV', x: Math.log10(width), y: Math.log10(energy),
+      }))} />
   </Lab>;
 }

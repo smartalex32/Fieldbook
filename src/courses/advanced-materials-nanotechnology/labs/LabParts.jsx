@@ -41,7 +41,7 @@ export function Lab({ controls, scope, metrics, headers, rows, children }) {
   </div>;
 }
 
-export function ModelPlot({ axes, series, active, band, threshold }) {
+export function ModelPlot({ axes, series, active = [], band, threshold }) {
   return <>
     <Axes {...axes} responsive>
       {(x, y) => {
@@ -55,8 +55,8 @@ export function ModelPlot({ axes, series, active, band, threshold }) {
           {series.map(({ label, values, tone, dash = '6 4' }) => <polyline key={label} aria-label={label}
             points={points(values)} fill="none" stroke={tone} strokeWidth={2}
             strokeDasharray={dash} vectorEffect="non-scaling-stroke" />)}
-          {active && <circle aria-label={active.label} cx={x(active.x)} cy={y(active.y)} r={4.5}
-            fill="var(--plot)" stroke="var(--text)" strokeWidth={2} vectorEffect="non-scaling-stroke" />}
+          {active.map(point => <circle key={point.label} aria-label={point.label} cx={x(point.x)} cy={y(point.y)} r={4.5}
+            fill="var(--plot)" stroke="var(--text)" strokeWidth={2} vectorEffect="non-scaling-stroke" />)}
         </>;
       }}
     </Axes>

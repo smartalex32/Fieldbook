@@ -2,7 +2,7 @@ export const sources = {
   mit: { label: 'MIT 3.091SC · Solid state chemistry · course contents', url: 'https://ocw.mit.edu/courses/3-091sc-introduction-to-solid-state-chemistry-fall-2010/' },
   iit: { label: 'IIT Delhi / NPTEL · Nanostructured materials · modules 1–4', url: 'https://archive.nptel.ac.in/content/syllabus_pdf/118102003.pdf' },
   constants: { label: 'NIST · CODATA 2022 fundamental physical constants', url: 'https://physics.nist.gov/cuu/pdf/wallet_2022.pdf' },
-  indices: { label: 'Revfi et al. (2019) · Function-based material selection, Table 1', url: 'https://doi.org/10.1017/dsi.2019.278' },
+  indices: { label: 'Ashby material indices as tabulated by Revfi et al. (2019), Table 1', url: 'https://doi.org/10.1017/dsi.2019.278' },
   ald: { label: 'George (2010) · Atomic layer deposition, surface reactions and film growth', url: 'https://doi.org/10.1021/cr900056b' },
   box: { label: 'OpenStax University Physics 3 · §7.4 Infinite quantum well', url: 'https://openstax.org/books/university-physics-volume-3/pages/7-4-the-quantum-particle-in-a-box' },
   liu: { label: 'Liu, Ming and Li (2007) · Ideal uniaxial graphene model, abstract and methods', url: 'https://lsec.cc.ac.cn/~mpb/Liu07.pdf' },

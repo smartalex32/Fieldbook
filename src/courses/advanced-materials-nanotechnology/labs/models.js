@@ -14,7 +14,19 @@ export const carbonForms = {
   reduced: { label: 'Reduced graphene oxide', layers: '1 shown', topology: 'Sheet with residual groups and defects', change: 'Partial recovery of conducting paths' },
 };
 
+function requireRange(value, min, max, label) {
+  if (!Number.isFinite(value) || value < min || value > max) {
+    throw new RangeError(label + ' must be finite and between ' + min + ' and ' + max + '.');
+  }
+}
+
+function requirePositive(value, label) {
+  if (!Number.isFinite(value) || value <= 0) throw new RangeError(label + ' must be finite and positive.');
+}
+
 export function cubeScaling(edgeNm, divisions) {
+  requirePositive(edgeNm, 'Cube edge');
+  if (!Number.isSafeInteger(divisions) || divisions < 1) throw new RangeError('Use a positive integer subdivision count.');
   const edge = edgeNm / divisions;
   return {
     edge,
@@ -31,12 +43,16 @@ const electronMass = 9.1093837139e-31;
 const joulesPerEv = 1.602176634e-19;
 
 export function wellLevels(widthNm, massRatio = 1) {
+  requirePositive(widthNm, 'Well width');
+  requirePositive(massRatio, 'Carrier mass ratio');
   const width = widthNm * 1e-9;
   const first = planck ** 2 / (8 * electronMass * massRatio * width ** 2 * joulesPerEv);
   return { first, second: 4 * first, spacing: 3 * first };
 }
 
 export function stripTransport(lengthMm, contactMultiplier) {
+  requirePositive(lengthMm, 'Strip length');
+  requireRange(contactMultiplier, 0, Infinity, 'Contact multiplier');
   const length = lengthMm / 1000;
   const area = 2e-6;
   const electricalStrip = 2e-6 * length / area;
@@ -58,12 +74,18 @@ export const alignments = {
 };
 
 export function compositeModulus(fibrePercent, fibreModulus = 120, alignmentFactor = 1, transferFactor = 1, voidPercent = 0) {
+  requireRange(fibrePercent, 0, 100, 'Fibre percentage');
+  requirePositive(fibreModulus, 'Reinforcement modulus');
+  requireRange(alignmentFactor, 0, 1, 'Alignment factor');
+  requireRange(transferFactor, 0, 1, 'Load transfer factor');
+  requireRange(voidPercent, 0, 100, 'Void percentage');
   const matrixModulus = 3;
   const fibre = fibrePercent / 100;
   const matrix = 1 - fibre;
   const equalStrain = fibre * fibreModulus + matrix * matrixModulus;
   const equalStress = 1 / (fibre / fibreModulus + matrix / matrixModulus);
-  const adjusted = fibre * fibreModulus * alignmentFactor * transferFactor + matrix * matrixModulus;
+  // With no matrix, the pure-reinforcement endpoint uses the supplied directional modulus.
+  const adjusted = matrix === 0 ? fibreModulus : fibre * fibreModulus * alignmentFactor * transferFactor + matrix * matrixModulus;
   return { equalStrain, equalStress, adjusted, porous: adjusted * (1 - voidPercent / 100) };
 }
 
@@ -84,5 +106,8 @@ export function screenEnclosures(maxMass, minModulus, minRetention) {
 }
 
 export function stiffnessIndex(modulus, density, geometry) {
+  requirePositive(modulus, 'Modulus');
+  requirePositive(density, 'Density');
+  if (geometry !== 'panel' && geometry !== 'tie') throw new RangeError('Choose a panel or a tie.');
   return modulus ** (geometry === 'panel' ? 1 / 3 : 1) / density;
 }

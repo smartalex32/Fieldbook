@@ -33,6 +33,6 @@ export default function SurfaceScaling() {
       return [count, state.pieces, state.edge.toFixed(3), scientific(state.totalArea), scientific(state.volume), scientific(state.ratio)];
     })}
   >
-    <ModelPlot axes={axes} series={series} active={{ label: 'Selected area gain ' + divisions + ' times', x: divisions, y: divisions }} />
+    <ModelPlot axes={axes} series={series} active={[{ label: 'Selected area gain ' + divisions + ' times', x: divisions, y: divisions }]} />
   </Lab>;
 }

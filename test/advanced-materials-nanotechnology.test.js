@@ -28,10 +28,10 @@ test('approved plan matches the taught sequence, backward prerequisites and medi
     assert.equal(unit.lessons[0].intro, true);
     const firstPractice = unit.lessons.find(lesson => !lesson.intro);
     assert.ok(firstPractice.prerequisites.includes(unit.lessons[0].id));
-    assert.equal(unit.assessment.questions.length, 3);
-    for (const question of unit.assessment.questions) {
-      assert.ok(unit.lessons.some(lesson => lesson.id === question.lessonId));
-    }
+    const reviewTargets = new Set(unit.assessment.questions.map(question => question.lessonId));
+    const unitIds = unit.lessons.map(lesson => lesson.id);
+    assert.ok([...reviewTargets].every(lessonId => unitIds.includes(lessonId)));
+    assert.ok(unit.lessons.every(lesson => lesson.intro || reviewTargets.has(lesson.id)));
     for (const lesson of unit.lessons) {
       assert.ok(!known.has(lesson.id), lesson.id);
       for (const id of lesson.prerequisites ?? []) assert.ok(known.has(id), id);
@@ -68,7 +68,7 @@ test('each assessment has a usable key and a lesson to revisit', () => {
   ];
   assert.equal(assessments.length, 33);
   assert.equal(new Set(assessments.map(assessment => assessment.id)).size, assessments.length);
-  assert.equal(assessments.flatMap(assessment => assessment.questions).length, 52);
+  assert.equal(assessments.flatMap(assessment => assessment.questions).length, 53);
   for (const assessment of assessments) {
     for (const question of assessment.questions) {
       assert.ok(known.has(question.lessonId), question.id);
@@ -128,7 +128,11 @@ test('composite reproduces ideal witnesses and independently applies load transf
   assert.deepEqual(compositeModulus(0), { equalStrain: 3, equalStress: 3, adjusted: 3, porous: 3 });
   near(compositeModulus(0, 120, 1, 1, 10).porous, 2.7);
   assert.deepEqual(compositeModulus(100), { equalStrain: 120, equalStress: 120, adjusted: 120, porous: 120 });
+  assert.deepEqual(compositeModulus(100, 50, 0.2, 0.2), { equalStrain: 50, equalStress: 50, adjusted: 50, porous: 50 });
   near(compositeModulus(100, 1000, 1, 1, 0).equalStrain, 1000);
+  const weakInterface = compositeModulus(40, 50, 0.2, 0.2);
+  near(weakInterface.adjusted, 2.6);
+  assert.ok(weakInterface.adjusted < weakInterface.equalStress);
 });
 
 test('enclosure screening admits equality and handles infeasible or multiple passing states', () => {
@@ -140,4 +144,22 @@ test('enclosure screening admits equality and handles infeasible or multiple pas
   assert.deepEqual(passes(1, 40, 88), ['laminate']);
   near(stiffnessIndex(50, 1.55, 'panel'), 2.377, 0.0003);
   near(stiffnessIndex(70, 2.7, 'tie'), 25.9259259259);
+  near(stiffnessIndex(40, 1.55, 'panel'), 2.2064205764);
+  near(stiffnessIndex(60, 2.7, 'tie'), 22.2222222222);
+  near(stiffnessIndex(24, 1.2, 'panel'), 2.404, 0.0004);
+});
+
+test('models reject invalid geometry, masses and material inputs before calculating', () => {
+  assert.throws(() => cubeScaling(100, 0), RangeError);
+  assert.throws(() => cubeScaling(0, 1), RangeError);
+  assert.throws(() => wellLevels(-2, 1), RangeError);
+  assert.throws(() => wellLevels(2, 0), RangeError);
+  assert.throws(() => stripTransport(0, 0), RangeError);
+  assert.throws(() => stripTransport(10, -1), RangeError);
+  assert.throws(() => compositeModulus(120), RangeError);
+  assert.throws(() => compositeModulus(40, 0), RangeError);
+  assert.throws(() => compositeModulus(40, 50, NaN), RangeError);
+  assert.throws(() => stiffnessIndex(-40, 1.5, 'panel'), RangeError);
+  assert.throws(() => stiffnessIndex(40, 0, 'panel'), RangeError);
+  assert.throws(() => stiffnessIndex(40, 1.5, 'sphere'), RangeError);
 });

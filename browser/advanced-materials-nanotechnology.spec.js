@@ -113,10 +113,23 @@ test.describe('Advanced Materials lab acceptance', () => {
     await expect(adjusted).toBeVisible();
     expect(Number(await adjusted.getAttribute('cy'))).toBeGreaterThan(Number(initialY));
     await expect(composite.getByText('Below 35 GPa.')).toBeVisible();
+    await composite.getByRole('combobox', { name: 'Alignment' }).selectOption('spatial');
+    await composite.getByRole('slider', { name: 'Reinforcement modulus' }).press('Home');
+    await transfer.press('Home');
+    await expect(composite.getByText('2.60 GPa', { exact: true })).toBeVisible();
+    await expect(composite.getByText(/falls below the perfectly bonded solid comparison/)).toBeVisible();
+    const fibre = composite.getByRole('slider', { name: 'Fibre volume in the solids' });
+    await fibre.press('End');
+    await expect(fibre).toHaveValue('60');
 
     await page.goto(base + '/quantum-confinement');
     const well = page.getByRole('region', { name: 'Compare confined energy levels' });
     await expect(well.locator('circle[aria-label="Selected level 2 at 0.3760 eV"]')).toBeVisible();
+    await expect(well.locator('circle[aria-label="Selected level 1 at 0.0940 eV"]')).toBeVisible();
+    await well.getByRole('slider', { name: 'Well width' }).press('End');
+    const levelOne = well.locator('circle[aria-label^="Selected level 1"]');
+    const levelTwo = well.locator('circle[aria-label^="Selected level 2"]');
+    expect(Number(await levelOne.getAttribute('cy'))).toBeGreaterThan(Number(await levelTwo.getAttribute('cy')));
     await well.getByRole('slider', { name: 'Well width' }).press('Home');
     await expect(well.getByText('1.1281 eV', { exact: true })).toBeVisible();
     await expect(well.locator('circle[aria-label="Selected level 2 at 1.5041 eV"]')).toBeVisible();
@@ -159,6 +172,27 @@ test.describe('Advanced Materials lab acceptance', () => {
       await expect(main.getByRole('heading', { level: 1 })).toHaveText(unit.lessons[1].title);
       await page.goto('/' + courseHref(course, next));
       await expect(main.getByRole('link', { name: first.title, exact: true })).toHaveAttribute('href', courseHref(course, first));
+    }
+  });
+
+  test('static figures keep their labels in frame at 320px with enlarged text', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 800 });
+    for (const lesson of course.lessons.filter(item => item.illustration)) {
+      await page.goto('/' + courseHref(course, lesson));
+      await page.evaluate(async () => {
+        document.documentElement.style.fontSize = '200%';
+        await document.fonts.ready;
+      });
+      const svg = page.locator('.static-illustration > svg');
+      await expect(svg).toBeVisible();
+      const clipped = await svg.evaluate(figure => {
+        const { width, height } = figure.viewBox.baseVal;
+        return Array.from(figure.querySelectorAll('text')).filter(text => {
+          const box = text.getBBox();
+          return box.x < 0 || box.y < 0 || box.x + box.width > width || box.y + box.height > height;
+        }).map(text => text.textContent);
+      });
+      expect(clipped, lesson.id).toEqual([]);
     }
   });
 });
