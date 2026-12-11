@@ -6,10 +6,10 @@ Batch 16 registers five courses in the existing Space Systems & Orbital Mechanic
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | Space Mission Operations & Ground Systems | 5 | 11 | 45 | 15 | 11 | 11 | 46 |
 | Spacecraft Systems Engineering | 6 | 12 | 58 | 17 | 11 | 16 | 57 |
-| Space Environment & Space Weather | 4 | 12 | 49 | 25 | 5 | 13 | 50 |
+| Space Environment & Space Weather | 4 | 12 | 49 | 24 | 5 | 13 | 50 |
 | Edge Computing & IoT Architecture | 4 | 10 | 46 | 12 | 8 | 15 | 47 |
 | Agentic Design Patterns & Workflow Engineering | 3 | 6 | 29 | 6 | 4 | 11 | 29 |
-| **Batch 16** | **22** | **51** | **227** | **75** | **39** | **66** | **229** |
+| **Batch 16** | **22** | **51** | **227** | **74** | **39** | **66** | **229** |
 
 Labs count unique registered IDs. Placements include lessons that use a different view or initial conditions. The assessments comprise 173 lesson checks, 51 unit reviews and five capstones. The five courses contain 368 scored questions and 247 revealable practice questions.
 
@@ -30,6 +30,19 @@ Each plan identifies its two curriculum benchmarks, mapped lesson IDs, sources i
 Codex/Sol coordinated the five courses, authored Agentic Workflows, and owned the registry and integrated acceptance. Claude Opus 5.5 developed the initial plans and model work for the two spacecraft courses, Space Environment and Edge Computing. Its usage limit interrupted all four workstreams. Integration retained seven planning and model commits and the working drafts, then resumed each course in an isolated Codex/Sol checkout. Gemini 4 Neon led the visual design, independently recomputed the early model witnesses and reviewed the completed courses. Gemini's provider reported the high thought-level variant. [Visual specification](visual-design.md)
 
 Figures use text, strokes and shapes to distinguish observed or supplied data, model estimates and engineering decision thresholds. Lab interfaces pair native controls with accessible graphics or status readouts and exact-value tables. Examples state the assumptions behind a curve, interval or threshold. The bus figure lets a reader isolate electrical, data or physical paths. The application keeps its shared lesson and media architecture, and the new course modules own their lesson text, pure models and lazy media.
+
+## Independent review and resolutions
+
+| Review | Integrated changes |
+| --- | --- |
+| [Shared space and Edge model review](reviews/space-and-edge-models.md) | Centred trend bounds, net recorder accounting, bounded battery and slew models, consistent coupled power paths, continuous atmospheric decay, defensible shielding and outage data semantics. |
+| [Space Mission Operations](reviews/space-mission-operations.md) | Restored all ten schedule bars, separated unserved requests, aligned recorder prose with the model and improved practice outcomes, figures, preparation and answer choices. |
+| [Spacecraft Systems](reviews/spacecraft-systems.md) | Connected the common-cause slider to the model, wired the composite ultimate-strength comparison, explained the link ledger and corrected overloaded labels, source attribution and distractors. |
+| [Space Environment](reviews/space-environment.md) | Fixed standoff and belt figure geometry, surfaced three standoff estimates, corrected first use and source references, and aligned equations and figure placement. |
+| [Edge Computing](reviews/edge-computing.md) | Corrected state and feedback paths, clarified device energy and outage estimates, and improved terminology, inputs, citations and assessment validity. |
+| [Agentic Workflows](reviews/agentic-workflows.md) | Added model witnesses and boundary checks, clarified tool approval and durable recovery, made all four labs interactive with accessible feedback, and aligned lesson outcomes, references and answer choices. |
+
+Mission Operations and Edge Computing use assessment revision 2 for questions revised during candidate review. Course, lesson and assessment IDs remain stable. A test for each course verifies that candidate scores from the earlier revision are refreshed while lesson completion and resume positions are retained.
 
 ## Maintainability review
 

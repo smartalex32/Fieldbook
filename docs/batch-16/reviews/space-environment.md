@@ -1,5 +1,9 @@
 # Batch 16 independent review — Space Environment & Space Weather
 
+## Integration disposition
+
+The revision at `08445f53` fits the standoff curves and band within the plotting area and shows the ideal dipole, ECSS and Shue estimates together. Figures distinguish the physical sequence, model estimates and decisions. The course defines terms before they enter the questions, corrects the ECSS Annex E citation and aligns the source inventory and notation with the lessons. A redundant static scale-height diagram was removed while the interactive profile was retained. Charging equations render with separate symbols for current, field and permittivity. The capstone's strictly longest correct choices fell from four to one among six items. [Course plan and checks](../../space-environment-space-weather-course-plan.md#review-record)
+
 **Review status:** Independent AI technical, curriculum, visual-spec, source, and editorial review complete on Fieldbook HEAD `f1f576d6765b29b3e6e5a35aa37a4b954c2e84d3` (`t3/review-space-environment`). **Human subject-matter expert approval outstanding.** Full catalog registration (`src/courses.js`), `npm test`, `npm run build`, `npm run typecheck`, and integrated Playwright browser matrix remain with integration (this isolated review worktree has no `node_modules` / `katex`).
 
 - **Reviewed date:** 11 December 2026
