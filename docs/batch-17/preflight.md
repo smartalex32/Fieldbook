@@ -24,6 +24,16 @@ Keep sibling courses as further study and direct optional preparation to publish
 | Photonics | For a 632.8 nm mathematical Gaussian beam and 0.50 mm waist radius, the Rayleigh length is about 1.24 m. At that distance the beam radius is about 0.71 mm. Distinguish intensity radius and diameter, and state the paraxial model. |
 | Instrumentation | Three independent standard uncertainties of 0.20, 0.30 and 0.10 °C combine to about 0.374 °C. An illustrative coverage factor of 2 gives expanded uncertainty of about 0.748 °C. The inputs, independence assumption and coverage convention accompany the reported number. |
 
+These independent contrasts provide checks for implementations that include the corresponding models. Use the same assumptions when comparing them.
+
+| Contrast | Expected result |
+| --- | --- |
+| Wall-sided righting arm | At 15° heel, the rectangular pontoon's waterline intersects both vertical sides. For a 1.2 m hull depth, the sides are wet to about 0.098 and 0.902 m. The finite-angle wall-sided relation gives a 0.24687 m arm and a 21.79 kN·m restoring moment, using 9.80665 m/s². The approximation that keeps the initial metacenter fixed gives a smaller arm. A 2 m long and 2 m wide transverse liquid free surface of the same density reduces the initial metacentric height by 0.14815 m. |
+| Upwind transport | For an isolated unit-mass pulse on a periodic grid with a rightward velocity of 1 m/s, 0.1 m cells and a 0.05 s step, 20 first-order upwind steps give 1 m of mean displacement and add 0.05 m² of variance in the unwrapped part of the grid. Total pulse mass is preserved. An exact translation preserves pulse shape. |
+| Nanoscale geometry | Spheres of 5 nm and 500 nm radius have area per volume of 600 million and 6 million inverse metres respectively. Dividing the same solid volume into the smaller spheres gives 100 times the geometric area before aggregation or accessibility limits. |
+| Optical cavity spectrum | A mathematical two-mirror cavity with 0.10 m spacing and refractive index 1 has a free spectral range of 1.49896229 GHz. The round-trip time sets the spacing. Loss changes linewidth and peak transmission. |
+| Uncertainty with covariance | The three uncertainty inputs above, with correlation +0.5 between the first two, give combined uncertainty 0.447 °C and expanded uncertainty about 0.894 °C for coverage factor 2. The positive covariance increases the result. A separate synthetic linear calibration at reference values 0, 5 and 10 °C with outputs 0.12, 2.60 and 5.11 V gives 0.499 V/°C and 0.115 V offset. The inverse fit puts a 3 V observation at approximately 5.782 °C. |
+
 ## Provider and verification handoff
 
 Gemini 4 Neon delivered Batch 16 design and independent reviews. Claude Opus 5.5 remains inside the usage window that stopped its four Batch 16 workstreams, with the recorded reset at 14:30 America/Chicago. Gemini leads Batch 17 design and curriculum architecture with Codex/Sol implementing and integrating. Each development workstream owns its course plan, content, models, media and focused tests in an isolated checkout. Integration owns the registry, shared files and release checks.
