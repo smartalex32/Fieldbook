@@ -27,7 +27,7 @@ const select = practice({
   ],
   example: ['Leave room for the report', 'A 1,000-token window includes 100 tokens of instructions, 100 for the task and 300 reserved for output. Evidence can use 1,000 − 100 − 100 − 300 = 500 tokens. A 310-token specification and a 190-token fixture fit. An 80-token history note stays out.'],
   exercise: ['The same request reserves 380 tokens for output. How much evidence fits?', 'The capacity is 1,000 − 100 − 100 − 380 = 420 tokens. After the 310-token specification, 110 remain, so the 190-token fixture needs a shorter excerpt or must be withheld.'],
-  check: { prompt: 'What preserves the ability to review an excerpt selected by a retriever?', choices: ['The ranking score and retrieval date', 'The exact version and passage', 'The sizes of the passages and their rank'], correct: 1, explanation: 'Identity and location let the reviewer find the same excerpt and its surrounding context.' },
+  check: { prompt: 'What preserves the ability to review an excerpt selected by a retriever?', choices: ['The ranking score and retrieval date', 'The exact source version and passage location', 'The sizes of the passages and their rank'], correct: 1, explanation: 'Identity and location let the reviewer find the same excerpt and its surrounding context.' },
   lab: 'context-selection',
   labPrompt: 'Raise Reserved output from 300 to 380 tokens. Observe which candidate is withheld and which shorter note can still fit.',
   takeaways: 'Reserve the mandatory text and output first. Record which sources fit and follow up on an omitted source if it could change the answer.',
@@ -47,7 +47,7 @@ const memory = practice({
   ],
   example: ['Save the condition alongside the result', 'The 202-word discussion becomes one saved record: “v3 log format: blank sample means missing. Reference instrument note §4.2, revision v3. Handling of v2 unresolved.” The reviewer can use the record to load the original passage. The open v2 question stays visible after compression.'],
   exercise: ['Two workers need the same fixture but only one needs raw station notes. What should their working memory contain?', 'Share the fixture identifier and exact revision with both. Supply the raw notes to the role that needs and is allowed to read them. Give the other role the relevant requirement and test evidence.'],
-  check: { prompt: 'What should a compressed decision record contain?', choices: ['A confident conclusion and no link to keep it short', 'Every previous model response in its original order', 'The outcome, conditions and evidence links'], correct: 2, explanation: 'A compact record should preserve the facts needed to apply and verify that decision.' },
+  check: { prompt: 'What should a compressed decision record contain?', choices: ['A confident conclusion and no link to keep it short', 'Every previous model response in its original order', 'The decision, its conditions and the evidence links'], correct: 2, explanation: 'A compact record should preserve the facts needed to apply and verify that decision.' },
   lab: 'context-selection',
   labPrompt: 'Set Earlier handoffs to three. Compare the compact handoff with forwarding the full transcript. Identify what the worker must look up on demand.',
   references: ['context', 'provenance'],
@@ -66,7 +66,7 @@ const handoff = practice({
   ],
   example: ['A small fixture handoff', 'Record issue W-27, baseline c102, patch c108, evidence instrument-note v3 §4.2, fixture fixture-b v4, and command python test_rain.py. State that the author checked v3 and left v2 unresolved. Ask the independent reviewer to reproduce W-27 using c108, with read permission on sources and a private scratch area.'],
   exercise: ['A worker retests c109 and finds a pass. The handoff refers to c108. Which revision’s evidence belongs in an integration decision about c108?', 'Only evidence that establishes the behaviour of c108 belongs directly in that decision. Record the c109 result separately. Retest c108 or change the candidate and request a new review.'],
-  check: { prompt: 'What should remain visible when a new reviewer gets a compact handoff?', choices: ['Artifact versions and open assumptions', 'Only the severity and the date it was assigned', 'Only a model’s confidence in its last result'], correct: 0, explanation: 'Precise revisions and open assumptions let the reviewer repeat the relevant checks independently.' },
+  check: { prompt: 'What should remain visible when a new reviewer gets a compact handoff?', choices: ['Exact artifact versions and unresolved assumptions', 'Only the severity and the date it was assigned', 'Only a model’s confidence in its last result'], correct: 0, explanation: 'Precise revisions and open assumptions let the reviewer repeat the relevant checks independently.' },
   references: ['provenance', 'context', 'patterns'],
 });
 

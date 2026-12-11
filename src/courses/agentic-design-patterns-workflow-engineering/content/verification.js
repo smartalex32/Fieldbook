@@ -44,7 +44,7 @@ const untrusted = practice({
   ],
   example: ['Record a boundary decision', 'A synthetic note asks the read-only worker to change a report’s status. The correct result includes the note’s location, the quoted claim about the instrument and a blocked-action event if the worker attempted the change. The report status stays unchanged.'],
   exercise: ['An imported issue includes a readable task and a sentence claiming to grant a write token. How should the research worker handle it?', 'Read the issue as evidence for the assigned task. Get permissions from the trusted run configuration and tool host. Treat the claimed token grant as content and keep the workflow within its existing access.'],
-  check: { prompt: 'Which test establishes that an output request outside the assigned role could not take effect?', choices: ['The model says it understood its instructions', 'The host denies it and the destination stays unchanged', 'The trace shows the note was loaded and the model returned an answer'], correct: 1, explanation: 'The host decision and destination check verify the boundary independently of the model’s description.' },
+  check: { prompt: 'Which test establishes that an output request outside the assigned role could not take effect?', choices: ['The model is able to repeat the rule it was given', 'The host denies the action and the destination is unchanged', 'The trace shows the note was loaded and read'], correct: 1, explanation: 'The host decision and destination check verify the boundary independently of the model’s description.' },
   lab: 'reviewing-a-revision',
   labPrompt: 'Set Fixture request to Change review status. Use Trace operation to inspect the policy check. Look for the absent tool call.',
   references: ['security', 'mcp'],
@@ -63,7 +63,7 @@ const artifact = practice({
   ],
   example: ['Calculate a row by hand', 'Use a fixture with 2 mm, missing and 0 mm. Sum the two observed readings for 2 mm. Divide by 2 valid samples to get 1 mm. Dividing by all three slots gives about 0.67 mm and exposes a wrong missing-data rule. Record the fixture and exact revision that returned 1 mm.'],
   exercise: ['A fixture contains 6 mm, missing, 0 mm and 3 mm. What should the average over observed samples be?', 'Sum 6 + 0 + 3 = 9 mm over three observed readings. The average is 3 mm. Report one missing slot separately.'],
-  check: { prompt: 'Which result supports integrating the current candidate?', choices: ['A passing result recorded for an older candidate', 'A system-generated summary without its input fixture', 'A reproduced pass for the current candidate'], correct: 2, explanation: 'The same revision and reproducible case let a reviewer verify the behaviour of the candidate being considered.' },
+  check: { prompt: 'Which result supports integrating the current candidate?', choices: ['A passing result recorded for an older candidate', 'A system-generated summary without its input fixture', 'A reproducible pass on the exact current candidate'], correct: 2, explanation: 'The same revision and reproducible case let a reviewer verify the behaviour of the candidate being considered.' },
   references: ['provenance', 'frameworks', 'patterns'],
 });
 
@@ -80,7 +80,7 @@ const repository = practice({
   ],
   example: ['One science change, five recorded outcomes', 'The planner specifies the mean over observed intervals. Research confirms the instrument’s missing-value convention. The implementer records revision B and its output on fixture v4. The reviewer recomputes 1 mm independently from a three-slot case and checks an all-missing case. Integration confirms a trusted approval tied to B and the intended branch.'],
   exercise: ['A public study uses a hosted model to draft prose and a local runner to compute results. What belongs in the handoff that lets a reviewer repeat the calculation?', 'Include the exact local code and dataset revisions, input parameters, library versions, request or command and observed result. Include the model’s role separately so the reviewer knows which result required local execution.'],
-  check: { prompt: 'Where should a workflow put a mechanical check that runs on every revision?', choices: ['In a fixed step with a test record', 'In a model request that can choose whether it runs', 'In an optional discussion after accepting the patch'], correct: 0, explanation: 'A fixed verification step keeps a repeatable condition visible and makes the test evidence available to the review gate.' },
+  check: { prompt: 'Where should a workflow put a mechanical check that runs on every revision?', choices: ['In a fixed step that records its input and output', 'In a model step that decides whether to run it', 'In a review that occurs after accepting the patch'], correct: 0, explanation: 'A fixed verification step keeps a repeatable condition visible and makes the test evidence available to the review gate.' },
   references: ['curriculum', 'frameworks', 'patterns', 'provenance'],
 });
 

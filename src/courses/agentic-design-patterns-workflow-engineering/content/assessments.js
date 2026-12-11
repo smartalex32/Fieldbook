@@ -18,7 +18,7 @@ export const assessments = {
     questions: [
       question('join-time', 'Independent checks take 5 s and 8 s. Two workers are ready. A 3 s join needs both results. What is the predicted elapsed time?', ['8 s', '11 s', '16 s'], 1, 'The later check takes 8 s, then the join takes 3 s.', 'parallel-join'),
       question('unknown-route', 'An issue fits neither known route. What maintains a meaningful record?', ['Send it to the first declared branch', 'Record the best guess as a confirmed class', 'Send it to triage as unclassified'], 2, 'Triage is the explicit default and preserves why the classifier could not make a reliable assignment.', 'chains-and-routes'),
-      question('review-stop', 'The report passes one check but still lacks its required source identifier after the last permitted revision. What is its outcome?', ['Hold for source evidence', 'Approve because one check passed', 'Restart every branch without an attempt limit'], 0, 'The gate requires all specified evidence. The cap ends the automated revision loop.', 'bounded-review-loop'),
+      question('review-stop', 'The report passes one check but still lacks its required source identifier after the last permitted revision. What is its outcome?', ['Hold and request the source reference', 'Approve based on the successful check', 'Start another round without an attempt limit'], 0, 'The gate requires all specified evidence. The cap ends the automated revision loop.', 'bounded-review-loop'),
     ],
   },
   coordination: {
@@ -27,7 +27,7 @@ export const assessments = {
     questions: [
       question('plan-cycle', 'The test needs a fixture; the fixture needs a source decision; the source decision is waiting for the test. What should the executor do?', ['Run the test first without an input', 'Start all tasks and have them wait', 'Hold the plan and record the cycle'], 2, 'None of the three tasks satisfies its prerequisites. Review which dependency can be removed.', 'planner-executor'),
       question('stale-record', 'Worker A saved revision 12. Worker B proposes an update conditioned on revision 11. How should the board respond?', ['Reject the update and return version 12', 'Apply the stale update because B started earlier', 'Create revision 13 by overwriting the newer result'], 0, 'The compare-and-set condition protects the current version and makes the conflict explicit.', 'shared-work-board'),
-      question('missing-event', 'An event was lost. The destination has the exact operation result expected for the current version. What can advance the state?', ['A fresh execution regardless of the recorded result', 'Reconcile and save the matching result', 'A time limit that automatically marks the task verified'], 1, 'Reconciliation can use the verified destination record and apply the guarded transition.', 'events-and-reconciliation'),
+      question('missing-event', 'An event was lost. The destination has the exact operation result expected for the current version. What can advance the state?', ['A new execution that ignores the current result', 'A reconciliation that records the matching result', 'A time limit that automatically verifies the task'], 1, 'Reconciliation can use the verified destination record and apply the guarded transition.', 'events-and-reconciliation'),
     ],
   },
   evidence: {
@@ -35,15 +35,15 @@ export const assessments = {
     title: 'Review context, provenance and tool contracts',
     questions: [
       question('available-context', 'A 600-token context limit reserves 100 for instructions and task combined and 200 for output. Which evidence combination fits?', ['220 and 90 tokens', '170 and 140 tokens', '160 and 140 tokens'], 2, 'The remaining capacity is 300 tokens. Only the 160-token and 140-token combination fits.', 'context-selection'),
-      question('source-record', 'Two workers will review the same claim in separate contexts. What should both receive?', ['The claim and exact passage reference', 'The author’s confidence and a summary with no source', 'Two unsigned copies of the latest file'], 0, 'Both workers can locate and inspect the same evidence from its revision and location.', 'handoff-with-provenance'),
-      question('request-result', 'An allowed fixture request for F3 returns a well-formed result for F2. What should the workflow do?', ['Accept the result because the types are correct', 'Reject as a contract mismatch', 'Record that F3 is empty and continue'], 1, 'A well-formed result can still describe the wrong object. Preserve both identities as evidence of the mismatch.', 'tool-contracts-and-mcp'),
+      question('source-record', 'Two workers will review the same claim in separate contexts. What should both receive?', ['The claim and exact version and location of the source', 'The author’s confidence and a summary of the claim', 'The current source files without a version reference'], 0, 'Both workers can locate and inspect the same evidence from its revision and location.', 'handoff-with-provenance'),
+      question('request-result', 'An allowed fixture request for F3 returns a well-formed result for F2. What should the workflow do?', ['Accept the types and use the result as evidence', 'Reject the mismatch and keep the request record', 'Record an empty result for F3 and continue'], 1, 'A well-formed result can still describe the wrong object. Preserve both identities as evidence of the mismatch.', 'tool-contracts-and-mcp'),
     ],
   },
   recovery: {
     id: 'recovery-review',
     title: 'Review safe resumption and resource decisions',
     questions: [
-      question('retry-identity', 'A write timed out, and the destination confirms it honours a stable key. What should a permitted retry carry?', ['A key derived from the retry number', 'The same key and request values', 'A shared key for every operation in the run'], 1, 'The destination must recognise the same logical operation. Parameters and identity stay stable.', 'idempotency-and-backoff'),
+      question('retry-identity', 'A write timed out, and the destination confirms it honours a stable key. What should a permitted retry carry?', ['A new key based on the retry number', 'The original key and the same request values', 'A single key for every operation in the run'], 1, 'The destination must recognise the same logical operation. Parameters and identity stay stable.', 'idempotency-and-backoff'),
       question('fallback-fit', 'The first provider is down. The alternate has the required tool but the task requires local data. The alternate is remote. What is the outcome?', ['Hold the request and report the unmet local boundary', 'Increase the retry budget and submit data to the alternate', 'Change the tool schema to permit remote execution'], 0, 'Provider fallback is constrained by the data policy as well as tool availability.', 'provider-fallback'),
       question('reservation', 'Two simultaneous requests each need a 4-cent reservation. Only 6 cents remain. What should admission do?', ['Start both because their bills have not arrived', 'Reserve 3 cents for each request', 'Reserve 4 cents for one and hold the other'], 2, 'The reservation protects the maximum expected call cost before work starts.', 'admission-and-resource-budgets'),
     ],

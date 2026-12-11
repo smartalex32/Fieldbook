@@ -25,7 +25,7 @@ const orchestrator = practice({
   ],
   example: ['A deeper branch only when needed', 'A trusted schema states that blank readings use null. Updating the glossary takes one document worker. A change to two archived packet formats requires separate source and fixture work. The coordinator adds those branches after identifying the affected formats, with one independent reviewer for the final change.'],
   exercise: ['Every report needs exactly one parse and one checksum check. Both are specified and independent. Should a coordinator ask a model to invent branches for each report?', 'A fixed fan-out expresses the known dependency structure. Add model-led decomposition when the task structure genuinely changes with the request.'],
-  check: { prompt: 'Which choice is an example of dynamic decomposition?', choices: ['A worker limit increases from one to two', 'The coordinator adds a check for a newly seen format', 'Two fixed branches finish several seconds apart during a run'], correct: 1, explanation: 'The inputs change the set of tasks. The other examples change scheduling or duration for fixed tasks.' },
+  check: { prompt: 'Which choice is an example of dynamic decomposition?', choices: ['The coordinator raises the worker limit to two', 'The coordinator adds a check for a newly seen format', 'The second of two fixed branches finishes first'], correct: 1, explanation: 'The inputs change the set of tasks. The other examples change scheduling or duration for fixed tasks.' },
   references: ['patterns', 'curriculum'],
 });
 
@@ -42,7 +42,7 @@ const planner = practice({
   ],
   example: ['Find what can run soonest', 'Plan gives three tasks: define the fixture, inspect the release note, then run the test using both. Neither first task depends on the other. The executor can start both together. It holds the test until both results identify compatible instrument versions.'],
   exercise: ['Task A requires B. B requires C. C requires A. Which should the executor run first?', 'None is ready under those dependency rules. Report the cycle. Find which dependency expresses an actual need and revise the plan.'],
-  check: { prompt: 'Which condition should an executor reject before attempting an operation?', choices: ['A task names a fixture the executor can resolve', 'Two independent tasks can finish in either order', 'A task asks for a forbidden tool'], correct: 2, explanation: 'The executor enforces tool capability constraints, including for syntactically valid plan entries.' },
+  check: { prompt: 'Which condition should an executor reject before attempting an operation?', choices: ['A task names an available fixture', 'Two tasks can finish in either order', 'A task requests a tool outside its allowed set'], correct: 2, explanation: 'The executor enforces tool capability constraints, including for syntactically valid plan entries.' },
   references: ['curriculum', 'patterns', 'workflow'],
 });
 
@@ -76,7 +76,7 @@ const events = practice({
   ],
   example: ['Process duplicate and missing observations', 'A test publishes E17 for task T3 on revision 8. The first receipt updates T3 to verified. A second E17 leaves it verified. T4 has no event, but a subsequent reconciliation finds a passing result with T4’s recorded operation key and exact revision. T4 advances using that evidence.'],
   exercise: ['You receive a passed-test event for revision 6. The current review is for revision 8. What should happen?', 'Keep the event with its original revision and hold the current review until evidence for revision 8 is available. Changing the review state would use evidence outside its scope.'],
-  check: { prompt: 'What evidence supports advancing a task when the completion message was lost?', choices: ['A worker says it intended to run the task', 'The current run has exceeded the usual time between submission and completion', 'The stored result matches the task and revision'], correct: 2, explanation: 'The matching record establishes that the required result exists. Time and intent do not establish completion.' },
+  check: { prompt: 'What evidence supports advancing a task when the completion message was lost?', choices: ['A worker planned to complete the task', 'The time since submission is unusually long', 'A stored result matches the task and revision'], correct: 2, explanation: 'The matching record establishes that the required result exists. Time and intent do not establish completion.' },
   references: ['workflow', 'reconciliation', 'provenance'],
 });
 
