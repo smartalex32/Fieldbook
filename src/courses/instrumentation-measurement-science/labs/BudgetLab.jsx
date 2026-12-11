@@ -56,6 +56,16 @@ export default function BudgetLab() {
         </g>)}
       </>}
     </Plot>
+    {showShare && <ul className="instrumentation-variance" aria-label="Variance shares for independent inputs">
+      {rows.toSorted((a, b) => effects[b.id] - effects[a.id]).map(({ id, name }) => {
+        const share = effects[id] ** 2 / sum.variance;
+        return <li key={id}>
+          <span>{name}</span>
+          <meter aria-label={name + ' variance share'} min={0} max={1} value={share} />
+          <span>{(100 * share).toFixed(1)}%</span>
+        </li>;
+      })}
+    </ul>}
     <ExactValues title="Inspect uncertainty budget"
       columns={['Source', 'Evidence', 'Standard (°C)', 'Variance (°C²)', ...(showShare ? ['Sum share'] : [])]}
       rows={[

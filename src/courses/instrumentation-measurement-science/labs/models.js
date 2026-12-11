@@ -50,8 +50,9 @@ export function toneVoltage(time, frequency) {
 }
 
 export function toneSamples(sampleRate, bits, rejectAboveHalfRate, span = 4) {
-  const tonePresent = !rejectAboveHalfRate || TONE_HZ < sampleRate / 2;
-  // One second with an endpoint sample. The filter is an ideal switch for a single tone.
+  const tonePresent = TONE_HZ !== sampleRate / 2 && (!rejectAboveHalfRate || TONE_HZ < sampleRate / 2);
+  // At exactly half the rate, the zero-phase sine is sampled at its zero crossings.
+  // Resolve those zeros exactly so roundoff cannot make the converter switch bins.
   return Array.from({ length: sampleRate + 1 }, (_, index) => {
     const time = index / sampleRate;
     const voltage = tonePresent ? toneVoltage(time, TONE_HZ) : 2;
