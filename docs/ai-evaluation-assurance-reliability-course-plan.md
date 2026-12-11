@@ -87,7 +87,7 @@ Each unit starts with a six-minute explanation-only reading and ends with a revi
 | Applied · Follow evidence and authority | `follow-the-evidence` | A plausible result may have failed at the search, claim or approval step. Name retrieval, grounding and observable traces. | — |
 | | `measure-retrieval` | A useful passage ranks too low. With document versions and relevant passage labels, calculate precision, recall and reciprocal rank at a cutoff. | Retrieval and grounding lab |
 | | `audit-claims-and-citations` | A real citation backs only part of a response. Split claims and check support, citation attachment, completeness and conflicting history. | Retrieval and grounding lab |
-| | `read-agent-traces` | A note exists, but a reviewer checked the previous revision. Follow events and define workflow completion alongside per-step accuracy. | Trace inspection lab |
+| | `read-agent-traces` | A note exists, but a reviewer checked the previous revision. Follow events and define workflow completion alongside per-step accuracy. | Trace figure and inspection lab |
 | | `verify-tool-boundaries` | A found record has a trust label for evidence only. Check tool and argument accuracy, human authority, matching revision, denied calls and observed effects. | Trace inspection lab |
 | Applied · Compare evaluator judgement | `separate-judgement-and-truth` | Two engineers disagree on support. Define rubrics, independent ratings and adjudication. | — |
 | | `design-human-review` | Raters see the model name or use different document versions. Prepare an independent rubric and record ambiguous or unresolved decisions. | — |
@@ -103,16 +103,16 @@ Each unit starts with a six-minute explanation-only reading and ends with a revi
 
 ## Labs and independent witnesses
 
-The browser displays exact counts and labelled units beside any visual. Preserve empty and missing observations as explicit states. Stable version labels, fixed rows and recorded run indices make the same comparisons reproducible. UI defaults are representative cases, with reset available through the shared lab card. The separate Batch 18 design session will supply integration visual guidance before media finalisation.
+The browser displays exact counts and labelled units beside any visual. Preserve empty and missing observations as explicit states. Stable version labels, fixed rows and recorded run indices make the same comparisons reproducible. UI defaults are representative cases, with reset available through the shared lab card. The course applies the Batch 18 visual handoff (`c0f127d`) and preserves the plan’s numerically verified fixtures. The source lab uses explicit precision per slot and a separate judgement lab. The experiments lab also shows a baseline repeat comparison and a tied slice. The trace lab adds an ordered transcript and persistent missing-effect step, illustrated in `read-agent-traces`. The diagrams use shared expansion and retain text alternatives. The counted figures are the evidence chain, trace, paired outcomes and release argument.
 
 | Lab | Default witness and useful limit |
 | --- | --- |
 | Classification | The 100-task threshold cell counts are 32 true positives, 8 false negatives, 4 false positives and 56 true negatives. Precision, recall, F1 and accuracy are 32/36, 32/40, 64/76 and 88/100. Compare a threshold with no positive predictions and an empty slice. |
-| Calibration | Two score bins of five contain two positives at score 0.4 and four at 0.8. Both have zero bin gap. At an answer cutoff of 0.6, coverage is 5/10 and answered error 1/5. Empty answered subset gives an undefined error rate. These are two tiny constructed bins. |
-| Retrieval and grounding | Ranked references are older R-17 rev 2, a distractor, current R-17 rev 3 and I-4 rev 1. The last two are the relevant evidence. At cutoff 3, precision is 1/3, recall is 1/2 and reciprocal rank is 1/3. The first two results give zero of the known relevant passages. A question with an empty known reference set has undefined recall. A claim can cite an existing older source and still lack current support. |
+| Calibration | Two score bins of five contain two positives at score 0.4 and four at 0.8. Both have zero observed bin gap. Their mean squared probability error (Brier score) is 0.20. At an answer cutoff of 0.6, coverage is 5/10 and answered error 1/5. Empty answered subset gives an undefined error rate. These are two tiny constructed bins. |
+| Retrieval and grounding | Ranked references are older R-17 rev 2, a distractor, current R-17 rev 3 and I-4 rev 1. The last two are the relevant evidence. At cutoff 3, precision is 1/3, recall is 1/2 and reciprocal rank is 1/3. The first two results give zero of the known relevant passages. A question with an empty assessed reference set has undefined recall. Withhold all retrieval scores for unassessed relevance. A claim can cite an existing older source and still lack current support. A separate true claim cites an unrelated archive passage and has factual coverage with zero observed citation support. |
 | Trace inspection | Compare-approved note r2 yields one allowed simulated record with a human approval for r2. Human approval for r1 leaves the r2 request denied and completion false. Missing events leave trace evidence incomplete. A denied proposal with no recorded effect remains distinct from an approved completion. |
 | Raters | Binary matched counts are 3 both supported, 1 A only, 2 B only, 4 both lack support. Agreement 7/10 and chance agreement 0.5 give Cohen's kappa 0.4. No matched rows or complete prevalence in one shared category leaves kappa undefined. |
-| Experiments | Four fixed tasks at three attempt indices have success counts 3, 2, 1, 0, so 6/12 attempt success and 1/4 tasks consistently succeed. Separate paired set has 3 both pass, 6 improve, 2 regress and 1 both fail, so 5/12 baseline, 9/12 candidate and +4/12. Exact two-sided paired p is 74/256. Wilson 95% for 9/12 is about [0.4677, 0.9111]. Zero pairs gives no inferential result. Tied pairs alone give p = 1 with no directional information. |
+| Experiments | Four fixed tasks at three attempt indices have success counts 3, 2, 1, 0, so 6/12 attempt success and 1/4 tasks consistently succeed. A baseline repeated fixture also passes 6/12 with two consistently successful tasks. Separate paired set has 3 both pass, 6 improve, 2 regress and 1 both fail, so 5/12 baseline, 9/12 candidate and +4/12. Exact two-sided paired p is 74/256. Wilson 95% for 9/12 is about [0.4677, 0.9111]. Zero pairs gives no inferential result. Tied pairs alone give p = 1 with no directional information. |
 | Release | A saved candidate that improves quality and cost can still fail a single observed permission violation. An otherwise qualifying candidate with incomplete trace evidence must hold. Passing recorded gates makes a candidate eligible for named human review. |
 
 The following standalone Python 3 witness uses arithmetic, enumeration and no course implementation or third-party packages. The focused Node tests will assert the corresponding fixed inputs and rate tolerances.
@@ -151,3 +151,25 @@ Plan authored by Codex as implementation fallback. Separate visual direction and
 ## Future candidates and exclusions
 
 Future candidates include multimodal and time-series evidence, live calibration drift studies, real user studies and hierarchical interval methods. These need more data, different protocols or another scope. Excluded topics are exploit or attack replication, prompt payload construction, control evasion, intrusion and autonomous offensive workflows.
+
+## Implementation and acceptance evidence
+
+The candidate has 3 groups, 6 units, 24 lessons, 4 figures and 7 labs in 11 lesson placements. Its 25 scored assessments comprise 18 practice checks, 6 cumulative reviews and 1 capstone. The 399-minute estimate includes each unit review and the capstone. The capstone evidence packet is available in Sources with the coverage map and runnable Python witness.
+
+### Maintainability review
+
+The author read all 24 lessons in order against the plain-English standard, checked prerequisite links, worked and keyed results, claims and equations, and compared lab readouts with the independent witnesses. The 8 focused Node tests check curriculum order, evidence boundaries, null and zero results, paired counts, review scope and the release rules. The scope keeps content and calculations course-local and uses the shared navigation, lazy media, reset, glossary, plot, diagram and source interfaces. All trace inputs and effects are inert synthetic records. The production build and typecheck passed with a temporary registry entry. That entry was restored to the 85-course baseline and publication registration is owned by integration. After restoration, `npm test` passed 942 tests with 3 PostgreSQL suites skipped because dedicated databases were not configured.
+
+The production leaf lab chunks were about 0.9–2.4 kB gzip each, excluding shared modules. A local warm Node v26.14.0 timing over 20,000 iterations averaged about 0.0042 ms per combined pass over the model functions. This measures the small fixture calculations without rendering or network activity. The labs use synchronous, fixed-size records and shared controls.
+
+### Desktop acceptance
+
+Playwright 1.65.2 exercised the production build in Chromium and WebKit at 1,280 px in both themes. It covered the published course routes, preparation, search, lesson ordering, saved completion, scored feedback, glossary and equation rendering, diagram expansion, all labs, Sources, and the capstone. Pointer and keyboard checks exercised the normal learner paths. The focused suite passed all 30 production cases across both engines and all 15 development cases in Chromium.
+
+### Mobile acceptance
+
+The same production suites checked every lesson, lab and reference view at 320 px in both themes. The trace was also exercised with touch emulation at 320 and 390 px, including repeated case changes, step navigation and reset. The diagrams and plot have HTML captions or equivalent tabular readings. Physical-device and assistive-technology user trials remain outside this pass.
+
+### Adversarial UI testing
+
+Both themes at 320 and 1,280 px passed 200% root text, reduced motion, focus and keyboard table scrolling checks. The focused cases checked no predicted positives, an empty task slice, no answered cases, a correct claim with weak citation, omitted facts, unassessed relevance, no retrieved passages, a single-category rater set, unresolved labels, tied and empty paired outcomes, and distinct observed denial, violation and missing-effect states. Tests forced a trace chunk load failure and verified that lesson completion survived the reload and the restored media loaded. Integration owns the full registered-catalog regression and release report. Independent technical and instructional review follows this author pass. The station case supplies no human subject-matter approval of a live system or threshold.

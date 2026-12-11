@@ -1,0 +1,151 @@
+.evaluation-lab {
+  display: grid;
+  gap: 1rem;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.evaluation-lab p,
+.evaluation-lab h3 {
+  margin: 0;
+}
+
+.evaluation-controls,
+.evaluation-panels {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  align-items: start;
+  gap: .85rem;
+  min-inline-size: 0;
+}
+
+.evaluation-panels {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+}
+
+.evaluation-choice {
+  display: grid;
+  gap: .35rem;
+  min-inline-size: 0;
+  font-weight: 650;
+}
+
+.evaluation-choice select {
+  width: 100%;
+  min-width: 0;
+  min-height: 2.75rem;
+  padding: .4rem .55rem;
+  border: 1px solid var(--line-strong);
+  border-radius: .4rem;
+  color: var(--text);
+  background: var(--surface);
+  font: inherit;
+}
+
+.evaluation-lab input[type="range"] {
+  min-height: 2rem;
+}
+
+.evaluation-lab .extra-metrics {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+  margin: 0;
+}
+
+.evaluation-table {
+  min-width: 0;
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: .45rem;
+  background: var(--surface);
+}
+
+.evaluation-table table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.evaluation-table caption {
+  text-align: start;
+  padding: .65rem;
+  font-weight: 700;
+}
+
+.evaluation-table td,
+.evaluation-table th {
+  padding: .5rem .65rem;
+  border-top: 1px solid var(--line);
+  text-align: start;
+  vertical-align: top;
+  font-size: .875rem;
+  min-inline-size: 4.75rem;
+  overflow-wrap: normal;
+}
+
+.evaluation-list {
+  display: grid;
+  gap: .6rem;
+  list-style: none;
+  margin: .55rem 0 0;
+  padding: 0;
+}
+
+.evaluation-list > li,
+.evaluation-record {
+  display: grid;
+  gap: .4rem;
+  padding: .65rem;
+  border: 1px solid var(--line);
+  border-radius: .45rem;
+  background: var(--surface);
+}
+
+.evaluation-list [aria-current="step"] {
+  border-inline-start: .25rem solid var(--chart-primary);
+}
+
+.evaluation-stepper {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .45rem;
+}
+
+.evaluation-stepper .button {
+  min-height: 2.75rem;
+}
+
+.evaluation-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem 1rem;
+  font-size: .875rem;
+}
+
+.evaluation-key > span {
+  display: flex;
+  align-items: center;
+  gap: .35rem;
+}
+
+.evaluation-line,
+.evaluation-dot {
+  display: inline-block;
+  inline-size: 1rem;
+  block-size: .14rem;
+  background: var(--chart-axis);
+}
+
+.evaluation-dot {
+  inline-size: .55rem;
+  block-size: .55rem;
+  border-radius: 50%;
+  background: var(--chart-primary);
+}
+
+.evaluation-interpretation {
+  color: var(--muted);
+}
+
+.evaluation-lab .compact-axes .axis-title {
+  font-size: 16px;
+}
