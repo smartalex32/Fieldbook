@@ -56,11 +56,11 @@ export default function Diffraction({ mode = 'diffraction', mixture = 'A', offse
       {(x, y) => reference.map(line => {
         if (!raman && line.index === 1 && line.candidate === 'B') return null;
         const label = !raman && line.index === 1 ? 'A/B' : line.candidate;
-        const height = raman && line.candidate === 'B' ? 0.43 : 0.25;
+        const labelHeight = raman && line.candidate === 'B' ? 0.45 : 0.28;
         return <g key={line.candidate + line.index}>
-          <line x1={x(line.nominal)} x2={x(line.nominal)} y1={y(0)} y2={y(height)}
+          <line x1={x(line.nominal)} x2={x(line.nominal)} y1={y(0)} y2={y(0.25)}
             stroke={line.candidate === 'A' ? muted : secondary} strokeWidth="2" />
-          <text x={x(line.nominal)} y={y(height + 0.03)} textAnchor="middle">{label}</text>
+          <text x={x(line.nominal)} y={y(labelHeight)} textAnchor="middle">{label}</text>
         </g>;
       })}
     </Plot>

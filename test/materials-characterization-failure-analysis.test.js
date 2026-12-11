@@ -53,8 +53,15 @@ test('the planned curriculum, media, sources and assessment targets match the ma
   assert.equal(published.assessments.size, 30);
   assert.equal([...published.assessments.values()].flatMap(assessment => assessment.questions).length, 52);
   assert.ok(course.capstone.criteria.length >= 4);
-  for (const { courseId, lessonId } of course.overview.prerequisites.filter(item => item.courseId)) {
-    assert.ok(fixtures.find(definition => definition.id === courseId)?.lessonsById.has(lessonId));
+  const routeTargets = course.overview.prerequisites.filter(item => item.courseId);
+  for (const lesson of lessons) {
+    for (const [, courseId, lessonId] of (lesson.relevance ?? '').matchAll(/#course\/([a-z-]+)\/([a-z-]+)/g)) {
+      routeTargets.push({ courseId, lessonId });
+    }
+  }
+  for (const { courseId, lessonId } of routeTargets) {
+    assert.ok(fixtures.find(definition => definition.id === courseId)?.lessonsById.has(lessonId),
+      `${courseId}/${lessonId}`);
   }
 });
 

@@ -1,7 +1,7 @@
 const source = (label, url) => ({ label, url });
 
 export const sources = {
-  iitm: source('K. Sankaran, IIT Madras/NPTEL · Material Characterization, weeks 1–12', 'https://onlinecourses-archive.nptel.ac.in/noc19_mm08/preview'),
+  iitm: source('S. Sankaran, IIT Madras/NPTEL · Material Characterization, weeks 1–12', 'https://onlinecourses-archive.nptel.ac.in/noc19_mm08/preview'),
   iitg: source('IIT Guwahati · Chemical Engineering course structure, CL 513 and CL 514', 'https://www.iitg.ac.in/acad/CourseStructure/clpst.html'),
   mit: source('MIT 3.014 · Materials Laboratory, sections on crystal structures, thermodynamic properties and materials vibrations', 'https://ocw.mit.edu/courses/3-014-materials-laboratory-fall-2006/pages/labs/'),
   mechanics: source('MIT 3.032 · Mechanical Behavior of Materials, stress and strain, plasticity, creep, fracture and fatigue', 'https://ocw.mit.edu/courses/3-032-mechanical-behavior-of-materials-fall-2007/pages/lecture-notes/'),

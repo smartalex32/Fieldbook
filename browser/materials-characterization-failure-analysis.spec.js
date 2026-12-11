@@ -2,16 +2,12 @@ import { expect, test } from '@playwright/test';
 import { catalog } from '../src/courses.js';
 import { courseHref } from '../src/catalog.js';
 import { checkCourseExperience } from './fixtures/course-experience.js';
-import { checkLabAcceptance } from './fixtures/lab-acceptance.js';
 
 const id = 'materials-characterization-failure-analysis';
 const course = catalog.coursesById.get(id);
 const route = lessonId => '/#course/' + id + '/' + lessonId;
 
-if (course) {
-  checkCourseExperience(id, { checkConsole: true });
-  checkLabAcceptance(id);
-}
+if (course) checkCourseExperience(id, { checkConsole: true });
 
 test.describe('Materials characterization application', () => {
   test.skip(!course, 'The integration branch registers the course.');
@@ -20,6 +16,9 @@ test.describe('Materials characterization application', () => {
     await page.goto(route('optical-microscopy'));
     const micro = page.getByRole('region', { name: 'Sample prepared microstructure fields' });
     await expect(micro.getByText('8%', { exact: true })).toBeVisible();
+    const annotations = micro.getByRole('checkbox', { name: 'Show annotations' });
+    await annotations.click();
+    await expect(annotations).not.toBeChecked();
     await micro.getByRole('combobox', { name: 'Sample', exact: true }).selectOption('both');
     await expect(micro.getByText('14%', { exact: true })).toBeVisible();
     await micro.getByRole('combobox', { name: 'Prepared field' }).selectOption('unusable');
@@ -29,9 +28,9 @@ test.describe('Materials characterization application', () => {
 
     await page.goto(route('x-ray-diffraction'));
     const pattern = page.getByRole('region', { name: 'Compare overlapping material patterns' });
-    await expect(pattern.getByText('44.66981 °', { exact: true })).toBeVisible();
+    await expect(pattern.getByRole('definition').filter({ hasText: /^44\.66981 °$/ })).toBeVisible();
     await pattern.getByRole('slider', { name: 'Instrument zero offset' }).press('End');
-    await expect(pattern.getByText('45.06981 °', { exact: true })).toBeVisible();
+    await expect(pattern.getByRole('definition').filter({ hasText: /^45\.06981 °$/ })).toBeVisible();
     await pattern.getByRole('combobox', { name: 'Candidate mixture' }).selectOption('both');
     await pattern.getByText('Inspect exact values').press('Enter');
     await expect(pattern.getByRole('table').getByText('64.17874 °', { exact: true })).toBeVisible();
@@ -66,10 +65,10 @@ test.describe('Materials characterization application', () => {
 
     await page.goto(route('ultrasonic-inspection'));
     const echo = page.getByRole('region', { name: 'Locate a pulse-echo indication' });
-    await expect(echo.getByText('15 mm', { exact: true })).toBeVisible();
+    await expect(echo.getByRole('definition').filter({ hasText: /^15 mm$/ })).toBeVisible();
     await echo.getByRole('combobox', { name: 'Echo evidence' }).selectOption('late');
-    await expect(echo.getByRole('status')).toContainText('outside the section');
-    await expect(echo.getByText('15 mm', { exact: true })).toHaveCount(0);
+    await expect(echo.locator('p[role=status]')).toContainText('outside the section');
+    await expect(echo.getByRole('definition').filter({ hasText: /^15 mm$/ })).toHaveCount(0);
   });
 
   test('the dossier carries missing evidence and keeps qualifications pending even after a passing coupon', async ({ page }) => {
@@ -78,13 +77,13 @@ test.describe('Materials characterization application', () => {
     const step = lab.getByRole('slider', { name: 'Evidence step' });
     await step.press('End');
     await expect(lab.getByText('67.5% / 90%', { exact: true })).toBeVisible();
-    await expect(lab.getByRole('status')).toContainText('Hold.');
+    await expect(lab.locator('p[role=status]')).toContainText('Hold.');
     await lab.getByRole('checkbox', { name: 'Earlier inspection available' }).press('Space');
     await expect(lab.getByText(/Timing remains unresolved/)).toBeVisible();
     await lab.getByText('Inspect exact values').press('Enter');
     await expect(lab.getByRole('table').getByText(/Record unavailable/)).toBeVisible();
     await lab.getByRole('combobox', { name: 'Compression record' }).selectOption('304');
-    await expect(lab.getByRole('status')).toContainText('Production evidence and release approval remain pending.');
+    await expect(lab.locator('p[role=status]')).toContainText('Production evidence and release approval remain pending.');
     await lab.getByRole('combobox', { name: 'Case file' }).selectOption('electronics');
     await expect(lab.getByText(/Hold the return and companion units/).first()).toBeVisible();
     await lab.getByRole('button', { name: 'Reset lab parameters' }).press('Enter');
@@ -109,13 +108,17 @@ test.describe('Materials characterization application', () => {
     for (const lesson of course.lessons.filter(lesson => lesson.illustration || lesson.lab)) {
       await page.goto(route(lesson.id));
       await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
+      if (lesson.lab === 'dossier') {
+        await main.getByRole('slider', { name: 'Evidence step' }).press('ArrowRight');
+      }
       const marks = main.locator('svg[role="img"]:visible');
       await expect(marks.first()).toBeVisible();
       const clipped = await marks.evaluateAll(figures => figures.flatMap(figure => {
-        const { width, height } = figure.viewBox.baseVal;
+        const frame = figure.getBoundingClientRect();
         return [...figure.querySelectorAll('text')].filter(text => {
-          const box = text.getBBox();
-          return box.x < -0.5 || box.y < -0.5 || box.x + box.width > width + 0.5 || box.y + box.height > height + 0.5;
+          const box = text.getBoundingClientRect();
+          return box.left < frame.left - 0.5 || box.top < frame.top - 0.5 ||
+            box.right > frame.right + 0.5 || box.bottom > frame.bottom + 0.5;
         }).map(text => text.textContent);
       }));
       expect(clipped, lesson.id).toEqual([]);
@@ -123,23 +126,93 @@ test.describe('Materials characterization application', () => {
     }
   });
 
-  for (const colorScheme of ['light', 'dark']) {
-    test.describe('narrow touch ' + colorScheme, () => {
-      test.use({ viewport: { width: 320, height: 800 }, hasTouch: true, colorScheme, reducedMotion: 'reduce' });
-      test('tap and reset at 200% text', async ({ page }) => {
-        await page.goto(route('optical-microscopy'));
-        await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
-        const lab = page.getByRole('region', { name: 'Sample prepared microstructure fields' });
-        const overlay = lab.getByRole('checkbox', { name: 'Show annotations' });
-        await overlay.tap();
-        await expect(overlay).not.toBeChecked();
-        await lab.getByText('Inspect exact values').tap();
-        await expect(lab.getByRole('table')).toBeVisible();
-        await lab.getByRole('button', { name: 'Reset lab parameters' }).tap();
-        await expect(overlay).toBeChecked();
-        await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  for (const width of [320, 1280]) {
+    for (const colorScheme of ['light', 'dark']) {
+      test(`all labs keep controls and exact values usable at ${width}px in ${colorScheme}`, async ({ page, browserName }) => {
+        await page.setViewportSize({ width, height: 800 });
+        await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
+        const errors = [];
+        page.on('pageerror', error => errors.push(error.message));
+        page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
+        for (const lesson of course.lessons.filter(lesson => lesson.lab)) {
+          await test.step(lesson.id, async () => {
+            await page.goto(route(lesson.id));
+            await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
+            const lab = page.getByRole('region', { name: course.labs[lesson.lab].title });
+            const reset = lab.getByRole('button', { name: 'Reset lab parameters' });
+            const exact = lab.getByText('Inspect exact values');
+            await expect(exact).toBeVisible();
+            await expect(page.locator('html')).toHaveAttribute('data-theme', colorScheme);
+            await reset.focus();
+            await page.keyboard.press(browserName === 'webkit' && process.platform === 'darwin' ? 'Alt+Tab' : 'Tab');
+            await expect(lab.locator(':focus')).toHaveCount(1);
+            for (const slider of await lab.getByRole('slider').all()) {
+              const initial = await slider.inputValue();
+              await expect(slider).toHaveAccessibleName(/\S/);
+              await slider.press('Home');
+              await expect(slider).toHaveValue(await slider.getAttribute('min'));
+              await slider.press('End');
+              await expect(slider).toHaveValue(await slider.getAttribute('max'));
+              await expect(slider).toBeFocused();
+              await expect(lab).not.toContainText(/\b(?:NaN|Infinity|undefined)\b/);
+              await reset.press('Enter');
+              await expect(slider).toHaveValue(initial);
+            }
+            for (const select of await lab.getByRole('combobox').all()) {
+              const initial = await select.inputValue();
+              await expect(select).toHaveAccessibleName(/\S/);
+              for (const value of await select.locator('option').evaluateAll(options => options.map(option => option.value))) {
+                await select.selectOption(value);
+                await expect(select).toHaveValue(value);
+                await expect(lab).not.toContainText(/\b(?:NaN|Infinity|undefined)\b/);
+              }
+              await reset.press('Enter');
+              await expect(select).toHaveValue(initial);
+            }
+            for (const checkbox of await lab.getByRole('checkbox').all()) {
+              const initial = await checkbox.isChecked();
+              await checkbox.press('Space');
+              await expect(checkbox).toBeChecked({ checked: !initial });
+              await reset.press('Enter');
+              await expect(checkbox).toBeChecked({ checked: initial });
+            }
+            await exact.press('Enter');
+            const values = lab.getByRole('region', { name: 'Exact values' });
+            await expect(values.getByRole('table')).toBeVisible();
+            if (await values.evaluate(node => node.scrollWidth > node.clientWidth)) {
+              await values.press('End');
+              await expect.poll(() => values.evaluate(node => node.scrollLeft)).toBeGreaterThan(0);
+              await values.press('Home');
+              await expect.poll(() => values.evaluate(node => node.scrollLeft)).toBe(0);
+            }
+            for (const graphic of await lab.getByRole('img').all()) await expect(graphic).toHaveAccessibleName(/\S/);
+            await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+          });
+        }
+        expect(errors).toEqual([]);
       });
-    });
+    }
+  }
+
+  for (const width of [320, 390]) {
+    for (const colorScheme of ['light', 'dark']) {
+      test.describe(`touch at ${width}px in ${colorScheme}`, () => {
+        test.use({ viewport: { width, height: 800 }, hasTouch: true, colorScheme, reducedMotion: 'reduce' });
+        test('tap and reset at 200% text', async ({ page }) => {
+          await page.goto(route('optical-microscopy'));
+          await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
+          const lab = page.getByRole('region', { name: 'Sample prepared microstructure fields' });
+          const overlay = lab.getByRole('checkbox', { name: 'Show annotations' });
+          await overlay.tap();
+          await expect(overlay).not.toBeChecked();
+          await lab.getByText('Inspect exact values').tap();
+          await expect(lab.getByRole('table')).toBeVisible();
+          await lab.getByRole('button', { name: 'Reset lab parameters' }).tap();
+          await expect(overlay).toBeChecked();
+          await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+        });
+      });
+    }
   }
 
   test('an interrupted diffraction lab stays local and recovers', async ({ page }) => {
