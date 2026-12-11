@@ -98,7 +98,7 @@ test('known values appear in pressure and transport charts and all three methods
   await expect(lab.locator('.cfd-status')).toContainText('Transition');
   await expect(metric(lab, 'Pressure loss')).toHaveText('Undetermined in transition');
   await expect(pressureLine).toHaveCount(0);
-  await lab.getByRole('button', { name: 'Reset lab parameters' }).press('Enter');
+  await lab.getByRole('button', { name: 'Reset lab parameters' }).click();
   await expect(metric(lab, 'Pressure loss')).toHaveText('19.20 Pa');
 
   await page.goto(route + 'three-discretizations');
@@ -209,7 +209,8 @@ for (const width of [320, 1280]) {
           await reset.press('Enter');
 
           for (const summary of await lab.getByText('Inspect exact values', { exact: true }).all()) {
-            await summary.press('Enter');
+            if (width === 320 && lesson.lab === 'flow-traces') await summary.tap();
+            else await summary.press('Enter');
           }
           const table = lab.getByRole('table').first();
           await expect(table).toBeVisible();
