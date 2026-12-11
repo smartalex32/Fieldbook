@@ -40,17 +40,21 @@ export function transmissionSeconds(bytes, kbps) {
 export function latencyComparison({
   payloadKb = 120, linkKbps = 1000, rttMs = 120, background = 0, localMs = 800, cloudMs = 50,
 } = {}) {
-  const rho = clamp(background, 0, 0.95);
+  const rho = Math.max(0, background);
   const transmit = transmissionSeconds(payloadKb * 1000, linkKbps);
+  const local = localMs / 1000;
+  if (rho >= 1) {
+    return { transmit: finite(transmit), wait: null, remote: null, local, faster: 'local', crossoverKbps: null, saturated: true };
+  }
   const wait = rho / (1 - rho) * transmit;
   const remote = rttMs / 1000 + transmit + wait + cloudMs / 1000;
-  const local = localMs / 1000;
   const slack = local - cloudMs / 1000 - rttMs / 1000;
-  const crossoverKbps = slack > 0 ? payloadKb * 8 / (slack * (1 - rho)) : null;
+  const crossoverKbps = slack > 0 && payloadKb > 0 ? payloadKb * 8 / (slack * (1 - rho)) : null;
   return {
     transmit: finite(transmit), wait: finite(wait), remote: finite(remote), local,
     faster: !Number.isFinite(remote) || local <= remote ? 'local' : 'remote',
     crossoverKbps: crossoverKbps === null ? null : round(crossoverKbps, 1),
+    saturated: false,
   };
 }
 
@@ -244,21 +248,29 @@ export function filterSeries({ policy = 'deadband', deadband = 5, heartbeat = 60
 // ---------------------------------------------------------------------------
 // Resources: node battery life, gateway solar balance and flash endurance.
 export const nodeCurrents = { sleepMa: 0.01, senseMa: 8, senseSeconds: 0.5, txMa: 40, txSeconds: 0.4, rxMa: 12, rxSeconds: 0.2 };
+const daysPerYear = 365.25;
 
 export function nodeEnergy({ sampleSeconds = 60, uplinkSeconds = 300, capacityMah = 13_000, usable = 0.8, stormSampleSeconds = 10, stormUplinkSeconds = 60, stormShare = 0 } = {}) {
+  if (!(capacityMah >= 0) || !(usable > 0 && usable <= 1)) throw new RangeError('Use a positive usable fraction and nonnegative battery capacity.');
   const current = (sample, uplink) => {
     const c = nodeCurrents;
-    const sensing = c.senseMa * c.senseSeconds / sample;
-    const transmit = c.txMa * c.txSeconds / uplink;
-    const receive = c.rxMa * c.rxSeconds / uplink;
-    return { sensing, transmit, receive, sleep: c.sleepMa, total: sensing + transmit + receive + c.sleepMa };
+    const senseDuty = c.senseSeconds / sample;
+    const transmitDuty = c.txSeconds / uplink;
+    const receiveDuty = c.rxSeconds / uplink;
+    const activeDuty = senseDuty + transmitDuty + receiveDuty;
+    if (activeDuty > 1) throw new RangeError('Sensing and radio operations exceed the time available.');
+    const sensing = c.senseMa * senseDuty;
+    const transmit = c.txMa * transmitDuty;
+    const receive = c.rxMa * receiveDuty;
+    const sleep = c.sleepMa * (1 - activeDuty);
+    return { sensing, transmit, receive, sleep, total: sensing + transmit + receive + sleep };
   };
   const normal = current(Math.max(1, sampleSeconds), Math.max(1, uplinkSeconds));
   const storm = current(Math.max(1, stormSampleSeconds), Math.max(1, stormUplinkSeconds));
   const share = clamp(stormShare, 0, 1);
   const average = normal.total * (1 - share) + storm.total * share;
   const hours = capacityMah * usable / average;
-  return { normal, storm, average, hours, years: hours / 8766 };
+  return { normal, storm, average, hours, years: hours / (daysPerYear * 24) };
 }
 
 export function gatewayPower({ baseW = 4.5, modemW = 1.5, inferenceJ = 3.22, inferencesPerHour = 60, panelW = 60, sunHours = 3, derate = 0.75, batteryWh = 1200, depth = 0.5 } = {}) {
@@ -279,7 +291,7 @@ export function gatewayPower({ baseW = 4.5, modemW = 1.5, inferenceJ = 3.22, inf
 export function flashLifetime({ writeGbPerDay = 2, amplification = 3, ratingTb = 30 } = {}) {
   const physicalGbPerDay = writeGbPerDay * amplification;
   const days = physicalGbPerDay > 0 ? ratingTb * 1000 / physicalGbPerDay : Infinity;
-  return { physicalGbPerDay, days: finite(days), years: finite(days / 365) };
+  return { physicalGbPerDay, days: finite(days), years: finite(days / daysPerYear) };
 }
 
 // ---------------------------------------------------------------------------
@@ -293,6 +305,7 @@ export const hardware = {
 };
 
 export function inferenceEstimate({ parameters = 3.5e6, operations = 1.6e9, precision = 'int8', device = 'cpu', activationBytes = 2e6, overheadMs = 5, memoryBudgetMb = 512 } = {}) {
+  if (!Object.hasOwn(hardware, device) || !Object.hasOwn(precisions, precision)) throw new RangeError('Choose a fixture device and precision.');
   const bits = precisions[precision];
   const spec = hardware[device];
   const weightBytes = parameters * bits / 8;
@@ -317,6 +330,9 @@ export function inferenceEstimate({ parameters = 3.5e6, operations = 1.6e9, prec
 export const sampleWeights = Array.from({ length: 64 }, (_, index) => round(-0.8 + 2 * ((index * 37) % 64) / 63, 4));
 
 export function affineQuantize(values, bits = 8) {
+  if (!values.length || values.some(value => !Number.isFinite(value)) || !Number.isInteger(bits) || bits < 1 || bits > 32) {
+    throw new RangeError('Provide finite sample values and a bit depth from 1 to 32.');
+  }
   const levels = 2 ** bits - 1;
   const low = Math.min(0, ...values);
   const high = Math.max(0, ...values);
@@ -341,6 +357,9 @@ export const overflowPolicies = { newest: 'Drop newest when full', oldest: 'Drop
 export const drainOrders = { fifo: 'First in, first out', priority: 'Alerts, then readings, then images' };
 
 export function outagePlan({ outageHours = 12, spoolMb = 64, linkKbps = 256, overflow = 'newest', order = 'priority' } = {}) {
+  if (!Number.isFinite(outageHours) || !Object.hasOwn(overflowPolicies, overflow) || !Object.hasOwn(drainOrders, order)) {
+    throw new RangeError('Use a finite outage duration and a defined queue policy.');
+  }
   const seconds = Math.max(0, outageHours) * 3600;
   const capacity = Math.max(0, spoolMb) * 1e6;
   const classes = Object.entries(spoolClasses);
@@ -361,6 +380,12 @@ export function outagePlan({ outageHours = 12, spoolMb = 64, linkKbps = 256, ove
     lost = Object.fromEntries(classes.map(([id]) => [id, arrived[id] * fraction]));
   }
   const stored = Object.fromEntries(classes.map(([id]) => [id, arrived[id] - lost[id]]));
+  const retainedWindowHours = Object.fromEntries(classes.map(([id, { rate }]) => {
+    const retainedHours = stored[id] / rate / 3600;
+    const endOfOutage = seconds / 3600;
+    const window = overflow === 'newest' ? [0, retainedHours] : [endOfOutage - retainedHours, endOfOutage];
+    return [id, retainedHours > 0 ? window : null];
+  }));
   const storedBytes = Object.values(stored).reduce((sum, value) => sum + value, 0);
   const service = kbpsToBytesPerSecond(linkKbps);
   const spare = service - totalRate;
@@ -374,21 +399,22 @@ export function outagePlan({ outageHours = 12, spoolMb = 64, linkKbps = 256, ove
     const urgentRate = spoolClasses.alert.rate + spoolClasses.reading.rate;
     urgentSeconds = service > urgentRate ? (stored.alert + stored.reading) / (service - urgentRate) : null;
   }
-  const samples = [];
-  const hours = Math.max(1, Math.ceil(outageHours + (drainSeconds ?? 12 * 3600) / 3600));
-  const end = Math.min(48, hours);
-  for (let step = 0; step <= end * 4; step += 1) {
-    const t = step * 900;
+  const end = Math.max(1, Math.ceil((seconds + (drainSeconds ?? 12 * 3600)) / 3600));
+  const sampleCount = Math.min(192, end * 4);
+  const boundaries = [seconds, seconds + (drainSeconds ?? 0), fillSeconds].filter(value => value !== null);
+  const times = [...new Set([...Array.from({ length: sampleCount + 1 }, (_, index) => end * 3600 * index / sampleCount), ...boundaries])]
+    .sort((a, b) => a - b);
+  const samples = times.map(t => {
     let backlog;
     if (t <= seconds) backlog = Math.min(capacity, totalRate * t);
     else {
       const after = t - seconds;
       backlog = spare > 0 ? Math.max(0, storedBytes - spare * after) : Math.min(capacity, storedBytes - spare * after);
     }
-    samples.push({ hour: t / 3600, backlog });
-  }
+    return { hour: t / 3600, backlog };
+  });
   return {
-    totalRate, arrived, lost, stored, storedBytes, capacity, fillSeconds,
+    totalRate, arrived, lost, stored, storedBytes, capacity, fillSeconds, retainedWindowHours,
     lostBytes: Object.values(lost).reduce((sum, value) => sum + value, 0),
     service, spare, drainSeconds, urgentSeconds, samples, end,
   };
@@ -425,7 +451,10 @@ function replay(replica, skewMinutes) {
     const stamp = op.minute + (replica === 'gateway' ? skewMinutes : 0);
     state.edits += 1;
     state.last = Math.max(state.last, stamp);
-    if (op.field === 'offset') state.offset = op.value;
+    if (op.field === 'offset') {
+      state.offset = op.value;
+      state.offsetSource = op.kind;
+    }
     if (op.field === 'count') state.count += op.increment;
     if (op.field === 'flags') {
       if (op.remove) {
@@ -444,9 +473,10 @@ function replay(replica, skewMinutes) {
 }
 
 export function reconcile({ strategy = 'crdt', skewMinutes = 0 } = {}) {
+  if (!Object.hasOwn(mergeStrategies, strategy)) throw new RangeError('Choose a defined merge strategy.');
   const gateway = replay('gateway', skewMinutes);
   const cloud = replay('cloud', skewMinutes);
-  const truth = { count: baseRecord.count + 400, flags: ['icing', 'sensor-cleaned', 'turbidity-spike'] };
+  const expected = { count: baseRecord.count + 400, preservedFlags: ['icing', 'sensor-cleaned', 'turbidity-spike'] };
   const conflicts = [];
   let merged;
   const pick = (field, value) => (gateway.stamps[field] ?? -Infinity) >= (cloud.stamps[field] ?? -Infinity) ? value.gateway : value.cloud;
@@ -477,21 +507,27 @@ export function reconcile({ strategy = 'crdt', skewMinutes = 0 } = {}) {
     }
     const values = [gateway.offset, cloud.offset].filter((value, index, all) => all.indexOf(value) === index);
     if (values.length > 1) conflicts.push('offset');
-    const observed = partitionScript.find(op => op.field === 'offset' && op.kind === 'observation');
-    merged = { offset: observed ? observed.value : values[0], offsetSiblings: values, flags: [...flags].sort(), count: baseRecord.count + gateway.count + cloud.count };
+    const observed = [gateway, cloud].find(replica => replica.offsetSource === 'observation');
+    merged = { offset: observed?.offset ?? values[0], offsetSiblings: values, flags: [...flags].sort(), count: baseRecord.count + gateway.count + cloud.count };
   }
   const count = merged.count;
   return {
-    strategy, gateway, cloud, merged, conflicts, truth,
-    countError: count === null ? null : count - truth.count,
-    lostFlags: merged.flags ? truth.flags.filter(flag => !merged.flags.includes(flag)) : [],
+    strategy, gateway, cloud, merged, conflicts, expected,
+    countError: count === null ? null : count - expected.count,
+    lostFlags: merged.flags ? expected.preservedFlags.filter(flag => !merged.flags.includes(flag)) : [],
     converged: strategy !== 'version-vector',
   };
 }
 
 // ---------------------------------------------------------------------------
 // Availability and NTP helpers used by worked examples and tests.
-export const availability = (mtbfHours, mttrHours) => mtbfHours / (mtbfHours + mttrHours);
+export function availability(mtbfHours, mttrHours) {
+  const totalHours = mtbfHours + mttrHours;
+  if (!Number.isFinite(totalHours) || !(mtbfHours >= 0 && mttrHours >= 0 && totalHours > 0)) {
+    throw new RangeError('Use nonnegative times with a positive total.');
+  }
+  return mtbfHours / totalHours;
+}
 
 export function ntpOffset({ t1, t2, t3, t4 }) {
   return { offset: ((t2 - t1) + (t3 - t4)) / 2, delay: (t4 - t1) - (t3 - t2) };

@@ -25,6 +25,11 @@ test('latency model matches the hand-calculated crossover and M/M/1 wait', () =>
   assert.equal(latencyComparison({ localMs: 100, rttMs: 120 }).crossoverKbps, null);
   assert.equal(transmissionSeconds(1000, 0), Infinity);
   assert.equal(latencyComparison({ linkKbps: 0 }).remote, null);
+  const saturated = latencyComparison({ background: 1 });
+  assert.equal(saturated.saturated, true);
+  assert.equal(saturated.remote, null);
+  assert.equal(saturated.crossoverKbps, null);
+  assert.equal(latencyComparison({ payloadKb: 0 }).crossoverKbps, null);
   assert.ok(latencyCurve({}).every(point => Number.isFinite(point.remote)));
 });
 
@@ -77,12 +82,16 @@ test('filtering bounds deadband error, honours heartbeats and shows mean aggrega
 
 test('resource budgets reproduce the node, gateway and flash witnesses', () => {
   const normal = nodeEnergy();
-  close(normal.average, 0.138, 1e-9, 'average current');
+  // Over 300 s there are five 0.5 s readings, one 0.4 s transmission and one 0.2 s receive window.
+  const normalCurrent = (5 * 0.5 * 8 + 0.4 * 40 + 0.2 * 12 + 296.9 * 0.01) / 300;
+  const stormCurrent = (6 * 0.5 * 8 + 0.4 * 40 + 0.2 * 12 + 56.4 * 0.01) / 60;
+  close(normal.average, normalCurrent, 1e-9, 'average current');
   close(normal.years, 8.6, 0.01, 'normal life');
-  close(nodeEnergy({ stormShare: 1 }).average, 0.7166667, 1e-6, 'storm current');
+  close(nodeEnergy({ stormShare: 1 }).average, stormCurrent, 1e-9, 'storm current');
   close(nodeEnergy({ stormShare: 1 }).years, 1.655, 0.01, 'storm life');
+  assert.throws(() => nodeEnergy({ sampleSeconds: 1, uplinkSeconds: 1 }), RangeError);
   const mixed = nodeEnergy({ stormShare: 0.25 });
-  close(mixed.average, 0.75 * 0.138 + 0.25 * 0.7166667, 1e-6, 'weighted current');
+  close(mixed.average, 0.75 * normalCurrent + 0.25 * stormCurrent, 1e-9, 'weighted current');
   const solar = gatewayPower();
   close(solar.generationWh, 135, 1e-9, 'generation');
   close(solar.loadWh, (6 + 3.22 * 60 / 3600) * 24, 1e-9, 'load');
@@ -90,7 +99,7 @@ test('resource budgets reproduce the node, gateway and flash witnesses', () => {
   close(solar.autonomyDays, 600 / solar.loadWh, 1e-9, 'autonomy');
   assert.ok(solar.daysToEmpty > 50);
   assert.equal(gatewayPower({ panelW: 120 }).daysToEmpty, null);
-  close(flashLifetime().years, 13.7, 0.01, 'flash at 2 GB/day');
+  close(flashLifetime().years, 5000 / 365.25, 1e-12, 'flash at 2 GB/day');
   close(flashLifetime({ writeGbPerDay: 20 }).years, 1.37, 0.01, 'flash at 20 GB/day');
   assert.equal(flashLifetime({ writeGbPerDay: 0 }).days, null);
 });
@@ -116,6 +125,9 @@ test('inference estimates follow the roofline rule and quantization error stays 
   const q4 = affineQuantize(sampleWeights, 4);
   assert.ok(q4.rms > q8.rms * 10, 'four bits are much coarser');
   assert.deepEqual(affineQuantize([0, 0, 0]).restored, [0, 0, 0]);
+  assert.throws(() => affineQuantize([]), RangeError);
+  assert.throws(() => affineQuantize([-1, 1], 0), RangeError);
+  assert.throws(() => inferenceEstimate({ device: 'gpu' }), RangeError);
 });
 
 test('outage spool reproduces fill, loss, drain and priority delivery witnesses', () => {
@@ -125,6 +137,11 @@ test('outage spool reproduces fill, loss, drain and priority delivery witnesses'
   close(plan.lostBytes, 22_609_760, 1, 'lost bytes');
   close(plan.drainSeconds, 2133.7, 0.1, 'drain time');
   close(plan.urgentSeconds, 4.84, 0.01, 'priority delivery');
+  const oldest = outagePlan({ outageHours: 12, spoolMb: 64, linkKbps: 256, overflow: 'oldest' });
+  close(oldest.storedBytes, plan.storedBytes, 1e-7, 'same bytes in a steady data mix');
+  close(plan.retainedWindowHours.reading[0], 0, 1e-9, 'newest policy retains early readings');
+  close(oldest.retainedWindowHours.reading[0], 12 - plan.fillSeconds / 3600, 1e-9, 'oldest policy retains later readings');
+  assert.equal(oldest.retainedWindowHours.reading[1], 12);
   close(outagePlan({ order: 'fifo' }).urgentSeconds, 2000, 1e-9, 'FIFO delivery');
   const evict = outagePlan({ overflow: 'images' });
   assert.equal(evict.lost.reading, 0);
@@ -136,6 +153,9 @@ test('outage spool reproduces fill, loss, drain and priority delivery witnesses'
   assert.equal(outagePlan({ linkKbps: 16 }).drainSeconds, null, 'a link slower than arrivals never drains');
   assert.equal(outagePlan({ outageHours: 0 }).drainSeconds, 0);
   assert.ok(outagePlan({ linkKbps: 0 }).samples.every(sample => Number.isFinite(sample.backlog)));
+  const extended = outagePlan({ outageHours: 60 });
+  assert.ok(extended.samples.some(sample => sample.hour === 60 && sample.backlog > 0));
+  assert.ok(extended.samples.some(sample => sample.hour > 60 && sample.backlog === 0));
   close(drainSeconds(2_592_000 * 200, 1000, 120 * 200), 5132.7, 0.1, 'Messaging course witness (about 5,133 s)');
 });
 
@@ -160,8 +180,10 @@ test('reconciliation strategies lose, hold or merge the partition edits as plann
     assert.deepEqual(crdt.merged.flags, ['icing', 'sensor-cleaned', 'turbidity-spike']);
     assert.deepEqual(crdt.merged.offsetSiblings, [12, 9]);
     assert.equal(crdt.merged.offset, 12);
+    assert.deepEqual(crdt.expected.preservedFlags, crdt.merged.flags);
   }
   assert.equal(Object.keys(mergeStrategies).length, 4);
+  assert.throws(() => reconcile({ strategy: 'unknown' }), RangeError);
 });
 
 test('worked-example helpers match RFC 5905 and availability arithmetic', () => {
@@ -169,4 +191,5 @@ test('worked-example helpers match RFC 5905 and availability arithmetic', () => 
   close(sample.offset, 2400, 1e-9, 'offset');
   close(sample.delay, 0.12, 1e-9, 'delay');
   close(availability(97, 3), 0.97, 1e-12, 'availability');
+  assert.throws(() => availability(0, 0), RangeError);
 });
