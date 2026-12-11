@@ -2,6 +2,7 @@ import React from 'react';
 import { Axes, Metrics, Slider, color } from '../../../components/lab/PlotKit.jsx';
 import { revealFocusedTable } from '../../../components/lab/reveal-focused-table.js';
 import { scrollHorizontally } from '../../../components/scroll-horizontal.js';
+import './labs.css';
 
 export { Metrics, Slider, color };
 

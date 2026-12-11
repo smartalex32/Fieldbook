@@ -111,6 +111,11 @@ test.describe('instrumentation and measurement', () => {
       await page.keyboard.press('Escape');
       await expect(tooltip).toHaveCount(0);
       await expect(equation).toBeFocused();
+
+      await page.goto(base + '/measure-step-response');
+      await main.locator('.equation-display.equation-trigger').press('Enter');
+      await expect(tooltip).toContainText('Predicted temperature rise at the elapsed time, in degrees Celsius.');
+      await expect(tooltip).not.toContainText('Definition unavailable.');
     });
   }
 

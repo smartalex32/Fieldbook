@@ -26,7 +26,7 @@ export const acquisition = [
     equationNotation: {
       t: 'Elapsed time after the step, in seconds.',
       '\\tau': 'Sensor time constant in seconds.',
-      '\\Delta T(t)': 'Predicted temperature rise at time t, in degrees Celsius.',
+      '\\Delta T': 'Predicted temperature rise at the elapsed time, in degrees Celsius.',
       '\\Delta T_\\mathrm{step}': 'Sustained input temperature rise, in degrees Celsius.',
     },
     concepts: [
