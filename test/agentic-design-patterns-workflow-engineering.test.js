@@ -1,0 +1,85 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import test from 'node:test';
+import { createCatalog } from '../src/catalog.js';
+import courseDefinition from '../src/courses/agentic-design-patterns-workflow-engineering/course.js';
+import {
+  chooseProvider, comparePatterns, integrationDecision, recoverWrite, selectEvidence,
+} from '../src/courses/agentic-design-patterns-workflow-engineering/labs/models.js';
+
+test('the curriculum follows the source-backed plan and prepares each unit before practice', async () => {
+  const plan = await readFile(new URL('../docs/agentic-design-patterns-workflow-engineering-course-plan.md', import.meta.url), 'utf8');
+  const course = createCatalog([courseDefinition], { legacyCourseId: courseDefinition.id }).courses[0];
+  const plannedIds = plan.split('## Sequence and case')[1].split('## Planned visuals')[0]
+    .split('\n').filter(line => line.startsWith('|') && line.includes('`'))
+    .map(line => line.split('|')[2].match(/`([a-z-]+)`/)[1]);
+  assert.deepEqual(course.lessons.map(lesson => lesson.id), plannedIds);
+  for (const { units } of course.curriculum) {
+    for (const unit of units) {
+      const [reading, firstPractice] = unit.lessons;
+      assert.ok(reading.intro);
+      assert.equal(reading.questions.length, 0);
+      assert.ok(firstPractice.prerequisites.includes(reading.id));
+      assert.ok(unit.assessment.questions.length > 1);
+    }
+  }
+  const earlier = new Set();
+  for (const lesson of course.lessons) {
+    assert.ok(lesson.sources.length >= 1);
+    for (const prerequisite of lesson.prerequisites ?? []) assert.ok(earlier.has(prerequisite));
+    if (!lesson.intro) {
+      assert.ok(lesson.examples.length > 0);
+      assert.ok(lesson.questions.length > 0);
+      assert.ok(lesson.knowledgeCheck);
+    }
+    earlier.add(lesson.id);
+  }
+});
+
+test('a join waits for both branches, with no savings when one worker is available', () => {
+  assert.deepEqual(comparePatterns({ sourceSeconds: 4, fixtureSeconds: 6, joinSeconds: 2, workers: 2 }), {
+    serial: 12, parallel: 8, saved: 4,
+  });
+  assert.equal(comparePatterns({ sourceSeconds: 4, fixtureSeconds: 6, joinSeconds: 2, workers: 1 }).parallel, 12);
+  assert.equal(comparePatterns({ sourceSeconds: 4, fixtureSeconds: 0, joinSeconds: 2, workers: 2 }).saved, 0);
+});
+
+test('context selection enforces exact fits, preserves order and reports overage before evidence', () => {
+  const passages = [{ tokens: 310 }, { tokens: 190 }, { tokens: 80 }];
+  let result = selectEvidence({ windowTokens: 1000, reservedTokens: 500, passages });
+  assert.equal(result.available, 500);
+  assert.deepEqual(result.selected, passages.slice(0, 2));
+  assert.equal(result.remaining, 0);
+  result = selectEvidence({ windowTokens: 1000, reservedTokens: 580, passages });
+  assert.deepEqual(result.selected, [passages[0], passages[2]]);
+  assert.deepEqual(result.withheld, [passages[1]]);
+  assert.equal(result.remaining, 30);
+  result = selectEvidence({ windowTokens: 400, reservedTokens: 500, passages });
+  assert.equal(result.overage, 100);
+  assert.deepEqual(result.selected, []);
+});
+
+test('the interrupted workflow preserves one effect only with a stable repeated key', () => {
+  const stable = { lostAcknowledgement: true, stableKey: true, retryAllowed: true };
+  assert.equal(recoverWrite(stable).effects, 1);
+  assert.equal(recoverWrite({ ...stable, stableKey: false }).effects, 2);
+  assert.equal(recoverWrite({ ...stable, retryAllowed: false }).outcome, 'Held for reconciliation');
+  assert.equal(recoverWrite({ ...stable, lostAcknowledgement: false }).attempts, 1);
+});
+
+test('fallback and integration depend on capability, data, budget and exact evidence', () => {
+  const providers = [
+    { available: false, tools: true, local: true, cents: 2 },
+    { available: true, tools: false, local: true, cents: 1 },
+    { available: true, tools: true, local: false, cents: 5 },
+  ];
+  const input = { needsTools: true, localOnly: false, remainingCents: 5 };
+  assert.equal(chooseProvider(providers, input), providers[2]);
+  assert.equal(chooseProvider(providers, { ...input, localOnly: true }), null);
+  assert.equal(chooseProvider(providers, { ...input, remainingCents: 4 }), null);
+  const review = { revision: 'B', approvedRevision: 'B', verifiedRevision: 'B', testsPassed: true };
+  assert.equal(integrationDecision(review), 'Ready for integration');
+  assert.equal(integrationDecision({ ...review, approvedRevision: 'A' }), 'Request approval for this revision');
+  assert.equal(integrationDecision({ ...review, verifiedRevision: 'A' }), 'Test this revision');
+  assert.equal(integrationDecision({ ...review, testsPassed: false }), 'Test this revision');
+});
