@@ -289,7 +289,11 @@ test.describe('Materials characterization application', () => {
     await page.getByRole('button', { name: 'Reveal answer' }).first().press('Enter');
     await expect(page.getByRole('button', { name: 'Hide answer' })).toBeVisible();
     await page.unroute(asset);
-    await lab.getByRole('button', { name: 'Reload lesson' }).press('Enter');
+    const [moduleResponse] = await Promise.all([
+      page.waitForResponse(response => asset.test(response.url())),
+      lab.getByRole('button', { name: 'Reload lesson' }).press('Enter'),
+    ]);
+    expect(moduleResponse.ok()).toBe(true);
     await expect(lab.getByRole('slider', { name: 'Instrument zero offset' })).toBeEnabled();
   });
 });

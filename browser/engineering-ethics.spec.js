@@ -194,11 +194,11 @@ test('course, practice, reference, Sources and direct capstone are connected', a
   }
 });
 
-test('a fresh learner can inspect the project and save assessment results at 320px', async ({ page }) => {
-  await page.setViewportSize({ width: 320, height: 850 });
-  await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
-  const main = page.getByRole('main');
-  for (const assessment of [ethics.capstone, ...units.map(unit => unit.assessment)]) {
+for (const assessment of [ethics.capstone, ...units.map(unit => unit.assessment)]) {
+  test(`a fresh learner can save and reload ${assessment.title} results at 320px`, async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 850 });
+    await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
+    const main = page.getByRole('main');
     await page.goto(base + 'assessment/' + assessment.id);
     await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
     if (assessment === ethics.capstone) {
@@ -219,5 +219,5 @@ test('a fresh learner can inspect the project and save assessment results at 320
     await expect.poll(() => pageWidth(page)).toBe(320);
     await page.reload();
     await expect(form.getByText(`Latest result: ${result}.`)).toBeVisible();
-  }
-});
+  });
+}
