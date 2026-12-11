@@ -53,6 +53,15 @@ const figures = {
   },
 };
 
+function DiagramLabel({ x, label }) {
+  const wrapAt = label.length > 14 ? label.lastIndexOf(' ', 14) : -1;
+  if (wrapAt < 0) return <text x={x} y="18">{label}</text>;
+  return <text x={x} y="11">
+    <tspan x={x}>{label.slice(0, wrapAt)}</tspan>
+    <tspan x={x} dy="15">{label.slice(wrapAt + 1)}</tspan>
+  </text>;
+}
+
 export default function Illustration({ lesson }) {
   const figure = figures[lesson.id];
   if (!figure) return null;
@@ -67,10 +76,10 @@ export default function Illustration({ lesson }) {
           <rect x="284" width="124" height="36" rx="5" />
         </g>
         <path d="M124 18h15m-5-5 5 5-5 5m132-5h15m-5-5 5 5-5 5" fill="none" stroke="var(--muted)" />
-        <g fill="var(--text)" textAnchor="middle" dominantBaseline="central" fontSize="12">
-          <text x="62" y="18">{input}</text>
-          <text x="204" y="18">{operation}</text>
-          <text x="346" y="18">{outcome}</text>
+        <g fill="var(--text)" textAnchor="middle" dominantBaseline="central" fontSize="16">
+          <DiagramLabel x={62} label={input} />
+          <DiagramLabel x={204} label={operation} />
+          <DiagramLabel x={346} label={outcome} />
         </g>
       </g>
     ))}
