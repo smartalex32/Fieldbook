@@ -1,5 +1,5 @@
 import { intro, practice, refresher, unit } from './lesson.js';
-import { bulletinC, ccsdsOverview, dataLevels, ecss, pus, soa, spacePacket, timeCodes, tmFrame } from './citations.js';
+import { bulletinC, ccsdsOverview, dataLevels, ecss, navigation, pus, soa, spacePacket, timeCodes, tmFrame } from './citations.js';
 
 export const trackingAndCommand = unit('telemetry-tracking-command', 'Telemetry, tracking and command',
   'Use the evidence from a pass to check commands, interpret measurements and update the orbit estimate.',
@@ -52,7 +52,7 @@ export const trackingAndCommand = unit('telemetry-tracking-command', 'Telemetry,
     check: ['What is an ephemeris used for in this course?', ['Retaining a history of command approvals', 'Storing Level 0 science packets', 'Predicting position and contact geometry'], 2, 'It gives an orbit estimate over a stated time span.'],
     review: ['A residual is 25 m when measured range is 1,000,025 m. What is the predicted range?', ['1,000,000 m', '1,000,025 m', '1,000,050 m'], 0, 'Observed minus predicted is 25 m, so subtract 25 m from the observation.'],
     relevance: refresher('orbital-mechanics-space-systems', 'orbit-determination', 'Revisit how orbit fits combine measurements across a pass.'),
-    sources: [ecss('§4.3.2 Flight dynamics and §4.3.4 Ground station system'), soa('§11.5.1 Ground station operation')],
+    sources: [navigation, ecss('§4.3.2 Flight dynamics and §4.3.4 Ground station system'), soa('§11.5.1 Ground station operation')],
   }),
 );
 
@@ -77,7 +77,7 @@ export const spaceStandards = unit('space-data-standards', 'Space data standards
     check: ['The third word is 00 0B, or eleven. What is the data-field length?', ['6 octets', '11 octets', '12 octets'], 2, 'Add one to the encoded number.'],
     review: ['Which value must match before comparing adjacent counts in two records?', ['The reported battery temperature', 'The identity of the originating packet stream', 'The selected antenna at reception'], 1, 'Counts are meaningful within their own stream and mission sequencing rules.'],
     sources: [spacePacket('§§4.1.2–4.1.4 Packet structure, primary header and data field')],
-    lab: 'packet-decoder', labPrompt: 'Read the 38-octet telemetry example, then choose the idle preset. Compare the count wrap with the preset that repeats a count.',
+    lab: 'packet-decoder', labOptions: { initialPreset: 'telemetry', initialSequence: 'wrap' }, labPrompt: 'Read the 38-octet telemetry example, then choose the idle preset. Compare the count wrap with the preset that repeats a count.',
     labModelNote: 'The decoder labels header fields from the standard. It checks a header alone, so advertised length and type are separate from evidence that a packet arrived intact or was used.',
   }),
   practice('transfer-frames-and-virtual-channels', 'Transfer frames and virtual channels', 'Use frame identity and counters to locate a gap without confusing it with loss in a packet stream.', {
@@ -134,7 +134,7 @@ export const timeAndProducts = unit('time-and-data-flow', 'Time and data flow',
     review: ['Range-dependent arrival delays were left in the pairs. What should you expect?', ['The pairs can bias the clock fit and its extrapolation', 'The missing correction only affects a science level label', 'The correction changes only the spacecraft’s internal counter'], 0, 'Delays vary with geometry. They can change both offset and slope in the fitted line.'],
     relevance: refresher('orbital-mechanics-space-systems', 'time-and-earth-orientation', 'Review time scales and Earth orientation before converting between clock labels.'),
     sources: [timeCodes('§3.2 Unsegmented and §3.3 Day segmented time codes'), bulletinC],
-    lab: 'time-correlation', labPrompt: 'Turn delay correction off at eight fitted pairs. Compare the residual and the signed extrapolation error, then restore the correction and fit just two pairs.',
+    lab: 'time-correlation', labOptions: { initialPairs: 8, initialCorrection: true, initialHours: 24 }, labPrompt: 'Turn delay correction off at eight fitted pairs. Compare the residual and the signed extrapolation error, then restore the correction and fit just two pairs.',
     labModelNote: 'The clock is linear and the fixture supplies known truth. Uniform seeded timestamp noise is bounded by ±50 µs. The displayed extrapolation difference is only available in simulation.',
   }),
   practice('data-processing-levels', 'From raw frames to science products', 'Classify a data product by what processing it has received and report its coverage and timing.', {

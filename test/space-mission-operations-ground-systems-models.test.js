@@ -108,13 +108,38 @@ test('recorder fill balances generation, downlink and loss', () => {
 test('energy timeline reproduces eclipse geometry and the analytic battery check', () => {
   near(eclipseMinutes(600, 0), 35.488, 1e-3); near(eclipseMinutes(600, 30), 33.340, 1e-3);
   near(eclipseMinutes(600, 60), 19.215, 1e-3); assert.equal(eclipseMinutes(600, 70), 0);
-  const base = energyTimeline();
-  near(base.minSoc, 1 - 180 * eclipseMinutes(600, 30) / 60 / 600, 2e-3, 'eclipse energy = base load × eclipse time');
-  near(base.minSoc, 0.8333, 1e-3);
-  near(energyTimeline({ betaDeg: 0 }).minSoc, 0.8225, 1e-3);
-  near(energyTimeline({ betaDeg: 0, imagingMin: 20, imagingPhase: 0.45 }).minSoc, 0.7558, 1e-3);
+  near(energyTimeline().minSoc, 0.81478, 1e-5, 'default eclipse including discharge efficiency');
+  near(energyTimeline({ betaDeg: 0 }).minSoc, 0.80285, 1e-5);
+  near(energyTimeline({ betaDeg: 0, imagingMin: 20, imagingPhase: 0.45 }).minSoc, 0.72877, 1e-5);
+  near(energyTimeline({ power: { dischargeEfficiency: 1 } }).minSoc, 0.83330, 1e-5);
   assert.equal(energyTimeline({ betaDeg: 70 }).minSoc, 1);
   assert.equal(energyTimeline({ betaDeg: 0, imagingMin: 40, imagingPhase: 0.4, arrayW: 300 }).belowFloor, true);
+});
+
+test('energy balance wraps recurring loads, bounds charge and stops exactly at the requested horizon', () => {
+  const periodHours = 5801.2318 / 3600;
+  const wrapCases = [0.1, 0.9].map(imagingPhase => energyTimeline({
+    arrayW: 0, betaDeg: 70, orbits: 1, imagingMin: 20, imagingPhase,
+    power: { downlinkMin: 40 },
+  }));
+  const loadWh = 180 * periodHours + 120 * 20 / 60 + 90 * 40 / 60;
+  for (const run of wrapCases) {
+    near(run.endSoc, 1 - loadWh / (600 * 0.9), 1e-8);
+    near(run.rows.at(-1).t, 5801.2318 / 60, 1e-6);
+  }
+  const highLoad = energyTimeline({ betaDeg: 0, imagingMin: 50, imagingPhase: 0.4, arrayW: 100, orbits: 5 });
+  assert.equal(highLoad.depleted, true);
+  assert.equal(highLoad.minSoc, 0);
+  assert.equal(highLoad.endSoc, 0);
+  assert.ok(highLoad.rows.every(row => row.soc >= 0 && row.soc <= 1));
+  const demandWh = 5 * (180 * periodHours + 120 * 50 / 60 + 90 * 10 / 60 - 100 * (periodHours - 35.4877113 / 60));
+  near(highLoad.unservedWh, demandWh - 600 * 0.9, 1e-5);
+  const partial = energyTimeline({ orbits: 1.4 });
+  near(partial.rows.at(-1).t, 1.4 * 5801.2318 / 60, 1e-6);
+  assert.ok(partial.rows.every(row => row.t <= partial.rows.at(-1).t));
+  assert.equal(energyTimeline({ orbits: 0 }).endSoc, 1);
+  assert.throws(() => energyTimeline({ power: { capacityWh: 0 } }), RangeError);
+  assert.throws(() => energyTimeline({ power: { dischargeEfficiency: 0 } }), RangeError);
 });
 
 test('space packet headers decode field by field and sequence gaps respect the wrap', () => {
@@ -172,8 +197,19 @@ test('limit persistence and trend projection match the seeded witnesses', () => 
     near(fit.slope, slope, 1e-5); near(fit.slopeSe, se, 1e-5); near(fit.crossingDay, crossing, 0.01);
     assert.ok(fit.earliestDay < fit.crossingDay);
   }
-  assert.equal(fitTrend(series, { days: 10 }).latestDay > 160, true);
-  assert.equal(fitTrend(Array(10).fill(20), { days: 10 }).crossingDay, null, 'a flat trend never crosses');
+  const shortFit = fitTrend(series, { days: 10, limit: 26 });
+  near(shortFit.meanDay, 54.5, 0);
+  near(shortFit.meanTemperature, 23.25883, 1e-5);
+  near(shortFit.earliestDay, 80.16, 0.01);
+  near(shortFit.latestDay, 119.64, 0.01);
+  near(fitTrend(series, { days: 10, limit: 25 }).earliestDay, 70.80, 0.01);
+  assert.equal(fitTrend(Array(10).fill(20)).status, 'no-upward-crossing');
+  const exceeded = fitTrend(series, { days: 10, limit: 22 });
+  assert.equal(exceeded.status, 'already-at-or-above');
+  assert.equal(exceeded.crossingDay, null);
+  assert.deepEqual(fitTrend([20, 21]), {
+    status: 'insufficient-data', crossingDay: null, earliestDay: null, latestDay: null,
+  });
 });
 
 test('anomaly diagnosis removes inconsistent hypotheses and proposes the most discriminating test', () => {

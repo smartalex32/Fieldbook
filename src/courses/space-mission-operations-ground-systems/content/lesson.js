@@ -21,7 +21,7 @@ function item(id, [prompt, choices, correct, explanation], lessonId) {
  * one scored knowledge check and one unit-review item.
  */
 export function practice(id, title, summary, {
-  teach, examples, questions, check, review, sources, lab, labPrompt, labModelNote, minutes, ...fields
+  teach, examples, questions, check, review, sources, lab, labOptions, labPrompt, labModelNote, minutes, ...fields
 }) {
   return {
     lesson: {
@@ -29,7 +29,7 @@ export function practice(id, title, summary, {
       concepts: concepts(teach), examples: examples.map(([exampleTitle, text]) => ({ title: exampleTitle, text })),
       questions: questions.map(([prompt, answer]) => ({ prompt, answer })),
       knowledgeCheck: { id: `${id}-check`, title: 'Check your understanding', questions: [item('apply', check, id)] },
-      ...(lab ? { lab, labOptions: { kind: lab }, labPrompt, labModelNote } : {}),
+      ...(lab ? { lab, labOptions, labPrompt, labModelNote } : {}),
       sources, ...fields,
     },
     review: item(id, review, id),

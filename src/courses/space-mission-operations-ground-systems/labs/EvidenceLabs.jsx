@@ -39,7 +39,7 @@ function PacketDiagram({ header }) {
   </SectionPlot>;
 }
 
-export function PacketLab({ initialPreset = 'telemetry', initialSequence = 'wrap' }) {
+export function PacketLab({ initialPreset, initialSequence }) {
   const [preset, setPreset] = useState(initialPreset);
   const [hex, setHex] = useState(packetExamples[initialPreset][1]);
   const [sequence, setSequence] = useState(initialSequence);
@@ -96,7 +96,7 @@ function ClockPlot({ result, correctDelay }) {
   </Axes>;
 }
 
-export function ClockLab({ initialPairs = 8, initialCorrection = true, initialHours = 24 }) {
+export function ClockLab({ initialPairs, initialCorrection, initialHours }) {
   const [pairs, setPairs] = useState(initialPairs);
   const [correctDelay, setCorrect] = useState(initialCorrection);
   const [extrapolateHours, setHours] = useState(initialHours);
@@ -156,7 +156,7 @@ function LimitPlot({ first, last, cursor, yellow, red, result }) {
   </Axes>;
 }
 
-export function LimitsLab({ initialPersistence = 3, initialCaution = 26, initialAction = 30, initialWindow = 'day' }) {
+export function LimitsLab({ initialPersistence, initialCaution, initialAction, initialWindow }) {
   const [persistence, setPersistence] = useState(initialPersistence);
   const [yellow, setYellow] = useState(initialCaution);
   const [red, setRed] = useState(initialAction);
@@ -198,18 +198,20 @@ const forecastEnd = 150;
 
 function TrendPlot({ fit, days, threshold }) {
   const start = dailyMeans.length - days;
-  const centre = x => fit.intercept + fit.slope * x;
-  const lower = x => centre(x) - 2 * fit.slopeSe * x;
-  const upper = x => centre(x) + 2 * fit.slopeSe * x;
-  const low = 2 * Math.floor(Math.min(19, lower(forecastEnd)) / 2);
-  const high = 2 * Math.ceil(Math.max(threshold, 32, upper(forecastEnd)) / 2);
+  const centre = x => fit.meanTemperature + fit.slope * (x - fit.meanDay);
+  const spread = x => 2 * fit.slopeSe * Math.abs(x - fit.meanDay);
+  const lower = x => centre(x) - spread(x);
+  const upper = x => centre(x) + spread(x);
+  const low = 2 * Math.floor(Math.min(19, lower(start), lower(forecastEnd)) / 2);
+  const high = 2 * Math.ceil(Math.max(threshold, 32, upper(start), upper(forecastEnd)) / 2);
   const ticks = [0, 30, 60, 90, 120, forecastEnd];
   return <Axes responsive label="Observed daily temperature means, fitted trend with slope sensitivity band, and a decision limit"
     xLabel="Day" yLabel="Mean temperature (°C)" xTicks={ticks} compactXTicks={[0, 50, 100, forecastEnd]}
     yTicks={[low, (low + high) / 2, high]} xDomain={[0, forecastEnd]} yDomain={[low, high]}>
     {(x, y) => <>
-      <polygon points={`${x(start)},${y(upper(start))} ${x(forecastEnd)},${y(upper(forecastEnd))} ${x(forecastEnd)},${y(lower(forecastEnd))} ${x(start)},${y(lower(start))}`}
-        fill={nominal} fillOpacity=".16" stroke={nominal} strokeDasharray="2 3" vectorEffect="non-scaling-stroke" />
+      {[[start, fit.meanDay], [fit.meanDay, forecastEnd]].map(([first, last]) =>
+        <polygon key={first} points={`${x(first)},${y(upper(first))} ${x(last)},${y(upper(last))} ${x(last)},${y(lower(last))} ${x(first)},${y(lower(first))}`}
+          fill={nominal} fillOpacity=".16" stroke={nominal} strokeDasharray="2 3" vectorEffect="non-scaling-stroke" />)}
       <line x1={x(start)} x2={x(forecastEnd)} y1={y(centre(start))} y2={y(centre(forecastEnd))}
         stroke={nominal} strokeWidth="2" strokeDasharray="6 4" vectorEffect="non-scaling-stroke" />
       <line x1={x(0)} x2={x(forecastEnd)} y1={y(threshold)} y2={y(threshold)}
@@ -223,11 +225,10 @@ function TrendPlot({ fit, days, threshold }) {
 
 const dayValue = value => value === null ? 'No upward crossing' : 'Day ' + fixed(value, 1);
 
-export function TrendLab({ initialDays = 30, initialThreshold = 26 }) {
+export function TrendLab({ initialDays, initialThreshold }) {
   const [days, setDays] = useState(initialDays);
   const [threshold, setThreshold] = useState(initialThreshold);
   const fit = fitTrend(dailyMeans, { days, limit: threshold });
-  const endpoints = [fit.earliestDay, fit.latestDay].sort((first, second) => (first ?? Infinity) - (second ?? Infinity));
   return <div className="extra-lab">
     <Scope>Observed synthetic daily means · Model linear fit with a two-standard-error slope sensitivity · Decision review threshold.</Scope>
     <div className="ops-controls">
@@ -240,10 +241,10 @@ export function TrendLab({ initialDays = 30, initialThreshold = 26 }) {
     <Metrics items={[
       ['Model slope', fixed(fit.slope, 3) + ' °C/day'],
       ['Model residual spread', fixed(fit.residual, 3) + ' °C'],
-      ['Model crossing', dayValue(fit.crossingDay)],
-      ['Model slope sensitivity', endpoints.map(dayValue).join(' to ')],
+      ['Model crossing', fit.status === 'already-at-or-above' ? 'At or above at latest fitted day' : dayValue(fit.crossingDay)],
+      ['Model slope sensitivity', fit.status === 'already-at-or-above' ? 'No forward window' : [fit.earliestDay, fit.latestDay].map(dayValue).join(' to ')],
     ]} />
-    <p className="lab-caption">Latest observed mean is on day 59. A crossing earlier than this is a retrospective fit. The plot ends at day {forecastEnd}. The band varies the rate at fixed intercept and omits seasonal and calibration changes.</p>
+    <p className="lab-caption">Latest observed mean is on day 59. The plot ends at day {forecastEnd}. The band varies the rate about the mean of the fitted days and temperatures. It omits seasonal and calibration changes.</p>
     <Ledger label="Inspect daily means and fitted values" columns={['Day', 'Observed mean (°C)', 'Used in fit', 'Fitted mean (°C)']}
       rows={dailyMeans.map((value, day) => [day, fixed(value, 2), day >= 60 - days ? 'Yes' : 'No',
         day >= 60 - days ? fixed(fit.intercept + day * fit.slope, 2) : '—'])} />
@@ -270,7 +271,7 @@ function DiagnosisPlot({ consistent }) {
   </SectionPlot>;
 }
 
-export function DiagnosisLab({ initialScenario = 'pointing' }) {
+export function DiagnosisLab({ initialScenario }) {
   const [scenario, setScenario] = useState(initialScenario);
   const [observations, setObservations] = useState({});
   const result = diagnose(observations);

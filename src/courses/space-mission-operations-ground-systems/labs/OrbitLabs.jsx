@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Axes, Legend, Metrics, Slider, fixed } from '../../../components/lab/PlotKit.jsx';
 import {
-  contactPlan, findPasses, footprint, groundTrack, larkspurLink, larkspurOrbit,
+  contactPlan, EARTH_RADIUS_KM, findPasses, footprint, groundTrack, larkspurLink, larkspurOrbit,
   orbitalPeriod, passLinkProfile, stations, trackShift,
 } from './models.js';
 import { alternate, clockTime, Ledger, limit, nominal, Scope, SectionPlot, Select, trace } from './LabParts.jsx';
@@ -16,7 +16,6 @@ const rad = angle => angle * Math.PI / 180;
 const deg = angle => angle * 180 / Math.PI;
 const mapX = lon => 48 + (lon + 180) * 1.32;
 const mapY = lat => 17 + (90 - lat) * 0.94;
-const defaultHours = 24;
 
 function footprintOutline(station, angle) {
   const lat = rad(station.latDeg);
@@ -53,7 +52,7 @@ function TrackMap({ segments, station, angle }) {
   </SectionPlot>;
 }
 
-export function GroundTrackLab({ initialAltitude = 600, initialInclination = 97.8, initialOrbits = 2, initialMask = 5, initialStation = 'highmoor' }) {
+export function GroundTrackLab({ initialAltitude, initialInclination, initialOrbits, initialMask, initialStation }) {
   const [altitudeKm, setAltitude] = useState(initialAltitude);
   const [inclinationDeg, setInclination] = useState(initialInclination);
   const [orbits, setOrbits] = useState(initialOrbits);
@@ -84,7 +83,7 @@ export function GroundTrackLab({ initialAltitude = 600, initialInclination = 97.
       ['Model footprint radius', fixed(edge.groundRadiusKm, 0) + ' km on surface'],
       ['Model range at mask', fixed(edge.slantRangeKm, 0) + ' km'],
     ]} />
-    <p className="lab-caption">The grid shows longitude horizontally and latitude vertically. At a 90° mask the footprint reduces to the station point. The fixed node drift is a teaching input for all settings.</p>
+    <p className="lab-caption">The grid shows longitude horizontally and latitude vertically. The teaching sphere uses a radius of {EARTH_RADIUS_KM.toLocaleString('en-GB', { maximumFractionDigits: 3 })} km. At a 90° mask the footprint reduces to the station point. The fixed node drift is a teaching input for all settings.</p>
     <Ledger label="Inspect ground-track coordinates" columns={['Elapsed time', 'Latitude (°)', 'Longitude (°)']}
       rows={segments.flat().filter((_, index) => index % 16 === 0).map(point =>
         [clockTime(point.t), fixed(point.latDeg, 2), fixed(point.lonDeg, 2)])} />
@@ -125,7 +124,7 @@ function largestGap(passes, durationS) {
   return Math.max(gap, durationS - coveredUntil);
 }
 
-export function ContactWindowsLab({ initialMask = 5, initialNetwork = 'all', initialHours = defaultHours }) {
+export function ContactWindowsLab({ initialMask, initialNetwork, initialHours }) {
   const [maskDeg, setMask] = useState(initialMask);
   const [network, setNetwork] = useState(initialNetwork);
   const [hours, setHours] = useState(initialHours);
@@ -145,7 +144,7 @@ export function ContactWindowsLab({ initialMask = 5, initialNetwork = 'all', ini
       ['Model station-minutes', fixed(totalMin, 1) + ' min'],
       ['Model longest uncovered gap', fixed(largestGap(passes, hours * 3600) / 60, 1) + ' min'],
     ]} />
-    <p className="lab-caption">Windows are clipped at the horizon. Simultaneous contacts count separately toward station-minutes and as shared coverage in the uncovered gap. The model omits terrain and refraction and supplies no calibrated timing error.</p>
+    <p className="lab-caption">The teaching sphere uses a radius of {EARTH_RADIUS_KM.toLocaleString('en-GB', { maximumFractionDigits: 3 })} km. Windows are clipped at the planning horizon. Simultaneous contacts count separately toward station-minutes and as shared coverage in the uncovered gap. The model omits terrain and refraction and supplies no calibrated timing error.</p>
     <Ledger label="Inspect predicted contact windows" columns={['Station', 'Start', 'End', 'Duration (min)', 'Peak elevation (°)']}
       rows={passes.length ? passes.map(pass => [stations[pass.station].name, clockTime(pass.start),
         clockTime(pass.end), fixed(pass.durationS / 60, 2), fixed(pass.maxElevationDeg, 1)]) : [['No contact above mask', '—', '—', '0', '—']]} />
@@ -183,7 +182,7 @@ function LinkPlot({ profile, link }) {
   </Axes>;
 }
 
-export function PassLinkLab({ initialMask = 5, initialPolicy = 'fixed', initialRate = 50, initialSensitivity = 25 }) {
+export function PassLinkLab({ initialMask, initialPolicy, initialRate, initialSensitivity }) {
   const [maskDeg, setMask] = useState(initialMask);
   const [policy, setPolicy] = useState(initialPolicy);
   const [rate, setRate] = useState(initialRate);

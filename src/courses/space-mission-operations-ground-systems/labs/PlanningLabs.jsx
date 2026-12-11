@@ -1,7 +1,7 @@
 import React, { useId, useMemo, useState } from 'react';
 import { Axes, Legend, Metrics, Slider, fixed } from '../../../components/lab/PlotKit.jsx';
 import {
-  contactPlan, energyTimeline, larkspurPower, recorderTimeline, requestsConflict, schedulePolicies,
+  contactPlan, energyTimeline, recorderTimeline, requestsConflict, schedulePolicies,
   scheduleRequests, scheduleStations, stations,
 } from './models.js';
 import { alert, alternate, clockTime, Ledger, limit, nominal, Scope, SectionPlot, Select, trace } from './LabParts.jsx';
@@ -47,7 +47,7 @@ function SchedulePlot({ served, turnaround }) {
   </SectionPlot>;
 }
 
-export function ScheduleLab({ initialPolicy = 'priority', initialTurnaround = 5 }) {
+export function ScheduleLab({ initialPolicy, initialTurnaround }) {
   const [policy, setPolicy] = useState(initialPolicy);
   const [turnaroundMin, setTurnaround] = useState(initialTurnaround);
   const result = scheduleStations({ policy, turnaroundMin });
@@ -95,7 +95,7 @@ function RecorderPlot({ rows, passes, skipped, capacity, max }) {
   </Axes>;
 }
 
-export function RecorderLab({ initialImaging = 6, initialRate = 100, initialNetwork = 'all', initialCapacity = 256, initialFill = 40, initialMissed = false }) {
+export function RecorderLab({ initialImaging, initialRate, initialNetwork, initialCapacity, initialFill, initialMissed }) {
   const [imagingMinPerOrbit, setImaging] = useState(initialImaging);
   const [rate, setRate] = useState(initialRate);
   const [network, setNetwork] = useState(initialNetwork);
@@ -143,13 +143,12 @@ export function RecorderLab({ initialImaging = 6, initialRate = 100, initialNetw
 
 function EnergyPlot({ result, orbits }) {
   const end = orbits * result.periodMin / 60;
-  const low = Math.min(0, Math.floor(result.minSoc * 2) * 50);
-  const rows = [{ t: 0, soc: 1 }, ...result.rows, { t: end * 60, soc: result.endSoc }];
+  const rows = [{ t: 0, soc: 1 }, ...result.rows];
   const eclipseHours = result.eclipseMin / 60;
   const ticks = [0, Number((end / 2).toFixed(1)), Number(end.toFixed(1))];
   return <Axes responsive label="Battery state of charge through each model eclipse with the 70 percent decision floor"
-    xLabel="Elapsed time (h)" yLabel="Charge (%)" xDomain={[0, Math.max(end, ticks.at(-1))]} yDomain={[low, 100]}
-    xTicks={ticks} compactXTicks={ticks} yTicks={[low, 50, 70, 100]}>
+    xLabel="Elapsed time (h)" yLabel="Charge (%)" xDomain={[0, Math.max(end, ticks.at(-1))]} yDomain={[0, 100]}
+    xTicks={ticks} compactXTicks={ticks} yTicks={[0, 50, 70, 100]}>
     {(x, y, top, bottom) => <>
       {eclipseHours > 0 && Array.from({ length: orbits }, (_, index) => {
         const middle = (index + 0.5) * result.periodMin / 60;
@@ -164,20 +163,19 @@ function EnergyPlot({ result, orbits }) {
   </Axes>;
 }
 
-export function EnergyLab({ initialBeta = 30, initialImaging = 6, initialPhase = 20, initialArray = larkspurPower.arrayW, initialOrbits = 3 }) {
+export function EnergyLab({ initialBeta, initialImaging, initialPhase, initialArray, initialOrbits }) {
   const [betaDeg, setBeta] = useState(initialBeta);
   const [imagingMin, setImaging] = useState(initialImaging);
   const [phase, setPhase] = useState(initialPhase);
   const [arrayW, setArray] = useState(initialArray);
   const [orbits, setOrbits] = useState(initialOrbits);
   const result = energyTimeline({ betaDeg, imagingMin, imagingPhase: phase / 100, arrayW, orbits });
-  const minimumLabel = result.minSoc < 0 ? 'Energy deficit beyond empty' : percent(result.minSoc);
   return <div className="extra-lab">
-    <Scope>Given load, battery capacity and array power · Model cylindrical shadow and 10 s energy balance · Decision 70% charge floor.</Scope>
+    <Scope>Given load, battery capacity and array power · Model cylindrical shadow and constant loads between events · Decision 70% charge floor.</Scope>
     <div className="ops-controls">
       <Slider name="Beta angle (°)" min={0} max={90} value={betaDeg} format={value => value + '°'} onChange={setBeta} />
       <Slider name="Imaging per orbit (min)" min={0} max={40} value={imagingMin} format={min} onChange={setImaging} />
-      <Slider name="Imaging starts (% of orbit)" min={0} max={55} value={phase} format={value => value + '%'} onChange={setPhase} />
+      <Slider name="Imaging starts (% of orbit)" min={0} max={95} value={phase} format={value => value + '%'} onChange={setPhase} />
       <Slider name="Array output in sunlight (W)" min={180} max={600} step={10} value={arrayW} format={value => value + ' W'} onChange={setArray} />
       <Slider name="Orbits replayed" min={1} max={6} value={orbits} onChange={setOrbits} />
     </div>
@@ -185,13 +183,14 @@ export function EnergyLab({ initialBeta = 30, initialImaging = 6, initialPhase =
     <Legend items={[[ 'Model charge (dash)', nominal], ['Model eclipse (dotted band)', alternate], ['Decision charge floor (dash-dot)', limit]]} />
     <Metrics items={[
       ['Model eclipse each orbit', result.eclipseMin === 0 ? 'Full sun · 0 min' : min(fixed(result.eclipseMin, 2))],
-      ['Model minimum charge', minimumLabel],
-      ['Model ending charge', result.endSoc < 0 ? 'Energy deficit beyond empty' : percent(result.endSoc)],
-      ['Decision floor check', result.belowFloor ? 'Below 70% floor' : 'At or above 70% floor'],
+      ['Model minimum charge', percent(result.minSoc)],
+      ['Model ending charge', percent(result.endSoc)],
+      ['Model unmet demand', fixed(result.unservedWh, 1) + ' Wh'],
+      ['Decision floor check', result.depleted ? 'Depleted · revise plan' : result.belowFloor ? 'Below 70% floor' : 'At or above 70% floor'],
     ]} />
-    <p className="lab-caption">The profile repeats with a full initial battery and fixed downlink timing. Values below zero show cumulative energy deficit as a share of capacity. The model omits battery ageing, thermal effects and changes in delivered array power.</p>
-    <Ledger label="Inspect energy replay samples" columns={['Elapsed time', 'Lighting', 'Activity', 'Load (W)', 'Energy relative to capacity']}
-      rows={result.rows.filter((_, index) => index % 4 === 0).map(row => [
+    <p className="lab-caption">The profile starts with a full battery, uses 90% efficiency on charge and discharge, and carries recurring activities through orbit boundaries. Charge stops at zero. Unmet load accumulates separately. The model omits battery ageing and thermal effects.</p>
+    <Ledger label="Inspect energy replay intervals" columns={['Interval ends', 'Lighting', 'Activity', 'Load (W)', 'Energy relative to capacity']}
+      rows={result.rows.map(row => [
         clockTime(row.t * 60), row.sunlit ? 'Sunlight' : 'Eclipse',
         [row.imaging ? 'Imaging' : '', row.downlink ? 'Downlink' : ''].filter(Boolean).join(' and ') || 'Base',
         row.loadW, percent(row.soc),

@@ -297,35 +297,78 @@ export function eclipseMinutes(altitudeKm, betaDeg) {
   return fraction * orbitalPeriod(altitudeKm) / 60;
 }
 
-export const larkspurPower = Object.freeze({ arrayW: 420, baseW: 180, imagingW: 120, downlinkW: 90, downlinkMin: 10, capacityWh: 600, chargeEfficiency: 0.9, floorFraction: 0.7 });
+export const larkspurPower = Object.freeze({
+  arrayW: 420, baseW: 180, imagingW: 120, downlinkW: 90, downlinkMin: 10,
+  capacityWh: 600, chargeEfficiency: 0.9, dischargeEfficiency: 0.9, floorFraction: 0.7,
+});
 
-/** Battery state of charge at 10 s steps. Eclipse is centred at half an orbit, downlink starts at phase 0.70. */
+const wrapSeconds = (time, period) => ((time % period) + period) % period;
+
+/** Integrate constant loads between event boundaries, with recurring activity across orbit wrap. */
 export function energyTimeline({
   betaDeg = 30, imagingMin = 6, imagingPhase = 0.2, arrayW = larkspurPower.arrayW, orbits = 3,
-  power = larkspurPower, altitudeKm = larkspurOrbit.altitudeKm, stepS = 10,
+  power: powerOverrides, altitudeKm = larkspurOrbit.altitudeKm,
 } = {}) {
+  const power = { ...larkspurPower, ...powerOverrides };
+  if (!(power.capacityWh > 0 && Number.isFinite(power.capacityWh))
+    || !(power.chargeEfficiency > 0 && power.chargeEfficiency <= 1)
+    || !(power.dischargeEfficiency > 0 && power.dischargeEfficiency <= 1)) {
+    throw new RangeError('Battery capacity must be positive and efficiencies must be in (0, 1].');
+  }
+  if (!Number.isFinite(orbits) || orbits < 0) throw new RangeError('Orbit count must be finite and nonnegative.');
+  if (!Number.isFinite(altitudeKm) || altitudeKm <= 0 || !Number.isFinite(betaDeg) || !Number.isFinite(imagingPhase)) {
+    throw new RangeError('Use a positive orbit altitude and finite activity angles and phase.');
+  }
+  if ([arrayW, imagingMin, power.baseW, power.imagingW, power.downlinkW, power.downlinkMin]
+    .some(value => !Number.isFinite(value) || value < 0) || !(power.floorFraction >= 0 && power.floorFraction <= 1)) {
+    throw new RangeError('Loads, output and durations must be finite and nonnegative, with a charge floor from 0 to 1.');
+  }
   const period = orbitalPeriod(altitudeKm);
   const eclipseS = eclipseMinutes(altitudeKm, betaDeg) * 60;
+  const activities = [
+    { start: (period - eclipseS) / 2, length: eclipseS },
+    { start: wrapSeconds(imagingPhase * period, period), length: clamp(imagingMin * 60, 0, period) },
+    { start: period * 0.7, length: clamp(power.downlinkMin * 60, 0, period) },
+  ];
+  const edges = [...new Set([0, period, ...activities.flatMap(({ start, length }) =>
+    length > 0 && length < period ? [start, wrapSeconds(start + length, period)] : [],
+  )])].sort((a, b) => a - b);
   let energy = power.capacityWh;
   let minimum = energy;
   let spilledWh = 0;
+  let unservedWh = 0;
   const rows = [];
   const duration = orbits * period;
-  for (let t = 0; t < duration - 1e-9; t += stepS) {
-    const dt = Math.min(stepS, duration - t);
-    const phase = (t + dt / 2) % period;
-    const sunlit = !(phase >= period / 2 - eclipseS / 2 && phase < period / 2 + eclipseS / 2);
-    const imaging = phase >= imagingPhase * period && phase < imagingPhase * period + imagingMin * 60;
-    const downlink = phase >= 0.7 * period && phase < 0.7 * period + power.downlinkMin * 60;
-    const load = power.baseW + (imaging ? power.imagingW : 0) + (downlink ? power.downlinkW : 0);
-    const net = (sunlit ? arrayW : 0) - load;
-    energy += net * dt / 3600 * (net > 0 ? power.chargeEfficiency : 1);
-    if (energy > power.capacityWh) { spilledWh += energy - power.capacityWh; energy = power.capacityWh; }
-    minimum = Math.min(minimum, energy);
-    if (Math.round(t) % 60 === 0) rows.push({ t: (t + dt) / 60, soc: energy / power.capacityWh, sunlit, imaging, downlink, loadW: load });
+  for (let orbitStart = 0; orbitStart < duration - 1e-9; orbitStart += period) {
+    for (let index = 1; index < edges.length; index++) {
+      const start = orbitStart + edges[index - 1];
+      if (start >= duration) break;
+      const end = Math.min(orbitStart + edges[index], duration);
+      const phase = (start + end) / 2 - orbitStart;
+      const [eclipse, imaging, downlink] = activities.map(({ start, length }) => wrapSeconds(phase - start, period) < length);
+      const loadW = power.baseW + (imaging ? power.imagingW : 0) + (downlink ? power.downlinkW : 0);
+      const busWh = ((eclipse ? 0 : arrayW) - loadW) * (end - start) / 3600;
+      const deltaWh = busWh * (busWh >= 0 ? power.chargeEfficiency : 1 / power.dischargeEfficiency);
+      const nextWh = energy + deltaWh;
+      spilledWh += Math.max(0, nextWh - power.capacityWh);
+      unservedWh += Math.max(0, -nextWh) * power.dischargeEfficiency;
+      const boundedWh = clamp(nextWh, 0, power.capacityWh);
+      const interval = { sunlit: !eclipse, imaging, downlink, loadW };
+      if (boundedWh !== nextWh && boundedWh !== energy) {
+        const boundaryTime = start + (end - start) * (boundedWh - energy) / deltaWh;
+        rows.push({ t: boundaryTime / 60, soc: boundedWh / power.capacityWh, ...interval });
+      }
+      energy = boundedWh;
+      minimum = Math.min(minimum, energy);
+      rows.push({ t: end / 60, soc: energy / power.capacityWh, ...interval });
+    }
   }
   const minSoc = minimum / power.capacityWh;
-  return { rows, eclipseMin: eclipseS / 60, minSoc, endSoc: energy / power.capacityWh, spilledWh, belowFloor: minSoc < power.floorFraction, periodMin: period / 60 };
+  return {
+    rows, eclipseMin: eclipseS / 60, periodMin: period / 60,
+    minSoc, endSoc: energy / power.capacityWh, spilledWh, unservedWh,
+    depleted: minimum === 0, belowFloor: minSoc < power.floorFraction,
+  };
 }
 
 // ---------- Space packets ----------
@@ -467,8 +510,11 @@ export function dailyAverageTemperatures(seed = 11) {
   return Array.from({ length: 60 }, (_, day) => 20 + 0.06 * day + (random() - 0.5) * 0.5);
 }
 
-/** Least-squares fit of the last `days` values; projects the day a limit is crossed with a ±2 standard-error slope band. */
+/** Least-squares fit and a slope sensitivity pivoting about the mean of the included data. */
 export function fitTrend(values, { days = 30, limit = 26 } = {}) {
+  if (values.length < 3) {
+    return { status: 'insufficient-data', crossingDay: null, earliestDay: null, latestDay: null };
+  }
   const n = clamp(Math.round(days), 3, values.length);
   const xs = Array.from({ length: n }, (_, k) => values.length - n + k);
   const ys = values.slice(values.length - n);
@@ -479,8 +525,19 @@ export function fitTrend(values, { days = 30, limit = 26 } = {}) {
   const intercept = meanY - slope * meanX;
   const residual = Math.sqrt(xs.reduce((sum, x, k) => sum + (ys[k] - intercept - slope * x) ** 2, 0) / (n - 2));
   const slopeSe = residual / Math.sqrt(sxx);
-  const crossing = rate => rate > 0 ? (limit - intercept) / rate : null;
-  return { slope, intercept, slopeSe, residual, crossingDay: crossing(slope), earliestDay: crossing(slope + 2 * slopeSe), latestDay: crossing(slope - 2 * slopeSe) };
+  const lastDay = xs.at(-1);
+  const thresholdReached = meanY + slope * (lastDay - meanX) >= limit;
+  const crossing = rate => {
+    if (meanY + rate * (lastDay - meanX) >= limit) return lastDay;
+    return rate > 0 ? meanX + (limit - meanY) / rate : null;
+  };
+  const crossingDay = thresholdReached ? null : crossing(slope);
+  return {
+    status: thresholdReached ? 'already-at-or-above' : crossingDay === null ? 'no-upward-crossing' : 'projected',
+    slope, intercept, slopeSe, residual, meanDay: meanX, meanTemperature: meanY, crossingDay,
+    earliestDay: thresholdReached ? null : crossing(slope + 2 * slopeSe),
+    latestDay: thresholdReached ? null : crossing(slope - 2 * slopeSe),
+  };
 }
 
 // ---------- Anomaly diagnosis ----------
