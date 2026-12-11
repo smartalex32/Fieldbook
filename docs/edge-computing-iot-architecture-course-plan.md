@@ -533,3 +533,21 @@ The course module, lesson references and focused tests are local to this workstr
 - EC-3 remaining model checks cover direct-call duty fractions above 100%, input validation and consistent year conversion. The lab’s control ranges stay within schedulable duty cycles.
 - EC-4 remaining model checks cover an unknown strategy and selecting offset evidence from replayed provenance. The learner uses fixed, named policies and the seven audited edits.
 - EC-5 remaining model checks cover direct calls with saturated queues, zero-size payloads, degenerate quantization inputs, undefined availability and unknown inference devices. The lesson controls use bounded inputs and the fixed quantization vector.
+
+#### Maintainability review
+
+The course manifest is importable by Node. Lesson modules use the course’s existing introduction and practice helpers. The three media entry points load lazily. Model calculations are independent of React and browser APIs. The focused test verifies 46 lesson routes, 47 scored assessments, 10 unit sequences, 12 figure placements, the 858-minute estimate, available refreshers and all eight lab kinds. The production build with temporary registration emitted a separate edge lab chunk. Reviewed the workstream diff for ownership, route compatibility and unrelated edits.
+
+#### Desktop acceptance
+
+Chromium with Playwright 1.65.2 on a disposable production build at 1,280 × 760–800 CSS px, in Field Paper and Blueprint Dark. Verified the normal catalog, overview and preparation routes, direct lessons, glossary and equation focus, figure expansion and Escape, lab changes and Reset, scoring and progress persistence, reference, sources and capstone.
+
+#### Mobile acceptance
+
+Chromium at 320 × 760–800 CSS px in both themes. Exercised the same learner routes, with touch emulation for figure expansion, lab disclosures, checkboxes and Reset. Verified accessible diagram enlargement and horizontal panning, and checked document width throughout.
+
+#### Adversarial UI testing
+
+The course’s 17 focused Chromium checks passed on the disposable production build. At 320 and 1,280 CSS px with 200% text and reduced motion in both themes, checked slider endpoints, reset, inner-table panning, document overflow and invalid output. Simulated a failed lazy JavaScript request and recovered with Reload lesson. Checked unsupported precision, merge under clock skew, staged rollback and a cut backhaul. Automated axe scans of course figures and lab content found no violations in four width/theme combinations.
+
+Type checking, production build, all 12 focused Node tests and `git diff --check` passed. With disposable PostgreSQL databases, the full Node suite passed 879 tests and failed the shared planned-listing assertion. That failure reproduced against the original handoff commit `19017640`, which expects 0 roadmap reservations and finds 15 planned entries. The existing-course Chromium suite was stopped after 197 passes to finish the course handoff. The full Batch 16 registry and browser matrix remain with integration.
