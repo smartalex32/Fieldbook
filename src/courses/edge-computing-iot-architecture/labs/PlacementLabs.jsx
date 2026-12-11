@@ -33,7 +33,7 @@ export function PlacementLab(options) {
     </div>
     <Metrics items={[
       ['Model · trigger latency', trigger.latency === null ? 'Delivery blocked' : quantity(trigger.latency, 's', 3)],
-      ['Model · backhaul payload sent', quantity(plan.bytesPerDay / 1e6, 'MB/day', 3)],
+      [plan.outage ? 'Model · backhaul payload sent' : 'Model · daily payload demand', quantity(plan.bytesPerDay / 1e6, 'MB/day', 3)],
       ...(plan.outage ? [['Model · payload awaiting backhaul', quantity(plan.queuedBytesPerDay / 1e6, 'MB/day', 3)]]
         : [['Model · link share', percent(plan.utilisation)], ['Model · 30-day transfer cost', quantity(plan.monthlyCost, 'units')]]),
     ]} />
@@ -51,7 +51,7 @@ export function PlacementLab(options) {
       })}
     </div>
     <DataTable title="Inspect workload budgets and outage behaviour"
-      headers={['Workload', 'Placement', 'Deadline', 'Connected time', 'Current delivery time', 'Deadline check', 'Sent per day', 'Awaiting backhaul per day']}
+      headers={['Workload', 'Placement', 'Deadline', 'Connected time', 'Current delivery time', 'Deadline check', 'Current link payload per day', 'Awaiting backhaul per day']}
       rows={plan.rows.map(row => [row.title, tiers[row.tier], quantity(workloads[row.id].deadline, 's', 0),
         quantity(row.onlineLatency, 's', 3), row.latency === null && row.feasible ? 'Blocked' : quantity(row.latency, 's', 3),
         deadlineStatus(row), quantity(row.bytesPerDay / 1e6, 'MB', 3), quantity(row.queuedBytesPerDay / 1e6, 'MB', 3)])} />

@@ -52,6 +52,7 @@ export const offlineFirst = unit('offline-first', 'Working through outages',
     review: ['Which acknowledgement lets the gateway release the sole durable local copy when the contract requires archive persistence?', ['A confirmed archive commit for that record', 'A radio acknowledgement from the gateway', 'A connection established to the broker'], 0, 'Only the archive commit confirms that another durable copy exists under this contract.'],
     illustration: true, figureAfter: 'Decide which history matters',
     ...lab('outage', 'Compare drop newest with evict images first. Switch the drain order and compare how soon the saved readings arrive.', 'The model uses constant class arrival rates and continuous byte capacity.'),
+    equationNotation: { B: 'Stored backlog in bytes.', S: 'Restored payload service rate in B/s.', A: 'Live arrival rate in B/s.' },
     sources: [azureOffline, bundle, mqtt('§4.3 Quality of Service levels')],
   }),
   practice('local-persistence', 'Local persistence', 'Choose a durability policy and estimate how its writes consume flash endurance.', {
@@ -113,7 +114,7 @@ export const synchronization = unit('synchronization', 'Synchronisation and reco
   }),
   practice('conflict-resolution', 'Conflict resolution', 'Choose merge rules separately for a counter, flags and a calibration offset.', {
     teach: [
-      ['See which edits a timestamp rule discards', '**Last-writer-wins (LWW)** keeps the value with the greatest timestamp plus a deterministic tie break. Whole-record LWW can discard independent edits to different fields. Field-level LWW narrows the overwrite, but clocks can still rank competing values in the wrong order.'],
+      ['See which edits a timestamp rule discards', '**Last-writer-wins (LWW)** keeps the value with the greatest timestamp. In this exercise the gateway wins ties, so the same two records produce the same choice each time. Whole-record LWW can discard independent edits to different fields. Field-level LWW narrows the overwrite, but clocks can still rank competing values in the wrong order.'],
       ['Detect changes that neither writer saw', 'A **version vector** records an update counter per replica. If one vector is at least as large in every entry and larger in one, it includes progress beyond the other. If each vector is higher in a different entry, the edits are **concurrent**. Detecting a conflict lets the system hold it for review.'],
       ['Choose a type that matches the record', 'A **conflict-free replicated data type (CRDT)** takes concurrent updates and converges under a deterministic rule. Use a grow-only counter with one component per writer, merged by taking the maximum of each component before summing. An **add-wins set** keeps a concurrent addition that the removing site did not see. A **multi-value register** keeps both concurrent assignments. Choose the active calibration as a separate decision with evidence.'],
     ],

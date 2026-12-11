@@ -153,6 +153,8 @@ All sources were accessed between 10 and 11 December 2026. **Inspected** means t
 - IETF RFC 9334, *Remote ATtestation procedureS (RATS) Architecture* (2023), §4. Inspected. [RFC 9334](https://www.rfc-editor.org/rfc/rfc9334)
 - IETF RFC 5905, *Network Time Protocol Version 4* (2010), §7.3 and §8. Inspected. [RFC 5905](https://www.rfc-editor.org/rfc/rfc5905)
 - IETF RFC 9171, *Bundle Protocol Version 7* (2022), §§1 and 4.3.1. Inspected. [RFC 9171](https://www.rfc-editor.org/rfc/rfc9171)
+- Wagner, R. J. et al. *Guidelines and Standard Procedures for Continuous Water-Quality Monitors*. U.S. Geological Survey Techniques and Methods 1–D3 (2006), pp. 12–16 and 25–31. Inspected for fouling and calibration drift. [Report](https://pubs.usgs.gov/tm/2006/tm1D3/pdf/TM1D3.pdf#page=36)
+- IETF RFC 7641, *Observing Resources in the Constrained Application Protocol* (2015), §§3.1 and 4.1. Inspected. [RFC 7641](https://www.rfc-editor.org/rfc/rfc7641)
 - IETF RFC 7252, *The Constrained Application Protocol (CoAP)* (2014), §§4.2–4.8. Inspected for the Messaging course on 9 December 2026. [RFC 7252](https://www.rfc-editor.org/rfc/rfc7252)
 - OASIS. *MQTT Version 5.0* (2019), §§3.1.2.11, 4.3, 4.9. Inspected for the Messaging course. [Specification](https://docs.oasis-open.org/mqtt/mqtt/v5.0/mqtt-v5.0.html)
 - Object Management Group. *Data Distribution Service (DDS) 1.4* (2015), §2.2.3. Inspected for the Messaging course. [Specification](https://www.omg.org/spec/DDS/1.4/)
@@ -351,12 +353,12 @@ All labs share one lazy entry point (`labs/EdgeLab.jsx`). Calculation and rollou
 
 | Lab | Relationship shown | Controls | Lessons | Assumptions and limits |
 | --- | --- | --- | --- | --- |
-| `placement` | Whether each workload meets its deadline, keeps working through an outage and how much backhaul and money the configuration uses | Tier for each of five workloads, backhaul rate, round-trip time, backhaul outage, cost view | `workload-placement`, `edge-economics` | Fixed synthetic compute times per tier. One radio transfer takes 3 s. Backhaul priced at a synthetic rate per GB. No queueing. |
+| `placement` | Whether each workload meets its deadline, keeps working through an outage and how much backhaul and money the configuration uses | Tier for each of five workloads, backhaul rate, round-trip time, outage and payload price | `workload-placement`, `edge-economics` | Fixed synthetic compute times per tier. One radio transfer takes 3 s. Backhaul priced at a synthetic rate per GB while connected. An outage blocks link delivery, exposes the payload rate that needs storage and marks cloud inputs stale. No queueing. |
 | `latency` | Local and remote latency against link rate, the crossover rate, and how background load raises remote latency | Payload size, link rate, round-trip time, background utilisation, gateway and cloud inference time | `latency-budgets`, `bandwidth-budgets` | Remote wait uses the M/M/1 mean wait with service time equal to the payload's transmission time. Propagation is folded into the round-trip time. |
 | `filtering` | How deadband, heartbeat and window aggregation reduce messages and what they do to the reconstructed peak | Policy, deadband, heartbeat, window length | `filtering-and-aggregation` | A deterministic 24-hour synthetic hydrograph sampled each minute with seeded noise. Reconstruction holds the last value. |
 | `resources` | Node battery life from duty cycles, gateway solar energy balance with inference load, and flash lifetime from write rate | View, then view-specific sliders | `constrained-computing`, `energy-trade-offs`, `constrained-model-deployment`, `local-persistence` | Synthetic currents and ratings. No temperature effects, self-discharge or battery ageing. Flash lifetime is a linear endurance estimate. |
 | `inference` | Model size and latency against precision and hardware, and the rounding error of affine quantization | Precision, hardware, model operations, parameters | `quantization`, `hardware-acceleration` | Roofline-style estimate: the slower of compute and memory time plus a fixed overhead. Synthetic effective throughput. Error shown on a fixed weight vector, not on accuracy. |
-| `outage` | Spool fill, loss by class and drain order after an outage | Outage hours, spool capacity, restored link rate, overflow policy, drain order | `store-and-forward` | Constant arrival rates per class. One gateway. Link service counts payload only. |
+| `outage` | Spool fill, loss by class and drain order after an outage | Outage hours, spool capacity, restored link rate, overflow policy, drain order | `store-and-forward` | Constant arrival rates per class. One gateway. Link service counts payload only. Retained intervals distinguish dropping newest from dropping oldest. |
 | `reconciliation` | How merge strategies and clock skew change the state of two replicas after a partition | Merge strategy, gateway clock skew | `eventual-consistency`, `conflict-resolution` | A fixed script of seven edits on two replicas. No network delay during merge. |
 | `ota` | Signed-package gating, A/B trial recovery and the number of devices exposed by rollout strategy | Strategy, synthetic release outcome, waves requested, later waves approved, automatic recovery | `firmware-updates` | Independent 200-device bench fixture with a fixed one-in-ten cold-boot regression. No update package or live networking. |
 
@@ -368,6 +370,7 @@ All labs share one lazy entry point (`labs/EdgeLab.jsx`). Calculation and rollou
 | `latency` | Same with background utilisation 0.5 | Wait 0.96 s. Remote 2.09 s. Crossover ≈ 3,048 kbit/s |
 | `placement` | Smoke classifier in the cloud, 2 cameras, 120 kB each minute | 345.6 MB/day. At 1,000 kbit/s the link carries 10,800 MB/day, so utilisation is 3.2 % |
 | `placement` | Smoke classifier at the gateway, results 200 B each minute plus one image an hour per camera | 2 × (288,000 + 2,880,000) B = 6.336 MB/day |
+| `placement` | Smoke in the cloud with backhaul off | Delivery blocked, zero payload transferred, 345.6 MB/day awaiting backhaul for that workload. The node trigger still meets its deadline and the forecast runs on stale inputs. |
 | `placement` | Flood trigger at the gateway | 3 s up + 0.005 s + 3 s down = 6.005 s, which misses the 5 s deadline |
 | `filtering` | Deadband 0 mm | 1,440 messages and zero reconstruction error |
 | `filtering` | Any deadband \(D > 0\) | Maximum hold error below \(D\). At least one message per heartbeat interval |
@@ -475,6 +478,8 @@ Static figures (in `Illustration.jsx`):
 | OPC UA PubSub maps to UDP, Ethernet and MQTT transports | OPC UA Part 14 §7.3 contents | Inspected |
 | ISA/IEC 62443-3-2 assigns zones and conduits and target security levels | ISA 62443 series overview | Inspected |
 | MQTT QoS levels apply per hop; CoAP confirmable retransmission defaults | MQTT 5.0 §4.3; RFC 7252 §4.8 | Inspected for Messaging |
+| CoAP Observe registers interest with a GET option and returns later notifications | RFC 7641 §§3.1 and 4.1 | Inspected |
+| Fouling and calibration drift have separate field checks and correction records | USGS Techniques and Methods 1–D3, pp. 12–16 and 25–31 | Inspected |
 | A CRDT can be modified at any replica without coordination, and replicas that received the same updates reach the same state | Preguiça et al. (2018), Definition | Inspected |
 | State-based merge computes the join of a semilattice; operations inflate the state | Preguiça et al. (2018), Synchronization model | Inspected |
 | A counter counts increments and decrements, which commute | Preguiça et al. (2018), Concurrency semantics | Inspected. The per-replica counter layout is taught as an implementation and checked by the lab test |
@@ -516,5 +521,15 @@ Static figures (in `Illustration.jsx`):
 | Date | Reviewer | Scope | Findings and disposition |
 | --- | --- | --- | --- |
 | 11 December 2026 | Claude Opus 5.5 (author) | Plan, source register, witnesses and verification register | Initial plan committed before authoring. |
-| Pending | Independent AI review | Lessons, labs, figures and scored assessments | Not yet requested. |
+| 11 December 2026 | Independent Batch 16 model reviewer | Recovered analytical models and reference witnesses | EC-1 applied across placement, the interactive lab and tests. EC-2 now shows the retained interval by class and plots reconnect beyond 48 h. EC-3 documents the always-on baseline. EC-4 separates the add-wins result from physical evidence, records the tie break and corrects the edit count. EC-5 includes the requested staged OTA lab and witnesses. |
+| 11 December 2026 | Codex implementation pass | All 46 lessons, 36 worked examples and knowledge checks, 10 reviews, capstone, 12 figures, eight lab kinds and course references | Checked lesson order, plain-English explanation of decisions, source and model assumptions, practice keys, route IDs, figure anchors, unit conversions and lazy boundaries. Clarified the trigger’s time origin and the source and scope of calibration, deadband and CoAP claims. |
+| Pending | Independent instructional and media review | Lessons, figures, authored labs and scored assessments | Integration review. The existing independent review covered the recovered model checkpoint. |
 | Pending | Human subject-matter expert | Whole course | Not yet requested. |
+
+### Integration handoff
+
+The course module, lesson references and focused tests are local to this workstream. Integration connects the course to the live catalog and adds the four linked overview refreshers named in the preparation map.
+
+- EC-3 remaining model checks cover direct-call duty fractions above 100%, input validation and consistent year conversion. The lab’s control ranges stay within schedulable duty cycles.
+- EC-4 remaining model checks cover an unknown strategy and selecting offset evidence from replayed provenance. The learner uses fixed, named policies and the seven audited edits.
+- EC-5 remaining model checks cover direct calls with saturated queues, zero-size payloads, degenerate quantization inputs, undefined availability and unknown inference devices. The lesson controls use bounded inputs and the fixed quantization vector.

@@ -33,3 +33,5 @@ export const suit = source('IETF RFC 9019, A Firmware Update Architecture for In
 export const rats = source('IETF RFC 9334, Remote ATtestation procedureS (RATS) Architecture, §4', 'https://www.rfc-editor.org/rfc/rfc9334');
 export const bundle = source('IETF RFC 9171, Bundle Protocol Version 7, §§1 and 4.3.1', 'https://www.rfc-editor.org/rfc/rfc9171');
 export const mlOperations = source('Janapa Reddi et al., Machine Learning Systems, Vol. I, ch. 14 ML Operations', 'https://mlsysbook.ai/vol1/14_ml_ops/14_ml_ops.html');
+export const usgsWaterQuality = source('Wagner et al., USGS Techniques and Methods 1–D3 (2006), pp. 12–16 and 25–31', 'https://pubs.usgs.gov/tm/2006/tm1D3/pdf/TM1D3.pdf#page=36');
+export const coapObserve = source('IETF RFC 7641, Observing Resources in CoAP, §§3.1 and 4.1', 'https://www.rfc-editor.org/rfc/rfc7641');

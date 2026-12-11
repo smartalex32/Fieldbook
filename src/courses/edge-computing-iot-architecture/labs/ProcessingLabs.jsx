@@ -31,8 +31,8 @@ export function FilteringLab(options) {
       xDomain={[0, 24]} xTicks={[0, 6, 12, 18, 24]} compactXTicks={[0, 12, 24]}
       yDomain={[380, 820]} yTicks={[400, 500, 600, 700, 800]} responsive>
       {(x, y) => <>
-        <polyline points={polyline(samples, minute => x(minute / 60), y)} stroke={color.teal} strokeWidth="2.4" fill="none" />
-        <polyline points={polyline(reconstructed, minute => x(minute / 60), y)} stroke={color.blue} strokeWidth="2" strokeDasharray="5 4" fill="none" />
+        <polyline vectorEffect="non-scaling-stroke" points={polyline(samples, minute => x(minute / 60), y)} stroke={color.teal} strokeWidth="2.4" fill="none" />
+        <polyline vectorEffect="non-scaling-stroke" points={polyline(reconstructed, minute => x(minute / 60), y)} stroke={color.blue} strokeWidth="2" strokeDasharray="5 4" fill="none" />
         <circle cx={x(result.peakMinute / 60)} cy={y(result.truePeak)} r={4} fill={color.teal} />
       </>}
     </Axes>
@@ -129,7 +129,7 @@ export function InferenceLab(options) {
       yDomain={[-0.9, 1.3]} yTicks={[-0.8, -0.4, 0, 0.4, 0.8, 1.2]} responsive>
       {(x, y) => <>
         <line x1={x(-0.8)} y1={y(-0.8)} x2={x(1.2)} y2={y(1.2)} stroke={color.teal} strokeWidth="2" />
-        <polyline points={polyline(mapping, x, y)} fill="none" stroke={color.blue} strokeWidth="2.5" strokeDasharray="4 3" />
+        <polyline vectorEffect="non-scaling-stroke" points={polyline(mapping, x, y)} fill="none" stroke={color.blue} strokeWidth="2.5" strokeDasharray="4 3" />
       </>}
     </Axes>
     <p>Solid line · exact reconstruction. Dashed steps · approximate reconstruction from stored integers.</p>
