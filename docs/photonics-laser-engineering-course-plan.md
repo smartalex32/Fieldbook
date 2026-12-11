@@ -170,3 +170,20 @@ The virtual Gaussian lab uses a free-space model, with focusing taught in a sepa
 ### Validation runs
 
 With temporary local registration, the focused browser suite passed 17 Chromium tests on port 4204 and 17 WebKit tests on port 4206. Type checking and the production build passed. Four platform browser tests and the Node/private Worker/public Worker smoke checks passed with disposable PostgreSQL databases. The temporary registration exposed three expected failures in checks that pin existing domain membership, planned reservations and legacy domain membership. The course and other 912 Node tests passed in that run. After restoring the registry byte-for-byte, all 915 Node tests, type checking and the build passed. The full Chromium suite on port 4204 passed all 925 baseline cases, with the 17 Photonics cases skipped by the unregistered-course guard. The browser spec activates when the integration registry includes the course. Integration owns the catalog and pinned expectations.
+
+### Independent review and integration response
+
+The [independent technical and instructional review](batch-17/reviews/photonics.md) covered all 33 lessons, 51 scored items, seven figures and seven labs. Its independent calculations matched the worked values and answer keys. The resolutions below keep all course, lesson, assessment and question IDs.
+
+| Finding | Disposition |
+| --- | --- |
+| 1 · Safety classification | Replaced the proposed power-to-class selector in the visual record. Product classification depends on accessible emission under prescribed conditions. Installed fibre systems require assessment at accessible locations. The course uses a virtual fault scenario and an approved-verification decision. [IEC 60825-1](https://webstore.iec.ch/en/publication/3587) · [IEC 60825-2](https://webstore.iec.ch/en/publication/29858) |
+| 2 · Equation definitions | Used explicit symbol keys for Greek-letter subscripts and supplied the missing radius, responsivity, power and signed fringe-count definitions. Tested every rendered concept display and reference tooltip for a definition, with keyboard focus and Escape. |
+| 3 · Assessment patterns | Varied the unit and capstone key order and rewrote the timing and calibrated-observation distractors. |
+| 4 · Verification alignment | Documented all seven delivered experiments, the distinct 20 km case, and the exact Airy linewidth. Kept the alternative fibre and detector inputs as separate analytical checks. |
+| 5 · Resonance interpretation | Worked both half-power crossings, added them to the exact-value table, and provided a central peak view for narrow resonances. |
+| 6 · Source precision | Pinpointed the MIT passive optics sections, the opening of CODATA Table XXXII, Beausoleil’s ring spacing passage, and Jacob Samuel Levy’s dissertation section. Added ANSI Z136.1-2022 and identified the archived OSHA terminology source. |
+| 7 · Diagram and ceiling | Made the field arrows equal in length, distinguished launched and received pulse styles, and showed that a reading at the detector ceiling leaves the input unresolved. |
+| 8 · Evidence and first use | Introduced relevant optical measurement terms and units, named the wavelength-width convention, and made the missing displacement tolerance and model uncertainty explicit in the capstone. Linked measurement uncertainty as further study. |
+
+Seven focused Node tests passed. The post-review integrated Chromium run exercised every Photonics concept and reference tooltip, the exact half-power crossings, the high-reflectance detail view, the detector’s exact ceiling and the learner routes in the two themes. All 68 browser cases across the three revised courses in that run passed. Human optical and laser safety subject-matter approval remains pending.
