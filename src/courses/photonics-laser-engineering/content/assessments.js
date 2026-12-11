@@ -54,7 +54,7 @@ const reviews = {
       'Multiply incident power by responsivity at that wavelength.'),
     item('noise', 'detector-noise', 'A receiver is dominated by white electronics noise. What happens to root-mean-square noise if noise bandwidth doubles?',
       ['It halves.', 'It grows by √2.', 'It doubles.', 'It stays fixed.'], 1,
-      'Integrated noise power doubles; root-mean-square amplitude is the square root of that power.'),
+      'Integrated noise power doubles. Root-mean-square amplitude is the square root of that power.'),
     item('spectrum', 'optical-spectroscopy', 'Corrected sample power is 2 µW and reference power is 20 µW at the same wavelength. What is absorbance?',
       ['0.10', '0.30', '1.00', '10.0'], 2,
       'Transmittance is one tenth, whose negative base-ten logarithm is 1.00.'),
