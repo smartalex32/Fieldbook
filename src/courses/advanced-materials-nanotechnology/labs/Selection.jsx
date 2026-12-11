@@ -1,0 +1,64 @@
+import React, { useState } from 'react';
+import { Axes, Legend, Slider } from '../../../components/lab/PlotKit.jsx';
+import { Lab, Select, blue, format, secondary, warning } from './LabParts.jsx';
+import { screenEnclosures, stiffnessIndex } from './models.js';
+
+const geometries = [['panel', 'Panel in bending'], ['tie', 'Tie in tension']];
+const massFormat = format('kg', 2);
+const indexFormat = (value, geometry) => value.toFixed(3) + (geometry === 'panel' ? ' GPa⅓/(Mg/m³)' : ' GPa/(Mg/m³)');
+
+function SelectionPlot({ candidates, floor }) {
+  return <>
+    <Axes label="Synthetic enclosure material map. Rings pass all gates; crosses fail at least one."
+      xLabel="log₁₀ density (Mg/m³)" yLabel="log₁₀ modulus (GPa)"
+      xDomain={[0, 0.6]} yDomain={[1, 2]} xTicks={[0, 0.2, 0.4, 0.6]} compactXTicks={[0, 0.3, 0.6]}
+      yTicks={[1, 1.5, 2]} responsive>
+      {(x, y) => <>
+        <line x1={x(0)} x2={x(0.6)} y1={y(Math.log10(floor))} y2={y(Math.log10(floor))}
+          stroke={warning} strokeDasharray="8 3 2 3" strokeWidth={2} vectorEffect="non-scaling-stroke" />
+        {candidates.map(candidate => {
+          const left = x(Math.log10(candidate.density));
+          const top = y(Math.log10(candidate.lower));
+          const passes = candidate.failures.length === 0;
+          return <g key={candidate.id} aria-label={candidate.label + (passes ? ' passes' : ' fails')}>
+            {passes
+              ? <circle cx={left} cy={top} r={5} fill="var(--plot)" stroke={secondary} strokeWidth={2.5} vectorEffect="non-scaling-stroke" />
+              : <path d={`M${left - 5} ${top - 5}l10 10m0 -10l-10 10`} stroke={blue} strokeWidth={2.5} vectorEffect="non-scaling-stroke" />}
+            <text x={left + 8} y={top + 4} fill="var(--text)" paintOrder="stroke" stroke="var(--chart-halo)"
+              strokeWidth={3} strokeLinejoin="round">{candidate.id === 'polymer' ? 'Polymer' : candidate.label}</text>
+          </g>;
+        })}
+      </>}
+    </Axes>
+    <Legend items={[[ 'Pass all gates (ring)', secondary], ['Fail a gate (cross)', blue], ['Stiffness floor (dash-dot)', warning]]} />
+  </>;
+}
+
+export default function Selection() {
+  const [mass, setMass] = useState(115);
+  const [modulus, setModulus] = useState(35);
+  const [retention, setRetention] = useState(85);
+  const [geometry, setGeometry] = useState('panel');
+  const screened = screenEnclosures(mass / 100, modulus, retention);
+  const passing = screened.filter(option => !option.failures.length).sort((a, b) => a.mass - b.mass);
+  const best = passing[0];
+  return <Lab
+    controls={<>
+      <Slider name="Maximum dry mass" value={mass} onChange={setMass} min={70} max={150} step={5} format={v => massFormat(v / 100)} />
+      <Slider name="Minimum conservative modulus" value={modulus} onChange={setModulus} min={10} max={80} step={5} format={format('GPa')} />
+      <Slider name="Minimum wet stiffness retention" value={retention} onChange={setRetention} min={75} max={100} format={v => v + '%'} />
+      <Select name="Ideal index geometry" value={geometry} onChange={setGeometry} options={geometries} />
+    </>}
+    scope="Inputs are synthetic candidate designs. The logarithmic material map uses conservative directional modulus. The ideal geometry index uses nominal modulus and density for early comparisons; the actual case ranks eligible options by supplied part mass."
+    metrics={[[ 'Candidates passing all gates', passing.length], ...(best ? [['Lightest passing option', best.label], ['Passing dry mass', massFormat(best.mass)]] : [])]}
+    headers={['Candidate', 'Mass (kg)', 'Density (Mg/m³)', 'Nominal (GPa)', 'Conservative (GPa)', 'Wet retention (%)', 'Ideal material index', 'Decision']}
+    rows={screened.map(option => [
+      option.label, option.mass.toFixed(2), option.density.toFixed(2), option.nominal, option.lower, option.retention,
+      indexFormat(stiffnessIndex(option.nominal, option.density, geometry), geometry),
+      option.failures.length ? 'Fail · ' + option.failures.join(', ') : 'Pass',
+    ])}
+  >
+    <SelectionPlot candidates={screened} floor={modulus} />
+    <p className="materials-decision">{best ? best.label + ' is the lightest passing option.' : 'No candidate passes all constraints.'}</p>
+  </Lab>;
+}
