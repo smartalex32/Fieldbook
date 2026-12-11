@@ -100,7 +100,7 @@ export const qualification = [
   lesson({
     id: 'kittiwake-exposure-review', title: 'Review Kittiwake’s exposure', summary: 'Build a conditional orbit recommendation from exposure, margins and evidence gaps.',
     prerequisites: ['environmental-testing-and-evidence', 'atomic-oxygen-and-ultraviolet', 'meteoroid-and-debris-flux'], minutes: 20,
-    relevance: 'Further study. Spacecraft Systems Engineering covers vehicle resource and subsystem trades. Space Mission Operations & Ground Systems covers procedure execution and contact decisions.',
+    relevance: 'Further study. [Spacecraft Systems Engineering](#course/spacecraft-systems-engineering/overview) covers vehicle resource and subsystem trades. [Space Mission Operations & Ground Systems](#course/space-mission-operations-ground-systems/overview) covers procedure execution and contact decisions.',
     concepts: [
       ['Start with the science and disposal constraints', 'Kittiwake needs three science years and must end its orbit within five years of mission end. Option A is 450 km at 51.6° and option B is 700 km at about 98.2°. Use mass 150 kg, projected area 0.90 m² and drag coefficient 2.2 for the nominal vehicle. The orbital decay labs use a 150 km stop as a teaching proxy.'],
       ['Combine separate estimates in one trade', 'Compare lifetime, dose through 2.5 mm equivalent aluminium, atomic oxygen and single-event exposure. Treat light, radiation and density as distinct inputs. Flag the estimates that depend on activity, changes to attitude and how the spacecraft reaches disposal configuration.'],

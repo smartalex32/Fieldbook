@@ -56,7 +56,7 @@ The course follows the conceptual design of **Larkspur Concept**, a synthetic sm
 | Failure modes and effects | `fault-management` | Optional refresher: Risk Management [`failure-modes-and-effects`](#course/risk-management-decision-analysis/failure-modes-and-effects) |
 | Weighted trade study | `coupled-resource-trade` | Optional refresher: Systems Engineering [`trade-studies`](#course/systems-engineering/trade-studies) |
 
-The overview lists the four preparation lessons named in the Batch 16 preflight (Systems `trade-studies`, Electrical `current-resistance-power`, Mechanical `structural-loads-and-safety`, GNC `inside-a-feedback-loop`), and the lessons above link their refreshers through `relevance` where they are first needed. All overview links point to published courses, so no cycle is possible. Space Mission Operations and Space Environment are listed as further study without routes.
+The overview lists the four preparation lessons named in the Batch 16 preflight (Systems `trade-studies`, Electrical `current-resistance-power`, Mechanical `structural-loads-and-safety`, GNC `inside-a-feedback-loop`), and the lessons above link their refreshers through `relevance` where they are first needed. The reference page links to Space Mission Operations and Space Environment for further study.
 
 ## Sources
 
