@@ -144,35 +144,48 @@ function hopSeconds(from, to, bytes, { linkKbps, rttMs }) {
 
 export function placementPlan({ placement = defaultPlacement, linkKbps = basin.backhaulKbps, rttMs = basin.rttMs, outage = false, pricePerGb = basin.pricePerGb } = {}) {
   const link = { linkKbps, rttMs };
+  const backhaulDown = outage || linkKbps <= 0;
   const rows = Object.entries(workloads).map(([id, workload]) => {
     const tier = placement[id] ?? defaultPlacement[id];
     const compute = workload.compute[tier];
     if (compute == null) {
-      return { id, title: workload.title, tier, feasible: false, reason: workload.infeasible?.[tier] ?? 'Not available on this tier.',
-        latency: null, meets: false, offline: 'unavailable', bytesPerDay: 0 };
+      return {
+        id, title: workload.title, tier, feasible: false, reason: workload.infeasible?.[tier] ?? 'Not available on this tier.',
+        latency: null, meets: null, onlineLatency: null, offline: 'unavailable',
+        bytesPerDay: 0, queuedBytesPerDay: 0, onlineBytesPerDay: 0,
+      };
     }
-    const latency = hopSeconds(workload.source, tier, workload.inputBytes, link) + compute + hopSeconds(tier, workload.acts, 16, link);
+    const onlineLatency = finite(
+      hopSeconds(workload.source, tier, workload.inputBytes, link) + compute + hopSeconds(tier, workload.acts, 16, link),
+    );
     const places = [workload.source, tier, workload.acts];
     let offline;
     if (places.every(place => place !== 'cloud')) offline = 'continues';
     else if (tier !== 'cloud' && workload.source !== 'cloud') offline = 'deferred';
     else if (workload.source !== 'cloud') offline = 'waits';
     else offline = 'stale';
-    const bytesPerDay = workload.results(tier) + workload.raw(tier);
+    // A cut link blocks delivery even when computation continues on the gateway.
+    const blocked = backhaulDown && (offline === 'waits' || offline === 'deferred');
+    const stale = backhaulDown && offline === 'stale';
+    const latency = blocked ? null : onlineLatency;
+    const onlineBytesPerDay = workload.results(tier) + workload.raw(tier);
     return {
       id, title: workload.title, tier, feasible: true, reason: '',
-      latency: finite(latency), meets: Number.isFinite(latency) && latency <= workload.deadline,
-      offline,
-      bytesPerDay,
+      onlineLatency, latency, meets: stale ? null : latency !== null && latency <= workload.deadline, offline,
+      onlineBytesPerDay,
+      bytesPerDay: backhaulDown ? 0 : onlineBytesPerDay,
+      queuedBytesPerDay: backhaulDown ? onlineBytesPerDay : 0,
     };
   });
-  const bytesPerDay = rows.reduce((sum, row) => sum + row.bytesPerDay, 0);
-  const { capacity, utilisation } = linkUtilisation(bytesPerDay, linkKbps);
-  const monthlyGb = bytesPerDay * 30 / 1e9;
+  const sum = field => rows.reduce((total, row) => total + row[field], 0);
+  const bytesPerDay = sum('bytesPerDay');
+  const connectedMonthlyGb = sum('onlineBytesPerDay') * 30 / 1e9;
+  const { capacity, utilisation } = linkUtilisation(bytesPerDay, backhaulDown ? 0 : linkKbps);
   return {
-    rows, bytesPerDay, capacity, utilisation: finite(utilisation),
-    monthlyGb, monthlyCost: monthlyGb * pricePerGb,
-    outage,
+    rows, bytesPerDay, queuedBytesPerDay: sum('queuedBytesPerDay'), capacity, utilisation: finite(utilisation),
+    monthlyGb: backhaulDown ? null : connectedMonthlyGb,
+    monthlyCost: backhaulDown ? null : connectedMonthlyGb * pricePerGb,
+    outage: backhaulDown,
   };
 }
 
@@ -246,6 +259,7 @@ export function filterSeries({ policy = 'deadband', deadband = 5, heartbeat = 60
 
 // ---------------------------------------------------------------------------
 // Resources: node battery life, gateway solar balance and flash endurance.
+// These are total currents during separate sleep, sense, transmit and receive states.
 export const nodeCurrents = { sleepMa: 0.01, senseMa: 8, senseSeconds: 0.5, txMa: 40, txSeconds: 0.4, rxMa: 12, rxSeconds: 0.2 };
 const daysPerYear = 365.25;
 
@@ -379,12 +393,6 @@ export function outagePlan({ outageHours = 12, spoolMb = 64, linkKbps = 256, ove
     lost = Object.fromEntries(classes.map(([id]) => [id, arrived[id] * fraction]));
   }
   const stored = Object.fromEntries(classes.map(([id]) => [id, arrived[id] - lost[id]]));
-  const retainedWindowHours = Object.fromEntries(classes.map(([id, { rate }]) => {
-    const retainedHours = stored[id] / rate / 3600;
-    const endOfOutage = seconds / 3600;
-    const window = overflow === 'newest' ? [0, retainedHours] : [endOfOutage - retainedHours, endOfOutage];
-    return [id, retainedHours > 0 ? window : null];
-  }));
   const storedBytes = Object.values(stored).reduce((sum, value) => sum + value, 0);
   const service = kbpsToBytesPerSecond(linkKbps);
   const spare = service - totalRate;
@@ -416,8 +424,14 @@ export function outagePlan({ outageHours = 12, spoolMb = 64, linkKbps = 256, ove
     }
     return { hour: t / 3600, backlog };
   });
+  const retainedWindows = Object.fromEntries(classes.map(([id, entry]) => {
+    const retainedSeconds = Math.min(seconds, stored[id] / entry.rate);
+    if (retainedSeconds <= 0) return [id, null];
+    const start = overflow === 'newest' ? 0 : seconds - retainedSeconds;
+    return [id, [start / 3600, (start + retainedSeconds) / 3600]];
+  }));
   return {
-    totalRate, arrived, lost, stored, storedBytes, capacity, fillSeconds, retainedWindowHours,
+    totalRate, arrived, lost, stored, storedBytes, capacity, fillSeconds, retainedWindows,
     lostBytes: Object.values(lost).reduce((sum, value) => sum + value, 0),
     service, spare, drainSeconds, urgentSeconds, samples, end,
   };
@@ -479,7 +493,7 @@ export function reconcile({ strategy = 'crdt', skewMinutes = 0 } = {}) {
   if (!Object.hasOwn(mergeStrategies, strategy)) throw new RangeError('Choose a defined merge strategy.');
   const gateway = replay('gateway', skewMinutes);
   const cloud = replay('cloud', skewMinutes);
-  const expected = { count: baseRecord.count + 400, preservedFlags: ['icing', 'sensor-cleaned', 'turbidity-spike'] };
+  const expected = { count: baseRecord.count + gateway.count + cloud.count, preservedFlags: ['icing', 'sensor-cleaned', 'turbidity-spike'] };
   const conflicts = [];
   let merged;
   const pick = (field, value) => (gateway.stamps[field] ?? -Infinity) >= (cloud.stamps[field] ?? -Infinity) ? value.gateway : value.cloud;

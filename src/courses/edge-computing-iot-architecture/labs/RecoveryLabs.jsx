@@ -14,7 +14,7 @@ export function OutageLab(options) {
   const end = Math.max(4, Math.ceil(result.end / 4) * 4);
   return <>
     <Scope input="Synthetic camera, alerts and normal-rate readings for one gateway. Initial queue is empty."
-      model="Constant byte rates, with live traffic continuing after reconnect. A deployed spool also needs space for whole records, metadata and bursts."
+      model="Constant byte rates, with live traffic continuing after reconnect. When images are evicted first, the model keeps the newest part of each affected class. Reserve additional space for whole records, metadata and bursts."
       choice="Select a retention and recovery order that keeps observations and alerts useful through a long gap." />
     <div className="lab-controls">
       <Range name="Outage duration" min={0} max={36} unit="h" value={settings.outageHours} onChange={value => set('outageHours', value)} />
@@ -30,7 +30,7 @@ export function OutageLab(options) {
         <rect x={x(0)} y={top} width={x(settings.outageHours) - x(0)} height={bottom - top}
           fill={color.blue} fillOpacity=".12" />
         <line x1={x(0)} x2={x(end)} y1={y(result.capacity / 1e6)} y2={y(result.capacity / 1e6)} stroke={color.amber} strokeDasharray="5 4" strokeWidth="2" />
-        <polyline points={polyline(result.samples.map(sample => [sample.hour, sample.backlog / 1e6]), x, y)}
+        <polyline vectorEffect="non-scaling-stroke" points={polyline(result.samples.map(sample => [sample.hour, sample.backlog / 1e6]), x, y)}
           fill="none" stroke={color.blue} strokeWidth="2.5" />
         <line x1={x(settings.outageHours)} x2={x(settings.outageHours)} y1={top} y2={bottom} stroke={color.teal} strokeWidth="2" strokeDasharray="2 3" />
       </>}
@@ -44,10 +44,12 @@ export function OutageLab(options) {
       ['Model · all retained outage alerts and readings delivered', duration(result.urgentSeconds)],
     ]} />
     <DataTable title="Inspect retained and lost payload by class"
-      headers={['Class', 'Incoming rate', 'Arrived in outage', 'Retained', 'Lost']}
-      rows={Object.entries(spoolClasses).map(([id, entry]) => [
-        entry.title, quantity(entry.rate, 'B/s', 3), mb(result.arrived[id]), mb(result.stored[id]), mb(result.lost[id]),
-      ])} />
+      headers={['Class', 'Incoming rate', 'Arrived in outage', 'Retained', 'Lost', 'Retained interval during outage']}
+      rows={Object.entries(spoolClasses).map(([id, entry]) => {
+        const window = result.retainedWindows[id];
+        return [entry.title, quantity(entry.rate, 'B/s', 3), mb(result.arrived[id]), mb(result.stored[id]), mb(result.lost[id]),
+          window ? `${window[0].toFixed(2)} to ${quantity(window[1], 'h')}` : 'No retained records'];
+      })} />
   </>;
 }
 
@@ -73,11 +75,11 @@ export function ReconciliationLab(options) {
     </ul>
     <Metrics items={[
       ['Model · merged count', count(merged.count)],
-      ['Model · count lost', count(countError === null ? null : -countError)],
+      ['Model · count lost', count(countError === null ? null : Math.abs(countError))],
       ['Model · surviving flags', flags(merged.flags)],
       ['Model · detected conflicts', conflicts.join(', ') || 'None reported'],
     ]} />
-    {settings.strategy === 'crdt' && <p>Both offset claims remain in the multi-value register. The exercise’s policy selects the validated gauge observation.</p>}
+    {settings.strategy === 'crdt' && <p>Both offset claims remain available. The exercise’s policy selects the validated gauge observation. The re-added icing flag survives in the add-wins set for review alongside the technician’s evidence.</p>}
     {lostFlags.length > 0 && <p>Flags lost relative to the add-wins result · {lostFlags.join(', ')}.</p>}
     <DataTable title="Inspect replica states and merge results"
       headers={['Field', 'Gateway', 'Cloud', 'Merged']}

@@ -143,14 +143,18 @@ test('outage spool reproduces fill, loss, drain and priority delivery witnesses'
   close(plan.urgentSeconds, 4.84, 0.01, 'priority delivery');
   const oldest = outagePlan({ outageHours: 12, spoolMb: 64, linkKbps: 256, overflow: 'oldest' });
   close(oldest.storedBytes, plan.storedBytes, 1e-7, 'same bytes in a steady data mix');
-  close(plan.retainedWindowHours.reading[0], 0, 1e-9, 'newest policy retains early readings');
-  close(oldest.retainedWindowHours.reading[0], 12 - plan.fillSeconds / 3600, 1e-9, 'oldest policy retains later readings');
-  assert.equal(oldest.retainedWindowHours.reading[1], 12);
   close(outagePlan({ order: 'fifo' }).urgentSeconds, 2000, 1e-9, 'FIFO delivery');
   const evict = outagePlan({ overflow: 'images' });
   assert.equal(evict.lost.reading, 0);
   assert.equal(evict.lost.alert, 0);
   close(evict.lost.image, 22_609_760, 1, 'images absorb the loss');
+  close(plan.retainedWindows.image[1], plan.fillSeconds / 3600, 1e-10, 'drop newest preserves the early interval');
+  close(oldest.retainedWindows.image[0], 12 - plan.fillSeconds / 3600, 1e-10, 'drop oldest preserves the most recent interval');
+  assert.equal(oldest.retainedWindows.image[1], 12);
+  assert.deepEqual(evict.retainedWindows.reading, [0, 12]);
+  const long = outagePlan({ outageHours: 60 });
+  assert.ok(long.samples.some(sample => sample.hour === 60), 'plot includes reconnect even after long outages');
+  assert.ok(long.samples.at(-1).backlog < 1e-6);
   const short = outagePlan({ outageHours: 2 });
   assert.equal(short.lostBytes, 0);
   assert.equal(short.fillSeconds, null);
@@ -285,4 +289,29 @@ test('course manifest matches the plan and every practice has a reachable review
       assert.ok(publishedCatalog.coursesById.get(match[1])?.lessonsById.has(match[2]), match[0]);
     }
   }
+});
+
+test('a cut backhaul blocks delivery, retains local trigger timing and marks cloud inputs stale', () => {
+  const placement = { ...defaultPlacement, smoke: 'cloud' };
+  const online = placementPlan({ placement });
+  const offline = placementPlan({ placement, outage: true });
+  const byId = Object.fromEntries(offline.rows.map(row => [row.id, row]));
+
+  assert.equal(byId.trigger.meets, true);
+  assert.equal(byId.trigger.latency, online.rows[0].latency);
+  assert.equal(byId.smoke.latency, null);
+  assert.equal(byId.smoke.meets, false);
+  assert.equal(byId.smoke.onlineLatency, online.rows[1].latency);
+  assert.equal(byId.smoke.bytesPerDay, 0);
+  assert.equal(byId.smoke.queuedBytesPerDay, 345_600_000);
+  assert.equal(byId.aggregate.offline, 'deferred');
+  assert.equal(byId.aggregate.latency, null);
+  assert.equal(byId.aggregate.meets, false);
+  assert.equal(byId.forecast.latency, 240);
+  assert.equal(byId.forecast.meets, null);
+  assert.equal(offline.queuedBytesPerDay, online.bytesPerDay);
+  assert.equal(offline.bytesPerDay, 0);
+  assert.equal(offline.utilisation, null);
+  assert.equal(offline.monthlyCost, null);
+  assert.equal(placementPlan({ placement, linkKbps: 0 }).outage, true);
 });

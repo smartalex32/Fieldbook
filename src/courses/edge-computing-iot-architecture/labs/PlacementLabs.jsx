@@ -3,6 +3,13 @@ import { Axes, Metrics, color } from '../../../components/lab/PlotKit.jsx';
 import { Breakdown, DataTable, Range, Scope, Select, Toggle, percent, polyline, quantity, useSettings } from './controls.jsx';
 import { basin, defaultPlacement, latencyComparison, latencyCurve, offlineModes, placementPlan, tiers, workloads } from './models.js';
 
+function deadlineStatus(row) {
+  if (!row.feasible) return 'Infeasible';
+  if (row.meets === null) return 'Fresh inputs unavailable';
+  if (row.latency === null) return 'Delivery blocked';
+  return row.meets ? 'Meets deadline' : 'Misses deadline';
+}
+
 export function PlacementLab(options) {
   const [settings, set] = useSettings({
     placement: defaultPlacement, linkKbps: basin.backhaulKbps, rttMs: basin.rttMs,
@@ -12,7 +19,7 @@ export function PlacementLab(options) {
   const trigger = plan.rows.find(row => row.id === 'trigger');
   return <>
     <Scope input="A synthetic 3 s field radio hop and fixed workload sizes and compute times."
-      model="Connected latency sums the required hops and compute. It omits queueing. Daily volume assumes a full day at the normal reading rate."
+      model="Connected latency sums hops and compute and omits queueing. Traffic uses normal daily arrivals. During an outage, the queued rate is the amount that would need storage before any eviction."
       choice="Compare the connected deadline with what the same placement can deliver while disconnected." />
     <div className="lab-controls">
       {Object.entries(workloads).map(([id, { title }]) => (
@@ -25,23 +32,29 @@ export function PlacementLab(options) {
       <Toggle name="Backhaul outage" checked={settings.outage} onChange={value => set('outage', value)} />
     </div>
     <Metrics items={[
-      ['Model · trigger latency when connected', quantity(trigger.latency, 's', 3)],
-      ['Model · daily payload', quantity(plan.bytesPerDay / 1e6, 'MB/day', 3)],
-      ['Model · connected link share', percent(plan.utilisation)],
-      ['Model · 30-day transfer cost', quantity(plan.monthlyCost, 'units')],
+      ['Model · trigger latency', trigger.latency === null ? 'Delivery blocked' : quantity(trigger.latency, 's', 3)],
+      ['Model · backhaul payload sent', quantity(plan.bytesPerDay / 1e6, 'MB/day', 3)],
+      ...(plan.outage ? [['Model · payload awaiting backhaul', quantity(plan.queuedBytesPerDay / 1e6, 'MB/day', 3)]]
+        : [['Model · link share', percent(plan.utilisation)], ['Model · 30-day transfer cost', quantity(plan.monthlyCost, 'units')]]),
     ]} />
-    <p>{plan.outage ? 'Outage in progress. Read each workload’s current continuity status.' : 'Link connected. Compare the five workloads with their deadlines.'}</p>
-    <ul className="edge-workloads">
-      {plan.rows.map(row => <li key={row.id}>
-        <strong>{row.title} · {tiers[row.tier]}</strong>
-        <span>{row.feasible ? plan.outage ? offlineModes[row.offline] : row.meets ? 'Meets connected deadline' : 'Misses connected deadline' : row.reason}</span>
-      </li>)}
-    </ul>
+    <p>{plan.outage ? 'Backhaul down. Compare actions that can continue with results that need the link.' : 'Backhaul up. Compare the five workloads with their deadlines.'}</p>
+    <div className="edge-tiers">
+      {Object.entries(tiers).map(([tier, label]) => {
+        const assigned = plan.rows.filter(row => row.tier === tier);
+        return <section key={tier} className="edge-tier">
+          <h3>{label}</h3>
+          {assigned.length ? <ul>{assigned.map(row => <li key={row.id}>
+            <strong>{row.title}</strong>
+            <span>{row.feasible ? plan.outage ? offlineModes[row.offline] : deadlineStatus(row) : row.reason}</span>
+          </li>)}</ul> : <p>No workloads assigned.</p>}
+        </section>;
+      })}
+    </div>
     <DataTable title="Inspect workload budgets and outage behaviour"
-      headers={['Workload', 'Placement', 'Deadline', 'Connected time', 'Deadline check', 'Outage behaviour', 'Payload per day']}
+      headers={['Workload', 'Placement', 'Deadline', 'Connected time', 'Current delivery time', 'Deadline check', 'Sent per day', 'Awaiting backhaul per day']}
       rows={plan.rows.map(row => [row.title, tiers[row.tier], quantity(workloads[row.id].deadline, 's', 0),
-        quantity(row.latency, 's', 3), row.feasible ? row.meets ? 'Meets' : 'Misses' : 'Infeasible',
-        offlineModes[row.offline], quantity(row.bytesPerDay / 1e6, 'MB', 3)])} />
+        quantity(row.onlineLatency, 's', 3), row.latency === null && row.feasible ? 'Blocked' : quantity(row.latency, 's', 3),
+        deadlineStatus(row), quantity(row.bytesPerDay / 1e6, 'MB', 3), quantity(row.queuedBytesPerDay / 1e6, 'MB', 3)])} />
   </>;
 }
 
@@ -73,7 +86,7 @@ export function LatencyLab(options) {
       xDomain={[100, 5000]} xTicks={[100, 1000, 2000, 3000, 4000, 5000]} compactXTicks={[100, 2500, 5000]}
       yDomain={[0, chartMax]} yTicks={[0, chartMax / 4, chartMax / 2, chartMax * 3 / 4, chartMax]} responsive>
       {(x, y) => <>
-        <polyline points={polyline(points.map(point => [point.linkKbps, point.remote]), x, y)}
+        <polyline vectorEffect="non-scaling-stroke" points={polyline(points.map(point => [point.linkKbps, point.remote]), x, y)}
           stroke={color.blue} strokeDasharray="6 4" strokeWidth="2.5" fill="none" />
         <line x1={x(100)} x2={x(5000)} y1={y(comparison.local)} y2={y(comparison.local)} stroke={color.teal} strokeWidth="2.5" />
         <circle cx={x(settings.linkKbps)} cy={y(comparison.remote)} r={4} fill={color.blue} />
