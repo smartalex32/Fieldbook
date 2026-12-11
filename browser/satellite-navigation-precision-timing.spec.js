@@ -1,7 +1,7 @@
 import { devices, expect, test } from '@playwright/test';
 import { courses } from '../src/courses.js';
 import { checkCourseExperience } from './fixtures/course-experience.js';
-import { checkLabAcceptance } from './fixtures/lab-acceptance.js';
+import { checkLabAcceptance, reloadLabAfterFailure } from './fixtures/lab-acceptance.js';
 
 const id = 'satellite-navigation-precision-timing';
 const course = courses.find(entry => entry.id === id);
@@ -259,7 +259,7 @@ test.describe('Satellite Navigation & Precision Timing', () => {
     await expect(lab.getByRole('alert')).toHaveText('This lab could not load.');
     await expect(page.getByRole('main').getByRole('heading', { name: 'Fit east, north, up and receiver clock together' })).toBeVisible();
     await page.unroute(module);
-    await lab.getByRole('button', { name: 'Reload lesson' }).press('Enter');
+    await reloadLabAfterFailure(page, lab, module);
     await expect(lab.getByRole('slider', { name: 'North measurement mismatch' })).toBeVisible();
   });
 });

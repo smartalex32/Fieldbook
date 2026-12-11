@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 import course from '../src/courses/ai-evaluation-assurance-reliability/course.js';
 import { chargeLimitReference } from '../src/courses/ai-evaluation-assurance-reliability/content/station-reference.js';
 import { checkCourseExperience } from './fixtures/course-experience.js';
+import { reloadLabAfterFailure } from './fixtures/lab-acceptance.js';
 
 const base = '/#course/' + course.id;
 const lessons = course.curriculum.flatMap(group => group.units.flatMap(unit => unit.lessons));
@@ -253,7 +254,7 @@ test('a failed media load preserves the lesson and recovers on reload', async ({
   await expect(main.getByRole('heading', { level: 1 })).toHaveText('Score the steps and the completed job');
   await main.getByRole('button', { name: 'Mark complete' }).press('Enter');
   await page.unroute(asset);
-  await trace.getByRole('button', { name: 'Reload lesson' }).press('Enter');
+  await reloadLabAfterFailure(page, trace, asset);
   await expect(trace.getByRole('combobox', { name: 'Saved trace' })).toHaveValue('approved');
   await expect(main.getByRole('button', { name: 'Completed', exact: true })).toBeVisible();
 });

@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { definitions } from '../src/courses.js';
 import course from '../src/courses/scientific-machine-learning-physics-informed-modeling/course.js';
+import { reloadLabAfterFailure } from './fixtures/lab-acceptance.js';
 
 test.skip(!definitions.some(candidate => candidate.id === course.id), 'Register the Batch 18 course before testing its routes.');
 
@@ -11,7 +12,7 @@ const labAt = (page, id) => page.getByRole('region', { name: course.labs[id].tit
 const findValue = (lab, name) => lab.locator('dt').filter({ hasText: new RegExp('^' + name + '$') }).locator('..').getByRole('definition');
 const noOverflow = (page, width) => expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
 
-test('course navigation, preparation, maths, sources and assessment survive direct arrival and reload', async ({ page }) => {
+test('Scientific ML course entry, search and lesson completion survive reload', async ({ page }) => {
   await page.goto('/#domain/' + course.overview.discipline);
   const main = page.getByRole('main');
   await main.getByRole('link', { name: course.title, exact: true }).click();
@@ -24,7 +25,22 @@ test('course navigation, preparation, maths, sources and assessment survive dire
   await page.keyboard.press('Escape');
   await expect(main.getByRole('button', { name: 'Expand diagram' })).toBeFocused();
 
-  for (const unit of units) {
+  const search = page.getByRole('searchbox', { name: 'Search curriculum' });
+  await search.fill('one smooth, easy case');
+  await page.locator('.lesson-link[href="' + route.slice(1) + 'heat-baselines"]').click();
+  await expect(page).toHaveURL(route + 'heat-baselines');
+  await search.fill('');
+  await main.locator('.equation-trigger').filter({ has: page.locator('annotation', { hasText: '\\mathrm{Fo}' }) }).first().press('Enter');
+  await expect(page.locator('.equation-legend')).toContainText('Dimensionless diffusion number.');
+  await page.keyboard.press('Escape');
+  await main.getByRole('button', { name: 'Mark complete', exact: true }).press('Enter');
+  await page.reload();
+  await expect(main.getByRole('button', { name: 'Completed', exact: true })).toBeVisible();
+});
+
+for (const unit of units) {
+  test(`Scientific ML preparation, practice and lesson headings in ${unit.title}`, async ({ page }) => {
+    const main = page.getByRole('main');
     const [intro, next] = unit.lessons;
     const practice = unit.lessons.find(lesson => !lesson.intro);
     await page.goto(route + intro.id);
@@ -38,30 +54,22 @@ test('course navigation, preparation, maths, sources and assessment survive dire
     await expect(reveal).toBeFocused();
     await page.keyboard.press('Enter');
     await expect(main.getByRole('button', { name: 'Hide answer' })).toBeVisible();
-  }
-  for (const lesson of lessons) {
-    await page.goto(route + lesson.id);
-    await expect(main.getByRole('heading', { name: lesson.title, exact: true })).toBeVisible();
-    const header = main.locator('.page-heading');
-    await expect(header.getByText(lesson.outcome, { exact: true })).toHaveCount(1);
-    await expect(header.getByText(lesson.summary, { exact: true })).toBeVisible();
-    await expect(main.locator('.katex-error')).toHaveCount(0);
-  }
+
+    for (const lesson of unit.lessons) {
+      await page.goto(route + lesson.id);
+      await expect(main.getByRole('heading', { name: lesson.title, exact: true })).toBeVisible();
+      const header = main.locator('.page-heading');
+      await expect(header.getByText(lesson.outcome, { exact: true })).toHaveCount(1);
+      await expect(header.getByText(lesson.summary, { exact: true })).toBeVisible();
+      await expect(main.locator('.katex-error')).toHaveCount(0);
+    }
+  });
+}
+
+test('Scientific ML defines collocation and explains the evidence behind the examples', async ({ page }) => {
+  const main = page.getByRole('main');
   await page.goto(route + 'neural-surrogates');
   await expect(main.getByText(/trains on both endpoints at 0\.50 s/)).toBeVisible();
-
-  const search = page.getByRole('searchbox', { name: 'Search curriculum' });
-  await search.fill('one smooth, easy case');
-  await page.locator('.lesson-link[href="' + route.slice(1) + 'heat-baselines"]').click();
-  await expect(page).toHaveURL(route + 'heat-baselines');
-  await search.fill('');
-  await main.locator('.equation-trigger').filter({ has: page.locator('annotation', { hasText: '\\mathrm{Fo}' }) }).first().press('Enter');
-  await expect(page.locator('.equation-legend')).toContainText('Dimensionless diffusion number.');
-  await page.keyboard.press('Escape');
-  await main.getByRole('button', { name: 'Mark complete', exact: true }).press('Enter');
-  await page.reload();
-  await expect(main.getByRole('button', { name: 'Completed', exact: true })).toBeVisible();
-
   await page.goto(route + 'reference');
   await main.getByRole('searchbox', { name: 'Search the glossary' }).fill('collocation');
   await expect(main.getByText('A chosen location and time where training evaluates an equation residual.')).toBeVisible();
@@ -73,10 +81,12 @@ test('course navigation, preparation, maths, sources and assessment survive dire
   await expect(main.getByRole('link', { name: 'Fit and check a heat operator' })).toHaveAttribute('href', route.slice(1) + 'heat-operator');
   await main.getByText('PyTorch heat comparison', { exact: true }).press('Enter');
   await expect(main.locator('pre').filter({ hasText: 'import torch' })).toBeVisible();
+});
 
-  for (const assessment of [units[0].assessment, course.capstone]) {
+for (const assessment of [units[0].assessment, course.capstone]) {
+  test(`Scientific ML keeps the scored result for ${assessment.title} after reload`, async ({ page }) => {
     await page.goto(route + 'assessment/' + assessment.id);
-    const form = main.locator('form');
+    const form = page.getByRole('main').locator('form');
     await expect(form.getByRole('button', { name: 'Check answers' })).toBeDisabled();
     for (const item of assessment.questions) {
       await form.getByRole('radio', { name: item.choices[item.correct], exact: true }).check();
@@ -85,8 +95,8 @@ test('course navigation, preparation, maths, sources and assessment survive dire
     await expect(form.getByRole('status')).toContainText(`${assessment.questions.length} of ${assessment.questions.length} correct.`);
     await page.reload();
     await expect(form.getByText(`Latest result: ${assessment.questions.length} of ${assessment.questions.length} correct.`)).toBeVisible();
-  }
-});
+  });
+}
 
 test('numerical and learned comparisons expose boundary and shifted cases and reset', async ({ page }) => {
   await page.goto(route + 'heat-baselines');
@@ -338,9 +348,6 @@ test('failed lazy media keeps the lesson usable and reload restores the lab', as
   await page.getByRole('button', { name: 'Reveal answer' }).first().press('Enter');
   await expect(page.getByRole('button', { name: 'Hide answer' })).toBeVisible();
   await page.unroute(asset);
-  await Promise.all([
-    page.waitForEvent('domcontentloaded'),
-    lab.getByRole('button', { name: 'Reload lesson' }).press('Enter'),
-  ]);
+  await reloadLabAfterFailure(page, lab, asset);
   await expect(findValue(lab, 'Estimated diffusivity')).toHaveText('0.100000 m²/s');
 });

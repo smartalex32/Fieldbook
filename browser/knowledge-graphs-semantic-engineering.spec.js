@@ -1,6 +1,7 @@
 import { devices, expect, test } from '@playwright/test';
 import { catalog } from '../src/courses.js';
 import { checkCourseExperience } from './fixtures/course-experience.js';
+import { reloadLabAfterFailure } from './fixtures/lab-acceptance.js';
 
 const id = 'knowledge-graphs-semantic-engineering';
 const course = catalog.coursesById.get(id);
@@ -343,10 +344,7 @@ test.describe('Knowledge Graphs', () => {
     await main.getByRole('button', { name: 'Mark complete' }).press('Enter');
     await expect(main.getByRole('button', { name: 'Completed', exact: true })).toBeVisible();
     await page.unroute(asset);
-    await Promise.all([
-      page.waitForEvent('domcontentloaded'),
-      lab.getByRole('button', { name: 'Reload lesson' }).press('Enter'),
-    ]);
+    await reloadLabAfterFailure(page, lab, asset);
     await expect(lab.getByRole('combobox', { name: 'Retrieval method' })).toBeEnabled();
     await expect(main.getByRole('button', { name: 'Completed', exact: true })).toBeVisible();
   });

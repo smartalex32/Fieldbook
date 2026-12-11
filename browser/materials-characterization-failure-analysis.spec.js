@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 import { catalog } from '../src/courses.js';
 import { assessmentHref, courseHref } from '../src/catalog.js';
 import { checkCourseExperience } from './fixtures/course-experience.js';
+import { reloadLabAfterFailure } from './fixtures/lab-acceptance.js';
 
 const id = 'materials-characterization-failure-analysis';
 const course = catalog.coursesById.get(id);
@@ -289,11 +290,7 @@ test.describe('Materials characterization application', () => {
     await page.getByRole('button', { name: 'Reveal answer' }).first().press('Enter');
     await expect(page.getByRole('button', { name: 'Hide answer' })).toBeVisible();
     await page.unroute(asset);
-    const [moduleResponse] = await Promise.all([
-      page.waitForResponse(response => asset.test(response.url())),
-      lab.getByRole('button', { name: 'Reload lesson' }).press('Enter'),
-    ]);
-    expect(moduleResponse.ok()).toBe(true);
+    await reloadLabAfterFailure(page, lab, asset);
     await expect(lab.getByRole('slider', { name: 'Instrument zero offset' })).toBeEnabled();
   });
 });
