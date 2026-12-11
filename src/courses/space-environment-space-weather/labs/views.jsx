@@ -27,8 +27,8 @@ export function ExactValues({ title = 'Inspect exact values', columns, rows }) {
       <table>
         <caption className="visually-hidden">{title}</caption>
         <thead><tr>{columns.map(column => <th key={column} scope="col">{column}</th>)}</tr></thead>
-        <tbody>{rows.map(([heading, ...cells]) => (
-          <tr key={heading}><th scope="row">{heading}</th>{cells.map((cell, i) => <td key={columns[i + 1]}>{cell}</td>)}</tr>
+        <tbody>{rows.map(([heading, ...cells], index) => (
+          <tr key={index}><th scope="row">{heading}</th>{cells.map((cell, i) => <td key={columns[i + 1]}>{cell}</td>)}</tr>
         ))}</tbody>
       </table>
     </div>

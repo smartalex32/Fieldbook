@@ -39,7 +39,7 @@ function Flow({ rows, w = 142 }) {
       <Label x={left} y={y - 15} align="start">{label}</Label>
       {blocks.map((labels, index) => {
         const x = left + index * step;
-        return <g key={labels[0]}>
+        return <g key={index}>
           <Box x={x} y={y} w={w} labels={labels} tone={tone} dash={dash} />
           {index > 0 && <Arrow x1={x - step + w + 3} x2={x - 4} y1={y + 25} y2={y + 25} tone={tone} dash={dash} />}
         </g>;
