@@ -52,9 +52,9 @@ export function stripTransport(lengthMm, contactMultiplier) {
 }
 
 export const alignments = {
-  axial: { label: 'Aligned continuous fibres', factor: 1 },
-  planar: { label: 'Random in-plane reinforcement', factor: 0.375 },
-  spatial: { label: 'Random three-dimensional reinforcement', factor: 0.20 },
+  axial: { label: 'Aligned fibres', factor: 1 },
+  planar: { label: 'Random in-plane', factor: 0.375 },
+  spatial: { label: 'Random 3D', factor: 0.20 },
 };
 
 export function compositeModulus(fibrePercent, fibreModulus = 120, alignmentFactor = 1, transferFactor = 1, voidPercent = 0) {

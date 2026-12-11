@@ -26,7 +26,7 @@ export default function Transport() {
       <Slider name="Strip length" value={length} onChange={setLength} min={2} max={20} format={format('mm')} />
       <Slider name="Contact multiplier" value={contacts} onChange={setContacts} min={0} max={5} step={0.5} format={v => v.toFixed(1) + '×'} />
     </>}
-    scope="Synthetic strip, 2 mm² cross-section with constant resistivity and conductivity. Both contacts are equal; the steady series model omits heat loss through the sides and temperature-dependent values."
+    scope="Synthetic strip, 2 mm² cross-section with constant resistivity and conductivity. Both contacts are equal. The steady series model omits heat loss through the sides and temperature-dependent values."
     metrics={[
       ['Model electrical total', e(result.electricalTotal * 1000)], ['Model thermal total', t(result.thermalTotal)],
       ['Model thermal conductance', format('mW/K', 3)(1000 * result.thermalConductance)],

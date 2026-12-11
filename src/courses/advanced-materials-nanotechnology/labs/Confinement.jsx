@@ -4,7 +4,7 @@ import { Lab, ModelPlot, Select, blue, primary } from './LabParts.jsx';
 import { wellLevels } from './models.js';
 
 const widths = [1, 1.5, 2, 3, 4, 6, 10, 100, 1000, 10000];
-const masses = [['1', 'Free electron'], ['0.13', 'Illustrative carrier, 0.13 times electron mass']];
+const masses = [['1', 'Free electron'], ['0.13', '0.13 × electron mass']];
 const fmt = value => value < 0.0001 ? value.toExponential(3) : value.toFixed(4);
 
 export default function Confinement() {
