@@ -1,8 +1,8 @@
 # Spacecraft Systems Engineering course plan
 
-Course ID `spacecraft-systems-engineering` · Domain `space-systems` · Batch 16 · Status: implemented in an isolated worktree, awaiting integration, registration and independent review.
+Course ID `spacecraft-systems-engineering` · Domain `space-systems` · Batch 16 · Status: implemented in an isolated worktree, awaiting integration and registration. Independent pure-model review is recorded below.
 
-The course follows the conceptual design of **Larkspur Concept**, a synthetic small scientific satellite. Larkspur Concept carries a visible and thermal-infrared imaging radiometer that measures lake surface temperature and water colour. It flies in a 550 km circular, near-polar Sun-synchronous orbit. Every Larkspur Concept number is a teaching value chosen to be plausible for a 100 kg-class civilian microsatellite. None describes a real spacecraft.
+The course follows the conceptual design of **Larkspur Concept**, a synthetic small scientific satellite. Larkspur Concept carries a visible and thermal-infrared imaging radiometer that measures lake surface temperature and water colour. It flies in a 550 km circular, near-polar Sun-synchronous orbit. Every Larkspur Concept number is a teaching value chosen to be plausible for a 100 kg-class civilian microsatellite. The 550 km lake-monitoring concept has its own orbit, resource, payload and contact assumptions. The concurrent Space Mission Operations course uses a larger synthetic operations configuration.
 
 ## Audience and scope
 
@@ -29,7 +29,7 @@ The course follows the conceptual design of **Larkspur Concept**, a synthetic sm
 | Course ID | Reserved roadmap ID `spacecraft-systems-engineering` |
 | Review checkpoint | `no` |
 
-**Study time basis.** Explanation-only introductions are 5 minutes each. Practice lessons are 18 to 26 minutes, depending on the number of concepts, worked examples and labs. Each unit review is 6 minutes and the capstone is 90 minutes. The overview total is the sum of lesson minutes plus these assessment allowances.
+**Study time basis.** Explanation-only introductions are 5 minutes each. Each of the two explanation-only bridges is 5 minutes. Practice lessons are 18 to 22 minutes, depending on the number of concepts, examples and labs. Each unit review is 6 minutes and the capstone is 90 minutes. The overview total is the sum of lesson minutes plus these assessment allowances.
 
 ## Preparation by stage
 
@@ -42,11 +42,11 @@ The course follows the conceptual design of **Larkspur Concept**, a synthetic sm
 | Stress, allowable stress and factor of safety | `strength-and-margins-of-safety` | Optional refresher: Mechanical Engineering [`structural-loads-and-safety`](#course/mechanical-engineering-materials-science/structural-loads-and-safety) |
 | Circular orbit period and orbit geometry | `sunlight-and-eclipse` | Period refreshed in the lesson. Beta angle supplied as an external input. Optional: Orbital Mechanics [`orbit-regimes`](#course/orbital-mechanics-space-systems/orbit-regimes) |
 | Conduction and heat paths | `radiative-heat-transfer` | Optional refresher: Physics [`heat-paths-and-resistance`](#course/physics-for-engineers/heat-paths-and-resistance) |
-| First-order transients and time constants | `heaters-and-thermal-transients` | Taught in the lesson. Optional refresher: Applied Engineering Mathematics [`first-order-balances`](#course/applied-engineering-mathematics/first-order-balances) |
+| First-order transients and time constants | `heaters-and-thermal-transients` | Introduced in `thermal-response-bridge` before calculation. Optional refresher: Applied Engineering Mathematics [`first-order-balances`](#course/applied-engineering-mathematics/first-order-balances) |
 | Rotations and quaternions | `describing-attitude` | Optional refresher: Coordinate Systems [`quaternions-and-slerp`](#course/coordinate-systems-transformations/quaternions-and-slerp) |
 | Torque, moment of inertia and angular momentum | `rigid-body-attitude-dynamics` | Optional refreshers: Physics [`rigid-body-rotation`](#course/physics-for-engineers/rigid-body-rotation) and [`angular-momentum-and-gravity`](#course/physics-for-engineers/angular-momentum-and-gravity) |
 | Feedback loop, error and correction | `rigid-body-attitude-dynamics` | Optional refresher: GNC [`inside-a-feedback-loop`](#course/guidance-navigation-control/inside-a-feedback-loop) |
-| Second-order response, damping and overshoot | `rigid-body-attitude-dynamics` | Taught in the lesson. Optional refresher: Applied Engineering Mathematics [`second-order-response`](#course/applied-engineering-mathematics/second-order-response) |
+| Second-order response, damping and overshoot | `rigid-body-attitude-dynamics` | Introduced in `attitude-feedback-bridge` before calculation. Optional refresher: Applied Engineering Mathematics [`second-order-response`](#course/applied-engineering-mathematics/second-order-response) |
 | Serial buses and microcontroller memory | `flight-computers-and-buses` | Optional refresher: Embedded [`emb-buses-uart-spi-i2c`](#course/emb/emb-buses-uart-spi-i2c) |
 | Watchdogs and safe states | `onboard-software-and-safe-mode` | Optional refresher: Embedded [`emb-watchdogs-fault-safety`](#course/emb/emb-watchdogs-fault-safety) |
 | Decibels and a link budget | `communications-subsystem` | Optional refresher: Communications [`thermal-noise-and-budget`](#course/communications-engineering/thermal-noise-and-budget) |
@@ -84,6 +84,9 @@ These were opened during planning and the facts used from them were checked.
 - **[GRC-ISP]** NASA Glenn Research Center. *Specific Impulse* (Beginner's Guide to Aeronautics). https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/specific-impulse/ — Isp = v_eq / g0 = F / (ṁ g0), in seconds.
 - **[EARTH]** NASA NSSDCA. *Earth Fact Sheet*. https://nssdc.gsfc.nasa.gov/planetary/factsheet/earthfact.html — Solar irradiance 1361.0 W/m². Bond albedo 0.294 (the course rounds to 0.30 for teaching). Equatorial radius 6378.137 km. GM 0.39860 × 10⁶ km³/s².
 
+- **[CCSDS]** Consultative Committee for Space Data Systems. *Space Packet Protocol*, CCSDS 133.0-B-2, June 2020, §4.1.3. https://ccsds.org/Pubs/133x0b2e2.pdf — Primary header length of six octets, packet identification, sequence control and packet data length.
+- **[DEBRIS]** NASA. *Process for Limiting Orbital Debris*, NASA-STD-8719.14C, November 2021, requirement 4.4-2. https://standards.nasa.gov/standard/NASA/NASA-STD-871914 — Management of stored energy at end of mission. The course teaches the planning concept and leaves applicable disposal requirements to the project.
+
 ### Cited, not retrieved
 
 These are standard references named for further reading and for the formulas below. Their content was not opened in this work, so no specific claim rests on them alone.
@@ -92,8 +95,6 @@ These are standard references named for further reading and for the formulas bel
 - **[SMAD]** Wertz, J. R., Everett, D. F. and Puschell, J. J. (eds). *Space Mission Engineering: The New SMAD*. Microcosm Press, 2011. Chapters on power (solar array sizing with path efficiencies), thermal, attitude (disturbance torque approximations), structures and mass budgets.
 - **[MC]** Markley, F. L. and Crassidis, J. L. *Fundamentals of Spacecraft Attitude Determination and Control*. Springer, 2014. https://doi.org/10.1007/978-1-4939-0802-8 — Attitude kinematics, rigid-body dynamics, sensors and actuators.
 - **[GIL]** Gilmore, D. G. (ed.). *Spacecraft Thermal Control Handbook, Volume I: Fundamental Technologies*, 2nd ed. Aerospace Press and AIAA, 2002. Orbital heating, coatings, MLI, radiators and heaters.
-- **[CCSDS]** CCSDS. *133.0-B-2, Space Packet Protocol*, Blue Book. https://public.ccsds.org/Pubs/133x0b2e2.pdf — The PDF was fetched but text extraction was not available. The course's six-octet primary header is a standard fact in the CCSDS Space Packet Protocol and needs a check against the text before publication.
-- **[FCC]** US Federal Communications Commission. *Space Innovation; Mitigation of Orbital Debris in the New Space Age*, Second Report and Order, FCC 22-74, 2022. https://docs.fcc.gov/public/attachments/FCC-22-74A1.pdf — The five-year post-mission disposal rule for licensed low Earth orbit satellites.
 
 ## Coverage map
 
@@ -129,7 +130,7 @@ Two independent curricula define the topic inventory: MIT 16.851 Satellite Engin
 | Complete spacecraft platforms (B2) | SOA-2 | `payload-and-bus`, `small-satellites-introduction` |
 | Integration, launch and deployment (B10) | SOA index ch. 10; GEVS; ECSS-T | `integration-introduction`, `payload-interfaces`, `assembly-integration-and-verification`, `environmental-testing` |
 | Identification and tracking systems (B12) | SOA index ch. 12 | deferred (operations and space-traffic topic) |
-| Deorbit systems (B13) | SOA index ch. 13; FCC | `lifecycle-and-end-of-life`, `propulsion-technology-comparison` |
+| Deorbit systems (B13) | SOA index ch. 13; DEBRIS | `lifecycle-and-end-of-life`, `propulsion-technology-comparison` |
 | Flight computers and onboard software | Brief; SOA-8 | `flight-computers-and-buses`, `onboard-software-and-safe-mode` |
 | Data handling and communication subsystems | Brief; CCSDS | `telemetry-telecommand-and-storage`, `communications-subsystem` |
 | Payload integration | Brief; GEVS | `payload-interfaces`, `assembly-integration-and-verification` |
@@ -204,7 +205,8 @@ Unit assessment `electrical-power-review`.
 2. `radiative-heat-transfer` "Radiative exchange: absorptivity, emissivity and view." Opening: two identical plates, one white and one black, in sunlight. Concepts: Stefan–Boltzmann emission; absorptivity and emissivity; the ratio α/ε; the environmental inputs (direct Sun, albedo, Earth infrared) and view factor. Terms: absorptivity, emissivity, albedo, view factor, Earth infrared. Prerequisites: introduction. Refresher: Physics `heat-paths-and-resistance`.
 3. `single-node-thermal-balance` "Equilibrium temperature of a single node." Opening: what temperature does the radiometer settle at? Concepts: heat in equals heat out; hot and cold cases; sensitivity to α/ε; model limits. Terms: thermal node, hot case, cold case, equilibrium temperature. **Lab `thermal-balance`.**
 4. `coatings-insulation-and-radiators` "Coatings, insulation and radiators." Opening: the instrument runs 15 K too hot. Concepts: surface finishes and degradation; multilayer insulation; radiator sizing; heat pipes and louvers. Terms: multilayer insulation, radiator, optical solar reflector, heat pipe, louver. **Lab `thermal-balance` (radiator option).**
-5. `heaters-and-thermal-transients` "Heaters, thermal mass and transients." Opening: the battery must stay above 0 °C through eclipse. Concepts: thermal capacitance and time constant; orbital temperature swing; thermostat heaters and their power. Terms: thermal capacitance, time constant, thermostat, survival heater. **Lab `thermal-transient`.**
+5. `thermal-response-bridge` *Explanation only.* "Why temperature takes time to change." A mug and a pot introduce heat capacity, approach to equilibrium and the meaning of a time constant.
+6. `heaters-and-thermal-transients` "Heaters, thermal mass and transients." Opening: the battery must stay above 0 °C through eclipse. Concepts: thermal capacitance and time constant; orbital temperature swing; thermostat heaters and their power. Terms: thermal capacitance, time constant, thermostat, survival heater. **Lab `thermal-transient`.**
 
 Unit assessment `thermal-control-review`.
 
@@ -216,10 +218,11 @@ Point the instrument, run the spacecraft and move its data.
 
 1. `attitude-control-introduction` *Explanation only.* "How does a spacecraft know and change where it points?" Determination versus control, sensors and actuators in everyday words. Figure: attitude control loop.
 2. `describing-attitude` "Describing attitude: frames, angles and quaternions." Opening: "point the radiometer at the lake" in numbers. Concepts: body and reference frames; Euler angles and their singularity; quaternions; pointing accuracy, knowledge and stability. Terms: attitude, body frame, quaternion, pointing knowledge, pointing stability. Prerequisites: introduction. Refresher: Coordinate Systems `quaternions-and-slerp`.
-3. `rigid-body-attitude-dynamics` "Torque, momentum and the rigid body." Opening: how long does a 30° slew take? Concepts: single-axis Jθ̈ = T; angular momentum and Euler's equations in words; PD control, natural frequency and damping; torque-limited slew time. Terms: angular momentum, moment of inertia, PD control, damping ratio, slew. **Lab `attitude-slew`.** Refreshers: Physics `rigid-body-rotation`, GNC `inside-a-feedback-loop`.
-4. `disturbance-torques` "Disturbance torques and momentum build-up." Opening: Larkspur Concept's wheels slowly spin up without any command. Concepts: gravity gradient, magnetic, solar pressure and aerodynamic torques; cyclic versus secular momentum; environment inputs. Terms: disturbance torque, gravity-gradient torque, residual dipole, secular momentum. **Lab `disturbance-torques`.**
-5. `attitude-sensors` "Attitude sensors." Opening: which sensor works in eclipse? Concepts: sun sensors, Earth sensors, magnetometers, star trackers, gyroscopes; accuracy and availability; combining sensors. Terms: star tracker, gyroscope, magnetometer, sun sensor, Earth sensor. Figure: sensor accuracy and availability.
-6. `reaction-wheels-and-magnetorquers` "Reaction wheels, magnetorquers and momentum dumping." Opening: a wheel saturates halfway through a slew. Concepts: wheel torque and momentum limits; momentum dumping with magnetorquers; wheel arrangements. Terms: reaction wheel, wheel saturation, magnetorquer, momentum dumping. **Lab `attitude-slew` (saturation option).**
+3. `attitude-feedback-bridge` *Explanation only.* "What a pointing correction does next." A free platform illustrates accelerating and braking a turn, overshoot and settling.
+4. `rigid-body-attitude-dynamics` "Torque, momentum and the rigid body." Opening: how long does a 30° slew take? Concepts: single-axis Jθ̈ = T; angular momentum and Euler's equations in words; PD control, natural frequency and damping; torque-limited slew time. Terms: angular momentum, moment of inertia, PD control, damping ratio, slew. **Lab `attitude-slew`.** Refreshers: Physics `rigid-body-rotation`, GNC `inside-a-feedback-loop`.
+5. `disturbance-torques` "Disturbance torques and momentum build-up." Opening: Larkspur Concept's wheels slowly spin up without any command. Concepts: gravity gradient, magnetic, solar pressure and aerodynamic torques; cyclic versus secular momentum; environment inputs. Terms: disturbance torque, gravity-gradient torque, residual dipole, secular momentum. **Lab `disturbance-torques`.**
+6. `attitude-sensors` "Attitude sensors." Opening: which sensor works in eclipse? Concepts: sun sensors, Earth sensors, magnetometers, star trackers, gyroscopes; accuracy and availability; combining sensors. Terms: star tracker, gyroscope, magnetometer, sun sensor, Earth sensor. Figure: sensor accuracy and availability.
+7. `reaction-wheels-and-magnetorquers` "Reaction wheels, magnetorquers and momentum dumping." Opening: a wheel saturates halfway through a slew. Concepts: wheel torque and momentum limits; momentum dumping with magnetorquers; wheel arrangements. Terms: reaction wheel, wheel saturation, magnetorquer, momentum dumping. **Lab `attitude-slew` (saturation option).**
 
 Unit assessment `attitude-control-review`.
 
@@ -294,15 +297,15 @@ All labs are lazy React components backed by pure functions in `src/courses/spac
 | --- | --- | --- | --- | --- | --- |
 | `mass-power-budget` | Balance Larkspur Concept's mass and power budgets | Growth allowance and margin; mode energy and orbit-average power | Allocation, required margin, payload mass and maturity, imaging and downlink minutes | `mass-budget-and-margins`, `power-modes-and-energy` | Illustrative growth allowances of 5, 10 and 20% by maturity. Constant mode power. No harness growth rules or power-conversion losses. |
 | `structure-frequency` | Size a launch-load tube | Stiffness sets frequency, and strength sets margin | Material, tube radius, wall thickness, height of centre of mass, load factors | `stiffness-and-natural-frequency`, `strength-and-margins-of-safety` | Rigid mass on a massless thin-walled cantilever tube. Handbook-typical properties, not allowables. No buckling, joints, local modes or dynamic amplification. |
-| `eclipse-geometry` | Find the eclipse from altitude and beta angle | Eclipse length against beta angle, critical beta | Altitude, beta angle | `sunlight-and-eclipse` | Circular orbit, spherical Earth, cylindrical shadow. No penumbra or atmosphere. Beta angle supplied by orbit analysis. |
-| `energy-balance` | Follow the battery through three orbits | State of charge, depth of discharge and shunted energy | Array power, sunlit and eclipse loads, battery capacity, eclipse length | `orbit-energy-balance`, `batteries-and-depth-of-discharge` | Constant power in each phase. Fixed charge and discharge efficiencies. No charge-rate limit, temperature effect or ageing. |
+| `eclipse-geometry` | Find the eclipse from altitude and beta angle | Eclipse length against beta angle, critical beta | Altitude, beta angle, eclipse load and permitted depth of discharge | `sunlight-and-eclipse` | Circular orbit, spherical Earth, cylindrical shadow. No penumbra or atmosphere. Beta angle supplied by orbit analysis. |
+| `energy-balance` | Follow the battery through three orbits | State of charge, depth of discharge and shunted energy | Array power, sunlit and eclipse loads, battery capacity, eclipse length | `orbit-energy-balance`, `batteries-and-depth-of-discharge` | Constant power in each phase. 90% charge and discharge efficiencies with 85% and 95% comparison traces. No charge-rate limit, temperature effect or ageing. |
 | `thermal-balance` | Balance absorbed and emitted heat | Equilibrium temperature from α, ε, areas and dissipation, hot and cold cases | Absorptivity, emissivity, sunlit area, Earth-facing area, radiating area, dissipation, case | `single-node-thermal-balance`, `coatings-insulation-and-radiators` | One isothermal node. Subsolar albedo upper bound. Nadir-plate view factor. Steady state only. |
 | `thermal-transient` | Watch a node cool through eclipse | Time constant, orbital swing and heater duty | Heat capacity, radiating area, sunlit and eclipse heat input, heater power and setpoints | `heaters-and-thermal-transients` | One node with RK4 integration. Ideal thermostat with hysteresis. No conduction to other nodes. |
 | `attitude-slew` | Slew Larkspur Concept about one axis | Second-order response, torque and momentum saturation | Inertia, slew angle, natural frequency, damping ratio, wheel torque and momentum limits | `rigid-body-attitude-dynamics`, `reaction-wheels-and-magnetorquers` | Single rigid axis, ideal sensor, PD control, one wheel. No flexible modes, estimation noise or cross-axis coupling. |
 | `disturbance-torques` | Compare disturbance torques | Relative size of four torques and momentum per orbit | Altitude, inertia difference, off-vertical angle, residual dipole, field, density, areas and offsets | `disturbance-torques` | First-order worst-case magnitudes. Field and density are external environment inputs. |
-| `propellant-budget` | Turn a Δv budget into propellant | Rocket equation across illustrative technology classes | Technology class, wet mass, Δv items, thrust | `delta-v-and-propellant` | Ideal rocket equation. Illustrative specific impulse values within published ranges. Δv values supplied by orbit analysis. |
+| `propellant-budget` | Turn a Δv budget into propellant | Rocket equation across illustrative technology classes | Technology class, wet mass, supplied total Δv and allocated propellant | `delta-v-and-propellant` | Ideal rocket equation. Illustrative specific impulse values within published ranges. Δv values supplied by orbit analysis. |
 | `redundancy` | Compare redundancy schemes | Series, parallel and k-of-n reliability over the mission | Mission years, failure rates, units and units needed, common-cause rate | `reliability-and-redundancy` | Constant failure rates, independent failures apart from an explicit common-cause term. Perfect switching. |
-| `coupled-trade` | Close Larkspur Concept's coupled design | Binding constraint among mass, power, energy, thermal and data | Imaging minutes, array area, battery capacity, radiator area, contact minutes per day | `coupled-resource-trade` | Combines the models above. Worst-case 35.6 min eclipse, single-node instrument with heater, orbit-average transmitter load, daily data balance. Contact minutes supplied by the ground schedule. |
+| `coupled-trade` | Close Larkspur Concept's coupled design | Binding constraint among mass, power, energy, thermal and data | Imaging minutes, array area, battery capacity, radiator area, contact minutes per day | `coupled-resource-trade` | Combines the models above. Worst-case 35.6 min eclipse, single-node instrument with heater, orbit-average transmitter load, daily data balance. Contact minutes supplied by the ground schedule. Direct/charge/discharge efficiencies 85%/85%/90% are consistent in the array and battery checks. |
 
 ## Static figures
 
@@ -330,7 +333,7 @@ Each figure sits beside the concept named in `figureAfter`. Figures use theme to
 
 ## Technical verification register
 
-Each witness below is reproduced by `test/spacecraft-systems-engineering.test.js`. The test computes the expected value independently of the implementation where the note says so.
+The quantitative witnesses below are exercised by `test/spacecraft-systems-engineering-models.test.js`. The separate manifest test checks sequence, coverage, links and media. The test computes the expected value independently of the implementation where the note says so.
 
 | Claim or model | Witness | Status |
 | --- | --- | --- |
@@ -351,6 +354,7 @@ Each witness below is reproduced by `test/spacecraft-systems-engineering.test.js
 | Radiative time constant | Small perturbation decays by e⁻¹ after mc/(4εσAT³) within 1% | Test |
 | Transient converges | Constant input relaxes to the steady equilibrium | Test |
 | PD overshoot | ζ = 0.7 simulated overshoot within 0.1 percentage points of e^(−πζ/√(1−ζ²)) = 4.60% | Test |
+| Mirrored slew | +10° and −10° give about 4.59% overshoot, equal settling and mirrored angle, rate and wheel momentum | Regression test (SC-2) |
 | Momentum conservation | Jω + h = 0 at every sample without disturbance | Test |
 | Torque-limited slew | 2√(θJ/T) and the coasting branch are continuous at the rate limit | Test |
 | Disturbance torques | Gravity gradient, magnetic, solar and drag by hand at 550 km | Test |
@@ -362,6 +366,7 @@ Each witness below is reproduced by `test/spacecraft-systems-engineering.test.js
 | Free-space loss | 2000 km at 8.2 GHz gives 176.74 dB | Test (independent formula) |
 | Data budget | 6 min × 20 Mbit/s × 15.05 orbits = 108.4 Gbit; 32 min × 100 Mbit/s × 0.9 = 172.8 Gbit | Test |
 | Coupled default | Feasible, binding constraint is depth of discharge with 12.1% margin | Test |
+| Coupled energy-path consistency | At 0.35 m² the 95.72 W available is below 106.44 W required. Successive sunlit peaks are 100%, 93.54% and 87.08%, with startup-only shunting | Regression test (SC-1) |
 | Coupled contrasts | 10 min imaging breaks the data budget; 0.04 m² radiator breaks the hot limit; 2 min imaging with 0.07 m² radiator needs a heater | Test |
 
 ## Misconceptions addressed
@@ -425,7 +430,9 @@ Each practice lesson has one scored knowledge check that tests the lesson's main
 
 ## Visual direction
 
-Batch 16 visual direction from Gemini (`docs/batch-16/visual-design.md`) was not available when this course was built. The course reuses the Batch 15 conventions in `docs/batch-15/visual-design.md`, with Field Paper and Blueprint Dark tokens, the PlotKit `color` roles, labelled lines with dash patterns, haloed text labels, native controls before plots, and data tables for exact numbers. External inputs appear with a dashed outline or "Input" label, model estimates as solid values and decisions with an accent marker. Integration should reconcile the figures with the Batch 16 specification when it lands.
+The [Batch 16 visual direction](batch-16/visual-design.md#3-course-2--spacecraft-systems-engineering-spacecraft-systems-engineering) informs the bus schematic, budget bars, orbital footprint and battery trace, radiative heat paths, temperature sensitivity, momentum ramp and ideal propellant curves. The developed labs retain Larkspur Concept at 550 km and its microsatellite allocations. The 6U examples appear in a separate platform lesson. The plan splits eclipse geometry and battery dynamics into two labs and separates wheel momentum from the general propulsion comparison.
+
+Controls use native inputs, both themes use chart tokens, and line styles and text name inputs, estimates and limits. The radiation and battery charts give stated sensitivity bands. Other models name the approximation and give exact values in native tables. The bus figure lets the learner emphasise power, digital data or mechanical and thermal paths. Tables scroll within their labelled regions.
 
 ## Future candidates
 
@@ -450,7 +457,9 @@ Batch 16 visual direction from Gemini (`docs/batch-16/visual-design.md`) was not
 
 | Date | Reviewer | Scope | Findings and disposition |
 | --- | --- | --- | --- |
-| 2026-12-11 | Claude Opus 5.5 (author) | Plan, models and witnesses | Author self-check only. Independent technical and instructional review and human subject-matter expert approval remain open. |
+| 2026-12-11 | Claude Opus 5.5 (author) | Plan, models and witnesses | Initial research, first two units and physical models. |
+| 2026-12-11 | Gemini 4 Neon (independent) | Pure model review, integration review commit `5af7352c` | SC-1 and SC-2 repaired and regression-tested. Larkspur Concept is the distinct 550 km scientific case. SC-3 and SC-4 remain assigned to the integration lead. |
+| 2026-12-11 | Codex (author and checks) | Lesson sequence, figures, labs, assessments and source follow-up | Author review and local automated verification. Independent instructional review of the full course and human subject-matter approval remain open. |
 
 ### Maintainability review
 

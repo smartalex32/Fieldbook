@@ -79,7 +79,7 @@ const lifecycle = lesson({
   examples: [['Keep the final action feasible', 'If a disposal plan requires communication and stored energy after the final observation, reserve both resources explicitly. A positive science operations margin does not prove that the required end-of-life action remains executable.']],
   practice: [['How should a review treat a disposal assumption whose orbit analysis is still open?', 'Record it as open with an owner, expected analysis, deadline and effect on mass, power and operations. Keep that evidence visible before claiming the design meets the requirement.']],
   check: ['Which action is an example of passivation?', ['Making the last science image sharper', 'Leaving a sealed system with stored energy for possible future use', 'Reducing stored energy after required mission and disposal actions'], 2, 'Passivation makes later uncommanded energy release less likely, subject to the mission’s disposal sequence.'],
-  sources: [s.seh('Lifecycle and technical reviews'), s.fcc],
+  sources: [s.seh('Lifecycle and technical reviews'), s.orbitalDebris],
 });
 
 export const dependability = [opening, reliability, radiation, faults, lifecycle];

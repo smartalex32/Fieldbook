@@ -186,7 +186,7 @@ const power = lesson({
   lab: 'mass-power-budget',
   labOptions: { view: 'power' },
   labPrompt: 'Switch to the power view. Start at 6 imaging minutes and 4 downlink minutes per orbit. Raise imaging to 12 minutes and compare the change in orbit-average power with the change in peak power.',
-  labModelNote: 'Each mode draws constant power. The eclipse length is the worst case for Larkspur Concept\'s orbit, 35.6 minutes. Conversion losses in the power electronics are not included here. The array-sizing lesson adds them.',
+  labModelNote: 'Each mode draws constant power in one orbit with a scheduled contact. The eclipse length is the worst case for Larkspur Concept\'s orbit, 35.6 minutes. Conversion losses in the power electronics are not included here. The array-sizing lesson adds them.',
   minutes: 20,
   concepts: [
     ['Power, energy and duty', math`Power $P$ in watts is the rate of energy use, one joule per second. Energy $E$ is power multiplied by time. Spacecraft budgets usually use watt-hours (Wh), where 1 Wh = 3600 J. A mode that draws $P$ watts for $t$ minutes uses $Pt/60$ Wh. The **duty cycle** of a mode is the fraction of an orbit it runs.`],
@@ -196,7 +196,7 @@ where $P_k$ is mode $k$'s power in watts and $t_k$ its duration in minutes. **Pe
     ['When the energy is used matters', 'The same average can be easy or hard to supply. A load in sunlight can be fed straight from the array. A load in eclipse must come from the battery, losing energy in charging and discharging. The next unit sizes the array and battery from the sunlit and eclipse loads separately.'],
   ],
   examples: [
-    ['Larkspur Concept\'s worst-case orbit', 'In the 95.6 min orbit with a 35.6 min eclipse, the modes are: bus only in sunlight 50.0 min at 48 W, imaging 6.0 min at 90 W, downlink 4.0 min at 78 W and eclipse 35.6 min at 48 W. Energy is (48 × 50 + 90 × 6 + 78 × 4 + 48 × 35.6) / 60 = (2400 + 540 + 312 + 1708.8) / 60 = 82.68 Wh. Orbit-average power is 82.68 × 60 / 95.6 = 51.9 W. Peak power is 90 W. An array sized for the peak would be oversized for most of the orbit.'],
+    ['Larkspur Concept\'s worst-case orbit', 'In an illustrative contact orbit of 95.6 min with a 35.6 min eclipse, the modes are: bus only in sunlight 50.0 min at 48 W, imaging 6.0 min at 90 W, downlink 4.0 min at 78 W and eclipse 35.6 min at 48 W. Energy is (48 × 50 + 90 × 6 + 78 × 4 + 48 × 35.6) / 60 = (2400 + 540 + 312 + 1708.8) / 60 = 82.68 Wh. Orbit-average power is 82.68 × 60 / 95.6 = 51.9 W. Peak power is 90 W. The battery can support a peak if the array later restores its energy. This example includes one pass and does not assume contact on every orbit.'],
   ],
   practice: [
     ['Imaging grows to 10 minutes per orbit, taken from the bus-only sunlit time, which falls to 46 minutes. What are the new energy per orbit and orbit-average power?', 'Energy = (48 × 46 + 90 × 10 + 78 × 4 + 48 × 35.6) / 60 = (2208 + 900 + 312 + 1708.8) / 60 = 85.48 Wh. Average = 85.48 × 60 / 95.6 = 53.6 W. Four more imaging minutes add 42 × 4 / 60 = 2.8 Wh per orbit.'],

@@ -1,6 +1,5 @@
-import React, { useState } from 'react';
+import React, { useId, useState } from 'react';
 import StaticFigure from '../../components/StaticFigure.jsx';
-import { Select } from './labs/LabParts.jsx';
 import './illustration.css';
 
 const ink = 'var(--text)';
@@ -11,7 +10,10 @@ const amber = 'var(--chart-warning)';
 const violet = 'var(--chart-violet)';
 const axis = 'var(--chart-axis)';
 const paper = 'var(--plot)';
-const muted = 'var(--muted)';
+const paths = [
+  ['all', 'All paths'], ['power', 'Electrical power'], ['data', 'Digital data'],
+  ['physical', 'Mechanical and thermal'],
+];
 
 function Label({ x, y, children, anchor = 'middle', small = false }) {
   return <text x={x} y={y} fill={ink} fontSize={small ? 14 : 17} textAnchor={anchor}>{children}</text>;
@@ -370,15 +372,17 @@ function Figure({ entry, selection }) {
 
 export default function Illustration({ lesson }) {
   const [path, setPath] = useState('all');
+  const pathGroup = useId();
   const entry = figures[lesson.id];
   if (!entry) return null;
   return <>
-    {lesson.id === 'payload-and-bus' && <div className="spacecraft-figure-control">
-      <Select name="Emphasise a bus interface" value={path} onChange={setPath} choices={[
-        ['all', 'All paths'], ['power', 'Electrical power'], ['data', 'Digital data'],
-        ['physical', 'Mechanical and thermal'],
-      ]} />
-    </div>}
+    {lesson.id === 'payload-and-bus' && <fieldset className="spacecraft-figure-control">
+      <legend>Emphasise a bus interface</legend>
+      {paths.map(([key, label]) => <label key={key}>
+        <input type="radio" name={pathGroup} value={key} checked={path === key} onChange={() => setPath(key)} />
+        {label}
+      </label>)}
+    </fieldset>}
     <Figure entry={entry} selection={path} />
   </>;
 }

@@ -59,6 +59,7 @@ export const glossary = [
 export const reference = {
   sheet: [
     { title: 'Larkspur Concept teaching conditions', text: 'Synthetic civilian lake-monitoring mission. Circular 550 km orbit. Use the orbit team’s beta angle, the ground team’s available contact time and the environment team’s density and magnetic field.' },
+    { title: 'Further study', text: 'Space Mission Operations & Ground Systems develops contact schedules and telemetry recovery. Space Environment & Space Weather explains the physical drivers of the environmental inputs used here.' },
     { title: 'Hold each margin separately', text: 'Record allocation, prediction and required reserve before declaring a pass. Match power and energy to the time or mode in which each is required.', lessonId: 'mass-budget-and-margins' },
     { title: 'Use the model for its documented purpose', text: 'A structural spring, one thermal node and a single attitude axis each resolve specific questions. State which effects are absent when you use an estimate in a decision.', lessonId: 'larkspur-design-review' },
   ],
