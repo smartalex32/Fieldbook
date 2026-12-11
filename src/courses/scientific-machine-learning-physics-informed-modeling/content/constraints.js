@@ -5,6 +5,7 @@ export const constraints = [
   reading({
     id: 'constraints-brief',
     title: 'Give the fit a physical rule',
+    summary: 'A curve that fits a probe reading can still miss the starting temperature or warm a fixed end.',
     outcome: 'Distinguish checks at the start, at the mounts and inside the material.',
     prerequisites: ['heat-model'],
     intuition: 'Two smooth curves pass through the same sparse thermometer reading. One begins at the wrong temperature. The other warms the fixed ends.',
@@ -17,6 +18,7 @@ export const constraints = [
   reading({
     id: 'derivative-bridge',
     title: 'Follow a derivative through a calculation',
+    summary: 'A temperature prediction changes as position or time moves through each operation in the model.',
     outcome: 'Trace a derivative through a model and distinguish it from a finite difference.',
     minutes: 13,
     prerequisites: ['constraints-brief', 'heat-model'],
@@ -38,6 +40,7 @@ Here $t$ is the scaled input, $a$ the intermediate value and $f$ the scaled outp
   lesson({
     id: 'residual-fit',
     title: 'Fit a curve to readings and the heat equation',
+    summary: 'The cold zero field satisfies the heat equation even though the strip starts warm.',
     outcome: 'Interpret a weighted residual fit and check solution error separately.',
     minutes: 21,
     prerequisites: ['constraints-brief', 'derivative-bridge', 'heat-baselines'],
@@ -56,19 +59,20 @@ $$
 J=J_{\rm data}+w_r J_{\rm eq}+w_i J_{\rm init}+w_b J_{\rm end}.
 $$
 
-Here $J$ is the dimensionless total and the subscripted terms refer to the four families of differences. The weights $w_r,w_i,w_b$ are dimensionless. Use a K scale on temperature differences and a K/s scale on residuals. Increasing a weight changes which mistakes the fit is most costly to make. It does not make the affected condition exact.`),
-      concept('Fit a small family you can inspect', 'The browser fits polynomial time terms times a few fixed spatial shapes, including the first sine. It solves a small weighted least squares system with analytic feature derivatives. The model is a physics-informed trial fit with a deliberately high 0.70 K reading at 0.50 s. The optional neural version uses automatic differentiation instead. Judge the visible shape against the analytic baseline and examine residuals at a separate set of interior points.'),
+Here $J$ is the dimensionless total and the subscripted terms refer to the four families of differences. The weights $w_r,w_i,w_b$ are dimensionless. Use a K scale on temperature differences and a K/s scale on residuals. Increasing a weight changes which mistakes the fit is most costly to make. The browser displays the scaled terms before weighting and the total after weighting. It also includes a penalty of 10⁻⁸ times the sum of squared free coefficients after dividing them by 1 K. Using $x/L$ (with $L=1$ m) and $t/t_0$ (with $t_0=1$ s) makes the spatial and time features dimensionless, so all fitted coefficients have units of K.`),
+      concept('Fit a small family you can inspect', 'The browser fits polynomial time terms times a few fixed spatial shapes, including the first sine. It solves a small weighted least squares system with analytic feature derivatives. The model is a physics-informed trial fit with a deliberately high 0.70 K reading at 0.50 s. The optional neural version uses automatic differentiation. The lab’s 0.50 s comparison with the exact field includes the probe coordinate used in training. The separate interior residual readout uses 16 fresh positions and times. Compare the two readouts because they answer different questions.'),
     ],
-    examples: [{ title: 'What a reweighting actually changed', text: 'In the soft fit, increasing equation weight from 1 to 20 lowers the held-out interior root mean square residual from about 0.039 to 0.018 K/s. The initial-profile root mean square error rises from about 0.032 to 0.039 K. Record both changes. The direction can vary with scales, model capacity and data.' }],
+    examples: [{ title: 'What a reweighting actually changed', text: 'At weight 0 in the soft fit, the equation loss contributes zero to the weighted total, but the held-out interior root mean square residual is about 0.278 K/s. In the soft fit, increasing equation weight from 1 to 20 lowers the held-out interior root mean square residual from about 0.039 to 0.018 K/s. The initial-profile root mean square error rises from about 0.032 to 0.039 K. Record both changes. The direction can vary with scales, model capacity and data.' }],
     questions: [practice('A run gives 0.008 K/s residual and 0.12 K field error. Can you report that it is accurate within 0.008 K?', 'No. The residual measures mismatch of derivatives in K/s. The field error measures mismatch of temperatures in K. Check the initial and boundary data, the independent reference and how densely both were evaluated.')],
-    knowledgeCheck: knowledge('residual-fit', 'Which pair of checks catches the cold zero field in this cooling problem?', ['Residual at two more interior points', 'Residual near each mounting end', 'Starting profile error and held-out field error'], 2, 'The field satisfies the interior equation and fixed zero endpoints but starts from the wrong temperature distribution.'),
+    knowledgeCheck: knowledge('residual-fit', 'Which pair of checks catches the cold zero field in this cooling problem?', ['Residual at two more interior points', 'Residual near each mounting end', 'Starting profile error and reference field error'], 2, 'The field satisfies the interior equation and fixed zero endpoints but starts from the wrong temperature distribution.'),
     lab: 'constraint-fit',
-    labPrompt: 'Compare the soft fit at equation weights 1 and 20. Switch to the zero field and explain why its interior residual vanishes while its field error rises.',
+    labPrompt: 'At equation weight 0, compare the unweighted equation loss and its weighted contribution with the held-out interior residual. Compare the soft fit again at weights 1 and 20. Then try the zero field and check its residual and field error.',
     sources: [sources.pinn, sources.eth, sources.deepxde],
   }),
   lesson({
     id: 'enforce-constraints',
     title: 'Build the known conditions into the prediction',
+    summary: 'A correction that vanishes at both ends can leave their prescribed temperatures intact.',
     outcome: 'Compare a loss penalty with a construction that always meets the stated conditions.',
     minutes: 20,
     prerequisites: ['residual-fit'],
@@ -81,14 +85,14 @@ $$
 $$
 
 Here $\hat u$ and $g$ are in K, $N$ is a learned function in K, $x$ and $L$ are position and length in m, and $t$ and $t_0$ are time and a nonzero reference time in s. If $t=0$ the correction is zero. If $x=0$ or $x=L$ it is also zero. This construction assumes the corner values agree.`),
-      concept('Prescribe only what is known', 'For the hard browser fit the first sine itself vanishes at both ends and the free time coefficients multiply terms with zero at time zero. The finite family can still have interior errors. A smooth factor that imposes fixed temperatures would be inappropriate for unknown or insulated ends, which constrain heat flux. Noisy measurements may be better represented by an uncertain penalty.'),
+      concept('Prescribe only what is known', 'The hard browser fit fixes the constant-in-time sine coefficient at 1 K and removes the flat and slope shapes. The two remaining coefficients multiply terms that vanish at time zero. The soft fit has nine free coefficients across its three shapes. The comparison tests two complete constructions, with different features and different penalties. The hard fit can still have interior errors. A smooth factor that imposes fixed temperatures would be inappropriate for unknown or insulated ends, which constrain heat flux. Noisy measurements may be better represented by an uncertain penalty.'),
       concept('Audit each effect of the constraint', 'Compare endpoint, initial and interior checks on the same scales and sample locations. Report the whole profile error as a fourth number. Where the model needs a soft term, vary its weight and the sampling density. Watch for a small average hiding an isolated spike or a large weight overwhelming the data. Try fresh times and initial profiles when the intended use requires them.'),
     ],
     examples: [{ title: 'Hard conditions still leave interior error', text: 'At equation weight 1, the hard browser fit gives zero starting and endpoint error by construction. Its held-out residual is about 0.053 K/s and the field error about 0.022 K. The soft fit has a smaller residual, about 0.039 K/s, but a larger field error, about 0.037 K, and incurs violations of its conditions.' }],
     questions: [practice('If an end is insulated, is multiplying the correction by position sufficient to enforce it?', 'No. The value of the correction then vanishes at that end, but its spatial derivative may be nonzero. For constant conductivity, the heat flux there depends on the derivative. Design and check the correct condition.')],
-    knowledgeCheck: knowledge('enforce-constraints', 'Which change preserves the exact zero endpoints in the hard construction?', ['Increase the residual weight', 'Use any finite learned correction with the same vanishing factors', 'Include endpoint samples in each training batch'], 1, 'The product is zero at the endpoints for any finite correction. Weight and sampling still matter for the interior fit.'),
+    knowledgeCheck: knowledge('enforce-constraints', 'Which change preserves the exact zero endpoints in the hard construction?', ['Increase the residual weight', 'Use any finite learned correction with the same vanishing factors', 'Add more endpoint samples to the training set'], 1, 'The product is zero at the endpoints for any finite correction. Weight and sampling still matter for the interior fit.'),
     lab: 'constraint-fit',
     labPrompt: 'At equation weight 1, switch the condition treatment from soft to hard. Compare the endpoint, initial, interior and field metrics before changing the weight.',
-    sources: [sources.pinn, sources.eth, sources.deepxde],
+    sources: [sources.hardBoundary],
   }),
 ];

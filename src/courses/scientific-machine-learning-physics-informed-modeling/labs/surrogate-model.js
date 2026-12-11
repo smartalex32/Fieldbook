@@ -7,7 +7,10 @@ export const nominalModes = [1, 0.65];
 export const shiftedModes = [1, 0.65, 0.8];
 export const trainingTime = 0.5;
 export const trainingAlphas = [0.04, 0.06, 0.08, 0.10, 0.12, 0.14, 0.16];
-export const trainingDomain = trainingAlphas.map(alpha => alpha * trainingTime);
+// Diffusivity advances by 0.01 m²/s and time by 0.1 s, so every
+// supported product is a multiple of 0.001 m². Snap away binary roundoff.
+const productCoordinate = (alpha, time) => Math.round(alpha * time * 1000) / 1000;
+export const trainingDomain = trainingAlphas.map(alpha => productCoordinate(alpha, trainingTime));
 const trainingGrid = uniformGrid(20);
 
 // The sampled snapshots lie in a known two-mode span. Compute the training
@@ -25,10 +28,9 @@ const basis = [[Math.cos(angle), Math.sin(angle)], [-Math.sin(angle), Math.cos(a
 const coefficients = projections.map(snapshot => basis.map(mode => dot(snapshot, mode)));
 const explainedFraction = (aa + bb + Math.hypot(aa - bb, 2 * ab)) / (2 * (aa + bb));
 
-export function podSurrogate(x, time, alpha, rank) {
+function podSurrogate(x, query, rank) {
   // Fit a separate piecewise-linear coefficient rule after the basis fit.
   // Extend the nearest segment beyond its range to make extrapolation visible.
-  const query = time * alpha;
   const interval = trainingDomain.findIndex(z => z > query) - 1;
   const left = query >= trainingDomain.at(-1) ? trainingDomain.length - 2 : Math.max(0, interval);
   const fraction = (query - trainingDomain[left]) / (trainingDomain[left + 1] - trainingDomain[left]);
@@ -70,8 +72,8 @@ export function surrogateComparison({ alpha, time, rank, shifted }) {
   const modes = shifted ? shiftedModes : nominalModes;
   const x = trainingGrid;
   const exact = x.map(position => exactTemperature(position, time, alpha, modes));
-  const reduced = x.map(position => podSurrogate(position, time, alpha, rank));
-  const z = alpha * time;
+  const z = productCoordinate(alpha, time);
+  const reduced = x.map(position => podSurrogate(position, z, rank));
   const withinRange = z >= trainingDomain[0] && z <= trainingDomain.at(-1);
   return { x, exact, reduced, modes, z, withinRange, explainedFraction, gp: midpointGp(z) };
 }

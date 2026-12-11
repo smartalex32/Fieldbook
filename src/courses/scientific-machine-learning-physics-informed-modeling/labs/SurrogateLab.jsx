@@ -5,7 +5,7 @@ import { midpointGp, midpointTraining, surrogateComparison } from './surrogate-m
 import { curve, decimal, ExactTable, kelvin, LabSelect, PhysicalPlot } from './LabParts.jsx';
 
 export default function SurrogateLab({ includeUncertainty = false }) {
-  const [alpha, setAlpha] = useState(0.11);
+  const [alpha, setAlpha] = useState(includeUncertainty ? 0.05 : 0.11);
   const [time, setTime] = useState(0.5);
   const [rank, setRank] = useState(1);
   const [shifted, setShifted] = useState(false);
@@ -13,7 +13,9 @@ export default function SurrogateLab({ includeUncertainty = false }) {
   const { exact, reduced, gp, withinRange } = result;
   const { values: numerical } = finiteDifference(time, alpha, 20, result.modes);
   const centre = result.x.length >> 1;
-  const gpInputs = [...new Set([...midpointTraining.map(p => p.z), ...Array.from({ length: 26 }, (_, i) => i * 0.01), result.z])].sort((a, b) => a - b);
+  const gpInputs = includeUncertainty
+    ? [...new Set([...midpointTraining.map(({ z }) => z), ...Array.from({ length: 26 }, (_, i) => i / 100), result.z])].sort((a, b) => a - b)
+    : [];
   const gpResults = includeUncertainty ? gpInputs.map(midpointGp) : [];
   return <div className="extra-lab sciml-lab">
     <div className="lab-controls">
@@ -35,6 +37,7 @@ export default function SurrogateLab({ includeUncertainty = false }) {
         ['Gaussian process midpoint error', kelvin(Math.abs(gp.mean - exact[centre]))],
         ['Latent standard deviation', kelvin(gp.latentSd)],
         ['Observation standard deviation', kelvin(gp.observationSd)],
+        ['Nominal 95% latent interval', kelvin(gp.mean - 1.96 * gp.latentSd) + ' to ' + kelvin(gp.mean + 1.96 * gp.latentSd)],
       ] : []),
     ]} />
     <div className="sciml-charts">
@@ -55,9 +58,12 @@ export default function SurrogateLab({ includeUncertainty = false }) {
       columns={['Position (m)', 'Exact (K)', 'Numerical (K)', 'Reduced (K)', 'Reduced abs. error (K)']}
       rows={result.x.map((x, i) => [decimal(x, 3), kelvin(exact[i]), kelvin(numerical[i]), kelvin(reduced[i]), kelvin(Math.abs(reduced[i] - exact[i]))])} />
     {includeUncertainty && <ExactTable caption="Gaussian process midpoint chart data, rounded to six decimal places"
-      columns={['Diffusivity × time (m²)', 'Mean (K)', 'Latent SD (K)', 'Observation SD (K)', 'Training reading (K)']}
-      rows={gpInputs.map((z, i) => [z.toPrecision(5), kelvin(gpResults[i].mean), kelvin(gpResults[i].latentSd), kelvin(gpResults[i].observationSd),
-        midpointTraining.find(point => point.z === z)?.value.toFixed(6) ?? 'No reading'])} />}
+      columns={['Diffusivity × time (m²)', 'Mean (K)', 'Mean minus one latent standard deviation (K)', 'Mean plus one latent standard deviation (K)', 'Latent standard deviation (K)', 'Observation standard deviation (K)', 'Training reading (K)']}
+      rows={gpInputs.map((z, i) => {
+        const { mean, latentSd, observationSd } = gpResults[i];
+        return [decimal(z), kelvin(mean), kelvin(mean - latentSd), kelvin(mean + latentSd), kelvin(latentSd), kelvin(observationSd),
+          midpointTraining.find(point => point.z === z)?.value.toFixed(6) ?? 'No reading'];
+      })} />}
     <p className="lab-caption">Both surrogates use seven synthetic training cases with fixed ends. The reduced order model uses exact snapshots. The Gaussian process uses midpoint readings perturbed with seed 42 and models independent noise with 0.01 K standard deviation. Neither includes the third mode as an input.</p>
   </div>;
 }

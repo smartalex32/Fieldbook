@@ -4,11 +4,11 @@ export const concept = (title, text) => ({ title, text });
 export const practice = (prompt, answer) => ({ prompt, answer });
 
 export function reading(content) {
-  return { markdown: true, minutes: 6, intro: true, questions: [], ...content, summary: content.outcome };
+  return { markdown: true, minutes: 6, intro: true, questions: [], ...content };
 }
 
 export function lesson(content) {
-  return { markdown: true, ...content, summary: content.outcome };
+  return { markdown: true, ...content };
 }
 
 export function check(id, lessonId, prompt, choices, correct, explanation) {

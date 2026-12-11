@@ -38,12 +38,19 @@ def operator_demo():
     a_out = target_profiles @ basis[:, :2] / norm[:2]
     fitted_gain = (a_in * a_out).sum(axis=0) / (a_in**2).sum(axis=0)
     print("fitted heat operator gains:", fitted_gain)
-    for mixing in [np.array([0.7, 0.1, 0.0]), np.array([0.7, 0.1, 0.8])]:
+    print("Whole-run split at fixed diffusivity and horizon: 8 training starts, 2 test starts.")
+    tests = [
+        ("new two-mode start", np.array([0.7, 0.1, 0.0])),
+        ("new start with an omitted mode", np.array([0.7, 0.1, 0.8])),
+    ]
+    for name, mixing in tests:
         measurements = basis @ mixing
+        assert not np.any(np.all(np.isclose(input_profiles, measurements, rtol=0, atol=1e-12), axis=1))
         encoded = measurements @ basis[:, :2] / norm[:2]
         forecast = basis[:, :2] @ (encoded * fitted_gain)
         reference = basis @ (mixing * exact_gains(mode_numbers))
-        print(f"third-mode input {mixing[2]:.1f}, field RMS {np.sqrt(np.mean((forecast-reference)**2)):.6f} K")
+        error = np.sqrt(np.mean((forecast - reference)**2))
+        print(f"{name}, coefficients {mixing} K, field root mean square error {error:.6f} K")
 
 
 def oscillator_demo():

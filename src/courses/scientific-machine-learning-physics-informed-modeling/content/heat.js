@@ -5,6 +5,7 @@ export const heat = [
   reading({
     id: 'heat-brief',
     title: 'When can the station take a reading?',
+    summary: 'The station needs to know how long its instrument mount stays warm.',
     outcome: 'Explain three ways to predict when a mounting strip has cooled.',
     intuition: 'A field station stops heating its instrument mount. A reading taken too soon can be affected by the warm mount. A probe measures the middle, but the team wants to estimate cooling along the strip before taking a reading.',
     figureAfter: 'Follow the excess heat',
@@ -18,6 +19,7 @@ export const heat = [
   reading({
     id: 'heat-model',
     title: 'What makes a hot spot cool?',
+    summary: 'Two equally warm points can cool at different rates because their neighbours differ.',
     outcome: 'Use local curvature and the strip conditions to predict the direction of temperature change.',
     minutes: 14,
     prerequisites: ['heat-brief'],
@@ -31,20 +33,21 @@ $$
 $$
 
 Here $u$ is temperature above reference in K, $t$ is time in s, $x$ is position in m, and $\alpha$ is thermal diffusivity in m²/s, the factor converting curvature in K/m² into a rate in K/s. We assume it is constant.`),
-      concept('Specify where and when the values are fixed', math`An initial condition specifies the whole starting profile. A boundary condition specifies how the ends interact with the rest of the system. Put both ends at 0 K excess throughout, and start with $u(x,0)=(1\,\mathrm K)\sin(\pi x/L)$, where $L=1$ m is the strip length and the sine takes a dimensionless angle. The ends start at zero, so the two conditions agree at the corners of space and time. A loose mount that loses heat to air would need a different boundary condition.`),
+      concept('Specify where and when the values are fixed', math`An initial condition specifies the whole starting profile. A boundary condition specifies how the ends interact with the rest of the system. Put both ends at 0 K excess throughout, and start with $u(x,0)=(1\,\mathrm K)\sin(\pi x/L)$, where $L=1$ m is the strip length and the sine takes a dimensionless angle. The ends start at zero, so the two conditions agree at the corners of space and time. Heat flux is the rate of heat transfer per unit area, measured in watts per square metre. An insulated end has zero heat flux across it and can still be warm. A loose mount that loses heat to air would also need a different boundary condition.`),
       concept('Three readings near the centre', math`With 0.1 m spacing the curvature estimate is $(0.8-2\cdot1.0+0.8)\,\mathrm K/(0.1\,\mathrm m)^2=-40$ K/m². For diffusivity 0.10 m²/s, the estimated rate is −4 K/s. After 0.01 s, holding this rate briefly gives 0.96 K. A solver updates the rate as the neighbours change.`),
     ],
-    sources: [sources.mit],
+    sources: [sources.heatPde],
   }),
   lesson({
     id: 'heat-baselines',
     title: 'Check the heat solver against an exact answer',
+    summary: 'An exact cooling profile gives you a benchmark for the time-stepping code.',
     outcome: 'Compare a grid update with the exact cooling profile and test whether refinement helps.',
     minutes: 22,
     prerequisites: ['heat-brief', 'heat-model'],
     intuition: 'A screen reports 0.609 K at the middle after half a second. Before training an approximation, find out how much difference the numerical method has introduced.',
     concepts: [
-      concept('Start with a profile that keeps its shape', math`A sine mode is a spatial sine shape that decays at a single rate here. Its curvature is its own value times the negative factor $-(\pi/L)^2$. Substituting this in the heat equation makes the profile shrink without changing shape. The exact solution for our stated model is
+      concept('Start with a profile that keeps its shape', math`A sine mode is a spatial sine shape that decays at a single rate here. Its curvature is its own value times the negative factor $-(\pi/L)^2$. Substituting that curvature into the heat equation gives a temperature change proportional to the current excess, with a negative constant of proportionality. In equal short time intervals, the strip loses the same fraction of its remaining excess. That is the pattern of a shrinking exponential. Each position shrinks by the same factor, so the shape stays fixed. The exact solution for our stated model is
 
 $$
 u(x,t)=A\sin(\pi x/L)\exp[-\alpha t(\pi/L)^2].
@@ -60,12 +63,12 @@ $$
 Here $u_i^n$ is the temperature in K at position index $i$ and time step $n$. The distances between samples and time levels are $\Delta x$ in m and $\Delta t$ in s. The diffusion number $\mathrm{Fo}$ is dimensionless. For this uniform, explicit one-dimensional method, keep it at or below 0.5. At 0.25 the update takes 50% from the centre and 25% from each neighbour. [Refresh the method in Numerical Methods](#course/numerical-methods/partial-differential-equations) and [review error and convergence](#course/numerical-methods/error-and-convergence).`),
       concept('Compare the same query', 'Compare both methods at identical positions, time, diffusivity, starting profile and end conditions. Absolute midpoint error is one difference in K. The full-field error asks how the complete sampled profile changed. As you refine the grid, reduce the time step as well. One smooth, easy case does not test all shapes or boundary treatments.'),
     ],
-    examples: [{ title: 'The half-second witness', text: math`Take $A=1$ K and $\alpha=0.10$ m²/s. At the midpoint the sine is 1. The exact temperature is $\exp(-0.05\pi^2)\,\mathrm K=0.610498$ K. With 10 intervals of 0.10 m, $\Delta t=0.025$ s gives a diffusion number of 0.25. Twenty time steps at nine interior points give 180 updates and 0.609252 K at the midpoint. The midpoint error is 0.001246 K. Doubling the interval count quarters the step to 0.00625 s and gives 0.610188 K at 1,520 updates.` }],
+    examples: [{ title: 'The half-second witness', text: math`Take $A=1$ K and $\alpha=0.10$ m²/s. At the midpoint the sine is 1. The exact temperature is $\exp(-0.05\pi^2)\,\mathrm K=0.610498$ K. With 10 intervals of 0.10 m, $\Delta t=0.025$ s gives a diffusion number of 0.25. The starting midpoint is 1 K and each neighbour is $(1\,\mathrm K)\sin(0.4\pi)\approx 0.951057\,\mathrm K$. On the first step the midpoint becomes $[0.25(0.951057)+0.50(1)+0.25(0.951057)]\,\mathrm K\approx 0.975528\,\mathrm K$. Twenty time steps at nine interior points give 180 updates and 0.609252 K at the midpoint. The midpoint error is 0.001246 K. Doubling the interval count quarters the step to 0.00625 s and gives 0.610188 K at 1,520 updates.` }],
     questions: [practice('What time step preserves the diffusion number if a 0.10 m grid using 0.025 s steps is refined to 0.05 m?', 'The spatial spacing appears squared. Halving it requires a quarter of the time step, so use 0.00625 s. Keeping the old step would give a diffusion number of 1 and cross the stability limit.')],
     knowledgeCheck: knowledge('heat-baselines', 'The coarse and refined grids agree to 0.002 K. Which claim follows from that observation?', ['The instrument will measure within 0.002 K', 'The mount model describes any end condition', 'The two calculated values agree for that case'], 2, 'Agreement compares two numerical outputs under the same assumptions. Compare against an independent solution for numerical accuracy and against measurements for physical validity.'),
     figureAfter: 'Compare the same query',
     lab: 'heat-reference',
     labPrompt: 'Keep elapsed time at 0.50 s, then switch from 10 to 20 intervals. Compare the midpoint error and interior updates.',
-    sources: [sources.mit],
+    sources: [sources.heatPde, sources.heatStencil],
   }),
 ];

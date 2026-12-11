@@ -5,6 +5,7 @@ export const release = [
   reading({
     id: 'release-brief',
     title: 'Decide what the instrument can rely on',
+    summary: 'Screening familiar designs and running a live instrument place different demands on the evidence.',
     outcome: 'Describe the evidence needed to use a model for a stated station decision.',
     prerequisites: ['compare-surrogates'],
     intuition: 'The station team has several working models. It needs one for reliable screening of known designs and a way to handle conditions outside that evidence.',
@@ -17,6 +18,7 @@ export const release = [
   lesson({
     id: 'release-evidence',
     title: 'Verify a learned physical prediction',
+    summary: 'A model can match the average temperature and still miss a sharp local feature.',
     outcome: 'Build an evidence table that separates numerical error, model mismatch and physical validation.',
     minutes: 18,
     prerequisites: ['release-brief', 'enforce-constraints', 'heat-operator'],
@@ -34,6 +36,7 @@ export const release = [
   lesson({
     id: 'compare-cost',
     title: 'Measure the cost of reusing a fit',
+    summary: 'A quick prediction can take many queries to repay the cost of preparing the model.',
     outcome: 'Separate preparation cost from repeated prediction cost and find a conditional break-even point.',
     minutes: 17,
     prerequisites: ['release-evidence', 'heat-baselines'],
@@ -58,6 +61,7 @@ Here $N_*$ is a query count, $T_{\rm setup}$ is in ms and both query costs use m
   lesson({
     id: 'station-decision',
     title: 'Record a scoped decision for the station',
+    summary: 'The station needs a record of when to use its fitted model and when to fall back to a solver.',
     outcome: 'Deliver a reproducible model comparison, a use boundary and a fallback.',
     minutes: 20,
     prerequisites: ['compare-cost', 'assimilate-readings', 'conserve-transport'],

@@ -42,8 +42,13 @@ test('course navigation, preparation, maths, sources and assessment survive dire
   for (const lesson of lessons) {
     await page.goto(route + lesson.id);
     await expect(main.getByRole('heading', { name: lesson.title, exact: true })).toBeVisible();
+    const header = main.locator('.page-heading');
+    await expect(header.getByText(lesson.outcome, { exact: true })).toHaveCount(1);
+    await expect(header.getByText(lesson.summary, { exact: true })).toBeVisible();
     await expect(main.locator('.katex-error')).toHaveCount(0);
   }
+  await page.goto(route + 'neural-surrogates');
+  await expect(main.getByText(/trains on both endpoints at 0\.50 s/)).toBeVisible();
 
   const search = page.getByRole('searchbox', { name: 'Search curriculum' });
   await search.fill('one smooth, easy case');
@@ -64,6 +69,8 @@ test('course navigation, preparation, maths, sources and assessment survive dire
   await expect(main.getByRole('heading', { name: 'Course sources' })).toBeVisible();
   await main.getByText('Lesson coverage', { exact: true }).press('Enter');
   await expect(main.getByRole('link', { name: 'Predict with uncertainty' })).toHaveAttribute('href', route.slice(1) + 'gp-surrogates');
+  await expect(main.getByRole('link', { name: 'Differentiate the solver' })).toHaveAttribute('href', route.slice(1) + 'differentiate-the-solver');
+  await expect(main.getByRole('link', { name: 'Fit and check a heat operator' })).toHaveAttribute('href', route.slice(1) + 'heat-operator');
   await main.getByText('PyTorch heat comparison', { exact: true }).press('Enter');
   await expect(main.locator('pre').filter({ hasText: 'import torch' })).toBeVisible();
 
@@ -103,24 +110,37 @@ test('numerical and learned comparisons expose boundary and shifted cases and re
   await page.goto(route + 'gp-surrogates');
   lab = labAt(page, 'surrogate-comparison');
   const gpMean = findValue(lab, 'Gaussian process midpoint mean');
-  await expect(gpMean).toHaveText('0.574931 K');
-  await expect(findValue(lab, 'Exact midpoint')).toHaveText('0.581102 K');
+  await expect(gpMean).toHaveText('0.769716 K');
+  await expect(findValue(lab, 'Exact midpoint')).toHaveText('0.781344 K');
+  const interval = findValue(lab, 'Nominal 95% latent interval');
+  await expect(interval).toHaveText('0.749303 K to 0.790129 K');
   await lab.getByRole('combobox', { name: 'Starting profile' }).selectOption('shifted');
-  await expect(lab.locator('[role=status]')).toContainText('Unseen starting shape.');
-  await expect(findValue(lab, 'Exact midpoint')).not.toHaveText('0.581102 K');
-  await expect(gpMean).toHaveText('0.574931 K');
+  await expect(lab.locator('[role=status]')).toContainText('Unseen starting shape. Within the training range');
+  await expect(findValue(lab, 'Exact midpoint')).toHaveText('0.694514 K');
+  await expect(gpMean).toHaveText('0.769716 K');
+  await expect(interval).toHaveText('0.749303 K to 0.790129 K');
   await lab.getByRole('slider', { name: 'Thermal diffusivity' }).press('End');
   await expect(lab.locator('[role=status]')).toContainText('Extrapolation');
 
   await page.goto(route + 'residual-fit');
   lab = labAt(page, 'constraint-fit');
-  await expect(findValue(lab, 'Held-out interior residual, RMS')).toHaveText('0.038590 K/s');
-  await lab.getByRole('slider', { name: 'Equation weight' }).press('End');
-  await expect(findValue(lab, 'Held-out interior residual, RMS')).toHaveText('0.018165 K/s');
+  const residual = findValue(lab, 'Held-out interior root mean square residual');
+  const weight = lab.getByRole('slider', { name: 'Equation weight' });
+  await expect(residual).toHaveText('0.038590 K/s');
+  await weight.press('Home');
+  await expect(findValue(lab, 'Equation loss')).toHaveText('0.0525283');
+  await expect(findValue(lab, 'Weighted equation contribution')).toHaveText('0.00000');
+  await expect(findValue(lab, 'Coefficient penalty')).toHaveText('1.28800e-8');
+  await expect(findValue(lab, 'Weighted total')).toHaveText('1.28800e-8');
+  await expect(residual).toHaveText('0.277527 K/s');
+  await weight.press('End');
+  await expect(residual).toHaveText('0.018165 K/s');
   await lab.getByRole('combobox', { name: 'Condition treatment' }).selectOption('hard');
   await expect(findValue(lab, 'Largest sampled endpoint violation')).toHaveText('0.000000 K');
+  await expect(findValue(lab, 'Initial profile loss')).toHaveText('0.00000');
   await lab.getByRole('combobox', { name: 'Condition treatment' }).selectOption('zero');
-  await expect(findValue(lab, 'Held-out interior residual, RMS')).toHaveText('0.000000 K/s');
+  await expect(lab.getByRole('heading', { name: 'Training objective' })).toHaveCount(0);
+  await expect(residual).toHaveText('0.000000 K/s');
   await expect(findValue(lab, 'Field root mean square error at 0.50 s')).toHaveText('0.421284 K');
 
   await page.goto(route + 'estimate-diffusivity');
@@ -131,17 +151,88 @@ test('numerical and learned comparisons expose boundary and shifted cases and re
   await lab.getByRole('combobox', { name: 'Number of samples' }).selectOption('two');
   await expect(findValue(lab, 'Estimated diffusivity')).toHaveText('0.100000 m²/s');
   await lab.getByRole('slider', { name: 'Observation time' }).press('Home');
-  await expect(lab.locator('[role=status]')).toHaveText('No information at time zero');
+  await expect(lab.locator('[role=status]')).toContainText('Time-zero readings estimate the starting amplitude');
   await expect(findValue(lab, 'Estimated diffusivity')).toHaveText('Unavailable');
+  await expect(findValue(lab, 'Starting amplitude')).toHaveText('1.000000 K');
 
   await page.goto(route + 'heat-operator');
   lab = labAt(page, 'heat-operator');
-  await expect(findValue(lab, 'Fitted operator field error')).toHaveText('0.000000 K');
+  const operatorError = findValue(lab, 'Fitted operator field root mean square error');
+  await expect(operatorError).toHaveText('0.000000 K');
   const unseen = lab.getByRole('slider', { name: 'Unseen third mode amplitude' });
   await unseen.press('End');
   await expect(lab.locator('[role=status]')).toHaveText('Mode three is outside the fitted span.');
-  await expect(findValue(lab, 'Fitted operator field error')).toHaveText('0.074898 K');
+  await expect(operatorError).toHaveText('0.074898 K');
+  for (let i = 0; i < 5; i++) await unseen.press('ArrowLeft');
+  await expect(operatorError).toHaveText('0.037449 K');
+  await unseen.press('ArrowLeft');
+  await expect(operatorError).toHaveText('0.029959 K');
 });
+
+for (const width of [320, 1280]) {
+  test.describe(`${width}px training range`, () => {
+    test.use({ viewport: { width, height: 800 }, isMobile: width === 320, hasTouch: width === 320 });
+
+    test('training limits agree with the Gaussian process table while editing controls', async ({ page }) => {
+      await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
+      await page.addInitScript(() => {
+        document.addEventListener('DOMContentLoaded', () => {
+          document.documentElement.style.fontSize = '200%';
+        });
+      });
+      const errors = [];
+      page.on('console', message => {
+        if (message.type() === 'error') errors.push(message.text());
+      });
+      page.on('pageerror', error => errors.push(error.message));
+      await page.goto(route + 'gp-surrogates');
+      const lab = labAt(page, 'surrogate-comparison');
+      const status = lab.getByRole('status').filter({ hasText: 'training range' });
+      const diffusivity = lab.getByRole('slider', { name: 'Thermal diffusivity' });
+      const time = lab.getByRole('slider', { name: 'Elapsed time' });
+      const disclosure = lab.getByText('Inspect exact values', { exact: true }).last();
+      if (width === 320) await disclosure.tap();
+      else await disclosure.press('Enter');
+      const table = lab.getByRole('table', { name: /Gaussian process midpoint chart data/ });
+      await expect(table).toBeVisible();
+      const trainingRow = coordinate => table.getByRole('row').filter({
+        has: page.getByRole('rowheader', { name: coordinate, exact: true }),
+      });
+      for (let i = 0; i < 5; i++) await diffusivity.press('ArrowRight');
+      await expect(diffusivity).toHaveValue('0.1');
+      await time.press('Home');
+      await expect(status).toContainText('Extrapolation');
+      await time.press('ArrowRight');
+      await expect(status).toContainText('Within the training range');
+      await expect(trainingRow('0.020000')).toHaveCount(1);
+      await expect(trainingRow('0.020000').getByRole('cell').last()).toHaveText('0.812290');
+      await time.press('ArrowRight');
+      await expect(status).toContainText('Within the training range');
+
+      for (let i = 0; i < 4; i++) await time.press('ArrowRight');
+      await expect(time).toHaveValue('0.7');
+      await expect(trainingRow('0.070000')).toHaveCount(1);
+      await time.press('ArrowRight');
+      await expect(status).toContainText('Within the training range');
+      await expect(trainingRow('0.080000')).toHaveCount(1);
+      await expect(trainingRow('0.080000').getByRole('cell').last()).toHaveText('0.452215');
+      await time.press('ArrowRight');
+      await expect(status).toContainText('Extrapolation');
+
+      await diffusivity.press('End');
+      for (let i = 0; i < 5; i++) await diffusivity.press('ArrowLeft');
+      for (let i = 0; i < 5; i++) await time.press('ArrowLeft');
+      await expect(diffusivity).toHaveValue('0.2');
+      await expect(time).toHaveValue('0.4');
+      await expect(status).toContainText('Within the training range');
+      await expect(trainingRow('0.080000')).toHaveCount(1);
+      await expect(trainingRow('0.080000').getByRole('cell').last()).toHaveText('0.452215');
+      await expect(time).toBeFocused();
+      await noOverflow(page, width);
+      expect(errors).toEqual([]);
+    });
+  });
+}
 
 for (const width of [320, 390, 1280]) {
   test.describe(`${width}px`, () => {
@@ -170,6 +261,7 @@ for (const width of [320, 390, 1280]) {
             const lab = labAt(page, lesson.lab);
             const chart = lab.locator('.extra-plot').first();
             await expect(chart).toBeVisible();
+            await expect(lab.locator('.sciml-axis-label').first()).toBeVisible();
             const disclosure = lab.getByText('Inspect exact values', { exact: true }).first();
             if (width < 400) await disclosure.tap();
             else await disclosure.press('Enter');
@@ -199,10 +291,18 @@ for (const width of [320, 390, 1280]) {
           await noOverflow(page, width);
         }
         await page.goto(route + 'sources');
+        const setup = page.getByText('Example setup and verification', { exact: true });
+        if (width < 400) await setup.tap();
+        else await setup.press('Enter');
+        await expect(page.getByText(/comparison with the exact reference overlaps zero supervised training coordinates/)).toBeVisible();
         const heatCode = page.getByText('PyTorch heat comparison', { exact: true });
         if (width < 400) await heatCode.tap();
         else await heatCode.press('Enter');
         await expect(page.locator('pre').filter({ hasText: 'import torch' })).toBeVisible();
+        await noOverflow(page, width);
+        await page.goto(route + 'assessment/' + course.capstone.id);
+        await expect(page.getByText(/third-mode amplitude magnitude at most 0\.40 K/)).toBeVisible();
+        await expect(page.getByText(/separate scored cost question assumes 100 accepted queries/)).toBeVisible();
         await noOverflow(page, width);
         expect(errors).toEqual([]);
       });

@@ -20,12 +20,12 @@ export default function OperatorLab() {
     <Metrics items={[
       ['Fitted mode 1 gain', decimal(learnedGains[0])],
       ['Fitted mode 2 gain', decimal(learnedGains[1])],
-      ['Finite difference field error', kelvin(rmsError(numerical, reference))],
-      ['Fitted operator field error', kelvin(rmsError(fitted, reference))],
+      ['Finite difference field root mean square error', kelvin(rmsError(numerical, reference))],
+      ['Fitted operator field root mean square error', kelvin(rmsError(fitted, reference))],
     ]} />
     <div className="sciml-charts">
       <PhysicalPlot title="Input temperature profile" series={[curve('Assigned initial profile', 'input', x, input)]}
-        caption="Change the shape while diffusivity and elapsed time stay fixed." />
+        caption="Change the shape while diffusivity and elapsed time stay fixed. The input and output plots each have their own vertical scale. Compare the axis values or the table to see how much temperatures decrease." />
       <PhysicalPlot title="Output temperature profiles at 0.25 s" series={[
         curve('Exact heat equation', 'exact', x, reference),
         curve('Finite difference', 'numerical', x, numerical),

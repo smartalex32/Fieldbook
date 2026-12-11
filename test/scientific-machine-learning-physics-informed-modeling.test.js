@@ -40,6 +40,8 @@ test('implemented order follows the planned sequence with only backward prerequi
     assert.ok(unit.assessment.questions.length >= 3);
     for (const lesson of unit.lessons) {
       assert.ok(!seen.has(lesson.id));
+      assert.ok(lesson.summary && lesson.outcome, lesson.id);
+      assert.notEqual(lesson.summary, lesson.outcome, lesson.id);
       for (const predecessor of lesson.prerequisites ?? []) assert.ok(seen.has(predecessor), predecessor);
       assert.ok(lesson.sources.every(source => source.url.startsWith('https://')));
       if (lesson.intro) {
@@ -111,12 +113,45 @@ test('the POD fit and Gaussian process expose different shift and uncertainty ev
   close(gp.observationSd, 0.013241855763325316);
   close(gp.observationSd ** 2 - gp.latentSd ** 2, 0.0001);
   assert.ok(midpointGp(0.25).latentSd > gp.latentSd);
+
+  const query = { time: 0.5, alpha: 0.05, rank: 1 };
+  const nominalProbe = surrogateComparison({ ...query, shifted: false });
+  const shiftedProbe = surrogateComparison({ ...query, shifted: true });
+  close(nominalProbe.exact[10], 0.7813437305474442);
+  close(shiftedProbe.exact[10], 0.6945138561599495);
+  close(nominalProbe.gp.mean, 0.7697157581246609);
+  close(nominalProbe.gp.latentSd, 0.010414759330138981);
+  assert.deepEqual(shiftedProbe.gp, nominalProbe.gp);
+  assert.ok(shiftedProbe.withinRange);
+  assert.ok(Math.abs(nominalProbe.exact[10] - nominalProbe.gp.mean) < 1.96 * nominalProbe.gp.latentSd);
+  assert.ok(Math.abs(shiftedProbe.exact[10] - shiftedProbe.gp.mean) > 1.96 * shiftedProbe.gp.latentSd);
+});
+
+test('surrogate products use exact training coordinates at both inclusive bounds', () => {
+  for (const [alpha, time, z, withinRange] of [
+    [0.19, 0.1, 0.019, false],
+    [0.04, 0.5, 0.020, true],
+    [0.21, 0.1, 0.021, true],
+    [0.13, 0.6, 0.078, true],
+    [0.10, 0.8, 0.080, true],
+    [0.20, 0.4, 0.080, true],
+    [0.09, 0.9, 0.081, false],
+  ]) {
+    const result = surrogateComparison({ alpha, time, rank: 2, shifted: false });
+    assert.equal(result.z, z);
+    assert.equal(result.withinRange, withinRange);
+    if (z === 0.02 || z === 0.08) {
+      assert.equal(midpointTraining.filter(point => point.z === result.z).length, 1);
+      close(rmsError(result.reduced, result.exact), 0);
+    }
+  }
 });
 
 test('constraint modes preserve independent residual, initial, endpoint and field errors', () => {
   const soft = fitConstraints(1, 'soft');
   const weighted = fitConstraints(20, 'soft');
   const hard = fitConstraints(1, 'hard');
+  const unweighted = fitConstraints(0, 'soft');
   const zero = fitConstraints(0, 'zero');
   assert.ok(weighted.equationError < soft.equationError);
   assert.ok(weighted.initialError > soft.initialError);
@@ -129,6 +164,18 @@ test('constraint modes preserve independent residual, initial, endpoint and fiel
   close(zero.fieldError, 0.6104980252657972 * Math.sqrt(10 / 21));
   close(zero.initialError, Math.sqrt(10 / 21));
   assert.ok(zero.residualSlice.every(value => value === 0));
+  assert.equal(zero.objective, null);
+  close(unweighted.equationError, 0.27752731122149277);
+  close(unweighted.objective.terms.equation.loss, 0.052528276383034256);
+  assert.equal(unweighted.objective.terms.equation.contribution, 0);
+  close(unweighted.objective.coefficientPenalty, 1.2879994274026557e-8, 1e-13);
+  close(unweighted.objective.total, 1.287999713701176e-8, 1e-13);
+  close(weighted.objective.terms.equation.contribution, 20 * weighted.objective.terms.equation.loss, 1e-13);
+  const weightedSum = Object.values(weighted.objective.terms)
+    .reduce((sum, { contribution }) => sum + contribution, weighted.objective.coefficientPenalty);
+  close(weighted.objective.total, weightedSum, 1e-13);
+  assert.equal(hard.objective.terms.initial.contribution, 0);
+  assert.equal(hard.objective.terms.endpoint.contribution, 0);
 });
 
 test('inverse fitting distinguishes time zero, known start, one reading and two readings', () => {
@@ -136,7 +183,18 @@ test('inverse fitting distinguishes time zero, known start, one reading and two 
   assert.equal(fitReading(0, 1), null);
   const none = inverseEstimate(0, 0.08);
   assert.equal(none.estimate, null);
+  assert.equal(none.amplitude, 1);
   assert.ok(none.losses.every(value => value.y === none.losses[0].y));
+  const oneAtZero = inverseEstimate(0, 0.08, true);
+  assert.equal(oneAtZero.estimate, null);
+  close(oneAtZero.amplitude, oneAtZero.observation);
+  close(oneAtZero.minimumLoss, 0);
+  const twoAtZero = inverseEstimate(0, 0.08, true, true);
+  const [first, second] = twoAtZero.observations;
+  assert.equal(twoAtZero.estimate, null);
+  close(twoAtZero.amplitude, (first + second) / 2);
+  close(twoAtZero.minimumLoss, (first - second) ** 2 / 4);
+  assert.ok(twoAtZero.losses.every(({ y, amplitude }) => y === twoAtZero.minimumLoss && amplitude === twoAtZero.amplitude));
   const known = inverseEstimate(0.7, 0);
   close(known.estimate, 0.1);
   close(known.sensitivity, -3.462228717417739);
@@ -168,4 +226,21 @@ test('the learned operator recovers trained gains and loses an orthogonal unseen
   close(rmsError(shifted.fitted, retained.fitted), 0);
   assert.equal(shifted.fitted[0], 0);
   assert.equal(shifted.fitted.at(-1), 0);
+});
+
+test('the capstone prescreen assigns all 100 starts to an accuracy-matched route', () => {
+  let accepted = 0;
+  for (let i = 0; i < 100; i++) {
+    const third = i < 70 ? 0 : i < 80 ? 0.4 : 0.8;
+    const { fitted, numerical, reference } = applyOperator(0.60 + 0.002 * i, 0.10, third);
+    const inScope = Math.abs(third) <= 0.4;
+    assert.equal(rmsError(fitted, reference) <= 0.03, inScope);
+    if (inScope) accepted++;
+    const selected = inScope ? fitted : numerical;
+    assert.ok(rmsError(selected, reference) <= 0.03);
+    assert.ok(Math.max(Math.abs(selected[0]), Math.abs(selected.at(-1))) <= 0.01);
+    assert.ok(rmsError(numerical, reference) <= 0.03);
+  }
+  assert.equal(accepted, 80);
+  assert.equal(200 + accepted + 5 * (100 - accepted), 380);
 });

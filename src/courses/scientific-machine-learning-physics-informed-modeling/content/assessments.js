@@ -3,7 +3,7 @@ import { check } from './lesson.js';
 export const reviews = {
   'heat-reference': [
     check('insulated-end', 'heat-model', 'A model switches from fixed-temperature ends to insulating ends. What needs to be prescribed?', ['Zero heat flux at each end', 'Zero excess temperature everywhere', 'Zero curvature at each sampled point'], 0, 'An insulated end exchanges no heat. A fixed zero excess is a different condition.'),
-    check('finer-update', 'heat-baselines', 'A 0.10 m grid with 0.025 s steps uses a diffusion number of 0.25. Which step preserves it on a 0.05 m grid?', ['0.10 s', '0.0125 s', '0.00625 s'], 2, 'The step must scale as the square of the spacing. A factor of one half in spacing requires a quarter in time.'),
+    check('finer-update', 'heat-baselines', 'A 0.10 m grid with 0.025 s steps uses a diffusion number of 0.25. Which step preserves it on a 0.08 m grid?', ['0.020 s', '0.025 s', '0.016 s'], 2, 'The step scales as the square of the spacing. Multiply 0.025 s by (0.08/0.10)² = 0.64 to get 0.016 s.'),
     check('reference-evidence', 'heat-baselines', 'A solver matches the exact solution for the synthetic strip. What additional evidence tests the physical mount?', ['Running the same grid again', 'Independent temperatures under representative conditions', 'One more evaluation of the analytic formula'], 1, 'Independent observations address the physical assumptions. Repeating the computation cannot test the actual mount.'),
   ],
   'fast-approximations': [
@@ -24,7 +24,7 @@ export const reviews = {
   ],
   'reusable-dynamics': [
     check('fitted-rate-error', 'neural-dynamics', 'A learned rate matches known accelerations on its training samples. What would test the resulting dynamics?', ['The training-sample error alone', 'Held-out trajectories at several solver step sizes', 'Counting weights in the fitted rate'], 1, 'Trajectory comparisons expose accumulating errors. Refinement helps distinguish the rate fit from time stepping.'),
-    check('fixed-regime', 'heat-operator', 'A two-mode heat map fits noiseless training at 0.10 m²/s. Which change tests another physical regime?', ['Replot the same data with new axis labels', 'Sample the same output at a new display size', 'Test profiles at a different diffusivity'], 2, 'Diffusivity changes the decay gains. Accuracy at one parameter does not establish transfer to another.'),
+    check('fixed-regime', 'heat-operator', 'A two-mode heat map fits noiseless training at 0.10 m²/s. Which change tests whether its fitted gains transfer to another material?', ['Evaluate the same start on a finer grid at 0.10 m²/s', 'Try a new mix of the two starting modes at 0.10 m²/s', 'Test the same starting profile at 0.20 m²/s'], 2, 'Changing diffusivity changes the decay gains. The other tests vary the grid or the start while keeping diffusivity fixed.'),
     check('branch-sensor', 'operator-architectures', 'Which part of DeepONet receives sampled values of the input function?', ['The branch network', 'The trunk network', 'The bias term at the output'], 0, 'The branch encodes the sampled input. The trunk encodes the requested output coordinates.'),
     check('accounted-loss', 'conserve-transport', 'The two cells contain 8 g of dye. Between updates 1 g exits through a measured boundary flux. What total should remain?', ['8 g', '7 g', '9 g'], 1, 'The cells’ internal exchange cancels; their combined mass decreases by the accounted outward transfer.'),
   ],
@@ -39,18 +39,20 @@ export const capstone = {
   id: 'thermal-model-decision',
   title: 'Capstone · Choose a model for a synthetic station sweep',
   description: 'Produce a model decision and evidence ledger. The scored questions cover interpretation of the case. Use the criteria to review your full evidence packet.',
-  task: `The station wants one 21-position temperature profile at 0.25 s for each of 100 synthetic starts on the 1 m fixed-end strip at 0.10 m²/s. It can accept 0.03 K full-profile root mean square error and 0.01 K maximum endpoint error against the exact model. The first two sine coefficients vary from start to start. Study two witness profiles, with coefficients (0.7 K, 0.1 K, 0 K) and (0.7 K, 0.1 K, 0.8 K), before making a recommendation for the sweep.
+  task: `The station wants one 21-position temperature profile at 0.25 s for each of 100 synthetic starts on the 1 m fixed-end strip at 0.10 m²/s. It can accept 0.03 K full-profile root mean square error and 0.01 K maximum endpoint error against the exact model. The first two sine coefficients can vary, and the start contains only the first three modes. The case file supplies all three coefficients before prediction. Study two witness profiles, with coefficients (0.7 K, 0.1 K, 0 K) and (0.7 K, 0.1 K, 0.8 K), before making a recommendation for the sweep.
 
 Use the operator lab or its worked results. For both starting profiles compare the analytic solution, 20-interval finite difference and fitted two-mode map on the same positions. Record a field error and endpoint result for each candidate and a decision for each regime. At fixed elapsed time the two-mode fit is prepared from eight synthetic profiles with seed 42. Include a separate note for a future insulated mount.
 
+For the 100-start sweep, number cases from 0 to 99. The first coefficient in K is 0.60 plus 0.002 times the case number, and the second is 0.10 K throughout. The first 70 cases have third coefficient 0 K, the next 10 have 0.40 K and the final 20 have 0.80 K. Use an input prescreen with the known third coefficient and the fixed physical conditions. For this bounded fixture, send starts with third-mode amplitude magnitude at most 0.40 K to the two-mode map. Route the others to the verified solver, checking its accuracy for the fallback cases. In your evidence ledger, count the cases assigned to each route before prediction.
+
 The team also receives a 0.50 K midpoint reading at 0.70 s from a separate one-mode experiment with known starting amplitude of 1 K. Estimate diffusivity and name a measurement condition that would prevent identification.
 
-For workload planning alone, use assigned setup 200 ms, conventional solve 5 ms per field and learned prediction 1 ms per field. Report total costs for 100 queries under those assigned times, and state the evidence needed to make an elapsed-time claim on a target machine.`,
+For workload planning alone, use assigned setup 200 ms, conventional solve 5 ms per field and learned prediction 1 ms per field. Report the costs of solving all 100 cases and of the screened route, including setup once, learned calls for cases that pass the prescreen, and solver calls for the rest. The separate scored cost question assumes 100 accepted queries, which is the case where all 100 pass an equivalent prescreen. Treat prescreening as unpriced in the assigned arithmetic. A measured timing claim must include prescreening, preparation, prediction and fallback for the same cases and required accuracy.`,
   criteria: [
     'State the physical assumptions, synthetic input provenance, test profiles, evaluation sites and tolerances.',
     'Compare the fitted and numerical fields with an exact reference. Check endpoint and full-field errors separately.',
     'Report the inverse estimate and a no-information case. Distinguish field error, equation residual and identification.',
-    'Separate assumed costs from measured time. Include preparation and use an accuracy-matched workload.',
+    'Record the input prescreen, each route’s case count, and the assigned costs of solving all cases or using the screened route. Include preparation and measure an accuracy-matched workload before claiming a speed difference.',
     'Give an action for the familiar start, shifted start and changed boundary, with a reference or measurement plan for each.',
   ],
   questions: [

@@ -29,7 +29,7 @@ const curriculum = [
   {
     id: 'applied',
     title: 'Applied',
-    description: 'Fit faster predictions, enforce known physics and estimate a property from observations.',
+    description: 'Compare fitted predictions with a baseline, enforce known physics and estimate a property from observations.',
     units: [
       unit('fast-approximations', 'Fast approximations', surrogates),
       unit('physical-constraints', 'Physical constraints', constraints),

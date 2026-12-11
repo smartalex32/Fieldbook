@@ -5,6 +5,7 @@ export const inverse = [
   reading({
     id: 'inverse-brief',
     title: 'What can a cooling trace tell us about the material?',
+    summary: 'A cooling reading can help reveal a material property the station cannot observe directly.',
     outcome: 'Distinguish predicting a temperature from estimating an unknown property.',
     prerequisites: ['heat-baselines'],
     intuition: 'The station knows the starting shape and the middle probe reads 0.50 K after cooling. The team suspects its strip material differs from the design sheet.',
@@ -17,6 +18,7 @@ export const inverse = [
   lesson({
     id: 'estimate-diffusivity',
     title: 'Recover diffusivity from a midpoint reading',
+    summary: 'A midpoint reading reflects both the starting temperature and the amount of decay.',
     outcome: 'Fit one diffusivity, interpret sensitivity and recognise when the reading cannot identify it.',
     minutes: 22,
     prerequisites: ['inverse-brief', 'heat-baselines'],
@@ -29,19 +31,20 @@ $$
 $$
 
 Here $\alpha$ is diffusivity in m²/s, $L$ is strip length in m, $t$ is elapsed time in s, and $y$ and $A$ are measured and initial midpoint excess in K. The inversion requires $t>0$ and $y/A>0$. A measured value higher than the initial value implies a negative result, which fails this physical model. A bounded fit can report a limit instead, together with its remaining mismatch.`),
-      concept('Check whether the measurement constrains the property', 'Sensitivity is how much the output changes for a small change in the parameter. At time zero every trial predicts 1 K, so the loss is flat and the parameter is unidentifiable from that reading. A reading very late can also be weak if every curve has decayed close to the noise floor. If initial amplitude is unknown too, one midpoint reading cannot separate an amplitude change from changed diffusivity. Add reliable measurements at multiple times or constrain the amplitude independently.'),
+      concept('Check whether the measurement constrains the property', 'Sensitivity is how much the output changes for a small change in the parameter. At time zero the predictions equal the starting amplitude for every diffusivity, so the loss is flat in diffusivity. A midpoint reading at that time can estimate the starting amplitude directly. If you take two readings at time zero, the best least squares amplitude is their average, limited to the allowed bounds. A reading very late can also be weak if every curve has decayed close to the noise floor. If initial amplitude is unknown too, one midpoint reading cannot separate an amplitude change from changed diffusivity. Add reliable measurements at multiple times or constrain the amplitude independently.'),
       concept('Use uncertainty without hiding assumptions', 'Sweep the admissible diffusivities and square the difference between prediction and observation. A broad low region allows many plausible properties. Perturb the reading within its stated error and repeat the fit. That gives a sensitivity study, not automatically a statistical confidence interval. A joint physics-informed fit can adjust both the field weights and a property, but it needs enough independent information and a check against the ordinary inverse result.'),
     ],
     examples: [{ title: 'Fit the reading and test a perturbation', text: math`Use $L=1$ m, $t=0.70$ s, $y=0.50$ K and $A=1$ K. The numerator is $-\log(0.50)=0.69315$ and the time factor is $0.70\pi^2=6.9087$ s. Divide and include the squared length to get 0.100329 m²/s. Using 0.49 and 0.51 K instead gives estimates about 0.10325 and 0.09746 m²/s. These limits assume every other input and the model are exact.` }],
-    questions: [practice('At time zero the probe reads 0.99 K because of measurement error. Which diffusivity best minimises the squared mismatch?', 'Every candidate gives the same 1 K prediction, so every candidate has a squared mismatch of 0.0001 K². The measurement offers no diffusivity information in this setup.')],
+    questions: [practice('At time zero a probe reads 0.99 K. Which parameters can you estimate if both the amplitude and diffusivity are unknown?', 'The best starting amplitude is 0.99 K, within the allowed 0.2–2 K bounds. All diffusivities give the same starting temperature for that amplitude, so diffusivity is unavailable. If 1 K were supplied as the known amplitude, all diffusivities would instead tie at 0.0001 K² squared mismatch.')],
     knowledgeCheck: knowledge('estimate-diffusivity', 'Which change helps identify both unknown initial amplitude and diffusivity in the one-mode model?', ['Fit two reliable readings at different known times', 'Repeat the same measured value in the loss twice', 'Add more diffusivity grid points at one time'], 0, 'A ratio at distinct times isolates the decay rate under the one-mode assumption. The amplitude then follows from either observation.'),
     lab: 'inverse-estimate',
-    labPrompt: 'Start with the noiseless 0.70 s observation and then move observation time to zero. Compare the minimum and sensitivity. Restore time and increase the noise bound.',
+    labPrompt: 'Choose Fit amplitude and Two samples. Move observation time from 0.70 s to zero. Inspect the two parameter readouts, then increase the noise bound and compare the fitted starting amplitude with the two time-zero readings.',
     sources: [sources.mit, sources.inverse],
   }),
   lesson({
     id: 'differentiate-the-solver',
     title: 'Find how a solver output changes with a parameter',
+    summary: 'Changing diffusivity affects each time step and carries forward into the final prediction.',
     outcome: 'Check a gradient through numerical time steps against direct finite perturbations.',
     minutes: 18,
     prerequisites: ['derivative-bridge', 'estimate-diffusivity'],
@@ -61,11 +64,12 @@ Here $a_n$ is the midpoint amplitude in K at step $n$, $\alpha$ is diffusivity i
     questions: [practice('Why can a centred perturbation give an unexpected gradient when the solver changes its time schedule midway?', 'The two outputs come from different discrete algorithms when their step schedules differ. The difference then includes the effect of changing the algorithm and may not estimate the derivative of a fixed discrete update.')],
     knowledgeCheck: knowledge('differentiate-the-solver', 'The differentiated solver passes a finite-perturbation check. What else tests the physical sensitivity?', ['The number of saved time steps in memory', 'The residual weight from another model', 'The sensitivity under refinement or an exact reference'], 2, 'Agreement with a perturbation checks the derivative of the current calculation. A reference or refinement tests whether that discrete derivative approaches the physical-model sensitivity.'),
     applications: 'Run the JAX two-step check in [Sources](#course/scientific-machine-learning-physics-informed-modeling/sources). Its automatic derivative and centred difference use the same fixed two updates.',
-    sources: [sources.mit, sources.eth, sources.jax],
+    sources: [sources.diffSolver, sources.jax],
   }),
   lesson({
     id: 'assimilate-readings',
     title: 'Revise a forecast when a reading arrives',
+    summary: 'A forecast and a sensor reading can disagree even when both are useful.',
     outcome: 'Combine one uncertain forecast and one uncertain reading in a scalar state update.',
     minutes: 16,
     prerequisites: ['estimate-diffusivity'],
@@ -84,6 +88,6 @@ Here $P$ is forecast error variance and $R$ is observation error variance, both 
     examples: [{ title: 'Apply an update at the probe', text: 'Forecast 0.60 K with variance 0.04 K². Observe 0.50 K with variance 0.01 K². The gain is 0.04/(0.04 + 0.01) = 0.80. Apply 80% of −0.10 K, giving 0.52 K. The updated variance is (1 − 0.80) × 0.04 = 0.008 K².' }],
     questions: [practice('Keep the same reading and forecast but set the reading variance to 0.04 K². What is the updated state?', 'Equal variances give a gain of 0.5. Move halfway from 0.60 to 0.50 K, giving 0.55 K. The updated variance is 0.02 K² under the independence assumptions.')],
     knowledgeCheck: knowledge('assimilate-readings', 'The forecast varies from run to run and the sensor has a persistent offset. Which evidence would support using the scalar update as written?', ['The probes have equal displayed precision', 'The forecast and reading errors are unbiased and independent', 'The gain has been set to one for all readings'], 1, 'The scalar variance update assumes unbiased independent errors. A persistent offset violates the model and needs investigation or an explicit bias estimate.'),
-    sources: [sources.mit, sources.eth],
+    sources: [sources.kalman],
   }),
 ];

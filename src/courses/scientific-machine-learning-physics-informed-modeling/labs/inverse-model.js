@@ -26,7 +26,15 @@ export function inverseEstimate(time, noiseBound, fitAmplitude = false, secondSa
   const sensitivity = -fundamentalWavenumberSquared * time * Math.exp(-referenceAlpha * time * fundamentalWavenumberSquared);
   const shared = { observation, observations, times, losses, sensitivity };
   if (time === 0) {
-    return { ...shared, estimate: null, status: 'No information at time zero' };
+    // At zero elapsed time each decay factor is one. Profiling therefore
+    // returns the same bounded mean amplitude at every trial diffusivity.
+    const { amplitude, y: minimumLoss } = losses[0];
+    return {
+      ...shared, estimate: null, amplitude, minimumLoss,
+      status: fitAmplitude
+        ? 'Time-zero readings estimate the starting amplitude. Diffusivity is unavailable.'
+        : 'Diffusivity is unavailable at time zero. The starting amplitude is known.',
+    };
   }
   if (fitAmplitude) {
     const best = losses.reduce((prior, candidate) => candidate.y < prior.y ? candidate : prior);
