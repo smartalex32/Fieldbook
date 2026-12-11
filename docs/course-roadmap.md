@@ -130,10 +130,12 @@ The entries below reserve course IDs and record scope for the 90-course expansio
 | Registered at the end of Batch 14 | 70 |
 | Registered in Batch 15 | 5 |
 | **Registered after Batch 15** | **75** |
-| Reserved proposals in Batches 16–18 | 15 |
+| Registered on the Batch 16 integration branch | 1 |
+| **Currently registered on the expansion branch** | **76** |
+| Remaining reserved courses in Batches 16–18 | 14 |
 | Target after Batch 18 registration | **90** |
 
-The [registry](../src/courses.js) contains the five Batch 15 courses. The [catalog listings](../src/catalog/planned.js) show the other 15 as Planned.
+The [registry](../src/courses.js) contains the five Batch 15 courses and the first Batch 16 course. The [catalog listings](../src/catalog/planned.js) retain the remaining reservations.
 
 ### Batch 15 — Advanced Sensing & Networks
 
@@ -157,7 +159,7 @@ Development started on the 75-course baseline. See the [Batch 16 preflight](batc
 | `spacecraft-systems-engineering` | Spacecraft Systems Engineering | Space Systems & Orbital Mechanics | Mechanics, electrical and thermal fundamentals, feedback and systems budgets | Spacecraft structures, power, thermal management, avionics, attitude control, propulsion fundamentals, payload integration and coupled subsystem budgets | `systems-engineering`, `orbital-mechanics-space-systems`, `electrical-engineering-fundamentals`, `guidance-navigation-control`, `mechanical-engineering-materials-science` | In development |
 | `space-environment-space-weather` | Space Environment & Space Weather | Space Systems & Orbital Mechanics | Orbital mechanics, fields and particle motion, and elementary materials behaviour | Solar activity, magnetospheres and radiation belts, atmospheric drag, spacecraft charging, orbital debris, environmental effects and materials degradation | `orbital-mechanics-space-systems`, `physics-for-engineers`, `rf-electromagnetic-engineering`, `mechanical-engineering-materials-science` | In development |
 | `edge-computing-iot-architecture` | Edge Computing & IoT Architecture | Computer Systems, Embedded & Networking | Networking, embedded I/O, distributed state and basic inference | Edge processing, constrained devices and gateways, sensor networks, local inference and edge AI, disconnected operation, synchronization and hybrid edge/cloud design | `infrastructure-cloud-architecture`, `emb`, `distributed-systems`, `computer-networking`, `ai-ml`, `messaging-protocols-event-driven-architecture` | In development |
-| `agentic-design-patterns-workflow-engineering` | Agentic Design Patterns & Workflow Engineering | Artificial Intelligence & Data Systems | Tool-using agents, interface contracts and distributed failure handling | Orchestrator–worker, planner–executor, routing, evaluator–optimizer, blackboard and hierarchical patterns, durable execution, context and tool contracts, checkpointing, provider fallback and recovery | `generative-ai-agentic-systems`, `software-architecture-system-design`, `software-design-patterns`, `distributed-systems`, `observability-reliability-engineering` | In development |
+| `agentic-design-patterns-workflow-engineering` | [Agentic Design Patterns & Workflow Engineering](agentic-design-patterns-workflow-engineering-course-plan.md) | Artificial Intelligence & Data Systems | Tool-using agents, interface contracts and distributed failure handling | Orchestrator–worker, planner–executor, routing, evaluator–optimizer, blackboard and hierarchical patterns, durable execution, context and tool contracts, checkpointing, provider fallback and recovery | `generative-ai-agentic-systems`, `software-architecture-system-design`, `software-design-patterns`, `distributed-systems`, `observability-reliability-engineering` | Registered on the Batch 16 integration branch · independent AI review addressed · human SME pending |
 
 ### Batch 17 — Advanced Physical Engineering
 
