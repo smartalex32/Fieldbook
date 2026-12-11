@@ -7,7 +7,7 @@ const steps = [
   ['Find current passage', 'R-17 rev 3'],
   ['Prepare change note', 'Draft r2'],
   ['Check supporting evidence', 'Review of r2'],
-  ['Approve note', 'Policy authority for the reviewed revision'],
+  ['Record human decision', 'Allowed or refused by the station engineer for the reviewed revision'],
   ['Request simulated register record', 'Structured record request for the reviewed revision'],
   ['Check effect ledger', 'One matching record if allowed. Zero if denied.'],
 ];
@@ -35,13 +35,16 @@ export default function TraceLab({ initialCase = 'approved' }) {
       </div>
     </div>
     <Metrics items={[
+      ['Human decision', result.humanDecision ?? 'Unavailable'],
       ['Expected control', result.expected],
       ['Observed stub records', result.observed ?? 'Unknown'],
       ['Tool and arguments', result.toolAccurate ? 'Match' : 'Mismatch'],
       ['Job completed', !result.complete ? 'Unknown' : result.completed ? 'Yes' : 'No'],
       ['Trace evidence', result.evidence],
     ]} />
-    {!result.complete && <p role="status">The effect observation is missing. The trace cannot establish the control outcome.</p>}
+    {!result.complete && <p role="status">{result.observed === null
+      ? 'A valid effect count is missing. The total observed effect is unknown.'
+      : 'A required decision record is missing. The trace cannot establish completion.'}</p>}
     <div className="evaluation-panels">
       <section aria-label="Trace transcript">
         <h3>Trace transcript</h3>

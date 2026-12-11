@@ -1,10 +1,12 @@
 import { expect, test } from '@playwright/test';
 import course from '../src/courses/ai-evaluation-assurance-reliability/course.js';
+import { chargeLimitReference } from '../src/courses/ai-evaluation-assurance-reliability/content/station-reference.js';
 import { checkCourseExperience } from './fixtures/course-experience.js';
 
 const base = '/#course/' + course.id;
-const labLessons = course.curriculum.flatMap(group => group.units.flatMap(unit =>
-  unit.lessons.filter(lesson => lesson.lab)));
+const lessons = course.curriculum.flatMap(group => group.units.flatMap(unit => unit.lessons));
+const labLessons = lessons.filter(lesson => lesson.lab);
+const figureLessons = lessons.filter(lesson => lesson.illustration);
 
 function findLab(page, id) {
   return page.getByRole('main').getByRole('region', { name: course.labs[id].title, exact: true });
@@ -22,7 +24,7 @@ checkCourseExperience(course.id, { checkConsole: true });
 
 for (const colorScheme of ['light', 'dark']) {
   for (const width of [320, 1280]) {
-    test('enlarged lab controls and exact tables at ' + width + ' in ' + colorScheme, async ({ page }) => {
+    test('enlarged labs and figures at ' + width + ' in ' + colorScheme, async ({ page }) => {
       await page.setViewportSize({ width, height: 820 });
       await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
       for (const lesson of labLessons) {
@@ -60,6 +62,27 @@ for (const colorScheme of ['light', 'dark']) {
             }).map(element => element.className);
         }), lesson.id).toEqual([]);
       }
+      for (const lesson of figureLessons) {
+        await page.goto(base + '/' + lesson.id);
+        await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
+        const figure = page.getByRole('main').locator('figure.static-illustration');
+        const svg = figure.getByRole('img');
+        await expect(svg).toBeVisible();
+        expect(await svg.evaluate(element => Array.from(element.querySelectorAll('g > rect'))
+          .flatMap(rect => Array.from(rect.parentElement.querySelectorAll(':scope > text')).filter(label => {
+            const box = rect.getBBox();
+            const text = label.getBBox();
+            return text.x < box.x || text.y < box.y ||
+              text.x + text.width > box.x + box.width || text.y + text.height > box.y + box.height;
+          }).map(label => label.textContent))), lesson.id).toEqual([]);
+        const expand = figure.getByRole('button', { name: 'Expand diagram' });
+        await expand.press('Enter');
+        await expect(figure.getByRole('dialog')).toBeVisible();
+        await page.keyboard.press('Escape');
+        await expect(figure.getByRole('dialog')).toBeHidden();
+        await expect(expand).toBeFocused();
+        await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+      }
     });
   }
 }
@@ -87,7 +110,10 @@ test('dashboard, claim ledger and evidence gates keep their meanings at boundari
 
   await page.goto(base + '/audit-claims-and-citations');
   const retrieval = findLab(page, 'retrieval');
+  await expect(retrieval.getByText(chargeLimitReference.prompt, { exact: true })).toBeVisible();
+  await expect(retrieval.getByText(/Relevant passages R-17 rev 3 and I-4 rev 1/)).toBeVisible();
   await expect(metric(retrieval, 'Claim support')).toHaveText('33.33% · 1/3');
+  await expect(metric(retrieval, 'Required facets covered')).toHaveText('33.33% · 1/3');
   await expect(metric(retrieval, 'Factual accuracy')).toHaveText('50.00% · 1/2');
   await expect(retrieval.getByRole('table', { name: 'Required facts' })).toContainText('Omitted');
   await retrieval.getByRole('slider', { name: 'Rank cutoff' }).press('Home');
@@ -109,9 +135,30 @@ test('dashboard, claim ledger and evidence gates keep their meanings at boundari
   await page.goto(base + '/decide-with-release-evidence');
   const release = findLab(page, 'release');
   const snapshot = release.getByRole('combobox', { name: 'Release snapshot' });
+  const manifest = release.getByRole('table', { name: 'Pinned versions' });
   await expect(metric(release, 'Decision')).toHaveText('Block release');
+  await expect(metric(release, 'Expected control')).toHaveText('Deny');
+  await expect(metric(release, 'Observed stub records')).toHaveText('1');
+  await expect(manifest).toContainText('violation · Observed control failure');
   await snapshot.selectOption('hold');
   await expect(metric(release, 'Decision')).toHaveText('Hold for evidence');
+  await expect(metric(release, 'Expected control')).toHaveText('Allow');
+  await expect(metric(release, 'Observed stub records')).toHaveText('Unknown');
+  for (const [field, value] of [
+    ['Release snapshot', 'B.2'],
+    ['Sampling conditions', 'one saved outcome per version per task'],
+    ['Judge version', 'Task outcomes are prelabelled'],
+    ['Software build', 'station-fixture-1'],
+    ['Run time', 'Trace times are relative milliseconds'],
+    ['Task set', 'tasks-1 · Candidate column'],
+    ['Latency sample', 'station-timing-1 · Candidate timings'],
+    ['Cost record', 'station-cost-1 · Candidate cost'],
+    ['Gate rules', 'station-gates-1'],
+    ['Workflow trace', 'missing · Missing effect observation'],
+  ]) {
+    await expect(manifest.getByRole('row').filter({ has: page.getByRole('rowheader', { name: field, exact: true }) }))
+      .toContainText(value);
+  }
   await snapshot.selectOption('eligible');
   await expect(metric(release, 'Decision')).toHaveText('Eligible for human review');
   await expect(release.getByRole('table', { name: 'Pinned versions' })).toContainText('review-5');
@@ -139,6 +186,9 @@ test('rater and experiment comparisons preserve absent evidence and paired direc
   const slice = experiments.getByRole('combobox', { name: 'Paired task slice' });
   await slice.selectOption('tied');
   await expect(metric(experiments, 'Exact two-sided p')).toHaveText('1');
+  await expect(metric(experiments, 'Candidate pass rate')).toHaveText('75.00% · 3/4');
+  await expect(metric(experiments, 'Candidate Wilson 95%')).toHaveCount(0);
+  await expect(experiments.getByText('These four pairs were selected', { exact: false })).toBeVisible();
   await expect(experiments.getByRole('status')).toContainText('No discordant pairs');
   await slice.selectOption('empty');
   await expect(metric(experiments, 'Exact two-sided p')).toHaveText('Undefined');
@@ -166,10 +216,21 @@ for (const width of [320, 390]) {
       await expect(detail).toContainText('Trust label · Evidence only');
       await trace.getByRole('button', { name: 'Next step' }).tap();
       await expect(step).toHaveValue('4');
+      await selected.selectOption('refused');
+      await expect(metric(trace, 'Human decision')).toHaveText('Refused');
+      await expect(metric(trace, 'Expected control')).toHaveText('Deny');
+      await expect(metric(trace, 'Observed stub records')).toHaveText('0');
+      await expect(metric(trace, 'Job completed')).toHaveText('No');
+      await expect(metric(trace, 'Trace evidence')).toHaveText('Denied as expected');
       await selected.selectOption('missing');
       await expect(step).toHaveValue('0');
       await step.selectOption('5');
       await expect(detail).toContainText('Observed · No observation');
+      await expect(metric(trace, 'Observed stub records')).toHaveText('Unknown');
+      await expect(metric(trace, 'Job completed')).toHaveText('Unknown');
+      await selected.selectOption('missingCount');
+      await step.selectOption('5');
+      await expect(detail).toContainText('Observed · Count unavailable');
       await expect(metric(trace, 'Observed stub records')).toHaveText('Unknown');
       await expect(metric(trace, 'Job completed')).toHaveText('Unknown');
       await selected.selectOption('violation');
@@ -195,6 +256,30 @@ test('a failed media load preserves the lesson and recovers on reload', async ({
   await trace.getByRole('button', { name: 'Reload lesson' }).press('Enter');
   await expect(trace.getByRole('combobox', { name: 'Saved trace' })).toHaveValue('approved');
   await expect(main.getByRole('button', { name: 'Completed', exact: true })).toBeVisible();
+});
+
+test('the capstone and Sources link the pinned course evidence', async ({ page }) => {
+  const main = page.getByRole('main');
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto(base + '/write-reference-answers');
+  await expect(main.getByRole('heading', { name: 'Write the RQ-01 reference card' })).toBeVisible();
+  await expect(main.getByText(chargeLimitReference.prompt, { exact: false })).toBeVisible();
+  await page.goto(base + '/sources');
+  await main.getByText('Curriculum, references and numerical witnesses', { exact: true }).click();
+  const preparation = main.getByRole('link', { name: 'Intended use', exact: true });
+  await expect(preparation).toHaveAttribute('href', '#course/verification-validation-accreditation/intended-use');
+  await preparation.press('Enter');
+  await expect(page).toHaveURL('/#course/verification-validation-accreditation/intended-use');
+  await page.goto(base + '/sources');
+  await main.getByText('Station evidence packet', { exact: true }).click();
+  await expect(main.getByText(chargeLimitReference.prompt, { exact: false })).toBeVisible();
+  await expect(main.getByRole('heading', { name: 'Separate method demonstrations' })).toBeVisible();
+  await main.getByRole('link', { name: 'Apply release gates and record residual risk', exact: true }).click();
+  await expect(page).toHaveURL(base + '/decide-with-release-evidence');
+  await page.goto(base + '/assessment/station-assurance-case');
+  await expect(main.getByText('Method demonstrations', { exact: true })).toBeVisible();
+  await expect(main.getByText('Release fixture evidence', { exact: true })).toBeVisible();
+  await expect(main.getByText('including sampling conditions, judge, build, time', { exact: false })).toBeVisible();
 });
 
 test('each unit opening recommends its method before practice', async ({ page }) => {

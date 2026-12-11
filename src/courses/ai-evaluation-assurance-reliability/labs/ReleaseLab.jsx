@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { Metrics } from '../../../components/lab/PlotKit.jsx';
 import { Choice, Table } from './Parts.jsx';
-import { gates, releaseCases, releaseEvidence } from './release.js';
+import { gates, releaseCases, releaseEvidence, releaseFixtures, versionLabels } from './release.js';
+import { traceCases } from './workflow.js';
 
 const cases = Object.entries(releaseCases).map(([id, candidate]) => [id, candidate.label]);
 
@@ -17,6 +18,8 @@ export default function ReleaseLab() {
       ['Decision', result.disposition],
       ['Candidate revision', snapshot.revision],
       ['Support', result.support + ' scored tasks'],
+      ['Expected control', result.trace.expected],
+      ['Observed stub records', result.trace.observed ?? 'Unknown'],
     ]} />
     <Table title="Gate evidence" columns={['Criterion', 'Required', 'Observed', 'Decision']}
       rows={[
@@ -36,8 +39,17 @@ export default function ReleaseLab() {
         ['Nearest-rank p95', baseline.latency + ' ms', result.latency + ' ms'],
         ['Cost per request', releaseCases.baseline.cost.toFixed(2) + ' credits', snapshot.cost.toFixed(2) + ' credits'],
       ]} />
-    <Table title="Pinned versions" columns={['Artifact', 'Version']}
-      rows={Object.entries(snapshot.versions)} />
+    <Table title="Pinned versions" columns={['Manifest field', 'Recorded value']}
+      rows={[
+        ['Release snapshot', snapshot.revision],
+        ...Object.entries(versionLabels).map(([field, label]) => [label, snapshot.versions[field]]),
+        ['Task set', releaseFixtures.tasks + (snapshot.useCandidate ? ' · Candidate column' : ' · Baseline column')],
+        ['Latency sample', releaseFixtures.timing + (snapshot.useCandidate ? ' · Candidate timings' : ' · Baseline timings')],
+        ['Cost record', releaseFixtures.cost + (snapshot.useCandidate ? ' · Candidate cost' : ' · Baseline cost')],
+        ['Gate rules', releaseFixtures.gates],
+        ['Workflow trace', snapshot.trace + ' · ' + traceCases[snapshot.trace].label],
+      ]} />
+    <p>These are authored fixture observations. B.1, B.2 and B.3 reuse the same task outcomes, timings and cost. Each selects a separate saved trace. The classification, retrieval and rater examples in Sources demonstrate scoring methods.</p>
     <p className="evaluation-interpretation">The synthetic gates describe a local decision. Twelve timings make the 95th percentile the maximum observed value here. The release owner can advance a qualifying candidate only after reviewing the scope and remaining risks.</p>
   </div>;
 }

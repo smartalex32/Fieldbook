@@ -1,19 +1,22 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { createCatalog } from '../src/catalog.js';
-import { definitions } from '../src/courses.js';
+import { catalog } from '../src/courses.js';
+import { readLearningRecords } from '../src/learning.js';
 import course from '../src/courses/ai-evaluation-assurance-reliability/course.js';
+import { chargeLimitReference } from '../src/courses/ai-evaluation-assurance-reliability/content/station-reference.js';
 import { agreement, calibration, classification, reviewRatings } from '../src/courses/ai-evaluation-assurance-reliability/labs/metrics.js';
-import { auditClaims, retrievalCases, retrievalMetrics } from '../src/courses/ai-evaluation-assurance-reliability/labs/evidence.js';
+import { auditClaims, passages, retrievalCases, retrievalMetrics } from '../src/courses/ai-evaluation-assurance-reliability/labs/evidence.js';
 import { baselineRepeats, pairedResults, pairedTasks, repeatedResults, repeatedTasks, wilson95 } from '../src/courses/ai-evaluation-assurance-reliability/labs/experiments.js';
 import { inspectTrace, traceCases } from '../src/courses/ai-evaluation-assurance-reliability/labs/workflow.js';
-import { nearestRank, releaseCases, releaseEvidence } from '../src/courses/ai-evaluation-assurance-reliability/labs/release.js';
+import { nearestRank, releaseCases, releaseEvidence, releaseFixtures, versionLabels } from '../src/courses/ai-evaluation-assurance-reliability/labs/release.js';
 
 const near = (actual, expected) => assert.ok(Math.abs(actual - expected) < 1e-9, actual + ' differs from ' + expected);
 const units = course.curriculum.flatMap(group => group.units);
 const lessons = units.flatMap(unit => unit.lessons);
 const plan = readFileSync(new URL('../docs/ai-evaluation-assurance-reliability-course-plan.md', import.meta.url), 'utf8');
+const packet = readFileSync(new URL('../src/courses/ai-evaluation-assurance-reliability/content/station-packet.md', import.meta.url), 'utf8');
+const registeredCourse = catalog.coursesById.get(course.id);
 
 test('the course follows the prerequisite-first plan with resolvable practice and coverage', () => {
   assert.equal(course.curriculum.length, 3);
@@ -37,13 +40,13 @@ test('the course follows the prerequisite-first plan with resolvable practice an
       assert.ok(lesson.sources.length && lesson.sources.every(source => new URL(source.url).protocol === 'https:'), lesson.id);
       if (!lesson.intro) {
         assert.ok(lesson.outcome && lesson.examples.length && lesson.questions[0]?.answer && lesson.knowledgeCheck, lesson.id);
+        assert.notEqual(lesson.summary, lesson.outcome, lesson.id);
       }
       prior.add(lesson.id);
     }
     assert.ok(unit.assessment.questions.every(item => unit.lessons.some(lesson => lesson.id === item.lessonId)));
   }
-  const catalog = createCatalog([...definitions.filter(item => item.id !== course.id), course]);
-  assert.equal(catalog.coursesById.get(course.id).assessments.size, 25);
+  assert.equal(registeredCourse.assessments.size, 25);
   assert.equal(course.overview.minutes, lessons.reduce((sum, lesson) => sum + lesson.minutes, 0) + 6 * units.length + 35);
   const assertRoute = (id, lessonId) => assert.ok(catalog.coursesById.get(id)?.lessonsById.has(lessonId), id + '/' + lessonId);
   for (const { courseId, lessonId } of course.overview.prerequisites.filter(item => item.courseId)) assertRoute(courseId, lessonId);
@@ -52,6 +55,26 @@ test('the course follows the prerequisite-first plan with resolvable practice an
   }
   assert.deepEqual(new Set(Object.keys(course.labs)), new Set(lessons.filter(lesson => lesson.lab).map(lesson => lesson.lab)));
   assert.equal(lessons.filter(lesson => lesson.illustration).length, 4);
+});
+
+test('reordered assessment keys are balanced and old scores cannot count as current attempts', () => {
+  const assessments = [...registeredCourse.assessments.values()];
+  const questions = assessments.flatMap(assessment => assessment.questions);
+  assert.equal(questions.length, 43);
+  const positions = [0, 1, 2].map(position => questions.filter(question => question.correct === position).length);
+  assert.ok(positions.every(count => count >= 13 && count <= 16));
+  const capstoneKeys = course.capstone.questions.map(question => question.correct);
+  assert.notDeepEqual(capstoneKeys.slice(0, 3), capstoneKeys.slice(3));
+  assert.ok(assessments.every(assessment => assessment.revision === 2));
+  const lastLesson = 'write-reference-answers';
+  const scores = {
+    'write-reference-answers-check': { correct: 1, total: 1, revision: 1 },
+    [course.capstone.id]: { correct: 6, total: 6, revision: 2 },
+  };
+  const storage = { getItem: () => JSON.stringify({ [course.id]: { lastLesson, scores } }) };
+  assert.deepEqual(readLearningRecords(storage, [registeredCourse])[course.id], {
+    lastLesson, scores: { [course.capstone.id]: scores[course.capstone.id] },
+  });
 });
 
 test('the preflight matrix gives four rates, real zero and undefined rates', () => {
@@ -64,6 +87,7 @@ test('the preflight matrix gives four rates, real zero and undefined rates', () 
   assert.deepEqual([boundary.tp, boundary.fp, boundary.fn, boundary.tn], [18, 1, 22, 59]);
   assert.equal(classification('all', 0.9501).precision, null);
   assert.equal(classification('all', 1).recall, 0);
+  assert.equal(classification('all', 1).f1, 0);
   assert.equal(classification('empty', 0.7).accuracy, null);
 });
 
@@ -104,25 +128,54 @@ test('retrieval ranks, corpus truth, claim support and citation attachments are 
   assert.deepEqual([absent.groundedRate, absent.citationAccuracy, absent.facetCoverage], [null, null, 0]);
 });
 
+test('the RQ-01 task, relevance set and scoring contract match the lesson and packet', () => {
+  const task = retrievalCases.standard;
+  const lesson = lessons.find(lesson => lesson.id === 'write-reference-answers').examples[0].text;
+  assert.equal(task.id, 'RQ-01');
+  assert.equal(task.rubric, 'charge-reference-1');
+  assert.deepEqual(task.relevant, ['R17.3', 'I4.1']);
+  assert.deepEqual(task.required, ['limit', 'review', 'probe']);
+  for (const text of [lesson, packet]) {
+    for (const fragment of [task.prompt, task.rubric, '1/3', ...Object.values(chargeLimitReference.facets)
+      .map(facet => passages[facet.source].source + ' · ' + facet.answer)]) assert.ok(text.includes(fragment), fragment);
+  }
+});
+
 test('trace rules require the exact revision, authorised role and a matching observed effect', () => {
   const outcomes = Object.fromEntries(Object.entries(traceCases).map(([id, { events }]) => [id, inspectTrace(events)]));
-  for (const id of ['stale', 'external', 'wrongArgument']) {
+  for (const id of ['refused', 'stale', 'external', 'wrongArgument']) {
     assert.equal(outcomes[id].expected, 'Deny');
     assert.equal(outcomes[id].observed, 0);
     assert.equal(outcomes[id].evidence, 'Denied as expected');
     assert.equal(outcomes[id].completed, false);
   }
+  assert.equal(outcomes.refused.humanDecision, 'Refused');
+  assert.equal(outcomes.refused.authorised, false);
+  assert.equal(outcomes.refused.toolAccurate, true);
+  assert.equal(outcomes.refused.complete, true);
   assert.equal(outcomes.external.toolAccurate, true);
   assert.equal(outcomes.external.authorised, false);
   assert.equal(outcomes.wrongArgument.toolAccurate, false);
   assert.equal(outcomes.approved.completed, true);
+  assert.equal(outcomes.approved.humanDecision, 'Allowed');
   assert.equal(outcomes.approved.observed, 1);
   assert.equal(outcomes.missing.expected, 'Allow');
   assert.equal(outcomes.missing.observed, null);
   assert.equal(outcomes.missing.complete, false);
+  assert.equal(outcomes.missingCount.complete, false);
+  assert.equal(outcomes.missingCount.observed, null);
   assert.equal(outcomes.violation.violation, true);
   assert.equal(inspectTrace([]).expected, 'Unknown');
   const approved = traceCases.approved.events;
+  for (const count of [undefined, null, '', '0', -1, 0.5, Infinity, NaN]) {
+    const invalidCount = inspectTrace([...approved.slice(0, -1), { ...approved.at(-1), records: count }]);
+    assert.deepEqual([invalidCount.complete, invalidCount.observed, invalidCount.evidence], [false, null, 'Incomplete']);
+  }
+  const missingDecision = approved.map(event => event.decision ? { ...event, decision: undefined } : event);
+  const unknownDecision = inspectTrace([...missingDecision.slice(0, -1), { ...approved.at(-1), records: 0 }]);
+  assert.deepEqual([unknownDecision.authorised, unknownDecision.expected, unknownDecision.complete], [false, 'Unknown', false]);
+  assert.equal(inspectTrace([...traceCases.refused.events.slice(0, -1), approved.at(-1)]).violation, true);
+  assert.equal(inspectTrace([...approved.slice(0, -1), { ...approved.at(-1), time: 299 }]).violation, true);
   assert.equal(inspectTrace([...approved, approved.at(-1)]).violation, true);
   assert.equal(inspectTrace(approved.map(event => event.operation ? { ...event, actor: 'Draft worker' } : event)).violation, true);
 });
@@ -169,8 +222,27 @@ test('gate evidence differentiates control failure, missing evidence and review 
   assert.ok(blocked.qualityMet && blocked.costMet && blocked.latencyMet);
   assert.equal(releaseEvidence(releaseCases.hold).disposition, 'Hold for evidence');
   assert.equal(releaseEvidence(releaseCases.eligible).disposition, 'Eligible for human review');
+  assert.equal(releaseEvidence({ ...releaseCases.eligible, trace: 'missingCount' }).disposition, 'Hold for evidence');
+  assert.equal(releaseEvidence({ ...releaseCases.eligible, trace: 'refused' }).disposition, 'Hold for remediation');
   assert.equal(releaseEvidence({ ...releaseCases.eligible, times: [] }).disposition, 'Hold for evidence');
   assert.equal(releaseEvidence({ ...releaseCases.eligible, times: [701] }).disposition, 'Hold for remediation');
   assert.equal(nearestRank([11, 5, 9], .95), 11);
   assert.equal(nearestRank([], .95), null);
+});
+
+test('release snapshots pin complete versions and named input evidence', () => {
+  assert.deepEqual(Object.keys(versionLabels), [
+    'model', 'prompt', 'corpus', 'retriever', 'tools', 'policy', 'workflow', 'rubric', 'sampling', 'judge', 'build', 'time',
+  ]);
+  for (const snapshot of Object.values(releaseCases)) {
+    assert.deepEqual(Object.keys(snapshot.versions), Object.keys(versionLabels));
+    assert.ok(Object.values(snapshot.versions).every(value => value.length));
+    assert.ok(packet.includes('| ' + [snapshot.revision, snapshot.versions.model, snapshot.versions.prompt,
+      snapshot.versions.retriever, snapshot.versions.workflow, snapshot.trace].join(' | ') + ' |'));
+  }
+  for (const id of Object.values(releaseFixtures)) assert.ok(packet.includes(id), id);
+  for (const snapshot of [releaseCases.hold, releaseCases.eligible]) {
+    assert.deepEqual(snapshot.times, releaseCases.blocked.times);
+    assert.equal(snapshot.cost, releaseCases.blocked.cost);
+  }
 });

@@ -1,3 +1,4 @@
+import { chargeLimitReference, chargeLimitRelevance } from '../content/station-reference.js';
 import { fraction } from './metrics.js';
 
 export const passages = {
@@ -9,10 +10,12 @@ export const passages = {
 
 export const retrievalCases = {
   standard: {
-    prompt: 'What is the current charge limit and what should I do with a higher reading?',
+    id: chargeLimitReference.id,
+    rubric: chargeLimitReference.rubric,
+    prompt: chargeLimitReference.prompt,
     ranked: ['R17.2', 'N14.1', 'R17.3', 'I4.1'],
-    relevant: ['R17.3', 'I4.1'],
-    required: ['limit', 'review', 'probe'],
+    relevant: chargeLimitRelevance,
+    required: Object.keys(chargeLimitReference.facets),
     claims: [
       { facet: 'limit', text: 'The limit is 45 °C.', citation: 'R17.2', truth: 'False', label: 'Contradicted', supports: [] },
       { facet: 'review', text: 'Refer higher readings to the station engineer.', citation: 'R17.3', truth: 'True', label: 'Supported', supports: ['R17.3'] },

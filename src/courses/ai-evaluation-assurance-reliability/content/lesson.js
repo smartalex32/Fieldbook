@@ -13,17 +13,18 @@ export function reading({ id, title, summary, sections, cites, ...fields }) {
   };
 }
 
-export function practice({ id, title, outcome, prerequisites, sections, worked, exercise, check, cites, ...fields }) {
+export function practice({ id, title, summary, outcome, prerequisites, sections, worked, exercise, check, cites, ...fields }) {
   const [exampleTitle, text] = worked;
   const [prompt, answer] = exercise;
   const [checkPrompt, choices, correct, explanation] = check;
   return {
-    id, title, summary: outcome, outcome, prerequisites, minutes: 16, illustration: false, markdown: true,
+    id, title, summary, outcome, prerequisites, minutes: 16, illustration: false, markdown: true,
     concepts: concepts(sections),
     examples: [{ title: exampleTitle, text }],
     questions: [{ prompt, answer }],
     knowledgeCheck: {
       id: id + '-check',
+      revision: 2,
       title: 'Check your understanding',
       questions: [{ id: 'decision', prompt: checkPrompt, choices, correct, explanation, lessonId: id }],
     },

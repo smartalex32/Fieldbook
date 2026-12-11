@@ -1,12 +1,11 @@
 import React, { useState } from 'react';
 import { Metrics, Slider } from '../../../components/lab/PlotKit.jsx';
+import { chargeLimitReference } from '../content/station-reference.js';
 import { Choice, Table, rate } from './Parts.jsx';
 import { auditClaims, passages, retrievalCases, retrievalMetrics } from './evidence.js';
 
-const facetLabels = { limit: 'Current temperature limit', review: 'Referral to station engineer', probe: 'Independent probe check' };
-
 const cases = [
-  ['standard', 'Current limit and review action'],
+  ['standard', chargeLimitReference.id + ' · Limit, referral and probe'],
   ['weakCitation', 'Correct answer, weak citation'],
   ['missing', 'Unassessed relevance'],
   ['noResults', 'No retrieved passages'],
@@ -27,7 +26,8 @@ export default function RetrievalLab({ initialCutoff = 3, showClaims = true }) {
         format={value => value + ' slots'} onChange={setCutoff} />
       <Choice label="Station question" options={showClaims ? cases : cases.filter(([id]) => id !== 'weakCitation')} value={selected} onChange={setSelected} />
     </div>
-    <p><strong>{task.prompt}</strong></p>
+    <p>{task.id && <strong>{task.id} · </strong>}<strong>{task.prompt}</strong></p>
+    {task.rubric && <p>Reference {task.rubric} · Relevant passages {task.relevant.map(id => passages[id].source).join(' and ')}.</p>}
     <Metrics items={[
       ['Returned / slots', result.returned + '/' + cutoff],
       ['Precision at cutoff', unassessed ? 'Undefined · unassessed' : rate(result.precision, result.hits, cutoff)],
@@ -63,7 +63,7 @@ export default function RetrievalLab({ initialCutoff = 3, showClaims = true }) {
       ['Required facets covered', rate(audit.facetCoverage, audit.facets, audit.required)],
     ]} />}
     {showClaims && audit.requiredFacets.length > 0 && <Table title="Required facts" columns={['Facet', 'Saved answer']}
-      rows={audit.requiredFacets.map(([facet, status]) => [facetLabels[facet], status])} />}
+      rows={audit.requiredFacets.map(([facet, status]) => [chargeLimitReference.facets[facet].label, status])} />}
     <p className="evaluation-interpretation">The ranking is fixed. Unfilled slots at the chosen cutoff count as misses.{showClaims && ' Changing the cutoff leaves the saved answer and its scoring unchanged.'}</p>
   </div>;
 }

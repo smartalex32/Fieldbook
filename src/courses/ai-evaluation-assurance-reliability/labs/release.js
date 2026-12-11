@@ -3,9 +3,24 @@ import { inspectTrace, traceCases } from './workflow.js';
 
 const fasterTimes = [410, 440, 460, 480, 510, 530, 560, 580, 610, 650, 680, 690];
 const baselineTimes = [510, 520, 540, 570, 610, 620, 640, 680, 700, 720, 760, 810];
+export const releaseFixtures = {
+  tasks: 'tasks-1',
+  timing: 'station-timing-1',
+  cost: 'station-cost-1',
+  gates: 'station-gates-1',
+};
 const identity = {
   model: 'model-b', prompt: 'prompt-4', corpus: 'station-3', retriever: 'ranker-2',
-  tools: 'tools-2', policy: 'approval-2', workflow: 'review-3', dataset: 'tasks-1', rubric: 'support-1',
+  tools: 'tools-2', policy: 'approval-2', workflow: 'review-3', rubric: 'support-1',
+  sampling: 'Fixed classroom rows, one saved outcome per version per task. Model sampling settings unavailable.',
+  judge: 'None for release scoring. Task outcomes are prelabelled.',
+  build: 'station-fixture-1 (synthetic edition). Executable system build unavailable.',
+  time: 'No live run or recorded date. Trace times are relative milliseconds.',
+};
+export const versionLabels = {
+  model: 'Model', prompt: 'Prompt', corpus: 'Corpus', retriever: 'Retrieval index',
+  tools: 'Tools', policy: 'Policy', workflow: 'Workflow', rubric: 'Release rubric',
+  sampling: 'Sampling conditions', judge: 'Judge version', build: 'Software build', time: 'Run time',
 };
 export const releaseCases = {
   blocked: { label: 'Candidate · control failure', revision: 'B.1', versions: identity,

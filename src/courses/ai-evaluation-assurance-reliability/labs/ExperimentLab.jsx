@@ -8,8 +8,9 @@ const slices = [['all', 'All pairs'], ['Routine', 'Routine'], ['Changed', 'Chang
 const interval = value => value ? value.map(percent).join(' to ') : 'Undefined';
 
 function PairPanel({ slice, setSlice }) {
+  const selectedByOutcome = slice === 'tied';
   const rows = pairedTasks.filter(([, kind, baseline, candidate]) =>
-    slice === 'all' || slice === kind || (slice === 'tied' && baseline === candidate));
+    slice === 'all' || slice === kind || (selectedByOutcome && baseline === candidate));
   const result = pairedResults(rows);
   return <>
     <Choice label="Paired task slice" options={slices} value={slice} onChange={setSlice} />
@@ -18,8 +19,10 @@ function PairPanel({ slice, setSlice }) {
       ['Baseline pass rate', rate(result.support ? result.baseline / result.support : null, result.baseline, result.support)],
       ['Candidate pass rate', rate(result.support ? result.candidate / result.support : null, result.candidate, result.support)],
       ['Paired change', result.change === null ? 'Undefined' : (result.change * 100).toFixed(2) + ' percentage points'],
-      ['Baseline Wilson 95%', interval(result.baselineInterval)],
-      ['Candidate Wilson 95%', interval(result.interval)],
+      ...(selectedByOutcome ? [] : [
+        ['Baseline Wilson 95%', interval(result.baselineInterval)],
+        ['Candidate Wilson 95%', interval(result.interval)],
+      ]),
       ['Exact two-sided p', result.p === null ? 'Undefined' : String(result.p)],
     ]} />
     {result.support === 0 ? <p role="status">No paired cases in this slice. A rate or paired test needs task observations.</p>
@@ -31,9 +34,10 @@ function PairPanel({ slice, setSlice }) {
           ]} />
         <Table title="Matched task records" columns={['Task', 'Slice', 'Baseline', 'Candidate']}
           rows={rows.map(([id, kind, baseline, candidate]) => [id, kind, baseline ? 'Pass' : 'Fail', candidate ? 'Pass' : 'Fail'])} />
+        {selectedByOutcome && <p>These four pairs were selected because both versions had the same observed outcome. Their displayed rates describe those four rows. The selection illustrates the p-value convention.</p>}
         {!result.improved && !result.regressed && <p role="status">No discordant pairs. The displayed p-value of 1 carries no directional information.</p>}
       </>}
-    <p className="evaluation-interpretation">The task is the independent unit. Wilson intervals describe individual rates under an independent binary sampling model. The exact paired test uses the direction of the discordant pairs. Slice results are exploratory.</p>
+    {!selectedByOutcome && <p className="evaluation-interpretation">These authored rows illustrate calculations for independently sampled tasks. Each Wilson interval is for one version’s rate. The exact paired test uses the directions of discordant pairs under its stated null. Changed conditions include format, missing records, older revisions and draft routing.</p>}
   </>;
 }
 
