@@ -31,11 +31,14 @@ test('landing filters the real catalog and opens a keyboard-accessible resume sy
   const filter = curriculum.getByRole('button', { name: 'RF & Photonics', exact: true });
   await filter.press('Enter');
   await expect(filter).toHaveAttribute('aria-pressed', 'true');
-  await expect(curriculum.getByRole('status')).toHaveText('Showing 6 of 7 courses');
+  const rf = catalog.domains.find(domain => domain.id === 'electromagnetics-photonics');
+  const rfTotal = rf.courses.length + rf.planned.length;
+  await expect(curriculum.getByRole('status')).toHaveText(`Showing 6 of ${rfTotal} courses`);
   const more = curriculum.getByRole('button', { name: 'Show more courses' });
   await more.press('Enter');
-  await expect(curriculum.getByRole('status')).toHaveText('Showing 7 of 7 courses');
-  await expect(curriculum.getByRole('button', { name: 'View planned scope' }).last()).toBeFocused();
+  await expect(curriculum.getByRole('status')).toHaveText(`Showing ${rfTotal} of ${rfTotal} courses`);
+  const lastCard = curriculum.getByRole('article').last();
+  await expect(lastCard.getByRole('button', { name: /^(?:Preview syllabus|View planned scope)$/ })).toBeFocused();
 
   const card = curriculum.getByRole('article').filter({ has: page.getByRole('heading', { name: 'Radar Engineering', exact: true }) });
   const trigger = card.getByRole('button', { name: 'Preview syllabus' });
