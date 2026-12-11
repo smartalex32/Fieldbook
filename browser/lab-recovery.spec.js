@@ -57,11 +57,12 @@ const cases = [
     lab: 'Budget node and gateway resources',
     control: 'Normal sample interval',
     role: 'slider',
+    next: 'Take unit assessment',
     width: 1280,
   },
 ];
 
-for (const { course, lesson, component, lab, control, width, role = 'combobox' } of cases) {
+for (const { course, lesson, component, lab, control, width, role = 'combobox', next = 'Next lesson' } of cases) {
   test(`a failed ${lab} stays local and can recover after reload`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
     await page.emulateMedia({ colorScheme: width === 320 ? 'dark' : 'light', reducedMotion: 'reduce' });
@@ -76,7 +77,7 @@ for (const { course, lesson, component, lab, control, width, role = 'combobox' }
     const recoveredControl = card.getByRole(role, { name: control, exact: true });
     await expect(card.getByRole('alert')).toHaveText('This lab could not load.');
     await expect(heading).toBeVisible();
-    await expect(lessonMain.getByRole('link', { name: 'Next lesson' })).toBeVisible();
+    await expect(lessonMain.getByRole('link', { name: next })).toBeVisible();
     await expect(card.getByRole('button', { name: 'Reset lab parameters' })).toBeDisabled();
     await expect(recoveredControl).toHaveCount(0);
 
