@@ -6,6 +6,7 @@ import { cylinderField, cylinderRadius, cylinderSurface, water } from './flow-mo
 const grid = samples(-2.16, 2.16, 9);
 const stations = grid.flatMap(y => grid.map(x => [x, y])).filter(([x, y]) => Math.hypot(x, y) >= 1.22);
 const angles = samples(0, 360, 73);
+const fieldSamples = [[-2.16, 0], [0, 1.62], [1.08, 1.08], [2.16, 0]];
 const radialToX = value => 160 + value * 54;
 const radialToY = value => 144 - value * 54;
 
@@ -55,6 +56,12 @@ export default function CylinderLab() {
         <circle data-reading="Pressure coefficient" cx={x(angle)} cy={y(selected.coefficient)} r="5" fill="var(--text)" />
       </>}
     </Axes>
+    <ExactValues label="Selected vectors outside the cylinder" columns={['Field position', 'x (m)', 'y (m)', 'x velocity (m/s)', 'y velocity (m/s)']}
+      rows={fieldSamples.map(([x, y], index) => {
+        const velocity = cylinderField(x, y, speed);
+        return [index + 1, (x * cylinderRadius).toFixed(3), (y * cylinderRadius).toFixed(3),
+          velocity.u.toFixed(4), velocity.v.toFixed(4)];
+      })} />
     <ExactValues label="Cylinder surface values" columns={['Angle (°)', 'Speed (m/s)', 'Pressure coefficient', 'Relative pressure (Pa)']}
       rows={[...new Set([0, 90, 180, 270, angle])].sort((a, b) => a - b).map(value => {
         const sample = cylinderSurface(value, speed);

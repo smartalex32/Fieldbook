@@ -71,7 +71,11 @@ export default function PipeLab() {
         ['Reynolds number', reynolds.toFixed(2), 'Calculated from inputs'],
         ['Darcy friction factor', flowText, laminar ? exact : transition ? gap : correlation],
         ['Pressure loss', pressureText, laminar ? exact : transition ? gap : correlation],
-        ...(laminar ? [0, 0.5, 1].map(fraction => ['Speed at r/R = ' + fraction, laminarSpeed(meanSpeed, fraction).toFixed(4) + ' m/s', 'Poiseuille reference']) : []),
+        ...(laminar ? [
+          ['Pressure at 0 m', pressureText, 'Tap pressure relative to outlet'],
+          ['Pressure at ' + pipe.tapSpan + ' m', '0 Pa', 'Outlet reference'],
+          ...[0, 0.5, 1].map(fraction => ['Speed at r/R = ' + fraction, laminarSpeed(meanSpeed, fraction).toFixed(4) + ' m/s', 'Poiseuille reference']),
+        ] : []),
       ]} />
   </div>;
 }

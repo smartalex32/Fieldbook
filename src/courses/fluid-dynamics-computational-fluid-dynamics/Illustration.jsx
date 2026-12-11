@@ -79,7 +79,7 @@ const figures = {
   },
   'wall-layers-and-separation': {
     title: 'Near-wall flow slows before it separates',
-    caption: 'Qualitative wall profiles. In attached flow, the slope of the near-wall velocity gives positive shear in the flow direction. A downstream pressure rise can reduce the wall shear to zero and then reverse near-wall flow. The diamond denotes the separation point in this steady two-dimensional schematic.',
+    caption: 'Qualitative wall profiles. In attached forward flow, the near-wall velocity increases with distance from the wall. A downstream pressure rise can reduce the wall shear to zero and then reverse near-wall flow. The diamond denotes the separation point in this steady two-dimensional schematic.',
     drawing: <>
       <Sketch d="M25 155Q270 150 531 173" />
       <Sketch d="M112 154Q123 105 161 90 M249 156Q249 109 295 96 M421 163Q382 150 405 121Q411 108 458 98" color={blue} />
