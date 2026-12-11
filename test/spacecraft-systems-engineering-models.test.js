@@ -284,7 +284,7 @@ test('coupled trade default is feasible and the contrasts break the expected con
   assert.equal(trade.feasible, true);
   assert.equal(trade.binding.key, 'battery');
   near(trade.binding.margin, 0.121, 0.001);
-  near(trade.massKg, LARKSPUR.baseMassKg + 0.45 * 4 + 120 / 80 + 0.05 * 3, 1e-12);
+  near(trade.massKg, 83.355, 1e-12);
   // Independent check of the instrument node: (8 + 42 × 6/95.65 + 6) W through 0.05 m² at ε = 0.85.
   const absorbed = 8 + 42 * 6 / trade.orbit.periodMin + 6;
   near(trade.payloadK, (absorbed / (0.85 * STEFAN_BOLTZMANN * 0.05)) ** 0.25, 1e-9);

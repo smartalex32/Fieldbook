@@ -342,6 +342,7 @@ The quantitative witnesses below are exercised by `test/spacecraft-systems-engin
 | Critical beta at 550 km | asin(6378.137/6928.137) = 67.02°, zero eclipse above | Test |
 | Eclipse at β = 60° | 20.54 min, shorter than at β = 0 | Test |
 | Mass budget | Basic 73.3 kg, allowance 10.055 kg, predicted 83.355 kg, margin 11.645 kg (12.3%) | Test (hand sum) |
+| Coupled baseline mass | At 0.45 m², 120 Wh and 0.05 m², the adjustable array, battery and radiator sum to 3.45 kg. The remaining 79.905 kg stays fixed, reproducing the itemised predicted mass. | Test |
 | Orbit-average power | 82.68 Wh over 95.6 min = 51.89 W | Test (hand sum) |
 | Solar array sizing | (48 × 35.61/0.65 + 53.26 × 60.04/0.85)/60.04 and 1361 × 0.30 × 0.77 × 0.9725⁵ = 273.5 W/m² EOL | Test |
 | Battery capacity | 45 W, 32 min, 80% DoD, 90% efficiency gives 33.3 Wh (matches the Orbital Mechanics example) | Test |

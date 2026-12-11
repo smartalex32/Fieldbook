@@ -646,7 +646,7 @@ export const LARKSPUR = {
   years: 5,
   allocationKg: 95,
   requiredMarginKg: 9.5,
-  baseMassKg: 80, // predicted mass of everything except the array, battery and payload radiator
+  baseMassKg: 79.905, // 83.355 kg predicted mass less 3.45 kg for the baseline array, battery and adjustable radiator
   arrayKgPerM2: 4.0,
   batteryWhPerKg: 80,
   radiatorKgPerM2: 3.0,
