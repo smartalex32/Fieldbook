@@ -6,7 +6,7 @@ import course from '../src/courses/instrumentation-measurement-science/course.js
 import {
   calibrationEndpoints, calibrationLine, calibrationPoint, fitCalibrationLine, inverseTemperature,
   directionalErrors, mechanicalStep, thermalRise, signedAlias, quantizeVoltage, toneSamples,
-  normalDensity, spreadOfMean, combineBudget,
+  normalDensity, spreadOfMean, pairedBudget, stationBudget,
 } from '../src/courses/instrumentation-measurement-science/labs/models.js';
 
 const close = (actual, expected, tolerance = 1e-8) => {
@@ -53,7 +53,8 @@ test('endpoint calibration predicts, inverts and detects held-out curvature', ()
   const line = calibrationLine();
   close(line.slope, 0.05);
   close(line.intercept, 0.6);
-  close(inverseTemperature(1.603), 20.06);
+  close(inverseTemperature(1.623), 20.46);
+  close(inverseTemperature(1.623) - 0.40, 20.06);
   close(inverseTemperature(1.62) - 20, 0.4);
   close(calibrationPoint(20, 0.04).indication, 1.64);
   for (const { temperature, voltage } of calibrationEndpoints) {
@@ -125,20 +126,45 @@ test('a repeated mean narrows independent spread while a fixed shift moves its c
   assert.ok(normalDensity(20, 20.3, 0.2) < normalDensity(20.3, 20.3, 0.2));
 });
 
-test('budget combines independent effects, signed covariance and the zero witness', () => {
-  const independent = combineBudget(0, 2);
+test('station budget combines independent effects after conversion to temperature units', () => {
+  const independent = stationBudget(2);
   close(independent.combined, 0.3741657387);
   close(independent.expanded, 0.7483314774);
-  close(combineBudget(1, 2).combined, Math.sqrt(0.26));
-  close(combineBudget(1, 2, -1).combined, Math.sqrt(0.02));
-  close(combineBudget(-1, 2).combined, Math.sqrt(0.02));
-  assert.equal(combineBudget(1, 2, -1, { repeat: 0.3, reference: 0.3, enclosure: 0 }).combined, 0);
-  assert.deepEqual(combineBudget(0, 3, 1, { repeat: 0, reference: 0, enclosure: 0 }),
-    { covarianceTerm: 0, variance: 0, combined: 0, expanded: 0 });
-  const extended = combineBudget(0, 2, 1, {
-    repeat: 0.36 / Math.sqrt(9),
-    reference: 0.20 / 2,
-    enclosure: Math.hypot(0.15 / Math.sqrt(3), 0.05 / Math.sqrt(12)),
-  });
-  close(extended.combined, 0.17919, 0.00001);
+  assert.deepEqual(stationBudget(3, { repeat: 0, reference: 0, enclosure: 0 }),
+    { variance: 0, combined: 0, expanded: 0 });
+  const sensitivity = 1 / calibrationLine().slope;
+  const scaled = stationBudget(2, { repeat: 0.020 * sensitivity, reference: 0.30, enclosure: 0.10 });
+  close(scaled.expanded, 2 * Math.sqrt(0.26));
+});
+
+test('paired probe average and difference use the same covariance with different sensitivities', () => {
+  const zeroCorrelation = pairedBudget(0.2, 0.3, 0, 2);
+  close(zeroCorrelation.covariance, 0);
+  close(zeroCorrelation.average.combined, Math.sqrt(0.0375));
+  close(zeroCorrelation.difference.combined, Math.sqrt(0.15));
+
+  const positive = pairedBudget(0.2, 0.3, 1, 2);
+  close(positive.covariance, 0.06);
+  close(positive.average.crossTerm, 0.03);
+  close(positive.difference.crossTerm, -0.12);
+  close(positive.average.expanded, 2 * Math.sqrt(0.0675));
+  close(positive.difference.expanded, 2 * Math.sqrt(0.03));
+
+  const negative = pairedBudget(0.2, 0.3, -1, 2);
+  close(negative.average.variance, 0.0075);
+  close(negative.difference.variance, 0.27);
+  close(pairedBudget(0.3, 0.3, 1, 2).difference.variance, 0.02);
+  close(pairedBudget(0, 0.3, 1, 2).difference.variance, 0.11);
+});
+
+test('direct calibration, response and paired-budget calls reject invalid model inputs', () => {
+  assert.throws(() => calibrationLine([calibrationEndpoints[0], calibrationEndpoints[0]]), RangeError);
+  assert.throws(() => inverseTemperature(1.6, { slope: 0, intercept: 1 }), RangeError);
+  assert.throws(() => thermalRise(1, 0), RangeError);
+  assert.throws(() => thermalRise(1, -1), RangeError);
+  assert.throws(() => mechanicalStep(1, 1, -0.5), RangeError);
+  assert.throws(() => mechanicalStep(-1, 1, 0.5), RangeError);
+  for (const correlation of [-1.5, 1.5, NaN]) {
+    assert.throws(() => pairedBudget(0.2, 0.3, correlation, 2), RangeError);
+  }
 });

@@ -11,7 +11,7 @@ export const glossary = [
   [['Measurement error'], 'Measured quantity value minus a reference quantity value.'],
   [['Systematic error'], 'The component of measurement error that stays constant or changes in a predictable way in repeated measurements.'],
   [['Bias'], 'An estimate of systematic measurement error.'],
-  [['Repeatability'], 'Precision under the same measurement conditions, including procedure, operator and system, over a short time.'],
+  [['Repeatability'], 'Precision over a short time using the same procedure, operators, system, location and conditions on the same or similar objects.'],
   [['Reproducibility'], 'Precision under specified changed conditions, such as different locations, operators or systems. State which conditions changed.'],
   [['Measurement standard', 'Reference standard'], 'A standard provides a quantity value and associated uncertainty for comparison. A reference standard is designated for a given organisation or location.'],
   [['Check standard'], 'A stable reference used repeatedly to detect changes in a measurement process.'],
@@ -21,11 +21,13 @@ export const glossary = [
   [['Residual'], 'Observed response minus the value predicted by a fitted model at the same input.'],
   [['Hysteresis'], 'Dependence of a reading on the recent input history, such as different settled outputs after rising and falling approaches to the same input.'],
   [['Instrumental drift', 'Drift'], 'A change in an instrument’s indication over time due to changes in its measurement properties.'],
-  [['Influence quantity'], 'A quantity that affects a measurement or its model, such as ambient temperature affecting an electrical reading.'],
+  [['Influence quantity'], 'In a direct measurement, a quantity that changes how the indication relates to the result without changing the quantity being measured.'],
   [['Measurement system analysis'], 'A study of how conditions, instruments and procedures contribute to observed measurement variation or bias.'],
   [['Time constant'], 'In a first-order response, the time that reduces the remaining gap to the final value to about 37% of its initial size.'],
+  [['Damping ratio'], 'A unitless measure that describes how a simple second-order system approaches its final value. Below 1 it can overshoot. At or above 1 it approaches without overshoot.'],
   [['Signal conditioning'], 'Changes to an electrical signal before recording or conversion, such as amplification or filtering.'],
   [['Aliasing'], 'An ambiguity in which sampled data can represent different input frequencies.'],
+  [['Nyquist frequency'], 'Half the sample rate. At this frequency, the starting phase of a sine wave can make its oscillation disappear from the samples.'],
   [['Quantization'], 'Assigning amplitude to a finite set of codes or representative levels.'],
   [['Data acquisition system'], 'The hardware and software that collect, time-label and store signals and capture settings.'],
   [['Measurement uncertainty'], 'A non-negative quantity describing the dispersion of values attributed to a measurand on the evidence used.'],
@@ -42,6 +44,7 @@ export const glossary = [
   [['Uncertainty budget'], 'A record of uncertainty sources, evaluation methods, standard uncertainties, sensitivities and dependencies that supports the result.'],
   [['Spectral power responsivity'], 'Detector output change per unit incident optical power at the specified wavelength. For a photodiode this can be stated in amperes per watt.'],
   [['Validation'], 'Verification that the specified requirements are adequate for the intended use.'],
+  [['Guard band'], 'The gap between the permitted limit and the cutoff a decision rule uses to accept a measured result.'],
 ];
 
 export const reference = {

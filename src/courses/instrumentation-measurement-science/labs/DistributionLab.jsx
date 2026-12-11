@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { normalDensity, spreadOfMean } from './models.js';
-import { Controls, Curve, ExactValues, Metrics, ModelNote, Plot, Slider, color, displayUnit, series } from './views.jsx';
+import { Controls, Curve, ExactValues, Legend, Metrics, ModelNote, Plot, Slider, color, displayUnit, series } from './views.jsx';
 
 const temperatures = series(161, index => 18 + index / 40);
 const temperatureLabel = displayUnit('°C', 3);
@@ -16,7 +16,7 @@ export default function DistributionLab() {
   const ticks = series(Math.floor(height / tickStep) + 2, index => index * tickStep);
 
   return <div className="extra-lab instrumentation-lab">
-    <ModelNote>These are model distributions for a synthetic 20 °C bath. Independent normal reading noise narrows the distribution of the group means. The same fixed shift moves both curves. The shorter dashes mark single readings and the longer dashes mark means. The vertical scale changes with the inputs.</ModelNote>
+    <ModelNote>These are model distributions for a synthetic 20 °C bath. Independent normal reading noise narrows the distribution of the group means. The same fixed shift moves both curves. The vertical scale changes with the inputs.</ModelNote>
     <Controls>
       <Slider name="Reading standard deviation" value={readingSpread} min={0.2} max={0.6} step={0.1} format={displayUnit('°C', 1)} onChange={setReadingSpread} />
       <Slider name="Readings per mean" value={count} min={1} max={16} onChange={setCount} />
@@ -36,6 +36,7 @@ export default function DistributionLab() {
         <Curve points={temperatures.map(value => [value, normalDensity(value, centre, readingSpread)])} x={x} y={y} stroke={color.blue} dash="2 5" />
       </>}
     </Plot>
+    <Legend items={[['Short dashes for single readings', color.blue], ['Long dashes for means', color.lime], ['Dotted centre', color.muted]]} />
     <ExactValues title="Inspect distribution parameters" columns={['Model', 'Centre (°C)', 'Standard deviation (°C)']}
       rows={[
         ['One reading', centre.toFixed(3), readingSpread.toFixed(3)],

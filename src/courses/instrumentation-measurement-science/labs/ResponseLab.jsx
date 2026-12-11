@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { mechanicalStep, thermalRise } from './models.js';
-import { Controls, Curve, ExactValues, Metrics, ModelNote, Plot, Select, Slider, color, displayUnit, series } from './views.jsx';
+import { Controls, Curve, ExactValues, Legend, Metrics, ModelNote, Plot, Select, Slider, color, displayUnit, series } from './views.jsx';
 
 const delta = displayUnit('°C', 2);
 const windowSeconds = 30;
@@ -23,7 +23,7 @@ function ThermalResponse() {
   const times = series(121, index => index * windowSeconds / 120);
 
   return <>
-    <ModelNote>The solid trace is a synthetic 10 °C input pulse. The dashed trace predicts a first-order output with one time constant and no pure delay, overshoot or noise. Time constants measured in other installations may differ.</ModelNote>
+    <ModelNote>A synthetic 10 °C pulse drives a first-order model with one time constant and no pure delay, overshoot or noise. Time constants measured in other installations may differ.</ModelNote>
     <Controls>
       <Slider name="Time constant" value={timeConstant} min={1} max={10} format={displayUnit('s')} onChange={setTimeConstant} />
       <Slider name="Warm pulse duration" value={pulseLength} min={1} max={20} format={displayUnit('s')} onChange={setPulseLength} />
@@ -42,6 +42,7 @@ function ThermalResponse() {
         <circle cx={x(pulseLength)} cy={y(expected(pulseLength))} r="4" fill={color.lime} />
       </>}
     </Plot>
+    <Legend items={[['Solid input pulse', color.blue], ['Dashed prediction and peak dot', color.lime]]} />
     <ExactValues title="Inspect pulse response values" columns={['Point', 'Time (s)', 'Prediction (°C)']}
       rows={[
         ['Start', 0, '0.00'],
@@ -71,7 +72,7 @@ function MechanicalResponse() {
     ]} />
     <Plot label="Mechanical step response. Solid input, dashed prediction, dotted 98 to 102 percent band and a cursor dot."
       xLabel="Time (s)" yLabel="Step (%)" xDomain={[-0.12, 10.12]} yDomain={[-5, 180]}
-      xTicks={[0, 2, 4, 6, 8, 10]} compactXTicks={[0, 2, 4, 6, 10]} yTicks={[0, 50, 100, 150]}>
+      xTicks={[0, 2, 4, 6, 8, 10]} compactXTicks={[0, 5, 10]} yTicks={[0, 50, 100, 150]}>
       {(x, y) => <>
         <rect x={x(0)} y={y(102)} width={x(10) - x(0)} height={y(98) - y(102)} fill={color.amber} fillOpacity="0.16" />
         {[98, 102].map(value => <Curve key={value} points={[[0, value], [10, value]]} x={x} y={y} stroke={color.amber} dash="2 3" />)}
@@ -80,6 +81,7 @@ function MechanicalResponse() {
         <circle cx={x(inspectionTime)} cy={y(response(inspectionTime))} r="4" fill={color.lime} />
       </>}
     </Plot>
+    <Legend items={[['Solid input step', color.blue], ['Dashed prediction and cursor dot', color.lime], ['Dotted 98–102% band', color.amber]]} />
     <ExactValues title="Inspect mechanical response values" columns={['Point', 'Time (s)', 'Input (%)', 'Model (%)']}
       rows={[
         ['Cursor', inspectionTime, '100.00', response(inspectionTime).toFixed(2)],

@@ -5,7 +5,9 @@ export const calibrationEndpoints = [
 ];
 
 export function calibrationLine([low, high] = calibrationEndpoints) {
-  const slope = (high.voltage - low.voltage) / (high.temperature - low.temperature);
+  const span = high.temperature - low.temperature;
+  if (!Number.isFinite(span) || span === 0) throw new RangeError('Calibration requires a finite, nonzero temperature span.');
+  const slope = (high.voltage - low.voltage) / span;
   return { slope, intercept: low.voltage - slope * low.temperature };
 }
 
@@ -17,6 +19,7 @@ export function calibrationPoint(temperature, midpointResidual, line = calibrati
 }
 
 export function inverseTemperature(voltage, { slope, intercept } = calibrationLine()) {
+  if (!Number.isFinite(slope) || slope === 0) throw new RangeError('Inversion requires a finite, nonzero slope.');
   return (voltage - intercept) / slope;
 }
 
@@ -27,6 +30,7 @@ export function directionalErrors(day, gap, driftRate) {
 
 // The output starts at its baseline. At finite pulseLength it decays after the pulse.
 export function thermalRise(time, timeConstant, pulseLength = Infinity, amplitude = 10) {
+  if (!Number.isFinite(timeConstant) || timeConstant <= 0) throw new RangeError('Time constant must be finite and positive.');
   const heatingTime = Math.min(time, pulseLength);
   const rise = -amplitude * Math.expm1(-heatingTime / timeConstant);
   return rise * Math.exp(-(time - heatingTime) / timeConstant);
@@ -70,16 +74,42 @@ export function normalDensity(value, centre, spread) {
 
 export const budgetEffects = { repeat: 0.2, reference: 0.3, enclosure: 0.1 };
 
-export function combineBudget(correlation, coverageFactor, secondSign = 1, effects = budgetEffects) {
-  const { repeat, reference, enclosure } = effects;
-  const covarianceTerm = 2 * secondSign * correlation * repeat * reference;
-  const variance = repeat ** 2 + reference ** 2 + enclosure ** 2 + covarianceTerm;
+function expandVariance(variance, coverageFactor) {
   const combined = Math.sqrt(variance);
-  return { covarianceTerm, variance, combined, expanded: coverageFactor * combined };
+  return { variance, combined, expanded: coverageFactor * combined };
+}
+
+export function stationBudget(coverageFactor, { repeat, reference, enclosure } = budgetEffects) {
+  return expandVariance(repeat ** 2 + reference ** 2 + enclosure ** 2, coverageFactor);
+}
+
+export const pairedRepeat = 0.10;
+
+export function pairedBudget(referenceA, referenceB, correlation, coverageFactor) {
+  if (!Number.isFinite(correlation) || Math.abs(correlation) > 1) throw new RangeError('Correlation must be between −1 and +1.');
+  const covariance = correlation * referenceA * referenceB;
+  const referenceVariance = referenceA ** 2 + referenceB ** 2;
+  const repeatVariance = 2 * pairedRepeat ** 2;
+  // The average scales each probe by +1/2. The difference uses +1 and −1.
+  const averageCrossTerm = covariance / 2;
+  const differenceCrossTerm = -2 * covariance;
+  return {
+    covariance,
+    average: {
+      crossTerm: averageCrossTerm,
+      ...expandVariance(Math.max(0, referenceVariance / 4 + averageCrossTerm) + repeatVariance / 4, coverageFactor),
+    },
+    difference: {
+      crossTerm: differenceCrossTerm,
+      ...expandVariance(Math.max(0, referenceVariance + differenceCrossTerm) + repeatVariance, coverageFactor),
+    },
+  };
 }
 
 // Unit-gain mechanical model with no extra zeros, initially at rest.
 export function mechanicalStep(time, naturalRate, dampingRatio) {
+  if (!Number.isFinite(time) || time < 0) throw new RangeError('Elapsed time must be finite and nonnegative.');
+  if (!Number.isFinite(dampingRatio) || dampingRatio < 0) throw new RangeError('Damping ratio must be finite and nonnegative.');
   const scaledTime = naturalRate * time;
   if (dampingRatio === 1) return 1 - (1 + scaledTime) * Math.exp(-scaledTime);
   if (dampingRatio < 1) {

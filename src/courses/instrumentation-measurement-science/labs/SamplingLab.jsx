@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { signedAlias, toneSamples, toneVoltage, TONE_HZ } from './models.js';
-import { Controls, Curve, ExactValues, Metrics, ModelNote, Plot, Slider, color, displayUnit, series } from './views.jsx';
+import { Controls, Curve, ExactValues, Legend, Metrics, ModelNote, Plot, Slider, color, displayUnit, series } from './views.jsx';
 
 const times = series(141, index => index / 140);
 
@@ -22,7 +22,7 @@ export default function SamplingLab() {
     : '7 Hz below half the rate';
 
   return <div className="extra-lab instrumentation-lab">
-    <ModelNote>A synthetic 7 Hz tone rides on a 2 V baseline. The model uses a uniform clock and ideal midpoint codes. The optional ideal analogue filter removes the tone at or above half the rate. Real filters have a transition band.</ModelNote>
+    <ModelNote>A synthetic 7 Hz tone rides on a 2 V baseline. The model uses a uniform clock and ideal midpoint codes. The uniform-bin uncertainty assumes in-range errors are spread evenly within a bin. Clipping and a signal stuck in one bin need separate treatment. The optional ideal analogue filter removes the tone at or above half the rate. Real filters have a transition band.</ModelNote>
     <Controls>
       <Slider name="Sample rate" value={rate} min={8} max={24} step={2} format={displayUnit('samples/s')} onChange={setRate} />
       <Slider name="Converter bit depth" value={bits} min={4} max={16} format={displayUnit('bits')} onChange={setBits} />
@@ -32,9 +32,9 @@ export default function SamplingLab() {
     <Metrics items={[
       ['Sampling outcome', outcome],
       ['Ideal code width', displayUnit('mV', 3)(binMillivolts)],
+      ['Uniform-bin standard uncertainty', displayUnit('mV', 3)(binMillivolts / Math.sqrt(12))],
       ['Clipped sample count', String(clipped)],
     ]} />
-    <p className="lab-caption">Solid line shows the supplied analogue signal. Circles show code midpoints and squares flag clipped samples. The dash-dot rail shows the converter limit. A dashed tone, when shown, matches the sample times before quantization and clipping.</p>
     <Plot label={'Input voltage and quantized samples across one second. ' + outcome + '.'}
       xLabel="Time (s)" yLabel="Voltage (V)" xDomain={[-0.02, 1.02]} yDomain={[0, 4.2]}
       xTicks={[0, 0.25, 0.5, 0.75, 1]} compactXTicks={[0, 0.5, 1]} yTicks={[0, 1, 2, 3, 4]}>
@@ -48,7 +48,13 @@ export default function SamplingLab() {
           : <circle key={time} cx={x(time)} cy={y(midpoint)} r="3" fill={color.teal} />)}
       </>}
     </Plot>
-    <ExactValues title="Inspect converted samples" columns={['Time (s)', 'ADC input (V)', 'Code', 'Midpoint (V)', 'Status']}
+    <Legend items={[
+      ['Solid supplied tone', color.blue], ['Code midpoint circles', color.teal],
+      ['Clipped sample squares and dash-dot limit', color.amber],
+      ...(aboveHalfRate && !rejected ? [['Dashed matching tone', color.lime]] : []),
+      ...(rejected ? [['Dashed filtered input', color.lime]] : []),
+    ]} />
+    <ExactValues title="Inspect converted samples" columns={['Time (s)', 'Converter input (V)', 'Code', 'Midpoint (V)', 'Status']}
       rows={points.map(({ time, voltage, code, midpoint, clipped: atRail }) => [
         time.toFixed(3), voltage.toFixed(4), code, midpoint.toFixed(4), atRail ? 'Clipped' : 'In span',
       ])} />

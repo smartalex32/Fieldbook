@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { calibrationEndpoints, calibrationLine, calibrationPoint, inverseTemperature, fitCalibrationLine } from './models.js';
-import { Controls, Curve, ExactValues, Metrics, ModelNote, Plot, Select, Slider, color, displayUnit } from './views.jsx';
+import { Controls, Curve, ExactValues, Legend, Metrics, ModelNote, Plot, Select, Slider, color, displayUnit } from './views.jsx';
 
 const line = calibrationLine();
 const voltageLabel = displayUnit('V', 2);
@@ -49,6 +49,7 @@ function EndpointFit() {
         <rect x={x(temperature) - 4} y={y(voltage) - 4} width="8" height="8" transform={'rotate(45 ' + x(temperature) + ' ' + y(voltage) + ')'} fill="none" stroke={color.blue} strokeWidth="2" />
       </>}
     </Plot>
+    <Legend items={[['Endpoint squares and check circles', color.teal], ['Dashed fit', color.lime], ['Inferred temperature diamond', color.blue]]} />
     <ExactValues title="Inspect calibration check values" columns={['Reference (°C)', 'Fit (V)', 'Check (V)', 'Residual (mV)']}
       rows={checks.map(point => [point.temperature, point.prediction.toFixed(3), point.indication.toFixed(3), (point.residual * 1000).toFixed(0)])} />
   </>;
@@ -72,13 +73,14 @@ function MultiPointFit() {
       </>}
     </Plot>
     <Plot label="Five observed-minus-fit residuals around the zero line."
-      xLabel="Reference temperature (°C)" yLabel="Residual (mV)" xDomain={[-4, 104]} yDomain={[-30, 25]}
-      xTicks={[0, 25, 50, 75, 100]} compactXTicks={[0, 50, 100]} yTicks={[-25, -15, 0, 15, 25]}>
+      xLabel="Reference temperature (°C)" yLabel="Residual (mV)" xDomain={[-4, 104]} yDomain={[-25, 25]}
+      xTicks={[0, 25, 50, 75, 100]} compactXTicks={[0, 50, 100]} yTicks={[-20, -10, 0, 10, 20]}>
       {(x, y) => <>
         <Curve points={[[0, 0], [100, 0]]} x={x} y={y} stroke={color.muted} dash="2 3" />
         {fitPoints.map((point, index) => <circle key={point.temperature} cx={x(point.temperature)} cy={y(fit.residuals[index] * 1000)} r="4" fill={color.teal} />)}
       </>}
     </Plot>
+    <Legend items={[['Observation and residual circles', color.teal], ['Dashed fit', color.lime], ['Dotted zero residual', color.muted]]} />
     <ExactValues title="Inspect five-point fit values" columns={['Reference (°C)', 'Observed (V)', 'Fit (V)', 'Residual (mV)']}
       rows={fitPoints.map(({ temperature, voltage }, index) => [
         temperature,

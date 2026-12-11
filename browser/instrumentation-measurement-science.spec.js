@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { devices, expect, test } from '@playwright/test';
 import { catalog, courseHref } from '../src/courses.js';
 import { checkCourseExperience } from './fixtures/course-experience.js';
 import { checkLabAcceptance } from './fixtures/lab-acceptance.js';
@@ -39,6 +39,7 @@ test.describe('instrumentation and measurement', () => {
     const aliasLine = sampling.locator('svg polyline[stroke-dasharray="6 4"]');
     await expect(sampling.getByText('Aliases to 3 Hz', { exact: true })).toBeVisible();
     await expect(aliasLine).toBeVisible();
+    await expect(sampling.getByText('4.511 mV', { exact: true })).toBeVisible();
     await sampleRate.press('ArrowRight');
     await sampleRate.press('ArrowRight');
     await expect(sampling.getByText(/Nyquist boundary/)).toBeVisible();
@@ -63,28 +64,91 @@ test.describe('instrumentation and measurement', () => {
     await expect(mechanical.locator('polyline[stroke-dasharray="6 4"]')).not.toHaveAttribute('points', criticalLine);
     await damping.press('End');
     await expect(response.getByText('Overdamped', { exact: true })).toBeVisible();
+  });
 
+  test('station decision and paired covariance have independent, exact witnesses', async ({ page }) => {
     await page.goto(base + '/build-an-uncertainty-budget');
     const budget = page.getByRole('region', { name: 'Combine and expand uncertainty' });
-    await expect(budget.getByText('0.748 °C at k = 2.0', { exact: true }).first()).toBeVisible();
-    await expect(budget.locator('dd').getByText('Zero input correlation', { exact: true })).toBeVisible();
+    const mode = budget.getByRole('combobox', { name: 'Measurement case' });
+    const coverage = budget.getByRole('slider', { name: 'Coverage factor' });
+    const correlation = budget.getByRole('slider', { name: 'Reference error correlation' });
     const intervals = budget.getByRole('img').locator('rect[fill-opacity="0.16"]');
-    const initialWidth = Number(await intervals.first().getAttribute('width'));
-    await budget.getByRole('slider', { name: 'Input correlation' }).press('End');
-    await expect.poll(async () => Number(await intervals.first().getAttribute('width'))).toBeGreaterThan(initialWidth);
-    await expect.poll(async () => Number(await intervals.last().getAttribute('width'))).toBeLessThan(initialWidth);
-    const budgetDetails = budget.locator('summary').filter({ hasText: 'Inspect uncertainty budget' });
-    await budgetDetails.press('Enter');
-    const pairContribution = budget.getByRole('row', { name: /Pair contribution to sum variance/ });
-    await expect(pairContribution.getByRole('cell', { name: '0.1200', exact: true })).toBeVisible();
-    for (const name of ['Repeat mean', 'Reference', 'Enclosure']) {
+    await expect(budget.getByText('0.748 °C at k = 2.0', { exact: true })).toBeVisible();
+    await expect(budget.getByText('Below 21.00 °C under the rule', { exact: true })).toBeVisible();
+    await expect(correlation).toHaveCount(0);
+    await expect(intervals).toHaveCount(1);
+    await budget.locator('summary').filter({ hasText: 'Inspect station uncertainty budget' }).click();
+    const station = budget.getByRole('table', { name: 'Inspect station uncertainty budget' });
+    await expect(station.getByRole('row', { name: /Reference and calibration/ })).toContainText('64.3%');
+    for (const name of ['Repeat mean', 'Reference and calibration', 'Enclosure']) {
       await budget.getByRole('slider', { name: name + ' standard effect' }).press('Home');
     }
-    await expect(budget.getByText('No active correlated pair', { exact: true })).toBeVisible();
-    await expect(budget.getByText('0.000 °C at k = 2.0', { exact: true })).toHaveCount(2);
-    await expect(intervals.first()).toHaveAttribute('width', '0');
-    await expect(budget.getByText('No active variance', { exact: true })).toBeVisible();
-    await expect(budget.getByRole('columnheader', { name: 'Sum share' })).toHaveCount(0);
+    await expect(budget.getByText('0.000 °C at k = 2.0', { exact: true })).toBeVisible();
+    await expect(intervals).toHaveAttribute('width', '0');
+    await expect(station.getByText('No active variance', { exact: true })).toBeVisible();
+    await expect(station.getByRole('columnheader', { name: 'Variance share' })).toHaveCount(0);
+    const reference = budget.getByRole('slider', { name: 'Reference and calibration standard effect' });
+    await reference.press('End');
+    for (let i = 0; i < 3; i++) await reference.press('ArrowLeft');
+    await expect(budget.getByText('21.000 °C', { exact: true })).toBeVisible();
+    await expect(budget.getByText('Below threshold unconfirmed', { exact: true })).toBeVisible();
+
+    await mode.selectOption('paired');
+    await expect(budget.getByText('Below threshold unconfirmed', { exact: true })).toHaveCount(0);
+    await expect(budget.getByText('Zero input correlation', { exact: true })).toBeVisible();
+    await expect(budget.locator('svg text').filter({ hasText: /^Bath average$/ })).toBeVisible();
+    await expect(budget.locator('svg text').filter({ hasText: /^A minus B$/ })).toBeVisible();
+    await budget.locator('summary').filter({ hasText: 'Inspect paired uncertainty budgets' }).press('Enter');
+    const paired = budget.getByRole('table', { name: 'Inspect paired uncertainty budgets' });
+    const cells = name => paired.getByRole('row', { name }).getByRole('cell');
+    await expect(cells(/^Input covariance/)).toHaveText(['0.0000', '0.0000']);
+    await expect(cells(/^Cross term in result variance/)).toHaveText(['0.0000', '0.0000']);
+    const initialAverage = Number(await intervals.first().getAttribute('width'));
+    const initialDifference = Number(await intervals.last().getAttribute('width'));
+    await correlation.press('End');
+    await expect.poll(async () => Number(await intervals.first().getAttribute('width'))).toBeGreaterThan(initialAverage);
+    await expect.poll(async () => Number(await intervals.last().getAttribute('width'))).toBeLessThan(initialDifference);
+    await expect(cells(/^Input covariance/)).toHaveText(['0.0600', '0.0600']);
+    await expect(cells(/^Cross term in result variance/)).toHaveText(['0.0300', '-0.1200']);
+    await expect(cells(/^Combined variance/)).toHaveText(['0.0675', '0.0300']);
+    await expect(cells(/^Combined standard uncertainty/)).toHaveText(['0.260', '0.173']);
+    await expect(cells(/^Expanded uncertainty/)).toHaveText(['0.520', '0.346']);
+    await coverage.press('End');
+    await expect(cells(/^Expanded uncertainty/)).toHaveText(['0.779', '0.520']);
+    await correlation.press('Home');
+    await expect(cells(/^Cross term in result variance/)).toHaveText(['-0.0300', '0.1200']);
+    await budget.getByRole('slider', { name: 'Probe A reference standard uncertainty' }).press('Home');
+    await expect(budget.getByText('Pair inactive because one reference effect is zero', { exact: true })).toBeVisible();
+    await expect(cells(/^Cross term in result variance/)).toHaveText(['0.0000', '0.0000']);
+    await expect(cells(/^Combined variance/)).toHaveText(['0.0275', '0.1100']);
+    await budget.getByRole('button', { name: 'Reset lab parameters' }).press('Enter');
+    await expect(mode).toHaveValue('station');
+    await expect(budget.getByText('0.748 °C at k = 2.0', { exact: true })).toBeVisible();
+  });
+
+  test('paired uncertainty readouts work with touch on a phone', async ({ browser, browserName, baseURL }) => {
+    const phone = devices['iPhone SE'];
+    const context = await browser.newContext({ ...phone, isMobile: browserName !== 'firefox', baseURL });
+    try {
+      const page = await context.newPage();
+      await page.goto(base + '/build-an-uncertainty-budget');
+      const budget = page.getByRole('region', { name: 'Combine and expand uncertainty' });
+      await budget.getByRole('combobox', { name: 'Measurement case' }).selectOption('paired');
+      const correlation = budget.getByRole('slider', { name: 'Reference error correlation' });
+      await correlation.scrollIntoViewIfNeeded();
+      const bounds = await correlation.boundingBox();
+      await correlation.tap({ position: { x: bounds.width - 3, y: bounds.height / 2 } });
+      await expect(correlation).toHaveValue('1');
+      await budget.locator('summary').filter({ hasText: 'Inspect paired uncertainty budgets' }).tap();
+      const table = budget.getByRole('table', { name: 'Inspect paired uncertainty budgets' });
+      await expect(table.getByRole('row', { name: /^Expanded uncertainty/ }).getByRole('cell'))
+        .toHaveText(['0.520', '0.346']);
+      await budget.getByRole('button', { name: 'Reset lab parameters' }).tap();
+      await expect(budget.getByRole('combobox', { name: 'Measurement case' })).toHaveValue('station');
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(phone.viewport.width);
+    } finally {
+      await context.close();
+    }
   });
 
   for (const [width, colorScheme] of [[320, 'dark'], [1280, 'light']]) {
@@ -179,12 +243,31 @@ test.describe('instrumentation and measurement', () => {
           await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
           const image = page.locator('.static-illustration > svg');
           await expect(image).toBeVisible();
-          expect(await image.evaluate(svg => {
-            const box = svg.viewBox.baseVal;
-            return Array.from(svg.querySelectorAll('text')).filter(label => {
+          expect(await image.evaluate(async svg => {
+            await document.fonts.ready;
+            const contains = (outer, inner, inset = 0) =>
+              inner.x >= outer.x + inset && inner.y >= outer.y + inset
+              && inner.x + inner.width <= outer.x + outer.width - inset
+              && inner.y + inner.height <= outer.y + outer.height - inset;
+            const issues = [];
+            const labels = Array.from(svg.querySelectorAll('text'), label => {
               const { x, y, width, height } = label.getBBox();
-              return x < 0 || y < 0 || x + width > box.width || y + height > box.height;
-            }).map(label => label.textContent);
+              const halo = Number(label.getAttribute('stroke-width')) / 2;
+              const box = { x: x - halo, y: y - halo, width: width + 2 * halo, height: height + 2 * halo };
+              if (!contains(svg.viewBox.baseVal, box)) issues.push(label.textContent + ' exceeds the viewBox');
+              const rect = label.parentElement.matches('g') && label.parentElement.querySelector(':scope > rect');
+              if (rect && !contains(rect.getBBox(), box, 2)) issues.push(label.textContent + ' crowds its box');
+              return { text: label.textContent, box };
+            });
+            for (const [index, { text, box }] of labels.entries()) {
+              for (const { text: otherText, box: other } of labels.slice(index + 1)) {
+                if (box.x < other.x + other.width && other.x < box.x + box.width
+                  && box.y < other.y + other.height && other.y < box.y + box.height) {
+                  issues.push(text + ' overlaps ' + otherText);
+                }
+              }
+            }
+            return issues;
           }), lesson.id).toEqual([]);
           expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
         }

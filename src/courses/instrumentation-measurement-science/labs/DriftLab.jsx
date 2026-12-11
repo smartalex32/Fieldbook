@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { directionalErrors } from './models.js';
-import { Controls, Curve, ExactValues, Metrics, ModelNote, Plot, Slider, color, displayUnit } from './views.jsx';
+import { Controls, Curve, ExactValues, Legend, Metrics, ModelNote, Plot, Slider, color, displayUnit } from './views.jsx';
 
 const days = [0, 1, 2, 3, 4, 5, 6];
 const delta = displayUnit('°C', 2);
@@ -12,7 +12,7 @@ export default function DriftLab() {
   const dayThree = errors[3];
 
   return <div className="extra-lab instrumentation-lab">
-    <ModelNote>A fixed synthetic reference has no noise or changing surroundings. Circles mark rising approaches and open squares mark falling approaches. The dotted midpoint follows the modelled drift, with half the directional gap on each side.</ModelNote>
+    <ModelNote>A fixed synthetic reference has no noise or changing surroundings. The midpoint follows the modelled drift, with half the directional gap on each side.</ModelNote>
     <Controls>
       <Slider name="Directional gap" value={gap} min={0} max={0.6} step={0.1} format={delta} onChange={setGap} />
       <Slider name="Drift rate" value={rate} min={-0.1} max={0.1} step={0.01} format={displayUnit('°C/day', 2)} onChange={setRate} />
@@ -33,6 +33,7 @@ export default function DriftLab() {
         </g>)}
       </>}
     </Plot>
+    <Legend items={[['Rising circles', color.teal], ['Falling open squares', color.blue], ['Dotted midpoint', color.lime]]} />
     <ExactValues title="Inspect daily reference errors" columns={['Day', 'Rising (°C)', 'Falling (°C)', 'Midpoint (°C)']}
       rows={errors.map(({ day, rising, falling, midpoint }) => [day, rising.toFixed(2), falling.toFixed(2), midpoint.toFixed(2)])} />
   </div>;

@@ -23,11 +23,11 @@ function Flow({ stages, y = 68 }) {
   return stages.map(([title, note, estimated], index) => {
     const x = 20 + index * step;
     return <g key={title}>
-      <rect x={x} y={y} width={width} height="66" rx="8" fill="var(--surface)"
+      <rect x={x} y={y} width={width} height="70" rx="8" fill="var(--surface)"
         stroke={estimated ? model : evidence} strokeWidth="2.2" strokeDasharray={estimated ? '6 4' : undefined} />
-      <Label x={x + width / 2} y={y + 28} size={16} weight={650}>{title}</Label>
-      <Label x={x + width / 2} y={y + 50} size={14}>{note}</Label>
-      {index < stages.length - 1 && <Arrow x={x + width + 3} y={y + 33} end={x + step - 3} dashed={estimated} />}
+      <Label x={x + width / 2} y={y + 25} size={16} weight={650}>{title}</Label>
+      <Label x={x + width / 2} y={y + 52} size={14}>{note}</Label>
+      {index < stages.length - 1 && <Arrow x={x + width + 3} y={y + 35} end={x + step - 3} dashed={estimated} />}
     </g>;
   });
 }
@@ -36,7 +36,7 @@ function MeasurementChain() {
   return <Flow stages={[
     ['Water', 'quantity'],
     ['Probe', 'response'],
-    ['Circuit', 'condition'],
+    ['Circuit', 'prepare'],
     ['Logger', 'digitise'],
     ['Report', 'estimate', true],
   ]} />;
@@ -60,8 +60,8 @@ function ScatterComparison() {
 
 function Traceability() {
   const stages = [
-    ['Stated reference', 130],
-    ['Reference thermometer', 190],
+    ['Stated reference', 156],
+    ['Reference thermometer', 204],
     ['Working probe', 250],
     ['Stream result', 310],
   ];
@@ -74,8 +74,8 @@ function Traceability() {
       {index < 3 && <path d={'M218 ' + (49 + 46 * index) + 'v10'} stroke={axis} strokeWidth="2" />}
     </g>)}
     <path d="M379 40h17v101h-17" fill="none" stroke={axis} strokeWidth="2" strokeDasharray="2 3" />
-    <Label x={457} y={83} size={14}>Documented</Label>
-    <Label x={457} y={103} size={14}>comparisons</Label>
+    <Label x={457} y={80} size={14}>Documented</Label>
+    <Label x={457} y={107} size={14}>comparisons</Label>
   </>;
 }
 
@@ -96,7 +96,7 @@ function CrossedStudy() {
 
 function Conditioning() {
   return <Flow stages={[
-    ['Probe', 'small signal'],
+    ['Probe', 'signal'],
     ['Amplifier', 'gain', true],
     ['Low-pass', 'filter', true],
     ['Converter', 'samples'],
@@ -130,9 +130,9 @@ function DistributionComparison() {
 
 function OpticalPath() {
   return <Flow stages={[
-    ['Light source', 'fixed wavelength'],
-    ['Detector plane', 'fixed geometry'],
-    ['Photodiode', 'light and dark'],
+    ['Source', 'wavelength'],
+    ['Plane', 'geometry'],
+    ['Photodiode', 'light/dark'],
     ['Power', 'inferred', true],
   ]} />;
 }
@@ -163,7 +163,7 @@ const figures = {
   'trace-the-reference': ['A documented chain', 'This example follows a stream result through the working probe and reference thermometer to a stated reference. Each comparison carries uncertainty. A missing link breaks this route.', Traceability],
   'design-a-measurement-study': ['Cross operators and probes', 'Each dot is a planned independent repeat at the same reference. Both operators use both probes within the session. Repeat the design across sessions to look for day effects.', CrossedStudy],
   'condition-a-signal': ['Where gain and filtering enter', 'The amplifier and low-pass filter change the signal before conversion. Leave enough voltage headroom and check the filter response where important events occur.', Conditioning],
-  'design-data-acquisition': ['A shared scan can contain different sample times', 'Pressure circles precede the matching temperature squares by 25 ms in this synthetic schedule. The spacing between scans is schematic.', Timing],
+  'design-data-acquisition': ['A shared scan can contain different sample times', 'Pressure circles precede the matching temperature squares by 25 milliseconds in this synthetic schedule. The spacing between scans is schematic.', Timing],
   'read-measurement-distributions': ['One centre, two spreads', 'Modelled group means are more concentrated than individual readings under the stated independent-reading model. The curves are schematic.', DistributionComparison],
   'compare-field-and-bench-evidence': ['From incident light to reported power', 'Define the detector plane, capture light and dark current, and convert their difference using matched responsivity. The dashed box is the inferred optical power.', OpticalPath],
   'validate-and-report': ['Apply a stated upper-end rule', 'The dashed intervals represent three modelled results. The first interval ends below the selected limit, the second spans it, and the third lies above. The project uses the first pattern to report “below”.', DecisionIntervals],

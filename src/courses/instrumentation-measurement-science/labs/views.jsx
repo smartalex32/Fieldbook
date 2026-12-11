@@ -1,10 +1,10 @@
 import React from 'react';
-import { Axes, Metrics, Slider, color } from '../../../components/lab/PlotKit.jsx';
+import { Axes, Legend, Metrics, Slider, color } from '../../../components/lab/PlotKit.jsx';
 import { revealFocusedTable } from '../../../components/lab/reveal-focused-table.js';
 import { scrollHorizontally } from '../../../components/scroll-horizontal.js';
 import './labs.css';
 
-export { Metrics, Slider, color };
+export { Legend, Metrics, Slider, color };
 
 export const displayUnit = (unit, digits = 0) => value => value.toFixed(digits) + ' ' + unit;
 export const series = (count, point) => Array.from({ length: count }, (_, index) => point(index));
