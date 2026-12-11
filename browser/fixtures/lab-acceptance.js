@@ -39,6 +39,7 @@ export function checkLabAcceptance(courseId) {
               const lab = labRegion(page, course, lesson);
               const reset = lab.getByRole('button', { name: 'Reset lab parameters' });
               await expect(reset).toBeEnabled();
+              await expect(lab.locator('.experiment-body :is(input, button, select, textarea, summary):visible').first()).toBeVisible();
               await reset.focus();
               await page.keyboard.press('Tab');
               await expect(lab.locator(':focus')).toHaveCount(1);
@@ -84,7 +85,7 @@ export function checkLabAcceptance(courseId) {
                 await expect(select).toHaveValue(initial);
               }
               const details = lab.locator('details > summary').first();
-              if (await details.count()) await details.press('Enter');
+              if (await details.count() && !await details.evaluate(summary => summary.parentElement.open)) await details.press('Enter');
               await expectNoOverflow(page, width);
             });
           }

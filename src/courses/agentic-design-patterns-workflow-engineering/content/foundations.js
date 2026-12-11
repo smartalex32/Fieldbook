@@ -124,6 +124,9 @@ const review = practice({
   example: ['A missing interval gets corrected once', 'A report states 14 mm for a day with one missing interval. The criterion requires the report to state covered intervals and describe the total as partial. The evaluator marks both omissions and identifies the fixture. Revision 2 records 23 of 24 intervals and labels 14 mm as partial. A repeat check passes both statements and ends the loop.'],
   exercise: ['An evaluator requires a source revision. After two allowed revisions, the report still has no revision ID. What should the workflow return?', 'Return the best candidate as unverified, explain the missing revision ID and ask for evidence. Reaching the attempt cap does not convert the omission into a pass.'],
   check: { prompt: 'Which review outcome provides the clearest condition for a repair?', choices: ['The draft sounds convincing', 'The reviewer prefers another tone', 'The reported count is 24 but the fixture contains 23 valid intervals'], correct: 2, explanation: 'The discrepancy names an observable result and a reference value that the next revision can check.' },
+  lab: 'pattern-comparison',
+  labPrompt: 'Open Compare a bounded review loop. Reduce the maximum rounds from three to one. Compare the modelled success and average rounds, then consider what happens when all rounds share the same mistake.',
+  labModelNote: 'At 60% pass chance per round, failure in all three independent rounds has chance 0.4 × 0.4 × 0.4 = 6.4%. The lab subtracts this from 100% to report 93.6% success. It averages rounds by adding the chance of reaching each round: 1 + 0.4 + 0.16 = 1.56.',
   references: ['patterns', 'frameworks'],
 });
 

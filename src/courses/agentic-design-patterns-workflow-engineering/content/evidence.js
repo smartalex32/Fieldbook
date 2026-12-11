@@ -46,7 +46,7 @@ const memory = practice({
   exercise: ['Two workers need the same fixture but only one needs raw station notes. What should their working memory contain?', 'Share the fixture ID and exact revision with both. Supply the raw notes to the role that needs and is allowed to read them. Give the other role the relevant requirement and test evidence.'],
   check: { prompt: 'What should a compressed decision record contain?', choices: ['A confident conclusion and no link to keep it short', 'Every previous model response in its original order', 'The outcome, its conditions and links to supporting records'], correct: 2, explanation: 'A compact record should preserve the facts needed to apply and verify that decision.' },
   lab: 'context-selection',
-  labPrompt: 'Set Context window to 800 tokens with 300 reserved for output. Identify what the worker must look up on demand.',
+  labPrompt: 'Set Earlier handoffs to three. Compare the compact handoff with forwarding the full transcript. Identify what the worker must look up on demand.',
   references: ['context', 'provenance'],
 });
 
@@ -72,7 +72,7 @@ const tools = practice({
   title: 'Check the contract before invoking a tool',
   outcome: 'Distinguish a structured request, an authorized action and a validated result.',
   prerequisites: ['carry-the-source'],
-  intuition: 'A request has valid JSON and names a real fixture. It still asks for a revision the current worker has no permission to read.',
+  intuition: 'A request has valid JavaScript Object Notation (JSON) and names a real fixture. It still asks for a revision the current worker has no permission to read.',
   concepts: [
     ['Specify shape and meaning', 'A tool contract says what arguments mean, which operations they allow and what result or error to expect. A schema describes the shape of a structured request. The host validates shape, identity and permission before invoking a tool. It validates the result before using it as evidence.'],
     ['Separate discovery from authority', 'Model Context Protocol (MCP) defines a way for clients and servers to expose and invoke tools. In the 2025-11-25 tools specification, clients can list tool definitions and call tools by name with structured arguments. The launch environment and tool host enforce what the requester can do. Treat tool annotations as untrusted unless the server is trusted.'],

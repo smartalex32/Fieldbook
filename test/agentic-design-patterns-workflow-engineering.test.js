@@ -4,7 +4,7 @@ import test from 'node:test';
 import { createCatalog } from '../src/catalog.js';
 import courseDefinition from '../src/courses/agentic-design-patterns-workflow-engineering/course.js';
 import {
-  chooseProvider, comparePatterns, integrationDecision, recoverWrite, selectEvidence,
+  cappedReview, chooseProvider, comparePatterns, fixtureTrace, handoffTokens, integrationDecision, recoverWrite, selectEvidence,
 } from '../src/courses/agentic-design-patterns-workflow-engineering/labs/models.js';
 
 test('the curriculum follows the source-backed plan and prepares each unit before practice', async () => {
@@ -44,6 +44,14 @@ test('a join waits for both branches, with no savings when one worker is availab
   assert.equal(comparePatterns({ sourceSeconds: 4, fixtureSeconds: 0, joinSeconds: 2, workers: 2 }).saved, 0);
 });
 
+test('a bounded review loop models independent attempts and handles certain and impossible success', () => {
+  const result = cappedReview({ passProbability: 0.6, rounds: 3 });
+  assert.ok(Math.abs(result.success - 0.936) < 1e-12);
+  assert.ok(Math.abs(result.expectedRounds - 1.56) < 1e-12);
+  assert.deepEqual(cappedReview({ passProbability: 0, rounds: 3 }), { expectedRounds: 3, success: 0 });
+  assert.deepEqual(cappedReview({ passProbability: 1, rounds: 3 }), { expectedRounds: 1, success: 1 });
+});
+
 test('context selection enforces exact fits, preserves order and reports overage before evidence', () => {
   const passages = [{ tokens: 310 }, { tokens: 190 }, { tokens: 80 }];
   let result = selectEvidence({ windowTokens: 1000, reservedTokens: 500, passages });
@@ -57,6 +65,9 @@ test('context selection enforces exact fits, preserves order and reports overage
   result = selectEvidence({ windowTokens: 400, reservedTokens: 500, passages });
   assert.equal(result.overage, 100);
   assert.deepEqual(result.selected, []);
+  assert.equal(handoffTokens({ turns: 3, fullTranscript: true }), 420);
+  assert.equal(handoffTokens({ turns: 3, fullTranscript: false }), 60);
+  assert.equal(handoffTokens({ turns: 0, fullTranscript: false }), 0);
 });
 
 test('the interrupted workflow preserves one effect only with a stable repeated key', () => {
@@ -65,6 +76,17 @@ test('the interrupted workflow preserves one effect only with a stable repeated 
   assert.equal(recoverWrite({ ...stable, stableKey: false }).effects, 2);
   assert.equal(recoverWrite({ ...stable, retryAllowed: false }).outcome, 'Held for reconciliation');
   assert.equal(recoverWrite({ ...stable, lostAcknowledgement: false }).attempts, 1);
+});
+
+test('a denied fixture request ends before the observed tool call', () => {
+  assert.equal(fixtureTrace('read-fixture').at(-1).end, 5);
+  assert.equal(fixtureTrace('read-fixture').at(-1).name, 'Read fixture');
+  for (const request of ['omitted-id', 'write-status']) {
+    const spans = fixtureTrace(request);
+    assert.equal(spans.length, 2);
+    assert.equal(spans.at(-1).end, 2);
+    assert.ok(spans.every(({ name }) => name !== 'Read fixture'));
+  }
 });
 
 test('fallback and integration depend on capability, data, budget and exact evidence', () => {

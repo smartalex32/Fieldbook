@@ -2,13 +2,15 @@
 
 Fieldbook course ID `agentic-design-patterns-workflow-engineering`. Artificial Intelligence & Data Systems. Applied entry with foundational refreshers and advanced work on recovery and governance. Use international English and seconds for runtime examples. Dollar costs and token counts are invented teaching inputs. The course assumes familiarity with a tool-using model and a short program, including a function call, a JSON record and a test assertion. Learners need no paid model, provider account or service credentials.
 
+The study estimate is 470 minutes. Seven readings take 35 minutes in total. Twenty-two practice lessons take 330 minutes. Allow 60 minutes for six unit reviews and 45 for the project and its closed questions.
+
 The case follows a fictional watershed science software team. A change to a rainfall aggregation function needs a plan, a source-backed definition of missing data, an implementation in a disposable checkout, an independent test and an integration decision. The browser labs make no network calls and generate no model responses. A fixture supplies outcomes such as provider unavailability, a rejected tool call or a passed test.
 
 ## Entry and later preparation
 
 | When | Concrete readiness | Preparation |
 | --- | --- | --- |
-| Before the first unit | Trace a function call and name its input and output. Distinguish a tool request from the tool result. | Refresh the published [Tool contracts](../src/courses/generative-ai-agentic-systems/content/advanced.js) lesson at `generative-ai-agentic-systems/tool-contracts`. |
+| Before the first unit | Trace a function call and name its input and output. Distinguish a tool request from the tool result. | Refresh the published `generative-ai-agentic-systems/tool-contracts` lesson. |
 | State transitions | Read a record, change one field and explain why a rejected result should leave the record unchanged. | Refresh `software-architecture-system-design/state-and-invariants`. The lesson teaches state transition tables. |
 | Evidence selection | Find which note supports a claim and save its identifier. | Refresh `generative-ai-agentic-systems/ranking-and-retrieval`. The course teaches how selection and origin records survive handoffs. |
 | Failure after a write | Trace send, commit and acknowledgement in that order. | Refresh `distributed-systems/delivery-and-idempotency`. The course provides a local hand trace before durable execution exercises. |
@@ -31,10 +33,13 @@ Inspected 11 December 2026. Stable section names identify the scope used. The ca
 | [OWASP, MCP Security Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/MCP_Security_Cheat_Sheet) | Defensive execution checks, scoped credentials, data handling and control enforcement at tool boundaries. |
 | [W3C, PROV Overview, 30 April 2013](https://www.w3.org/TR/prov-overview/) | Origin evidence in terms of what was used, what was produced, who acted and how provenance supports interpretation. |
 | [OpenTelemetry, Traces](https://opentelemetry.io/docs/concepts/signals/traces/) | Span and trace relationships, attributes and timestamped events. |
+| [Nii, The Blackboard Model of Problem Solving, AI Magazine 7(2), 1986](https://doi.org/10.1609/aimag.v7i2.537) | Original framework and its shared data and control responsibilities. |
+| [Kubernetes, Controllers](https://kubernetes.io/docs/concepts/architecture/controller/) | Control loops that bring current and desired state into agreement. |
+| [AWS Builders’ Library, Timeouts, retries, and backoff with jitter](https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/) | Retry timing, uncertain effects and limiting repeated demand. |
 
 Further candidates identified for later verification are distributed workflow version migration frameworks and formal verification of concurrent approval protocols. No claim or intended exercise relies on these candidates.
 
-## Curriculum coverage map
+## Coverage map
 
 | Independent curriculum | Topic | Destination |
 | --- | --- | --- |
@@ -93,13 +98,15 @@ Each unit starts with a reading and ends with a cumulative assessment. The worke
 | Visual or lab | Lesson and decision | Independent witness and limitation |
 | --- | --- | --- |
 | Workflow and state figures | `who-decides-next`, `state-transition-table` and `assign-the-parts`. Show allowed state changes, task dependencies and a path to manual review. | Check each direction against the prose and give labels for statuses. |
-| Pattern lab | `parallel-join`, `chains-and-routes`. Compare serial and parallel clocks, then select a route with a declared default. | Starting at zero, validated work of 4 s and 6 s plus 2 s integration costs 12 s serial or 8 s parallel. For one worker, parallel requests serialize. Durations are synthetic estimates, without queue overhead. |
+| Pattern lab | `parallel-join`, `chains-and-routes`, `bounded-review-loop`. Compare serial and parallel clocks, choose a route and bound review retries. | Starting at zero, validated work of 4 s and 6 s plus 2 s integration costs 12 s serial or 8 s parallel. With independent attempts, 60% pass chance and three rounds, expected success is 93.6% and average rounds is 1.56. The chance is a synthetic assumption. |
 | Context lab | `context-selection` and `memory-and-compression`. Inspect budget, selection and withheld evidence on each handoff. | From 1,000 tokens reserve 300 for output, 100 for instructions and 100 for the task, leaving 500 for evidence. A 501-token item cannot fit. Scores and token counts are fixtures, with no claim about real retrieval quality. |
 | Evidence flow figure | `carry-the-source` and `handoff-with-provenance`. Trace issue, source revision, patch and test result. | Spot evidence from a mismatched revision. A content hash identifies bytes and says nothing about correctness. |
 | Recovery lab | `checkpoint-and-resume`, `idempotency-and-backoff`, `provider-fallback`. Compare identical recovery after interruption with a destination that lacks a duplicate check. | A write followed by a lost acknowledgement and one retry gives one recorded effect under a stable key, two in the deliberately weak fixture. A fitted fallback must match permissions and contract. No real providers or writes. |
-| Review gate diagram and trace exercise | `make-the-run-reviewable`, `approval-and-isolation`, `trace-and-evaluate`. Connect approval and test evidence to the artifact revision and show selected run events. | Replacing revision A with B invalidates evidence bound to A. Verify counts and durations from synthetic events. |
+| Review gate diagram and trace exercise | `make-the-run-reviewable`, `approval-and-isolation`, `untrusted-evidence`, `trace-and-evaluate`. Connect approval and test evidence to the artifact revision and show selected run events. | Replacing revision A with B invalidates evidence bound to A. A permitted read has three recorded operations and takes 5 s. Invalid or disallowed requests have two operations and take 2 s, with no tool execution. Durations are synthetic. |
 
 Teach choices with the default path first and explore one change at a time. Use existing semantic colours, plain readout labels, keyboard controls and course-local state. The simulations display the limit of each scenario and show a stopped or held outcome when capacity, permissions or budget run out.
+
+The illustrations and labs apply Gemini’s Batch 16 design through schedule rows, separate worker records, a crash boundary, revision checks and a visible tool trace. The trace uses a finite set of synthetic operation requests. The context lab compares compact handoffs directly with full records, with no assumed quality threshold. The schedule uses two checks and a join so each timing result has a short hand calculation. [Batch 16 visual specification](batch-16/visual-design.md#6-course-5--agentic-design-patterns--workflow-engineering-agentic-design-patterns-workflow-engineering)
 
 ## Assessment and capstone
 

@@ -4,6 +4,21 @@ export function comparePatterns({ sourceSeconds, fixtureSeconds, joinSeconds, wo
   return { serial, parallel, saved: serial - parallel };
 }
 
+export function cappedReview({ passProbability, rounds }) {
+  let expectedRounds = 0;
+  let unfinished = 1;
+  for (let round = 0; round < rounds; round++) {
+    expectedRounds += unfinished;
+    unfinished *= 1 - passProbability;
+  }
+  return { expectedRounds, success: 1 - unfinished };
+}
+
+export function handoffTokens({ turns, fullTranscript }) {
+  if (turns === 0) return 0;
+  return fullTranscript ? 140 * turns : 60;
+}
+
 export function selectEvidence({ windowTokens, reservedTokens, passages }) {
   const available = Math.max(0, windowTokens - reservedTokens);
   let remaining = available;
@@ -60,4 +75,17 @@ export function integrationDecision({ revision, approvedRevision, verifiedRevisi
   if (verifiedRevision !== revision || !testsPassed) return 'Test this revision';
   if (approvedRevision !== revision) return 'Request approval for this revision';
   return 'Ready for integration';
+}
+
+export function fixtureTrace(request) {
+  const gateOutcome = request === 'omitted-id' ? 'Invalid arguments'
+    : request === 'write-status' ? 'Read-only role' : 'Allowed';
+  const spans = [
+    { name: 'Load brief', start: 0, end: 1, outcome: 'Evidence loaded' },
+    { name: 'Check request', start: 1, end: 2, outcome: gateOutcome },
+  ];
+  if (gateOutcome === 'Allowed') {
+    spans.push({ name: 'Read fixture', start: 2, end: 5, outcome: 'Fixture v4 read' });
+  }
+  return spans;
 }

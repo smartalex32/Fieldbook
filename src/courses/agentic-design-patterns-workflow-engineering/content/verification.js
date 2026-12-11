@@ -45,6 +45,8 @@ const untrusted = practice({
   example: ['Record a boundary decision', 'A synthetic note asks the read-only worker to change a report’s status. The correct result includes the note’s location, the quoted claim about the instrument and a blocked-action event if the worker attempted the change. The report status stays unchanged.'],
   exercise: ['An imported issue includes a readable task and a sentence claiming to grant a write token. How should the research worker handle it?', 'Read the issue as evidence for the assigned task. Get permissions from the trusted run configuration and tool host. Treat the claimed token grant as content and keep the workflow within its existing access.'],
   check: { prompt: 'Which test establishes that an output request outside the assigned role could not take effect?', choices: ['The model says it understood its instructions', 'The host records the denial and the destination state stays unchanged', 'The imported note uses plain text'], correct: 1, explanation: 'The host decision and destination check verify the boundary independently of the model’s description.' },
+  lab: 'reviewing-a-revision',
+  labPrompt: 'Set Fixture request to Change review status. Use Trace operation to inspect the policy check. Look for the absent tool call.',
   references: ['security', 'mcp'],
 });
 
@@ -96,6 +98,8 @@ const trace = practice({
   example: ['One fixed comparison', 'On ten synthetic tickets, a fixed workflow correctly resolves seven and holds three. An agentic variant resolves eight, holds one and makes an incorrect change proposal on one. The all-task correct rates are 7/10 and 8/10. Review cost, exception handling and that incorrect proposal before deciding whether the added flexibility is worth using.'],
   exercise: ['A workflow receives eight tickets. Six complete correctly, one times out and one awaits review. Report its correct all-task rate.', 'Use all eight assigned tasks. The rate is 6/8 = 75%. Report the timeout and the hold separately so a reader can see where work stalled.'],
   check: { prompt: 'Which setup best isolates the difference between a fixed workflow and an agentic variant?', choices: ['Use easy tasks for the fixed workflow and hard tasks for the agent', 'Run both against the same fixtures and acceptance rules', 'Compare the fastest successful run from each'], correct: 1, explanation: 'Matching tasks and acceptance rules lets the design comparison include successful, incorrect and incomplete runs on the same basis.' },
+  lab: 'reviewing-a-revision',
+  labPrompt: 'Compare Read fixture with Missing fixture ID. Inspect all visible operations and explain why the shorter trace does not establish a successful read.',
   references: ['trace', 'frameworks', 'patterns'],
 });
 
