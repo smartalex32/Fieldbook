@@ -56,6 +56,8 @@ The frozen application candidate at `08445f53` passed 908 Node tests using fresh
 
 The new-course production matrix passed 74 checks in Chromium and 74 in WebKit. It opens the five courses through their regular routes at 1280 CSS px in both themes and checks preparation, search, question reveals, scoring and reload, each lesson and its media, glossary and diagram focus, capstones, and the reference and sources pages. Targeted cases also operate the Agentic approval and recovery controls, download its worked examples, and test the spacecraft pointing and resource trade cases.
 
+The full development-server Chromium regression passed all 925 tests on the same frozen checkout. It includes the previously published lesson, catalog and platform browser routes. Node 26.14.0 and Playwright 1.65.2 ran the local validation.
+
 ## Mobile acceptance
 
 The same reading and media routes are exercised at 320 CSS px in both themes. Phone-profile touch cases change and reset an input in each course. The shared application navigation checks exercise the 390 px catalog and legacy domain routes.

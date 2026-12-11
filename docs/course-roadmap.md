@@ -450,3 +450,7 @@ The integration branch registers all three Engineering Leadership courses and al
 ## Batch 15 expansion
 
 The five Advanced Sensing & Networks courses add 206 lessons, 63 figures, 45 unique labs and 159 scored assessments. Fieldbook has 75 registered courses, 1,964 lessons and 1,521 scored assessments. Independent AI technical and instructional reviews are complete and the integration branch addresses their material findings. Human subject-matter approval is pending. [Batch 15 completion report](batch-15/README.md)
+
+## Batch 16 expansion
+
+The five Space & Distributed Intelligence courses add 227 lessons, 74 figures, 39 unique labs and 229 scored assessments. Fieldbook has 80 registered courses, 2,191 lessons and 1,750 scored assessments. Independent technical and instructional AI reviews and integrated regression testing are complete. Human subject-matter approval is pending. [Batch 16 completion report](batch-16/README.md)
