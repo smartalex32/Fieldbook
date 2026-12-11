@@ -120,6 +120,21 @@ test('three independently discretized diffusion balances converge against common
   assert.equal(diffusionProfile('element', 256), null);
 });
 
+test('the four-cell volume solver balances the integrated source with signed outward fluxes', () => {
+  const width = 0.25;
+  const viscosity = 0.01;
+  const { points } = diffusionProfile('volume', 4);
+  for (let i = 1; i < points.length - 1; i++) {
+    const [centre, velocity] = points[i];
+    const [left, leftVelocity] = points[i - 1];
+    const [right, rightVelocity] = points[i + 1];
+    const leftFlux = viscosity * (velocity - leftVelocity) / (centre - left);
+    const rightFlux = viscosity * (velocity - rightVelocity) / (right - centre);
+    const source = viscosity * Math.PI * (Math.cos(Math.PI * (centre - width / 2)) - Math.cos(Math.PI * (centre + width / 2)));
+    near(leftFlux + rightFlux - source, 0);
+  }
+});
+
 test('three-grid estimate only reports order and allowance for shrinking, same-sign differences', () => {
   const witness = threeGridEstimate(...pressureSequences.systematic);
   near(witness.order, 2);

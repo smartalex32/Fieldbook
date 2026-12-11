@@ -54,7 +54,8 @@ export const equationNotation = {
     ε: 'Effective roughness height in metres.',
   },
   'wall-layers-and-separation': {
-    U: freestreamSpeed, ν: kinematicViscosity, Re: reynolds,
+    U: freestreamSpeed, ν: kinematicViscosity, Re: reynolds, ρ: density,
+    C_f: 'Local skin-friction coefficient. Dimensionless.', τ_w: 'Local wall shear stress in pascals.',
     y: 'Distance normal to the plate in metres.', x: 'Distance from the leading edge in metres.',
     η: 'Dimensionless Blasius similarity coordinate.', δ_99: 'Approximate 99% layer thickness in metres.',
   },
@@ -104,7 +105,7 @@ export const equationNotation = {
     κ: 'Longitudinal dispersion coefficient in square metres per second.', t: time,
   },
   'residuals-and-refinement': {
-    h: gridSpacing, E_h: 'Error on grid spacing h, in the units of the quantity being compared.',
-    'E_{h/2}': 'Error on a grid with half the spacing.', p_obs: 'Observed convergence order. Dimensionless.',
+    h: gridSpacing, E_h: 'Error magnitude on grid spacing h, in the units of the quantity being compared.',
+    'E_{h/2}': 'Error magnitude on a grid with half the spacing.', p_obs: 'Observed convergence order. Dimensionless.',
   },
 };

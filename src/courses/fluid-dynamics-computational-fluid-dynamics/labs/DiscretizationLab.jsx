@@ -16,6 +16,7 @@ export default function DiscretizationLab() {
     <LabSelect name="Intervals or cells" value={intervals} onChange={value => setIntervals(Number(value))}
       choices={grids.map(value => [value, value + ' across the gap'])} />
     <p className="lab-caption">Manufactured reference: a 1 m gap, stationary walls, kinematic viscosity 0.01 m²/s and a sine velocity with 1 m/s amplitude. The applied acceleration makes that exact solution possible. The three 1D discretizations solve only the steady diffusion balance.</p>
+    <p className="lab-caption">Root mean square (RMS) profile error measures the typical size of the speed difference across the gap.</p>
     <Metrics items={profiles.map(({ label, rmsError }) => [label + ' RMS profile error', rmsError.toFixed(6) + ' m/s'])} />
     <Axes label="Exact sine velocity and three discrete profiles" xLabel="Across gap (m)" yLabel="Velocity (m/s)"
       xDomain={[0, 1]} yDomain={[0, 1.15]} xTicks={[0, 0.25, 0.5, 0.75, 1]} compactXTicks={[0, 0.5, 1]}

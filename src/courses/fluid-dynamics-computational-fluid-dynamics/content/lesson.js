@@ -4,13 +4,13 @@ export function introduction({ concepts, ...lesson }) {
   return { markdown: true, intro: true, minutes: 7, questions: [], concepts: concepts.map(concept), ...lesson };
 }
 
-export function practice({ concepts, example, exercises, ...lesson }) {
+export function practice({ concepts, example, examples = [example], exercises, ...lesson }) {
   return {
     markdown: true,
     minutes: 18,
     illustration: false,
     concepts: concepts.map(concept),
-    examples: [{ title: example[0], text: example[1] }],
+    examples: examples.map(([title, text]) => ({ title, text })),
     questions: exercises.map(([prompt, answer]) => ({ prompt, answer })),
     ...lesson,
   };

@@ -1,0 +1,65 @@
+.cfd-figure {
+  container-type: inline-size;
+  min-width: 0;
+}
+
+.concept-list article:has(> .cfd-figure) {
+  grid-column: 1 / -1;
+}
+
+.concept-list article > .cfd-figure {
+  margin-top: 1rem;
+}
+
+.cfd-figure-compact {
+  display: none;
+}
+
+@container (width < 800px) {
+  .cfd-figure > .static-illustration {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .cfd-figure > .static-illustration > svg {
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+}
+
+@container (width < 480px) {
+  .cfd-figure-compact {
+    display: block;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    background: var(--plot);
+  }
+
+  .cfd-figure-compact svg {
+    display: block;
+    padding: 4px;
+    width: 100%;
+    height: auto;
+  }
+
+  .cfd-figure > .static-illustration {
+    border-top: 0;
+    border-start-start-radius: 0;
+    border-start-end-radius: 0;
+  }
+
+  .cfd-figure > .static-illustration > svg {
+    /* StaticFigure sets the inline SVG display. Its dialog keeps the full drawing. */
+    display: none !important;
+  }
+
+  .cfd-figure-compact ol {
+    margin: 0;
+    padding-inline-start: 2rem;
+    padding-inline-end: 0.5rem;
+    padding-bottom: 0.5rem;
+    color: var(--text);
+    font-size: 1rem;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
+}

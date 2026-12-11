@@ -5,16 +5,21 @@ import { sources } from './content/sources.js';
 const bibliography = entries => entries.map(({ label, url }) => '- [' + label + '](' + url + ')').join('\n');
 const documents = [
   ['Curriculum anchors', bibliography([sources.fluids, sources.calendar, sources.numerics, sources.methods])],
+  ['Derivations and equations', bibliography([
+    sources.flowLines, sources.circulation, sources.finiteVolume, sources.finiteElement, sources.shapeFunctions,
+    sources.pressureCorrection, sources.solutionControls, sources.advectionStability, sources.haalandEquation,
+  ])],
   ['Public benchmarks and provenance', [
     '| Evidence | Quantity and origin |',
     '| --- | --- |',
     '| Analytical reference | Hagen–Poiseuille pressure loss and profile for developed laminar pipe flow. The station and public benchmark use different lengths and speeds. |',
     '| Published numerical calculation | SimScale Table 4 lists pressure drop on three OpenFOAM-based meshes. The 32 Pa comparator is calculated separately from the nominal water inputs. |',
-    '| Analytical similarity reference | The NPARC flat-plate case compares against the Blasius similarity solution. Its geometry and reference values are public. |',
+    '| Computed and analytical skin friction | NPARC Flat Plate Study #1 compares WIND output in cf.d with the Blasius reference in cf.blasius. Both files include the plate end at 1 ft. |',
     '| Published numerical calculation | The SU2 NACA 0012 case uses a 897 × 257 mesh and chord-based Reynolds number 6 million. The reported comparison also uses computed values from NASA’s CFL3D. |',
     '| Digitized experiment | Gregory and O’Reilly upper-surface tunnel pressure at Reynolds number 2.88 million, digitized from a photocopy. Match the angle and pressure definition, and record the Reynolds mismatch and unavailable point uncertainty. |',
     '',
-    bibliography([sources.pipe, sources.haaland, sources.plate, sources.tmr, sources.su2, sources.su2Study, sources.airfoil, sources.tunnelFile]),
+    bibliography([sources.pipe, sources.haaland, sources.plate, sources.plateStudy, sources.plateComputed, sources.plateReference,
+      sources.tmr, sources.su2, sources.su2Config, sources.su2Study, sources.airfoil, sources.tunnelFile]),
   ].join('\n')],
   ['Verification, validation and coupled cases', bibliography([
     sources.verification, sources.grid, sources.validation, sources.asme, sources.mach, sources.isentropic, sources.tracer, sources.flap, sources.implicit,

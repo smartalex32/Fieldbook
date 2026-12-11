@@ -70,11 +70,50 @@ test('course routes, preparation, exercises and independently persisted scores',
   await expect(main.getByRole('heading', { name: 'Evidence to include' })).toBeVisible();
   const capstoneForm = main.locator('form');
   await expect(capstoneForm.getByRole('button', { name: 'Check answers' })).toBeDisabled();
-  for (const name of ['19.2 Pa', 'Ideal surface pressure coefficient', '40 steps', 'An independent timed concentration trace at a matched flow']) {
+  await expect(main.getByText(/A justified decision to withhold a validation error/)).toBeVisible();
+  for (const name of ['19.2 Pa', 'Ideal surface pressure coefficient', '40 steps', 'Compare predicted arrival time with a new timed trace at the same flow']) {
     await capstoneForm.getByRole('radio', { name, exact: true }).check();
   }
   await capstoneForm.getByRole('button', { name: 'Check answers' }).press('Enter');
   await expect(capstoneForm.getByRole('status')).toHaveText('4 of 4 correct.');
+});
+
+test('the signed cell balance is taught and scored with outward flux positive', async ({ page }) => {
+  const main = page.getByRole('main');
+  await page.goto(route + 'three-discretizations');
+  await expect(main.getByText('the sum of signed outward face fluxes equals the integrated source', { exact: true })).toBeVisible();
+  await expect(main.getByRole('heading', { name: 'Finite volume · Close the signed balance' })).toBeVisible();
+  await expect(main.getByRole('heading', { name: 'Finite element · Assemble a weighted source' })).toBeVisible();
+  await expect(main.getByRole('link', { name: 'integrals and net change', exact: true }))
+    .toHaveAttribute('href', '#course/applied-engineering-mathematics/accumulation-and-balance');
+
+  await page.goto(route + 'assessment/discrete-models-review');
+  const form = main.locator('form');
+  for (const name of [
+    'Move the outer boundary while preserving the near-body mesh',
+    'Set the sum of signed outward face fluxes equal to the integrated cell source',
+    'Increase outflow by 0.03 kg/s',
+    'Wall distance in viscous units',
+  ]) {
+    await form.getByRole('radio', { name, exact: true }).check();
+  }
+  await form.getByRole('button', { name: 'Check answers' }).press('Enter');
+  await expect(form.getByRole('status')).toContainText('4 of 4 correct.');
+  await expect(form.getByText(/the sum of outward fluxes minus the integrated source/)).toBeVisible();
+  await page.reload();
+  await expect(form.getByText('Latest result: 4 of 4 correct.')).toBeVisible();
+});
+
+test('external comparisons identify their point values, conditions and original sources', async ({ page }) => {
+  await page.goto(route + 'solver-benchmark-workflows');
+  const main = page.getByRole('main');
+  await expect(main.getByRole('heading', { name: 'Read the upper-surface pressure at 10°' })).toBeVisible();
+  await expect(main.getByText(/0\.515284.*figure 4\(c\).*2\.88 million/)).toBeVisible();
+  await expect(main.getByText(/0\.00153.*0\.00149.*\+0\.00004/)).toBeVisible();
+  const references = main.getByRole('region', { name: 'Lesson references' });
+  await expect(references.getByRole('link', { name: /turb_naca0012\.cfg/ })).toHaveAttribute('href', /turb_naca0012\.cfg$/);
+  await expect(references.getByRole('link', { name: /WIND skin-friction output/ })).toHaveAttribute('href', /fplam01\/cf\.d$/);
+  await expect(references.getByRole('link', { name: /Blasius skin-friction reference/ })).toHaveAttribute('href', /fplam\/cf\.blasius$/);
 });
 
 test('known values appear in pressure and transport charts and all three methods refine', async ({ page }) => {
@@ -122,11 +161,12 @@ test('known values appear in pressure and transport charts and all three methods
   await expect(computed).toBeVisible();
   const exactlyShifted = await exact.getAttribute('points');
   await expect(computed).not.toHaveAttribute('points', exactlyShifted);
-  for (let i = 0; i < 10; i++) await lab.getByRole('slider', { name: 'Courant number (dimensionless)' }).press('ArrowRight');
+  const courant = lab.getByRole('slider', { name: 'Courant number (cell widths travelled per step)' });
+  for (let i = 0; i < 10; i++) await courant.press('ArrowRight');
   await expect(metric(lab, 'Upwind numerical diffusivity')).toHaveText('0.0000 m²/s');
   await expect(metric(lab, 'RMS error')).toHaveText('0.00000 kg/m³');
   await lab.getByRole('combobox', { name: 'Transport scheme' }).selectOption('centred');
-  await lab.getByRole('slider', { name: 'Courant number (dimensionless)' }).press('End');
+  await courant.press('End');
   await lab.getByRole('slider', { name: 'Requested time steps' }).press('End');
   await expect(lab.locator('.cfd-status')).toContainText('Amplitude limit reached at step 26');
   await expect(metric(lab, 'Upwind numerical diffusivity')).toHaveCount(0);
@@ -178,16 +218,32 @@ for (const width of [320, 1280]) {
 
         for (const lesson of figureLessons) {
           await page.goto(route + lesson.id);
-          const drawing = page.locator('.static-illustration').getByRole('img');
+          const figure = page.locator('.cfd-figure');
+          const drawing = figure.getByRole('img');
           await expect(drawing).toBeVisible();
-          const clippedLabels = await drawing.evaluate(svg => {
+          const key = figure.getByRole('list', { name: 'Diagram labels' });
+          if (width === 320) {
+            await expect(key).toBeVisible();
+            await expect(key).toHaveCSS('font-size', '32px');
+            const labels = await figure.locator('.static-illustration > svg text').allTextContents();
+            await expect(key.getByRole('listitem')).toHaveText(labels);
+            expect(await drawing.locator('text:visible').allTextContents())
+              .toEqual(labels.map((_, i) => String(i + 1)));
+          } else {
+            await expect(key).toBeHidden();
+            await expect(drawing.locator('text').first()).toBeVisible();
+          }
+          const unreadableLabels = await drawing.evaluate(async svg => {
+            await document.fonts.ready;
             const bounds = svg.viewBox.baseVal;
-            return [...svg.querySelectorAll('text')].filter(text => {
+            return [...svg.querySelectorAll('text')].filter(text => text.getClientRects().length).filter(text => {
               const box = text.getBBox();
-              return box.x < 0 || box.y < 0 || box.x + box.width > bounds.width || box.y + box.height > bounds.height;
+              const renderedSize = parseFloat(getComputedStyle(text).fontSize) * text.getScreenCTM().d;
+              return renderedSize < 14 || box.x < bounds.x || box.y < bounds.y ||
+                box.x + box.width > bounds.x + bounds.width || box.y + box.height > bounds.y + bounds.height;
             }).map(text => text.textContent);
           });
-          expect(clippedLabels, lesson.id).toEqual([]);
+          expect(unreadableLabels, lesson.id).toEqual([]);
           await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth), { message: lesson.id }).toBe(width);
         }
 

@@ -32,7 +32,7 @@ export default function TransportLab() {
       <LabSelect name="Transport scheme" choices={Object.entries(schemes)} value={scheme} onChange={setScheme} />
       <LabSelect name="Transport grid" choices={cellCounts.map(count => [count, count + ' cells'])}
         value={cells} onChange={value => setCells(Number(value))} />
-      <Slider name="Courant number (dimensionless)" min={0} max={1.2} step={0.05} value={courant}
+      <Slider name="Courant number (cell widths travelled per step)" min={0} max={1.2} step={0.05} value={courant}
         onChange={setCourant} format={value => value.toFixed(2)} />
       <Slider name="Requested time steps" min={0} max={stepLimit} value={requestedSteps}
         onChange={setSteps} format={value => value + ' steps'} />

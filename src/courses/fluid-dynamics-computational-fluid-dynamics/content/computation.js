@@ -37,22 +37,27 @@ export const discretization = [
     id: 'three-discretizations',
     title: 'Finite difference, finite volume and finite element',
     summary: 'Solve the same diffusion problem using three different representations of the balance.',
-    prerequisites: ['domains-and-meshes'],
+    prerequisites: ['domains-and-meshes', 'mass-and-continuity'],
+    relevance: 'A slope tells how quickly a value changes. A second derivative is the slope of that slope. An integral adds up contributions over a region, like finding the area under a curve. Refresh [derivatives and local rates](' + routes.rates + ') and [integrals and net change](' + routes.integrals + ') before assembling a row.',
     intuition: 'Start with a steady velocity profile between two fixed parallel walls. Prescribe a sideways-varying body acceleration so an exact profile is known before running any numerical method.',
     concepts: [
       ['Set a reference before building a solver', 'Let a gap have width $H=1$ m. Position $y$ runs from one wall to the other. The steady momentum balance is $-νu^{\\prime\\prime}=f(y)$ for velocity $u$ along the walls in m/s and kinematic viscosity $ν=0.01$ m²/s. Choose the profile $u=U_0 \\sin(πy/H)$, with amplitude $U_0=1$ m/s and zero at both walls. Differentiating twice gives the required body acceleration $f=νU_0(π/H)^2 \\sin(πy/H)$ in m/s². This is a **manufactured solution**. The forcing was chosen to make the exact answer known.'],
       ['Finite difference uses nearby point values', 'On a uniform set of points with spacing $h$ in m, the centred approximation for $-u^{\\prime\\prime}$ is $(2u_i-u_{i-1}-u_{i+1})/h²$. Set this equal to $f_i/ν$ at each interior point. The boundary points are fixed at zero. An interior row couples the two neighbours to the value at this point.'],
-      ['Finite volume balances face exchanges', 'Integrate the body acceleration over each cell. Fluxes of momentum per unit density enter and leave through its faces, using a diffusive flux $-ν$ times the slope. Neighbours share the same face flux with opposite signs, so internal flux cancels when summing the cell balances. In the lab the unknowns are at cell centres, with a half-cell distance to each wall.'],
-      ['Finite element balances weighted residuals', 'Approximate velocity with joined straight segments between nodes. Test the residual of the equation against a hat-shaped weight function that equals one at a node and zero at its neighbours. Integrating by parts reduces the second derivative to first derivatives of the trial and weight functions. Assemble the contributions from each interval into the nodal equations. This form adapts to elements on complex domains. Conservation depends on the formulation.'],
+      ['Finite volume balances face exchanges', 'For the steady cell, **the sum of signed outward face fluxes equals the integrated source**. Its residual is the sum of signed outward face fluxes minus the integrated source. The diffusive flux in the positive $y$ direction is $-ν$ times the velocity slope. Reverse that sign on the left face, where outward points towards decreasing $y$. In this one-dimensional balance per unit density and face area, the flux and the integral of $f$ over $y$ both have units m²/s². Neighbours count the same face flux with opposite signs, so internal fluxes cancel when adding cell balances. In the lab the unknowns are at cell centres, with a half-cell distance to each wall.'],
+      ['Finite element balances weighted residuals', 'Approximate velocity with straight segments between nodes. Multiply the equation by a triangular weight that is one at the node and falls to zero at both neighbours, then integrate over those two elements. Integration by parts uses the derivative of a product to move one derivative from velocity onto the weight. The endpoint term vanishes because the weight is zero there. The resulting row balances the integral of viscosity times the two slopes against the integral of the weighted source. Add the contributions from both elements to the row for the node.'],
     ],
-    example: ['Assemble a row at the centre point', 'With four intervals of 0.25 m, the centre point is at 0.50 m and $f_i/ν=π²$ in (m/s)/m². Multiply the central difference row by $0.25²$ m². The result is $2u_i-u_{i-1}-u_{i+1}$ ≈ 0.617 m/s. In the volume method, instead add the integral of forcing over the centre cell. In the element method, add forcing weighted by the hat on the two adjoining elements. The lab solves all rows, then compares linearly reconstructed profiles at the same sample locations.'],
+    examples: [
+      ['Finite difference · Assemble a point row', 'With four intervals of 0.25 m, the centre node is at 0.50 m and $f_i/ν=π²$ in (m/s)/m². Multiply the central difference row by $0.25²$ m². The result is $2u_i-u_{i-1}-u_{i+1}$ ≈ 0.617 m/s.'],
+      ['Finite volume · Close the signed balance', 'Take a 0.25 m cell with a constant source of 0.08 m/s² to see the balance by hand. The area under the source across the cell is $0.25 × 0.08=0.02$ m²/s². Suppose the left face brings in 0.01 m²/s² and the right face carries out 0.03 m²/s². With outward positive, $(-0.01)+0.03=0.02$ m²/s². The residual is then $0.02-0.02=0$ m²/s². In the sine-profile lab the source varies across the cell. Its integral uses the change in the antiderivative $-νU_0(π/H)\\cos(πy/H)$ between the two faces.'],
+      ['Finite element · Assemble a weighted source', 'Use the centre node at 0.50 m. For a hand calculation, take a source of 0.08 m/s² that is constant on both adjacent elements. On the left element from 0.25 to 0.50 m, the weight rises linearly from zero to one, so the weighted source rises from zero to 0.08 m/s². Its triangle has area $0.25 × 0.08/2=0.01$ m²/s². The right element contributes another 0.01 m²/s² as the weight falls back to zero. Add the two terms to get 0.02 m²/s² on the source side of the nodal row. In the lab, which uses a sine source, the solver approximates each integral by sampling the weighted source at two points per element.'],
+    ],
     exercises: [
       ['For a 0.25 m cell touching a wall, what distance does the cell-centred volume method use for the wall-normal slope to the wall value?', 'Use half a cell width, 0.125 m, between the centre and the wall. Using the full cell width would halve the gradient for the same velocity difference.'],
       ['Why do internal finite-volume flux terms disappear in a sum of all the cell balances?', 'Each shared flux leaves one cell and enters its neighbour at the same rate. With outward signs they appear once positive and once negative.'],
     ],
     lab: 'method-comparison',
-    labPrompt: 'Compare the three methods on four intervals or cells and then double the resolution. Read the exact centre speed and profile error for each.',
-    sources: [sources.numerics, sources.methods, sources.verification],
+    labPrompt: 'Compare the three methods on four intervals or cells and then double the resolution. Read the exact centre speed and root mean square (RMS) profile error for each.',
+    sources: [sources.finiteVolume, sources.finiteElement, sources.shapeFunctions, sources.verification],
   }),
   practice({
     id: 'pressure-velocity-coupling',
@@ -69,7 +74,7 @@ export const discretization = [
     exercises: [
       ['You add 100 Pa to every pressure, including the consistent reference, in an incompressible model driven by pressure differences. What happens to its velocity?', 'Pressure differences are unchanged, so the momentum and flux corrections are unchanged. The reported absolute pressure level differs by 100 Pa.'],
     ],
-    sources: [sources.numerics, sources.methods],
+    sources: [sources.pressureCorrection, sources.solutionControls],
   }),
   practice({
     id: 'turbulence-closures',
@@ -144,7 +149,7 @@ export const transport = [
     ],
     lab: 'tracer-transport',
     labPrompt: 'Compare 40 cells and 20 steps with 80 cells and 40 steps at Courant number 0.5. Both runs reach 1 s.',
-    sources: [sources.numerics, sources.methods, sources.verification],
+    sources: [sources.advectionStability, sources.verification],
   }),
   practice({
     id: 'environmental-evidence',

@@ -70,7 +70,7 @@ export const internalFlow = [
     ],
     lab: 'pipe-profile',
     labPrompt: 'At 10 mm bore set speed to 0.30 m/s, then 0.50 m/s. Compare the transition gap with the turbulent friction estimate. Change roughness at the higher speed.',
-    sources: [sources.calendar, sources.pipe, sources.haaland],
+    sources: [sources.calendar, sources.pipe, sources.haaland, sources.haalandEquation],
   }),
 ];
 
@@ -94,7 +94,7 @@ export const externalFlow = [
     prerequisites: ['external-case-briefing'],
     intuition: 'A probe 2 mm above a smooth plate may be in nearly undisturbed flow near the front and inside the slow layer farther downstream.',
     concepts: [
-      ['Viscosity spreads the wall’s influence', 'On a smooth thin plate aligned with a steady stream at zero pressure gradient, the laminar Blasius solution relates the velocity profile to $η=y\\sqrt{U/(νx)}$. Here $y$ is wall distance in m, $x$ distance from the front in m, $U$ freestream speed in m/s, $ν$ kinematic viscosity in m²/s and $η$ is dimensionless. The height at which velocity reaches 99% of $U$ is approximately $δ_{99}=5\\sqrt{νx/U}$ in m. This estimate assumes a thin, attached layer, a negligible leading-edge region and laminar conditions.'],
+      ['Viscosity spreads the wall’s influence', 'On a smooth thin plate aligned with a steady stream at zero pressure gradient, the laminar Blasius solution relates the velocity profile to $η=y\\sqrt{U/(νx)}$. Here $y$ is wall distance in m, $x$ distance from the front in m, $U$ freestream speed in m/s, $ν$ kinematic viscosity in m²/s and $η$ is dimensionless. The height at which velocity reaches 99% of $U$ is approximately $δ_{99}=5\\sqrt{νx/U}$ in m. This estimate assumes a thin, attached layer, a negligible leading-edge region and laminar conditions. The lab also gives local skin friction $C_f=τ_w/(ρU²/2)$. This dimensionless coefficient divides the wall shear stress in Pa by the freestream dynamic pressure in Pa.'],
       ['Watch the pressure rise downstream', 'An **adverse pressure gradient** means pressure increases in the direction of flow. The low-momentum fluid close to the wall is especially vulnerable to slowing and reversing. In a steady two-dimensional boundary layer, zero wall shear marks incipient separation under these conditions. A separated flow needs a model that can capture the wake. The zero-pressure-gradient plate calculation has no such region.'],
       ['Use the reference at matched conditions', 'The NASA laminar plate case uses freestream Mach 0.1 and length-based Reynolds number about 200,000. It compares with a Blasius similarity solution. Treat this as a reference for a specific model. Free-stream disturbances and surface roughness can cause transition even when a simple Reynolds number estimate seems favourable.'],
     ],
@@ -117,7 +117,7 @@ export const externalFlow = [
     intuition: 'Strong suction on one part of the housing does not by itself tell you the overall load. You need the pressure on the rest of the surface and the directions in which it acts.',
     concepts: [
       ['Use a common pressure scale', 'The **pressure coefficient** $C_p=(p-p_∞)/(ρU²/2)$ reports local static pressure $p$ relative to freestream pressure $p_∞$, both in Pa. Density $ρ$ and freestream speed $U$ set the dynamic pressure. In steady incompressible inviscid flow from the freestream, Bernoulli gives $C_p=1-(u/U)²$ when elevation changes are negligible.'],
-      ['Read the ideal cylinder as a reference', 'In two-dimensional irrotational flow around a circular cylinder with zero circulation, the surface speed magnitude is $2U|\\sin θ|$. The angle $θ$ is measured from the downstream horizontal radius. The front and rear have equal pressure and the top and bottom have equal pressure. Integration gives zero drag and lift. The surface is slip, so there is no wall shear. Viscous flow can separate and leave a low-pressure wake.'],
+      ['Read the ideal cylinder as a reference', 'In an irrotational flow, small patches of fluid have no local spin. Zero circulation means the signed contributions of tangential velocity around a loop enclosing the cylinder add to zero. With both conditions in this two-dimensional ideal flow, the surface speed magnitude is $2U|\\sin θ|$. The angle $θ$ is measured from the downstream horizontal radius. The front and rear have equal pressure and the top and bottom have equal pressure. Integration gives zero drag and lift. The surface is slip, so there is no wall shear. Viscous flow can separate and leave a low-pressure wake.'],
       ['Turn the distribution into a force', '**Drag** acts along the oncoming flow direction, and **lift** acts perpendicular to it. Integrate pressure normal to the surface and shear tangent to it, then project the result. The coefficients $C_D$ and $C_L$ divide the corresponding force by dynamic pressure times a stated reference area in m². A wind tunnel can compare surface pressures or integrated forces, provided it documents conditions and the way each quantity was measured.'],
     ],
     example: ['Compare a point pressure with a total load', 'Use water at 1000 kg/m³ and $U=0.50$ m/s. Dynamic pressure is 125 Pa. At 90° on the ideal cylinder, $u=1.0$ m/s and $C_p=1-4=-3$, so local pressure is 375 Pa below freestream. Separately, a measured-case coefficient $C_D=1.1$ at reference area 0.020 m² would imply $1.1 × 125 × 0.020=2.75$ N. That coefficient is a teaching input, independent of the ideal cylinder.'],
@@ -143,7 +143,7 @@ export const externalFlow = [
     exercises: [
       ['A fluid rotates like a solid disk counterclockwise at 2 radians per second. What is its vorticity normal to the disk?', 'The vorticity is twice the angular speed, or +4 s⁻¹. The sign follows the counterclockwise convention.'],
     ],
-    sources: [sources.methods, sources.numerics],
+    sources: [sources.circulation],
   }),
   practice({
     id: 'compressibility-and-mach',
