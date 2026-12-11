@@ -62,7 +62,10 @@ test('solar array and battery sizing follow the stated equations', () => {
   near(array.eolPerArea, 1361 * 0.3 * 0.77 * 0.9725 ** 5, 1e-9);
   near(array.eolPerArea, 273.48, 0.01);
   near(solarArraySizing({ sunLoadW: 50, eclipseLoadW: 0, sunMin: 60, eclipseMin: 0, incidenceDeg: 60 }).bolPerArea, 408.3 * 0.77 * 0.5, 1e-9);
-  assert.equal(solarArraySizing({ sunLoadW: 50, eclipseLoadW: 0, sunMin: 60, eclipseMin: 0, incidenceDeg: 90 }).areaM2 > 1e10, true);
+  const sunlight = { sunLoadW: 50, eclipseLoadW: 0, sunMin: 60, eclipseMin: 0 };
+  assert.equal(solarArraySizing({ ...sunlight, incidenceDeg: 90 }).areaM2, Infinity);
+  assert.equal(solarArraySizing({ ...sunlight, incidenceDeg: 120 }).bolPerArea, 0);
+  assert.equal(batteryCapacity({ eclipseLoadW: 0, eclipseMin: 0, depthOfDischarge: 0 }).capacityWh, 0);
   // Orbital Mechanics example: 45 W for 32 min at 80% DoD and 90% efficiency needs 33.3 Wh.
   near(batteryCapacity({ eclipseLoadW: 45, eclipseMin: 32, depthOfDischarge: 0.8, dischargeEfficiency: 0.9 }).capacityWh, 24 / 0.72, 1e-9);
   near(batteryCapacity({ eclipseLoadW: 48, eclipseMin: orbit.eclipseMin, depthOfDischarge: 0.3 }).capacityWh, 105.5, 0.05);
@@ -122,6 +125,13 @@ test('radiators, heaters and the radiative time constant behave as stated', () =
   relative(run.finalK - equilibrium, 0.1 * Math.exp(-1), 0.01);
   const settle = thermalTransient({ ...node, absorbedSunW: 100, absorbedEclipseW: 100, initialK: 200, periodMin: 3000, eclipseMin: 0, orbits: 1 });
   near(settle.finalK, equilibrium, 0.01);
+  const stiff = { ...node, heatCapacityJ_K: 10, absorbedSunW: 100, absorbedEclipseW: 25, initialK: 320,
+    periodMin: 8, eclipseMin: 4, orbits: 1, stepS: 60 };
+  const adapted = thermalTransient(stiff);
+  const resolved = thermalTransient({ ...stiff, stepS: 0.05 });
+  near(adapted.finalK, resolved.finalK, 0.01);
+  assert.ok(adapted.samples.every(([, temperature]) => temperature >= 0));
+  assert.equal(thermalTransient({ ...stiff, orbits: 0 }), null);
 });
 
 test('thermostat heater holds a node through eclipse and reports its average power', () => {
@@ -223,7 +233,8 @@ test('reliability models match binomial hand values', () => {
   near(kOfNReliability({ k: 2, n: 3, unitReliability: 0.9 }), 3 * 0.81 * 0.1 + 0.729, 1e-12);
   near(kOfNReliability({ k: 1, n: 2, unitReliability: 0.9 }), parallelReliability([0.9, 0.9]), 1e-12);
   near(kOfNReliability({ k: 3, n: 3, unitReliability: 0.9 }), 0.729, 1e-12);
-  const model = redundancyModel({ years: 5, functions: [{ name: 'Wheels', failureRatePerHour: 2e-6, units: 4, needed: 3 }], commonCauseFitsPerHour: 1e-7 });
+  assert.throws(() => kOfNReliability({ k: -1, n: 3, unitReliability: 0.9 }), RangeError);
+  const model = redundancyModel({ years: 5, functions: [{ name: 'Wheels', failureRatePerHour: 2e-6, units: 4, needed: 3 }], commonCauseRatePerHour: 1e-7 });
   const wheel = Math.exp(-2e-6 * 5 * 8766);
   near(model.reliability, kOfNReliability({ k: 3, n: 4, unitReliability: wheel }) * Math.exp(-1e-7 * 5 * 8766), 1e-12);
   near(radiationDesignMargin({ capabilityKrad: 30, expectedKrad: 10 }), 3, 1e-12);

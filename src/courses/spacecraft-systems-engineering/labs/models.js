@@ -112,9 +112,13 @@ export function solarArraySizing({
   irradiance = SOLAR_IRRADIANCE_W_M2, cellEfficiency = 0.30, inherentDegradation = 0.77,
   incidenceDeg = 0, annualDegradation = 0.0275, years = 5,
 }) {
+  if (!(sunMin > 0) || !(sunPathEfficiency > 0) || !(eclipsePathEfficiency > 0)) {
+    throw new RangeError('Solar sizing requires time in sunlight and positive power-path efficiencies.');
+  }
   const requiredW = (eclipseLoadW * eclipseMin / eclipsePathEfficiency + sunLoadW * sunMin / sunPathEfficiency) / sunMin;
   const idealPerArea = irradiance * cellEfficiency;
-  const bolPerArea = idealPerArea * inherentDegradation * Math.cos(radians(incidenceDeg));
+  const cosIncidence = Math.abs(incidenceDeg) >= 90 ? 0 : Math.cos(radians(incidenceDeg));
+  const bolPerArea = idealPerArea * inherentDegradation * cosIncidence;
   const lifeFactor = (1 - annualDegradation) ** years;
   const eolPerArea = bolPerArea * lifeFactor;
   return {
@@ -125,11 +129,14 @@ export function solarArraySizing({
 
 /** Battery capacity that supplies the eclipse load without exceeding a depth of discharge. */
 export function batteryCapacity({ eclipseLoadW, eclipseMin, depthOfDischarge, dischargeEfficiency = 0.9 }) {
+  if (!(depthOfDischarge >= 0 && depthOfDischarge <= 1) || !(dischargeEfficiency > 0 && dischargeEfficiency <= 1)) {
+    throw new RangeError('Use a discharge fraction from zero to one and an efficiency above zero.');
+  }
   const eclipseEnergyWh = eclipseLoadW * eclipseMin / 60;
   return {
     eclipseEnergyWh,
     drawnWh: eclipseEnergyWh / dischargeEfficiency,
-    capacityWh: eclipseEnergyWh / (depthOfDischarge * dischargeEfficiency),
+    capacityWh: eclipseEnergyWh === 0 ? 0 : eclipseEnergyWh / (depthOfDischarge * dischargeEfficiency),
   };
 }
 
@@ -240,14 +247,17 @@ export function radiativeTimeConstant({ heatCapacityJ_K, emissivity, radiatingAr
 
 /**
  * Transient single-node temperature through repeated sunlight and eclipse, with an optional
- * thermostat heater. Uses fourth-order Runge–Kutta with the heater state held over each step.
+ * thermostat heater. Uses fourth-order Runge–Kutta with the heater state held over each
+ * output step. Internal substeps resolve the fastest local radiative response.
  */
 export function thermalTransient({
   absorbedSunW, absorbedEclipseW, emissivity, radiatingAreaM2, heatCapacityJ_K, initialK,
   periodMin, eclipseMin, orbits = 3, stepS = 10,
   heater = null, // { powerW, onBelowK, offAboveK }
 }) {
-  if (!finite(absorbedSunW, absorbedEclipseW, heatCapacityJ_K, initialK, periodMin, eclipseMin)) return null;
+  if (!finite(absorbedSunW, absorbedEclipseW, emissivity, radiatingAreaM2, heatCapacityJ_K, initialK, periodMin, eclipseMin, stepS) ||
+    Math.min(absorbedSunW, absorbedEclipseW, initialK, eclipseMin) < 0 || eclipseMin > periodMin ||
+    Math.min(emissivity, radiatingAreaM2, heatCapacityJ_K, periodMin, stepS) <= 0 || !Number.isInteger(orbits) || orbits < 1) return null;
   const k = emissivity * STEFAN_BOLTZMANN * radiatingAreaM2;
   const sunS = Math.max(0, periodMin - eclipseMin) * 60;
   const eclipseS = Math.max(0, eclipseMin) * 60;
@@ -271,11 +281,17 @@ export function thermalTransient({
         }
         const input = (inSun ? absorbedSunW : absorbedEclipseW) + (heaterOn ? heater.powerW : 0);
         const rate = value => (input - k * Math.max(value, 0) ** 4) / heatCapacityJ_K;
-        const k1 = rate(temperature);
-        const k2 = rate(temperature + dt * k1 / 2);
-        const k3 = rate(temperature + dt * k2 / 2);
-        const k4 = rate(temperature + dt * k3);
-        temperature += dt * (k1 + 2 * k2 + 2 * k3 + k4) / 6;
+        const upperK = Math.max(temperature, (input / k) ** 0.25);
+        const timeConstantS = heatCapacityJ_K / (4 * k * upperK ** 3);
+        const substeps = Math.max(1, Math.ceil(2 * dt / timeConstantS));
+        const h = dt / substeps;
+        for (let j = 0; j < substeps; j += 1) {
+          const k1 = rate(temperature);
+          const k2 = rate(temperature + h * k1 / 2);
+          const k3 = rate(temperature + h * k2 / 2);
+          const k4 = rate(temperature + h * k3);
+          temperature += h * (k1 + 2 * k2 + 2 * k3 + k4) / 6;
+        }
         if (heaterOn) heaterEnergyJ += heater.powerW * dt;
         remaining -= dt;
         time += dt;
@@ -306,6 +322,7 @@ export function pdGains({ inertia, naturalFrequency, dampingRatio }) {
 
 /** Peak overshoot fraction of an ideal underdamped second-order step response. */
 export function secondOrderOvershoot(dampingRatio) {
+  if (!Number.isFinite(dampingRatio) || dampingRatio < 0) throw new RangeError('Damping ratio must be nonnegative.');
   if (dampingRatio >= 1) return 0;
   return Math.exp(-Math.PI * dampingRatio / Math.sqrt(1 - dampingRatio ** 2));
 }
@@ -384,7 +401,9 @@ export function slewSimulation({
  * Worst-case magnitudes of four environmental disturbance torques (N·m) for a rigid spacecraft.
  * Magnetic field and atmospheric density are external environment inputs. Each term uses the
  * usual first-order model: gravity gradient (3μ/2r³)|Iz − Iy| sin 2θ, residual magnetic dipole
- * D·B, solar pressure (S/c)A(1 + q)cos i · offset, and drag ½ρC_dAv² · offset.
+ * D·B, a first-order solar pressure estimate (S/c)A(1 + q)cos i · offset, and drag
+ * ½ρC_dAv² · offset. The solar estimate applies on the illuminated face and drag uses
+ * orbital speed as an approximation for the speed relative to the atmosphere.
  */
 export function disturbanceTorques({
   altitudeKm, inertiaDifference, offVerticalDeg, residualDipoleAm2, magneticFieldT,
@@ -395,7 +414,8 @@ export function disturbanceTorques({
   const velocity = Math.sqrt(muM / radiusM);
   const gravityGradient = 3 * muM / (2 * radiusM ** 3) * Math.abs(inertiaDifference) * Math.abs(Math.sin(2 * radians(offVerticalDeg)));
   const magnetic = residualDipoleAm2 * magneticFieldT;
-  const solar = SOLAR_IRRADIANCE_W_M2 / SPEED_OF_LIGHT * sunlitAreaM2 * (1 + reflectance) * Math.cos(radians(incidenceDeg)) * solarOffsetM;
+  const cosIncidence = Math.abs(incidenceDeg) >= 90 ? 0 : Math.cos(radians(incidenceDeg));
+  const solar = SOLAR_IRRADIANCE_W_M2 / SPEED_OF_LIGHT * sunlitAreaM2 * (1 + reflectance) * cosIncidence * solarOffsetM;
   const aerodynamic = 0.5 * density * dragCoefficient * dragAreaM2 * velocity ** 2 * dragOffsetM;
   return { gravityGradient, magnetic, solar, aerodynamic, velocity, total: gravityGradient + magnetic + solar + aerodynamic };
 }
@@ -411,7 +431,7 @@ export function dumpingDipole({ momentumNms, fieldT, timeS }) {
 export const MATERIALS = {
   aluminium: { label: 'Aluminium alloy 7075-T6', modulusPa: 71.7e9, density: 2810, yieldPa: 503e6, expansionPerK: 23.4e-6 },
   titanium: { label: 'Titanium alloy Ti-6Al-4V', modulusPa: 113.8e9, density: 4430, yieldPa: 880e6, expansionPerK: 8.6e-6 },
-  cfrp: { label: 'Quasi-isotropic carbon-fibre laminate', modulusPa: 60e9, density: 1600, yieldPa: 500e6, expansionPerK: 2e-6 },
+  cfrp: { label: 'Quasi-isotropic carbon-fibre laminate', modulusPa: 60e9, density: 1600, ultimatePa: 500e6, expansionPerK: 2e-6 },
   steel: { label: 'Stainless steel 304', modulusPa: 193e9, density: 8000, yieldPa: 215e6, expansionPerK: 17.3e-6 },
 };
 
@@ -445,7 +465,7 @@ export function tubeStructure({ massKg, heightM, radiusM, wallM, material, axial
     axialFrequencyHz: springFrequency({ stiffnessN_M: axialStiffness, massKg }),
     lateralFrequencyHz: springFrequency({ stiffnessN_M: lateralStiffness, massKg }),
     axialStressPa, bendingMomentNm, bendingStressPa, combinedStressPa,
-    marginOfSafety: material.yieldPa / (factorOfSafety * combinedStressPa) - 1,
+    marginOfSafety: (material.yieldPa ?? material.ultimatePa) / (factorOfSafety * combinedStressPa) - 1,
     tubeMassKg: material.density * areaM2 * heightM,
   };
 }
@@ -548,6 +568,10 @@ function choose(n, k) {
 
 /** Probability that at least k of n identical, independent units survive. */
 export function kOfNReliability({ k, n, unitReliability }) {
+  if (!Number.isInteger(k) || !Number.isInteger(n) || k < 0 || k > n || !(unitReliability >= 0 && unitReliability <= 1)) {
+    throw new RangeError('Use a valid unit count, required count and survival probability.');
+  }
+  if (k === 0) return 1;
   let sum = 0;
   for (let i = k; i <= n; i += 1) sum += choose(n, i) * unitReliability ** i * (1 - unitReliability) ** (n - i);
   return sum;
@@ -558,13 +582,13 @@ export function kOfNReliability({ k, n, unitReliability }) {
  * function has `units` identical parallel units of which `needed` must work. Common-cause
  * failures are applied as a separate series term with their own rate.
  */
-export function redundancyModel({ years, functions, commonCauseFitsPerHour = 0 }) {
+export function redundancyModel({ years, functions, commonCauseRatePerHour = 0 }) {
   const hours = years * HOURS_PER_YEAR;
   const rows = functions.map(fn => {
     const unit = exponentialReliability({ failureRatePerHour: fn.failureRatePerHour, hours });
     return { ...fn, unitReliability: unit, reliability: kOfNReliability({ k: fn.needed, n: fn.units, unitReliability: unit }) };
   });
-  const common = exponentialReliability({ failureRatePerHour: commonCauseFitsPerHour, hours });
+  const common = exponentialReliability({ failureRatePerHour: commonCauseRatePerHour, hours });
   return { rows, hours, commonCause: common, reliability: seriesReliability(rows.map(row => row.reliability)) * common };
 }
 
