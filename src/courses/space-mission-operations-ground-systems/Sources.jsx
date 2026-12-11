@@ -10,7 +10,7 @@ export default function Sources() {
     description="Find the standards and agency references behind the lessons, along with the topic map and verification record. Larkspur and its operating records are synthetic."
     documents={[
       ['Source inventory', section('Sources', 'Coverage map')],
-      ['Syllabus coverage', section('Coverage map', 'Outline')],
+      ['Syllabus coverage', '## Coverage map\n\n' + section('Coverage map', 'Outline')],
       ['Technical verification', section('Verification register', 'Common misconceptions addressed')],
     ]}
     richMarkdown

@@ -8,16 +8,16 @@ The course owns the **ground segment, operational planning and mission execution
 
 ### The case
 
-One synthetic case runs through the course. **Larkspur** is a civilian Earth observation satellite. A multispectral imager maps flood extent and wetland water along river floodplains for a public hydrology agency. Every number below is a teaching value. None describes a real spacecraft, station or agency.
+One synthetic case runs through the course. **Larkspur Operations** is a synthetic civilian Earth observation satellite, called Larkspur in its daily logs. This larger operational configuration has its own vehicle and contact assumptions. The conceptual Larkspur design in Spacecraft Systems Engineering has different science objectives, orbit and budgets. A multispectral imager maps flood extent and wetland water along river floodplains for a public hydrology agency. Every number below is a teaching value. None describes a real spacecraft, station or agency.
 
 | Item | Teaching value |
 | --- | --- |
-| Orbit | Circular, altitude 600 km, inclination 97.8° (sun-synchronous at this altitude), node drift 0.98565°/day |
-| Earth model | Sphere, radius 6,378.137 km, rotation 7.2921150 × 10⁻⁵ rad/s, μ = 398,600.4418 km³/s² |
+| Orbit | Circular, altitude 600 km, inclination 97.8° (approximately sun-synchronous at this altitude), fixed node drift 0.98565°/day |
+| Earth model | Sphere using the World Geodetic System 1984 equatorial radius of 6,378.137 km, nominal rotation 7.2921150 × 10⁻⁵ rad/s and μ = 398,600.4418 km³/s² |
 | Stations | Highmoor (68.0° N, 20.0° E), Calder (45.0° N, 75.0° W), Southreach (35.0° S, 140.0° E). All synthetic. Default elevation mask 5° |
 | Links | S-band telemetry, tracking and command. X-band payload downlink at 8.2 GHz, spacecraft EIRP 10 dBW, station G/T 25 dB/K, other losses 3 dB, required Eb/N0 4.4 dB, policy margin 3 dB |
 | Recorder | 256 Gbit. Imaging writes 100 Mbit/s |
-| Energy inputs (from the spacecraft team) | Array output 420 W in sunlight, base load 180 W, imaging +120 W, X-band downlink +90 W, battery 600 Wh usable, charge efficiency 0.9, depth-of-discharge floor 30 % |
+| Energy inputs (from the spacecraft team) | Array output 420 W in sunlight, base load 180 W, imaging +120 W, X-band downlink +90 W, battery capacity 600 Wh, charge and discharge efficiencies 0.90, 70% state-of-charge floor (30% maximum depth of discharge) |
 | Operations | Larkspur Mission Operations Centre (MOC), Larkspur Science Operations Centre (SOC), partner mission **Wren** sharing the stations |
 
 The case keeps three kinds of statement visibly separate in text, figures and labs: an **observation** (a telemetry value, a received frame, a measured range), a **model estimate** (a predicted pass, a projected recorder fill, a fitted trend) and an **engineering decision** (schedule this pass, raise this limit, command this recovery step). Every lab readout names which kind it shows.
@@ -139,14 +139,16 @@ Each source below was opened and the cited passages read on **11 December 2026**
 - CCSDS. *Space Packet Protocol*. CCSDS 133.0-B-2, Blue Book, June 2020. https://ccsds.org/Pubs/133x0b2e2.pdf — §4.1.3 primary header fields and widths, idle packet APID, sequence count modulo 16384, packet data length.
 - CCSDS. *TM Space Data Link Protocol*. CCSDS 132.0-B-3, Blue Book, October 2021. https://ccsds.org/Pubs/132x0b3.pdf — §4.1.2 transfer frame primary header, spacecraft identifier, virtual channel identifier, frame counts modulo 256.
 - CCSDS. *Time Code Formats*. CCSDS 301.0-B-4, Blue Book, November 2010. https://ccsds.org/Pubs/301x0b4e1.pdf — §3.2 CUC and §3.3 CDS, the 1958 January 1 TAI epoch, leap seconds.
-- Inter-Agency Space Debris Coordination Committee. *IADC Space Debris Mitigation Guidelines*, IADC-02-01 Rev. 4, January 2025, reproduced in UN document A/AC.105/C.1/2025/CRP.9. https://www.unoosa.org/res/oosadoc/data/documents/2025/aac_105c_12025crp/aac_105c_12025crp_9_0_html/AC105_C1_2025_CRP09E.pdf — §3.3 protected regions, §3.4.1 passivation, §5.3.2 LEO disposal.
-- International Earth Rotation and Reference Systems Service. *Bulletin C 72*. 6 July 2026. https://datacenter.iers.org/data/latestVersion/bulletinC.txt — UTC − TAI = −37 s from 2017 January 1 until further notice; no leap second at the end of December 2026.
+- Inter-Agency Space Debris Coordination Committee. *IADC Space Debris Mitigation Guidelines*, IADC-02-01 Rev. 4, January 2025, reproduced in UN document A/AC.105/C.1/2025/CRP.9. https://www.unoosa.org/res/oosadoc/data/documents/2025/aac_105c_12025crp/aac_105c_12025crp_9_0_html/AC105_C1_2025_CRP09E.pdf#page=16 — §3.3 protected regions, §3.4.1 passivation, §5.3.2 LEO disposal.
+- International Earth Rotation and Reference Systems Service. *Bulletin C 72*. 6 July 2026. https://datacenter.iers.org/data/html/bulletinc-072.html — UTC − TAI = −37 s from 2017 January 1 until further notice; no leap second at the end of December 2026.
 
 ### Agency reports and handbooks
 
 - NASA Small Spacecraft Systems Virtual Institute. *State-of-the-Art of Small Spacecraft Technology*, Chapter 11 Ground Data Systems & Mission Operations. 2022 edition. https://www.nasa.gov/wp-content/uploads/2023/05/11.-soa-ground-data-systems-2022.pdf — §§11.1–11.10.
 - NASA. *NASA Systems Engineering Handbook*, NASA/SP-2016-6105 Rev 2. 2016. https://www.nasa.gov/wp-content/uploads/2018/09/nasa_systems_engineering_handbook_0.pdf — §3 project lifecycle Pre-Phase A to Phase F; concept of operations.
-- NASA Earthdata. *Data Processing Levels*. https://www.earthdata.nasa.gov/engage/open-data-services-and-software/data-information-policy/data-levels — Level 0 to Level 4 definitions; standard products within 8 to 40 hours.
+- NASA Earthdata. *Earth Observing System Data and Information System (EOSDIS) Processing Levels*. ESDS-RFC-050, January 2024, §3, Table 1. https://www.earthdata.nasa.gov/s3fs-public/2024-02/ESDS-RFC-050-EOSDIS-Processing%20Levels-v1.pdf?VersionId=y0N.3aEJ81fB0pPJe6dnfXEgta0xuqQk#page=2 — Level 0 to Level 4 definitions.
+- NASA. *Basics of Space Flight*, Chapter 13 Navigation, Navigation Data Acquisition. https://science.nasa.gov/learn/basics-of-space-flight/chapter13-1/ — ranging, Doppler and orbit estimation.
+- National Geospatial-Intelligence Agency. *World Geodetic System 1984*, Defining Parameters. https://earth-info.nga.mil/?action=wgs84&dir=wgs84 — equatorial radius used as the teaching sphere radius, nominal rotation rate and gravitational parameter.
 - NASA. *Open MCT — Open Source Mission Control Software*. https://nasa.github.io/openmct/ — web-based mission operations data visualization framework.
 
 ### Identified, not inspected
@@ -239,7 +241,7 @@ Predict when the spacecraft can be reached and plan contacts, storage and energy
 | `station-scheduling` — Allocating station time | Two missions share three stations. Interval conflict, turnaround time, priority, greedy policy, optimal selection, unmet request. Prereq `planning-orientation`. Lab: schedule. |
 | `onboard-storage-and-downlink` — Keeping the recorder from overflowing | Flood season doubles imaging. Recorder fill, generation and drain rates, overwrite, downlink priority, latency. Prereq `station-scheduling`. Lab: recorder. |
 | `activity-planning` — Building and checking an activity plan | A plan that passes every individual check can still collide. Activity, time-tagged command, resource profile, constraint check, plan validation, uplink window. Prereq `onboard-storage-and-downlink`. |
-| `operational-resource-budgets` — Operating within energy and other budgets | An extra eclipse-time image drains the battery below its floor. Orbit-average power, eclipse duration, beta angle as input, depth-of-discharge floor, margin policy, flight rule. Prereq `activity-planning`. Lab: energy. |
+| `operational-resource-budgets` — Operating within energy and other budgets | An extra eclipse-time image drains the battery below its floor. Orbit-average power, eclipse duration, beta angle as input, charge floor and maximum depth of discharge, margin policy, flight rule. Prereq `activity-planning`. Lab: energy. |
 | Review | Schedules, storage and budgets |
 
 ### Group 3. Commands, telemetry and data
@@ -330,25 +332,25 @@ Plan one operating day for Larkspur in flood season. Use the course labs to prod
 
 ## Labs
 
-All labs are lazy-loaded through one course lab entry point and use pure models in `labs/models.js`. Every lab is keyboard operable, has no animation loop, labels every control with a unit, guards limiting values, and ends with a model note that names its observations, estimates and decisions.
+The manifest lazy-loads three groups of lab components (orbit, planning, evidence). The labs use pure models in `labs/models.js`. Every lab is keyboard operable, has no animation loop, labels every control with a unit, guards limiting values, and ends with a model note that names its observations, estimates and decisions.
 
 | Lab | Relationship shown | Controls | Lesson | Assumptions and limits |
 | --- | --- | --- | --- | --- |
 | `ground-track` | Track spacing and footprint grow with altitude; a station sees only tracks inside its footprint | Altitude, inclination, orbits shown, elevation mask, station | `ground-tracks-for-operations` | Circular orbit, spherical rotating Earth, node drift as a constant rate, equirectangular map |
-| `contact-windows` | Mask and latitude set the number and length of passes | Mask, station set, hours shown | `contact-windows` | As above; 10 s sampling refined by bisection; no terrain or refraction |
-| `pass-link` | Slant range changes the margin through a pass; fixed and adaptive rates deliver different volumes | Pass, mask, data-rate policy, fixed rate, G/T | `link-during-a-pass` | Free-space loss plus a fixed 3 dB loss; no rain fade or pointing loss variation; ideal rate adaptation capped at 150 Mbit/s |
+| `contact-windows` | Mask and latitude set the number and length of passes | Mask, station set, hours shown | `contact-windows` | As above; 10 s sampling refined by bisection, endpoints clipped to the horizon. No terrain or refraction. |
+| `pass-link` | Slant range changes the margin through a pass; fixed and adaptive rates deliver different volumes | Pass, mask, data-rate policy, fixed rate, G/T | `link-during-a-pass` | Free-space loss plus a fixed 3 dB loss; ±1.5 dB illustrative sensitivity around the nominal budget. The transfer calculation assumes ideal rates capped at 150 Mbit/s and omits lock and payload overhead. |
 | `schedule` | Ordering policy and turnaround change which requests are served | Policy, turnaround | `station-scheduling` | Ten fixed requests; one spacecraft per antenna and one antenna per spacecraft; value weights 3, 2, 1 for priorities 1–3 |
-| `recorder` | Generation minus drain sets recorder fill; overflow loses data | Imaging minutes per orbit, downlink rate, stations, capacity, initial fill | `onboard-storage-and-downlink` | 10 s steps over 24 h; imaging once per orbit at a fixed phase; downlink whenever any selected station is in contact |
-| `energy` | Eclipse load and imaging placement set the battery minimum | Beta angle, imaging minutes, imaging phase, array output, orbits | `operational-resource-budgets` | Inputs from the spacecraft team; constant loads; eclipse centred at half an orbit; charge efficiency on charging only |
+| `recorder` | Generation minus drain sets recorder fill; overflow loses data | Imaging minutes per orbit, downlink rate, stations, capacity, initial fill, skip longest pass | `onboard-storage-and-downlink` | 10 s steps over 24 h; imaging once per orbit at a fixed phase; downlink whenever any selected station is in contact |
+| `energy` | Eclipse load and imaging placement set the battery minimum | Beta angle, imaging minutes, imaging phase, array output, orbits | `operational-resource-budgets` | Inputs from the spacecraft team. Constant loads integrated between events, cylindrical shadow, activity wrap at orbit boundaries, separate unmet demand after depletion and 90% efficiency on charge and discharge. |
 | `packet-decoder` | Header bits identify source, order and length; counts reveal gaps | Header preset or hexadecimal entry, sequence preset | `space-packets` | Primary header only; secondary headers and data fields are not decoded |
 | `time-correlation` | Correcting delay and fitting drift reduce time-tag error | Delay correction, number of pairs, extrapolation hours | `time-systems-and-correlation` | Linear clock model; deterministic synthetic pairs; fixed station delay |
 | `telemetry-limits` | Persistence suppresses glitches but delays real alarms | Persistence samples, yellow and red limits | `limit-checking` | Synthetic battery temperature with seeded noise, two glitches and one real excursion |
-| `telemetry-trend` | A least-squares trend projects a limit crossing with uncertainty | Days fitted, limit | `telemetry-trending` | Synthetic orbit-averaged temperature with seeded noise; linear trend only |
+| `telemetry-trend` | A least-squares trend projects a limit crossing with uncertainty | Days fitted, limit | `telemetry-trending` | Synthetic orbit-averaged temperatures. Slope sensitivity pivots around the mean day and temperature. Report present threshold exceedance separately from forward projection. |
 | `anomaly-diagnosis` | Each observation removes inconsistent hypotheses; the next best test splits the remainder | Observation states for seven evidence items, scenario | `anomaly-investigation` | Five hypotheses with stated expected signatures; deterministic consistency rule |
 
 ### Reference cases computed before implementation
 
-These witnesses were computed with an independent Python script on 11 December 2026, before the JavaScript models were written. The focused Node tests compare the models with them.
+The original witnesses were computed independently in Python before implementation. The energy and trend witnesses below incorporate the 11 December 2026 independent model review and the revised analytical cases. Focused Node tests compare the taught configurations to these results.
 
 | Case | Witness |
 | --- | --- |
@@ -365,8 +367,11 @@ These witnesses were computed with an independent Python script on 11 December 2
 | Recorder, 6 min imaging, 100 Mbit/s downlink, start 40 Gbit | All stations: 540 Gbit generated, peak 127.0, end 15.0, no loss. Highmoor only: peak 240.0, end 40.0, no loss |
 | Recorder, 10 min imaging, 150 Mbit/s, Highmoor only | Peak 256.0 Gbit, 900 Gbit generated, 796.5 Gbit downlinked, 104.5 Gbit lost, 39 Gbit remaining. Generation and downlink may both occur within a 10 s step. |
 | Eclipse at 600 km | β = 0°: 35.49 min; β = 30°: 33.34 min; β = 60°: 19.21 min; none above β = 66.07° |
-| Energy, default (β = 30°, 6 min imaging at phase 0.20) | Minimum SoC 0.8333 (analytic check: 180 W × 33.34 min = 100.0 Wh of 600 Wh) |
-| Energy, β = 0°, 20 min imaging at phase 0.45 | Minimum SoC 0.7558 |
+| Energy, default (β = 30°, 6 min imaging at phase 0.20) | 180 W × (33.3395/60) h = 100.0186 Wh at the bus. Divide by 0.90 to withdraw 111.1318 Wh. Minimum charge is 81.478% of 600 Wh. At unit discharge efficiency it is 83.330%. |
+| Energy, β = 0°, 20 min imaging at phase 0.45 | Both base load during 35.4877 min eclipse and 120 W imaging for 20 min draw from the battery. (180 × 35.4877/60 + 120 × 20/60)/0.90 = 162.737 Wh drawn. Minimum charge is 72.877%. |
+| Energy, no array power, one orbit, 20 min imaging and 40 min downlink | With 90% discharge efficiency, charge ends at 27.766% for imaging beginning at either phase 0.1 or 0.9. The total bus demand is 180 × 5,801.2318/3,600 + 120 × 20/60 + 90 × 40/60 Wh. Both schedules include the full durations across orbit boundaries. |
+| Energy, 5 orbits at β = 0°, 100 W array, 50 min imaging | Bus demand net of solar input totals 1,515.312 Wh. The full battery supplies 540 Wh at 90% discharge efficiency. Charge stops at zero and unmet bus demand is 975.312 Wh. |
+| Trend, fit days 50–59, 26 °C limit | The mean is (day 54.5, 23.25883 °C). The slope is 0.074446 °C/day with standard error 0.016183 °C/day. Nominal crossing is day 91.32. Varying slope by twice its standard error about that mean gives days 80.16–119.64. At a 25 °C threshold the lower date is day 70.80. At 22 °C the fitted value already exceeds the limit on day 59. Fewer than three observations do not support this sensitivity estimate. |
 | Packet header `08 64 C0 2A 00 1F` | Version 0, telemetry, secondary header present, APID 100, unsegmented, count 42, data field 32 octets, packet 38 octets |
 | Sequence 16382, 16383, 0, 2 | One missing packet (count 1); the wrap is not a gap |
 
@@ -405,7 +410,9 @@ These witnesses were computed with an independent Python script on 11 December 2
 | \(\beta\) | Beta angle (input) | degrees |
 | \(t_e\) | Eclipse duration | min |
 | \(N\) | Onboard clock count | s |
-| \(d\) | Clock drift | parts per million |
+| \(d\) | Clock slope departure in reference time per onboard second | parts per million |
+| \(t, a\) in clock fit | Reference elapsed time and fitted offset | s |
+| \(x, y, a, b, y_{lim}\) in temperature fit | Day, projected mean, fitted day-zero temperature, slope and threshold | day, °C, °C, °C/day, °C |
 
 ## Verification register
 
@@ -425,11 +432,12 @@ These witnesses were computed with an independent Python script on 11 December 2
 | UTC − TAI = −37 s since 2017 January 1; no leap second at end of December 2026 | IERS Bulletin C 72 | Verified |
 | PUS service types ST[01], ST[03], ST[05], ST[11], ST[12], ST[15], ST[17], ST[23] | ECSS-E-ST-70-41C §6 contents | Verified |
 | CFDP, Space Link Extension, USLP and optional SDLS security exist as CCSDS standards | CCSDS 130.0-G-4 | Verified |
-| Earth observation data levels L0–L4 and standard product latency 8–40 hours | NASA Earthdata Data Processing Levels | Verified |
+| Earth observation data levels L0–L4 | NASA Earthdata ESDS-RFC-050 §3 Table 1 | Verified |
 | LEO protected region up to 2,000 km; disposal by re-entry or decay orbit with residual lifetime no more than 25 years; disposal success probability at least 90 % | IADC-02-01 Rev. 4 §§3.3.2, 5.3.2 | Verified |
 | Small-spacecraft ground segments use agency networks, ground segment as a service and relay networks; MOC and SOC; cyber security | NASA SOA 2022 §§11.4, 11.6, 11.8 | Verified |
 | Open MCT is a NASA-developed web-based mission operations visualization framework | Open MCT site | Verified |
 | Geometry formulas \(\lambda = \arccos(R_E\cos\varepsilon/r) - \varepsilon\) and \(\rho = \sqrt{r^2 - R_E^2\cos^2\varepsilon} - R_E\sin\varepsilon\) | Derived from the spherical triangle; checked numerically against the propagated model | Verified by independent calculation |
+| World Geodetic System 1984 constants used in the spherical approximation | National Geospatial-Intelligence Agency, Defining Parameters | Verified |
 | Eclipse fraction \(\frac{1}{180^\circ}\arccos\!\big(\sqrt{h^2+2R_Eh}/(r\cos\beta)\big)\) for a cylindrical shadow | Derived; matches the analytic battery check | Verified by independent calculation |
 
 ## Common misconceptions addressed
@@ -460,12 +468,9 @@ These witnesses were computed with an independent Python script on 11 December 2
 
 ## Visual direction
 
-The Batch 16 visual specification from Gemini (`docs/batch-16/visual-design.md`) was not yet available when this plan was written. Figures and labs follow the Batch 15 shared contract and existing tokens until it lands:
+The course uses the [Batch 16 visual specification](batch-16/visual-design.md#2-course-1--space-mission-operations--ground-systems-space-mission-operations-ground-systems) and keeps the original 11-lesson lab sequence. The proposed combined displays become three focused orbit labs, three planning labs and five evidence labs. This lets learners compare contacts, rate and resource effects before handling the telemetry and anomaly evidence.
 
-- Accent (`--chart-primary`) marks the spacecraft and outgoing commands; secondary (`--chart-secondary`) marks returned telemetry and data; warning (`--chart-warning`) marks limits, masks and thresholds; rose marks loss and violations.
-- Each plot pairs line style with colour, so solid, dashed and dotted lines carry the distinction without colour.
-- Each lab places scenario and controls first, then the main plot, then three to five metrics, then the model note and an exact-data table in a `<details>` element.
-- Observation, estimate and decision badges appear in lab readouts.
+Fifteen static figures cover the mission and ground paths, phases, contacts, planning, packet layers, timing, science processing and fault protection. The state diagram labels planned, autonomous and authorised transitions. Lab legends label solid observations, dashed model estimates, sensitivity bands and decision limits in addition to colour. The non-map charts use responsive axes. Native controls and an expandable, keyboard-scrollable data ledger accompany each lab.
 
 ## Future candidates
 
@@ -484,4 +489,29 @@ The Batch 16 visual specification from Gemini (`docs/batch-16/visual-design.md`)
 
 | Date | Reviewer | Scope | Findings and disposition |
 | --- | --- | --- | --- |
-| 11 December 2026 | Claude Opus 5.5 (author) | Plan, source register, verification register and reference cases | Initial plan committed before authoring. Independent technical and instructional review and human subject-matter expert approval are outstanding. |
+| 11 December 2026 | Claude Opus 5.5 (author) | Plan, source register, verification register and baseline reference cases | Committed before authoring. |
+| 11 December 2026 | Gemini 4 Neon (independent technical review) | Pure models and planning witnesses | MO-1 corrected the mean-pivoted slope sensitivity and short/above-limit cases. MO-2 corrected charge, discharge efficiency, wrap and horizon bounds. This work also corrected horizon/zenith and malformed hexadecimal findings. The integration lead owns the remaining recorder and link findings. |
+| 11 December 2026 | Codex (implementation and author verification) | Completed lessons, media, source routes and focused checks | Instructional review of the completed course and human subject-matter expert approval remain for integration. |
+
+## Workstream acceptance evidence
+
+### Maintainability review
+
+- Imported the manifest using Node and indexed it alongside the published courses. Checked the 5 groups, 11 units, 45 lessons, 46 scored assessments, 925 study minutes, coverage map, prerequisite routes, lesson sources, and lazy media registration.
+- Reviewed the authored sequence for concrete openings, defined terms, worked examples, fresh practice questions and assessment feedback. Checked units and assumptions against the model witnesses and kept the independent model review separate from the author review.
+- Ran the 14 focused Node tests, production build, typecheck and `git diff --check`. The build reported the existing large-chunk and dependency directive warnings. The full Node run with isolated PostgreSQL databases passed 871 tests and failed the planned-reservations comparison in `test/learning.test.js` (15 actual versus zero parsed reservations). The same assertion failed in an exported copy of the untouched handoff commit `ac253bf6`.
+
+### Desktop acceptance
+
+- Used Chromium in Playwright 1.65.2 at 1,280 px in Field Paper and Blueprint Dark. A temporary production build supplied this course through an in-memory registration. Walked all 45 lesson routes, including recommended earlier readings, and verified diagrams, glossary dismissal and focus, the reference and source views, capstone scoring and persisted completion.
+- Exercised Start, Next lesson, concept search, worked-answer reveal, and the first unit review with a saved score after reload. Confirmed the lab media chunks were lazy-loaded after navigation to a lab.
+
+### Mobile acceptance
+
+- Used Chromium at 320 px in both themes and tested all 45 lesson routes for document overflow. At 390 px with touch emulation, exercised the 11 labs, including the missed-contact toggle and touch reset. Inspected the narrow lifecycle figure and battery lab directly.
+
+### Adversarial UI testing
+
+- At 320 px and 1,280 px in both themes with enlarged root text and reduced motion, exercised every slider at Home and End, reset defaults, checked finite readouts and opened the data ledgers. The ledgers scrolled horizontally by keyboard within the page.
+- Exercised malformed packet input, contradictory anomaly evidence, a depleted battery, and a reached trend threshold. Checked the corrected battery minimum and trend crossing bounds in the browser. Deliberately failed the lazy orbit-lab request and confirmed that Reload lesson recovered it.
+- Final Batch 16 registration and acceptance across the combined changes belong to integration. The remaining recorder and link follow-ups from the technical review, independent instructional review of the completed course and human subject-matter expert approval are still open.
