@@ -25,7 +25,7 @@ const cubesats = lesson({
   ],
   examples: [['Screen a 12U option', 'The form-factor envelope is about 226 × 226 × 366 mm. An instrument 240 mm wide cannot fit aligned with either short axis even before structure or harness allowance. Its total volume could appear to fit while a required cross section fails.']],
   practice: [['Which document resolves a difference between a generic CubeSat drawing and the dispenser assigned to your launch?', 'Use the approved launch interface control document and its governing requirements. Record the applicable revision and confirm the proposed configuration with the launch provider.']],
-  check: ['Which property needs a separate check even if total volume fits?', ['Dimensions at the actual mounting and deployment interface', 'The number of letters in the platform designation', 'The use of SI units in the table'], 0, 'A volume total cannot establish local clearances, rails, available shape or deployment compatibility.'],
+  check: ['Which property needs a separate check even if total volume fits?', ['Clearances at the mounting and deployment interface', 'Total interior volume treated as free payload space', 'Overall envelope calculated from total volume alone'], 0, 'A volume total cannot establish local clearances, rails, available shape or deployment compatibility.'],
   sources: [s.cds, s.soaStructures('Table 6-1 CubeSat Dimensions'), s.soaPlatforms('Bus classes')],
 });
 
@@ -69,7 +69,7 @@ const coupling = lesson({
   ],
   examples: [['Trace a communications change', 'A proposal adds contact time to recover daily data margin. The transmitter stays on longer, increasing average power and heat. The ground team supplies the new contact duration, and the spacecraft team checks that the bus can support it.']],
   practice: [['More solar area makes the array meet its power target. Name a new concern along the pointing path.', 'Area and its lever arm can increase solar-pressure or drag torque, and larger panels can change inertia and flexibility. The pointing team needs the updated geometry to check the wheel and controller.']],
-  check: ['Where does the extra heater demand feed back after enlarging the radiator?', ['Into the station’s geometric visibility directly', 'Into spacecraft power and battery energy', 'Into the spacecraft’s software timestamp units'], 1, 'Electrical heating uses energy, so the revised thermal decision changes the energy budget.'],
+  check: ['Where does the extra heater demand feed back after enlarging the radiator?', ['Into received power for the same radio signal', 'Into spacecraft power and battery energy', 'Into eclipse duration for the same orbit'], 1, 'Electrical heating uses energy, so the revised thermal decision changes the energy budget.'],
   sources: [s.seh('Interface Management and Decision Analysis')],
 });
 

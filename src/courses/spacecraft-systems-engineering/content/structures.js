@@ -66,7 +66,7 @@ const strength = lesson({
   ],
   examples: [['Illustrative metal yield check', 'The tube model gives 39.54 megapascals (MPa) of combined stress. With 503 MPa typical yield and an illustrative factor of 1.25, 503 MPa ÷ (1.25 × 39.54 MPa) − 1 = 9.18. This is a screening calculation for the metal at the base.']],
   practice: [['A lug sees 200 MPa and the allowable is 240 MPa. What is the margin using a factor of 1.25?', 'The factored stress is 250 MPa. The dimensionless margin is 240 MPa ÷ 250 MPa − 1 = −0.04, so the lug fails that check.']],
-  check: ['The tube passes yield. What must you still investigate for a thin wall in compression?', ['Buckling under the compressive load', 'Whether a margin needs units', 'Whether the yield calculation should use less load'], 0, 'Buckling is a geometric instability and can happen below yield.'],
+  check: ['The thin tube passes yield in a single static compression case. Which separate failure mode can still govern this case?', ['Buckling under the compressive load', 'Fatigue from repeated thermal cycling', 'Creep during prolonged high-temperature operation'], 0, 'Buckling is a geometric instability and can happen below yield.'],
   sources: [s.std5001, s.gevs('Structural verification')],
 });
 
