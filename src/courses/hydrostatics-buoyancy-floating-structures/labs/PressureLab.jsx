@@ -1,0 +1,96 @@
+import React, { useState } from 'react';
+import { denserWater, freshwater, panelDefaults, pressurePanel } from './models.js';
+import { Arrow, Curve, degrees, ExactValues, fixed, ink, Label, Limits, Metrics, Plot, Scope, Schematic, Select, Slider, unit } from './views.jsx';
+
+const liquidOptions = [
+  [freshwater, 'Fresh water · 1,000 kg/m³'],
+  [denserWater, 'Denser water · 1,025 kg/m³'],
+  [1200, 'Model brine · 1,200 kg/m³'],
+];
+
+function PressurePrism({ topDepth, height, inclination, result }) {
+  const slope = inclination * Math.PI / 180;
+  const down = Math.sin(slope);
+  const across = Math.cos(slope);
+  const scale = 126 / Math.max(topDepth + height * down, height, 1);
+  const top = [184, 40 + scale * topDepth];
+  const along = distance => [top[0] + scale * distance * across, top[1] + scale * distance * down];
+  const tip = (length, pressure) => {
+    const [x, y] = along(length);
+    const width = result.bottomPressure > 0 ? 64 * pressure / result.bottomPressure : 0;
+    return [x - width * down, y + width * across];
+  };
+  const bottom = along(height);
+  const centroid = along(height / 2);
+  const pressurePoint = along(result.pressureAlongFace ?? 0);
+  const arrowLength = 43;
+  return <Schematic label="Flat panel with arrows normal to the face, an open square at its area centroid and a diamond at the centre of pressure">
+    <path d="M18 40H322" stroke={ink.water} strokeWidth="2" />
+    <Label x="18" y="30">Water surface</Label>
+    <polygon points={[top, bottom, tip(height, result.bottomPressure), tip(0, result.topPressure)]
+      .map(point => point.join(',')).join(' ')} fill={ink.pressure} fillOpacity=".16" stroke={ink.pressure} strokeDasharray="5 3" />
+    {result.force > 0 && [0, 0.25, 0.5, 0.75, 1].map(fraction => {
+      const pressure = result.topPressure + fraction * (result.bottomPressure - result.topPressure);
+      return pressure > 0 && <Arrow key={fraction} from={tip(height * fraction, pressure)} to={along(height * fraction)} tone={ink.pressure} head={4} />;
+    })}
+    <line x1={top[0]} y1={top[1]} x2={bottom[0]} y2={bottom[1]} stroke={ink.text} strokeWidth="3" />
+    {height > 0 && <rect x={centroid[0] - 4} y={centroid[1] - 4} width="8" height="8" fill="var(--plot)" stroke={ink.text} strokeWidth="2" />}
+    {result.force > 0 && <>
+      <Arrow from={pressurePoint} to={[pressurePoint[0] + arrowLength * down, pressurePoint[1] - arrowLength * across]} tone={ink.model} />
+      <rect x={pressurePoint[0] - 4} y={pressurePoint[1] - 4} width="8" height="8" rx="1"
+        transform={'rotate(45 ' + pressurePoint.join(' ') + ')'} fill={ink.model} stroke="var(--plot)" strokeWidth="1" />
+    </>}
+    <Label x="18" y="199">□ Area centre</Label>
+    <Label x="182" y="199">◆ Water force</Label>
+  </Schematic>;
+}
+
+export default function PressureLab() {
+  const [density, setDensity] = useState(panelDefaults.density);
+  const [topDepth, setTopDepth] = useState(panelDefaults.topDepth);
+  const [height, setHeight] = useState(panelDefaults.height);
+  const [inclination, setInclination] = useState(panelDefaults.inclination);
+  const settings = { density, topDepth, height, inclination };
+  const result = pressurePanel(settings);
+  const offset = result.pressureDepth === null ? null : result.pressureDepth - result.centroidDepth;
+  const offsets = result.force === 0 ? [] : Array.from({ length: 25 }, (_, index) => {
+    const depth = index / 4;
+    const point = pressurePanel({ ...settings, topDepth: depth });
+    return [depth, point.pressureDepth - point.centroidDepth];
+  });
+  const value = n => n === null ? 'No resultant' : fixed(n, 4);
+  return <div className="extra-lab hydro-lab">
+    <Scope><strong>Synthetic inputs.</strong> Uniform density and a 1 m wide plate. The pressure prism is a static calculation for teaching calculations on plane surfaces.</Scope>
+    <div className="lab-controls">
+      <Slider name="Top-edge depth" value={topDepth} onChange={setTopDepth} min={0} max={6} step={0.25} format={unit('m')} />
+      <Slider name="Length along panel" value={height} onChange={setHeight} min={0} max={3} step={0.25} format={unit('m')} />
+      <Slider name="Tilt from horizontal" value={inclination} onChange={setInclination} min={30} max={90} step={5} format={degrees} />
+      <Select name="Model liquid" value={density} onChange={value => setDensity(Number(value))} options={liquidOptions} />
+    </div>
+    <div className="hydro-visuals">
+      <PressurePrism {...settings} result={result} />
+      {result.force > 0 && <Plot label="Centre of pressure offset decreases with top-edge depth"
+        xLabel="Top-edge depth (m)" yLabel="Vertical offset (m)" xDomain={[0, 6]} yDomain={[0, 0.55]}
+        xTicks={[0, 1, 2, 3, 4, 5, 6]} compactXTicks={[0, 2, 4, 6]} yTicks={[0, 0.1, 0.3, 0.5]}>
+        {(x, y) => <>
+          <Curve points={offsets} x={x} y={y} stroke={ink.model} dash="6 4" />
+          <circle cx={x(topDepth)} cy={y(offset)} r="4" fill={ink.model} stroke="var(--plot)" />
+        </>}
+      </Plot>}
+    </div>
+    <Metrics items={[
+      ['Top gauge pressure', fixed(result.topPressure / 1000, 2) + ' kPa'],
+      ['Bottom gauge pressure', fixed(result.bottomPressure / 1000, 2) + ' kPa'],
+      ['Resultant force', fixed(result.force / 1000, 2) + ' kN'],
+      ['Centre of pressure depth', result.pressureDepth === null ? 'No resultant' : fixed(result.pressureDepth, 3) + ' m'],
+    ]} />
+    <Limits>The face is flat with water on one side and air at surface pressure on the other. Arrow lengths show relative pressure within the selected case. The dashed curve and dot show the predicted offset and the selected result. At zero plate length the force is zero and the model shows no centre of pressure.</Limits>
+    <ExactValues title="Inspect pressure and hinge values" columns={['Quantity', 'Value', 'Unit']} rows={[
+      ['Area centre depth', fixed(result.centroidDepth, 4), 'm'],
+      ['Pressure centre depth', value(result.pressureDepth), 'm'],
+      ['Pressure centre along panel', value(result.pressureAlongFace), 'm'],
+      ['Pressure centre offset below area centre', value(offset), 'm'],
+      ['Hinge moment about top edge', fixed(result.moment / 1000, 4), 'kN·m'],
+    ]} />
+  </div>;
+}

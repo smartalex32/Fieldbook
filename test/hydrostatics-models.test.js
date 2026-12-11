@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
-  deckContactAngle, heeledPontoon, instrumentDefaults, integrateStations, layeredInstrument,
+  deckContactAngle, floodedPontoon, heeledPontoon, instrumentDefaults, integrateStations, layeredInstrument,
   layeredPressure, loadingDefaults, panelDefaults, polygonProperties, pontoonLoading, pressurePanel, stationsDefaults,
 } from '../src/courses/hydrostatics-buoyancy-floating-structures/labs/models.js';
 
@@ -138,4 +138,43 @@ test('layered instrument matches neutral, homogeneous and boundary force witness
   const uniform = layeredInstrument({ ...instrumentDefaults, lowerDensity: 1000 });
   close(uniform.buoyancyOffset, 0);
   close(uniform.netUp, -12.2625);
+});
+
+test('inclined face uses vertical depth for pressure and full face area for force', () => {
+  const angled = pressurePanel({ ...panelDefaults, inclination: 30 });
+  close(angled.force, 9810);
+  close(angled.pressureDepth, 2 / 3);
+  close(angled.pressureAlongFace, 4 / 3);
+  close(angled.moment, 13080);
+  const flat = pressurePanel({ ...panelDefaults, inclination: 0, topDepth: 2 });
+  close(flat.pressureAlongFace, 1);
+  close(flat.pressureDepth, 2);
+  assert.equal(pressurePanel({ ...panelDefaults, inclination: 0 }).pressureDepth, null);
+});
+
+test('independent Batch 17 witness distinguishes bilge emergence from deck contact', () => {
+  const input = { ...loadingDefaults, hullDepth: 1.5 };
+  close(deckContactAngle(1, 1.5), 18.4349488229);
+  close(deckContactAngle(0.5, 1.5), 36.8698976458);
+  close(heeledPontoon(input, 20).rightingArm, 0.33867814003);
+  close(heeledPontoon(input, deckContactAngle(0.5, 1.5)).lowDeckClearance, 0);
+  assert.ok(heeledPontoon(input, 33.69).lowDeckClearance > 0.07);
+  const atZero = pontoonLoading({ ...input, payloadHeight: 15.05 });
+  close(atZero.gm, 0);
+});
+
+test('midship flooding loses buoyant area and stops at the deck limit', () => {
+  const input = { density: 1000, hullDepth: 1.2, floodedLength: 1.5, permeability: 0.95 };
+  const flooded = floodedPontoon(input);
+  close(flooded.intactDraft, 0.5);
+  close(flooded.effectiveArea, 13.725);
+  close(flooded.lostAtIntactDraft, 2.1375);
+  close(flooded.draft, 9 / 13.725);
+  close(floodedPontoon({ ...input, floodedLength: 0 }).draft, 0.5);
+  close(floodedPontoon({ ...input, permeability: 0 }).draft, 0.5);
+  for (const floodedLength of [3.75, 6]) {
+    const result = floodedPontoon({ ...input, floodedLength, permeability: 1 });
+    assert.equal(result.status, 'deck-limit');
+    assert.equal('draft' in result, false);
+  }
 });

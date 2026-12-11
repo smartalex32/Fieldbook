@@ -3,26 +3,29 @@ export const freshwater = 1000; // kg/m³
 export const denserWater = 1025; // kg/m³
 const radians = Math.PI / 180;
 
-export const panelDefaults = { density: freshwater, topDepth: 0, height: 2 };
+export const panelDefaults = { density: freshwater, topDepth: 0, height: 2, inclination: 90 };
 
-// Plane face against atmospheric air, constant density. All dimensions are in metres.
-export function pressurePanel({ density, topDepth, height }) {
+// Plane face against atmospheric air, constant density. The height is measured along the face in metres.
+export function pressurePanel({ density, topDepth, height, inclination = 90 }) {
+  const verticalFraction = Math.sin(inclination * radians);
+  const verticalSpan = height * verticalFraction;
   const topPressure = density * gravity * topDepth;
-  const bottomPressure = density * gravity * (topDepth + height);
+  const bottomPressure = density * gravity * (topDepth + verticalSpan);
   const width = 1;
-  const centroidDepth = topDepth + height / 2;
+  const centroidDepth = topDepth + verticalSpan / 2;
   const force = (topPressure + bottomPressure) * width * height / 2;
   // Take moments of the uniform rectangle and the depth-dependent triangle about the top.
   const moment = width * height ** 2 * (topPressure / 2 + (bottomPressure - topPressure) / 3);
   return {
     topPressure, bottomPressure, force, moment, centroidDepth,
-    pressureDepth: force > 0 ? topDepth + moment / force : null,
+    pressureDepth: force > 0 ? topDepth + verticalFraction * moment / force : null,
+    pressureAlongFace: force > 0 ? moment / force : null,
   };
 }
 
 export const pontoon = { length: 6, beam: 3, baseMass: 8400, baseKG: 0.8, payloadMass: 600 };
 export const loadingDefaults = {
-  density: freshwater, hullDepth: 1.2, payloadHeight: 1.55, transverse: 0, longitudinal: 0,
+  density: freshwater, beam: pontoon.beam, hullDepth: 1.2, payloadHeight: 1.55, transverse: 0, longitudinal: 0,
   ballastMass: 0, tank: 'fixed',
 };
 
@@ -35,7 +38,8 @@ export function waterplaneMoment(length, breadth) {
 // Additional ballast is fixed. Below 1,000 kg only the fixed comparison is available.
 export function pontoonLoading(input) {
   const { density, hullDepth, payloadHeight, transverse, longitudinal, ballastMass, tank } = input;
-  const { length, beam, baseMass, baseKG, payloadMass } = pontoon;
+  const { length, baseMass, baseKG, payloadMass } = pontoon;
+  const { beam } = input;
   const mass = baseMass + payloadMass + ballastMass;
   const weight = mass * gravity;
   const gravityPoint = {
@@ -63,8 +67,8 @@ export function pontoonLoading(input) {
   const tankPitchMoment = tankMoment ? waterplaneMoment(2, 2) : 0;
   const effectiveGM = gm - freeSurfaceCorrection;
   const effectiveLongitudinalGM = longitudinalGM - freshwater * tankPitchMoment / mass;
-  const list = effectiveGM > 0 ? Math.atan(gravityPoint.x / effectiveGM) / radians : null;
-  const trimAngle = effectiveLongitudinalGM > 0 ? Math.atan(gravityPoint.y / effectiveLongitudinalGM) / radians : null;
+  const list = localTilt(gravityPoint.x, effectiveGM);
+  const trimAngle = localTilt(gravityPoint.y, effectiveLongitudinalGM);
   const endShift = trimAngle === null ? null : length / 2 * gravityPoint.y / effectiveLongitudinalGM;
   return {
     mass, weight, gravityPoint, targetVolume, reserve, status: 'floating',
@@ -73,6 +77,13 @@ export function pontoonLoading(input) {
     bowDraft: endShift === null ? null : draft + endShift,
     sternDraft: endShift === null ? null : draft - endShift,
   };
+}
+
+// Keep the local stiffness estimate within a stated teaching range.
+function localTilt(offset, gm) {
+  if (gm <= 1e-10) return null;
+  const angle = Math.atan(offset / gm) / radians;
+  return Math.abs(angle) <= 10 ? angle : null;
 }
 
 // All section points are [horizontal x, vertical z] in metres, ordered around the perimeter.
@@ -111,8 +122,8 @@ export function polygonProperties(points) {
 // Beam and length match pontoonLoading; no trim, flooding or moving liquid is modelled here.
 export function heeledPontoon(input, angle, loading = pontoonLoading(input)) {
   if (loading.status !== 'floating') return null;
-  const { length, beam } = pontoon;
-  const { hullDepth } = input;
+  const { length } = pontoon;
+  const { hullDepth, beam } = input;
   const phase = angle * radians;
   const cos = Math.cos(phase);
   const sin = Math.sin(phase);
@@ -137,18 +148,39 @@ export function heeledPontoon(input, angle, loading = pontoonLoading(input)) {
     rightingMoment: loading.weight * rightingArm,
     volumeResidual: area * length - loading.targetVolume,
     lowDeckClearance: Math.min(hull[2][1], hull[3][1]) - waterline,
-    linearArm: loading.gm * phase - loading.gravityPoint.x,
+    initialArm: loading.gm * sin - loading.gravityPoint.x * cos,
   };
 }
 
 // At first deck contact the area is a trapezoid if both sidewalls intersect the water,
 // or a triangle after the high-side keel corner has emerged.
-export function deckContactAngle(draft, hullDepth) {
-  const { beam } = pontoon;
+export function deckContactAngle(draft, hullDepth, beam = pontoon.beam) {
   const tangent = draft >= hullDepth / 2
     ? 2 * (hullDepth - draft) / beam
     : hullDepth ** 2 / (2 * beam * draft);
   return Math.atan(tangent) / radians;
+}
+
+export function wallSidedArm(loading, angle) {
+  const phase = angle * radians;
+  return Math.sin(phase) * (loading.gm + loading.bm * Math.tan(phase) ** 2 / 2)
+    - loading.gravityPoint.x * Math.cos(phase);
+}
+
+// Centred, full-width midship compartment in free communication with still water.
+// The upright waterplane remains rectangular, less the specified flooded fraction.
+export function floodedPontoon({ density, hullDepth, floodedLength, permeability }) {
+  const { length, beam, baseMass, payloadMass } = pontoon;
+  const volume = (baseMass + payloadMass) / density;
+  const intactDraft = volume / (length * beam);
+  const floodedArea = floodedLength * beam * permeability;
+  const effectiveArea = length * beam - floodedArea;
+  const lostAtIntactDraft = floodedArea * intactDraft;
+  if (effectiveArea <= 0 || volume >= hullDepth * effectiveArea) {
+    return { intactDraft, effectiveArea, lostAtIntactDraft, status: 'deck-limit' };
+  }
+  const draft = volume / effectiveArea;
+  return { intactDraft, effectiveArea, lostAtIntactDraft, draft, freeboard: hullDepth - draft, status: 'floating' };
 }
 
 export const stationsDefaults = { intervals: 2, taper: 1, draft: 0.5 };
