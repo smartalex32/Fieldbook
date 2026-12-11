@@ -106,6 +106,17 @@ function Quantization() {
   </>;
 }
 
+function Partition() {
+  return <>
+    <Box x={14} y={14} w={202} title="Gateway · +10 min" lines={['Observation', 'Measured +12 mm']} tone={measured} />
+    <Box x={14} y={102} w={202} title="Cloud · +65 min" lines={['Model estimate', 'Estimated +9 mm']} tone={estimate} dashed />
+    <Arrow x1={216} y1={50} x2={348} y2={82} tone={measured} />
+    <Arrow x1={216} y1={138} x2={348} y2={108} tone={estimate} dashed />
+    <Box x={348} y={59} w={198} title="After reconnect" lines={['Decision', 'Retain both, select +12 mm']} tone={decision} />
+    <Label x={310} y={177} size={13} muted>Both edits arrive at merge</Label>
+  </>;
+}
+
 function Firmware() {
   return <>
     <Box x={14} y={47} w={155} title="Verify package" lines={['Signature and digest', 'Hardware and version']} tone={measured} />
@@ -158,7 +169,7 @@ const figures = {
   'conflict-resolution': {
     title: 'Two edits to N07 during one partition',
     caption: 'The gateway records a +12 mm staff gauge observation at minute 10. The cloud estimates +9 mm at minute 65 without seeing that measurement. At reconnect the merge can retain both. The policy selects the validated field value.',
-    rows: [['Gateway · +10 min', ['Observation', 'Measured +12 mm'], measured], ['Cloud · +65 min', ['Model estimate', 'Estimated +9 mm'], estimate, true], ['After reconnect', ['Decision', 'Retain both, select +12'], decision]],
+    Drawing: Partition,
   },
   'secure-provisioning': {
     title: 'How a new gateway learns which domain to trust',
