@@ -58,7 +58,7 @@ export const plasma = [
       ['Read the direction and time scale', 'In the ideal dipole without an electric field, protons drift west and electrons east. Gyration is usually fastest, bounce takes longer, and a full drift around Earth takes longer still. For an equatorially mirroring particle, the period scales inversely with shell L and momentum times speed at fixed charge. The approximation requires a gyro-orbit small compared with the field’s scale.'],
       ['Connect drift with trapped populations', 'A drift shell is the surface swept out by the guiding centre as it circles Earth. Particles may remain trapped on shells until scattering puts them into the loss cone or a changing field opens a loss path. Drifting energetic ions and electrons contribute to the large-scale ring current.'],
     ],
-    example: ['A 10 MeV proton on L = 4', 'Physics estimate. The equatorial dipole field with a 29.7 µT surface reference is about 0.465 µT at L = 4. The gyroperiod is about 0.143 s. The equatorial drift estimate is about 64 s, hundreds of gyroperiods later. A bounded lab trace can end before a complete drift at other settings.'],
+    example: ['A 10 MeV proton on L = 4', 'Physics estimate. The equatorial dipole field with a 29.7 µT surface reference is about 0.465 µT at L = 4. The gyroperiod is about 0.143 s. The equatorial drift estimate is about 64 s, hundreds of gyroperiods later. A bounded lab trace can end before a complete drift at other settings. At 30° pitch, the same 10 MeV proton has gyroradius about 1.9% of the shell radius at the equator. Its traced maximum latitude is about 29.8°, compared with 33.2° from the guiding-centre model. Finite gyroradius and the chosen starting phase matter in the increasingly strong field along the bounce.'],
     practice: [['Compare two equatorially mirroring protons of the same energy on L = 2 and L = 4. What does the leading dipole approximation predict for their drift periods?', 'At fixed momentum and speed, doubling L halves the period. Check the small-gyroradius condition before using the comparison.']],
     check: ['Which motion carries a trapped particle around Earth in longitude?', ['Magnetic bounce', 'Azimuthal drift', 'Local gyration'], 1, 'Gradient and curvature effects shift the guiding centre around Earth.'],
     sources: [standard('§5.1 and Annex E')],
@@ -119,7 +119,7 @@ export const storms = [
   ], [s.storm, standard('§§6.1 and 9.1')]),
   lesson({
     id: 'geomagnetic-storms-and-indices', title: 'Geomagnetic storms and their indices', summary: 'Use Kp and Dst for different questions and interpret a simple storm model.',
-    prerequisites: ['storms-introduction', 'reconnection-and-energy-input'], minutes: 20,
+    prerequisites: ['storms-introduction', 'reconnection-and-energy-input'],
     lab: 'magnetosphere', mode: 'storm', labPrompt: 'Switch from southward to northward cloud field and compare the predicted minimum Dst and when the closest boundary occurs.',
     concepts: [
       ['Read the index interval', 'Planetary Kp summarises magnetic disturbance over three hours on a scale from 0 to 9 in thirds of a step. The derived ap index maps Kp onto an approximately linear amplitude scale. NOAA’s geomagnetic storm scale G1 to G5 starts near Kp 5, 6, 7, 8 and 9. On 10 May 2024 NOAA reported observed G5 conditions.'],

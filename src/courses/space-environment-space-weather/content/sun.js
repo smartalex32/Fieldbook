@@ -50,7 +50,7 @@ export const solarActivity = [
       ['Use the wavelength the effect responds to', 'A solar array responds to part of the incident spectrum. Extreme ultraviolet (EUV) light deposits energy in the upper atmosphere, where it causes heating and ionisation. The short-wavelength bands can vary far more in percentage terms than the total.'],
     ],
     example: ['Illumination at 1.5 astronomical units', 'Physics estimate. With the 1361 W/m² reference, divide by $1.5^2=2.25$ to get about 605 W/m². A surface tilted to the beam intercepts less power per square metre.'],
-    practice: [['What total irradiance does the same reference predict at 2 astronomical units?', '$1361\\text{ W/m²}/2^2=340\\text{ W/m²}$, rounded to three significant figures.']],
+    practice: [['What total irradiance does the same reference predict at 2 astronomical units?', 'Divide 1361 W/m² by four. The result is 340 W/m² to three significant figures.']],
     check: ['Which measurement is more directly related to energy deposited by short-wavelength sunlight in the thermosphere?', ['Solar-array electrical output', 'Extreme-ultraviolet irradiance', 'Total visible irradiance'], 1, 'Extreme-ultraviolet photons are absorbed and ionise the upper atmosphere.'],
     sources: [s.sun, standard('§6 and Table 6-2')], equationNotation: { S: 'Total solar irradiance at distance d in watts per square metre.', S_1: 'Reference total irradiance at one astronomical unit in watts per square metre.', d: 'Distance from the Sun in astronomical units.' },
   }),

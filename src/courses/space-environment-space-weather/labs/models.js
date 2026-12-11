@@ -58,9 +58,9 @@ export function kinematics(energyEv, mass) {
 export function gyration({ energyEv, species = 'proton', fieldT, pitchDeg = 90 }) {
   const { mass, charge } = SPECIES[species];
   const { gamma, speed, momentum } = kinematics(energyEv, mass);
-  const field = Math.max(fieldT, 1e-15);
+  const field = Math.max(fieldT, 0);
   const perpendicularMomentum = momentum * Math.sin(pitchDeg * deg);
-  const gyroradius = perpendicularMomentum / (Math.abs(charge) * field);
+  const gyroradius = perpendicularMomentum === 0 ? 0 : perpendicularMomentum / (Math.abs(charge) * field);
   const frequency = Math.abs(charge) * field / (2 * Math.PI * gamma * mass);
   return {
     gamma, speed, gyroradius, frequency, period: 1 / frequency,
@@ -177,11 +177,22 @@ function borisStep(position, momentumPerMass, charge, mass, field, dt) {
  */
 export function traceParticle({
   mode = 'dipole', species = 'proton', energyEv = 1e7, pitchDeg = 60, L = 4, fieldT = 1e-7,
-  gyrations = 3, stepsPerGyration = 32, maxSteps = 60000, maxPoints = 1200,
+  gyrations = 3, stepsPerGyration = 32, maxSteps = 60000, maxPoints = 1200, freeFlightSeconds = 1,
 }) {
   const { mass, charge } = SPECIES[species];
   const { gamma, speed } = kinematics(energyEv, mass);
   const pitch = clamp(pitchDeg, 0, 90) * deg;
+  const uniform = mode === 'uniform';
+  const outsideAtmosphere = uniform || L * RE > RE + 1e5;
+  if (speed === 0 || !outsideAtmosphere || (uniform && fieldT <= 0)) {
+    const origin = [0, uniform ? 0 : Math.max(0, L) * RE, 0, 0];
+    const time = uniform && fieldT <= 0 && speed > 0 ? Math.max(0, freeFlightSeconds) : 0;
+    const points = time ? [origin, [time, 0, time * speed * Math.sin(pitch), time * speed * Math.cos(pitch)]] : [origin];
+    return {
+      points, time, steps: 0, lost: !outsideAtmosphere, capped: false, maxLatitudeDeg: 0,
+      longitudeTravelledDeg: 0, driftDirection: null, measuredDriftPeriod: null, relativeSpeedChange: 0,
+    };
+  }
   const u = gamma * speed;
   const fieldAt = mode === 'uniform'
     ? () => [0, 0, fieldT]
@@ -196,7 +207,7 @@ export function traceParticle({
   const raw = [[0, ...position]];
   let time = 0; let steps = 0; let maxLatitude = 0; let longitude = 0;
   let previousAngle = 0; let lost = false;
-  const uniformEnd = gyrations * 2 * Math.PI * gamma * mass / (Math.abs(charge) * fieldT);
+  const uniformEnd = uniform ? gyrations * 2 * Math.PI * gamma * mass / (Math.abs(charge) * fieldT) : 0;
   const driftEstimate = mode === 'dipole' ? equatorialDriftPeriod({ energyEv, species, L }) : 0;
   // A fixed step keeps Boris symmetric over each gyration. A step that follows the local field
   // changes with gyrophase and adds a spurious drift. Size it for the strongest field on the
@@ -205,7 +216,7 @@ export function traceParticle({
     ? fieldT
     : Math.min(dipoleMagnitude(L, 0) / Math.sin(pitch) ** 2, dipoleMagnitude(L, lossCone(L).footLatitudeDeg));
   const dt = 2 * Math.PI * gamma * mass / (Math.abs(charge) * strongest) / stepsPerGyration;
-  while (steps < maxSteps) {
+  while (steps < maxSteps && (!uniform || time < uniformEnd)) {
     const field = fieldAt(position);
     const stepTime = mode === 'uniform' ? Math.min(dt, uniformEnd - time) : dt;
     ({ position, momentumPerMass } = borisStep(position, momentumPerMass, charge, mass, field, stepTime));
@@ -227,7 +238,7 @@ export function traceParticle({
     if (time > 1.5 * driftEstimate && driftEstimate > 0) break;
   }
   const count = Math.min(raw.length, Math.max(2, maxPoints));
-  const points = Array.from({ length: count }, (_, index) => raw[Math.round(index * (raw.length - 1) / (count - 1))]);
+  const points = count === 1 ? raw : Array.from({ length: count }, (_, index) => raw[Math.round(index * (raw.length - 1) / (count - 1))]);
   const finalU = Math.hypot(...momentumPerMass);
   const measuredDriftPeriod = mode === 'dipole' && Math.abs(longitude) > 0.05
     ? 2 * Math.PI * time / Math.abs(longitude) : null;
@@ -236,7 +247,7 @@ export function traceParticle({
     maxLatitudeDeg: maxLatitude,
     longitudeTravelledDeg: longitude / deg,
     // Positive longitude change is eastward (counter-clockwise viewed from north).
-    driftDirection: longitude > 0 ? 'east' : 'west',
+    driftDirection: longitude === 0 ? null : longitude > 0 ? 'east' : 'west',
     measuredDriftPeriod,
     relativeSpeedChange: u === 0 ? 0 : Math.abs(finalU - u) / u,
   };
@@ -419,6 +430,11 @@ export function orbitalLifetime({
   startKm = 450, endKm = 150, ballisticCoefficient = 75.8, f107 = 140, ap = 15, cycle = null,
   stepKm = 1, maxYears = 200, densityAt = null, densityFactor = 1,
 }) {
+  if (!(Number.isFinite(stepKm) && stepKm > 0)) throw new RangeError('Altitude step must be positive and finite');
+  if (!(Number.isFinite(ballisticCoefficient) && ballisticCoefficient > 0)) {
+    throw new RangeError('Ballistic coefficient must be positive and finite');
+  }
+  if (!(Number.isFinite(maxYears) && maxYears >= 0)) throw new RangeError('Time horizon must be finite and nonnegative');
   const density = densityAt ?? ((h, f, a) => thermosphereDensity({ altitudeKm: h, f107: f, ap: a }).value);
   const track = [[0, startKm]];
   let years = 0; let altitude = startKm;
@@ -428,7 +444,7 @@ export function orbitalLifetime({
     const activity = cycle ? cycleF107(years, cycle) : f107;
     const rate = -decayRate({ densityKgM3: density(mid, activity, ap) * densityFactor, altitudeKm: mid, ballisticCoefficient });
     const elapsed = step * 1e3 / rate / SECONDS_PER_YEAR;
-    if (years + elapsed > maxYears) {
+    if (elapsed > maxYears - years) {
       track.push([maxYears, altitude - rate * (maxYears - years) * SECONDS_PER_YEAR / 1e3]);
       return { years: maxYears, capped: true, track };
     }
@@ -636,14 +652,17 @@ export function lifetimeEnsemble({
     const activity = clamp(f107 * (1 + f107Spread * normal(random)), 65, 250);
     const index = clamp(ap * (1 + apSpread * normal(random)), 0, 240);
     const phase = random();
+    const amplitude = Math.min(activity - 65, 250 - activity);
     const sample = orbitalLifetime({
-      startKm, ballisticCoefficient: coefficient, f107: activity, ap: index, stepKm, maxYears: 100,
-      cycle: cycle ? { phase } : null,
+      startKm, ballisticCoefficient: coefficient, f107: activity, ap: index, stepKm, maxYears: Math.max(100, limitYears),
+      cycle: cycle ? { low: activity - amplitude, high: activity + amplitude, phase } : null,
     });
     years.push(sample.years);
     if (sample.capped) capped += 1;
   }
-  return { ...summarise(years, limitYears, true), capped };
+  const summary = summarise(years, limitYears, true);
+  const probability = limitYears >= 100 ? capped / count : summary.probability;
+  return { ...summary, probability, capped };
 }
 
 /** Altitude in km interpolated along a lifetime track; returns the endpoint after a run ends. */

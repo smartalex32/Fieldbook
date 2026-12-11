@@ -7,6 +7,16 @@ function bibliography(entries) {
 }
 
 const documents = [
+  ['How to use the sources', [
+    '## Coverage map',
+    '',
+    '| Stage | Evidence to consult |',
+    '| --- | --- |',
+    '| Sun and heliosphere | NASA solar structure and NOAA observations and scale definitions |',
+    '| Geospace | IGRF geometry, ECSS plasma and geomagnetic context, Shue and Burton fits |',
+    '| Exposure | NRLMSIS density, ESA ionosphere, NASA materials and electronics, ESA and NASA debris |',
+    '| Qualification | Environment specifications, NASA environmental verification and source test reports |',
+  ].join('\n')],
   ['Standards and evidence', bibliography([standard('clauses 4–11 and Annexes A–J'), sources.test, sources.charging])],
   ['Solar observations and forecasts', bibliography([sources.sun, sources.cycle, sources.f107, sources.xray, sources.scales, sources.wind, sources.cme, sources.sep, sources.storm, sources.g5, sources.enlil, sources.vigil, sources.riley])],
   ['Magnetic field, plasma and radiation', bibliography([sources.igrf, sources.coefficients, sources.shue, sources.burton, sources.belts, sources.gcr, sources.radiation])],

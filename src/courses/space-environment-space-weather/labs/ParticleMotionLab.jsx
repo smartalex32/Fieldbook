@@ -82,7 +82,6 @@ function ShellPlot({ shell, mirror, foot, lost }) {
 }
 
 function MirrorRatio({ shell, pitch, mirrors }) {
-  const max = Math.max(2, Math.ceil(Math.log10(1 / Math.sin(Math.max(3, pitch - 2) * radians) ** 2)));
   const field = indexed(65, i => {
     const lat = i * 65 / 64;
     return [lat, Math.log10(dipoleMagnitude(shell, lat) / dipoleMagnitude(shell, 0))];
@@ -91,7 +90,7 @@ function MirrorRatio({ shell, pitch, mirrors }) {
   const upper = field.map(([lat, ratio]) => [lat, ratio + Math.log10(1.1)]);
   const mirrorField = Math.log10(1 / Math.sin(pitch * radians) ** 2);
   return <Plot label="Dipole field ratio versus latitude with a ten percent sensitivity band and mirror condition"
-    xLabel="Magnetic latitude (°)" yLabel="log₁₀ field ratio" xDomain={[0, 65]} yDomain={[-.1, Math.max(3, max)]}
+    xLabel="Magnetic latitude (°)" yLabel="log₁₀ field ratio" xDomain={[0, 65]} yDomain={[-.1, 3]}
     xTicks={[0, 15, 30, 45, 60]} yTicks={[0, 1, 2, 3]}>
     {(x, y) => <>
       <Band lower={lower} upper={upper} x={x} y={y} />
@@ -135,13 +134,14 @@ function Dipole({ mode }) {
     <Metrics items={[
       ['Model · equatorial field', number(fieldT * 1e6) + ' µT'],
       ['Physics · local gyroradius', number(gyro.gyroradius / 1e3) + ' km'],
+      ['Gyroradius as a fraction of shell radius', number(100 * gyro.gyroradius / (shell * CONSTANTS.earthRadius)) + '%'],
       ['Model · mirror latitude', lost ? 'Below 100 km boundary' : '±' + number(mirror) + '°'],
       ['Model · loss-cone limit', number(loss.pitchDeg) + '°'],
       ['Model outcome', lost ? 'Precipitates in the loss cone' : 'Trapped in this idealisation'],
       ...(drift && !lost ? [['Analytic drift estimate', number(driftPeriod({ energyEv, L: shell, pitchDeg: pitch, species })) + ' s ' + (species === 'proton' ? 'westward' : 'eastward')]] : []),
       ...(trace ? [['Numerical trace', trace.capped ? 'Step cap reached' : Math.abs(trace.longitudeTravelledDeg) >= 360 ? 'Full turn in ' + number(trace.time) + ' s' : 'Trace stopped before one turn']] : []),
     ]} />
-    <ModelNote>The centred, untilted dipole has a 100 km loss boundary and no electric field. Mirrors require gradual field changes across a gyroradius. The field-ratio band shifts the ideal field ratio by ±10% for illustration. A proton drift trace uses at most 60,000 steps. The electron case uses the guiding-centre estimate in drift mode.</ModelNote>
+    <ModelNote>The centred, untilted dipole has a 100 km loss boundary and no electric field. The guiding-centre mirror assumes small gyroradius. Finite gyroradius and launch phase can shift the numerical trajectory, particularly at high energy or larger shells. The field-ratio band shifts the ideal field ratio by ±10% for illustration. A proton drift trace uses at most 60,000 steps. The electron case uses the guiding-centre estimate in drift mode.</ModelNote>
     <ExactValues title="Inspect magnetic field and trapping values" columns={['Latitude', 'Field (µT)', 'Field ratio']}
       rows={[0, 15, 30, 45, 60].map(lat => [lat + '°', number(dipoleMagnitude(shell, lat) * 1e6), number(dipoleMagnitude(shell, lat) / fieldT)])} />
   </>;

@@ -1,6 +1,6 @@
 # Space Environment & Space Weather course plan
 
-Course ID `space-environment-space-weather` · Batch 16 · Discipline `space-systems` · Difficulty `Applied` · Plan drafted 11 December 2026 by Claude Opus 5.5 (curriculum architecture and implementation sub-agent) in an isolated worktree. The integration lead owns registration, the roadmap and shared components. Gemini leads the Batch 16 visual specification. When `docs/batch-16/visual-design.md` lands, the [visual direction](#visual-direction) section records how these figures and labs reconcile with it.
+Course ID `space-environment-space-weather` · Batch 16 · Discipline `space-systems` · Difficulty `Applied` · Plan drafted 11 December 2026 by Claude Opus 5.5 (curriculum architecture and implementation sub-agent) in an isolated worktree. The integration lead owns registration, the roadmap and shared components. Gemini leads the Batch 16 visual specification. The [visual direction](#visual-direction) records how the implemented figures and labs apply the Batch 16 design.
 
 ## Audience and scope
 
@@ -90,7 +90,7 @@ Access date for every source: 11 December 2026 unless stated otherwise.
 | NASA-max | NASA Science, *NASA, NOAA: Sun Reaches Maximum Phase in 11-Year Solar Cycle*, 15 October 2024. [science.nasa.gov](https://science.nasa.gov/science-research/heliophysics/nasa-noaa-sun-reaches-maximum-phase-in-11-year-solar-cycle/) | Solar maximum period announced; Cycle 25 began December 2019; peak month identified only in hindsight (search summary). |
 | NOAA-SOLAR1 | NOAA NESDIS, *SWFO-L1 press kit*. [nesdis.noaa.gov](https://www.nesdis.noaa.gov/our-satellites/future-programs/swfo/swfo-l1-press-kit) | Launched 24 September 2025 with IMAP; reached L1 on 23 January 2026; renamed SOLAR-1 (search summary). |
 | ESA-Vigil | ESA, *Vigil*. [esa.int](https://www.esa.int/missions/about-us/directorates/operations/space-safety/vigil) | Fifth Lagrange point, planned launch 2031, in development. |
-| NCEI-IGRF | NOAA NCEI, *International Geomagnetic Reference Field* and IGRF-14 coefficient file. [ncei.noaa.gov](https://www.ncei.noaa.gov/products/international-geomagnetic-reference-field), [igrf14coeffs.txt](https://www.ngdc.noaa.gov/IAGA/vmod/coeffs/igrf14coeffs.txt) | 2025 dipole coefficients g₁⁰ = −29 350.0, g₁¹ = −1410.3, h₁¹ = 4545.5 nT, giving \(B_0=29\,733\) nT and a 9.23° tilt. |
+| NCEI-IGRF | NOAA NCEI, *International Geomagnetic Reference Field* and IGRF-14 coefficient file. [ncei.noaa.gov](https://www.ncei.noaa.gov/products/international-geomagnetic-reference-field), [igrf14coeffs.txt](https://www.ngdc.noaa.gov/IAGA/vmod/coeffs/igrf14coeffs.txt) | 2025 dipole coefficients g₁⁰ = −29 350.0, g₁¹ = −1410.3, h₁¹ = 4545.5 nT, giving \(B_0=29\,733\) nT and a 9.21° tilt. |
 | NCEI-poles | NOAA NCEI, *Wandering of the Geomagnetic Poles*. [ncei.noaa.gov](https://www.ncei.noaa.gov/products/wandering-geomagnetic-poles) | Dipole axis inclined 9.21° (WMM2025). |
 | Burton | UC Berkeley Space Sciences Laboratory, *Dst index estimate* (Burton, McPherron and Russell 1975 model). [ssl.berkeley.edu](https://sprg.ssl.berkeley.edu/dst_index/estimate.html) | \(d=-1.5\times10^{-3}\) nT s⁻¹ (mV/m)⁻¹, threshold 0.5 mV/m, \(a=3.6\times10^{-5}\) s⁻¹ (7.7 h), \(b=0.20\) nT (eV cm⁻³)^−½, \(c=20\) nT. |
 | deGroh | de Groh, K. K. and Banks, B. A., *Space Environmental Exposure of the MISSE 9–15 Polymers and Composites Experiment 1–4*, NASA/TM-20240000755/REV1, April 2025. [ntrs.nasa.gov](https://ntrs.nasa.gov/api/citations/20240000755/downloads/TM-20240000755REV1.pdf) | Kapton H erosion yield 3.0 × 10⁻²⁴ cm³/atom, density 1.4273 g/cm³; AO most abundant species from 180 to 650 km; LEO threats list. |
@@ -273,15 +273,15 @@ Use observations and models with their uncertainty to specify and verify a desig
 
 ## Labs
 
-All labs are pure models in `labs/models.js` with React views. Each view shows a provenance badge row, controls first, the primary plot, metrics, a "Model assumptions and limits" note and an "Inspect exact values" table.
+All labs use React views over pure course-specific functions. Native controls precede plots. Metric labels identify physical relationships, synthetic or empirical estimates, sensitivity ranges and decision thresholds. The exact-value tables can be opened and scrolled by keyboard.
 
-| Lab ID | Title | Relationship | Controls | Lessons | Assumptions and limits |
-| --- | --- | --- | --- | --- | --- |
-| `particle-motion` | Trace a charged particle | Gyration, mirroring and drift from the Lorentz force | Mode (uniform, dipole); species; kinetic energy; pitch angle; field or L-shell | `gyration-and-pitch-angle`, `magnetic-mirrors-and-loss-cones`, `drift-shells-and-trapping` | Relativistic Boris integration in a static, centred, untilted dipole with no electric field. Bounded to 60 000 steps. Electrons appear only in the uniform view because their drift needs millions of gyrations. |
-| `magnetosphere` | Compress the magnetosphere | Standoff distance and storm response to solar-wind driving | Mode (standoff, storm); density; speed; IMF Bz; storm duration | `magnetopause-and-pressure-balance`, `geomagnetic-storms-and-indices` | Pressure balance with compression factor 2, ECSS Eq. E-2 and Shue et al. (1998). Burton et al. (1975) Dst with constant 7.7 h decay. Driving is synthetic. |
-| `drag-decay` | Predict density and orbital decay | Density profile and lifetime against solar and geomagnetic activity | Mode (profile, lifetime); F10.7; Ap; start altitude; ballistic coefficient; activity cycle on or off | `thermosphere-structure-and-scale-height`, `drag-and-orbital-decay` | Frozen NRLMSIS 2.1 global means, log-linear interpolation. Circular orbit, no atmospheric rotation, constant attitude. Ends at 150 km. |
-| `exposure` | Estimate exposure and margins | Dose behind shielding, single-event rate, AO erosion and regime comparison | Mode (dose, SEE, AO, regimes); orbit; shielding; years; RDM; part rating; LET threshold; F10.7 | `fluence-dose-and-shielding`, `single-event-effects`, `atomic-oxygen-and-ultraviolet`, `environments-across-orbital-regimes` | Teaching dose–depth curves and LET spectrum are synthetic. AO uses the NRLMSIS table with 7.6 km/s ram speed and constant ram attitude. |
-| `uncertainty` | Propagate environmental uncertainty | Spread of CME arrival and orbital lifetime | Mode (arrival, lifetime); means and spreads; samples; seed; decision threshold | `forecast-models-and-skill`, `environmental-uncertainty-and-margins` | Seeded Mulberry32 generator. Constant-speed CME transit. Lifetime samples hold their activity level constant or follow a sinusoidal cycle. |
+| Lab ID | Views | Controls and model limits |
+| --- | --- | --- |
+| particle-motion | Uniform gyration, dipole mirror and equatorial drift | Species, energy, pitch, field or shell. Centred dipole and 100 km loss boundary. Uniform traces use Boris integration. Bounce uses the adiabatic mirror and field-ratio sensitivity. The proton drift trace is bounded at 60,000 steps, and electron drift uses the analytical estimate. Finite gyro-orbits and launch phase can differ from the guiding-centre estimate. |
+| magnetosphere | Standoff and storm | Standoff varies density, speed, north–south field and a separately entered synthetic Kp. Compare pressure-only estimates with the Shue fit and a ±0.8 Earth-radius sensitivity band. Storm mode varies speed, cloud field and duration in the Burton model. The NOAA scale gives independent reference thresholds. |
+| drag-decay | Density profiles and circular lifetime | Quiet, moderate and active table cases, a lifetime cycle option, altitude, ballistic coefficient and density factor. Log-density interpolation uses synthetic activity nodes and frozen global means for one date. It omits local time and seasonal variation. Lifetime stops at 150 km or the 100-year horizon. |
+| exposure | Dose, single-event effects, oxygen erosion and orbital regimes | Compare shielding thickness, exposure time, rating and design factor. The nominal curve, factor-of-two model sensitivity and chosen design allowance have distinct encodings. Other views vary the device threshold, atomic oxygen ram fraction, altitude and solar activity. Highly elliptical exposure uses qualitative guidance for time-resolved analysis. |
+| uncertainty | Arrival and lifetime ensembles | Seed, threshold, mean speed and speed spread, or start altitude and ballistic-coefficient spread. Arrival uses constant speed. Lifetime holds sampled activity fixed in the lab and records horizon-censored runs. The pure cycle option uses sampled F10.7 as the cycle centre, with bounded amplitude and a random phase. |
 
 ### NRLMSIS table generator
 
@@ -309,7 +309,7 @@ ECSS-E-ST-10-04C Rev.1 §7.2 names NRLMSISE-00. NRLMSIS 2.x is its successor. Th
 
 ## Static figures
 
-Figures use `StaticFigure`, theme tokens and labelled shapes. Planned: driver chain (`drivers-environments-and-effects`), provenance triad (`observations-models-and-decisions`), layered Sun (`solar-structure-and-radiation`), cycle schematic (`sunspots-and-the-solar-cycle`), flare ladder (`flares-and-radio-blackouts`), Parker spiral (`solar-wind-and-imf`), CME anatomy (`coronal-mass-ejections`), particle sources (`energetic-particles-and-cosmic-rays`), plasma regimes (`plasma-fundamentals`), magnetosphere regions (`magnetosphere-introduction`), dipole field lines (`geomagnetic-dipole-and-l-shells`), Dungey cycle (`reconnection-and-energy-input`), belts with orbits (`radiation-belts-and-the-south-atlantic-anomaly`), atmosphere layers (`upper-atmosphere-introduction`), ionosphere layers (`ionosphere-and-radio-propagation`), charge track (`single-event-effects`), charging paths (`spacecraft-charging`), contamination path (`vacuum-outgassing-and-contamination`), mismatch joint (`thermal-cycling-and-material-degradation`), Whipple shield (`impact-protection-and-debris-mitigation`), observing chain (`forecasting-introduction`), specification flow (`environment-specification`).
+The 25 lesson illustrations use StaticFigure. The core set covers the Sun–magnetosphere geometry with geostationary radius, dipole geometry and the three particle time scales, thermospheric density and material exposure, and a labelled LEO through highly elliptical hazard matrix. Supporting figures show the driver chain, provenance, solar layers, cycle, flare class ladder, Parker spiral, ejection anatomy, particle sources, reconnection, the ionosphere, charge deposition, contamination, thermal cycling, an impact bumper, the observing chain and specification handoff. Some geometry appears in two lessons with different teaching goals.
 
 ## Technical verification register
 
@@ -317,22 +317,23 @@ Witnesses are computed from stated inputs in `test/space-environment-space-weath
 
 | Claim or model | Witness | Status |
 | --- | --- | --- |
-| IGRF-14 2025 dipole | \(B_0=\sqrt{29350^2+1410.3^2+4545.5^2}=29\,733\) nT, tilt \(\arccos(29350/29733)=9.23°\) | Hand calculation from coefficient file; constant in models |
-| Pressure-balance standoff | \(n=5\) cm⁻³, \(v=400\) km/s → 1.34 nPa, 10.0 \(R_E\) with \(f=2\) | Test |
+| IGRF-14 2025 dipole | \(B_0=\sqrt{29350^2+1410.3^2+4545.5^2}=29\,733\) nT, tilt \(\arccos(29350/29733)=9.21°\) | Hand calculation from coefficient file; constant in models |
+| Pressure-balance standoff | \(n=5\) cm⁻³, \(v=400\) km/s → 1.34 nPa, 10.08 \(R_E\) with \(f=2\) | Test |
 | ECSS Eq. E-2 | 8 cm⁻³, 450 km/s → 9.91 \(R_E\) (ECSS text: about 10) | Test |
 | Shue et al. standoff | \(B_z=0\), 1.34 nPa → 10.9 \(R_E\) | Test |
 | Burton Dst | Constant driving: analytic \(Dst^*(t)=Q\tau(1-e^{-t/\tau})\) matches the integrator within 0.5 nT | Test |
-| Gyroradius | 10 keV proton, 100 nT: 144 km; 1 MeV electron, 100 nT: 47.6 km | Test, independent formula |
-| Mirror latitude | \(\alpha_{eq}=30°\): solve \(\cos^6\lambda=\sin^2\alpha\sqrt{1+3\sin^2\lambda}\), 40.4° | Test against Boris trajectory within 0.5° |
+| Gyroradius | 10 keV proton, 100 nT: 144 km; 1 MeV electron, 100 nT: 47.43 km | Test, independent formula |
+| Mirror latitude | \(\alpha_{eq}=30°\): solve \(\cos^6\lambda=\sin^2\alpha\sqrt{1+3\sin^2\lambda}\), 33.15349°. The 100 keV proton trace at L = 4 reaches 32.79°, within 0.5°. At 10 MeV the trace reaches 29.78° because the gyroradius and launch phase affect the orbit. | Analytical and bounded-trace tests |
 | Drift period | 10 MeV proton, L = 4, equatorial: formula \(T_d=4\pi qB_0R_E^2/(3Lpv)\) agrees with Boris within 5 % | Test |
 | Energy conservation | Boris kinetic energy constant to 10⁻⁹ relative | Test |
 | Debye length and plasma frequency | \(n=10^{12}\) m⁻³: 8.98 MHz; 1 eV and 10⁶ m⁻³: 7.43 m | Test |
-| Density table | Table nodes reproduce pymsis output; 400 km, F10.7 = 140, Ap = 15: 4.02 × 10⁻¹² kg/m³; high/low ratio at 400 km about 25 | Generated; test checks nodes and monotonicity |
+| Density table | Table nodes reproduce pymsis output; 400 km, F10.7 = 140, Ap = 15: 4.02 × 10⁻¹² kg/m³; active-to-quiet ratio at 400 km about 24.1 | Generated; test checks nodes and monotonicity |
 | Decay integrator | Exponential atmosphere with constant scale height: analytic lifetime matches integrator within 1 % | Test |
-| AO erosion | 400 km, F10.7 = 140, Ap = 15: \(n_O=1.34\times10^{14}\) m⁻³, flux \(1.0\times10^{14}\) cm⁻² s⁻¹... see lesson; Kapton recession from \(Y=3.0\times10^{-24}\) cm³/atom | Test |
+| AO erosion | At 400 km, F10.7 = 140 and ap = 15, oxygen density is 1.342 × 10¹⁴ atoms/m³ and ram flux at 7.6 km/s is 1.02 × 10¹⁴ atoms/(cm² s). One ram-facing year gives 96.6 µm recession for Kapton H at 3.0 × 10⁻²⁴ cm³/atom. | Test |
 | Poisson impact | \(P=1-e^{-FAt}\) small-value limit equals \(FAt\) | Test |
 | Weibull SEE rate | Below threshold gives zero; saturates at \(\sigma_{sat}\) | Test |
-| Monte Carlo | Fixed seed reproduces samples; zero spread equals deterministic value; percentiles ordered | Test |
+| Monte Carlo | Fixed seed reproduces samples, zero spread equals deterministic value for constant activity, percentiles are ordered and the cycle ensemble responds to the sampled activity centre. | Test |
+| Censoring and endpoints | A 5-year cap at 700 km, 100 kg/m², 65 sfu, ap 0 and 5 km steps advances only 0.422 km at the first midpoint rate. Zero-field free flight, stationary particles and zero pitch also have finite trajectories. | Test |
 | CME transit | 1.496 × 10⁸ km at 1000 km/s → 41.6 h | Test |
 | L1 lead time | 1.5 × 10⁶ km at 400 and 800 km/s → 62.5 and 31.3 min (ECSS: 30–90 min) | Test |
 
@@ -393,7 +394,7 @@ Witnesses are computed from stated inputs in `test/space-environment-space-weath
 
 ## Visual direction
 
-No Batch 16 visual specification was available at the time of drafting (`docs/batch-16/visual-design.md` absent). The course reuses the Batch 15 contract: theme tokens only, `var(--text)` labels with halos, non-colour redundancy by dash and marker, controls before plots, `<details>` tables of exact values and bounded computation with no animation loops. The accent marks the primary quantity (for example the incoming solar wind or the trajectory) and the secondary green marks the response (magnetopause, decayed orbit). Reconcile this section when the Batch 16 specification lands.
+The course follows the [Batch 16 visual design](batch-16/visual-design.md#4-course-3--space-environment--space-weather-space-environment-space-weather) with shared StaticFigure, LabCard and PlotKit primitives. Solid reference lines, dashed model estimates and dotted bounds carry meaning beyond colour. Thresholds are labelled with their decision rule. The frozen MSIS table replaces the proposed single-exponential drag profile and retains the planned 150 km stop. Sensitivity bands illustrate the effect of bounded inputs. They carry no statistical confidence level unless shown as ensemble percentiles. The course uses an equatorial dipole strength of 29,733 nT from the IGRF-14 2025 coefficients and a mean Earth radius of 6,371 km.
 
 ## Future candidates
 
@@ -412,4 +413,6 @@ No Batch 16 visual specification was available at the time of drafting (`docs/ba
 
 ## Review record
 
-Pending. Independent technical and instructional review will be recorded here with reviewer, date, scope, findings and disposition. AI review and human subject-matter expert approval are recorded separately.
+Gemini 4 Neon independently reviewed the recovered pure models on 11 December 2026 (review commit 5af7352c in the integration checkout). The course workstream addressed SE-1 through SE-3 with the focused Node suite, corrected gyro and mirror witnesses, explicit finite-gyroradius caveats, finite degenerate traces, an interpolated lifetime time cap and cycle sampling that retains solar activity variation. The integration lead retained the remaining review findings.
+
+The author checked all 49 lessons against the sequence, plain-English standard and source map. The focused suite checks lesson order and links, all scored routes, TeX, physical reference values and limits. Independent instructional review and human subject-matter review remain pending.
