@@ -42,6 +42,9 @@ test('a join waits for both branches, with no savings when one worker is availab
   });
   assert.equal(comparePatterns({ sourceSeconds: 4, fixtureSeconds: 6, joinSeconds: 2, workers: 1 }).parallel, 12);
   assert.equal(comparePatterns({ sourceSeconds: 4, fixtureSeconds: 0, joinSeconds: 2, workers: 2 }).saved, 0);
+  for (const changes of [{ sourceSeconds: NaN }, { fixtureSeconds: -1 }, { workers: 0 }]) {
+    assert.throws(() => comparePatterns({ sourceSeconds: 4, fixtureSeconds: 6, joinSeconds: 2, workers: 2, ...changes }), RangeError);
+  }
 });
 
 test('a bounded review loop models independent attempts and handles certain and impossible success', () => {
@@ -50,6 +53,7 @@ test('a bounded review loop models independent attempts and handles certain and 
   assert.ok(Math.abs(result.expectedRounds - 1.56) < 1e-12);
   assert.deepEqual(cappedReview({ passProbability: 0, rounds: 3 }), { expectedRounds: 3, success: 0 });
   assert.deepEqual(cappedReview({ passProbability: 1, rounds: 3 }), { expectedRounds: 1, success: 1 });
+  assert.throws(() => cappedReview({ passProbability: 2, rounds: 3 }), RangeError);
 });
 
 test('context selection enforces exact fits, preserves order and reports overage before evidence', () => {
@@ -65,6 +69,8 @@ test('context selection enforces exact fits, preserves order and reports overage
   result = selectEvidence({ windowTokens: 400, reservedTokens: 500, passages });
   assert.equal(result.overage, 100);
   assert.deepEqual(result.selected, []);
+  assert.deepEqual(selectEvidence({ windowTokens: 1, reservedTokens: 2, passages: [{ tokens: 0 }] }).selected, []);
+  assert.throws(() => selectEvidence({ windowTokens: 1, reservedTokens: 0, passages: [{ tokens: -1 }] }), RangeError);
   assert.equal(handoffTokens({ turns: 3, fullTranscript: true }), 420);
   assert.equal(handoffTokens({ turns: 3, fullTranscript: false }), 60);
   assert.equal(handoffTokens({ turns: 0, fullTranscript: false }), 0);
@@ -76,6 +82,10 @@ test('the interrupted workflow preserves one effect only with a stable repeated 
   assert.equal(recoverWrite({ ...stable, stableKey: false }).effects, 2);
   assert.equal(recoverWrite({ ...stable, retryAllowed: false }).outcome, 'Held for reconciliation');
   assert.equal(recoverWrite({ ...stable, lostAcknowledgement: false }).attempts, 1);
+  const conflicting = recoverWrite({ ...stable, changedParameters: true, retryWaitSeconds: 4 });
+  assert.equal(conflicting.effects, 1);
+  assert.equal(conflicting.outcome, 'Conflicting request');
+  assert.ok(conflicting.events.includes('Wait 4 s before retrying.'));
 });
 
 test('a denied fixture request ends before the observed tool call', () => {
@@ -99,9 +109,12 @@ test('fallback and integration depend on capability, data, budget and exact evid
   assert.equal(chooseProvider(providers, input), providers[2]);
   assert.equal(chooseProvider(providers, { ...input, localOnly: true }), null);
   assert.equal(chooseProvider(providers, { ...input, remainingCents: 4 }), null);
-  const review = { revision: 'B', approvedRevision: 'B', verifiedRevision: 'B', testsPassed: true };
+  const review = { revision: 'B', approvedRevision: 'B', verifiedRevision: 'B', testsPassed: true,
+    target: 'practice', approvedTarget: 'practice', approvedAction: 'integrate' };
   assert.equal(integrationDecision(review), 'Ready for integration');
   assert.equal(integrationDecision({ ...review, approvedRevision: 'A' }), 'Request approval for this revision');
   assert.equal(integrationDecision({ ...review, verifiedRevision: 'A' }), 'Test this revision');
   assert.equal(integrationDecision({ ...review, testsPassed: false }), 'Test this revision');
+  assert.equal(integrationDecision({ ...review, target: 'shared' }), 'Request approval for this operation');
+  assert.equal(integrationDecision({ ...review, approvedAction: 'preview' }), 'Request approval for this operation');
 });

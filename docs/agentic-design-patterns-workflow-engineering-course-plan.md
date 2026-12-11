@@ -103,8 +103,8 @@ Each unit starts with a reading and ends with a cumulative assessment. The worke
 | Workflow and state figures | `who-decides-next`, `state-transition-table` and `assign-the-parts`. Show allowed state changes, task dependencies and a path to manual review. | Check each direction against the prose and give labels for statuses. |
 | Pattern lab | `parallel-join`, `chains-and-routes`, `bounded-review-loop`. Compare serial and parallel clocks, choose a route and bound review retries. | Starting at zero, validated work of 4 s and 6 s plus 2 s integration costs 12 s serial or 8 s parallel. With independent attempts, 60% pass chance and three rounds, expected success is 93.6% and average rounds is 1.56. The chance is a synthetic assumption. |
 | Context lab | `context-selection` and `memory-and-compression`. Inspect budget, selection and withheld evidence on each handoff. | From 1,000 tokens reserve 300 for output, 100 for instructions and 100 for the task, leaving 500 for evidence. A 501-token item cannot fit. Scores and token counts are fixtures, with no claim about real retrieval quality. |
-| Evidence flow figure | `carry-the-source` and `handoff-with-provenance`. Trace issue, source revision, patch and test result. | Spot evidence from a mismatched revision. A content hash identifies bytes and says nothing about correctness. |
-| Recovery lab | `checkpoint-and-resume`, `idempotency-and-backoff`, `provider-fallback`. Compare identical recovery after interruption with a destination that lacks a duplicate check. | A write followed by a lost acknowledgement and one retry gives one recorded effect under a stable key, two in the deliberately weak fixture. A fitted fallback must match permissions and contract. No real providers or writes. |
+| Evidence flow figure | `carry-the-source`. Trace the independent source record and fixture result to their reviewer. `handoff-with-provenance` works through the full revision record as text. | Spot evidence from a mismatched revision. A content hash identifies bytes and says nothing about correctness. |
+| Recovery diagram and lab | `what-survives-a-crash` illustrates the distinction between the checkpoint and destination state. `checkpoint-and-resume`, `idempotency-and-backoff`, `provider-fallback` explore a conflicting retry and the effect of a new key. | A write followed by a lost acknowledgement and one retry gives one recorded effect under a stable key, two under a new key. Using the same key with changed parameters produces a hold. A fitted fallback must match permissions and contract. No real providers or writes. |
 | Review gate diagram and trace exercise | `make-the-run-reviewable`, `approval-and-isolation`, `untrusted-evidence`, `trace-and-evaluate`. Connect approval and test evidence to the artifact revision and show selected run events. | Replacing revision A with B invalidates evidence bound to A. A permitted read has three recorded operations and takes 5 s. Invalid or disallowed requests have two operations and take 2 s, with no tool execution. Durations are synthetic. |
 
 Teach choices with the default path first and explore one change at a time. Use existing semantic colours, plain readout labels, keyboard controls and course-local state. The simulations display the limit of each scenario and show a stopped or held outcome when capacity, permissions or budget run out.
@@ -115,8 +115,16 @@ The illustrations and labs apply Gemini’s Batch 16 design through schedule row
 
 The unit reviews check pattern selection and state, dependency timing and bounded review, coordination, evidence and permissions, crash recovery and resource budgets, then review and comparative observation. Keyed answers use explicit givens. The capstone asks for a state table, two reproducible run traces including one partial failure, a source-and-revision manifest, a baseline and a justified integration decision. The score covers the closed items. Peer or self review uses the project criteria.
 
+## Symbol list
+
+In the scheduling equation, $T$ is total elapsed time, $t_s$ is source check time, $t_f$ is fixture check time and $t_j$ is join time. All are in seconds. The parallel expression assumes both branches can start together on different workers.
+
+## Excluded topics
+
+Offensive agent workflows and unauthorized tool use. The security lessons address defensive boundaries for the synthetic scientific workflow.
+
 ## Misconceptions and review status
 
 Keep plan, execution records and external effects distinct. Highlight that a timed-out call may have committed, that structured output is subject to policy, that two reviewers can share an error, and that an available provider may have the wrong capabilities or data handling. Show the deterministic baseline where inputs and rules are already specified. Evaluation and scientific verification require evidence beyond a successful run.
 
-The synthetic reference cases are preimplementation checks. Automated implementation and author-independent technical and instructional review results are pending. Human subject-matter approval remains open.
+The [verification register](batch-16/verification.md) and [focused tests](../test/agentic-design-patterns-workflow-engineering.test.js) record synthetic implementation checks. Gemini independently reviewed the full lesson sequence and initial models. See the [review and disposition](batch-16/reviews/agentic-workflows.md). Human subject-matter approval remains open.

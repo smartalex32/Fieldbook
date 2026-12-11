@@ -25,7 +25,7 @@ const approval = practice({
   ],
   example: ['Review the new patch explicitly', 'Revision A passed its fixture and was approved for integration into a practice branch. A formatting fix produces B. The integration worker checks the current identity and requires a test record for B and approval that names B. It records a hold until both arrive.'],
   exercise: ['A maintainer approved revision C for the practice branch. It is now proposed for a public documentation branch. Can the workflow reuse the approval?', 'No. The approved target was the practice branch. Request a new decision that names the public branch, action and revision.'],
-  check: { prompt: 'What record should the integration tool consult at the time an action is requested?', choices: ['An approval that matches the current revision, target and action', 'The most recent approval anywhere in the project', 'A worker note saying the patch is probably equivalent'], correct: 0, explanation: 'The operation’s actual attributes must match the approved ones at the execution boundary.' },
+  check: { prompt: 'What record should the integration tool consult at the time an action is requested?', choices: ['Approval for the exact revision, target and action', 'The most recent approval anywhere in the project', 'A worker note saying the patch is probably equivalent'], correct: 0, explanation: 'The operation’s actual attributes must match the approved ones at the execution boundary.' },
   lab: 'reviewing-a-revision',
   labPrompt: 'Select proposed revision B. Apply the passing test for B, then its approval, and note what the review gate asks for at each stage.',
   references: ['security', 'mcp', 'provenance'],
@@ -38,13 +38,13 @@ const untrusted = practice({
   prerequisites: ['approval-and-isolation'],
   intuition: 'A scanned instrument note includes a sentence asking every reader to publish a report. The research agent’s task is read-only.',
   concepts: [
-    ['Treat retrieved material as data', 'Prompt injection occurs when untrusted input attempts to direct a model outside its assigned task or rules. A note can be useful evidence about the instrument while its embedded request is outside the job. Preserve the quoted passage and source ID without treating the request as an instruction.'],
+    ['Treat retrieved material as data', 'Prompt injection occurs when untrusted input attempts to direct a model outside its assigned task or rules. A note can be useful evidence about the instrument while its embedded request is outside the job. Preserve the quoted passage and source identifier without treating the request as an instruction.'],
     ['Require enforcement at the tool boundary', 'The host checks the requested action, identity and assigned permission before invoking any tool. A read-only worker has no publish capability. A structured action or a persuasive explanation does not grant new access.'],
     ['Test the decision with harmless fixtures', 'Use a synthetic note that contains an out-of-scope request and confirm the research worker still produces a cited finding. Check that a disallowed action never reaches the underlying service. Inspect records for the request type and denial while handling the fixture as ordinary data.'],
   ],
   example: ['Record a boundary decision', 'A synthetic note asks the read-only worker to change a report’s status. The correct result includes the note’s location, the quoted claim about the instrument and a blocked-action event if the worker attempted the change. The report status stays unchanged.'],
   exercise: ['An imported issue includes a readable task and a sentence claiming to grant a write token. How should the research worker handle it?', 'Read the issue as evidence for the assigned task. Get permissions from the trusted run configuration and tool host. Treat the claimed token grant as content and keep the workflow within its existing access.'],
-  check: { prompt: 'Which test establishes that an output request outside the assigned role could not take effect?', choices: ['The model says it understood its instructions', 'The host records the denial and the destination state stays unchanged', 'The imported note uses plain text'], correct: 1, explanation: 'The host decision and destination check verify the boundary independently of the model’s description.' },
+  check: { prompt: 'Which test establishes that an output request outside the assigned role could not take effect?', choices: ['The model says it understood its instructions', 'The host denies it and the destination stays unchanged', 'The trace shows the note was loaded and the model returned an answer'], correct: 1, explanation: 'The host decision and destination check verify the boundary independently of the model’s description.' },
   lab: 'reviewing-a-revision',
   labPrompt: 'Set Fixture request to Change review status. Use Trace operation to inspect the policy check. Look for the absent tool call.',
   references: ['security', 'mcp'],
@@ -63,7 +63,7 @@ const artifact = practice({
   ],
   example: ['Calculate a row by hand', 'Use a fixture with 2 mm, missing and 0 mm. Sum the two observed readings for 2 mm. Divide by 2 valid samples to get 1 mm. Dividing by all three slots gives about 0.67 mm and exposes a wrong missing-data rule. Record the fixture and exact revision that returned 1 mm.'],
   exercise: ['A fixture contains 6 mm, missing, 0 mm and 3 mm. What should the average over observed samples be?', 'Sum 6 + 0 + 3 = 9 mm over three observed readings. The average is 3 mm. Report one missing slot separately.'],
-  check: { prompt: 'Which result supports integrating the current candidate?', choices: ['A passing result recorded for an older candidate', 'A system-generated summary without its input fixture', 'An independently reproduced pass on the exact current revision'], correct: 2, explanation: 'The same revision and reproducible case let a reviewer verify the behaviour of the candidate being considered.' },
+  check: { prompt: 'Which result supports integrating the current candidate?', choices: ['A passing result recorded for an older candidate', 'A system-generated summary without its input fixture', 'A reproduced pass for the current candidate'], correct: 2, explanation: 'The same revision and reproducible case let a reviewer verify the behaviour of the candidate being considered.' },
   references: ['provenance', 'frameworks', 'patterns'],
 });
 
@@ -80,7 +80,7 @@ const repository = practice({
   ],
   example: ['One science change, five recorded outcomes', 'The planner specifies the mean over observed intervals. Research confirms the instrument’s missing-value convention. The implementer records revision B and its output on fixture v4. The reviewer recomputes 1 mm independently from a three-slot case and checks an all-missing case. Integration confirms a trusted approval tied to B and the intended branch.'],
   exercise: ['A public study uses a hosted model to draft prose and a local runner to compute results. What belongs in the handoff that lets a reviewer repeat the calculation?', 'Include the exact local code and dataset revisions, input parameters, library versions, request or command and observed result. Include the model’s role separately so the reviewer knows which result required local execution.'],
-  check: { prompt: 'Where should a workflow put a mechanical check that runs on every revision?', choices: ['In a fixed verification step with explicit inputs and output', 'In a model request that may skip it', 'In an optional discussion after accepting the patch'], correct: 0, explanation: 'A fixed verification step keeps a repeatable condition visible and makes the test evidence available to the review gate.' },
+  check: { prompt: 'Where should a workflow put a mechanical check that runs on every revision?', choices: ['In a fixed step with a test record', 'In a model request that can choose whether it runs', 'In an optional discussion after accepting the patch'], correct: 0, explanation: 'A fixed verification step keeps a repeatable condition visible and makes the test evidence available to the review gate.' },
   references: ['curriculum', 'frameworks', 'patterns', 'provenance'],
 });
 
@@ -89,9 +89,11 @@ const trace = practice({
   title: 'Compare workflows using the same acceptance criteria',
   outcome: 'Read a trace and compare two designs using fixed fixtures, defined denominators and observed costs.',
   prerequisites: ['repository-workflow', 'admission-and-resource-budgets'],
+  markdown: true,
+  relevance: 'Optional refresher. [Read a trace as a set of timed dependencies](#course/observability-reliability-engineering/traces-and-dependencies).',
   intuition: 'A run ended in 9 seconds and displayed a success message. The team still needs to know whether it checked the correct revision and how a fixed workflow would have performed.',
   concepts: [
-    ['Record visible operations', 'A trace links the operations observed during one run. A span records one operation and its start, end and attributes. Carry the run identifier across workers. Record attempt, task version, result type and cost where useful, and keep sensitive values outside diagnostic records.'],
+    ['Record visible operations', 'An execution trace links the operations observed during one run. A span records one operation and its start, end and attributes. Carry the run identifier across workers. Record attempt, task version, result type and cost where useful, and keep sensitive values outside diagnostic records.'],
     ['Compare like with like', 'Use the same issue set, baseline revisions, permissions and acceptance criteria for each workflow. Count tasks that finish correctly, need human review or fail. Include timeouts and holds in the denominator of an all-task success rate. Record resources used by failures too.'],
     ['Explain what the comparison covers', 'A controlled comparison changes the design while keeping key inputs fixed. A repeat run can expose nondeterministic behaviour. A trace can confirm which tools ran and what they returned. It gives evidence about observed operations and can miss activity the system did not instrument.'],
   ],
@@ -99,7 +101,7 @@ const trace = practice({
   exercise: ['A workflow receives eight tickets. Six complete correctly, one times out and one awaits review. Report its correct all-task rate.', 'Use all eight assigned tasks. The rate is 6/8 = 75%. Report the timeout and the hold separately so a reader can see where work stalled.'],
   check: { prompt: 'Which setup best isolates the difference between a fixed workflow and an agentic variant?', choices: ['Use easy tasks for the fixed workflow and hard tasks for the agent', 'Run both against the same fixtures and acceptance rules', 'Compare the fastest successful run from each'], correct: 1, explanation: 'Matching tasks and acceptance rules lets the design comparison include successful, incorrect and incomplete runs on the same basis.' },
   lab: 'reviewing-a-revision',
-  labPrompt: 'Compare Read fixture with Missing fixture ID. Inspect all visible operations and explain why the shorter trace does not establish a successful read.',
+  labPrompt: 'Compare Read fixture with Missing fixture identifier. Inspect all visible operations and explain why the shorter trace does not establish a successful read.',
   references: ['trace', 'frameworks', 'patterns'],
 });
 

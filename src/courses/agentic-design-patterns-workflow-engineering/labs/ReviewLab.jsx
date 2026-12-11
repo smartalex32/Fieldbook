@@ -6,29 +6,35 @@ export default function ReviewLab() {
   const [latest, setLatest] = useState(false);
   const [newTest, setNewTest] = useState(false);
   const [newApproval, setNewApproval] = useState(false);
+  const [testsPassed, setTestsPassed] = useState(true);
+  const [sharedTarget, setSharedTarget] = useState(false);
   const [request, setRequest] = useState('read-fixture');
   const [spanIndex, setSpanIndex] = useState(1);
   const revision = latest ? 'B' : 'A';
   const approvedRevision = newApproval ? 'B' : 'A';
   const verifiedRevision = newTest ? 'B' : 'A';
-  const result = integrationDecision({ revision, approvedRevision, verifiedRevision, testsPassed: true });
+  const target = sharedTarget ? 'shared' : 'practice';
+  const result = integrationDecision({ revision, approvedRevision, verifiedRevision, testsPassed, target, approvedTarget: 'practice', approvedAction: 'integrate' });
   const spans = fixtureTrace(request);
   const span = spans[spanIndex - 1];
 
-  return <>
+  return <div className="extra-lab">
+    <p className="lab-caption">Synthetic evidence, approval decisions and a tool execution trace</p>
     <div className="lab-controls">
-      <label><input type="checkbox" checked={latest} onChange={event => setLatest(event.target.checked)} /> Select proposed revision B</label>
-      <label><input type="checkbox" checked={newTest} onChange={event => setNewTest(event.target.checked)} /> Use passing test for revision B</label>
-      <label><input type="checkbox" checked={newApproval} onChange={event => setNewApproval(event.target.checked)} /> Use approval for revision B</label>
+      <label className="lab-toggle"><input type="checkbox" checked={latest} onChange={event => setLatest(event.target.checked)} /> Select proposed revision B</label>
+      <label className="lab-toggle"><input type="checkbox" checked={newTest} onChange={event => setNewTest(event.target.checked)} /> Use test for revision B</label>
+      <label className="lab-toggle"><input type="checkbox" checked={newApproval} onChange={event => setNewApproval(event.target.checked)} /> Use approval for revision B</label>
+      <label className="lab-toggle"><input type="checkbox" checked={testsPassed} onChange={event => setTestsPassed(event.target.checked)} /> Test passed</label>
+      <label className="lab-toggle"><input type="checkbox" checked={sharedTarget} onChange={event => setSharedTarget(event.target.checked)} /> Select shared branch</label>
     </div>
-    <Metrics items={[[ 'Proposed revision', revision], ['Tested revision', verifiedRevision], ['Approved revision', approvedRevision], ['Required action', result]]} />
-    <p>The rule checks revision identity. All displayed tests passed on their own revision. Real approval also names the exact action, responsible person, target and expiry if applicable.</p>
+    <Metrics items={[[ 'Proposed revision', revision], ['Tested revision', verifiedRevision], ['Approved revision', approvedRevision], ['Requested target', target], ['Required action', result]]} />
+    <p>The approval always applies to integration into the practice branch. The rule checks the test outcome, identities, action and target. Real approval also names a responsible person and an expiry when needed.</p>
     <div className="lab-controls">
       <label className="lab-control extra-control">
         Fixture request
         <select value={request} onChange={event => { setRequest(event.target.value); setSpanIndex(1); }}>
           <option value="read-fixture">Read fixture</option>
-          <option value="omitted-id">Missing fixture ID</option>
+          <option value="omitted-id">Missing fixture identifier</option>
           <option value="write-status">Change review status</option>
         </select>
       </label>
@@ -43,5 +49,5 @@ export default function ReviewLab() {
     </Axes>
     <Metrics items={[[ 'Operation', span.name], ['Elapsed', (span.end - span.start) + ' s'], ['Recorded outcome', span.outcome]]} />
     <p>The trace uses fixed durations and a synthetic read-only tool. When validation or authorization denies the request, the trace ends before the tool call. Use the operation control to inspect the evidence behind each plotted bar.</p>
-  </>;
+  </div>;
 }

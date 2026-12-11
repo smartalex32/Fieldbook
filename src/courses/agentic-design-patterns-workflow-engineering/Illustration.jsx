@@ -14,9 +14,9 @@ const figures = {
     title: 'A state changes after the right event',
     caption: 'Recording an upload enables validation. A passing test ends the job. A failed test leaves a correction to make.',
     rows: [
-      ['Waiting for file', 'Upload recorded', 'Ready to check'],
-      ['Ready to check', 'Passing test', 'Done'],
-      ['Ready to check', 'Failed test', 'Needs correction'],
+      ['Waiting for file', 'Upload recorded', 'Ready to validate'],
+      ['Ready to validate', 'Valid result', 'Done'],
+      ['Ready to validate', 'Invalid result', 'Needs correction'],
     ],
   },
   'assign-the-parts': {
@@ -54,17 +54,20 @@ const figures = {
 };
 
 export default function Illustration({ lesson }) {
-  const { title, caption, rows } = figures[lesson.id];
+  const figure = figures[lesson.id];
+  if (!figure) return null;
+  const { title, caption, rows } = figure;
   return <StaticFigure title={title} caption={caption} viewBox={`0 0 420 ${rows.length * 52 + 14}`}>
     {rows.map(([input, operation, outcome], index) => (
       <g key={input + operation} transform={`translate(6 ${10 + index * 52})`}>
         <g fill="var(--surface)" stroke="var(--chart-secondary)">
           <rect width="124" height="36" rx="5" />
-          <rect x="142" width="124" height="36" rx="5" stroke="var(--chart-primary)" strokeDasharray={index === 1 ? '4 2' : undefined} />
+          <rect x="142" width="124" height="36" rx="5" stroke="var(--chart-primary)"
+            strokeDasharray={lesson.id === 'who-decides-next' && index === 1 ? '4 2' : undefined} />
           <rect x="284" width="124" height="36" rx="5" />
         </g>
         <path d="M124 18h15m-5-5 5 5-5 5m132-5h15m-5-5 5 5-5 5" fill="none" stroke="var(--muted)" />
-        <g fill="var(--text)" textAnchor="middle" dominantBaseline="central" fontSize="13">
+        <g fill="var(--text)" textAnchor="middle" dominantBaseline="central" fontSize="12">
           <text x="62" y="18">{input}</text>
           <text x="204" y="18">{operation}</text>
           <text x="346" y="18">{outcome}</text>

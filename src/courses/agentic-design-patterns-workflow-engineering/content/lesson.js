@@ -16,7 +16,7 @@ export const sources = {
 
 export function reading({ id, title, summary, lines, references, ...fields }) {
   return {
-    id, title, summary, outcome: summary, minutes: 5, intro: true, illustration: false,
+    id, title, summary, minutes: 5, intro: true, illustration: false,
     concepts: lines.map(([title, text]) => ({ title, text })),
     questions: [],
     sources: references.map(key => sources[key]),
@@ -28,7 +28,7 @@ export function practice({ id, title, outcome, concepts, example, exercise, chec
   const [exampleTitle, text] = example;
   const [prompt, answer] = exercise;
   return {
-    id, title, summary: outcome, outcome, minutes: 15, illustration: false,
+    id, title, summary: outcome, minutes: 15, illustration: false,
     concepts: concepts.map(([title, text]) => ({ title, text })),
     examples: [{ title: exampleTitle, text }],
     questions: [{ prompt, answer }],
