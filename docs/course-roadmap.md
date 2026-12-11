@@ -123,19 +123,17 @@ The [lesson concept maps](sensors-aerospace-lesson-flow.md) track the revised or
 
 ## Future technical course backlog
 
-The entries below reserve course IDs and record scope for the 90-course expansion. Batches 15 and 16 are registered on the expansion branch. Batches 17 and 18 are authorized to proceed in sequence. Prerequisites recommend entry skills. Dependencies identify Fieldbook courses to draw on for preparation, examples or scope boundaries. Reserved courses are candidates for further study until they are registered.
+The entries below record scope and status for the authorised 90-course expansion. Prerequisites recommend entry skills. Dependencies identify Fieldbook courses to draw on for preparation, examples or scope boundaries.
 
-| Catalog reconciliation | Courses |
+| Catalog checkpoint | Registered courses |
 | --- | ---: |
-| Registered at the end of Batch 14 | 70 |
-| Registered in Batch 15 | 5 |
-| **Registered after Batch 15** | **75** |
-| Registered on the Batch 16 integration branch | 5 |
-| **Currently registered on the expansion branch** | **80** |
-| Remaining reserved courses in Batches 17–18 | 10 |
-| Target after Batch 18 registration | **90** |
+| End of Batch 14 | 70 |
+| End of Batch 15 | 75 |
+| Batch 16 integration branch | 80 |
+| Batch 17 integration branch | 85 |
+| **Batch 18 integration branch** | **90** |
 
-The [registry](../src/courses.js) contains all five courses from each of Batches 15 and 16. The [catalog listings](../src/catalog/planned.js) retain the remaining reservations.
+All authorised IDs are present in the [registry](../src/courses.js). The [planned course listings](../src/catalog/planned.js) are empty on the Batch 18 integration branch.
 
 ### Batch 15 — Advanced Sensing & Networks
 
@@ -177,11 +175,11 @@ The integration branch registers all five courses at 85 registered courses. The 
 
 | Proposed ID | Course | Recommended discipline | Recommended entry skills | Preliminary scope | Dependencies (course IDs) | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| `knowledge-graphs-semantic-engineering` | Knowledge Graphs & Semantic Engineering | Artificial Intelligence & Data Systems | Data modelling, identifiers, queries and basic graph concepts | Graph databases and property graphs, RDF, OWL, SPARQL, ontologies and semantic relationships, entity resolution, reasoning, graph queries and graph-based retrieval-augmented generation (GraphRAG) | `database-engineering`, `data-engineering`, `graph-theory-network-science`, `generative-ai-agentic-systems` | Authorized · queued |
-| `scientific-machine-learning-physics-informed-modeling` | Scientific Machine Learning & Physics-Informed Modeling | Modeling, Simulation & High-Performance Computing | Differential equations, numerical simulation, statistics and introductory machine learning | Physics-informed neural networks, surrogate and reduced-order models, operator learning, differentiable simulation, inverse problems and hybrid physics/ML modelling | `ai-ml`, `numerical-methods`, `modeling-simulation`, `hpc`, `verification-validation-accreditation` | Authorized · queued |
-| `ai-evaluation-assurance-reliability` | AI Evaluation, Assurance & Reliability | Artificial Intelligence & Data Systems | Test design, evaluation statistics and experience with model or agent workflows | Evaluation datasets and model comparison, agent benchmarks and task success metrics, grounding, uncertainty, hallucination measurement, tool-use verification, regression testing and AI system assurance | `verification-validation-accreditation`, `software-testing-quality-engineering`, `generative-ai-agentic-systems`, `probability-statistics-data-analysis`, `agentic-design-patterns-workflow-engineering` | Authorized · queued |
-| `satellite-navigation-precision-timing` | Satellite Navigation & Precision Timing | Space Systems & Orbital Mechanics | Coordinate frames, basic estimation, radio ranging and time standards | Global navigation satellite system (GNSS) architecture, pseudoranges and positioning geometry, clock and atmospheric errors, differential positioning, real-time kinematic positioning (RTK), precision timing and navigation uncertainty | `coordinate-systems-transformations`, `guidance-navigation-control`, `sensor-fusion-state-estimation`, `communications-engineering`, `orbital-mechanics-space-systems` | Authorized · queued |
-| `materials-characterization-failure-analysis` | Materials Characterization & Failure Analysis | Physics, Mechanics & Materials | Material structure and mechanical response, measurement uncertainty and basic failure mechanisms | Electron microscopy, spectroscopy, X-ray diffraction, mechanical and nondestructive testing, fatigue, fracture surfaces, degradation and evidence-led materials failure investigation | `mechanical-engineering-materials-science`, `advanced-materials-nanotechnology`, `instrumentation-measurement-science`, `root-cause-analysis` | Authorized · queued |
+| `knowledge-graphs-semantic-engineering` | [Knowledge Graphs & Semantic Engineering](knowledge-graphs-semantic-engineering-course-plan.md) | Artificial Intelligence & Data Systems | Data modelling, identifiers, queries and basic graph concepts | Graph databases and property graphs, RDF, OWL, SPARQL, ontologies and semantic relationships, entity resolution, reasoning, graph queries and graph-based retrieval-augmented generation (GraphRAG) | `database-engineering`, `data-engineering`, `graph-theory-network-science`, `generative-ai-agentic-systems` | Registered · release checks in progress · human SME pending |
+| `scientific-machine-learning-physics-informed-modeling` | [Scientific Machine Learning & Physics-Informed Modeling](scientific-machine-learning-physics-informed-modeling-course-plan.md) | Modeling, Simulation & High-Performance Computing | Differential equations, numerical simulation, statistics and introductory machine learning | Physics-informed neural networks, surrogate and reduced-order models, operator learning, differentiable simulation, inverse problems and hybrid physics/ML modelling | `ai-ml`, `numerical-methods`, `modeling-simulation`, `hpc`, `verification-validation-accreditation` | Registered · release checks in progress · human SME pending |
+| `ai-evaluation-assurance-reliability` | [AI Evaluation, Assurance & Reliability](ai-evaluation-assurance-reliability-course-plan.md) | Artificial Intelligence & Data Systems | Test design, evaluation statistics and experience with model or agent workflows | Evaluation datasets and model comparison, agent benchmarks and task success metrics, grounding, uncertainty, hallucination measurement, tool-use verification, regression testing and AI system assurance | `verification-validation-accreditation`, `software-testing-quality-engineering`, `generative-ai-agentic-systems`, `probability-statistics-data-analysis`, `agentic-design-patterns-workflow-engineering` | Registered · release checks in progress · human SME pending |
+| `satellite-navigation-precision-timing` | [Satellite Navigation & Precision Timing](satellite-navigation-precision-timing-course-plan.md) | Space Systems & Orbital Mechanics | Coordinate frames, basic estimation, radio ranging and time standards | Global navigation satellite system (GNSS) architecture, pseudoranges and positioning geometry, clock and atmospheric errors, differential positioning, real-time kinematic positioning (RTK), precision timing and navigation uncertainty | `coordinate-systems-transformations`, `guidance-navigation-control`, `sensor-fusion-state-estimation`, `communications-engineering`, `orbital-mechanics-space-systems` | Registered · release checks in progress · human SME pending |
+| `materials-characterization-failure-analysis` | [Materials Characterization & Failure Analysis](materials-characterization-failure-analysis-course-plan.md) | Physics, Mechanics & Materials | Material structure and mechanical response, measurement uncertainty and basic failure mechanisms | Electron microscopy, spectroscopy, X-ray diffraction, mechanical and nondestructive testing, fatigue, fracture surfaces, degradation and evidence-led materials failure investigation | `mechanical-engineering-materials-science`, `advanced-materials-nanotechnology`, `instrumentation-measurement-science`, `root-cause-analysis` | Registered · release checks in progress · human SME pending |
 
 ### Preliminary curriculum boundaries
 
