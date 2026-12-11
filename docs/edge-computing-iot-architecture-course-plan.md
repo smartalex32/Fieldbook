@@ -11,7 +11,7 @@ One synthetic case runs through the course. The **Alder Basin Environmental Netw
 | Element | Synthetic specification |
 | --- | --- |
 | Field nodes | 48 battery-powered nodes in 4 clusters of 12. Each measures stream stage (mm), water temperature (°C) and turbidity (NTU) every 60 s, or every 10 s in storm mode. One reading is 24 B. A microcontroller with 32 KiB of RAM and 256 KiB of flash. A 3.6 V primary cell with 13,000 mAh rated capacity, of which 80 % is treated as usable. |
-| Actuator | An automatic water sampler at each stream node. A sharp stage rise must start it within 5 s. |
+| Actuator | An automatic water sampler at each stream node. The sampler must start within 5 s of a detected sharp stage rise. Budget detection separately. |
 | Field radio | A low-power wide-area radio in a star topology from nodes to their cluster gateway. One uplink or downlink transfer takes 3 s including the duty-cycle wait. |
 | Gateways | 4 ridge gateways running Linux on a 64-bit ARM board with 4 GB of RAM, 32 GB of industrial flash and an optional neural processing unit (NPU). Solar-powered with a battery. Two gateways have a smoke camera that captures one 120 kB image per minute. |
 | Backhaul | Cellular, 1,000 kbit/s usable uplink and 120 ms round-trip time when available. Outages of up to 18 h occur several times a season. |
@@ -138,7 +138,7 @@ All sources were accessed between 10 and 11 December 2026. **Inspected** means t
 
 - ACM/IEEE-CS/AAAI Joint Task Force. *Computer Science Curricula 2023*, Body of Knowledge: NC-Applications, NC-Fundamentals, NC-Mobility, NC-Reliability, SPD-Embedded, AR-Heterogeneity, GIT-Physical, PDC-Communication and SEC-SEP (2024). Inspected. [Body of Knowledge PDF](https://csed.acm.org/wp-content/uploads/2024/04/3.1-Body-of-Knowledge-1.pdf)
 - Buyya, R. and Srirama, S. N. (eds.). *Fog and Edge Computing: Principles and Paradigms*. Wiley Series on Parallel and Distributed Computing (2019), ISBN 978-1-119-52498-4. Contents inspected. [Publisher page](https://www.wiley.com/en-us/Fog+and+Edge+Computing%3A+Principles+and+Paradigms-p-9781119524984) · [Contents excerpt](https://media.wiley.com/product_data/excerpt/89/11195249/1119524989-3.pdf)
-- Janapa Reddi, V. et al. *Machine Learning Systems*, Volume I (v0.8.3, November 2026). Table of contents and chapter 10 inspected. [Volume I](https://mlsysbook.ai/vol1/) · [Chapter 10 Model Compression](https://mlsysbook.ai/vol1/10_model_compression/10_model_compression.html)
+- Janapa Reddi, V. et al. *Machine Learning Systems*, Volume I (v0.8.3, November 2026). Table of contents and chapters 10 and 14 inspected. [Volume I](https://mlsysbook.ai/vol1/) · [Chapter 10 Model Compression](https://mlsysbook.ai/vol1/10_model_compression/10_model_compression.html) · [Chapter 14 ML Operations](https://mlsysbook.ai/vol1/14_ml_ops/14_ml_ops.html)
 
 ### Agency publications and standards
 
@@ -152,6 +152,7 @@ All sources were accessed between 10 and 11 December 2026. **Inspected** means t
 - IETF RFC 9019, *A Firmware Update Architecture for Internet of Things* (2021), §§1–3. Inspected in part. [RFC 9019](https://www.rfc-editor.org/rfc/rfc9019)
 - IETF RFC 9334, *Remote ATtestation procedureS (RATS) Architecture* (2023), §4. Inspected. [RFC 9334](https://www.rfc-editor.org/rfc/rfc9334)
 - IETF RFC 5905, *Network Time Protocol Version 4* (2010), §7.3 and §8. Inspected. [RFC 5905](https://www.rfc-editor.org/rfc/rfc5905)
+- IETF RFC 9171, *Bundle Protocol Version 7* (2022), §§1 and 4.3.1. Inspected. [RFC 9171](https://www.rfc-editor.org/rfc/rfc9171)
 - IETF RFC 7252, *The Constrained Application Protocol (CoAP)* (2014), §§4.2–4.8. Inspected for the Messaging course on 9 December 2026. [RFC 7252](https://www.rfc-editor.org/rfc/rfc7252)
 - OASIS. *MQTT Version 5.0* (2019), §§3.1.2.11, 4.3, 4.9. Inspected for the Messaging course. [Specification](https://docs.oasis-open.org/mqtt/mqtt/v5.0/mqtt-v5.0.html)
 - Object Management Group. *Data Distribution Service (DDS) 1.4* (2015), §2.2.3. Inspected for the Messaging course. [Specification](https://www.omg.org/spec/DDS/1.4/)
@@ -317,7 +318,7 @@ Identify, update, observe and recover devices at scale, then defend an architect
 | `trust-orientation` — Why devices need their own identity (*intro*) | A shared password is printed on every node label. Device lifecycle, identity, authentication, authorisation, public-key certificate, private key, trust anchor. |
 | `device-identity` — Device identity and authentication | Let the cloud know a reading came from gateway G3. Unique identifier, initial device identifier (IDevID), locally significant identifier (LDevID), mutual TLS, digital signature, hardware-protected key, attestation roles. Prereq `trust-orientation`. |
 | `secure-provisioning` — Secure device provisioning | Forty-eight nodes arrive from the factory. Pledge, registrar, voucher, manufacturer authorised signing authority, ownership transfer, provisioning records. Prereq `device-identity`. Figure: provisioning chain. |
-| `firmware-updates` — Firmware and software updates | A bad update could brick a gateway on a ridge. Signed manifest, A/B slots, verification before boot, anti-rollback, staged rollout, recovery. Prereq `secure-provisioning`. Figure: A/B update. |
+| `firmware-updates` — Firmware and software updates | A bad update could brick a gateway on a ridge. Signed manifest, A/B slots, verification before boot, anti-rollback, staged rollout, recovery. Prereq `secure-provisioning`. Figure: A/B update. Lab: OTA rollout. |
 | Review | Identity, provisioning and updates |
 
 #### Unit `fleet-operations` · Fleets, observability and recovery
@@ -346,7 +347,7 @@ Learners produce a placement table, budgets, an outage and reconciliation plan, 
 
 ## Labs
 
-All labs share one lazy component (`labs/EdgeLab.jsx`) and one pure model module (`labs/models.js`) with no React or DOM imports. Each lab has native controls, a **Model assumptions and limits** note and a `<details>` table of exact values. Readouts are guarded so slider extremes never produce `NaN`, `Infinity` or `undefined`.
+All labs share one lazy entry point (`labs/EdgeLab.jsx`). Calculation and rollout models are pure JavaScript in `labs/models.js` and `labs/ota-model.js`. Each lab has native controls, a **Model assumptions and limits** disclosure and a `<details>` table of exact values. Readouts are guarded so slider extremes never produce `NaN`, `Infinity` or `undefined`.
 
 | Lab | Relationship shown | Controls | Lessons | Assumptions and limits |
 | --- | --- | --- | --- | --- |
@@ -356,7 +357,8 @@ All labs share one lazy component (`labs/EdgeLab.jsx`) and one pure model module
 | `resources` | Node battery life from duty cycles, gateway solar energy balance with inference load, and flash lifetime from write rate | View, then view-specific sliders | `constrained-computing`, `energy-trade-offs`, `constrained-model-deployment`, `local-persistence` | Synthetic currents and ratings. No temperature effects, self-discharge or battery ageing. Flash lifetime is a linear endurance estimate. |
 | `inference` | Model size and latency against precision and hardware, and the rounding error of affine quantization | Precision, hardware, model operations, parameters | `quantization`, `hardware-acceleration` | Roofline-style estimate: the slower of compute and memory time plus a fixed overhead. Synthetic effective throughput. Error shown on a fixed weight vector, not on accuracy. |
 | `outage` | Spool fill, loss by class and drain order after an outage | Outage hours, spool capacity, restored link rate, overflow policy, drain order | `store-and-forward` | Constant arrival rates per class. One gateway. Link service counts payload only. |
-| `reconciliation` | How merge strategies and clock skew change the state of two replicas after a partition | Merge strategy, gateway clock skew | `eventual-consistency`, `conflict-resolution` | A fixed script of six edits on two replicas. No network delay during merge. |
+| `reconciliation` | How merge strategies and clock skew change the state of two replicas after a partition | Merge strategy, gateway clock skew | `eventual-consistency`, `conflict-resolution` | A fixed script of seven edits on two replicas. No network delay during merge. |
+| `ota` | Signed-package gating, A/B trial recovery and the number of devices exposed by rollout strategy | Strategy, synthetic release outcome, waves requested, later waves approved, automatic recovery | `firmware-updates` | Independent 200-device bench fixture with a fixed one-in-ten cold-boot regression. No update package or live networking. |
 
 ### Model witnesses calculated before implementation
 
@@ -380,10 +382,11 @@ All labs share one lazy component (`labs/EdgeLab.jsx`) and one pure model module
 | `reconciliation` | Record-level last-writer-wins, no skew | The cloud's last edit (minute 100) beats the gateway's (minute 95). The field-measured offset, the cleaning flag and 360 readings are lost. Count 10,040 instead of 10,400 |
 | `reconciliation` | Field-level last-writer-wins, gateway clock 60 min fast | Gateway values win every field. Count 10,360 and the cloud's two flags are lost |
 | `reconciliation` | CRDT merge | Count 10,400. Flags {icing, sensor-cleaned, turbidity-spike} under add-wins, because the cloud re-added icing concurrently. Offset keeps +12 and +9 as concurrent values and the domain rule selects the field measurement, +12 mm |
+| `ota` | 10-device canary, signed cold-boot regression and automatic recovery | 9 updated, 1 recovered, 190 held. All-at-once without recovery leaves 20 of 200 requiring intervention. Failed signatures produce no trial boots. |
 
 ### Visual direction
 
-The Batch 16 visual specification from Gemini (`docs/batch-16/visual-design.md`) governs when it lands. Until then the course follows the Batch 15 contract:
+The course uses the [Batch 16 visual specification](batch-16/visual-design.md#5-course-4--edge-computing--iot-architecture-edge-computing-iot-architecture). The placement, latency and resource budgets use the same Alder Basin assumptions across separate labs. Outage storage and conflict choices each have a lab. The inference lab plots memory fit, latency and weight error and directs learners to field validation for accuracy. A separate OTA bench fixture demonstrates staged activation and rollback. The figures and labs share these practices:
 
 - Theme roles from `src/styles/theme.css` through CSS custom properties only. Lime and amber chart tokens are used for strokes and fills, never for small text. SVG labels use `var(--text)` or `var(--muted)` with a `var(--chart-halo)` halo.
 - Non-colour encoding: every state carries a text tag (`MEETS`, `MISSES`, `OFFLINE OK`, `NEEDS LINK`, `LOST`, `CONFLICT`, `FITS`, `DEFICIT`) or a dash pattern.
@@ -396,11 +399,11 @@ Static figures (in `Illustration.jsx`):
 | Lesson | Figure |
 | --- | --- |
 | `edge-orientation` | Alder Basin topology: nodes, gateways, camera, backhaul and regional cloud |
-| `cloud-fog-edge-models` | Tier continuum: device count rising downward, latency rising upward |
+| `cloud-fog-edge-models` | Tier continuum: device, fog and cloud responsibilities and link dependencies |
 | `sensor-actuator-networks` | Star, mesh and star-of-stars topologies |
 | `devices-and-gateways` | Device ladder from Class 0 microcontroller to cloud server with memory on a logarithmic scale |
 | `observations-estimates-decisions` | Observation, estimate and decision records with their provenance links |
-| `quantization` | Affine mapping from real values to 8-bit integers with scale and zero point |
+| `quantization` | Weight storage by bit width, with the affine reconstruction rule |
 | `store-and-forward` | Gateway spool with three priority classes and two drain orders |
 | `conflict-resolution` | Two replicas editing N07 during a partition and the merge |
 | `secure-provisioning` | Pledge, registrar and manufacturer authority exchanging a voucher |

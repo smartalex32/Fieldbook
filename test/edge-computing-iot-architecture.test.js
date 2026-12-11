@@ -1,10 +1,14 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { createCatalog } from '../src/catalog.js';
+import { catalog as publishedCatalog } from '../src/courses.js';
+import definition from '../src/courses/edge-computing-iot-architecture/course.js';
 import {
   affineQuantize, availability, defaultPlacement, drainSeconds, filterSeries, flashLifetime, gatewayPower,
   hydrograph, inferenceEstimate, latencyComparison, latencyCurve, mergeStrategies, nodeEnergy, ntpOffset,
   outagePlan, placementPlan, reconcile, sampleWeights, transmissionSeconds,
 } from '../src/courses/edge-computing-iot-architecture/labs/models.js';
+import { releaseCases, rolloutStrategies, simulateRollout } from '../src/courses/edge-computing-iot-architecture/labs/ota-model.js';
 
 const close = (actual, expected, tolerance, label) =>
   assert.ok(Math.abs(actual - expected) <= tolerance, `${label ?? ''} expected ${expected} ± ${tolerance}, got ${actual}`);
@@ -151,7 +155,13 @@ test('outage spool reproduces fill, loss, drain and priority delivery witnesses'
   assert.equal(short.lostBytes, 0);
   assert.equal(short.fillSeconds, null);
   assert.equal(outagePlan({ linkKbps: 16 }).drainSeconds, null, 'a link slower than arrivals never drains');
-  assert.equal(outagePlan({ outageHours: 0 }).drainSeconds, 0);
+  const disconnectedEmpty = outagePlan({ outageHours: 0, linkKbps: 0 });
+  assert.equal(disconnectedEmpty.drainSeconds, 0);
+  assert.equal(disconnectedEmpty.urgentSeconds, 0);
+  assert.equal(disconnectedEmpty.storedBytes, 0);
+  assert.equal(disconnectedEmpty.lostBytes, 0);
+  assert.ok(plan.samples.some(sample => sample.hour === 12));
+  assert.ok(plan.samples.some(sample => Math.abs(sample.hour - (12 + plan.drainSeconds / 3600)) < 1e-10 && sample.backlog < 1e-6));
   assert.ok(outagePlan({ linkKbps: 0 }).samples.every(sample => Number.isFinite(sample.backlog)));
   const extended = outagePlan({ outageHours: 60 });
   assert.ok(extended.samples.some(sample => sample.hour === 60 && sample.backlog > 0));
@@ -192,4 +202,87 @@ test('worked-example helpers match RFC 5905 and availability arithmetic', () => 
   close(sample.delay, 0.12, 1e-9, 'delay');
   close(availability(97, 3), 0.97, 1e-12, 'availability');
   assert.throws(() => availability(0, 0), RangeError);
+});
+
+test('staged updates contain cold-boot regressions and keep every device accounted for', () => {
+  const staged = simulateRollout({ stage: 3, release: 'cold-boot' });
+  assert.equal(staged.updated, 9);
+  assert.equal(staged.recovered, 1);
+  assert.equal(staged.held, 190);
+  assert.equal(staged.degraded, 0);
+  assert.equal(staged.halted, true);
+  const all = simulateRollout({ stage: 1, release: 'cold-boot', strategy: 'all', rollback: false });
+  assert.equal(all.updated, 180);
+  assert.equal(all.degraded, 20);
+  assert.equal(all.held, 0);
+  for (const strategy of Object.keys(rolloutStrategies)) {
+    for (const release of Object.keys(releaseCases)) {
+      for (const stage of [0, 1, 2, 3]) {
+        const result = simulateRollout({ stage, strategy, release });
+        assert.equal(result.updated + result.held + result.recovered + result.rejected + result.degraded, 200);
+      }
+    }
+  }
+});
+
+test('the update gate rejects ineligible packages and manual advancement requires approval', () => {
+  const bad = simulateRollout({ stage: 3, release: 'rejected' });
+  assert.equal(bad.rejected, 10);
+  assert.equal(bad.held, 190);
+  assert.equal(bad.updated, 0);
+  assert.equal(simulateRollout({ stage: 0 }).held, 200);
+  assert.equal(simulateRollout({ stage: 3 }).updated, 200);
+  assert.equal(simulateRollout({ stage: 3, strategy: 'manual' }).updated, 10);
+  assert.equal(simulateRollout({ stage: 3, strategy: 'manual', approvedWaves: 1 }).updated, 60);
+  assert.equal(simulateRollout({ stage: 3, strategy: 'manual', approvedWaves: 2 }).updated, 200);
+});
+
+test('course manifest matches the plan and every practice has a reachable review', () => {
+  const catalog = createCatalog([definition]);
+  const course = catalog.coursesById.get(definition.id);
+  const base = '#course/' + definition.id;
+  const units = definition.curriculum.flatMap(group => group.units);
+  assert.deepEqual(units.map(unit => unit.id), [
+    'computing-tiers', 'placement', 'edge-data', 'edge-ai', 'field-protocols',
+    'offline-first', 'synchronization', 'device-trust', 'fleet-operations', 'edge-systems',
+  ]);
+  assert.equal(course.lessons.length, 46);
+  assert.equal(course.assessments.size, 47);
+  assert.equal(course.lessons.reduce((sum, lesson) => sum + lesson.minutes, 0) + units.length * 5 + 90, course.overview.minutes);
+  assert.equal(catalog.resolveRoute(base).lesson.id, 'edge-orientation');
+  assert.equal(catalog.resolveRoute(base + '/reference').page, 'reference');
+  assert.equal(catalog.resolveRoute(base + '/sources').page, 'sources');
+  assert.equal(catalog.resolveRoute(base + '/assessment/' + course.capstone.id).page, 'assessment');
+  assert.equal(course.capstone.criteria.length, 6);
+  assert.equal(course.capstone.questions.length, 4);
+
+  const seenLabs = new Set();
+  for (const unit of units) {
+    const [intro, ...practices] = unit.lessons;
+    assert.equal(intro.intro, true);
+    assert.deepEqual(intro.questions, []);
+    for (const field of ['lab', 'knowledgeCheck', 'examples']) assert.equal(intro[field], undefined);
+    assert.deepEqual(unit.assessment.questions.map(item => item.lessonId), practices.map(lesson => lesson.id));
+    for (const [index, lesson] of practices.entries()) {
+      assert.deepEqual(lesson.prerequisites, [unit.lessons[index].id]);
+      assert.equal(lesson.examples.length, 1);
+      assert.ok(lesson.questions.length >= 2);
+      assert.equal(lesson.knowledgeCheck.questions[0].lessonId, lesson.id);
+      assert.equal(catalog.resolveRoute(base + '/' + lesson.id).lesson.id, lesson.id);
+      if (lesson.lab) {
+        assert.equal(lesson.labOptions.kind, lesson.lab);
+        assert.ok(definition.labs[lesson.lab]);
+        seenLabs.add(lesson.lab);
+      }
+    }
+  }
+  assert.deepEqual([...seenLabs].sort(), Object.keys(definition.labs).sort());
+  assert.equal(course.lessons.filter(lesson => lesson.illustration).length, 12);
+  for (const lesson of course.lessons) {
+    assert.ok(lesson.sources.length > 0, lesson.id);
+    if (lesson.figureAfter) assert.ok(lesson.concepts.some(concept => concept.title === lesson.figureAfter));
+    for (const match of (lesson.relevance ?? '').matchAll(/#course\/([^/)]+)\/([^)]+)/g)) {
+      assert.ok(publishedCatalog.coursesById.get(match[1])?.lessonsById.has(match[2]), match[0]);
+    }
+  }
 });

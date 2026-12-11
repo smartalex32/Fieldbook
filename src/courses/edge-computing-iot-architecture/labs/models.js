@@ -173,7 +173,6 @@ export function placementPlan({ placement = defaultPlacement, linkKbps = basin.b
     rows, bytesPerDay, capacity, utilisation: finite(utilisation),
     monthlyGb, monthlyCost: monthlyGb * pricePerGb,
     outage,
-
   };
 }
 
@@ -391,7 +390,8 @@ export function outagePlan({ outageHours = 12, spoolMb = 64, linkKbps = 256, ove
   const spare = service - totalRate;
   const drainSeconds = storedBytes === 0 ? 0 : spare > 0 ? storedBytes / spare : null;
   let urgentSeconds;
-  if (service <= 0) urgentSeconds = null;
+  if (stored.alert + stored.reading === 0) urgentSeconds = 0;
+  else if (service <= 0) urgentSeconds = null;
   else if (order === 'fifo') {
     // The last outage reading waits behind the whole stored backlog.
     urgentSeconds = storedBytes / service;
@@ -400,11 +400,14 @@ export function outagePlan({ outageHours = 12, spoolMb = 64, linkKbps = 256, ove
     urgentSeconds = service > urgentRate ? (stored.alert + stored.reading) / (service - urgentRate) : null;
   }
   const end = Math.max(1, Math.ceil((seconds + (drainSeconds ?? 12 * 3600)) / 3600));
-  const sampleCount = Math.min(192, end * 4);
-  const boundaries = [seconds, seconds + (drainSeconds ?? 0), fillSeconds].filter(value => value !== null);
-  const times = [...new Set([...Array.from({ length: sampleCount + 1 }, (_, index) => end * 3600 * index / sampleCount), ...boundaries])]
-    .sort((a, b) => a - b);
-  const samples = times.map(t => {
+  const refillSeconds = spare < 0 ? (capacity - storedBytes) / -spare : null;
+  const transitions = [
+    0, seconds, fillSeconds, end * 3600,
+    drainSeconds === null ? null : seconds + drainSeconds,
+    refillSeconds === null ? null : seconds + refillSeconds,
+  ];
+  const moments = [...new Set(transitions.filter(t => t !== null && t <= end * 3600))].sort((a, b) => a - b);
+  const samples = moments.map(t => {
     let backlog;
     if (t <= seconds) backlog = Math.min(capacity, totalRate * t);
     else {
