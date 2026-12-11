@@ -53,6 +53,7 @@ export const reference = {
     { title: 'Before committing a contact', text: 'Record the orbit version, geometric window and mask, verify the antenna booking and turnaround, then check usable seconds, data rate and margin.', lessonId: 'link-during-a-pass' },
     { title: 'Before advancing a procedure', text: 'Check observation time and validity, command evidence, the state and resources the operation needs, and the named approval.', lessonId: 'recovery-planning' },
     { title: 'Keep science evidence usable', text: 'Preserve original time tags, configuration, quality, missing coverage, processing revision and the final receipt state.', lessonId: 'archive-and-distribution' },
+    { title: 'Further study', text: '[Spacecraft Systems Engineering](#course/spacecraft-systems-engineering/overview) derives vehicle resource limits using the separate Larkspur Concept case. [Space Environment & Space Weather](#course/space-environment-space-weather/overview) explains the conditions that change exposure and operations assumptions.' },
   ],
   equations: [
     { title: 'Circular orbit period', text: String.raw`\(T=2\pi\sqrt{r^3/\mu}\). Use orbital radius \(r\) in km and gravitational parameter \(\mu\) in km³/s² for period \(T\) in s.`, lessonId: 'ground-tracks-for-operations' },

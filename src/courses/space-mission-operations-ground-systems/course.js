@@ -38,8 +38,6 @@ export default {
       { label: 'Optional refresher · Thermal noise and link budgets', courseId: 'communications-engineering', lessonId: 'thermal-noise-and-budget', note: 'Before estimating downlink volume, practise adding gains and losses in decibels.' },
       { label: 'Optional refresher · Measurable requirements', courseId: 'systems-engineering', lessonId: 'measurable-requirements', note: 'Use when turning stakeholder needs into operational checks.' },
       { label: 'Optional refresher · Transactional outbox and inbox', courseId: 'messaging-protocols-event-driven-architecture', lessonId: 'outbox-and-inbox', note: 'Use when tracing a retried science product delivery.' },
-      { label: 'Further study · Spacecraft Systems Engineering', courseId: 'spacecraft-systems-engineering', note: 'Study how vehicle designers derive subsystem and resource limits using the separate Larkspur Concept case.' },
-      { label: 'Further study · Space Environment & Space Weather', courseId: 'space-environment-space-weather', note: 'Study the conditions that change spacecraft exposure and operations assumptions.' },
     ],
   },
   curriculum: [

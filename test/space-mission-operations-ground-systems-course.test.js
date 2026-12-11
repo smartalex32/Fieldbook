@@ -59,6 +59,12 @@ test('Larkspur assessments and published preparation resolve alongside the catal
     assert.ok(target, item.label);
     if (item.lessonId) assert.ok(target.lessonsById.has(item.lessonId), item.label);
   }
+  const related = ['spacecraft-systems-engineering', 'space-environment-space-weather'];
+  const reading = course.reference.sheet.find(entry => entry.title === 'Further study');
+  for (const id of related) {
+    assert.ok(reading.text.includes('#course/' + id + '/overview'));
+    assert.ok(!course.overview.prerequisites.some(item => item.courseId === id));
+  }
   for (const lesson of lessons) {
     for (const match of (lesson.relevance ?? '').matchAll(/\(#course\/([\w-]+)\/([\w-]+)\)/g)) {
       assert.ok(catalog.coursesById.get(match[1]).lessons.some(link => link.id === match[2]), lesson.id);
