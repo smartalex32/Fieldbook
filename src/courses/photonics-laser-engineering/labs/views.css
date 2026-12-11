@@ -1,0 +1,52 @@
+.photonics-lab .lab-controls {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+}
+
+.photonics-lab .lab-controls input,
+.photonics-lab summary {
+  min-height: 2.75rem;
+}
+
+.photonics-lab .lab-controls input:focus-visible,
+.photonics-lab summary:focus-visible,
+.photonics-values:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.photonics-lab .lab-controls input,
+.photonics-lab summary,
+.photonics-values {
+  scroll-margin-block: calc(var(--site-header-height, 0px) + var(--lesson-tabs-height, 0px) + 12px) 12px;
+}
+
+.photonics-values {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.photonics-values table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.photonics-values th,
+.photonics-values td {
+  padding: 0.45rem 0.6rem;
+  border-bottom: 1px solid var(--line);
+  text-align: start;
+}
+
+@media (max-width: 600px) {
+  .photonics-lab .lab-control {
+    font-size: max(1rem, 16px);
+  }
+
+  .photonics-lab .lab-control output {
+    font-size: 0.8em;
+  }
+}
+
+.photonics-lab .compact-axes .axis-title {
+  font-size: 15px;
+}
