@@ -1,0 +1,139 @@
+# Photonics & Laser Engineering course plan
+
+## Audience and scope
+
+Course ID `photonics-laser-engineering`, Electromagnetics, RF & Photonics. Applied entry, progressing to first-order engineering estimates and interpretation of measurement evidence. The default audience is STEM professionals outside optics. They should be able to read a graph, rearrange a formula, use scientific notation, convert SI prefixes and evaluate a sine or logarithm with a calculator. Refresh the physics, angles and decibels where used. No coding, optics hardware or laboratory access is required.
+
+The approved attachment sets the scope, and the [Batch 17 preflight](batch-17/preflight.md) sets the case and independent starting witness. Follow an enclosed scientific bench measuring displacement and sending readings through a fibre link. Use microscopy and civilian light detection and ranging as related applications. Use SI units and international English. Continue past the plan checkpoint. Synthetic inputs are labelled, and one published NIST measurement is compared with its published estimate. Safety work is limited to hazard recognition and reviewing controls for enclosed equipment in a managed lab.
+
+## Preparation by stage
+
+| Learner skill | First use | Preparation |
+| --- | --- | --- |
+| Read a graph, convert nm and mm to m and rearrange a product | `waves-and-photons` | Entry skills, checked with the first wavelength conversion |
+| Read a circle as a repeating angle and add signed or complex amplitudes | `wave-phase-bridge`, applied in `coherence-and-interference` | In-course bridge, optional Physics `interference-and-modes` and Applied Engineering Mathematics `complex-numbers` |
+| Project a vector onto an axis | `polarization-of-light` | Explain the projection before Malus's law |
+| Locate a surface normal and use small-angle geometry | `refraction-and-rays`, `diffraction-and-divergence` | Passive bench opening, local sketches and optional EO/IR `optical-diffraction` |
+| Distinguish field amplitude, power and fraction; read a resonance curve | `gaussian-beams`, `optical-resonators` | Wave phase bridge, passive optics, optional RF `standing-waves` |
+| Use a logarithm to express a power ratio, and separate absolute from relative level | `power-and-delay-bridge` | In-course bridge before link calculation |
+| Read pulse delay and distinguish phase from group speed | `fibre-loss-and-dispersion` | Transport opening and power-and-delay bridge |
+| Trace current through a readout; combine independent RMS terms | `photodiode-response`, `detector-noise` | Detection opening, optional Electrical `from-sensor-to-reading`, local square-sum example |
+| Count full periods and infer sub-period phase; use a signed residual with uncertainty | `interferometric-displacement`, `measurement-evidence` | Coherence lesson, metrology opening, local arithmetic |
+| Transfer straight-cavity resonance and link accounting to a chip | `photonic-integrated-circuits` | Resonators, fibre modes, optical link |
+| Read link sensitivity and distinguish a margin from evidence | `bench-to-fibre-review` | Optical link, detector noise, NIST measurement evidence |
+
+Further study links to published Electro-Optical & Infrared Engineering, RF & Electromagnetic Engineering, Communications Engineering, Electrical Engineering Fundamentals and LiDAR Engineering & Point Cloud Processing. Optional preparation uses the existing routes in the preflight.
+
+## Sources
+
+Inspected 11 December 2026. MIT and UCF are independent curriculum anchors. MIT supplies the field and source physics sequence. UCF supplies a component-to-link sequence and its engineering limits.
+
+- Franz X. Kärtner, *6.974 Fundamentals of Photonics: Quantum Electronics*, MIT OpenCourseWare, Spring 2006. [Lecture inventory](https://www.ocw.mit.edu/courses/6-974-fundamentals-of-photonics-quantum-electronics-spring-2006/pages/lecture-notes/) and [chapter 2](https://www.ocw.mit.edu/courses/6-974-fundamentals-of-photonics-quantum-electronics-spring-2006/resources/chapter2/) and [chapter 7](https://www.ocw.mit.edu/courses/6-974-fundamentals-of-photonics-quantum-electronics-spring-2006/resources/chapter7/). Checked round-trip phase and inverse round-trip-time mode spacing in §2.5, Gaussian and cavity models in §2.6, waveguides and fibre in §§2.7–2.9, and the gain–loss threshold and saturation in ch. 7.
+- CREOL, University of Central Florida, *OSE 6474 Fundamentals of Optical Fiber Communications*, course outline. Checked items 1–9 including modal and chromatic dispersion, receiver noise and sensitivity, gain bandwidth and noise, and separate power and rise-time budgets. [Course outline](https://creol.ucf.edu/academics/courses/course-schedule/details/?courseid=186)
+- Nicholas X. Fang, *2.71/2.710 Optics*, MIT OpenCourseWare, Spring 2014. Checked ray and wave approximations, polarization, diffraction and imaging coverage. [Course calendar](https://ocw.mit.edu/courses/2-71-optics-spring-2014/pages/calendar/)
+- G. W. Day and C. F. Stubenrauch, *Laser Far-Field Beam-Profile Measurements by the Focal Plane Technique*, NBS Technical Note 1001, March 1978, §3.1. Checked that waist is the minimum 1/e² irradiance radius and divergence is a far-field half-angle. [Report §3.1](https://nvlpubs.nist.gov/nistpubs/Legacy/TN/nbstechnicalnote1001.pdf#page=14)
+- J. S. Beers and W. B. Penzes, *The NIST Length Scale Interferometer*, Journal of Research of NIST 104(3), 1999, §§2.4.1 and 3.6.3.2. Checked the vacuum wavelength, refractive-index and scale expansion terms, and the published +0.030 µm model estimate versus +0.04 µm measurement with 0.01 µm standard uncertainty. [Paper](https://nvlpubs.nist.gov/nistpubs/jres/104/3/html/j43bee.htm)
+- J. R. Lawall, *How Accurately Can Your Interferometer Interpolate Fringes?*, NIST, 2001. Checked the half-wavelength displacement period and need for interpolation below one fringe. [Publication](https://www.nist.gov/publications/how-accurately-can-your-interferometer-interpolate-fringes-0)
+- NIST, *CODATA recommended values of the fundamental physical constants: 2022*, Table XXXII. Exact speed of light, Planck constant and elementary charge. [Values](https://physics.nist.gov/cuu/pdf/RevModPhys.97.025002.pdf#page=45)
+- ITU-T, *Recommendation G.652: Characteristics of a single-mode optical fibre and cable*, August 2024, §1. Checked the zero-dispersion region near 1310 nm and applicability near 1550 nm. Teaching-case fibre coefficients are synthetic. [Recommendation](https://www.itu.int/epublications/publication/itu-t-g-652-2024-08-characteristics-of-a-single-mode-optical-fibre-and-cable)
+- Hamamatsu Photonics, *Si photodiodes*, technical note KSPD9001E, §2. Checked current responsivity, dark and photocurrent shot noise, thermal noise, noise bandwidth and noise-equivalent power. [Technical note](https://www.hamamatsu.com/content/dam/hamamatsu-photonics/sites/documents/99_SALES_LIBRARY/ssd/si_pd_kspd9001e.pdf)
+- U.S. Occupational Safety and Health Administration, *Laser Hazards*, hazard recognition. Checked classification by accessible exposure, direct and reflected hazards and the effect of viewing optics. [Hazards](https://www.osha.gov/laser-hazards/hazards)
+- David Harvey, *Instrumental Analysis*, §13.2, *Beer's Law*, Chemistry LibreTexts. Checked absorbance as a log ratio and departures due to stray light or broad spectral bandwidth. [Chapter](https://chem.libretexts.org/Bookshelves/Analytical_Chemistry/Instrumental_Analysis_%28LibreTexts%29/13%3A_Introduction_to_Ultraviolet_Visible_Absorption_Spectrometry/13.02%3A_Beer%27s_Law)
+- Raymond G. Beausoleil, *Large-scale integrated photonics for high-performance interconnects*, ACM Journal on Emerging Technologies in Computing Systems 7(2), 2011, eq. 9. Checked the ring free spectral range using group index and circumference. [Paper](https://people.engr.tamu.edu/spalermo/ecen689_oi/large_scale_integrated_photonics_beausoleil_emtech_2011.pdf#page=16)
+- Jason S. Levy, *Integrated Nonlinear Optics in Silicon*, Cornell University dissertation, 2011, ch. 7. Checked second harmonic generation and phase matching on integrated platforms as examples of nonlinear optics. [Dissertation](https://ecommons.cornell.edu/bitstream/1813/30764/1/jsl77.pdf#page=119)
+
+## Coverage map
+
+| Anchor or approved topic | Destination |
+| --- | --- |
+| MIT 1, 2–12 field equations, complex notation and power flow | `light-as-evidence`, `wave-phase-bridge`, `waves-and-photons`. Maxwell interpretations taught, differential derivations deferred. |
+| MIT 2–12 interfaces, mirrors, films and ray systems | `refraction-and-rays`, `focus-and-resolution`. Multilayer transfer matrices deferred. |
+| MIT 2–12 coherence, interferometers, Gaussian propagation and resonators | `coherence-and-interference`, `gaussian-beams`, `optical-resonators`, `interferometric-displacement` |
+| MIT 2–12 anisotropic optics, integrated guides, coupled modes and fibre | `polarization-of-light`, `guided-modes`, `photonic-integrated-circuits`. Full vector and coupled-mode derivations deferred. |
+| MIT 13–19 photons, material states, modes, wave and matrix mechanics | `waves-and-photons`, `gain-and-inversion`. Formal Schrödinger, oscillator, hydrogen, Dirac, and quantum coherent-state calculations deferred. |
+| MIT 20–22 light–matter interaction, absorption, gain and broadening | `gain-and-inversion`, `laser-families-and-pulses`, `optical-spectroscopy`. Rabi oscillations, density matrix and relaxation derivations deferred. |
+| MIT 23–26 laser/amplifier operation, homogeneous/inhomogeneous broadening, pulsed concepts, electro-/acousto-optic modulation | `gain-and-inversion`, `laser-families-and-pulses`, `modulating-light`, `optical-links-and-amplifiers`. Device construction excluded. |
+| UCF 1, 7 system overview, sensitivity, power/timing limits and wavelength multiplexing | `transport-overview`, `optical-links-and-amplifiers`, `bench-to-fibre-review`. Detailed analogue and cable-TV architectures deferred. |
+| UCF 2 multimode, graded index, modal noise, single-mode pulse and polarization dispersion, planar and channel modes, nonlinear effects | `guided-modes`, `fibre-loss-and-dispersion`, `nonlinear-light`. Fibre fabrication deferred. |
+| UCF 3, 5 telecom sources, chirp, noise, electro-optic and electro-absorption control | `laser-families-and-pulses`, `modulating-light`, `detector-noise`. Linewidth-enhancement factor and detailed reflection models deferred. |
+| UCF 4 shot/thermal noise, PIN and APD, bit errors, quantum limit, extinction and timing penalties | `photodiode-response`, `detector-noise`, `optical-links-and-amplifiers`. Full BER and quantum-limit derivations deferred. |
+| UCF 6 erbium-doped fibre and semiconductor amplifiers, gain, saturation and noise | `optical-links-and-amplifiers` |
+| UCF 8 dispersion compensation before/after link, compensating fibre and fibre Bragg gratings | `fibre-loss-and-dispersion` introduces compensation, detailed grating/filter design deferred. |
+| UCF 9 coherent detection and amplitude, phase and frequency modulation | `modulating-light`, `detector-noise`. Detailed coherent receiver processing deferred. |
+| Approved extras: diffraction, focusing, spectroscopy, evidence, microscopic imaging, LiDAR, safety | `diffraction-and-divergence`, `focus-and-resolution`, `optical-spectroscopy`, `measurement-evidence`, `imaging-and-ranging`, `laser-safety` |
+
+## Ordered outline
+
+Seven unit openings and two bridges are explanation-only. Every other lesson has a worked example, fresh revealable practice and a scored check. Each unit ends with a separate three-item cumulative assessment. Prerequisites below name the earlier lessons needed to start the activity. Brief openings take 4–6 min, technical lessons 16–22 min, reviews about 6 min per unit, and capstone about 25 min.
+
+| Lesson ID and title | Opening problem and first-use teaching order | Earlier preparation | Media |
+| --- | --- | --- | --- |
+| **Light and passive optics · Describing light** | | | |
+| `light-as-evidence` · Two ways to describe light | Same bench yields fringes and detector clicks → wave, photon, measurable output | Entry | — |
+| `wave-phase-bridge` · Add waves before squaring | Two copies of a ripple → phase, radians, rotating arrow, field vs power | Light as evidence | Phase figure |
+| `waves-and-photons` · From wavelength to photon energy | Red and violet readings → fields, frequency, vacuum wavelength, photon flux | Light as evidence | — |
+| `coherence-and-interference` · When two paths make fringes | A bright port goes dark → optical path, phase, coherence, visibility | Phase bridge | Interference lab |
+| `polarization-of-light` · Which way the field points | A filter darkens when turned → linear, circular, analyser, birefringence | Phase bridge | Polarization figure |
+| **Light and passive optics · The passive optical bench** | | | |
+| `bench-overview` · Follow light across a bench | Trace where a blurry spot comes from → surfaces, aperture, image and profile | Describing light | Bench figure |
+| `refraction-and-rays` · Rays at a surface | Glass bends a ray → index, normal, Snell, total internal reflection and Fresnel reflection | Bench opening | — |
+| `diffraction-and-divergence` · Why a small opening spreads light | Two stops produce different blur → near/far diffraction, angular scale, circular aperture | Rays, interference | — |
+| `gaussian-beams` · Measure a Gaussian beam by its radius | A beam profile has no hard edge → waist, 1/e² radius, Rayleigh length, paraxial divergence | Diffraction, waves | Gaussian lab |
+| `focus-and-resolution` · Focus a beam and resolve a detail | Thread a model beam onto a detector → thin lens, image distance, diffraction limit, aberration | Rays, diffraction, Gaussian | — |
+| **Sources and guided transport · Light from a source** | | | |
+| `source-overview` · How light starts and builds | Choose a bench source → energy supply, gain, feedback and output | Waves, interference | Source figure |
+| `gain-and-inversion` · From excited material to optical gain | Put light through an excited sample → absorption, spontaneous/stimulated emission, inversion, small-signal gain and saturation | Source opening, photon energy | — |
+| `optical-resonators` · Which frequencies a cavity passes | A scanned frequency makes a comb of peaks → round-trip phase, modes, spacing and linewidth | Gain, interference | Cavity lab |
+| `laser-families-and-pulses` · Choose a source by its output | Compare continuous illumination with a timed gate → continuous-wave, repetition, pulse energy and family choices | Gain and resonators | — |
+| `laser-safety` · Read a laser hazard scenario | An enclosure interlock status changes → access, classes, reflection, conditions for stopping | Source opening, pulse concepts | — |
+| **Sources and guided transport · Light in a link** | | | |
+| `transport-overview` · Connect a bench to a receiver | Send data to another room → launch, guide, recover | Refraction, sources | Link figure |
+| `power-and-delay-bridge` · Read power ratios and delayed pulses | A trace shrinks and widens → dB, dBm, group delay | Transport opening | — |
+| `guided-modes` · Count which mode families can travel | A link changes wavelength → core, evanescent field, V-number and first cutoff | Transport opening, refraction | Fibre-mode lab |
+| `fibre-loss-and-dispersion` · Separate optical loss from pulse spreading | Meter and sampled trace disagree → attenuation, modal and chromatic dispersion, group index | Modes, power-and-delay bridge | — |
+| `modulating-light` · Put a signal on light | A detector needs to recover a bit pattern → direct/external modulation, chirp and formats | Phase, sources, group delay | — |
+| `optical-links-and-amplifiers` · Check power and timing before adding gain | Power passes but bits overlap → link margin, timing, BER, amplifier noise and multiplexing | Dispersion, modulation | — |
+| **Measurement and integration · Detecting light** | | | |
+| `detection-overview` · From light to a reading | Two instruments report different readings → conversion, response and operating range | Photons, transport | — |
+| `photodiode-response` · Predict an optical receiver reading | One sensor clips and another follows the input → responsivity, quantum efficiency, readout and bandwidth | Detection opening, photons | Detector lab |
+| `detector-noise` · Tell noise from weak signal and clipping | A weak trace vanishes in a wide band → dark current, shot/thermal noise, counting and saturation | Response, photon energy | — |
+| `optical-spectroscopy` · Read a sample by wavelength | A sample darkens a narrow colour band → baseline, absorbance, spectral resolution | Detection, diffraction | — |
+| **Measurement and integration · Optical measurements** | | | |
+| `metrology-overview` · From indication to measurement | Two fine readouts disagree → reference, residual, uncertainty and traceability | Detection, coherence | Interferometer figure |
+| `interferometric-displacement` · Use phase to estimate motion | A moving mirror repeats a fringe → round trip, ambiguity, quadrature and scale | Metrology opening, phase | Interferometry lab |
+| `measurement-evidence` · Compare a model with a calibrated observation | A control bar shifts after recalibration → published estimate, observed change, residual, uncertainty | Displacement, detector noise | — |
+| `imaging-and-ranging` · Choose between image, time and phase | Map a specimen, surface or tiny motion → numerical aperture, round-trip timing and phase precision | Focus, pulses, metrology | — |
+| **Measurement and integration · Photonics on a chip** | | | |
+| `integration-overview` · Move an optical bench onto a chip | A smaller bench gains new error sources → package, chip and interfaces | Guided modes, measurements | — |
+| `photonic-integrated-circuits` · Trace a circuit of light | Choose a splitter, modulator and wavelength filter → coupling, ring resonator, drift and loss | Integration opening, resonators, optical link | Chip figure |
+| `nonlinear-light` · When light changes the response | A new colour appears → second harmonic, phase matching, Kerr shift | Waves, spectroscopy, circuits | — |
+| `bench-to-fibre-review` · Defend a bench-to-link decision | A scientific instrument meets gain but misses timing → integrate a margin, residual and handoff | Link, evidence, circuits | — |
+
+## Model witnesses and media
+
+All model functions are pure JavaScript. Course-specific figures, lab views and sources are lazy loaded. Seven static diagrams are original and schematic. The six labs use theme tokens, descriptive axes, non-colour marking and exact-value tables. Controls are finite native sliders with units, defaults, reset, keyboard and touch support. The views have no auto-animation. Layout follows Batch 16 pending Batch 17 visual design.
+
+| Lab | Controls, comparisons, and analytical witnesses | Assumptions and limits |
+| --- | --- | --- |
+| Interference | Optical path difference in wavelengths and coherence magnitude; equal powers give normalised maximum 1 and minimum 0 at 0 and 0.5 wave for full coherence; at zero coherence flat 0.5 | Equal beams, common polarization, stable average, positive cosine at selected output |
+| Gaussian beam | 450–850 nm; waist radius 0.25–0.80 mm; distance from waist. At 632.8 nm, 0.50 mm, expect 1.241 m Rayleigh length, 0.707 mm radius at that distance and 0.403 mrad half-angle | Ideal round free-space paraxial beam, no aperture or aberrations |
+| Resonator | Mirror intensity reflectance and one-way cavity length; 0.15 m in vacuum gives 999.3 MHz spacing; unit peak for symmetric lossless mirrors; at half a spacing and 90% mirror reflectance, transmission 0.00277 | Scanned passive cavity, identical mirrors, normal incidence, one spatial mode |
+| Fibre modes | Core radius and vacuum wavelength at fixed numerical aperture 0.12; at 4.1 µm and 1550 nm V≈1.99, at 850 nm V≈3.64; equality with 2.405 marks cutoff | Weakly guiding circular step-index guide. Labels give LP family availability, not actual excitation, mode images or installed-fibre specifications |
+| Detector response | Power and equivalent noise bandwidth; 0.4 A/W, 1 µW gives 0.4 µA signal, 1 kHz gives about 11.3 pA RMS shot noise with 1 nA dark current; electronics floor 20 pA/√Hz and clipping at 10 µA | Fixed synthetic responsivity/electronics floor, unity gain and independent white noise, readout clamp, no counting or excess avalanche noise |
+| Interferometer | Mirror displacement, fixed synthetic 632.8 nm wavelength in vacuum; 316.4 nm displacement gives one cycle, 79.1 nm gives quarter cycle; cosine alone cannot resolve sign | Michelson double pass, ideal contrast and optional quadrature signals, no vibration, drift or air correction |
+
+Additional worked witnesses include a 632.8 nm photon at 3.14×10⁻¹⁹ J, Malus transmission at 60° of 0.25, a link at −12 dBm with 3 dB reserve above a −18 dBm receiver after a 3 dB allowance, 136 ps spreading for 17 ps/(nm·km), 0.4 nm and 20 km, and a published NIST model–observation residual of +0.010 µm. The worked examples state which values are simulated, nominal or observed.
+
+## Assessments and notation
+
+Unit reviews mix calculation, interpretation and model scope. Each incorrect choice targets a concrete slip such as adding intensities in a coherent sum, using Gaussian diameter for radius, missing the cavity return path, equating power margin with timing margin, conflating noise with clipping, treating one fringe as one wavelength of mirror motion, or ignoring packaging loss. Feedback shows the relevant check. The capstone asks for a memo with wavelength and fringe arithmetic, optical response and uncertainty, an independent fibre power and timing check, and a safe disposition. Its scored questions assess those computations and decisions. The memo is self-reviewed against separate criteria.
+
+Use λ₀ for vacuum wavelength and λ for local wavelength, ν for frequency, c for vacuum speed, h for Planck constant and qₑ for elementary charge magnitude. Use n for phase index and n_g for group index, Δℓ for optical path difference, φ for phase difference, γ for coherence magnitude, w₀ and w for 1/e² radii, z for distance from waist, z_R for Rayleigh length, θ_div for divergence half-angle, and L for path or physical length with geometry stated. V is the dimensionless fibre V-number, a core radius and NA numerical aperture. Use P for optical power, I for electrical current and R for mirror power reflectance. Use ℛ for responsivity, B for equivalent noise bandwidth, and x for mirror displacement.
+
+## Future candidates
+
+Full vector and quantum derivations, multilayer design, coupling and fabrication process design, analogue and long-haul network architecture, detailed coherent or dispersion-equalising receivers and full uncertainty correlation models. Each requires more mathematics, hardware evidence or adjacent curriculum than the approved sequence.
+
+## Excluded topics
+
+High-power laser construction or operation, open-beam alignment procedures, directed-energy applications and exposure-limit calculations. Practical exercises are virtual and focus on passive optics, communications and scientific measurement.
