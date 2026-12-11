@@ -30,7 +30,7 @@ Per [Batch 17 preflight](preflight.md), parallel course teams may optionally anc
 ### Safety, Scientific Integrity & Non-Speculative Scope Guardrail
 
 - **Civilian scientific scope only:** All examples use civilian research vessels/platforms, instrumented laboratory pipes, environmental transport, lightweight scientific enclosures, passive virtual optical benches, single-mode fiber links, and traceable environmental monitoring.
-- **Photonics laser safety boundary:** Teach virtual educational optical benches and general laser safety principles (IEC 60825-1 / IEC 60825-2 / ANSI Z136.1 classification tiers, Accessible Emission Limits, Maximum Permissible Exposure and Nominal Ocular Hazard Distance concepts, beam enclosures, interlocks, and eyewear optical-density concepts). **Never** include dangerous real-world laser construction, high-power pump-cavity fabrication, DIY laser assembly, or hazardous alignment/operation instructions.
+- **Photonics laser safety boundary.** Teach virtual educational optical benches and general concepts from product classification under IEC 60825-1, location-specific installed fibre hazard assessment under IEC 60825-2, and safe-use programmes under ANSI Z136.1. Use an enclosure fault to teach access decisions and the role of approved verification.
 - **Model humility:** Explicitly distinguish simplified hydrostatics from certified marine stability software/class approval; explicitly label every browser flow visualization as a reduced-order or coarse-grid educational demonstration rather than a validated CFD prediction; explicitly separate theoretical monolayer graphene/nanomaterial ceilings from laboratory specimen measurements and macroscopic manufactured parts.
 
 ---
