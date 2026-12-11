@@ -22,6 +22,7 @@ export const stations = Object.freeze({
 
 /** Orbital period in seconds for a circular orbit at altitude h (km). */
 export function orbitalPeriod(altitudeKm) {
+  if (!Number.isFinite(altitudeKm) || altitudeKm < 0) throw new RangeError('Use a nonnegative orbital altitude.');
   const r = EARTH_RADIUS_KM + altitudeKm;
   return 2 * Math.PI * Math.sqrt(r ** 3 / MU_KM3_S2);
 }
@@ -148,11 +149,14 @@ export function contactPlan({ stationIds = Object.keys(stations), maskDeg = 5, h
 
 export const larkspurLink = Object.freeze({
   frequencyHz: 8.2e9, eirpDbw: 10, gOverTDbK: 25, otherLossDb: 3, requiredEbN0Db: 4.4, marginPolicyDb: 3,
-  fixedRateBps: 50e6, maxRateBps: 150e6,
+  fixedRateBps: 50e6, minRateBps: 1e6, maxRateBps: 150e6,
 });
 
 /** Free-space loss (dB) for a range in km and a frequency in Hz. */
 export function freeSpaceLoss(rangeKm, frequencyHz) {
+  if (!Number.isFinite(rangeKm) || !Number.isFinite(frequencyHz) || !(rangeKm > 0 && frequencyHz > 0)) {
+    throw new RangeError('Use positive finite range and frequency.');
+  }
   return 20 * Math.log10(4 * Math.PI * rangeKm * 1e3 * frequencyHz / (LIGHT_KM_S * 1e3));
 }
 
@@ -167,11 +171,14 @@ export function supportedRate(cn0Db, { policy = 'adaptive', link = larkspurLink 
     const marginDb = cn0Db - 10 * Math.log10(link.fixedRateBps) - link.requiredEbN0Db;
     return marginDb >= link.marginPolicyDb ? link.fixedRateBps : 0;
   }
-  return Math.min(link.maxRateBps, 10 ** ((cn0Db - link.requiredEbN0Db - link.marginPolicyDb) / 10));
+  if (policy !== 'adaptive') throw new RangeError('Choose fixed or adaptive link rate.');
+  const rate = Math.min(link.maxRateBps, 10 ** ((cn0Db - link.requiredEbN0Db - link.marginPolicyDb) / 10));
+  return rate >= (link.minRateBps ?? 0) ? rate : 0;
 }
 
 /** Profile of one pass at 1 s steps: elevation, range, C/N0, rate and cumulative volume. */
 export function passLinkProfile(pass, station, { policy = 'adaptive', link = larkspurLink, orbit = larkspurOrbit, stepS = 1 } = {}) {
+  if (!Number.isFinite(stepS) || stepS <= 0) throw new RangeError('Choose a positive sampling interval.');
   const samples = [];
   let volumeBits = 0;
   let usableS = 0;
@@ -206,7 +213,8 @@ export const scheduleRequests = Object.freeze([
 export const priorityWeight = Object.freeze({ 1: 3, 2: 2, 3: 1 });
 
 /** Two requests conflict if they share a spacecraft and overlap, or share a station within the turnaround time. */
-export function requestsConflict(a, b, turnaroundMin) {
+export function requestsConflict(a, b, turnaroundMin = 0) {
+  if (!Number.isFinite(turnaroundMin) || turnaroundMin < 0) throw new RangeError('Turnaround time must be nonnegative.');
   if (a.mission === b.mission && a.start < b.end && b.start < a.end) return true;
   if (a.station !== b.station) return false;
   const [first, second] = a.start <= b.start ? [a, b] : [b, a];
@@ -235,6 +243,7 @@ function summarise(chosen, requests) {
 
 /** Allocate requests with a greedy ordering or an exhaustive search (≤ 16 requests). */
 export function scheduleStations({ policy = 'priority', turnaroundMin = 5, requests = scheduleRequests } = {}) {
+  if (!Object.hasOwn(schedulePolicies, policy)) throw new RangeError('Choose a defined scheduling policy.');
   if (policy === 'optimal') {
     if (requests.length > 16) throw new RangeError('Exhaustive search is limited to 16 requests.');
     let best = null;

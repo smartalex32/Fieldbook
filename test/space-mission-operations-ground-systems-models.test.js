@@ -63,6 +63,8 @@ test('pass link volumes separate fixed and adaptive rate policies', () => {
   assert.equal(supportedRate(carrierToNoiseDensity(2329.03), { policy: 'fixed' }), 0, 'fixed rate fails at the 5° edge');
   assert.equal(supportedRate(carrierToNoiseDensity(600), { policy: 'fixed' }), 50e6);
   assert.equal(supportedRate(200), 150e6, 'adaptive rate is capped');
+  assert.equal(supportedRate(50), 0, 'low carrier density falls below the minimum adaptive rate');
+  assert.throws(() => freeSpaceLoss(0, 8.2e9), RangeError);
   const volumes = { fixed: [169.90, 169.85, 169.80], adaptive: [457.70, 403.34, 333.06] };
   for (const policy of ['fixed', 'adaptive']) [0, 5, 10].forEach((mask, k) =>
     near(dailyVolume('highmoor', { maskDeg: mask, policy }) / 1e9, volumes[policy][k], 0.1, `${policy} ${mask}`));
@@ -85,6 +87,7 @@ test('station scheduling policies match the exhaustive witness', () => {
   assert.equal(scheduleStations({ policy: 'optimal', turnaroundMin: 0 }).weightedValue, 149);
   assert.equal(scheduleStations({ policy: 'optimal', turnaroundMin: 10 }).weightedValue, 122);
   for (const policy of ['priority', 'earliest', 'volume']) assert.ok(at5(policy).weightedValue <= at5('optimal').weightedValue);
+  assert.throws(() => scheduleStations({ policy: 'missing' }), RangeError);
 });
 
 test('recorder fill balances generation, downlink and loss', () => {

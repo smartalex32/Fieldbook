@@ -213,7 +213,7 @@ export function PassLinkLab({ initialMask, initialPolicy, initialRate, initialSe
       ['Model nominal transfer volume', fixed((profile?.volumeBits ?? 0) / 1e9, 2) + ' Gbit'],
       ['Model maximum range at mask', fixed(footprint(larkspurOrbit.altitudeKm, maskDeg).slantRangeKm, 0) + ' km'],
     ]} />
-    <p className="lab-caption">The chart keeps the fixed rate as a reference in both policies. The adaptive estimate may use a lower rate while the reference falls below reserve. The nominal replay leaves out acquisition time and payload overhead.</p>
+    <p className="lab-caption">The chart keeps the fixed rate as a reference in both policies. The adaptive estimate ranges from 1 to 150 Mbit/s for the synthetic modem. Below its minimum, the link carries no data. The nominal replay leaves out acquisition time and payload overhead.</p>
     <Ledger label="Inspect pass geometry and budget" columns={['Elapsed time', 'Elevation (°)', 'Range (km)', 'C/N₀ (dBHz)', 'Policy rate (Mbit/s)', 'Volume to end of step (Gbit)']}
       rows={profile ? profile.samples.filter((_, index, rows) => index % 30 === 0 || index === rows.length - 1).map(sample =>
         [clockTime(sample.t), fixed(sample.elevationDeg, 1), fixed(sample.rangeKm, 0), fixed(sample.cn0, 2),
