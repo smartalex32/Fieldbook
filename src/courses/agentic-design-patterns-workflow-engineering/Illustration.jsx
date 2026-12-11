@@ -54,7 +54,7 @@ const figures = {
 };
 
 function DiagramLabel({ x, label }) {
-  const wrapAt = label.length > 14 ? label.lastIndexOf(' ', 14) : -1;
+  const wrapAt = label.length > 12 ? label.lastIndexOf(' ', 12) : -1;
   if (wrapAt < 0) return <text x={x} y="18">{label}</text>;
   return <text x={x} y="11">
     <tspan x={x}>{label.slice(0, wrapAt)}</tspan>
