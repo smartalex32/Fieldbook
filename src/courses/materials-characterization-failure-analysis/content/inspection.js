@@ -1,0 +1,85 @@
+import { lesson, math, reading } from './lesson.js';
+import { sources } from './sources.js';
+
+export const inspection = [
+  reading({
+    id: 'look-before-cutting',
+    title: 'Look before cutting',
+    summary: 'Define what a nondestructive inspection can observe and which areas it can cover.',
+    outcome: 'Describe an indication, a reference and a coverage limit.',
+    prerequisites: ['specimens-and-controls', 'what-an-image-shows'],
+    intuition: 'A glass-fibre instrument plate was moved during handling. Its surface looks intact and its hidden layers may have separated.',
+    concepts: [
+      ['Preserve the part for a second view', 'Nondestructive testing examines a part while preserving its usefulness for further examination or service. Inspection records an indication, a response that warrants attention. A material flaw is an irregularity in the part. The word defect here means an irregularity that violates a requirement. A signal can come from material damage, normal geometry or the measurement itself.'],
+      ['Plan coverage and a reference', 'A reference piece with known features can test whether the method responds to a relevant size, orientation and depth. Record which faces and regions are accessible. An area with no detected indications was examined only within the method’s actual sensitivity and coverage. Missing coverage stays unknown.'],
+      ['Think about a returned signal', 'A sound pulse that returns from a wall has travelled there and back. Half the total distance gives the wall depth along the path. Transmitted X-rays give a different view because the detector collects what arrives on the other side. Both methods need trained staff and an approved measurement procedure.'],
+    ],
+    sources: [sources.nde, sources.damage, sources.detection],
+  }),
+  lesson({
+    id: 'ultrasonic-inspection',
+    title: 'Locate an ultrasonic indication',
+    summary: 'Use a pulse echo to estimate depth and check when a location is unavailable.',
+    outcome: 'Convert corrected echo delay to depth, then test speed, coverage and geometry assumptions.',
+    prerequisites: ['look-before-cutting'],
+    intuition: 'An early echo arrives before the back-wall signal in a representative test section.',
+    concepts: [
+      ['Send sound and compare echoes', 'Ultrasonic inspection sends high-frequency sound into the part. In pulse-echo inspection, the probe listens for energy reflected at boundaries where the material’s resistance to sound motion changes. A couplant is a material that transmits sound across the probe-to-part gap. Poor coupling can weaken echoes. In through-transmission, another probe measures the sound that passes through.'],
+      ['Halve the round trip', math`For a normal-incidence pulse with one straight path at constant speed, $z=vt_e/2$. Here $z$ is depth in mm, $v$ is direction-specific sound speed in mm/µs, and $t_e$ is corrected round-trip time in µs. Use a comparable reference to estimate speed and remove system delay. A measured echo at the back wall cannot by itself distinguish a second reflector at the same depth. An apparent depth outside the section signals a failed assumption or an unrelated echo.`],
+      ['Keep a map and a detection boundary', 'An A-scan plots signal versus travel time at one location. A C-scan maps an amplitude or time-derived quantity over positions. Laminates can have direction-dependent speed and attenuation, which is weakening as sound travels. A tilted flaw can reflect sound away from the receiver, and very shallow flaws can overlap the surface signal. Scan references with relevant flaw orientations, then use a complementary view to test the interpretation.'],
+    ],
+    example: ['Locate a return within the section', 'A teaching plate is 25 mm thick, and sound travels through its thickness at 3.0 mm/µs. A reference-corrected delay of 10 µs corresponds to 3.0 × 10 ÷ 2 = 15 mm. A 20 µs record would imply 30 mm, outside the section. Retain that time record and withhold the local depth. This calculation does not identify the reflector.'],
+    lab: 'ultrasound',
+    labOptions: { echo: 'available' },
+    labPrompt: 'Compare the available echo with the back wall. Select the late arrival and check what remains in the record when in-part localisation is withheld.',
+    practice: [
+      ['A valid isolated echo returns after 2.0 µs in a different section with speed 2.8 mm/µs. What is the depth?', '2.8 mm/µs × 2.0 µs ÷ 2 = 2.8 mm on the assumed straight path.'],
+      ['The back-wall echo vanishes when the probe moves across a curved surface. How should you investigate?', 'Repeat with verified coupling and a representative geometry reference. Loss can indicate a flaw or a change in coupling, orientation or geometry.'],
+    ],
+    check: ['An echo calculation gives 30 mm in a 25 mm section. Which report is justified?', ['A 30 mm-deep discontinuity is present inside the part.', 'The chosen path does not give an in-section location for that echo.', 'The part now has a measured thickness of 30 mm.'], 1, 'Preserve the delay and check path, calibration and possible geometry echoes before assigning a depth.'],
+    sources: [sources.nde, sources.damage, sources.ultrasound],
+  }),
+  lesson({
+    id: 'radiographic-inspection',
+    title: 'Read a radiographic projection',
+    summary: 'Interpret attenuation, projection and direction before assigning a hidden flaw.',
+    outcome: 'Select an additional view that can separate a void from thickness or overlap.',
+    prerequisites: ['look-before-cutting'],
+    intuition: 'A low-attenuation patch in a joint projection appears where the wall also tapers.',
+    concepts: [
+      ['Follow what reaches the detector', 'Radiographic testing measures radiation after it passes through the part. Attenuation means the beam loses intensity along the path. Thickness, density, composition and beam energy change transmission. Displayed light and dark can be inverted, so check how the image encodes transmission.'],
+      ['Separate projection from depth', 'A single projection adds the effects of all material along each ray. A void and a thinner region can both reduce attenuation. A flat delamination nearly perpendicular to the beam can remove too little material along the path to be detectable. A second angle or computed tomography (CT), which reconstructs a volume from many projections, can improve localisation. Limited angles and reconstruction artefacts still leave uncertainty.'],
+      ['Use a witness for image quality', 'A known image-quality object can check visibility under the recorded setup. It must be considered alongside flaw orientation and coverage. Use radiography only through authorised operators in controlled facilities with shielding and access controls. An image-quality check describes the measurement and does not set the acceptance criterion for the part.'],
+    ],
+    figureAfter: 'Separate projection from depth',
+    example: ['Separate wall taper from a pore', 'Use a registered projection from a second angle and a drawing for the known taper. If the reduced-attenuation feature changes position relative to the wall with view angle, it can support a local internal feature. If scope and resolution require depth, review a reconstructed section or a complementary ultrasound result with known orientation.'],
+    practice: [
+      ['Can a single reduced-attenuation spot identify the depth of a pore?', 'It shows a feature along a ray path. Depth needs another view, a reconstruction or a complementary depth measurement.'],
+      ['Why might pulse echo find a planar separation that radiography misses?', 'A near-normal sound pulse can reflect strongly from the layer interface even when the layer opening removes very little material along an X-ray path.'],
+    ],
+    check: ['What makes a second radiographic view most useful for a suspected pore?', ['Known relative view angle and registration to the part geometry.', 'A higher contrast display of the same projection.', 'A larger labelled region around the first view.'], 0, 'A registered change in angle supplies independent geometry along a different path.'],
+    sources: [sources.radiography, sources.nde, sources.damage],
+  }),
+  lesson({
+    id: 'compare-delamination-evidence',
+    title: 'Compare views of laminate damage',
+    summary: 'Distinguish separation between plies from porosity, a disbond and normal geometry.',
+    outcome: 'Use a registered sequence to limit the type and timing of a composite flaw claim.',
+    prerequisites: ['ultrasonic-inspection', 'radiographic-inspection', 'compression-hardness-and-impact'],
+    relevance: 'Optional refresher. [Composites](#course/mechanical-engineering-materials-science/composites).',
+    intuition: 'A local ultrasonic indication grows after compression. The prior scan already contained a smaller response.',
+    concepts: [
+      ['Distinguish likely geometries', 'Delamination is separation between neighbouring plies. A disbond occurs at a bonded joint such as the interface between laminate and insert. Porosity describes a population of small voids. An inclusion is foreign material trapped in the part. A ply edge, resin-rich region or insert can also cause an indication. Compare known geometry and reference features before assigning a defect class.'],
+      ['Compare before and after', 'Register scan locations to a part datum, a shared position reference. Compare equivalent conditions and report how the indication boundary was selected. A different coupling or threshold can change the mapped area. A pre-load record of the same region can establish that a detectable feature preceded the test. Earlier missing records limit when you can place its initiation.'],
+      ['Combine methods at different scales', 'A mapped ultrasonic return gives an areal indication at a depth range. A radiograph can give evidence of a volumetric flaw or gross geometry. A registered cut section may show where a plane separation crosses the section. A single cut cannot recover its entire shape, and a post-load section alone cannot show when it formed. Compare a matched undamaged plate under compression to quantify performance.'],
+    ],
+    figureAfter: 'Compare before and after',
+    example: ['Report a change under matched conditions', 'On synthetic plate C-17, the qualified comparison region contains 24 mm² of above-threshold indication after a handling report and before compression. After compression the same mapped region shows 60 mm² at the same threshold and settings. An aligned section afterwards crosses a ply separation. Report a 36 mm² increase in mapped indication and a confirmed separation on the cut plane. The comparison leaves initiation before or during handling open.'],
+    practice: [
+      ['A pre-load scan is missing and the post-load cut shows a delamination. What timing claim is supported?', 'The separation exists at the time of the cut, and its initiation remains unresolved. Find prior registered scans or retained comparison parts.'],
+      ['Why retain both the scan threshold and unprocessed signal?', 'Another threshold can change the mapped extent. The raw signal and processing history let a reviewer reproduce the comparison.'],
+    ],
+    check: ['A registered pre-load indication repeats and a post-load section shows a split between plies. Which inference follows?', ['The handling report proves a dropped tool initiated the split.', 'The entire structure contains identical separations.', 'A response in that region preceded loading, and the cut confirms a later local separation.'], 2, 'The records constrain location and timing separately. A cut after loading cannot date the split’s initiation.'],
+    sources: [sources.nde, sources.damage],
+  }),
+];

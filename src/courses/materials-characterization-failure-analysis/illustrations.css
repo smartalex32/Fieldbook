@@ -1,0 +1,17 @@
+.characterization-diagram :is(path, rect, circle, ellipse) {
+  fill: none;
+  stroke: var(--chart-axis);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.characterization-diagram .shaded { fill: var(--chart-blue); fill-opacity: 0.12; }
+.characterization-diagram .primary { stroke: var(--chart-primary); }
+.characterization-diagram .secondary { stroke: var(--chart-secondary); }
+.characterization-diagram text {
+  fill: var(--text);
+  font-family: var(--font-sans, system-ui);
+  font-size: 15px;
+  font-weight: 600;
+}
