@@ -39,6 +39,7 @@ export default function CoupledTrade() {
   const [radiatorAreaM2, setRadiator] = useState(0.05);
   const [contactMinPerDay, setContact] = useState(32);
   const trade = coupledTrade({ imagingMinPerOrbit, arrayAreaM2, batteryWh, radiatorAreaM2, contactMinPerDay });
+  if (!trade) return <p role="status">Choose a positive battery and radiator size and an imaging duration within sunlight.</p>;
   return <Lab scope="Inputs: orbit, instrument needs and supplied contact scenario. Model: five coupled resource checks. Decision: a feasible imaging schedule."
     controls={<>
       <Slider name="Imaging per orbit" min={0} max={20} value={imagingMinPerOrbit} onChange={setImaging} format={format('min')} />
@@ -54,7 +55,7 @@ export default function CoupledTrade() {
       ['Planned science time', fixed(trade.scienceMinPerDay, 1) + ' min/day'],
       ['Continuous heater estimate', fixed(trade.heaterW, 2) + ' W'],
     ]}
-    assumptions="Input scenario uses a 550 km circular orbit with 35.6 min worst-case eclipse. Instrument heating is an orbit-average, one-node estimate. The battery trace spans three orbits and the independent array check includes path losses. Bars are capped at ±100%; the table preserves exact margins. Contact availability and confirmation are external."
+    assumptions="Input scenario uses a 550 km circular orbit with 35.6 min worst-case eclipse. Instrument heating is an orbit-average, one-node estimate. The 48 W base load includes 8 W of payload standby. Both power checks use 85% direct-path, 85% charge and 90% discharge efficiency. The battery starts full and is followed for three orbits. Bars are capped at ±100%; the table preserves exact margins. Contact availability and confirmation are external."
     headers={['Check', 'Model or supply', 'Limit or demand', 'Margin', 'Decision']}
     rows={trade.checks.map(check => [
       check.label, shownValue(check, check.value), shownValue(check, check.limit),

@@ -38,7 +38,7 @@ test('orbit period and cylindrical eclipse match independent geometry', () => {
   assert.equal(eclipseGeometry({ altitudeKm: -5, betaDeg: 0 }), null);
 });
 
-test('mass and power budgets reproduce the Larkspur hand sums', () => {
+test('mass and power budgets reproduce the Larkspur Concept hand sums', () => {
   const budget = massBudget({ items: LARKSPUR_MASS_ITEMS, allocationKg: 95 });
   near(budget.basicKg, 73.3, 1e-9);
   // new: 16 + 18 + 4.5 = 38.5 × 0.20; modified: 2.5 + 2 + 1.8 + 3.5 + 2.5 = 12.3 × 0.10; existing: 22.5 × 0.05
@@ -178,6 +178,28 @@ test('torque- and momentum-limited slew times are continuous', () => {
   assert.ok(minimumSlewTime({ inertia: 10, angleRad: angle, maxTorque: 0.01, maxMomentum: 0.05 }).timeS > free.timeS);
 });
 
+test('negative slew has the same excursion, settling and limits as its positive mirror', () => {
+  const params = { inertia: 8, naturalFrequency: 0.1, dampingRatio: 0.7, maxTorque: 1, maxMomentum: 10, durationS: 200, stepS: 0.01 };
+  const positive = slewSimulation({ ...params, angleDeg: 10 });
+  const negative = slewSimulation({ ...params, angleDeg: -10 });
+  near(negative.overshootFraction, 0.04599, 0.001);
+  near(negative.overshootFraction, positive.overshootFraction);
+  assert.equal(negative.settlingS, positive.settlingS);
+  for (const [index, [, angle, rate, wheel]] of negative.samples.entries()) {
+    const [, positiveAngle, positiveRate, positiveWheel] = positive.samples[index];
+    near(angle, -positiveAngle);
+    near(rate, -positiveRate);
+    near(wheel, -positiveWheel);
+  }
+  const minimum = { inertia: 10, maxTorque: 0.01 };
+  near(minimumSlewTime({ ...minimum, angleRad: -0.5 }).timeS, 2 * Math.sqrt(0.5 * 10 / 0.01));
+  assert.deepEqual(minimumSlewTime({ ...minimum, angleRad: -0.5, maxMomentum: 0.05 }),
+    minimumSlewTime({ ...minimum, angleRad: 0.5, maxMomentum: 0.05 }));
+  assert.deepEqual(minimumSlewTime({ ...minimum, angleRad: 0, maxMomentum: 0 }),
+    { timeS: 0, peakRate: 0, coasting: false });
+  assert.equal(minimumSlewTime({ ...minimum, angleRad: 0.5, maxTorque: 0 }), null);
+});
+
 test('disturbance torques and dumping match hand calculations', () => {
   const r = (EARTH_RADIUS_KM + 550) * 1000;
   const mu = 3.986004418e14;
@@ -280,4 +302,33 @@ test('coupled trade default is feasible and the contrasts break the expected con
   const smallArray = coupledTrade({ ...base, arrayAreaM2: 0.3 });
   assert.equal(smallArray.checks.find(check => check.key === 'array').pass, false);
   assert.equal(coupledTrade({ ...base, imagingMinPerOrbit: 10, contactMinPerDay: 40, arrayAreaM2: 0.5, batteryWh: 130, radiatorAreaM2: 0.06 }).feasible, true);
+});
+
+test('coupled array sizing and battery recharge agree on direct and stored energy losses', () => {
+  const base = { imagingMinPerOrbit: 6, arrayAreaM2: 0.35, batteryWh: 120, radiatorAreaM2: 0.05, contactMinPerDay: 32 };
+  const below = coupledTrade(base);
+  const dayHours = below.orbit.sunMin / 60;
+  const nightHours = below.orbit.eclipseMin / 60;
+  const dischargeWh = below.eclipseLoadW * nightHours / 0.90;
+  const rechargeWh = (0.85 * below.arrayPowerW - below.sunLoadW) * dayHours * 0.85;
+  assert.ok(rechargeWh < dischargeWh);
+  assert.equal(below.checks.find(check => check.key === 'array').pass, false);
+  assert.equal(below.energy.recharges, false);
+  near(below.energy.sunEndSoc[1], 1 - (dischargeWh - rechargeWh) / base.batteryWh);
+  near(below.energy.sunEndSoc[2], 1 - 2 * (dischargeWh - rechargeWh) / base.batteryWh);
+  near(below.energy.shuntedWh, (0.85 * below.arrayPowerW - below.sunLoadW) * dayHours);
+  const balanced = coupledTrade({ ...base, arrayAreaM2: below.array.areaM2 });
+  for (const soc of balanced.energy.sunEndSoc) near(soc, 1);
+  near(balanced.arrayPowerW, below.sunLoadW / 0.85 + dischargeWh / (0.85 * 0.85 * dayHours));
+});
+
+test('coupled trade rejects impossible input while admitting zero imaging, array and contact separately', () => {
+  const base = { imagingMinPerOrbit: 6, arrayAreaM2: 0.45, batteryWh: 120, radiatorAreaM2: 0.05, contactMinPerDay: 32 };
+  for (const change of [
+    { batteryWh: 0 }, { radiatorAreaM2: 0 }, { imagingMinPerOrbit: 80 }, { imagingMinPerOrbit: -1 },
+    { contactMinPerDay: -1 }, { contactMinPerDay: 1441 }, { arrayAreaM2: -0.01 }, { arrayAreaM2: Infinity },
+  ]) assert.equal(coupledTrade({ ...base, ...change }), null);
+  assert.equal(coupledTrade({ ...base, imagingMinPerOrbit: 0 }).data.generatedGbit, 0);
+  assert.equal(coupledTrade({ ...base, contactMinPerDay: 0 }).data.downlinkGbit, 0);
+  assert.equal(coupledTrade({ ...base, arrayAreaM2: 0 }).arrayPowerW, 0);
 });

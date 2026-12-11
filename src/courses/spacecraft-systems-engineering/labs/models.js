@@ -2,7 +2,7 @@
 //
 // Every function takes SI-style inputs named for the quantity they carry and returns plain
 // numbers or objects, so Node tests can check them against hand calculations. The models are
-// simplified instructional approximations for the synthetic Larkspur satellite, not validated
+// simplified instructional approximations for the synthetic Larkspur Concept satellite, not validated
 // engineering predictions. Each function states its assumptions and the meaning of its limits.
 
 export const EARTH_RADIUS_KM = 6378.137; // WGS 84 equatorial radius
@@ -333,10 +333,13 @@ export function secondOrderOvershoot(dampingRatio) {
  * rate first, the slew coasts at that rate between the two torque phases.
  */
 export function minimumSlewTime({ inertia, angleRad, maxTorque, maxMomentum = Infinity }) {
-  const peakRate = Math.sqrt(angleRad * maxTorque / inertia);
+  if (!finite(inertia, angleRad, maxTorque) || inertia <= 0 || maxTorque <= 0 || !(maxMomentum >= 0)) return null;
+  const angle = Math.abs(angleRad);
+  if (angle === 0) return { timeS: 0, peakRate: 0, coasting: false };
+  const peakRate = Math.sqrt(angle * maxTorque / inertia);
   const rateLimit = maxMomentum / inertia;
-  if (peakRate <= rateLimit) return { timeS: 2 * Math.sqrt(angleRad * inertia / maxTorque), peakRate, coasting: false };
-  return { timeS: angleRad / rateLimit + rateLimit * inertia / maxTorque, peakRate: rateLimit, coasting: true };
+  if (peakRate <= rateLimit) return { timeS: 2 * Math.sqrt(angle * inertia / maxTorque), peakRate, coasting: false };
+  return { timeS: angle / rateLimit + rateLimit * inertia / maxTorque, peakRate: rateLimit, coasting: true };
 }
 
 /**
@@ -354,11 +357,13 @@ export function slewSimulation({
   if (!finite(inertia, angleDeg, naturalFrequency, dampingRatio, maxTorque, maxMomentum) || inertia <= 0) return null;
   const { kp, kd } = pdGains({ inertia, naturalFrequency, dampingRatio });
   const target = radians(angleDeg);
+  const targetMagnitude = Math.abs(target);
+  const direction = Math.sign(target);
   let angle = 0;
   let rate = 0;
   let wheel = 0;
   let peakTorque = 0;
-  let peakAngle = 0;
+  let peakExcursion = 0;
   let torqueLimited = false;
   let momentumLimited = false;
   const samples = [[0, 0, 0, 0, 0]];
@@ -378,11 +383,11 @@ export function slewSimulation({
     rate += (command + disturbanceTorque) / inertia * stepS;
     angle += rate * stepS;
     peakTorque = Math.max(peakTorque, Math.abs(command));
-    peakAngle = Math.max(peakAngle, angle);
+    peakExcursion = Math.max(peakExcursion, direction * angle);
     history.push([i * stepS, angle]);
     if (i % every === 0) samples.push([i * stepS, degrees(angle), degrees(rate), wheel, command]);
   }
-  const band = 0.02 * Math.abs(target);
+  const band = 0.02 * targetMagnitude;
   let settlingS = null;
   for (let i = history.length - 1; i >= 0; i -= 1) {
     if (Math.abs(history[i][1] - target) > band) { settlingS = i + 1 < history.length ? history[i + 1][0] : null; break; }
@@ -390,7 +395,7 @@ export function slewSimulation({
   }
   return {
     samples, kp, kd, settlingS,
-    overshootFraction: target !== 0 ? Math.max(0, (peakAngle - target) / target) : 0,
+    overshootFraction: targetMagnitude > 0 ? Math.max(0, peakExcursion / targetMagnitude - 1) : 0,
     peakTorque, torqueLimited, momentumLimited,
     finalAngleDeg: degrees(angle), finalRateDegS: degrees(rate), finalWheelMomentum: wheel,
     totalMomentum: inertia * rate + wheel,
@@ -516,7 +521,7 @@ export function deltaVBudget({ specificImpulseS, initialMassKg, manoeuvres }) {
   return { rows, totalDeltaV, propellantKg: initialMassKg - mass, finalMassKg: mass };
 }
 
-/** Larkspur's basic masses at the preliminary design review, with design maturity. */
+/** Larkspur Concept's basic masses at the preliminary design review, with design maturity. */
 export const LARKSPUR_MASS_ITEMS = [
   { name: 'Imaging radiometer', subsystem: 'Payload', massKg: 16.0, maturity: 'new' },
   { name: 'Payload electronics', subsystem: 'Payload', massKg: 2.5, maturity: 'modified' },
@@ -534,7 +539,7 @@ export const LARKSPUR_MASS_ITEMS = [
   { name: 'Propellant', subsystem: 'Propulsion', massKg: 3.0, maturity: 'existing' },
 ];
 
-/** Larkspur's operating modes in one 95.6 min orbit at the worst-case 35.6 min eclipse. */
+/** Larkspur Concept's operating modes in one 95.6 min orbit at the worst-case 35.6 min eclipse. */
 export const LARKSPUR_MODES = [
   { name: 'Bus, sunlit', powerW: 48, minutes: 50.0, sun: true },
   { name: 'Bus and imaging', powerW: 90, minutes: 6.0, sun: true },
@@ -628,10 +633,10 @@ export function dataBudget({ generatedMbitPerOrbit, orbitsPerDay, contactMinPerD
   };
 }
 
-/* ------------------------------------------------------------------ coupled Larkspur trade */
+/* ------------------------------------------------------------------ coupled Larkspur Concept trade */
 
 /**
- * The synthetic Larkspur case. Orbit, contact time and environment are external inputs from
+ * The synthetic Larkspur Concept case. Orbit, contact time and environment are external inputs from
  * orbit analysis, the ground segment and the environment specification. Everything else is an
  * illustrative design value chosen for teaching.
  */
@@ -645,7 +650,7 @@ export const LARKSPUR = {
   arrayKgPerM2: 4.0,
   batteryWhPerKg: 80,
   radiatorKgPerM2: 3.0,
-  busLoadW: 48,
+  busLoadW: 48, // includes the 8 W standby payload electronics, even in eclipse
   payloadImagingW: 42,
   transmitterW: 30,
   maxDepthOfDischarge: 0.3,
@@ -654,7 +659,7 @@ export const LARKSPUR = {
   protocolEfficiency: 0.9,
   storageGbit: 256,
   radiatorEmissivity: 0.85,
-  payloadElectronicsW: 8,
+  payloadElectronicsW: 8, // already counted in busLoadW electrically; counted here as heat
   payloadEnvironmentW: 6, // orbit-average heat leaking into the instrument from the bus and through insulation
   payloadMinK: 273.15,
   payloadMaxK: 303.15,
@@ -667,10 +672,16 @@ export const LARKSPUR = {
  * dissipation. If it would fall below its minimum, a heater brings it up and the heater power
  * becomes an extra continuous load. Imaging happens in sunlight. Transmission is counted as an
  * orbit-average sunlit load. Each constraint reports a normalised margin; the smallest binds.
+ * Returns null for nonphysical control inputs or imaging that does not fit in sunlight.
  */
 export function coupledTrade({ imagingMinPerOrbit, arrayAreaM2, batteryWh, radiatorAreaM2, contactMinPerDay, cellEfficiency = 0.30, inherentDegradation = 0.77, annualDegradation = 0.0275, caseData = LARKSPUR }) {
+  if (!finite(imagingMinPerOrbit, arrayAreaM2, batteryWh, radiatorAreaM2, contactMinPerDay, cellEfficiency, inherentDegradation, annualDegradation)
+    || imagingMinPerOrbit < 0 || arrayAreaM2 < 0 || batteryWh <= 0 || radiatorAreaM2 <= 0
+    || contactMinPerDay < 0 || contactMinPerDay > 1440 || cellEfficiency <= 0 || cellEfficiency > 1
+    || inherentDegradation <= 0 || inherentDegradation > 1 || annualDegradation < 0 || annualDegradation >= 1) return null;
   const c = caseData;
   const orbit = eclipseGeometry({ altitudeKm: c.altitudeKm, betaDeg: c.betaDeg });
+  if (!orbit || imagingMinPerOrbit > orbit.sunMin) return null;
   const massKg = c.baseMassKg + arrayAreaM2 * c.arrayKgPerM2 + batteryWh / c.batteryWhPerKg + radiatorAreaM2 * c.radiatorKgPerM2;
   const marginKg = c.allocationKg - massKg;
 
@@ -685,11 +696,18 @@ export function coupledTrade({ imagingMinPerOrbit, arrayAreaM2, batteryWh, radia
   const imagingSunAverageW = c.payloadImagingW * imagingMinPerOrbit / orbit.sunMin;
   const sunLoadW = c.busLoadW + imagingSunAverageW + transmitterAverageW + heaterW;
   const eclipseLoadW = c.busLoadW + heaterW;
-  const array = solarArraySizing({ sunLoadW, eclipseLoadW, sunMin: orbit.sunMin, eclipseMin: orbit.eclipseMin, cellEfficiency, inherentDegradation, annualDegradation, years: c.years });
+  const sunPathEfficiency = 0.85;
+  const chargeEfficiency = 0.85;
+  const dischargeEfficiency = 0.90;
+  const eclipsePathEfficiency = sunPathEfficiency * chargeEfficiency * dischargeEfficiency;
+  const array = solarArraySizing({
+    sunLoadW, eclipseLoadW, sunMin: orbit.sunMin, eclipseMin: orbit.eclipseMin,
+    sunPathEfficiency, eclipsePathEfficiency, cellEfficiency, inherentDegradation, annualDegradation, years: c.years,
+  });
   const arrayPowerW = array.eolPerArea * arrayAreaM2;
   const energy = energyTimeline({
-    periodMin: orbit.periodMin, eclipseMin: orbit.eclipseMin, arrayPowerW, sunLoadW, eclipseLoadW,
-    capacityWh: batteryWh, orbits: 3, stepMin: 0.5,
+    periodMin: orbit.periodMin, eclipseMin: orbit.eclipseMin, arrayPowerW: arrayPowerW * sunPathEfficiency,
+    sunLoadW, eclipseLoadW, chargeEfficiency, dischargeEfficiency, capacityWh: batteryWh, orbits: 3, stepMin: 0.5,
   });
 
   const data = dataBudget({

@@ -7,7 +7,7 @@ const opening = introduction({
   preparation: 'You will use angles and compare a measured direction with a desired one.',
   figure: true,
   concepts: [
-    ['Find the lake and hold it in view', 'A camera can pass directly over a lake and still miss it if it points the wrong way. The spacecraft’s **attitude** is its orientation. Before imaging, Larkspur needs to know where the camera points, turn toward the target and hold that direction long enough for a sharp image.'],
+    ['Find the lake and hold it in view', 'A camera can pass directly over a lake and still miss it if it points the wrong way. The spacecraft’s **attitude** is its orientation. Before imaging, Larkspur Concept needs to know where the camera points, turn toward the target and hold that direction long enough for a sharp image.'],
     ['Measure, compare and act', 'A **sensor** measures something about the spacecraft, such as which stars it sees. The computer uses those readings to estimate orientation. A controller compares the estimate with the desired direction. An **actuator**, such as a motor-driven wheel, then applies a turning effect. The next sensor reading shows whether the correction helped.'],
     ['Keep pointing modes distinct', 'Imaging needs tight pointing. During recovery, pointing the solar array toward the Sun may be enough. A useful plan states what direction to hold, how well to know it and how still to keep it for each mode.'],
   ],
@@ -21,7 +21,7 @@ const describing = lesson({
   prerequisites: [opening.id],
   relevance: 'Optional refresher [Quaternions and SLERP](#course/coordinate-systems-transformations/quaternions-and-slerp).',
   concepts: [
-    ['Two frames make a direction meaningful', '“Point down” gives a rough aim but not a complete orientation. A **body frame** attaches three axes to the spacecraft. A **reference frame** supplies the axes against which that orientation is specified. For Earth imaging, one axis can point toward Earth and another along the direction of travel. For star observations, the reference can be fixed relative to distant stars. Larkspur’s camera has its own measured alignment to the spacecraft body.'],
+    ['Two frames make a direction meaningful', '“Point down” gives a rough aim but not a complete orientation. A **body frame** attaches three axes to the spacecraft. A **reference frame** supplies the axes against which that orientation is specified. For Earth imaging, one axis can point toward Earth and another along the direction of travel. For star observations, the reference can be fixed relative to distant stars. Larkspur Concept’s camera has its own measured alignment to the spacecraft body.'],
     ['Represent the rotation', '**Euler angles** are three rotations in a chosen order. The order matters. At certain orientations two of the rotation axes align, so different angle triples can describe the same orientation. A **unit quaternion** uses four numbers of unit length to represent a rotation without that singularity. The two opposite signs of the same quaternion represent the same physical orientation.'],
     ['Specify three kinds of pointing requirement', '**Pointing error** is the angle between actual and desired direction. **Pointing knowledge** describes how well the estimated direction matches the actual one. **Pointing stability** describes change over a specified interval, such as the exposure. Knowledge supports geolocation and stability limits image smear.'],
   ],
@@ -49,7 +49,7 @@ const dynamics = lesson({
   prerequisites: [describing.id, controlBridge.id, 'volume-and-mass-properties'],
   relevance: 'Optional refreshers [Rigid-body rotation](#course/physics-for-engineers/rigid-body-rotation) and [Inside a feedback loop](#course/guidance-navigation-control/inside-a-feedback-loop).',
   lab: 'attitude-slew',
-  labPrompt: 'Compare the default angle trace with a lower damping ratio. Then reduce the wheel torque limit and distinguish the time lost to torque clipping from the overshoot.',
+  labPrompt: 'Compare the default angle trace with a lower damping ratio. Reverse +30° to −30° at the same settings and compare overshoot. Then reduce the wheel torque limit to see the change in response.',
   labModelNote: 'One rigid axis, ideal angle and rate measurement, and no structural motion. A full vehicle needs three-axis analysis.',
   concepts: [
     ['Accelerate and brake a slew', math`A **slew** is a commanded turn. For a rigid body rotating about one principal axis, $\tau=J\ddot\theta$. Here $\tau$ is net torque in N·m, $J$ is moment of inertia in kg·m² and $\ddot\theta$ is angular acceleration in rad/s². Angular momentum is $J\omega$, where angular rate $\omega$ is in rad/s. In three dimensions the angular momentum need not point along the rotation rate. Euler’s rigid-body equations account for the resulting coupling between axes.`],
@@ -92,7 +92,7 @@ const sensors = lesson({
     ['Bridge gaps in absolute readings', 'A **gyroscope** measures turning rate. Integrating its rate carries an earlier attitude estimate through short gaps, but a rate offset becomes a growing angle error. Combining measurements lets an estimator exploit directions that are available and use the gyro between direction fixes.'],
     ['Choose for the mode and conditions', 'Sun or Earth glare may blind a star tracker. Magnetorquers and nearby currents can contaminate a magnetometer. Sun sensors need illumination. Verify availability for realistic pointing and keep a recovery sensor path with different dependencies from the primary imaging path.'],
   ],
-  examples: [['A missed tracker fix', 'An uncompensated gyro offset of 0.002°/s can accumulate 0.02° in 10 s. This already exceeds the 0.006° Larkspur pointing knowledge example. An uninterrupted image sequence needs a fresh direction measurement, better bias calibration or another source of evidence.']],
+  examples: [['A missed tracker fix', 'An uncompensated gyro offset of 0.002°/s can accumulate 0.02° in 10 s. This already exceeds the 0.006° Larkspur Concept pointing knowledge example. An uninterrupted image sequence needs a fresh direction measurement, better bias calibration or another source of evidence.']],
   practice: [['Why might a recovery mode use a coarse Sun sensor after leaving eclipse even if a star tracker is more precise?', 'Sun acquisition needs a direct, coarse Sun direction. Sensor availability and lighting may favour the Sun sensor during tumble. Fine star-based pointing can follow once the spacecraft is stable.']],
   check: ['Which sensor directly measures turning rate during a brief eclipse?', ['Sun sensor', 'Gyroscope', 'Magnetometer'], 1, 'A gyro measures angular rate without needing a view of the Sun.'],
   sources: [s.soaGnc('Attitude sensors'), s.markley('Attitude sensors and estimation')],

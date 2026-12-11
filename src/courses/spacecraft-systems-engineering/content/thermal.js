@@ -7,7 +7,7 @@ const opening = introduction({
   preparation: 'You will use power in watts as a rate of heat transfer. The practice lessons introduce the temperature model one step at a time.',
   figure: true,
   concepts: [
-    ['Follow each heat path', 'Larkspur’s camera can get warm while it is working and cool when it stops. The Sun heats exposed surfaces. Earth reflects sunlight and sends out its own infrared radiation. The instrument electronics release heat inside the spacecraft. All four contributions can change as Larkspur moves through its orbit.'],
+    ['Follow each heat path', 'Larkspur Concept’s camera can get warm while it is working and cool when it stops. The Sun heats exposed surfaces. Earth reflects sunlight and sends out its own infrared radiation. The instrument electronics release heat inside the spacecraft. All four contributions can change as Larkspur Concept moves through its orbit.'],
     ['Heat can travel without air', '**Radiation** transfers energy by electromagnetic waves and works through a vacuum. **Conduction** transfers heat between touching materials, such as from an electronic board through a metal bracket to the outer wall. There is essentially no air outside the spacecraft to carry heat away by convection, which is heat transfer through moving fluid.'],
     ['Hold the instrument inside its limits', 'Engineers can put an insulating blanket around the instrument, guide heat to an outward-facing surface called a radiator, or power a heater in the cold part of the orbit. The radiator and heater do different jobs. A design review asks what happens at both temperature extremes.'],
   ],

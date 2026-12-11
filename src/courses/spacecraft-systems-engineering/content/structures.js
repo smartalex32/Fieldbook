@@ -7,7 +7,7 @@ const opening = introduction({
   summary: 'Follow the forces and motions that a spacecraft structure must carry through launch.',
   preparation: 'You will multiply mass by acceleration and read material properties in a table.',
   concepts: [
-    ['Carry the instrument through launch', 'Larkspur can take sharp images only if its mirrors and detector stay lined up. During launch, the rocket pushes on the base of the spacecraft. The structure carries that push through its brackets and attachments to the radiometer. A loose attachment or a bent bracket can spoil the measurement even if the electronics still work.'],
+    ['Carry the instrument through launch', 'Larkspur Concept can take sharp images only if its mirrors and detector stay lined up. During launch, the rocket pushes on the base of the spacecraft. The structure carries that push through its brackets and attachments to the radiometer. A loose attachment or a bent bracket can spoil the measurement even if the electronics still work.'],
     ['Three ways to move a bracket', 'Think of a cup in a moving car. During steady acceleration it pushes against the holder. On a rough road it shakes repeatedly. At a sharp bump it gets one brief jolt. A launcher imposes comparable kinds of motion, and loud sound can also shake lightweight panels. Engineers ask separately how the structure moves and whether it can carry the loads.'],
   ],
   sources: [s.gevs('Mechanical verification'), s.soaStructures('Structures')],
@@ -40,7 +40,7 @@ const stiffness = lesson({
   labPrompt: 'Start at the default design and record its lateral frequency. Reduce the height of the centre of mass from 0.80 m to 0.65 m. Does the estimate now clear 25 Hz?',
   labModelNote: 'The massless tube and single supported mass omit joints, local modes and launcher interaction.',
   concepts: [
-    ['Displace a mass and let it go', 'Larkspur’s launcher asks for a first lateral frequency above 25 Hz in this case. A flexible support acts like a spring. **Stiffness** is force divided by the displacement it causes. The **natural frequency** is how fast the supported mass oscillates when nudged and released. The lowest such pattern of motion is the **fundamental mode**.'],
+    ['Displace a mass and let it go', 'Larkspur Concept’s launcher asks for a first lateral frequency above 25 Hz in this case. A flexible support acts like a spring. **Stiffness** is force divided by the displacement it causes. The **natural frequency** is how fast the supported mass oscillates when nudged and released. The lowest such pattern of motion is the **fundamental mode**.'],
     ['A spring estimate', math`A heavier mass responds more slowly. A stiffer support pulls it back faster. The single-spring estimate is $f_n=\sqrt{k/m}/(2\pi)$, where $f_n$ is frequency in hertz, $k$ is stiffness in N/m and $m$ is mass in kg. For a long tube fixed at one end, the sideways stiffness is $k=3EI/L^3$. Here $E$ is elastic modulus in Pa, $I$ is the section’s second moment of area in m⁴ and $L$ is height in m. Moving the mass nearer the base has a strong effect because height is cubed.`],
     ['Frequency is an interface check', 'If a launcher motion and a spacecraft mode occur at similar frequencies, the response can grow. This exchange of motion is **dynamic coupling**. A frequency requirement screens designs early. A model or test that includes attachments and load paths is needed to substantiate the estimate.'],
   ],
@@ -76,7 +76,7 @@ const materials = lesson({
   outcome: 'Choose evidence to compare materials for a payload mount.',
   prerequisites: [strength.id],
   concepts: [
-    ['Material and shape both matter', 'Larkspur’s optics bracket needs to be light and stiff. **Specific stiffness** is elastic modulus divided by density. It is a useful first comparison when shapes and loads are similar. Specific strength compares a strength value to density. Joint geometry, the load direction and the way a laminate is laid up can change the ranking.'],
+    ['Material and shape both matter', 'Larkspur Concept’s optics bracket needs to be light and stiff. **Specific stiffness** is elastic modulus divided by density. It is a useful first comparison when shapes and loads are similar. Specific strength compares a strength value to density. Joint geometry, the load direction and the way a laminate is laid up can change the ranking.'],
     ['Keep the optics aligned', 'The **coefficient of thermal expansion** is fractional length change per kelvin. A long aluminium member and a low-expansion optical bench can move by different amounts as temperature changes. A mount can allow motion in one direction while holding pointing in the others. If the motion is restrained, stress can build instead.'],
     ['Account for contamination and motion', '**Outgassing** is the release of vapour from a material. Some of that vapour can condense on a cold mirror or detector. Check the actual material and process used, including adhesive and lubricant. A release mechanism needs evidence that it both holds during launch and moves after exposure to vacuum and temperature cycling.'],
   ],

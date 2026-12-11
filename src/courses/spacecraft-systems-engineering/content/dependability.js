@@ -6,7 +6,7 @@ const opening = introduction({
   summary: 'Keep a spacecraft useful and safe through failures and the end of its mission.',
   preparation: 'The next lesson uses probabilities and exponentials. Start by asking which functions must remain available.',
   concepts: [
-    ['Keep the important function', 'If a radio fails after launch, nobody can plug in a replacement. Larkspur can carry a second path for essential commands, restart a stalled task or enter safe mode. Each response costs something in equipment, power, software or lost science time. Start by naming which functions must survive each kind of failure.'],
+    ['Keep the important function', 'If a radio fails after launch, nobody can plug in a replacement. Larkspur Concept can carry a second path for essential commands, restart a stalled task or enter safe mode. Each response costs something in equipment, power, software or lost science time. Start by naming which functions must survive each kind of failure.'],
     ['Plan for change over the mission', 'Hardware ages and conditions vary. A simple reliability model gives a first comparison, while tests and operating evidence show where it applies. Plan the end of the mission too, including how to leave the spacecraft in a stable condition and clear the orbit according to the applicable requirements.'],
   ],
   sources: [s.seh('Technical risk management and lifecycle')],

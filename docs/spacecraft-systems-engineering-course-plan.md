@@ -2,7 +2,7 @@
 
 Course ID `spacecraft-systems-engineering` · Domain `space-systems` · Batch 16 · Status: implemented in an isolated worktree, awaiting integration, registration and independent review.
 
-The course follows the conceptual design of **Larkspur**, a synthetic small scientific satellite. Larkspur carries a visible and thermal-infrared imaging radiometer that measures lake surface temperature and water colour. It flies in a 550 km circular, near-polar Sun-synchronous orbit. Every Larkspur number is a teaching value chosen to be plausible for a 100 kg-class civilian microsatellite. None describes a real spacecraft.
+The course follows the conceptual design of **Larkspur Concept**, a synthetic small scientific satellite. Larkspur Concept carries a visible and thermal-infrared imaging radiometer that measures lake surface temperature and water colour. It flies in a 550 km circular, near-polar Sun-synchronous orbit. Every Larkspur Concept number is a teaching value chosen to be plausible for a 100 kg-class civilian microsatellite. None describes a real spacecraft.
 
 ## Audience and scope
 
@@ -152,7 +152,7 @@ Turn a science goal into a spacecraft architecture and keep its resources under 
 
 **Unit 1 · From science goal to spacecraft (`mission-architecture`)**
 
-1. `mission-architecture-introduction` *Explanation only.* "What does a science satellite need from its spacecraft?" Larkspur's science team wants lake temperatures to 0.5 K. Names payload, bus, subsystem, requirement and operating mode in everyday words. Figure: Larkspur at a glance.
+1. `mission-architecture-introduction` *Explanation only.* "What does a science satellite need from its spacecraft?" Larkspur Concept's science team wants lake temperatures to 0.5 K. Names payload, bus, subsystem, requirement and operating mode in everyday words. Figure: Larkspur Concept at a glance.
 2. `requirements-from-science` "From a science goal to spacecraft requirements." Opening: "measure lake temperature" is not testable. Concepts: science traceability from objective to measurement to instrument to mission requirements; verifiable requirements and verification methods; derived requirements that flow to subsystems. Terms: science traceability matrix, derived requirement, verification method. Prerequisites: introduction. Refresher: Systems `measurable-requirements`.
 3. `payload-and-bus` "Payload versus spacecraft bus." Opening: who supplies the instrument's power, pointing and cooling? Concepts: the payload makes the measurement and the bus serves it; the bus subsystems and their resources; interfaces between them. Terms: spacecraft bus, subsystem, interface. Figure: payload and bus block diagram.
 4. `functional-architecture-and-modes` "Functional architecture and operating modes." Opening: one spacecraft must image, downlink, recover from faults and survive eclipse. Concepts: functions mapped to subsystems; operating modes and transitions; safe mode. Terms: functional architecture, operating mode, safe mode. Figure: mode transition diagram.
@@ -162,10 +162,10 @@ Unit assessment `mission-architecture-review`.
 **Unit 2 · Mass, volume, power and data budgets (`resource-budgets`)**
 
 1. `resource-budgets-introduction` *Explanation only.* "Why does every gram and watt have an owner?" Budgets as shared accounts with allowances and margins.
-2. `mass-budget-and-margins` "Mass budgets, growth allowance and margin." Opening: Larkspur's estimate is 73.3 kg against a 95 kg allocation. Is that safe? Concepts: basic mass, mass growth allowance by maturity, predicted mass, system margin against an allocation. Terms: basic mass, mass growth allowance, predicted mass, system margin, allocation. **Lab `mass-power-budget` (mass view).** Prerequisites: introduction.
+2. `mass-budget-and-margins` "Mass budgets, growth allowance and margin." Opening: Larkspur Concept's estimate is 73.3 kg against a 95 kg allocation. Is that safe? Concepts: basic mass, mass growth allowance by maturity, predicted mass, system margin against an allocation. Terms: basic mass, mass growth allowance, predicted mass, system margin, allocation. **Lab `mass-power-budget` (mass view).** Prerequisites: introduction.
 3. `volume-and-mass-properties` "Volume, centre of mass and moments of inertia." Opening: the battery moves 20 cm. What changes? Concepts: envelope and volume; centre of mass by weighted average; moment of inertia and the parallel-axis theorem; why attitude control needs mass properties. Terms: centre of mass, moment of inertia, principal axis, envelope.
 4. `power-modes-and-energy` "Power modes and orbit-average energy." Opening: peak power is 90 W but the array cannot be sized for the peak. Concepts: mode power and duration; orbit-average power; energy per orbit; peak versus average. Terms: duty cycle, orbit-average power, power margin. **Lab `mass-power-budget` (power view).** Refresher: Electrical `current-resistance-power`.
-5. `data-volume-and-downlink` "Data volume, storage and downlink." Opening: Larkspur generates 108 Gbit a day. Can 32 minutes of contact carry it? Concepts: data generation from rate and duty; downlink capacity from contact minutes (an external input) and net rate; storage backlog. Terms: data volume, downlink capacity, backlog, protocol overhead.
+5. `data-volume-and-downlink` "Data volume, storage and downlink." Opening: Larkspur Concept generates 108 Gbit a day. Can 32 minutes of contact carry it? Concepts: data generation from rate and duty; downlink capacity from contact minutes (an external input) and net rate; storage backlog. Terms: data volume, downlink capacity, backlog, protocol overhead.
 
 Unit assessment `resource-budgets-review`.
 
@@ -177,7 +177,7 @@ Carry the spacecraft through launch without resonance, failure or distortion.
 
 1. `structures-and-launch-introduction` *Explanation only.* "What does launch do to a spacecraft?" Steady acceleration, vibration, sound and shock in everyday terms.
 2. `launch-loads` "Quasi-static loads, vibration, acoustics and shock." Opening: why a 100 kg satellite is designed for more than 100 kg of weight. Concepts: load factors in g; sinusoidal and random vibration; acoustic and shock environments; the launch provider's user guide as input. Terms: quasi-static load, load factor, random vibration, acoustic load, shock. Figure: launch environment timeline. Prerequisites: introduction. Refresher: Mechanical `impact-and-vibration`.
-3. `stiffness-and-natural-frequency` "Stiffness and natural frequency." Opening: a launch provider requires Larkspur's lateral frequency to exceed 25 Hz. Concepts: mass and spring frequency; axial and lateral stiffness of a tube; why frequency requirements avoid coupling with the launcher. Terms: natural frequency, stiffness, fundamental mode, coupling. **Lab `structure-frequency`.**
+3. `stiffness-and-natural-frequency` "Stiffness and natural frequency." Opening: a launch provider requires Larkspur Concept's lateral frequency to exceed 25 Hz. Concepts: mass and spring frequency; axial and lateral stiffness of a tube; why frequency requirements avoid coupling with the launcher. Terms: natural frequency, stiffness, fundamental mode, coupling. **Lab `structure-frequency`.**
 4. `strength-and-margins-of-safety` "Strength, factors of safety and margin of safety." Opening: the tube passes stiffness. Does it pass strength? Concepts: stress from quasi-static load; factor of safety and margin of safety; yield and ultimate; buckling as a separate check. Terms: factor of safety, margin of safety, yield, buckling. **Lab `structure-frequency` (stress view).** Refresher: Mechanical `structural-loads-and-safety`.
 5. `spacecraft-materials` "Choosing spacecraft materials." Opening: aluminium, titanium or carbon fibre for a bracket that holds the radiometer's optics. Concepts: specific stiffness and strength; thermal expansion and distortion; outgassing and contamination; mechanisms and release devices. Terms: specific stiffness, coefficient of thermal expansion, outgassing.
 
@@ -189,8 +189,8 @@ Collect, store and distribute energy, and keep every part within its temperature
 
 **Unit 4 · Electrical power (`electrical-power`)**
 
-1. `electrical-power-introduction` *Explanation only.* "Where does Larkspur's energy come from in the dark?" Sunlight, eclipse, array, battery and regulator in everyday words. Figure: power chain.
-2. `sunlight-and-eclipse` "Sunlight, eclipse and the beta angle." Opening: Larkspur's eclipse changes from 35.6 to 20.5 minutes across a season. Concepts: circular period; cylindrical shadow; beta angle as an orbit-analysis input; critical beta angle. Terms: eclipse, umbra, penumbra, beta angle. **Lab `eclipse-geometry`.** Figure: shadow geometry. Prerequisites: introduction.
+1. `electrical-power-introduction` *Explanation only.* "Where does Larkspur Concept's energy come from in the dark?" Sunlight, eclipse, array, battery and regulator in everyday words. Figure: power chain.
+2. `sunlight-and-eclipse` "Sunlight, eclipse and the beta angle." Opening: Larkspur Concept's eclipse changes from 35.6 to 20.5 minutes across a season. Concepts: circular period; cylindrical shadow; beta angle as an orbit-analysis input; critical beta angle. Terms: eclipse, umbra, penumbra, beta angle. **Lab `eclipse-geometry`.** Figure: shadow geometry. Prerequisites: introduction.
 3. `solar-array-sizing` "Sizing a solar array." Opening: how many square metres supply a 48 W eclipse load and a 53 W sunlit load? Concepts: required array power with path efficiencies; cell efficiency, inherent degradation, incidence and life degradation; beginning- and end-of-life power. Terms: beginning of life, end of life, inherent degradation, path efficiency.
 4. `batteries-and-depth-of-discharge` "Batteries, depth of discharge and cycle life." Opening: 27,500 eclipses in five years. Concepts: eclipse energy; depth of discharge and capacity; cycle count; temperature and ageing. Terms: depth of discharge, state of charge, cycle life, specific energy.
 5. `power-regulation-and-distribution` "Power regulation, distribution and protection." Opening: a short circuit in the payload must not take down the flight computer. Concepts: direct energy transfer and peak-power tracking; regulated and unregulated buses; switching, current limits and fuses; grounding. Terms: peak-power tracking, direct energy transfer, regulated bus, latching current limiter.
@@ -200,7 +200,7 @@ Unit assessment `electrical-power-review`.
 
 **Unit 5 · Thermal control (`thermal-control`)**
 
-1. `thermal-control-introduction` *Explanation only.* "Why does a spacecraft get both hot and cold?" No air, so radiation and conduction carry heat. Figure: heat flows on Larkspur.
+1. `thermal-control-introduction` *Explanation only.* "Why does a spacecraft get both hot and cold?" No air, so radiation and conduction carry heat. Figure: heat flows on Larkspur Concept.
 2. `radiative-heat-transfer` "Radiative exchange: absorptivity, emissivity and view." Opening: two identical plates, one white and one black, in sunlight. Concepts: Stefan–Boltzmann emission; absorptivity and emissivity; the ratio α/ε; the environmental inputs (direct Sun, albedo, Earth infrared) and view factor. Terms: absorptivity, emissivity, albedo, view factor, Earth infrared. Prerequisites: introduction. Refresher: Physics `heat-paths-and-resistance`.
 3. `single-node-thermal-balance` "Equilibrium temperature of a single node." Opening: what temperature does the radiometer settle at? Concepts: heat in equals heat out; hot and cold cases; sensitivity to α/ε; model limits. Terms: thermal node, hot case, cold case, equilibrium temperature. **Lab `thermal-balance`.**
 4. `coatings-insulation-and-radiators` "Coatings, insulation and radiators." Opening: the instrument runs 15 K too hot. Concepts: surface finishes and degradation; multilayer insulation; radiator sizing; heat pipes and louvers. Terms: multilayer insulation, radiator, optical solar reflector, heat pipe, louver. **Lab `thermal-balance` (radiator option).**
@@ -217,7 +217,7 @@ Point the instrument, run the spacecraft and move its data.
 1. `attitude-control-introduction` *Explanation only.* "How does a spacecraft know and change where it points?" Determination versus control, sensors and actuators in everyday words. Figure: attitude control loop.
 2. `describing-attitude` "Describing attitude: frames, angles and quaternions." Opening: "point the radiometer at the lake" in numbers. Concepts: body and reference frames; Euler angles and their singularity; quaternions; pointing accuracy, knowledge and stability. Terms: attitude, body frame, quaternion, pointing knowledge, pointing stability. Prerequisites: introduction. Refresher: Coordinate Systems `quaternions-and-slerp`.
 3. `rigid-body-attitude-dynamics` "Torque, momentum and the rigid body." Opening: how long does a 30° slew take? Concepts: single-axis Jθ̈ = T; angular momentum and Euler's equations in words; PD control, natural frequency and damping; torque-limited slew time. Terms: angular momentum, moment of inertia, PD control, damping ratio, slew. **Lab `attitude-slew`.** Refreshers: Physics `rigid-body-rotation`, GNC `inside-a-feedback-loop`.
-4. `disturbance-torques` "Disturbance torques and momentum build-up." Opening: Larkspur's wheels slowly spin up without any command. Concepts: gravity gradient, magnetic, solar pressure and aerodynamic torques; cyclic versus secular momentum; environment inputs. Terms: disturbance torque, gravity-gradient torque, residual dipole, secular momentum. **Lab `disturbance-torques`.**
+4. `disturbance-torques` "Disturbance torques and momentum build-up." Opening: Larkspur Concept's wheels slowly spin up without any command. Concepts: gravity gradient, magnetic, solar pressure and aerodynamic torques; cyclic versus secular momentum; environment inputs. Terms: disturbance torque, gravity-gradient torque, residual dipole, secular momentum. **Lab `disturbance-torques`.**
 5. `attitude-sensors` "Attitude sensors." Opening: which sensor works in eclipse? Concepts: sun sensors, Earth sensors, magnetometers, star trackers, gyroscopes; accuracy and availability; combining sensors. Terms: star tracker, gyroscope, magnetometer, sun sensor, Earth sensor. Figure: sensor accuracy and availability.
 6. `reaction-wheels-and-magnetorquers` "Reaction wheels, magnetorquers and momentum dumping." Opening: a wheel saturates halfway through a slew. Concepts: wheel torque and momentum limits; momentum dumping with magnetorquers; wheel arrangements. Terms: reaction wheel, wheel saturation, magnetorquer, momentum dumping. **Lab `attitude-slew` (saturation option).**
 
@@ -241,8 +241,8 @@ Add the propulsion physics a science satellite needs, then integrate, test and k
 
 1. `propulsion-introduction` *Explanation only.* "Why would a science satellite carry propulsion?" Orbit maintenance, collision avoidance and disposal.
 2. `thrust-and-specific-impulse` "Thrust, exhaust velocity and specific impulse." Opening: two thrusters give the same push. Which uses less propellant? Concepts: momentum and thrust F = ṁ v_e; specific impulse; total impulse. Terms: thrust, mass flow rate, exhaust velocity, specific impulse, total impulse. Prerequisites: introduction.
-3. `delta-v-and-propellant` "The rocket equation and a Δv budget." Opening: Larkspur needs 50 m/s over its life. How much propellant? Concepts: ideal rocket equation; Δv budget items as inputs from orbit analysis; propellant mass and burn time. Terms: Δv budget, wet mass, dry mass, mass ratio. **Lab `propellant-budget`.** Refreshers: Applied Mathematics `exponentials-and-logarithms`, Orbital Mechanics `impulsive-manoeuvres`.
-4. `propulsion-technology-comparison` "Comparing civilian propulsion technologies." Opening: cold gas, monopropellant or electric for Larkspur? Concepts: qualitative comparison of specific impulse, thrust, power, mass, safety and maturity; system effects on power, thermal and integration; propellant-less disposal aids. Terms: cold gas, monopropellant, electric propulsion. Figure: qualitative comparison.
+3. `delta-v-and-propellant` "The rocket equation and a Δv budget." Opening: Larkspur Concept needs 50 m/s over its life. How much propellant? Concepts: ideal rocket equation; Δv budget items as inputs from orbit analysis; propellant mass and burn time. Terms: Δv budget, wet mass, dry mass, mass ratio. **Lab `propellant-budget`.** Refreshers: Applied Mathematics `exponentials-and-logarithms`, Orbital Mechanics `impulsive-manoeuvres`.
+4. `propulsion-technology-comparison` "Comparing civilian propulsion technologies." Opening: cold gas, monopropellant or electric for Larkspur Concept? Concepts: qualitative comparison of specific impulse, thrust, power, mass, safety and maturity; system effects on power, thermal and integration; propellant-less disposal aids. Terms: cold gas, monopropellant, electric propulsion. Figure: qualitative comparison.
 
 Unit assessment `propulsion-review`.
 
@@ -261,7 +261,7 @@ Unit assessment `integration-review`.
 2. `reliability-and-redundancy` "Reliability, redundancy and failure rates." Opening: one wheel or four? Concepts: constant failure rate and R = e^(−λt); series and parallel; k-of-n; common-cause failure. Terms: reliability, failure rate, redundancy, common-cause failure. **Lab `redundancy`.** Figure: reliability block diagram. Prerequisites: introduction. Refresher: Probability `rates-and-waiting`.
 3. `radiation-effects-on-electronics` "Radiation effects on electronics." Opening: the flight computer resets once a week. Concepts: total ionizing dose and radiation design margin; single-event effects; mitigation by shielding, part selection, error correction and watchdogs. Terms: total ionizing dose, single-event upset, single-event latch-up, radiation design margin.
 4. `fault-management` "Fault detection, isolation and recovery." Opening: battery voltage drops in eclipse. Concepts: detection thresholds and persistence; isolation; recovery levels and safe mode; avoiding false trips. Terms: fault detection isolation and recovery (FDIR), persistence, fault containment. Refresher: Risk `failure-modes-and-effects`.
-5. `lifecycle-and-end-of-life` "Lifecycle, reviews and end of life." Opening: Larkspur's design is "done" at which review? Concepts: lifecycle phases and reviews; margin depletion over the life; passivation and disposal. Terms: preliminary design review, critical design review, passivation, disposal.
+5. `lifecycle-and-end-of-life` "Lifecycle, reviews and end of life." Opening: Larkspur Concept's design is "done" at which review? Concepts: lifecycle phases and reviews; margin depletion over the life; passivation and disposal. Terms: preliminary design review, critical design review, passivation, disposal.
 
 Unit assessment `dependability-review`.
 
@@ -272,7 +272,7 @@ Apply the same budgets to small platforms and close a coupled design.
 **Unit 11 · Small-satellite architectures (`small-satellites`)**
 
 1. `small-satellites-introduction` *Explanation only.* "What changes when a spacecraft is small?"
-2. `cubesat-standards-and-architecture` "CubeSat standards and architectures." Opening: could Larkspur's science fit in a 12U CubeSat? Concepts: the CubeSat unit and dispenser; standard form factors; integrated buses and commercial parts. Terms: CubeSat, U (unit), dispenser, ESPA-class. Figure: CubeSat form factors. Prerequisites: introduction.
+2. `cubesat-standards-and-architecture` "CubeSat standards and architectures." Opening: could Larkspur Concept's science fit in a 12U CubeSat? Concepts: the CubeSat unit and dispenser; standard form factors; integrated buses and commercial parts. Terms: CubeSat, U (unit), dispenser, ESPA-class. Figure: CubeSat form factors. Prerequisites: introduction.
 3. `small-satellite-constraints` "Power, heat and pointing in a small volume." Opening: halve every dimension. What happens to power and heat? Concepts: area and volume scaling; body-mounted arrays; thermal limits; inertia scaling and pointing. Terms: square–cube scaling, body-mounted array, deployable array.
 
 Unit assessment `small-satellites-review`.
@@ -282,27 +282,27 @@ Unit assessment `small-satellites-review`.
 1. `coupled-design-introduction` *Explanation only.* "Why can't each subsystem be designed alone?"
 2. `tracing-subsystem-coupling` "Tracing coupling between subsystems." Opening: the radiometer team asks for more imaging time. Concepts: N² diagram; coupling chains (imaging → power → array → mass; imaging → heat → radiator → heater); feedback loops. Terms: N² diagram, coupling, design driver. Figure: N² coupling matrix. Prerequisites: introduction.
 3. `coupled-resource-trade` "A coupled resource trade." Opening: maximise imaging minutes without breaking any constraint. Concepts: normalised margins; binding constraint; sensitivity; input, estimate and decision. Terms: binding constraint, normalised margin, sensitivity. **Lab `coupled-trade`.** Refresher: Systems `trade-studies`.
-4. `larkspur-design-review` "Reviewing Larkspur's conceptual design." Opening: present the design at a review. Concepts: evidence for each requirement; what the models cannot show; open risks and next analyses. Terms: design maturity, open item.
+4. `larkspur-design-review` "Reviewing Larkspur Concept's conceptual design." Opening: present the design at a review. Concepts: evidence for each requirement; what the models cannot show; open risks and next analyses. Terms: design maturity, open item.
 
 Unit assessment `coupled-design-review`. Course capstone `larkspur-capstone`.
 
 ## Labs
 
-All labs are lazy React components backed by pure functions in `src/courses/spacecraft-systems-engineering/labs/models.js`. Controls are native inputs with units. Metrics and data tables show the numbers, and each lab states its model assumptions in a caption. Defaults show the Larkspur baseline.
+All labs are lazy React components backed by pure functions in `src/courses/spacecraft-systems-engineering/labs/models.js`. Controls are native inputs with units. Metrics and data tables show the numbers, and each lab states its model assumptions in a caption. Defaults show the Larkspur Concept baseline.
 
 | Lab ID | Title | Relationship shown | Controls | Lessons | Assumptions and limits |
 | --- | --- | --- | --- | --- | --- |
-| `mass-power-budget` | Balance Larkspur's mass and power budgets | Growth allowance and margin; mode energy and orbit-average power | Allocation, required margin, payload mass and maturity, imaging and downlink minutes | `mass-budget-and-margins`, `power-modes-and-energy` | Illustrative growth allowances of 5, 10 and 20% by maturity. Constant mode power. No harness growth rules or power-conversion losses. |
+| `mass-power-budget` | Balance Larkspur Concept's mass and power budgets | Growth allowance and margin; mode energy and orbit-average power | Allocation, required margin, payload mass and maturity, imaging and downlink minutes | `mass-budget-and-margins`, `power-modes-and-energy` | Illustrative growth allowances of 5, 10 and 20% by maturity. Constant mode power. No harness growth rules or power-conversion losses. |
 | `structure-frequency` | Size a launch-load tube | Stiffness sets frequency, and strength sets margin | Material, tube radius, wall thickness, height of centre of mass, load factors | `stiffness-and-natural-frequency`, `strength-and-margins-of-safety` | Rigid mass on a massless thin-walled cantilever tube. Handbook-typical properties, not allowables. No buckling, joints, local modes or dynamic amplification. |
 | `eclipse-geometry` | Find the eclipse from altitude and beta angle | Eclipse length against beta angle, critical beta | Altitude, beta angle | `sunlight-and-eclipse` | Circular orbit, spherical Earth, cylindrical shadow. No penumbra or atmosphere. Beta angle supplied by orbit analysis. |
 | `energy-balance` | Follow the battery through three orbits | State of charge, depth of discharge and shunted energy | Array power, sunlit and eclipse loads, battery capacity, eclipse length | `orbit-energy-balance`, `batteries-and-depth-of-discharge` | Constant power in each phase. Fixed charge and discharge efficiencies. No charge-rate limit, temperature effect or ageing. |
 | `thermal-balance` | Balance absorbed and emitted heat | Equilibrium temperature from α, ε, areas and dissipation, hot and cold cases | Absorptivity, emissivity, sunlit area, Earth-facing area, radiating area, dissipation, case | `single-node-thermal-balance`, `coatings-insulation-and-radiators` | One isothermal node. Subsolar albedo upper bound. Nadir-plate view factor. Steady state only. |
 | `thermal-transient` | Watch a node cool through eclipse | Time constant, orbital swing and heater duty | Heat capacity, radiating area, sunlit and eclipse heat input, heater power and setpoints | `heaters-and-thermal-transients` | One node with RK4 integration. Ideal thermostat with hysteresis. No conduction to other nodes. |
-| `attitude-slew` | Slew Larkspur about one axis | Second-order response, torque and momentum saturation | Inertia, slew angle, natural frequency, damping ratio, wheel torque and momentum limits | `rigid-body-attitude-dynamics`, `reaction-wheels-and-magnetorquers` | Single rigid axis, ideal sensor, PD control, one wheel. No flexible modes, estimation noise or cross-axis coupling. |
+| `attitude-slew` | Slew Larkspur Concept about one axis | Second-order response, torque and momentum saturation | Inertia, slew angle, natural frequency, damping ratio, wheel torque and momentum limits | `rigid-body-attitude-dynamics`, `reaction-wheels-and-magnetorquers` | Single rigid axis, ideal sensor, PD control, one wheel. No flexible modes, estimation noise or cross-axis coupling. |
 | `disturbance-torques` | Compare disturbance torques | Relative size of four torques and momentum per orbit | Altitude, inertia difference, off-vertical angle, residual dipole, field, density, areas and offsets | `disturbance-torques` | First-order worst-case magnitudes. Field and density are external environment inputs. |
 | `propellant-budget` | Turn a Δv budget into propellant | Rocket equation across illustrative technology classes | Technology class, wet mass, Δv items, thrust | `delta-v-and-propellant` | Ideal rocket equation. Illustrative specific impulse values within published ranges. Δv values supplied by orbit analysis. |
 | `redundancy` | Compare redundancy schemes | Series, parallel and k-of-n reliability over the mission | Mission years, failure rates, units and units needed, common-cause rate | `reliability-and-redundancy` | Constant failure rates, independent failures apart from an explicit common-cause term. Perfect switching. |
-| `coupled-trade` | Close Larkspur's coupled design | Binding constraint among mass, power, energy, thermal and data | Imaging minutes, array area, battery capacity, radiator area, contact minutes per day | `coupled-resource-trade` | Combines the models above. Worst-case 35.6 min eclipse, single-node instrument with heater, orbit-average transmitter load, daily data balance. Contact minutes supplied by the ground schedule. |
+| `coupled-trade` | Close Larkspur Concept's coupled design | Binding constraint among mass, power, energy, thermal and data | Imaging minutes, array area, battery capacity, radiator area, contact minutes per day | `coupled-resource-trade` | Combines the models above. Worst-case 35.6 min eclipse, single-node instrument with heater, orbit-average transmitter load, daily data balance. Contact minutes supplied by the ground schedule. |
 
 ## Static figures
 
@@ -310,7 +310,7 @@ Each figure sits beside the concept named in `figureAfter`. Figures use theme to
 
 | Lesson | Figure |
 | --- | --- |
-| `mission-architecture-introduction` | Larkspur at a glance: orbit, payload and bus with key numbers |
+| `mission-architecture-introduction` | Larkspur Concept at a glance: orbit, payload and bus with key numbers |
 | `payload-and-bus` | Payload and bus block diagram with resource arrows |
 | `functional-architecture-and-modes` | Operating modes and transitions, with safe mode |
 | `resource-budgets-introduction` | Allocation, predicted mass, growth allowance and margin as a stacked bar |
@@ -383,7 +383,7 @@ Each witness below is reproduced by `test/spacecraft-systems-engineering.test.js
 
 ## Assessment strategy
 
-Each practice lesson has one scored knowledge check that tests the lesson's main skill, with plausible distractors that expose a predictable error. Each unit has a cumulative review of at least three items that each link to a lesson. Key positions vary. The capstone asks for a reproducible Larkspur conceptual design report. Five scored items check the reasoning, and self-review criteria cover inputs, estimates, decisions, margins and model limits.
+Each practice lesson has one scored knowledge check that tests the lesson's main skill, with plausible distractors that expose a predictable error. Each unit has a cumulative review of at least three items that each link to a lesson. Key positions vary. The capstone asks for a reproducible Larkspur Concept conceptual design report. Five scored items check the reasoning, and self-review criteria cover inputs, estimates, decisions, margins and model limits.
 
 ## Symbols
 

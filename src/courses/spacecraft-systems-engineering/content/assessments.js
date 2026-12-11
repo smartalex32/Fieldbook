@@ -65,7 +65,7 @@ export const assessments = {
 };
 
 export const capstone = {
-  ...review('larkspur-capstone', 'Capstone: Review the Larkspur concept', [
+  ...review('larkspur-capstone', 'Capstone: Review the Larkspur Concept concept', [
     ['mass', 'mass-budget-and-margins', 'The spacecraft’s allocation is 95 kg and it must hold 9.5 kg in reserve. What is the largest allowed predicted mass after growth allowances?', ['85.5 kg', '95.0 kg', '104.5 kg'], 0, 'Reserve is held within the allocation, leaving 95 − 9.5 = 85.5 kg for predicted mass.'],
     ['energy', 'batteries-and-depth-of-discharge', 'The battery supplies 28.5 Wh to the load at 90% efficiency from 120 Wh nameplate. What is the approximate discharge fraction?', ['21%', '24%', '26%'], 2, 'The battery loses 28.5 ÷ 0.9 ≈ 31.7 Wh. Divide by 120 Wh to get about 26%.'],
     ['delivery', 'coupled-resource-trade', 'Ten minutes of imaging per orbit produces about 180.6 Gbit/day. At 172.8 Gbit/day of downlink, what happens?', ['No backlog grows', 'Backlog grows by about 7.8 Gbit/day', 'Backlog grows by 172.8 Gbit/day'], 1, 'The lossless storage queue accumulates the 7.8 Gbit/day difference.'],
@@ -73,7 +73,7 @@ export const capstone = {
     ['evidence', 'larkspur-design-review', 'The concept passes each budget in the lab. Which evidence is still needed to close a pointing-verification requirement?', ['The same budget results rounded to more digits', 'The data queue’s maximum storage result', 'A verified alignment and control assessment under representative conditions'], 2, 'The resource model screens feasibility. It does not simulate the alignment, disturbances and control response needed for this claim.'],
   ]),
   description: 'Submit a reproducible conceptual design recommendation. The five scored questions check the reasoning used in the report.',
-  task: 'Prepare a short Larkspur design review with the Coupled resource trade lab and your own calculation of at least one budget. Reproduce the six-minute baseline with 0.45 m² array, 120 Wh battery, 0.05 m² radiator and 32 minutes of contact per day. Test ten imaging minutes per orbit with the same resources. Then compare a feasible alternative under either the existing contact scenario or a clearly labelled supplied scenario of 40 minutes per day. Record the margin and units for all five checks in each case. Change one uncertain input and give an evidence-based recommendation, a fallback schedule and the next verification action for the antenna link or the payload’s temperature and pointing.',
+  task: 'Prepare a short Larkspur Concept design review with the Coupled resource trade lab and your own calculation of at least one budget. Reproduce the six-minute baseline with 0.45 m² array, 120 Wh battery, 0.05 m² radiator and 32 minutes of contact per day. Test ten imaging minutes per orbit with the same resources. Then compare a feasible alternative under either the existing contact scenario or a clearly labelled supplied scenario of 40 minutes per day. Record the margin and units for all five checks in each case. Change one uncertain input and give an evidence-based recommendation, a fallback schedule and the next verification action for the antenna link or the payload’s temperature and pointing.',
   criteria: [
     'Report each configuration and the supplied inputs so another learner can reproduce all three cases.',
     'Show an independent calculation with units, name the binding constraint in each case and explain the sign of its margin.',

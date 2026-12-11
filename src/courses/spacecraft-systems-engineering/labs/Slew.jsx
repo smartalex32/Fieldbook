@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Lab, Slider, Trace, fixed, format, samplesBetween } from './LabParts.jsx';
+import { Lab, Slider, Trace, fixed, format, percent, samplesBetween } from './LabParts.jsx';
 import { slewSimulation } from './models.js';
 
 export default function Slew({ view }) {
@@ -14,11 +14,14 @@ export default function Slew({ view }) {
   const values = result.samples.map(([time, angle, , wheel]) => [time, view === 'momentum' ? wheel : angle]);
   const range = view === 'momentum'
     ? [-maxMomentum * 1.15, maxMomentum * 1.15]
-    : [Math.min(0, ...values.map(point => point[1])), Math.ceil(Math.max(angleDeg, ...values.map(point => point[1])) / 10) * 10 + 10];
+    : [
+      Math.floor(Math.min(0, angleDeg, ...values.map(point => point[1])) / 10) * 10 - 5,
+      Math.ceil(Math.max(0, angleDeg, ...values.map(point => point[1])) / 10) * 10 + 5,
+    ];
   return <Lab scope="Input: inertia, demanded angle and wheel limits. Model: single-axis feedback. Decision: settle within ±2% without exhausting authority."
     controls={<>
       <Slider name="Moment of inertia" min={5} max={30} value={inertia} onChange={setInertia} format={format('kg·m²')} />
-      <Slider name="Requested angle" min={5} max={60} value={angleDeg} onChange={setAngle} format={format('°')} />
+      <Slider name="Requested angle" min={-60} max={60} value={angleDeg} onChange={setAngle} format={format('°')} />
       <Slider name="Controller natural frequency" min={0.06} max={0.28} step={0.01} value={naturalFrequency} onChange={setFrequency} format={format('rad/s', 2)} />
       <Slider name="Damping ratio" min={0.2} max={1.4} step={0.1} value={dampingRatio} onChange={setDamping} format={value => fixed(value, 1)} />
       <Slider name="Wheel torque limit" min={0.01} max={0.3} step={0.01} value={maxTorque} onChange={setTorque} format={format('N·m', 2)} />
@@ -27,6 +30,7 @@ export default function Slew({ view }) {
     metrics={[
       ['Final angle', fixed(result.finalAngleDeg, 2) + '°'],
       ['Settling time', result.settlingS === null ? 'Outside band at end of run' : fixed(result.settlingS, 1) + ' s'],
+      ['Overshoot along the target direction', percent(result.overshootFraction)],
       ['Peak applied torque', fixed(result.peakTorque, 3) + ' N·m'],
       ['Actuator limits', [result.torqueLimited && 'Torque clipped', result.momentumLimited && 'Momentum saturated'].filter(Boolean).join(' · ') || 'Neither limit reached'],
     ]}

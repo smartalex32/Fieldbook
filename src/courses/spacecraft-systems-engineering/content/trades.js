@@ -6,7 +6,7 @@ const smallOpening = introduction({
   summary: 'Ask which spacecraft services still fit when the enclosure shrinks.',
   preparation: 'Recall the budgets for watts, heat, pointing and data. You will compare how areas and volumes change with size.',
   concepts: [
-    ['A smaller box changes the design', 'Imagine moving Larkspur’s science goal to a spacecraft that fits on a desk. There is less room for the optics and battery. There is also less outer surface for solar cells and radiators. A standard enclosure can save time at the launch interface, but it leaves the spacecraft team with a different set of trade-offs.'],
+    ['A smaller box changes the design', 'Imagine moving Larkspur Concept’s science goal to a spacecraft that fits on a desk. There is less room for the optics and battery. There is also less outer surface for solar cells and radiators. A standard enclosure can save time at the launch interface, but it leaves the spacecraft team with a different set of trade-offs.'],
     ['Keep the science requirement in view', 'Ask which measurement can fit first. Then work outward to its energy, temperature, data and pointing needs. A small spacecraft may produce a narrower image or use a different duty schedule. Decide whether that change still serves the science before settling on a platform.'],
   ],
   sources: [s.soaPlatforms('Spacecraft buses'), s.cds],
@@ -50,7 +50,7 @@ const coupledOpening = introduction({
   summary: 'Follow a request for more science through the spacecraft’s shared resources.',
   preparation: 'Have your earlier mass, energy, thermal and data notes handy. The final practice combines them.',
   concepts: [
-    ['One improvement changes several budgets', 'If Larkspur takes images longer, it gets more science samples. The power system must supply the added energy, the thermal system must reject the added heat and onboard storage must hold the new images. If the downlink remains the same, the scientific benefit may never reach the ground.'],
+    ['One improvement changes several budgets', 'If Larkspur Concept takes images longer, it gets more science samples. The power system must supply the added energy, the thermal system must reject the added heat and onboard storage must hold the new images. If the downlink remains the same, the scientific benefit may never reach the ground.'],
     ['Check the spacecraft as a whole', 'Start with the orbit, science request and supplied station time. Estimate the resource demands, compare each with a limit and identify the tightest one. Change one design choice at a time, then recalculate together. A reviewer should be able to see which change helped which limit.'],
   ],
   sources: [s.seh('Technical Assessment and Decision Analysis')],
@@ -81,10 +81,11 @@ const trade = lesson({
   relevance: 'Optional refresher [Trade studies](#course/systems-engineering/trade-studies).',
   lab: 'coupled-trade',
   labPrompt: 'Start at six imaging minutes per orbit and identify the smallest margin. Raise imaging to ten minutes and find the failing check. Treat 40 contact minutes as a new supplied scenario, with 0.50 m² array area, 130 Wh battery and 0.06 m² radiator. Compare the five checks.',
-  labModelNote: 'Availability of contact minutes is supplied externally. The model combines average thermal and transmitter loads with a three-orbit charge check.',
+  labModelNote: 'Availability of contact minutes is supplied externally. The model combines average thermal and transmitter loads with a three-orbit charge check. Array sizing and battery recharge use the same path losses.',
   concepts: [
     ['Set the goal and preserve all the limits', 'The design goal is imaging time delivered to the ground. Choose imaging minutes, array area, battery capacity and radiator area. The available daily contact is a supplied ground scenario. A model is **feasible** when it passes each of the mass, array, battery, temperature and data checks together.'],
     ['Put headroom on a comparable scale', 'A **normalised margin** expresses distance to a limit relative to a stated scale. For minimum mass reserve the model divides excess reserve by required reserve. For a maximum depth of discharge it divides unused depth by allowed depth. Temperature headroom uses the width of the allowed range. The **binding constraint** is the one with the smallest normalised margin in this study. Negative margin signals failure. The chosen scales influence which positive margin appears smallest.'],
+    ['Use the same energy path in both checks', 'The 48 W base load includes 8 W of payload standby. Sunlit array output passes through a direct path at 85% efficiency. Charging and discharging add factors of 85% and 90%, so array-to-eclipse-load efficiency is 65.025%. The three-orbit trace starts full and may shunt surplus on its first sunlit interval even if later cycles fail to recharge.'],
     ['Use sensitivity to plan the next iteration', '**Sensitivity** describes how much an output changes in response to a changed input. Keep a baseline, change one assumption at a time and record how the constraints move. Then evaluate the chosen combination under a harder case, such as shorter available contact or lower end-of-life output.'],
   ],
   examples: [['The data limit at ten minutes', 'About 15.05 orbits per day × 10 min × 60 s/min × 20 Mbit/s ÷ 1,000 ≈ 180.6 Gbit/day. With 32 contact minutes at 100 Mbit/s and payload fraction 0.90, capacity is 172.8 Gbit/day. The shortfall is about 7.8 Gbit/day and the normalised data margin is about −4.3%.']],
@@ -94,7 +95,7 @@ const trade = lesson({
 });
 
 const designReview = lesson({
-  id: 'larkspur-design-review', title: 'Reviewing Larkspur’s conceptual design',
+  id: 'larkspur-design-review', title: 'Reviewing Larkspur Concept’s conceptual design',
   summary: 'Present a reproducible recommendation with margins, evidence and open risks.',
   outcome: 'Separate supported conceptual findings from unresolved verification needs.',
   prerequisites: [trade.id, 'lifecycle-and-end-of-life', 'environmental-testing'],
