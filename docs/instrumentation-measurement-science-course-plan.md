@@ -2,7 +2,7 @@
 
 ## Audience and scope
 
-Applied entry for STEM professionals, including software engineers who work with physical data. On entry, read axes and units, rearrange a straight-line equation, find a simple mean and recognise voltage and resistance. The course teaches variance, local sensitivity, sampling and coverage in context. No equipment, software setup or prior metrology course is required. Study estimates sum to 245 minutes and include practice and labs. The four unit reviews and project are additional work.
+Applied entry for STEM professionals, including software engineers who work with physical data. On entry, read axes and units, rearrange a straight-line equation, find a simple mean and recognise voltage and resistance. The course teaches variance, local sensitivity, sampling and coverage in context. No equipment, software setup or prior metrology course is required. Study estimates sum to 246 minutes and include practice and labs. The four unit reviews and project are additional work.
 
 Use SI units, international English and original explanations. The supplied Batch 17 scope and preflight establish the boundaries. All field, bench and experiment numbers are synthetic teaching fixtures. The labs run immediately with default settings. The planning checkpoint is the committed plan before authoring.
 
