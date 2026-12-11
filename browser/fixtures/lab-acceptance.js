@@ -32,6 +32,9 @@ export function checkLabAcceptance(courseId) {
           await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
           const errors = [];
           page.on('pageerror', error => errors.push(error.message));
+          page.on('console', message => {
+            if (message.type() === 'error') errors.push(message.text());
+          });
           for (const lesson of lessons) {
             await test.step(lesson.title, async () => {
               await page.goto('/' + courseHref(course, lesson));
