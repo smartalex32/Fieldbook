@@ -130,6 +130,7 @@ export function checkLabAcceptance(courseId) {
           await expect(reset).toBeEnabled();
           const checkbox = lab.getByRole('checkbox').first();
           const slider = lab.getByRole('slider').first();
+          await expect(checkbox.or(slider).first()).toBeVisible();
           if (await checkbox.count() && await checkbox.isEnabled()) {
             const initial = await checkbox.isChecked();
             await checkbox.tap();
