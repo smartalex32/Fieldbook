@@ -1,5 +1,6 @@
 import { createCatalog } from './catalog.js';
 import { plannedCourses } from './catalog/planned.js';
+import agenticWorkflow from './courses/agentic-design-patterns-workflow-engineering/course.js';
 import aiMl from './courses/ai-ml/course.js';
 import algorithmsDataStructures from './courses/algorithms-data-structures/course.js';
 import antennaMicrowaveEngineering from './courses/antenna-microwave-engineering/course.js';
@@ -22,6 +23,7 @@ import digitalImageSignalCompression from './courses/digital-image-signal-compre
 import digitalSignalProcessing from './courses/digital-signal-processing/course.js';
 import distributedSimulation from './courses/distributed-simulation/course.js';
 import distributedSystems from './courses/distributed-systems/course.js';
+import edgeComputing from './courses/edge-computing-iot-architecture/course.js';
 import electricalEngineering from './courses/electrical-engineering-fundamentals/course.js';
 import electroOpticalInfrared from './courses/electro-optical-infrared-engineering/course.js';
 import engineeringEconomics from './courses/engineering-economics/course.js';
@@ -69,6 +71,9 @@ import softwareModernization from './courses/software-modernization/course.js';
 import softwarePerformance from './courses/software-performance-engineering/course.js';
 import softwareTesting from './courses/software-testing-quality-engineering/course.js';
 import sonarUnderwaterAcoustics from './courses/sonar-underwater-acoustics/course.js';
+import spaceEnvironment from './courses/space-environment-space-weather/course.js';
+import spaceMissionOperations from './courses/space-mission-operations-ground-systems/course.js';
+import spacecraftSystems from './courses/spacecraft-systems-engineering/course.js';
 import syntheticApertureRadar from './courses/synthetic-aperture-radar-imaging/course.js';
 import systemsEngineering from './courses/systems-engineering/course.js';
 import technicalLeadership from './courses/technical-leadership/course.js';
@@ -78,6 +83,25 @@ import verificationValidationAccreditation from './courses/verification-validati
 
 // The full catalog resolves these links. Course manifests can also run in isolation.
 const preparation = {
+  'edge-computing-iot-architecture': [
+    { label: 'Optional refresher · Distinguish RAM and persistent storage', courseId: 'emb', lessonId: 'emb-memory-flash-ram-nvm', note: 'Review which state survives a field device reset.' },
+    { label: 'Optional refresher · Identify shared failure domains', courseId: 'infrastructure-cloud-architecture', lessonId: 'ha-and-failure-domains', note: 'Use failure domains to decide where a service can keep running.' },
+    { label: 'Optional refresher · Review consistency contracts', courseId: 'distributed-systems', lessonId: 'consistency-contracts', note: 'Refresh how devices can see different values before reconciling updates.' },
+    { label: 'Optional refresher · Review MQTT delivery', courseId: 'messaging-protocols-event-driven-architecture', lessonId: 'mqtt-5', note: 'Recall broker delivery semantics before designing store-and-forward storage.' },
+  ],
+  'space-environment-space-weather': [
+    { label: 'Optional refresher · Review the orbital environment', courseId: 'orbital-mechanics-space-systems', lessonId: 'space-environment', note: 'Find the environmental drivers as a function of orbital location.' },
+    { label: 'Optional refresher · Review angular momentum and gravity', courseId: 'physics-for-engineers', lessonId: 'angular-momentum-and-gravity', note: 'Refresh the reason spacecraft follow orbital paths before studying drag.' },
+    { label: 'Optional refresher · Review electric and magnetic fields', courseId: 'rf-electromagnetic-engineering', lessonId: 'electric-and-magnetic-fields', note: 'Use fields and forces to reason about charged particles.' },
+    { label: 'Optional refresher · Review structural loads and design limits', courseId: 'mechanical-engineering-materials-science', lessonId: 'structural-loads-and-safety', note: 'Relate environmental exposure to a material or component requirement.' },
+  ],
+  'agentic-design-patterns-workflow-engineering': [
+    { label: 'Optional refresher · Review tool inputs and results', courseId: 'generative-ai-agentic-systems', lessonId: 'tool-contracts', note: 'Refresh the contract before tracing a bounded loop.' },
+    { label: 'Optional refresher · Trace a state invariant', courseId: 'software-architecture-system-design', lessonId: 'state-and-invariants', note: 'Review state rules before writing a transition table.' },
+    { label: 'Optional refresher · Review ranking and retrieval', courseId: 'generative-ai-agentic-systems', lessonId: 'ranking-and-retrieval', note: 'Review how ranking selects the evidence a worker can use.' },
+    { label: 'Optional refresher · Review delivery and duplicate handling', courseId: 'distributed-systems', lessonId: 'delivery-and-idempotency', note: 'Refresh what can happen when a request commits before it is acknowledged.' },
+    { label: 'Optional refresher · Follow a trace across tasks', courseId: 'observability-reliability-engineering', lessonId: 'traces-and-dependencies', note: 'Read parent and child operations before comparing workflow evidence.' },
+  ],
   'lidar-engineering-point-cloud-processing': [
     { label: 'Optional refresher · Radiometric quantities', courseId: 'electro-optical-infrared-engineering', lessonId: 'radiometric-quantities', note: 'Distinguish optical power from power per unit area before comparing return strength.' },
     { label: 'Optional refresher · Coordinates, origins and frames', courseId: 'coordinate-systems-transformations', lessonId: 'coordinates-and-frames', note: 'Name a frame and its origin before placing a return on a map.' },
@@ -574,7 +598,7 @@ export const definitions = [
   digitalSignalProcessing, computerVisionImageProcessing, digitalImageSignalCompression, gis, lidarEngineering, sonarUnderwaterAcoustics,
 
   // Space Systems
-  orbitalMechanics,
+  orbitalMechanics, spaceMissionOperations, spacecraftSystems, spaceEnvironment,
 
   // Robotics & Control
   roboticsAutonomousSystems, guidanceNavigationControl, sensorFusion,
@@ -583,7 +607,7 @@ export const definitions = [
   modelingSimulation, distributedSimulation, verificationValidationAccreditation, hpc,
 
   // AI & Data Systems
-  aiMl, generativeAI, dataEngineering, dataVisualizationAnalysis,
+  aiMl, generativeAI, dataEngineering, dataVisualizationAnalysis, agenticWorkflow,
 
   // Software Development
   softwareArchitecture, softwareDesignPatterns, algorithmsDataStructures, distributedSystems,
@@ -592,7 +616,7 @@ export const definitions = [
   messagingProtocols,
 
   // Computer Systems & Networks
-  computerArchitecture, emb, operatingSystems, computerNetworking,
+  computerArchitecture, emb, operatingSystems, computerNetworking, edgeComputing,
 
   // Cloud & DevOps
   infrastructureCloudArchitecture, containerization, kubernetesOrchestration, observabilityReliability,

@@ -43,17 +43,18 @@ try {
           .filter(entry => !initial.includes(entry.name) && /\.(?:js|css|png|webp|jpg)$/.test(entry.name))
           .map(entry => [new URL(entry.name).pathname, entry.decodedBodySize]), initialResources);
 
-        const control = lab.getByRole('slider').or(lab.getByRole('combobox')).first();
+        const control = lab.getByRole('slider').or(lab.getByRole('combobox')).or(lab.getByRole('checkbox')).first();
         const controlToPaintMs = [];
         if (await control.count()) {
-          const isSlider = await control.evaluate(element => element.matches('input[type="range"]'));
-          const choices = isSlider ? ['Home', 'End'] : await control.locator('option:not(:disabled)').evaluateAll(
-            options => options.slice(0, 2).map(option => option.value),
-          );
+          const type = await control.evaluate(element => element.type);
+          const choices = type === 'range' ? ['Home', 'End'] : type === 'checkbox' ? ['Space']
+            : await control.locator('option:not(:disabled)').evaluateAll(options => options.slice(0, 2).map(option => option.value));
           for (const choice of [...choices, ...choices, ...choices]) {
-            const current = await control.inputValue();
-            const requested = isSlider ? await control.getAttribute(choice === 'Home' ? 'min' : 'max') : choice;
-            if (current === requested) continue;
+            if (type !== 'checkbox') {
+              const current = await control.inputValue();
+              const requested = type === 'range' ? await control.getAttribute(choice === 'Home' ? 'min' : 'max') : choice;
+              if (current === requested) continue;
+            }
             await control.evaluate(element => {
               window.fieldbookPaint = new Promise(resolve => {
                 element.addEventListener('input', () => {
@@ -62,7 +63,7 @@ try {
                 }, { once: true });
               });
             });
-            if (isSlider) await control.press(choice);
+            if (type === 'range' || type === 'checkbox') await control.press(choice);
             else await control.selectOption(choice);
             const measured = await page.evaluate(() => Promise.race([
               window.fieldbookPaint, new Promise(resolve => setTimeout(() => resolve(null), 1000)),

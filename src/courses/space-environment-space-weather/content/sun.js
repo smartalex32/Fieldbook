@@ -1,0 +1,129 @@
+import { introduction, lesson } from './lesson.js';
+import { sources as s, standard } from './sources.js';
+
+export const orientation = [
+  introduction('space-environment-introduction', 'What does a spacecraft meet after launch?', 'Follow an environmental change from its source to a spacecraft decision.', [
+    ['Meet Kittiwake', 'Kittiwake is a fictional 150 kg science satellite. It samples the upper atmosphere and takes ultraviolet images. Its team can fly at 450 km on an inclined orbit or at 700 km on a near-polar orbit. The two paths trade access to denser air, time in orbit and exposure to energetic particles.'],
+    ['Follow the change', 'The space environment includes the sunlight, gases, charged particles, fields and solid fragments a spacecraft meets. Space weather describes changes in conditions driven by the Sun and Earth’s response. A burst of solar activity can disturb radio propagation, swell the upper atmosphere or change the particle environment.'],
+    ['Keep a record of what you know', 'A driver starts a change. The environment is what reaches the spacecraft, and an effect is what happens to a system or material. An instrument reading, a forecast and a team decision each answer a different question. You will use all three to compare Kittiwake’s options.'],
+  ], [standard('§§1, 6–11')], true),
+  lesson({
+    id: 'drivers-environments-and-effects', title: 'Drivers, environments and effects', summary: 'Convert an exposure rate into a total and trace it to a spacecraft effect.',
+    prerequisites: ['space-environment-introduction'], figure: true,
+    concepts: [
+      ['Follow four paths from the Sun', 'Light can heat hardware or ionise the atmosphere. The solar wind, a flow of charged gas, pushes on Earth’s magnetic region. A cloud of solar material can change that flow for hours. Fast particles can deposit energy in electronics. One solar eruption can start several paths with different arrival times.'],
+      ['Count particles crossing a surface', 'Flux here means particles crossing unit area per unit time. Fluence is the count per unit area accumulated over the exposure. For constant flux $\\phi$ in particles per square centimetre per second and time $t$ in seconds, fluence is $\\Phi=\\phi t$ in particles per square centimetre. If flux changes, add the fluence from each interval.'],
+      ['Describe energy per particle', 'An electronvolt (eV) is the energy gained by one elementary charge crossing one volt. One eV is $1.602176634\\times10^{-19}$ joules. Energy per particle helps explain whether it reaches sensitive material. Fluence helps explain how often particles interact with it.'],
+    ],
+    example: ['A detector sees two exposure intervals', 'Synthetic input. A detector faces a flux of 200 particles/(cm² s) for 30 s, then 50 particles/(cm² s) for 60 s. The first interval gives 6,000 particles/cm² and the second gives 3,000 particles/cm². The total is 9,000 particles/cm². A dose estimate would also need the energies and material.'],
+    practice: [['A flat detector receives 80 particles/(cm² s) for 45 s. What fluence reaches it?', 'With constant flux, multiply 80 particles/(cm² s) by 45 s to get 3,600 particles/cm².']],
+    check: ['Which quantity describes exposure accumulated per unit area?', ['Particle energy', 'Instantaneous flux', 'Particle fluence'], 2, 'Fluence adds the flux over the exposure time.'],
+    sources: [standard('§9.1')], equationNotation: { '\\phi': 'Particle flux in particles per square centimetre per second.', '\\Phi': 'Particle fluence in particles per square centimetre.', t: 'Exposure time in seconds.' },
+  }),
+  lesson({
+    id: 'observations-models-and-decisions', title: 'Observations, models and decisions', summary: 'Label evidence so a team can reproduce an environmental estimate and its decision.',
+    prerequisites: ['drivers-environments-and-effects'], figure: true,
+    concepts: [
+      ['Put the time and place on the reading', 'A sensor reading is an observation. A density measured during one pass describes that place and time, subject to calibration error. Keep the instrument, timestamp and units with the number. A synthetic input is a value made for an example. Give it the same units and make its origin clear.'],
+      ['Ask what supports the estimate', 'An empirical model fits a relationship to observations, then estimates conditions for other inputs. A physics estimate applies a law under stated assumptions, such as circular motion. Both can be useful. Record the model version, inputs, domain and what kind of uncertainty the result carries.'],
+      ['Write the choice on its own line', 'A decision applies a requirement or threshold to evidence. A margin is extra allowance for uncertainty or degradation. The team can choose to size against higher density without changing what the instrument observed.'],
+    ],
+    example: ['Three statements about a dense pass', 'Synthetic observation record. A demo instrument reports 4 × 10⁻¹² kg/m³ at 450 km at 12:00 Coordinated Universal Time (UTC). An empirical model predicts 3 × 10⁻¹² kg/m³ for the same hour. The team selects 6 × 10⁻¹² kg/m³ as a sizing case by applying a factor of two to the model. The observation remains the datum available to check the prediction.'],
+    practice: [['A model gives an orbit life of 4 years. The team sets a 5-year disposal limit. How should the team label the 5-year value?', 'Label it as a requirement or decision threshold. The four-year value is the model result and needs its inputs and uncertainty.']],
+    check: ['What information makes a model estimate reproducible?', ['Version, input values and assumptions', 'Decision threshold and responsible team', 'Instrument name and calibration date'], 0, 'Another analyst needs to run the same model under the same conditions.'],
+    sources: [standard('§§7.2, 9.3 and 10.2')],
+  }),
+];
+
+export const solarActivity = [
+  introduction('solar-activity-introduction', 'Why does the Sun’s output change?', 'Distinguish the Sun’s steady light, changing spectrum and sudden bursts.', [
+    ['Look at the visible surface', 'The photosphere is the thin layer that emits most of the visible sunlight we see. Dark patches called sunspots mark places where strong magnetic fields hinder the flow of heat to the surface.'],
+    ['Look above it', 'The corona is the Sun’s hot outer atmosphere. It is faint in visible light and easy to see with instruments sensitive to shorter wavelengths. Magnetic activity can change these wavelengths strongly while total sunlight changes by a small fraction.'],
+    ['Watch two clocks', 'Sunspot populations rise and fall over roughly a decade. A flare, a sudden release of energy in the solar atmosphere, can change the X-ray signal over minutes. Kittiwake’s power, drag and communications analyses need different parts of that story.'],
+  ], [s.sun, s.cycle]),
+  lesson({
+    id: 'solar-structure-and-radiation', title: 'Solar structure and radiant output', summary: 'Relate solar layers and wavelength bands to spacecraft power and upper-atmosphere heating.',
+    prerequisites: ['solar-activity-introduction'], figure: true,
+    concepts: [
+      ['Trace energy outward', 'Fusion releases energy in the core. Radiation transports it through the radiative zone. Rising and sinking material transports it through the convection zone. Outside the visible photosphere lie the chromosphere and hot corona. Observations at different wavelengths can show different layers.'],
+      ['Spread the same power across a bigger sphere', 'Total solar irradiance is incoming solar power per square metre of surface facing the Sun, summed over wavelengths. At distance $d$ in astronomical units (one astronomical unit is about 150 million km), a steady Sun gives $S=S_1/d^2$. Both $S$ and the reference $S_1=1361$ W/m² at one astronomical unit are irradiances.'],
+      ['Use the wavelength the effect responds to', 'A solar array responds to part of the incident spectrum. Extreme ultraviolet (EUV) light deposits energy in the upper atmosphere, where it causes heating and ionisation. The short-wavelength bands can vary far more in percentage terms than the total.'],
+    ],
+    example: ['Illumination at 1.5 astronomical units', 'Physics estimate. With the 1361 W/m² reference, divide by $1.5^2=2.25$ to get about 605 W/m². A surface tilted to the beam intercepts less power per square metre.'],
+    practice: [['What total irradiance does the same reference predict at 2 astronomical units?', 'Divide 1361 W/m² by four. The result is 340 W/m² to three significant figures.']],
+    check: ['Which measurement is more directly related to energy deposited by short-wavelength sunlight in the thermosphere?', ['Solar-array electrical output', 'Extreme-ultraviolet irradiance', 'Total visible irradiance'], 1, 'Extreme-ultraviolet photons are absorbed and ionise the upper atmosphere.'],
+    sources: [s.sun, standard('§6 and Table 6-2')], equationNotation: { S: 'Total solar irradiance at distance d in watts per square metre.', S_1: 'Reference total irradiance at one astronomical unit in watts per square metre.', d: 'Distance from the Sun in astronomical units.' },
+  }),
+  lesson({
+    id: 'sunspots-and-the-solar-cycle', title: 'Sunspots, magnetic activity and the solar cycle', summary: 'Use a solar activity proxy while keeping its meaning and limits visible.',
+    prerequisites: ['solar-structure-and-radiation'], figure: true,
+    concepts: [
+      ['Read a changing population', 'The sunspot number combines counts of individual spots and groups. It rises and falls on a cycle of about 11 years. The Sun’s global magnetic polarity reverses around each maximum, so returning to the original polarity takes roughly two cycles, or 22 years. The cycles vary in shape, length and strength.'],
+      ['Turn a radio measurement into a model input', 'F10.7 is measured solar radio flux density at wavelength 10.7 cm, around 2800 MHz. One solar flux unit (sfu) is 10⁻²² W/(m² Hz). The radio signal correlates with activity at wavelengths that heat the thermosphere, so density models use it as a proxy.'],
+      ['Keep today and the background separate', 'An 81-day mean smooths short-lived changes. A large daily value alongside a lower running mean can flag a short excursion. A high mean suggests sustained activity. Neither fixes the future timing or size of a storm.'],
+    ],
+    example: ['Convert a model input', 'Synthetic input. The daily value is 150 sfu and the 81-day mean is 120 sfu. The daily flux density is $150\\times10^{-22}=1.50\\times10^{-20}$ W/(m² Hz). Supply both values if the model accepts both.'],
+    practice: [['A daily reading is 190 sfu and its 81-day mean is 125 sfu. How far above the mean is today’s value?', '$190-125=65$ sfu, or $6.5\\times10^{-21}$ W/(m² Hz). The difference describes radio flux density.']],
+    check: ['What role does F10.7 play in a density model?', ['It predicts when a solar eruption will occur', 'It measures the local mass density directly', 'It supplies a proxy for solar activity'], 2, 'The observed 10.7 cm radio signal traces activity that affects heating.'],
+    sources: [s.f107, s.cycle, standard('§6.1 and Annex A')],
+  }),
+  lesson({
+    id: 'flares-and-radio-blackouts', title: 'Solar flares and radio blackouts', summary: 'Convert a GOES X-ray reading to a flare class and interpret the radio impact.',
+    prerequisites: ['solar-structure-and-radiation'], figure: true,
+    concepts: [
+      ['Light arrives first', 'A solar flare rapidly releases energy from the Sun’s magnetic field. Its light crosses the Sun–Earth distance in about 8 minutes. The Geostationary Operational Environmental Satellites (GOES) measure the peak X-ray irradiance in the 0.1–0.8 nm band used for flare classes.'],
+      ['Read the letter and multiplier together', 'The A, B, C, M and X classes begin at 10⁻⁸, 10⁻⁷, 10⁻⁶, 10⁻⁵ and 10⁻⁴ W/m², respectively. M5 is five times the M1 threshold. The National Oceanic and Atmospheric Administration (NOAA) radio blackout scale R1 to R5 starts at M1, M5, X1, X10 and X20.'],
+      ['Find the affected radio path', 'Extra X-rays ionise the lower dayside ionosphere, the region of the upper atmosphere with free electrons and ions. In the lower D region, collisions help those electrons absorb high-frequency (HF) radio waves. Identify frequency and whether the path crosses the sunlit side before acting on a scale level.'],
+    ],
+    example: ['A dayside HF link during an M5 flare', 'Synthetic irradiance. A peak of $5\\times10^{-5}$ W/m² divided by $10^{-5}$ W/m² gives 5 in the M band. The flare is M5 and reaches the R2 threshold. The team would check a dayside HF path for loss of signal and use its local link evidence.'],
+    practice: [['A peak reaches 2 × 10⁻⁴ W/m² in the GOES class band. What is its flare class?', 'Divide by the X-class base of $10^{-4}$ W/m². The multiplier is 2, so the flare is X2.']],
+    check: ['A flare reaches X1. Which impact does R3 describe?', ['Dayside radio absorption linked to X-rays', 'Disturbance of Earth’s magnetic field', 'Exposure to fast particles from the Sun'], 0, 'R3 describes radio effects on the sunlit side based on the flare’s peak X-ray irradiance.'],
+    sources: [s.xray, s.scales],
+  }),
+];
+
+export const solarWind = [
+  introduction('solar-wind-introduction', 'What fills the space between the Sun and Earth?', 'Separate the steady flow from passing disturbances and the particles that outrun them.', [
+    ['An expanding atmosphere', 'The solar wind is a continual outflow of electrons and ions from the Sun. It carries the interplanetary magnetic field, the solar field stretched through the space between planets. Its speed, density and field direction change as different streams pass Earth.'],
+    ['Several signals from one event', 'A coronal mass ejection is a large cloud of magnetised solar material. It takes time to travel. Light from an associated flare arrives first, and some energetic particles can arrive before the cloud. Separate reports on these signals help Kittiwake work out what environment could change next.'],
+  ], [s.wind, s.cme, s.sep]),
+  lesson({
+    id: 'solar-wind-and-imf', title: 'The solar wind and interplanetary magnetic field', summary: 'Compute solar-wind pressure and distinguish it from magnetic direction.',
+    prerequisites: ['solar-wind-introduction'], figure: true,
+    concepts: [
+      ['Use the flow that arrives at Earth', 'Slow solar wind often travels near 400 km/s. Fast streams from coronal holes can travel around 500–800 km/s. A fast stream can catch up with slow wind and compress it. When the compression pattern turns around with the Sun, it is called a co-rotating interaction region.'],
+      ['Count momentum arriving per second', 'The dynamic pressure is momentum flow per unit area. For proton number density $n$ in m⁻³, proton mass $m_p$ in kg and speed $v$ in m/s, the proton-only estimate is $P_{dyn}=nm_pv^2$ in pascals. One cm⁻³ is $10^6$ m⁻³. A nanopascal (nPa) is $10^{-9}$ Pa.'],
+      ['Track the field direction separately', 'The Sun turns while the wind moves outward. Successive parts of a magnetic field line leave from different longitudes, giving a spiral pattern called the Parker spiral. Near Earth, the north–south component of the interplanetary magnetic field (IMF) helps determine how readily the wind transfers energy to Earth’s magnetic environment.'],
+    ],
+    example: ['Quiet-wind pressure', 'Synthetic inputs. At 5 protons/cm³ and 400 km/s, substitute $5\\times10^6$ m⁻³, $1.67\\times10^{-27}$ kg and $4.0\\times10^5$ m/s. The product is $1.34\\times10^{-9}$ Pa, or 1.34 nPa.'],
+    practice: [['What pressure follows if speed doubles to 800 km/s while density stays at 5 protons/cm³?', 'The square of speed gives a factor of four. The pressure is approximately $4\\times1.34=5.36$ nPa.']],
+    check: ['If density doubles and speed halves, what happens to dynamic pressure?', ['It stays the same', 'It falls to one half', 'It rises by a factor of two'], 1, 'The density factor is two and the squared speed factor is one quarter.'],
+    sources: [s.wind, standard('§8.2.6 and Table 8-2')], equationNotation: { 'P_{dyn}': 'Solar-wind dynamic pressure in pascals.', n: 'Proton number density in particles per cubic metre.', m_p: 'Proton mass in kilograms.', v: 'Bulk solar-wind speed in metres per second.' },
+  }),
+  lesson({
+    id: 'coronal-mass-ejections', title: 'Coronal mass ejections and their arrival', summary: 'Estimate a cloud’s travel time and identify what arrival alone leaves uncertain.',
+    prerequisites: ['solar-wind-and-imf'], figure: true,
+    concepts: [
+      ['Recognise the cloud and the material ahead', 'A coronal mass ejection (CME) carries plasma and magnetic field into the solar wind. A sufficiently fast CME can drive a shock. Compressed material between shock and ejecta is the sheath. An ejecta with characteristic organised magnetic field and plasma properties can be called a magnetic cloud.'],
+      ['Estimate the time from distance over speed', 'A constant-speed estimate divides travel distance by speed and assumes the cloud is Earth-directed. The actual speed can change in the background wind. An image shows motion projected onto the image plane, so the outward speed and direction are uncertain.'],
+      ['Wait for evidence about the magnetic field', 'A fast cloud can exert strong pressure. The north–south field component, written Bz in an Earth-oriented coordinate system, helps determine energy transfer. A prolonged southward field favours coupling. Its sign can change as the sheath and ejecta pass.'],
+    ],
+    example: ['A first arrival window', 'Physics estimate. At 1,000 km/s the 149.6 million km trip takes 149,600 s, or 41.6 h. With speeds of 800–1,200 km/s the same calculation gives roughly 35–52 h. A team can prepare for the interval and revise it as observations arrive.'],
+    practice: [['How long would an Earth-directed cloud take at constant 600 km/s over 149.6 million km?', '$149{,}600{,}000\\text{ km}/600\\text{ km/s}=249{,}333\\text{ s}$. Divide by 3,600 s/h to get 69.3 h.']],
+    check: ['What extra evidence helps estimate how strongly an arriving cloud couples to Earth’s magnetic field?', ['The visible diameter of the photosphere', 'The flare’s peak X-ray class alone', 'The direction and duration of its field'], 2, 'The field orientation and how long it lasts help determine coupling.'],
+    sources: [s.cme, s.storm, s.riley],
+  }),
+  lesson({
+    id: 'energetic-particles-and-cosmic-rays', title: 'Solar energetic particles and galactic cosmic rays', summary: 'Distinguish transient proton events from the persistent cosmic-ray background.',
+    prerequisites: ['coronal-mass-ejections'], figure: true,
+    concepts: [
+      ['Watch the event population', 'Solar energetic particles (SEPs) include protons, electrons and heavier ions. They can be accelerated near a flare and at shocks driven by an ejection. A magnetic connection to the source affects when particles reach Earth. At Earth, high-latitude orbits can give particles greater access to the spacecraft.'],
+      ['Read the proton threshold with its energy band', 'The National Oceanic and Atmospheric Administration (NOAA) solar radiation storm scale, S1 through S5, counts protons with energies of at least 10 megaelectronvolts (MeV). One MeV is one million electronvolts. The scale uses the flux of those protons, measured in proton flux units (pfu). One pfu is one proton per cm² per second per steradian, a unit of solid angle. That is 10,000 protons per m² per second per steradian. The five lower boundaries are 10, 100, 1,000, 10,000 and 100,000 pfu.'],
+      ['Keep the background spectrum in the analysis', 'Galactic cosmic rays (GCRs) are energetic particles arriving from outside the solar system, mostly protons with helium and heavier nuclei. Changes in the solar wind and its magnetic field modulate their intensity, often reducing it near solar maximum. Earth’s field also screens particles according to their momentum per charge and access direction.'],
+    ],
+    example: ['Classify a synthetic proton reading', 'A reading of 420 pfu above 10 MeV exceeds the 100 pfu S2 threshold and stays below 1,000 pfu. It qualifies as S2 for this exercise. To estimate electronics effects, the analyst still needs the particle spectrum, exposure geometry and part response.'],
+    practice: [['A sensor reports 1,200 pfu for protons above 10 MeV. What is the highest NOAA S threshold reached?', 'It passes 1,000 pfu for S3 and remains below 10,000 pfu for S4.']],
+    check: ['Which population provides a persistent, highly penetrating background even between solar eruptions?', ['Galactic cosmic rays', 'Shocked solar-wind plasma', 'Solar energetic particle bursts'], 0, 'Galactic cosmic rays arrive from outside the solar system and remain a background between events.'],
+    sources: [s.sep, s.scales, s.gcr, standard('§9.1.2')],
+  }),
+];
