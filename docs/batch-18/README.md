@@ -55,6 +55,8 @@ All 1,128 cases in the repository-wide Chromium suite passed. Chromium and WebKi
 
 The initial hosted Chromium run timed out during assessment reload in Engineering Ethics and while waiting for the retried Materials diffraction lab. Engineering Ethics now checks each assessment in its own browser case at 320 CSS px. The Materials test waits for a successful module response before checking the restored control. Injecting 5.7 seconds of response latency reproduced both original failures locally. All six follow-up cases passed with the same delay and the original learner assertions. All 32 cases in the two affected Chromium specs passed in a separate run with four workers.
 
+A subsequent hosted run timed out waiting for a landing-page plot to repaint after changing the theme. A 320 by 500 CSS px local probe reproduced the stale pixels when the plot was outside the viewport. The test now scrolls the plot into view before checking its pixels. The original 320 by 800 CSS px landing suite passed all 11 cases, and the short-viewport probe passed eight repetitions. A separate hosted shard stopped during runner setup when an Ubuntu package mirror returned HTTP 403.
+
 ### Adversarial UI and sources
 
 The automated audit found zero scoped WCAG A/AA violations in 168 lab scans and zero visible SVG labels outside their figures in 120 checks. No audited lesson widened the document at either test width. The cleanup check visited all 28 labs and confirmed release of 21 observed plot resize registrations across 15 labs when leaving the lesson route. The other labs created no tracked plot registration.
