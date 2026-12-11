@@ -33,3 +33,7 @@ export const blocks = {
   label: 'NIST/SEMATECH · Design of experiments · §5.3.3.2, Randomized block designs',
   url: 'https://www.itl.nist.gov/div898/handbook/pri/section3/pri332.htm',
 };
+export const dynamics = {
+  label: 'William L. Hallauer Jr. · Introduction to Linear Time-Invariant Dynamic Systems · Chapter 9, Damped second-order systems',
+  url: 'https://eng.libretexts.org/Bookshelves/Electrical_Engineering/Signal_Processing_and_Modeling/Introduction_to_Linear_Time-Invariant_Dynamic_Systems_for_Students_of_Engineering_(Hallauer)/09%3A_Damped_Second_Order_Systems',
+};

@@ -1,5 +1,5 @@
 import { practice, reading } from './lesson.js';
-import { vim, response, sampling, converter } from './sources.js';
+import { vim, response, dynamics, sampling, converter } from './sources.js';
 
 export const acquisition = [
   reading({
@@ -22,7 +22,7 @@ export const acquisition = [
     minutes: 13,
     prerequisites: ['why-timing-matters'],
     lab: 'response',
-    labPrompt: 'Set the time constant to 5 s and the warm pulse to 2 s. Compare the ideal 10 °C rise with the predicted peak. Increase the pulse duration and compare again.',
+    labPrompt: 'Set the time constant to 5 s and the warm pulse to 2 s. Compare the ideal 10 °C rise with the predicted peak. Increase the pulse duration, then switch to the mechanical step to see how damping changes the shape.',
     equationNotation: {
       t: 'Elapsed time after the step, in seconds.',
       '\\tau': 'Sensor time constant in seconds.',
@@ -32,12 +32,13 @@ export const acquisition = [
     concepts: [
       ['Watch a sensor catch up', 'A **step input** changes quickly from one level to another and stays there. Transfer a probe between two steady baths and record how it catches up. A simple **first-order model** assumes the rate of change of the reading is proportional to the gap from its new steady value. It describes a smooth approach with one characteristic time.'],
       ['Read the time constant', 'A **time constant** is the time for the model to close about 63% of the initial gap. Equal additional time constants remove the same fraction of the gap that remains. $$\\Delta T(t)=\\Delta T_\\mathrm{step}(1-e^{-t/\\tau})$$ Here $t$ and $\\tau$ are elapsed time and the time constant in seconds. $\\Delta T(t)$ is the predicted rise and $\\Delta T_\\mathrm{step}$ the sustained input rise, both in degrees Celsius. $e$ is the base of the natural exponential.'],
+      ['Compare a response that can ring', 'A pressure diaphragm can behave more like a spring with mass and friction. The mass and spring store energy in two ways, so a simple model needs two changing quantities, position and velocity. In this second-order model, natural angular frequency sets a rate in radians per second. The damping ratio describes how quickly motion dies down. Below 1 the model can overshoot and ring. At 1 it is critically damped and approaches without ringing. Above 1 it has a slower nonoscillating approach. The lab keeps the natural rate fixed to isolate damping.'],
       ['Use the model within the setup tested', 'A short pulse ends before the sensor catches up. Its predicted reading peaks when the pulse ends in this model. **Settling time** depends on the required band around the steady result, so specify the band with the time. Airflow, water speed, housing and mounting can change the observed response. A delay, overshoot or multiple slopes calls for a richer model or direct evidence at the event timescale.'],
     ],
     example: ['Compare a sustained rise and a pulse', 'For a 10 °C step and a 5 s time constant, at 5 s the model gives 10(1 − exp(−5/5)) = 6.32 °C above baseline. At 15 s it gives 9.50 °C, about 95% of the full step. If the same rise lasts only 2 s, the peak is 10(1 − exp(−2/5)) = 3.30 °C above baseline. Faster sampling describes that attenuated output more finely.'],
     transfer: [['A first-order probe with a 10 s time constant sees a sustained 4 °C rise. How much rise does the model predict after 10 s?', 'One time constant closes about 0.632 of the gap. The predicted rise is 4 °C × 0.632 = 2.53 °C.']],
     check: ['At the end of a pulse much shorter than the sensor time constant, what does the model predict?', ['The output reaches the pulse height', 'The output rises by only part of the pulse height', 'The output overshoots the pulse height'], 1, 'During a brief pulse the sensor has little time to approach the input. The first-order response stays below the input peak.'],
-    sources: [vim('§4.23, Step response time'), response],
+    sources: [vim('§4.23, Step response time'), response, dynamics],
   }),
   practice({
     id: 'condition-a-signal',
@@ -71,7 +72,7 @@ export const acquisition = [
     concepts: [
       ['Sample in time', 'The sampling rate is the number of readings each second. The interval between uniformly spaced readings is the reciprocal of that rate. Frequency in hertz (Hz) is cycles per second. **Aliasing** occurs when different input frequencies yield the same sampled pattern up to phase. At 10 samples/s, a 7 Hz sine wave folds to 3 Hz, with a phase or sign change that depends on the original phase.'],
       ['Leave room for the analogue filter', 'For ideal uniform sampling of a baseband signal limited to frequencies strictly below half the sample rate, the continuous signal is in principle recoverable from ideal samples. A real low-pass filter takes a range of frequencies to move from passing to strongly attenuating. Sample fast enough to leave room for that transition and check that interference above the useful band is sufficiently suppressed.'],
-      ['Quantize amplitude', '**Quantization** assigns each sampled voltage to a finite code. An ideal converter with $N$ bits has $2^N$ code bins. With a uniform bin model, the bin width is $$q=V_\\mathrm{span}/2^N$$ where $q$ is bin width in volts, $V_\\mathrm{span}$ is the input span in volts and $N$ is bit count. Reconstruct each bin by its midpoint and the in-range error is bounded by half a bin. Clipping falls outside that model. A uniform uncertainty model within the bin requires supporting assumptions.'],
+      ['Quantize amplitude', '**Quantization** assigns each sampled voltage to a finite code. An ideal converter with $N$ bits has $2^N$ code bins. With a uniform bin model, the bin width is $$q=V_\\mathrm{span}/2^N$$ where $q$ is bin width in volts, $V_\\mathrm{span}$ is the input span in volts and $N$ is bit count. Reconstruct each bin by its midpoint and the in-range error is bounded by half a bin. Clipping falls outside that model. If the error is adequately modelled as uniform over a bin, its standard uncertainty is the half-bin divided by the square root of three, equivalently the bin width divided by the square root of twelve. A nearly constant input can stay in one bin, so check assumptions before treating quantization as independent noise.'],
     ],
     example: ['Choose a rate and evaluate a converter', 'Any 7 Hz interference that survives a logger sampled at 10 samples/s may appear at |7 − 10| = 3 Hz. At 20 samples/s, 7 Hz is below half the rate, although other interference still needs filtering. An ideal 8-bit converter over a 4.00 V span has 256 bins of 4.00 V/256 = 15.625 mV each. This calculation describes bin width. Circuit noise and calibration contribute additional limits.'],
     transfer: [['A 17 Hz test tone reaches a uniformly sampled channel at 20 samples/s. What alias frequency should you look for?', 'Look for |17 − 20| = 3 Hz. To avoid this false component, attenuate the tone before conversion or sample at a higher rate with suitable input filtering.']],
