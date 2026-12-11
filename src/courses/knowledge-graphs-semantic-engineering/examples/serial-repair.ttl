@@ -1,0 +1,2 @@
+<https://station.example/id/Pump17>
+    <https://station.example/id/serialNumber> "P-017" .

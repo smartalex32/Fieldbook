@@ -1,0 +1,10 @@
+PREFIX st: <https://station.example/id/>
+
+SELECT DISTINCT ?run ?flow ?report WHERE {
+  st:R17 st:concerns/st:hasTest ?run ;
+         st:minimumFlowLitresPerSecond ?minimum .
+  ?run st:flowLitresPerSecond ?flow .
+  OPTIONAL { ?run st:hasReport ?report }
+  FILTER (?flow >= ?minimum)
+}
+ORDER BY ?run ?flow ?report
