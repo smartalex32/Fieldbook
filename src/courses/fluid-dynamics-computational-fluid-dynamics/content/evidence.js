@@ -1,0 +1,112 @@
+import { introduction, practice } from './lesson.js';
+import { routes, sources } from './sources.js';
+
+export const evidence = [
+  introduction({
+    id: 'verification-case-briefing',
+    title: 'Decide what your result can support',
+    summary: 'Choose a reference, a tolerance and an observation before making a flow claim.',
+    intuition: 'Two runs agree on a 19 Pa pipe loss. Both could share the same boundary assumption while the actual taps sit in the entrance region.',
+    concepts: [
+      ['Check how well you solved the model', '**Verification** checks that the equations are implemented and solved accurately. Compare with an exact or highly accurate reference, close the conservation budget and track changes with resolution.'],
+      ['Check what the model represents', '**Validation** checks how well a model represents observations for a defined use. State which quantity, conditions and required accuracy matter. Compare under documented conditions and account for measurement and model uncertainty.'],
+      ['Give the decision its own line', 'A tube pressure loss within the tolerance can support choosing a gauge range. A validation comparison for an external body covers its own conditions and quantities. Document what additional evidence a new setting needs.'],
+    ],
+    sources: [sources.verification, sources.validation],
+  }),
+  practice({
+    id: 'residuals-and-refinement',
+    title: 'Residuals, grid studies and observed order',
+    summary: 'Distinguish algebraic, spatial and time errors and estimate their effect on a chosen quantity.',
+    prerequisites: ['verification-case-briefing', 'three-discretizations'],
+    relevance: 'Review [error and convergence](' + routes.error + ') for comparing grids and reading observed order.',
+    intuition: 'A pipe solver reports a residual of one millionth, yet the reported pressure loss moves when the grid is doubled.',
+    concepts: [
+      ['Solve the discrete problem first', 'A **residual** is the imbalance left when the current values are placed into the discrete equations. Solvers can scale residuals differently. Watch the residual history, a mass budget and a quantity of interest such as pressure drop. Repeat with tighter iteration tolerance if the quantity still changes enough to affect the decision. A small equation residual gives no direct estimate of spatial or model error.'],
+      ['Refine one source of error at a time', 'Run three systematically refined meshes with the same geometry, physical inputs and boundary conditions. Keep time and iteration error small relative to changes between grids. For a known reference, define error $E_h$ on grid spacing $h$ in m. With refinement ratio two, observed order is $p_{obs}=ln(E_h/E_{h/2})/ln(2)$. Without an exact answer, use ratios of consecutive differences for the chosen quantity only when the changes support a single leading error term. A changing sign or near-zero difference calls for more investigation.'],
+      ['Set a resolution claim and a budget', 'Report the quantity, grids and time steps, the observed change, and the tolerance. A practical grid-independence claim is always relative to the chosen quantity and target error. A separate time-step study with the mesh fixed estimates temporal error. Richardson extrapolation and a grid convergence index can express uncertainty when the grid sequence supports their assumptions.'],
+    ],
+    example: ['Compute the order from known errors', 'For three grids with spacings 0.20, 0.10 and 0.05 m, suppose the errors against a known profile are 0.080, 0.020 and 0.005 m/s. Each halving reduces error by a factor of four, giving $ln(4)/ln(2)=2$. For a target error of 0.010 m/s, only the 0.05 m grid in this set meets it. These errors are a worked reference, independent of the lab’s actual calculation.'],
+    exercises: [
+      ['Errors at spacings h and h/2 are 0.030 and 0.015 m/s. What is the observed order?', 'The ratio is two, so $ln(2)/ln(2)=1$. Report this as observed order over the supplied pair of grids.'],
+      ['Two grid values agree within 0.05 Pa but halving the time step changes the fine-grid answer by 0.6 Pa. What do you check before attributing the 0.05 Pa to grid convergence?', 'Reduce the time error enough to distinguish the grid differences, or perform a study that estimates both. The present time step can conceal or distort the spatial result.'],
+    ],
+    lab: 'grid-refinement',
+    labPrompt: 'Compare the same quantity on three grids. Change the method and note whether a small linear-system residual coincides with a small error against the exact profile.',
+    sources: [sources.verification, sources.grid, sources.numerics],
+  }),
+  practice({
+    id: 'evidence-and-validation',
+    title: 'Verify the calculation and validate the use',
+    summary: 'Classify the evidence and decide whether its uncertainty supports a specified use.',
+    prerequisites: ['residuals-and-refinement', 'environmental-evidence'],
+    relevance: 'Use [numerical verification](' + routes.verification + ') for a worked link between calculation errors and intended use.',
+    intuition: 'A verified pipe solution and an instrument reading differ. The station needs to know whether the difference is large enough to change its equipment decision.',
+    concepts: [
+      ['Keep three kinds of comparison visible', 'The exact pipe formula and manufactured sine profile are analytical references for specified equations. OpenFOAM and SU2 output in public studies is numerical evidence. A probe or pressure tap in a real experiment produces a measured benchmark when its configuration and data are documented. The browser’s toy fields support learning and bounded verification examples. They do not stand in for measured flow.'],
+      ['Compare within a use and estimate uncertainty', 'Align the quantity, geometry, fluid, regime, boundary conditions and averaging period. Track discretization and iteration uncertainty, uncertain model inputs, and measurement uncertainty. With independent standard uncertainties in the same units, root-sum-square combines the terms. A model discrepancy beyond expected uncertainty can indicate missing physics, incorrect conditions or bias. A single comparison does not establish reliability outside that regime.'],
+      ['Control what you fit', 'Calibration uses observations to select model inputs. Validation tests how those choices predict other observations for the intended purpose. Plan a holdout test and document any mismatch. For example, the Gregory and O’Reilly wind-tunnel pressure dataset is at Reynolds number 2.88 million. The published SU2 comparison used 6 million, so agreement is conditional evidence, even if coefficients line up.'],
+    ],
+    example: ['Make a pressure comparison at the taps', 'Imagine the verified model gives 19.2 Pa and an independent teaching measurement gives 20.0 Pa. The absolute difference is 0.8 Pa. If standard uncertainties are 0.3 Pa for the numerical result and 0.5 Pa for the measurement and are independent, the combined uncertainty is $√(0.3²+0.5²)=0.58$ Pa. The difference is about 1.4 combined standard uncertainties. If the station has set a 1 Pa accuracy tolerance, this one comparison warrants repeated readings and input checks before claiming the model meets it reliably.'],
+    exercises: [
+      ['A model matches a pressure trace from the run used to tune its wall coefficient. Is this an independent validation result?', 'It is a calibration comparison. Test an independent run with documented conditions and a quantity relevant to the intended use.'],
+      ['A published grid study reproduces an exact solution to within 0.1 Pa. Which claim does that support?', 'It supports verification against the model equations and conditions of that case. Validation requires physical observations for the specified use.'],
+    ],
+    sources: [sources.verification, sources.validation, sources.airfoil, sources.tunnelFile],
+  }),
+  practice({
+    id: 'solver-benchmark-workflows',
+    title: 'Read public OpenFOAM and SU2 benchmarks',
+    summary: 'Reproduce a reference in Python and label published pressure evidence by its origin and regime.',
+    prerequisites: ['evidence-and-validation', 'pressure-velocity-coupling'],
+    intuition: 'A published table gives pressure loss from three meshes. A separate external-flow tutorial compares predictions from two solvers and tunnel data. The useful result is the evidence you can reproduce and interpret.',
+    concepts: [
+      ['Follow the OpenFOAM-based pipe comparison', 'The public SimScale study reports a steady incompressible laminar OpenFOAM-based calculation with a 1 m long, 0.01 m diameter circular pipe, a developed parabolic inlet at mean 0.10 m/s, a no-slip wall and zero gauge outlet. It lists kinematic viscosity 0.000001 m²/s. For the analytical comparator, take nominal water density 1000 kg/m³ so dynamic viscosity is 0.001 Pa·s. Keep this public case separate from the 3 m station pipe.'],
+      ['Read what each reported number represents', 'The study’s pressure losses for 0.435, 0.838 and 1.8 million cells are 32.59, 32.319 and 31.86 Pa. Against the derived 32.0 Pa reference, they differ by +1.84%, +1.00% and −0.44%. The series crosses the exact answer. A small fine-grid discrepancy by itself does not establish an observed order for the mesh series.'],
+      ['Follow one SU2 non-dimensional comparison', 'The public SU2 case uses the symmetric National Advisory Committee for Aeronautics (NACA) 0012 section, a 897 × 257 benchmark grid, Reynolds number 6 million and reference freestream Mach 0.15. The published comparison in figure 4 solves averaged viscous flow at 0° and 10° and compares pressure against Gregory and O’Reilly tunnel data as well as values computed by NASA’s CFL3D solver. The pressure dataset is digitized from a photocopy, upper surface only, at Reynolds number 2.88 million. At 10° it lists x/chord 0.00873362 with pressure coefficient −5.24068, and at x/chord 0.515284, −0.543461. The printed digits are file values, not a statement of measurement precision.'],
+      ['Save the run context before comparing', 'For optional local reproduction, obtain the matching SU2 mesh and configuration from the linked tutorial. Record the release or commit, the reference density, velocity and pressure, solver and closure, boundary settings and convergence history. In an installed SU2 environment run the tutorial configuration with SU2_CFD. Export surface pressure coefficient versus chord fraction and compare the upper side and incidence to the file. In an equivalent OpenFOAM pipe setup, inspect whether pressure is stored as p or p/ρ before converting to Pa and taking the difference between sections.'],
+    ],
+    example: ['Recalculate the pipe reference with Python 3', 'The standard-library arithmetic below produces the 32 Pa analytical comparator and relative errors from the published numerical results. The script does not run either solver.\n\n~~~python\nmu, length, speed, diameter = 0.001, 1.0, 0.10, 0.010\nreference = 32 * mu * length * speed / diameter**2\nprint(f"reference = {reference:.2f} Pa")\nfor pressure in (32.59, 32.319, 31.86):\n    error_percent = 100 * (pressure - reference) / reference\n    print(f"{pressure:.3f} Pa: {error_percent:+.2f}%")\n~~~'],
+    exercises: [
+      ['Classify 31.86 Pa, 32 Pa and the NACA 0012 value at x/chord 0.00873362 by source type.', '31.86 Pa is public numerical solver output. The 32 Pa value is a derived analytical reference. The NACA datum is a digitized experimental upper-surface pressure coefficient.'],
+      ['The tunnel campaign and SU2 case have different Reynolds numbers. How should you describe their pressure comparison?', 'It is a comparison under related but unmatched conditions. Document the Reynolds numbers and seek matched data or assess sensitivity before assigning a validation tolerance.'],
+    ],
+    sources: [sources.pipe, sources.su2, sources.su2Study, sources.airfoil, sources.tunnelFile, sources.grid],
+  }),
+  practice({
+    id: 'computational-cost',
+    title: 'Balance resolution with computational cost',
+    summary: 'Estimate memory and elapsed work, then interpret a strong-scaling experiment.',
+    prerequisites: ['residuals-and-refinement'],
+    relevance: 'Use [strong and weak scaling](' + routes.scaling + ') after timing the fixed problem.',
+    intuition: 'A three-dimensional wake mesh is too large for the station’s workstation after refinement. Estimate the cost change before choosing which cells to add.',
+    concepts: [
+      ['Estimate cells, bytes and steps', 'Halving all spacings in a uniform three-dimensional grid multiplies the cell count by eight. With a constant Courant number and speed it doubles time steps for the same physical interval. If work per cell and step stays constant, that makes 16 times the work. An iterative linear solver can add further cost. Estimate memory from stored fields, mesh, matrices and solver workspace. The field arrays alone are a lower bound.'],
+      ['Measure where the time goes', 'Separate mesh generation, assembly, linear solves, data exchange and file writes. A baseline reports solver and library versions, mesh, time interval, tolerances, hardware, worker count, peak resident memory and wall-clock time. Check a fixed quantity so performance comparisons compute equivalent results.'],
+      ['Compare time to solution and total work', '**Strong scaling** holds the problem fixed while increasing workers. **Weak scaling** grows the workload to keep work per worker roughly similar. For strong scaling, speedup is reference runtime over parallel runtime. Relative efficiency is speedup divided by the worker-count ratio. Communication and memory bandwidth often limit gains.'],
+    ],
+    example: ['Estimate a refinement and a performance trade', 'Five 8-byte fields on 2 million cells take at least 80 MB of decimal memory. Halving the spacing in all dimensions gives 16 million cells and 640 MB for those fields. If the same problem takes 120 s on one worker and 40 s on four, the speedup is 3 and relative efficiency is 75%. Four workers use 160 worker-seconds while one uses 120, so a shorter elapsed run can consume more total compute time.'],
+    exercises: [
+      ['At the same step size, how does doubling the number of stored double-precision fields change the storage estimate?', 'It doubles field-array memory at fixed cell count. The effect on peak process memory also depends on the unchanged grid and solver workspace.'],
+      ['A calculation takes 80 s on two workers and 50 s on four. What is efficiency relative to the two-worker run?', 'The speedup is $80/50=1.6$ and the worker-count ratio is two. Relative efficiency is $1.6/2=0.80$, or 80%.'],
+    ],
+    sources: [sources.numerics, sources.su2],
+  }),
+  practice({
+    id: 'multiphysics-and-fsi',
+    title: 'Couple the fluid to a flexible sensor',
+    summary: 'Select one-way or two-way coupling and identify the checks that a coupled calculation adds.',
+    prerequisites: ['computational-cost', 'momentum-and-energy'],
+    intuition: 'Flow loads a thin sensor flap in the flume. Its deflection may change the passage enough to change the load again.',
+    concepts: [
+      ['Decide what feeds back', '**Multiphysics** couples models for distinct processes. For conjugate heat transfer, fluid and solid exchange temperature and heat flux. For **fluid-structure interaction (FSI)**, the fluid applies pressure and shear, and the structure sends back displacement or wall velocity. In one-way coupling the computed loads drive deflection without updating the flow. Two-way coupling updates both when motion materially changes forces or transport.'],
+      ['Send compatible interface quantities', 'A partitioned simulation keeps separate fluid and structural solvers and transfers data across their interface. Check that force and moment balance under mapping. For a point in the direction of motion, force in N times interface speed in m/s gives power in W. With unmatched meshes, check that the transfer preserves appropriate integrated force and work. Large motion can distort the fluid mesh.'],
+      ['Check time lag and coupled convergence', 'An explicit exchange uses lagged interface data. A light structure accelerated by surrounding liquid can be sensitive to the added inertia of that fluid, called **added mass**. With strong feedback, explicit coupling can become unstable. Implicit coupling iterates the exchanged loads and displacements within a time step. Refine the time step and check force, motion and interface imbalance against a specified tolerance.'],
+    ],
+    example: ['Screen one-way coupling', 'An illustrative flap sees 2 N at the tip. With a linear stiffness of 400 N/m, the estimated static deflection is $2/400=0.005$ m. A 5 mm deflection in a 20 mm clearance uses a quarter of the gap, so it is reasonable to test how recalculating the flow changes the load. At some instant, a force of 2 N in the direction of tip motion at 0.03 m/s transfers 0.06 W.'],
+    exercises: [
+      ['A fluid solver applies 3 N to the structure while its mapped load report says 2.6 N. What check should come first?', 'Check the force-integration and transfer conventions and the interface mapping. Confirm which surface and sign each report uses before tuning the solver or the structural model.'],
+    ],
+    sources: [sources.flap, sources.implicit, sources.validation],
+  }),
+];
