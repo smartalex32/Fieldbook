@@ -3,7 +3,6 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import katex from 'katex';
 import { createCatalog } from '../src/catalog.js';
-import { courses } from '../src/courses.js';
 import course from '../src/courses/space-environment-space-weather/course.js';
 import * as m from '../src/courses/space-environment-space-weather/labs/models.js';
 import { msisTable } from '../src/courses/space-environment-space-weather/labs/msis-table.js';
@@ -50,7 +49,7 @@ test('the course follows the recovered outline and keeps its preparation, scorin
     }
   }
   assert.equal(course.capstone.questions.length, 6);
-  const catalog = createCatalog([...courses.filter(entry => entry.id !== course.id), course]);
+  const catalog = createCatalog([course]);
   const route = '#course/' + course.id;
   assert.equal(catalog.resolveRoute(route).lesson.id, lessons[0].id);
   for (const page of ['overview', 'reference', 'sources']) assert.equal(catalog.resolveRoute(route + '/' + page).page, page);

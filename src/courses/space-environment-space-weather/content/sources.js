@@ -14,7 +14,7 @@ export const sources = {
   gcr: { label: 'NASA GSFC, Cosmic Rays', url: 'https://imagine.gsfc.nasa.gov/science/toolbox/cosmic_rays1.html' },
   igrf: { label: 'NOAA NCEI, International Geomagnetic Reference Field (IGRF)', url: 'https://www.ncei.noaa.gov/products/international-geomagnetic-reference-field' },
   coefficients: { label: 'IAGA, IGRF-14 coefficient file, 2025 epoch', url: 'https://www.ngdc.noaa.gov/IAGA/vmod/coeffs/igrf14coeffs.txt' },
-  shue: { label: 'Klingenstein et al. (2025), magnetopause standoff, §3.1, Eqs. 2–3', url: 'https://angeo.copernicus.org/articles/43/835/2025/' },
+  shue: { label: 'Klingenstein et al. (2025), magnetopause standoff, §1, Eqs. 2–3', url: 'https://angeo.copernicus.org/articles/43/835/2025/' },
   storm: { label: 'NOAA SWPC, Geomagnetic Storms', url: swpc + '/phenomena/geomagnetic-storms' },
   g5: { label: 'NOAA SWPC, G5 Conditions Observed, 10 May 2024', url: swpc + '/news/g5-conditions-observed' },
   burton: { label: 'UC Berkeley Space Sciences Laboratory, Dst index estimate and Burton coefficients', url: 'https://sprg.ssl.berkeley.edu/dst_index/estimate.html' },

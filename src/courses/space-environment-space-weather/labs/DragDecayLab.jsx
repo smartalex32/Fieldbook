@@ -40,6 +40,7 @@ function LifetimePlot({ settings, factor, altitudeKm }) {
     { ...settings, f107: 65, ap: 7, cycle: null },
   ].map(orbitalLifetime);
   const horizon = Math.max(8, Math.ceil(Math.max(slow.years, quiet.years) / 5) * 5);
+  const ticks = horizon > 30 ? [0, horizon / 2, horizon] : [...new Set([0, 3, 8, horizon])];
   const sample = run => indexed(161, i => {
     const time = horizon * i / 160;
     return [time, altitudeAtYears(run.track, time)];
@@ -49,8 +50,7 @@ function LifetimePlot({ settings, factor, altitudeKm }) {
   return <>
     <Plot label="Orbital altitude over time with high and low density sensitivity tracks" xLabel="Years from launch"
       yLabel="Altitude (km)" xDomain={[0, horizon]} yDomain={[150, 750]}
-      xTicks={[0, 3, 8, horizon].filter((value, i, list) => list.indexOf(value) === i)}
-      compactXTicks={horizon > 55 ? [0, horizon / 2, horizon] : [...new Set([0, 3, 8, horizon])]} yTicks={[150, 350, 550, 750]}>
+      xTicks={ticks} yTicks={[150, 350, 550, 750]}>
       {(x, y) => <>
         <Band lower={sample(fast)} upper={sample(slow)} x={x} y={y} />
         <Curve points={sample(quiet)} x={x} y={y} stroke={chart.physical} dash="none" />

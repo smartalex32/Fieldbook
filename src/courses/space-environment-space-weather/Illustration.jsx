@@ -134,7 +134,7 @@ function Magnetosphere() {
   </StaticFigure>;
 }
 
-function Belts({ motion = false }) {
+function Belts({ motion = false, showShells = false }) {
   function shell(radius) {
     return Array.from({ length: 91 }, (_, i) => {
       const angle = 2 * Math.PI * i / 90;
@@ -142,19 +142,23 @@ function Belts({ motion = false }) {
       return (177 + r * Math.cos(angle)) + ',' + (110 - r * Math.sin(angle));
     }).join(' ');
   }
-  return <StaticFigure title={motion ? 'Gyration, bounce and drift' : 'Dipole shells and trapped populations'}
-    caption={motion ? 'Particles gyrate locally, bounce between mirror regions and drift around Earth. The bounce follows a field line in this cross-section. Drift moves around the planet in longitude, out of the plane of this figure.' : 'Schematic dipole cross-section. The equatorial crossing labels identify shells. Inner-belt protons and outer-belt electrons occupy broad, changing regions separated by a lower-flux slot. A real field and orbit model are needed to locate exposure.'} viewBox="0 0 560 220">
-    {[51, 92, 133].map((radius, i) => <polyline key={radius} points={shell(radius)} fill="none" stroke={[amber, teal, blue][i]}
+  return <StaticFigure title={motion ? 'Gyration, bounce and drift' : showShells ? 'L labels the equatorial crossing' : 'Dipole shells and trapped populations'}
+    caption={motion ? 'Particles gyrate locally, bounce between mirror regions and drift around Earth. The bounce follows a field line in this cross-section. Drift moves around the planet in longitude, out of the plane of this figure.' : showShells ? 'Schematic dipole cross-section. The magnetic equator is the dotted horizontal line. Each L digit labels the crossing radius in Earth radii.' : 'Schematic dipole cross-section. Inner-belt protons and outer-belt electrons occupy broad, changing regions separated by a lower-flux slot. A real field and orbit model are needed to locate exposure.'} viewBox="0 0 560 220">
+    {[50, 100, 150].map((radius, i) => <polyline key={radius} points={shell(radius)} fill="none" stroke={[amber, teal, blue][i]}
       strokeWidth={i === 1 ? 2 : 3} strokeDasharray={['', '2 4', '6 4'][i]} />)}
     <circle cx="177" cy="110" r="25" fill={plot} stroke={foreground} strokeWidth="2" />
     <path d="M42 110H311" stroke={foreground} strokeDasharray="2 5" />
+    {showShells && [2, 4, 6].map(label => <g key={label} fill={foreground}>
+      <circle cx={177 + label * 25} cy="110" r="4" />
+      <text x={177 + label * 25} y="133" textAnchor="middle" fontSize="15">{label}</text>
+    </g>)}
     {motion && <>
       <path d="M263 146q39-35 0-72" fill="none" stroke={accent} strokeWidth="4" />
       <path d="M284 95q-15-14-10 4t12-4q-6 17 1 15t-3-14" fill="none" stroke={amber} strokeWidth="2" />
       <ellipse cx="177" cy="110" rx="108" ry="18" fill="none" stroke={teal} strokeDasharray="3 3" />
     </>}
     <g fill={foreground} fontSize="17">
-      {(motion ? ['Small circle · gyration', 'Curved path · bounce', 'Dotted ellipse · drift'] : ['Inner proton region', 'Slot between belts', 'Outer electron region']).map((label, i) => <text key={label} x="323" y={66 + i * 42}>{label}</text>)}
+      {(motion ? ['Small circle · gyration', 'Curved path · bounce', 'Dotted ellipse · drift'] : showShells ? ['Dotted line · magnetic equator', 'Digits mark L-shell crossings', 'Earth radius sets the scale'] : ['Inner proton region', 'Slot between belts', 'Outer electron region']).map((label, i) => <text key={label} x="323" y={66 + i * 42}>{label}</text>)}
     </g>
   </StaticFigure>;
 }
@@ -201,7 +205,7 @@ function Mechanism({ kind }) {
     <path d="M28 172Q280 119 532 172" fill="none" stroke={foreground} strokeWidth="3" />
     {['D', 'E', 'F'].map((label, i) => <g key={label}>
       <path d={'M31 ' + (150 - 36 * i) + 'Q280 ' + (91 - 36 * i) + ' 530 ' + (150 - 36 * i)} fill="none" stroke={[amber, teal, blue][i]} strokeWidth="3" strokeDasharray={i === 2 ? '6 4' : '2 3'} />
-      <text x="505" y={135 - i * 36} fontSize="17" fill={foreground}>{label} region</text>
+      <text x="481" y={135 - i * 36} fontSize="17" fill={foreground}>{label} region</text>
     </g>)}
     <path d="M159 150L355 25" stroke={foreground} strokeWidth="3" /><circle cx="159" cy="150" r="6" fill={blue} />
     <text x="371" y="33" fill={foreground} fontSize="17">Radio ray</text>
@@ -231,7 +235,7 @@ const figures = {
   'flares-and-radio-blackouts': <FlareScale />,
   'solar-wind-and-imf': <Spiral />,
   'magnetosphere-introduction': <Magnetosphere />,
-  'geomagnetic-dipole-and-l-shells': <Belts />,
+  'geomagnetic-dipole-and-l-shells': <Belts showShells />,
   'radiation-belts-and-the-south-atlantic-anomaly': <Belts />,
   'drift-shells-and-trapping': <Belts motion />,
   'upper-atmosphere-introduction': <Atmosphere />,

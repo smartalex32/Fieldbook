@@ -63,7 +63,7 @@ The preflight asks every course to make the difference between an observation, a
 | Apply load margins and safety factors | `environment-specification` | Optional refresher: Mechanical Engineering & Materials Science [`structural-loads-and-safety`](#course/mechanical-engineering-materials-science/structural-loads-and-safety). |
 | Combine independent uncertainties and read percentiles | `environmental-uncertainty-and-margins` | Taught in the lesson. Optional refresher: Probability, Statistics & Data Analysis [`variation-and-uncertainty`](#course/probability-statistics-data-analysis/variation-and-uncertainty). |
 
-All links point to published lessons. The overview lists Orbital Mechanics, Physics for Engineers, RF & Electromagnetic Engineering and Mechanical Engineering & Materials Science as optional preparation. None of those courses links to this one, so no overview cycle arises. Spacecraft Systems Engineering and Space Mission Operations are Batch 16 siblings and appear only as further study, per the preflight.
+All refresher routes point to published lessons. The integration branch owns the optional overview links to Orbital Mechanics `space-environment`, Physics for Engineers `angular-momentum-and-gravity`, RF & Electromagnetic Engineering `electric-and-magnetic-fields` and Mechanical Engineering & Materials Science `structural-loads-and-safety`. The course manifest states the required entry skills and the lesson text provides refreshers at point of use. Spacecraft Systems Engineering and Space Mission Operations are Batch 16 siblings and appear as further study.
 
 ## Sources
 

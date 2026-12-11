@@ -24,10 +24,7 @@ export default {
       'Compare two science orbits and state the evidence needed for environmental qualification.',
     ],
     prerequisites: [
-      { label: 'Orbital Mechanics & Space Systems', courseId: 'orbital-mechanics-space-systems', lessonId: 'space-environment', note: 'Optional refresher. Review orbital regimes and environmental effects before the drag and orbit trade lessons.' },
-      { label: 'Physics for Engineers', courseId: 'physics-for-engineers', lessonId: 'angular-momentum-and-gravity', note: 'Optional refresher. Review circular motion and orbital reasoning before the geospace lessons.' },
-      { label: 'RF & Electromagnetic Engineering', courseId: 'rf-electromagnetic-engineering', lessonId: 'electric-and-magnetic-fields', note: 'Optional refresher. Review the Lorentz force before charged-particle motion.' },
-      { label: 'Mechanical Engineering & Materials Science', courseId: 'mechanical-engineering-materials-science', lessonId: 'structural-loads-and-safety', note: 'Optional refresher. Review loads and margins before environmental specification.' },
+      { label: 'Required preparation', note: 'Rearrange formulas, evaluate powers and logarithms, resolve vectors, and read orbit altitude and inclination. Review circular speed before the decay calculation.' },
     ],
   },
   curriculum: [
