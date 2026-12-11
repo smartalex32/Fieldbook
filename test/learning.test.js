@@ -31,7 +31,7 @@ test('domains group courses by discipline and resolve their own routes', () => {
     ['space-systems', 1, 4],
     ['robotics-autonomy', 3, 0],
     ['simulation-computing', 4, 1],
-    ['ai-data', 4, 3],
+    ['ai-data', 5, 2],
     ['software-development', 14, 0],
     ['computer-systems-networking', 4, 1],
     ['cloud-devops', 4, 0],
@@ -57,9 +57,9 @@ test('domains group courses by discipline and resolve their own routes', () => {
 
 test('planned listings match roadmap reservations and stay out of the playable registry', () => {
   const roadmap = readFileSync(new URL('../docs/course-roadmap.md', import.meta.url), 'utf8');
-  const reservations = new Map([...roadmap.matchAll(/^\| `([a-z0-9-]+)` \| ([^|]+) \| ([^|]+) \|.* (Future backlog · awaiting authorization|Authorized · in development) \|$/gm)]
+  const reservations = new Map([...roadmap.matchAll(/^\| `([a-z0-9-]+)` \| ([^|]+) \| ([^|]+) \|.* (Authorized · queued|Authorized · in development) \|$/gm)]
     .map(([, id, title, discipline, status]) => [id, {
-      title, discipline, status: status.startsWith('Authorized') ? 'In development' : 'Planned',
+      title, discipline, status: status === 'Authorized · in development' ? 'In development' : 'Planned',
     }]));
   const planned = catalog.domains.flatMap(domain => domain.planned);
   assert.equal(planned.length, reservations.size);
@@ -72,7 +72,7 @@ test('planned listings match roadmap reservations and stay out of the playable r
     }
   }
   const registered = createCatalog(definitions, {
-    planned: [{ ...planned[0], id: 'ai-ml', discipline: 'ai-data' }],
+    planned: [{ id: ai.id, title: ai.title, summary: ai.summary, discipline: 'ai-data', status: 'Planned' }],
   });
   assert.equal(registered.domainOf(ai).planned.length, 0);
 });
