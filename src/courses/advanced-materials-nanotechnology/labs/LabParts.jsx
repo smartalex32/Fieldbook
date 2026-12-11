@@ -42,8 +42,9 @@ export function Lab({ controls, scope, metrics, headers, rows, children }) {
 }
 
 export function ModelPlot({ axes, series, active = [], band, threshold }) {
+  const description = [axes.label, ...active.map(point => point.label)].join('. ');
   return <>
-    <Axes {...axes} responsive>
+    <Axes {...axes} label={description} responsive>
       {(x, y) => {
         const points = values => values.map(([a, b]) => x(a) + ',' + y(b)).join(' ');
         return <>
@@ -52,10 +53,10 @@ export function ModelPlot({ axes, series, active = [], band, threshold }) {
           {threshold && <line x1={x(axes.xDomain[0])} x2={x(axes.xDomain[1])}
             y1={y(threshold.value)} y2={y(threshold.value)} stroke={warning} strokeDasharray="8 3 2 3"
             strokeWidth={2} vectorEffect="non-scaling-stroke" />}
-          {series.map(({ label, values, tone, dash = '6 4' }) => <polyline key={label} aria-label={label}
+          {series.map(({ label, values, tone, dash = '6 4' }) => <polyline key={label}
             points={points(values)} fill="none" stroke={tone} strokeWidth={2}
             strokeDasharray={dash} vectorEffect="non-scaling-stroke" />)}
-          {active.map(point => <circle key={point.label} aria-label={point.label} cx={x(point.x)} cy={y(point.y)} r={4.5}
+          {active.map(point => <circle key={point.label} data-point-label={point.label} cx={x(point.x)} cy={y(point.y)} r={4.5}
             fill="var(--plot)" stroke="var(--text)" strokeWidth={2} vectorEffect="non-scaling-stroke" />)}
         </>;
       }}

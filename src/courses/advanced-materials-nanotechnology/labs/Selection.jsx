@@ -12,14 +12,16 @@ function SelectionPlot({ candidates, floor, geometry, best }) {
   const intercept = best ? Math.log10(best.lower) - slope * Math.log10(best.density) : 0;
   const from = Math.max(0, (1 - intercept) / slope);
   const to = Math.min(0.6, (2 - intercept) / slope);
+  const guide = geometry === 'panel' ? 'Panel equal-index guide' : 'Tie equal-index guide';
+  const selection = best ? guide + ' through ' + best.label + '.' : 'No candidate passes all gates.';
 
   return <>
-    <Axes label="Synthetic enclosure material map. Rings pass all gates. Crosses fail at least one."
+    <Axes label={'Synthetic enclosure material map. Rings pass all gates. Crosses fail at least one. ' + selection}
       xLabel="log₁₀ density (Mg/m³)" yLabel="log₁₀ modulus (GPa)"
       xDomain={[0, 0.6]} yDomain={[1, 2]} xTicks={[0, 0.2, 0.4, 0.6]} compactXTicks={[0, 0.3, 0.6]}
       yTicks={[1, 1.5, 2]} responsive>
       {(x, y) => <>
-        {best && <line aria-label={geometry === 'panel' ? 'Panel equal-index guide' : 'Tie equal-index guide'}
+        {best && <line data-index-guide={guide}
           x1={x(from)} x2={x(to)} y1={y(intercept + slope * from)} y2={y(intercept + slope * to)}
           stroke={primary} strokeDasharray="6 4" strokeWidth={2} vectorEffect="non-scaling-stroke" />}
         <line x1={x(0)} x2={x(0.6)} y1={y(Math.log10(floor))} y2={y(Math.log10(floor))}
@@ -28,7 +30,7 @@ function SelectionPlot({ candidates, floor, geometry, best }) {
           const left = x(Math.log10(candidate.density));
           const top = y(Math.log10(candidate.lower));
           const passes = candidate.failures.length === 0;
-          return <g key={candidate.id} aria-label={candidate.label + (passes ? ' passes' : ' fails')}>
+          return <g key={candidate.id} data-candidate-result={candidate.label + (passes ? ' passes' : ' fails')}>
             {passes
               ? <circle cx={left} cy={top} r={5} fill="var(--plot)" stroke={secondary} strokeWidth={2.5} vectorEffect="non-scaling-stroke" />
               : <path d={`M${left - 5} ${top - 5}l10 10m0 -10l-10 10`} stroke={blue} strokeWidth={2.5} vectorEffect="non-scaling-stroke" />}
