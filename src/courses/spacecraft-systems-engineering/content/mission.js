@@ -60,7 +60,7 @@ const payloadBus = lesson({
     ['Payload and bus share the margin', 'A larger payload leaves less mass and power for the bus. A bus that is too small cannot support the payload. Spacecraft families often reuse a standard bus with a new payload to save cost and time. The interfaces then become the main design problem: will this payload fit inside the bus\'s existing power, data and pointing capacity?'],
   ],
   examples: [
-    ['Larkspur Concept\'s payload demands', 'The radiometer and its electronics have a basic mass of 18.5 kg. They draw 8 W in standby and another 42 W while imaging, for a total of 50 W during imaging. They produce 20 Mbit/s of compressed data while imaging. The instrument must stay between 0 °C and 30 °C and needs pointing knowledge of 0.006°. Larkspur Concept\'s whole spacecraft has a basic mass of 73.3 kg, so the payload is 18.5 / 73.3 = 25% of the basic mass. The other 75% is bus.'],
+    ['Larkspur Concept\'s payload demands', 'The radiometer and its electronics have a basic mass of 18.5 kg. They draw 8 W in standby and another 42 W while imaging, for a total of 50 W during imaging. They produce 20 megabits per second (Mbit/s) of compressed data while imaging. The instrument must stay between 0 °C and 30 °C and needs pointing knowledge of 0.006°. Larkspur Concept\'s whole spacecraft has a basic mass of 73.3 kg, so the payload is 18.5 / 73.3 = 25% of the basic mass. The other 75% is bus.'],
   ],
   practice: [
     ['A bus can supply 60 W of continuous power. Its own subsystems use 40 W. Can it support Larkspur Concept\'s payload in standby and while imaging?', 'Standby needs 40 + 8 = 48 W, which fits within 60 W. Imaging needs 40 + 8 + 42 = 90 W, which exceeds 60 W by 30 W. The bus can support imaging only if a battery supplies the peak and the array recharges it, which is the topic of the power unit.'],
@@ -87,7 +87,7 @@ const modes = lesson({
     ['Safe mode protects the spacecraft', '**Safe mode** is the minimal mode that keeps the spacecraft alive until the ground can diagnose a problem. Larkspur Concept\'s safe mode turns the payload off, points the solar array at the Sun to charge the battery, keeps heaters on thermostats and leaves the command receiver on. It uses the simplest, most trusted sensors and software. A safe mode that depends on the equipment that has just failed provides no protection.'],
   ],
   examples: [
-    ['Power in each mode', 'Larkspur Concept\'s nominal baseline is 48 W, including 8 W of instrument electronics in standby. Imaging adds another 42 W, for 90 W. Downlink adds a 30 W X-band transmitter, for 78 W. Safe mode switches off the payload and transmitter. Use the full 48 W baseline as a conservative safe-mode estimate until the recovery loads are measured. The mode table makes peak power visible before anyone sizes an array.'],
+    ['Power in each mode', 'Larkspur Concept\'s nominal baseline is 48 W, including 8 W of instrument electronics in standby. Imaging adds another 42 W, for 90 W. Downlink adds a 30 W transmitter in X-band, the radio frequency band selected for the high-rate science link, for 78 W. Safe mode switches off the payload and transmitter. Use the full 48 W baseline as a conservative safe-mode estimate until the recovery loads are measured. The mode table makes peak power visible before anyone sizes an array.'],
   ],
   practice: [
     ['Larkspur Concept separates from its launcher tumbling at 3°/s with its battery 80% charged. Which mode should run first, and why not imaging?', 'Detumble and Sun acquisition. The spacecraft must first stop tumbling and point its array at the Sun so the battery can charge. Imaging needs stable pointing and the most power, so it waits until power and attitude are under control.'],
@@ -174,7 +174,7 @@ where $m_i$ is each item's mass in kilograms and $x_i$ its position in metres. L
     'It stays the same, because total mass is unchanged',
   ], 1, 'Inertia grows with the square of distance from the axis, so moving mass outward increases it even at constant total mass.'],
   takeaways: 'Mass properties feed launch accommodation and attitude control. Inertia depends on where mass sits, not only how much there is.',
-  sources: [s.smad('Chapter 14 Spacecraft Design and Sizing, configuration and mass properties'), s.markley('Chapter 3 Attitude Dynamics')],
+  sources: [s.inertia, s.gevs('§2.4.7.1 Mass Properties Demonstration'), s.markley('Chapter 3 Attitude Dynamics')],
 });
 
 const power = lesson({
@@ -225,7 +225,7 @@ const data = lesson({
     ['Larkspur Concept\'s daily balance', 'Six imaging minutes per orbit at 20 Mbit/s give 6 × 60 × 20 = 7200 Mbit per orbit. At 15.05 orbits per day that is 108.4 Gbit per day. The ground schedule offers four passes of 8 minutes, 32 minutes in all. At 100 Mbit/s and 90% efficiency the capacity is 32 × 60 × 100 × 0.9 = 172,800 Mbit, or 172.8 Gbit. Capacity exceeds generation, so no backlog builds. The minimum contact time needed is 108.4 × 1000 / (60 × 90) = 20.1 minutes per day.'],
   ],
   practice: [
-    ['Imaging rises to 10 minutes per orbit with the same 32 minutes of contact. How fast does the backlog grow, and how long until 256 Gbit of storage fills?', 'Generation is 10 × 60 × 20 × 15.05 / 1000 = 180.7 Gbit per day. Capacity stays 172.8 Gbit. Backlog grows 7.9 Gbit per day, so 256 Gbit fills in about 32 days. More contact time or a faster radio would be needed for sustained 10 minute imaging.'],
+    ['Imaging rises to 10 minutes per orbit with the same 32 minutes of contact. How fast does the backlog grow, and how long until 256 Gbit of storage fills?', 'Using the rounded orbit count, generation is 10 × 60 × 20 × 15.05 / 1000 ≈ 180.6 Gbit per day. Capacity stays 172.8 Gbit. Backlog grows about 7.8 Gbit per day, so 256 Gbit fills in about 33 days. More usable downlink capacity or less imaging would restore the daily balance.'],
     ['A colleague reports "Larkspur Concept stores 256 GB". The radio team plans in Gbit. How many gigabits is 256 gigabytes?', 'Multiply by 8 bits per byte: 256 × 8 = 2048 Gbit. Confirm which unit the storage supplier means before using the number in a budget.'],
   ],
   check: ['Contact time per day is set by the ground schedule. What role does it play in the spacecraft data budget?', [
@@ -234,7 +234,7 @@ const data = lesson({
     'A design decision made by the radiometer team',
   ], 0, 'Contact time comes from the ground segment. The spacecraft team chooses rates, storage and imaging time around it.'],
   takeaways: 'Compare daily generation with downlink capacity. A positive difference fills storage at a predictable rate.',
-  sources: [s.mit('lectures 20–21, Telemetry and Satellite Communication'), s.smad('Chapter 16 Communications Architecture')],
+  sources: [s.soaCommunications, s.mit('lectures 20–21, Telemetry and Satellite Communication')],
 });
 
 export const budgets = [budgetsOpening, mass, massProperties, power, data];

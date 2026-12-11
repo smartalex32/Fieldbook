@@ -349,12 +349,15 @@ export function minimumSlewTime({ inertia, angleRad, maxTorque, maxMomentum = In
  * wheel reaches maxMomentum it cannot absorb more momentum in the same direction. Total
  * angular momentum Jω + h changes only through the external disturbance torque d.
  * Integration uses semi-implicit Euler with a small step, adequate for these slow modes.
+ * Unsupported inputs and requests exceeding one million steps return null.
  */
 export function slewSimulation({
   inertia, angleDeg, naturalFrequency, dampingRatio, maxTorque, maxMomentum,
   disturbanceTorque = 0, durationS = 300, stepS = 0.02, sampleEveryS = 1,
 }) {
-  if (!finite(inertia, angleDeg, naturalFrequency, dampingRatio, maxTorque, maxMomentum) || inertia <= 0) return null;
+  if (!finite(inertia, angleDeg, naturalFrequency, dampingRatio, maxTorque, maxMomentum, disturbanceTorque, durationS, stepS, sampleEveryS)
+    || inertia <= 0 || naturalFrequency <= 0 || dampingRatio < 0 || maxTorque <= 0 || maxMomentum < 0
+    || stepS <= 0 || durationS < stepS || sampleEveryS <= 0 || durationS / stepS > 1_000_000) return null;
   const { kp, kd } = pdGains({ inertia, naturalFrequency, dampingRatio });
   const target = radians(angleDeg);
   const targetMagnitude = Math.abs(target);
@@ -672,7 +675,7 @@ export const LARKSPUR = {
  * dissipation. If it would fall below its minimum, a heater brings it up and the heater power
  * becomes an extra continuous load. Imaging happens in sunlight. Transmission is counted as an
  * orbit-average sunlit load. Each constraint reports a normalised margin; the smallest binds.
- * Returns null for nonphysical control inputs or imaging that does not fit in sunlight.
+ * Returns null for nonphysical control inputs or activity durations that cannot fit in sunlight.
  */
 export function coupledTrade({ imagingMinPerOrbit, arrayAreaM2, batteryWh, radiatorAreaM2, contactMinPerDay, cellEfficiency = 0.30, inherentDegradation = 0.77, annualDegradation = 0.0275, caseData = LARKSPUR }) {
   if (!finite(imagingMinPerOrbit, arrayAreaM2, batteryWh, radiatorAreaM2, contactMinPerDay, cellEfficiency, inherentDegradation, annualDegradation)
@@ -681,7 +684,7 @@ export function coupledTrade({ imagingMinPerOrbit, arrayAreaM2, batteryWh, radia
     || inherentDegradation <= 0 || inherentDegradation > 1 || annualDegradation < 0 || annualDegradation >= 1) return null;
   const c = caseData;
   const orbit = eclipseGeometry({ altitudeKm: c.altitudeKm, betaDeg: c.betaDeg });
-  if (!orbit || imagingMinPerOrbit > orbit.sunMin) return null;
+  if (!orbit || imagingMinPerOrbit > orbit.sunMin || contactMinPerDay > orbit.sunMin * orbit.orbitsPerDay) return null;
   const massKg = c.baseMassKg + arrayAreaM2 * c.arrayKgPerM2 + batteryWh / c.batteryWhPerKg + radiatorAreaM2 * c.radiatorKgPerM2;
   const marginKg = c.allocationKg - massKg;
 

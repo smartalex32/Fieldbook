@@ -244,7 +244,7 @@ const figures = {
       ['Sun sensor', 'Direction to Sun', 'Needs sunlight'],
       ['Earth sensor', 'Direction to Earth', 'Needs a suitable view of Earth'],
       ['Gyroscope', 'Angular rate', 'Short gaps, bias accumulates'],
-      ['Magnetometer', 'Local field vector', 'Needs a field model and clean reading'],
+      ['Magnetometer', 'Local field vector', 'Needs a clean field and model'],
     ]} />,
   },
   'flight-computers-and-buses': {

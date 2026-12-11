@@ -182,6 +182,9 @@ test('negative slew has the same excursion, settling and limits as its positive 
   const params = { inertia: 8, naturalFrequency: 0.1, dampingRatio: 0.7, maxTorque: 1, maxMomentum: 10, durationS: 200, stepS: 0.01 };
   const positive = slewSimulation({ ...params, angleDeg: 10 });
   const negative = slewSimulation({ ...params, angleDeg: -10 });
+  for (const change of [{ maxTorque: -0.05 }, { maxMomentum: -1 }, { stepS: 0 }, { durationS: 0 }]) {
+    assert.equal(slewSimulation({ ...params, angleDeg: 10, ...change }), null);
+  }
   near(negative.overshootFraction, 0.04599, 0.001);
   near(negative.overshootFraction, positive.overshootFraction);
   assert.equal(negative.settlingS, positive.settlingS);
@@ -326,7 +329,7 @@ test('coupled trade rejects impossible input while admitting zero imaging, array
   const base = { imagingMinPerOrbit: 6, arrayAreaM2: 0.45, batteryWh: 120, radiatorAreaM2: 0.05, contactMinPerDay: 32 };
   for (const change of [
     { batteryWh: 0 }, { radiatorAreaM2: 0 }, { imagingMinPerOrbit: 80 }, { imagingMinPerOrbit: -1 },
-    { contactMinPerDay: -1 }, { contactMinPerDay: 1441 }, { arrayAreaM2: -0.01 }, { arrayAreaM2: Infinity },
+    { contactMinPerDay: -1 }, { contactMinPerDay: 1440 }, { arrayAreaM2: -0.01 }, { arrayAreaM2: Infinity },
   ]) assert.equal(coupledTrade({ ...base, ...change }), null);
   assert.equal(coupledTrade({ ...base, imagingMinPerOrbit: 0 }).data.generatedGbit, 0);
   assert.equal(coupledTrade({ ...base, contactMinPerDay: 0 }).data.downlinkGbit, 0);

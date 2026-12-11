@@ -8,7 +8,7 @@ const opening = introduction({
   preparation: 'Recall that watts measure a rate and watt-hours measure energy. The earlier mode budget shows how to multiply power by time.',
   figure: true,
   concepts: [
-    ['Collect, store and deliver electricity', 'Air and water temperatures still need watching when Larkspur Concept flies behind Earth. The spacecraft cannot collect sunlight there, yet the flight computer and some heaters must stay on. The **solar array**, a set of electricity-producing cells, supplies daytime loads and charges the **battery**, which stores energy for the dark part of the orbit. A **regulator** keeps the supply voltage suitable for the equipment.'],
+    ['Collect, store and deliver electricity', 'Larkspur Concept must keep its electronics and instrument within their temperature limits through eclipse. The spacecraft cannot collect sunlight there, yet the flight computer and some heaters must stay on. The **solar array**, a set of electricity-producing cells, supplies daytime loads and charges the **battery**, which stores energy for the dark part of the orbit. A **regulator** keeps the supply voltage suitable for the equipment.'],
     ['A sequence of resource checks', 'First find how long the spacecraft is in darkness. Then estimate how much energy the battery supplies, and whether it can recharge before the next dark period. Finally check whether a fault in one branch can interrupt the whole spacecraft. Each check answers a different engineering question.'],
   ],
   sources: [s.soaPower('Introduction and power management')],

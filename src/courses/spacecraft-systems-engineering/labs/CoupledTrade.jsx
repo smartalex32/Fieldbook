@@ -3,8 +3,8 @@ import { Lab, Slider, color, fixed, format, percent } from './LabParts.jsx';
 import { coupledTrade } from './models.js';
 
 function ResourceMargins({ checks }) {
-  const zero = 280;
-  const extent = 126;
+  const zero = 305;
+  const extent = 85;
   const signWidth = value => Math.min(1, Math.abs(value)) * extent;
   return <figure className="lab-figure extra-plot">
     <svg viewBox="0 0 425 220" role="img" aria-label="Five normalised margins shown as passing to the right or failing to the left of zero">
@@ -20,7 +20,7 @@ function ResourceMargins({ checks }) {
             fillOpacity="0.22" stroke={tone} strokeDasharray="6 4" />
         </g>;
       })}
-      <text x="185" y="214" textAnchor="middle">Fail ←</text>
+      <text x="246" y="214" textAnchor="middle">Fail ←</text>
       <text x="365" y="214" textAnchor="middle">→ Pass</text>
     </svg>
   </figure>;

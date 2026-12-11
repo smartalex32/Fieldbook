@@ -38,7 +38,7 @@ const software = lesson({
   relevance: 'Optional refresher [Watchdogs and fault safety](#course/emb/emb-watchdogs-fault-safety).',
   concepts: [
     ['Keep the essential loop running', '**Flight software** operates the spacecraft’s devices and mission functions. Device drivers talk to hardware. An operating system or executive schedules work. Applications carry out observations, communication and health monitoring. A long storage write should not prevent the power and pointing tasks from meeting their deadlines.'],
-    ['Execute earlier instructions at the right time', 'A **time-tagged command** is uploaded before it is needed and includes its execution time. Before running it, check rules such as mode, available storage and time validity. If the required conditions are missing, record the reason and follow the planned skip or retry behavior.'],
+    ['Execute earlier instructions at the right time', 'A **time-tagged command** is uploaded before it is needed and includes its execution time. Before running it, check rules such as mode, available storage and time validity. If the required conditions are missing, record the reason and follow the planned skip or retry behaviour.'],
     ['Start recovery with a known state', 'A **watchdog** expects periodic signs that essential work is progressing. If those signs stop, it can reset a task or computer. After reset, establish a safe configuration before resuming activities. Repeated resets call for an escalated recovery action and a record of the last cause.'],
   ],
   examples: [['Prevent replay of an expired observation', 'A command requests imaging at 12:00 with a window ending at 12:01. Larkspur Concept restarts and recovers a valid clock at 12:03. It checks the original window, writes an expired-command event and waits for the next eligible observation.']],
@@ -73,12 +73,17 @@ const comms = lesson({
   concepts: [
     ['Connect the radio to the budget', 'Larkspur Concept uses a low-rate command and health link and a higher-rate science link. The **equivalent isotropic radiated power** (EIRP) is transmitter power plus antenna gain in the selected direction minus transmit losses, expressed in decibels relative to one watt (dBW). Antenna pointing, receiver noise and the path to the station determine how much of that signal is useful.'],
     ['Account for spreading', math`**Free-space path loss** is the reduction in received power because waves spread. It is $L=20\log_{10}(4\pi d/\lambda)$, where $L$ is in dB and slant distance $d$ and wavelength $\lambda$ are both in m. Slant range is the straight-line distance from the station to the satellite and comes from ground geometry. Rain, pointing and antenna mismatch add separate losses.`],
-    ['Compare bit energy with the required value', 'The received energy per bit divided by noise power per hertz is written Eb/N0. At unchanged received signal and noise density, doubling bit rate costs about 3 dB. **Link margin** is available Eb/N0 minus the value required for the modulation, coding and target error rate. A high-rate link near the horizon may lose margin even while geometric contact remains available.'],
+    ['Include receiver noise', math`A receiver with system noise temperature $T$ in kelvin has thermal noise power per hertz $N_0=k_B T$. The Boltzmann constant $k_B=1.380649\times 10^{-23}$ J/K converts noise temperature into this noise density. The receive antenna gain $G$ divided by $T$ is the receive figure of merit, $G/T$. For the link ledger, express $G/T$ in decibels relative to inverse kelvins and combine the listed decibel terms:
+
+$$C/N_0=\mathrm{EIRP}-L-L_{\rm other}+G/T+228.60.$$
+
+Here $C/N_0$ is received carrier power relative to noise density, in decibel-hertz. $L_{\rm other}$ covers losses beyond free-space spreading. The thermal constant contributes 228.60 by taking $-10\log_{10}$ of the numerical value of $k_B$ in J/K.`],
+    ['Compare bit energy with the required value', math`Divide carrier power by the bit rate $R_b$ to get energy per bit. In the decibel ledger, $E_b/N_0=C/N_0-10\log_{10}(R_b)$ with the numerical rate in bits per second. Doubling the rate costs about 3 dB at unchanged received signal and noise density. **Link margin** is available $E_b/N_0$ minus the value required for the modulation, coding and target error rate. A high-rate link near the horizon may lose margin even while geometric contact remains available.`],
   ],
   examples: [['A synthetic science link', 'At 8.2 GHz the wavelength is about 0.03656 m. At 2,000 km, 20 log10(4π × 2,000,000 m / 0.03656 m) ≈ 176.74 dB. Using synthetic EIRP 20 dBW, other losses 2 dB and receiver gain-to-noise-temperature ratio 16 dB/K, the carrier-to-noise density is 20 − 176.74 − 2 + 16 + 228.6 ≈ 85.86 dB-Hz. Subtract 80 dB for 100 Mbit/s to get 5.86 dB Eb/N0. A 4 dB requirement leaves 1.86 dB.']],
   practice: [['The link has 1.86 dB of margin at 100 Mbit/s. Estimate its margin at 200 Mbit/s with all other parameters fixed.', 'Doubling costs 10 log10(2) ≈ 3.01 dB. The new margin is about −1.15 dB, below the assumed requirement.']],
   check: ['The station can see the spacecraft but Eb/N0 is too low at the planned rate. What can help without changing signal power?', ['Lower the bit rate', 'Add more bits per second', 'Count geometric contact as successful delivery'], 0, 'A lower rate gives each bit more received energy at the same signal power.'],
-  sources: [s.mit('Telemetry and Satellite Communication'), s.smad('Communications Architecture')],
+  sources: [s.soaCommunications, s.linkEquation, s.boltzmann],
 });
 
 export const avionics = [opening, computers, software, telemetry, comms];

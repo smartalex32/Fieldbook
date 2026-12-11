@@ -41,7 +41,7 @@ function TorqueView() {
       ['Sum of magnitudes', microunit(result.total * 1e6)],
       ['Drag torque at twice the density', microunit(doubled.aerodynamic * 1e6)],
     ]}
-    assumptions="The estimates use a circular orbital velocity, idealised projected areas and first-order torque relations. Density and field are supplied independently. Magnitudes ignore changing directions. Use a signed time history to estimate secular momentum."
+    assumptions="The estimates use circular orbital velocity, idealised projected areas, a reflectance of 0.3 and a drag coefficient of 2.2. Density and field are supplied independently. Magnitudes ignore changing directions. Use a signed time history to estimate secular momentum."
     headers={['Source', 'Nominal (µN·m)', 'Twice density (µN·m)']}
     rows={torques.map(([label, value], index) => [label, fixed(value * 1e6, 3), fixed((index === 3 ? doubled.aerodynamic : value) * 1e6, 3)])}>
     <BudgetBars label="Four estimated disturbance torque magnitudes on a common scale" unit="µN·m" max={peak * 1.12}

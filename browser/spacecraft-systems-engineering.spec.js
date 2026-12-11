@@ -35,6 +35,18 @@ test.describe('Spacecraft Systems Engineering interactions', () => {
     await expect(survival).toHaveText('100.0%');
   });
 
+  test('the structure lab uses the selected material’s strength basis', async ({ page }) => {
+    const lab = await openLab(page, 'strength-and-margins-of-safety');
+    const material = lab.getByRole('combobox', { name: 'Illustrative material' });
+    await expect(lab.locator('dt').getByText('Yield margin of safety')).toBeVisible();
+    await material.selectOption('cfrp');
+    await expect(lab.locator('dt').getByText('Ultimate margin of safety')).toBeVisible();
+    await lab.getByText('Inspect exact model values', { exact: true }).press('Enter');
+    await expect(lab.getByRole('row', { name: /Typical ultimate comparison/ })).toHaveText(/500\.00.*MPa/);
+    await lab.getByRole('button', { name: 'Reset lab parameters' }).press('Enter');
+    await expect(material).toHaveValue('aluminium');
+  });
+
   test('the coupled trade reflects array, battery and contact effects in the same budget', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 800 });
     await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });

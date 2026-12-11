@@ -24,8 +24,11 @@ export function OrbitView({ altitudeKm, betaDeg, fraction }) {
       <circle cx={cx} cy={cy} r={orbit} fill="none" stroke={color.teal} strokeWidth="2.2" />
       {eclipseArc && <polyline points={eclipseArc} fill="none" stroke={color.amber} strokeWidth="4" strokeDasharray="6 3" />}
       <text x={cx} y={cy + 4} textAnchor="middle">Earth</text>
-      <text x="238" y="71">Model shadow</text>
-      <text x="238" y="93">{fraction > 0 ? 'Dashed: eclipse arc' : 'No eclipse arc'}</text>
+      <text x="232" y="71">Model shadow</text>
+      {fraction > 0 ? <>
+        <line x1="232" x2="253" y1="93" y2="93" stroke={color.amber} strokeWidth="3" strokeDasharray="6 3" />
+        <text x="260" y="97">Eclipse</text>
+      </> : <text x="232" y="97">No eclipse</text>}
       <text x="22" y="176">Sunward ← · Orbit plane · β {betaDeg}°</text>
     </svg>
   </figure>;

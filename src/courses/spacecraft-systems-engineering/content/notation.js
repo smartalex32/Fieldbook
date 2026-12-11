@@ -75,6 +75,11 @@ export default {
   },
   'communications-subsystem': {
     L: 'Free-space path loss in decibels.', d: 'Slant distance in metres.', '\\lambda': 'Radio wavelength in metres.',
+    L_other: 'Other propagation and system losses in decibels.',
+    C: 'Received carrier power.', N_0: 'Receiver noise power per hertz.',
+    k_B: 'Boltzmann constant in joules per kelvin.', T: 'Receiver system noise temperature in kelvin.',
+    G: 'Receive antenna gain relative to an isotropic antenna.', E_b: 'Received energy per bit.',
+    R_b: 'Numerical bit rate in bits per second.',
   },
   'thrust-and-specific-impulse': {
     F: 'Thrust in newtons.', '\\dot m': 'Propellant mass flow rate in kilograms per second.',
