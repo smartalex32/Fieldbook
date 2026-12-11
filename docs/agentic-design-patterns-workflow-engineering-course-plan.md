@@ -45,16 +45,19 @@ Further candidates identified for later verification are distributed workflow ve
 | --- | --- | --- |
 | Berkeley Fall 2024 | Introduction and tuning of language models | Prerequisite and further study in Generative AI. Model training is outside this course. |
 | Berkeley Fall 2024 | Reasoning, planning, and neural/symbolic decisions | `bounded-agent-loop`, `planner-executor`. Treat the model as a proposal source and a code-defined invariant as an execution constraint. Defer search algorithm development to Algorithms. |
+| Berkeley Fall 2024 | Agent history, state-based frameworks and compound model programs | `who-decides-next`, `state-transition-table`, `chains-and-routes` and `bounded-review-loop`. Defer framework internals and automated prompt optimisation to specialist study. |
 | Berkeley Fall 2024 | Personal and domain-specific assistants | `context-selection`, `repository-workflow`. Specialise a scientific software assistant around evidence the domain requires. |
+| Berkeley Fall 2024 | Multimodal knowledge assistants | Evidence selection, representation and versioning in `context-selection` and `handoff-with-provenance`. Defer visual model inputs and their evaluation to Generative AI and Computer Vision. |
 | Berkeley Fall 2024 | Computer interaction, use of tools and software engineering | `tool-contracts-and-mcp`, `repository-workflow`, `approval-and-isolation`. |
 | Berkeley Fall 2024 | Enterprise workflows | `chains-and-routes`, `events-and-reconciliation`, `provider-fallback`. |
 | Berkeley Fall 2024 | Embodied and robotics agents | Further study in Robotics. Excluded from the browser case because it has no physical control surface. |
 | Berkeley Fall 2024 | Multi-agent systems | `orchestrator-and-supervisor`, `shared-work-board`, `handoff-with-provenance`. |
 | Berkeley Fall 2024 | Benchmarking, safety and research questions | `approval-and-isolation`, `untrusted-evidence`, `trace-and-evaluate`. Broader statistical assurance belongs in AI Evaluation. |
+| Berkeley Fall 2024 | Open-source science, privacy and evidence-led policy | `repository-workflow`, `handoff-with-provenance`, `approval-and-isolation`. Further study in Engineering Ethics and Secure Software Engineering. |
 | Hugging Face Units 0–1 | Onboarding, agent tools and actions | `workflow-or-agent`, `bounded-agent-loop`, `tool-contracts-and-mcp`. Use supplied fixtures and a local interpreter for optional examples. |
 | Hugging Face Units 2.1–2.3 | Agent frameworks and graph execution | `state-transition-table`, `planner-executor`, `checkpoint-and-resume`. Defer product-specific framework setup to their own tutorials. |
 | Hugging Face Unit 3 | Agentic retrieval | `context-selection`, `memory-and-compression`, `handoff-with-provenance`. |
-| Hugging Face Unit 4 | Create, test and certify an agent | `artifact-verification`, `trace-and-evaluate`, `reviewable-workflow` capstone. This course uses reproducible criteria and makes no certification claim. |
+| Hugging Face Unit 4 | Create, test and certify an agent | `artifact-verification`, `trace-and-evaluate`, `reviewable-workflow` capstone. Use reproducible project criteria. External accounts, certification and leaderboard participation belong to the benchmark course. |
 | Hugging Face bonus | Function calling, observability and games | `tool-contracts-and-mcp` and `trace-and-evaluate`. Function-calling model training and game agents are deferred. |
 
 ## Sequence and case
