@@ -1,0 +1,160 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {
+  anomalyScenarios, batteryTemperatureDay, carrierToNoiseDensity, clockCorrelation, contactPlan, dailyAverageTemperatures,
+  dailyVolume, decodePrimaryHeader, diagnose, eclipseMinutes, energyTimeline, findPasses, fitTrend, footprint,
+  freeSpaceLoss, groundTrack, limitEvents, limitReport, look, mulberry32, orbitalPeriod, passLinkProfile, recorderTimeline,
+  scheduleStations, sequenceGaps, slantRange, stations, supportedRate, trackShift,
+} from '../src/courses/space-mission-operations-ground-systems/labs/models.js';
+
+// Witnesses were computed with an independent Python script before these models were written.
+// See the plan's "Reference cases computed before implementation".
+const near = (actual, expected, tolerance, label) =>
+  assert.ok(Math.abs(actual - expected) <= tolerance, `${label ?? ''} expected ${expected} ± ${tolerance}, got ${actual}`);
+
+test('orbit geometry matches the stated witnesses and limiting cases', () => {
+  near(orbitalPeriod(600), 5801.2318, 1e-3, 'period');
+  near(86400 / orbitalPeriod(600), 14.8934, 1e-4, 'orbits per day');
+  near(trackShift(600).degrees, 24.1718, 1e-3, 'shift');
+  near(trackShift(600).equatorKm, 2690.79, 0.05, 'shift km');
+  const cases = [[0, 23.9335, 2830.859], [5, 19.4200, 2329.032], [10, 15.8247, 1932.257]];
+  for (const [mask, lambda, rho] of cases) {
+    near(footprint(600, mask).centralAngleDeg, lambda, 1e-3, `lambda ${mask}`);
+    near(footprint(600, mask).slantRangeKm, rho, 1e-2, `rho ${mask}`);
+  }
+  near(slantRange(600, 90), 600, 1e-9, 'zenith range equals altitude');
+  near(footprint(600, 90).centralAngleDeg, 0, 0.2, 'footprint shrinks to a point at 90°');
+  const [first] = groundTrack({ hours: 0.1 });
+  near(first[0].latDeg, 0, 1e-9, 'starts on the equator');
+  near(first[0].lonDeg, 0, 1e-9, 'starts at Greenwich');
+});
+
+test('propagated passes reproduce the independent 24 h contact counts', () => {
+  const plan = contactPlan({ maskDeg: 5 });
+  near(plan.byStation.highmoor.count, 11, 0); near(plan.byStation.highmoor.totalMin, 89.68, 0.02);
+  near(plan.byStation.calder.count, 4, 0); near(plan.byStation.calder.totalMin, 37.32, 0.02);
+  near(plan.byStation.southreach.count, 4, 0); near(plan.byStation.southreach.totalMin, 34.34, 0.02);
+  const zero = findPasses(stations.highmoor, { maskDeg: 0 });
+  const ten = findPasses(stations.highmoor, { maskDeg: 10 });
+  assert.equal(zero.length, 11); near(zero.reduce((s, p) => s + p.durationS, 0) / 60, 123.22, 0.02);
+  assert.equal(ten.length, 9); near(ten.reduce((s, p) => s + p.durationS, 0) / 60, 59.74, 0.02);
+  const best = plan.byStation.highmoor.passes[9];
+  near(best.start, 76227.1, 0.2); near(best.maxElevationDeg, 84.84, 0.05);
+  // At the rise time the elevation equals the mask, and no pass is longer than an overhead pass.
+  near(look(best.start, stations.highmoor).elevationDeg, 5, 1e-6, 'rise at mask');
+  assert.ok(plan.passes.every(pass => pass.durationS < 2 * footprint(600, 5).centralAngleDeg / 360 * orbitalPeriod(600) + 30));
+  assert.equal(findPasses(stations.highmoor, { maskDeg: 89 }).length, 0);
+});
+
+test('pass link volumes separate fixed and adaptive rate policies', () => {
+  near(freeSpaceLoss(600, 8.2e9), 166.287, 1e-3); near(freeSpaceLoss(2329.03, 8.2e9), 178.068, 1e-3);
+  near(carrierToNoiseDensity(600), 94.313, 1e-2); near(carrierToNoiseDensity(2329.03), 82.53, 1e-2);
+  assert.equal(supportedRate(carrierToNoiseDensity(2329.03), { policy: 'fixed' }), 0, 'fixed rate fails at the 5° edge');
+  assert.equal(supportedRate(carrierToNoiseDensity(600), { policy: 'fixed' }), 50e6);
+  assert.equal(supportedRate(200), 150e6, 'adaptive rate is capped');
+  const volumes = { fixed: [169.90, 169.85, 169.80], adaptive: [457.70, 403.34, 333.06] };
+  for (const policy of ['fixed', 'adaptive']) [0, 5, 10].forEach((mask, k) =>
+    near(dailyVolume('highmoor', { maskDeg: mask, policy }) / 1e9, volumes[policy][k], 0.1, `${policy} ${mask}`));
+  const pass = findPasses(stations.highmoor)[0];
+  const profile = passLinkProfile(pass, stations.highmoor, { policy: 'fixed' });
+  assert.equal(profile.usableS, 0, 'a 9° pass carries nothing at the fixed rate');
+  assert.ok(profile.samples.every(sample => Number.isFinite(sample.cn0)));
+});
+
+test('station scheduling policies match the exhaustive witness', () => {
+  const at5 = policy => scheduleStations({ policy, turnaroundMin: 5 });
+  assert.deepEqual(at5('priority').served, ['R2', 'R3', 'R6', 'R8', 'R10']);
+  assert.equal(at5('priority').weightedValue, 100);
+  assert.deepEqual(at5('earliest').served, ['R1', 'R3', 'R5', 'R6', 'R8', 'R9']);
+  assert.equal(at5('earliest').weightedValue, 140);
+  assert.deepEqual(at5('volume').served, ['R1', 'R4', 'R5', 'R7', 'R8', 'R9']);
+  assert.equal(at5('volume').volumeGbit, 66);
+  assert.deepEqual(at5('optimal').served, ['R1', 'R3', 'R5', 'R6', 'R8', 'R10']);
+  assert.equal(at5('optimal').weightedValue, 142);
+  assert.equal(scheduleStations({ policy: 'optimal', turnaroundMin: 0 }).weightedValue, 149);
+  assert.equal(scheduleStations({ policy: 'optimal', turnaroundMin: 10 }).weightedValue, 122);
+  for (const policy of ['priority', 'earliest', 'volume']) assert.ok(at5(policy).weightedValue <= at5('optimal').weightedValue);
+});
+
+test('recorder fill balances generation, downlink and loss', () => {
+  const all = recorderTimeline();
+  near(all.generatedGbit, 540, 1e-6); near(all.peakGbit, 127.0, 0.01); near(all.endGbit, 15.0, 0.01); near(all.lostGbit, 0, 1e-9);
+  const one = recorderTimeline({ stationIds: ['highmoor'] });
+  near(one.peakGbit, 240.0, 0.01); near(one.endGbit, 40.0, 0.01);
+  const full = recorderTimeline({ imagingMinPerOrbit: 10, downlinkRateBps: 150e6, stationIds: ['highmoor'] });
+  near(full.peakGbit, 256, 1e-6); near(full.lostGbit, 105.5, 0.01);
+  for (const run of [all, one, full]) near(40 + run.generatedGbit - run.downlinkedGbit - run.lostGbit, run.endGbit, 1e-6, 'conservation');
+  const idle = recorderTimeline({ imagingMinPerOrbit: 0, stationIds: [] , initialGbit: 12 });
+  near(idle.endGbit, 12, 1e-9, 'no imaging and no contact leaves the recorder unchanged');
+});
+
+test('energy timeline reproduces eclipse geometry and the analytic battery check', () => {
+  near(eclipseMinutes(600, 0), 35.488, 1e-3); near(eclipseMinutes(600, 30), 33.340, 1e-3);
+  near(eclipseMinutes(600, 60), 19.215, 1e-3); assert.equal(eclipseMinutes(600, 70), 0);
+  const base = energyTimeline();
+  near(base.minSoc, 1 - 180 * eclipseMinutes(600, 30) / 60 / 600, 2e-3, 'eclipse energy = base load × eclipse time');
+  near(base.minSoc, 0.8333, 1e-3);
+  near(energyTimeline({ betaDeg: 0 }).minSoc, 0.8225, 1e-3);
+  near(energyTimeline({ betaDeg: 0, imagingMin: 20, imagingPhase: 0.45 }).minSoc, 0.7558, 1e-3);
+  assert.equal(energyTimeline({ betaDeg: 70 }).minSoc, 1);
+  assert.equal(energyTimeline({ betaDeg: 0, imagingMin: 40, imagingPhase: 0.4, arrayW: 300 }).belowFloor, true);
+});
+
+test('space packet headers decode field by field and sequence gaps respect the wrap', () => {
+  const header = decodePrimaryHeader('08 64 C0 2A 00 1F');
+  assert.deepEqual([header.version, header.type, header.secondaryHeader, header.apid, header.segmentation, header.sequenceCount, header.dataFieldOctets, header.packetOctets],
+    [0, 'telemetry', true, 100, 'unsegmented', 42, 32, 38]);
+  const idle = decodePrimaryHeader('07FFC0000000');
+  assert.equal(idle.apid, 2047); assert.equal(idle.idle, true); assert.equal(idle.dataFieldOctets, 1);
+  assert.equal(decodePrimaryHeader('1864').ok, false);
+  assert.equal(decodePrimaryHeader('1864 4000 FFFF').type, 'telecommand');
+  assert.equal(decodePrimaryHeader('1864 4000 FFFF').packetOctets, 65542);
+  assert.deepEqual(sequenceGaps([16382, 16383, 0, 2]), { gaps: [{ after: 0, missing: 1, repeated: false }], missing: 1 });
+  assert.equal(sequenceGaps([5, 5, 6]).gaps[0].repeated, true);
+});
+
+test('seeded noise and clock correlation match the Python mirror', () => {
+  const random = mulberry32(1);
+  near(random(), 0.6270739406, 1e-10); near(random(), 0.0027357212, 1e-10);
+  const witnesses = [
+    [true, 3, 2.9991, -0.0245, 14.4377, -0.1126], [true, 8, 3.0009, -0.0327, 29.2755, 0.0912], [true, 12, 3.0003, -0.0223, 28.4746, 0.0325],
+    [false, 3, 2.8910, 7.7630, 685.6738, -3.3313], [false, 8, 2.9730, 7.3069, 1186.6285, 3.5810], [false, 12, 3.0038, 6.6513, 1211.5083, 7.2828],
+  ];
+  for (const [correctDelay, pairs, drift, offset, rms, error] of witnesses) {
+    const fit = clockCorrelation({ correctDelay, pairs });
+    near(fit.driftPpm, drift, 2e-4, 'drift'); near(fit.offsetMs, offset, 2e-4, 'offset');
+    near(fit.rmsResidualUs, rms, 2e-3, 'rms'); near(fit.extrapolationErrorMs, error, 2e-4, 'error');
+  }
+});
+
+test('limit persistence and trend projection match the seeded witnesses', () => {
+  const day = batteryTemperatureDay();
+  near(Math.max(...day), 31.3717, 1e-4);
+  assert.deepEqual(limitEvents(day, 26, 1), [300, 900, 1107, 1154]);
+  assert.deepEqual(limitEvents(day, 30, 2), [301]);
+  assert.deepEqual(limitEvents(day, 26, 3), [1109, 1156]);
+  assert.deepEqual(limitEvents(day, 30, 3), []);
+  assert.deepEqual(limitEvents(day, 26, 5), [1111, 1158]);
+  const strict = limitReport(day, { persistence: 1 });
+  assert.equal(strict.falseAlarms, 4); assert.equal(strict.alarmDelayMin, 0);
+  const tuned = limitReport(day, { persistence: 3 });
+  assert.equal(tuned.falseAlarms, 0); assert.equal(tuned.alarmDelayMin, 2);
+  assert.equal(limitReport(day, { persistence: 200 }).realDetected, false);
+  const series = dailyAverageTemperatures();
+  const fits = [[10, 0.07445, 0.01618, 91.32], [30, 0.06078, 0.00319, 99.43], [60, 0.05972, 0.00096, 100.34]];
+  for (const [days, slope, se, crossing] of fits) {
+    const fit = fitTrend(series, { days });
+    near(fit.slope, slope, 1e-5); near(fit.slopeSe, se, 1e-5); near(fit.crossingDay, crossing, 0.01);
+    assert.ok(fit.earliestDay < fit.crossingDay);
+  }
+  assert.equal(fitTrend(series, { days: 10 }).latestDay > 160, true);
+  assert.equal(fitTrend(Array(10).fill(20), { days: 10 }).crossingDay, null, 'a flat trend never crosses');
+});
+
+test('anomaly diagnosis removes inconsistent hypotheses and proposes the most discriminating test', () => {
+  assert.deepEqual(diagnose({}), { consistent: ['transmitter', 'station', 'pointing', 'plan', 'battery'], nextTest: 'transmitter', split: 2 });
+  assert.deepEqual(diagnose({ transmitter: true }).consistent, ['station', 'pointing', 'plan']);
+  assert.deepEqual(diagnose(anomalyScenarios.pointing).consistent, ['pointing']);
+  assert.deepEqual(diagnose(anomalyScenarios.battery).consistent, ['battery']);
+  assert.deepEqual(diagnose({ sband: false }).consistent, [], 'evidence no hypothesis predicts leaves none standing');
+});
