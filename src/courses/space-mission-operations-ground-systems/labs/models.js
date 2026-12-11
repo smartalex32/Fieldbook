@@ -35,10 +35,12 @@ export function trackShift(altitudeKm, nodeDriftDegPerDay = larkspurOrbit.nodeDr
 
 /** Earth central angle from a station to the edge of its visibility footprint, and slant range at the mask. */
 export function footprint(altitudeKm, maskDeg) {
+  if (!Number.isFinite(altitudeKm) || altitudeKm <= 0) throw new RangeError('Altitude must be positive.');
   const r = EARTH_RADIUS_KM + altitudeKm;
-  const e = rad(clamp(maskDeg, 0, 89.9));
+  const elevationDeg = clamp(maskDeg, 0, 90);
+  const e = rad(elevationDeg);
   const lambdaRad = Math.acos(EARTH_RADIUS_KM * Math.cos(e) / r) - e;
-  return { centralAngleDeg: deg(lambdaRad), groundRadiusKm: lambdaRad * EARTH_RADIUS_KM, slantRangeKm: slantRange(altitudeKm, maskDeg) };
+  return { centralAngleDeg: deg(lambdaRad), groundRadiusKm: lambdaRad * EARTH_RADIUS_KM, slantRangeKm: slantRange(altitudeKm, elevationDeg) };
 }
 
 /** Slant range (km) from a station to a satellite at altitude h seen at elevation ε. */
@@ -94,6 +96,9 @@ export function groundTrack({ orbit = larkspurOrbit, hours = 3, stepS = 60 } = {
 
 /** Contact windows above a mask, found by 10 s sampling and bisection of elevation − mask. */
 export function findPasses(station, { maskDeg = 5, orbit = larkspurOrbit, durationS = 86400, stepS = 10 } = {}) {
+  if (!Number.isFinite(stepS) || stepS <= 0 || !Number.isFinite(durationS) || durationS < 0) {
+    throw new RangeError('Choose a positive sampling interval and a nonnegative study duration.');
+  }
   const g = t => look(t, station, orbit).elevationDeg - maskDeg;
   const root = (a, b) => {
     let low = a;
@@ -108,19 +113,23 @@ export function findPasses(station, { maskDeg = 5, orbit = larkspurOrbit, durati
   const passes = [];
   let previous = g(0);
   let start = previous >= 0 ? 0 : null;
+  const savePass = (end, truncatedEnd) => {
+    if (end <= start) return;
+    let maxElevationDeg = -90;
+    for (let k = 0; k <= 200; k++) maxElevationDeg = Math.max(maxElevationDeg, g(start + k * (end - start) / 200) + maskDeg);
+    passes.push({ station: station.id, start, end, durationS: end - start, maxElevationDeg, truncatedEnd });
+  };
   for (let t = 0; t < durationS; t += stepS) {
     const next = Math.min(durationS, t + stepS);
     const current = g(next);
     if (previous < 0 && current >= 0) start = root(t, next);
     if (previous >= 0 && current < 0 && start !== null) {
-      const end = root(t, next);
-      let maxElevationDeg = -90;
-      for (let k = 0; k <= 200; k++) maxElevationDeg = Math.max(maxElevationDeg, g(start + k * (end - start) / 200) + maskDeg);
-      passes.push({ station: station.id, start, end, durationS: end - start, maxElevationDeg });
+      savePass(root(t, next), false);
       start = null;
     }
     previous = current;
   }
+  if (start !== null) savePass(durationS, true);
   return passes;
 }
 
@@ -246,28 +255,30 @@ export function scheduleStations({ policy = 'priority', turnaroundMin = 5, reque
 /** Recorder fill over 24 h at 10 s steps. Imaging once per orbit from phase 0.20; downlink whenever any selected station is in contact. */
 export function recorderTimeline({
   imagingMinPerOrbit = 6, imagingRateBps = 100e6, downlinkRateBps = 100e6, capacityGbit = 256, initialGbit = 40,
-  stationIds = Object.keys(stations), maskDeg = 5, passes = null, stepS = 10,
+  stationIds = Object.keys(stations), maskDeg = 5, orbit = larkspurOrbit, passes = null, stepS = 10,
 } = {}) {
-  const period = orbitalPeriod(larkspurOrbit.altitudeKm);
-  const windows = passes ?? contactPlan({ stationIds, maskDeg }).passes;
+  if (!Number.isFinite(stepS) || stepS <= 0) throw new RangeError('Choose a positive sampling interval.');
+  const period = orbitalPeriod(orbit.altitudeKm);
+  const windows = passes ?? contactPlan({ stationIds, maskDeg, orbit }).passes;
   const capacity = capacityGbit * 1e9;
   let fill = Math.min(initialGbit * 1e9, capacity);
   let generated = 0; let downlinked = 0; let lost = 0; let peak = fill;
   const rows = [];
   for (let t = 0; t < 86400 - 1e-9; t += stepS) {
-    const mid = t + stepS / 2;
-    const phase = mid % period;
-    const imaging = phase >= 0.2 * period && phase < 0.2 * period + imagingMinPerOrbit * 60;
+    const dt = Math.min(stepS, 86400 - t);
+    const mid = t + dt / 2;
+    const timeSinceImagingStart = (mid + 0.8 * period) % period;
+    const imaging = timeSinceImagingStart < imagingMinPerOrbit * 60;
     const contact = windows.some(pass => pass.start <= mid && mid < pass.end);
-    const gain = imaging ? imagingRateBps * stepS : 0;
+    const gain = imaging ? imagingRateBps * dt : 0;
     generated += gain;
     fill += gain;
-    if (fill > capacity) { lost += fill - capacity; fill = capacity; }
-    const drain = Math.min(contact ? downlinkRateBps * stepS : 0, fill);
+    const drain = Math.min(contact ? downlinkRateBps * dt : 0, fill);
     fill -= drain;
     downlinked += drain;
+    if (fill > capacity) { lost += fill - capacity; fill = capacity; }
     peak = Math.max(peak, fill);
-    if (Math.round(t) % 300 === 0) rows.push({ t: t + stepS, fillGbit: fill / 1e9, lostGbit: lost / 1e9, contact, imaging });
+    if (Math.round(t) % 300 === 0) rows.push({ t: t + dt, fillGbit: fill / 1e9, lostGbit: lost / 1e9, contact, imaging });
   }
   return { rows, generatedGbit: generated / 1e9, downlinkedGbit: downlinked / 1e9, lostGbit: lost / 1e9, endGbit: fill / 1e9, peakGbit: peak / 1e9 };
 }
@@ -316,7 +327,8 @@ export function energyTimeline({
 
 /** Decode a CCSDS space packet primary header from at least 6 bytes of hexadecimal text. */
 export function decodePrimaryHeader(hex) {
-  const clean = String(hex).replace(/[^0-9a-f]/gi, '');
+  const clean = String(hex).replace(/\s/g, '');
+  if (/[^0-9a-f]/i.test(clean) || clean.length % 2) return { ok: false, error: 'Use complete hexadecimal bytes separated by optional spaces.' };
   if (clean.length < 12) return { ok: false, error: 'Enter at least 6 bytes (12 hexadecimal digits).' };
   const bytes = Array.from({ length: 6 }, (_, k) => parseInt(clean.slice(2 * k, 2 * k + 2), 16));
   const word1 = (bytes[0] << 8) | bytes[1];
@@ -339,11 +351,21 @@ export function decodePrimaryHeader(hex) {
 
 /** Missing counts in a sequence of 14-bit packet sequence counts, allowing the modulo-16384 wrap. */
 export function sequenceGaps(counts, modulus = 16384) {
+  if (!Number.isSafeInteger(modulus) || modulus < 2 || counts.some(count => !Number.isInteger(count) || count < 0 || count >= modulus)) {
+    throw new RangeError('Sequence counts must be integers within the counter range.');
+  }
   const gaps = [];
-  for (let k = 1; k < counts.length; k++) {
-    const step = (counts[k] - counts[k - 1] + modulus) % modulus;
-    if (step === 0) gaps.push({ after: counts[k - 1], missing: 0, repeated: true });
-    else if (step > 1) gaps.push({ after: counts[k - 1], missing: step - 1, repeated: false });
+  let latest = counts[0];
+  for (const count of counts.slice(1)) {
+    const step = (count - latest + modulus) % modulus;
+    if (step === 0) {
+      gaps.push({ after: latest, missing: 0, repeated: true });
+    } else if (step >= modulus / 2 && step !== 1) {
+      gaps.push({ after: latest, missing: 0, repeated: false, reordered: true });
+    } else {
+      if (step > 1) gaps.push({ after: latest, missing: step - 1, repeated: false });
+      latest = count;
+    }
   }
   return { gaps, missing: gaps.reduce((sum, gap) => sum + gap.missing, 0) };
 }
@@ -409,10 +431,11 @@ export function batteryTemperatureDay(seed = 7) {
 /** Alarm events: one event when a run of N consecutive samples above the limit completes. */
 export function limitEvents(values, limit, persistence = 1) {
   const events = [];
+  const required = Math.max(1, Math.round(persistence));
   let run = 0;
   values.forEach((value, index) => {
     run = value > limit ? run + 1 : 0;
-    if (run === persistence) events.push(index);
+    if (run === required) events.push(index);
   });
   return events;
 }

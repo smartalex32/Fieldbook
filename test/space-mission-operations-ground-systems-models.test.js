@@ -23,7 +23,7 @@ test('orbit geometry matches the stated witnesses and limiting cases', () => {
     near(footprint(600, mask).slantRangeKm, rho, 1e-2, `rho ${mask}`);
   }
   near(slantRange(600, 90), 600, 1e-9, 'zenith range equals altitude');
-  near(footprint(600, 90).centralAngleDeg, 0, 0.2, 'footprint shrinks to a point at 90°');
+  near(footprint(600, 90).centralAngleDeg, 0, 1e-9, 'footprint shrinks to a point at 90°');
   const [first] = groundTrack({ hours: 0.1 });
   near(first[0].latDeg, 0, 1e-9, 'starts on the equator');
   near(first[0].lonDeg, 0, 1e-9, 'starts at Greenwich');
@@ -44,6 +44,10 @@ test('propagated passes reproduce the independent 24 h contact counts', () => {
   near(look(best.start, stations.highmoor).elevationDeg, 5, 1e-6, 'rise at mask');
   assert.ok(plan.passes.every(pass => pass.durationS < 2 * footprint(600, 5).centralAngleDeg / 360 * orbitalPeriod(600) + 30));
   assert.equal(findPasses(stations.highmoor, { maskDeg: 89 }).length, 0);
+  const boundary = findPasses(stations.highmoor, { maskDeg: 5, durationS: 82306 }).at(-1);
+  assert.equal(boundary.truncatedEnd, true);
+  near(boundary.start, 82022.765, 1e-3);
+  assert.equal(boundary.end, 82306);
 });
 
 test('pass link volumes separate fixed and adaptive rate policies', () => {
@@ -82,10 +86,16 @@ test('recorder fill balances generation, downlink and loss', () => {
   const one = recorderTimeline({ stationIds: ['highmoor'] });
   near(one.peakGbit, 240.0, 0.01); near(one.endGbit, 40.0, 0.01);
   const full = recorderTimeline({ imagingMinPerOrbit: 10, downlinkRateBps: 150e6, stationIds: ['highmoor'] });
-  near(full.peakGbit, 256, 1e-6); near(full.lostGbit, 105.5, 0.01);
+  near(full.peakGbit, 256, 1e-6); near(full.lostGbit, 104.5, 0.01);
+  near(full.downlinkedGbit, 796.5, 0.01); near(full.endGbit, 39, 0.01);
   for (const run of [all, one, full]) near(40 + run.generatedGbit - run.downlinkedGbit - run.lostGbit, run.endGbit, 1e-6, 'conservation');
   const idle = recorderTimeline({ imagingMinPerOrbit: 0, stationIds: [] , initialGbit: 12 });
   near(idle.endGbit, 12, 1e-9, 'no imaging and no contact leaves the recorder unchanged');
+  const imagingStart = 0.2 * orbitalPeriod(600);
+  const concurrent = recorderTimeline({ capacityGbit: 40, passes: [{ start: imagingStart, end: imagingStart + 360 }] });
+  const firstContact = concurrent.rows.find(row => row.contact && row.imaging);
+  near(firstContact.fillGbit, 40, 1e-9, 'equal simultaneous flows hold at capacity');
+  near(firstContact.lostGbit, 0, 1e-9, 'equal simultaneous flows do not overflow');
 });
 
 test('energy timeline reproduces eclipse geometry and the analytic battery check', () => {
@@ -107,10 +117,15 @@ test('space packet headers decode field by field and sequence gaps respect the w
   const idle = decodePrimaryHeader('07FFC0000000');
   assert.equal(idle.apid, 2047); assert.equal(idle.idle, true); assert.equal(idle.dataFieldOctets, 1);
   assert.equal(decodePrimaryHeader('1864').ok, false);
+  assert.equal(decodePrimaryHeader('ZZ 08 64 C0 2A 00 1F').ok, false);
   assert.equal(decodePrimaryHeader('1864 4000 FFFF').type, 'telecommand');
   assert.equal(decodePrimaryHeader('1864 4000 FFFF').packetOctets, 65542);
   assert.deepEqual(sequenceGaps([16382, 16383, 0, 2]), { gaps: [{ after: 0, missing: 1, repeated: false }], missing: 1 });
   assert.equal(sequenceGaps([5, 5, 6]).gaps[0].repeated, true);
+  assert.deepEqual(sequenceGaps([10, 9, 11]), {
+    gaps: [{ after: 10, missing: 0, repeated: false, reordered: true }], missing: 0,
+  });
+  assert.throws(() => sequenceGaps([0, -2]), RangeError);
 });
 
 test('seeded noise and clock correlation match the Python mirror', () => {
@@ -131,6 +146,7 @@ test('limit persistence and trend projection match the seeded witnesses', () => 
   const day = batteryTemperatureDay();
   near(Math.max(...day), 31.3717, 1e-4);
   assert.deepEqual(limitEvents(day, 26, 1), [300, 900, 1107, 1154]);
+  assert.deepEqual(limitEvents(day, 26, 0), [300, 900, 1107, 1154]);
   assert.deepEqual(limitEvents(day, 30, 2), [301]);
   assert.deepEqual(limitEvents(day, 26, 3), [1109, 1156]);
   assert.deepEqual(limitEvents(day, 30, 3), []);

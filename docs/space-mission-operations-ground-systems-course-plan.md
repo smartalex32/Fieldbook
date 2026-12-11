@@ -363,7 +363,7 @@ These witnesses were computed with an independent Python script on 11 December 2
 | Highmoor X-band volume in 24 h, masks 0/5/10° | Fixed 50 Mbit/s: 169.90 / 169.85 / 169.80 Gbit. Adaptive: 457.70 / 403.34 / 333.06 Gbit |
 | Schedule, turnaround 5 min | Priority-first R2 R3 R6 R8 R10 (43 Gbit, weighted 100); earliest-start R1 R3 R5 R6 R8 R9 (63, 140); largest-volume R1 R4 R5 R7 R8 R9 (66, 124); optimum R1 R3 R5 R6 R8 R10 (60, 142) |
 | Recorder, 6 min imaging, 100 Mbit/s downlink, start 40 Gbit | All stations: 540 Gbit generated, peak 127.0, end 15.0, no loss. Highmoor only: peak 240.0, end 40.0, no loss |
-| Recorder, 10 min imaging, 150 Mbit/s, Highmoor only | Peak 256.0, 105.5 Gbit lost |
+| Recorder, 10 min imaging, 150 Mbit/s, Highmoor only | Peak 256.0 Gbit, 900 Gbit generated, 796.5 Gbit downlinked, 104.5 Gbit lost, 39 Gbit remaining. Generation and downlink may both occur within a 10 s step. |
 | Eclipse at 600 km | β = 0°: 35.49 min; β = 30°: 33.34 min; β = 60°: 19.21 min; none above β = 66.07° |
 | Energy, default (β = 30°, 6 min imaging at phase 0.20) | Minimum SoC 0.8333 (analytic check: 180 W × 33.34 min = 100.0 Wh of 600 Wh) |
 | Energy, β = 0°, 20 min imaging at phase 0.45 | Minimum SoC 0.7558 |
