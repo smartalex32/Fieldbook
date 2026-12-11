@@ -84,7 +84,7 @@ const figures = {
       return <>
         <Node x={175} y={12} width={210} height={38} tone={violet}>Scientific radiometer</Node>
         <rect x="14" y="79" width="532" height="130" rx="5" fill="none" stroke={axis} />
-        <Label x={30} y={100} anchor="start" small>Bus subsystems</Label>
+        <Label x={16} y={73} anchor="start" small>Bus subsystems</Label>
         <Arrow x1={100} y1={113} x2={201} y2={51} tone={green} weight={power} />
         <Arrow x1={335} y1={51} x2={405} y2={113} tone={blue} dash="6 4" weight={data} />
         <Arrow x1={252} y1={113} x2={249} y2={51} tone={teal} dash="2 4" weight={physical} />

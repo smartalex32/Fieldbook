@@ -463,16 +463,20 @@ Controls use native inputs, both themes use chart tokens, and line styles and te
 
 ### Maintainability review
 
-Pending integration.
+The course manifest owns 6 groups, 12 units, 58 lessons and 57 scored checks, including 12 unit reviews and the capstone. Lesson data imports in Node. The 17 figures, 11 labs and Sources view render through lazy entry points. The model module has no React or DOM imports. The manifest test compares the committed outline and coverage map against actual lesson order and checks the linked preparation, review ownership and media.
+
+The two focused Node suites passed all 20 tests, including mirrored slews, matching energy paths and invalid coupled inputs. Type checking, the repository build and a separate production build including this course passed. The separate build adds the course in memory for validation. All 16 course browser checks passed against it. Integration still owns the committed registry and final Batch 16 run.
+
+The full Node suite with three disposable PostgreSQL 17.12 databases passed 872 of 873 tests. The remaining failure is the existing roadmap reservation mismatch in `test/learning.test.js` (15 planned registry entries versus 0 matches in the current roadmap). That test, its inputs and the registry all match the handoff base.
 
 ### Desktop acceptance
 
-Pending integration. The course is not registered in this worktree.
+Chromium at 1,280 × 760 in Field Paper and Blueprint Dark with reduced motion covered the catalog, preparation routes, all 58 lessons, the reference and sources, and capstone scoring. The public lesson route exercised lazy figures, lab controls and resets, revealable answers, keyboard glossary and equation definitions, and completion and score persistence. All 12 introductions were followed into practice, then the preparation link was checked on direct entry.
 
 ### Mobile acceptance
 
-Pending integration.
+Chromium at 320 × 760 covered the same lesson, media, sources and capstone checks in both themes. A Pixel 7 touch context exercised the mass-budget slider, reset and answer reveal. Expanded figures can be panned inside the shared dialog, and Escape returns focus to the opener.
 
 ### Adversarial UI testing
 
-Pending integration.
+At 320 px and 1,280 px in both themes, Chromium with 200% root text and reduced motion exercised slider endpoints, deterministic reset, model readouts and keyboard reachability of exact values. Full sun, zero delta-v, signed slew, scarce array area and data-limited trade cases were checked on the production learner route. A narrow-screen table issue surfaced during a keyboard scroll check. The course grid now shrinks to the lesson width so the table region itself scrolls, and a focused browser assertion checks the last column is reachable.

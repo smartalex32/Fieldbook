@@ -7,8 +7,14 @@ export default {
     m_i: 'Basic mass of item i, in kilograms.',
     a_i: 'Growth allowance as a fraction of an item’s basic mass.',
     m_alloc: 'Mass allocation in kilograms.',
+    m_margin: 'Available system mass margin in kilograms.',
   },
   'volume-and-mass-properties': {
+    x_cm: 'Position of the centre of mass in metres.',
+    i: 'Index identifying a component in the mass budget.',
+    m: 'Mass in kilograms.', r: 'Distance from the rotation axis in metres.',
+    a: 'First side length perpendicular to the axis in metres.', b: 'Second side length perpendicular to the axis in metres.',
+    d: 'Offset between parallel axes in metres.',
     x_i: 'Position of item i in metres relative to the chosen origin.',
     m_i: 'Mass of item i in kilograms.',
     J: 'Moment of inertia about the chosen axis, in kg·m².',
@@ -16,7 +22,9 @@ export default {
   },
   'power-modes-and-energy': {
     P: 'Power in watts.', E: 'Energy in watt-hours.', t: 'Time in minutes.',
-    P_i: 'Power in mode i, in watts.', t_i: 'Duration of mode i, in minutes.',
+    '\\bar P': 'Average power across one orbit in watts.',
+    k: 'Index identifying one operating mode.',
+    P_k: 'Power in mode k, in watts.', t_k: 'Duration of mode k, in minutes.',
   },
   'data-volume-and-downlink': {
     R_p: 'Payload data rate in Mbit/s.', t_i: 'Imaging minutes per orbit.',

@@ -54,7 +54,7 @@ export default function Eclipse() {
       ['Minimum eclipse battery capacity', battery.capacityWh ? fixed(battery.capacityWh, 1) + ' Wh' : 'Standby sizing only'],
       ['Required sunlit array power', fixed(requiredW, 1) + ' W'],
     ]}
-    assumptions="Orbit and shadow lie in the displayed orbit plane. Penumbra and atmosphere are omitted. Capacity uses 90% discharge efficiency. Array power uses a constant 53.26 W sunlit load and path efficiencies of 85% direct and 65% stored."
+    assumptions="Orbit and shadow lie in the displayed orbit plane. The spherical model uses the WGS 84 equatorial radius of 6,378.137 km. Penumbra and atmosphere are omitted. Capacity uses 90% discharge efficiency. Array power uses a constant 53.26 W sunlit load and path efficiencies of 85% direct and 65% stored."
     headers={['Model estimate', 'Value']}
     rows={[
       ['Orbital period', minutes(orbit.periodMin)], ['Eclipse', minutes(orbit.eclipseMin)], ['Sunlit', minutes(orbit.sunMin)],

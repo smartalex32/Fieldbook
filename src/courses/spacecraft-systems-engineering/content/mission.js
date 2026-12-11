@@ -163,7 +163,7 @@ where $m_i$ is each item's mass in kilograms and $x_i$ its position in metres. L
   ],
   examples: [
     ['Moving the battery', 'Larkspur Concept\'s 1.5 kg battery moves 0.20 m along the x axis in a spacecraft with a predicted mass of 83.4 kg. The centre of mass moves by 1.5 × 0.20 / 83.4 = 0.0036 m, or 3.6 mm. A small shift is still worth tracking, because it moves the line through which thrust and drag act.'],
-    ['Inertia of the body and arrays', 'Treat the 83.4 kg body as a uniform box. About its long (z) axis, the sides perpendicular to the axis are 0.6 m and 0.6 m, so J_z = 83.4 × (0.36 + 0.36) / 12 = 5.0 kg·m². About a short (x) axis the sides are 0.6 m and 0.8 m, so J_x = 83.4 × (0.36 + 0.64) / 12 = 6.95 kg·m². Two deployed array panels with a combined mass of 1.8 kg, with their centres 0.8 m from the x axis, add about 1.8 × 0.8² = 1.15 kg·m². The panels\' own small inertia is neglected. The total is about 8.1 kg·m², the value used later in the attitude lessons.'],
+    ['Inertia of the body and arrays', 'Use the 83.4 kg predicted mass and assign 1.8 kg to the deployed panels, leaving 81.6 kg for the body approximation. Treat the body as a uniform box. About its long (z) axis the sides perpendicular to the axis are both 0.6 m, so J_z = 81.6 × (0.6² + 0.6²) / 12 = 4.90 kg·m². About the x axis the sides are 0.6 m and 0.8 m, so J_x = 81.6 × (0.6² + 0.8²) / 12 = 6.80 kg·m². Model the deployed panels as point masses 0.8 m from x. They add 1.8 × 0.8² = 1.15 kg·m², so the total about x is 7.95 kg·m².'],
   ],
   practice: [
     ['A 2.0 kg instrument box with its own inertia of 0.02 kg·m² is mounted with its centre 0.4 m from the spacecraft\'s rotation axis. What inertia does it add about that axis?', 'Use the parallel-axis theorem: 0.02 + 2.0 × 0.4² = 0.02 + 0.32 = 0.34 kg·m². The offset term dominates, so equipment far from the axis matters most.'],
@@ -185,7 +185,7 @@ const power = lesson({
   relevance: 'Optional refresher: [Current, resistance and power](#course/electrical-engineering-fundamentals/current-resistance-power) in Electrical Engineering Fundamentals.',
   lab: 'mass-power-budget',
   labOptions: { view: 'power' },
-  labPrompt: 'Switch to the power view. Start at 6 imaging minutes and 4 downlink minutes per orbit. Raise imaging to 12 minutes and compare the change in orbit-average power with the change in peak power.',
+  labPrompt: 'Start at 6 imaging minutes and 4 downlink minutes per orbit. Raise imaging to 12 minutes and compare the change in orbit-average power with the change in peak power.',
   labModelNote: 'Each mode draws constant power in one orbit with a scheduled contact. The eclipse length is the worst case for Larkspur Concept\'s orbit, 35.6 minutes. Conversion losses in the power electronics are not included here. The array-sizing lesson adds them.',
   minutes: 20,
   concepts: [
