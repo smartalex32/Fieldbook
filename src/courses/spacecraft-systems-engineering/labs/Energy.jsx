@@ -28,7 +28,7 @@ export default function Energy() {
     metrics={[
       ['Minimum charge', percent(nominal.minSoc)], ['Maximum depth of discharge', percent(nominal.maxDepthOfDischarge)],
       ['Unused array energy', fixed(nominal.shuntedWh, 2) + ' Wh'],
-      ['Recharge check', nominal.recharges && !nominal.depleted ? 'Recovered by final sunlight exit' : 'Below full at final sunlight exit'],
+      ['Recharge check', nominal.recharges ? 'At full charge at final sunlight exit' : 'Below full at final sunlight exit'],
       ['Decision', nominal.depleted ? 'Battery supply exhausted' : nominal.minSoc < 0.70 ? 'Discharge limit exceeded' : 'Discharge limit met'],
     ]}
     assumptions="Charge and discharge efficiencies are both 90% nominal. The band tests 85% and 95%. The model omits ageing, temperature and charge-rate limits. An exhausted result means some load was unserved."
