@@ -198,7 +198,11 @@ test.describe('instrumentation and measurement', () => {
     await main.getByRole('button', { name: 'Mark complete' }).press('Enter');
     await expect(main.getByRole('button', { name: 'Completed', exact: true })).toBeVisible();
     await page.unroute(asset);
-    await lab.getByRole('button', { name: 'Reload lesson' }).press('Enter');
+    const [moduleResponse] = await Promise.all([
+      page.waitForResponse(response => asset.test(response.url())),
+      lab.getByRole('button', { name: 'Reload lesson' }).press('Enter'),
+    ]);
+    expect(moduleResponse.ok()).toBe(true);
     await expect(lab.getByRole('slider', { name: 'Midpoint residual' })).toBeVisible();
     await expect(main.getByRole('button', { name: 'Completed', exact: true })).toBeVisible();
   });

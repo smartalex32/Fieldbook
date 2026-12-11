@@ -57,6 +57,8 @@ The production audit ran 196 axe scans across 49 lab placements at the two width
 
 The source probe reached 97 of 107 distinct lesson source targets directly. Eight returned an automated access restriction and two vendor PDFs timed out in the command-line fetch. The publisher records, public document views and copies used as alternatives are identified in the plans or reviews. The outdated offshore report address and unavailable graphene paper mirror were replaced. This check establishes link provenance and documented public access where verified.
 
+The initial hosted Linux run reported three Instrumentation failures. The 320 CSS px optical diagram needed more clearance around its detector label, and the recovery check had begun its visibility wait before the reloaded module responded. The follow-up shortens the diagram label, retains the photodiode detail in its caption, and verifies that the retried module request succeeds before checking the control and saved completion. The local delayed-response and wide-label probes reproduced both failure patterns. On the follow-up, all 25 Instrumentation development Chromium cases passed, and the three targeted production cases passed in each of Chromium and WebKit.
+
 Firefox did not start on the local test host during the authors’ check because its profile directory could not be located. Browser mobile cases used emulation. Physical devices and screen-reader verification remain pending.
 
 ## Computational lab performance
