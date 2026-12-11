@@ -46,13 +46,15 @@ Mission Operations and Edge Computing use assessment revision 2 for questions re
 
 ## Maintainability review
 
-All 227 lesson IDs appear in the five curriculum plans. Each refresher resolves to a registered course or lesson. Course manifests remain importable in Node and reuse the existing lazy JSX, assessment and progress interfaces. The registry and its publication fixture preserve the earlier entry points. Course-specific styles and models stay in their course directories.
+All 227 lesson IDs appear in the five curriculum plans. The route audit checked 1,311 inline course references and verified the prerequisite direction in the generated catalog index for all five courses. Course manifests remain importable in Node and reuse the existing lazy JSX, assessment and progress interfaces. The registry and its publication fixture preserve the earlier entry points. Course-specific styles and models stay in their course directories.
 
 The compatibility replay compared the 75-course baseline against the 80-course candidate and preserved all 1,964 earlier lesson IDs, 2,993 bookmarks and 1,521 assessment revisions and grading keys. It loaded the earlier guest completion, resume and score records. PostgreSQL-backed validation checks account isolation and learning-path persistence. [Compatibility tool](../batch-06/compare-catalogs.mjs)
 
+The frozen application candidate at `08445f53` passed 908 Node tests using fresh local PostgreSQL databases, TypeScript checking and the production Vite build. It passed four account and learning-path browser tests and all three runtime smoke cases for Node, the private Worker and the public Worker. The build retains the baseline warnings about bundle size and dependency directives.
+
 ## Desktop acceptance
 
-The new-course production matrix opens the five courses through their regular routes at 1280 CSS px in both themes. It checks preparation, search, question reveals, scoring and reload, each lesson and its media, glossary and diagram focus, capstones, and the reference and sources pages. Targeted cases also operate the Agentic approval and recovery controls, download its worked examples, and test the spacecraft pointing and resource trade cases.
+The new-course production matrix passed 74 checks in Chromium and 74 in WebKit. It opens the five courses through their regular routes at 1280 CSS px in both themes and checks preparation, search, question reveals, scoring and reload, each lesson and its media, glossary and diagram focus, capstones, and the reference and sources pages. Targeted cases also operate the Agentic approval and recovery controls, download its worked examples, and test the spacecraft pointing and resource trade cases.
 
 ## Mobile acceptance
 
@@ -60,17 +62,31 @@ The same reading and media routes are exercised at 320 CSS px in both themes. Ph
 
 ## Adversarial UI testing
 
-The acceptance matrix uses 200% root text and reduced motion. It opens all 66 lab placements in both themes at 320 and 1280 CSS px, visits control boundaries, checks finite readouts and document width, and exercises focus and reset. A forced lab import failure in each course leaves the lesson navigable, allows completion and restores the lab on reload with the saved completion intact. Playwright Firefox on this machine exits while setting up its temporary profile. Chromium and WebKit exercise the recovery paths.
+The acceptance matrix uses 200% root text and reduced motion. It opens all 66 lab placements in both themes at 320 and 1280 CSS px, visits control boundaries, checks finite readouts and document width, and exercises focus, table disclosure, keyboard scrolling and reset. A forced lab import failure in each course leaves the lesson navigable, allows completion and restores the lab on reload with the saved completion intact.
+
+An axe-core 4.10.3 audit found zero automated WCAG A/AA violations in 264 lab placements across the two viewport widths and two themes. A separate geometry check found no text extending outside the SVG bounds of the 74 static figures at 320 px. Playwright Firefox on this machine exits while setting up its temporary profile. The eight existing WebKit failures in guest review, curator tools, equation layout and the Technical Project Management ledger reproduced on the baseline and the initial 80-course candidate. [Baseline evidence](preflight.md#baseline-validation)
 
 ## Computational lab performance
 
 The production probe visits each lab from a fresh overview. Route time includes loading the lesson and its first controls. Input time runs from the input event through two animation frames, with up to six changes per lab. Desktop uses Chromium at 1280 CSS px. The phone-width probe uses 320 CSS px with 4× CPU throttling. These are local browser timings. [Repeatable probe](../batch-15/measure-labs.mjs)
 
-The models run on input changes with bounded time steps, sample counts or fixture sizes. The environmental uncertainty lab samples 160 synthetic scenarios at a time. Its atmosphere model reads a fixed density table. No new lab requires timers or a network service. The shared responsive axes disconnect their observer on unmount.
+| Course | Desktop route median / max (ms) | Desktop input median / max (ms) | Phone-width route median / max (ms) | Phone-width input median / max (ms) |
+| --- | ---: | ---: | ---: | ---: |
+| Mission Operations | 334 / 346 | 23 / 35 | 451 / 570 | 19 / 64 |
+| Spacecraft Systems | 328 / 826 | 23 / 36 | 470 / 610 | 19 / 48 |
+| Space Environment | 334 / 823 | 21 / 33 | 428 / 448 | 23 / 41 |
+| Edge Computing | 335 / 827 | 22 / 38 | 419 / 434 | 10 / 35 |
+| Agentic Workflows | 564 / 813 | 23 / 29 | 405 / 438 | 21 / 32 |
+
+The pass-link calculation had the longest observed throttled input-to-paint time at 64 ms. Another browser run shared the machine during the probe, and route timings include asset and browser startup variability.
+
+The models use bundled fixtures and run on input changes with bounded time steps, sample counts or fixture sizes. The environmental uncertainty lab samples 160 synthetic scenarios at a time. Its atmosphere model reads a fixed density table. The shared responsive axes disconnect their observer on unmount.
 
 ## Catalog scalability
 
 The landing catalog currently reads the lesson manifests from its entry module. Lesson media, lab calculations and source documents load through separate routes. The most expensive first lesson loads also fetch existing Markdown and equation assets. Edge Computing uses one lazy module for its views. Mission Operations groups the eleven labs into three lazy modules. Spacecraft, Space Environment and Agentic Workflows load their main labs separately. [Catalog probe](../batches-11-14/measure-catalog.mjs)
+
+The paired five-load probe measured 3,489,304 bytes of initial gzip JavaScript at 75 courses and 3,737,637 bytes at 80 courses. The increase was 248,333 bytes (7.1%). Median time to a visible catalog card was 290 ms and 282 ms respectively. The observed timing ranges overlap. Opening the Radar lab added about 45.1 KB of gzip JavaScript in both builds.
 
 ## Retrospective
 
