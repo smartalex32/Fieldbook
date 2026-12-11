@@ -121,12 +121,53 @@ function Firmware() {
   return <>
     <Box x={14} y={47} w={155} title="Verify package" lines={['Signature and digest', 'Hardware and version']} tone={measured} />
     <Arrow x1={169} y1={88} x2={200} y2={88} />
-    <Box x={200} y={47} w={155} title="Write B, then trial" lines={['A remains approved', 'Run local health checks']} tone={estimate} />
+    <Box x={200} y={47} w={155} title="Write B, then trial" lines={['A remains approved', 'Local health checks']} tone={estimate} />
     <Arrow x1={355} y1={88} x2={391} y2={49} tone={measured} />
     <Arrow x1={355} y1={88} x2={391} y2={128} tone={decision} dashed />
     <Box x={391} y={14} w={155} title="Pass · approve B" lines={['Record the result']} tone={measured} />
     <Box x={391} y={107} w={155} title="Fail · return to A" lines={['Hold cohort expansion']} tone={decision} dashed />
     <Label x={280} y={180} size={13} muted>Package rejected → keep the approved slot</Label>
+  </>;
+}
+
+function Provisioning() {
+  return <>
+    <Label x={280} y={30}>1 · Request voucher through registrar</Label>
+    <Box x={14} y={48} w={150} title="Joining gateway" lines={['Factory identity', 'Validates voucher']} tone={measured} />
+    <Box x={205} y={48} w={150} title="Basin registrar" lines={['Checks inventory', 'Enrols gateway']} tone={decision} />
+    <Box x={396} y={48} w={150} title="Manufacturer" lines={['Signs voucher', 'Binds basin domain']} tone={estimate} />
+    <Arrow x1={164} y1={77} x2={205} y2={77} />
+    <Arrow x1={355} y1={77} x2={396} y2={77} />
+    <Arrow x1={396} y1={106} x2={355} y2={106} tone={estimate} />
+    <Arrow x1={205} y1={106} x2={164} y2={106} tone={estimate} />
+    <Label x={280} y={153}>2 · Return signed voucher to gateway</Label>
+    <Label x={280} y={175} size={13} muted>3 · Enrol after voucher validation</Label>
+  </>;
+}
+
+function FleetState() {
+  return <>
+    <Box x={14} y={14} w={190} title="Desired · operator" lines={['Version 18 requested', 'Sample every 10 s']} tone={decision} />
+    <Box x={14} y={103} w={190} title="Reported · device" lines={['Version 17 applied', 'Samples every 60 s']} tone={measured} />
+    <Arrow x1={204} y1={50} x2={356} y2={80} tone={decision} />
+    <Arrow x1={204} y1={139} x2={356} y2={109} tone={measured} />
+    <Label x={280} y={99}>Compare</Label>
+    <Box x={356} y={59} w={190} title="Pending delta" lines={['Version 18 pending', 'Keep 17 visible']} tone={estimate} />
+  </>;
+}
+
+function FeedbackLoop() {
+  return <>
+    <Steps y={22} rows={[
+      ['Regional control', ['Approve model v8', 'and rule R3'], decision],
+      ['Ridge gateway', ['Run local inference', 'Record score 0.87'], estimate],
+      ['Regional review', ['Label selected cases', 'Keep original score'], measured],
+    ]} />
+    <Label x={186} y={117} size={13}>Package →</Label>
+    <Label x={372} y={117} size={13}>Allowed data →</Label>
+    <path d="M465 96 V143 H93" fill="none" stroke={measured} strokeWidth="2" />
+    <Arrow x1={93} y1={143} x2={93} y2={96} tone={measured} />
+    <Label x={280} y={169}>Reviewed cases inform training and approval</Label>
   </>;
 }
 
@@ -139,7 +180,7 @@ const figures = {
   'cloud-fog-edge-models': {
     title: 'The tier boundary depends on where the work runs',
     caption: 'In the NIST terminology, a small device may host a mist node, the intermediate gateway is a fog node, and the cloud pools resources regionally. Moving work upstream can add link delay and dependencies.',
-    rows: [['Device layer', ['Many small nodes', 'Mist can run here'], measured], ['Fog layer', ['Fewer, larger sites', 'Gateway aggregates'], estimate], ['Cloud layer', ['Shared regional capacity', 'Further from field data'], decision, true]],
+    rows: [['Device layer', ['Many small nodes', 'Mist can run here'], measured], ['Fog layer', ['Fewer, larger sites', 'Gateway aggregates'], estimate], ['Cloud layer', ['Regional capacity', 'Remote from field'], decision, true]],
   },
   'sensor-actuator-networks': {
     title: 'Three ways to connect field devices',
@@ -154,7 +195,7 @@ const figures = {
   'observations-estimates-decisions': {
     title: 'Link an action to the evidence that produced it',
     caption: 'In this synthetic case, observation N07-42 records 612 mm at 14:02. The model uses it to estimate stage 680 mm. The rule issues a watch. Retain the links as well as the values.',
-    rows: [['Observation', ['N07-42 · 612 mm', '14:02 · quality checked'], measured], ['Model estimate', ['680 mm forecast', 'Uses N07-42 · v3'], estimate, true], ['Decision', ['Issue a watch', 'Estimate · rule R2'], decision]],
+    rows: [['Observation', ['N07-42 · 612 mm', '14:02 · checked'], measured], ['Model estimate', ['680 mm forecast', 'Uses N07-42 · v3'], estimate, true], ['Decision', ['Issue a watch', 'Estimate · rule R2'], decision]],
   },
   quantization: {
     title: 'Bit width changes weight storage directly',
@@ -163,8 +204,8 @@ const figures = {
   },
   'store-and-forward': {
     title: 'Where the data wait and how they leave',
-    caption: 'In normal service the gateway stores then forwards. During disconnect it retains alerts and readings ahead of images. After reconnect it drains urgent data first and archives retained records under stable IDs.',
-    rows: [['Connected', ['Commit locally', 'Forward and confirm'], measured], ['Disconnected', ['Local sampler continues', 'Queue three classes', 'Evict images first'], decision, true], ['Reconnected', ['Alerts → readings → images', 'Archive commit frees copy'], estimate]],
+    caption: 'In normal service the gateway stores then forwards. During disconnect it retains alerts and readings ahead of images. After reconnect it drains urgent data first and archives retained records under stable identifiers. The gateway can release its local copy after the archive confirms the commit.',
+    rows: [['Connected', ['Commit locally', 'Forward and confirm'], measured], ['Disconnected', ['Sampler continues', 'Queue three classes', 'Evict images first'], decision, true], ['Reconnected', ['Urgent records first', 'Confirm archive'], estimate]],
   },
   'conflict-resolution': {
     title: 'Two edits to N07 during one partition',
@@ -174,7 +215,7 @@ const figures = {
   'secure-provisioning': {
     title: 'How a new gateway learns which domain to trust',
     caption: 'The pledge starts with its factory identity. The registrar checks ownership and obtains a signed voucher from the manufacturer authority. The pledge validates the returned voucher before trusting the registrar and enrolling.',
-    rows: [['Joining gateway', ['Factory identity', 'Checks returned voucher'], measured], ['Basin registrar', ['Checks inventory', 'Manages enrolment'], decision], ['Manufacturer', ['Signing authority', 'Returns signed voucher'], estimate]],
+    Drawing: Provisioning,
   },
   'firmware-updates': {
     title: 'Verify, try and confirm an A/B firmware update',
@@ -184,16 +225,17 @@ const figures = {
   'fleet-management': {
     title: 'Distinguish requested, observed and pending state',
     caption: 'The operator requests version 18 at a 10 s interval. N07 reports version 17 at 60 s. The difference is pending, so the fleet reports the old applied interval until version 18 is confirmed.',
-    rows: [['Desired', ['Decision · version 18', 'Sample every 10 s'], decision], ['Reported', ['Evidence · version 17', 'Samples every 60 s'], measured], ['Pending delta', ['Version 18 unconfirmed', 'Keep applied 17 visible'], estimate, true]],
+    Drawing: FleetState,
   },
   'hybrid-edge-cloud': {
     title: 'The field feedback loop crosses a policy boundary',
-    caption: 'The cloud approves a versioned model and rule. The gateway applies them locally and sends estimates with their source IDs. Reviewers label selected images in both score bands, so future training can check false alarms and missed events.',
-    rows: [['Regional control', ['Approve model v8', 'and decision rule R3'], decision], ['Gateway data', ['Photo G3-42', 'Model v8 estimates 0.87'], estimate, true], ['Review feedback', ['Reviewer labels fog', 'Keep original estimate'], measured]],
+    caption: 'The region sends an approved model and rule to the gateway. The gateway runs them locally and returns permitted data with source identifiers. Reviewers label selected images in both score bands. Those cases feed regional evaluation and training for the next approval.',
+    Drawing: FeedbackLoop,
   },
 };
 
 export default function Illustration({ lesson }) {
+  if (!Object.hasOwn(figures, lesson?.id)) return null;
   const { title, caption, Drawing, rows } = figures[lesson.id];
   return <StaticFigure title={title} caption={caption}>
     {Drawing ? <Drawing /> : <Steps rows={rows} />}

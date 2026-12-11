@@ -10,6 +10,14 @@ const cohorts = [
 ];
 
 export function simulateRollout({ stage = 0, strategy = 'staged', release = 'healthy', rollback = true, approvedWaves = 0 } = {}) {
+  if (!Object.hasOwn(rolloutStrategies, strategy) || !Object.hasOwn(releaseCases, release)) {
+    throw new RangeError('Choose a fixture rollout strategy and release.');
+  }
+  if (!Number.isInteger(stage) || stage < 0 || stage > cohorts.length
+    || !Number.isInteger(approvedWaves) || approvedWaves < 0 || approvedWaves >= cohorts.length
+    || typeof rollback !== 'boolean') {
+    throw new RangeError('Choose valid rollout and approval stages and a boolean rollback setting.');
+  }
   let halted = false;
   const rows = cohorts.map(({ title, devices }, index) => {
     const scheduled = strategy === 'all' ? stage > 0 : index < stage;

@@ -48,14 +48,14 @@ export const glossary = [
 export const reference = {
   sheet: [
     { title: 'Placement', text: 'Check where inputs and actuators live, then budget time, energy and memory. State what works when each link fails.', lessonId: 'workload-placement' },
-    { title: 'Recovery', text: 'Store before forwarding. Preserve stable IDs, acknowledge the required durable result and track gaps separately from link state.', lessonId: 'reconciliation-protocols' },
+    { title: 'Recovery', text: 'Store before forwarding. Preserve stable identifiers, acknowledge the required durable result and track gaps separately from link state.', lessonId: 'reconciliation-protocols' },
     { title: 'Model evidence', text: 'Label observations with quality metadata, estimates with model versions and decisions with their evidence and approved rules.', lessonId: 'observations-estimates-decisions' },
     { title: 'Fleet changes', text: 'Verify image and compatibility, trial boot with local recovery, and advance the cohort after confirmed health evidence.', lessonId: 'firmware-updates' },
   ],
   equations: [
-    { title: 'Payload serialization time', text: '\\(t = 8B/R\\). Payload \\(B\\) is in bytes and service rate \\(R > 0\\) is in bit/s. The result is in seconds and excludes queues and propagation.', lessonId: 'latency-budgets' },
-    { title: 'Ideal battery life', text: '\\(H = C/\\bar{I}\\). Usable capacity \\(C\\) is in mAh and positive average current \\(\\bar{I}\\) is in mA. The result is in hours under the stated duty cycle.', lessonId: 'constrained-computing' },
+    { title: 'Payload serialization time', text: '\\(t_{\\mathrm{tx}} = 8m/R\\). Payload \\(m\\) is in bytes and service rate \\(R > 0\\) is in bit/s. The result is in seconds and excludes queues and propagation.', lessonId: 'latency-budgets' },
+    { title: 'Ideal battery life', text: '\\(H = C_{\\mathrm{bat}}/\\bar{I}\\). Usable capacity \\(C_{\\mathrm{bat}}\\) is in mAh and positive average current \\(\\bar{I}\\) is in mA. The result is in hours under the stated duty cycle.', lessonId: 'constrained-computing' },
     { title: 'Affine reconstruction', text: '\\(r = S(q-Z)\\). Stored value \\(q\\) and zero point \\(Z\\) are integers. Positive scale \\(S\\) gives real-value units per step.', lessonId: 'quantization' },
-    { title: 'Drain time with live arrivals', text: '\\(t = B/(S-A)\\) seconds for backlog \\(B\\) in bytes and constant service \\(S\\) and arrivals \\(A\\) in B/s, with \\(S>A\\). A nonempty backlog cannot clear if service is no greater than arrivals.', lessonId: 'store-and-forward' },
+    { title: 'Drain time with live arrivals', text: '\\(t_{\\mathrm{drain}} = B/(\\mu-\\lambda)\\) seconds for backlog \\(B\\) in bytes and constant service \\(\\mu\\) and arrivals \\(\\lambda\\) in bytes per second, with \\(\\mu>\\lambda\\). A nonempty backlog cannot clear if service is no greater than arrivals.', lessonId: 'store-and-forward' },
   ],
 };

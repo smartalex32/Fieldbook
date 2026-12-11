@@ -47,7 +47,7 @@ The editorial estimate is **858 minutes**. It counts 10 introductions (70 minute
 | Convert between bytes, bits, kbit/s and MB/day | `latency-budgets` | Taught in `placement-orientation` with a worked conversion. |
 | Microcontroller memory: flash, RAM and non-volatile storage | `devices-and-gateways` | Summarised in the lesson. Optional refresher: Embedded & Real-Time Systems `emb-memory-flash-ram-nvm`. |
 | Average current from duty cycles | `constrained-computing` | Taught in the lesson with a worked example. Optional refresher: Embedded `emb-power-low-power-modes`. |
-| Arrival rate, service rate and queue growth | `bandwidth-budgets` | Taught in `latency-budgets`. Optional refresher: Distributed Systems `backpressure-and-capacity`. |
+| Arrival rate, service rate and queue growth | `bandwidth-budgets` | The preceding lesson separates queueing from transmission. The rate model is taught here. Optional refresher: Distributed Systems `backpressure-and-capacity`. |
 | Sliding and tumbling windows | `local-stream-processing` | Taught in `edge-data-orientation`. |
 | Neural network inference as multiply–accumulate work on stored weights | `edge-inference` | Taught in `edge-ai-orientation`. Optional refresher: AI & Machine Learning `dl-nn-mlp`. |
 | Precision, recall and the cost of false alarms | `edge-inference` | Taught in the lesson. Optional refresher: AI & Machine Learning `foundations-sup-eval`. |
@@ -61,11 +61,11 @@ The editorial estimate is **858 minutes**. It counts 10 introductions (70 minute
 | Eventual, causal and read-your-writes consistency | `eventual-consistency` | Taught in `sync-orientation`. Optional refresher: Distributed Systems `consistency-contracts`. |
 | Public-key certificates and mutual TLS at the level of who proves what | `device-identity` | Taught in `trust-orientation`. Optional refresher: Applied Cryptography `certificate-validation`. |
 | Digital signatures | `firmware-updates` | Taught in `device-identity`. Optional refresher: Applied Cryptography `digital-signatures`. |
-| Metrics, logs and traces | `edge-observability` | Taught briefly in `fleet-orientation`. Optional refresher: Observability `time-series-and-instruments`. |
+| Metrics, logs and traces | `edge-observability` | Taught briefly in `fleet-orientation`. Optional refreshers: Observability `time-series-and-instruments` and `traces-and-dependencies`. |
 | Data residency and restricted sites | `restricted-networks` | Taught in the lesson. Optional refresher: Infrastructure `restricted-and-hybrid`. |
 | Cost per unit of use and amortisation | `edge-economics` | Taught in the lesson. Optional refresher: Infrastructure `cost-and-utilisation`. |
 
-All cross-course links point to published lessons and are optional. The preflight's named preparation, Embedded `emb-memory-flash-ram-nvm`, Infrastructure `ha-and-failure-domains`, Distributed Systems `consistency-contracts` and Messaging `mqtt-5`, appears in the overview text and at the point of use. The integration branch owns any linked overview prerequisite entries. None of those courses links back to this one, so no cycle is possible.
+All cross-course links point to published lessons and are optional. The preflight's named preparation, Embedded `emb-memory-flash-ram-nvm`, Infrastructure `ha-and-failure-domains`, Distributed Systems `consistency-contracts` and Messaging `mqtt-5`, appears in the overview text and at the point of use. The registered course overview links the published preparation lessons. These are optional routes and do not affect access to any lesson.
 
 ## Curriculum maps
 
@@ -85,6 +85,7 @@ Topics were located in the retrieved Body of Knowledge text.
 | NC-Reliability 2–4. Reliability principles, error control and flow control | `constrained-link-protocols`, `store-and-forward` |
 | SPD-Embedded 1. Characteristics of embedded systems, including resource constraints such as memory profiles and deadlines | `devices-and-gateways`, `constrained-computing` |
 | SPD-Embedded 3e–f. Interacting with hardware, actuators and sensors. Energy efficiency | `sensor-actuator-networks`, `energy-trade-offs` |
+| SPD-Embedded 9. Sensors and actuators | `environmental-sensor-networks` |
 | SPD-Embedded 5b, 5d. Time synchronization and latency | `edge-time`, `latency-budgets` |
 | SPD-Embedded 8. Safety considerations and safety analysis | `fault-tolerance-and-recovery` |
 | AR-Heterogeneity 1, 3a, 3e. SIMD and MIMD architectures including NPUs. Machine learning accelerators. Edge computing devices | `hardware-acceleration` |
@@ -95,7 +96,7 @@ Topics were located in the retrieved Body of Knowledge text.
 
 ### Map B. Buyya and Srirama, *Fog and Edge Computing: Principles and Paradigms* (Wiley, 2019)
 
-Chapter titles were read from the publisher's contents excerpt.
+Chapter titles were read from the publisher’s contents excerpt. This map establishes topical coverage and suggests further reading. Lesson claims use the inspected references.
 
 | Part and chapter | Destination |
 | --- | --- |
@@ -121,10 +122,10 @@ Chapter titles were read from the publisher's contents excerpt.
 
 | Reference | Destination |
 | --- | --- |
-| NIST SP 500-325 §§2.1–2.9 and Annex A: fog computing, fog node, essential characteristics, node attributes, service and deployment models, mist computing, fog versus edge | `cloud-fog-edge-models`, `workload-placement` |
+| NIST SP 500-325 §§2.1–2.9, Figure 1 and Annex A: fog computing, fog node, essential characteristics, node attributes, service and deployment models, mist computing, fog versus edge | `edge-orientation`, `cloud-fog-edge-models`, `workload-placement` |
 | Satyanarayanan (2017): cloudlet tier, latency, bandwidth reduction, privacy-policy enforcement, masking cloud outages | `edge-orientation`, `placement-orientation` |
 | RFC 7228 §§3–4: constrained device classes, energy limitation classes, power-use strategies | `constrained-computing` |
-| Harvard *Machine Learning Systems* Vol. I ch. 10 Model Compression, ch. 11 Hardware Acceleration, ch. 13 Model Serving, ch. 14 ML Operations | `quantization`, `hardware-acceleration`, `constrained-model-deployment`, `hybrid-edge-cloud` |
+| Harvard *Machine Learning Systems* Vol. I ch. 10 Model Compression, ch. 11 Hardware Acceleration, ch. 13 Model Serving, ch. 14 ML Operations | `edge-ai-orientation`, `edge-inference`, `quantization`, `hardware-acceleration`, `constrained-model-deployment`, `hybrid-edge-cloud` |
 | RFC 8576 §2: the thing lifecycle from manufacture to decommissioning | `trust-orientation`, `fleet-management` |
 | NIST IR 8259A: six device cybersecurity capabilities | `device-identity`, `firmware-updates`, `edge-observability` |
 | RFC 8995 BRSKI, RFC 9019 SUIT architecture, RFC 9334 RATS | `secure-provisioning`, `firmware-updates`, `device-identity` |
@@ -138,14 +139,14 @@ All sources were accessed between 10 and 11 December 2026. **Inspected** means t
 
 - ACM/IEEE-CS/AAAI Joint Task Force. *Computer Science Curricula 2023*, Body of Knowledge: NC-Applications, NC-Fundamentals, NC-Mobility, NC-Reliability, SPD-Embedded, AR-Heterogeneity, GIT-Physical, PDC-Communication and SEC-SEP (2024). Inspected. [Body of Knowledge PDF](https://csed.acm.org/wp-content/uploads/2024/04/3.1-Body-of-Knowledge-1.pdf)
 - Buyya, R. and Srirama, S. N. (eds.). *Fog and Edge Computing: Principles and Paradigms*. Wiley Series on Parallel and Distributed Computing (2019), ISBN 978-1-119-52498-4. Contents inspected. [Publisher page](https://www.wiley.com/en-us/Fog+and+Edge+Computing%3A+Principles+and+Paradigms-p-9781119524984) · [Contents excerpt](https://media.wiley.com/product_data/excerpt/89/11195249/1119524989-3.pdf)
-- Janapa Reddi, V. et al. *Machine Learning Systems*, Volume I (v0.8.3, November 2026). Table of contents and chapters 10 and 14 inspected. [Volume I](https://mlsysbook.ai/vol1/) · [Chapter 10 Model Compression](https://mlsysbook.ai/vol1/10_model_compression/10_model_compression.html) · [Chapter 14 ML Operations](https://mlsysbook.ai/vol1/14_ml_ops/14_ml_ops.html)
+- Janapa Reddi, V. et al. *Machine Learning Systems*, Volume I. Inspected chapters 10 and 14 at initial authoring and §§11.5–11.6, 13.2, 13.4 and 13.7 during the review follow-up. [Volume I](https://mlsysbook.ai/vol1/) · [Chapter 10 Model Compression](https://mlsysbook.ai/vol1/10_model_compression/10_model_compression.html) · [Chapter 11 Hardware Acceleration](https://mlsysbook.ai/vol1/11_hw_acceleration/11_hw_acceleration.html) · [Chapter 13 Model Serving](https://mlsysbook.ai/vol1/13_model_serving/13_model_serving.html) · [Chapter 14 ML Operations](https://mlsysbook.ai/vol1/14_ml_ops/14_ml_ops.html)
 
 ### Agency publications and standards
 
-- Iorga, M. et al. *Fog Computing Conceptual Model*. NIST SP 500-325 (March 2018), §§2.1–2.9 and Annex A. Inspected. [doi:10.6028/NIST.SP.500-325](https://doi.org/10.6028/NIST.SP.500-325)
+- Iorga, M. et al. *Fog Computing Conceptual Model*. NIST SP 500-325 (March 2018), §§2.1–2.9, Figure 1 and Annex A. Inspected. [doi:10.6028/NIST.SP.500-325](https://doi.org/10.6028/NIST.SP.500-325)
 - Fagan, M. et al. *IoT Device Cybersecurity Capability Core Baseline*. NIST IR 8259A (May 2020), §3 capabilities. Inspected. [doi:10.6028/NIST.IR.8259A](https://doi.org/10.6028/NIST.IR.8259A)
-- NIST SP 800-213, *IoT Device Cybersecurity Guidance for the Federal Government* (November 2021). Abstract inspected. [Publication page](https://csrc.nist.gov/pubs/sp/800/213/final)
-- NIST SP 800-193, *Platform Firmware Resiliency Guidelines* (May 2018). Abstract inspected: protection, detection and recovery. [Publication page](https://csrc.nist.gov/pubs/sp/800/193/final)
+- NIST SP 800-213, *IoT Device Cybersecurity Guidance for the Federal Government* (November 2021), §3.3 on choosing device requirements from system controls. Inspected. [Publication PDF](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-213.pdf#page=31)
+- NIST SP 800-193, *Platform Firmware Resiliency Guidelines* (May 2018), §§3.6.3–3.6.4 on local and remote recovery and §4.4.1 on recovering authentic firmware. Inspected. [Publication PDF](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-193.pdf#page=25)
 - IETF RFC 7228, *Terminology for Constrained-Node Networks* (2014), §3 Table 1, §4.2 Table 3, §4.3 Table 4. Inspected. [RFC 7228](https://www.rfc-editor.org/rfc/rfc7228)
 - IETF RFC 8576, *Internet of Things (IoT) Security: State of the Art and Challenges* (2019), §2 lifecycle. Inspected. [RFC 8576](https://www.rfc-editor.org/rfc/rfc8576)
 - IETF RFC 8995, *Bootstrapping Remote Secure Key Infrastructure (BRSKI)* (2021), §§1.2–1.3, 2.2–2.3. Inspected. [RFC 8995](https://www.rfc-editor.org/rfc/rfc8995)
@@ -173,6 +174,8 @@ All sources were accessed between 10 and 11 December 2026. **Inspected** means t
 
 ### First-party documentation
 
+- Apache Flink 1.20. Inspected event and processing time, watermarks, lateness, windows and recovery from checkpoints. [Timely Stream Processing](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/concepts/time/) · [Stateful Stream Processing](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/concepts/stateful-stream-processing/)
+- FinOps Foundation. *Unit Economics*. Inspected resource efficiency metrics and the use of cost per gigabyte transferred. [Guide](https://www.finops.org/framework/capabilities/unit-economics/)
 - Google AI Edge. *LiteRT post-training quantization*. Inspected. [Guide](https://ai.google.dev/edge/litert/models/post_training_quantization)
 - ONNX Runtime. *Quantize ONNX models*. Inspected. [Guide](https://onnxruntime.ai/docs/performance/model-optimizations/quantization.html)
 - SQLite. *Write-Ahead Logging*, §§2–2.3. Inspected. [WAL](https://www.sqlite.org/wal.html)
@@ -191,7 +194,7 @@ All sources were accessed between 10 and 11 December 2026. **Inspected** means t
 | Local versus remote processing | Satyanarayanan (2017); CS2023 NC-Applications 3 | `latency-budgets` |
 | Latency, bandwidth and energy trade-offs | CS2023 NC-Applications 3, SPD-Embedded 3f | `latency-budgets`, `bandwidth-budgets`, `energy-trade-offs` |
 | Edge data filtering and aggregation | Buyya–Srirama data management; Satyanarayanan (2017) bandwidth | `filtering-and-aggregation` |
-| Local stream processing | Buyya–Srirama data analytics | `local-stream-processing` |
+| Local stream processing | Apache Flink 1.20 on event time, watermarks and checkpointing | `local-stream-processing` |
 | Edge AI and model inference | MLSys ch. 13; Buyya–Srirama machine learning | `edge-ai-orientation`, `edge-inference` |
 | Quantization and hardware acceleration | Jacob et al. §2.1; ONNX Runtime; LiteRT; MLSys ch. 10–11; CS2023 AR-Heterogeneity | `quantization`, `hardware-acceleration` |
 | Resource-constrained model deployment | MLSys ch. 10, 14; LiteRT | `constrained-model-deployment` |
@@ -208,10 +211,10 @@ All sources were accessed between 10 and 11 December 2026. **Inspected** means t
 | Edge observability | NIST IR 8259A Cybersecurity State Awareness | `edge-observability` |
 | Fault tolerance and recovery | CS2023 SPD-Embedded 8; NIST SP 800-193 | `fault-tolerance-and-recovery` |
 | Industrial IoT | OPC UA Parts 1 and 14; ISA/IEC 62443 | `dds-and-opc-ua`, `industrial-iot` |
-| Environmental sensor networks | Buyya–Srirama applications | `environmental-sensor-networks` |
+| Environmental sensor networks | USGS Techniques and Methods 1–D3; CS2023 SPD-Embedded 3e and 9 | `environmental-sensor-networks` |
 | Hybrid edge/cloud systems | NIST SP 500-325 §2.7 hybrid node; MLSys ch. 14 | `hybrid-edge-cloud` |
 | Restricted-network and disconnected environments | CS2023 NC-Mobility 4; Satyanarayanan (2017) | `restricted-networks` |
-| Edge infrastructure economics | Buyya–Srirama cost modelling | `edge-economics` |
+| Edge infrastructure economics | FinOps Unit Economics; Buyya–Srirama ch. 9 for further reading | `edge-economics` |
 | Representative technologies: MQTT, DDS, CoAP, OPC UA, Linux gateways, embedded platforms, local inference runtimes | Specifications above; LiteRT; ONNX Runtime | `constrained-link-protocols`, `dds-and-opc-ua`, `devices-and-gateways`, `edge-inference` |
 | Telecom multi-access edge computing (MEC) | ETSI MEC | `cloud-fog-edge-models` names it. Deployment in operator networks is deferred |
 | Federated learning and on-device training | MLSys | Deferred. The case trains centrally |
@@ -374,8 +377,8 @@ All labs share one lazy entry point (`labs/EdgeLab.jsx`). Calculation and rollou
 | `placement` | Flood trigger at the gateway | 3 s up + 0.005 s + 3 s down = 6.005 s, which misses the 5 s deadline |
 | `filtering` | Deadband 0 mm | 1,440 messages and zero reconstruction error |
 | `filtering` | Any deadband \(D > 0\) | Maximum hold error below \(D\). At least one message per heartbeat interval |
-| `resources` node | 60 s sampling, 300 s uplink, 10,400 mAh usable | Average current 0.138 mA. Life 75,400 h, about 8.6 years |
-| `resources` node | 10 s sampling, 60 s uplink | Average current 0.717 mA. Life about 1.66 years |
+| `resources` node | 60 s sampling, 300 s uplink, 10,400 mAh usable | Sleep contributes 0.0099 mA. Average current 0.1379 mA. Life about 75,400 h or 8.6 years |
+| `resources` node | 10 s sampling, 60 s uplink | Sleep contributes 0.0094 mA. Average current 0.7161 mA. Life about 1.66 years |
 | `resources` gateway | 6 W base and modem load, 60 CPU FP32 inferences an hour at 3.22 J, 60 W panel, 3 peak-sun hours, 0.75 derating, 1,200 Wh battery at 50 % depth of discharge | Inference adds 0.054 W. Load 145.3 Wh/day, generation 135 Wh/day, deficit 10.3 Wh/day. Autonomy without sun 600 ÷ 145.3 ≈ 4.1 days |
 | `resources` flash | 2 GB/day, write amplification 3, 30 TB written rating | 5,000 days, about 13.7 years. At 20 GB/day, about 1.37 years |
 | `inference` | 3.5 M parameters, 1.6 G operations | FP32 14 MB, INT8 3.5 MB. CPU FP32 ≈ 805 ms. CPU INT8 ≈ 272 ms. NPU INT8 ≈ 9 ms |
@@ -417,8 +420,9 @@ Static figures (in `Illustration.jsx`):
 ## Assessments
 
 - Each practice lesson has one scored knowledge check and two or three revealable practice questions with worked answers.
-- Each unit has a review with one question per practice lesson, linked back to that lesson. Reviews vary the key position.
+- Each unit has a review with one question per practice lesson, linked back to that lesson. Lesson checks and unit reviews vary the key position.
 - The capstone has four scored questions and a project task with six criteria.
+- Assessment revision 2 preserves all assessment and question identifiers. Revision 1 scores no longer count for the revised assessments. Lesson completion and the last visited lesson keep their existing keys.
 
 ## Symbol list
 
@@ -433,14 +437,18 @@ Static figures (in `Illustration.jsx`):
 | \(R\) | Link rate | bit/s |
 | \(V\) | Daily data volume | B/day |
 | \(\bar I\) | Average current | mA |
-| \(C\) | Usable battery capacity or spool capacity, as stated | mAh or B |
+| \(C_{\mathrm{bat}}\) | Usable battery capacity | mAh |
+| \(H\) | Ideal battery life | h |
+| \(B\) | Stored backlog | bytes |
+| \(t_{\mathrm{drain}}\) | Time to clear the backlog | s |
 | \(D\) | Deadband | mm |
 | \(S\), \(Z\) | Quantization scale and zero point | real, integer |
 | \(q\), \(r\) | Quantized integer and real value | integer, real |
 | \(\lambda\) | Arrival rate | B/s or messages/s |
-| \(\mu\) | Service or drain rate | B/s |
+| \(\mu\) | Restored service rate. The backlog drains at \(\mu - \lambda\) | B/s |
 | \(A\) | Availability | dimensionless |
-| \(\theta\), \(\delta\) | NTP clock offset and round-trip delay | s |
+| \(T_1,T_2,T_3,T_4\) | Local send, server arrival, server send and local arrival timestamps | s |
+| \(\theta\), \(\delta\) | Server-minus-local clock offset and network round-trip delay | s |
 
 ## Verification register
 
@@ -474,7 +482,7 @@ Static figures (in `Illustration.jsx`):
 | Attester, Verifier and Relying Party roles; Evidence and Attestation Results | RFC 9334 §4 | Inspected |
 | Firmware images must be authenticated and integrity protected; the manifest carries protected metadata | RFC 9019 §§1–2.1 | Inspected |
 | Thing lifecycle: manufactured, installed, commissioned, running, updated, reconfigured, replaced, re-owned, decommissioned | RFC 8576 §2 | Inspected |
-| Firmware resiliency: protection, detection and recovery | NIST SP 800-193 abstract | Inspected |
+| Firmware resiliency: protection, detection and recovery | NIST SP 800-193 abstract, §§3.6.3–3.6.4 and 4.4.1 | Inspected |
 | OPC UA PubSub maps to UDP, Ethernet and MQTT transports | OPC UA Part 14 §7.3 contents | Inspected |
 | ISA/IEC 62443-3-2 assigns zones and conduits and target security levels | ISA 62443 series overview | Inspected |
 | MQTT QoS levels apply per hop; CoAP confirmable retransmission defaults | MQTT 5.0 §4.3; RFC 7252 §4.8 | Inspected for Messaging |
@@ -521,33 +529,49 @@ Static figures (in `Illustration.jsx`):
 | Date | Reviewer | Scope | Findings and disposition |
 | --- | --- | --- | --- |
 | 11 December 2026 | Claude Opus 5.5 (author) | Plan, source register, witnesses and verification register | Initial plan committed before authoring. |
-| 11 December 2026 | Independent Batch 16 model reviewer | Recovered analytical models and reference witnesses | EC-1 applied across placement, the interactive lab and tests. EC-2 now shows the retained interval by class and plots reconnect beyond 48 h. EC-3 documents the always-on baseline. EC-4 separates the add-wins result from physical evidence, records the tie break and corrects the edit count. EC-5 includes the requested staged OTA lab and witnesses. |
+| 11 December 2026 | Independent Batch 16 model reviewer | Recovered analytical models and reference witnesses | EC-1 applied across placement, the interactive lab and tests. EC-2 now shows the retained interval by class and plots reconnect beyond 48 h. EC-3 models sleep, sensing, transmit and receive as mutually exclusive states. EC-4 separates the add-wins result from physical evidence, records the tie break and corrects the edit count. EC-5 includes the requested staged OTA lab and witnesses. |
 | 11 December 2026 | Codex implementation pass | All 46 lessons, 36 worked examples and knowledge checks, 10 reviews, capstone, 12 figures, eight lab kinds and course references | Checked lesson order, plain-English explanation of decisions, source and model assumptions, practice keys, route IDs, figure anchors, unit conversions and lazy boundaries. Clarified the trigger’s time origin and the source and scope of calibration, deadband and CoAP claims. |
-| Pending | Independent instructional and media review | Lessons, figures, authored labs and scored assessments | Integration review. The existing independent review covered the recovered model checkpoint. |
+| 11 December 2026 | Gemini 4 Neon (independent review) | All 46 lessons, 185 worked and scored items, 12 figures, eight labs, references and pure models | Full-course report at `4ba1b03c` (`docs/batch-16/reviews/edge-computing.md`). Findings EC-R1–EC-R9 addressed below. |
 | Pending | Human subject-matter expert | Whole course | Not yet requested. |
 
 ### Integration handoff
 
-The course module, lesson references and focused tests are local to this workstream. Integration connects the course to the live catalog and adds the four linked overview refreshers named in the preparation map.
+The course is registered with its four overview preparation links. This follow-up is confined to course content, figures, lab models and their focused tests.
 
 - EC-3 now weights sleep current by the remaining time, rejects duty cycles that exceed the available time and uses 365.25 days per year for both capacity and endurance projections.
 - EC-4 validates the strategy and selects observed offset evidence from replayed provenance. Add-wins flags preserve the seven edits’ relevant assertions for review. They describe the merged record and can differ from conditions at the sensor.
-- EC-5 covers saturated queues, zero-size payloads, degenerate quantization inputs, undefined availability and unknown inference devices. The lesson controls use bounded inputs and the fixed quantization vector. The latency chart uses load below one because the selected queue approximation has no finite mean wait at saturation.
+- EC-5 covers saturated queues, zero-size payloads, degenerate quantization inputs, undefined availability and unknown inference devices. The lesson controls use bounded inputs and the fixed quantization vector. The latency controls use load below one. If a fixture supplies full utilisation, the lab shows that the modelled mean is unavailable and omits the cloud series.
+
+### Full-course review follow-up
+
+| Finding | Disposition |
+| --- | --- |
+| EC-R1 | The branch already taught mutually exclusive states. Matched the worked values and lab readout to four decimal places and clarified the sleep contribution. |
+| EC-R2 | Every practice lesson now has a separate observable learning outcome. |
+| EC-R3 | The voucher returns through the registrar, desired and reported state feed a comparison independently, and reviewed data returns to training and approval. Shortened labels and guarded unmatched figure and lab keys. |
+| EC-R4 | Revised distractors and varied key positions for the scored items. Preserved identifiers and incremented the assessment revisions. |
+| EC-R5 | Added inspected stream, model serving, accelerator, recovery and cost references. Kept the fog textbook contents as further reading. CS2023 does list sensors as SPD-Embedded 9. The lesson and map now cite that item and its related hardware topic. |
+| EC-R6 | Rejected invalid budget and rollout inputs and covered zero load and saturated links. Rates and operating limits remain synthetic classroom settings. |
+| EC-R7 | Matched transmission, drain and clock notation across lessons and the reference card. Verified the preparation links against the published catalog. |
+| EC-R8 | Put class retention intervals and simultaneous continuity and deadline states above the detail tables. Added visual comparisons for traffic, energy, flash writes and merged counts. The recovery lab still models continuous byte rates and shows one retained interval per class. |
+| EC-R9 | Defined first-use terms in the lessons and clarified abbreviations in the review questions and examples. |
 
 #### Maintainability review
 
-The course manifest is importable by Node. Lesson modules use the course’s existing introduction and practice helpers. The three media entry points load lazily. Model calculations are independent of React and browser APIs. The focused test verifies 46 lesson routes, 47 scored assessments, 10 unit sequences, 12 figure placements, the 858-minute estimate, available refreshers and all eight lab kinds. The production build with temporary registration emitted a separate edge lab chunk. Reviewed the workstream diff for ownership, route compatibility and unrelated edits.
+Reviewed the integrated course and compared all group, unit, lesson, assessment and question identifiers against `46040616`. The existing lazy entry points and shared lab interfaces are intact. The focused tests cover 46 lesson routes, 47 assessments, 36 distinct outcomes, 12 figure placements, eight lab kinds, linked refreshers and invalid model inputs. Checked assessment revision 2 with both old and current guest score data.
 
 #### Desktop acceptance
 
-Chromium with Playwright 1.65.2 on a disposable production build at 1,280 × 760–800 CSS px, in Field Paper and Blueprint Dark. Verified the normal catalog, overview and preparation routes, direct lessons, glossary and equation focus, figure expansion and Escape, lab changes and Reset, scoring and progress persistence, reference, sources and capstone.
+Playwright 1.65.2 with Chromium at 1,280 × 760–800 CSS px in Field Paper and Blueprint Dark. Checked every lesson, all 12 figures and label bounds, keyboard expansion and focus return, glossary, scoring, saved completion and the reference and sources pages. Exercised retention, outage placement and the revised budget and merge readouts.
 
 #### Mobile acceptance
 
-Chromium at 320 × 760–800 CSS px in both themes. Exercised the same learner routes, with touch emulation for figure expansion, lab disclosures, checkboxes and Reset. Verified accessible diagram enlargement and horizontal panning, and checked document width throughout.
+Chromium at 320 × 760–800 CSS px in both themes and 375 × 800 in Field Paper. Used touch emulation for diagram expansion, zoom and outage controls. Checked all figures, lab controls and reference and sources routes for document overflow.
 
 #### Adversarial UI testing
 
-The course’s 17 focused Chromium checks passed on the disposable production build. At 320 and 1,280 CSS px with 200% text and reduced motion in both themes, checked slider endpoints, reset, inner-table panning, document overflow and invalid output. Simulated a failed lazy JavaScript request and recovered with Reload lesson. Checked unsupported precision, merge under clock skew, staged rollback and a cut backhaul. Automated axe scans of course figures and lab content found no violations in four width/theme combinations.
+The 11 Batch 16 Chromium cases for this course passed on an isolated port. At 320 and 1,280 CSS px with 200% text and reduced motion in both themes, exercised slider endpoints, select choices, checkboxes and reset. Targeted checks distinguished all three retention policies, tested zero storage and zero outage duration, and confirmed that the gateway trigger both continues and misses its deadline during an outage.
 
-Type checking, production build, all 12 focused Node tests and `git diff --check` passed. With disposable PostgreSQL databases, the full Node suite passed 879 tests and failed the shared planned-listing assertion. That failure reproduced against the original handoff commit `19017640`, which expects 0 roadmap reservations and finds 15 planned entries. The existing-course Chromium suite was stopped after 197 passes to finish the course handoff. The full Batch 16 registry and browser matrix remain with integration.
+The existing lazy-load recovery fixture expects a “Next lesson” link on the last lesson of a unit. The app shows “Take unit assessment.” The same failure reproduces at `46040616`. An injected lab import failure at 320 and 1,280 CSS px confirmed the actual navigation, usable practice and persisted completion through reload once the lab was available again.
+
+Type checking, production build, 14 focused Node tests and `git diff --check` passed. The full Node run passed 882 tests, with three PostgreSQL suites skipped because test database URLs were unset.

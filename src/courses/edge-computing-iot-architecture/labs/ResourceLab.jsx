@@ -24,12 +24,12 @@ function NodeBudget({ settings, set }) {
   const result = nodeEnergy(settings);
   const activities = [
     ['Sensing', 'sensing', color.teal], ['Transmit', 'transmit', color.blue],
-    ['Receive', 'receive', color.amber], ['Sleep', 'sleep', color.muted],
+    ['Receive', 'receive', color.amber], ['Sleep state', 'sleep', color.muted],
   ];
   const current = value => quantity(value, 'mA', 4);
   return <>
     <Scope input={`Synthetic ${nodeCurrents.sleepMa} mA current during sleep, sensing and radio currents, and 10,400 mAh usable capacity.`}
-      model="Weight normal and storm duty cycles by time. The displayed ±15% is an illustrative usable-capacity sensitivity, with no allowance for retries."
+      model="The sleep state contributes current only during the time left after sensing, transmit and receive. Weight the normal and storm averages by time. The ±15% life range varies usable capacity and excludes retries."
       choice="Adjust upload intervals until life has enough margin for field conditions." />
     <div className="lab-controls">
       <Range name="Normal sample interval" min={10} max={120} step={10} unit="s" value={settings.sampleSeconds} onChange={value => set('sampleSeconds', value)} />
@@ -74,11 +74,16 @@ function GatewayBudget({ settings, set }) {
       ['Model · daily balance', quantity(result.balanceWh, 'Wh')],
       ['Decision · solar budget', result.balanceWh >= 0 ? 'Covers modelled load' : 'Daily deficit'],
     ]} />
+    <Breakdown title="Compare daily gateway energy"
+      items={[
+        ['Daily load', result.loadWh, quantity(result.loadWh, 'Wh'), color.blue],
+        ['Daily generation', result.generationWh, quantity(result.generationWh, 'Wh'), color.teal],
+      ]} />
     <DataTable title="Inspect the gateway energy budget"
       headers={['Quantity', 'Model result']}
       rows={[
         ['Inference power', quantity(result.inferenceW, 'W', 4)], ['Total load', quantity(result.loadW, 'W')],
-        ['Usable reserve', quantity(result.usableWh, 'Wh')], ['Autonomy with zero generation', quantity(result.autonomyDays, 'days')],
+        ['Usable reserve', quantity(result.usableWh, 'Wh')], ['Autonomy with zero generation', result.autonomyDays === null ? 'No modelled load' : quantity(result.autonomyDays, 'days')],
         ['Time to exhaust reserve at this balance', result.daysToEmpty === null ? 'No modelled deficit' : quantity(result.daysToEmpty, 'days')],
       ]} />
   </>;
@@ -98,6 +103,11 @@ function FlashBudget({ settings, set }) {
       ['Model · physical writes', quantity(result.physicalGbPerDay, 'GB/day')],
       ['Model · wear lifetime', result.years === null ? 'No write wear in this model' : quantity(result.years, 'years')],
     ]} />
+    <Breakdown title="What makes up daily physical writes"
+      items={[
+        ['Application writes', settings.writeGbPerDay, quantity(settings.writeGbPerDay, 'GB/day'), color.teal],
+        ['Additional physical writes', result.physicalGbPerDay - settings.writeGbPerDay, quantity(result.physicalGbPerDay - settings.writeGbPerDay, 'GB/day'), color.amber],
+      ]} />
     <DataTable title="Inspect flash endurance assumptions"
       headers={['Quantity', 'Value']}
       rows={[

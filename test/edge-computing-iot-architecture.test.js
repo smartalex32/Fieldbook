@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createCatalog } from '../src/catalog.js';
 import { catalog as publishedCatalog } from '../src/courses.js';
+import { learningRecordKey, readLearningRecords } from '../src/learning.js';
 import definition from '../src/courses/edge-computing-iot-architecture/course.js';
 import {
   affineQuantize, availability, defaultPlacement, drainSeconds, filterSeries, flashLifetime, gatewayPower,
@@ -29,12 +30,14 @@ test('latency model matches the hand-calculated crossover and M/M/1 wait', () =>
   assert.equal(latencyComparison({ localMs: 100, rttMs: 120 }).crossoverKbps, null);
   assert.equal(transmissionSeconds(1000, 0), Infinity);
   assert.equal(latencyComparison({ linkKbps: 0 }).remote, null);
+  assert.equal(latencyComparison({ linkKbps: 0 }).wait, null);
   const saturated = latencyComparison({ background: 1 });
   assert.equal(saturated.saturated, true);
   assert.equal(saturated.remote, null);
   assert.equal(saturated.crossoverKbps, null);
   assert.equal(latencyComparison({ payloadKb: 0 }).crossoverKbps, null);
   assert.ok(latencyCurve({}).every(point => Number.isFinite(point.remote)));
+  assert.ok(latencyCurve({ background: 1 }).every(point => point.remote === null));
 });
 
 test('placement reports deadlines, offline behaviour and backhaul volume for the basin', () => {
@@ -90,6 +93,8 @@ test('resource budgets reproduce the node, gateway and flash witnesses', () => {
   const normalCurrent = (5 * 0.5 * 8 + 0.4 * 40 + 0.2 * 12 + 296.9 * 0.01) / 300;
   const stormCurrent = (6 * 0.5 * 8 + 0.4 * 40 + 0.2 * 12 + 56.4 * 0.01) / 60;
   close(normal.average, normalCurrent, 1e-9, 'average current');
+  close(normal.normal.sleep, 296.9 * 0.01 / 300, 1e-12, 'normal sleep contribution');
+  close(normal.storm.sleep, 56.4 * 0.01 / 60, 1e-12, 'storm sleep contribution');
   close(normal.years, 8.6, 0.01, 'normal life');
   close(nodeEnergy({ stormShare: 1 }).average, stormCurrent, 1e-9, 'storm current');
   close(nodeEnergy({ stormShare: 1 }).years, 1.655, 0.01, 'storm life');
@@ -103,9 +108,28 @@ test('resource budgets reproduce the node, gateway and flash witnesses', () => {
   close(solar.autonomyDays, 600 / solar.loadWh, 1e-9, 'autonomy');
   assert.ok(solar.daysToEmpty > 50);
   assert.equal(gatewayPower({ panelW: 120 }).daysToEmpty, null);
+  assert.equal(gatewayPower({ baseW: 0, modemW: 0, inferencesPerHour: 0 }).autonomyDays, null);
   close(flashLifetime().years, 5000 / 365.25, 1e-12, 'flash at 2 GB/day');
   close(flashLifetime({ writeGbPerDay: 20 }).years, 1.37, 0.01, 'flash at 20 GB/day');
   assert.equal(flashLifetime({ writeGbPerDay: 0 }).days, null);
+});
+
+test('lab models reject invalid inputs at the boundary', () => {
+  for (const settings of [{ payloadKb: -10 }, { linkKbps: -1 }, { background: NaN }, { rttMs: Infinity }]) {
+    assert.throws(() => latencyComparison(settings), RangeError);
+  }
+  for (const settings of [{ sampleSeconds: -5 }, { stormUplinkSeconds: 0 }, { stormShare: NaN }, { stormShare: 1.1 }, { capacityMah: Infinity }]) {
+    assert.throws(() => nodeEnergy(settings), RangeError);
+  }
+  for (const settings of [{ panelW: -10 }, { depth: 1.1 }, { sunHours: Infinity }, { inferenceJ: NaN }]) {
+    assert.throws(() => gatewayPower(settings), RangeError);
+  }
+  assert.throws(() => flashLifetime({ writeGbPerDay: -2 }), RangeError);
+  assert.throws(() => flashLifetime({ amplification: 0 }), RangeError);
+  assert.throws(() => flashLifetime({ ratingTb: Infinity }), RangeError);
+  for (const settings of [{ strategy: 'unknown' }, { release: 'unknown' }, { stage: 3.5 }, { approvedWaves: -1 }, { rollback: 'false' }]) {
+    assert.throws(() => simulateRollout(settings), RangeError);
+  }
 });
 
 test('inference estimates follow the roofline rule and quantization error stays within half a step', () => {
@@ -152,6 +176,8 @@ test('outage spool reproduces fill, loss, drain and priority delivery witnesses'
   close(oldest.retainedWindows.image[0], 12 - plan.fillSeconds / 3600, 1e-10, 'drop oldest preserves the most recent interval');
   assert.equal(oldest.retainedWindows.image[1], 12);
   assert.deepEqual(evict.retainedWindows.reading, [0, 12]);
+  assert.deepEqual(evict.retainedWindows.alert, [0, 12]);
+  close(evict.retainedWindows.image[0], 3.1402, 0.001, 'image-first retains the recent images');
   const long = outagePlan({ outageHours: 60 });
   assert.ok(long.samples.some(sample => sample.hour === 60), 'plot includes reconnect even after long outages');
   assert.ok(long.samples.at(-1).backlog < 1e-6);
@@ -164,6 +190,7 @@ test('outage spool reproduces fill, loss, drain and priority delivery witnesses'
   assert.equal(disconnectedEmpty.urgentSeconds, 0);
   assert.equal(disconnectedEmpty.storedBytes, 0);
   assert.equal(disconnectedEmpty.lostBytes, 0);
+  assert.ok(Object.values(outagePlan({ spoolMb: 0 }).retainedWindows).every(window => window === null));
   assert.ok(plan.samples.some(sample => sample.hour === 12));
   assert.ok(plan.samples.some(sample => Math.abs(sample.hour - (12 + plan.drainSeconds / 3600)) < 1e-10 && sample.backlog < 1e-6));
   assert.ok(outagePlan({ linkKbps: 0 }).samples.every(sample => Number.isFinite(sample.backlog)));
@@ -271,6 +298,7 @@ test('course manifest matches the plan and every practice has a reachable review
       assert.deepEqual(lesson.prerequisites, [unit.lessons[index].id]);
       assert.equal(lesson.examples.length, 1);
       assert.ok(lesson.questions.length >= 2);
+      assert.ok(lesson.outcome?.trim() && lesson.outcome !== lesson.summary, lesson.id);
       assert.equal(lesson.knowledgeCheck.questions[0].lessonId, lesson.id);
       assert.equal(catalog.resolveRoute(base + '/' + lesson.id).lesson.id, lesson.id);
       if (lesson.lab) {
@@ -289,6 +317,26 @@ test('course manifest matches the plan and every practice has a reachable review
       assert.ok(publishedCatalog.coursesById.get(match[1])?.lessonsById.has(match[2]), match[0]);
     }
   }
+});
+
+test('revised assessments keep their routes and invalidate old scores only', () => {
+  const course = publishedCatalog.coursesById.get(definition.id);
+  assert.ok([...course.assessments.values()].every(assessment => assessment.revision === 2));
+  const knowledgeChecks = course.lessons.flatMap(lesson => lesson.knowledgeCheck?.questions ?? []);
+  const review = course.assessments.get('placement-review');
+  assert.ok([0, 1, 2].every(key => knowledgeChecks.slice(0, 12).some(question => question.correct === key)));
+  const lastLesson = 'latency-budgets';
+  const saved = revision => ({
+    getItem(key) {
+      assert.equal(key, learningRecordKey);
+      return JSON.stringify({ [course.id]: {
+        lastLesson,
+        scores: { [review.id]: { correct: 3, total: 4, revision } },
+      } });
+    },
+  });
+  assert.deepEqual(readLearningRecords(saved(1), [course])[course.id], { lastLesson, scores: {} });
+  assert.equal(readLearningRecords(saved(2), [course])[course.id].scores[review.id].correct, 3);
 });
 
 test('a cut backhaul blocks delivery, retains local trigger timing and marks cloud inputs stale', () => {

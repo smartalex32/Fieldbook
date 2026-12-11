@@ -17,6 +17,7 @@ const labs = {
 };
 
 export default function EdgeLab({ kind, ...options }) {
+  if (!Object.hasOwn(labs, kind)) return null;
   const Lab = labs[kind];
   return <div className="extra-lab edge-lab"><Lab {...options} /></div>;
 }

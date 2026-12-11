@@ -1,13 +1,17 @@
 import { source } from './lesson.js';
 
 export const cs2023 = (units) => source(`ACM/IEEE-CS/AAAI CS2023 Body of Knowledge, ${units}`, 'https://csed.acm.org/wp-content/uploads/2024/04/3.1-Body-of-Knowledge-1.pdf');
-export const fogBook = (chapters) => source(`Buyya and Srirama (eds.), Fog and Edge Computing: Principles and Paradigms (Wiley, 2019), ${chapters}`, 'https://www.wiley.com/en-us/Fog+and+Edge+Computing%3A+Principles+and+Paradigms-p-9781119524984');
+export const fogBook = (chapters) => source(`Further reading · Buyya and Srirama (eds.), Fog and Edge Computing: Principles and Paradigms (Wiley, 2019), ${chapters} (contents checked)`, 'https://media.wiley.com/product_data/excerpt/89/11195249/1119524989-3.pdf');
 export const nistFog = (sections) => source(`NIST SP 500-325, Fog Computing Conceptual Model (2018), ${sections}`, 'https://doi.org/10.6028/NIST.SP.500-325');
 export const satya = source('Satyanarayanan, The Emergence of Edge Computing, IEEE Computer 50(1) (2017)', 'https://doi.org/10.1109/MC.2017.9');
 export const rfc7228 = (sections) => source(`IETF RFC 7228, Terminology for Constrained-Node Networks, ${sections}`, 'https://www.rfc-editor.org/rfc/rfc7228');
 export const lora = source('LoRa Alliance, About LoRaWAN: unlicensed bands and star-of-stars topology', 'https://lora-alliance.org/about-lorawan/');
 export const etsiMec = source('ETSI MEC technical committee, Multi-access Edge Computing overview', 'https://www.etsi.org/technical-groups/mec/');
-export const mlsys = (chapter) => source(`Janapa Reddi et al., Machine Learning Systems, Vol. I, ${chapter}`, 'https://mlsysbook.ai/vol1/');
+export const acceleration = source('Janapa Reddi et al., Machine Learning Systems, Vol. I, ch. 11 Hardware Acceleration, §§11.5–11.6 on memory and performance bounds', 'https://mlsysbook.ai/vol1/11_hw_acceleration/11_hw_acceleration.html#sec-hardware-acceleration-roofline-model-42ff');
+export const serving = source('Janapa Reddi et al., Machine Learning Systems, Vol. I, ch. 13 Model Serving, §§13.2, 13.4 and 13.7', 'https://mlsysbook.ai/vol1/13_model_serving/13_model_serving.html#sec-model-serving-modes-placement-7c41');
+export const flinkTime = source('Apache Flink 1.20, Timely Stream Processing: Event Time and Watermarks, Lateness and Windowing', 'https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/concepts/time/#event-time-and-watermarks');
+export const flinkState = source('Apache Flink 1.20, Stateful Stream Processing: Fault Tolerance and Checkpointing', 'https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/concepts/stateful-stream-processing/#fault-tolerance');
+export const unitEconomics = source('FinOps Foundation, Unit Economics: resource efficiency metrics and cost per gigabyte transferred', 'https://www.finops.org/framework/capabilities/unit-economics/');
 export const compression = source('Janapa Reddi et al., Machine Learning Systems, Vol. I, ch. 10 Model Compression, §§10.3 and 10.6', 'https://mlsysbook.ai/vol1/10_model_compression/10_model_compression.html');
 export const jacob = source('Jacob et al., Quantization and Training of Neural Networks for Efficient Integer-Arithmetic-Only Inference (CVPR 2018), §2.1', 'https://arxiv.org/abs/1712.05877');
 export const litert = source('Google AI Edge, LiteRT post-training quantization', 'https://ai.google.dev/edge/litert/models/post_training_quantization');
@@ -25,8 +29,8 @@ export const hlc = source('Kulkarni et al., Logical Physical Clocks and Consiste
 export const crdt = source('Preguiça, Baquero and Shapiro, Conflict-free Replicated Data Types (2018)', 'https://arxiv.org/abs/1805.06358');
 export const shadow = source('AWS IoT Core, Device Shadow service: desired, reported and delta state', 'https://docs.aws.amazon.com/iot/latest/developerguide/iot-device-shadows.html');
 export const nist8259a = source('NIST IR 8259A, IoT Device Cybersecurity Capability Core Baseline (2020), §3', 'https://doi.org/10.6028/NIST.IR.8259A');
-export const nist800213 = source('NIST SP 800-213, IoT Device Cybersecurity Guidance for the Federal Government (2021)', 'https://csrc.nist.gov/pubs/sp/800/213/final');
-export const nist800193 = source('NIST SP 800-193, Platform Firmware Resiliency Guidelines (2018)', 'https://csrc.nist.gov/pubs/sp/800/193/final');
+export const nist800213 = source('NIST SP 800-213, IoT Device Cybersecurity Guidance for the Federal Government (2021), §3.3', 'https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-213.pdf#page=31');
+export const nist800193 = source('NIST SP 800-193, Platform Firmware Resiliency Guidelines (2018), §§3.6.3–3.6.4 and 4.4.1', 'https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-193.pdf#page=25');
 export const rfc8576 = source('IETF RFC 8576, IoT Security: State of the Art and Challenges, §2 thing lifecycle', 'https://www.rfc-editor.org/rfc/rfc8576');
 export const brski = source('IETF RFC 8995, Bootstrapping Remote Secure Key Infrastructure (BRSKI), §§1.2–2.3', 'https://www.rfc-editor.org/rfc/rfc8995');
 export const suit = source('IETF RFC 9019, A Firmware Update Architecture for Internet of Things, §§1–3', 'https://www.rfc-editor.org/rfc/rfc9019');

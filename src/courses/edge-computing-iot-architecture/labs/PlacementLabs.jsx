@@ -45,11 +45,17 @@ export function PlacementLab(options) {
           <h3>{label}</h3>
           {assigned.length ? <ul>{assigned.map(row => <li key={row.id}>
             <strong>{row.title}</strong>
-            <span>{row.feasible ? plan.outage ? offlineModes[row.offline] : deadlineStatus(row) : row.reason}</span>
+            <span>{row.feasible ? deadlineStatus(row) : row.reason}</span>
+            {row.feasible && plan.outage && <span>{offlineModes[row.offline]}</span>}
           </li>)}</ul> : <p>No workloads assigned.</p>}
         </section>;
       })}
     </div>
+    <Breakdown title={plan.outage ? 'Payload awaiting backhaul by workload' : 'Daily backhaul payload by workload'}
+      items={plan.rows.filter(row => row.feasible).map(row => {
+        const megabytes = (plan.outage ? row.queuedBytesPerDay : row.bytesPerDay) / 1e6;
+        return [row.title, megabytes, quantity(megabytes, 'MB/day', 3), row.id === 'smoke' ? color.blue : color.teal];
+      })} />
     <DataTable title="Inspect workload budgets and outage behaviour"
       headers={['Workload', 'Placement', 'Deadline', 'Connected time', 'Current delivery time', 'Deadline check', 'Current link payload per day', 'Awaiting backhaul per day']}
       rows={plan.rows.map(row => [row.title, tiers[row.tier], quantity(workloads[row.id].deadline, 's', 0),
@@ -62,8 +68,12 @@ export function LatencyLab(options) {
   const [settings, set] = useSettings({ payloadKb: 120, linkKbps: 1000, rttMs: 120, background: 0, localMs: 800, cloudMs: 50 }, options);
   const comparison = latencyComparison(settings);
   const points = latencyCurve(settings);
-  const maximum = Math.ceil(Math.max(...points.map(point => point.remote), comparison.local));
+  const remotePoints = points.filter(point => point.remote !== null);
+  const maximum = Math.ceil(Math.max(...remotePoints.map(point => point.remote), comparison.local));
   const chartMax = maximum <= 4 ? 4 : Math.ceil(maximum / 4) * 4;
+  const cloudTime = value => value === null
+    ? comparison.saturated ? 'No finite mean at saturation' : 'Link unavailable'
+    : quantity(value, 's', 3);
   const parts = [
     ['Payload transmission', comparison.transmit, color.blue],
     ['Mean waiting', comparison.wait, color.amber],
@@ -86,23 +96,23 @@ export function LatencyLab(options) {
       xDomain={[100, 5000]} xTicks={[100, 1000, 2000, 3000, 4000, 5000]} compactXTicks={[100, 2500, 5000]}
       yDomain={[0, chartMax]} yTicks={[0, chartMax / 4, chartMax / 2, chartMax * 3 / 4, chartMax]} responsive>
       {(x, y) => <>
-        <polyline vectorEffect="non-scaling-stroke" points={polyline(points.map(point => [point.linkKbps, point.remote]), x, y)}
-          stroke={color.blue} strokeDasharray="6 4" strokeWidth="2.5" fill="none" />
+        {remotePoints.length > 0 && <polyline vectorEffect="non-scaling-stroke" points={polyline(remotePoints.map(point => [point.linkKbps, point.remote]), x, y)}
+          stroke={color.blue} strokeDasharray="6 4" strokeWidth="2.5" fill="none" />}
         <line x1={x(100)} x2={x(5000)} y1={y(comparison.local)} y2={y(comparison.local)} stroke={color.teal} strokeWidth="2.5" />
-        <circle cx={x(settings.linkKbps)} cy={y(comparison.remote)} r={4} fill={color.blue} />
+        {comparison.remote !== null && <circle cx={x(settings.linkKbps)} cy={y(comparison.remote)} r={4} fill={color.blue} />}
       </>}
     </Axes>
     <p>Solid line · gateway. Dashed line · cloud. Dot · selected cloud link rate.</p>
     <Metrics items={[
       ['Model · gateway', quantity(comparison.local, 's')],
-      ['Model · cloud', quantity(comparison.remote, 's')],
+      ['Model · cloud', cloudTime(comparison.remote)],
       ['Model · crossover', comparison.crossoverKbps === null ? 'No finite crossover' : quantity(comparison.crossoverKbps, 'kbit/s', 0)],
     ]} />
-    <Breakdown title="Modelled cloud latency at the selected rate"
-      items={parts.map(([name, value, tone]) => [name, value, quantity(value, 's', 3), tone])} />
+    {comparison.remote !== null && <Breakdown title="Modelled cloud latency at the selected rate"
+      items={parts.map(([name, value, tone]) => [name, value, quantity(value, 's', 3), tone])} />}
     <DataTable title="Inspect latency across link rates"
       headers={['Link rate', 'Gateway', 'Cloud']} rows={points
         .filter((_, index) => index === 0 || (index + 1) % 5 === 0)
-        .map(point => [quantity(point.linkKbps, 'kbit/s', 0), quantity(point.local, 's', 3), quantity(point.remote, 's', 3)])} />
+        .map(point => [quantity(point.linkKbps, 'kbit/s', 0), quantity(point.local, 's', 3), cloudTime(point.remote)])} />
   </>;
 }

@@ -6,6 +6,7 @@ import { releaseCases, rolloutStrategies, simulateRollout } from './ota-model.js
 
 const mb = value => quantity(value / 1e6, 'MB', 3);
 const duration = value => value === null ? 'Cannot clear at this rate' : quantity(value, 's', 1);
+const retainedInterval = window => window ? `${window[0].toFixed(2)} to ${quantity(window[1], 'h')}` : 'No retained records';
 
 export function OutageLab(options) {
   const [settings, set] = useSettings({ outageHours: 12, spoolMb: 64, linkKbps: 256, overflow: 'newest', order: 'priority' }, options);
@@ -41,15 +42,32 @@ export function OutageLab(options) {
       ['Model · stored at reconnect', mb(result.storedBytes)],
       ['Model · lost during outage', mb(result.lostBytes)],
       ['Model · drain time', duration(result.drainSeconds)],
-      ['Model · all retained outage alerts and readings delivered', duration(result.urgentSeconds)],
+      ['Model · delivery of retained alerts and readings', result.stored.alert + result.stored.reading === 0 ? 'None retained' : duration(result.urgentSeconds)],
     ]} />
+    <figure className="edge-retention">
+      <figcaption>Outage intervals retained at reconnect</figcaption>
+      <p>Each track spans the outage from 0 to {quantity(settings.outageHours, 'h', 0)}. The filled segment shows what was kept.</p>
+      <ul>
+        {Object.entries(spoolClasses).map(([id, entry]) => {
+          const window = result.retainedWindows[id];
+          return <li key={id}>
+            <strong>{entry.title}</strong><span>{retainedInterval(window)}</span>
+            {settings.outageHours > 0 && <div className="edge-retention-track" aria-hidden="true">
+              {window && <span style={{
+                insetInlineStart: `${window[0] / settings.outageHours * 100}%`,
+                inlineSize: `${(window[1] - window[0]) / settings.outageHours * 100}%`,
+              }} />}
+            </div>}
+          </li>;
+        })}
+      </ul>
+    </figure>
     <DataTable title="Inspect retained and lost payload by class"
       headers={['Class', 'Incoming rate', 'Arrived in outage', 'Retained', 'Lost', 'Retained interval during outage']}
-      rows={Object.entries(spoolClasses).map(([id, entry]) => {
-        const window = result.retainedWindows[id];
-        return [entry.title, quantity(entry.rate, 'B/s', 3), mb(result.arrived[id]), mb(result.stored[id]), mb(result.lost[id]),
-          window ? `${window[0].toFixed(2)} to ${quantity(window[1], 'h')}` : 'No retained records'];
-      })} />
+      rows={Object.entries(spoolClasses).map(([id, entry]) => [
+        entry.title, quantity(entry.rate, 'B/s', 3), mb(result.arrived[id]), mb(result.stored[id]), mb(result.lost[id]),
+        retainedInterval(result.retainedWindows[id]),
+      ])} />
   </>;
 }
 
@@ -79,6 +97,11 @@ export function ReconciliationLab(options) {
       ['Model · surviving flags', flags(merged.flags)],
       ['Model · detected conflicts', conflicts.join(', ') || 'None reported'],
     ]} />
+    {countError !== null && <Breakdown title="Outage observation increments after merge"
+      items={[
+        ['Retained', merged.count - baseRecord.count, count(merged.count - baseRecord.count), color.teal],
+        ['Lost', -countError, count(-countError), color.amber],
+      ]} />}
     {settings.strategy === 'crdt' && <p>Both offset claims remain available. The exercise’s policy selects the validated gauge observation. The re-added icing flag survives in the add-wins set for review alongside the technician’s evidence.</p>}
     {lostFlags.length > 0 && <p>Flags lost relative to the add-wins result · {lostFlags.join(', ')}.</p>}
     <DataTable title="Inspect replica states and merge results"

@@ -4,6 +4,7 @@
 
 const finite = value => Number.isFinite(value) ? value : null;
 const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
+const isNonnegative = value => Number.isFinite(value) && value >= 0;
 const round = (value, digits = 3) => {
   const scale = 10 ** digits;
   return Math.round(value * scale) / scale;
@@ -35,25 +36,28 @@ export function transmissionSeconds(bytes, kbps) {
 
 // ---------------------------------------------------------------------------
 // Latency: local inference versus upload and remote inference.
-// Remote waiting uses the M/M/1 mean wait in queue, Wq = rho / (1 - rho) * S,
-// with S the payload transmission time. rho is background utilisation in [0, 1).
+// Remote waiting uses the M/M/1 mean wait in queue, Wq = rho / (1 - rho) * t_tx.
+// At or above full utilisation, there is no finite steady-state wait.
 export function latencyComparison({
   payloadKb = 120, linkKbps = 1000, rttMs = 120, background = 0, localMs = 800, cloudMs = 50,
 } = {}) {
-  const rho = Math.max(0, background);
+  if (![payloadKb, linkKbps, rttMs, background, localMs, cloudMs].every(isNonnegative)) {
+    throw new RangeError('Use finite, nonnegative inputs for the latency budget.');
+  }
+  const rho = background;
   const transmit = transmissionSeconds(payloadKb * 1000, linkKbps);
   const local = localMs / 1000;
   if (rho >= 1) {
     return { transmit: finite(transmit), wait: null, remote: null, local, faster: 'local', crossoverKbps: null, saturated: true };
   }
-  const wait = rho / (1 - rho) * transmit;
-  const remote = rttMs / 1000 + transmit + wait + cloudMs / 1000;
+  const wait = Number.isFinite(transmit) ? rho / (1 - rho) * transmit : null;
+  const remote = wait === null ? null : finite(rttMs / 1000 + transmit + wait + cloudMs / 1000);
   const slack = local - cloudMs / 1000 - rttMs / 1000;
   const crossoverKbps = slack > 0 && payloadKb > 0 ? payloadKb * 8 / (slack * (1 - rho)) : null;
   return {
-    transmit: finite(transmit), wait: finite(wait), remote: finite(remote), local,
-    faster: !Number.isFinite(remote) || local <= remote ? 'local' : 'remote',
-    crossoverKbps: crossoverKbps === null ? null : round(crossoverKbps, 1),
+    transmit: finite(transmit), wait: finite(wait), remote, local,
+    faster: remote === null || local <= remote ? 'local' : 'remote',
+    crossoverKbps: crossoverKbps === null ? null : finite(round(crossoverKbps, 1)),
     saturated: false,
   };
 }
@@ -264,29 +268,39 @@ export const nodeCurrents = { sleepMa: 0.01, senseMa: 8, senseSeconds: 0.5, txMa
 const daysPerYear = 365.25;
 
 export function nodeEnergy({ sampleSeconds = 60, uplinkSeconds = 300, capacityMah = 13_000, usable = 0.8, stormSampleSeconds = 10, stormUplinkSeconds = 60, stormShare = 0 } = {}) {
-  if (!(capacityMah >= 0) || !(usable > 0 && usable <= 1)) throw new RangeError('Use a positive usable fraction and nonnegative battery capacity.');
+  if (![sampleSeconds, uplinkSeconds, stormSampleSeconds, stormUplinkSeconds].every(value => Number.isFinite(value) && value > 0)) {
+    throw new RangeError('Use finite, positive sampling and upload intervals.');
+  }
+  if (!isNonnegative(capacityMah) || !Number.isFinite(usable) || usable <= 0 || usable > 1) {
+    throw new RangeError('Use a usable fraction above zero and at most one and finite, nonnegative battery capacity.');
+  }
+  if (!isNonnegative(stormShare) || stormShare > 1) throw new RangeError('Use a storm share from zero to one.');
   const current = (sample, uplink) => {
     const c = nodeCurrents;
     const senseDuty = c.senseSeconds / sample;
     const transmitDuty = c.txSeconds / uplink;
     const receiveDuty = c.rxSeconds / uplink;
     const activeDuty = senseDuty + transmitDuty + receiveDuty;
-    if (activeDuty > 1) throw new RangeError('Sensing and radio operations exceed the time available.');
+    // Allow floating-point rounding at exactly 100% active duty.
+    if (activeDuty > 1 + Number.EPSILON) throw new RangeError('Sensing and radio operations exceed the time available.');
     const sensing = c.senseMa * senseDuty;
     const transmit = c.txMa * transmitDuty;
     const receive = c.rxMa * receiveDuty;
-    const sleep = c.sleepMa * (1 - activeDuty);
+    const sleep = c.sleepMa * Math.max(0, 1 - activeDuty);
     return { sensing, transmit, receive, sleep, total: sensing + transmit + receive + sleep };
   };
-  const normal = current(Math.max(1, sampleSeconds), Math.max(1, uplinkSeconds));
-  const storm = current(Math.max(1, stormSampleSeconds), Math.max(1, stormUplinkSeconds));
-  const share = clamp(stormShare, 0, 1);
-  const average = normal.total * (1 - share) + storm.total * share;
+  const normal = current(sampleSeconds, uplinkSeconds);
+  const storm = current(stormSampleSeconds, stormUplinkSeconds);
+  const average = normal.total * (1 - stormShare) + storm.total * stormShare;
   const hours = capacityMah * usable / average;
   return { normal, storm, average, hours, years: hours / (daysPerYear * 24) };
 }
 
 export function gatewayPower({ baseW = 4.5, modemW = 1.5, inferenceJ = 3.22, inferencesPerHour = 60, panelW = 60, sunHours = 3, derate = 0.75, batteryWh = 1200, depth = 0.5 } = {}) {
+  if (![baseW, modemW, inferenceJ, inferencesPerHour, panelW, sunHours, derate, batteryWh, depth].every(isNonnegative)
+    || derate > 1 || depth > 1 || sunHours > 24) {
+    throw new RangeError('Use finite, nonnegative power inputs, fractions up to one and at most 24 sun hours per day.');
+  }
   const inferenceW = inferenceJ * inferencesPerHour / 3600;
   const loadW = baseW + modemW + inferenceW;
   const loadWh = loadW * 24;
@@ -295,13 +309,16 @@ export function gatewayPower({ baseW = 4.5, modemW = 1.5, inferenceJ = 3.22, inf
   const usableWh = batteryWh * depth;
   return {
     inferenceW, loadW, loadWh, generationWh, balanceWh, usableWh,
-    autonomyDays: loadWh > 0 ? usableWh / loadWh : Infinity,
+    autonomyDays: loadWh > 0 ? usableWh / loadWh : null,
     // Days a full battery lasts while the daily balance is negative.
     daysToEmpty: balanceWh < 0 ? usableWh / -balanceWh : null,
   };
 }
 
 export function flashLifetime({ writeGbPerDay = 2, amplification = 3, ratingTb = 30 } = {}) {
+  if (![writeGbPerDay, amplification, ratingTb].every(isNonnegative) || amplification < 1) {
+    throw new RangeError('Use finite, nonnegative write and endurance budgets and write amplification of at least one.');
+  }
   const physicalGbPerDay = writeGbPerDay * amplification;
   const days = physicalGbPerDay > 0 ? ratingTb * 1000 / physicalGbPerDay : Infinity;
   return { physicalGbPerDay, days: finite(days), years: finite(days / daysPerYear) };

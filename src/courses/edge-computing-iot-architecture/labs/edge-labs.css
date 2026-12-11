@@ -100,6 +100,40 @@
   padding-inline-start: 1.7rem;
 }
 
+.edge-retention {
+  margin: 0;
+}
+
+.edge-retention figcaption {
+  font-weight: 650;
+}
+
+.edge-retention ul {
+  display: grid;
+  gap: .6rem;
+  padding: 0;
+  list-style: none;
+}
+
+.edge-retention li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: .25rem .6rem;
+}
+
+.edge-retention-track {
+  position: relative;
+  grid-column: 1 / -1;
+  block-size: .75rem;
+  border: 1px solid var(--line);
+}
+
+.edge-retention-track span {
+  position: absolute;
+  inset-block: 0;
+  background: var(--chart-secondary);
+}
+
 .edge-table-scroll {
   max-inline-size: 100%;
   overflow: auto;
