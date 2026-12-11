@@ -61,14 +61,16 @@ export const internalFlow = [
     prerequisites: ['laminar-pipe-reference'],
     intuition: 'A flow meter and two elbows must fit in the station’s supply line. Their losses add to the pressure drop from the straight lengths.',
     concepts: [
-      ['Use the Darcy convention', 'The **Darcy–Weisbach** straight-pipe loss is $Δp=f_D(L/D)ρU²/2$. The Darcy friction factor $f_D$ is dimensionless and equals $64/Re$ for fully developed laminar circular flow. A Fanning friction factor is one quarter of the Darcy factor. Check which convention a source supplies. In a turbulent pipe use a correlation or table suited to Reynolds number and relative roughness, the roughness height divided by diameter.'],
+      ['Use the Darcy convention', 'The **Darcy–Weisbach** straight-pipe loss is $Δp=f_D(L/D)ρU²/2$. The Darcy friction factor $f_D$ is dimensionless and equals $64/Re$ for fully developed laminar circular flow. A Fanning friction factor is one quarter of the Darcy factor. Check which convention a source supplies. In a turbulent pipe use a correlation or table suited to Reynolds number and relative roughness, the roughness height divided by diameter. The Haaland approximation used in the lab gives the inverse square root of the Darcy factor as −1.8 times the base-ten logarithm of $(ε/(3.7D))^{1.11}+6.9/Re$, where $ε$ is effective roughness height in the same units as $D$.'],
       ['Reference a fitting to its own velocity', 'A fitting coefficient $K$ gives $Δp=KρU²/2$ at the specified section velocity. $ρU²/2$ is dynamic pressure in Pa. Sum straight and fitting terms with their own speeds. In a loop include elevation and pump work as needed. Obtain coefficients for the actual geometry and operating regime. Closely spaced fittings may interact.'],
     ],
     example: ['Budget a larger station line', 'Suppose a 0.050 m diameter line has length 10 m, water density 1000 kg/m³, mean speed 1.0 m/s and a supplied Darcy factor of 0.025 at this regime and roughness. The dynamic pressure is 500 Pa. The straight loss is $0.025 × (10/0.050) × 500=2500$ Pa. Two fittings with $K=0.4$ each at that speed add $0.8 × 500=400$ Pa. The total model loss is 2900 Pa.'],
     exercises: [
       ['At the same speed and straight-pipe conditions, replacing the two example fittings gives a combined K of 1.2. What is the total pressure loss?', 'The fitting loss is $1.2 × 500=600$ Pa. Add the 2500 Pa straight loss for 3100 Pa.'],
     ],
-    sources: [sources.calendar, sources.pipe],
+    lab: 'pipe-profile',
+    labPrompt: 'At 10 mm bore set speed to 0.30 m/s, then 0.50 m/s. Compare the transition gap with the turbulent friction estimate. Change roughness at the higher speed.',
+    sources: [sources.calendar, sources.pipe, sources.haaland],
   }),
 ];
 
@@ -96,6 +98,7 @@ export const externalFlow = [
       ['Watch the pressure rise downstream', 'An **adverse pressure gradient** means pressure increases in the direction of flow. The low-momentum fluid close to the wall is especially vulnerable to slowing and reversing. In a steady two-dimensional boundary layer, zero wall shear marks incipient separation under these conditions. A separated flow needs a model that can capture the wake. The zero-pressure-gradient plate calculation has no such region.'],
       ['Use the reference at matched conditions', 'The NASA laminar plate case uses freestream Mach 0.1 and length-based Reynolds number about 200,000. It compares with a Blasius similarity solution. Treat this as a reference for a specific model. Free-stream disturbances and surface roughness can cause transition even when a simple Reynolds number estimate seems favourable.'],
     ],
+    illustration: true,
     example: ['Locate a near-wall probe', 'In nominal water with $ν=10^{-6}$ m²/s and $U=0.50$ m/s, at $x=0.20$ m the thickness estimate is $5√(10^{-6} × 0.20/0.50)=0.00316$ m, or 3.16 mm. A probe at 2 mm lies within this layer. The local Reynolds number $Ux/ν=100,000$ puts the example in a scale where the laminar model may be useful if the surface and inlet support it.'],
     exercises: [
       ['With the same speed and fluid, what happens to estimated thickness when x grows from 0.05 to 0.20 m?', 'The distance is multiplied by four and the thickness by its square root, so the model thickness doubles.'],
@@ -149,12 +152,16 @@ export const externalFlow = [
     intuition: 'Room air passing a bench fan can often be modelled at constant density. A fast air duct needs a closer look because pressure signals travel at a finite speed.',
     concepts: [
       ['Compare speed with the local sound speed', '**Mach number** $M=U/a$ compares flow speed $U$ with sound speed $a$, both in m/s at the specified location. For a calorically perfect gas, $a=√(γR_gT)$ with dimensionless heat-capacity ratio $γ$, specific gas constant $R_g$ in J/(kg·K) and absolute temperature $T$ in K. Near Mach 1 some regions can cross the local sound speed. A strong compression can form a shock, a thin layer with abrupt changes in pressure, density and temperature.'],
+      ['Follow a reversible deceleration', 'Stagnation ratios compare total values, reached by slowing a flow reversibly and adiabatically to zero speed, with local static values. For a perfect gas, total-to-static temperature is $T_0/T=1+(γ-1)M²/2$. Total-to-static pressure is that ratio raised to $γ/(γ-1)$, and density ratio is the temperature ratio raised to $1/(γ-1)$. These ratios illustrate compressibility without modelling shock losses.'],
       ['Decide which balances you need', 'For many unheated gas flows at small pressure changes, Mach below about 0.3 is a useful first screen for constant density. Strong heating, buoyancy or large imposed pressure changes can still change density. Compressible flow evolves density through continuity, momentum and energy, with an equation of state such as $p=ρR_gT$. Here $p$ is absolute pressure in Pa and $ρ$ is density in kg/m³.'],
     ],
     example: ['Screen two civil-air cases', 'For dry air with $γ=1.4$, $R_g=287$ J/(kg·K) and $T=293$ K, sound speed is about 343 m/s. At 20 m/s the Mach number is about 0.058. At 160 m/s it is about 0.47. Compare local speeds and temperature throughout the duct before selecting the density model.'],
     exercises: [
       ['At a local sound speed of 340 m/s, what Mach number corresponds to 102 m/s?', '$102/340=0.30$. This is a screening value. Check allowable density error and local acceleration before choosing a model.'],
     ],
-    sources: [sources.mach, sources.calendar],
+    lab: 'wall-layer',
+    labOptions: { initialView: 'gas' },
+    labPrompt: 'Read the stagnation ratios at Mach 0.8. Move the control to zero and compare each ratio with unity.',
+    sources: [sources.mach, sources.isentropic, sources.calendar],
   }),
 ];
