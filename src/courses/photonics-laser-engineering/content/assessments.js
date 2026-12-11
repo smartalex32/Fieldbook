@@ -1,0 +1,121 @@
+import { scored } from './lesson.js';
+
+const item = (id, lessonId, prompt, choices, correct, explanation) =>
+  scored(id, lessonId, [prompt, choices, correct, explanation]);
+
+const reviews = {
+  'light-review': [
+    item('photon-flux', 'waves-and-photons', 'Two narrow sources emit 450 and 900 nm at equal power. How do their photon rates compare?',
+      ['The rates are equal.', 'The 450 nm rate is twice as high.', 'The 900 nm rate is twice as high.', 'The 900 nm rate is four times as high.'], 2,
+      'At double wavelength the energy per photon halves. Equal power takes twice the photon rate.'),
+    item('path', 'coherence-and-interference', 'For 600 nm light, an extra 150 nm of optical path adds how much phase?',
+      ['π/2 radians', 'π radians', '2π radians', 'Zero'], 0,
+      '150/600 is one quarter of a cycle. Multiply by 2π radians per cycle.'),
+    item('analyser', 'polarization-of-light', 'A 6 µW linear input meets a linear analyser at 45°. What passes in the ideal model?',
+      ['0 µW', '1.5 µW', '4.24 µW', '3 µW'], 3,
+      'The field projection is √0.5, and its squared magnitude is 0.5 of the incident power.'),
+  ],
+  'bench-review': [
+    item('interface', 'refraction-and-rays', 'Glass of index 1.50 meets air at a 50° internal incidence angle. What does the ideal model predict?',
+      ['No reflection', 'Total internal reflection', 'An undeviated transmitted ray', 'A transmitted angle of 50°'], 1,
+      '50° is above arcsin(1/1.50) ≈ 41.8°. The ideal interface only returns a travelling reflected ray.'),
+    item('waist', 'gaussian-beams', 'At the waist, the 1/e² diameter is 1.00 mm. Which radius inputs the propagation model?',
+      ['0.50 mm', '0.71 mm', '1.00 mm', '2.00 mm'], 0,
+      'The diameter is twice the waist radius.'),
+    item('aperture', 'diffraction-and-divergence', 'The diameter of a circular stop halves at fixed wavelength. What happens to the far-field first dark ring radius in angle?',
+      ['It halves.', 'It quadruples.', 'It doubles.', 'It stays fixed.'], 2,
+      'The first dark ring angle is inversely proportional to aperture diameter.'),
+  ],
+  'sources-review': [
+    item('threshold', 'gain-and-inversion', 'The virtual round trip retains 0.8 of the power and gain is 1.20. What happens to a small resonant field’s power?',
+      ['It grows by 20%.', 'It is unchanged.', 'It falls to 0.96 of the starting value.', 'It drops to 0.60 of the starting value.'], 2,
+      'Multiply power gain by retention. The product is 0.96, so it is below threshold.'),
+    item('spacing', 'optical-resonators', 'A vacuum cavity has a one-way length of 0.10 m. What is its approximate peak spacing?',
+      ['150 MHz', '1.5 GHz', '750 MHz', '3 GHz'], 1,
+      'One round trip is 0.20 m. Divide the speed of light by that distance.'),
+    item('stop', 'laser-safety', 'An enclosed instrument reports a working beam but a fault in a protective interlock. What follows?',
+      ['Continue if the measurement is stable.', 'Check the beam by sight.', 'Ignore it for infrared light.', 'Stop use and report it for approved verification.'], 3,
+      'The beam reading does not establish that accessible exposure is still controlled.'),
+  ],
+  'transport-review': [
+    item('mode', 'guided-modes', 'The ideal step-index V-number changes from 2.2 to 3.1. What does the model show?',
+      ['A higher-order spatial family becomes available.', 'The core has stopped guiding.', 'The fibre now carries exactly 3.1 modes.', 'The measured cable cutoff is 3.1 nm.'], 0,
+      'The model crosses its first higher-order cutoff near 2.405. Launch and installed cable conditions determine the observed output.'),
+    item('loss', 'fibre-loss-and-dispersion', 'A −4 dBm launch crosses 20 km at 0.25 dB/km plus 3 dB fixed loss. What reaches the receiver?',
+      ['−4 dBm', '−12 dBm', '−8 dBm', '−15 dBm'], 1,
+      'The span loses 5 dB and the other interfaces lose 3 dB. Subtract the total of 8 dB.'),
+    item('limit', 'optical-links-and-amplifiers', 'A link has spare power margin and fails its timing allowance. Which change directly reduces first-order chromatic spread?',
+      ['Increase launch power at the same wavelength.', 'Increase the source width at the same wavelength.', 'Use a receiver with a lower power threshold.', 'Narrow the source spectrum at the same wavelength.'], 3,
+      'For fixed dispersion and length, spread scales with source spectral width.'),
+  ],
+  'detection-review': [
+    item('current', 'photodiode-response', 'What current does a linear 0.4 A/W receiver produce above its dark baseline at 2.5 µW?',
+      ['2.5 µA', '6.25 µA', '1.0 µA', '10 µA'], 2,
+      'Multiply incident power by responsivity at that wavelength.'),
+    item('noise', 'detector-noise', 'A receiver is dominated by white electronics noise. What happens to root-mean-square noise if noise bandwidth doubles?',
+      ['It grows by √2.', 'It halves.', 'It doubles.', 'It stays fixed.'], 0,
+      'Integrated noise power doubles. Root-mean-square amplitude is the square root of that power.'),
+    item('spectrum', 'optical-spectroscopy', 'Corrected sample power is 2 µW and reference power is 20 µW at the same wavelength. What is absorbance?',
+      ['0.10', '1.00', '0.30', '10.0'], 1,
+      'Transmittance is one tenth, whose negative base-ten logarithm is 1.00.'),
+  ],
+  'metrology-review': [
+    item('motion', 'interferometric-displacement', 'At 600 nm vacuum wavelength, how far did a mirror move over two full Michelson fringes in vacuum?',
+      ['150 nm', '300 nm', '1,200 nm', '600 nm'], 3,
+      'Each fringe is 300 nm of mirror motion because the beam travels both directions.'),
+    item('residual', 'measurement-evidence', 'A stage indicates 1.18 µm and the prediction is 1.20 µm. What is observed minus predicted?',
+      ['+0.02 µm', '−0.02 µm', '0.20 µm', '−2.38 µm'], 1,
+      'A negative residual means the observation lies below the estimate.'),
+    item('delay', 'imaging-and-ranging', 'A virtual lidar receives its return after a corrected round trip of 20 ns in air. What is the approximate range?',
+      ['1.5 m', '6.0 m', '3.0 m', '12 m'], 2,
+      'The light travels about 6 m in total. Each leg is about 3 m.'),
+  ],
+  'integration-review': [
+    item('ring', 'photonic-integrated-circuits', 'Which quantity directly determines frequency spacing between adjacent resonances of a ring?',
+      ['The group delay for one trip around the loop', 'Its readout voltage', 'Its coupling loss alone', 'Twice its circumference divided by vacuum speed for any guide'], 0,
+      'The spacing is the inverse of the loop group delay, including the guide’s group index.'),
+    item('harmonic', 'nonlinear-light', 'A virtual sample generates the second harmonic of 1064 nm light. Where in vacuum does it appear?',
+      ['266 nm', '775 nm', '2128 nm', '532 nm'], 3,
+      'Twice the frequency gives half the vacuum wavelength.'),
+    item('package', 'bench-to-fibre-review', 'A finished package loses 2 dB more than predicted. Which evidence helps distinguish on-chip loss from coupling loss?',
+      ['Total package power alone', 'Separate coupling and on-chip path measurements', 'A higher launch power setting', 'Its enclosure label alone'], 1,
+      'Independent measurements identify which term in the loss budget needs revision.'),
+  ],
+};
+
+export const unitReview = (id, title) => ({
+  id,
+  title: 'Review ' + title.toLowerCase(),
+  questions: reviews[id],
+});
+
+export const capstone = {
+  id: 'virtual-bench-and-fibre-capstone',
+  title: 'Virtual science bench and fibre link',
+  description: 'Review the evidence for an enclosed displacement instrument and its scientific data link.',
+  task: [
+    'Prepare a short handoff memo. Treat every number in the dossier as synthetic. The optical reference is 632.8 nm in a vacuum model with a 0.50 mm Gaussian waist radius. In a continuous phase record the stage advances 2.25 fringes. A reference stage reports 720 nm with 15 nm standard uncertainty. The uncertainty of the fringe estimate and the acceptable displacement error are unspecified.',
+    'The separate 1550 nm carrier launches at −4 dBm. The 20 km fibre has 0.25 dB/km loss, 3 dB additional interface loss and dispersion of 17 ps/(nm·km). The nominal source width is 0.40 nm. The receiver needs −18 dBm, the link requires a 3 dB allowance and the chromatic spread allowance is 100 ps. The enclosure reports an intermittent interlock fault.',
+    'Calculate the beam radius one Rayleigh length from the waist, the displacement and residual, and both link comparisons. Explain which waveform, reference and enclosure checks are needed. The scored questions cover numerical and interpretation decisions. Use the criteria to review your memo separately.',
+  ].join('\n\n'),
+  criteria: [
+    'State the 1/e² intensity radius convention. Report about 0.71 mm radius at 1.24 m and distinguish it from the 1.41 mm diameter.',
+    'Report 711.9 nm displacement from 2.25 × 316.4 nm per fringe and a +8.1 nm observed-minus-model residual. Compare the residual with the reference uncertainty. Identify the model uncertainty, any shared effects and the displacement tolerance needed for a conformance decision.',
+    'Report −12 dBm received power, 3 dB reserve after allowance, and 136 ps predicted spread. Mark power and timing separately and propose a waveform and bit-error check.',
+    'Explain the difference between the bench reference wavelength and the fibre carrier. Record the interlock fault, set the instrument aside and refer it for approved verification.',
+  ],
+  questions: [
+    item('beam', 'gaussian-beams', 'At one Rayleigh length, what is the 1/e² radius for a 0.50 mm waist radius?',
+      ['0.35 mm', '1.00 mm', '0.71 mm', '1.41 mm'], 2, 'Multiply the waist radius by √2. 1.41 mm is the approximate diameter.'),
+    item('motion', 'interferometric-displacement', 'What motion do 2.25 fringes represent for this optical reference?',
+      ['711.9 nm', '356.0 nm', '632.8 nm', '1423.8 nm'], 0, 'Multiply 2.25 by the 316.4 nm mirror displacement per fringe.'),
+    item('evidence', 'measurement-evidence', 'The 720 nm reading has 15 nm standard uncertainty. What can the 8.1 nm residual establish from the stated evidence?',
+      ['The residual is smaller than the 15 nm reference uncertainty.', 'The residual establishes a 95% coverage interval of 8.1 nm.', 'The comparison proves that the reference is biased by 8.1 nm.', 'The combined uncertainty of the comparison equals 15 nm.'], 0, 'The fringe estimate’s uncertainty is unspecified. The comparison uses the reference uncertainty alone.'),
+    item('margin', 'optical-links-and-amplifiers', 'What is the power reserve after the 3 dB allowance?',
+      ['6 dB', '−3 dB', '12 dB', '3 dB'], 3, '−12 dBm minus −18 dBm is 6 dB, then subtract the 3 dB allowance.'),
+    item('spread', 'fibre-loss-and-dispersion', 'Which timing decision follows from the synthetic values?',
+      ['136 ps meets 100 ps.', '136 ps exceeds 100 ps, so timing fails the model check.', '85 ps at the default settings exceeds 100 ps.', 'Power margin establishes that timing passes.'], 1, 'The model gives 17 × 20 × 0.40 = 136 ps. Evaluate it separately from power.'),
+    item('access', 'laser-safety', 'What should the team do about the intermittent interlock fault?',
+      ['Resume if readings are repeatable.', 'Choose eyewear by the visible colour of a status lamp.', 'Set the instrument aside and have the fault checked under the approved procedure.', 'Remove the enclosure and check the beam.'], 2, 'A successful measurement or link test does not establish that the protective control is working.'),
+  ],
+};

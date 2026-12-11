@@ -39,10 +39,9 @@ for (const { width, theme } of viewports) {
     await expect(heading).toHaveText('Electromagnetics, RF & Photonics');
     await expect(page).toHaveTitle('Electromagnetics, RF & Photonics | Fieldbook');
     await expect(main.locator('.course-card')).toHaveCount(catalog.resolveRoute('#domain/electromagnetics-photonics').domain.courses.length);
-    await expect(main.getByText('6 registered · 1 planned · 7 total', { exact: false })).toBeVisible();
-    const planned = main.getByRole('article').filter({ has: page.getByRole('heading', { name: 'Photonics & Laser Engineering' }) });
-    await expect(planned.getByText('Planned', { exact: true })).toBeVisible();
-    await expect(planned.getByRole('link')).toHaveCount(0);
+    await expect(main.getByText('7 registered · 0 planned · 7 total', { exact: false })).toBeVisible();
+    await expect(main.getByRole('link', { name: 'Photonics & Laser Engineering', exact: true }))
+      .toHaveAttribute('href', '#course/photonics-laser-engineering/overview');
     await fits();
     await openNavigation('Domain navigation');
     await expect(domainNav.getByRole('link', { name: /^RF & Photonics/ })).toHaveAttribute('aria-current', 'page');

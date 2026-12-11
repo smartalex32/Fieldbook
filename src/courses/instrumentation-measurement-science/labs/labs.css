@@ -1,0 +1,45 @@
+.instrumentation-lab {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.instrumentation-lab .lab-controls {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+}
+
+.instrumentation-lab .lab-controls :is(input[type='range'], select) {
+  min-height: 2.75rem;
+  font-size: max(1rem, 16px);
+  scroll-margin-block: calc(var(--site-header-height, 0px) + var(--lesson-tabs-height, 0px) + 12px) 12px;
+}
+
+.instrumentation-lab :is(input, select, summary):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.instrumentation-lab .lab-caption {
+  margin-block: 0;
+  color: var(--muted);
+}
+
+.instrumentation-lab .instrumentation-variance {
+  display: grid;
+  gap: 0.35rem;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.instrumentation-variance li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(2rem, 1fr) max-content;
+  align-items: center;
+  gap: 0.4rem;
+  overflow-wrap: anywhere;
+  font-size: 0.875rem;
+}
+
+.instrumentation-variance meter {
+  width: 100%;
+  accent-color: var(--accent);
+}

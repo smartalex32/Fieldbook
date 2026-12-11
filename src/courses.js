@@ -1,5 +1,6 @@
 import { createCatalog } from './catalog.js';
 import { plannedCourses } from './catalog/planned.js';
+import advancedMaterials from './courses/advanced-materials-nanotechnology/course.js';
 import agenticWorkflow from './courses/agentic-design-patterns-workflow-engineering/course.js';
 import aiMl from './courses/ai-ml/course.js';
 import algorithmsDataStructures from './courses/algorithms-data-structures/course.js';
@@ -30,12 +31,15 @@ import engineeringEconomics from './courses/engineering-economics/course.js';
 import engineeringEthics from './courses/engineering-ethics/course.js';
 import engineeringProcessCmmi from './courses/engineering-process-cmmi/course.js';
 import environmentalModeling from './courses/environmental-modeling/course.js';
+import fluidDynamics from './courses/fluid-dynamics-computational-fluid-dynamics/course.js';
 import gameSimulationEngineArchitecture from './courses/game-simulation-engine-architecture/course.js';
 import generativeAI from './courses/generative-ai-agentic-systems/course.js';
 import graphTheory from './courses/graph-theory-network-science/course.js';
 import guidanceNavigationControl from './courses/guidance-navigation-control/course.js';
 import humanComputerInteraction from './courses/human-computer-interaction/course.js';
+import hydrostatics from './courses/hydrostatics-buoyancy-floating-structures/course.js';
 import infrastructureCloudArchitecture from './courses/infrastructure-cloud-architecture/course.js';
+import instrumentation from './courses/instrumentation-measurement-science/course.js';
 import kubernetesOrchestration from './courses/kubernetes-orchestration/course.js';
 import lidarEngineering from './courses/lidar-engineering-point-cloud-processing/course.js';
 import mechanicalEngineeringMaterialsScience from './courses/mechanical-engineering-materials-science/course.js';
@@ -51,6 +55,7 @@ import emb from './courses/emb/course.js';
 import hpc from './courses/hpc/course.js';
 import operatingSystems from './courses/os/course.js';
 import peopleManagementForEngineers from './courses/people-management-for-engineers/course.js';
+import photonics from './courses/photonics-laser-engineering/course.js';
 import physicsForEngineers from './courses/physics-for-engineers/course.js';
 import powerSystems from './courses/power-systems-engineering/course.js';
 import probabilityStatistics from './courses/probability-statistics-data-analysis/course.js';
@@ -587,15 +592,16 @@ export const definitions = [
 
   // Physics & Materials
   physicsForEngineers, mechanicalEngineeringMaterialsScience, electricalEngineering,
+  hydrostatics, fluidDynamics, advancedMaterials,
 
   // Energy & Environment
   powerSystems, renewableEnergy, environmentalModeling,
 
   // RF & Photonics
-  rfElectromagnetic, antennaMicrowaveEngineering, communicationsEngineering, radar, electroOpticalInfrared, syntheticApertureRadar,
+  rfElectromagnetic, antennaMicrowaveEngineering, communicationsEngineering, radar, electroOpticalInfrared, syntheticApertureRadar, photonics,
 
   // Signals, Sensing & Imaging
-  digitalSignalProcessing, computerVisionImageProcessing, digitalImageSignalCompression, gis, lidarEngineering, sonarUnderwaterAcoustics,
+  digitalSignalProcessing, computerVisionImageProcessing, digitalImageSignalCompression, gis, lidarEngineering, sonarUnderwaterAcoustics, instrumentation,
 
   // Space Systems
   orbitalMechanics, spaceMissionOperations, spacecraftSystems, spaceEnvironment,

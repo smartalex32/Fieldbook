@@ -1,46 +1,11 @@
 // The course roadmap records the detailed scope and proposed batch for each listing.
 export const plannedCourses = [
   {
-    id: 'fluid-dynamics-computational-fluid-dynamics',
-    title: 'Fluid Dynamics & Computational Fluid Dynamics',
-    discipline: 'physics-materials',
-    status: 'Planned',
-    summary: 'Model fluid flow using conservation laws and check how meshes, turbulence models and numerical choices affect results.',
-  },
-  {
-    id: 'hydrostatics-buoyancy-floating-structures',
-    title: 'Hydrostatics, Buoyancy & Floating Structures',
-    discipline: 'physics-materials',
-    status: 'Planned',
-    summary: 'Analyze submerged loads, buoyancy and the stability of floating structures under changes in ballast and loading.',
-  },
-  {
-    id: 'advanced-materials-nanotechnology',
-    title: 'Advanced Materials & Nanotechnology',
-    discipline: 'physics-materials',
-    status: 'Planned',
-    summary: 'Connect nanoscale structure and engineered materials to performance and manufacturing trade-offs.',
-  },
-  {
     id: 'materials-characterization-failure-analysis',
     title: 'Materials Characterization & Failure Analysis',
     discipline: 'physics-materials',
     status: 'Planned',
     summary: 'Choose characterization and testing methods, then use specimen evidence to investigate failures.',
-  },
-  {
-    id: 'photonics-laser-engineering',
-    title: 'Photonics & Laser Engineering',
-    discipline: 'electromagnetics-photonics',
-    status: 'Planned',
-    summary: 'Explore laser physics, optical cavities, fiber optics, interferometry and integrated photonics.',
-  },
-  {
-    id: 'instrumentation-measurement-science',
-    title: 'Instrumentation & Measurement Science',
-    discipline: 'signal-processing-sensing',
-    status: 'Planned',
-    summary: 'Design measurement chains and evaluate calibration, traceability and uncertainty.',
   },
   {
     id: 'satellite-navigation-precision-timing',

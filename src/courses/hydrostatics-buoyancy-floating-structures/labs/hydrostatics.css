@@ -1,0 +1,75 @@
+.hydro-lab .lab-controls {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+}
+
+.hydro-lab .lab-control,
+.hydro-lab .lab-control output,
+.hydro-lab .lab-caption,
+.hydro-lab .extra-metrics dt,
+.hydro-lab .extra-metrics dd {
+  font-size: 0.875rem;
+}
+
+.hydro-lab .lab-controls :is(select, input) {
+  min-width: 0;
+  max-width: 100%;
+  min-height: 2.75rem;
+  font-size: max(1rem, 16px);
+  scroll-margin-block: calc(var(--site-header-height, 0px) + var(--lesson-tabs-height, 44px) + 12px) 12px;
+}
+
+.hydro-lab .lab-controls :is(select, input):focus-visible,
+.hydro-table:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.hydro-scope {
+  border-inline-start: 2px solid var(--chart-axis);
+  padding-inline-start: 0.75em;
+}
+
+.hydro-table {
+  overflow-x: auto;
+  max-width: 100%;
+  scroll-margin-block: calc(var(--site-header-height, 0px) + var(--lesson-tabs-height, 44px) + 12px) 12px;
+}
+
+.hydro-table table {
+  width: 100%;
+}
+
+.hydro-table :is(th, td) {
+  min-width: 6ch;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.hydro-table td {
+  font-variant-numeric: tabular-nums;
+}
+
+.hydro-visuals {
+  display: grid;
+  gap: 14px;
+  align-items: start;
+  min-width: 0;
+}
+
+@container (min-width: 780px) {
+  .hydro-visuals {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  }
+}
+
+.hydro-schematic .hydro-svg-label {
+  fill: var(--text);
+  font-size: 15px;
+  font-weight: 650;
+}
+
+.hydro-static-caption {
+  fill: var(--text);
+  font-family: var(--mono);
+  font-weight: 650;
+}

@@ -24,10 +24,10 @@ test('overview navigation preserves bare course routes and existing Radar aliase
 test('domains group courses by discipline and resolve their own routes', () => {
   assert.deepEqual(catalog.domains.map(domain => [domain.id, domain.courses.length, domain.planned.length]), [
     ['applied-mathematics', 7, 0],
-    ['physics-materials', 3, 4],
+    ['physics-materials', 6, 1],
     ['energy', 3, 0],
-    ['electromagnetics-photonics', 6, 1],
-    ['signal-processing-sensing', 6, 1],
+    ['electromagnetics-photonics', 7, 0],
+    ['signal-processing-sensing', 7, 0],
     ['space-systems', 4, 1],
     ['robotics-autonomy', 3, 0],
     ['simulation-computing', 4, 1],
@@ -48,6 +48,7 @@ test('domains group courses by discipline and resolve their own routes', () => {
   assert.deepEqual(catalog.domainOf(radar).courses.map(course => course.title), [
     'RF & Electromagnetic Engineering', 'Antenna & Microwave Engineering', 'Communications Engineering',
     'Radar Engineering', 'Electro-Optical & Infrared Engineering', 'Synthetic Aperture Radar (SAR) & Radar Imaging',
+    'Photonics & Laser Engineering',
   ]);
   assert.equal(ai.title, 'AI & Machine Learning');
   assert.equal(catalog.resolveRoute('#courses').page, 'catalog');
@@ -94,10 +95,11 @@ test('legacy domain bookmarks retain their original collections', () => {
   const sensors = catalog.resolveRoute('#domain/sensors');
   assert.equal(sensors.page, 'domain');
   assert.deepEqual(sensors.domain.courses.map(course => course.id), [
-    'antenna-microwave-engineering', 'communications-engineering', 'computer-vision-image-processing', 'digital-image-signal-compression',
+    'advanced-materials-nanotechnology', 'antenna-microwave-engineering', 'communications-engineering', 'computer-vision-image-processing', 'digital-image-signal-compression',
     'digital-signal-processing', 'electrical-engineering-fundamentals',
-    'electro-optical-infrared-engineering', 'gis', 'guidance-navigation-control', 'lidar-engineering-point-cloud-processing',
-    'mechanical-engineering-materials-science', 'orbital-mechanics-space-systems', 'radar',
+    'electro-optical-infrared-engineering', 'fluid-dynamics-computational-fluid-dynamics', 'gis', 'guidance-navigation-control',
+    'hydrostatics-buoyancy-floating-structures', 'instrumentation-measurement-science', 'lidar-engineering-point-cloud-processing',
+    'mechanical-engineering-materials-science', 'orbital-mechanics-space-systems', 'photonics-laser-engineering', 'radar',
     'rf-electromagnetic-engineering', 'robotics-autonomous-systems', 'sensor-fusion-state-estimation',
     'sonar-underwater-acoustics', 'space-environment-space-weather', 'space-mission-operations-ground-systems',
     'spacecraft-systems-engineering', 'synthetic-aperture-radar-imaging',

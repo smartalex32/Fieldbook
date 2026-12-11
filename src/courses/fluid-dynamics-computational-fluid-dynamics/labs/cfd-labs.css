@@ -1,0 +1,132 @@
+.cfd-lab {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.cfd-lab .lab-controls {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+}
+
+.cfd-lab .lab-control,
+.cfd-lab .lab-caption,
+.cfd-lab .extra-control output,
+.cfd-lab .extra-metrics dt,
+.cfd-lab .extra-metrics dd {
+  font-size: 1rem;
+}
+
+.cfd-lab .lab-control,
+.cfd-lab .lab-caption,
+.cfd-lab summary,
+.cfd-lab .cfd-status {
+  overflow-wrap: anywhere;
+}
+
+.cfd-lab :is(input[type='range'], select, summary, button) {
+  min-height: 2.75rem;
+  scroll-margin-block: calc(var(--site-header-height, 0px) + var(--lesson-tabs-height, 44px) + 12px) 12px;
+}
+
+.cfd-lab select {
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  padding-inline: 0.5rem;
+  font: inherit;
+  width: 100%;
+}
+
+.cfd-lab :focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.cfd-lab [aria-disabled='true'] {
+  opacity: 0.65;
+}
+
+.cfd-series-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.cfd-series-key li {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.4rem;
+  overflow-wrap: anywhere;
+}
+
+.cfd-series-key svg {
+  flex: none;
+}
+
+.cfd-readouts {
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.cfd-readouts summary {
+  cursor: pointer;
+  padding: 0.5rem 0.75rem;
+}
+
+.cfd-table-scroll {
+  overflow-x: auto;
+  min-width: 0;
+  padding-inline: 0.4rem;
+  scroll-margin-block: calc(var(--site-header-height, 0px) + var(--lesson-tabs-height, 44px) + 12px) 12px;
+}
+
+.cfd-table-scroll table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.cfd-table-scroll caption {
+  padding: 0.4rem;
+  text-align: left;
+}
+
+.cfd-table-scroll :is(th, td) {
+  padding: 0.35rem 0.55rem;
+  text-align: left;
+  border-top: 1px solid var(--line);
+}
+
+.cfd-table-scroll tbody :is(th, td) {
+  white-space: nowrap;
+}
+
+.cfd-status {
+  justify-self: start;
+  margin: 0;
+  padding: 0.35rem 0.6rem;
+  border: 1px solid var(--chart-axis);
+  border-radius: var(--radius);
+}
+
+.cfd-status[data-warning='true'] {
+  border-color: var(--chart-warning);
+}
+
+.cfd-step-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.cfd-field svg {
+  max-height: 380px;
+}
+
+.cfd-lab .axis-title {
+  font-size: 15px;
+}

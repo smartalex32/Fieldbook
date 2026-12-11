@@ -1,0 +1,87 @@
+.materials-lab {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.materials-controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.materials-select {
+  display: grid;
+  align-content: start;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.materials-select select {
+  width: 100%;
+  min-width: 0;
+  min-height: 2.75rem;
+  padding-inline: 0.45rem;
+  color: var(--text);
+  background: var(--plot);
+  border: 1px solid var(--chart-axis);
+  border-radius: 0.4rem;
+  font-size: max(1rem, 16px);
+}
+
+.materials-lab :is(select, input, summary, .materials-table) {
+  scroll-margin-block: calc(var(--site-header-height, 0px) + var(--lesson-tabs-height, 44px) + 12px) 12px;
+}
+
+.materials-lab :is(select, input, summary, .materials-table):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.materials-lab :is(summary, input[type="range"]) {
+  min-height: 2.75rem;
+}
+
+.materials-lab summary {
+  align-content: center;
+  width: fit-content;
+  cursor: pointer;
+}
+
+.materials-table {
+  max-width: 100%;
+  overflow-x: auto;
+  margin-block: 0.4rem;
+}
+
+.materials-table table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.materials-table :is(th, td) {
+  padding: 0.35em 0.65em;
+  border-bottom: 1px solid var(--chart-axis);
+}
+
+.materials-table td {
+  font-variant-numeric: tabular-nums;
+}
+
+.materials-lab .lab-metrics dd {
+  overflow-wrap: anywhere;
+}
+
+.materials-lab .square-plot {
+  width: min(100%, 24rem);
+  justify-self: center;
+}
+
+.materials-lab .axis-title {
+  font-size: 14px;
+}
+
+.materials-lab .materials-decision {
+  border-inline-start: 3px solid var(--chart-warning);
+  padding-inline-start: 0.6rem;
+}

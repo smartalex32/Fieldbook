@@ -1,0 +1,198 @@
+import { expect, test } from '@playwright/test';
+import { catalog } from '../src/courses.js';
+import { courseHref } from '../src/catalog.js';
+import { checkCourseExperience } from './fixtures/course-experience.js';
+
+const courseId = 'advanced-materials-nanotechnology';
+const course = catalog.coursesById.get(courseId);
+const base = '/#course/' + courseId;
+
+if (course) checkCourseExperience(courseId, { checkConsole: true });
+
+test.describe('Advanced Materials lab acceptance', () => {
+  test.skip(!course, 'The integration branch registers the course.');
+
+  for (const width of [320, 1280]) {
+    for (const theme of ['light', 'dark']) {
+      test.describe(`${width}px ${theme} at 200% text`, () => {
+        test.use({ viewport: { width, height: 850 }, colorScheme: theme, reducedMotion: 'reduce', hasTouch: width === 320 });
+
+        test('every lab stays operable at its bounds and exposes exact values', async ({ page }) => {
+          test.setTimeout(60_000);
+          const errors = [];
+          page.on('pageerror', error => errors.push(error.message));
+          page.on('console', message => {
+            if (message.type() === 'error') errors.push(message.text());
+          });
+          await page.goto(base + '/overview');
+          const main = page.getByRole('main');
+          await expect(main.getByRole('heading', { level: 1 })).toHaveText(course.title);
+          await page.evaluate(() => {
+            document.documentElement.style.fontSize = '200%';
+          });
+
+          for (const lesson of course.lessons.filter(lesson => lesson.lab)) {
+            await test.step(lesson.id, async () => {
+              await page.goto(base + '/' + lesson.id);
+              const lab = main.getByRole('region', { name: course.labs[lesson.lab].title });
+              const exact = lab.locator('summary').getByText('Inspect exact values');
+              await expect(exact).toBeVisible();
+              await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+              await expect(page.locator('html')).toHaveCSS('font-size', '32px');
+              for (const slider of await lab.getByRole('slider').all()) {
+                const initial = await slider.inputValue();
+                await slider.press('Home');
+                await expect(slider).toHaveValue(await slider.getAttribute('min'));
+                await slider.press('End');
+                await expect(slider).toHaveValue(await slider.getAttribute('max'));
+                await expect(lab).not.toContainText(/\b(?:NaN|Infinity|undefined)\b/);
+                const reset = lab.getByRole('button', { name: 'Reset lab parameters' });
+                if (width === 320) await reset.tap();
+                else await reset.press('Enter');
+                await expect(slider).toHaveValue(initial);
+              }
+
+              if (width === 320) await exact.tap();
+              else await exact.press('Enter');
+              const tableRegion = lab.getByRole('region', { name: 'Exact values' });
+              await expect(tableRegion.getByRole('table')).toBeVisible();
+              await tableRegion.press('End');
+              if (await tableRegion.evaluate(element => element.scrollWidth > element.clientWidth)) {
+                await expect.poll(() => tableRegion.evaluate(element => element.scrollLeft)).toBeGreaterThan(0);
+                await tableRegion.press('Home');
+                await expect.poll(() => tableRegion.evaluate(element => element.scrollLeft)).toBe(0);
+              }
+              await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+              const overflow = await lab.locator('svg[role="img"]').evaluateAll(figures => figures.flatMap(figure => {
+                const view = figure.viewBox.baseVal;
+                return [...figure.querySelectorAll('text')].flatMap(label => {
+                  const box = label.getBoundingClientRect();
+                  const bounds = figure.getBoundingClientRect();
+                  if (bounds.width === 0 || bounds.height === 0 || !view.width) return [];
+                  return box.left >= bounds.left - 0.5 && box.right <= bounds.right + 0.5 &&
+                    box.top >= bounds.top - 0.5 && box.bottom <= bounds.bottom + 0.5 ? [] : [label.textContent];
+                });
+              }));
+              expect(overflow).toEqual([]);
+            });
+          }
+          expect(errors).toEqual([]);
+        });
+      });
+    }
+  }
+
+  test('visible chart markers and decision states agree with the independent witnesses', async ({ page }) => {
+    await page.goto(base + '/surface-area-at-small-scales');
+    const surface = page.getByRole('region', { name: 'Expose surface at fixed volume' });
+    await expect(surface.locator('circle[data-point-label="Selected area gain 1 times"]')).toBeVisible();
+    await surface.getByRole('slider', { name: 'Subdivisions per edge' }).press('ArrowRight');
+    await expect(surface.locator('circle[data-point-label="Selected area gain 2 times"]')).toBeVisible();
+    await expect(surface.getByText('1.200e+8 m⁻¹')).toBeVisible();
+
+    await page.goto(base + '/heat-and-charge-paths');
+    const transport = page.getByRole('region', { name: 'Trace electrical and thermal resistance' });
+    await expect(transport.locator('circle[data-point-label="Selected thermal total 600 K/W"]')).toBeVisible();
+    const penalty = transport.getByRole('slider', { name: 'Contact multiplier' });
+    await penalty.press('ArrowRight');
+    await penalty.press('ArrowRight');
+    await expect(transport.locator('circle[data-point-label="Selected thermal total 700 K/W"]')).toBeVisible();
+    await expect(transport.getByText('30.0 mΩ')).toBeVisible();
+
+    await page.goto(base + '/composite-load-sharing');
+    const composite = page.getByRole('region', { name: 'Compare composite load sharing' });
+    await expect(composite.getByText('49.80 GPa', { exact: true })).toHaveCount(2);
+    await expect(composite.getByText('4.92 GPa', { exact: true })).toBeVisible();
+    const baseline = composite.locator('circle[data-point-label="Selected process estimate 49.80 GPa"]');
+    await expect(baseline).toBeVisible();
+    const initialY = await baseline.getAttribute('cy');
+    await composite.getByRole('combobox', { name: 'Alignment' }).selectOption('planar');
+    const transfer = composite.getByRole('slider', { name: 'Load-transfer factor' });
+    for (let index = 0; index < 4; index++) await transfer.press('ArrowLeft');
+    const adjusted = composite.locator('circle[data-point-label="Selected process estimate 12.60 GPa"]');
+    await expect(adjusted).toBeVisible();
+    expect(Number(await adjusted.getAttribute('cy'))).toBeGreaterThan(Number(initialY));
+    await expect(composite.getByText('Below 35 GPa.')).toBeVisible();
+    await composite.getByRole('combobox', { name: 'Alignment' }).selectOption('spatial');
+    await composite.getByRole('slider', { name: 'Reinforcement modulus' }).press('Home');
+    await transfer.press('Home');
+    await expect(composite.getByText('2.60 GPa', { exact: true })).toBeVisible();
+    await expect(composite.getByText(/falls below the perfectly bonded solid comparison/)).toBeVisible();
+    const fibre = composite.getByRole('slider', { name: 'Fibre volume in the solids' });
+    await fibre.press('End');
+    await expect(fibre).toHaveValue('60');
+
+    await page.goto(base + '/quantum-confinement');
+    const well = page.getByRole('region', { name: 'Compare confined energy levels' });
+    await expect(well.locator('circle[data-point-label="Selected level 2 at 0.3760 eV"]')).toBeVisible();
+    await expect(well.locator('circle[data-point-label="Selected level 1 at 0.0940 eV"]')).toBeVisible();
+    await well.getByRole('slider', { name: 'Well width' }).press('End');
+    const levelOne = well.locator('circle[data-point-label^="Selected level 1"]');
+    const levelTwo = well.locator('circle[data-point-label^="Selected level 2"]');
+    expect(Number(await levelOne.getAttribute('cy'))).toBeGreaterThan(Number(await levelTwo.getAttribute('cy')));
+    await well.getByRole('slider', { name: 'Well width' }).press('Home');
+    await expect(well.getByText('1.1281 eV', { exact: true })).toBeVisible();
+    await expect(well.locator('circle[data-point-label="Selected level 2 at 1.5041 eV"]')).toBeVisible();
+    const equation = page.locator('#concepts .equation-trigger').first();
+    await equation.press('Enter');
+    await expect(page.getByRole('tooltip')).toContainText('Well width in metres.');
+    await page.keyboard.press('Escape');
+    await expect(equation).toBeFocused();
+
+    await page.goto(base + '/screen-material-options');
+    const selection = page.getByRole('region', { name: 'Screen enclosure materials' });
+    await expect(selection.getByText('Laminate is the lightest passing option.')).toBeVisible();
+    await expect(selection.locator('g[data-candidate-result="Laminate passes"] circle')).toBeVisible();
+    const panelGuide = selection.locator('line[data-index-guide="Panel equal-index guide"]');
+    await expect(panelGuide).toBeVisible();
+    const panelStart = await panelGuide.getAttribute('y1');
+    await selection.getByRole('combobox', { name: 'Ideal index geometry' }).selectOption('tie');
+    const tieGuide = selection.locator('line[data-index-guide="Tie equal-index guide"]');
+    await expect(tieGuide).toBeVisible();
+    expect(await tieGuide.getAttribute('y1')).not.toBe(panelStart);
+    const retention = selection.getByRole('slider', { name: 'Minimum wet stiffness retention' });
+    for (let index = 0; index < 5; index++) await retention.press('ArrowRight');
+    await expect(selection.getByText('Metal is the lightest passing option.')).toBeVisible();
+    await expect(selection.locator('g[data-candidate-result="Laminate fails"] path')).toBeVisible();
+    await selection.getByRole('slider', { name: 'Maximum dry mass' }).press('Home');
+    await expect(selection.getByText('No candidate passes all constraints.')).toBeVisible();
+    await expect(selection.getByText('Passing dry mass')).toHaveCount(0);
+    await expect(tieGuide).toHaveCount(0);
+  });
+
+  test('every orientation leads into the intended practice and direct route keeps the reading link', async ({ page }) => {
+    for (const unit of course.curriculum.flatMap(group => group.units)) {
+      const first = unit.lessons[0];
+      const next = unit.lessons.find(lesson => !lesson.intro);
+      const main = page.getByRole('main');
+      await page.goto('/' + courseHref(course, first));
+      const action = main.getByRole('link', { name: 'Next lesson' });
+      await expect(action).toHaveAttribute('href', courseHref(course, unit.lessons[1]));
+      await action.press('Enter');
+      await expect(main.getByRole('heading', { level: 1 })).toHaveText(unit.lessons[1].title);
+      await page.goto('/' + courseHref(course, next));
+      await expect(main.getByRole('link', { name: first.title, exact: true })).toHaveAttribute('href', courseHref(course, first));
+    }
+  });
+
+  test('static figures keep their labels in frame at 320px with enlarged text', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 800 });
+    for (const lesson of course.lessons.filter(item => item.illustration)) {
+      await page.goto('/' + courseHref(course, lesson));
+      await page.evaluate(async () => {
+        document.documentElement.style.fontSize = '200%';
+        await document.fonts.ready;
+      });
+      const svg = page.locator('.static-illustration > svg');
+      await expect(svg).toBeVisible();
+      const clipped = await svg.evaluate(figure => {
+        const { width, height } = figure.viewBox.baseVal;
+        return Array.from(figure.querySelectorAll('text')).filter(text => {
+          const box = text.getBBox();
+          return box.x < 0 || box.y < 0 || box.x + box.width > width || box.y + box.height > height;
+        }).map(text => text.textContent);
+      });
+      expect(clipped, lesson.id).toEqual([]);
+    }
+  });
+});
