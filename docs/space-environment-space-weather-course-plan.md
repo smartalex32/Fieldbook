@@ -421,3 +421,21 @@ The course follows the [Batch 16 visual design](batch-16/visual-design.md#4-cour
 Gemini 4 Neon independently reviewed the recovered pure models on 11 December 2026 (review commit 5af7352c in the integration checkout). The course workstream addressed SE-1 through SE-3 with the focused Node suite, corrected gyro and mirror witnesses, explicit finite-gyroradius caveats, finite degenerate traces, an interpolated lifetime time cap and cycle sampling that retains solar activity variation. The integration lead retained the remaining review findings.
 
 The author checked all 49 lessons against the sequence, plain-English standard and source map. The focused suite checks lesson order and links, all scored routes, TeX, physical reference values and limits. Independent instructional review and human subject-matter review remain pending.
+
+### Maintainability review
+
+The manifest imports only course data and React’s lazy loader. JSX, pure models and the frozen density table stay under the course. The standalone catalog test verifies the 49 lesson IDs, prerequisite order, 37 checks, 12 reviews, capstone and supporting routes. The frozen table byte content and existing published IDs were preserved. The course collects optional cross-course overview links in the preparation map for registry integration.
+
+### Desktop acceptance
+
+Chromium headless at 1,280 × 820 passed in Field Paper at default text size and Blueprint Dark at 200% text, with pointer and keyboard input. A temporary production fixture exposed the course through the existing learner routing with an in-memory registry extension. Checks covered the domain and overview, all lesson routes, figure expansion and return focus, glossary, revealable practice, scoring, completion persistence, reference and sources. The production fixture compiled and loaded every course media entry point.
+
+### Mobile acceptance
+
+Chromium phone emulation at 390 × 820 and 320 × 820 passed with touch and keyboard. The 320 px cases used both themes and 200% text. The learner could navigate, operate labs and reset state, open and keyboard-scroll the value tables, and submit the unit review and capstone. The full page fit the viewport. No physical device was used.
+
+### Adversarial UI testing
+
+The same fixture used reduced motion, minimum and maximum slider settings, alternate select options and five viewport/theme/text combinations across all lessons. Readouts stayed finite, pages had no horizontal overflow, and figure and table focus checks passed. A simulated HTTP 503 on a lazy lab chunk showed the recovery action. Reloading after restoring the asset loaded the lab. A separate sweep exercised 24 combinations of particle, drag and standoff control limits.
+
+The 15 focused Node tests, type check, production build and whitespace check passed. The PostgreSQL-backed repository suite passed 882 tests and failed the planned-listing reservation check in test/learning.test.js. The same 15-listings-versus-zero-reservations failure reproduced on the unmodified handoff base ac253bf6. Final registered browser checks and pull request evidence remain with integration.
