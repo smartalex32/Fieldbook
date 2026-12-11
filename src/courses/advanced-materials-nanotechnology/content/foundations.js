@@ -29,7 +29,7 @@ export const atomicStructure = [
     ],
     example: ['Count one face-centred cubic cell', 'Eight corners contribute 8 × ⅛ = 1 atom. Six faces contribute 6 × ½ = 3 atoms. Together the conventional cell accounts for 4 atoms. The same counting works regardless of the scale used to draw it.'],
     practice: [['A body-centred cubic cell has an atom at each corner and one at its centre. How many atoms count towards the cell?', 'The corners contribute 8 × ⅛ = 1. The centre belongs entirely to the cell, so the total is 2.']],
-    check: ['What does the lack of a long-range repeat in a glass imply?', ['Its atoms have no neighbours', 'Its atoms have local bonds without long-range periodic order', 'Its unit cell contains one atom'], 1, 'Glass can have consistent local bonding without a pattern that tiles the whole solid.'],
+    check: ['What does the lack of a long-range repeat in a glass imply?', ['Its atoms form a crystal with an unusually large repeating cell', 'It has local bonds without long-range periodic order', 'Its atoms have a repeating pattern that continues across the solid'], 1, 'Glass can have consistent local bonding without a pattern that tiles the whole solid.'],
     sources: [s.mit],
   }),
   lesson({
@@ -45,7 +45,7 @@ export const atomicStructure = [
     ],
     example: ['Compare two thin coatings', 'Two nominally identical films cover the same metal. One has closed pores inside. The other has connected pores running from the outside to the metal. For a water barrier, the continuous paths in the second film are more concerning even if the total pore volume is identical.'],
     practice: [['A micrograph of a stained window shows a crack following the film–glass boundary. Which feature would you inspect next?', 'Check the film–glass interface and the edge where the crack began. Its path makes adhesion or interface stress plausible. It does not by itself establish what initiated the crack.']],
-    check: ['Which observation best distinguishes two grains of the same phase?', ['Two different material compositions', 'Two different orientations of the same crystal arrangement', 'Two different external panel thicknesses'], 1, 'The crystal repeat has the same kind of order in both grains but points in a different direction.'],
+    check: ['Which observation best distinguishes two grains of the same phase?', ['Two different chemical compositions separated by an interface', 'Two orientations of the same crystal arrangement', 'Two different crystal structures with the same orientation'], 1, 'The crystal repeat has the same kind of order in both grains but points in a different direction.'],
     sources: [s.mit, s.am],
   }),
   lesson({

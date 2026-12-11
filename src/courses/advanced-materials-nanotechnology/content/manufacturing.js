@@ -94,7 +94,7 @@ export const manufacturing = [
     ],
     example: ['Test the loaded direction', 'Synthetic coupons show 55 GPa for one build direction and 38 GPa for another, both in the final machining condition. The part’s load primarily follows the second direction and the floor is 45 GPa. Use 38 GPa for this first screen and investigate a changed orientation before approving it.'],
     practice: [['An internal pore appears in parts from one build location. What comparison can help separate position from a powder-lot effect?', 'Hold the lot and the rest of the process fixed and sample multiple positions in the same build and across repeat builds. Compare the location dependence before attributing the pore to powder.']],
-    check: ['Which test best addresses a notch next to the bracket fastener?', ['A representative bracket or detail test with the notch and fastener geometry', 'A tensile coupon cut from an unrelated rolled sheet', 'An outer dimension check on another bracket'], 0, 'The actual detail is needed to reproduce the local load path and stress concentration.'],
+    check: ['Which test best addresses a notch next to the bracket fastener?', ['A bracket test with the same notch and fastener layout', 'A tensile test of a smooth coupon printed in the same direction', 'A dimensional check of the notch and fastener layout on the bracket'], 0, 'The actual detail is needed to reproduce the local load path and stress concentration.'],
     sources: [s.am, s.nasa],
   }),
   lesson({

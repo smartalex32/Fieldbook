@@ -25,7 +25,7 @@ export const carbonMaterials = [
     ],
     example: ['Convert a reporting convention', 'Divide 340 N/m by 0.335 × 10⁻⁹ m, the graphite layer spacing the authors used, to get about 1.01 TPa. Dividing 42 N/m by the same spacing gives about 125 GPa. The paper rounds the latter to 130 ± 10 GPa. This gives an equivalent in-plane stress scale. A different thickness changes the number in pascals.'],
     practice: [['A team divides 340 N/m by a hypothetical 0.50 nm thickness. What happens to the equivalent modulus?', 'It becomes 680 GPa. The original sheet stiffness in N/m stays the same. Choosing a thickness changes the bulk-style representation.']],
-    check: ['Which result can support a design allowable for a full composite bracket?', ['A defect-free calculation at 0 K', 'A suspended monolayer indentation result alone', 'Representative bracket and material-system evidence under relevant conditions'], 2, 'Part allowables must reflect the manufactured system, geometry, load path and conditions.'],
+    check: ['Which result can support a design allowable for a full composite bracket?', ['A defect-free calculation at 0 K for the proposed reinforcement chemistry', 'A suspended monolayer tested by indentation at several temperatures', 'Bracket tests with the proposed lay-up and service loads'], 2, 'Part allowables must reflect the manufactured system, geometry, load path and conditions.'],
     sources: [s.lee, s.liu, s.cmh],
   }),
   lesson({
@@ -71,7 +71,7 @@ export const carbonMaterials = [
     ],
     example: ['Let shape change the result', 'For a uniform rectangular film with negligible contact resistance and contacts along the whole ends, current flows through a series of square regions. A 30 Ω per square film 30 mm long and 10 mm wide has three squares, giving about 90 Ω. An actual transferred window can have local tears or poor contacts, which the calculation omits.'],
     practice: [['A supplier repeats the 90% transmittance figure for a finished window. What evidence would you request first?', 'Request transmittance of the complete window over the required wavelength range and angle, across representative lots and after service conditioning. Ask what reference substrate the result used.']],
-    check: ['A published four-layer point meets the optical and electrical targets. What evidence is still needed to approve repeated production?', ['Another ideal single-layer calculation', 'Distribution and ageing data from representative lots of the integrated design', 'The same specimen’s best point at a second wavelength only'], 1, 'Acceptance concerns repeated manufactured windows under service conditions. One demonstration is evidence for feasibility.'],
+    check: ['A published four-layer point meets the optical and electrical targets. What evidence is still needed to approve repeated production?', ['A calculation of electrical resistance for an ideal single layer', 'Lot variability and ageing data for the integrated design', 'A second wavelength scan of the original best-performing specimen'], 1, 'Acceptance concerns repeated manufactured windows under service conditions. One demonstration is evidence for feasibility.'],
     sources: [s.dikin, s.bae, s.cmh],
   }),
 ];
@@ -104,7 +104,7 @@ export const lightweightStructures = [
     ],
     example: ['Compare the model extremes', 'Use the synthetic 120 GPa fibre and 3 GPa matrix at 40% fibre. Equal strain gives 0.40 × 120 + 0.60 × 3 = 49.8 GPa. Equal stress gives 1 ÷ (0.40/120 + 0.60/3) = about 4.92 GPa. The two values differ because the soft phase deforms more in the second model.'],
     practice: [['The same phases are present at 50% each. What does the equal-strain model predict?', 'The arithmetic average is 0.50 × 120 GPa + 0.50 × 3 GPa = 61.5 GPa, for aligned ideal load sharing.']],
-    check: ['What should determine the design modulus across the plies of a manufactured panel?', ['The highest fibre modulus in a supplier table', 'A relevant transverse test or validated laminate model for the lay-up', 'The ideal axial result at the same fibre fraction'], 1, 'The transverse response depends on the matrix, architecture and interfaces. Use evidence covering that direction.'],
+    check: ['What should determine the design modulus across the plies of a manufactured panel?', ['The highest longitudinal fibre modulus reported by the supplier', 'A transverse test or validated model of the lay-up', 'An ideal axial result for an otherwise identical laminate'], 1, 'The transverse response depends on the matrix, architecture and interfaces. Use evidence covering that direction.'],
     sources: [s.cmh, s.nasa, s.iit],
   }),
   lesson({

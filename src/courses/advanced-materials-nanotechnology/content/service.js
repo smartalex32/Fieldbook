@@ -25,7 +25,7 @@ export const service = [
     ],
     example: ['Move from active mass to electrode mass', 'A synthetic electrode contains 0.80 g active powder measured at 300 mAh/g, giving 240 mAh of charge capacity. Binder, conductor and collector bring the mass to 1.20 g. The capacity per gram of this electrode is 240 mAh ÷ 1.20 g = 200 mAh/g. Further mass and a usable voltage profile enter a cell-level energy comparison.'],
     practice: [['A cell delivers 0.60 Ah at an average 3.2 V during a specified discharge. What energy did it deliver?', 'Multiply 0.60 Ah by 3.2 V to get about 1.92 Wh. The average voltage must represent the same discharge.']],
-    check: ['Which comparison supports longer overnight service at a fixed cell mass?', ['Finished-cell usable energy after relevant cycling and at the station temperature', 'Active material capacity from two different half-cell rates alone', 'The larger theoretical capacity of the new element'], 0, 'Delivered service depends on usable energy and the whole cell under the required conditions.'],
+    check: ['Which comparison supports longer overnight service at a fixed cell mass?', ['Usable cell energy after cycling at the required conditions', 'Active material capacity after cycling at each half-cell rate', 'Theoretical capacity and active fraction of the proposed electrode'], 0, 'Delivered service depends on usable energy and the whole cell under the required conditions.'],
     sources: [s.chan, s.iit],
   }),
   lesson({
@@ -81,7 +81,7 @@ export const selection = [
     ],
     example: ['Use the spread as a question', 'Three synthetic production lots gave 42, 46 and 49 GPa for one wet-conditioned coupon each, with reported measurement uncertainty of ±1 GPa per specimen. The lowest indicated value is 42 GPa. Subtracting 1 GPa gives a simple lower screen of 41 GPa for that observation. The 7 GPa range across observations and the sparse samples call for repeat coupons and more lots before declaring an allowable.'],
     practice: [['The measured lots agree closely but all tests use one unverified thickness instrument. What remains uncertain?', 'A shared measurement bias may shift every derived modulus. Compare the thickness readings with a traceable reference and evaluate the uncertainty separately from lot variability.']],
-    check: ['Which sampling plan can reveal between-lot variability?', ['Repeated readings on the same coupon', 'Matched coupons from multiple independently produced lots', 'One numerical model run for an ideal material'], 1, 'Measurements must span distinct lots to include variation between them.'],
+    check: ['Which sampling plan can reveal between-lot variability?', ['Repeated readings at matched locations on the same coupon', 'Matched coupons from independent production lots', 'Matched coupons from one lot measured on two instruments'], 1, 'Measurements must span distinct lots to include variation between them.'],
     sources: [s.cmh, s.nasa, s.am],
   }),
   lesson({
