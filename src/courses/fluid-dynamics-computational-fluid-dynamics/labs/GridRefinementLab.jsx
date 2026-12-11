@@ -16,7 +16,7 @@ export default function GridRefinementLab() {
   return <div className="extra-lab cfd-lab">
     <LabSelect name="Refinement method" value={method} onChange={setMethod} choices={Object.entries(methods)} />
     <p className="lab-caption">Two teaching comparisons. The upper chart recomputes a 1D steady diffusion model against a manufactured sine reference. The lower chart uses synthetic pipe-pressure outputs to illustrate three-grid extrapolation and an intended-use comparison.</p>
-    <Axes label="Error against the manufactured velocity profile as the grid is refined" xLabel="Intervals (doublings)" yLabel="log₁₀ RMS error (m/s)"
+    <Axes label="Error against the manufactured velocity profile as the grid is refined" xLabel="log₂ Intervals" yLabel="log₁₀ RMS error (m/s)"
       xDomain={[1.8, 5.15]} yDomain={[-4.1, -0.8]} xTicks={[2, 3, 4, 5]} compactXTicks={[2, 3, 4, 5]}
       yTicks={[-4, -3, -2, -1]} responsive>
       {(x, y) => <>
@@ -59,7 +59,7 @@ function PressureComparison() {
     <p className="cfd-status" data-warning={!open || comparison > tolerance}>{estimate.status}. {open
       ? comparison <= tolerance + 1e-12 ? 'Within the teaching tolerance.' : 'Outside the teaching tolerance.'
       : 'No numerical allowance or tolerance result from this sequence.'}</p>
-    <Axes label="Synthetic three-grid pressure values and benchmark allowance" xLabel="Spacing / fine spacing" yLabel="Pressure loss (Pa)"
+    <Axes label="Synthetic three-grid pressure values and benchmark allowance" xLabel="Spacing / fine spacing" yLabel="Loss (Pa)"
       xDomain={[0, 4.2]} yDomain={[9.5, 10.75]} xTicks={[0, 1, 2, 3, 4]} compactXTicks={[0, 1, 2, 3, 4]}
       yTicks={[9.5, 10, 10.5]} responsive>
       {(x, y) => <>

@@ -56,7 +56,7 @@ export default function TransportLab() {
       ...(numericalDiffusivity === null ? [] : [['Upwind numerical diffusivity', numericalDiffusivity.toFixed(4) + ' m²/s']]),
     ]} />
     <Axes label="Exact and computed tracer concentration in the periodic channel" xLabel="Distance (m)"
-      yLabel={scale === 1 ? 'Concentration (kg/m³)' : 'Concentration ÷ ' + scale + ' (kg/m³)'}
+      yLabel={scale === 1 ? 'Concentration (kg/m³)' : 'c ÷ ' + scale + ' (kg/m³)'}
       xDomain={[0, domainLength]} yDomain={[hasUndershoot ? -range : -0.06, range]}
       xTicks={[0, 1, 2, 3, 4]} compactXTicks={[0, 1, 2, 3, 4]} yTicks={hasUndershoot ? [-range, 0, range] : [0, 1]} responsive>
       {(x, y) => <>

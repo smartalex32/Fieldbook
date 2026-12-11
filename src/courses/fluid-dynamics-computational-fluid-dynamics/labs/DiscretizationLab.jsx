@@ -6,7 +6,7 @@ import { diffusionProfile, exactVelocity, methods } from './discrete-models.js';
 const grids = [4, 8, 16, 32];
 const positions = samples(0, 1, 65);
 const reference = positions.map(position => [position, exactVelocity(position)]);
-const tones = { difference: 'model', volume: 'secondary', element: 'limit' };
+const tones = { difference: 'model', volume: 'secondary', element: 'alternate' };
 
 export default function DiscretizationLab() {
   const [intervals, setIntervals] = useState(4);

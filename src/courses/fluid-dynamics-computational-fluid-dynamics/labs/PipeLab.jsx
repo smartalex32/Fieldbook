@@ -17,7 +17,8 @@ export default function PipeLab() {
   const transition = regime === 'Transition';
   const pressureText = pressureLoss === null ? 'Undetermined in transition' : pressureLoss.toFixed(2) + ' Pa';
   const flowText = friction === null ? 'Undetermined in transition' : friction.toFixed(4);
-  const yMax = Math.max(0.1, 2 * meanSpeed);
+  const yMax = Math.max(0.10, Number((2 * meanSpeed).toFixed(2)));
+  const pressureMax = Math.max(25, Math.ceil(pressureLoss / 25) * 25);
   return <div className="extra-lab cfd-lab">
     <div className="lab-controls">
       <Slider name="Mean pipe speed (m/s)" min={0.01} max={0.8} step={0.01} value={meanSpeed}
@@ -36,8 +37,8 @@ export default function PipeLab() {
       ...(laminar ? [['Centre speed', (2 * meanSpeed).toFixed(3) + ' m/s']] : []),
     ]} />
     <Axes label="Darcy friction factor across laminar, transition and turbulent Reynolds numbers"
-      xLabel="log₁₀ Reynolds number" yLabel="Darcy factor" xDomain={[1.65, 4.25]} yDomain={[0, 1.35]}
-      xTicks={[2, 3, 4]} compactXTicks={[2, 3, 4]} yTicks={[0, 0.4, 0.8, 1.2]} responsive>
+      xLabel="log₁₀ Reynolds number" yLabel="log₁₀ Darcy factor" xDomain={[1.65, 4.25]} yDomain={[-1.8, 0.2]}
+      xTicks={[2, 3, 4]} compactXTicks={[2, 3, 4]} yTicks={[-1.5, -1, -0.5, 0]} responsive>
       {(x, y, top, bottom) => {
         const transitionStart = x(Math.log10(2300));
         const transitionEnd = x(Math.log10(4000));
@@ -46,22 +47,22 @@ export default function PipeLab() {
             <line y2="7" stroke="var(--chart-warning)" strokeWidth="2" />
           </pattern></defs>
           <rect x={transitionStart} y={top} width={transitionEnd - transitionStart} height={bottom - top} fill={'url(#' + hatch + ')'} opacity="0.65" />
-          <PlotLine name="Laminar factor" x={x} y={y} points={samples(1.7, Math.log10(2300), 32).map(log => [log, 64 / 10 ** log])} />
-          <PlotLine name="Turbulent factor" tone="model" x={x} y={y} points={samples(Math.log10(4000), 4.25, 32).map(log => [log, haalandFactor(10 ** log, roughness)])} />
-          {friction !== null && <circle data-reading="Darcy factor" cx={x(Math.log10(reynolds))} cy={y(friction)} r="5" fill="var(--text)" />}
+          <PlotLine name="Laminar factor" x={x} y={y} points={samples(1.7, Math.log10(2300), 32).map(log => [log, Math.log10(64) - log])} />
+          <PlotLine name="Turbulent factor" tone="model" x={x} y={y} points={samples(Math.log10(4000), 4.25, 32).map(log => [log, Math.log10(haalandFactor(10 ** log, roughness))])} />
+          {friction !== null && <circle data-reading="Darcy factor" cx={x(Math.log10(reynolds))} cy={y(Math.log10(friction))} r="5" fill="var(--text)" />}
         </>;
       }}
     </Axes>
     <SeriesKey entries={[[exact, 'reference'], [correlation, 'model'], [gap, 'limit']]} />
     {laminar && <>
       <Axes label="Exact parabolic pipe velocity profile" xLabel="Radius fraction r/R" yLabel="Speed (m/s)"
-        xDomain={[0, 1]} yDomain={[0, yMax]} xTicks={[0, 0.5, 1]} compactXTicks={[0, 0.5, 1]} yTicks={[0]} responsive>
+        xDomain={[0, 1]} yDomain={[0, yMax]} xTicks={[0, 0.5, 1]} compactXTicks={[0, 0.5, 1]} yTicks={[0, yMax]} responsive>
         {(x, y) => <PlotLine name="Poiseuille velocity" x={x} y={y}
           points={samples(0, 1, 41).map(fraction => [fraction, laminarSpeed(meanSpeed, fraction)])} />}
       </Axes>
       <Axes label="Exact pipe pressure relative to the downstream tap" xLabel="Tap span (m)" yLabel="Pressure (Pa)"
-        xDomain={[0, pipe.tapSpan]} yDomain={[0, Math.ceil(pressureLoss / 10) * 10]}
-        xTicks={[0, 1, 2, 3]} compactXTicks={[0, 1, 2, 3]} yTicks={[0]} responsive>
+        xDomain={[0, pipe.tapSpan]} yDomain={[0, pressureMax]}
+        xTicks={[0, 1, 2, 3]} compactXTicks={[0, 1, 2, 3]} yTicks={[0, pressureMax]} responsive>
         {(x, y) => <PlotLine name="Poiseuille pressure" x={x} y={y} points={[[0, pressureLoss], [pipe.tapSpan, 0]]} />}
       </Axes>
     </>}

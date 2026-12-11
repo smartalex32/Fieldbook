@@ -5,6 +5,7 @@ import { discretization, transport } from './content/computation.js';
 import { evidence } from './content/evidence.js';
 import { capstone, reviews } from './content/assessments.js';
 import { glossary, reference } from './content/reference.js';
+import { equationNotation } from './content/notation.js';
 
 const unit = (id, title, lessons) => ({
   id,
@@ -70,6 +71,7 @@ export default {
     },
   ],
   glossary,
+  equationNotation,
   reference,
   capstone,
   Illustration: lazy(() => import('./Illustration.jsx')),

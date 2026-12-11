@@ -72,10 +72,11 @@ export function threeGridEstimate(coarse, medium, fine) {
     return { status: 'A grid difference is negligible. Order is indeterminate.' };
   }
   const ratio = earlier / later;
-  if (ratio <= 1) return { status: 'Changes reverse or fail to shrink. Order is indeterminate.' };
+  if (!Number.isFinite(ratio) || ratio <= 1) return { status: 'Changes reverse or fail to shrink. Order is indeterminate.' };
   const order = Math.log2(ratio);
   const extrapolated = fine - later / (ratio - 1);
   const uncertainty = 1.25 * Math.abs(fine - extrapolated);
+  if (!Number.isFinite(uncertainty)) return { status: 'Error estimate is outside the finite range' };
   const gci = Math.abs(fine) > negligible ? 100 * uncertainty / Math.abs(fine) : null;
   return { status: 'Consistent with a leading power on this sequence', order, extrapolated, uncertainty, gci };
 }

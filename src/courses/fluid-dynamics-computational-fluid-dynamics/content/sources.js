@@ -9,7 +9,7 @@ export const sources = {
   plate: { label: 'NASA Glenn NPARC archive · Laminar Flat Plate, comparison data', url: 'https://www.grc.nasa.gov/www/wind/valid/fplam/fplam.html' },
   pipe: { label: 'SimScale · Laminar Pipe Flow, setup and Table 4', url: 'https://www.simscale.com/docs/validation-cases/hagen-poiseuille-flow/' },
   su2: { label: 'SU2 · Turbulent NACA 0012, resources and run instructions', url: 'https://su2code.github.io/tutorials/Inc_Turbulent_NACA0012/' },
-  su2Study: { label: 'Economon et al. · AIAA 2018-3111, section IV.D and figure 4', url: 'https://su2code.github.io/documents/AIAA-2018-3111.pdf#page=17' },
+  su2Study: { label: 'T. D. Economon · AIAA 2018-3111, section IV.D and figure 4', url: 'https://su2code.github.io/documents/AIAA-2018-3111.pdf#page=17' },
   tmr: { label: 'Turbulence Modeling Resource · Current benchmark index', url: 'https://tmbwg.github.io/turbmodels/' },
   airfoil: { label: 'Turbulence Model Benchmarking Working Group · 2D NACA 0012 validation and experimental data', url: 'https://tmbwg.github.io/turbmodels/naca0012_val.html' },
   tunnelFile: { label: 'Gregory and O’Reilly · Digitized upper-surface pressure data, R&M 3726', url: 'https://tmbwg.github.io/turbmodels/NACA0012_validation/CP_Gregory_expdata.dat' },

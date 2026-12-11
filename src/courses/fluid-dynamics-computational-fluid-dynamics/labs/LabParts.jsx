@@ -7,6 +7,7 @@ export const seriesStyles = {
   reference: { stroke: 'var(--chart-secondary)' },
   model: { stroke: 'var(--chart-primary)', strokeDasharray: '6 4' },
   secondary: { stroke: 'var(--chart-violet)', strokeDasharray: '2 3' },
+  alternate: { stroke: 'var(--chart-blue)', strokeDasharray: '10 3' },
   limit: { stroke: 'var(--chart-warning)', strokeDasharray: '8 3 2 3' },
 };
 
