@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
   deckContactAngle, floodedPontoon, heeledPontoon, instrumentDefaults, integrateStations, layeredInstrument,
-  layeredPressure, loadingDefaults, panelDefaults, polygonProperties, pontoonLoading, pressurePanel, stationsDefaults,
+  layeredPressure, loadingDefaults, panelDefaults, polygonProperties, pontoonLoading, pressurePanel, stationsDefaults, wallSidedArm,
 } from '../src/courses/hydrostatics-buoyancy-floating-structures/labs/models.js';
 
 function close(actual, expected, tolerance = 1e-9) {
@@ -42,6 +42,27 @@ test('upright pontoon matches all preflight witnesses and separates shifts from 
   close(added.gravityPoint.z, 7785 / 9900);
 });
 
+test('local trim stops when an end reaches the deck or emerges', () => {
+  for (const longitudinal of [-3, 3]) {
+    const tooDeep = pontoonLoading({ ...loadingDefaults, hullDepth: 0.75, ballastMass: 4000, longitudinal });
+    assert.equal(tooDeep.status, 'floating');
+    assert.equal(tooDeep.trimAngle, null);
+    assert.equal(tooDeep.bowDraft, null);
+    assert.equal(tooDeep.sternDraft, null);
+
+    const shallowDraft = { ...loadingDefaults, hullDepth: 1.5, beam: 5, payloadHeight: 114, longitudinal };
+    const emerging = pontoonLoading(shallowDraft);
+    assert.equal(emerging.trimAngle, null);
+    assert.equal(emerging.bowDraft, null);
+    assert.equal(emerging.sternDraft, null);
+  }
+  // In the baseline example a 2.7 m shift gives 0.6 m bow draft exactly.
+  const deckContact = pontoonLoading({ ...loadingDefaults, hullDepth: 0.6, longitudinal: 2.7 });
+  assert.equal(deckContact.trimAngle, null);
+  assert.equal(deckContact.bowDraft, null);
+  assert.equal(deckContact.sternDraft, null);
+});
+
 test('free surface uses actual displacement mass, with quarter correction after subdivision', () => {
   const input = { ...loadingDefaults, ballastMass: 1000 };
   const fixed = pontoonLoading(input);
@@ -67,12 +88,17 @@ test('finite-angle section agrees with closed-form wall-sided arms and 90° side
     const point = heeledPontoon(loadingDefaults, angle);
     const phase = angle * Math.PI / 180;
     close(point.area, 1.5);
-    close(point.rightingArm, Math.sin(phase) * (0.9 + 0.75 * Math.tan(phase) ** 2));
+    const reference = wallSidedArm(pontoonLoading(loadingDefaults), angle);
+    close(reference, Math.sin(phase) * (0.9 + 0.75 * Math.tan(phase) ** 2));
+    close(point.rightingArm, reference);
   }
   close(heeledPontoon(loadingDefaults, 0.001).rightingArm / (Math.PI / 180000), 0.9, 1e-8);
   close(heeledPontoon(loadingDefaults, 90).rightingArm, -0.25);
   close(heeledPontoon(loadingDefaults, -90).rightingArm, 0.25);
   const shifted = { ...loadingDefaults, transverse: 1.5 };
+  const moved = heeledPontoon(shifted, 15);
+  close(wallSidedArm(pontoonLoading(shifted), 15), moved.rightingArm);
+  close(moved.initialArm, 0.9 * Math.sin(Math.PI / 12) - 0.1 * Math.cos(Math.PI / 12));
   close(heeledPontoon(shifted, 0).rightingArm, -0.1);
   close(heeledPontoon(shifted, 30).rightingArm - heeledPontoon(loadingDefaults, 30).rightingArm, -0.05 * Math.sqrt(3));
 });
@@ -139,6 +165,12 @@ test('layered instrument matches neutral, homogeneous and boundary force witness
   const uniform = layeredInstrument({ ...instrumentDefaults, lowerDensity: 1000 });
   close(uniform.buoyancyOffset, 0);
   close(uniform.netUp, -12.2625);
+});
+
+test('a fully submerged pressure panel rejects negative or nonfinite lengths', () => {
+  for (const invalid of [{ topDepth: -1 }, { height: -1 }, { height: NaN }, { topDepth: Infinity }]) {
+    assert.throws(() => pressurePanel({ ...panelDefaults, ...invalid }), RangeError);
+  }
 });
 
 test('inclined face uses vertical depth for pressure and full face area for force', () => {

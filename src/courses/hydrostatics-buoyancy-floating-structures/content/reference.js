@@ -58,13 +58,14 @@ export const reference = {
 export const equationNotation = {
   'density-and-depth': { p_g: 'Gauge pressure, Pa.', '\\rho': 'Fluid density, kg/m³.', g: 'Gravitational acceleration, m/s².', h: 'Vertical depth below the free surface, m.' },
   'loads-on-plane-surfaces': { F: 'Resultant normal force, N.', '\\rho': 'Fluid density, kg/m³.', g: 'Gravitational acceleration, m/s².', h_c: 'Vertical depth of the wetted area centroid, m.', A: 'Wetted area, m².' },
+  'centre-of-pressure': { I_c: 'Second moment of wetted area about the horizontal axis through the face centroid, m⁴.', '\\alpha': 'Face angle above horizontal.', h_c: 'Vertical depth of the face centroid, m.', A: 'Wetted face area, m².' },
   'archimedes-and-draft': { F_B: 'Buoyant force, N.', '\\rho': 'Fluid density, kg/m³.', g: 'Gravitational acceleration, m/s².', V: 'Displaced volume, m³.', W: 'Weight, N.', m: 'Mass of the floating body, kg.' },
   'weight-ledger-and-moments': { r_G: 'Coordinate of the combined gravity centre, m.', r_i: 'Coordinate of item i, m.', m_i: 'Item mass, kg.', m: 'Total mass, kg.', i: 'Index of the item.' },
   'waterplane-and-metacentre': { L: 'Waterplane length, m.', b: 'Waterplane beam, m.', I_T: 'Transverse waterplane second moment, m⁴.', I_L: 'Longitudinal waterplane second moment, m⁴.', V: 'Displaced volume, m³.' },
   'heel-and-trim': { '\\theta': 'Angle of heel.', x_G: 'Combined gravity centre offset from the centreline, m.' },
   'ballast-and-free-surface': { '\\delta': 'Marks the reduction in metacentric height, m.', '\\rho_t': 'Tank-liquid density, kg/m³.', I_t: 'Second moment of the tank’s free surface, m⁴.', m: 'Total vessel mass, kg.' },
-  'righting-arms-and-moments': { x_B: 'World horizontal coordinate of buoyancy centre, m.', x_G: 'World horizontal coordinate of gravity centre, m.', M_R: 'Signed righting moment, N·m.', W: 'Weight, N.', '\\theta': 'Heel angle, radians in the linear estimate.', d: 'Sideways shift of gravity centre, m.', v: 'Rise of gravity centre, m.' },
+  'righting-arms-and-moments': { x_B: 'World horizontal coordinate of buoyancy centre, m.', x_G: 'World horizontal coordinate of gravity centre, m.', 'x_{G,0}': 'Upright sideways offset of the combined gravity centre from the centreline, m.', M_R: 'Signed righting moment, N·m.', W: 'Weight, N.', '\\theta': 'Heel angle, radians in the linear estimate.', d: 'Sideways shift of gravity centre, m.', v: 'Rise of gravity centre, m.' },
   'integrate-hull-stations': { b: 'Full section width, m.', x: 'Position along the hull from midlength, m.', c: 'End narrowing, m.', L: 'Hull length, m.', T: 'Upright draft, m.', V: 'Displaced volume, m³.' },
   'stratified-water': { '\\rho': 'Density at the slice, kg/m³.', g: 'Gravitational acceleration, m/s².', dh: 'Vertical thickness of the slice, m.' },
-  'verify-and-validate': { '\\theta': 'Held heel angle in the wall-sided model.' },
+  'verify-and-validate': { GZ: 'Signed righting arm, m.', GM: 'Initial metacentric height, m.', BM: 'Metacentric radius, m.', '\\theta': 'Held heel angle in the wall-sided model.' },
 };

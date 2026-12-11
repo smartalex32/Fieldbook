@@ -7,6 +7,9 @@ export const panelDefaults = { density: freshwater, topDepth: 0, height: 2, incl
 
 // Plane face against atmospheric air, constant density. The height is measured along the face in metres.
 export function pressurePanel({ density, topDepth, height, inclination = 90 }) {
+  if (!Number.isFinite(topDepth) || topDepth < 0 || !Number.isFinite(height) || height < 0) {
+    throw new RangeError('Panel top depth and face length must be finite and non-negative.');
+  }
   const verticalFraction = Math.sin(inclination * radians);
   const verticalSpan = height * verticalFraction;
   const topPressure = density * gravity * topDepth;
@@ -70,12 +73,15 @@ export function pontoonLoading(input) {
   const list = localTilt(gravityPoint.x, effectiveGM);
   const trimAngle = localTilt(gravityPoint.y, effectiveLongitudinalGM);
   const endShift = trimAngle === null ? null : length / 2 * gravityPoint.y / effectiveLongitudinalGM;
+  // The level waterplane only describes trim while both ends cut the water between keel and deck.
+  const validTrim = endShift !== null && draft - Math.abs(endShift) > 0 && draft + Math.abs(endShift) < hullDepth;
   return {
     mass, weight, gravityPoint, targetVolume, reserve, status: 'floating',
     draft, freeboard: hullDepth - draft, kb, transverseMoment, longitudinalMoment, bm, gm, longitudinalGM,
-    freeSurfaceCorrection, effectiveGM, effectiveLongitudinalGM, list, trimAngle,
-    bowDraft: endShift === null ? null : draft + endShift,
-    sternDraft: endShift === null ? null : draft - endShift,
+    freeSurfaceCorrection, effectiveGM, effectiveLongitudinalGM, list,
+    trimAngle: validTrim ? trimAngle : null,
+    bowDraft: validTrim ? draft + endShift : null,
+    sternDraft: validTrim ? draft - endShift : null,
   };
 }
 

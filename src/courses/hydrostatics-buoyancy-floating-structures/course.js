@@ -30,7 +30,7 @@ export default {
       { label: 'Optional refresher · Rigid-body rotation', courseId: 'physics-for-engineers', lessonId: 'rigid-body-rotation', note: 'Review moment arms before checking static balance.' },
       { label: 'Optional refresher · Point and polygon position', courseId: 'computational-geometry', lessonId: 'polygon-containment', note: 'Review points on and inside a boundary before clipping a cross section.' },
       { label: 'Optional refresher · Numerical quadrature', courseId: 'numerical-methods', lessonId: 'numerical-quadrature', note: 'Review weighted sums before integrating a hull from sections.' },
-      { label: 'Further study · Mechanical Engineering & Materials Science', courseId: 'mechanical-engineering-materials-science', note: 'Extend static force calculations to structural loads and deformation. Continue into Fluid Dynamics for waves, drag and moving-water loads.' },
+      { label: 'Further study · Mechanical Engineering & Materials Science', courseId: 'mechanical-engineering-materials-science', note: 'Extend static force calculations to structural loads and deformation.' },
     ],
   },
   curriculum: [

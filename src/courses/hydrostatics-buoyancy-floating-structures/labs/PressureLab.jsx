@@ -12,36 +12,42 @@ function PressurePrism({ topDepth, height, inclination, result }) {
   const slope = inclination * Math.PI / 180;
   const down = Math.sin(slope);
   const across = Math.cos(slope);
-  const scale = 126 / Math.max(topDepth + height * down, height, 1);
+  const prismWidth = 64;
+  const hasResultant = result.force > 0;
+  // The prism extends downward from an inclined face. Leave space for its longest arrow.
+  const faceHeight = hasResultant ? Math.min(126, 138 - prismWidth * across) : 126;
+  const scale = faceHeight / Math.max(topDepth + height * down, height, 1);
   const top = [184, 40 + scale * topDepth];
   const along = distance => [top[0] + scale * distance * across, top[1] + scale * distance * down];
   const tip = (length, pressure) => {
     const [x, y] = along(length);
-    const width = result.bottomPressure > 0 ? 64 * pressure / result.bottomPressure : 0;
+    const width = prismWidth * pressure / result.bottomPressure;
     return [x - width * down, y + width * across];
   };
   const bottom = along(height);
   const centroid = along(height / 2);
   const pressurePoint = along(result.pressureAlongFace ?? 0);
   const arrowLength = 43;
-  return <Schematic label="Flat panel with arrows normal to the face, an open square at its area centroid and a diamond at the centre of pressure">
+  return <Schematic label={hasResultant ? 'Flat panel with arrows normal to the face, an open square at its area centroid and a diamond at the centre of pressure' : 'Flat panel with zero length and no resultant force'}>
     <path d="M18 40H322" stroke={ink.water} strokeWidth="2" />
     <Label x="18" y="30">Water surface</Label>
-    <polygon points={[top, bottom, tip(height, result.bottomPressure), tip(0, result.topPressure)]
-      .map(point => point.join(',')).join(' ')} fill={ink.pressure} fillOpacity=".16" stroke={ink.pressure} strokeDasharray="5 3" />
-    {result.force > 0 && [0, 0.25, 0.5, 0.75, 1].map(fraction => {
+    {hasResultant && <polygon points={[top, bottom, tip(height, result.bottomPressure), tip(0, result.topPressure)]
+      .map(point => point.join(',')).join(' ')} fill={ink.pressure} fillOpacity=".16" stroke={ink.pressure} strokeDasharray="5 3" />}
+    {hasResultant && [0, 0.25, 0.5, 0.75, 1].map(fraction => {
       const pressure = result.topPressure + fraction * (result.bottomPressure - result.topPressure);
       return pressure > 0 && <Arrow key={fraction} from={tip(height * fraction, pressure)} to={along(height * fraction)} tone={ink.pressure} head={4} />;
     })}
-    <line x1={top[0]} y1={top[1]} x2={bottom[0]} y2={bottom[1]} stroke={ink.text} strokeWidth="3" />
+    {height > 0 && <line x1={top[0]} y1={top[1]} x2={bottom[0]} y2={bottom[1]} stroke={ink.text} strokeWidth="3" />}
     {height > 0 && <rect x={centroid[0] - 4} y={centroid[1] - 4} width="8" height="8" fill="var(--plot)" stroke={ink.text} strokeWidth="2" />}
-    {result.force > 0 && <>
+    {hasResultant && <>
       <Arrow from={pressurePoint} to={[pressurePoint[0] + arrowLength * down, pressurePoint[1] - arrowLength * across]} tone={ink.model} />
       <rect x={pressurePoint[0] - 4} y={pressurePoint[1] - 4} width="8" height="8" rx="1"
         transform={'rotate(45 ' + pressurePoint.join(' ') + ')'} fill={ink.model} stroke="var(--plot)" strokeWidth="1" />
     </>}
-    <Label x="18" y="199">□ Area centre</Label>
-    <Label x="182" y="199">◆ Water force</Label>
+    {hasResultant && <>
+      <Label x="18" y="199">□ Area centre</Label>
+      <Label x="182" y="199">◆ Water force</Label>
+    </>}
   </Schematic>;
 }
 

@@ -18,6 +18,8 @@ function LayerSection({ offset, result, lowerDensity }) {
     <rect x="180" y={top} width="22" height={31 * instrument.height} fill="var(--surface)" stroke={ink.hull} strokeWidth="2" rx="3" />
     <Arrow from={[186, b]} to={[186, b - 25]} tone={ink.water} />
     <Arrow from={[196, y(midpoint)]} to={[196, y(midpoint) + 25]} tone={ink.model} />
+    <Label x="177" y={b - 13} textAnchor="end">F<tspan baselineShift="sub">B</tspan></Label>
+    <Label x="207" y={y(midpoint) + 19}>W</Label>
     <Label x="18" y="25">Free surface</Label>
     <Label x="23" y={boundary - 10}>{'Upper ' + freshwater}</Label>
     <Label x="23" y={boundary + 25}>{'Lower ' + lowerDensity}</Label>

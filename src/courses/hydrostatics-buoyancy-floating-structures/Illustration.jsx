@@ -1,5 +1,6 @@
 import React from 'react';
 import StaticFigure from '../../components/StaticFigure.jsx';
+import { heeledPontoon, loadingDefaults, pontoonLoading } from './labs/models.js';
 import { Arrow, ink } from './labs/views.jsx';
 
 function Mark({ x, y, children, anchor = 'start' }) {
@@ -65,29 +66,39 @@ function ForceBalance({ submerged = false }) {
 }
 
 function TwoSections() {
+  const loading = pontoonLoading(loadingDefaults);
+  const waterY = 113;
+  const scale = 59;
   return <>
-    <Water y={113} />
-    <path d="M54 86H239V154H54Z" fill="var(--surface)" fillOpacity=".8" stroke={ink.hull} strokeWidth="2" />
-    <path d="M318 62l179 45-16 66-179-45Z" fill="var(--surface)" fillOpacity=".8" stroke={ink.hull} strokeWidth="2" />
-    <path d="M54 113H239V154H54Z M306 113H496l-15 60-179-45Z" fill={ink.water} fillOpacity=".20" stroke={ink.water} strokeWidth="1" />
-    <path d="M146 38V156 M428 44 391 153" fill="none" stroke={ink.hull} strokeDasharray="4 4" />
-    <Arrow from={[146, 133]} to={[146, 48]} tone={ink.water} />
-    <Arrow from={[410, 139]} to={[410, 53]} tone={ink.water} />
-    <rect x="142" y="89" width="8" height="8" fill={ink.model} transform="rotate(45 146 93)" />
-    <rect x="405" y="89" width="8" height="8" fill={ink.model} transform="rotate(45 409 93)" />
-    <circle cx="146" cy="134" r="4" fill={ink.water} />
-    <circle cx="410" cy="139" r="4" fill={ink.water} />
-    <Mark x={136} y={94} anchor="end">G</Mark>
-    <Mark x={136} y={137} anchor="end">B</Mark>
-    <Mark x={419} y={93}>G</Mark>
-    <Mark x={419} y={145}>B′</Mark>
-    <path d="M141 66h10m-5 -5v10 M405 97h10m-5 -5v10" stroke={ink.exact} strokeWidth="2" />
-    <Mark x={157} y={73}>M</Mark>
-    <Mark x={397} y={86} anchor="end">M</Mark>
-    <Mark x={136} y={154} anchor="end">K</Mark>
-    <Mark x={394} y={177}>K</Mark>
-    <Mark x={146} y={186} anchor="middle">Upright</Mark>
-    <Mark x={428} y={199} anchor="middle">Small heel</Mark>
+    <Water y={waterY} />
+    {[[146, 0, 'Upright'], [414, 14, 'Small heel']].map(([centre, angle, name]) => {
+      const { hull, wetHull, waterline, centreOfGravity, buoyancy } = heeledPontoon(loadingDefaults, angle, loading);
+      const draw = ([x, z]) => [centre + x * scale, waterY - (z - waterline) * scale];
+      const outline = points => points.map(point => draw(point).join(',')).join(' ');
+      const [kX, kY] = draw([0, 0]);
+      const [bX, bY] = draw(buoyancy);
+      const [gX, gY] = draw(centreOfGravity);
+      // At finite heel use the intersection of the buoyant vertical and the rotated centreline.
+      const mZ = angle ? buoyancy[0] / Math.tan(angle * Math.PI / 180) : loading.kb + loading.bm;
+      const [, mY] = draw([buoyancy[0], mZ]);
+      return <g key={name} data-section={name}>
+        <polygon points={outline(hull)} fill="var(--surface)" stroke={ink.hull} strokeWidth="2" />
+        <polygon points={outline(wetHull)} fill={ink.water} fillOpacity=".20" stroke={ink.water} />
+        <line x1={kX} y1={kY} x2={bX} y2={mY} stroke={ink.hull} strokeDasharray="4 4" />
+        <Arrow from={[bX, bY]} to={[bX, mY - 12]} tone={ink.water} />
+        {angle > 0 && <line x1={gX} x2={bX} y1={gY} y2={gY} stroke={ink.model} strokeWidth="2" />}
+        <rect x={gX - 4} y={gY - 4} width="8" height="8" fill={ink.model}
+          transform={'rotate(45 ' + gX + ' ' + gY + ')'} />
+        <circle cx={bX} cy={bY} r="4" fill={ink.water} />
+        <path d={'M' + (bX - 5) + ' ' + mY + 'h10m-5 -5v10'} stroke={ink.exact} strokeWidth="2" />
+        <Mark x={gX - 10} y={gY + 5} anchor="end">G</Mark>
+        {angle > 0 && <Mark x={bX + 9} y={gY + 5}>Z</Mark>}
+        <Mark x={bX + 10} y={bY + 6}>{angle ? 'B′' : 'B'}</Mark>
+        <Mark x={bX + 10} y={mY + 5}>M</Mark>
+        <Mark x={kX - 9} y={kY + 19} anchor="end">K</Mark>
+        <Mark x={centre} y={197} anchor="middle">{name}</Mark>
+      </g>;
+    })}
   </>;
 }
 
@@ -152,7 +163,7 @@ function Platforms() {
     <Water y={87} />
     <path d="M34 72H155V119H34Z M188 66H350V82H188Z M199 82H222V145H199Z M315 82H338V145H315Z M188 145H350V166H188Z M432 53H457V93H466V186H423V93H432Z"
       fill="var(--surface)" fillOpacity=".93" stroke={ink.hull} strokeWidth="2.2" />
-    <path d="M34 87H155V119H34Z M199 87H222V145H199Z M315 87H338V145H315Z M188 145H350V166H188Z M423 93H466V186H423Z"
+    <path d="M34 87H155V119H34Z M199 87H222V145H199Z M315 87H338V145H315Z M188 145H350V166H188Z M432 87H457V93H466V186H423V93H432Z"
       fill={ink.water} fillOpacity=".18" />
     <path d="M427 166H462V181H427Z" fill={ink.model} fillOpacity=".40" stroke={ink.model} strokeDasharray="3 3" />
     <Mark x={94} y={43} anchor="middle">Research barge</Mark>
@@ -167,7 +178,7 @@ const figures = {
   'loads-on-plane-surfaces': [PressurePrism, 'Pressure prism on a vertical panel', 'The arrows get longer with depth. An open square marks the area centroid, and the diamond shows where the resultant water force acts.'],
   'balance-and-displacement': [ForceBalance, 'A floating pontoon in balance', 'The light blue region shows water excluded by the hull. The weight and buoyancy forces act along the same vertical line.'],
   'submerged-equilibrium': [() => <ForceBalance submerged />, 'Weight and buoyancy on the submerged instrument', 'The watertight housing remains below the surface. With G below B the separated points can give a restoring moment when the instrument tilts.'],
-  'why-a-float-returns': [TwoSections, 'Upright and slightly heeled sections', 'K is the keel reference. G moves with the body. The wet section shifts B towards the low side. Its vertical force line crosses the tilted centreline near the initial metacentre M. This diagram is schematic.'],
+  'why-a-float-returns': [TwoSections, 'Upright and slightly heeled sections', 'K is the keel reference. G moves with the body. The wet section shifts B towards the low side. The vertical buoyancy line crosses the tilted centreline at M. For a small tilt this point approximates the initial metacentre. The horizontal gap GZ gives buoyancy a lever to turn the hull back towards level.'],
   'ballast-and-free-surface': [TankCompare, 'A slack tank before and after division', 'Dashed lines show the original liquid levels. On tilt, the liquid moves downhill in each tank. The sealed centre partition reduces the width over which each liquid surface can shift.'],
   'beyond-the-first-degree': [CornerContact, 'The same heel can wet different deck edges', 'The lower deck crosses the waterline earlier. The sketch illustrates edge contact only. The lab solves the waterline for equal displacement.'],
   'from-sections-to-a-hull': [Stations, 'Stations along a tapered survey hull', 'Take wet transverse areas at named positions. The width changes with position. Adding weighted section areas over each station interval estimates displaced volume.'],

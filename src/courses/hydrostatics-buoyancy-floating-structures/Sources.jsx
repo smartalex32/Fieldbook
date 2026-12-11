@@ -1,6 +1,6 @@
 import React from 'react';
 import SourceDocuments from '../../components/SourceDocuments.jsx';
-import { buoyancy, density, flooding, gauges, geometry, intactCode, loading, offshore, pressure, stability, submerged } from './content/sources.js';
+import { buoyancy, curvedPressure, density, flooding, gauges, geometry, intactCode, loading, offshore, pascal, pressure, stability, submerged } from './content/sources.js';
 
 const links = entries => entries.map(({ label, url }) => '- [' + label + '](' + url + ')').join('\n');
 
@@ -10,11 +10,11 @@ const documents = [
     '',
     '| Stage | References |',
     '| --- | --- |',
-    '| Water at rest | OpenStax §§14.1–14.4 and MIT 2.016 Reading 2 |',
+    '| Water at rest | OpenStax §§14.1–14.4, MIT 2.016 Reading 2 and TRU ARET 3400 §3.4 |',
     '| Equilibrium and stability | USNA EN400 chs. 2–4 and ch. 10 §10.4 |',
     '| Platforms and engineering limits | Musial et al. §3.1 and IMO 2008 Intact Stability Code |',
   ].join('\n')],
-  ['Pressure and buoyancy', links([density, gauges, buoyancy, pressure])],
+  ['Pressure and buoyancy', links([density, gauges, pascal, buoyancy, pressure, curvedPressure])],
   ['Geometry, stability and water entry', links([geometry, intactCode, loading, stability, flooding, submerged])],
   ['Floating renewable energy and stability criteria', links([offshore, intactCode])],
   ['Model and measurement provenance', [

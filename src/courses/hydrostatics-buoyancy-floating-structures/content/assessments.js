@@ -20,7 +20,7 @@ export const reviews = {
       ['Required displaced volume', 'Effective metacentric height', 'Actual centre-of-gravity height'], 1, 'Shifting liquid reduces initial stiffness. The displacement is fixed by total mass, and the given upright gravity centre stays the same.'),
   ],
   finite: [
-    scored('arm', 'righting-arms-and-moments', 'A centred 80 kN hull held at +25° has xB = 0.43 m and xG = 0.28 m in world coordinates. What is the signed righting moment?',
+    scored('arm', 'righting-arms-and-moments', 'A centred 80 kN hull held at +25° has \\(x_B = 0.43\\,\\mathrm{m}\\) and \\(x_G = 0.28\\,\\mathrm{m}\\) in world coordinates. What is the signed righting moment?',
       ['+12.0 kN·m', '−12.0 kN·m', '+34.4 kN·m'], 0, 'Subtract horizontal gravity position from buoyancy position to get +0.15 m. Multiply by 80 kN to get +12.0 kN·m.'),
     scored('range', 'reading-stability-curves', 'An intact curve peaks at 28° and crosses zero at 63°. An unsealed hatch would admit water at 20°. Which finding limits the direct application of the intact curve to the actual case?',
       ['The initial slope of the intact curve', 'The 28° maximum intact righting arm', 'The 20° immersion of the unsealed hatch'], 2, 'Water entry changes the floating body and its loading before the intact curve reaches either the peak or the later zero.'),

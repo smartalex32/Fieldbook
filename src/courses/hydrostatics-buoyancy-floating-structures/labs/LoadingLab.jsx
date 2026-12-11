@@ -5,7 +5,7 @@ import { ExactValues, fixed, ink, Label, Limits, Metrics, Scope, Schematic, Sele
 const waterOptions = [[freshwater, 'Fresh water · 1,000 kg/m³'], [denserWater, 'Denser water · 1,025 kg/m³']];
 const tanks = [['fixed', 'Fixed ballast'], ['slack', 'One broad slack tank'], ['split', 'Two isolated half-width tanks']];
 
-function Profile({ hullDepth, draft, intactDraft, bowDraft, sternDraft, floodedLength = 0 }) {
+function Profile({ hullDepth, draft, intactDraft, bowDraft, sternDraft, floodedLength = 0, showEstimate = true }) {
   // Fixed hull reference. Vertical scale is enlarged so small draft changes remain visible.
   const height = depth => 160 - depth * 80;
   const deck = height(hullDepth);
@@ -22,14 +22,14 @@ function Profile({ hullDepth, draft, intactDraft, bowDraft, sternDraft, floodedL
     </>}
     <polygon points={'44,' + left + ' 296,' + right + ' 296,160 44,160'} fill={ink.water} fillOpacity=".15" />
     <line x1="20" y1={comparison} x2="320" y2={comparison} stroke={ink.water} strokeWidth="2" />
-    <line x1="44" y1={left} x2="296" y2={right} stroke={ink.model} strokeWidth="2" strokeDasharray="6 4" />
+    {showEstimate && <line x1="44" y1={left} x2="296" y2={right} stroke={ink.model} strokeWidth="2" strokeDasharray="6 4" />}
     <Label x="44" y="184">Stern</Label>
     <Label x="296" y="184" textAnchor="end">Bow</Label>
     <Label x="170" y="207" textAnchor="middle">Vertical scale enlarged</Label>
   </Schematic>;
 }
 
-function UprightSection({ result, hullDepth, beam, tank }) {
+function UprightSection({ result, hullDepth, beam, tank, showMetacentre }) {
   const scale = 54;
   const bottom = 166;
   const left = 170 - beam * scale / 2;
@@ -41,7 +41,7 @@ function UprightSection({ result, hullDepth, beam, tank }) {
   const gY = bottom - result.gravityPoint.z * scale;
   const mY = upright ? bottom - (result.kb + result.bm) * scale : null;
   const hasTank = upright && tank !== 'fixed' && result.freeSurfaceCorrection > 0;
-  return <Schematic label="Upright pontoon section with keel, gravity, buoyancy and metacentre markers">
+  return <Schematic label={'Upright pontoon section with keel, gravity and buoyancy markers' + (showMetacentre ? ' and the initial metacentre when in frame' : '')}>
     <rect x={left} y={deck} width={width} height={bottom - deck} fill="var(--surface)" stroke={ink.hull} strokeWidth="2" />
     <rect x={left} y={water} width={width} height={bottom - water} fill={ink.water} fillOpacity=".17" />
     <line x1="18" y1={water} x2="322" y2={water} stroke={ink.water} strokeWidth="2" />
@@ -51,9 +51,9 @@ function UprightSection({ result, hullDepth, beam, tank }) {
     {upright && <>
       <circle cx="170" cy={bottom - result.kb * scale} r="4" fill={ink.water} />
       <Label x="153" y={bottom - result.kb * scale + 4}>B</Label>
-      {mY >= 15 && <>
-        <path d={'M165 ' + mY + 'h10m-5 -5v10'} stroke={ink.exact} strokeWidth="2" />
-        <Label x="183" y={mY + 4}>M</Label>
+      {showMetacentre && mY >= 15 && <>
+        <path d={'M162 ' + mY + 'h16m-8 -8v16'} stroke={ink.exact} strokeWidth="2" />
+        <Label x="154" y={mY + 4} textAnchor="end">M</Label>
       </>}
     </>}
     <rect x={gX - 4} y={gY - 4} width="8" height="8" transform={'rotate(45 ' + gX + ' ' + gY + ')'} fill={ink.model} />
@@ -64,7 +64,9 @@ function UprightSection({ result, hullDepth, beam, tank }) {
 }
 
 const metres = unit('m', 3);
-const draftLabel = draft => draft === null ? 'Outside local estimate' : metres(draft);
+const tiltDegrees = value => fixed(value, 2) + '°';
+const localEstimate = (value, format) => value === null ? 'Outside local estimate' : format(value);
+const syntheticLever = 'The package height reaches an exaggerated 16.05 m so the 600 kg package can take the baseline through zero initial stiffness without changing displacement.';
 
 function FloodingView() {
   const [density, setDensity] = useState(freshwater);
@@ -104,58 +106,91 @@ function LoadView({ mode, initialBallast }) {
   const change = key => value => setSettings(current => ({ ...current, [key]: value }));
   const result = pontoonLoading(settings);
   const floating = result.status === 'floating';
+  const draft = mode === 'draft';
+  const weights = mode === 'weights';
+  const metacentre = mode === 'metacentre';
   const trim = mode === 'trim';
-  const shifts = mode === 'weights' || trim;
+  const ballast = mode === 'ballast';
+  const showMetacentre = metacentre || ballast;
   const stabilityStatus = !floating ? (result.status === 'overloaded' ? 'No surface balance' : 'Zero reserve') :
     Math.abs(result.effectiveGM) < 1e-10 ? 'Zero initial stiffness' :
       result.effectiveGM > 0 ? 'Positive initial stiffness' : 'Negative initial stiffness';
   return <div className="extra-lab hydro-lab">
-    <Scope><strong>Synthetic inputs.</strong> A 6 m × 3 m box, its 600 kg movable package and a fixed or slack ballast comparison. The model estimates upright geometry and local restoring response.</Scope>
+    <Scope><strong>Synthetic inputs.</strong> A 6 m × 3 m box in still water with a 600 kg package.
+      {weights && ' Move the package sideways or change its height to see how the combined centre of gravity moves.'}
+      {trim && ' Move the package fore and aft or sideways to compare separate estimates near level.'}
+      {ballast && ' Compare fixed ballast with the same mass carried partly as water in slack tanks.'}
+    </Scope>
     <div className="lab-controls">
       <Select name="Ambient liquid" value={density} onChange={value => change('density')(Number(value))} options={waterOptions} />
-      {shifts ? <>
-        <Slider name="Package height above keel" value={payloadHeight} onChange={change('payloadHeight')} min={0.05} max={16.05} step={0.05} format={unit('m')} />
-        <Slider name="Package sideways" value={transverse} onChange={change('transverse')} min={-1.5} max={1.5} step={0.05} format={unit('m')} />
-        {trim && <Slider name="Package towards bow" value={longitudinal} onChange={change('longitudinal')} min={-3} max={3} step={0.05} format={unit('m')} />}
-      </> : <>
+      {(weights || metacentre || trim) &&
+        <Slider name="Package height above keel" value={payloadHeight} onChange={change('payloadHeight')} min={0.05} max={16.05} step={0.05} format={unit('m')} />}
+      {(weights || trim) && <Slider name="Package sideways" value={transverse} onChange={change('transverse')} min={-1.5} max={1.5} step={0.05} format={unit('m')} />}
+      {trim && <Slider name="Package towards bow" value={longitudinal} onChange={change('longitudinal')} min={-3} max={3} step={0.05} format={unit('m')} />}
+      {(draft || trim || ballast) && <>
         <Slider name="Hull depth" value={hullDepth} onChange={change('hullDepth')} min={0.75} max={1.5} step={0.05} format={unit('m')} />
         <Slider name="Ballast mass" value={ballastMass} onChange={change('ballastMass')} min={0} max={9000} step={50} format={unit('kg', 0)} />
-        {mode === 'ballast' && ballastMass >= 1000 && <Select name="Ballast arrangement" value={tank} onChange={change('tank')} options={tanks} />}
       </>}
+      {ballast && ballastMass >= 1000 && <Select name="Ballast arrangement" value={tank} onChange={change('tank')} options={tanks} />}
     </div>
-    {trim ? <Profile hullDepth={hullDepth} draft={result.draft} bowDraft={result.bowDraft} sternDraft={result.sternDraft} /> :
-      <UprightSection result={result} hullDepth={hullDepth} beam={settings.beam} tank={tank} />}
+    {trim ? <Profile hullDepth={hullDepth} draft={result.draft} bowDraft={result.bowDraft} sternDraft={result.sternDraft}
+      showEstimate={floating && result.trimAngle !== null} /> :
+      <UprightSection result={result} hullDepth={hullDepth} beam={settings.beam} tank={tank} showMetacentre={showMetacentre} />}
     <Metrics items={[
       ['Displacement mass', fixed(result.mass, 0) + ' kg'],
       ['Upright draft', floating ? metres(result.draft) : 'No partly emerged state'],
-      ['Initial response', stabilityStatus],
-      ...(floating ? [
-        [trim ? 'Estimated bow draft' : 'Centre of gravity height', trim ? draftLabel(result.bowDraft) : metres(result.gravityPoint.z)],
-        [trim ? 'Estimated stern draft' : 'Effective metacentric height', trim ? draftLabel(result.sternDraft) : metres(result.effectiveGM)],
+      ...(draft ? [
+        ['Upright freeboard', floating ? metres(result.freeboard) : 'No freeboard'],
+        ['Reserve enclosed volume', fixed(Math.max(result.reserve, 0), 3) + ' m³'],
+      ] : []),
+      ...(weights || showMetacentre ? [['Centre of gravity above keel', metres(result.gravityPoint.z)]] : []),
+      ...(weights ? [['Centre of gravity offset (right positive)', metres(result.gravityPoint.x)]] : []),
+      ...(showMetacentre ? [['Initial response', stabilityStatus]] : []),
+      ...(showMetacentre && floating ? [
+        [ballast ? 'Effective metacentric height' : 'Initial metacentric height', metres(result.effectiveGM)],
+      ] : []),
+      ...(trim && floating ? [
+        ['Estimated list (right down positive)', localEstimate(result.list, tiltDegrees)],
+        ['Estimated trim angle (bow down positive)', localEstimate(result.trimAngle, tiltDegrees)],
+        ['Estimated bow draft', localEstimate(result.bowDraft, metres)],
+        ['Estimated stern draft', localEstimate(result.sternDraft, metres)],
       ] : []),
     ]} />
-    <Limits>{trim ? 'Solid line is the mean draft, dashed line shows the trim estimate. Tilt estimates describe the small-angle model near level.' : 'K marks the keel, B buoyancy, G gravity and M the initial metacentre. The diagram shows the upright reference geometry.'} The slack comparison uses 1,000 kg of the ballast as water in a 2 m × 2 m surface at the same upright centre as fixed ballast. More ballast is fixed. The correction applies near upright while the liquid surface is clear of the tank top and bottom. The table reports angle estimates within 10° when initial stiffness is positive.</Limits>
-    <ExactValues title="Inspect the mass and stability ledger" columns={['Quantity', 'Value']} rows={[
-      ['Target displaced volume (m³)', fixed(result.targetVolume, 4)],
-      ['Centre of gravity right of centreline (m)', fixed(result.gravityPoint.x, 4)],
-      ['Centre of gravity towards bow (m)', fixed(result.gravityPoint.y, 4)],
-      ['Centre of gravity above keel (m)', fixed(result.gravityPoint.z, 4)],
-      ...(floating ? [
-        ['Upright draft (m)', fixed(result.draft, 4)],
-        ['Upright freeboard (m)', fixed(result.freeboard, 4)],
-        ['Reserve enclosed volume (m³)', fixed(result.reserve, 4)],
-        ['Buoyancy centre above keel (m)', fixed(result.kb, 4)],
-        ['Transverse waterplane moment (m⁴)', fixed(result.transverseMoment, 4)],
-        ['Longitudinal waterplane moment (m⁴)', fixed(result.longitudinalMoment, 4)],
-        ['Metacentric radius (m)', fixed(result.bm, 4)],
-        ['Fixed-load metacentric height (m)', fixed(result.gm, 4)],
-        ['Free-surface correction (m)', fixed(result.freeSurfaceCorrection, 4)],
-        ['Effective transverse metacentric height (m)', fixed(result.effectiveGM, 4)],
-        ['Effective longitudinal metacentric height (m)', fixed(result.effectiveLongitudinalGM, 4)],
-      ] : []),
-      ...(floating && result.list !== null ? [['Estimated list (° right down)', fixed(result.list, 3)]] : []),
-      ...(floating && result.trimAngle !== null ? [['Estimated trim angle (° bow down)', fixed(result.trimAngle, 3)]] : []),
-    ]} />
+    <Limits>
+      {trim ? 'The solid line gives the upright draft. The dashed line shows the estimated end drafts when both ends cut the water between keel and deck. List and trim are independent estimates within 10° and require positive stiffness on their respective axes.' :
+        'K marks the keel, B the centre of buoyancy and G the centre of gravity. The diagram holds the hull upright.'}
+      {showMetacentre && ' M marks the initial metacentre when it fits in the diagram.'}
+      {weights && ' The 16.05 m maximum package height exaggerates the lever so the change in the combined height is easier to see.'}
+      {(metacentre || trim) && ' ' + syntheticLever}
+      {ballast && ' The slack comparison uses 1,000 kg of ballast as water with a 2 m × 2 m surface and the same upright centre as fixed ballast. More ballast is fixed. The correction applies near upright while the liquid surface is clear of the tank top and bottom.'}
+    </Limits>
+    <ExactValues title={weights || draft ? 'Inspect the mass and draft ledger' : 'Inspect the mass and stability ledger'}
+      columns={['Quantity', 'Value']} rows={[
+        ['Target displaced volume (m³)', fixed(result.targetVolume, 4)],
+        ...(weights || trim ? [['Centre of gravity right of centreline (m)', fixed(result.gravityPoint.x, 4)]] : []),
+        ...(trim ? [['Centre of gravity towards bow (m)', fixed(result.gravityPoint.y, 4)]] : []),
+        ['Centre of gravity above keel (m)', fixed(result.gravityPoint.z, 4)],
+        ...(floating ? [
+          ['Upright draft (m)', fixed(result.draft, 4)],
+          ['Upright freeboard (m)', fixed(result.freeboard, 4)],
+          ['Reserve enclosed volume (m³)', fixed(result.reserve, 4)],
+          ['Buoyancy centre above keel (m)', fixed(result.kb, 4)],
+        ] : []),
+        ...(floating && showMetacentre ? [
+          ['Transverse waterplane moment (m⁴)', fixed(result.transverseMoment, 4)],
+          ['Metacentric radius (m)', fixed(result.bm, 4)],
+          ['Fixed-load metacentric height (m)', fixed(result.gm, 4)],
+        ] : []),
+        ...(floating && trim ? [
+          ['Longitudinal waterplane moment (m⁴)', fixed(result.longitudinalMoment, 4)],
+          ['Longitudinal metacentric height (m)', fixed(result.longitudinalGM, 4)],
+        ] : []),
+        ...(floating && ballast ? [
+          ['Free-surface correction (m)', fixed(result.freeSurfaceCorrection, 4)],
+          ['Effective transverse metacentric height (m)', fixed(result.effectiveGM, 4)],
+          ['Effective longitudinal metacentric height (m)', fixed(result.effectiveLongitudinalGM, 4)],
+        ] : []),
+      ]} />
   </div>;
 }
 

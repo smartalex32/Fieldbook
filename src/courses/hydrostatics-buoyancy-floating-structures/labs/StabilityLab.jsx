@@ -16,11 +16,14 @@ function Section({ point, angle, loading }) {
   const km = loading.kb + loading.bm;
   const [mX, mY] = draw([km * Math.sin(phase), km * Math.cos(phase)]);
   const armY = 188;
+  const closeGM = Math.abs(gY - mY) < 14;
+  const labelMOnLeft = closeGM && mX <= gX;
+  const labelWaterOnRight = gX < 120 && Math.abs(gY - 104) < 16;
   return <Schematic label="To-scale heeled hull section with submerged region, horizontal waterline and vertical weight and buoyancy force lines">
     <polygon points={path(hull)} fill="var(--surface)" stroke={ink.hull} strokeWidth="2" />
     <polygon points={path(wetHull)} fill={ink.pressure} fillOpacity=".18" stroke={ink.pressure} strokeWidth="1.5" strokeDasharray="4 3" />
     <line x1="18" x2="322" y1="113" y2="113" stroke={ink.water} strokeWidth="2" />
-    <Label x="18" y="104">Waterline</Label>
+    <Label x={labelWaterOnRight ? 322 : 18} y="104" textAnchor={labelWaterOnRight ? 'end' : 'start'}>Waterline</Label>
     <path d={'M' + gX + ' ' + gY + 'V' + armY + 'M' + bX + ' ' + bY + 'V' + armY}
       stroke={ink.hull} fill="none" strokeDasharray="2 4" />
     {Math.abs(bX - gX) >= 2 && <path d={'M' + gX + ' ' + armY + 'H' + bX}
@@ -30,11 +33,11 @@ function Section({ point, angle, loading }) {
     <circle cx={bX} cy={bY} r="4" fill={ink.water} />
     <rect x={gX - 3.5} y={gY - 3.5} width="7" height="7" transform={'rotate(45 ' + gX + ' ' + gY + ')'} fill={ink.model} />
     <Label x={bX - 8} y={bY - 4} textAnchor="end">B</Label>
-    <Label x={gX + 9} y={gY + 1}>G</Label>
+    <Label x={closeGM && !labelMOnLeft ? gX - 9 : gX + 9} y={gY + 1} textAnchor={closeGM && !labelMOnLeft ? 'end' : 'start'}>G</Label>
     <Label x={kX + 8} y={kY + 16}>K</Label>
     {Math.abs(angle) <= 10 && mY >= 20 && mY < 163 && <>
-      <path d={'M' + (mX - 4) + ' ' + mY + 'h8m-4 -4v8'} stroke={ink.exact} strokeWidth="2" />
-      <Label x={mX + 9} y={mY + 4}>M</Label>
+      <path d={'M' + (mX - 8) + ' ' + mY + 'h16m-8 -8v16'} stroke={ink.exact} strokeWidth="2" />
+      <Label x={mX + (labelMOnLeft ? -9 : 9)} y={mY + 4} textAnchor={labelMOnLeft ? 'end' : 'start'}>M</Label>
     </>}
     <Label x={(bX + gX) / 2} y="207" textAnchor="middle">GZ</Label>
   </Schematic>;
@@ -52,7 +55,8 @@ function StabilityCurve({ study, selected, angle }) {
   wallPoints.push([wall, wallSidedArm(study.loading, wall)]);
   const extent = Math.max(0.25, Math.ceil(4 * Math.max(Math.abs(selected.rightingArm),
     ...[...arms, ...guide, ...wallPoints].map(([, arm]) => Math.abs(arm)))) / 4);
-  return <Plot label="Signed righting-arm curve with initial slope guide, wall-sided reference and hull corner thresholds"
+  return <Plot label={'Signed righting-arm curve with initial slope guide, wall-sided reference and hull corner thresholds. Selected heel ' +
+    degrees(angle) + ', righting arm ' + fixed(selected.rightingArm, 5) + ' m'}
     xLabel="Heel (° right down)" yLabel="Righting arm GZ (m)" xDomain={[-90, 90]} yDomain={[-extent, extent]}
     xTicks={[-90, -60, -30, 0, 30, 60, 90]} compactXTicks={[-90, -45, 0, 45, 90]} yTicks={[-extent, 0, extent]}>
     {(x, y, top, bottom) => <>
@@ -67,7 +71,7 @@ function StabilityCurve({ study, selected, angle }) {
       <Curve points={wallPoints} x={x} y={y} stroke={ink.exact} width={4} dash="2 3" />
       <Curve points={arms} x={x} y={y} stroke={ink.model} />
       <circle cx={x(angle)} cy={y(selected.rightingArm)} r="4.5" fill={ink.model} stroke="var(--plot)"
-        aria-label={degrees(angle) + ' at ' + fixed(selected.rightingArm, 5) + ' m'} />
+        data-point-label={degrees(angle) + ' at ' + fixed(selected.rightingArm, 5) + ' m'} />
     </>}
   </Plot>;
 }
@@ -131,7 +135,7 @@ function StabilityResults({ study, settings, angle }) {
       ['First deck-edge contact', fixed(deckAngle, 2) + '°'],
       ['Geometry at selected heel', contact],
     ]} />
-    <Limits>{initialResponse}. M marks the upright initial metacentre where visible near level. Fixed-load hydrostatics estimates moment at a held angle from −90° to +90°. The sealed model continues through deck contact. Water entry, tank liquid shifts and waves require other models. The table extends the initial formula for comparison and shows signed cumulative area from upright by trapezoids in radians.</Limits>
+    <Limits>{initialResponse}. M marks the upright initial metacentre where visible near level. Fixed-load hydrostatics estimates moment at a held angle from −90° to +90°. The sealed model continues through deck contact. Water entry, tank liquid shifts and waves require other models. The 16.05 m maximum package height is exaggerated so the 600 kg package can take the baseline through zero initial stiffness without changing displacement. The table extends the initial guide for comparison. The guide is GM sin θ − x<sub>G,0</sub> cos θ, where GM is initial metacentric height, θ is held heel and x<sub>G,0</sub> is the upright sideways offset of the centre of gravity. The table estimates signed cumulative area from upright by trapezoids in radians.</Limits>
     <ExactValues title="Inspect the selected section" columns={['Quantity', 'Value']} rows={[
       ['Wet area (m²)', fixed(selected.area, 5)],
       ['Displaced volume (m³)', fixed(loading.targetVolume + selected.volumeResidual, 5)],
@@ -142,7 +146,7 @@ function StabilityResults({ study, settings, angle }) {
       ['First bottom-corner emergence (°)', fixed(bilgeAngle, 2)],
     ]} />
     <ExactValues title="Inspect arms and curve area" columns={[
-      'Heel (°)', 'Sealed arm (m)', 'Wall-sided arm (m)', 'Initial formula (m)', 'Difference from initial (m)', 'Area (m·rad)',
+      'Heel (°)', 'Sealed arm (m)', 'Wall-sided arm (m)', 'Initial guide (m)', 'Difference from initial (m)', 'Area (m·rad)',
     ]} rows={rows} />
   </>;
 }

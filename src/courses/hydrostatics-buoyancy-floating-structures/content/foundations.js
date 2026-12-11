@@ -1,5 +1,5 @@
 import { introduction, lesson } from './lesson.js';
-import { buoyancy, density, gauges, loading, pressure, submerged } from './sources.js';
+import { buoyancy, curvedPressure, density, gauges, loading, pascal, pressure, submerged } from './sources.js';
 
 export const waterAtRest = [
   introduction({
@@ -25,14 +25,15 @@ export const waterAtRest = [
       ['Compare densities', 'Divide mass by volume to get density in kilograms per cubic metre. **Specific gravity** is the ratio of a density to a named reference density. We use fresh water at a nominal 1,000 kg/m³. Model seawater at 1,025 kg/m³ has a specific gravity of 1.025 relative to that reference. The ratio has no units. Real water density varies with conditions.'],
       ['Follow the vertical water column', 'In a connected liquid at rest, the pressure at the same depth is the same wherever the liquid has the same density profile and surface pressure. Use vertical depth even when a cable or wall runs at an angle. For uniform liquid open to the air, gauge pressure is $p_g=\\rho gh$. Here $p_g$ is pressure above the surrounding air in pascals, $\\rho$ is density in kg/m³, $g$ is gravitational acceleration in m/s² and $h$ is vertical depth in metres. Use $g=9.81\\,\\mathrm{m/s^2}$ throughout this course.'],
       ['Choose a zero', '**Gauge pressure** uses the local atmosphere as zero. **Absolute pressure** uses a vacuum as zero. Add the local atmospheric pressure to the gauge reading to find the absolute reading. For a wall with fluids on both sides, subtract their pressures at the same point to get the net push.'],
+      ['Read a liquid column', 'A **manometer** measures pressure difference with the height difference between liquid levels. Picture a U-shaped tube partly filled with fresh water, with one end open to the air and the other connected to a gas line. If the open side stands 0.20 m higher, the gas pressure supports that extra column. Multiply the height by 9,810 Pa/m to find 1,962 Pa, or 1.962 kPa, above atmospheric pressure. Treat the gas density as negligible for this reading. **Pascal’s principle** says that a change in applied pressure travels undiminished throughout an enclosed liquid at rest. Pressure can still vary with height.'],
     ],
-    example: ['A 2 m freshwater reading', 'At 2 m, the gauge reading is $1{,}000\\times9.81\\times2=19{,}620$ Pa, or 19.62 kPa. If the atmosphere is at 101.3 kPa, the absolute reading is 120.92 kPa. In the model seawater, the gauge reading is $1{,}025\\times9.81\\times2=20.11$ kPa. The change comes from the liquid density.'],
+    example: ['A 2 m freshwater reading', 'At 2 m, the gauge reading is $1{,}000\\times9.81\\times2=19{,}620$ Pa, or 19.62 kPa. If the atmosphere is at 101.3 kPa, the absolute reading is 120.92 kPa. In the model seawater, the gauge reading is $1{,}025\\times9.81\\times2=20{,}110.5$ Pa, or 20.11 kPa. The change comes from the liquid density.'],
     practice: [
       ['Find the water depth for a freshwater gauge reading of 29.43 kPa.', 'Convert to 29,430 Pa and divide by $1{,}000\\times9.81$ Pa/m. The pressure corresponds to 3.00 m of uniform fresh water.'],
       ['A sealed instrument reads 111.11 kPa absolute at 1 m in the same fresh water. What is the local air pressure?', 'The water adds 9.81 kPa. Subtract it from 111.11 kPa to obtain 101.30 kPa.'],
     ],
     check: ['With both liquid surfaces exposed to the same air, compare gauge pressure at the same depth in fresh water and in model seawater with specific gravity 1.025.', ['It is the same in both liquids.', 'It is 2.5% higher in the seawater.', 'It is 2.5 kPa higher in the seawater.'], 1, 'At fixed depth and gravity the gauge pressure scales with density, so multiplying density by 1.025 multiplies pressure by 1.025.'],
-    sources: [density, gauges],
+    sources: [density, gauges, pascal],
     lab: 'pressure-panel', labPrompt: 'With the top at 0 m, note the bottom pressure. Set the top to 1 m and compare the top and bottom readings. Then choose the denser water.',
   }),
   lesson({
@@ -45,15 +46,16 @@ export const waterAtRest = [
     concepts: [
       ['Add the small pushes', 'Pressure times a patch area gives a force. On a flat face these forces all point in the same direction, perpendicular to the face. Add their magnitudes to get the **resultant**, a single force that represents their combined push. This lesson uses water on one side and air at surface pressure on the other.'],
       ['Use the centre of area', 'The **area centroid** is the average position of the area patches, with larger patches counting more. In uniform water the pressure changes linearly with vertical depth. Averaging that pressure over the area gives the pressure at the centroid. The resultant is $F=\\rho g h_c A$. Here $F$ is force in newtons, $\\rho$ is density in kg/m³, $g$ is gravitational acceleration in m/s², $h_c$ is the centroid’s vertical depth in metres and $A$ is wetted area in m².'],
-      ['Keep slope and depth distinct', 'For an inclined plate, measure area along the face. Measure depth downward from the surface. If one metre down the face drops only 0.5 m vertically, it adds only 0.5 m of pressure head. For a curved wall the patch forces point in different directions, so their vector components must be added separately.'],
+      ['Keep slope and depth distinct', 'For an inclined plate, measure area along the face. Measure depth downward from the surface. If one metre down the face drops only 0.5 m vertically, it adds only 0.5 m of pressure head.'],
+      ['When the face curves', 'Pressure still pushes perpendicular to each patch, but on a curve the patches face different ways. Add the horizontal pushes and the vertical pushes separately. Picture a gate that forms the curved bottom of a quarter-circle of fresh water. The radius and the width of the gate are each 1 m, and the top edge meets the free surface. Take air at surface pressure on the dry side.\n\nFor the horizontal push, replace the curved gate with its vertical shadow. The shadow covers 1 m² and its centre is 0.50 m deep. The flat-panel rule gives 4,905 N, or 4.91 kN. For the downward push, use the weight of the water directly above the gate. The quarter-cylinder holds about 0.785 m³, which weighs 7.70 kN. These are the two components of the water load.'],
     ],
-    example: ['A hatch inclined at 30° above horizontal', 'The fully wet rectangular hatch is 1 m wide and 2 m long along the slope. Its top is at 1 m depth. Its midpoint is 1 m down the slope, or $1\\times\\sin(30^\\circ)=0.50$ m deeper. Use $h_c=1.50$ m and $A=2.00$ m². The resultant is $1{,}000\\times9.81\\times1.50\\times2.00=29.43$ kN, perpendicular to the hatch.'],
+    example: ['A hatch inclined at 30° above horizontal', 'The fully wet rectangular hatch is 1 m wide and 2 m long along the slope. Its top is at 1 m depth. Its midpoint is 1 m down the slope, or $1\\times\\sin(30^\\circ)=0.50$ m deeper. Use $h_c=1.50$ m and $A=2.00$ m². The resultant is $1{,}000\\times9.81\\times1.50\\times2.00=29{,}430$ N, or 29.43 kN, perpendicular to the hatch.'],
     practice: [
-      ['Find the water force on a 1 m × 2 m vertical plate with its top at the freshwater surface.', 'The centroid is 1 m down and the wetted area is 2 m². The force is $1{,}000\\times9.81\\times1\\times2=19.62$ kN, horizontal into the plate.'],
+      ['Find the water force on a 1 m × 2 m vertical plate with its top at the freshwater surface.', 'The centroid is 1 m down and the wetted area is 2 m². The force is $1{,}000\\times9.81\\times1\\times2=19{,}620$ N, or 19.62 kN, horizontal into the plate.'],
       ['The same 2 m² plate lies horizontal at a depth of 2 m. What force acts on it?', 'The whole plate has gauge pressure 19.62 kPa. Multiply by 2 m² to obtain 39.24 kN, perpendicular to the plate. Water above the plate pushes down.'],
     ],
     check: ['Which depth gives the mean net pressure on a fully submerged flat face in constant-density water with atmospheric air on the far side?', ['The shallowest point of the face', 'The deepest point of the face', 'The vertical depth of the area centroid'], 2, 'Pressure varies in proportion to vertical depth, so the area-weighted mean pressure occurs at the area-weighted mean depth.'],
-    sources: [density, pressure],
+    sources: [density, pressure, curvedPressure],
     lab: 'pressure-panel', labPrompt: 'Compare a vertical plate 1 m tall with one 2 m tall, both starting at the surface. Explain the change in force using both area and average pressure.',
   }),
   lesson({
@@ -120,7 +122,7 @@ export const equilibrium = [
       ['Multiply by distance first', 'For one coordinate, multiply each item mass by its signed position, add those products and divide by the total mass. In symbols, $r_G=\\sum_i m_i r_i/m$. Here $r_G$ and $r_i$ are the combined and item coordinates in metres, $m_i$ is each item mass in kg, $m$ is the total in kg and $i$ indexes the items. Repeat separately in each direction.'],
       ['Distinguish a move from an addition', 'Moving an existing object changes its coordinate in the ledger. Adding ballast changes both the numerator and the total mass. The shifted weight line exerts a moment about the old centre of buoyancy. As a floating hull tilts, its centre of buoyancy moves until the moments can balance or the model loses its equilibrium.'],
     ],
-    example: ['Move the sampling package', 'The fixed structure is 8,400 kg at 0.80 m above the keel. The 600 kg package is at 1.55 m. The combined height is $(8{,}400\\times0.80+600\\times1.55)/9{,}000=0.85$ m. Move the package 1.5 m right without changing height. The combined sideways offset is $600\\times1.5/9{,}000=0.10$ m. The upright weight moment about the old buoyancy line is $88{,}290\\times0.10=8.829$ kN·m towards the right.'],
+    example: ['Move the sampling package', 'The fixed structure is 8,400 kg at 0.80 m above the keel. The 600 kg package is at 1.55 m. The combined height is $(8{,}400\\times0.80+600\\times1.55)/9{,}000=0.85$ m. Move the package 1.5 m right without changing height. The combined sideways offset is $600\\times1.5/9{,}000=0.10$ m. The upright weight moment about the old buoyancy line is $88{,}290\\times0.10=8{,}829$ N·m, or 8.829 kN·m towards the right.'],
     practice: [
       ['Keep the package centred but raise it 0.60 m. Find the new centre-of-gravity height.', 'The combined point rises by $600\\times0.60/9{,}000=0.04$ m. The new height is 0.89 m above the keel.'],
     ],
@@ -132,10 +134,11 @@ export const equilibrium = [
     id: 'submerged-equilibrium', title: 'Balance a submerged instrument',
     summary: 'Separate a submerged instrument’s tendency to rise from its tendency to return upright.',
     prerequisites: ['balance-and-displacement', 'archimedes-and-draft'],
+    relevance: 'Further study. [What can you learn from moving water?](#course/fluid-dynamics-computational-fluid-dynamics/flow-case-briefing) starts with questions about flow around a submerged instrument and what to measure.',
     intuition: 'A sensor can hover at a test depth yet hang sideways. The team needs both a force and an orientation check.',
     figure: true, figureAfter: 'A separate orientation check',
     concepts: [
-      ['A fully wet body displaces its outside volume', 'For a rigid sealed object fully underwater in uniform water, moving deeper raises pressure but leaves buoyant force unchanged. The extra pressure acts in all directions. A body is **neutrally buoyant** if its weight equals the weight of the fluid it displaces. If it is heavier it tends to sink, and if it is lighter it tends to rise.'],
+      ['A fully wet body displaces its outside volume', 'For a rigid sealed object fully underwater in uniform water, moving deeper raises pressure but leaves buoyant force unchanged. The extra pressure acts in all directions. A body has **neutral buoyancy** if its weight equals the weight of the fluid it displaces. It is then **neutrally buoyant**. If it is heavier it tends to sink, and if it is lighter it tends to rise.'],
       ['A separate orientation check', 'Once the net vertical force is zero, tilt the instrument a little and look at the lines of action of the two forces. In uniform water the centre of buoyancy is fixed relative to the rigid body. With the centre of gravity below the centre of buoyancy, the two vertical forces tend to restore the upright position. If the two points coincide, these forces give no restoring moment.'],
       ['Forces a tether can supply', 'A taut tether adds another force at its attachment. An instrument that would sink can be held from above by upward tension. A buoyant instrument can be held down by a tether anchored below. Include the tether in both balances.'],
     ],
