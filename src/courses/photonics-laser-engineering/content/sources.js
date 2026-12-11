@@ -14,7 +14,7 @@ export const source = {
   safety: { label: 'OSHA, Laser Hazards, hazard recognition and product classes', url: 'https://www.osha.gov/laser-hazards/hazards' },
   iecProduct: { label: 'International Electrotechnical Commission, IEC 60825-1 (2014), product classification', url: 'https://webstore.iec.ch/en/publication/3587' },
   iecFibre: { label: 'International Electrotechnical Commission, IEC 60825-2 (2021), optical fibre system hazard assessment', url: 'https://webstore.iec.ch/en/publication/29858' },
-  hazardTerms: { label: 'OSHA, Guidelines for Laser Safety and Hazard Assessment, terminology', url: 'https://www.osha.gov/enforcement/directives/std-01-05-001' },
+  hazardTerms: { label: 'OSHA, archived Guidelines for Laser Safety and Hazard Assessment, terminology', url: 'https://www.osha.gov/enforcement/directives/std-01-05-001' },
   absorbance: { label: 'Harvey, Instrumental Analysis, §13.2, Beer’s law and its limits', url: 'https://chem.libretexts.org/Bookshelves/Analytical_Chemistry/Instrumental_Analysis_%28LibreTexts%29/13%3A_Introduction_to_Ultraviolet_Visible_Absorption_Spectrometry/13.02%3A_Beer%27s_Law' },
   nistLength: { label: 'Beers and Penzes, The NIST Length Scale Interferometer (1999), §§2.4.1 and 3.6.3.2', url: 'https://nvlpubs.nist.gov/nistpubs/jres/104/3/html/j43bee.htm' },
   fringes: { label: 'Lawall, NIST (2001), How Accurately Can Your Interferometer Interpolate Fringes?', url: 'https://www.nist.gov/publications/how-accurately-can-your-interferometer-interpolate-fringes-0' },
