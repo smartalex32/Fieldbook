@@ -45,7 +45,7 @@ const radiation = lesson({
   ],
   examples: [['Dose margin with a stated material', 'A part was tested to 25 krad(Si). Expected total dose behind shielding is 10 krad(Si). The illustrative ratio is 2.5. Assess margins against the project rule and verify separate single-event susceptibility.']],
   practice: [['Memory logs corrected bit flips but current and temperature stay normal. Which evidence would help estimate the mission rate?', 'Combine part-specific upset testing with the predicted particle environment and the number of exposed bits. Telemetry can help correlate in-flight events. Total dose alone cannot supply the rate.']],
-  check: ['Which claim does a total-dose test directly address?', ['Accumulated ionising exposure at the specified dose and conditions', 'The exact in-flight upset rate', 'All possible destructive single events'], 0, 'Single-event effects depend on the particle exposure and device characteristics and require separate evidence.'],
+  check: ['Which claim does a total-dose test directly address?', ['Performance after the specified accumulated dose', 'The rate of transient errors under a particle flux', 'Susceptibility to destructive latchup from one particle'], 0, 'Single-event effects depend on the particle exposure and device characteristics and require separate evidence.'],
   sources: [s.soaAvionics('Radiation effects and radiation testing')],
 });
 
@@ -62,7 +62,7 @@ const faults = lesson({
   ],
   examples: [['Illustrative voltage monitor', 'At one valid sample per second, three consecutive low readings can trigger load shedding. One low reading followed by two normal ones does not meet that persistence rule. A separate hardware current limit covers fast shorts that cannot wait for three samples.']],
   practice: [['The voltage reading is missing for three samples. Should these count as three low readings?', 'No. Mark the measurement unavailable and handle that condition with its own monitor or recovery policy. A missing value does not identify the battery state.']],
-  check: ['Which response provides containment for an isolated instrument short?', ['Reset the whole spacecraft indefinitely', 'Ignore the current rise until contact', 'Open the instrument branch while preserving essential loads'], 2, 'Opening the isolated branch removes the likely source and keeps power and command functions available.'],
+  check: ['Which response provides containment for an isolated instrument short?', ['Reset the whole bus while keeping the instrument connected', 'Increase the current limit on the instrument branch', 'Isolate the instrument while preserving essential loads'], 2, 'Opening the isolated branch removes the likely source and keeps power and command functions available.'],
   sources: [s.seh('Technical Risk Management and product verification'), s.soaAvionics('Fault tolerance')],
 });
 

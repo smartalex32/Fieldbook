@@ -43,7 +43,7 @@ const software = lesson({
   ],
   examples: [['Prevent replay of an expired observation', 'A command requests imaging at 12:00 with a window ending at 12:01. Larkspur Concept restarts and recovers a valid clock at 12:03. It checks the original window, writes an expired-command event and waits for the next eligible observation.']],
   practice: [['A watchdog still gets a heartbeat from a logging task while the pointing update has stopped. What must change?', 'Connect the recovery signal to progress in essential tasks. A live logger alone gives no evidence that pointing updates are running.']],
-  check: ['What should precede resuming the normal mission schedule after a reset?', ['Replaying all previously loaded commands', 'Erasing the reset reason', 'Checking the configuration and the validity of scheduled actions'], 2, 'Recovery establishes a known state and prevents commands from running outside their prerequisites.'],
+  check: ['What should precede resuming the normal mission schedule after a reset?', ['Replay the last schedule from its first command', 'Restart in the highest science-priority mode', 'Check configuration and scheduled actions'], 2, 'Recovery establishes a known state and prevents commands from running outside their prerequisites.'],
   sources: [s.soaAvionics('Flight software and onboard computing'), s.seh('Product transition and technical risk management')],
 });
 

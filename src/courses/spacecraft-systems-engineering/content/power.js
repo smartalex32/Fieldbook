@@ -31,7 +31,7 @@ const eclipse = lesson({
   ],
   examples: [['Larkspur Concept at zero beta', 'At 550 km the orbital radius is 6,928.137 km. The period is 95.65 min and the zero-beta fraction is about 0.372. Thus 95.65 min × 0.372 ≈ 35.6 min in shadow. At 60° beta the model gives about 20.5 min.']],
   practice: [['The critical beta angle is about 67° at 550 km. What eclipse duration does the model give at −70°?', 'Zero minutes. The magnitude is 70°, so the orbit misses the cylindrical shadow whichever side of the plane the Sun is on.']],
-  check: ['What changes if beta increases at fixed circular altitude?', ['The period falls', 'Earth’s radius falls', 'The eclipse shortens toward zero'], 2, 'The plane tilts away from the shadow. The period depends on orbit radius and gravity.'],
+  check: ['What changes if beta increases at fixed circular altitude?', ['The eclipse stays fixed by orbit altitude', 'The eclipse grows toward half an orbit', 'The eclipse shortens toward zero'], 2, 'The plane tilts away from the shadow. The period depends on orbit radius and gravity.'],
   sources: [s.earth, s.smad('Power systems and eclipse geometry'), s.mit('Orbital Mechanics')],
 });
 

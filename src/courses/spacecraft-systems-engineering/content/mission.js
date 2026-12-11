@@ -201,11 +201,11 @@ where $P_k$ is mode $k$'s power in watts and $t_k$ its duration in minutes. **Pe
   practice: [
     ['Imaging grows to 10 minutes per orbit, taken from the bus-only sunlit time, which falls to 46 minutes. What are the new energy per orbit and orbit-average power?', 'Energy = (48 × 46 + 90 × 10 + 78 × 4 + 48 × 35.6) / 60 = (2208 + 900 + 312 + 1708.8) / 60 = 85.48 Wh. Average = 85.48 × 60 / 95.6 = 53.6 W. Four more imaging minutes add 42 × 4 / 60 = 2.8 Wh per orbit.'],
   ],
-  check: ['Why is a solar array not normally sized for the peak load?', [
-    'Peak loads only occur in eclipse',
-    'The battery can supply short peaks and the array replaces that energy over the orbit',
-    'Power electronics clip any load above the orbit average',
-  ], 1, 'The battery supplies short peaks. The array must cover the energy used over the orbit, not the largest instantaneous load.'],
+  check: ['Why can an array deliver less than the spacecraft’s peak load?', [
+    'The spacecraft schedules all peak loads during eclipse',
+    'The battery supports brief peaks and recharges later',
+    'Power electronics keep the load below the orbit average',
+  ], 1, 'The battery can support a short peak if the battery and power electronics can supply the instantaneous power. The energy budget determines whether the array can replenish the charge.'],
   takeaways: 'Energy = power × time. Size generation for energy per orbit and storage for peaks and eclipse.',
   sources: [s.soaPower('3.1 Introduction and 3.6 Power Management and Distribution'), s.smad('Chapter 21 Power Systems'), s.mit('lecture 3, Spacecraft Power Systems')],
 });

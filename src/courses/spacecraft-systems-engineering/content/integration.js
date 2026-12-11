@@ -41,7 +41,7 @@ const verification = lesson({
   ],
   examples: [['Separate design and workmanship evidence', 'A representative mount survives the qualification envelope. On the flight unit an acceptance test and inspection confirm it was built correctly. To close a pointing requirement, add an alignment measurement after integration and exposure. Each result answers a different claim.']],
   practice: [['A science camera is replaced after a successful integrated test. Which evidence needs renewed attention?', 'Determine which interfaces and requirements the replacement can affect. Repeat applicable fit, power, data and alignment checks and assess whether relevant environmental evidence still applies to the new configuration.']],
-  check: ['What does acceptance primarily check on the delivered hardware?', ['The science team’s preferred mode names', 'Every possible in-orbit anomaly', 'Workmanship and specified functions of the particular unit'], 2, 'Acceptance evidence is tied to the unit being delivered and the conditions stated in the project plan.'],
+  check: ['What does acceptance primarily check on the delivered hardware?', ['Whether the design survives the full qualification envelope', 'Whether the unit performs through every in-orbit anomaly', 'Workmanship and required functions of the delivered unit'], 2, 'Acceptance evidence is tied to the unit being delivered and the conditions stated in the project plan.'],
   sources: [s.seh('Product Verification'), s.gevs('Verification programme and test options'), s.ecssTesting],
 });
 

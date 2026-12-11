@@ -46,7 +46,7 @@ const equilibrium = lesson({
   ],
   examples: [['Check an ideal radiator against a 60 W load', 'Use emissivity 0.80 and emitting area 0.20 m². Divide 60 W by 0.80 × 5.6704 × 10⁻⁸ W/(m²·K⁴) × 0.20 m², then take the fourth root. The result is about 285.17 K, or 12.02 °C.']],
   practice: [['In a sunlight-only case at 250 K, the absorptivity-to-emissivity ratio doubles at unchanged geometry. What is the new equilibrium?', 'Multiply 250 K by the fourth root of 2, approximately 1.189. The estimate rises to about 297 K.']],
-  check: ['What can this single-node model predict?', ['The hottest electronic junction', 'The temperature difference across the optics', 'One average equilibrium temperature under the supplied assumptions'], 2, 'A single node has only one temperature. Junctions and gradients require more spatial detail.'],
+  check: ['What can this single-node model predict?', ['The hottest junction in the flight computer', 'The temperature difference across the optics', 'An equilibrium temperature for the whole node'], 2, 'A single node has only one temperature. Junctions and gradients require more spatial detail.'],
   sources: [s.soaThermal('§7.2 Thermal Control Design'), s.sigma],
 });
 

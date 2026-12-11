@@ -61,7 +61,7 @@ const technologies = lesson({
   ],
   examples: [['Choose the next evidence', 'One option uses less propellant but needs extended power and pointing. Another is more demanding on mass but fits a short operations window. For Larkspur Concept, first ask the orbit team which windows are required, and the power team which modes can support the electric option. Then compare installed mass for the feasible options.']],
   practice: [['The lightest propellant option cannot run at the allowed electrical power. What should the trade report say?', 'Report it as infeasible under the present power limit. Illustrate what larger generation and thermal support would cost before comparing total installed mass.']],
-  check: ['Which question belongs in the first system-level comparison?', ['Which option has the longest list of components?', 'Which option maximises specific impulse alone?', 'Which option meets the manoeuvre window within available mass, power and pointing?'], 2, 'A viable option has to satisfy the mission and bus constraints together.'],
+  check: ['Which question belongs in the first system-level comparison?', ['Which option offers the highest specific impulse?', 'Which option delivers the highest initial thrust?', 'Which option meets the transfer and bus limits?'], 2, 'A viable option has to satisfy the mission and bus constraints together.'],
   sources: [s.soaPropulsion('§4.1 Introduction and Table 4-1'), s.isp],
 });
 

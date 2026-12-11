@@ -58,7 +58,7 @@ const dynamics = lesson({
   ],
   examples: [['Rest-to-rest lower bound', 'For a 30° turn (0.524 rad), inertia 15 kg·m² and torque limit 0.05 N·m, the angular acceleration magnitude is 0.00333 rad/s². The ideal time is twice √(0.524 rad ÷ 0.00333 rad/s²) ≈ 25.1 s, assuming enough wheel momentum and no disturbance.']],
   practice: [['For the same angle and wheel torque, inertia increases from 10 to 40 kg·m². What happens to the ideal rest-to-rest time without a momentum limit?', 'The time is proportional to the square root of inertia. The mass-property change quadruples inertia and doubles the lower-bound time.']],
-  check: ['Which controller term supplies braking as the body moves toward its target?', ['The constant target angle', 'The term proportional to angular rate', 'The inertia value alone'], 1, 'The rate-dependent term opposes motion. The position-dependent term drives the error toward zero.'],
+  check: ['Which controller term supplies braking as the body moves toward its target?', ['The term driven by attitude error', 'The term driven by angular rate', 'The estimate of moment of inertia'], 1, 'The rate-dependent term opposes motion. The position-dependent term drives the error toward zero.'],
   sources: [s.markley('Attitude dynamics and single-axis control'), s.soaGnc('Actuators')],
 });
 
