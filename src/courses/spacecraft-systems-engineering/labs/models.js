@@ -151,8 +151,7 @@ export function energyTimeline({
   initialSoc = 1, chargeEfficiency = 0.9, dischargeEfficiency = 0.9, orbits = 3, stepMin = 0.5,
 }) {
   if (!finite(periodMin, eclipseMin, arrayPowerW, sunLoadW, eclipseLoadW, capacityWh) || capacityWh <= 0) return null;
-  const sunMin = periodMin - eclipseMin;
-  const totalMin = periodMin * orbits;
+  const sunMin = Math.max(0, periodMin - eclipseMin);
   let energy = clamp(initialSoc, 0, 1) * capacityWh;
   let time = 0;
   let shuntedWh = 0;
@@ -160,28 +159,31 @@ export function energyTimeline({
   let depleted = false;
   const samples = [[0, energy / capacityWh]];
   const sunEndSoc = [];
-  while (time < totalMin - 1e-9) {
-    const phaseTime = time % periodMin;
-    const inSun = phaseTime < sunMin - 1e-9;
-    const boundary = inSun ? sunMin : periodMin;
-    const dt = Math.min(stepMin, boundary - phaseTime, totalMin - time);
-    const hours = dt / 60;
-    if (inSun) {
-      const net = arrayPowerW - sunLoadW;
-      if (net >= 0) {
-        const charge = net * chargeEfficiency * hours;
-        const room = capacityWh - energy;
-        if (charge > room) {
-          shuntedWh += (charge - room) / chargeEfficiency;
-          energy = capacityWh;
-        } else energy += charge;
-      } else energy -= -net / dischargeEfficiency * hours;
-    } else energy -= eclipseLoadW / dischargeEfficiency * hours;
-    if (energy < 0) { depleted = true; energy = 0; }
-    time += dt;
-    minSoc = Math.min(minSoc, energy / capacityWh);
-    samples.push([time, energy / capacityWh]);
-    if (inSun && Math.abs(time % periodMin - sunMin) < 1e-9) sunEndSoc.push(energy / capacityWh);
+  for (let orbit = 0; orbit < orbits; orbit += 1) {
+    for (const [inSun, duration] of [[true, sunMin], [false, Math.max(0, eclipseMin)]]) {
+      let remaining = duration;
+      while (remaining > 1e-12) {
+        const dt = Math.min(stepMin, remaining);
+        const hours = dt / 60;
+        if (inSun) {
+          const net = arrayPowerW - sunLoadW;
+          if (net >= 0) {
+            const charge = net * chargeEfficiency * hours;
+            const room = capacityWh - energy;
+            if (charge > room) {
+              shuntedWh += (charge - room) / chargeEfficiency;
+              energy = capacityWh;
+            } else energy += charge;
+          } else energy -= -net / dischargeEfficiency * hours;
+        } else energy -= eclipseLoadW / dischargeEfficiency * hours;
+        if (energy < 0) { depleted = true; energy = 0; }
+        remaining -= dt;
+        time += dt;
+        minSoc = Math.min(minSoc, energy / capacityWh);
+        samples.push([time, energy / capacityWh]);
+      }
+      if (inSun) sunEndSoc.push(energy / capacityWh);
+    }
   }
   const finalSoc = energy / capacityWh;
   return {
@@ -247,9 +249,9 @@ export function thermalTransient({
 }) {
   if (!finite(absorbedSunW, absorbedEclipseW, heatCapacityJ_K, initialK, periodMin, eclipseMin)) return null;
   const k = emissivity * STEFAN_BOLTZMANN * radiatingAreaM2;
-  const periodS = periodMin * 60;
-  const sunS = (periodMin - eclipseMin) * 60;
-  const totalS = periodS * orbits;
+  const sunS = Math.max(0, periodMin - eclipseMin) * 60;
+  const eclipseS = Math.max(0, eclipseMin) * 60;
+  const totalS = periodMin * 60 * orbits;
   let temperature = initialK;
   let heaterOn = Boolean(heater && initialK < heater.onBelowK);
   let heaterEnergyJ = 0;
@@ -258,30 +260,34 @@ export function thermalTransient({
   let minK = temperature;
   let maxK = temperature;
   const lastOrbit = { minK: Infinity, maxK: -Infinity };
-  while (time < totalS - 1e-9) {
-    const phase = time % periodS;
-    const inSun = phase < sunS - 1e-9;
-    const dt = Math.min(stepS, (inSun ? sunS : periodS) - phase, totalS - time);
-    if (heater) {
-      if (temperature < heater.onBelowK) heaterOn = true;
-      else if (temperature > heater.offAboveK) heaterOn = false;
+  for (let orbit = 0; orbit < orbits; orbit += 1) {
+    for (const [inSun, duration] of [[true, sunS], [false, eclipseS]]) {
+      let remaining = duration;
+      while (remaining > 1e-9) {
+        const dt = Math.min(stepS, remaining);
+        if (heater) {
+          if (temperature < heater.onBelowK) heaterOn = true;
+          else if (temperature > heater.offAboveK) heaterOn = false;
+        }
+        const input = (inSun ? absorbedSunW : absorbedEclipseW) + (heaterOn ? heater.powerW : 0);
+        const rate = value => (input - k * Math.max(value, 0) ** 4) / heatCapacityJ_K;
+        const k1 = rate(temperature);
+        const k2 = rate(temperature + dt * k1 / 2);
+        const k3 = rate(temperature + dt * k2 / 2);
+        const k4 = rate(temperature + dt * k3);
+        temperature += dt * (k1 + 2 * k2 + 2 * k3 + k4) / 6;
+        if (heaterOn) heaterEnergyJ += heater.powerW * dt;
+        remaining -= dt;
+        time += dt;
+        minK = Math.min(minK, temperature);
+        maxK = Math.max(maxK, temperature);
+        if (orbit === orbits - 1) {
+          lastOrbit.minK = Math.min(lastOrbit.minK, temperature);
+          lastOrbit.maxK = Math.max(lastOrbit.maxK, temperature);
+        }
+        samples.push([time, temperature, heaterOn ? 1 : 0]);
+      }
     }
-    const input = (inSun ? absorbedSunW : absorbedEclipseW) + (heaterOn ? heater.powerW : 0);
-    const rate = value => (input - k * Math.max(value, 0) ** 4) / heatCapacityJ_K;
-    const k1 = rate(temperature);
-    const k2 = rate(temperature + dt * k1 / 2);
-    const k3 = rate(temperature + dt * k2 / 2);
-    const k4 = rate(temperature + dt * k3);
-    temperature += dt * (k1 + 2 * k2 + 2 * k3 + k4) / 6;
-    if (heaterOn) heaterEnergyJ += heater.powerW * dt;
-    time += dt;
-    minK = Math.min(minK, temperature);
-    maxK = Math.max(maxK, temperature);
-    if (time > totalS - periodS - 1e-9) {
-      lastOrbit.minK = Math.min(lastOrbit.minK, temperature);
-      lastOrbit.maxK = Math.max(lastOrbit.maxK, temperature);
-    }
-    samples.push([time, temperature, heaterOn ? 1 : 0]);
   }
   return {
     samples, minK, maxK, finalK: temperature, lastOrbit,
