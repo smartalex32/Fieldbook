@@ -21,7 +21,7 @@ export default function BudgetLab() {
   const difference = combineBudget(appliedCorrelation, factor, -1, effects);
   const upper = midpoint + sum.expanded;
   const dependence = !activePair ? 'No active correlated pair'
-    : appliedCorrelation === 0 ? 'Independent inputs'
+    : appliedCorrelation === 0 ? 'Zero input correlation'
     : 'Correlation ' + appliedCorrelation.toFixed(1) + ' for the first two rows';
   const showShare = sum.variance > 0 && appliedCorrelation === 0;
 
@@ -56,7 +56,7 @@ export default function BudgetLab() {
         </g>)}
       </>}
     </Plot>
-    {showShare && <ul className="instrumentation-variance" aria-label="Variance shares for independent inputs">
+    {showShare && <ul className="instrumentation-variance" aria-label="Variance shares at zero correlation">
       {rows.toSorted((a, b) => effects[b.id] - effects[a.id]).map(({ id, name }) => {
         const share = effects[id] ** 2 / sum.variance;
         return <li key={id}>
@@ -73,7 +73,7 @@ export default function BudgetLab() {
           name, evidence, effects[id].toFixed(3), (effects[id] ** 2).toFixed(4),
           ...(showShare ? [(100 * effects[id] ** 2 / sum.variance).toFixed(1) + '%'] : []),
         ]),
-        ...(appliedCorrelation ? [['Pair covariance in sum', 'Signed cross term', '—', sum.covarianceTerm.toFixed(4)]] : []),
+        ...(appliedCorrelation ? [['Pair contribution to sum variance', 'Twice the covariance between effects', '—', sum.covarianceTerm.toFixed(4)]] : []),
         ['Combined sum', sum.variance === 0 ? 'No active variance' : dependence, sum.combined.toFixed(3), sum.variance.toFixed(4), ...(showShare ? ['100%'] : [])],
       ]} />
   </div>;

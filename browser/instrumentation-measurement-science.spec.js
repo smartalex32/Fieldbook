@@ -67,18 +67,22 @@ test.describe('instrumentation and measurement', () => {
     await page.goto(base + '/build-an-uncertainty-budget');
     const budget = page.getByRole('region', { name: 'Combine and expand uncertainty' });
     await expect(budget.getByText('0.748 °C at k = 2.0', { exact: true }).first()).toBeVisible();
+    await expect(budget.locator('dd').getByText('Zero input correlation', { exact: true })).toBeVisible();
     const intervals = budget.getByRole('img').locator('rect[fill-opacity="0.16"]');
     const initialWidth = Number(await intervals.first().getAttribute('width'));
     await budget.getByRole('slider', { name: 'Input correlation' }).press('End');
     await expect.poll(async () => Number(await intervals.first().getAttribute('width'))).toBeGreaterThan(initialWidth);
     await expect.poll(async () => Number(await intervals.last().getAttribute('width'))).toBeLessThan(initialWidth);
+    const budgetDetails = budget.locator('summary').filter({ hasText: 'Inspect uncertainty budget' });
+    await budgetDetails.press('Enter');
+    const pairContribution = budget.getByRole('row', { name: /Pair contribution to sum variance/ });
+    await expect(pairContribution.getByRole('cell', { name: '0.1200', exact: true })).toBeVisible();
     for (const name of ['Repeat mean', 'Reference', 'Enclosure']) {
       await budget.getByRole('slider', { name: name + ' standard effect' }).press('Home');
     }
     await expect(budget.getByText('No active correlated pair', { exact: true })).toBeVisible();
     await expect(budget.getByText('0.000 °C at k = 2.0', { exact: true })).toHaveCount(2);
     await expect(intervals.first()).toHaveAttribute('width', '0');
-    await budget.locator('summary').filter({ hasText: 'Inspect uncertainty budget' }).press('Enter');
     await expect(budget.getByText('No active variance', { exact: true })).toBeVisible();
     await expect(budget.getByRole('columnheader', { name: 'Sum share' })).toHaveCount(0);
   });
