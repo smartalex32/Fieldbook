@@ -1,0 +1,31 @@
+const nav = (article) => 'https://gssc.esa.int/navipedia/index.php/' + article;
+const item = (label, url) => ({ label, url });
+
+export const sources = {
+  colorado: item('University of Colorado Boulder, ASEN 5090 syllabus, Fall 2022, pp. 1–2', 'https://www.colorado.edu/aerospace/sites/default/files/attached-files/asen5090_syllabus2022.pdf'),
+  un: item('United Nations ST/SPACE/59, GNSS education curriculum, section V, pp. 11–16 (2012)', 'https://www.unoosa.org/pdf/icg/2013/ED_GNSS_E_ebook.pdf#page=21'),
+  gps: item('GPS.gov, GPS system overview and segments', 'https://www.gps.gov/gps'),
+  gpsSpec: item('GPS.gov, public GPS interface specifications and revision notices, IS-GPS-200N', 'https://www.gps.gov/interface-control-documents-icds-interface-specifications-iss'),
+  galileo: item('European GNSS Service Centre, Galileo Open Service in-force documents, OS SIS ICD issue 2.3 (December 2026)', 'https://www.gsc-europa.eu/electronic-library/programme-reference-documents/galileo-in-force/open-service'),
+  galileoArchive: item('European GNSS Service Centre, archived Galileo Open Service documents', 'https://www.gsc-europa.eu/electronic-library/programme-reference-documents/galileo-archived/open-service'),
+  constellations: item('United Nations ICG, system providers', 'https://www.unoosa.org/documents/pdf/icg/2024/Tokyo2024/A06_SHAFA_ICG.pdf#page=5'),
+  observables: item('Navipedia, GNSS Basic Observables, code, phase and Doppler', nav('GNSS_Basic_Observables')),
+  measurements: item('Navipedia, GNSS Measurements Modelling, equation 1', nav('GNSS_Measurements_Modelling')),
+  position: item('Navipedia, Code Based Positioning (SPS), navigation equations', nav('Code_Based_Positioning_%28SPS%29')),
+  geometry: item('Navipedia, Positioning Error, formal, predicted and measured accuracy', nav('Positioning_Error')),
+  frames: item('Navipedia, Reference Frames in GNSS', nav('Reference_Frames_in_GNSS')),
+  rotation: item('Navipedia, Satellite Coordinates Computation, Earth rotation during signal travel', nav('Satellite_Coordinates_Computation')),
+  historicalIonosphere: item('Navipedia, NeQuick Ionospheric Model, introduction and its 2025 Galileo interface reference', nav('NeQuick_Ionospheric_Model')),
+  propagation: item('Navipedia, Atmospheric Effects Modelling', nav('Atmospheric_Effects_Modelling')),
+  providerTime: item('United Nations ICG, provider time scale and geodetic reference templates', 'https://www.unoosa.org/oosa/en/ourwork/icg/resources/Regl-ref.html'),
+  time: item('Navipedia, Time References in GNSS', nav('Time_References_in_GNSS')),
+  relativity: item('Navipedia, Relativistic Clock Correction, equations 1–2', nav('Relativistic_Clock_Correction')),
+  dgnss: item('Navipedia, Differential GNSS, correction principle and limits', nav('Differential_GNSS')),
+  sbas: item('Navipedia, SBAS Fundamentals, wide-area corrections and integrity', nav('SBAS_Fundamentals')),
+  rtk: item('Navipedia, Real Time Kinematics, principles and limitations', nav('Real_Time_Kinematics')),
+  ppp: item('Navipedia, Precise Point Positioning, introduction and limitations', nav('Precise_Point_Positioning')),
+  ambiguity: item('Navipedia, Carrier Phase Ambiguity Fixing, float and fixed models', nav('Carrier_Phase_Ambiguity_Fixing')),
+  sync: item('NIST, Common View GPS Time Transfer, simultaneous observations and differential calibration', 'https://tf.nist.gov/time/commonviewgps.htm'),
+  pnt: item('NIST IR 8323 rev. 1 (2023), Foundational PNT Profile, Detect, Respond and Recover', 'https://doi.org/10.6028/NIST.IR.8323r1'),
+  constants: item('BIPM, SI Brochure, section 2.2, defining constants', 'https://www.bipm.org/en/publications/si-brochure'),
+};

@@ -1,0 +1,98 @@
+import { lesson, reading } from './lesson.js';
+import { sources as s } from './sources.js';
+
+export const position = [
+  reading({
+    id: 'fix-overview',
+    title: 'Find the point several ranges agree on',
+    summary: 'A distance to a known satellite leaves a shell of possible station positions.',
+    outcome: 'Explain why a three-dimensional code fix usually needs at least four observations.',
+    prerequisites: ['pseudorange-and-clock'],
+    figure: true,
+    sources: [s.position, s.colorado, s.un],
+    concepts: [
+      ['From one shell to a position', 'A known true distance to one satellite puts the receiver somewhere on a sphere around that satellite. A second distance cuts the sphere into a circle. A third can narrow the possibilities to points. Local knowledge and additional observations can resolve choices. Finding location from distances is called trilateration, or more generally multilateration when several observations are used.'],
+      ['A clock moves every shell', 'At a survey mark the receiver has three unknown coordinates and a clock offset. An offset changes every measured radius together. Solving for the clock removes that common contribution. An observation can add useful information only if its direction helps separate unknowns. Four independent observations are the minimum in the one-system, one-epoch model.'],
+      ['Agree as well as the data allow', 'Real measurements seldom make all shells intersect exactly. The next lessons use local directions to describe how a trial position changes a range, then find the position and clock that best match the measurements. A fifth observation can help tell whether the fit is credible.'],
+    ],
+  }),
+  lesson({
+    id: 'frames-and-epochs',
+    title: 'Put both ends of a range in the same frame',
+    summary: 'Two teams can report different heights at the same mark if they use different references.',
+    outcome: 'Identify the coordinates, reference frame, epoch and height convention needed to compare fixes.',
+    prerequisites: ['fix-overview'],
+    relevance: 'Optional refreshers. [Geodetic and Earth-fixed coordinates](#course/coordinate-systems-transformations/geodetic-and-ecef) · [Earth rotation and epochs](#course/coordinate-systems-transformations/earth-rotation-and-epochs)',
+    sources: [s.frames, s.rotation, s.gpsSpec, s.galileo],
+    concepts: [
+      ['Describe the same point three ways', 'An Earth-centred, Earth-fixed (ECEF) frame uses three axes through Earth’s centre that rotate with the planet. Geodetic latitude, longitude and height describe a point relative to an ellipsoid, a smooth model of Earth. Local east, north and up (ENU) coordinates give offsets from an identified nearby origin. Local Up follows the normal to the ellipsoid at that origin.'],
+      ['Coordinates come with a frame and a date', 'A frame provides an origin, orientation, scale and a practical realization through observations. An epoch tells the time a coordinate or observation refers to. The coordinates of even a stable mark can change in a global frame as the ground moves. For one signal, a satellite position evaluated at transmission has to be expressed in axes consistent with the receiver at reception. Earth rotates during the flight. The local lab uses directions already referred to one common epoch and frame.'],
+      ['Height needs a reference surface', 'Ellipsoidal height measures from the smooth ellipsoid. Orthometric height is measured from a gravity-based reference surface called the geoid. The geoid separation is the signed height of that surface above the ellipsoid. At the same mark, approximately subtract geoid separation from ellipsoidal height to obtain orthometric height. Use compatible horizontal and vertical references.'],
+    ],
+    example: ['Two numbers for one benchmark', 'A survey gives ellipsoidal height 120.0 m. The compatible geoid separation is +27.5 m. The approximate orthometric height is 120.0 − 27.5 = 92.5 m. A field log with 92.5 m and the vertical reference can agree with the satellite receiver report. Record the frame and survey epoch as well as the height convention.'],
+    practice: [
+      ['Ellipsoidal height is 50 m and compatible geoid separation is −7 m. What is the orthometric height?', 'Subtract the signed separation. 50 − (−7) = 57 m. The geoid is below the ellipsoid here.'],
+      ['A second survey gives east, north and up offsets only. What must you request to compare it globally?', 'Ask for the local origin and its frame, coordinates and epoch, and the orientation convention. Offsets alone cannot identify an absolute point.'],
+    ],
+    check: ['Which pair should a range computation put in the same Earth-fixed axes for the reception epoch?', ['Receiver height and geoid separation', 'Satellite transmit position and receiver position', 'Latitude and an orbital period', 'Receiver clock offset and Doppler'], 1, 'The distance uses two positions. Evaluate the satellite at transmission and account for Earth’s rotation when comparing it with reception coordinates.'],
+  }),
+  reading({
+    id: 'range-rows',
+    title: 'Predict a small range change',
+    summary: 'A step east shortens the path to a satellite in the east.',
+    outcome: 'Write a row of position and clock effects for an observation near a trial location.',
+    prerequisites: ['frames-and-epochs'],
+    figure: true,
+    sources: [s.position, s.geometry],
+    concepts: [
+      ['A small step has a direction', 'Near a trial location, describe a move by its east, north and up components in metres. The line-of-sight unit vector points from the receiver toward the satellite. Its length is one and its three direction components carry no unit. Multiply each step component by the matching direction component and add the products. This dot product gives the part of the step toward the satellite.'],
+      ['Distance falls when movement is toward the satellite', 'A move toward the satellite shortens the range. A move perpendicular to the line of sight has zero first-order effect. The row of range slopes is the negative of the direction components. For a satellite straight overhead, a small one metre rise reduces predicted range by one metre and small east or north motion has zero first-order effect.'],
+      ['Add the receiver clock as a fourth column', String.raw`A positive change \(b\) in clock offset expressed in metres increases the predicted reading by \(b\). With direction components \(u_E,u_N,u_U\), the row is \((-u_E,-u_N,-u_U,1)\). Multiply it by the four state changes and add. The result is the predicted change in metres. A local approximation uses the direction at the trial position. An actual position solver updates this direction when the position changes enough to matter.`],
+    ],
+  }),
+  lesson({
+    id: 'least-squares-fix',
+    title: 'Fit east, north, up and receiver clock together',
+    summary: 'Several signed range differences give constraints on one set of position and clock changes.',
+    outcome: 'Solve a symmetric local position example and interpret the fitted residuals.',
+    prerequisites: ['fix-overview', 'range-rows'],
+    sources: [s.position, s.geometry, s.colorado],
+    minutes: 25,
+    lab: 'geometry',
+    labOptions: { mode: 'fit', elevationDeg: 90, observationSet: 'redundant', mismatchM: 0 },
+    labPrompt: 'Read the fitted east, north, up and clock at the default five-observation geometry. Raise North measurement mismatch to 8 m. Compare the fitted state and the observed-minus-fitted residuals.',
+    concepts: [
+      ['Make the range differences first', 'Start at a trial position with a trial receiver clock. Predict a reading for each satellite with the available corrections. Subtract the predicted reading from the observed one to form a prefit difference. For the local model, the row from the preceding reading tells how the four changes explain this difference. Each observed difference and each fitted difference is in metres.'],
+      ['Choose the changes that best explain the measurements', String.raw`Let \(y_i\) be the observed range difference in metres for satellite \(i\) from the trial model, \(g_i\) its row and \(x\) the four changes in metres. Least squares chooses \(x\) to minimize \(\sum_i (y_i-g_i x)^2\), in squared metres. After fitting, \(y_i-g_i x\) is the residual. An equal weight gives each squared residual the same importance. If measurements have different independent variances, inverse-variance weighting gives noisier observations less influence. Correlated errors need a covariance model.`],
+      ['Local offsets and a full fix', 'A complete code solver computes antenna-to-antenna distance from the norm of their three coordinate differences, evaluates time and corrections, and updates its trial position and clock iteratively. It then checks convergence and the quality of the observations. Here the starting station is close and the satellite directions stay fixed. The browser solves one local linear fit with orthogonalized geometry columns, which avoids squaring the condition of the geometry when solving the least-squares system.'],
+    ],
+    example: ['Four cardinal directions and one overhead', 'North, east, south and west have 30° elevation. Their horizontal direction components have magnitude cos 30° ≈ 0.866, and each Up component is 0.5. The synthetic prefit differences in north, east, south, west and overhead order are 34.4074, 17.0869, 20.5510, 37.8716 and 24.9792 m, rounded here. West minus east divides by 2 × cos 30° to give +12 m east. South minus north divides by the same factor to give −8 m north. The cardinal average is about 27.4792 m and overhead is about 24.9792 m. Their difference is half the Up change, so Up is +5 m. Add 5 m to the overhead difference to get about +29.9792 m of clock range, or +100 ns.'],
+    practice: [
+      ['At the same geometry, west minus east is −5.196 m. What east change does this imply?', 'Divide by 2 × 0.866 ≈ 1.732. East change is about −3.00 m, a step west. The pair shares its clock and vertical terms, so those cancel.'],
+      ['A measured range difference is 23 m and its fitted difference is 25 m. What is the residual?', 'Observed minus fitted is 23 − 25 = −2 m. This row’s observed difference lies 2 m below the fitted one.'],
+    ],
+    check: ['The cardinal mean exceeds the overhead difference by 1.5 m in the worked geometry. What Up change follows?', ['−3.0 m', '+1.5 m', '+3.0 m', '−1.5 m'], 2, 'The mean has slope −0.5 in Up while overhead has slope −1. Their difference is +0.5 times the Up change.'],
+  }),
+  lesson({
+    id: 'geometry-and-dop',
+    title: 'See what the sky can tell you',
+    summary: 'Five identical elevation angles can leave height and clock inseparable.',
+    outcome: 'Interpret position and geometry dilution and recognize a rank-deficient observation set.',
+    prerequisites: ['least-squares-fix'],
+    sources: [s.geometry, s.un],
+    lab: 'geometry',
+    labOptions: { mode: 'geometry', elevationDeg: 90, observationSet: 'redundant', mismatchM: 0 },
+    labPrompt: 'Lower the fifth satellite from 90° to 60°, then to 30°. Watch the geometry readouts grow and find the unresolved state when all elevations match.',
+    concepts: [
+      ['Independent directions resolve independent changes', 'Rank counts how many independent combinations of changes the observations can distinguish. If every satellite has 30° elevation, every Up coefficient is −0.5 and every clock coefficient is +1. Increasing Up by 2 m and adding 1 m of clock range then changes every prediction by zero. Rank is below four and there is no unique solution, even with five readings.'],
+      ['Geometry stretches some errors more than others', 'Dilution of precision (DOP) describes how the geometry turns small observation scatter into estimated state scatter. Position dilution of precision (PDOP) combines the east, north and up terms. Geometric dilution of precision (GDOP) includes the clock in range units. Both are dimensionless. For unit, equal, independent range variance, the squared values add the corresponding diagonal entries of the normalized state covariance, a table of spreads and how estimates vary together.'],
+      ['Use the right kind of accuracy claim', 'Multiply PDOP by the common range standard deviation to get a root-sum-square position spread under those assumptions. Two sites can have the same PDOP and different actual errors because local biases, reflections or mixed receiver conditions differ. To measure accuracy, compare fixes with an independent control mark with a compatible reference.'],
+    ],
+    example: ['Four directions plus zenith', 'For four cardinal directions at 30° and one at zenith, the normalized East, North, Up and clock diagonal is 2/3, 2/3, 5 and 2. Sum the first three and take a square root to obtain PDOP ≈ 2.517. Including the clock gives GDOP ≈ 2.887. If each range standard deviation is 2 m with independent zero-mean errors, the expected root-sum-square position spread is about 5.03 m. Up has the largest individual spread.'],
+    practice: [
+      ['The same geometry has independent range standard deviation 0.5 m. What is the position spread?', 'Multiply 2.5166 × 0.5 m to get about 1.26 m. This is a model spread for the three axes combined.'],
+      ['A sixth 30° satellite is added to the all-30° case. Can height and clock now be separated?', 'The Up and clock columns still have the same proportional relationship. This geometry still needs a different elevation or an independent constraint.'],
+    ],
+    check: ['Which change can separate height and clock in the equal-elevation example?', ['Observe an additional 30° satellite in the west.', 'Increase the receiver clock offset by 1 m.', 'Observe one satellite above the shared elevation.', 'Record the same five readings twice at the same instant.'], 2, 'A different elevation changes the Up coefficient while the clock coefficient remains +1.'],
+  }),
+];

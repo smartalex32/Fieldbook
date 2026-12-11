@@ -1,0 +1,85 @@
+import { lesson, reading } from './lesson.js';
+import { sources as s } from './sources.js';
+
+export const errors = [
+  reading({
+    id: 'errors-overview',
+    title: 'Read a tight cluster that missed its mark',
+    summary: 'A set of repeatable readings can still land on the wrong side of a surveyed reference.',
+    outcome: 'Distinguish a signed shift, random scatter and error against a reference.',
+    prerequisites: ['geometry-and-dop'],
+    sources: [s.measurements, s.geometry],
+    concepts: [
+      ['Two ways a result can vary', 'Repeated east coordinates may gather closely around a point one metre from the control mark. The repeatable shift is a bias. The variation around the cluster is scatter. A correction for a known bias moves the centre. Averaging independent fluctuations narrows the spread of the average. A shared error can remain in every average.'],
+      ['Separate the model and the evidence', 'A measurement model lists effects that may shift or scatter a reading. An uncertainty estimate uses the model and evidence to describe how much doubt remains. A comparison with a control mark measures disagreement under stated conditions. The mark has its own uncertainty and needs a compatible coordinate frame.'],
+      ['Which decision comes next?', 'First identify what the receiver counted as range. Then trace the corrections and remaining errors. Finally test the fit against observations that can disagree with it. Each step gives a different kind of evidence for using the station report.'],
+    ],
+  }),
+  lesson({
+    id: 'range-errors',
+    title: 'Trace a code range through its corrections',
+    summary: 'A receiver reading includes propagation, satellite estimates, local reflections and noise.',
+    outcome: 'Apply signed terms to a synthetic code observation and identify what remains local.',
+    prerequisites: ['errors-overview', 'pseudorange-and-clock'],
+    sources: [s.measurements, s.propagation, s.historicalIonosphere, s.relativity],
+    lab: 'corrections',
+    labOptions: { mode: 'range', estimatedCommonM: 6, applied: false },
+    labPrompt: 'With the correction off, read each signed range contribution. Turn it on at +6 m, then set the estimated common contribution to −6 m. Compare the remaining signed errors.',
+    concepts: [
+      ['Satellite clock and orbit move the prediction differently', 'The estimated satellite clock maps its time labels to system time. If its clock is fast by a known amount, the clock contribution to raw code is negative. Remove that term by adding its magnitude. An orbit error moves the predicted satellite position. Only the part of that displacement along the line of sight contributes to first-order range error, with a sign set by the observed-minus-predicted convention.'],
+      ['The atmosphere changes travel', 'The ionosphere is a region with free electrons. It delays the code and has an opposite first-order effect on carrier phase expressed in metres. The ionospheric effect depends on frequency, so two frequencies can help estimate or cancel its first-order part. The electrically neutral lower atmosphere delays both. Its dry and water-vapour contributions depend on path and conditions. Lower angles often lengthen the atmospheric path.'],
+      ['Nearby objects and receiver noise', 'A reflected signal can combine with the direct path. This is multipath, and it can change the timing or phase the receiver estimates. Nearby roofs, water and equipment can produce effects unique to one antenna. Receiver noise also scatters repeated observations. Space weather can change ionospheric delay and cause rapid fading, called scintillation, that increases noise or interrupts tracking.'],
+    ],
+    example: ['A ledger in metres', 'After handling the receiver clock, the synthetic raw range error includes −3 m satellite clock, +2 m orbit projection, +5 m ionosphere and +2 m lower atmosphere. The sum is +6 m. Add +2 m local reflection error to get +8 m raw error. Subtract a +6 m estimate of the shared terms to leave +2 m. The terms and local error are known in this teaching fixture. A field receiver generally estimates them with uncertainty.'],
+    practice: [
+      ['A satellite clock contributes −2 m to raw code. The receiver estimates that contribution exactly. What numerical correction does it add?', 'Add +2 m. Subtracting the signed estimate, −(−2 m), removes the contribution.'],
+      ['A metal roof reflects the signal beside the rover while its reference antenna is in an open field. Will the same correction remove that effect?', 'The reflection is local to the rover. A shared estimate based on the open reference site offers no direct measurement of that reflection.'],
+    ],
+    check: ['Which first-order term has opposite signs in code and phase expressed in metres?', ['Neutral-atmosphere delay', 'Receiver clock offset', 'Ionospheric effect', 'Geometric distance'], 2, 'Free electrons delay the code and advance the carrier phase in the observation model. The neutral atmosphere delays both.'],
+  }),
+  lesson({
+    id: 'uncertainty-budget',
+    title: 'Budget spread separately from signed error',
+    summary: 'A survey team needs to understand both where its readings land and how widely they vary.',
+    outcome: 'Combine independent uncertainty components and recognize a shared bias that the calculation leaves out.',
+    prerequisites: ['range-errors', 'geometry-and-dop'],
+    relevance: 'Optional refresher on fitting with one set of readings and checking with another. [Fit and check a calibration](#course/instrumentation-measurement-science/fit-and-check-calibration)',
+    sources: [s.geometry, s.measurements],
+    lab: 'corrections',
+    labOptions: { mode: 'uncertainty', estimatedCommonM: 6, applied: true },
+    labPrompt: 'Sweep the signed correction estimate through +6 m. Notice that the modelled standard uncertainty stays at 13 m while the remaining signed error changes.',
+    concepts: [
+      ['Read the units before adding', 'Standard deviation measures typical scatter around a mean. Variance is its square. For independent random contributions to one range, add their variances and take a square root to return to metres. This operation is called root-sum-square. It applies to the random parts after the model handles known offsets.'],
+      ['Shared errors need extra care', 'If two contributions move together, include covariance, the measure of their joint variation. Two perfectly shared uncertainties add coherently when their signs match. An unknown common bias can shift the fitted receiver clock without leaving conspicuous residuals. Report any plausible unmodelled bias separately and explain how it was bounded or checked.'],
+      ['Predicted spread and measured agreement answer different questions', 'With equal independent range scatter, position dilution of precision (PDOP) multiplies range standard deviation to predict the root-sum-square of position spread. An accuracy claim against a survey control needs measured errors from a compatible reference. A bound for an integrity decision needs assumptions about faults and a stated alert requirement as well.'],
+    ],
+    example: ['Independent range terms', 'Assign standard deviations of 3, 4 and 12 m to three independent zero-mean residual contributions. Their variance sum is 9 + 16 + 144 = 169 m². The range standard deviation is 13 m. At PDOP 2.5166 the three-axis model spread would be about 32.7 m if all satellite rows shared the same independent range variance. A signed +2 m local error remains a separate quantity.'],
+    practice: [
+      ['Two independent terms have 6 m and 8 m standard deviation. What is their combined standard deviation?', 'Add 36 + 64 = 100 m² and take the square root to obtain 10 m.'],
+      ['The same 6 m uncertainty enters twice with identical variation and sign. What is the combined standard deviation?', 'The same quantity is doubled. Its standard deviation therefore doubles to 12 m. The independent formula would misrepresent the shared contribution.'],
+    ],
+    check: ['A model with zero-mean independent range noise gives a position spread of 1 m. A surveyed mark reveals a persistent 3 m east shift. What belongs in the report?', ['The 1 m predicted spread and the measured 3 m east shift', 'A single 1 m bound on all errors', 'A 4 m signed error for every observation', 'A revised reference coordinate shifted by 3 m'], 0, 'The reference reveals a signed disagreement the modeled random spread did not describe. Retain both quantities.'],
+  }),
+  lesson({
+    id: 'residuals-and-integrity',
+    title: 'Use extra observations to check a fit',
+    summary: 'A fifth range lets the team see a disagreement that four adjustable values can hide.',
+    outcome: 'Distinguish no solution, a fit without redundancy, and a residual warning.',
+    prerequisites: ['errors-overview', 'least-squares-fix'],
+    sources: [s.position, s.geometry, s.pnt],
+    lab: 'geometry',
+    labOptions: { mode: 'integrity', elevationDeg: 90, observationSet: 'redundant', mismatchM: 0 },
+    labPrompt: 'Set North measurement mismatch to 8 m with five observations and read the residual warning. Choose Four observations and compare the fitted result with the lost cross-check.',
+    concepts: [
+      ['A spare measurement can disagree', 'Redundancy means there are more observations than independent unknowns. Four independent rows can fit four unknowns exactly, even when a range is wrong. With five rows the least-squares solution may leave a visible residual, the observed difference minus the fitted difference. A large residual can signal an inconsistent set. It can also reflect a missing model term.'],
+      ['Integrity needs an alert contract', 'Integrity concerns how much to trust a reported result and whether the system warns in time when the allowed error may be exceeded. An alert limit is the greatest position or time error the task allows. A protection level estimates a bound under defined noise and fault assumptions. Receiver autonomous integrity monitoring uses redundant observations to check consistency under a declared model. Fault detection and reliable identification or exclusion of the faulty observation require different evidence and usually different redundancy.'],
+      ['A small residual can hide a real error', 'A common offset across all ranges can be absorbed into the receiver clock. A pattern that matches a position change can also fit with little residual. The lab warns when a redundant fit exceeds an illustrative 1.50 m peak residual threshold. That diagnostic is neither an error bound nor proof of which satellite contributed the mismatch. Look for independent evidence before using the report.'],
+    ],
+    example: ['Five rows, one synthetic disagreement', 'Add +8 m to the north observation in the five-row example with the fifth satellite overhead. The fitted north change moves about 4.62 m further south and fitted Up and clock range each increase by 4 m. The north, east, south and west residuals are +2, −2, +2 and −2 m, and the fifth is zero. Peak magnitude 2 m exceeds the 1.50 m demonstration threshold. The signs on several residuals illustrate how one disagreement is distributed through the fit.'],
+    practice: [
+      ['In a different sky geometry, only four independent observations remain. All residuals are zero. What can the team conclude?', 'The four values fit their four observations. There is no spare observation for the residual check, so the team needs another check on accuracy or integrity.'],
+      ['A common +3 m enters every range. What happens in this single-system local fit?', 'The clock range can rise by +3 m while the position and fitted residuals stay essentially unchanged. Compare this clock with an independent timing reference.'],
+    ],
+    check: ['Five full-rank rows yield a peak residual of 2.0 m against the lab’s 1.50 m screen. What can you report?', ['The position is wrong by exactly 2.0 m.', 'The north satellite is proven faulty.', 'The timed output is assured.', 'The observations triggered an inconsistency warning.'], 3, 'A large residual merits investigation. One threshold cannot establish position error magnitude, fault identity or timing integrity.'],
+  }),
+];
