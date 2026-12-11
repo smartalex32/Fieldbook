@@ -48,6 +48,13 @@ test('propagated passes reproduce the independent 24 h contact counts', () => {
   assert.equal(boundary.truncatedEnd, true);
   near(boundary.start, 82022.765, 1e-3);
   assert.equal(boundary.end, 82306);
+  const equator = { id: 'equator', latDeg: 0, lonDeg: 0 };
+  assert.equal(findPasses(equator, { maskDeg: 90, durationS: 60 }).length, 0);
+  assert.deepEqual(findPasses(equator, { durationS: 60 }),
+    [{ station: 'equator', start: 0, end: 60, durationS: 60, maxElevationDeg: 90, truncatedEnd: true }]);
+  const clipped = findPasses(stations.highmoor, { durationS: best.start + 60 }).at(-1);
+  near(clipped.start, best.start, 1e-6, 'clipped window retains rise');
+  near(clipped.durationS, 60, 1e-6, 'clipped window ends at the horizon');
 });
 
 test('pass link volumes separate fixed and adaptive rate policies', () => {
@@ -118,6 +125,8 @@ test('space packet headers decode field by field and sequence gaps respect the w
   assert.equal(idle.apid, 2047); assert.equal(idle.idle, true); assert.equal(idle.dataFieldOctets, 1);
   assert.equal(decodePrimaryHeader('1864').ok, false);
   assert.equal(decodePrimaryHeader('ZZ 08 64 C0 2A 00 1F').ok, false);
+  assert.equal(decodePrimaryHeader('08?64 C0 2A 00 1F').ok, false);
+  assert.equal(decodePrimaryHeader('08 64 C0 2A 00 1F F').ok, false);
   assert.equal(decodePrimaryHeader('1864 4000 FFFF').type, 'telecommand');
   assert.equal(decodePrimaryHeader('1864 4000 FFFF').packetOctets, 65542);
   assert.deepEqual(sequenceGaps([16382, 16383, 0, 2]), { gaps: [{ after: 0, missing: 1, repeated: false }], missing: 1 });

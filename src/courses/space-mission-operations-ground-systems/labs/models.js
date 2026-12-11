@@ -78,7 +78,7 @@ export function look(t, station, orbit = larkspurOrbit) {
   const sat = satelliteEcef(t, orbit);
   const d = sat.map((value, k) => value - EARTH_RADIUS_KM * up[k]);
   const range = Math.hypot(...d);
-  return { elevationDeg: deg(Math.asin((d[0] * up[0] + d[1] * up[1] + d[2] * up[2]) / range)), rangeKm: range };
+  return { elevationDeg: deg(Math.asin(clamp((d[0] * up[0] + d[1] * up[1] + d[2] * up[2]) / range, -1, 1))), rangeKm: range };
 }
 
 /** Ground track samples split into segments wherever the longitude wraps. */
@@ -99,37 +99,40 @@ export function findPasses(station, { maskDeg = 5, orbit = larkspurOrbit, durati
   if (!Number.isFinite(stepS) || stepS <= 0 || !Number.isFinite(durationS) || durationS < 0) {
     throw new RangeError('Choose a positive sampling interval and a nonnegative study duration.');
   }
+  if (maskDeg >= 90) return []; // Even a zenith crossing has zero window duration.
   const g = t => look(t, station, orbit).elevationDeg - maskDeg;
   const root = (a, b) => {
     let low = a;
     let high = b;
-    const lowSign = g(low);
+    const startsAboveMask = g(low) >= 0;
     for (let k = 0; k < 50; k++) {
       const mid = (low + high) / 2;
-      if (g(mid) * lowSign <= 0) high = mid; else low = mid;
+      if ((g(mid) >= 0) === startsAboveMask) low = mid; else high = mid;
     }
     return (low + high) / 2;
   };
   const passes = [];
-  let previous = g(0);
-  let start = previous >= 0 ? 0 : null;
-  const savePass = (end, truncatedEnd) => {
+  const addWindow = (start, end, truncatedEnd) => {
     if (end <= start) return;
     let maxElevationDeg = -90;
-    for (let k = 0; k <= 200; k++) maxElevationDeg = Math.max(maxElevationDeg, g(start + k * (end - start) / 200) + maskDeg);
+    for (let k = 0; k <= 200; k++) {
+      maxElevationDeg = Math.max(maxElevationDeg, g(start + k * (end - start) / 200) + maskDeg);
+    }
     passes.push({ station: station.id, start, end, durationS: end - start, maxElevationDeg, truncatedEnd });
   };
+  let previous = g(0);
+  let start = previous >= 0 ? 0 : null;
   for (let t = 0; t < durationS; t += stepS) {
     const next = Math.min(durationS, t + stepS);
     const current = g(next);
     if (previous < 0 && current >= 0) start = root(t, next);
     if (previous >= 0 && current < 0 && start !== null) {
-      savePass(root(t, next), false);
+      addWindow(start, root(t, next), false);
       start = null;
     }
     previous = current;
   }
-  if (start !== null) savePass(durationS, true);
+  if (start !== null) addWindow(start, durationS, true);
   return passes;
 }
 
@@ -307,17 +310,19 @@ export function energyTimeline({
   let minimum = energy;
   let spilledWh = 0;
   const rows = [];
-  for (let t = 0; t < orbits * period - 1e-9; t += stepS) {
-    const phase = (t + stepS / 2) % period;
+  const duration = orbits * period;
+  for (let t = 0; t < duration - 1e-9; t += stepS) {
+    const dt = Math.min(stepS, duration - t);
+    const phase = (t + dt / 2) % period;
     const sunlit = !(phase >= period / 2 - eclipseS / 2 && phase < period / 2 + eclipseS / 2);
     const imaging = phase >= imagingPhase * period && phase < imagingPhase * period + imagingMin * 60;
     const downlink = phase >= 0.7 * period && phase < 0.7 * period + power.downlinkMin * 60;
     const load = power.baseW + (imaging ? power.imagingW : 0) + (downlink ? power.downlinkW : 0);
     const net = (sunlit ? arrayW : 0) - load;
-    energy += net * stepS / 3600 * (net > 0 ? power.chargeEfficiency : 1);
+    energy += net * dt / 3600 * (net > 0 ? power.chargeEfficiency : 1);
     if (energy > power.capacityWh) { spilledWh += energy - power.capacityWh; energy = power.capacityWh; }
     minimum = Math.min(minimum, energy);
-    if (Math.round(t) % 60 === 0) rows.push({ t: (t + stepS) / 60, soc: energy / power.capacityWh, sunlit, imaging, downlink, loadW: load });
+    if (Math.round(t) % 60 === 0) rows.push({ t: (t + dt) / 60, soc: energy / power.capacityWh, sunlit, imaging, downlink, loadW: load });
   }
   const minSoc = minimum / power.capacityWh;
   return { rows, eclipseMin: eclipseS / 60, minSoc, endSoc: energy / power.capacityWh, spilledWh, belowFloor: minSoc < power.floorFraction, periodMin: period / 60 };
@@ -328,8 +333,9 @@ export function energyTimeline({
 /** Decode a CCSDS space packet primary header from at least 6 bytes of hexadecimal text. */
 export function decodePrimaryHeader(hex) {
   const clean = String(hex).replace(/\s/g, '');
-  if (/[^0-9a-f]/i.test(clean) || clean.length % 2) return { ok: false, error: 'Use complete hexadecimal bytes separated by optional spaces.' };
+  if (/[^0-9a-f]/i.test(clean)) return { ok: false, error: 'Use only hexadecimal digits and whitespace.' };
   if (clean.length < 12) return { ok: false, error: 'Enter at least 6 bytes (12 hexadecimal digits).' };
+  if (clean.length % 2) return { ok: false, error: 'Each byte needs two hexadecimal digits.' };
   const bytes = Array.from({ length: 6 }, (_, k) => parseInt(clean.slice(2 * k, 2 * k + 2), 16));
   const word1 = (bytes[0] << 8) | bytes[1];
   const word2 = (bytes[2] << 8) | bytes[3];
@@ -385,7 +391,7 @@ export function mulberry32(seed) {
 
 // ---------- Time correlation ----------
 
-/** Twelve synthetic correlation pairs (onboard count N in s, estimated UTC offset in s) and a least-squares fit. */
+/** Twelve synthetic pairs (onboard count and elapsed time on a continuous reference scale, in s). */
 export function clockCorrelation({ pairs = 8, correctDelay = true, extrapolateHours = 24, driftPpm = 3, stationDelayS = 1.5e-3, seed = 16 } = {}) {
   const random = mulberry32(seed);
   const drift = driftPpm * 1e-6;
@@ -395,7 +401,7 @@ export function clockCorrelation({ pairs = 8, correctDelay = true, extrapolateHo
     const noise = (random() - 0.5) * 100e-6;
     const truth = count * (1 + drift);
     const received = truth + rangeKm / LIGHT_KM_S + stationDelayS + noise;
-    return { count, rangeKm, truth, estimate: correctDelay ? received - rangeKm / LIGHT_KM_S - stationDelayS : received };
+    return { count, rangeKm, truth, received, estimate: correctDelay ? received - rangeKm / LIGHT_KM_S - stationDelayS : received };
   });
   const used = rows.slice(0, clamp(Math.round(pairs), 2, 12));
   const meanX = used.reduce((sum, row) => sum + row.count, 0) / used.length;
